@@ -515,9 +515,8 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
             Column(Modifier.weight(1f)) {
                 WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = if (pixel != null) 13.sp else 14.sp, fontWeight = if (pixel != null) null else FontWeight.Bold,
                     lineHeight = 18.sp, fontFamily = pixel)
-                // (770a, cloud render KONKR x1.0 / x1.3: the pixel title's descenders ran into "GOT <date>" under it - the font
-                // has no descent; its room is given here.)
-                if (pixel != null) Spacer(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { (13.sp * PIXEL_DESCENT_EM).toDp() }))
+                // (EXPERIMENT pixel-font-descent: volt_pixel.ttf now declares its descent (374), so the title's line box holds
+                // its descenders - the 770a spacer is not needed.)
                 Text(pocketAwardLine(k.face, earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = pixel,
                     fontWeight = if (k.face == PocketFace.QUEST) FontWeight.Bold else null, letterSpacing = if (k.face == PocketFace.QUEST) 1.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
             }
