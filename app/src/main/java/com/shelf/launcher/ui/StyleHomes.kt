@@ -1064,10 +1064,9 @@ internal fun StyleArt(
                     SmartArt(cover, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover!!, trim = true))
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
-                else -> {
-                    if (wide && ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                    StyleNamePlate(titles.display(g.name), lane = lane)
-                }
+                // (777, Automatic: a wide slot with no picture at all gets the calm plate in the game's hue under its name.)
+                wide && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
+                else -> StyleNamePlate(titles.display(g.name), lane = lane)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1121,10 +1120,8 @@ internal fun StyleArt(
                 SmartArt(cover, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover!!, trim = true))
             url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
-            else -> {
-                if (styleAspect(c.type) > 1f && ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                StyleNamePlate(titles.display(g.name), lane = lane)
-            }
+            styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
+            else -> StyleNamePlate(titles.display(g.name), lane = lane)
         }
         // Update 115: the console's badge (update 141: on every look, cartridges, discs and cases too).
         androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
