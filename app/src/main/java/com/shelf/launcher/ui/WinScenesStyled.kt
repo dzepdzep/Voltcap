@@ -138,7 +138,11 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
     val short = pocketShort(ctx)
     val place = rememberPocketPlace(ctx)
     val key: @Composable (WinAction) -> Unit = { a ->
-        SceneKey(a, paper, blue, ink, onColour(blue), rule, blue, RoundedCornerShape(2.dp), font = font, size = 13.sp, pad = 8.dp, height = 28.dp)
+        // (773a, x1.3: "Full details" took two lines at the theme's 24 sp line for a 13 sp word - the pixel font has no descent,
+        // so each line's extra room went above it, the first line's was trimmed, and "Full" stood flush on the key's top edge
+        // with a wide gap before "details". The key's own line (POCKET_KEY_LINE) and a little room inside it - PageKeyWhole773a.)
+        SceneKey(a, paper, blue, ink, onColour(blue), rule, blue, RoundedCornerShape(2.dp), font = font, size = 13.sp, pad = 8.dp, height = 28.dp,
+            lineHeight = 13.sp * POCKET_KEY_LINE, padV = POCKET_KEY_PAD_V)
     }
     Column(Modifier.width(w).then(pocketPageBox(ctx, place)).nativeBumpers(ctx).sceneEnter(ctx, squash = true)
         .clip(RoundedCornerShape(4.dp)).background(paper).border(2.dp, rule, RoundedCornerShape(4.dp))) {
@@ -202,7 +206,8 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 PocketPageArea(ctx, PocketInk(PocketFace.RIBBON, paper, ink, muted, a, grey, Color(0xFFE4E7EB), font), Modifier.fillMaxWidth().weight(1f), short)
                 Spacer(Modifier.height(if (short) 4.dp else 8.dp))
                 PocketKeys(ctx) { k ->
-                    SceneKey(k, Color.White, a, ink, onColour(a), grey, a, RoundedCornerShape(0.dp), font = font, size = 12.sp, pad = 8.dp, height = 26.dp)
+                    SceneKey(k, Color.White, a, ink, onColour(a), grey, a, RoundedCornerShape(0.dp), font = font, size = 12.sp, pad = 8.dp, height = 26.dp,
+                        lineHeight = 12.sp * POCKET_KEY_LINE, padV = POCKET_KEY_PAD_V)
                 }
                 // (the room the first page left under its keys: Play stays where it was - the art beside it is taller than the facts)
                 PocketKeyGap(ctx, place, 10.dp)
@@ -210,7 +215,8 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
                 FactsAndKeys(ctx, muted, ink, font, Modifier.pocketKeys(ctx, place)) { k ->
-                    SceneKey(k, Color.White, a, ink, onColour(a), grey, a, RoundedCornerShape(0.dp), font = font, size = 12.sp, pad = 8.dp, height = 26.dp)
+                    SceneKey(k, Color.White, a, ink, onColour(a), grey, a, RoundedCornerShape(0.dp), font = font, size = 12.sp, pad = 8.dp, height = 26.dp,
+                        lineHeight = 12.sp * POCKET_KEY_LINE, padV = POCKET_KEY_PAD_V)
                 }
             }
         }
@@ -601,3 +607,8 @@ internal fun coverPanelShare(maxWdp: Float, bigText: Boolean): Float = if (bigTe
  *  title / case column, and never under 40 % of the window. Pure. */
 internal fun coverPanelWidth(maxW: androidx.compose.ui.unit.Dp, share: Float, room: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
     minOf(maxW * share, 560.dp, room).coerceAtLeast(maxW * 0.4f)
+
+/** 773a: the Pocket faces' key word line - a multiple of its own size, not the theme's 24 sp body line. */
+internal const val POCKET_KEY_LINE = 1.2f
+/** 773a: room above and below a Pocket key's word, so a two-line word never touches the key's edge. */
+internal val POCKET_KEY_PAD_V = 3.dp

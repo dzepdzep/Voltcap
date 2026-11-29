@@ -1,5 +1,12 @@
 # VoltCap handoff (read first, update last)
 
+**29 Nov 2026 (later) - OWNER DECISIONS + 772a (newest).** Hourly task PAUSED (owner). Draft PR
+https://github.com/dzepdzep/Voltcap/pull/24 (no merge / release without GO). Fill-mode bounce fixed for Dashboard / Side menu
+(772a, HW-31 OPEN). Pixel-font experiment on `claude/pixel-font-descent-exp` (owner review of docs/qa-evidence/pixel-font-exp/).
+Roadmap: docs/ROADMAP_POST_070.md - follow its priority table. Next: the visual sweep (Pocket ribbon, Night, Pocket, Bar, ...);
+open finding: the pixel faces' two-line "Full details" / "Full list" key is cut at its top at x1.3 (Pocket classic / ribbon) -
+check it against the font experiment first (D403 may be the cause).
+
 **29 Nov 2026 - CLOUD-FIRST AFTER v0.7.0 (newest; before everything below).** `main` = v0.7.0 (tag, db44e5c), protected. Owner:
 develop in Claude Code Cloud, the Windows PC only for real-handheld ADB + release signing; no merge / release without GO.
 - Workflow + exact commands: docs/claude/LOCAL_ADB_HANDOFF.md. Hardware handoff packets: tools/cloud/hw_handoff.py ->

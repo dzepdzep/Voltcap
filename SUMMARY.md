@@ -1,3 +1,29 @@
+# Update 772a (29 Nov 2026, cloud session) - Fill mode: Dashboard / Side menu go round through every game; hourly task paused; draft PR #24; roadmap
+- Owner 29 Nov (high priority): "with Fill mode on the selection bounces between the currently visible games". Reproduced in the
+  cloud with a new walk (FillWalk772aRoboTest): every endless home (47 layouts incl. Classic) x 2 / 5 / 20 / 100 games x Fill ON /
+  OFF, the D-pad held one way across the end and back, the highlight's place and the game under it recorded each step.
+  Root cause: Dashboard and Side menu are lazy rows that went round only with more games than the screen shows
+  (rememberLoopRow: games > max(8, fits) - update 174 / 226, meant for Each game once). Fill the row never reached them: with a
+  short category the selection ran to the last game and jumped back to the first (3 -> 4 -> 0 drawn 152 px left), round and
+  round over the same visible cards. Fix: lazyRowGoesRound - with Fill ON a lazy row goes round from two games (the copies Fill
+  asks for); Each game once keeps the old rule. After: DASH / SIDE n = 2 / 5 / 20 / 100 Fill ON - the highlight stays put and the
+  row slides through every game both ways (0 problems); Classic clean in every case before and after.
+- Also found by the walk, NOT changed (both Fill modes, design questions in docs/ROADMAP_POST_070.md): Game shelf (bookcase shows
+  every spine; wrap returns to the first), Timeline (two ends), Arctic hub (cursor side changes at the wrap), 2-D grids (Library,
+  Circuit, Live tiles - next row by design). Not walked: Hero carousel, Grid, TV room (not style homes; Grid / TV room use the
+  same "more games than fit" gate - a grid walk and an owner decision on Fill in grids come first).
+- Tests: FillWalk772aRoboTest (CI rows: Dashboard / Side menu Fill ON 2 / 5 / 20 / 100 + Classic both modes; fails on the old
+  code - BOUNCE at every wrap), LazyRowGoesRound772aTest 2; regression FollowFocus*, *Endless*Test, EndlessFillLit shards,
+  EndlessOnceRoboTest (results in the PR). Hardware: HW-31 OPEN.
+- Workflow: the old hourly task is PAUSED (enabled=false; branch, commits, history kept); its last run (771a name scrims) merged
+  here first. Fresh-session check of the saved environment: SETUP SCRIPT WORKED (SDK + local.properties + variables present
+  before the session started). Draft PR https://github.com/dzepdzep/Voltcap/pull/24. docs/ROADMAP_POST_070.md: post-v0.7.0
+  workstreams (visual, D403 font, performance, Switch / Switch 2 native runtimes, PXPlay per-game PS5, the rest) with states.
+- Pixel font experiment: branch claude/pixel-font-descent-exp (descent 374; outlines identical), gallery
+  docs/qa-evidence/pixel-font-exp/ - owner review, not merged.
+- Files: ui/EndlessRow.kt; tests ui/FillWalk772aRoboTest.kt; docs/ROADMAP_POST_070.md, docs/claude/HARDWARE_QA_QUEUE.md (HW-31),
+  HANDOFF.md, AUTORUN_LOCK.md.
+
 # Update 770a (29 Nov 2026, cloud session) - cloud-first workflow after v0.7.0; dev line merged; premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set"
 - Workflow (owner 29 Nov): cloud-first, the PC only for real-handheld ADB and release signing. docs/claude/LOCAL_ADB_HANDOFF.md
   (commands, branches, the "QA app for handhelds" artifact as the only device build, cloud environment settings) and

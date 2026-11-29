@@ -102,9 +102,19 @@ internal fun rememberLoopRow(c: StyleCtx, fits: Int = LAZY_LOOP_MIN): LoopRow {
     // (Update 174: a lazy row goes round only with more games than fit, else its copies show side by side.)
     // (Update 226, #105: [fits] = how many the row really shows, measured by its owner — eight was too few for slim art
     // on a wide screen.)
-    val loop = loopRowOn(c) && c.games.size > maxOf(LAZY_LOOP_MIN, fits)
+    val loop = loopRowOn(c) && lazyRowGoesRound(c.games.size, fits, com.shelf.launcher.data.Features.endlessFill.state.value)
     return remember(loop, c.games.size, v, c.focus) { LoopRow(loop, c.games.size, if (loop) v else c.focus) }
 }
+
+/**
+ * 772a (owner 29 Nov, high priority - "with Fill mode on the selection bounces between the currently visible games"): whether
+ * a lazy row of [n] games, [fits] of which the row shows, goes round. Each game once (Fill off): only with more games than fit
+ * (update 174 / 226 - else copies would stand side by side). Fill the row ON asks for exactly those copies, so the row goes
+ * round from two games on: before, a short category on Dashboard / Side menu never went round with Fill on - the selection ran
+ * to the last game and jumped back to the first (FillWalk772aRoboTest: 3 -> 4 -> 0 drawn 152 px left). Pure.
+ */
+internal fun lazyRowGoesRound(n: Int, fits: Int, fill: Boolean): Boolean =
+    if (fill) n >= 2 else n > maxOf(LAZY_LOOP_MIN, fits)
 
 /**
  * Update 226 (#105): a lazy row's owner measures how many games it shows ([report] from inside its BoxWithConstraints:
