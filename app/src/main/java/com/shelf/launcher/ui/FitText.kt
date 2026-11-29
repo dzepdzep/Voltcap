@@ -196,7 +196,13 @@ internal fun FullText(
      * two, shrinks or slides — so whatever sits above or below it never moves with the name. Off only where the text is
      * centred over a picture by itself (a missing-cover placeholder), which nothing else is laid out around.
      */
-    reserve: Boolean = true
+    reserve: Boolean = true,
+    /**
+     * 774c (D405 - the global Pixel UI style: "Banjo-Kaz / ooie" on a no-art card): words stay whole. A hyphen is a place to
+     * break ("Banjo- / Kazooie"), the size steps down until the longest word fits (never under [fitMin]), and a word that still
+     * can't fit slides on one line instead of breaking inside itself. Off = as before.
+     */
+    wholeWords: Boolean = false
 ) {
     // (Update 470, long-name run: the slide was decided once and kept — a window's first layout pass, narrower while it opens
     // beside an inspected piece, made a name overflow and it then slid for good on one line although its full width had room
@@ -211,11 +217,12 @@ internal fun FullText(
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
     if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
-        text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+        if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = lineHeight, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
-        autoSize = if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
+        autoSize = if (wholeWords) androidx.compose.runtime.remember(fontSize, text) { WholeWordsAutoSize(fontSize.value, fitMin(fontSize).value, longestWholeUnit(text)) }
+            else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
         onTextLayout = {
-            if (it.hasVisualOverflow) {
+            if (it.hasVisualOverflow || (wholeWords && brokenWord(it))) {
                 slideAt = cw[0].coerceAtLeast(0)
                 if (QaTrace.on) android.util.Log.e("VoltcapQA", "slide '${text.take(24)}' w=${cw[0]} lines=${it.lineCount}/$maxLines size=${it.size} ow=${it.didOverflowWidth} oh=${it.didOverflowHeight} c=${it.layoutInput.constraints}")
             }
@@ -485,3 +492,10 @@ internal fun fitStepSize(top: Float, bottom: Float, legacy: Boolean, fits: (Floa
     while (lo < hi) { val mid = (lo + hi) / 2; if (fits(steps[mid])) hi = mid else lo = mid + 1 }
     return steps[lo]
 }
+
+/** 774c: [FullText] wholeWords - a break place after each hyphen (a zero-width space), nothing else changed. Pure. */
+internal fun wholeWordsShown(text: String): String = if ('-' in text) text.replace("-", "-\u200B") else text
+
+/** 774c: the longest piece [FullText] wholeWords must keep on one line - words, and the parts of a hyphenated word ("Banjo-"). Pure. */
+internal fun longestWholeUnit(text: String): String =
+    wholeWordsShown(text).split(' ', '\n', '\u200B').maxByOrNull { it.length } ?: ""

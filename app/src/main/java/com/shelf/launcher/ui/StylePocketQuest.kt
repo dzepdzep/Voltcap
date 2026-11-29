@@ -628,6 +628,16 @@ private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
     }
 }
 
+/**
+ * 774b (D404, pure): the screenshots column beside Quest's info panel [room] wide - 40 % at most, never so wide that the
+ * buttons' row ([buttons] its natural width) is squeezed; 0 (no column) where less than [PQ_SHOTS_MIN] would be left.
+ */
+internal fun pqShotsWidth(room: Dp, buttons: Dp): Dp {
+    val w = minOf(room * 0.40f, room - buttons - 12.dp)
+    return if (w >= PQ_SHOTS_MIN) w else 0.dp
+}
+internal val PQ_SHOTS_MIN = 110.dp
+
 /** The chamfered panel: name, facts, a few lines, Play / Details / Favourite; a screenshot and three small ones beside. */
 @Composable
 private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, modifier: Modifier) {
@@ -636,8 +646,19 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
     val fade = if (pqReduced()) 100 else pqMs(200)
     Box(modifier.pqPanel(pal, cut = if (compact) 10.dp else 14.dp, edge = 2.dp)) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 8.dp else 14.dp)) {
-            val shots = shotsOn && maxWidth >= 360.dp && maxHeight >= 120.dp
-            val shotsW = maxWidth * 0.40f
+            // (774b, D404 - cloud render KONKR x1.0: the screenshots took 40 % and left Play / Details / Favourite ~222 dp of the
+            // ~276 dp they need - "Play Game" shrank, then slid. The screenshots take what the buttons leave (40 % at most), and
+            // give way where that is less than a useful column - pqShotsWidth.)
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val buttonsW = with(density) {
+                val word = listOf("Play Game", "Continue").maxOf { w -> measurer.measure(w, androidx.compose.ui.text.TextStyle(
+                    fontSize = if (compact) 14.sp else 19.sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width }.toDp()
+                val h = if (compact) 34.dp else 46.dp
+                (if (compact) 20.dp else 26.dp) + 9.dp + word + 20.dp + 8.dp + h + 6.dp + h
+            }
+            val shotsW = pqShotsWidth(maxWidth, buttonsW)
+            val shots = shotsOn && maxWidth >= 360.dp && maxHeight >= 120.dp && shotsW > 0.dp
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     AnimatedContent(

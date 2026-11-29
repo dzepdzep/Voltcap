@@ -813,7 +813,9 @@ fun GameCard(
                     // name shrinks to a readable size, then slides; centred over the blank card, so nothing reserves room.)
                     maxLines = NO_ART_NAME_LINES,
                     lineHeight = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Em),
-                    reserve = false
+                    reserve = false,
+                    // (774c, D405: the global Pixel UI style broke "Banjo-Kaz / ooie", "Ape Escap / e" - words whole now)
+                    wholeWords = true
                 )
             }
         }
