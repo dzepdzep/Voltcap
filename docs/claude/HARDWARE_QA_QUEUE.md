@@ -300,6 +300,21 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - OPEN
+- Device(s): KONKR (GT78, BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) x1.3 if connected. LEVEL 1, QA app only.
+- Build: the CI QA APK ("QA app for handhelds", artifact qa-device-apk-<sha>) of the 770a commit or later on
+  claude/beautiful-edison-au83l0. Packet: `python3 tools/cloud/hw_handoff.py --hw HW-30 --devices KONKR,"RP Classic" ...`.
+- Why not emulator / cloud: the change is in how the pixel font's lines sit on a real panel (D403: the font has no descent) and
+  the key's touch box; the cloud render (Robolectric, KONKR size) shows it fixed, but only a handheld shows real glyph rendering.
+- Tests (~4 min): `sh p2review.sh run <tag> off "CAMERA POCKET_CLASSIC"`, then `font=1.3,density=1.15`; popclip.py on the dumps.
+  Look at: CAMERA ALBUM - "ORDER SET" whole on the count's line (A cycles: ORDER TO GET / EARNED / LATEST / POINTS / RAREST,
+  each whole), the meter shorter but present, entries "NO.01" / title / "GOT 2026-..." on separate lines with a small gap, a
+  closed entry shows the day only, A on it shows the time too; POCKET_CLASSIC MEDALS - "ORDER: SET", the title's g / p / y
+  clear of the "GOT <date>" line. Any other layout's Achievements page: "Order: Set" (was "Set order" after "Order:").
+  Also (no extra time): Classic home card's achievement line at x1.3 whole or sliding, never "…" (D336 stale entry).
+- Evidence: docs/qa-evidence/hw-<date>-<sha7>/; cloud before / after renders are in docs/qa-evidence/cloud-770a/ (CLOUD RENDER).
+
+
 ### HW-28 P2 726a + 727a + 728a + 729a + 730a + 731a + 732a + 733a + 734b + 735a + 736a + 737a + 738a + 739a + 740a + 741a + 742a + 743a + 744a + 745a Circuit board's datasheet sections + Channel grid's own screens + Timeline's own pages + Hero banner's pages + Memory card's browser screens + Cardboard box's insert sheets + File select's own screens + Case flow's own pages + Orbit deck's console screens + Airy home's panel pages + Bubble home's card pages + Pocket camera's menu pages + Panel dashboard's panel pages + Rental shop's tag pages + Green core's console pages + Art library's gallery pages + Cross menu's pages + Live tiles' pages + Layout Studio's pages + the Pocket family's pages (v0674-native-pages df0f0c3) - OPEN (batch with the next KONKR + RP Classic P2 session)
 - 738a adds Panel dashboard (same session, build fb72ff4 or later): p2review walk Info -> Overview -> Achievements -> Manage (R1 x3,
   L1 back); the page name + flat segments change after the old page has gone; the next page slides in from its side (none with

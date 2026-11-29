@@ -100,7 +100,7 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
         Row(Modifier.fillMaxWidth().padding(bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("${t.earned} of ${t.total} earned", color = k.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
             NativeItem(onClick = t.nextOrder, Modifier, focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) k.ink else k.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text("Order: " + t.order.afterOrder, color = if (on) k.ink else k.muted, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.heightIn(min = 32.dp).clip(RoundedCornerShape(50)).background(if (on) k.tileOn else k.tile)
                         .border(if (on) 2.dp else 1.dp, if (on) a else k.edge, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 7.dp))
             }

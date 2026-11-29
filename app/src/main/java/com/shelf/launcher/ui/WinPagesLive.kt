@@ -181,7 +181,7 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
             Spacer(Modifier.width(12.dp))
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.accent else k.tile, RectangleShape).padding(horizontal = 10.dp, vertical = 5.dp)) {
-                    WinFullText("order: " + t.order.label.lowercase(), color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
+                    WinFullText("order: " + t.order.afterOrder.lowercase(), color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
                 }
             }
         }

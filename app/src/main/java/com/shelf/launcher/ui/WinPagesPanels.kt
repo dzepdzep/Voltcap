@@ -175,7 +175,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
             }
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else k.tile).padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    WinFullText("Order: " + t.order.label, color = if (on) Color.White else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
+                    WinFullText("Order: " + t.order.afterOrder, color = if (on) Color.White else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
                 }
             }
         }

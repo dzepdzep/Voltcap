@@ -1818,7 +1818,9 @@ object Features {
      */
     enum class TrophyOrder(val label: String) {
         SET("Set order"), TO_GET("Still to get first"), EARNED("Earned first"), LATEST("Latest earned first"),
-        POINTS("Most points first"), RARE("Rarest first")
+        POINTS("Most points first"), RARE("Rarest first");
+        /** 770a: the words after an "Order:" / "Sort:" prefix on a page's order key - "Order: Set order" said order twice. */
+        val afterOrder: String get() = if (this == SET) "Set" else label
     }
     val winTrophyOrder = EnumPref("win_trophy_order", TrophyOrder.SET, TrophyOrder.values())
     /** Update 119: the game window's colours — the game's own (from its cover), the theme's, or the layout's own look. */

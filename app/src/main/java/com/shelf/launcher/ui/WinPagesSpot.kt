@@ -140,7 +140,7 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                 modifier = Modifier.weight(1f))
             // The billing order, as a pill like the poster's keys; A steps it. (682r rule: the key gets at most its share.)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("BILLING: " + t.order.label.uppercase(), color = if (on) Color.Black else Color.White, fontSize = 10.sp, letterSpacing = 1.sp,
+                Text("BILLING: " + t.order.afterOrder.uppercase(), color = if (on) Color.Black else Color.White, fontSize = 10.sp, letterSpacing = 1.sp,
                     fontWeight = FontWeight.Bold, modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) light else Color.White.copy(alpha = 0.12f))
                         .padding(horizontal = 12.dp, vertical = 4.dp))
             }

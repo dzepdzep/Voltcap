@@ -101,7 +101,7 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
         WholeWordsText(termKeepTokens(" DIRECTORY OF C:\\ACHIEVE"), color = dim, fontSize = style.fontSize, fontFamily = style.fontFamily, lineHeight = style.fontSize * 1.3f)
         // The sort switch, as the command's own /O: - A steps it.
         NativeItem(onClick = t.nextOrder, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
-            Text((if (on) "► " else "  ") + "/O:" + t.order.label.uppercase(), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
+            Text((if (on) "► " else "  ") + "/O:" + t.order.afterOrder.uppercase(), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
                 modifier = Modifier.fillMaxWidth().background(if (on) hi else Color.Transparent).padding(horizontal = 2.dp, vertical = 2.dp))
         }
         NativeRows(fg, Modifier.weight(1f).fillMaxWidth()) {

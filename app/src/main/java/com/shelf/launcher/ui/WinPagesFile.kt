@@ -188,7 +188,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
                 modifier = Modifier.weight(1f))
             // (the order button gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("ORDER: " + t.order.label.uppercase(), color = if (on) FileOnYellow else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black,
+                Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) FileOnYellow else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black,
                     style = if (on) TextStyle() else FileOutline,
                     modifier = Modifier.fileSlot(on, base).padding(horizontal = 12.dp, vertical = 4.dp))
             }

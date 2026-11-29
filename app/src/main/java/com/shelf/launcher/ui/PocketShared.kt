@@ -99,6 +99,15 @@ internal fun PocketScreen(
 @Composable
 internal fun pocketFont(): FontFamily = remember { FontFamily(Font(com.shelf.launcher.R.font.volt_pixel)) }
 
+/**
+ * 770a (cloud render + fontTools): volt_pixel.ttf declares ascent 1000 / descent 0 per 1000 units, but its glyphs reach -374
+ * (g, p, y, commas). A line of it is laid out with no room under the baseline, so its descenders run into whatever stands
+ * below - and a taller lineHeight only adds room ABOVE the baseline (proportional alignment, descent 0). Stacked pixel lines
+ * of mixed case leave this much room under them. (Fixing the font's own metrics would reflow every pixel layout - an owner
+ * comparison first; see SUMMARY 770a.)
+ */
+internal const val PIXEL_DESCENT_EM = 0.374f
+
 /** White paper with very faint vertical pinstripes, every [step] dots. */
 internal fun DrawScope.pocketPinstripes(u: Float, base: Color, line: Color, step: Float = 2f) {
     drawRect(base)

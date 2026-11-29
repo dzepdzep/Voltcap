@@ -193,7 +193,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
             }
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.neon else k.ink).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    WinFullText("ORDER: " + t.order.label.uppercase(), color = if (on) k.onNeon else k.paper, fontSize = 10.sp,
+                    WinFullText("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) k.onNeon else k.paper, fontSize = 10.sp,
                         fontWeight = FontWeight.Black, maxLines = 1, lineHeight = 13.sp)
                 }
             }

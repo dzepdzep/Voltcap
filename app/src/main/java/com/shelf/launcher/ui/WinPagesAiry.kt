@@ -188,7 +188,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                 Box(Modifier.background(if (lit) accent else Color.White, AhPill)
                     .border(if (lit) 2.dp else 1.dp, if (lit) accent else AhLine, AhPill)
                     .padding(horizontal = 12.dp, vertical = 4.dp)) {
-                    WinFullText("Order: " + t.order.label, color = if (lit) on else AhMuted, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
+                    WinFullText("Order: " + t.order.afterOrder, color = if (lit) on else AhMuted, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
                 }
             }
         }

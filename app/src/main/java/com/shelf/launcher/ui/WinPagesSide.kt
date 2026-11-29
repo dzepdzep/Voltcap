@@ -118,7 +118,7 @@ private fun SideAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
             SideRow(on, a) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} of ${t.total} earned", color = SIDE_MUTED, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Order: " + t.order.label, color = if (on) a else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Order: " + t.order.afterOrder, color = if (on) a else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

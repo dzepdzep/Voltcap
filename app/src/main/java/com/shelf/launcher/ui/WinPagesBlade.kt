@@ -88,7 +88,7 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
             BladeRow(on, glow, content = { c ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} of ${t.total} unlocked", color = c, fontSize = 13.sp, fontWeight = FontWeight.Light, modifier = Modifier.weight(1f))
-                    Text("Order: " + t.order.label, color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium)
+                    Text("Order: " + t.order.afterOrder, color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium)
                 }
             }, darkInk = ink)
         }

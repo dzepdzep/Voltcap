@@ -1,5 +1,17 @@
 # VoltCap handoff (read first, update last)
 
+**29 Nov 2026 - CLOUD-FIRST AFTER v0.7.0 (newest; before everything below).** `main` = v0.7.0 (tag, db44e5c), protected. Owner:
+develop in Claude Code Cloud, the Windows PC only for real-handheld ADB + release signing; no merge / release without GO.
+- Workflow + exact commands: docs/claude/LOCAL_ADB_HANDOFF.md. Hardware handoff packets: tools/cloud/hw_handoff.py ->
+  docs/claude/hw_handoffs/. Cloud renders for design review: PageSheetRoboTest (VOLTCAP_SHEET="LAYOUTS"), CLOUD RENDER only.
+- Branch `claude/beautiful-edison-au83l0` = v0.7.0 + the dev line's 762a-769a + 770a polish (SUMMARY 770a). HW-30 OPEN.
+- The hourly scheduled task still targets `claude/qa-0672-repair` (v0.6.74 era prompt; its lock there is stale since 26 Nov
+  07:18; its last runs stopped on the usage limit). Owner decision: retarget it to the post-0.7.0 branch flow or pause it -
+  two writers on different branches would diverge.
+- Next (cloud, no hardware): D403 side-by-side (font with descent 374 vs now) for the owner; audit the other pixel layouts
+  (Pocket ribbon / quest, Terminal, Bar) in renders; continue the polish pass with PageSheetRoboTest (owner's H16 order: Pocket
+  ribbon, Night, Pocket, Bar, then Hero, Hero tiles, Live, Cross, Hub, Resume, Channel, Twin, Memory card, Bubbles, Panels, Cinema).
+
 **18 Nov ~10:45 Berlin - OWNER DECISIONS 08:11 + NEW RULE 09:44 (newest; before everything below).**
 - RESCAN FIX (`claude/v0674-rescan-fix`, 0c49f03, Verify 310 GREEN on 3ec7e45): stays on its branch until HW-25 passes. HW-25
   hardware: KONKR (GT78, Android 12, 36-game QA library) + RP Classic (Android 14) rescan681r.sh 18/18 PASS each (only game of a

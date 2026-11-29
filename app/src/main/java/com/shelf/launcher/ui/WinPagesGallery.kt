@@ -187,7 +187,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else k.card, GallerySlim).border(1.dp, if (on) k.lit else k.hair, GallerySlim)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    WinFullText("Order: " + t.order.label, color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                    WinFullText("Order: " + t.order.afterOrder, color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
                         fontFamily = FontFamily.Serif)
                 }
             }

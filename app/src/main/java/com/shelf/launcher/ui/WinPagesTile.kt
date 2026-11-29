@@ -92,7 +92,7 @@ private fun TileAchievements(ctx: WinSceneCtx, live: Boolean, ink: Color, muted:
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned}", color = ink, fontSize = 22.sp, fontWeight = FontWeight.Light)
                     Text("  of ${t.total} earned", color = muted, fontSize = 12.sp, modifier = Modifier.weight(1f))
-                    Text("Order: " + t.order.label, color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Text("Order: " + t.order.afterOrder, color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

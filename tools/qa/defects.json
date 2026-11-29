@@ -3934,7 +3934,7 @@
    "title": "Classic capsule progress line ends in an ellipsis at x1.3 ('6/10 \u00b7 60% \u00b7 4 re\u2026', GameCard AchievementBadge: maxLines 1 + TextOverflow.Ellipsis)",
    "rule": "R18",
    "severity": "low",
-   "status": "open (not a collision; found while checking badges)",
+   "status": "fixed in code earlier (676r, D340: AchievementBadge's progress line is a FullText - shrink, then slide; no ellipsis left in GameCard). Entry was stale; handheld re-check rides with HW-30",
    "found": "2026-11-16 n676x13 CLASSIC"
   },
   {
@@ -4406,7 +4406,7 @@
    "title": "Pocket camera: ALBUM order key narrow - its words slide",
    "rule": "R18",
    "severity": "low",
-   "status": "open (minor, deferrable)",
+   "status": "fixed in code 770a (cloud): the key takes what its words need (the meter yields to 3 cells), one short word per order ('ORDER SET' - was 'ORDER SET ORDER'), its plate centred on the count's line; CameraAlbum770aRoboTest x1.0 + x1.3 (CLOUD RENDER, KONKR size). Handheld NOT TESTED (HW-30)",
    "found": "2026-11-25"
   },
   {
@@ -4424,6 +4424,14 @@
    "severity": "medium",
    "status": "fixed in the script: no coordinate taps in the R1 panel, R1 key only; the owner's own later level (1) left as set",
    "found": "2026-11-26"
+  },
+  {
+   "id": "D403",
+   "title": "volt_pixel.ttf declares ascent 1000 / descent 0 (per 1000) while its glyphs reach -374: every pixel-font line is laid out with no room under the baseline, so descenders (g, p, y, commas) run into the next line, and a taller lineHeight only adds room above the baseline. Seen in the cloud render: Pocket classic MEDALS title over 'GOT <date>', Pocket camera ALBUM number / title / award lines touching (KONKR x1.0 + x1.3)",
+   "rule": "R26",
+   "severity": "medium",
+   "status": "worked around in code 770a where seen (Pocket classic award row: the descender's room under the title; camera album: a gap between stacked lines; PocketMedals770aRoboTest / CameraAlbum770aRoboTest). Root fix (the font's descent = 374 in hhea / OS/2) reflows every pixel layout - needs the owner's side-by-side approval first; other pixel layouts (Pocket ribbon / quest, Terminal, Bar, intro) not audited",
+   "found": "2026-11-29 (cloud render PageSheetRoboTest + fontTools)"
   }
  ]
 }

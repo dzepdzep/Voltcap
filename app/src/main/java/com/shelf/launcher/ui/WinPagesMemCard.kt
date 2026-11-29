@@ -175,7 +175,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 modifier = Modifier.weight(1f))
             // (the order word gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) MC_INK else MC_INK.copy(alpha = 0.82f), fontSize = 12.sp,
+                Text("Order: " + t.order.afterOrder, color = if (on) MC_INK else MC_INK.copy(alpha = 0.82f), fontSize = 12.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, style = MC_TYPE,
                     modifier = Modifier.mcGlow(on).padding(horizontal = 10.dp, vertical = 3.dp))
             }

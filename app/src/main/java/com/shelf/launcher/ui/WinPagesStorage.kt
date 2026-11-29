@@ -93,7 +93,7 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
             StorageRowFrame(on, red) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} / ${t.total} EARNED", color = RecMuted, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
-                    Text("ORDER: " + t.order.label.uppercase(), color = if (on) red else RecInk, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+                    Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) red else RecInk, fontSize = 12.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
                 }
             }
         }

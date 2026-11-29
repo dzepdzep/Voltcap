@@ -1,3 +1,35 @@
+# Update 770a (29 Nov 2026, cloud session) - cloud-first workflow after v0.7.0; dev line merged; premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set"
+- Workflow (owner 29 Nov): cloud-first, the PC only for real-handheld ADB and release signing. docs/claude/LOCAL_ADB_HANDOFF.md
+  (commands, branches, the "QA app for handhelds" artifact as the only device build, cloud environment settings) and
+  tools/cloud/hw_handoff.py (+ test_hw_handoff.py 5/5): one packet per hardware request for Claude Code running locally on the
+  PC - exact commit, CI artifact + SHA-256, USB serials, Level 1 rules, the HW sections, where evidence goes. Refuses an
+  unpushed / dirty commit. CLOUD_DEVELOPMENT.md points at it.
+- Cloud toolchain verified 29 Nov (4 cores / 15 GB, JDK 21 running Gradle 9.5, Java 17 bytecode as CI): setup_android.sh
+  (platform 36, build-tools 36, NDK 28.2, CMake 3.22.1), :app:compileDebugUnitTestKotlin 6m45s cold, targeted Robolectric
+  tests, static checks, PageSheetRoboTest renders (VOLTCAP_SHEET) in ~1 min.
+- Merged `claude/qa-0672-repair` 762a-769a into this branch (it was cut before v0.7.0; not on main). Conflicts: SUMMARY /
+  defects.json kept both sides, AUTORUN_LOCK holder none here.
+- Polish, found in the cloud render of the game windows at KONKR size (CLOUD RENDER evidence, handheld NOT TESTED - HW-30):
+  - Pocket camera ALBUM (D400 fixed in code): the order key read "ORDER SET ORDER" / "ORDER LATEST EARNED FIRST" and slid in
+    half the row ("ORDER S") - one camera word per order (cameraOrderWord), the key as wide as its words, the meter yields
+    (3 cells min), the key's plate centred on the count's line; entry lines (number / title / award) no longer touch; a closed
+    entry says the day ("GOT 2026-11-01"), the time joins when opened. A third entry now fits at x1.0.
+  - Pocket classic MEDALS: the title's descenders ran into "GOT <date>" - room for the pixel font's descender under the title.
+  - D403 (new, root cause): volt_pixel.ttf declares descent 0 while its glyphs reach -374/1000. Worked around where seen; the
+    font fix (descent 374) would reflow every pixel layout - PROPOSAL for the owner, with a side-by-side first.
+  - "Order: Set order" on ~40 layouts' Achievements pages: TrophyOrder.afterOrder ("Set"; the other orders unchanged) after
+    any Order / Sort prefix (43 call sites); the settings list keeps "Set order". OrderWords770aTest scans the sources.
+  - D336 was stale (fixed by 676r / D340) - status corrected.
+- Tests: CameraAlbum770aRoboTest 2/2, CameraAlbumWords770aTest 3/3, PocketMedals770aRoboTest 2/2, OrderWords770aTest 2/2 (each
+  fails on the old code: "ORDER SET ORDER", the slide, 0 px gaps); regression NativePagesCamera737aTest 4, NativePagesPocket745aTest
+  6, PreviewFixes682bbTest 10, ListHeadTurn682arTest 8, AchFirstRowRoboTest CAMERA + POCKET* 24, WindowWordsSurvey682Test CAMERA /
+  POCKET* / NIGHT 36 (+14 skipped by design) - 117 run, 0 failed. Static checks PASS (summary unchanged), QA selftests PASS.
+  Full suite: CI on push.
+- Files: data/Features.kt; ui/WinPagesCamera.kt, PocketShared.kt, WinPagesPocket.kt, GameWindow.kt and the 39 WinPages*.kt with an
+  order key; test ui/CameraAlbum770aTest.kt; tools/cloud/hw_handoff.py, test_hw_handoff.py; docs/claude/LOCAL_ADB_HANDOFF.md,
+  CLOUD_DEVELOPMENT.md, HARDWARE_QA_QUEUE.md (HW-30); tools/qa/defects.json (D336, D400, D403). Cloud edits go straight into
+  app/ (no src_copy step). Not merged, not released; main / v0.7.0 untouched.
+
 # Update 682be (26 Nov 2026) - v0.7.0 release candidate: Heat guard status on top, QA x1.3 reaches Settings and the R1 panel, version 0.7.0 (81)
 - Owner GO (26 Nov 06:37): release v0.7.0 from `claude/v070-rc` once the release checks pass.
 - Heat guard sheet: the "Now: ..." status (active restriction, vendor throttling) is the first line under the title - seen

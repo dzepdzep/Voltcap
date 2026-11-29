@@ -3071,7 +3071,7 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
             androidx.compose.material3.Text(
                 // (529p, ×1.3 KONKR Coverflow details: one line cut it to "Order: Set" beside the hint - it wraps whole now.)
                 // (529r: on the count's line - compact - its swap icon says "order"; the order's own name is whole.)
-                (if (compact) (if (look.caps) order.label.uppercase() else order.label) else if (look.caps) "ORDER: " + order.label.uppercase() else "Order: " + order.label),
+                (if (compact) (if (look.caps) order.label.uppercase() else order.label) else if (look.caps) "ORDER: " + order.afterOrder.uppercase() else "Order: " + order.afterOrder),
                 color = rowInk, fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold, maxLines = 2, lineHeight = 16.sp, modifier = Modifier.weight(1f), fontFamily = if (look.mono) FontFamily.Monospace else null
             )

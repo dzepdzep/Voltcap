@@ -440,7 +440,7 @@ private fun PocketAwards(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier
                 val shape: Shape = when (k.face) { PocketFace.QUEST -> CutCornerShape(5.dp); else -> RectangleShape }
                 Box(Modifier.background(if (on) k.accent else if (k.face == PocketFace.QUEST) k.well else Color.Transparent, shape)
                     .border(if (k.face == PocketFace.CLASSIC) 2.dp else 1.dp, if (on) k.accent else k.rule, shape).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                    val word = if (k.face == PocketFace.CLASSIC) "ORDER: " + t.order.label.uppercase() else "Order: " + t.order.label
+                    val word = if (k.face == PocketFace.CLASSIC) "ORDER: " + t.order.afterOrder.uppercase() else "Order: " + t.order.afterOrder
                     WinFullText(word + if (k.face == PocketFace.RIBBON) "  ›" else "", color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1,
                         lineHeight = 15.sp, fontFamily = if (k.face == PocketFace.QUEST) null else k.font)
                 }
@@ -515,6 +515,9 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
             Column(Modifier.weight(1f)) {
                 WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = if (pixel != null) 13.sp else 14.sp, fontWeight = if (pixel != null) null else FontWeight.Bold,
                     lineHeight = 18.sp, fontFamily = pixel)
+                // (770a, cloud render KONKR x1.0 / x1.3: the pixel title's descenders ran into "GOT <date>" under it - the font
+                // has no descent; its room is given here.)
+                if (pixel != null) Spacer(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { (13.sp * PIXEL_DESCENT_EM).toDp() }))
                 Text(pocketAwardLine(k.face, earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = pixel,
                     fontWeight = if (k.face == PocketFace.QUEST) FontWeight.Bold else null, letterSpacing = if (k.face == PocketFace.QUEST) 1.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
             }

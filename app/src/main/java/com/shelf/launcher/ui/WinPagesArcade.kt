@@ -160,7 +160,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
         }
         NativeItem(onClick = t.nextOrder, Modifier.fillMaxWidth().padding(top = 2.dp), focus = focus, live = live) { on ->
             androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
-                WholeWordsText((if (on) "▶ " else "  ") + "SORT: " + t.order.label.uppercase(), color = if (on) ArcPgYellow else ArcPgCyan, fontSize = small,
+                WholeWordsText((if (on) "▶ " else "  ") + "SORT: " + t.order.afterOrder.uppercase(), color = if (on) ArcPgYellow else ArcPgCyan, fontSize = small,
                     fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE,
                     modifier = Modifier.fillMaxWidth().background(if (on) ArcPgPink.copy(alpha = 0.16f) else Color.Transparent))
             }
