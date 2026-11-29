@@ -3966,7 +3966,8 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             // (Update 141: "first one wide" is a fixed capsule that never rolls out — nothing to choose there.)
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) CapsuleRevealChoice()
-            if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) MissingArtChoice()
+            // (777: every layout's wide slots follow it, not only this row's wide card.)
+            MissingArtChoice()
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY) {
                 MutedNote(
                     if (leftEnd) "The first game of the row (the one you played last, with the usual sort) is a fixed wide " +
@@ -6279,10 +6280,11 @@ internal fun MissingArtChoice() {
     RowChoice("Missing wide artwork", com.shelf.launcher.data.Features.MissingArt.values(), f.missingArt.state.value, { it.label }) { f.missingArt.value = it }
     MutedNote(
         when (f.missingArt.state.value) {
-            com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "A game without wide art shows its whole cover over a soft copy of itself (never stretched, nothing cut off); " +
-                "an app without art its own icon, sharp, on a background in its own colours. Pick a wide picture for one game in its Artwork " +
-                "& details, or an app's icon with \"Use the app's icon as art\"."
-            com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills the wide card, cropped to it (its top and bottom are cut off) - the look before."
+            com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED -> "Each layout shows games and apps without wide art the way it always has."
+            com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "Wide cards on every layout: a game with only a cover shows the whole cover over a soft copy of itself " +
+                "(never stretched, nothing cut off); an app without art gets a card made from its own icon and colours; a game with no " +
+                "picture at all, a calm card in its colour with its console's logo. Pick a wide picture for one game in its Artwork & details."
+            com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills a wide card, cropped to it (its top and bottom are cut off)."
         }
     )
 }

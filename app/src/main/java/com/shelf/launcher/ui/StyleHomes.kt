@@ -1059,9 +1059,15 @@ internal fun StyleArt(
         Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
+                // (777, Missing wide artwork › Automatic: a wide slot with only the portrait cover shows it whole over its soft copy.)
+                url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, if (wide) 2f else 1f) ->
+                    SmartArt(cover, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover!!, trim = true))
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
-                else -> StyleNamePlate(titles.display(g.name), lane = lane)
+                else -> {
+                    if (wide && ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                    StyleNamePlate(titles.display(g.name), lane = lane)
+                }
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1110,9 +1116,15 @@ internal fun StyleArt(
                 RealMediaPicture(typed!!, mediaRound(g.platform), Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = g.platform, gameKey = k)
             }
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the card.)
+            // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
+            url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
+                SmartArt(cover, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover!!, trim = true))
             url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
-            else -> StyleNamePlate(titles.display(g.name), lane = lane)
+            else -> {
+                if (styleAspect(c.type) > 1f && ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                StyleNamePlate(titles.display(g.name), lane = lane)
+            }
         }
         // Update 115: the console's badge (update 141: on every look, cartridges, discs and cases too).
         androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {

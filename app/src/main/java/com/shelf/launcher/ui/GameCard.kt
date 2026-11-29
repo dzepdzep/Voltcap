@@ -457,6 +457,9 @@ fun GameCard(
                 contentDescription = game.name,
                 onSuccess = { baseLoaded = true },
                 contentScale = if (portraitInWide) ContentScale.Fit else ContentScale.Crop,
+                // (777, Automatic: the whole cover on the wide card's right side - centred, its own printed title ran into the
+                // card's name line at the top left. As designed: centred, as before.)
+                alignment = if (portraitInWide && banner && ArtFallback.automatic()) androidx.compose.ui.BiasAlignment(0.8f, 0f) else Alignment.Center,
                 colorFilter = if (greyOut) GreyFilter else null,
                 modifier = Modifier.matchParentSize().pixelArtwork()
                     // Update 202: Art position for the covers (moved and sized in the card, which cuts it off), not the wide capsule.
@@ -552,6 +555,11 @@ fun GameCard(
         // (or its TV banner on the wide card) rather than an empty gradient.
         if (artUrl == null && game.sourceType == SourceType.APP && pick == null && box3d == null) {
             AppIconArt(game.packageName, wide = banner, modifier = Modifier.matchParentSize())
+        }
+        // (777, tier D - no picture at all, Missing wide artwork › Automatic: the wide card's plate in the game's hue with its
+        // console's logo faint on the right; the banner prints the name on the left as before.)
+        if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
+            MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
         }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
         if (!focused && !freeMedia && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {

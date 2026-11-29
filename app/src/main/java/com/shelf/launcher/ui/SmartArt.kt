@@ -86,8 +86,21 @@ internal object ArtFallback {
                     art: Float?, room: Float): Boolean {
         if (!coverOnly || style == com.shelf.launcher.data.Features.MissingArt.CROP) return false
         if (capsuleLook) return true
+        // (777: As designed - the Cover look crops, as before 776.)
+        if (style == com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED) return false
         return banner && !SmartFill.fills(art ?: (2f / 3f), room)
     }
+
+    /** 777: Missing wide artwork is Automatic (reads state). Every new 776/777 look is drawn only then. */
+    fun automatic(): Boolean = com.shelf.launcher.data.Features.missingArt.state.value == com.shelf.launcher.data.Features.MissingArt.AUTOMATIC
+
+    /**
+     * 777 (owner: "expand the fallback to other relevant wide artwork slots"): a landscape slot ([room] w / h > 1.05) of any
+     * layout drawing [url] that is the game's portrait cover ([cover]) - shown whole over its soft copy (SmartArt) instead of
+     * cropped, with Automatic. Real scans, wide / hero art, screenshots and every other picture: as the layout draws them. Pure.
+     */
+    fun coverInWide(automatic: Boolean, url: Any?, cover: Any?, room: Float): Boolean =
+        automatic && url != null && url == cover && room > 1.05f
 
     /** The pixel size an app icon is loaded at for a side of [px] px: the cache's 192, else 288 / 384 (never more). Pure. */
     fun iconPx(px: Float): Int = when {

@@ -1,4 +1,4 @@
-# Smart Artwork Fallback (776, branch claude/smart-art-fallback) - first slice, CLOUD RENDER only
+# Smart Artwork Fallback (776 + 777, branch claude/smart-art-fallback) - CLOUD RENDER only
 
 Owner request (29 Nov): tiers A-D for games / apps without landscape capsule art; never stretch an icon or a cover, never another
 game's picture; cached, nothing expensive while navigating; reuse existing overrides; a global "Missing Artwork Style" with
@@ -45,3 +45,28 @@ Automatic as default; per-game choice; respect each layout's artwork shape; leav
 - A per-game "missing artwork" choice in Artwork & details if the picker's wide / hero choice proves not enough.
 - Platform-aware tier D plates (console colour / logo) - must not make layouts identical.
 - Hardware check (HW-34): sharpness and the cover-whole wide card on the KONKR / Thor.
+
+## 777 (owner decisions after 776)
+- **Default is "As designed"** (Settings › Home › Game look › Missing wide artwork: As designed / Automatic / Crop to fill; new key
+  `missing_art_777`). As designed draws every card exactly as before 776 - the Cover look still crops, app cards keep the Batch 523
+  look and the 192 px icon; the only change for everyone is the fix for the rings drawing past a card's edge. Every new look is
+  behind Automatic. No fresh-install marker exists in the app, so new installs get As designed too (owner question: Automatic for
+  new installs would need a first-run marker).
+- **Icon-only wide cards (Automatic, StyledAppCapsule):** the ground is the icon's own colours as a soft 3 x 2 field (coloured pixels
+  only - its white / grey glyph and transparent corners left out; calm range: saturation 0.18-0.6, brightness 0.2-0.4); the left
+  side shaded for the name; the icon whole on the right third (~58 % of the height, at most 30 % of the width and 176 dp, loaded
+  at the size drawn) on a soft light in its colour with a contact shadow. Optional title on the calm side where a slot doesn't
+  print one (FullText: wraps, never "…"). Cached per app (AppAmbient: one tiny bitmap + one colour), nothing per frame.
+- **Cover-only console games (Automatic):** the Voltcap row's wide card keeps the whole cover on its right side (centred, the cover's
+  own printed title ran into the card's name line); Channel / Live tiles / every style home's wide slot, Grid's wide tiles and the
+  second screen's hero / background / showcase show the cover whole over its soft copy (SmartArt - crops instead where little is
+  lost). Real scans, wide / hero art and screenshots are drawn as each layout draws them.
+- **Completely missing artwork (Automatic, MissingArtPlate):** a calm plate in the game's hue; on the Voltcap row's wide card its
+  console's logo faint on the right (off where a layout centres the name over the plate).
+- **Layouts keep their presentation:** Arcade's cabinet screen, TV room's set, cases / discs / cartridges, spines - unchanged.
+- **Per-game overrides:** the artwork picker's wide / hero choice wins (tier A; checked: a game with its own wide art draws
+  pixel-identically under As designed and Automatic) and an app's "Use the app's icon as art".
+- Gallery: `docs/qa-evidence/cloud-777-smartart/SMART_ART_777_GALLERY.png` (Android game, ordinary app, cover-only, no art,
+  own wide art; big app card; Channel; Live tiles - before = As designed, after = Automatic).
+- Still to do: TV room / Arcade only take the styled app card (their cover handling is their design); a per-game "missing art
+  style" if the picker proves not enough; HW-34.

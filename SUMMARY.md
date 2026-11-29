@@ -1,3 +1,16 @@
+# Update 777 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork: As designed default; attractive icon-only wide cards; every wide slot
+- Owner: "Automatic currently changes existing users' screens" - Missing wide artwork is now As designed (default, exactly as before
+  776) / Automatic / Crop to fill; new pref key missing_art_777. Every 776 / 777 look is behind Automatic.
+- Automatic: icon-only apps / Android games get a wide card made from the icon (its colours as a soft field, calm reading side,
+  icon whole on the right with light and shadow, sharp at its size, optional title); cover-only games show the whole cover on wide
+  slots of every layout (Voltcap row right-aligned clear of the name; style homes, Channel, Live tiles, Grid wide tiles, second
+  screen via SmartArt); no-art games a calm plate in their hue with the console logo faint. Cached per app (AppAmbient).
+- Tests: ArtFallback776Test 6 (As designed default + pure rules + ambient sampling), SmartArt776RoboTest 1, SharpAppIcon776RoboTest 2,
+  SmartArtGallery777RoboTest 1 (tier A pixel-identical under both settings; the icon-only card changes); regressions - see the
+  commit. Gallery docs/qa-evidence/cloud-777-smartart. Not tested on hardware (HW-34); not owner-approved.
+- Files: data/Features.kt, ui/SmartArt.kt, ui/AppIcons.kt, ui/GameCard.kt, ui/StyleHomes.kt, ui/GridHome.kt, ui/SecondScreenHome.kt,
+  ui/SettingsDialog.kt; tests SmartArt776Test.kt, SmartArtGallery777RoboTest.kt.
+
 # Update 776 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork Fallback, first slice
 - Owner request: tiers A-D for games / apps without landscape art. Inspected the existing pieces first (SmartFill, update 373, Batch
   523 Smart App Artwork, the artwork picker / app-icon override) - design note docs/claude/SMART_ART_776.md.

@@ -57,7 +57,38 @@ class ArtFallback776Test {
         assertTrue(ArtFallback.wholeInWide(auto, banner = false, capsuleLook = true, coverOnly = true, art = null, room = 2.1f)) // update 373, unchanged
         assertFalse(ArtFallback.wholeInWide(crop, banner = true, capsuleLook = false, coverOnly = true, art = null, room = 2.1f))
         assertFalse(ArtFallback.wholeInWide(crop, banner = true, capsuleLook = true, coverOnly = true, art = null, room = 2.1f))
-        assertEquals(Features.MissingArt.AUTOMATIC, Features.missingArt.default)
+    }
+
+    /** 777 (owner: "Do not silently change existing artwork presentation"): As designed is the default and draws exactly as before 776. */
+    @Test fun asDesignedIsTheDefaultAndChangesNothing() {
+        val asIs = Features.MissingArt.AS_DESIGNED
+        assertEquals(asIs, Features.missingArt.default)
+        // the Cover look's wide card crops as before; the Capsule look keeps update 373's whole cover
+        assertFalse(ArtFallback.wholeInWide(asIs, banner = true, capsuleLook = false, coverOnly = true, art = null, room = 2.1f))
+        assertTrue(ArtFallback.wholeInWide(asIs, banner = false, capsuleLook = true, coverOnly = true, art = null, room = 2.1f))
+        // other layouts' wide slots: only with Automatic
+        assertFalse(ArtFallback.coverInWide(false, "c", "c", 2f))
+        assertTrue(ArtFallback.coverInWide(true, "c", "c", 2f))
+        assertFalse(ArtFallback.coverInWide(true, "w", "c", 2f))      // its own wide art: as it is
+        assertFalse(ArtFallback.coverInWide(true, "c", "c", 0.7f))    // a portrait slot: as it is
+    }
+
+    /** 777: the ambient field takes the icon's colours, never its white glyph or transparent corners (the grey smudge). */
+    @Test fun ambientIgnoresGlyphAndCorners() {
+        val w = 8; val h = 8
+        val red = 0xFFD02020.toInt(); val white = 0xFFFFFFFF.toInt()
+        val px = IntArray(w * h) { i -> val x = i % w; val y = i / w
+            when { x == 0 && y == 0 -> 0x00000000; x in 3..4 -> white; else -> red } }
+        val cells = ambientCells(px, w, h, 3, 2)
+        assertTrue(cells.all { it == red })                              // every cell the icon's red, no white mixed in
+        val grey = IntArray(w * h) { 0xFF808080.toInt() }
+        assertEquals(0xFF808080.toInt(), ambientCells(grey, w, h, 1, 1)[0]) // a colourless icon: its plain average
+    }
+
+    @Test fun styledCapsuleKeepsTheIconAMark() {
+        assertEquals(176f, styledIconSide(900f, 400f), 0.01f)          // never blown up past 176 dp
+        assertEquals(58f, styledIconSide(400f, 100f), 0.01f)           // ~58 % of the card's height
+        assertEquals(36f, styledIconSide(120f, 200f), 0.01f)           // at most 30 % of its width
     }
 
     @Test fun iconsLoadAtTheSizeTheyAreDrawn() {
@@ -81,7 +112,7 @@ internal class SmartArt776RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
-    @org.junit.After fun reset() { Features.missingArt.value = Features.MissingArt.AUTOMATIC }
+    @org.junit.After fun reset() { Features.missingArt.value = Features.MissingArt.AS_DESIGNED }
     private var host: android.view.View? = null
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
@@ -124,7 +155,7 @@ internal class SmartArt776RoboTest {
         val cover = coverFile()
         val games = listOf("Cover Only", "Second", "Third").mapIndexed { i, n -> Game(n, "PS1", 1, SourceType.ROM, romPath = "/r/$i.chd") }
         val art = mapOf(games[0].stableKey to GameArt(gridUrl = cover, heroUrl = null))
-        var style by mutableStateOf(Features.MissingArt.CROP)
+        var style by mutableStateOf(Features.MissingArt.AS_DESIGNED)
         compose.mainClock.autoAdvance = false
         compose.setContent {
             host = androidx.compose.ui.platform.LocalView.current.rootView
@@ -145,7 +176,7 @@ internal class SmartArt776RoboTest {
         repeat(40) { if (count(shot()) { r, g, b -> r in 110..135 && g in 115..140 && b in 125..150 } < 200) { Thread.sleep(100); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); frames(6) } }
         val red = { r: Int, g: Int, b: Int -> r > 180 && g < 70 && b < 70 }
         val blue = { r: Int, g: Int, b: Int -> b > 60 && b > r * 2 && b > g * 2 } // (under the card's bottom shade it is darker)
-        val before = shot(); save(before, "cover_only_CROP_before")
+        val before = shot(); save(before, "cover_only_AS_DESIGNED_before")
         style = Features.MissingArt.AUTOMATIC
         frames(60); repeat(10) { Thread.sleep(100); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100)); frames(6) }
         val after = shot(); save(after, "cover_only_AUTOMATIC_after")
@@ -183,7 +214,19 @@ internal class SharpAppIcon776RoboTest {
         return android.graphics.drawable.BitmapDrawable(androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>().resources, b)
     }
 
+    @org.junit.After fun reset() { Features.missingArt.value = Features.MissingArt.AS_DESIGNED }
+
+    /** 777: the ambient field stays calm under white text - never brighter than 0.4, never neon (android.graphics.Color: Robolectric). */
+    @Test fun ambientCellsStayCalm() {
+        for (c in listOf(0xFFFFFF00.toInt(), 0xFF00FF00.toInt(), 0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFF2E7DD1.toInt())) {
+            val hsv = FloatArray(3)
+            android.graphics.Color.colorToHSV(ambientCell(c), hsv)
+            assertTrue("cell of ${Integer.toHexString(c)}: $hsv", hsv[2] in 0.199f..0.401f && hsv[1] <= 0.601f)
+        }
+    }
+
     @Test fun wideAppCardLoadsItsIconSharp() {
+        Features.missingArt.value = Features.MissingArt.AUTOMATIC
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
         val pm = shadowOf(ctx.packageManager)
         pm.installPackage(android.content.pm.PackageInfo().apply {
@@ -198,7 +241,7 @@ internal class SharpAppIcon776RoboTest {
             host = androidx.compose.ui.platform.LocalView.current.rootView
             com.shelf.launcher.ui.theme.ShelfLauncherTheme {
                 androidx.compose.foundation.layout.Box(Modifier.fillMaxSize().background(Color(0xFF15171C))) {
-                    AppIconArt(pkg, wide = true, modifier = Modifier.size(560.dp, 300.dp))
+                    AppIconArt(pkg, wide = true, modifier = Modifier.size(560.dp, 300.dp), title = "Sharp App")
                 }
             }
         }

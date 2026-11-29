@@ -10,6 +10,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.foundation.layout.offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -331,9 +334,17 @@ internal fun PlainAppIcon(packageName: String?, modifier: Modifier = Modifier) {
 internal fun AppIconArt(
     packageName: String?,
     wide: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** 777: the name, drawn on the styled capsule's calm side - only where the layout doesn't print it already. */
+    title: String? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AppIconArt")
+    // (777, owner: "genuinely attractive icon-only wide cards" - Missing wide artwork › Automatic. As designed: below, unchanged.)
+    if (wide && ArtFallback.automatic()) StyledAppCapsule(packageName, modifier, title) else AppIconArtAsDesigned(packageName, wide, modifier)
+}
+
+@Composable
+private fun AppIconArtAsDesigned(packageName: String?, wide: Boolean, modifier: Modifier) {
     // (Update 371: always the app's own art: the home layouts and second screen cards never take the dock's icon style.)
     val icon = rememberOwnAppIcon(packageName)
     val banner = if (wide) rememberAppBanner(packageName) else null
@@ -376,8 +387,8 @@ internal fun AppIconArt(
                     Modifier.align(center).offset(x = if (wide) -(endPad - side * 0.45f) else 0.dp).size(side * 1.9f)
                         .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)))
                 )
-                // (776: sharp at the size it is drawn - ArtFallback.iconPx.)
-                val sharp = rememberSharpAppIcon(packageName, icon, with(androidx.compose.ui.platform.LocalDensity.current) { side.toPx() })
+                // (776 / 777: sharp at the size it is drawn - ArtFallback.iconPx - with Missing wide artwork › Automatic only.)
+                val sharp = if (ArtFallback.automatic()) rememberSharpAppIcon(packageName, icon, with(androidx.compose.ui.platform.LocalDensity.current) { side.toPx() }) else icon
                 Image(
                     sharp ?: icon, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                     modifier = Modifier
@@ -494,4 +505,164 @@ internal object AppArtTones {
         cache.put(key, t)
         return t
     }
+}
+
+
+/**
+ * 777 (owner 29 Nov, Smart Artwork Fallback tier C: "Android games and apps without proper wide artwork still look unattractive
+ * beside games with official capsules"): an app's wide card built from its own icon -
+ *  - the ground: the icon's own colours as a soft field (the icon read down to a 4 x 3 grid, each cell kept in a calm, readable
+ *    range - AppAmbient - and scaled up smoothly: one tiny picture per app, made once and kept);
+ *  - the reading side (left) shaded so a name printed there - the layout's own, or [title] - reads on any icon;
+ *  - the icon itself whole, at its own proportions, on the right, never blown up (at most ~58 % of the card's height, loaded at
+ *    the size it is drawn - rememberSharpAppIcon), on a soft light in its colour with a contact shadow under it.
+ * Its own wide art (picked in Artwork & details) or TV banner wins over all of it (tier A). No icon: [MissingArtPlate].
+ */
+@Composable
+internal fun StyledAppCapsule(packageName: String?, modifier: Modifier, title: String? = null) {
+    val small = rememberOwnAppIcon(packageName)
+    val banner = rememberAppBanner(packageName)
+    Box(modifier.clipToBounds()) {
+        if (banner != null) {
+            Image(banner, null, contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize())
+        } else if (small != null) {
+            val amb = AppAmbient.of(packageName, small)
+            Image(amb.field, null, contentScale = ContentScale.FillBounds, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+                modifier = Modifier.fillMaxSize())
+            // The reading side: darker on the left, the icon's side left in its colour.
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+                0f to Color.Black.copy(alpha = 0.58f), 0.5f to Color.Black.copy(alpha = 0.22f), 1f to Color.Black.copy(alpha = 0.08f))))
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val side = styledIconSide(maxWidth.value, maxHeight.value).dp
+                val cx = maxWidth * STYLED_ICON_X
+                val cy = maxHeight / 2
+                val glow = Color(amb.glow)
+                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+                    val c = androidx.compose.ui.geometry.Offset(cx.toPx(), cy.toPx())
+                    val r = side.toPx()
+                    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f), Color.Transparent), c, r * 1.15f), r * 1.15f, c)
+                    // contact shadow: a soft ellipse just under the icon
+                    val sh = androidx.compose.ui.geometry.Size(r * 0.95f, r * 0.2f)
+                    val at = androidx.compose.ui.geometry.Offset(c.x - sh.width / 2f, c.y + r * 0.44f)
+                    drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
+                        androidx.compose.ui.geometry.Offset(c.x, at.y + sh.height / 2f), sh.width / 2f), at, sh)
+                }
+                val sharp = rememberSharpAppIcon(packageName, small, with(androidx.compose.ui.platform.LocalDensity.current) { side.toPx() })
+                Image(
+                    sharp ?: small, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+                    modifier = Modifier.offset(x = cx - side / 2, y = cy - side / 2).size(side).clip(RoundedCornerShape(side * 0.22f))
+                )
+                if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart)
+                    .padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f).fillMaxWidth(STYLED_ICON_X - side.value / maxWidth.value / 2f - 0.08f), maxHeight)
+            }
+        } else MissingArtPlate(null, packageName?.hashCode()?.let { ((it % 360) + 360) % 360 } ?: 210, modifier = Modifier.fillMaxSize(), title = title)
+    }
+}
+
+/** 777: where the styled capsule's icon stands across the card (its centre, share of the width). */
+internal const val STYLED_ICON_X = 0.74f
+
+/** 777: the styled capsule's icon side (dp) on a [w] x [h] dp card: ~58 % of its height, at most 30 % of its width and 176 dp,
+ *  never under 32 dp - the icon is a mark, not artwork; never blown up. Pure. */
+internal fun styledIconSide(w: Float, h: Float): Float = minOf(h * 0.58f, w * 0.30f, 176f).coerceAtLeast(minOf(32f, h * 0.9f))
+
+/** 777: a name on a styled / plain card's calm side - bold, white, shadowed, whole (FullText: wraps, steps down, never "…"). */
+@Composable
+internal fun StyledTitle(title: String, modifier: Modifier, cardH: androidx.compose.ui.unit.Dp) {
+    val size = with(androidx.compose.ui.platform.LocalDensity.current) { (cardH * 0.13f).coerceIn(14.dp, 30.dp).toSp() }
+    FullText(title, Color.White, size, modifier, maxLines = 2, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+        lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false, wholeWords = true,
+        style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f),
+            androidx.compose.ui.geometry.Offset(0f, 2f), 6f)))
+}
+
+/**
+ * 777 (tier D: "completely missing artwork", Automatic): a calm plate in the game's own hue - its console's logo faint on the
+ * right, the reading side left - instead of a bare gradient; the layout's name over it as before, or [title]. One draw, nothing
+ * loaded. [platform] null (an app with no icon): no logo.
+ */
+@Composable
+internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, title: String? = null,
+    /** The console's logo (off where the layout centres the name over the plate). */
+    logo: Boolean = true) {
+    BoxWithConstraints(modifier.clipToBounds().background(Brush.linearGradient(listOf(
+        Color.hsl(hue.toFloat(), 0.42f, 0.27f), Color.hsl(((hue + 24) % 360).toFloat(), 0.48f, 0.12f))))) {
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.6f to Color.Transparent)))
+        if (logo && platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) Box(
+            Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.06f).fillMaxWidth(0.34f).fillMaxHeight(0.42f)
+                .graphicsLayer { alpha = 0.22f }
+        ) { PlatformLogo(platform, com.shelf.launcher.data.ConsoleNames.display(platform), Modifier.fillMaxSize(), tint = Color.White, textColor = Color.White) }
+        if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart).padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f)
+            .fillMaxWidth(0.56f), maxHeight)
+    }
+}
+
+/**
+ * 777: each app's ambient field (its icon read down to a 4 x 3 grid of calm colours) and its glow colour - made once per app from
+ * the icon already loaded, kept for the run (a few bytes each). Browsing never makes one twice.
+ */
+internal object AppAmbient {
+    class Look(val field: ImageBitmap, val glow: Int)
+    private val cache = LruCache<String, Look>(128)
+    fun of(packageName: String?, icon: ImageBitmap): Look {
+        val key = packageName ?: "#" + System.identityHashCode(icon)
+        cache.get(key)?.let { return it }
+        val look = runCatching { make(icon.asAndroidBitmap().let { b -> if (b.isHardwareBitmap()) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else b }) }
+            .getOrElse { Look(android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFF2A2F3A.toInt()) }.asImageBitmap(), 0xFF5A6070.toInt()) }
+        cache.put(key, look)
+        return look
+    }
+    private fun make(src: android.graphics.Bitmap): Look {
+        val s = android.graphics.Bitmap.createScaledBitmap(src, 48, 48, true)
+        val px = IntArray(48 * 48); s.getPixels(px, 0, 48, 0, 0, 48, 48)
+        val cells = ambientCells(px, 48, 48, AMB_COLS, AMB_ROWS)
+        val field = android.graphics.Bitmap.createBitmap(cells.map { ambientCell(it) }.toIntArray(), AMB_COLS, AMB_ROWS, android.graphics.Bitmap.Config.ARGB_8888)
+        return Look(field.asImageBitmap(), ambientGlow(ambientCells(px, 48, 48, 1, 1)[0]))
+    }
+}
+
+/** 777: the ambient field's grid (3 x 2 cells, scaled up smoothly: soft gradients, no blotches). */
+internal const val AMB_COLS = 3
+internal const val AMB_ROWS = 2
+
+/**
+ * 777: an icon's colour per cell of a [cols] x [rows] grid, from its COLOURED pixels only - transparent corners and the white /
+ * black / grey of its glyph left out (they made a grey smudge in the field); a cell with none takes the icon's colour overall;
+ * an icon with no colour at all (a grey glyph) its plain average. [px] [w] x [h] ARGB. Pure (no Android).
+ */
+internal fun ambientCells(px: IntArray, w: Int, h: Int, cols: Int, rows: Int): IntArray {
+    fun coloured(c: Int): Boolean {
+        if ((c ushr 24) < 128) return false
+        val r = (c shr 16) and 255; val g = (c shr 8) and 255; val b = c and 255
+        val mx = maxOf(r, g, b); val mn = minOf(r, g, b)
+        return mx > 40 && (mx - mn) * 100 >= mx * 18 // saturation >= 0.18, not near-black
+    }
+    fun avg(pred: (Int, Int, Int) -> Boolean): Int? {
+        var r = 0L; var g = 0L; var b = 0L; var n = 0
+        for (y in 0 until h) for (x in 0 until w) { val c = px[y * w + x]; if (pred(x, y, c)) { r += (c shr 16) and 255; g += (c shr 8) and 255; b += c and 255; n++ } }
+        return if (n == 0) null else (0xFF shl 24) or ((r / n).toInt() shl 16) or ((g / n).toInt() shl 8) or (b / n).toInt()
+    }
+    val all = avg { _, _, c -> coloured(c) } ?: avg { _, _, c -> (c ushr 24) >= 128 } ?: 0xFF2A2F3A.toInt()
+    return IntArray(cols * rows) { i ->
+        val cx = i % cols; val cy = i / cols
+        avg { x, y, c -> x * cols / w == cx && y * rows / h == cy && coloured(c) } ?: all
+    }
+}
+
+/** 777: one ambient cell - the icon's colour kept calm and readable under white text: saturation 0.18-0.6, brightness 0.2-0.4. Pure. */
+internal fun ambientCell(argb: Int): Int {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(argb, hsv)
+    hsv[1] = if (hsv[1] < 0.06f) hsv[1] else hsv[1].coerceIn(0.18f, 0.6f)
+    hsv[2] = hsv[2].coerceIn(0.2f, 0.4f)
+    return android.graphics.Color.HSVToColor(255, hsv)
+}
+
+/** 777: the light behind the icon - its average colour, brighter and a little richer. Pure. */
+internal fun ambientGlow(argb: Int): Int {
+    val hsv = FloatArray(3)
+    android.graphics.Color.colorToHSV(argb, hsv)
+    hsv[1] = if (hsv[1] < 0.06f) hsv[1] else hsv[1].coerceIn(0.3f, 0.7f)
+    hsv[2] = 0.85f
+    return android.graphics.Color.HSVToColor(255, hsv)
 }
