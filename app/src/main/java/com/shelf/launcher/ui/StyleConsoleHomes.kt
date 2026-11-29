@@ -336,7 +336,7 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                 if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 if (grow >= 0.5f) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                        .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                         .padding(horizontal = 8.dp, vertical = 6.dp)
                 ) {
                     // (678k, H8 / D348 - RP Classic Larger text: a long name on the focused Hub tile ended in "(No Glitc…"; FitText's last

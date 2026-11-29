@@ -30,6 +30,21 @@
   CLOUD_DEVELOPMENT.md, HARDWARE_QA_QUEUE.md (HW-30); tools/qa/defects.json (D336, D400, D403). Cloud edits go straight into
   app/ (no src_copy step). Not merged, not released; main / v0.7.0 untouched.
 
+# Update 771a (29 Nov 2026, cloud run) - P12 contrast part 3: white names over cover art readable on any art
+- CI first: Verify 310 on 89cd136 (770a) GREEN.
+- Found: four white name labels over cover art (Live tiles, Console hub's focused tile, Icon bar's small tiles, the 462
+  category tiles) used one gradient from fully clear at the label's top to 0.6-0.85 black at its bottom - the name's first
+  line sat on ~10-30 % black: on a white / pale cover ~1.2-2.5:1.
+- Fix: one shared shade, Modifier.nameScrim (ui/NameScrim.kt): it fades in ABOVE the text (the bottom-aligned label grows
+  upward by 6-12 dp, the text stays exactly where it was) and holds at least 0.6 black behind the text (white >= 5.7:1 even
+  on pure white art); each layout's own bottom darkness kept. Sizes, fonts, layout and focus untouched.
+- Test: NameScrim771aTest 4/4 (the old shade failed on white art; every text row >= 4.5:1 on white / pale / grey / black
+  art for each site's box; soft fade + bottom kept; the four sites use the shade) + LiveTileContrast770aTest 4/4. Compiled:
+  :app:compileDebugUnitTestKotlin (cloud); tests run with plain JUnit on the compiled classes because Gradle's test task hit
+  Maven Central 429 (infra) three times. Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 771a).
+- Files: app/src/main/java/com/shelf/launcher/ui/NameScrim.kt (new), StyleLiveTiles.kt, StyleConsoleHomes.kt,
+  StyleIconBar.kt, CategoryLooks462.kt; app/src/test/java/com/shelf/launcher/ui/NameScrim771aTest.kt; docs.
+
 # Update 770a (29 Nov 2026, cloud run) - P12 contrast part 2: Live tiles' shortcut tiles readable with their white type
 - CI first: Verify 310 on 38dc3d1 (769a) and 330d7ac GREEN. The 26 Nov 07:18 lock was 3 days old (that run never released
   it) - taken as stale.

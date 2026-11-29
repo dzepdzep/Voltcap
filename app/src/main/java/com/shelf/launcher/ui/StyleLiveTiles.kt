@@ -394,7 +394,7 @@ private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint
         if (Features.liveNames.state.value) {
             Box(
                 Modifier.fillMaxWidth().align(Alignment.BottomStart)
-                    .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                    .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
                 FullText(
