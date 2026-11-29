@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.graphics.drawscope.clipRect
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -136,7 +138,9 @@ internal class SolidSpec(
      * Update 469: a measured Game Boy family pak (SlabSide's references): the seam between its halves drawn on its side and,
      * when clear, the board inside seen through the side — as Inspect draws it. Null: as before.
      */
-    val gb: GbSide? = null
+    val gb: GbSide? = null,
+    /** 778 PROTOTYPE (CartProto, tests only): the pak's back steps in - see StepGeom. Null (always in the app): an even slab. */
+    val step: StepGeom? = null
 ) {
     val back: ImageBitmap? by lazy { runCatching { back?.invoke() }.getOrNull() }
 }
@@ -162,7 +166,8 @@ internal fun rememberShellSolid(pickPlatform: String): SolidSpec? {
     val packTone = rememberCustomPieceTone(pickPlatform)
     // (Update 462b: a photo-made front's sides and back in its photo's plastic — PhotoShells.sideTone.)
     val photoV = PhotoShells.version.intValue
-    return remember(pickPlatform, backStyle, packTone, photoV) {
+    val proto = CartProto.on.value // (778: tests only - never on in the app)
+    return remember(pickPlatform, backStyle, packTone, photoV, proto) {
         val (choice, console) = CartShells.split(pickPlatform)
         val sh = choice?.shell
         when {
@@ -185,15 +190,15 @@ internal fun rememberShellSolid(pickPlatform: String): SolidSpec? {
                     val pc = ShellColour("photo:$photoTone", colour.name, photoTone, colour.opacity)
                     // (Update 469: a clear pak made from a photo is still clear plastic on its sides — they were opaque.)
                     val gbs = GbSide.of(sh, colour) { null }
-                    return@remember SolidSpec(sh.aspect, sh.depth.coerceIn(0.02f, 0.4f), Color(photoTone), back = {
+                    return@remember SolidSpec(sh.aspect, CartProto.depth(sh), Color(photoTone), back = {
                         runCatching { CartShells.backFor(sh, pc, 480, console, backStyle).asImageBitmap() }.getOrNull()
-                    }, fitBackToFace = true, clear = if (gbs?.clear == true) 0.5f else null, gb = gbs)
+                    }, fitBackToFace = true, clear = if (gbs?.clear == true) 0.5f else null, gb = gbs, step = CartProto.geom(sh))
                 }
                 // (Update 210: a see-through plastic stays see-through turned — SolidSpec.clear.)
                 // (Update 306: another console's game on this shell has its own console's name on the back — backFor.)
-                SolidSpec(sh.aspect, sh.depth.coerceIn(0.02f, 0.4f), Color(colour.argb).copy(alpha = 1f), clear = if (colour.opacity < 0.85f) 0.5f else null, back = {
+                SolidSpec(sh.aspect, CartProto.depth(sh), Color(colour.argb).copy(alpha = 1f), clear = if (colour.opacity < 0.85f) 0.5f else null, back = {
                     CartShells.backFor(sh, colour, 480, console, backStyle).asImageBitmap()
-                }, gb = if (choice.pack == null) GbSide.of(sh, colour) { null } else null)
+                }, gb = if (choice.pack == null) GbSide.of(sh, colour) { null } else null, step = if (choice.pack == null) CartProto.geom(sh) else null)
             }
         }
     }
@@ -833,7 +838,8 @@ internal fun Modifier.solidPiece(
                 }
                 // (Update 469: a clear Game Boy pak too, as see-through as its sides — edge-on its copies are hairlines, so
                 // without it the side vanished and only the board's green line was left.)
-                if (cut != null && (spec.clear == null || gbs?.clear == true) && abs(c) < 0.15f) {
+                // (778 prototype: a stepped pak's side is not one strip - no wall over it; its copies make the step.)
+                if (cut != null && (spec.clear == null || gbs?.clear == true) && abs(c) < 0.15f && spec.step == null) {
                     val tone = spec.tone.copy(alpha = 1f).toArgb()
                     val cols = List(5) { i -> Color(0xFF000000.toInt() or sideRowRgb(i / 4f, tone)) }
                     drawPath(sideClip.wall, Brush.verticalGradient(cols, sideClip.wallTop, sideClip.wallBottom),
@@ -864,8 +870,19 @@ internal fun Modifier.solidPiece(
                     androidx.compose.ui.geometry.Rect(-nodeC.x * 2f, -nodeC.y * 2f, nodeC.x * 4f, nodeC.y * 4f),
                     androidx.compose.ui.graphics.Paint().apply { alpha = clear!!.coerceIn(0.2f, 0.8f) }
                 )
-                if (cut != null) clipPath(cut) { drawSideCopies(edgeLeaf, nLeaf, n, fill, c, sn, depthPx, nodeC, { z -> depthK(z) }, smear, edge, m, step, buf, seamZ, seamDraw) }
-                else drawSideCopies(edgeLeaf, nLeaf, n, fill, c, sn, depthPx, nodeC, { z -> depthK(z) }, smear, edge, m, step, buf, seamZ, seamDraw)
+                // (778 prototype, CartProto - tests only: a pak whose back steps in. The copies behind the thin part's back plane are cut
+                // to the rows that keep the full thickness; the face's place in the node as drawn.)
+                val stepBand: FloatArray? = spec.step?.let { sg ->
+                    val nw = nodeC.x * 2f; val nh = nodeC.y * 2f
+                    val (top, fh) = if (artPos != null && artSize != null) artPos.y.toFloat() to artSize.height.toFloat() else {
+                        val a = spec.aspect ?: (nw / nh)
+                        val fh0 = if (nw / nh > a) nh else nw / a
+                        (nh - fh0) / 2f to fh0
+                    }
+                    floatArrayOf(top - 1f, top + sg.fullTo * fh, depthPx / 2f - sg.thin * depthPx)
+                }
+                if (cut != null) clipPath(cut) { drawSideCopies(edgeLeaf, nLeaf, n, fill, c, sn, depthPx, nodeC, { z -> depthK(z) }, smear, edge, m, step, buf, seamZ, seamDraw, stepBand) }
+                else drawSideCopies(edgeLeaf, nLeaf, n, fill, c, sn, depthPx, nodeC, { z -> depthK(z) }, smear, edge, m, step, buf, seamZ, seamDraw, stepBand)
                 if (sheet) drawContext.canvas.restore()
                 val faceX = if (c >= 0f) depthPx / 2f * sn else -depthPx / 2f * sn
                 // (Update 209: none of a see-through piece's sides behind its face — they showed through it.)
@@ -875,6 +892,11 @@ internal fun Modifier.solidPiece(
                     translate(faceX, 0f) { drawLayer(hole) }
                 }
                 if (c >= 0f) translate(faceX, 0f) { drawLayer(litLeaf ?: lit) }
+                else if (stepBand != null) {
+                    // (778 prototype: the back on two planes - the full thickness above the step, the thin part's back below it.)
+                    clipRows(-1e5f, stepBand[1]) { translate(faceX, 0f) { drawLayer(back) } }
+                    clipRows(stepBand[1], 1e5f) { translate(stepBand[2] * sn, 0f) { drawLayer(back) } }
+                }
                 else translate(faceX, 0f) { drawLayer(back) }
             }
             if (direct) {
@@ -1084,6 +1106,10 @@ internal fun photoShellTone(b: android.graphics.Bitmap): Color? = runCatching {
 }.getOrNull()
 
 /** Update 458: the copies through a turned piece's thickness, far to near (moved out of solidPiece's drawing to be clipped as one). */
+/** 778 prototype: draws [block] cut to the rows [top]..[bottom] (node coordinates). */
+private inline fun androidx.compose.ui.graphics.drawscope.DrawScope.clipRows(top: Float, bottom: Float, block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) =
+    clipRect(left = -1e5f, top = top, right = 1e5f, bottom = bottom) { block() }
+
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSideCopies(
     edgeLeaf: androidx.compose.ui.graphics.layer.GraphicsLayer?, nLeaf: Int, n: Int, fill: Int, c: Float, sn: Float, depthPx: Float,
     nodeC: androidx.compose.ui.geometry.Offset, depthK: (Float) -> Float,
@@ -1093,8 +1119,13 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSideCopies(
      * after all of them, so its darkened copy of the whole outline lay over the nearer copies: a black side on the home
      * screen's wobble, a dark band down the back half in Inspect.
      */
-    atZ: Float = Float.NaN, onZ: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null
+    atZ: Float = Float.NaN, onZ: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null,
+    /** 778 prototype: [top, bottom, zThin] - copies behind zThin are cut to rows top..bottom (null: an even slab, as always). */
+    stepBand: FloatArray? = null
 ) {
+    fun androidx.compose.ui.graphics.drawscope.DrawScope.banded(z: Float, block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
+        if (stepBand != null && z < stepBand[2]) clipRows(stepBand[0], stepBand[1]) { block() } else block()
+    }
     var zDone = onZ == null || atZ.isNaN()
     fun passed(z: Float) = if (c >= 0f) z > atZ else z < atZ
     if (edgeLeaf != null) for (k in 0 until nLeaf) {
@@ -1102,7 +1133,7 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSideCopies(
         val z = if (c >= 0f) -depthPx / 2f + depthPx * f else depthPx / 2f - depthPx * f
         if (!zDone && passed(z)) { zDone = true; onZ!!.invoke(this) }
         val dk = depthK(z)
-        scale(dk, dk, pivot = nodeC) { translate(z * sn, 0f) { drawLayer(edgeLeaf) } }
+        scale(dk, dk, pivot = nodeC) { banded(z) { translate(z * sn, 0f) { drawLayer(edgeLeaf) } } }
     }
     if (n > 0 && fill > 1 && edgeLeaf == null) {
         smear.record(size = buf) {
@@ -1118,8 +1149,10 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawSideCopies(
         // (The nearest slice alone: nothing past it to fill.)
         val dk = depthK(z)
         scale(dk, dk, pivot = nodeC) {
-            if (fill > 1 && k < n) translate(z * sn - m, -m.toFloat()) { drawLayer(smear) }
-            else translate(z * sn, 0f) { drawLayer(edge) }
+            banded(z) {
+                if (fill > 1 && k < n) translate(z * sn - m, -m.toFloat()) { drawLayer(smear) }
+                else translate(z * sn, 0f) { drawLayer(edge) }
+            }
         }
     }
     if (!zDone) onZ!!.invoke(this)

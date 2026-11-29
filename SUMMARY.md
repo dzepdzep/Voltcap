@@ -1,3 +1,15 @@
+# Update 778 (29 Nov 2026, cloud session, branch claude/gb-geometry-proto) - Game Boy family geometry PROTOTYPE (not in the app)
+- Owner: build an isolated prototype from published references instead of waiting for a photo; GBA stepped grip, GB / GBC separately;
+  current vs proposed from identical cameras, on shelves and in motion; production geometry untouched until reviewed.
+- ui/CartProto.kt (test-only switch, never a setting): GBA 9 mm above its 22.5 mm ledge, 6 mm below; GB / GBC 7.8 mm, 6.6 mm above
+  the contacts (estimated); every number with its source and what is estimated - docs/claude/GB_GEOMETRY_PROTO_778.md (GBC clear
+  thickness CONFLICT: ConsoleMods 9 vs photos 7.8, kept 7.8). SolidPiece draws a stepped side / back only for a spec carrying a step
+  (only CartProto gives one): production pixels unchanged (GbGeometry778Test.offIsProduction).
+- Renders (CLOUD RENDER): docs/qa-evidence/cloud-778-gb-proto - cameras 0 / 35 / 80 / 145 / 180, side / rear zoom, Green core's
+  cartridge carousel at rest and mid-move. Not covered: the game window's Inspect lift (own renderer, SlabSide).
+- Tests: GbGeometry778Test 2, GbGeometry778RoboTest (review sheets, VOLTCAP_GBSHEET); regressions Solid*, Cart*, Piece*, Media306,
+  BoxSolid424, Batch489, ShelfCase3D, GbSide469, Labels459 - 70 run, 0 failed. Static PASS. Nothing approved; no hardware.
+
 # Update 775a-c + 776 audit (29 Nov 2026, cloud session) - D405 still captions; D404 screenshot strip; walk covers all 47 walked layouts; Game Boy family audit
 - 775a (owner, D405: "a polished, controlled scrolling-title treatment ... Do not constantly animate titles or shrink them until
   they're unreadable"): FullText gets `still` (opt-in). Where a no-art card's caption can't fit at the readable minimum it no longer
