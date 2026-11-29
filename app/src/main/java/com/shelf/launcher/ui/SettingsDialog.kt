@@ -3966,6 +3966,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             // (Update 141: "first one wide" is a fixed capsule that never rolls out — nothing to choose there.)
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) CapsuleRevealChoice()
+            if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) MissingArtChoice()
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY) {
                 MutedNote(
                     if (leftEnd) "The first game of the row (the one you played last, with the usual sort) is a fixed wide " +
@@ -6270,6 +6271,21 @@ private fun MediaMotionChoice() {
     MediaMotionPreview(f.discMotion.state.value, f.cartMotion.state.value, f.caseMotion.state.value)
 }
 
+
+/** 776 (owner, Smart Artwork Fallback): Missing artwork - how a wide card shows a game / app with no landscape picture. */
+@Composable
+internal fun MissingArtChoice() {
+    val f = com.shelf.launcher.data.Features
+    RowChoice("Missing wide artwork", com.shelf.launcher.data.Features.MissingArt.values(), f.missingArt.state.value, { it.label }) { f.missingArt.value = it }
+    MutedNote(
+        when (f.missingArt.state.value) {
+            com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "A game without wide art shows its whole cover over a soft copy of itself (never stretched, nothing cut off); " +
+                "an app without art its own icon, sharp, on a background in its own colours. Pick a wide picture for one game in its Artwork " +
+                "& details, or an app's icon with \"Use the app's icon as art\"."
+            com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills the wide card, cropped to it (its top and bottom are cut off) - the look before."
+        }
+    )
+}
 
 /** Cover → wide capsule (Home › Animations, Home › Layout options, Game look › Cards): how the game you're on opens wide. */
 @Composable

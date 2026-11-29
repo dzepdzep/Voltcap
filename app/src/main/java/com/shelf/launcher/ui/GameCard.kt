@@ -436,7 +436,12 @@ fun GameCard(
         } else (baseUrl ?: artUrl)?.let { url ->
             // Update 373: a wide capsule look with only a portrait cover: the whole cover, never stretched or cut, centred over a soft
             // blurred copy of itself (the corners and sides of the landscape card stay filled).
-            val portraitInWide = cardArtType == CardArtType.CAPSULE && coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null
+            // (776, owner - Smart Artwork Fallback, tier B: the Cover look's wide card did crop a portrait cover to a band (about two
+            // thirds of it cut); with Missing artwork Automatic it shows it whole over its soft copy too, as the Capsule look does.)
+            val portraitInWide = ArtFallback.wholeInWide(
+                com.shelf.launcher.data.Features.missingArt.state.value, banner, capsuleLook = cardArtType == CardArtType.CAPSULE,
+                coverOnly = coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null,
+                art = CoverAspects.rawOf(coverUrl), room = sizes.focused.width / sizes.focused.height)
             // (Batch 523, motion pass: the soft copy decoded tiny instead of a 24 dp RenderEffect blur - that blur was redrawn on
             // every frame of a scroll, per card, the KONKR's GPU cost while the row moved. Looks the same at rest.)
             if (portraitInWide) AsyncImage(

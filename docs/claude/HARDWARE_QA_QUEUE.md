@@ -308,6 +308,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - OPEN
+- Device(s): Thor (3140972f) and KONKR (BW0306N230000845) if connected. LEVEL 1, QA app only (its own fixture library).
+- Build: the CI QA APK of the branch's 776 commit (a separate packet - this branch is not in PR #24).
+- Tests (~5 min): Voltcap row, Game look Wide, Cover look: a game with only a cover - the focused card shows the whole cover over
+  its soft copy (no band crop), moving on / back has no flash; Settings › Home › Game look › Missing wide artwork Crop to fill
+  restores the old crop; an app without art on a big card (TV room hero / second screen) - the icon is crisp; restore the setting.
+
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).

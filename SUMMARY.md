@@ -1,3 +1,17 @@
+# Update 776 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork Fallback, first slice
+- Owner request: tiers A-D for games / apps without landscape art. Inspected the existing pieces first (SmartFill, update 373, Batch
+  523 Smart App Artwork, the artwork picker / app-icon override) - design note docs/claude/SMART_ART_776.md.
+- Settings › Home › Game look (Wide): "Missing wide artwork" Automatic (default) / Crop to fill (Features.missingArt).
+- Tier B: the Voltcap row's Cover look keeps a cover-only game's cover whole over its soft copy on the focused wide card (it cropped
+  ~2/3 away); Crop to fill = the old look. Tier C: app icons drawn big load at 288 / 384 px (were 192 blown up); TV banners at their
+  own size up to 640 x 360. Fix: the styled capsule's rings ran past the card's edges (clipped). One resolver: ArtFallback (SmartArt.kt).
+- Visible change for existing users (Cover look, cover-only games; sharper big app icons) - owner approval needed before merge.
+- Tests: ArtFallback776Test 4, SmartArt776RoboTest 1 (top band of the cover visible on the wide card: fails on the old crop),
+  SharpAppIcon776RoboTest 1 (hero-size card loads the 384 px icon); regressions IconCells372, WideCapsules373, ThemedIcons371,
+  Batch523*, GameCard*, Dock*, Settings*, PixelCardWords774c, NoArtCaption684 - 96 run, 0 failed. Static PASS.
+- Evidence (CLOUD RENDER): docs/qa-evidence/cloud-776-smartart. Not tested: hardware (HW-34). Not owner-approved.
+- Files: data/Features.kt, ui/SmartArt.kt, ui/GameCard.kt, ui/AppIcons.kt, ui/SettingsDialog.kt; test SmartArt776Test.kt.
+
 # Update 775a-c + 776 audit (29 Nov 2026, cloud session) - D405 still captions; D404 screenshot strip; walk covers all 47 walked layouts; Game Boy family audit
 - 775a (owner, D405: "a polished, controlled scrolling-title treatment ... Do not constantly animate titles or shrink them until
   they're unreadable"): FullText gets `still` (opt-in). Where a no-art card's caption can't fit at the readable minimum it no longer

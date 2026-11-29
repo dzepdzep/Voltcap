@@ -293,6 +293,16 @@ object Features {
     }
     val artPriority = EnumPref("art_priority", ArtPriority.SMART, ArtPriority.values())
 
+    /**
+     * 776 (owner 29 Nov, Smart Artwork Fallback): how a wide capsule shows a game or app that has no landscape picture of its own.
+     * Automatic: the tiers in ui/SmartArt.kt (ArtFallback) - its own wide / hero art; else its cover or screenshot whole over a
+     * soft copy of itself where cropping would cut too much (never stretched); else an app's styled capsule (its icon, sharp, on
+     * a ground in its own colours); else a clean plate. Crop to fill: the cover cropped to the capsule, as the Cover look did
+     * before 776. Per game: the artwork picker's wide / hero choice, or an app's "Use the app's icon as art".
+     */
+    enum class MissingArt(val label: String) { AUTOMATIC("Automatic"), CROP("Crop to fill") }
+    val missingArt = EnumPref("missing_art_776", MissingArt.AUTOMATIC, MissingArt.values())
+
     // ---- Transitions (background art between games: HeroMotion; this is their speed) ----
     enum class Speed(val label: String, val ms: Int) { FAST("Fast", 160), NORMAL("Normal", 240), CINEMATIC("Cinematic", 520) }
     val transitionSpeed = EnumPref("transition_speed", Speed.NORMAL, Speed.values())

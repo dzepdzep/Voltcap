@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
@@ -52,6 +53,9 @@ internal object AppIconCache {
     private val monos = LruCache<String, IconCandidate>(64)
     /** Update 371: baked one-colour icons by look, colour and package, so a tile re-showing keeps the same picture. */
     private val tinted = LruCache<String, ImageBitmap>(96)
+    /** 776: icons drawn big (a wide capsule / hero card: up to 160 dp, 400+ px on a handheld) at 288 / 384 px - the 192 px
+     *  copy blown up was soft. Few at a time on screen, so a small cache (12 x at most 590 KB). */
+    private val large = LruCache<String, ImageBitmap>(12)
 
     /** Bumped when a package changes, so icons already on screen reload. */
     var version by mutableIntStateOf(0)
@@ -63,11 +67,17 @@ internal object AppIconCache {
         banners.remove(pkg)
         monos.remove(pkg)
         tinted.evictAll()
+        large.snapshot().keys.filter { it.startsWith("$pkg@") }.forEach { large.remove(it) }
         synchronized(noBanner) { noBanner -= pkg }
         version++
     }
 
     fun cachedIcon(pkg: String): ImageBitmap? = icons.get(pkg)
+    fun cachedLarge(pkg: String, px: Int): ImageBitmap? = large.get("$pkg@$px")
+    /** 776: [pkg]'s icon at [px] (an adaptive / vector icon is drawn at that size - sharp; a bitmap one at most its own). */
+    fun loadLarge(context: Context, pkg: String, px: Int): ImageBitmap? = runCatching {
+        context.packageManager.getApplicationIcon(pkg).toBitmap(px, px).asImageBitmap()
+    }.getOrNull()?.also { large.put("$pkg@$px", it) }
     fun cachedBanner(pkg: String): ImageBitmap? = banners.get(pkg)
     fun knownToHaveNoBanner(pkg: String): Boolean = synchronized(noBanner) { pkg in noBanner }
 
@@ -156,7 +166,10 @@ internal object AppIconCache {
             synchronized(noBanner) { noBanner += pkg }
             return null
         }
-        return runCatching { drawable.toBitmap(320, 180).asImageBitmap() }.getOrNull()
+        // (776: at the banner's own size up to 640 x 360 - a TV banner is 320 x 180 dp, so 640 px wide at xhdpi; read at 320 it was
+        // soft on a wide capsule.)
+        val w = drawable.intrinsicWidth.takeIf { it > 0 }?.coerceIn(320, 640) ?: 320
+        return runCatching { drawable.toBitmap(w, w * 9 / 16).asImageBitmap() }.getOrNull()
             ?.also { banners.put(pkg, it) }
     }
 }
@@ -266,6 +279,22 @@ internal fun rememberOwnAppIcon(packageName: String?): ImageBitmap? {
     return if (st.first == packageName) st.second else packageName?.let { AppIconCache.cachedIcon(it) }
 }
 
+/**
+ * 776: [small] (the 192 px icon) or, where it is drawn at [px] px and that is clearly bigger, the same icon loaded at that size
+ * (ArtFallback.iconPx) - the small one shows until the big one is there, never nothing.
+ */
+@Composable
+internal fun rememberSharpAppIcon(packageName: String?, small: ImageBitmap?, px: Float): ImageBitmap? {
+    val want = ArtFallback.iconPx(px)
+    if (packageName == null || want <= 192) return small
+    val context = LocalContext.current
+    val st = produceState(packageName to AppIconCache.cachedLarge(packageName, want), packageName, want, AppIconCache.version) {
+        AppIconCache.cachedLarge(packageName, want)?.let { value = packageName to it; return@produceState }
+        value = packageName to withContext(Dispatchers.IO) { AppIconCache.loadLarge(context, packageName, want) }
+    }.value
+    return (if (st.first == packageName) st.second else null) ?: small
+}
+
 @Composable
 internal fun rememberAppBanner(packageName: String?): ImageBitmap? {
     com.shelf.launcher.Breadcrumbs.mark("rememberAppBanner")
@@ -326,7 +355,8 @@ internal fun AppIconArt(
             val tones = AppArtTones.of(packageName, icon)
             val top = Color(tones.first); val bottom = Color(tones.second)
             Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(top, bottom))))
-            BoxWithConstraints(Modifier.fillMaxSize()) {
+            // (776: clipped to the card - the rings round the icon ran past its edges where a layout doesn't clip its cards.)
+            BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()) {
                 val side = appArtIconSide(maxWidth.value, maxHeight.value, wide).dp
                 val hero = wide || maxHeight > 220.dp
                 val center = if (wide) Alignment.CenterEnd else Alignment.Center
@@ -346,8 +376,10 @@ internal fun AppIconArt(
                     Modifier.align(center).offset(x = if (wide) -(endPad - side * 0.45f) else 0.dp).size(side * 1.9f)
                         .background(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent)))
                 )
+                // (776: sharp at the size it is drawn - ArtFallback.iconPx.)
+                val sharp = rememberSharpAppIcon(packageName, icon, with(androidx.compose.ui.platform.LocalDensity.current) { side.toPx() })
                 Image(
-                    icon, null, contentScale = ContentScale.Fit,
+                    sharp ?: icon, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                     modifier = Modifier
                         .align(center)
                         .padding(end = endPad)

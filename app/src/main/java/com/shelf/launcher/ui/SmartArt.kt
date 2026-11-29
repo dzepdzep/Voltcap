@@ -59,6 +59,45 @@ internal object SmartFill {
 }
 
 /**
+ * 776 (owner 29 Nov, Smart Artwork Fallback): which tier a wide capsule shows for a game / app.
+ *  A - its own landscape art (wide capsule, hero, an app's TV banner): as it is;
+ *  B - its cover / screenshot adapted: cropped where little is lost ([SmartFill]), else whole over a soft copy of itself;
+ *  C - an app with no picture: its own icon, sharp and at its own proportions, on a ground in its own colours (AppIconArt);
+ *  D - nothing at all: a clean neutral plate (the layout prints the name).
+ * Never stretched, never another game's picture. Pure.
+ */
+internal enum class ArtTier { A_LANDSCAPE, B_ADAPTED, C_STYLED, D_MINIMAL }
+
+internal object ArtFallback {
+    fun tier(landscape: Boolean, picture: Boolean, appIcon: Boolean): ArtTier = when {
+        landscape -> ArtTier.A_LANDSCAPE
+        picture -> ArtTier.B_ADAPTED
+        appIcon -> ArtTier.C_STYLED
+        else -> ArtTier.D_MINIMAL
+    }
+
+    /**
+     * Whether a wide card ([banner]) shows its portrait cover whole over a soft copy instead of cropping it: Automatic, the card
+     * draws the cover ([coverOnly]: no wide / hero art), and a crop of the cover ([art] w / h; 2:3 when not measured yet) to
+     * the card ([room] w / h) would cut more than [SmartFill.MAX_CROP]. [capsuleLook]: the Capsule look did this before 776
+     * (update 373) - Automatic keeps it; Crop to fill crops there too.
+     */
+    fun wholeInWide(style: com.shelf.launcher.data.Features.MissingArt, banner: Boolean, capsuleLook: Boolean, coverOnly: Boolean,
+                    art: Float?, room: Float): Boolean {
+        if (!coverOnly || style == com.shelf.launcher.data.Features.MissingArt.CROP) return false
+        if (capsuleLook) return true
+        return banner && !SmartFill.fills(art ?: (2f / 3f), room)
+    }
+
+    /** The pixel size an app icon is loaded at for a side of [px] px: the cache's 192, else 288 / 384 (never more). Pure. */
+    fun iconPx(px: Float): Int = when {
+        px <= 192f * 1.15f -> 192
+        px <= 288f * 1.15f -> 288
+        else -> 384
+    }
+}
+
+/**
  * Batch 523: a picture's soft copy — decoded tiny (28 px) and scaled up, which blurs it for free on every Android version.
  * Used instead of Modifier.blur behind cards that move: a RenderEffect blur is redrawn on every frame of a scroll (KONKR).
  */
