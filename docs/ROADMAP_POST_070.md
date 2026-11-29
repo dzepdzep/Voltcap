@@ -49,7 +49,11 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
   Storage, Twin icons, Rental shop) are checked for presence + right game, not direction. Rows with problems = the known
   by-design / owner-call list below plus Bubbles, Channel, File select, Box, Terminal, Cards (grids, pages, a box, a listing -
   the wrap returns to the start) - none newly found to bounce inside a row. The 6 layouts outside the walk are those Endless
-  does not apply to.
+  does not apply to. **777b (owner: identify the selected game, no false PASS):** the lit element now says which game it draws
+  (QaClip.LitGame, test-only) on the 14 art-only layouts (Airy, Arcade, Box, Camera, Case flow, Memory card, Night, Orbit, Pocket,
+  Rental shop, Game shelf, Stacks, Storage, Terminal); a layout where neither a name nor the game can be read fails as NOT MEASURED.
+  Full walk: 47 / 47 lit every step, 14 / 14 art-only layouts identified on every step, 0 NOT MEASURED; WRONG GAME only on two
+  long wraps that settle later than 0.64 s (D407, right game with a longer settle).
 - **Fill ON, the other layouts (owner 29 Nov: continuous where the layout supports it, no forced loop where it looks unnatural):**
   Hero carousel - goes round from 2 games whatever Fill says (copies by drawnOnce): continuous, no change. Grid and TV room's case
   grid - 2-D grids; with few games every game is on screen and the wrap goes to the first card (top left); repeating rows of the
@@ -66,6 +70,16 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
 - **Not covered by cloud renders:** home screens (no render harness yet - candidate tool), 3D cases / discs / cartridges in
   motion, pickup / return animations, frame pacing. Those need HW recordings (vqa.sh, popclip, catswitch).
 - **Not visually approved:** nothing in this track is owner-approved yet.
+
+## Approved recommendations - tracker (owner 29 Nov: keep tracked; do not restart or duplicate existing infrastructure)
+| Item | Builds on (existing) | State / next step |
+|---|---|---|
+| Appearance customization (per-layout overrides) | LayoutOnly "Save changes for: Only this layout", Features prefs, 774a alignment, 777 Missing wide artwork | incremental per layout; next: audit which layouts' own text areas can honour alignment (Night / Bar keep their design - checked 778) |
+| Automatic visual regression QA + failure gallery | Robolectric review sheets (PageSheet, PixelSheet773, SmartArtGallery777, GbGeometry778, NightBar778), H16 word / clip survey, FillWalk | next: one runner that collects every sheet into a dated gallery with PASS / FINDING per image |
+| Favorite layouts and saved appearance presets | data/LayoutPresetStore.kt, data/LayoutPresets.kt, ui/PresetsCard.kt, ui/PresetPreview.kt (existing) | extend these - not a new store; next: "favourite" flag + quick switch |
+| QA-only in-app diagnostics, exportable reports | ui/DiagnosticsContent.kt, ui/PerfDiag.kt, QA hooks (TestHooks, QaClip) | extend; export to the QA app's files only |
+| Performance (measured) | section E below (D379 / D386 / D387 / D389), static GLIDE / THEME / SNAP checks | measure on hardware first (HW queue) |
+| Peanuts Native, Banana Native, alt Switch runtimes, PXPlay, integrations | sections A-D below, branch claude/native-runtimes | unchanged; re-verify contracts before any rebase |
 
 ## D403 pixel font (experiment, not in PR #24)
 `volt_pixel.ttf` declares descent 0 while its glyphs reach -374/1000. Branch `claude/pixel-font-descent-exp`: descent = 374

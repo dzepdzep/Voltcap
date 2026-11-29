@@ -326,7 +326,7 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
                             intro = intro, introDelay = (order * 0.035f).coerceAtMost(0.6f),
                             modifier = Modifier
                                 .offset { IntOffset(((col * cellW.value + dx) * density.density).roundToInt(), (((r - scroll.value) * rowH.value + dy) * density.density + headPx).roundToInt()) }
-                                .size(cellW, rowH).qaLit(i == focus), // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
+                                .size(cellW, rowH).qaLit(i == focus, g), // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                             onTap = { if (latestFocus == i) open() else select(i) }
                         )
                     }

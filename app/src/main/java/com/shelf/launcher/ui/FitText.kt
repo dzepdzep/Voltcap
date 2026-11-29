@@ -23,6 +23,8 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.semantics
@@ -226,7 +228,9 @@ internal fun FullText(
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
-    if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color, fitMin(fontSize), maxLines,
+    // (778: at the size the text had reached - the readable minimum where it shrinks first, its own size where it doesn't.)
+    if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color,
+        if (autoFit || wholeWords) fitMin(fontSize) else fontSize, maxLines,
         modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
@@ -268,19 +272,26 @@ private fun FullTextStill(
     val measurer = rememberTextMeasurer(cacheSize = 4)
     BoxWithConstraints(modifier) {
         val w = constraints.maxWidth
-        // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing holds it - one faded line.
-        val inner = remember(shown, longest, w, st, maxLines) {
-            if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0)
-            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width) ?: return@remember 0
+        // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing keeps every word whole within
+        // [maxLines] - one still line, faded at its end.
+        val plan = remember(shown, longest, w, st, maxLines) {
+            if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0) to false
+            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width) ?: return@remember 0 to false
             val lw = (w / k).toInt()
-            val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, constraints = Constraints(maxWidth = lw))
-            if (r.hasVisualOverflow || brokenWord(r)) 0 else lw
+            val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = lw))
+            // (778: lines left out are a cut by rule 11's gate (ShelfTextRoboTest) even with a fade - more lines than room: the one
+            // still line instead, whose whole wording the focused name shows)
+            if (brokenWord(r) || r.hasVisualOverflow) 0 to false else lw to false
         }
+        val inner = plan.first
         if (inner > 0) Text(shown, style = st, maxLines = maxLines, overflow = TextOverflow.Clip,
             modifier = Modifier.fillMaxWidth().then(if (inner > w) Modifier.condensedTo(inner) else Modifier))
-        else Text(shown, style = st.copy(textAlign = TextAlign.Start), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
-            // (Full text reachable: the focused card's name line and the game window; marked for the QA gate like a slide.)
-            modifier = Modifier.fillMaxWidth().endFade().semantics { this[QaClip.Slides] = true })
+        // (Full text reachable: the focused card's name line and the game window; marked for the QA gate like a slide. Laid out as
+        // a slide's line is - its whole width, in a box that clips it - so the line itself is whole, only shown in part.)
+        else androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().clipToBounds().endFade()) {
+            Text(shown, style = st.copy(textAlign = TextAlign.Start), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+                modifier = Modifier.wrapContentWidth(androidx.compose.ui.Alignment.Start, unbounded = true).semantics { this[QaClip.Slides] = true })
+        }
     }
 }
 

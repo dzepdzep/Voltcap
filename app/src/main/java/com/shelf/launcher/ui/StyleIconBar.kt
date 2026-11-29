@@ -231,7 +231,10 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                         .nameScrim(end = 0.6f, fade = 6.dp) // 771a: white name readable on any art
                         .padding(horizontal = 3.dp, vertical = 2.dp)
                 ) {
-                    FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                    // (778, owner: unusual names on Bar - "NieR:Automata™", "Supercalifragilistic…" broke inside the word on the small
+                    // tiles: words whole; where none fits, still and a little condensed - the big name beside shows it whole.)
+                    FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold,
+                        wholeWords = true, stillWhenCut = true)
                 }
             }
         }
@@ -278,7 +281,9 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
             } else {
                 FitText(
                     titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = 13.sp,
-                    maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW)
+                    maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW),
+                    // (778: the focused name keeps its words whole; a word too long for the line slides - the whole title readable.)
+                    wholeWords = true, slideWhenCut = true
                 )
             }
             Spacer(Modifier.height(6.dp))

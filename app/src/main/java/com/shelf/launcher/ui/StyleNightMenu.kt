@@ -321,19 +321,22 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             }
         }
         // Its tag under the frame: console, time played, achievements.
-        Row(Modifier.padding(start = maxWidth * 0.04f, top = maxHeight * 0.81f).graphicsLayer {
+        Row(Modifier.padding(start = maxWidth * 0.04f, top = maxHeight * 0.81f).widthIn(max = maxWidth * 0.40f).graphicsLayer {
             rotationZ = -3f
             val e = NightMotion.ease(NightMotion.layer(enter.value, 2f, 0.1f, 0.5f))
             translationX = -(1f - e) * 120.dp.toPx() - NightMotion.window.floatValue * 30.dp.toPx()
             alpha = e * (1f - 0.7f * NightMotion.window.floatValue)
         }) {
-            Box(Modifier.clip(slantShape(0.4f)).background(hi).padding(horizontal = 18.dp, vertical = 4.dp)) {
-                Text(titles.console(g.platform).uppercase(), color = Color(col.bottom), fontSize = 13.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, maxLines = 1)
+            // (778, x1.3 with "SUPER NINTENDO ENTERTAINMENT SYSTEM": the console pill took the row and cut "Never played" at its
+            // edge. The time / trophies pill keeps its own width; the console pill takes what is left and slides if it must.)
+            Box(Modifier.weight(1f, fill = false).clip(slantShape(0.4f)).background(hi).padding(horizontal = 18.dp, vertical = 4.dp)) {
+                FullText(titles.console(g.platform).uppercase(), color = Color(col.bottom), fontSize = 13.sp, fontWeight = FontWeight.Black,
+                    style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic), autoFit = false)
             }
             Spacer(Modifier.width(4.dp))
             Box(Modifier.clip(slantShape(0.4f)).background(Color.White).padding(horizontal = 18.dp, vertical = 4.dp)) {
                 Text(listOfNotNull(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), c.progress(g)?.let { (e, t) -> "★ $e/$t" }).joinToString("   "),
-                    color = Color(0xFF101828), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, maxLines = 1)
+                    color = Color(0xFF101828), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, maxLines = 1, softWrap = false)
             }
         }
         // The list of slanted bars down the right, tipped a little.
@@ -395,7 +398,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                                 compositingStrategy = if (!NightMotion.legacyLayers && NightMotion.movingFade(inE, catE, w))
                                     androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha else androidx.compose.ui.graphics.CompositingStrategy.Auto
                             }
-                            .zIndex(if (on) 2f else 1f).qaLit(on)
+                            .zIndex(if (on) 2f else 1f).qaLit(on, gg)
                             .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } }
                     ) { NightBar(c, gg, on, { pull }, col, rowH) }
                 }
@@ -461,8 +464,12 @@ private fun NightBar(c: StyleCtx, g: Game, on: Boolean, pull: () -> Float, col: 
                     c.cover(g)?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                 }
                 Spacer(Modifier.width(14.dp))
+                // (778, owner - D405 for every unfocused title: the rows you're not on stay still - their end fades - instead of all
+                // sliding at once; the row you're on shrinks to the readable minimum, then slides to show its whole title, as before.)
                 FullText(titles.display(g.name).uppercase(), color = if (on) Color(0xFF0B1424) else Color.White, fontSize = if (on) 22.sp else 18.sp,
-                    fontWeight = FontWeight.Black, style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic), modifier = Modifier.weight(1f))
+                    fontWeight = FontWeight.Black, style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic), modifier = Modifier.weight(1f),
+                    // (legibility first: an unfocused row keeps its size and fades at its end, never shrunk to the minimum)
+                    autoFit = on, still = !on)
             }
         }
     }

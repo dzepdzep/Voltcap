@@ -308,6 +308,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-35 777b / 778 Night and Bar unusual names, walk identity (branch claude/beautiful-edison-au83l0) - OPEN
+- Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
+- Build: the CI QA APK of the 778 commit or later (consolidated packet with HW-30..HW-33).
+- Tests (~5 min): Night and Bar homes with the QA fixture's long / odd names (and a console with a long name, e.g. SNES): no
+  name broken inside a word; Night's "Never played" pill whole at x1.3; Night's unfocused rows still (watch 10 s) with a soft end
+  fade, the focused row slides to show its whole name; Bar's small tile labels whole words (still), its big name whole. Coverless
+  cards on any layout (name plate): words whole. Restore scale. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
+
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).

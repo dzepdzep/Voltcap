@@ -4448,6 +4448,22 @@
    "severity": "medium",
    "status": "fixed in code 774c: the no-art card caption keeps words whole (FullText wholeWords: break after hyphens, size down to the readable minimum, else slide on one line); also fixed the normal font at x1.3 ('Banjo-Kaz / ooie'); PixelCardWords774cRoboTest fails on the old caption (3 of 4); KONKR x1.3 pixel: cards too narrow for 'Escape' at the minimum - it slides (owner: smaller minimum or wider cards?); 775a (owner: no constant animation, readable minimum): that caption is still now - condensed to at most 78 % width, else one line with a soft end fade, the name whole on the focused line (StillCaption775aRoboTest); handheld NOT TESTED (HW-32, HW-33)",
    "found": "2026-11-29 (cloud render)"
+  },
+  {
+   "id": "D406",
+   "title": "Unusual names on Night / Bar (cloud survey 778): Bar's small tiles and the coverless name plate broke 'NieR:Automata™' / 'Supercalifragilistic…' inside the word; Night at x1.3 cut 'Never played' at its pill's edge (the console pill took the row); Night's unfocused list rows all slid at once",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "fixed in code 778: name plate (StyleNamePlate, shared) and Bar tile labels keep words whole (still: whole-word lines condensed to >= 78 % where needed, else one still line with a faded end); Bar's focused name whole words, slides if one word is too long; Night's tag - time pill keeps its width, console pill gives way, row capped at the frame side; Night's unfocused rows still at their own size with a faded end, the focused row slides (D405 rule). NightBar778RoboTest 4 (Night / Bar x1.0 / x1.3, 8 unusual names, SNES long category): 0 findings; handheld NOT TESTED (HW-35)",
+   "found": "2026-11-29 (cloud render)"
+  },
+  {
+   "id": "D407",
+   "title": "Walk identity (777b): on two long wraps the highlighted piece still drew the previous game 40 frames (~0.64 s) after the press - Stacks with 2 games (1 step of 12) and Cardboard box with 100 games (wrap 0 -> 99, 1 step of 16)",
+   "rule": "R23",
+   "severity": "low",
+   "status": "open - measured, not a wrong selection: with 150 frames per step both show the right game every step (VOLTCAP_FILLWALK_SETTLE=150); the highlight follows the pieces' long travel. Whether the lag is noticeable needs the handheld (HW-35); no code change",
+   "found": "2026-11-29 (cloud walk)"
   }
  ]
 }

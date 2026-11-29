@@ -1056,7 +1056,7 @@ internal fun StyleArt(
         val url = if (wide) c.wide(g) else cover ?: c.wide(g)
         // (Update 113: the game you're on reports where it is, so the game window grows out of it.)
         val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
-        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
@@ -1074,7 +1074,7 @@ internal fun StyleArt(
     }
     // Update 113, Spines look: the game as its spine.
     if (spinesOn(c.type)) {
-        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier)) {
+        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g)) {
             GameSpine(g, c.state.physicalMedia[k], Modifier.fillMaxSize(), fit = true)
         }
         return
@@ -1094,7 +1094,7 @@ internal fun StyleArt(
     } else null
     // Free-standing media get the pool of light under them, never a frame round their slot.
     val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring, fx ?: 0f) else Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha)
-    val here = modifier.gameOrigin(k, k == c.game?.stableKey)
+    val here = modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
     Box((if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
         when {
@@ -1259,6 +1259,10 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         FullText(
             name, color = color, fontSize = size, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
             textAlign = TextAlign.Center, maxLines = 4,
+            // (778, owner - unusual names on Night / Bar: "Supercalifragilistic…", "NieR:Automata™" broke inside the word on a
+            // coverless card. Words whole, as D405's card captions: a word that can't fit at the readable size is drawn still and
+            // a little condensed, else on one line with a soft fade - the layout's own name line shows the whole title.)
+            wholeWords = true, still = true,
             // (676e: in the band the card's badges leave free - BadgeLane.kt laneContent)
             modifier = Modifier.padding(top = if (atTop) band.coerceAtLeast(0.dp) else 0.dp, bottom = if (!atTop) band.coerceAtLeast(0.dp) else 0.dp)
                 .laneContent(lane, 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)

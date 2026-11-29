@@ -43,6 +43,9 @@ internal object QaClip {
      *  Airy / Art library row) - set only while [litMarks] is on (unit tests), so Endless › Fill the row can be checked
      *  for exactly one lit copy. Nothing changes on screen. */
     val Lit = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaLit") { a, b -> a == true || b == true }
+    /** 777b (owner: "identify the selected game, not just the highlight's position"): the name of the game the lit element draws -
+     *  set with [Lit] where the layout draws art only (no name text to read). Test-only, like [Lit]. */
+    val LitGame = androidx.compose.ui.semantics.SemanticsPropertyKey<String>("QaLitGame")
     @Volatile var litMarks = false
 
     /**
@@ -334,5 +337,12 @@ internal object QaClip {
 }
 
 /** Sprint 525: marks the lit game for the tests ([QaClip.Lit]); nothing while [QaClip.litMarks] is off. */
-internal fun androidx.compose.ui.Modifier.qaLit(on: Boolean): androidx.compose.ui.Modifier =
-    if (on && QaClip.litMarks) this.then(androidx.compose.ui.Modifier.semantics { this[QaClip.Lit] = true }) else this
+internal fun androidx.compose.ui.Modifier.qaLit(on: Boolean, game: com.shelf.launcher.data.Game? = null): androidx.compose.ui.Modifier =
+    if (on && QaClip.litMarks) this.then(androidx.compose.ui.Modifier.semantics {
+        this[QaClip.Lit] = true
+        if (game != null) this[QaClip.LitGame] = game.name
+    }) else this
+
+/** 777b: the lit element's game ([QaClip.LitGame]) where the highlight itself is marked elsewhere (styleFocus); nothing in use. */
+internal fun androidx.compose.ui.Modifier.qaLitGame(on: Boolean, game: com.shelf.launcher.data.Game?): androidx.compose.ui.Modifier =
+    if (on && game != null && QaClip.litMarks) this.then(androidx.compose.ui.Modifier.semantics { this[QaClip.LitGame] = game.name }) else this

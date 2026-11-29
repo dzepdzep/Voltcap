@@ -554,7 +554,7 @@ private fun StacksItem(
                     alpha = if (th > 89f) 0f else 1f
                     flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
                 }
-                .then(if (centre && near) Modifier.focusedCard() else Modifier)
+                .then(if (centre && near) Modifier.focusedCard() else Modifier).qaLitGame(centre && near, g) // (777b: the walk reads which game is lit)
                 .then(if (near) Modifier.pointerInput(game) { detectTapGestures { onTap(game) } } else Modifier)
         ) {
             StacksFront(c, g, focused, Modifier.fillMaxSize())

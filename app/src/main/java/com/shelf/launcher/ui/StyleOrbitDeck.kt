@@ -274,7 +274,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                             // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
                             flatTextFor3d()
                         }
-                        .zIndex(zNow).qaLit(on) // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
+                        .zIndex(zNow).qaLit(on, g) // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                         .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } }
                 ) {
                     // Update 421 (Orbit Deck flicker): the spin used to be the global clock × 24° for the disc you're on and 0° for

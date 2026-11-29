@@ -1,3 +1,24 @@
+# Update 777b + 778 (29 Nov 2026, cloud session, PR #24) - walk identifies the selected game; Night / Bar with unusual names
+- 777b (owner: "identify the selected game, not just the highlight's position ... No false PASS"): qaLit(on, game) / qaLitGame
+  (test-only semantics QaClip.LitGame) on the 14 art-only layouts (incl. the shared StyleArt, Game shelf's pulled case, Stacks'
+  centre); the walk fails a step whose lit element draws another game (WRONG GAME) and a layout where it can read neither a name
+  nor a game (NOT MEASURED). Full walk (VOLTCAP_FILLWALK=ALL): 47 / 47 lit every step; 14 / 14 art-only identified every step;
+  0 NOT MEASURED; WRONG GAME on 2 of 376 rows - the highlight still travelling 0.64 s after a long wrap (D407; right game at
+  150 frames - VOLTCAP_FILLWALK_SETTLE).
+- 778 (owner: Night and Bar with unusual names / categories / alignment; D406): NightBar778RoboTest - 8 unusual names (64-char
+  title, one 34-letter word, CJK, ™ / —, "B"), SNES's long category name, x1.0 / x1.3. Found and fixed: Bar's small tiles and the
+  shared coverless name plate broke words inside ("NieR:Au / tomata"); Night x1.3 cut "Never played" (the console pill took the
+  row); Night's unfocused rows all slid at once. Now: plate / tiles keep words whole (still - whole-word lines, condensed to >= 78 %
+  where a word needs it, else one still line with a faded end; lines left out would be a cut by rule 11's gate, ShelfTextRoboTest); Bar's focused name whole words, slides if a word is too long; Night's time pill keeps
+  its width, the console pill gives way, the tag stays on the frame side; Night's unfocused rows still at their own size with a
+  faded end, the focused row slides (owner's D405 rule). FullText's still form keeps a non-shrinking text's size and runs one line
+  to the edge (never a word-wrapped first line that hides the rest). Night / Bar don't take the alignment setting (their design) -
+  checked.
+- Tests: NightBar778RoboTest 4 (0 findings), FillWalk (ALL above), StillCaption775a, PixelCardWords774c, NoArtCaption684, *FullText*,
+  Polish775 / 774bc, WholeWords677h, PqShotStrip775b, Align774 - see the commit for the full-suite result. Not tested on hardware
+  (HW-35). Files: ui/QaClip.kt, FitText.kt, StyleHomes.kt, StyleNightMenu.kt, StyleIconBar.kt, ShelfHome.kt, StyleCaseStacks.kt +
+  12 layouts' marks; tests FillWalk772aRoboTest.kt, NightBar778RoboTest.kt (new).
+
 # Update 775a-c + 776 audit (29 Nov 2026, cloud session) - D405 still captions; D404 screenshot strip; walk covers all 47 walked layouts; Game Boy family audit
 - 775a (owner, D405: "a polished, controlled scrolling-title treatment ... Do not constantly animate titles or shrink them until
   they're unreadable"): FullText gets `still` (opt-in). Where a no-art card's caption can't fit at the readable minimum it no longer
