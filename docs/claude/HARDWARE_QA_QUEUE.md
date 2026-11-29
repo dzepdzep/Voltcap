@@ -128,6 +128,11 @@ RP Classic, AYN Thor (3140972f, two screens), Odin.
 - Also (770a, same look as 769a, +30 s, dev line after 38dc3d1): on the same Live tiles screens the first shortcut tile along the
   bottom (Live colour) is the same deeper tone as the bar and its white icon / label read clearly; the other shortcut tiles
   unchanged; Live colour Green unchanged. Screenshot each. Unit evidence only (LiveTileContrast770aTest).
+- Also (771a, same pass, +1 min, dev line after 89cd136): a game with a WHITE or very pale cover (or the QA library's palest
+  art) on Live tiles (Names on), Console hub (focused tile), Icon bar (Names on, small tiles) and the category tiles of the 462
+  category look - the white name reads clearly from its first line; the shade still fades in softly above it (a little taller
+  than before, text in the same place); nothing else on the art darker. Screenshot each at x1.0 + x1.3. Unit evidence only
+  (NameScrim771aTest).
 - Also (768a, matrix P12, with the 767a pass, ~1 min, KONKR, QA app only): music player open (any song with a length) - a
   tap about 5 dp above or below the thin seek bar of the mini player (10 dp), the now-playing panel (18 dp) and the full
   player (20 dp) still seeks; a tap on the mini player's 18 dp play / skip keys hits that key, not the bar. No code change

@@ -228,7 +228,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                 if (sel) Box(Modifier.matchParentSize().border(2.dp, Color.White.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 if (names && grow < 0.5f) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.6f))))
+                        .nameScrim(end = 0.6f, fade = 6.dp) // 771a: white name readable on any art
                         .padding(horizontal = 3.dp, vertical = 2.dp)
                 ) {
                     FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold)

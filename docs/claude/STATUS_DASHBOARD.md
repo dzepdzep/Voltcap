@@ -2,11 +2,12 @@
 
 ## OWNER SUMMARY (generated after every run - read this first)
 <!-- GEN:summary -->
-**1. LATEST UPDATE** - 770a · 2026-11-29 12:40 UTC · commit `this update (being pushed)` · CI: Verify 310 on 38dc3d1 (769a) GREEN · effort: medium
+**1. LATEST UPDATE** - 771a · 2026-11-29 13:40 UTC · commit `this update (being pushed)` · CI: Verify 310 on 89cd136 (770a) GREEN · effort: medium
 
-**2. WHAT CLAUDE JUST FIXED** - Accessibility: on the Live tiles home, the first shortcut tile along the bottom used the theme's colour behind its white icon and label, which was hard to read on orange and yellow themes. It now uses a deeper tone of the same colour (the same one as the status bar above it) so the white text reads clearly; tiles that already read, like the green one, are unchanged. A short handheld look is added to the queued pass.
+**2. WHAT CLAUDE JUST FIXED** - Accessibility: game and category names written in white over cover art (Live tiles, Console hub, Icon bar and one category look) sat on a shade that was almost clear at the top of the text, so on a white or pale cover the name was hard to read. The shade now starts a little higher and stays dark enough behind the whole name to read on any cover; the text itself does not move. A short handheld look is added to the queued pass.
 
 **3. LAST 24 HOURS** (most important first)
+- **App** (771a): Accessibility: game and category names written in white over cover art (Live tiles, Console hub, Icon bar and one category look) sat on a shade that was almost clear at the top of the text, so on a white or pale cover the name was hard to read. The shade now starts a little higher and stays dark enough behind the whole name to read on any cover; the text itself does not move. A short handheld look is added to the queued pass.
 - **App** (770a): Accessibility: on the Live tiles home, the first shortcut tile along the bottom used the theme's colour behind its white icon and label, which was hard to read on orange and yellow themes. It now uses a deeper tone of the same colour (the same one as the status bar above it) so the white text reads clearly; tiles that already read, like the green one, are unchanged. A short handheld look is added to the queued pass.
 
 **4. PROJECT PROGRESS** (implemented / verified on handhelds / approved by you / released)
@@ -20,7 +21,7 @@
 | Save Vault + Sync | `████████░░` 10/12 | `??????????` 2 Flip 2 dry runs (A2, A8); real Drive: 0 | `??????????` UNKNOWN | `░░░░░░░░░░` 0/12 |
 | Emulator QA (layouts) | `░░░░░░░░░░` 2/53 | emulator never counts as handheld | - | - |
 
-**5. WORKING ON NEXT** - now: Owner review of the native-page sheets (waiting on you); then: Accessibility: white names over cover art; Category looks + TalkBack + seek-bar taps + bar / tile contrast: one short handheld pass (queued)
+**5. WORKING ON NEXT** - now: Owner review of the native-page sheets (waiting on you); then: Accessibility: other text over artwork (game window shades, second screen); Category looks + TalkBack + seek-bar taps + contrast: one short handheld pass (queued)
 
 **6. WHAT YOU NEED TO DO** - **NONE urgent.** When convenient: 11 items (see Owner actions below); cloud work continues without them.
 

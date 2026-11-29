@@ -73,6 +73,14 @@ hardware reruns without need; experiments on separate v0.6.74 branches; interrup
 blocking hardware, data-integrity risks or release authorization; no merge to main / publish without GO.
 
 
+**29 Nov 13:40 UTC, 771a (cloud, matrix P12 - contrast part 3):** Verify 310 on 89cd136 GREEN. White names over cover art
+(Live tiles, Console hub, Icon bar, 462 category tiles) started their shade fully clear at the text's top (~1.2-2.5:1 on a
+white cover): shared Modifier.nameScrim fades in above the text and holds >= 0.6 black behind it (text unmoved).
+NameScrim771aTest 4/4 (plain JUnit - Gradle's test task hit Maven 429); HW-24 771a.
+NEXT: check Verify 310 on this push FIRST (red -> fix first). Then P12 contrast part 4: the other text-on-art spots that are
+not a bottom name label (GameWindow 2060 / 2410 controls-inside shades, PlatformBrowser 1014, SecondScreenHome 809 - check
+what is written on them and its worst case) or P8 performance bounds. P2: only on an owner push / review or a red CI.
+
 **29 Nov 12:40 UTC, 770a (cloud, matrix P12 - contrast part 2):** Verify 310 on 38dc3d1 / 330d7ac GREEN; the 26 Nov 07:18
 lock was stale (3 days) and taken. The Live tiles' own shortcut tiles wrote white on the Live colour (theme accent 1.3-2.5:1):
 liveTileBg deepens a tile only when white misses 4.5:1, hue kept (same tone as the 769a bar); green / slate unchanged.
