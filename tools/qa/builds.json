@@ -1782,6 +1782,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 c18c646",
    "tree_hash": "claude/beautiful-edison-au83l0 c18c646",
    "note": "PR #24 head: 770a + 772a + 773a/b + 774a-d - consolidated HW-30 + HW-31 + HW-32 packet"
+  },
+  {
+   "id": "qa-775-65f924b",
+   "apk_sha256": "e8e09c1f6f3f49af51f5286ea647ec6ca0833aefb2862b69d72fa4f418a44f5a",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46294531724)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 65f924b",
+   "tree_hash": "claude/beautiful-edison-au83l0 65f924b",
+   "note": "PR #24 head: 770a + 772a + 773a/b + 774a-d + 775a-c - consolidated HW-30 + HW-31 + HW-32 + HW-33 packet"
   }
  ]
 }
