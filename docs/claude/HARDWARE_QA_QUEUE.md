@@ -308,6 +308,20 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-31 772a Fill mode: the selection goes on through every game (Dashboard, Side menu) - OPEN
+- Device(s): KONKR (GT78, BW0306N230000845) and RP Classic (MC94516AQF091001112) if connected; x1.0 + x1.3. LEVEL 1, QA app only.
+- Build: the CI QA APK of the 772a commit or later on claude/beautiful-edison-au83l0 (packet: tools/cloud/hw_handoff.py --hw HW-31).
+- Why not emulator / cloud: the owner saw the bounce on a handheld; the cloud walk (FillWalk772aRoboTest) drives the state the
+  view model would produce - real D-pad repeat, analog stick and touch timing only exist on the device.
+- Tests (~6 min): Endless ON, R1 Endless tile -> "Fill the row (games repeat)". Layouts Dashboard, Side menu (the fix) and
+  Classic (control). Categories with 2, 5, 20 and 100+ games (QA fixture library; a 2-game category exists in the fixture).
+  Hold D-pad right through the last game and on, then left past the first: the highlight stays in place and the games slide
+  round - never a jump back to the first card; then the analog stick the same; fast taps; change direction mid-row; L2 / R2
+  category change and back (the row starts at the selected game, no bounce). Then Fill OFF ("Each game once"): 2 / 5 games
+  wrap to the first card as before (by design), 20+ slide round. Nothing launches (A never pressed). vqa.sh onepress +
+  focuscheck.py on DASH / SIDE for both directions. Restore Fill to its previous value (QA snapshot).
+- Known, not part of this fix (owner decision): Game shelf, Timeline, Arctic wrap jumps (both Fill modes) - ROADMAP_POST_070.md.
+
 ### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (GT78, BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) x1.3 if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK ("QA app for handhelds", artifact qa-device-apk-<sha>) of the 770a commit or later on

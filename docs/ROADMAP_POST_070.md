@@ -1,0 +1,113 @@
+# VoltCap roadmap after v0.7.0 (29 Nov 2026)
+
+Built from CLAUDE.md, docs/MASTER_BACKLOG.md (sections 000000000 - 0), docs/REQUEST_COVERAGE_529.md, REQUESTS_CHECKLIST.md /
+ROADMAP_070.md (history), docs/REQUIREMENTS_MATRIX.md, docs/claude/HARDWARE_QA_QUEUE.md, tools/qa/defects.json and every remote
+branch, checked against the code on `main` (= v0.7.0, db44e5c) and `claude/beautiful-edison-au83l0`. **This file replaces the
+"what next" parts of those documents; they stay as history.**
+
+Status words (kept apart, never merged): **IMPL** code exists · **AUTO** automated test / CI / cloud render · **EMU** emulator
+· **HW** real handheld (QA app) · **OWNER** visually / functionally approved by the owner · **REL** in a published release.
+A feature is never "done" on IMPL alone.
+
+## Working rules (owner 29 Nov)
+- One coordinated cloud workflow (docs/claude/LOCAL_ADB_HANDOFF.md). The old hourly task is **paused**; its branch and history stay.
+- Visual stabilisation is the primary track (PR [dzepdzep/Voltcap#24](https://github.com/dzepdzep/Voltcap/pull/24), draft).
+  Integrations live on their own branches and never enter that PR.
+- No merge, tag or release without the owner's GO. Hardware steps go to the HW queue (Level 1 QA app only).
+
+## Priority order
+| # | Workstream | Why now | Next concrete step | Blocked by |
+|---|---|---|---|---|
+| 1 | **V. Visual stabilisation + navigation regressions** (PR #24) | owner's primary track; Fill-mode bounce is a functional regression | finish the layout sweep below; HW-30 / HW-31 when the PC is on | owner review, PC |
+| 2 | **D403 pixel font metrics** (`claude/pixel-font-descent-exp`) | root cause of touching lines on 6 pixel layouts | owner reviews the before / after gallery | owner GO |
+| 3 | **E. Performance** (Arcade B, page-change frame, RP Classic glide) | owner P2 "performance first" (23 Nov) | rebase `claude/exp-arcadeb-focus` on PR #24, re-measure on HW | PC + owner decision |
+| 4 | **A/B/C. Switch runtimes** (`claude/native-runtimes`) | requested 25 Nov; code + tests exist | re-verify the launch contracts (below), rebase on main, HW launch test with an owned game | runtime installed + prepared game |
+| 5 | **D. PXPlay per-game PS5 entries** | requested 29 Nov | spike: host PXPlay's per-game widgets / pinned shortcuts (documented Android surfaces only) | PXPlay 9.x installed on a QA handheld |
+| 6 | **F. Remaining backlog** (Save Sync two-device, Thor dual-screen, play-anchor rule, etc.) | open owner requests | per item below | mostly HW / owner |
+
+## V. Visual stabilisation (primary)
+State on PR #24: 770a (Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" on ~40 pages) - IMPL + AUTO, HW-30 OPEN;
+772a Fill-mode bounce (Dashboard / Side menu) - IMPL + AUTO, HW-31 OPEN.
+- **Sweep method (cloud):** PageSheetRoboTest renders every game window page at KONKR (640 x 427 dp) and RP Classic size, x1.0 /
+  x1.3 (`VOLTCAP_SHEET`), the H16 word / parent-clip guards (WindowWordsSurvey682Test, 53 / 53 layouts), AchFirstRow, and the new
+  FillWalk772aRoboTest (`VOLTCAP_FILLWALK=ALL`) for navigation. Findings get a test that fails on the old code, then a fix.
+- **Order (owner's H16 list, continued):** Pocket ribbon, Night, Pocket (Quest), Bar, then Hero, Hero tiles, Live, Cross, Hub,
+  Resume, Channel, Twin icons, Twin showcase, Memory card, Bubbles, Panels, Cinema, then the remaining layouts.
+- **Fill / Endless findings still open (772a walk, both Fill modes, need the owner's call or a design):**
+  Game shelf (a bookcase shows every spine; the wrap goes back to the first spine), Timeline (a chronology with two ends),
+  Arctic hub (multi-row: the cursor's side changes at the wrap), Library / Circuit / Live tiles (2-D grids - next row by
+  design). Each game once (Fill off) on Dashboard / Side menu with fewer games than the screen: wrap returns to the first card
+  by design (update 174 / 226).
+- **Not covered by cloud renders:** home screens (no render harness yet - candidate tool), 3D cases / discs / cartridges in
+  motion, pickup / return animations, frame pacing. Those need HW recordings (vqa.sh, popclip, catswitch).
+- **Not visually approved:** nothing in this track is owner-approved yet.
+
+## D403 pixel font (experiment, not in PR #24)
+`volt_pixel.ttf` declares descent 0 while its glyphs reach -374/1000. Branch `claude/pixel-font-descent-exp`: descent = 374
+(hhea + OS/2 typo; outlines and advance widths byte-identical), the 770a Pocket classic spacer removed (the font now carries it).
+Gallery: docs/qa-evidence/pixel-font-exp/ (6 layouts x pages x 2 screens x 2 scales). Owner decides; merging reflows every pixel
+layout (Pocket classic / ribbon / quest, Pocket camera, Terminal, Arcade, the pixel status-bar look and the "pixel UI" style).
+
+## A. Nintendo Switch 1 - alternative runtimes
+| Item | State | Evidence / next |
+|---|---|---|
+| Eden + builds (Eden, Optimized, Legacy, Nightly, Nightly New), Eden Duo (+ Dev) | REL (update 326) | EmulatorCatalog Switch entries; Thor-verified boot through the game's folder (update 326). Keep unchanged. |
+| Peanuts Native (`dev.nxnative.android.peanuts`, `dev.peanuts.launch.LaunchActivity`, extra `game` = path) | IMPL + AUTO on `claude/native-runtimes` (NativeRuntimesTest 6/6) | **Re-verify the contract first**: the project's frontend doc is now `android/FRONTENDS.md` (was `peanuts/docs/LAUNCHERS.md` on 25 Nov); the NeoStation frontend PR #876 adds a "Standalone Peanuts Native" player for Switch with `.nup`. Then rebase on main, HW launch with an owned, prepared game. Its own notes said Switch 1 only. |
+| Per-game runtime choice | IMPL (existing Game settings › Emulator, update 326) | no new UI needed |
+| `.nup` scanning (rank 45: never replaces the dump's record) | IMPL + AUTO on the branch | HW: a folder with both .nsp and .nup shows one record |
+| Compatibility filter (only offer a native runtime for games that can run) | NOT STARTED | needs a reliable signal (a `.nup` beside the dump / a prepared folder); never guess |
+
+## B. Nintendo Switch 2 (platform already on main)
+| Item | State | Next |
+|---|---|---|
+| Switch 2 platform, categories, artwork | REL | extend, never duplicate |
+| Banana Native (`dev.bananative.android`, `dev.bananative.android.Launch`, extra `game`) | IMPL + AUTO on `claude/native-runtimes` | re-verify FRONTENDS.md / NUP.md at git.eden-emu.dev/moceure/BananaNative (the project calls itself a temporary home); test packages `dev.nxnative.android` are ambiguous and stay out |
+| "Switch 2" folder spellings get Switch2's emulators | IMPL + AUTO on the branch (suggestions only, nothing renamed) | HW scan check |
+
+## C. Peanuts / Banana Native - shared
+- Launch: explicit component + extra `game` (absolute path) - "the most reliable form" per both projects (25 Nov); VIEW with
+  file:// / SAF URI also documented. Anything that needs the user (Prepare, shaders, All files access) opens the runtime's Home.
+- Never claim a game launches without HW proof; the picker shows the runtime's own message for unprepared games.
+- Branch: `claude/native-runtimes` (1 commit, 502bb65, based before v0.7.0) - rebase on main as its own PR.
+
+## D. PXPlay - individual PS5 games
+Facts (29 Nov search, to re-check against the app): PXPlay (package `psplay.grill.com`, already in GameClients / Continue
+playing) added in Android **v9.0.0 per-game home-screen widgets** ("launches the selected console and game directly from the
+widget") and direct launch from recent game cards. No documented Android intent / deep link / extra for a title was found; a
+`--title-id` launch option exists in the PC build only.
+Plan (documented surfaces only, no coordinate automation, no private APIs):
+1. **Pinned shortcuts:** VoltCap is a home app and already accepts `CONFIRM_PIN_SHORTCUT` (PinShortcutActivity, PinnedShortcuts:
+   `shortcut:<pkg>/<id>`, started with LauncherApps.startShortcut). If PXPlay offers "Add to home screen" for a game, it can land
+   in VoltCap as a game entry today - check on a QA handheld (read-only first).
+2. **Per-game widgets:** VoltCap hosts third-party widgets (second-screen Hub, update 386). A PXPlay game widget can be bound
+   through AppWidgetHost and its click PendingIntent sent on A - one controller action, the widget's own documented action.
+   Spike: list PXPlay's AppWidgetProviderInfo on a QA handheld (dumpsys appwidget), bind one in the QA app, fire it.
+3. Show each pinned PXPlay game as a PS5 game (existing PS5 platform, artwork, category) - one record per game, the PXPlay app
+   entry and existing PS5 entries kept.
+State: NOT STARTED (research only). Needs PXPlay 9.x on a QA handheld and the owner's console pairing (owner step).
+
+## E. Performance
+| Item | State | Next |
+|---|---|---|
+| D379 Arcade navigation (24 % slow frames, fair 30-game baseline) | OPEN | `claude/exp-arcadeb-focus` (682ay: focus save no longer rebuilds the home; isoab A/B grader) - rebase on PR #24, HW A/B on RP Classic |
+| D386 native page change: one 50-140 ms frame (all layouts; Cinema worst) | OPEN | profile StableFullText / layout in the cloud (Robolectric can count recompositions, not time) - HW traces for timing |
+| D387 RP Classic: home moves one 65-85 ms frame, no glide (17 Nov build glided) | OPEN | bisect 17 -> 23 Nov builds on the RP Classic (HW) |
+| D389 120 achievements 1031 -> 132 ms | PARTIAL | lazy rows without visible staggering; 0 / 1 / 10 / 120 |
+| AutoTDP, per-game tuning, Heat Guard, manual Underclock Off, R1 controls, profile restoration from Recents | REL (v0.7.0, AUDIT_0.7.0) | protected: every perf change runs TuneOverride682bdTest / HeatGuard682bdTest; real clocks on AYN / Retroid NOT TESTED (QA app never uses root) |
+
+## F. Other unfinished work
+| Item | State | Next |
+|---|---|---|
+| Save Sync: real two-device Drive end-to-end (A1) | AUTO + owner's own test "worked" (15 Nov, flow unknown) - not HW-verified by QA | owner step: two handhelds, one game, scripted conflict / mid-game / restore |
+| AYN Thor dual-screen (H13 / HW-19: Android Home on the lower screen after a top-screen launch; HW-26 Volt second screen text) | OPEN, Thor not with the owner (17 Nov) | when the Thor is back |
+| Physical-media pickup / return as one object (14 / 14 implemented) | IMPL, owner review pending; D322 0.10-0.14 s A-to-motion | HW recordings, owner eye |
+| Play / category-chip anchor rule (682e) | IMPL on `claude/v0674-play-anchor` (10 unmerged commits), owner decision pending | owner decision, then rebase |
+| Pixel font 62.5 % with readable minimums (owner B1 option B) | IMPL on `claude/v0674-pixel-font` / `pixel-font-small` | owner comparison; combine with D403 decision |
+| Badge styles (Classic + compact default, Top Clip, Hanging Bottom) | plan on `claude/v0674-badges` | implementation not started |
+| Recomps + START -> multiple categories per game (Tasks 3 / 4, 23 Nov) | OPEN | design in MASTER_BACKLOG 000000000 #5 |
+| R1 Focus Position across 53 layouts (Task 2) | OPEN | 53-layout audit |
+| Row-position collisions / Edit Home (Task 1: 714a / 715a) | PARTIAL (716a passed with defaults) | QA path for the exact R1 Row handler |
+| v0.7.1 findings: R1 tile labels crowd at x1.3 (RP Classic), D399 / D400 / D336 | D400 fixed (770a), D336 stale-fixed; others OPEN | next polish batches |
+| Hardware queue | HW-30, HW-31 (new) + HW-28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7, 6 open | one batched KONKR + RP Classic session; Thor items when it is back |
+| Branches with history only (pre-0.6.72 fix/*, feature/*, review/*, artwork/*, qa-pass-1) | superseded by releases | leave untouched; owner may archive |
+| `claude/v0674-screen-shortcut`, `claude/qa-apk-workflow`, `claude/charge-loop-674i` | patch-ids differ from main (mostly CI / handoff commits already carried in other forms) | owner triage before any merge |
