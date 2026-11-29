@@ -467,7 +467,9 @@ internal fun SceneKey(
      *  growing only when the whole word needs a second line. */
     wide: Boolean = false,
     /** 672a: at least this wide, its icon and word centred (Record crate's Play as wide as Sleeve notes); unspecified = its own. */
-    minWidth: Dp = Dp.Unspecified
+    minWidth: Dp = Dp.Unspecified,
+    /** 773a: room above and below the word inside the key (a two-line word stood flush against the key's top edge). */
+    padV: Dp = 0.dp
 ) {
     // Update 487 (E7 popup hierarchy, owner-approved): Play is the clear first action in every window. A window that drew
     // every key alike gets Play tinted with its lit colour (and a firm edge) while another key is lit; a lit key's word is
@@ -489,7 +491,7 @@ internal fun SceneKey(
             Modifier.then(if (uniform) Modifier.fillMaxSize() else if (wide) Modifier.fillMaxWidth() else Modifier)
                 .then(if (minWidth.isSpecified && !wide && !uniform) Modifier.widthIn(min = minWidth) else Modifier)
                 .heightIn(min = height).clip(shape).background(if (on) k.onFill else if (lab && PopupLab.isDetails(a)) Color.Transparent else k.fill)
-                .border(if (on || less) 2.dp else if (k.firmEdge) 1.5.dp else 1.dp, if (on) k.onEdge else if (less) onFill.copy(alpha = 1f) else k.edge, shape).padding(horizontal = pad),
+                .border(if (on || less) 2.dp else if (k.firmEdge) 1.5.dp else 1.dp, if (on) k.onEdge else if (less) onFill.copy(alpha = 1f) else k.edge, shape).padding(horizontal = pad, vertical = padV),
             horizontalArrangement = if ((minWidth.isSpecified || uniform) && !wide) Arrangement.Center else Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
