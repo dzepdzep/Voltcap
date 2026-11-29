@@ -16,7 +16,8 @@ class Batch492Test {
         val sp = src("ui/SolidPiece.kt")
         assertTrue(sp.contains("if (!zDone && passed(z)) { zDone = true; onZ!!.invoke(this) }"))
         assertTrue(!sp.contains("if (cut != null) clipPath(cut) { drawSeam() } else drawSeam()"))
-        assertTrue(sp.contains("smear, edge, m, step, buf, seamZ, seamDraw)"))
+        // (778 prototype: the call takes one more argument after these - CartProto's stepBand, null for every production piece.)
+        assertTrue(sp.contains("smear, edge, m, step, buf, seamZ, seamDraw"))
         // Inspect: inside the slice loop, far to near.
         val mi = src("ui/MediaInspectView.kt")
         val loop = mi.substring(mi.indexOf("var seamDone = false"), mi.indexOf("if (!seamDone) at(seamZ) { drawLayer(seam) }"))
