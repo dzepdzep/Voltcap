@@ -16,5 +16,16 @@ the story moves behind "Full story on Details").
 Automated on this branch: word / parent-clip guards (WindowWordsSurvey682Test), first-achievement-row (AchFirstRowRoboTest)
 and the camera / pocket tests for these six layouts - all pass. Known, unchanged by the font: the two-line "Full details" /
 "Full list" key is cut at its top at x1.3 in Pocket classic / ribbon (a key-row sizing issue, open in ROADMAP_POST_070.md).
-Not rendered: home screens, the pixel status-bar look, the "pixel UI" style (whole-app font). Hardware: NOT TESTED.
+Extended 29 Nov (owner): HOMES_<screen>.png - the six layouts' HOME screens (their own headers, category names, pixel status
+bars and hint rows); PIXEL_UI_STYLE_<screen>.png - the global "32-bit everywhere" style on the Classic home row + controller
+legend, the Classic game window, and the legend in the normal font as a control. x1.3 on homes = font x1.3 / size x1.15 applied
+by the render tool (the QA scale hook reaches game windows only). Before = PR #24 head, after = the same code + the font (the
+experiment branch has PR #24 merged in), so the only difference is the font.
+Findings in these renders, the same before and after (not caused by the font, own fixes queued): D404 Pocket (Quest) home at
+x1.0 KONKR - the "Play Game" key is too narrow, its word slides; D405 global Pixel UI style - Classic row card names break
+inside words ("Banjo-Kaz / ooie", "Ape Escap / e").
+Pocket classic Info at x1.3 (owner question - keep more content): with the font's real line height the facts no longer fit two
+columns at x1.3 and switch to one line each, the story behind "Full story on Details". Keeping the two columns would need
+smaller type or tighter lines than the font's own - both cost readability; the one-line facts show every fact whole. Owner's call.
+Not rendered: the app-wide status bar (HomeChrome StatusBar needs the view model), settings screens. Hardware: NOT TESTED.
 Merging this reflows every pixel layout - only with the owner's GO after this review.

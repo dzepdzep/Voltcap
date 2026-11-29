@@ -68,6 +68,14 @@ internal open class PixelSheet773RoboTest(private val big: Boolean) {
     private var hostView: android.view.View? = null
     @androidx.compose.runtime.Composable private fun Host() { hostView = androidx.compose.ui.platform.LocalView.current.rootView }
 
+    /** x1.3 for a home: TestHooks.scale reaches the game windows only (their own dialogs), so the home gets the QA scale's density
+     *  (font x1.3, size x1.15) here, as a handheld at those settings would. */
+    @androidx.compose.runtime.Composable private fun Scaled(content: @androidx.compose.runtime.Composable () -> Unit) {
+        val d = androidx.compose.ui.platform.LocalDensity.current
+        if (!big) content() else CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides
+            androidx.compose.ui.unit.Density(d.density * 1.15f, d.fontScale * 1.3f)) { content() }
+    }
+
     private fun shot(what: String) = runCatching {
         val v = hostView!!
         val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
@@ -96,7 +104,7 @@ internal open class PixelSheet773RoboTest(private val big: Boolean) {
         compose.mainClock.autoAdvance = false
         var layout by androidx.compose.runtime.mutableStateOf(HOMES.first())
         compose.setContent { Host(); com.shelf.launcher.ui.theme.ShelfLauncherTheme {
-            androidx.compose.runtime.key(layout) { StyleHome(layout, state(layout), emptyMap(), emptyList(), actions) } } }
+            Scaled { androidx.compose.runtime.key(layout) { StyleHome(layout, state(layout), emptyMap(), emptyList(), actions) } } } }
         for (l in HOMES) { layout = l; frames(150); shot("home_$l") }
     }
 
@@ -109,7 +117,7 @@ internal open class PixelSheet773RoboTest(private val big: Boolean) {
             val s = state(HomeLayout.CLASSIC)
             compose.setContent { Host(); com.shelf.launcher.ui.theme.ShelfLauncherTheme {
                 when (part) {
-                    0 -> Column(Modifier.fillMaxSize().background(Color(0xFF15171C))) {
+                    0 -> Scaled { Column(Modifier.fillMaxSize().background(Color(0xFF15171C))) {
                         CompositionLocalProvider(LocalCardLook provides CardLook(loopRow = true)) {
                             GameDock(games = s.visibleGames, art = emptyMap(), focusedIndex = 0, lastPlayedAt = emptyMap(), raProgress = s.raProgress,
                                 onFocus = {}, onLaunch = {}, onOpenOptions = {}, onViewAchievements = {}, favorites = emptySet(), onToggleFavorite = {},
@@ -118,7 +126,7 @@ internal open class PixelSheet773RoboTest(private val big: Boolean) {
                         }
                         ControlBar(onMenuClick = {}, onFavorite = {}, onShortcuts = {}, onNotifications = {}, onAchievements = {}, onOptions = {},
                             onSelect = {}, onBack = {})
-                    }
+                    } }
                     else -> GameWindow(HomeLayout.CLASSIC, s.visibleGames[0], s, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {})
                 }
             } }
@@ -138,10 +146,10 @@ internal open class PixelSheet773RoboTest(private val big: Boolean) {
     @Test fun controllerHintsNormalFont(): Unit = scaled {
         compose.mainClock.autoAdvance = false
         compose.setContent { Host(); com.shelf.launcher.ui.theme.ShelfLauncherTheme {
-            Column(Modifier.fillMaxWidth().background(Color(0xFF15171C))) {
+            Scaled { Column(Modifier.fillMaxWidth().background(Color(0xFF15171C))) {
                 ControlBar(onMenuClick = {}, onFavorite = {}, onShortcuts = {}, onNotifications = {}, onAchievements = {}, onOptions = {},
                     onSelect = {}, onBack = {})
-            }
+            } }
         } }
         frames(60); shot("hints")
     }
