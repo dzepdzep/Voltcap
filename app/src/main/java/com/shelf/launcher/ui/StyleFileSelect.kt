@@ -280,7 +280,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
     // (Toni: "replace File A / B / C / D with the console the game belongs to": the block's label is its console's name.)
     val consoleLabel = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "ANDROID" else titles.console(g.platform).uppercase()
     Box(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxSize().qaLit(on)
             .zIndex(if (on) 2f else 0f)
             .graphicsLayer {
                 val t = clock.floatValue

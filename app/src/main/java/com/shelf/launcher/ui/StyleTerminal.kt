@@ -472,7 +472,7 @@ private fun TermListing(c: StyleCtx, tc: TermColors, style: TextStyle, lineH: an
                 }
                 key(i) {
                     Row(
-                        Modifier.fillMaxWidth().background(if (on) tc.hi else Color.Transparent).padding(horizontal = 4.dp)
+                        Modifier.fillMaxWidth().background(if (on) tc.hi else Color.Transparent).qaLit(on).padding(horizontal = 4.dp)
                             .pointerInput(i) {
                                 detectTapGestures {
                                     when (TermNav.dir) {

@@ -581,7 +581,7 @@ private fun ChanTile(c: StyleCtx, i: Int, light: Boolean, modifier: Modifier, se
     val lift = styleLift(sel)
     val shape = RoundedCornerShape(16.dp)
     Box(
-        modifier
+        modifier.qaLit(on)
             .graphicsLayer { val k = 1f + 0.04f * lift; scaleX = k; scaleY = k }
             .clip(shape)
             .background(if (light) chanColors().surface else chanShade(Color(0xFF1D222B))) // (update 151: themed; 421: the palette's)

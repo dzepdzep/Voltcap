@@ -980,7 +980,7 @@ private fun BoxCase(
     // The case nearer the middle is in front of the one beside it, toward the wall (looking down from above the middle).
     val zRest = 1f - (kotlin.math.abs((sl.x0 + sl.x1) / 2f) / (cam.wMm / 2f)).coerceIn(0f, 1f) * 0.9f
     Box(
-        Modifier.offset(x0, y0).size(wDp, hDp)
+        Modifier.offset(x0, y0).size(wDp, hDp).qaLit(on)
             .zIndex(if (rise.value > 0.001f) 5f else zRest)
             .graphicsLayer { alpha = if (whole || rise.value > 0.001f) 1f else 0f }
             .graphicsLayer {

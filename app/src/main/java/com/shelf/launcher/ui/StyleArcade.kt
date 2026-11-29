@@ -595,7 +595,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
                     cache = !on,
                     modifier = Modifier
                         .offset { IntOffset((anchorX.toPx() + step.toPx() * (i - pos.value) - miniW.toPx() / 2f).roundToInt(), (floorY - miniH).roundToPx()) }
-                        .zIndex(if (on) 2f else 1f)
+                        .zIndex(if (on) 2f else 1f).qaLit(on) // (774d: the walk's mark - QA tests only)
                         .graphicsLayer { val s = 1f + 0.1f * lift; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0.5f, 1f) }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) }
@@ -751,7 +751,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                     modifier = Modifier
                         .layout { m, _ -> val pl = m.measure(Constraints.fixed(boxW.roundToInt(), boxH.roundToInt())); layout(pl.width, pl.height) { pl.place(0, 0) } }
                         // (Nearer in front; by places from the one you're on, so the glide doesn't recompose it.)
-                        .zIndex(30f - abs(i - vf).toFloat())
+                        .zIndex(30f - abs(i - vf).toFloat()).qaLit(on) // (774d: the walk's mark - QA tests only)
                         .graphicsLayer {
                             val z = placeZ()
                             val s = z0 / z

@@ -821,7 +821,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
                         val solidCart = artForGame(c.type, c.games[i].platform, LocalHiddenMedia.current, c.mixed, gameKey = c.games[i].stableKey) == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC
                         Box(
                             Modifier
-                                .zIndex(-abs(i - c.focus).toFloat())
+                                .zIndex(-abs(i - c.focus).toFloat()).qaLit(on) // (774d: the walk's mark - QA tests only)
                                 .offset {
                                     val a = ((i - pos.value) * 0.36f).coerceIn(-1.5f, 1.5f)
                                     IntOffset((cxPx + sin(a) * rx - wPx / 2f).roundToInt(), (baseY - (1f - cos(a)) * lift).roundToInt())

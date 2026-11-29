@@ -249,8 +249,8 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         val fs: (Float) -> TextUnit = { k -> with(density) { maxOf((u * k).toSp().value, k * 2.1f).sp } }
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             if (showSides) CameraAlbum(c, (1..4).map { c.focus - it }.reversed(), thumb, pal, u, font, fs, select, Alignment.End, Modifier.width(sideRoom).padding(end = u * 6))
-            // The viewfinder.
-            Box(Modifier.width(panelW).padding(vertical = u * 2)) {
+            // The viewfinder (the game you're on - 774d: the walk's mark, QA tests only).
+            Box(Modifier.width(panelW).padding(vertical = u * 2).qaLit(true)) {
                 Canvas(Modifier.matchParentSize()) { pixelFrame(u.toPx(), c3, c0, 3) }
                 Column(Modifier.padding(u * 4)) {
                     // The bar: the cartridge's name and the photo's number.
