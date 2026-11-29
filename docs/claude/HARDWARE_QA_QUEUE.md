@@ -125,6 +125,9 @@ RP Classic, AYN Thor (3140972f, two screens), Odin.
   deeper tone of the same colour and the white time / icons on them read clearly (before: white on the bright accent, ~2.5:1
   orange, ~1.3:1 yellow); the layout's own tiles unchanged. Lobby theme: Side menu / Disc station / Circuit bars still look
   like their own (only small tone nudges). Screenshot each. Unit evidence only (BarContrast769aTest).
+- Also (770a, same look as 769a, +30 s, dev line after 38dc3d1): on the same Live tiles screens the first shortcut tile along the
+  bottom (Live colour) is the same deeper tone as the bar and its white icon / label read clearly; the other shortcut tiles
+  unchanged; Live colour Green unchanged. Screenshot each. Unit evidence only (LiveTileContrast770aTest).
 - Also (768a, matrix P12, with the 767a pass, ~1 min, KONKR, QA app only): music player open (any song with a length) - a
   tap about 5 dp above or below the thin seek bar of the mini player (10 dp), the now-playing panel (18 dp) and the full
   player (20 dp) still seeks; a tap on the mini player's 18 dp play / skip keys hits that key, not the bar. No code change

@@ -2,16 +2,12 @@
 
 ## OWNER SUMMARY (generated after every run - read this first)
 <!-- GEN:summary -->
-**1. LATEST UPDATE** - 769a · 2026-11-26 06:50 UTC · commit `this update (being pushed)` · CI: Verify 310 on 1b08d00 (768a) GREEN · effort: medium
+**1. LATEST UPDATE** - 770a · 2026-11-29 12:40 UTC · commit `this update (being pushed)` · CI: Verify 310 on 38dc3d1 (769a) GREEN · effort: medium
 
-**2. WHAT CLAUDE JUST FIXED** - Accessibility: the status bar's time and icons are now checked for readability on their own box for every home layout and every theme. On the Live tiles home the bar wrote white on the theme's colour, which was hard to read on almost every theme (an orange or yellow tile); its tiles now use a deeper tone of the same colour so the white type reads clearly. Other layouts only got tiny tone nudges on the Lobby theme; layouts that already read are unchanged. Pocket camera's four-colour palette is left as designed - your choice (see owner actions). A one-minute handheld look is queued.
+**2. WHAT CLAUDE JUST FIXED** - Accessibility: on the Live tiles home, the first shortcut tile along the bottom used the theme's colour behind its white icon and label, which was hard to read on orange and yellow themes. It now uses a deeper tone of the same colour (the same one as the status bar above it) so the white text reads clearly; tiles that already read, like the green one, are unchanged. A short handheld look is added to the queued pass.
 
 **3. LAST 24 HOURS** (most important first)
-- **App** (769a): Accessibility: the status bar's time and icons are now checked for readability on their own box for every home layout and every theme. On the Live tiles home the bar wrote white on the theme's colour, which was hard to read on almost every theme (an orange or yellow tile); its tiles now use a deeper tone of the same colour so the white type reads clearly. Other layouts only got tiny tone nudges on the Lobby theme; layouts that already read are unchanged. Pocket camera's four-colour palette is left as designed - your choice (see owner actions). A one-minute handheld look is queued.
-- **QA tools** (755a): The emulator review of the new game-window pages now passes for every layout set, including Cross, whose default achievements list is now actually opened and closed in the review instead of being skipped. The review sheets are ready for you to look at, plus one question: which achievements view Cross should show by default.
-- **QA tools** (748a): The automatic emulator review that photographs the new game-window pages for you works again. Its stops since 18 November came from the phone's own text search missing words in the app's screen description when it contained symbols like '·'; the test scripts now read it without that search. The first full review since then passed for Pocket classic, Pocket ribbon, Pocket Quest and Layout Studio at both text sizes, with no game started; the pictures are ready for your look. The next four layouts are being photographed. No app change.
-- **QA tools** (768a): Accessibility check of small touch controls: the thin seek bars of the music players and the mini player's small play / skip keys are drawn smaller than the 24 dp touch size, but Android's touch handling already accepts taps a little around them. Nothing in the app changed (the player designs stay); a new test makes sure this keeps working. A one-minute handheld check is queued.
-- **App** (767a): Accessibility: a few small buttons that only show an icon were silent for the screen reader (TalkBack) and could not be pressed with it - the three round buttons next to Play on the Icon bar home (options, save sync, achievements) and the favourite star and the More dots on the classic home's game card. They now say what they are and can be pressed with TalkBack. Nothing changes for touch or the controller; a short handheld check is queued.
+- **App** (770a): Accessibility: on the Live tiles home, the first shortcut tile along the bottom used the theme's colour behind its white icon and label, which was hard to read on orange and yellow themes. It now uses a deeper tone of the same colour (the same one as the status bar above it) so the white text reads clearly; tiles that already read, like the green one, are unchanged. A short handheld look is added to the queued pass.
 
 **4. PROJECT PROGRESS** (implemented / verified on handhelds / approved by you / released)
 
@@ -24,7 +20,7 @@
 | Save Vault + Sync | `████████░░` 10/12 | `??????????` 2 Flip 2 dry runs (A2, A8); real Drive: 0 | `??????????` UNKNOWN | `░░░░░░░░░░` 0/12 |
 | Emulator QA (layouts) | `░░░░░░░░░░` 2/53 | emulator never counts as handheld | - | - |
 
-**5. WORKING ON NEXT** - now: Owner review of the native-page sheets (waiting on you); then: Accessibility: Live tiles' own tile labels and text over cover art; Category looks + TalkBack + seek-bar taps + bar contrast: one short handheld pass (queued)
+**5. WORKING ON NEXT** - now: Owner review of the native-page sheets (waiting on you); then: Accessibility: white names over cover art; Category looks + TalkBack + seek-bar taps + bar / tile contrast: one short handheld pass (queued)
 
 **6. WHAT YOU NEED TO DO** - **NONE urgent.** When convenient: 11 items (see Owner actions below); cloud work continues without them.
 
