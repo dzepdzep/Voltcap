@@ -90,6 +90,7 @@ import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.PlatformInfo
 import com.shelf.launcher.ui.theme.ShelfTheme
 import kotlin.math.abs
+import kotlin.math.sign
 
 /*
  * The platform browser: the category screen as Slides (one platform at a time, like a console's shelf
@@ -291,7 +292,10 @@ internal fun platformBrowserKey(
         if (step != 0 && count > 0) {
             // Wraps round at both ends (the last platform goes on to the first); picked up for moving, it stops at the ends.
             // (A grid of drawers: ▲ ▼ stop at the top / bottom row instead of wrapping onto another column.)
-            val next = if (st.grabbed >= 0) (index + step).coerceIn(0, count - 1)
+            // (764a: Grid's two rows go by column and row - ▲ ▼ stay in the column, ◀ ▶ in the row; gridStep.)
+            val vertical = event.key == Key.DirectionUp || event.key == Key.DirectionDown
+            val next = if (nav == LookNav.ROW && rows > 1) gridStep(index, if (vertical) 0 else step.sign, if (vertical) step.sign else 0, count, rows, wrap = st.grabbed < 0)
+                else if (st.grabbed >= 0) (index + step).coerceIn(0, count - 1)
                 else if (nav == LookNav.GRID && abs(step) == DRAWER_COLS) (index + step).let { if (it in 0 until count) it else index }
                 else (index + step).mod(count)
             // A platform picked up only swaps with other platforms (not "All games", Favorites…).
@@ -651,12 +655,16 @@ private fun SlidePart(el: SlideEl, tile: CategoryTile, art: TileArt) {
         SlideEl.NAME -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
             FullText(tile.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
         }
+        // (762a, P5 polish: the count and the maker line were plain one-line Texts in a box of a fixed share of the slide - at
+        // x1.3 on the KONKR (640 x 427 dp) "MICROSOFT 2005" needs ~179 of the maker box's 192 dp, a scraped maker ("Sony
+        // Computer Entertainment 1994") or a box made smaller in the slide editor was simply cut off. Both now shrink to their
+        // readable minimum, then slide, like the name line above them; the boxes keep their sizes.)
         SlideEl.COUNT -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
-            Text(countText(tile), color = ShelfTheme.accent, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            FullText(countText(tile), color = ShelfTheme.accent, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
         }
         SlideEl.MAKER -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterStart) {
             val line = tile.platform?.let { PlatformInfo.line(it) }
-            if (line != null) Text(line, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
+            if (line != null) FullText(line, color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, reserve = false)
         }
         SlideEl.LASTPLAYED -> {
             val cover = tile.lastPlayedCover
@@ -838,8 +846,11 @@ internal fun WallView(
                     if (art.logo != null || editing) Box(Modifier.offset(boxW * name.x, boxH * name.y).size(boxW * name.w, boxH * name.h).then(edit("NAME")), contentAlignment = Alignment.Center) {
                         FullText(t.label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
                     }
+                    // (763a, P5 polish: the count was a plain one-line Text in a box of a fixed share of the wall - a box made
+                    // smaller in the wall editor, or a long count at x1.3, was simply cut. It shrinks to its readable minimum,
+                    // then slides, like the name line above; the box keeps its size.)
                     Box(Modifier.offset(boxW * countRect.x, boxH * countRect.y).size(boxW * countRect.w, boxH * countRect.h).then(edit("COUNT")), contentAlignment = Alignment.Center) {
-                        Text(countText(t), color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                        FullText(countText(t), color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
                     }
                 }
             }
@@ -1007,8 +1018,9 @@ private fun GridCard(tile: CategoryTile, tall: Boolean, selected: Boolean, grabb
             if (Features.pbShowName.value) FullText(tile.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, lineHeight = androidx.compose.ui.unit.TextUnit(1.143f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false)
             if (Features.pbShowCount.value) FullText(countText(tile), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, maxLines = 1, reserve = false)
         }
+        // (764a: two rows of wide cards - a picked-up card also moves ▲ ▼ inside its column.)
         if (grabbed) Text(
-            "◀ ▶", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+            if (tall) "◀ ▶" else "◀ ▶ ▲ ▼", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
             modifier = Modifier.align(Alignment.TopCenter).padding(top = 6.dp).clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 8.dp, vertical = 2.dp)
         )
     }

@@ -111,6 +111,42 @@ RP Classic, AYN Thor (3140972f, two screens), Odin.
   block at the bottom (generation line, name, maker / year / count) stays below the handheld lane (the focused handheld and its
   year are never covered); a long name shrinks or slides, the other two lines are whole. Screenshot x1.3. Unit evidence only
   (GenerationsInfoRoom761aTest).
+- Also (762a, matrix P5, dev line 762a or later, ~1 min, KONKR x1.3 + x1.0, with the 761a pass): category screen look Slides,
+  step to Xbox 360 / Amiga / 3DO and a console with favourites - the game count ("N Games (M Favorites)") and the maker / year
+  line are whole (shrink or slide, never cut at the right edge). Screenshot x1.3. Unit evidence only (SlidesFactsFullText762aTest).
+- Also (765a, matrix P5, dev line 765a or later, ~1 min, KONKR x1.0 + x1.3, with the 764a pass): category screen look Pocket
+  Dashboard, step to a console with a two-line name (e.g. Nintendo Entertainment System, PlayStation Portable) and one with
+  a last-played game - the facts line, the name, the games / favourites counts and "Last played" are all inside the rounded
+  preview (nothing cut at its top or bottom edge); at x1.3 the name is a little smaller (or slides), the other lines whole.
+  Thor (two screens, if connected): the name keeps its full size on the top screen. Screenshot x1.3. Unit evidence only
+  (DashboardTextRoom765aTest).
+- Also (769a, matrix P12 contrast, with the 767a / 768a pass, ~1 min, KONKR, QA app only): Live tiles home with its theme
+  colour (Live colour: Theme, dark) on Voltcap (orange) and a yellow theme (e.g. Spark 32-bit) - the status bar's tiles are a
+  deeper tone of the same colour and the white time / icons on them read clearly (before: white on the bright accent, ~2.5:1
+  orange, ~1.3:1 yellow); the layout's own tiles unchanged. Lobby theme: Side menu / Disc station / Circuit bars still look
+  like their own (only small tone nudges). Screenshot each. Unit evidence only (BarContrast769aTest).
+- Also (768a, matrix P12, with the 767a pass, ~1 min, KONKR, QA app only): music player open (any song with a length) - a
+  tap about 5 dp above or below the thin seek bar of the mini player (10 dp), the now-playing panel (18 dp) and the full
+  player (20 dp) still seeks; a tap on the mini player's 18 dp play / skip keys hits that key, not the bar. No code change
+  (they rely on Compose's 48 dp touch target); unit evidence only (SmallTapTargets768aTest).
+- Also (767a, matrix P12, dev line 767a or later, ~2 min, KONKR, QA app only): with TalkBack on (QA session; restore it off
+  afterwards), Icon bar home - the three round buttons next to Play are read as "Options", "Save sync", "Achievements" and a
+  double tap opens each; classic row home - the focused card's star reads "Add to favourites" / "Remove from favourites" and
+  the dots "More options", double tap works. Touch and D-pad unchanged. Unit evidence only (TapButtonLabels767aTest).
+- Also (766a, matrix P5, dev line 766a or later, ~1 min, KONKR x1.0 + x1.3, with the 765a pass): category screen look
+  Constellation, step to a console with a two-line name and favourites (e.g. Nintendo Entertainment System) - the name, the
+  games / maker / year line and the favourites line under the console in the light all end above the legend (nothing behind
+  or under it); at x1.3 the name is smaller (or slides), the other lines whole. Touch: a tap on the console in the light (or
+  its text) opens it. Screenshot x1.3. Unit evidence only (ConstellationInfoRoom766aTest).
+- Also (764a, matrix P5, dev line 764a or later, ~1 min, KONKR x1.0, with the 763a pass): category screen look Grid (wide
+  cards, two rows) with an odd number of categories - ▲ on a top card and ▼ on a bottom card do nothing; ▼ on the last
+  (top-only) card does nothing (was: jumped to the first); ◀ on the first card goes to the last column; ▶ from a bottom card
+  into the shorter last column focuses its card; Start on a console, ▲ ▼ swap it inside its column, ◀ ▶ stop at the ends,
+  hint reads "◀ ▶ ▲ ▼". Each first press moves. Unit evidence only (GridSteps764aTest).
+- Also (763a, matrix P5, dev line 763a or later, ~1 min, KONKR x1.3 + x1.0, with the 762a pass): category screen look System
+  Vault, step to PlayStation Portable and a console with favourites - the reader screen's "READING" header and facts line
+  wrap onto two lines (not cut, not sliding when two lines fit), covers keep one height from system to system; Wall: the
+  game count whole. Screenshot x1.3. Unit evidence only (VaultWallText763aTest).
 - Also (760a, matrix P5, dev line 760a or later, ~1 min, KONKR x1.3 + x1.0, with the 759a pass below): System Stage with a
   long console name (e.g. Nintendo Entertainment System) - the museum plate on the middle plinth stays below the object's foot
   and the plinth's lit top (never over them); the name shrinks or slides, the maker / year / count line is whole. Screenshot

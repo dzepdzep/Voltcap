@@ -60,6 +60,147 @@
   NativePagesDisc682azTest (new), DiscTracks673Test, AchFirstRowRoboTest, ShelfTextRoboTest; tools/qa/device/{p2review.sh,
   galchain.sh (new)}; tools/qa/tools/{appcat.py, gallery070.py (new)}; selftest TestIsoab682ay on the experimental branch.
 - Not tested: Disc station popclip on hardware; class C functional hardware QA (HW-28); owner visual approval of all 53.
+
+# Update 769a (26 Nov 2026, cloud run) - P12 contrast: status-bar type readable on its own box, every layout x theme
+- CI first: Verify 310 on 1b08d00 (768a) GREEN.
+- Matrix P12, contrast. Every home layout's status-bar look (53 layouts x every theme x dark / pale backdrop, theme-coloured
+  variants too) was measured: type on its own box (alpha >= 0.6, laid over the theme's background, or white where the layout
+  has a pale backdrop) against 4.5:1, a specified accent (points, progress line) against 3:1.
+- Found: Live tiles (theme colour, dark) wrote white on the theme's accent at 92 % - 200 of 203 themes below 4.5:1 (Voltcap
+  orange 2.5:1, a yellow theme ~1.3:1); its pale-backdrop accent on 22 themes, and small misses on the Lobby theme's Side menu
+  / Disc station / Circuit / Console stack bars.
+- Fix: legibleBar (StatusLooks.kt) runs every look statusLookFor returns through one guard: looks that read come back
+  unchanged (same instance); white / black type keeps its colour and the box gets a deeper / paler tone of the same hue (the
+  Live tiles' bar: deeper tile, white type as designed); a tinted ink / accent only has its lightness moved (legibleOn, hue
+  kept); white or black only when nothing else reaches. Pocket camera's four-shade palette is left as designed
+  (StatusLook.ownPalette; its lightest-on-second shade is ~3.2:1) - owner decision recorded.
+- Test: BarContrast769aTest 4/4 (Robolectric: every layout x theme x backdrop with defaults and with the theme-coloured
+  variants; the guard is settled; only Pocket camera opts out; Live yellow / orange tiles deepen with white type; a tinted LCD
+  ink moves itself; readable / boxless looks untouched; source check). Fails on 768a (helper missing / 57 unreadable looks).
+  Compiled: :app:compileDebugUnitTestKotlin (cloud). Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 769a).
+- Files: app/src/main/java/com/shelf/launcher/ui/StatusLooks.kt, app/src/test/java/com/shelf/launcher/ui/BarContrast769aTest.kt;
+  docs (matrix P12, HANDOFF, HW queue, dashboard, owner actions).
+
+# Update 768a (26 Nov 2026, cloud run) - P12 touch size: thin tap controls checked, Compose's touch target locked in by a test
+- CI first: Verify 310 on 035c194 (767a) GREEN.
+- Matrix P12, touch size >= 24 dp. Source scan of tap / drag targets drawn smaller than 24 dp: the music players' seek bars
+  (MiniSeekBar 10 dp, NowPlayingPanel 18 dp, SeekBar 20 dp) and the mini player's 18 dp play / skip keys. The popup keys were
+  settled in update 487.
+- Tried and dropped: a layout helper giving the bars a 24 dp hit box with the same room in the row. A Robolectric test showed
+  the old 10 dp bar already took a tap 4 dp (and 10 dp) off its edge, inside a panel with its own tap handler: Compose widens a
+  pointerInput node's hit area to ViewConfiguration.minimumTouchTargetSize (48 dp) when nothing else is directly under the
+  finger. No app code changed; the approved player designs stay as they are.
+- Test: SmallTapTargets768aTest 4/4 (a thin bar takes taps 4 / 10 dp off its edge, not the panel's; 33 dp away the panel gets
+  it; a key directly under the finger wins over the bar next to it; no app-wide ViewConfiguration override in the sources) -
+  guards the safety net against a Compose update or an override. TapButtonLabels767aTest 3/3. Compiled:
+  :app:compileDebugUnitTestKotlin (cloud; Maven Central 429 once, Google mirror). Static checks [PASS]. Full suite: CI.
+  Hardware NOT TESTED (HW-24 768a: near taps on the three seek bars).
+- Files: app/src/test/java/com/shelf/launcher/ui/SmallTapTargets768aTest.kt; docs (matrix P12, HANDOFF, HW queue, dashboard).
+
+# Update 767a (26 Nov 2026, cloud run) - P12: TalkBack names for icon-only tap controls
+- CI first: Verify 310 on b08dfd9 (766a) GREEN.
+- Matrix P12 (TalkBack labels). Icon-only controls that react only to raw taps (pointerInput / detectTapGestures) had no
+  name, no role and no click action - TalkBack read nothing and could not press them: Icon bar's three round buttons next to
+  Play (Options, Save sync, Achievements) and the classic card's favourite star + More dots (GameCard MiniIcon). The other
+  tap-only icon controls found by a scan already carry a name or sit next to their own text.
+- Fix: shared modifier tapButtonSemantics(label, action) in DialogChrome.kt (contentDescription, Role.Button, onClick action
+  named like the control); BarRound / MiniIcon take a label ("Options", "Save sync", "Achievements", "Add to favourites" /
+  "Remove from favourites", "More options"). Touch, controller focus (StyleNav), look and second screen unchanged.
+- Test: TapButtonLabels767aTest 3/3 (Robolectric: name, Button role, the semantics click presses it once; source checks of
+  both controls - fails on 766a: tapButtonSemantics missing). Compiled: :app:compileDebugUnitTestKotlin (cloud). Static checks
+  [PASS]. Full suite: CI. TalkBack on a handheld NOT TESTED (HW-24 767a).
+- Files: app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt, ui/StyleIconBar.kt, ui/GameCard.kt,
+  app/src/test/java/com/shelf/launcher/ui/TapButtonLabels767aTest.kt; docs (matrix P12, HANDOFF, HW queue, dashboard).
+
+# Update 766a (26 Nov 2026, cloud run) - P5 polish: Constellation's info column ends above the legend; the console in the light opens on a tap
+- CI first: Verify 310 on dd3f057 (765a) GREEN.
+- P5 third-priority polish, Constellation. KONKR 640 x 427 dp: the info column under the console in the light starts at
+  0.64 h (273 dp) and grew down unbounded; above the legend (54 dp, as Generations keeps) it had ~100 dp. A two-line 24 sp
+  name + facts + favourites needed ~103 dp at x1.0 and ~155 dp at x1.3 with the facts wrapped - ~55 dp behind the legend.
+- Fix (CategoryLooks.kt): the column bounded (constellationInfoRoom = 0.36 h - 54 dp, min 44 dp; CONST_INFO_TOP 0.64 kept,
+  under the object's foot at 0.60), the name weighted (gives way first: shrinks to 14.4 sp, then slides; reserve off), the
+  facts (up to two lines) and favourites through FullText; "1 favourite" singular. Touch: the console in the light and its
+  info take lookTap (a tap opens it; before only the dimmed ring node did). Ring, keys, second screen unchanged; rule 14
+  unaffected (no new transition).
+- Test: ConstellationInfoRoom766aTest 3/3 (fails on 765a: helpers missing; old overflow case asserted > 50 dp),
+  CategoryLooksInventory759aTest 4/4, CategoryStable394Test 6/6, GenerationsInfoRoom761aTest 3/3. Compiled:
+  :app:compileDebugUnitTestKotlin (cloud; one Maven Central 429, retried). Static checks [PASS]. Full suite: CI. Hardware NOT
+  TESTED (HW-24 766a).
+- Files: app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt,
+  app/src/test/java/com/shelf/launcher/ui/ConstellationInfoRoom766aTest.kt; docs (CATEGORY_STYLES_P5, matrix P5, HANDOFF, HW queue,
+  dashboard).
+
+# Update 765a (26 Nov 2026, cloud run) - P5 polish: Pocket Dashboard's preview text stays inside the panel
+- CI first: Verify 310 on b995c00 (764a) GREEN.
+- P5 third-priority polish, Pocket Dashboard. KONKR 640 x 427 dp: the preview is 46 % of the height (~196 dp); inside its
+  26 dp padding the text column had 144 dp. Facts + a two-line 30 sp name + games / favourites + "Last played" needed ~170 dp
+  at x1.0 and more at x1.3 (any name) - the vertically centred column overflowed both ends of the rounded, clipped panel: the
+  facts line and the last-played line were cut.
+- Fix (CategoryLooks.kt): top / bottom padding 18 dp (sides 26 as before, DASH_PAD_H / DASH_PAD_V); the column bounded
+  (dashboardTextRoom = preview less padding); the name weighted (gives way first), line height 1.133 em (= the old 34 sp at
+  30 sp, now follows the shrink) and its largest size from the room (dashboardNameSp: 30 sp at x1.0 KONKR, ~24 sp at x1.3,
+  30 sp on the Thor's top screen; never below 18), so even a name that slides is whole in height; facts through FullText
+  (one line, slide if long). Icons row, glide, keys, second screen unchanged; rule 14 unaffected (no new transition).
+- Test: DashboardTextRoom765aTest 3/3 (fails on 764a: helpers missing; old 144 dp overflow cases asserted),
+  CategoryLooksInventory759aTest 4/4, CategoryStable394Test 6/6. Compiled: :app:compileDebugUnitTestKotlin (cloud). Static
+  checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 765a).
+- Files: app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt,
+  app/src/test/java/com/shelf/launcher/ui/DashboardTextRoom765aTest.kt; docs (CATEGORY_STYLES_P5, matrix P5, HANDOFF, HW queue,
+  dashboard).
+
+# Update 764a (26 Nov 2026, cloud run) - P5 polish: Grid's ▲ ▼ stay in the column, ◀ ▶ in the row
+- CI first: Verify 310 on 46666fc (763a) GREEN (the D358 Case flow flake did not recur).
+- P5 third-priority polish, Grid (wide cards in two rows, filled column by column). ▲ ▼ stepped through the list (index ± 1,
+  wrapping): ▲ on a top card jumped to the previous column's bottom, ▼ on a bottom card to the next column's top, ▼ on the
+  last card of an odd count wrapped to the very first; ◀ from the first card landed in the middle column, ▶ from a bottom
+  card skipped the shorter last column.
+- Fix: gridStep (CategoryLooks.kt, pure): ▲ ▼ stay inside the column and stop at its top / bottom / an empty slot; ◀ ▶ keep
+  the row and wrap round the columns (a shorter last column gives its card); picked up (Start / hold) it stops at the ends.
+  Used by platformBrowserKey only for Grid's two-row case (other looks unchanged). A picked-up card's hint reads "◀ ▶ ▲ ▼"
+  with wide cards (tall cards: one row, "◀ ▶"). Text room checked: KONKR x1.3 card ~141 dp high, logo + name + count ~107 dp.
+- Test: GridSteps764aTest 5/5 (fails on 763a: gridStep missing; old index ± 1 values noted per case), CategoryLooksInventory759aTest
+  4/4, CategoryStable394Test 6/6, PlatformBrowserFullText678jTest 1/1. Compiled: :app:compileDebugUnitTestKotlin (cloud).
+  Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 764a).
+- Files: app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt, app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt,
+  app/src/test/java/com/shelf/launcher/ui/GridSteps764aTest.kt; docs (CATEGORY_STYLES_P5, matrix P5, HANDOFF, HW queue, dashboard).
+
+# Update 763a (26 Nov 2026, cloud run) - CI flake triage + P5 polish: System Vault's reader screen wraps, Wall's count whole
+- CI first: Verify 310 on 7c5bf06 (762a) RED on one of two runners: EndlessFillLitRoboTestShard3 [CASEFLOW n=5 fill=true]
+  "Unsupported concurrent change during composition" (Compose Recomposer.applyAndCheck; a state written by composition and by
+  another thread in the same frame). The twin runner (ubuntu-latest) ran the same suite on the same commit GREEN; 762a touched
+  only Slides' text (not Case flow). Recorded as flaky-test defect D358 (stack from the CI test report; the writer is not
+  identified - candidates noted); this push re-runs the suite. No assertion weakened.
+- P5 polish, System Vault: the reader's screen is ~202 dp of text width on the KONKR (640 x 427 dp); in monospace at x1.3 its
+  "READING  ·  <SYSTEM>" header and its count / favourites / maker / year line need ~280 dp and only slid on one line. Both now
+  wrap onto a second line first (VAULT_SCREEN_LINES = 2, reserved - the covers between them keep one height from system to
+  system: ~90 dp KONKR x1.3, ~36 dp on a 360 dp-high phone). Rack modules, reader, motion and keys (▲ ▼) unchanged.
+- Wall: the game count was a plain one-line Text in an editable box (cut when the box was made smaller in the wall editor) -
+  now FullText (shrink, then slide; no reserve; box unchanged).
+- Test: VaultWallText763aTest 3/3 (source guards fail on 762a), PlatformBrowserFullText678jTest 1/1 (FullText count 9 -> 10),
+  SlidesFactsFullText762aTest 2/2, CategoryLooksInventory759aTest 4/4, CategoryStable394Test. Compiled:
+  :app:compileDebugUnitTestKotlin (cloud). Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 763a).
+- Files: app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt, app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt,
+  app/src/test/java/com/shelf/launcher/ui/VaultWallText763aTest.kt,
+  app/src/test/java/com/shelf/launcher/ui/PlatformBrowserFullText678jTest.kt; tools/qa/defects.json (D358); docs.
+
+# Update 762a (25 Nov 2026, cloud run) - matrix P5 polish: Slides' game count and maker / year line are never cut
+- CI first: Verify 310 on 776a3c1 (761a) GREEN.
+- P5 third-priority polish, third look (Slides). The slide's parts sit in boxes of a fixed share of the slide; the name and
+  logo lines went through FullText (678j), but the game count and the maker / year line were plain one-line Texts that clip.
+  On the KONKR (640 x 427 dp) the maker box is 192 dp wide: the built-in "MICROSOFT 2005" at x1.3 already needs ~179 dp, a
+  scraped maker ("Sony Computer Entertainment 1994") or a box made smaller in the slide editor was cut off; "123 Games
+  (45 Favorites)" at x1.3 needs ~290 of the count box's 320 dp.
+- Fix (PlatformBrowser.kt SlidePart COUNT / MAKER): both through FullText (shrink to the readable minimum, then slide), no
+  reserved height - the boxes and the slide's layout (and saved slide designs) are unchanged. Keys / swipe unchanged
+  (◀ ▶, AnimatedContent keyed by the platform you're on, not a home category change).
+- Test: SlidesFactsFullText762aTest 2/2 (source guards fail on 761a; maker box is tight at x1.3), PlatformBrowserFullText678jTest
+  1/1 (FullText count 7 -> 9, still 0 ellipses), CategoryLooks527Test 7/7. Compiled: :app:compileDebugUnitTestKotlin (cloud).
+  Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 762a, ~1 min KONKR).
+- Files: app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt,
+  app/src/test/java/com/shelf/launcher/ui/SlidesFactsFullText762aTest.kt,
+  app/src/test/java/com/shelf/launcher/ui/PlatformBrowserFullText678jTest.kt; docs (CATEGORY_STYLES_P5, matrix P5, HANDOFF,
+  HW queue, dashboard).
+
 # Update 761a (25 Nov 2026, cloud run) - matrix P5 polish: Generations' info block never rises into the handheld lane
 - CI first: Verify 310 on 3beb14f (760a) GREEN.
 - P5 third-priority polish, second look (Generations). Arithmetic on the KONKR (640 x 427 dp): the line sits at 46 % of the
