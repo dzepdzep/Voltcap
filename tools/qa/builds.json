@@ -1760,6 +1760,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 eb3cee3",
    "tree_hash": "claude/beautiful-edison-au83l0 eb3cee3",
    "note": "770a premium polish (Pocket camera ALBUM, Pocket classic MEDALS, Order: Set) on v0.7.0 + dev line: HW-30"
+  },
+  {
+   "id": "qa-773-e31e545",
+   "apk_sha256": "d274cf4972371e7f77396a29619d263f95810e49e79f9a8b4351a99071c77a1f",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46276666490)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 e31e545",
+   "tree_hash": "claude/beautiful-edison-au83l0 e31e545",
+   "note": "PR #24 head: 770a + 772a + 773a/b on v0.7.0 + dev line - consolidated HW-30 + HW-31 packet"
   }
  ]
 }
