@@ -27,12 +27,28 @@ A feature is never "done" on IMPL alone.
 
 ## V. Visual stabilisation (primary)
 State on PR #24: 770a (Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" on ~40 pages) - IMPL + AUTO, HW-30 OPEN;
-772a Fill-mode bounce (Dashboard / Side menu) - IMPL + AUTO, HW-31 OPEN.
+772a Fill-mode bounce (Dashboard / Side menu) - IMPL + AUTO + CI green (2c110ba), HW-31 OPEN; 773a/b Pocket classic / ribbon page
+keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
 - **Sweep method (cloud):** PageSheetRoboTest renders every game window page at KONKR (640 x 427 dp) and RP Classic size, x1.0 /
   x1.3 (`VOLTCAP_SHEET`), the H16 word / parent-clip guards (WindowWordsSurvey682Test, 53 / 53 layouts), AchFirstRow, and the new
   FillWalk772aRoboTest (`VOLTCAP_FILLWALK=ALL`) for navigation. Findings get a test that fails on the old code, then a fix.
 - **Order (owner's H16 list, continued):** Pocket ribbon, Night, Pocket (Quest), Bar, then Hero, Hero tiles, Live, Cross, Hub,
   Resume, Channel, Twin icons, Twin showcase, Memory card, Bubbles, Panels, Cinema, then the remaining layouts.
+- **772a walk coverage (correction 29 Nov):** the walk measures a layout only where its highlight carries the QA mark
+  (QaClip.Lit). MEASURED (28): Airy, Arctic, Art library, Bar, Blades, Card binder, Case flow, Cinema, Circuit, Console stack,
+  Record crate, Cross, Cube, Layout Studio, Dashboard, Hub, Library, Live tiles, Night, Panels, Pocket, Game shelf, Side menu,
+  Spot, Stacks, Tiles, Timeline + Classic. NOT MEASURED (19, highlight unmarked - "0 problems" there meant nothing seen): Arcade,
+  Cardboard box, Bubbles, Pocket camera, Channel, Coverflow details, Disc station, File select, Green core, Magazine, Memory card,
+  Orbit, Pocket classic, Resume, Rental shop, Storage, Terminal, Twin desk, Twin icons. Next batch: mark their highlight with
+  qaLit (test-only, no effect in the app) and walk them.
+- **Fill ON, the other layouts (owner 29 Nov: continuous where the layout supports it, no forced loop where it looks unnatural):**
+  Hero carousel - goes round from 2 games whatever Fill says (copies by drawnOnce): continuous, no change. Grid and TV room's case
+  grid - 2-D grids; with few games every game is on screen and the wrap goes to the first card (top left); repeating rows of the
+  same covers under them would be the unnatural result - left as is. TV room spine shelf and Game shelf - physical shelves (the
+  game you're on pulled out of its spine row); filling a shelf of 5 with 30 repeated spines is the unnatural case - left as is,
+  owner's call. Timeline - a chronology with two ends: left as is. Arctic hub - multi-row; the cursor's side changes at the wrap
+  (both Fill modes) - needs a closer look on hardware before any change. Every game stays reachable in all of them (the focus
+  steps through every index; walk paths for 2 / 5 / 20 / 100 games).
 - **Fill / Endless findings still open (772a walk, both Fill modes, need the owner's call or a design):**
   Game shelf (a bookcase shows every spine; the wrap goes back to the first spine), Timeline (a chronology with two ends),
   Arctic hub (multi-row: the cursor's side changes at the wrap), Library / Circuit / Live tiles (2-D grids - next row by
@@ -104,9 +120,10 @@ State: NOT STARTED (research only). Needs PXPlay 9.x on a QA handheld and the ow
 | Play / category-chip anchor rule (682e) | IMPL on `claude/v0674-play-anchor` (10 unmerged commits), owner decision pending | owner decision, then rebase |
 | Pixel font 62.5 % with readable minimums (owner B1 option B) | IMPL on `claude/v0674-pixel-font` / `pixel-font-small` | owner comparison; combine with D403 decision |
 | Badge styles (Classic + compact default, Top Clip, Hanging Bottom) | plan on `claude/v0674-badges` | implementation not started |
-| Recomps + START -> multiple categories per game (Tasks 3 / 4, 23 Nov) | OPEN | design in MASTER_BACKLOG 000000000 #5 |
-| R1 Focus Position across 53 layouts (Task 2) | OPEN | 53-layout audit |
-| Row-position collisions / Edit Home (Task 1: 714a / 715a) | PARTIAL (716a passed with defaults) | QA path for the exact R1 Row handler |
+| Recomps category (Task 3, 724a) | **REL v0.7.0** + HW (723a-725a QA, KONKR + RP Classic, x1.0 / x1.3: PASS) | done - only APK-update persistence NOT TESTED; no rebuild |
+| START > Categories: an app / Android game in several categories (Task 4, 725a, data/AppCategories.kt) | **REL v0.7.0** + HW PASS (same run) | done - same record, no duplicates; no rebuild |
+| R1 Focus position (Task 2, 723a, ui/FocusPosTile723.kt) | **REL v0.7.0** + HW PASS: offered on the 2 layouts with a horizontal focus anchor (Voltcap row, Tile home); the other 51 NOT OFFERED by design (docs/claude/R1_FOCUS_POSITION_723.md) | done - not to be added to all 53 |
+| Row placement / Edit Home (Task 1: 714a-722a) | REL v0.7.0 in code + AUTO (TileRowPlaceSpots714a, HeaderReachDirection715a, RowColumnUnderBar716a, RowCombo719a, PlayReach720a ...); **HW NOT TESTED** (HW-24 714a with row714.sh) | hardware only |
 | v0.7.1 findings: R1 tile labels crowd at x1.3 (RP Classic), D399 / D400 / D336 | D400 fixed (770a), D336 stale-fixed; others OPEN | next polish batches |
 | Hardware queue | HW-30, HW-31 (new) + HW-28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7, 6 open | one batched KONKR + RP Classic session; Thor items when it is back |
 | Branches with history only (pre-0.6.72 fix/*, feature/*, review/*, artwork/*, qa-pass-1) | superseded by releases | leave untouched; owner may archive |
