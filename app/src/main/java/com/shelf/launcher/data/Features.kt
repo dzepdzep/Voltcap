@@ -775,6 +775,16 @@ object Features {
     }
     /** Only console / platform categories use this; other categories always keep the normal behaviour. */
     val consoleNamePin = EnumPref("console_name_pin", ConsoleNamePin.FLOW, ConsoleNamePin.values())
+    /**
+     * 774a (owner 29 Nov): how a game's / Android app's name lines up in its own area (Settings › Home › Name & logo ›
+     * Alignment). AS_DESIGNED keeps each layout's own design - the default, so nobody's look changes until they pick one.
+     * Kept per layout with "Save changes for: Only this layout" (LayoutOnly). Where a layout honours it: [TextAlignPrefs].
+     */
+    enum class NameAlign(val label: String) { AS_DESIGNED("As designed"), LEFT("Left"), CENTER("Centre"), RIGHT("Right") }
+    val nameAlign = EnumPref("name_align_774", NameAlign.AS_DESIGNED, NameAlign.values())
+    /** 774a: the category row / label - its own alignment, or the names' ([MATCH_NAMES]); AS_DESIGNED = the layout's own. */
+    enum class CategoryAlign(val label: String) { AS_DESIGNED("As designed"), LEFT("Left"), CENTER("Centre"), RIGHT("Right"), MATCH_NAMES("Like the names") }
+    val categoryAlign = EnumPref("category_align_774", CategoryAlign.AS_DESIGNED, CategoryAlign.values())
 
     // ---- Edit Home: moved widgets ----
     /**

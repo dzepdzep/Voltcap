@@ -4071,12 +4071,21 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
 
         // Categories line up with the row: the game you're on in the middle → centred,
         // held at the right → right-aligned, otherwise from the left end.
-        fun categoryAlign(): Alignment.Horizontal = if (tileLayout) when (state.appearance.tileFocus) {
+        fun categoryDesignAlign(): Alignment.Horizontal = if (tileLayout) when (state.appearance.tileFocus) {
             com.shelf.launcher.data.TileFocus.CENTER -> Alignment.CenterHorizontally
             com.shelf.launcher.data.TileFocus.RIGHT -> Alignment.End
             else -> Alignment.Start
         } else if (state.appearance.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER && !pinnedFirstOn(state.appearance)) Alignment.CenterHorizontally
         else Alignment.Start
+        // (774a: Settings › Home › Name & logo › Alignment - As designed (above) by default; Left / Centre / Right, or like the
+        // game's name on the Voltcap row (TextAlignPrefs.classicNameNow - the same rule the name line uses).)
+        fun categoryAlign(): Alignment.Horizontal {
+            val layout = state.appearance.homeLayout
+            val names = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) TextAlignPrefs.classicNameNow(
+                com.shelf.launcher.data.HomeLayout.CLASSIC.name in com.shelf.launcher.data.Features.carouselLayouts.state.value,
+                pinnedFirstOn(state.appearance), state.appearance.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER) else null
+            return TextAlignPrefs.categoryNow(layout, categoryDesignAlign().toHAlign(), names).horizontal()
+        }
 
         // Category bar above the row, or under it (Appearance › Game row).
         @Composable

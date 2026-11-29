@@ -1106,6 +1106,8 @@ internal fun LogoAndName(
     logoMaxWidth: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    /** 774a: the logo and name against the right edge (name alignment Right). */
+    endAligned: Boolean = false,
     nameContent: @Composable (Modifier) -> Unit
 ) {
     // (Update 503: the name's and the logo's rectangles per frame for the title-jump check — only with the QA geometry trace on.)
@@ -1142,7 +1144,7 @@ internal fun LogoAndName(
                 model = logoRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                alignment = if (centered) Alignment.Center else Alignment.CenterStart,
+                alignment = if (centered) Alignment.Center else if (endAligned) Alignment.CenterEnd else Alignment.CenterStart,
                 onSuccess = { s -> LogoAspects.note(logoUrl, s.result.drawable, context) },
                 onError = { LogoAspects.noteFailed(logoUrl); failed = true },
                 modifier = Modifier.width(slotWidth).height(logoHeight).qaGeom("logo")
@@ -1157,10 +1159,10 @@ internal fun LogoAndName(
             name(Modifier.weight(1f, fill = false)); Spacer(Modifier.width(8.dp)); logo()
         }
         com.shelf.launcher.data.LogoPlacement.ABOVE -> Column(
-            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
+            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else if (endAligned) Alignment.End else Alignment.Start
         ) { logo(); Spacer(Modifier.height(4.dp)); name(Modifier) }
         com.shelf.launcher.data.LogoPlacement.BELOW -> Column(
-            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
+            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else if (endAligned) Alignment.End else Alignment.Start
         ) { name(Modifier); Spacer(Modifier.height(4.dp)); logo() }
         com.shelf.launcher.data.LogoPlacement.INSTEAD -> Box(modifier) { logo() }
     }

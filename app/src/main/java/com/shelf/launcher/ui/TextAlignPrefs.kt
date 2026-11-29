@@ -1,0 +1,84 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.style.TextAlign
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.HomeLayout
+
+/**
+ * 774a (owner 29 Nov): configurable alignment of game / app names and of the category row / label.
+ *
+ * Two settings (Features.nameAlign, Features.categoryAlign; Settings › Home › Name & logo › Alignment), each "As designed"
+ * by default - every layout then looks exactly as before. A global choice, and a layout's own with "Save changes for: Only this
+ * layout" (LayoutOnly - the same mechanism every Home setting uses; nothing new to persist: backups, restarts, rescans and
+ * layout changes keep it like any Features value).
+ *
+ * Text alignment only: where the name / the chips stand inside their OWN area - never the focus position (R1 Focus position),
+ * never the artwork. A layout honours it only where it has such a horizontal area ([namesHonoured] / [categoryHonoured]); the 53
+ * layouts' own designs (a terminal listing, a shelf of spines, a menu's column...) keep theirs, and Settings says so.
+ */
+internal enum class HAlign { START, CENTER, END;
+    fun text(): TextAlign = when (this) { START -> TextAlign.Start; CENTER -> TextAlign.Center; END -> TextAlign.End }
+    fun horizontal(): Alignment.Horizontal = when (this) { START -> Alignment.Start; CENTER -> Alignment.CenterHorizontally; END -> Alignment.End }
+}
+
+internal object TextAlignPrefs {
+    /** Layouts whose game name line takes the choice: the Voltcap row's name line (FocusedLine). */
+    val NAMES: Set<HomeLayout> = setOf(HomeLayout.CLASSIC)
+    /** Layouts whose category row / current-category label takes the choice: the shared category bar (LauncherScreen
+     *  CategoriesBar - the Voltcap row, Tile home, Grid and Layout Studio's flow). */
+    val CATEGORY: Set<HomeLayout> = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.GRID, HomeLayout.CUSTOM)
+
+    fun namesHonoured(layout: HomeLayout) = layout in NAMES
+    fun categoryHonoured(layout: HomeLayout) = layout in CATEGORY
+
+    /** The name's alignment: the choice, or the layout's own [design] with "As designed". Pure. */
+    fun name(choice: Features.NameAlign, design: HAlign): HAlign = when (choice) {
+        Features.NameAlign.AS_DESIGNED -> design
+        Features.NameAlign.LEFT -> HAlign.START
+        Features.NameAlign.CENTER -> HAlign.CENTER
+        Features.NameAlign.RIGHT -> HAlign.END
+    }
+
+    /**
+     * The category row's alignment: the choice, the layout's own [design] with "As designed", or - "Like the names" - the
+     * names' alignment ([names], already resolved for this layout); on a layout whose names keep their design that is the
+     * category's [design] too, so the row never moves on its own. Pure.
+     */
+    fun category(choice: Features.CategoryAlign, design: HAlign, names: HAlign?): HAlign = when (choice) {
+        Features.CategoryAlign.AS_DESIGNED -> design
+        Features.CategoryAlign.LEFT -> HAlign.START
+        Features.CategoryAlign.CENTER -> HAlign.CENTER
+        Features.CategoryAlign.RIGHT -> HAlign.END
+        Features.CategoryAlign.MATCH_NAMES -> names ?: design
+    }
+
+    /** [name] with the setting's current value (reads state - recomposes on change). */
+    fun nameNow(layout: HomeLayout, design: HAlign): HAlign =
+        if (namesHonoured(layout)) name(Features.nameAlign.state.value, design) else design
+
+    /**
+     * The Voltcap row's name line (GameDock.FocusedLine): centred by design with Focus position Middle, else at the cards' left
+     * edge; the carousel and "first game wide" keep the left start whatever is chosen (a centred / right name ran under the big
+     * logo or the fixed capsule - update 144). Reads state.
+     */
+    fun classicNameNow(carousel: Boolean, pinnedFirst: Boolean, focusCenter: Boolean): HAlign =
+        if (carousel || pinnedFirst) HAlign.START else nameNow(HomeLayout.CLASSIC, if (focusCenter) HAlign.CENTER else HAlign.START)
+
+    /**
+     * [category] with the settings' current values. [names]: this layout's name alignment as drawn (null where the layout's
+     * names don't take the choice - "Like the names" then follows the names' global choice where one is made, else the
+     * category's own [design]). Reads state.
+     */
+    fun categoryNow(layout: HomeLayout, design: HAlign, names: HAlign?): HAlign {
+        if (!categoryHonoured(layout)) return design
+        val n = names ?: Features.nameAlign.state.value.takeIf { it != Features.NameAlign.AS_DESIGNED }?.let { name(it, design) }
+        return category(Features.categoryAlign.state.value, design, n)
+    }
+}
+
+internal fun Alignment.Horizontal.toHAlign(): HAlign = when (this) {
+    Alignment.CenterHorizontally -> HAlign.CENTER
+    Alignment.End -> HAlign.END
+    else -> HAlign.START
+}

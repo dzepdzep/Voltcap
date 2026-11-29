@@ -400,7 +400,9 @@ internal fun GameDock(
                 name = if (nameOnLine) LocalTitleOptions.current.display(games[focus].name) else null,
                 playtimeMs = focusedPlaytime,
                 // (Update 144: in the carousel too it starts at the left — centred, a long name ran under the game's big logo.)
-                centered = !carousel && !pinnedFirst && look.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER,
+                // (774a: Settings › Home › Name & logo › Alignment - As designed by default; the carousel and "first game wide"
+                // keep the left start, where a centred / right name would run under the big logo or the fixed capsule.)
+                align = TextAlignPrefs.classicNameNow(carousel, pinnedFirst, look.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER),
                 // Lined up with the cards' left edge (same as the category label) — or, past the fixed
                 // first capsule, with the cover you're on next to it.
                 start = dockTextStart(),
@@ -948,7 +950,8 @@ internal val DockCenteredPadding = 24.dp
 private fun FocusedLine(
     name: String?,
     playtimeMs: Long?,
-    centered: Boolean,
+    /** 774a: start (the cards' left edge), centre or end (mirrored: the same gap at the right). */
+    align: HAlign,
     logoUrl: String? = null,
     start: Dp = DockStartPadding,
     /** Where the name sits in its fixed-height line: against the category label (or the row) next to it. */
@@ -984,9 +987,12 @@ private fun FocusedLine(
                     (if (stacked) maxOf(78.dp, twoLines + 30.dp) else if (instead) 50.dp else maxOf(44.dp, twoLines)) + (if (capsule) 6.dp else 0.dp)
                 )
             )
-            .padding(start = if (centered) DockCenteredPadding else start, end = DockCenteredPadding),
-        horizontalArrangement = if (centered) androidx.compose.foundation.layout.Arrangement.Center
-        else androidx.compose.foundation.layout.Arrangement.Start,
+            .padding(start = if (align == HAlign.START) start else DockCenteredPadding, end = if (align == HAlign.END) start else DockCenteredPadding),
+        horizontalArrangement = when (align) {
+            HAlign.CENTER -> androidx.compose.foundation.layout.Arrangement.Center
+            HAlign.END -> androidx.compose.foundation.layout.Arrangement.End
+            HAlign.START -> androidx.compose.foundation.layout.Arrangement.Start
+        },
         verticalAlignment = vertical
     ) {
     // Optional backdrop behind name + play time, so it reads on white heroes
@@ -1004,7 +1010,7 @@ private fun FocusedLine(
                 placement = titles.logoPlacement,
                 logoHeight = if (instead) 44.dp else 26.dp,
                 logoMaxWidth = if (instead) 200.dp else 120.dp,
-                centered = centered,
+                centered = align == HAlign.CENTER, endAligned = align == HAlign.END,
                 modifier = Modifier.weight(1f, fill = false)
             ) { m ->
                 // (757a, rule 11: FullText - a name longer than two lines slides instead of ending in "…". Same size as before
@@ -1017,7 +1023,7 @@ private fun FocusedLine(
                     // Long names wrap onto a second line instead of ending in "…".
                     maxLines = 2,
                     lineHeight = androidx.compose.ui.unit.TextUnit(18f, androidx.compose.ui.unit.TextUnitType.Sp),
-                    textAlign = if (centered) androidx.compose.ui.text.style.TextAlign.Center else androidx.compose.ui.text.style.TextAlign.Start,
+                    textAlign = align.text(),
                     style = shadowStyle, autoFit = false, reserve = false,
                     // (Update 250: where the name is, for the Shared move game window — GlanceOrigin.)
                     modifier = m.onGloballyPositioned { c ->
