@@ -1,3 +1,31 @@
+# Update 775a-c + 776 audit (29 Nov 2026, cloud session) - D405 still captions; D404 screenshot strip; walk covers all 47 walked layouts; Game Boy family audit
+- 775a (owner, D405: "a polished, controlled scrolling-title treatment ... Do not constantly animate titles or shrink them until
+  they're unreadable"): FullText gets `still` (opt-in). Where a no-art card's caption can't fit at the readable minimum it no longer
+  slides: its lines are laid out as wide as the longest word and drawn a little condensed (never under 78 %, STILL_CONDENSE_MIN),
+  else one line from its start with a soft end fade (no "…"). Used by the Voltcap row's unfocused no-art captions only (the focused
+  card's name line and the game window show the name whole). Every other FullText unchanged (still sliding where it did).
+- 775b (owner, D404: "reposition screenshots responsively rather than disappearing"): Pocket Quest - where the screenshots column
+  can't stand beside the buttons (pqShotsWidth 0: KONKR x1.0 / x1.3, RP Classic), the game's screenshots are a strip of small frames
+  above the buttons, shown only when that game's text leaves the room (measured per game, inside the game's crossfade - nothing
+  else moves). Play Game stays whole on one line; the side column where it fits is unchanged.
+- 775c: walk instrumentation finished - QA highlight marks (test-only, QaClip.litMarks) on Coverflow details, Disc station, Magazine,
+  Memory card, Orbit, Pocket classic, Rental shop, Storage, Twin desk, Twin icons, Resume; Green core's mark moved after its offset
+  (it never moved) plus its game list, and the walk opens Green core's Games page. The walk now fails a step with no highlight
+  (never a silent pass) and treats grids (Memory card, Storage, Twin icons, Rental shop) as grids (highlight present + on the right
+  game; no direction check). Result VOLTCAP_FILLWALK=ALL: 47 / 47 walked layouts show the highlight on every step (both Fill modes,
+  2 / 5 / 20 / 100 games); names checked inside it on 34; problems only on the known by-design / owner-call rows (roadmap).
+- 776 (audit only, no model change): Game Boy family - docs/claude/GB_FAMILY_AUDIT_776.md + render sheet (GbFamilySheet776RoboTest,
+  VOLTCAP_GBSHEET). No reference-proven error found; GBA stepped thickness BLOCKED on a measured side photo.
+- Tests: Polish775Test 3 (pure), StillCaption775aRoboTest 2 (the hopeless caption is pixel-identical 3 s later - the old marquee
+  moved; a slightly long word condensed whole), PqShotStrip775bRoboTest + Rpc 4 (strip present above the Play key, Play Game one
+  line, not sliding - fails on 774b: no strip); regressions PixelCardWords774c, NoArtCaption684, every *FullText*, PqPlayKeyOneLine681p,
+  PqTabs456, WholeWords677h, Polish774bc, LazyRowGoesRound772a, FillWalk REGRESSION rows - 119 run, 0 failed. Static checks PASS.
+- Evidence (CLOUD RENDER): docs/qa-evidence/cloud-775ab (Pocket Quest strip KONKR / RP Classic x1.0 / x1.3), cloud-776-gb.
+- Files: ui/FitText.kt, GameCard.kt, StylePocketQuest.kt, StyleGreenCore.kt, StyleCoverDetails.kt, StyleDiscStation.kt,
+  StyleMagazine.kt, StyleMemoryCard.kt, StyleOrbitDeck.kt, PocketClassic.kt, StyleRentalShop.kt, StyleStorageBoxes.kt, TwinDesk.kt,
+  TwinIcons.kt, StyleConsoleHomes.kt; tests Polish775Test.kt (new), GbFamilySheet776RoboTest.kt (new), FillWalk772aRoboTest.kt.
+- Not tested: hardware (queued HW-33); not owner-approved.
+
 # Update 774a-d (29 Nov 2026, cloud session) - name / category alignment setting; D404; D405; Fill walk coverage +8 layouts
 - 774a (owner request): Settings › Home › Name & logo › Alignment - "Game & app names" As designed / Left / Centre / Right and
   "Category row" As designed / Left / Centre / Right / Like the names, live preview, D-pad via the usual RowChoice. Both As designed

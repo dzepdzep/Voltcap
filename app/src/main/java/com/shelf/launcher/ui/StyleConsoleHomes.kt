@@ -388,7 +388,7 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                         Text("Resume", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false, style = nameTextStyle(NameBackdrop.SHADOW))
                         Spacer(Modifier.height(4.dp))
                         Box(
-                            Modifier.size(tile)
+                            Modifier.size(tile).qaLit(true) // (775c: the walk's mark - the big spot is the game you're on. QA tests only.)
                                 .onGloballyPositioned { spotRect.value = it.boundsInRoot() }
                                 .pointerInput(g.stableKey) { detectTapGestures { open() } }
                         ) {

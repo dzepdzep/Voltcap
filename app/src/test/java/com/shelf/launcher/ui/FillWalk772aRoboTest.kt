@@ -63,12 +63,19 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
         fun name(i: Int) = "Walk Game %03d".format(i)
         /** The rows CI runs (no VOLTCAP_FILLWALK): the rows the investigation found bouncing (Dashboard, Side menu) + Classic. */
         internal val REGRESSION = listOf(HomeLayout.DASH, HomeLayout.SIDE, HomeLayout.CLASSIC)
+        /**
+         * 775c: grids - their highlight goes along a row, then down to the next row's start (or the next column's top: Rental
+         * shop), and the grid scrolls under it; at the last game it returns to the first (a grid doesn't go round - owner, 772a:
+         * "grids by design"). A jump back there is no bounce: on these the walk checks that the highlight is there at every step
+         * and on the game you're on, not its direction.
+         */
+        internal val GRIDS = setOf(HomeLayout.MEMCARD, HomeLayout.STORAGE, HomeLayout.TWIN_ICONS, HomeLayout.SHOP)
     }
 
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
-    @After fun reset() { Features.endlessFill.value = false; QaClip.litMarks = false }
+    @After fun reset() { Features.endlessFill.value = false; QaClip.litMarks = false; GreenCoreNav.page = GreenCoreNav.Page.MENU }
 
     private fun frames(k: Int) = repeat(k) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
@@ -99,6 +106,8 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
     @Test fun holdOneWayAcrossTheEnd() {
         QaClip.litMarks = true
         Features.endlessFill.value = fill
+        // (775c: Green core's home is its menu; its games are on its Games page - the walk opens that page, as A on "Games" does.)
+        if (layout == HomeLayout.GREENCORE) GreenCoreNav.page = GreenCoreNav.Page.GAMES
         val games = (0 until n).map { i -> Game(name(i), "PS1", 1, SourceType.ROM, romPath = "/r/$i.chd") }
         val start = if (n > 3) n - 3 else 0
         var state by mutableStateOf(LauncherUiState(games = games, focusedIndex = start,
@@ -123,6 +132,7 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
         val verbose = System.getenv("VOLTCAP_FILLWALK") != null
         val problems = mutableListOf<String>()
         var tick = 0
+        var seen = 0; var named = 0; var steps = 0
         var prev = look()
         val path = mutableListOf<String>()
         fun step(d: Int, label: String) {
@@ -132,7 +142,11 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
             val now = look()
             val a = prev.lit.firstOrNull(); val b = now.lit.firstOrNull()
             val focusName = name(state.focusedIndex)
-            if (a != null && b != null) {
+            steps++
+            // (775c: every walked layout carries the mark now - a step without it is a failure, never a silent pass.)
+            if (b == null) problems += "$label: NO LIT - the highlight's mark (QaClip.Lit) not found on #${state.focusedIndex}" else seen++
+            if (now.names.isNotEmpty()) named++
+            if (a != null && b != null && layout !in GRIDS) {
                 val dx = b.center.x - a.center.x; val dy = b.center.y - a.center.y
                 // the row's own axis: the larger of the two moves; a press forward (d > 0) = right / down
                 val along = if (kotlin.math.abs(dx) >= kotlin.math.abs(dy)) dx else dy
@@ -146,7 +160,7 @@ class FillWalk772aRoboTest(private val layout: HomeLayout, private val n: Int, p
         val span = if (n <= 5) 2 * n + 2 else 8
         repeat(span) { step(+1, "fwd ${it + 1}") }
         repeat(span) { step(-1, "back ${it + 1}") }
-        if (verbose) println("FILLWALK $layout n=$n fill=$fill path=${path.joinToString(" ")} problems=${problems.size}")
+        if (verbose) println("FILLWALK $layout n=$n fill=$fill path=${path.joinToString(" ")} problems=${problems.size} lit=$seen/$steps named=$named/$steps${if (layout in GRIDS) " grid" else ""}")
         assertTrue("$layout n=$n fill=$fill: ${problems.size} problem(s)\n" + problems.take(10).joinToString("\n"), problems.isEmpty())
     }
 }

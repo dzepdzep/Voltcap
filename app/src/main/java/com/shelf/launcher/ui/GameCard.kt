@@ -815,7 +815,9 @@ fun GameCard(
                     lineHeight = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Em),
                     reserve = false,
                     // (774c, D405: the global Pixel UI style broke "Banjo-Kaz / ooie", "Ape Escap / e" - words whole now)
-                    wholeWords = true
+                    wholeWords = true,
+                    // (775a, D405: an unfocused card's caption never slides - its name is whole on the focused line / in the window)
+                    still = true
                 )
             }
         }

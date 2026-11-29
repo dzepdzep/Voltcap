@@ -311,7 +311,7 @@ private fun StorageGrid(c: StyleCtx, page: Int, box: Features.StSize, focus: Int
             Box(
                 Modifier.size(cellW, cellH).graphicsLayer {
                     translationX = col * cellW.toPx(); translationY = r * cellH.toPx()
-                }.zIndex(if (on) 2f else 0f)
+                }.zIndex(if (on) 2f else 0f).qaLit(on) // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                     .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } },
                 contentAlignment = Alignment.Center
             ) {

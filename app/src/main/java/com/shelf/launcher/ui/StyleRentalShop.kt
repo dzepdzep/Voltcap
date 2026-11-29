@@ -402,6 +402,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                                         // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
                                         flatTextFor3d()
                                     }
+                                    .qaLit(isOn) // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                                     .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else { select(i); rsSound(KitSound.MOVE, UiSound.MOVE) } } }
                             ) {
                                 if (asCases) {

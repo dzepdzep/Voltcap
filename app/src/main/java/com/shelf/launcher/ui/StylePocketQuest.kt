@@ -80,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
@@ -665,7 +666,7 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
                         targetState = g, label = "pqInfo",
                         transitionSpec = { unlessCategoryChange { fadeIn(tween(fade)) togetherWith fadeOut(tween(fade * 2 / 3)) } },
                         modifier = Modifier.weight(1f).fillMaxWidth()
-                    ) { shown -> PqInfoText(c, shown, pal, compact, descOn) }
+                    ) { shown -> PqInfoText(c, shown, pal, compact, descOn, strip = shotsOn && !shots) }
                     Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                     PqPanelButtons(c, g, pal, compact)
                 }
@@ -678,11 +679,65 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
     }
 }
 
+/**
+ * 775b (owner 29 Nov, D404: "investigate whether screenshots can be repositioned responsively rather than disappearing
+ * entirely"): where the screenshots column can't stand beside the buttons ([pqShotsWidth] 0 - a narrow or x1.3 panel), [strip]
+ * puts the game's screenshots as a row of small frames along the bottom of its info, above the buttons - only when this game's
+ * text leaves the room ([pqStripFits]); it is part of the game's info, so it crossfades with it and nothing else moves. The
+ * buttons keep their full width either way.
+ */
 @Composable
-private fun PqInfoText(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean) {
+private fun PqInfoText(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean, strip: Boolean = false) {
+    val shots = if (strip) c.state.screenshots[g.stableKey].orEmpty() else emptyList()
+    if (shots.isEmpty()) { PqInfoLines(c, g, pal, compact, descOn, Modifier.fillMaxSize()); return }
+    androidx.compose.ui.layout.Layout(
+        content = {
+            PqInfoLines(c, g, pal, compact, descOn, Modifier.fillMaxWidth())
+            PqShotStrip(shots, pal, if (compact) PQ_STRIP_COMPACT else PQ_STRIP)
+        },
+        modifier = Modifier.fillMaxSize()
+    ) { ms, cons ->
+        val loose = cons.copy(minWidth = 0, minHeight = 0)
+        val text = ms[0].measure(loose)
+        val row = ms[1].measure(loose)
+        val gap = (if (compact) 6.dp else 10.dp).roundToPx()
+        val fits = pqStripFits(cons.maxHeight, text.height, row.height, gap)
+        layout(cons.maxWidth, cons.maxHeight) {
+            text.place(0, 0)
+            if (fits) row.place(0, cons.maxHeight - row.height)
+        }
+    }
+}
+
+/** 775b: the strip's height (dp) - normal and compact panels. */
+internal val PQ_STRIP = 52.dp
+internal val PQ_STRIP_COMPACT = 38.dp
+
+/** 775b (pure): whether a strip [strip] px tall fits under text [text] px tall, [gap] apart, in a column [room] px tall. */
+internal fun pqStripFits(room: Int, text: Int, strip: Int, gap: Int): Boolean = strip > 0 && text + gap + strip <= room
+
+/** 775b (pure): how many 16:9 frames [h] tall, [gap] apart, a strip [w] wide holds, of [count] (4 at most). */
+internal fun pqStripCount(w: Float, h: Float, gap: Float, count: Int): Int =
+    if (h <= 0f) 0 else minOf(count, 4, ((w + gap) / (h * 16f / 9f + gap)).toInt()).coerceAtLeast(0)
+
+/** 775b: the game's screenshots in a row of small chamfered frames (still - no rotation, nothing to focus). */
+@Composable
+private fun PqShotStrip(shots: List<String>, pal: PqPalette, h: androidx.compose.ui.unit.Dp) {
+    BoxWithConstraints(Modifier.fillMaxWidth().height(h).testTag("pqShotStrip")) {
+        val n = pqStripCount(maxWidth.value, h.value, 6f, shots.size)
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (i in 0 until n) Box(
+                Modifier.height(h).aspectRatio(16f / 9f).pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
+            ) { AsyncImage(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp))) }
+        }
+    }
+}
+
+@Composable
+private fun PqInfoLines(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean, modifier: Modifier) {
     val titles = LocalTitleOptions.current
     val meta = c.state.metadata[g.stableKey]
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PqDiamond(pal, Modifier.size(if (compact) 7.dp else 9.dp))
             Spacer(Modifier.width(7.dp))

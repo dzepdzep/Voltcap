@@ -648,7 +648,7 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
                             c, j, on = cellIdx == focusCell, inGames = inGames,
                             modifier = Modifier.size(cell).offset {
                                 IntOffset((x0Px + col * pitchPx).roundToInt(), (insetPx + (r - scroll.value) * pitchPx).roundToInt())
-                            }
+                            }.qaLit(cellIdx == focusCell) // (775c: the walk's mark - QA tests only)
                         ) {
                             if (cellIdx == focusCell) c.actions.open()
                             else {

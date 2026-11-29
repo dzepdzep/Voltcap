@@ -226,7 +226,8 @@ private fun DiscPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier
         }
     )
     Column(
-        Modifier.fillMaxSize().padding(if (compact) 10.dp else 16.dp),
+        // (775c: the walk's mark - the player: the loaded disc and its name; it stays put, the discs change in it. QA tests only.)
+        Modifier.fillMaxSize().padding(if (compact) 10.dp else 16.dp).qaLit(true),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Update 151: the game's logo (else its name in big letters) above the disc.

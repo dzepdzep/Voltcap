@@ -412,6 +412,9 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
     val spot = PocketNav.spot
     val toolbar = Features.classicToolbar.state.value
     with(s) {
+        // (775c: the walk's mark - the game panel is the game you're on; it stays put, its game changes. QA tests only: nothing
+        // composed otherwise.)
+        if (QaClip.litMarks) Box(Modifier.at(42f, 22f, 180f, 36f).qaLit(true))
         // The game panel.
         PocketPanel(s, CARD, 42f, 22f, 180f, 36f, accent, spot, onTap = { pocketActivate(c, CARD) },
             onSwipe = { d -> pocketStepGame(c, d) }) {

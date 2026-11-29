@@ -640,6 +640,7 @@ private fun GcList(c: StyleCtx, compact: Boolean, reduced: Boolean, accent: Colo
                                 }
                         .fillMaxWidth()
                         .height(rowH - 5.dp)
+                        .qaLit(i == c.focus) // (775c: the walk's mark on the game list - Green core's default view. QA tests only.)
                 )
             }
         }
@@ -821,7 +822,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
                         val solidCart = artForGame(c.type, c.games[i].platform, LocalHiddenMedia.current, c.mixed, gameKey = c.games[i].stableKey) == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC
                         Box(
                             Modifier
-                                .zIndex(-abs(i - c.focus).toFloat()).qaLit(on) // (774d: the walk's mark - QA tests only)
+                                .zIndex(-abs(i - c.focus).toFloat())
                                 .offset {
                                     val a = ((i - pos.value) * 0.36f).coerceIn(-1.5f, 1.5f)
                                     IntOffset((cxPx + sin(a) * rx - wPx / 2f).roundToInt(), (baseY - (1f - cos(a)) * lift).roundToInt())
@@ -836,6 +837,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
                                     cameraDistance = 12f * this.density
                                     flatTextFor3d() // (Update 294: drawn flat, then turned — Android 13's text cache)
                                 }
+                                .qaLit(on) // (775c: 774d's mark sat before the offset and never moved; the walk's mark, after the transform so it moves with the piece - QA tests only)
                                 .pointerInput(i) {
                                     detectTapGestures {
                                         if (i == GridHome.focus) open() else { select(i); gcSound(GcSound.CLICK, UiSound.MOVE) }

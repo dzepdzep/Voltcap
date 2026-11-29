@@ -4438,7 +4438,7 @@
    "title": "Pocket (Quest) home at x1.0 on the KONKR: the primary 'Play Game' key is too narrow beside the art well - its word slides (caught mid-slide as '/ Gan'); at x1.3 the art well gives way and the word reads whole",
    "rule": "R18",
    "severity": "low",
-   "status": "fixed in code 774b: the screenshots column takes what the buttons' row leaves (40 % at most) and gives way under 110 dp (pqShotsWidth) - KONKR x1.0 Play Game whole, no screenshots there; Polish774bcTest; CLOUD RENDER docs/qa-evidence/cloud-774bc; handheld NOT TESTED (HW-32)",
+   "status": "fixed in code 774b: the screenshots column takes what the buttons' row leaves (40 % at most) and gives way under 110 dp (pqShotsWidth) - KONKR x1.0 Play Game whole, no screenshots there; Polish774bcTest; CLOUD RENDER docs/qa-evidence/cloud-774bc; 775b (owner: reposition, don't hide): where the column can't stand beside the buttons the screenshots are a strip above them when the game's text leaves room (PqShotStrip775bRoboTest, cloud-775ab); handheld NOT TESTED (HW-32, HW-33)",
    "found": "2026-11-29 (cloud render)"
   },
   {
@@ -4446,7 +4446,7 @@
    "title": "Global Pixel UI style ('32-bit everywhere'): the Classic row's card names break inside words ('Banjo-Kaz / ooie', 'Ape Escap / e' at x1.3)",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code 774c: the no-art card caption keeps words whole (FullText wholeWords: break after hyphens, size down to the readable minimum, else slide on one line); also fixed the normal font at x1.3 ('Banjo-Kaz / ooie'); PixelCardWords774cRoboTest fails on the old caption (3 of 4); KONKR x1.3 pixel: cards too narrow for 'Escape' at the minimum - it slides (owner: smaller minimum or wider cards?); handheld NOT TESTED (HW-32)",
+   "status": "fixed in code 774c: the no-art card caption keeps words whole (FullText wholeWords: break after hyphens, size down to the readable minimum, else slide on one line); also fixed the normal font at x1.3 ('Banjo-Kaz / ooie'); PixelCardWords774cRoboTest fails on the old caption (3 of 4); KONKR x1.3 pixel: cards too narrow for 'Escape' at the minimum - it slides (owner: smaller minimum or wider cards?); 775a (owner: no constant animation, readable minimum): that caption is still now - condensed to at most 78 % width, else one line with a soft end fade, the name whole on the focused line (StillCaption775aRoboTest); handheld NOT TESTED (HW-32, HW-33)",
    "found": "2026-11-29 (cloud render)"
   }
  ]

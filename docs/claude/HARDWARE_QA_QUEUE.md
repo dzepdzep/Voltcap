@@ -308,6 +308,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
+- Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
+- Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).
+- Tests (~4 min): Pocket Quest home with a game that has screenshots (QA fixture): at KONKR x1.0 / x1.3 and RP Classic the
+  screenshots show as a strip above Play Game (beside it on a wide panel), Play Game whole on one line, nothing jumps between
+  games (strip comes and goes with each game's info). Voltcap row, global Pixel UI style at x1.3, no-art cards with long words:
+  unfocused captions never move (watch 10 s), condensed letters stay readable, a faded end where it doesn't fit; the focused name
+  line shows the whole name. Restore the font and scale. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
+
 ### HW-32 774a-d alignment setting, D404 / D405 (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 774 commit or later (consolidated packet with HW-30 / HW-31).

@@ -23,6 +23,8 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.semantics
 
 /**
@@ -202,7 +204,16 @@ internal fun FullText(
      * break ("Banjo- / Kazooie"), the size steps down until the longest word fits (never under [fitMin]), and a word that still
      * can't fit slides on one line instead of breaking inside itself. Off = as before.
      */
-    wholeWords: Boolean = false
+    wholeWords: Boolean = false,
+    /**
+     * 775a (owner 29 Nov, D405: "for exceptionally narrow cards use a polished, controlled scrolling-title treatment when
+     * appropriate. Do not constantly animate titles or shrink them until they're unreadable"): where the text can't fit even at
+     * [fitMin], it stays STILL instead of sliding - its lines laid out as wide as the longest word and drawn a little condensed
+     * (never under [STILL_CONDENSE_MIN]: the letters stay readable), else on one line from its start with a soft fade at the end
+     * (no "…"). For text whose whole wording is shown elsewhere the moment it matters (an unfocused card: the focused name line
+     * and the game window show it whole). Off = slides as before.
+     */
+    still: Boolean = false
 ) {
     // (Update 470, long-name run: the slide was decided once and kept — a window's first layout pass, narrower while it opens
     // beside an inspected piece, made a name overflow and it then slid for good on one line although its full width had room
@@ -215,7 +226,9 @@ internal fun FullText(
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
-    if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
+    if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color, fitMin(fontSize), maxLines,
+        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
+    else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
         if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = lineHeight, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
@@ -230,6 +243,55 @@ internal fun FullText(
         modifier = modifier.then(widthMod).then(reserveMod)
     )
 }
+
+/** 775a: the narrowest a still text is drawn ([FullText] `still`): 78 % of its width - condensed, every letter still readable. */
+internal const val STILL_CONDENSE_MIN = 0.78f
+
+/**
+ * 775a: how much a still text is condensed so its longest word ([wordW] px) fits a line of [room] px: 1 when it fits, the factor
+ * down to [STILL_CONDENSE_MIN], or null when even that is too little (the text then stays on one line, faded at its end). Pure.
+ */
+internal fun stillCondense(room: Int, wordW: Int, min: Float = STILL_CONDENSE_MIN): Float? = when {
+    room <= 0 || wordW <= room -> 1f
+    room.toFloat() / wordW >= min -> room.toFloat() / wordW
+    else -> null
+}
+
+/** 775a: [FullText]'s still form - see its `still` parameter. [shown] the text as laid out, [longest] its longest unbreakable part. */
+@Composable
+private fun FullTextStill(
+    shown: String, longest: String, color: Color, fontSize: TextUnit, maxLines: Int, modifier: Modifier, fontWeight: FontWeight?,
+    fontFamily: androidx.compose.ui.text.font.FontFamily?, letterSpacing: TextUnit, lineHeight: TextUnit, textAlign: TextAlign?, style: TextStyle
+) {
+    val st = style.merge(TextStyle(color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
+        letterSpacing = letterSpacing, lineHeight = lineHeight, textAlign = textAlign ?: TextAlign.Unspecified))
+    val measurer = rememberTextMeasurer(cacheSize = 4)
+    BoxWithConstraints(modifier) {
+        val w = constraints.maxWidth
+        // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing holds it - one faded line.
+        val inner = remember(shown, longest, w, st, maxLines) {
+            if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0)
+            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width) ?: return@remember 0
+            val lw = (w / k).toInt()
+            val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, constraints = Constraints(maxWidth = lw))
+            if (r.hasVisualOverflow || brokenWord(r)) 0 else lw
+        }
+        if (inner > 0) Text(shown, style = st, maxLines = maxLines, overflow = TextOverflow.Clip,
+            modifier = Modifier.fillMaxWidth().then(if (inner > w) Modifier.condensedTo(inner) else Modifier))
+        else Text(shown, style = st.copy(textAlign = TextAlign.Start), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+            // (Full text reachable: the focused card's name line and the game window; marked for the QA gate like a slide.)
+            modifier = Modifier.fillMaxWidth().endFade().semantics { this[QaClip.Slides] = true })
+    }
+}
+
+/** 775a: the last 18 % of the content fades out - a still line that runs on, never a hard cut, never "…". */
+internal fun Modifier.endFade(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(0.82f to Color.Black, 1f to Color.Transparent),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+    }
 
 /**
  * Update 460: the height [lines] lines of text take at [fontSize] (measured once per size and style, not per frame) — what

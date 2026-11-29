@@ -573,7 +573,7 @@ private fun DeskList(
             key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                 DeskPanel(
                     c, real, on = i == at, inGames = inGames, compact = compact,
-                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }
+                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }.qaLit(i == at) // (775c: the walk's mark - QA tests only)
                 ) {
                     if (i == at) c.actions.open()
                     else {

@@ -42,7 +42,14 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
   Orbit, Pocket classic, Resume, Rental shop, Storage, Terminal, Twin desk, Twin icons. 774d marked 8 of them (Arcade, Cardboard
   box, Bubbles, Pocket camera, Terminal, Green core, File select, Channel): no strip bounce found (grids / pages / a box / a listing
   by design; Arcade, Camera continuous); Green core and Resume still unseen; Coverflow details, Disc station, Magazine, Memory card,
-  Orbit, Pocket classic, Rental shop, Storage, Twin desk, Twin icons still to mark.
+  Orbit, Pocket classic, Rental shop, Storage, Twin desk, Twin icons still to mark. **775c: all marked** (Green core's mark fixed,
+  the walk opens its Games page); a step without the highlight now FAILS. `VOLTCAP_FILLWALK=ALL`: 47 / 47 walked layouts show
+  the highlight on every step, names checked inside it on 34 (the others draw art only: Airy, Arcade, Box, Camera, Case flow,
+  Memory card, Night, Orbit, Pocket, Rental shop, Game shelf, Stacks, Storage, Terminal - position only). Grids (Memory card,
+  Storage, Twin icons, Rental shop) are checked for presence + right game, not direction. Rows with problems = the known
+  by-design / owner-call list below plus Bubbles, Channel, File select, Box, Terminal, Cards (grids, pages, a box, a listing -
+  the wrap returns to the start) - none newly found to bounce inside a row. The 6 layouts outside the walk are those Endless
+  does not apply to.
 - **Fill ON, the other layouts (owner 29 Nov: continuous where the layout supports it, no forced loop where it looks unnatural):**
   Hero carousel - goes round from 2 games whatever Fill says (copies by drawnOnce): continuous, no change. Grid and TV room's case
   grid - 2-D grids; with few games every game is on screen and the wrap goes to the first card (top left); repeating rows of the
