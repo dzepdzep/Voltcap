@@ -1749,6 +1749,17 @@
    "base_commit": "claude/v070-rc 7eaccbd",
    "tree_hash": "claude/v070-rc 7eaccbd",
    "note": "v0.7.0 RC integration (P2 + dev + 681r rescan): rescan / upgrade / data-integrity checks"
+  },
+  {
+   "id": "qa-770a-eb3cee3",
+   "apk_sha256": "5888cdf9202ddf5c7d5c4a9885f1b83c984a45e24bf4ecfd90f59ad81d5fd684",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46264733032)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 eb3cee3",
+   "tree_hash": "claude/beautiful-edison-au83l0 eb3cee3",
+   "note": "770a premium polish (Pocket camera ALBUM, Pocket classic MEDALS, Order: Set) on v0.7.0 + dev line: HW-30"
   }
  ]
 }
