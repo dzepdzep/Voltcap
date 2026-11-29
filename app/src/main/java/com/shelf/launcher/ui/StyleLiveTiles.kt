@@ -46,6 +46,8 @@ import androidx.compose.ui.unit.sp
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.contrastRatio
+import com.shelf.launcher.ui.theme.legibleOn
 
 /**
  * Home layout › Live tiles: flat tiles on a pale backdrop. The categories as words across the top (L2 / R2
@@ -131,7 +133,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                                         .weight(1f)
                                         .fillMaxHeight()
                                         .graphicsLayer { val k = if (on) 1.03f else 1f; scaleX = k; scaleY = k }
-                                        .background(if (i == 0) tint else themeDark(Color(0xFF2E2E2E))) // (update 151: themed)
+                                        .background(liveTileBg(if (i == 0) tint else themeDark(Color(0xFF2E2E2E)))) // (update 151: themed; 770a: white reads on it)
                                         .border(if (on) 3.dp else 0.dp, if (on) (if (light) Color(0xFF1E1E1E) else Color.White) else Color.Transparent, RectangleShape)
                                         .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, i); click() } }
                                         .padding(10.dp)
@@ -404,6 +406,15 @@ private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint
         if (on) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).background(tint))
     }
 }
+
+/**
+ * 770a (P12 contrast): a shortcut tile's colour deep enough for its white icon and label (4.5:1). The first tile is the Live
+ * colour - the theme's accent (Voltcap orange 2.5:1, a yellow theme ~1.3:1 with white) or the game's hue; it keeps its hue and
+ * saturation and only gets darker, just far enough (the same tone the 769a status bar uses). A tile that already reads (the
+ * green 5.4:1, the dark slate) comes back unchanged.
+ */
+internal fun liveTileBg(c: Color): Color =
+    if (contrastRatio(Color.White, c) >= 4.5f) c else c.copy(alpha = 1f).legibleOn(4.6f, listOf(Color.White)).copy(alpha = c.alpha)
 
 /** The pale backdrop with two big faint rings. */
 @Composable

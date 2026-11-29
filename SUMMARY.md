@@ -1,3 +1,18 @@
+# Update 770a (29 Nov 2026, cloud run) - P12 contrast part 2: Live tiles' shortcut tiles readable with their white type
+- CI first: Verify 310 on 38dc3d1 (769a) and 330d7ac GREEN. The 26 Nov 07:18 lock was 3 days old (that run never released
+  it) - taken as stale.
+- Found in 769a, fixed now: the Live tiles home's bottom shortcut tiles write a white icon and label on the Live colour (the
+  first tile: theme accent, the game's hue or green) - on the theme accent that was ~2.5:1 (Voltcap orange) down to ~1.3:1
+  (yellow themes).
+- Fix: liveTileBg (StyleLiveTiles.kt) - a tile colour that doesn't reach 4.5:1 with white gets darker only, hue / saturation /
+  alpha kept, just far enough (the same tone the 769a status bar uses, so bar and tile match); the green (5.4:1) and the dark
+  slate tiles come back unchanged. White type, sizes, layout, focus border and the small focus dot untouched.
+- Test: LiveTileContrast770aTest 4/4 (every theme's accent tile >= 4.5:1 with white; game hues every 5 degrees; green / slate
+  unchanged; a yellow tile deepens with its hue kept, not pushed to black, alpha kept; source check). BarContrast769aTest 4/4.
+  Compiled: :app:compileDebugUnitTestKotlin (cloud). Static checks [PASS]. Full suite: CI. Hardware NOT TESTED (HW-24 770a).
+- Files: app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt, app/src/test/java/com/shelf/launcher/ui/LiveTileContrast770aTest.kt;
+  docs (matrix P12, HANDOFF, HW queue, dashboard).
+
 # Update 769a (26 Nov 2026, cloud run) - P12 contrast: status-bar type readable on its own box, every layout x theme
 - CI first: Verify 310 on 1b08d00 (768a) GREEN.
 - Matrix P12, contrast. Every home layout's status-bar look (53 layouts x every theme x dark / pale backdrop, theme-coloured

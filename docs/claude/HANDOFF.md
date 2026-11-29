@@ -73,6 +73,14 @@ hardware reruns without need; experiments on separate v0.6.74 branches; interrup
 blocking hardware, data-integrity risks or release authorization; no merge to main / publish without GO.
 
 
+**29 Nov 12:40 UTC, 770a (cloud, matrix P12 - contrast part 2):** Verify 310 on 38dc3d1 / 330d7ac GREEN; the 26 Nov 07:18
+lock was stale (3 days) and taken. The Live tiles' own shortcut tiles wrote white on the Live colour (theme accent 1.3-2.5:1):
+liveTileBg deepens a tile only when white misses 4.5:1, hue kept (same tone as the 769a bar); green / slate unchanged.
+LiveTileContrast770aTest 4/4; HW-24 770a.
+NEXT: check Verify 310 on this push FIRST (red -> fix first). Then P12 contrast part 3: text over cover-art scrims (the
+names on Live tiles' / other layouts' art use a black gradient - check the white name's worst case at the gradient's top
+edge from source), or P8 performance bounds without hardware. P2: only on an owner push / review or a red CI.
+
 **26 Nov 06:50 UTC, 769a (cloud, matrix P12 - contrast):** Verify 310 on 1b08d00 GREEN. Every layout's status-bar type
 measured on its own box for every theme (4.5:1 ink, 3:1 accent): Live tiles' white on the theme accent failed on 200 of 203
 themes (1.3-2.5:1) - one guard legibleBar in statusLookFor: readable looks unchanged; white / black type keeps its colour and
