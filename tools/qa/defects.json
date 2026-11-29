@@ -4432,6 +4432,22 @@
    "severity": "medium",
    "status": "worked around in code 770a where seen (Pocket classic award row: the descender's room under the title; camera album: a gap between stacked lines; PocketMedals770aRoboTest / CameraAlbum770aRoboTest). Root fix (the font's descent = 374 in hhea / OS/2) reflows every pixel layout - needs the owner's side-by-side approval first; other pixel layouts (Pocket ribbon / quest, Terminal, Bar, intro) not audited",
    "found": "2026-11-29 (cloud render PageSheetRoboTest + fontTools)"
+  },
+  {
+   "id": "D404",
+   "title": "Pocket (Quest) home at x1.0 on the KONKR: the primary 'Play Game' key is too narrow beside the art well - its word slides (caught mid-slide as '/ Gan'); at x1.3 the art well gives way and the word reads whole",
+   "rule": "R18",
+   "severity": "low",
+   "status": "open (found in the PixelSheet773 cloud render, same with and without the D403 font fix)",
+   "found": "2026-11-29 (cloud render)"
+  },
+  {
+   "id": "D405",
+   "title": "Global Pixel UI style ('32-bit everywhere'): the Classic row's card names break inside words ('Banjo-Kaz / ooie', 'Ape Escap / e' at x1.3)",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "open (cloud render PixelSheet773; the H16 word guards cover game windows, not the home row in the global pixel font)",
+   "found": "2026-11-29 (cloud render)"
   }
  ]
 }

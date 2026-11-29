@@ -1,5 +1,9 @@
 # VoltCap handoff (read first, update last)
 
+**29 Nov 2026 (evening) - 773a-b (newest).** CI 2c110ba GREEN. Pocket page keys / Ribbon order key fixed (773a-b, HW-30). Fill
+investigation done (ROADMAP_POST_070.md); next batch: mark the 19 unmarked highlights (qaLit) and walk them; D404 / D405.
+Consolidated hardware packet for HW-30 + HW-31: docs/claude/hw_handoffs/ (newest). Font experiment gallery extended - owner review.
+
 **29 Nov 2026 (later) - OWNER DECISIONS + 772a (newest).** Hourly task PAUSED (owner). Draft PR
 https://github.com/dzepdzep/Voltcap/pull/24 (no merge / release without GO). Fill-mode bounce fixed for Dashboard / Side menu
 (772a, HW-31 OPEN). Pixel-font experiment on `claude/pixel-font-descent-exp` (owner review of docs/qa-evidence/pixel-font-exp/).

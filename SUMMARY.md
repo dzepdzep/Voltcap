@@ -1,3 +1,28 @@
+# Update 773a-b (29 Nov 2026, cloud session) - Pocket page keys whole at x1.3; Ribbon order key whole; Fill investigation; roadmap reconciled; font gallery extended
+- Owner review of 772a: keep Fill ON continuous; CI on 2c110ba GREEN (Verify 310, both runners); QA tooling checks PASS.
+- 773a (owner: fix the sizing, not the font): Pocket classic / ribbon x1.3 "Full details" / "Full list" - two lines at the theme's
+  24 sp body line for a 12-13 sp word, horizontal padding only; volt_pixel has no descent, so each line's extra room went above it and
+  the first line's was trimmed: "Full" flush on the key's top edge. The Pocket keys use their own line (1.2 x the word) and 3 dp
+  inside (SceneKey padV, default 0 - other windows unchanged). Ink 3 px inside; the two-line row 50 px (was 57).
+- 773b: Pocket ribbon's Records head - the order key slid in a sliver ("Order: Se"). Measured head: full count + whole key on one
+  line where they fit; else "8/12" and the key at its readable minimum on that line; else the key under the count. (A plain wrap
+  cost the first achievement its room - AchFirstRow 62 / 76 px - and was dropped.)
+- Tests: PageKeyWhole773aRoboTest 32, PocketOrderKey773b (RP Classic + KONKR) 12, PocketHeadForm773bTest 2 (each fails on the old
+  code); regressions PlayPlace682ab 104, AchFirstRow + Rpc Pocket 21, WindowWordsSurvey Pocket 30, NativePagesPocket745a 6,
+  PocketMedals770a 2 - 221 run, 0 failed. Static checks PASS. Evidence docs/qa-evidence/cloud-773a (CLOUD RENDER).
+- Fill (owner: investigate Game shelf, Timeline, Arctic, Hero carousel, Grid, TV room): Hero carousel continuous already (goes round
+  from 2 games); Grid / TV case grid (2-D) and the physical shelves (Game shelf, TV spine shelf) left as they are - repeating covers /
+  spines would be the unnatural result the owner ruled out; Timeline two ends; Arctic needs a hardware look. CORRECTION: the 772a
+  walk measured 28 layouts; 19 have an unmarked highlight (not measured) - listed in docs/ROADMAP_POST_070.md, next batch.
+- Roadmap reconciled with v0.7.0: Recomps, START > Categories (several per app) and R1 Focus position (2 supported layouts, 51 not
+  offered by design) are released + hardware-checked; Task 1 row placement: code + tests, hardware NOT TESTED.
+- Font experiment (claude/pixel-font-descent-exp, owner review): gallery extended with home screens, the global Pixel UI style and
+  the controller legend, KONKR + RP Classic, x1.0 / x1.3; before = PR head, after = + font only; 287 guards PASS on that branch.
+  New render tool PixelSheet773RoboTest (VOLTCAP_PIXELSHEET=1). Found (not font-related): D404 Pocket Quest home "Play Game" key
+  slides at x1.0 KONKR; D405 global Pixel UI Classic card names break inside words.
+- Files: ui/WinScenesMore.kt (SceneKey padV), ui/WinScenesStyled.kt, ui/WinPagesPocket.kt; tests PageKeyWhole773aRoboTest.kt,
+  PixelSheet773RoboTest.kt; docs/ROADMAP_POST_070.md, HARDWARE_QA_QUEUE.md (HW-30 + 773), defects D404 / D405.
+
 # Update 772a (29 Nov 2026, cloud session) - Fill mode: Dashboard / Side menu go round through every game; hourly task paused; draft PR #24; roadmap
 - Owner 29 Nov (high priority): "with Fill mode on the selection bounces between the currently visible games". Reproduced in the
   cloud with a new walk (FillWalk772aRoboTest): every endless home (47 layouts incl. Classic) x 2 / 5 / 20 / 100 games x Fill ON /

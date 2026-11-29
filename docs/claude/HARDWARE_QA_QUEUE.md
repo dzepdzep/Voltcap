@@ -334,6 +334,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   closed entry shows the day only, A on it shows the time too; POCKET_CLASSIC MEDALS - "ORDER: SET", the title's g / p / y
   clear of the "GOT <date>" line. Any other layout's Achievements page: "Order: Set" (was "Set order" after "Order:").
   Also (no extra time): Classic home card's achievement line at x1.3 whole or sliding, never "…" (D336 stale entry).
+- Also (773a / 773b, same session, ~2 min, KONKR x1.3 + RP Classic x1.3): Pocket classic and Pocket ribbon, open a game's Details
+  and Achievements pages: "Full details" / "Full list" two lines whole INSIDE the key (no top row of pixels on the key's edge),
+  Play the same size and place as on Info; Pocket ribbon's Records head "8/12 66%" and "Order: Set ›" whole on one line, the first
+  achievement whole under it; A on the order key cycles (the longer orders shrink a little, never slide). x1.0 looks as before
+  apart from the keys' 3 dp inner room. Cloud evidence: docs/qa-evidence/cloud-773a/.
 - Evidence: docs/qa-evidence/hw-<date>-<sha7>/; cloud before / after renders are in docs/qa-evidence/cloud-770a/ (CLOUD RENDER).
 
 
