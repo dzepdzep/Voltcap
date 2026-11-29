@@ -1,5 +1,10 @@
 # VoltCap handoff (read first, update last)
 
+**29 Nov 2026 (night) - 774a-d (newest).** Name / category alignment setting (As designed default), D404 / D405 fixed in code,
+8 more layouts walked. HW-30 / 31 / 32 in one packet (docs/claude/hw_handoffs/, newest). Next: mark the last 10 layouts' highlight
+and walk them; Night / Bar polish with the render tools; owner questions in ROADMAP_POST_070.md (Fill in grids / shelves, D405
+minimum on KONKR x1.3 pixel, Pocket classic Info at x1.3 with the D403 font).
+
 **29 Nov 2026 (evening) - 773a-b (newest).** CI 2c110ba GREEN. Pocket page keys / Ribbon order key fixed (773a-b, HW-30). Fill
 investigation done (ROADMAP_POST_070.md); next batch: mark the 19 unmarked highlights (qaLit) and walk them; D404 / D405.
 Consolidated hardware packet for HW-30 + HW-31: docs/claude/hw_handoffs/ (newest). Font experiment gallery extended - owner review.

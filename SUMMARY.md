@@ -1,3 +1,24 @@
+# Update 774a-d (29 Nov 2026, cloud session) - name / category alignment setting; D404; D405; Fill walk coverage +8 layouts
+- 774a (owner request): Settings › Home › Name & logo › Alignment - "Game & app names" As designed / Left / Centre / Right and
+  "Category row" As designed / Left / Centre / Right / Like the names, live preview, D-pad via the usual RowChoice. Both As designed
+  by default (nothing changes for anyone); per layout through "Save changes for: Only this layout" (LayoutOnly); persistence =
+  Features prefs. Applies to the Voltcap row's name line (FocusedLine / LogoAndName: start / centre / end) and the shared category
+  bar (pills and the current-category label) on the Voltcap row, Tile home, Grid and Layout Studio; other layouts keep their own
+  design and Settings says so. Carousel / "first game wide" keep the name's left start (big logo). Text only - not the R1 Focus
+  position, not the artwork; an explicit Console name pin still wins. ui/TextAlignPrefs.kt is the one resolver.
+- 774b (D404): Pocket Quest home - screenshots column takes what the buttons leave (40 % max), hidden under 110 dp: "Play Game"
+  whole at KONKR x1.0 (screenshots hidden there).
+- 774c (D405): no-art card captions keep words whole (FullText wholeWords: hyphen breaks, size to the readable minimum, else slide)
+  - fixed the global Pixel UI style and the normal font at x1.3; at KONKR x1.3 pixel the cards are too narrow for one word at the
+  minimum, so it slides (owner question).
+- 774d: 8 more layouts' highlight marked for the QA walk (test-only); no further Fill bounce; 10 layouts still unmarked (roadmap).
+- Tests: TextAlignPrefs774Test 6, AlignSheet774RoboTest 4 (24 combos x Focus Left / Middle x x1.0 / x1.3), AlignSettings774RoboTest 1,
+  Polish774bcTest 2, PixelCardWords774cRoboTest 4 (fails on the old caption), regressions (Dock / Chip / CategoryBar / CategoryStable394,
+  every *FullText* suite, NoArtCaption, Pq*, WindowWordsSurvey Pocket, EndlessFillLit shards + EndlessOnce 740) - 0 failed. Static PASS.
+- Evidence (CLOUD RENDER): docs/qa-evidence/cloud-774a (alignment), cloud-774bc (D404 / D405). Hardware: HW-32.
+- Files: data/Features.kt; ui/TextAlignPrefs.kt (new), GameDock.kt, GameCard.kt, LauncherScreen.kt, SettingsDialog.kt, FitText.kt,
+  StylePocketQuest.kt, + 8 layout files (qaLit marks); tests Align774Test.kt, Polish774bcTest.kt.
+
 # Update 773a-b (29 Nov 2026, cloud session) - Pocket page keys whole at x1.3; Ribbon order key whole; Fill investigation; roadmap reconciled; font gallery extended
 - Owner review of 772a: keep Fill ON continuous; CI on 2c110ba GREEN (Verify 310, both runners); QA tooling checks PASS.
 - 773a (owner: fix the sizing, not the font): Pocket classic / ribbon x1.3 "Full details" / "Full list" - two lines at the theme's

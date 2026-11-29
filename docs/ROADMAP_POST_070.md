@@ -39,8 +39,10 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
   Record crate, Cross, Cube, Layout Studio, Dashboard, Hub, Library, Live tiles, Night, Panels, Pocket, Game shelf, Side menu,
   Spot, Stacks, Tiles, Timeline + Classic. NOT MEASURED (19, highlight unmarked - "0 problems" there meant nothing seen): Arcade,
   Cardboard box, Bubbles, Pocket camera, Channel, Coverflow details, Disc station, File select, Green core, Magazine, Memory card,
-  Orbit, Pocket classic, Resume, Rental shop, Storage, Terminal, Twin desk, Twin icons. Next batch: mark their highlight with
-  qaLit (test-only, no effect in the app) and walk them.
+  Orbit, Pocket classic, Resume, Rental shop, Storage, Terminal, Twin desk, Twin icons. 774d marked 8 of them (Arcade, Cardboard
+  box, Bubbles, Pocket camera, Terminal, Green core, File select, Channel): no strip bounce found (grids / pages / a box / a listing
+  by design; Arcade, Camera continuous); Green core and Resume still unseen; Coverflow details, Disc station, Magazine, Memory card,
+  Orbit, Pocket classic, Rental shop, Storage, Twin desk, Twin icons still to mark.
 - **Fill ON, the other layouts (owner 29 Nov: continuous where the layout supports it, no forced loop where it looks unnatural):**
   Hero carousel - goes round from 2 games whatever Fill says (copies by drawnOnce): continuous, no change. Grid and TV room's case
   grid - 2-D grids; with few games every game is on screen and the wrap goes to the first card (top left); repeating rows of the
@@ -124,7 +126,8 @@ State: NOT STARTED (research only). Needs PXPlay 9.x on a QA handheld and the ow
 | START > Categories: an app / Android game in several categories (Task 4, 725a, data/AppCategories.kt) | **REL v0.7.0** + HW PASS (same run) | done - same record, no duplicates; no rebuild |
 | R1 Focus position (Task 2, 723a, ui/FocusPosTile723.kt) | **REL v0.7.0** + HW PASS: offered on the 2 layouts with a horizontal focus anchor (Voltcap row, Tile home); the other 51 NOT OFFERED by design (docs/claude/R1_FOCUS_POSITION_723.md) | done - not to be added to all 53 |
 | Row placement / Edit Home (Task 1: 714a-722a) | REL v0.7.0 in code + AUTO (TileRowPlaceSpots714a, HeaderReachDirection715a, RowColumnUnderBar716a, RowCombo719a, PlayReach720a ...); **HW NOT TESTED** (HW-24 714a with row714.sh) | hardware only |
-| v0.7.1 findings: R1 tile labels crowd at x1.3 (RP Classic), D399 / D400 / D336 | D400 fixed (770a), D336 stale-fixed; others OPEN | next polish batches |
+| v0.7.1 findings: R1 tile labels crowd at x1.3 (RP Classic), D399 / D400 / D336 / D404 / D405 | D400 fixed (770a), D336 stale-fixed, D404 / D405 fixed in code (774b/c); others OPEN | next polish batches |
+| Name / category alignment (owner 29 Nov) | IMPL + AUTO 774a (Voltcap row names; shared category bar on Voltcap row, Tile home, Grid, Layout Studio; As designed default; per layout via Only this layout) | HW-32; more layouts only where a clear name area exists |
 | Hardware queue | HW-30, HW-31 (new) + HW-28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7, 6 open | one batched KONKR + RP Classic session; Thor items when it is back |
 | Branches with history only (pre-0.6.72 fix/*, feature/*, review/*, artwork/*, qa-pass-1) | superseded by releases | leave untouched; owner may archive |
 | `claude/v0674-screen-shortcut`, `claude/qa-apk-workflow`, `claude/charge-loop-674i` | patch-ids differ from main (mostly CI / handoff commits already carried in other forms) | owner triage before any merge |

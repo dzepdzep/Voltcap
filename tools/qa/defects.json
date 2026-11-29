@@ -4438,7 +4438,7 @@
    "title": "Pocket (Quest) home at x1.0 on the KONKR: the primary 'Play Game' key is too narrow beside the art well - its word slides (caught mid-slide as '/ Gan'); at x1.3 the art well gives way and the word reads whole",
    "rule": "R18",
    "severity": "low",
-   "status": "open (found in the PixelSheet773 cloud render, same with and without the D403 font fix)",
+   "status": "fixed in code 774b: the screenshots column takes what the buttons' row leaves (40 % at most) and gives way under 110 dp (pqShotsWidth) - KONKR x1.0 Play Game whole, no screenshots there; Polish774bcTest; CLOUD RENDER docs/qa-evidence/cloud-774bc; handheld NOT TESTED (HW-32)",
    "found": "2026-11-29 (cloud render)"
   },
   {
@@ -4446,7 +4446,7 @@
    "title": "Global Pixel UI style ('32-bit everywhere'): the Classic row's card names break inside words ('Banjo-Kaz / ooie', 'Ape Escap / e' at x1.3)",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (cloud render PixelSheet773; the H16 word guards cover game windows, not the home row in the global pixel font)",
+   "status": "fixed in code 774c: the no-art card caption keeps words whole (FullText wholeWords: break after hyphens, size down to the readable minimum, else slide on one line); also fixed the normal font at x1.3 ('Banjo-Kaz / ooie'); PixelCardWords774cRoboTest fails on the old caption (3 of 4); KONKR x1.3 pixel: cards too narrow for 'Escape' at the minimum - it slides (owner: smaller minimum or wider cards?); handheld NOT TESTED (HW-32)",
    "found": "2026-11-29 (cloud render)"
   }
  ]

@@ -308,6 +308,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-32 774a-d alignment setting, D404 / D405 (branch claude/beautiful-edison-au83l0) - OPEN
+- Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
+- Build: the CI QA APK of the 774 commit or later (consolidated packet with HW-30 / HW-31).
+- Tests (~6 min): Settings › Home › Name & logo › Alignment - every choice with the D-pad (A cycles, the live preview follows);
+  back on the Voltcap row: names Left / Centre / Right and the category row Like the names / its own; "Save changes for: Only this
+  layout" keeps a choice on Classic while Tile home stays As designed; restart the QA app - the choices stay; As designed looks as
+  before (compare with HW-30 screenshots). Carousel on: the name stays left (by design). Pocket Quest home x1.0: "Play Game" whole
+  (screenshots column hidden at KONKR x1.0). Global Pixel UI style (Look › Font › 32-bit everywhere) on the Voltcap row with no-art
+  cards: no name broken inside a word ("Banjo- / Kazooie"); restore the font afterwards. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
+
 ### HW-31 772a Fill mode: the selection goes on through every game (Dashboard, Side menu) - OPEN
 - Device(s): KONKR (GT78, BW0306N230000845) and RP Classic (MC94516AQF091001112) if connected; x1.0 + x1.3. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 772a commit or later on claude/beautiful-edison-au83l0 (packet: tools/cloud/hw_handoff.py --hw HW-31).
