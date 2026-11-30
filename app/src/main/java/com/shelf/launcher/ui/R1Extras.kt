@@ -439,6 +439,8 @@ internal fun HeatGuardPopup(onDismiss: () -> Unit) {
         MutedNote(
             when {
                 !on -> "Off: only the handheld's own thermal protection acts."
+                st.heatBlind -> "Now: no chip temperature can be read, so the heat guard can't act" +
+                    (if (st.heatCut > 0) " (it keeps its −${st.heatCut} % until it reads one)" else "") + ". The handheld's own thermal protection still applies."
                 st.heatCut > 0 -> "Now: −${st.heatCut} % on the speed caps" + (st.heatC?.let { " (about ${it.toInt()} °C)" } ?: "") + " - comes back once it cools."
                 st.source == "Device" -> "Now: waiting for a game (it acts only while one runs)."
                 else -> "Now: not restricting" + (st.heatC?.let { " (about ${it.toInt()} °C)" } ?: "") + "."

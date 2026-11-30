@@ -31,6 +31,10 @@ data class TunerStatus(
     val heatCut: Int = 0,
     /** (682bd) The heat guard's smoothed reading, °C (null: off or no reading). */
     val heatC: Float? = null,
+    /** (779) The heat guard is on during a game but has had no temperature reading for a while (TuneFailSafe.heatBlind). */
+    val heatBlind: Boolean = false,
+    /** (779) Fan curve / hold temp without a temperature reading: the fan is held at its safe speed (TuneFailSafe.fanPercent). */
+    val fanFailSafe: Boolean = false,
     /** (682bd) The handheld's OWN thermal control is holding a core under Voltcap's cap (its scaling_max_freq read back lower). */
     val vendorThrottle: Boolean = false,
     /**
@@ -670,7 +674,12 @@ object Tuner {
     @Volatile private var heatGuardC = 85
     @Volatile private var heatPreset = HeatGuardPreset.BALANCED
 
-    private fun heatReset() { guard.reset(); heatStep = 0 }
+    private fun heatReset() {
+        guard.reset(); heatStep = 0; heatMissingMs = 0L
+        if (_status.value.heatBlind) _status.value = _status.value.copy(heatBlind = false)
+    }
+    /** (779) How long the heat guard has gone without a reading during this game, ms. */
+    @Volatile private var heatMissingMs = 0L
 
     private fun heatCutNow(): Int = if (heatStep > 0) guard.cutPercent(heatPreset) else 0
 
@@ -689,12 +698,23 @@ object Tuner {
      */
     @Synchronized
     fun heatTick(tempC: Float?, dtMs: Long) {
-        if (!heatGuardOn || currentKey == null || sleeping || tempC == null) return
+        if (!heatGuardOn || currentKey == null || sleeping) return
+        // (779: no reading - the guard cannot act; it says so after a while instead of "not restricting", and keeps any step.)
+        if (tempC == null) {
+            heatMissingMs += dtMs.coerceAtLeast(0L)
+            val blind = TuneFailSafe.heatBlind(heatMissingMs)
+            if (blind != _status.value.heatBlind) _status.value = _status.value.copy(heatBlind = blind)
+            return
+        }
+        heatMissingMs = 0L
         val changed = guard.tick(tempC, dtMs, heatGuardC, heatPreset)
         heatStep = guard.step
         if (changed) write(compute(current, level))
-        _status.value = _status.value.copy(heatStep = heatStep, heatCut = heatCutNow(), heatC = guard.smoothedC)
+        _status.value = _status.value.copy(heatStep = heatStep, heatCut = heatCutNow(), heatC = guard.smoothedC, heatBlind = false)
     }
+
+    /** (779) The service's fan fail-safe state, for the tuner page. */
+    fun setFanFailSafe(on: Boolean) { if (_status.value.fanFailSafe != on) _status.value = _status.value.copy(fanFailSafe = on) }
 
     // ---- measurements (what each profile costs, per game) ----
 
@@ -1062,6 +1082,21 @@ object Tuner {
             }
             else -> { setFan(mode); fanOwned = true }
         }
+    }
+
+    /**
+     * (779, safety audit) The service that sets a Curve / Hold-temp fan's speed every second stopped while that fan is still
+     * Voltcap's (the system stopped it, or it failed): nothing would set the speed now, so the fan goes back to the handheld's
+     * own mode (what it was before Voltcap took it). Returns whether it did. Clocks stay as they are (the safe direction);
+     * a whole-process kill can't run this - the next start applies the profiles again.
+     */
+    @Synchronized
+    fun releaseManualFan(): Boolean {
+        if (!fanOwned || (current.fan != FanMode.CURVE && current.fan != FanMode.HOLD_TEMP)) return false
+        val m = stock?.fanMode ?: return false
+        setFan(m)
+        fanOwned = false
+        return true
     }
 
     /** Puts every clock back to how the device had it (Settings › Performance tuner › Restore). */

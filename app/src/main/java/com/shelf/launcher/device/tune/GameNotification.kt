@@ -104,7 +104,7 @@ object GameNotification {
             st.targetFps?.let { "Target $it fps" },
             st.powerW?.let { "%.1f W".format(it) },
             st.tempC?.let { "${it.toInt()} °C" },
-            st.fanPercent?.let { "Fan $it %" }
+            st.fanPercent?.let { if (st.fanFailSafe) "Fan $it % (safe: no temperature)" else "Fan $it %" }
         ) else emptyList()
         val overlayLine = if (overlayPart) "Overlay $overlays · size ${cfg.overlayScale}% · opacity ${cfg.overlayOpacity}%" else null
         val text = (live + listOfNotNull(overlayLine)).joinToString(" · ")

@@ -1,3 +1,14 @@
+# Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit from main) - AutoTDP / Heat Guard safety audit
+- Owner: comprehensive AutoTDP and Heat Guard audit as an independent, high-priority workstream; tuning changes separate, evidence,
+  no invasive real-clock testing without approval. Audit: docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (14 safety properties).
+- Fixed (cloud-tested on the QA simulator, NOT hardware): F1 a Curve / Hold-temp fan stayed at its last (possibly quiet) speed while
+  the temperature couldn't be read - now held at >= 80 % after 6 s (TuneFailSafe); F2 a manual fan was left without its driver when
+  the tuner service stopped - released to the handheld's own mode (Tuner.releaseManualFan); F3 a Heat Guard without readings said
+  "not restricting" - now says it can't read the temperature (and keeps any step it holds).
+- Tests: TuneFailSafe779Test.kt (TuneFailSafeRules779Test 2, HeatGuardBlind779Test 1, ManualFanRelease779Test 2); full unit suite
+  0 failed. Static PASS. HW-36 queued (simulator first; real fan / clocks only with the owner's approval).
+- Files: device/tune/TuneFailSafe.kt (new), Tuner.kt, TuneService.kt, TuneSim.kt (opt-in fan), GameNotification.kt; ui/R1Extras.kt,
+  ui/TunerContent.kt.
 # Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
 - **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
   `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.

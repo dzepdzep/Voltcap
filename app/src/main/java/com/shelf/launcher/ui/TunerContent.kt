@@ -191,7 +191,7 @@ private fun TunerLiveCard(s: com.shelf.launcher.device.tune.TunerStatus) {
             s.fps?.let { if (s.fpsVerified) "${it.toInt()} fps" else "${it.toInt()} fps (display counter, unverified)" },
             s.powerW?.let { "%.1f W".format(it) },
             s.tempC?.let { "${it.toInt()} °C" },
-            s.fanPercent?.let { "fan $it %" }
+            s.fanPercent?.let { if (s.fanFailSafe) "fan $it % (no temperature reading: held at a safe speed)" else "fan $it %" }
         )
         // Update 144: the note starts with a capital even when the fan reading is the only one.
         if (live.isNotEmpty()) MutedNote(live.joinToString(" · ").replaceFirstChar { it.uppercase() })
