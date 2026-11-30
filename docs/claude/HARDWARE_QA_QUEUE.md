@@ -308,6 +308,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-37 GBC / GB pak thickness: body vs top grip (779, branch claude/gb-geometry-proto) - OPEN (owner, optional; no device)
+- Device(s): none - a real Game Boy / Game Boy Color pak and calipers (the owner's own; nothing is connected or installed).
+- Why not cloud: the references disagree (7.8 vs 9 mm) and none says where it measured (docs/claude/GB_GEOMETRY_PROTO_778.md, 779).
+- Tests: one reading each of a grey GB pak and a Color pak (black dual or clear): (1) the body's thickness 20 mm above the
+  contacts, (2) the maximum over the top grip / ridge, (3) the thickness just above the contacts (where the back steps in).
+- Pass: the numbers recorded in the doc; CartProto's "ESTIMATED" items for that model become measured or are corrected.
+
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).

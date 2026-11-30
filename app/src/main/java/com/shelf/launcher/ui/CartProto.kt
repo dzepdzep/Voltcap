@@ -12,7 +12,14 @@ import androidx.compose.runtime.mutableStateOf
  * GB_GEOMETRY_PROTO_778.md has every number with its source and whether it is measured or estimated.
  */
 internal object CartProto {
-    val on = mutableStateOf(false)
+    /**
+     * 779 (owner: "Do not alter all Game Boy-family cartridges based on one unverified geometry assumption"): the models the
+     * prototype draws stepped, one by one - empty (always, in the app): every pak as before.
+     */
+    val models = mutableStateOf<Set<String>>(emptySet())
+    /** Every model with a proposed step on (comparison sheets). */
+    fun all() { models.value = STEPS.keys }
+    fun off() { models.value = emptySet() }
 
     /**
      * A pak whose back steps in: [fullT] mm thick above [thinFrom] mm (from the top of its face), [thinT] mm below it (the step
@@ -31,11 +38,12 @@ internal object CartProto {
             measured = "7.8 mm (the Game Boy mould - Game Verifying, update 300)",
             estimated = "as gb: 6.6 mm below the step at 55 mm (CartBacks)"),
         "gbc" to Step(fullT = 7.8f, thinT = 6.6f, thinFrom = 55f,
-            measured = "7.8 mm (update 468 side photos; ConsoleMods says 9 - CONFLICT, kept 7.8 until measured)",
-            estimated = "as gb: 6.6 mm below the step at 55 mm (CartBacks)")
+            measured = "7.8 mm body (update 468: the CC BY-SA side photos, scaled by the 58 mm width). ConsoleMods' 9 mm matches the " +
+                "maximum over the top grip ridge, not the body - the same site gives 9 mm for the DMG pak too (779: see the doc)",
+            estimated = "as gb: 6.6 mm below the step at 55 mm (CartBacks); that ConsoleMods' 9 is the grip's maximum (a hypothesis)")
     )
 
-    fun step(sh: CartShell?): Step? = if (on.value && sh != null) STEPS[sh.id] else null
+    fun step(sh: CartShell?): Step? = if (sh != null && sh.id in models.value) STEPS[sh.id] else null
 
     /** The piece's depth (thickness / longest side) - the prototype's full thickness where it has one, else the shell's. */
     fun depth(sh: CartShell): Float = ((step(sh)?.fullT ?: sh.t) / maxOf(sh.w, sh.h)).coerceIn(0.02f, 0.4f)

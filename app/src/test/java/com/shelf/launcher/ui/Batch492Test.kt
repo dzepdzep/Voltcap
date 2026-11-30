@@ -18,26 +18,15 @@ class Batch492Test {
         assertTrue(!sp.contains("if (cut != null) clipPath(cut) { drawSeam() } else drawSeam()"))
         // (778 prototype: the call takes one more argument after these - CartProto's stepBand, null for every production piece.)
         assertTrue(sp.contains("smear, edge, m, step, buf, seamZ, seamDraw"))
-        // Inspect: inside the slice loop, far to near.
-        val mi = src("ui/MediaInspectView.kt")
-        val loop = mi.substring(mi.indexOf("var seamDone = false"), mi.indexOf("if (!seamDone) at(seamZ) { drawLayer(seam) }"))
-        assertTrue(loop.contains("if (!seamDone && (if (c >= 0f) z > seamZ else z < seamZ)) { seamDone = true; at(seamZ) { drawLayer(seam) } }"))
-        assertTrue(loop.indexOf("seamDone = true") < loop.indexOf("atIn(z, inset) { drawLayer(layer) }"))
+        // Inspect: the slice loop draws in slabSliceOrder's order (779: the order itself is tested below, on the real function).
+        assertTrue(src("ui/MediaInspectView.kt").contains("for (k in slabSliceOrder(c, depth, n, seamZ))"))
     }
 
     /** The order rule itself: far to near, the seam lands right before the first slice nearer than it — both ways round. */
     @Test fun seamOrderFarToNear() {
-        fun order(c: Float, depth: Float, n: Int, seamZ: Float): List<String> {
-            val out = ArrayList<String>(); var done = false
-            for (k in 0..n) {
-                val f = k.toFloat() / n
-                val z = if (c >= 0f) -depth / 2f + depth * f else depth / 2f - depth * f
-                if (!done && (if (c >= 0f) z > seamZ else z < seamZ)) { done = true; out += "seam" }
-                out += "s$k"
-            }
-            if (!done) out += "seam"
-            return out
-        }
+        // (779: the renderer's own function - this tested a copy of the loop before.)
+        fun order(c: Float, depth: Float, n: Int, seamZ: Float): List<String> =
+            slabSliceOrder(c, depth, n, seamZ).map { if (it == SLAB_SEAM) "seam" else "s$it" }
         // Facing you (front nearest): the seam 2 mm from the back of 7.8 is near the far end of the slices.
         val front = order(1f, 7.8f, 8, 7.8f / 2f - 5.8f)
         assertTrue(front.indexOf("seam") in 1..4)
@@ -45,6 +34,11 @@ class Batch492Test {
         val back = order(-1f, 7.8f, 8, 7.8f / 2f - 5.8f)
         assertTrue(back.indexOf("seam") >= 5)
         assertEquals(10, front.size); assertEquals(10, back.size)
+        // every slice once, in far-to-near order, and the seam exactly once - also past either face
+        for (sz in listOf(-10f, 0f, 10f)) for (c in listOf(1f, -1f)) {
+            val o = slabSliceOrder(c, 7.8f, 8, sz).toList()
+            assertEquals(1, o.count { it == SLAB_SEAM }); assertEquals((0..8).toList(), o.filter { it != SLAB_SEAM })
+        }
     }
 
     @Test fun connectorContentsFadeAsTheOpeningTurnsEdgeOn() {

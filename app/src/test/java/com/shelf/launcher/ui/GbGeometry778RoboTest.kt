@@ -38,7 +38,7 @@ import java.time.Duration
 /** 778 prototype: the proposed numbers, and that the prototype is off - production geometry - unless a test turns it on. */
 class GbGeometry778Test {
     @Test fun offIsProduction() {
-        CartProto.on.value = false
+        CartProto.off()
         for (id in listOf("gb", "gbc_dual", "gbc", "gba")) {
             val sh = CartShells.of(id)!!
             assertNull(CartProto.geom(sh))
@@ -46,7 +46,7 @@ class GbGeometry778Test {
         }
     }
     @Test fun proposedNumbers() {
-        CartProto.on.value = true
+        CartProto.all()
         try {
             val gba = CartShells.of("gba")!!
             assertEquals(9f / 60f, CartProto.depth(gba), 1e-4f)              // 9 mm over the 60 mm grip (was 8)
@@ -56,7 +56,7 @@ class GbGeometry778Test {
             assertEquals(gb.depth, CartProto.depth(gb), 1e-4f)                // the Game Boy's 7.8 mm unchanged
             assertTrue(CartProto.geom(gb)!!.fullTo in 0.8f..0.9f)
             assertFalse(CartProto.STEPS.values.any { it.estimated.isBlank() }) // every step says what is estimated
-        } finally { CartProto.on.value = false }
+        } finally { CartProto.off() }
     }
 }
 
@@ -75,7 +75,7 @@ internal class GbGeometry778RoboTest {
         org.junit.Assume.assumeTrue("review sheet: VOLTCAP_GBSHEET=1 only", System.getenv("VOLTCAP_GBSHEET") != null)
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
     }
-    @org.junit.After fun reset() { CartProto.on.value = false }
+    @org.junit.After fun reset() { CartProto.off() }
     private var host: android.view.View? = null
     private fun settle(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
@@ -105,7 +105,7 @@ internal class GbGeometry778RoboTest {
                 }
             }
         }
-        for (proto in listOf(false, true)) { CartProto.on.value = proto; settle(90); save(if (proto) "cameras_proposed" else "cameras_current") }
+        for (proto in listOf(false, true)) { if (proto) CartProto.all() else CartProto.off(); settle(90); save(if (proto) "cameras_proposed" else "cameras_current") }
     }
 
     /** On a home that turns its cartridges (Green core's carousel, Game Boy Advance games), at rest and during a move. */
@@ -128,7 +128,7 @@ internal class GbGeometry778RoboTest {
                 }
             }
             for (proto in listOf(false, true)) {
-                CartProto.on.value = proto
+                if (proto) CartProto.all() else CartProto.off()
                 val tag = if (proto) "proposed" else "current"
                 focus = 3; settle(120); save("shelf_rest_$tag")
                 focus = 4
