@@ -56,6 +56,9 @@ object TuneSim {
         files["$GPU/gpu_available_frequencies"] = listOf(719, 680, 615, 550, 475, 401, 220).joinToString(" ") { (it * 1_000_000L).toString() }
     }
 
+    /** (779) Gives the stand-in a PWM fan (duty / period), as AYN handhelds have - off by default, so older tests see no fan. */
+    fun addFan() { files["/sys/class/gpio5_pwm2/duty"] = "50"; files["/sys/class/gpio5_pwm2/period"] = "100"; TuneHardware.resetCaches() }
+
     fun read(path: String): String? = files[path]
 
     fun write(path: String, value: String) { files[path] = value; writes += "$path=$value" }

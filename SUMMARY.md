@@ -1,3 +1,15 @@
+# Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit from main) - AutoTDP / Heat Guard safety audit
+- Owner: comprehensive AutoTDP and Heat Guard audit as an independent, high-priority workstream; tuning changes separate, evidence,
+  no invasive real-clock testing without approval. Audit: docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (14 safety properties).
+- Fixed (cloud-tested on the QA simulator, NOT hardware): F1 a Curve / Hold-temp fan stayed at its last (possibly quiet) speed while
+  the temperature couldn't be read - now held at >= 80 % after 6 s (TuneFailSafe); F2 a manual fan was left without its driver when
+  the tuner service stopped - released to the handheld's own mode (Tuner.releaseManualFan); F3 a Heat Guard without readings said
+  "not restricting" - now says it can't read the temperature (and keeps any step it holds).
+- Tests: TuneFailSafe779Test.kt (TuneFailSafeRules779Test 2, HeatGuardBlind779Test 1, ManualFanRelease779Test 2); full unit suite
+  0 failed. Static PASS. HW-36 queued (simulator first; real fan / clocks only with the owner's approval).
+- Files: device/tune/TuneFailSafe.kt (new), Tuner.kt, TuneService.kt, TuneSim.kt (opt-in fan), GameNotification.kt; ui/R1Extras.kt,
+  ui/TunerContent.kt.
+
 # Update 682be (26 Nov 2026) - v0.7.0 release candidate: Heat guard status on top, QA x1.3 reaches Settings and the R1 panel, version 0.7.0 (81)
 - Owner GO (26 Nov 06:37): release v0.7.0 from `claude/v070-rc` once the release checks pass.
 - Heat guard sheet: the "Now: ..." status (active restriction, vendor throttling) is the first line under the title - seen

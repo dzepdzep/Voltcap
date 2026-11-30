@@ -59,6 +59,8 @@ class TuneService : Service() {
         GameNotification.refresh(applicationContext)
         loop?.cancel(); loop = null
         if (sampling) { PerfSampler.release(); sampling = false }
+        // (779: a Curve / Hold-temp fan has nobody setting its speed now - back to the handheld's own fan mode.)
+        runCatching { Tuner.releaseManualFan() }
         super.onDestroy()
     }
 
@@ -127,6 +129,16 @@ class TuneService : Service() {
 
             // Fan
             var fan: Int? = null
+            // (779, safety audit: Voltcap owns the fan in Curve / Hold temp - without readings it no longer stays at its last,
+            // possibly quiet, speed: after TuneFailSafe.FAN_GRACE_MS it is held at the safe speed until readings return.)
+            val ownsFan = (p.fan == FanMode.CURVE || p.fan == FanMode.HOLD_TEMP) && TuneHardware.hasCustomFan()
+            if (ownsFan && temp == null) {
+                fanMissingMs += dt
+                TuneFailSafe.fanPercent(lastFanPercent, fanMissingMs)?.let { safe ->
+                    if (safe != lastFanPercent) { TuneHardware.setFanPercent(safe); lastFanPercent = safe }
+                    Tuner.setFanFailSafe(true)
+                }
+            } else { fanMissingMs = 0L; Tuner.setFanFailSafe(false) }
             if (temp != null && TuneHardware.hasCustomFan()) {
                 when (p.fan) {
                     FanMode.CURVE -> fan = curve(p.fanCurve, temp)
@@ -137,7 +149,7 @@ class TuneService : Service() {
                     }
                     else -> integral = 0f
                 }
-                fan?.let { TuneHardware.setFanPercent(it) }
+                fan?.let { TuneHardware.setFanPercent(it); lastFanPercent = it }
             }
 
             // Measurements and the heat guard (games only): the battery's own power reading when the
@@ -159,7 +171,7 @@ class TuneService : Service() {
             else if (kind != com.shelf.launcher.data.perf.FpsKind.HELD) lastFreshKind = null
             val shownFps = snap?.fps?.takeIf { lastFreshKind != null }
             val fpsVerified = lastFreshKind == com.shelf.launcher.data.perf.FpsKind.GAME_LAYER || controller?.displayVerified == true
-            Tuner.updateLive(shownFps, target, shownW, temp, fan, tdpState, fpsVerified)
+            Tuner.updateLive(shownFps, target, shownW, temp, fan ?: lastFanPercent.takeIf { Tuner.status.value.fanFailSafe }, tdpState, fpsVerified)
             // (Update 431, QA only: one line a tick for the hardware comparisons — with the test hooks file and a test profile only.)
             if (qaLog && Tuner.testProfile != null) android.util.Log.i("VoltcapTdp", "fps=${snap?.fps} kind=${snap?.fpsKind} tgt=$target lvl=${"%.3f".format(Tuner.autoTdpLevel())} " +
                 "st=$tdpState ver=$fpsVerified gpu%=${snap?.gpuPercent} cpu%=${snap?.cpuPercent} cpuMax=${snap?.cpuMaxMhz} gpuMhz=${snap?.gpuMhz} " +
@@ -224,6 +236,10 @@ class TuneService : Service() {
         val color = android.graphics.Color.HSVToColor(floatArrayOf(hue, 1f, 1f))
         com.shelf.launcher.data.ControllerLights.apply(applicationContext, true, true, color, 60)
     }
+
+    /** (779) The fan speed written last and how long the temperature has been unreadable while Voltcap owns the fan. */
+    private var lastFanPercent: Int? = null
+    private var fanMissingMs = 0L
 
     private fun curve(points: List<FanPoint>, t: Float): Int {
         val pts = points.sortedBy { it.tempC }
