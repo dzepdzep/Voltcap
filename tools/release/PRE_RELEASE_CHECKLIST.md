@@ -32,6 +32,13 @@ Work top to bottom. Tick each box only after checking it on a real device.
 - [ ] First run, including the permissions step and "Allow everything".
 - [ ] Home button, Back and recents behave as a home app.
 
+- [ ] **RELEASE-BLOCKING (782, owner 30 Nov 2026) - tuner crash recovery on real clocks.** If Android kills the whole Voltcap
+  process while a game runs and the tuner service does not restart, Voltcap restores nothing: the kernel keeps the last caps
+  written (a game's, a session's or the device-wide profile's) until the player goes Home, the service starts, the handheld reboots
+  or the handheld's own software resets them (docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md, 782). No release with the PR #25 tuner
+  changes until EITHER device-specific evidence per handheld (HW-40, owner's separate GO - real clocks, process kill) shows the caps
+  are acceptable / recover, OR the owner accepts a documented mitigation. No untested watchdog.
+
 ## 4. Features from this round
 - [ ] Charge limit: pauses at 80 %, resumes below 77 %, survives a restart. The notification only shows while charging.
 - [ ] Drive save browser and status popup.

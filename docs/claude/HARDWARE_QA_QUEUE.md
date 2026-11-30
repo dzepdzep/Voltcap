@@ -308,6 +308,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-40 Tuner crash recovery on real clocks (782, PR #25) - BLOCKED: NEEDS THE OWNER'S SEPARATE GO - RELEASE-BLOCKING
+- NOT part of any packet until the owner approves it: it writes real clocks and kills the process (LEVEL 1 QA app, but real
+  hardware writes). Listed so it is not forgotten.
+- Per handheld (Thor, KONKR, RP Classic): QA app with a game session holding a low cap (e.g. Eco) -> `adb shell am kill` /
+  force-stop of the QA app with the game in front, the tuner service NOT restarted -> read the caps (read-only `cat` of
+  scaling_max_freq / max_pwrlevel) every 10 s for 2 min, then press Home and read again; reboot case separately.
+- Pass: the evidence per handheld (how long the caps stay, whether the vendor software resets them, that Home / the service
+  restores the device-wide profile) recorded, or a mitigation the owner accepts. Until then: release-blocking
+  (tools/release/PRE_RELEASE_CHECKLIST.md).
+
 ### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OPEN
 - Device(s): KONKR (BW0306N230000845) and / or Thor (3140972f), USB. LEVEL 1 - QA APP ONLY, on its SIMULATED tuner
   (`--es voltcap_test_tunesim on`, then `launch:<key>|<name>|<package>`): nothing real is written - no clock, fan or thermal file.
