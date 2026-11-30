@@ -48,7 +48,11 @@ data class TunerStatus(
     /** (Update 429) What AutoTDP is doing (power-limited, recovering, no signal…), null when it's off. */
     val tdpState: TdpState? = null,
     /** (Update 430) [fps] is the game's own layer reading or a panel counter that proved itself; false = shown as unverified. */
-    val fpsVerified: Boolean = true
+    val fpsVerified: Boolean = true,
+    /** (781) AutoTDP was changed for this game session only (R1 tile): the shared profile it inherits is unchanged. */
+    val sessionOnly: Boolean = false,
+    /** (781) AutoTDP's power budget is holding the clocks down right now (its smoothed battery draw is over the style's budget). */
+    val budgetOver: Boolean = false
 )
 
 /**
@@ -197,7 +201,7 @@ object Tuner {
      * Returns (profile, store key or null for device-wide, label for "from …").
      */
     private fun resolve(store: TuneStore, g: RunningGame): Triple<TuneProfile, String?, String> {
-        testProfile?.let { return Triple(it, null, "QA test") }
+        testProfile?.let { return Triple(withSession(it), null, "QA test") }
         // (682bd: the one rule the popup and the settings use too - TuneResolve.)
         val (p, key) = TuneResolve.pick(store::forKey, store::global, g.key, g.packageName, g.platform, store.consoleProfiles)
         val label = when {
@@ -205,7 +209,141 @@ object Tuner {
             key.startsWith("plat:") -> "${g.consoleName ?: g.platform} profile"
             else -> g.name
         }
-        return Triple(p, key, label)
+        return Triple(withSession(p), key, label)
+    }
+
+    // ---- 781 (owner, after 780: "the R1 AutoTDP control should affect the active game rather than silently editing device-wide
+    // settings") ----
+
+    /** Where an R1 AutoTDP change went. */
+    enum class TdpScope { SAVED_PROFILE, SESSION_ONLY, DEVICE_WIDE }
+
+    /** What an R1 AutoTDP press changed: [profileName] is whose profile it is, [autoTdp] / [mode] what it is now. */
+    data class TdpChange(val scope: TdpScope, val profileName: String, val autoTdp: Boolean, val mode: AutoTdpMode) {
+        val state: String get() = if (autoTdp) "AutoTDP ${mode.label}" else "AutoTDP off"
+        val message: String get() = when (scope) {
+            TdpScope.SAVED_PROFILE -> "$state · saved in $profileName"
+            TdpScope.SESSION_ONLY -> "$state · this session only ($profileName unchanged) · hold to save or undo"
+            TdpScope.DEVICE_WIDE -> "$state · device-wide"
+        }
+    }
+
+    /** The R1 cycle: off -> each style in turn -> off. Pure. */
+    fun nextTdp(on: Boolean, mode: AutoTdpMode): Pair<Boolean, AutoTdpMode> {
+        val modes = AutoTdpMode.values()
+        return when {
+            !on -> true to modes.first()
+            mode == modes.last() -> false to mode
+            else -> true to modes[mode.ordinal + 1]
+        }
+    }
+
+    /** This game session's own AutoTDP (on, style), over whatever profile it inherits - never saved. Null: none. */
+    @Volatile private var sessionTdp: Pair<Boolean, AutoTdpMode>? = null
+    private fun withSession(p: TuneProfile): TuneProfile = sessionTdp?.let { (on, m) -> p.copy(autoTdp = on, autoMode = m) } ?: p
+
+    private sealed class TdpUndo {
+        class Device(val before: TuneProfile) : TdpUndo()
+        class Saved(val key: String, val before: TuneProfile?) : TdpUndo()
+        class Session(val session: Int, val before: Pair<Boolean, AutoTdpMode>?) : TdpUndo()
+    }
+    @Volatile private var tdpUndo: TdpUndo? = null
+    /** The last R1 AutoTDP change (for the panel's feedback), null after an undo. */
+    @Volatile var lastTdpChange: TdpChange? = null
+        private set
+    /** (781) A game's session is running (its own, an inherited or a QA test profile in charge). */
+    val gameRunning: Boolean get() = currentKey != null
+    val canUndoTdp: Boolean get() = tdpUndo.let { it != null && (it !is TdpUndo.Session || it.session == session) }
+    /** A session-only change can be kept for this game (never while a QA test profile runs). */
+    val canSaveSessionTdp: Boolean get() = sessionTdp != null && game != null && testProfile == null
+
+    /** Works the running game's profile out again and applies it now (the R1 changes: synchronous, unlike [profileChanged]). */
+    private fun reapplyGame(context: Context) {
+        val g = game ?: return
+        val store = TuneStore(context)
+        val (profile, sourceKey, label) = resolve(store, g)
+        if (profile.autoTdp && !current.autoTdp) level = AutoTdpController.startLevel(if (testProfile != null) null else store.learnedLevel(g.key))
+        if (!profile.autoTdp) level = 1f
+        currentSourceKey = sourceKey
+        apply(context, profile, g.key, label)
+    }
+
+    /**
+     * The R1 AutoTDP tile's press. While a game runs:
+     *  - its OWN saved profile (the game's, or the Android app's own) is in charge: that profile's AutoTDP / style cycle, saved -
+     *    every other field (tier, underclock, an explicit Underclock Off...) untouched;
+     *  - it inherits a shared one (console, emulator, device-wide) or a QA test profile runs: a change for THIS SESSION ONLY - the
+     *    shared profile is not written; [saveSessionTdpForGame] keeps it as the game's own, if the player asks.
+     * No game: the device-wide profile, as before ([cycleAutoTdp]). [undoTdp] puts back what the last press changed.
+     */
+    @Synchronized
+    fun cycleAutoTdpActive(context: Context): TdpChange {
+        val g = game
+        val store = TuneStore(context)
+        val change = if (currentKey == null || g == null) {
+            val before = store.global()
+            cycleAutoTdp(context)
+            val after = store.global()
+            tdpUndo = TdpUndo.Device(before)
+            TdpChange(TdpScope.DEVICE_WIDE, "Device-wide", after.autoTdp, after.autoMode)
+        } else {
+            val kind = _status.value.sourceKind
+            val src = currentSourceKey
+            if (testProfile == null && sessionTdp == null && (kind == TuneSource.GAME || kind == TuneSource.APP) && src != null) {
+                val saved = store.forKey(src) ?: current
+                val (on, m) = nextTdp(saved.autoTdp, saved.autoMode)
+                tdpUndo = TdpUndo.Saved(src, store.forKey(src))
+                store.setForKey(src, saved.copy(autoTdp = on, autoMode = m))
+                reapplyGame(context)
+                TdpChange(TdpScope.SAVED_PROFILE, "${g.name}'s profile", on, m)
+            } else {
+                val (on, m) = nextTdp(current.autoTdp, current.autoMode)
+                tdpUndo = TdpUndo.Session(session, sessionTdp)
+                sessionTdp = on to m
+                reapplyGame(context)
+                val shared = when {
+                    testProfile != null -> "the QA test profile"
+                    kind == TuneSource.CONSOLE -> _status.value.source.removeSuffix(" · this session")
+                    kind == TuneSource.EMULATOR -> "the emulator's profile"
+                    else -> "the device-wide profile"
+                }
+                TdpChange(TdpScope.SESSION_ONLY, shared, on, m)
+            }
+        }
+        lastTdpChange = change
+        return change
+    }
+
+    /** Puts back what the last R1 AutoTDP press changed. Returns false when there is nothing (left) to undo. */
+    @Synchronized
+    fun undoTdp(context: Context): Boolean {
+        val u = tdpUndo ?: return false
+        val store = TuneStore(context)
+        when (u) {
+            is TdpUndo.Device -> { store.setGlobal(u.before); if (currentKey == null) applyGlobal(context) else reapplyGame(context) }
+            is TdpUndo.Saved -> { store.setForKey(u.key, u.before); reapplyGame(context) }
+            is TdpUndo.Session -> { if (u.session != session) { tdpUndo = null; return false }; sessionTdp = u.before; reapplyGame(context) }
+        }
+        tdpUndo = null
+        lastTdpChange = null
+        return true
+    }
+
+    /**
+     * Keeps this session's AutoTDP as the game's OWN profile (a copy of what it runs now - the inherited profile plus the session's
+     * AutoTDP), on the player's request. Never for a QA test profile. Returns the change, or null when there is nothing to save.
+     */
+    @Synchronized
+    fun saveSessionTdpForGame(context: Context): TdpChange? {
+        val g = game ?: return null
+        val s = sessionTdp ?: return null
+        if (testProfile != null) return null
+        val store = TuneStore(context)
+        tdpUndo = TdpUndo.Saved(g.key, store.forKey(g.key))
+        store.setForKey(g.key, current)
+        sessionTdp = null
+        reapplyGame(context)
+        return TdpChange(TdpScope.SAVED_PROFILE, "${g.name}'s profile", s.first, s.second).also { lastTdpChange = it }
     }
 
     /**
@@ -219,6 +357,7 @@ object Tuner {
         val g = RunningGame(key, name, packageName, platform, consoleName)
         game = g
         session++
+        sessionTdp = null // (781: a session-only AutoTDP change ends with its session)
         heatReset()
         val (profile, sourceKey, label) = resolve(store, g)
         // (Update 429: from what the game learned plus a margin — the saved level is where the last session ENDED, often a
@@ -321,6 +460,7 @@ object Tuner {
         currentSourceKey = null
         game = null
         session++
+        sessionTdp = null
         heatReset()
         level = 1f
         GameExtras.restore(context)
@@ -383,7 +523,8 @@ object Tuner {
         // (682bd: whose profile it is, for the notification and the screens - a game back in front without a Voltcap launch
         // runs the device-wide one, and now says so.)
         val kind = when { testProfile != null -> TuneSource.QA_TEST; key == null -> TuneSource.DEVICE; else -> TuneSource.of(currentSourceKey, key) }
-        _status.value = _status.value.copy(supported = true, source = source, sourceKind = kind, profile = p, level = level, heatStep = heatStep, heatCut = heatCutNow(), resets = 0, autoUnderclock = liveUcLabel(), vendorThrottle = false)
+        _status.value = _status.value.copy(supported = true, source = source, sourceKind = kind, profile = p, level = level, heatStep = heatStep, heatCut = heatCutNow(), resets = 0, autoUnderclock = liveUcLabel(), vendorThrottle = false,
+            sessionOnly = key != null && sessionTdp != null)
         // Any active profile needs the loop: the vendor's daemon lifts caps within seconds, also
         // outside games (the device-wide tier used to be written once and then quietly undone).
         // During a game the heat guard and the measurements need it too.
@@ -471,8 +612,10 @@ object Tuner {
         }
     }
 
-    fun updateLive(fps: Float?, target: Int?, powerW: Float?, tempC: Float?, fan: Int?, tdp: TdpState? = null, fpsVerified: Boolean = true) {
-        _status.value = _status.value.copy(fps = fps, targetFps = target, powerW = powerW, tempC = tempC, fanPercent = fan, tdpState = tdp, fpsVerified = fpsVerified)
+    fun updateLive(fps: Float?, target: Int?, powerW: Float?, tempC: Float?, fan: Int?, tdp: TdpState? = null, fpsVerified: Boolean = true,
+        budgetOver: Boolean = false) {
+        _status.value = _status.value.copy(fps = fps, targetFps = target, powerW = powerW, tempC = tempC, fanPercent = fan, tdpState = tdp, fpsVerified = fpsVerified,
+            budgetOver = budgetOver)
     }
 
     /** Update 201: when the handheld last put its own clocks back over the limits (elapsedRealtime), 0 = not yet. */

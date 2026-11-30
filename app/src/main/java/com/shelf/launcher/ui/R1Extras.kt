@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Speed
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -450,5 +452,49 @@ internal fun HeatGuardPopup(onDismiss: () -> Unit) {
         SwitchRow(androidx.compose.material.icons.Icons.Filled.Thermostat, "Heat guard", if (on) "On" else "Off", on,
             onChange = { on = it; store.heatGuard = it; changed() })
         if (on) HeatGuardChoices(preset, limit, { preset = it; store.heatGuardPreset = it; changed() }, { limit = it; store.heatGuardC = it; changed() })
+    }
+}
+
+/**
+ * 781 (owner, after 780: "Provide clear feedback showing the changed profile, mode and whether the change is temporary or saved.
+ * Provide an easy way to undo"): holding the R1 AutoTDP tile - which profile the tile changes right now, what it is set to, the
+ * power hint, and Undo / Save for this game. The tile's text, this sheet and the tuner page all read Tuner.status - the profile in
+ * charge - so what is shown and what a press changes always agree.
+ */
+@Composable
+internal fun AutoTdpPopup(onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val st by com.shelf.launcher.device.tune.Tuner.status.collectAsState()
+    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val p = st.profile
+    val inGame = com.shelf.launcher.device.tune.Tuner.gameRunning
+    ShelfDialog(
+        icon = androidx.compose.material.icons.Icons.Filled.Speed, title = "AutoTDP",
+        subtitle = when {
+            !inGame -> "No game running: the tile changes the device-wide profile."
+            st.sourceKind == com.shelf.launcher.device.tune.TuneSource.QA_TEST -> "QA test profile: changes last this session only and are never saved."
+            st.sessionOnly -> "Set for this session only - ${st.sourceKind.text(st.source)} is unchanged. Save it to keep it for this game."
+            st.sourceKind == com.shelf.launcher.device.tune.TuneSource.GAME || st.sourceKind == com.shelf.launcher.device.tune.TuneSource.APP ->
+                "The tile changes this game's own saved profile."
+            else -> "This game uses ${st.sourceKind.text(st.source)}: the tile changes AutoTDP for this session only, the shared profile stays as it is."
+        },
+        onDismiss = onDismiss, maxContentHeightFraction = 0.75f
+    ) {
+        androidx.compose.runtime.key(tick) {
+            MutedNote("Now: " + (if (p.autoTdp) "AutoTDP ${p.autoMode.label}" + (if (st.level < 0.995f) ", −${((1f - st.level) * 100f).toInt()} % right now" else "") else "AutoTDP off") +
+                (com.shelf.launcher.device.tune.Tuner.lastTdpChange?.let { " · last change: ${it.message.substringBefore(" · hold")}" } ?: ""))
+            com.shelf.launcher.device.tune.tdpHint(st)?.let { Spacer(Modifier.height(6.dp)); MutedNote(it) }
+            Spacer(Modifier.height(8.dp))
+            MenuRow(androidx.compose.material.icons.Icons.Filled.Speed, "Next AutoTDP style", "Off, Efficient, Balanced, Smooth", focusFirst = true) {
+                com.shelf.launcher.device.tune.Tuner.cycleAutoTdpActive(context); tick++
+            }
+            if (com.shelf.launcher.device.tune.Tuner.canUndoTdp) MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo, "Undo the last change", null) {
+                com.shelf.launcher.device.tune.Tuner.undoTdp(context); tick++
+            }
+            if (com.shelf.launcher.device.tune.Tuner.canSaveSessionTdp) MenuRow(androidx.compose.material.icons.Icons.Filled.Save, "Save for this game",
+                "Keeps this AutoTDP as the game's own profile") {
+                com.shelf.launcher.device.tune.Tuner.saveSessionTdpForGame(context); tick++
+            }
+        }
     }
 }

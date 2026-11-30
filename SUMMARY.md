@@ -1,3 +1,18 @@
+# Update 781 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - R1 AutoTDP on the active game; target fix verified; hint
+- Owner approved the target fix for the development PR / QA (not merge / release). Verified on 13 simulated cases + game switching
+  (docs/qa-evidence/cloud-781-autotdp/verify781.md): 0 false targets; budget limits reported as intentional. 781 additions: straight
+  raise to the profile's caps while the target is unknown; a target found under the budget / a heat or thermal restriction is found
+  again once it lifts; panel-counter readings may raise too.
+- R1 AutoTDP tile (approved design): own game / app profile -> saved there; inherited console / emulator / device-wide or QA test ->
+  this session only (Save for this game on hold; never for QA); no game -> device-wide as before. Toast + tile + hold sheet say which
+  profile and whether saved or temporary; Undo. The tile reads the profile Tuner applied (fix: a device-wide game showed the stored
+  profile). Hint on the tuner page / notification when Efficient's budget or a power target holds the game back - the mode is never
+  changed.
+- HW-38 read-only script: tools/qa/device/freqtables781.sh (USB only, cat / getprop only).
+- Files: device/tune/Tuner.kt, AutoTdpController.kt, TuneService.kt, GameNotification.kt; device/DeviceControls.kt; ui/QuickSettings.kt,
+  R1Extras.kt (AutoTdpPopup), TunerContent.kt; tests AutoTdpR1781Test.kt (new), AutoTdpPractical780Test.kt; tools/qa/device/
+  freqtables781.sh (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md, HARDWARE_QA_QUEUE.md. Not on hardware.
+
 # Update 780 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - AutoTDP practical audit (owner: real-world behaviour)
 - SIMULATED (TuneSim dense SD8G2-class tables, ESTIMATED; the real Tuner.compute, AutoTdpController and AutoUnderclock driven as
   TuneService drives them; MODELLED games and power). 144-row cap matrix + Heat guard table; 75 game sessions. Evidence

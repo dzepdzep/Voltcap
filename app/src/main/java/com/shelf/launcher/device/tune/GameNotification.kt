@@ -127,6 +127,7 @@ object GameNotification {
             .setStyle(NotificationCompat.BigTextStyle().bigText(
                 listOfNotNull(
                     if (powerPart) "Power: $powerLabel" + (if (live.isNotEmpty()) " · " + live.joinToString(" · ") else "") else null,
+                    if (powerPart) st.let { tdpHint(it) } else null,
                     overlayLine
                 ).joinToString("\n").ifEmpty { text }
             ))
@@ -249,3 +250,24 @@ internal fun powerLine(
         "Handheld's own thermal limit".takeIf { vendorThrottle },
         if (kind == TuneSource.CONSOLE) sourceName else kind.label
     ).joinToString(" · ")
+
+/**
+ * 781 (owner: "Display a clear hint when Efficient mode or an explicit power target is preventing a game from reaching its FPS
+ * target ... do not automatically change the user's chosen mode"): the hint for [st], or null. Only what the player chose and can
+ * change: the style's power budget holding the clocks down right now, or AutoTDP at the ceiling of a power target under 100 %.
+ * Never a hint for the heat guard (it is temporary, said apart) or for a game simply holding its target.
+ */
+internal fun tdpHint(st: TunerStatus): String? {
+    val p = st.profile
+    if (!p.autoTdp || st.sleeping || st.fps == null) return null
+    val w = p.autoMode.ceilingW.toInt()
+    return when {
+        st.budgetOver && p.autoMode == AutoTdpMode.EFFICIENT ->
+            "Efficient's $w W budget is holding this game below its full speed - Balanced suits demanding games (PS2, GameCube, Switch)."
+        st.budgetOver && p.autoMode == AutoTdpMode.BALANCED -> "Balanced's $w W budget is holding this game below its full speed - Smooth allows more."
+        st.budgetOver -> "Smooth's $w W budget is holding this game below its full speed (on battery)."
+        p.powerTarget < 100 && st.level >= 0.97f ->
+            "AutoTDP is at the ceiling of the ${p.powerTarget} % power target - raise the power target if this game needs more."
+        else -> null
+    }
+}

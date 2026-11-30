@@ -270,6 +270,10 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   related_cpus and /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies, num_pwrlevels. Nothing written, nothing installed.
 - Why: the 780 practical audit ran on ESTIMATED tables (TuneSim.denseTables); caps snap down to a real step, so the real step
   density decides how far a cap really lands. Pass: the tables recorded in docs/qa-evidence/hw-<date>/ and the audit rerun on them.
+- Script (781): `bash tools/qa/device/freqtables781.sh <serial>` on the PC - refuses wireless serials and non-USB devices, only
+  `cat` / `getprop`, writes docs/qa-evidence/hw-<date>-freqtables/<serial>.txt. ~1 min per handheld.
+- Then (cloud): give TuneSim each handheld's real table and rerun AutoTdpPractical780Test (matrix, closed loop, the 781
+  verification) - the remaining hardware-only questions are in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (781).
 
 ### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OPEN, NEEDS THE OWNER'S APPROVAL FOR REAL CLOCKS / FAN
 - First, without approval: the QA app's tuner simulator (TuneSim, `voltcap_test_tunesim`) on the RP Classic / Thor - Level 1, nothing

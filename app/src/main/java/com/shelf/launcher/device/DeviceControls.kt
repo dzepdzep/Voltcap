@@ -150,11 +150,14 @@ object DeviceControls {
             // what AutoTDP was taking off right now - the Heat guard tile already did. Now the profile in charge, and its live cut.)
             DeviceControl.AUTO_TDP -> {
                 val live = com.shelf.launcher.device.tune.Tuner.status.value
-                val p = if (live.source != "Device") live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
+                // (781: the profile Tuner applied - a game on the device-wide profile reads "Device" as its source too, so the source
+                // can't tell; the store's device-wide profile only before Tuner has applied anything.)
+                val p = if (live.supported) live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
+                val scope = if (live.sessionOnly) " · session" else ""
                 ControlState(p.autoTdp, when {
-                    !p.autoTdp -> "Off"
-                    live.level < 0.995f -> "${p.autoMode.label} −${((1f - live.level) * 100f).toInt()} % now"
-                    else -> p.autoMode.label
+                    !p.autoTdp -> "Off$scope"
+                    live.level < 0.995f -> "${p.autoMode.label} −${((1f - live.level) * 100f).toInt()} % now$scope"
+                    else -> p.autoMode.label + scope
                 })
             }
             DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
@@ -235,7 +238,8 @@ object DeviceControls {
             DeviceControl.TUNER_APP -> CpuTuning.tunerApp(context)?.let { CpuTuning.openTuner(context, it) } ?: false
             DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) { com.shelf.launcher.device.tune.Tuner.cycleTier(context); true }
                 else CpuTuning.cycleCap() != null
-            DeviceControl.AUTO_TDP -> { com.shelf.launcher.device.tune.Tuner.cycleAutoTdp(context); true }
+            // (781, owner: the active game's profile - its own saved one, else a session-only change - never a shared one silently.)
+            DeviceControl.AUTO_TDP -> { com.shelf.launcher.device.tune.Tuner.cycleAutoTdpActive(context); true }
             DeviceControl.UNDERCLOCK -> { com.shelf.launcher.device.tune.Tuner.cycleUnderclock(context); true }
             DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
                 st.heatGuard = !st.heatGuard
