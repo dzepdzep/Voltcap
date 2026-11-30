@@ -315,6 +315,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   name broken inside a word; Night's "Never played" pill whole at x1.3; Night's unfocused rows still (watch 10 s) with a soft end
   fade, the focused row slides to show its whole name; Bar's small tile labels whole words (still), its big name whole. Coverless
   cards on any layout (name plate): words whole. Restore scale. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
+- Also (779, the CI QA APK of the 779 commit or later): Night x1.3 on an SNES game - the console tag reads "SNES" (whole, still),
+  never a sliding slice of "SUPER NINTENDO ENTERTAINMENT SYSTEM"; x1.0 - the full name if it fits, else SNES. Pocket Quest: a game
+  whose screenshots are missing / broken shows no empty frames (strip and wide column); real shots keep their shape (GBA 3:2,
+  SNES 8:7, PS1 4:3). D407: on Stacks and Cardboard box (100 games, wrap 0 <-> 99) a press answers at once - the screen moves on
+  the next frame; record a 60 fps clip of 5 wraps (the cloud measured 192-320 ms until the highlight lands on the new game - the
+  page slide - and no input lag; the handheld's frame pacing decides whether that feels slow).
 
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
