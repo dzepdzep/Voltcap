@@ -30,7 +30,8 @@ import java.time.Duration
 /**
  * 779 (owner, D407: "Investigate the 0.64 s delay in cloud tests where feasible, and distinguish intentional animation duration
  * from input lag"). Per press, frame by frame (16 ms, the test clock):
- *  - response: the first frame the highlighted piece moves at all - input lag would show here;
+ *  - response: the first frame the screen changes at all (pixels) - input lag would show here;
+ *  - lit moves: the first frame the highlighted piece itself moves (a page that slides first moves it later);
  *  - identity: the first frame the highlighted piece says it draws the new game (QaClip.LitGame);
  *  - settled: the first frame from which the piece no longer moves - the animation's own length.
  * Input lag = a late response. A long identity that ends with the motion is the animation (the piece carries its game while it
@@ -81,7 +82,10 @@ class WalkTiming779RoboTest(private val layout: HomeLayout, private val n: Int) 
         val actions = StyleActions(select = { state = state.copy(focusedIndex = it) }, open = {}, play = {}, category = {}, achievements = {},
             needPhysical = {}, needMedia = {})
         compose.mainClock.autoAdvance = false
-        compose.setContent { StyleHome(layout, state, emptyMap(), emptyList(), actions) }
+        var host: android.view.View? = null
+        compose.setContent { host = androidx.compose.ui.platform.LocalView.current.rootView; StyleHome(layout, state, emptyMap(), emptyList(), actions) }
+        fun pixels(): IntArray { val v = host!!; val b = android.graphics.Bitmap.createBitmap(v.width / 2, v.height / 2, android.graphics.Bitmap.Config.ARGB_8888)
+            v.draw(android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }); return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) } }
         repeat(150) { frame() }
         val problems = mutableListOf<String>()
         var tick = 0
@@ -89,25 +93,27 @@ class WalkTiming779RoboTest(private val layout: HomeLayout, private val n: Int) 
         for ((d, label) in listOf(-1 to "wrap back", +1 to "wrap fwd", +1 to "fwd")) {
             tick++
             val before = look().first
+            val still = pixels()
             state = state.copy(focusedIndex = (state.focusedIndex + d).mod(n), loopTick = tick, loopStep = d)
             val want = "Walk Game %03d".format(state.focusedIndex)
-            var response = -1; var identity = -1; var lastMove = 0
+            var response = -1; var litMove = -1; var identity = -1; var lastMove = 0
             var prev = before
             for (f in 1..MAX) {
                 frame()
                 val (r, ids) = look()
                 val moved = r != null && prev != null && (kotlin.math.abs(r.center.x - prev.center.x) > 0.5f || kotlin.math.abs(r.center.y - prev.center.y) > 0.5f ||
                     kotlin.math.abs(r.width - prev.width) > 0.5f)
-                if (moved) { if (response < 0) response = f; lastMove = f }
+                if (moved) { if (litMove < 0) litMove = f; lastMove = f }
+                if (response < 0 && f <= 10 && !pixels().contentEquals(still)) response = f
                 if (identity < 0 && want in ids) identity = f
                 if (identity > 0 && want !in ids) { problems += "$label: identity flickered back at frame $f"; identity = -1 }
                 prev = r
             }
             val settled = lastMove + 1
-            println("D407TIMING $layout n=$n $label: response=${response}f identity=${identity}f (${identity * 16} ms) settled=${settled}f (${settled * 16} ms)")
+            println("D407TIMING $layout n=$n $label: screen=${response}f lit-moves=${litMove}f identity=${identity}f (${identity * 16} ms) settled=${settled}f (${settled * 16} ms)")
             if (identity < 0) problems += "$label: the lit piece never drew $want in $MAX frames"
             // input lag: the highlight must start answering within 2 frames (a piece that doesn't move - a page that cuts - is fine)
-            if (response > 2) problems += "$label: first movement only at frame $response (input lag)"
+            if (response !in 1..2) problems += "$label: the screen first changed at frame $response (input lag; -1 = not within 10 frames)"
             // the identity arrives with the motion, never after it has stopped
             if (identity > settled + 1) problems += "$label: identity at frame $identity, after the motion settled at $settled"
         }

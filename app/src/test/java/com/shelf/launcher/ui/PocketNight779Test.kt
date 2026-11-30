@@ -146,7 +146,9 @@ internal class PqRealShots779RoboTest(private val big: Boolean) {
                 Triple("Broken Shots", "GBA", broken()))
             val games = sets.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
             val shots = games.indices.associate { games[it].stableKey to sets[it].third }
-            val expect = listOf(1.5f, 8f / 7f, 4f / 3f, 16f / 9f)
+            // (the home lists the games by name: the expected shape goes by the game, not by the order above)
+            val expect = mapOf("Advance Wars" to 1.5f, "Super Metroid" to 8f / 7f, "Spyro the Dragon" to 4f / 3f, "Hollow Lantern" to 16f / 9f)
+            val order = LauncherUiState(games = games, appearance = AppearanceSettings(homeLayout = HomeLayout.POCKET)).visibleGames.map { it.name }
             var focus by androidx.compose.runtime.mutableIntStateOf(0)
             val actions = StyleActions(select = { focus = it }, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
             compose.mainClock.autoAdvance = false
@@ -173,15 +175,17 @@ internal class PqRealShots779RoboTest(private val big: Boolean) {
                 val strip = compose.onAllNodes(hasTestTag("pqShotStrip"), useUnmergedTree = true).fetchSemanticsNodes()
                 if (strip.isEmpty()) continue // this panel leaves no room for a strip (the column beside the buttons shows them)
                 val frames = compose.onAllNodes(hasTestTag("pqShot"), useUnmergedTree = true).fetchSemanticsNodes()
-                if (i == games.lastIndex) {
+                val name = order[i]
+                val want = expect[name]
+                if (want == null) {
                     assertTrue("broken screenshots drew ${frames.size} frames", frames.isEmpty())
                 } else {
-                    assertTrue("${games[i].name} big=$big: no frame for its loaded screenshots", frames.isNotEmpty())
+                    assertTrue("$name big=$big: no frame for its loaded screenshots", frames.isNotEmpty())
                     val density = host!!.resources.displayMetrics.density * (if (big) 1.15f else 1f)
                     for (f in frames) {
                         val hDp = f.boundsInRoot.height / density; val wDp = f.boundsInRoot.width / density
                         val inner = (wDp - 6f) / (hDp - 6f)
-                        assertEquals("${games[i].name}: frame shape", expect[i], inner, 0.08f)
+                        assertEquals("$name: frame shape", want, inner, 0.08f)
                     }
                 }
             }
@@ -236,9 +240,13 @@ internal class NightConsoleTag779RoboTest(private val big: Boolean) {
         val tag = compose.onAllNodes(SemanticsMatcher("console tag") { n ->
             n.config.getOrNull(SemanticsProperties.ContentDescription)?.contains(full) == true }, useUnmergedTree = true).fetchSemanticsNodes()
         assertTrue("no console tag", tag.isNotEmpty())
-        val texts = compose.onAllNodes(SemanticsMatcher("tag text") { n ->
-            n.config.getOrNull(SemanticsProperties.Text)?.joinToString("")?.let { it == full || it == "SNES" } == true }, useUnmergedTree = true)
-            .fetchSemanticsNodes()
+        // (only the tag's own text - the category's full name is shown elsewhere on the screen)
+        val texts = mutableListOf<androidx.compose.ui.semantics.SemanticsNode>()
+        fun under(n: androidx.compose.ui.semantics.SemanticsNode) {
+            if (n.config.getOrNull(SemanticsProperties.Text) != null) texts += n
+            n.children.forEach(::under)
+        }
+        tag.forEach(::under)
         assertTrue("tag text missing", texts.isNotEmpty())
         for (t in texts) assertTrue("the console tag slides (shows a slice of its name)", t.config.getOrNull(QaClip.Slides) != true)
         if (big) assertTrue("x1.3: the short name", texts.all { it.config.getOrNull(SemanticsProperties.Text)!!.joinToString("") == "SNES" })

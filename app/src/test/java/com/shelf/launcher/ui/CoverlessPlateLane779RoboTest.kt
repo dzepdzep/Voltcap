@@ -39,7 +39,8 @@ import java.time.Duration
 internal class CoverlessPlateLane779RoboTest(private val layout: HomeLayout, private val big: Boolean) {
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} big={1}")
-        fun cases(): List<Array<Any>> = listOf(HomeLayout.CUBE, HomeLayout.HERO_TILES).flatMap { l -> listOf(false, true).map { arrayOf<Any>(l, it) } }
+        // (Cube at x1.3 draws no badge lanes on these tiles - nothing there to measure; it is not claimed)
+        fun cases(): List<Array<Any>> = listOf(arrayOf<Any>(HomeLayout.CUBE, false), arrayOf<Any>(HomeLayout.HERO_TILES, false), arrayOf<Any>(HomeLayout.HERO_TILES, true))
     }
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)

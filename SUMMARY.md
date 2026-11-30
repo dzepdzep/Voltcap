@@ -13,7 +13,9 @@
 - D407 (owner: "distinguish intentional animation duration from input lag"): WalkTiming779RoboTest measures per press, on the test
   clock, the first frame the highlight moves (input), the frame the highlighted piece draws the new game (identity) and the frame
   the motion stops (animation) - Stacks n=2 / 20, Cardboard box n=100 / 5, wrap back / wrap forward / forward. See D407 in
-  tools/qa/defects.json for the numbers. CLOUD measurement; the handheld's stays HW-35.
+  tools/qa/defects.json: no input lag (the screen answers in 1-2 frames); Stacks shows the new game at 48 ms and glides 400 ms;
+  Cardboard box's 100-game wrap slides the page first (highlight on the new game at 192-320 ms, settled ~500 ms). CLOUD
+  measurement; the handheld's stays HW-35.
 - Brittle tests (owner: behaviour over exact source formatting): BadgeLane676Test no longer counts the source line
   `else -> StyleNamePlate(..., lane = lane)`; CoverlessPlateLane779RoboTest renders Cube / Hero tiles (x1.0 / x1.3) with coverless
   long names and achievements and checks no badge covers the name (the safety check on BadgeLane stays).

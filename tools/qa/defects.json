@@ -4462,7 +4462,7 @@
    "title": "Walk identity (777b): on two long wraps the highlighted piece still drew the previous game 40 frames (~0.64 s) after the press - Stacks with 2 games (1 step of 12) and Cardboard box with 100 games (wrap 0 -> 99, 1 step of 16)",
    "rule": "R23",
    "severity": "low",
-   "status": "open - measured, not a wrong selection: with 150 frames per step both show the right game every step (VOLTCAP_FILLWALK_SETTLE=150); the highlight follows the pieces' long travel. Whether the lag is noticeable needs the handheld (HW-35); no code change",
+   "status": "open (hardware) - 779 CLOUD timing (WalkTiming779RoboTest, test clock 16 ms/frame): NO INPUT LAG - the screen changes 1-2 frames after every press on Stacks n=2 / 20 and Cardboard box n=5 / 100. The delay is animation: Stacks - the lit piece draws the new game at 48 ms, its glide ends at 400 ms; Cardboard box, 100 games, the wrap 0 <-> 99 - the page slide comes first, the highlight moves and shows the new game at 192-320 ms, all settled by ~500 ms (an ordinary step: 16 ms). The 0.64 s in the 777b walk was its 40-frame press rhythm meeting that page slide. Hardware latency (frame pacing on the KONKR / Thor) stays HW-35; no code change",
    "found": "2026-11-29 (cloud walk)"
   }
  ]
