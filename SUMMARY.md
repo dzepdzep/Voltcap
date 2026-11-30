@@ -1,3 +1,8 @@
+# Update 780 (30 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork: the hero carousel's backdrop
+- Automatic only (As designed default, pixel-identical): a game with no hero and no cover gets a backdrop - an app its icon's colour
+  field (AppAmbient, cached), a console game its console plate. Files: ui/HeroCarousel.kt (HeroArtlessBackdrop), ui/LauncherScreen.kt
+  (passes the game); test SmartArtHero780RoboTest.kt (new). Evidence docs/qa-evidence/cloud-780-smartart. Not on hardware (HW-34).
+
 # Update 779 (30 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork refinements (owner review of Batch 778)
 - As designed stays the default (existing and new installs); everything below is Automatic only. Artwork overrides untouched.
 - Cover in a wide slot presented, not pasted (`PresentedCover` / `CoverInWideSlot`): inset at its own shape with a rounded edge, a

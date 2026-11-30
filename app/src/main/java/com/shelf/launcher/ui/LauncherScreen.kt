@@ -3615,7 +3615,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             HeroCarouselBackdrop(
                 heroUrl = com.shelf.launcher.data.ArtPick.backdrop(hg, state.artOverrides, state.art, state.screenshots),
                 fallbackUrl = hg?.let { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
-                gameKey = hg?.stableKey
+                gameKey = hg?.stableKey,
+                game = hg
             )
             // Update 151: rest on a game with a scraped clip and it plays over the hero picture (Settings › Music & sound ›
             // Video previews turns it off). It fades in on its first frame, so until then the hero stays.

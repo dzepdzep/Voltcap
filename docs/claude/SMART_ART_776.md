@@ -93,3 +93,12 @@ artwork and icon resolutions; never change artwork overrides.
   RENDER: 600x900 / 300x450 / 1000x1000 / 640x466 covers, 48 / 192 / 432 px icons, missing art; Voltcap row, Channel, Live,
   app cards) -> docs/qa-evidence/cloud-779-smartart.
 - Hardware (HW-34): readability and focus ring on the KONKR / Thor at x1.0 / x1.3 with Automatic on.
+
+## 780 (owner after 779: continue; As designed stays the default; "other important wide-art slots")
+- Hero carousel backdrop (HeroCarouselBackdrop, the Hero carousel home's full-screen ground): a game with no hero and no cover had a
+  plain ground. Automatic: an app's own icon colour field (AppAmbient - one tiny picture per app, cached), a console game's console
+  plate (MissingArtPlate, no logo - the covers and info sit over it); a picture that loads still fades in over it. As designed:
+  pixel-identical (SmartArtHero780RoboTest asserts it, and that Automatic draws the new ground). Evidence:
+  docs/qa-evidence/cloud-780-smartart/hero_<app|snes|gba>_<as_designed|automatic>.png (CLOUD RENDER).
+- Next slices (not done): TV room / Arcade cover handling (their own design), a per-game "missing art style" if the picker proves not
+  enough, HW-34 on the handhelds.

@@ -135,7 +135,9 @@ internal fun prefetchHeroes(context: android.content.Context, urls: List<Pair<St
 }
 
 @Composable
-internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifier: Modifier = Modifier, gameKey: String? = null) {
+internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifier: Modifier = Modifier, gameKey: String? = null,
+    /** 780: the game on show - for its Smart Artwork backdrop (Automatic) when it has no hero and no cover. */
+    game: com.shelf.launcher.data.Game? = null) {
     val blur = Features.heroBlur.state.value
     val dim = Features.heroDim.state.value
     val model = heroUrl ?: fallbackUrl
@@ -167,6 +169,10 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
         }
     }
     Box(modifier.fillMaxSize()) {
+        // (780, Smart Artwork - Automatic only; As designed keeps the plain ground: a game with no hero and no cover gets its own
+        // backdrop under the held layers - an app its icon's colour field (AppAmbient, made once per app), a console game its
+        // console's plate (MissingArtPlate, no logo: the covers / info sit over it). A picture that loads still fades in over it.)
+        if (model == null && game != null && Features.missingArt.state.value == Features.MissingArt.AUTOMATIC) HeroArtlessBackdrop(game, Modifier.fillMaxSize())
         // Held layers (update 104): the hero on screen stays until the next one has loaded, then it fades in over it.
         // (Each layer keeps the game it was made for: its picture request never changes under it.)
         HeldLayers(shown, Features.transitionSpeed.state.value.ms.coerceIn(160, 520), Modifier.fillMaxSize().slowZoom(gameKey)) { (url, layerKey, fallback), ready, failed ->
@@ -976,3 +982,15 @@ internal fun HeroCarouselSettings() {
 /** Update 505: how many lines a name beside the Hero wheel may take — 3 when the step between rows [stepDp] holds three lines
  *  of [lineDp] (and a little air), else 2 (pure; Batch505Test). */
 internal fun heroWheelNameLines(stepDp: Float, lineDp: Float): Int = if (stepDp >= lineDp * 3f + 6f) 3 else 2
+
+/** 780: [HeroCarouselBackdrop]'s ground for a game with no hero and no cover (Automatic). */
+@Composable
+internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: Modifier) {
+    val pkg = game.packageName.takeIf { game.sourceType == com.shelf.launcher.data.SourceType.APP }
+    val icon = if (pkg != null) rememberOwnAppIcon(pkg) else null
+    if (icon != null) {
+        val amb = AppAmbient.of(pkg, icon)
+        androidx.compose.foundation.Image(amb.field, null, contentScale = ContentScale.FillBounds,
+            filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = modifier)
+    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = false)
+}
