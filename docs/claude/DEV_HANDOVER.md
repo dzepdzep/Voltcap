@@ -47,6 +47,10 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
+- **[V] Consolidated S1-S4 QA APK (PRs #24 + #26, 791-793):** commit `a12d51c92690a5cd421601a3123f617e8dbcf725`, run 46496574439,
+  APK SHA-256 `7204951ea33db0e9b76e8c00b5168a3fee7f606ef82bef2ee33c5a94b8267e1e` (signer 4d133dde, guard.js check-apk allowed),
+  pinned on `claude/qa-apk-pins` / `statusbar2-a12d51c/` (blob re-hashed after push); packet `docs/claude/hw_handoffs/20261130-a12d51c.md`.
+  The earlier ff83bf4 pin (`statusbar2-ff83bf4/`) and the AutoTDP pin stay unchanged.
 - **[V]** PR #24 QA APK: 0748fb0a (run 46369071920), packet `20261130-3a71646.md`.
 - **[V]** Smart Art QA APK: eb808d13 (run 46366082227).
 - **[V]** `[qa-apk]` in a head commit message makes CI build and sign the QA APK (signer 4d133dde). Real release keys never go into the cloud.

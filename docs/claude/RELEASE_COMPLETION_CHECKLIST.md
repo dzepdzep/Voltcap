@@ -82,11 +82,12 @@ Keep this file current. DEV_HANDOVER.md links here.
 ## Measurable progress (update every session)
 | Measure | 30 Nov 2026 |
 |---|---|
-| Release blockers done | 0 / 9 fully. Cloud parts done: A4 (D342 fixed, HW recheck left), A7 (5 272 / 5 272, CI green on ff83bf4). Waiting on hardware: A2, A3, A5. Waiting on the owner: A1, A8 (RC), A9 (only if PR #25 ships) |
+| Release blockers done | 0 / 9 fully. Cloud parts done: A4 (D342 fixed, HW recheck left), A7 (full suite 5 276 tests on the 792 code, its one failure - a new diagnostic test - fixed and rerun green; CI green on a12d51c). Waiting on hardware: A2, A3, A5. Waiting on the owner: A1, A8 (RC), A9 (only if PR #25 ships) |
 | Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov. **Audit 792 (`docs/claude/DEFECT_AUDIT_792.md`):** 37 fixed awaiting hardware, 15 hardware-dependent (D24 moved here: it needs a device cold-start sample), 14 deferred (8 with AutoTDP, 6 GB track / third-party), 6 fixed in QA tooling (D138 added in 792), 3 genuinely open (D67, D352, D399 - all low), 7 unreproducible, 1 verified on hardware (D350), 1 not a defect (D297), 1 owner decision (D322). None closed on cloud checks alone. |
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
-| Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min |
+| Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min. **793: S1 / S2 / S4 are one command each (`sb2run.sh`, ~9-14 min unattended); owner time per device ~5 min screenshots + ~3 min controller (S1)** |
+| QA APK installs needed | **1 per device** (a12d51c consolidates 791-793) |
 
 ## Is 14 December realistic?
 Yes for v0.7.1 = PR #24 + Status Bar 2.0 (off), **if**:
@@ -97,16 +98,17 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's): **`voltcap-qa-ff83bf4.apk`, SHA-256
-`fe9ce2a0f342f393055c4ccd9865fcdd70ee5d7985d7e798470fd329499399ab`**, CI run 46481095948 (artifact expires 14 Dec). Packet:
-**`docs/claude/hw_handoffs/20261130-ff83bf4.md`**.
+One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's) and **consolidates every cloud fix to date (791 + 792 +
+793)**: **`voltcap-qa-a12d51c.apk`, SHA-256 `7204951ea33db0e9b76e8c00b5168a3fee7f606ef82bef2ee33c5a94b8267e1e`**, CI run
+46496574439 (artifact expires 14 Dec; also pinned on `claude/qa-apk-pins` / `statusbar2-a12d51c/`). Packet:
+**`docs/claude/hw_handoffs/20261130-a12d51c.md`** (supersedes 20261130-ff83bf4.md; the ff83bf4 pin is kept).
 
 | Session | Device(s) | Build | What (all in one sitting, <= 15 min per device) | Covers |
 |---|---|---|---|---|
-| **S1** | KONKR (GT78, BW0306N230000845) | PR #26 head QA APK | screenshots (automated, `vqa.sh` / screencap in the QA app) of Rental shop with 2.0 ON at x1.0 (3 shelves, all 12 games expected), Cardboard box, Game shelf - G1 / G2 confirmation; the HW-30..33 + HW-35 packet steps; HW-41: preview OFF on 5 layouts (today's bar unchanged), preview ON walk of the 12 representative layouts x1.0 / x1.3, settings card by D-pad, the "Show the whole status bar" hotkey, notification / controller transitions; D252 with a physical controller (one tap, then D-pad) | A2, A3, A5, HW-41 part |
+| **S1** | KONKR (GT78, BW0306N230000845) | a12d51c QA APK | screenshots (automated, `vqa.sh` / screencap in the QA app) of Rental shop with 2.0 ON at x1.0 (3 shelves, all 12 games expected), Cardboard box, Game shelf - G1 / G2 confirmation; the HW-30..33 + HW-35 packet steps; HW-41: preview OFF on 5 layouts (today's bar unchanged), preview ON walk of the 12 representative layouts x1.0 / x1.3, settings card by D-pad, the "Show the whole status bar" hotkey, notification / controller transitions; D252 with a physical controller (one tap, then D-pad) | A2, A3, A5, HW-41 part |
 | **S2** | RP Classic (+ RP Nova if available) | same APK | the same packet at 620 x 540 dp; D342 homecut on the RP family (after the cloud fix); HW-18 popup gate; frame pacing of the 2.0 glide (weakest GPU) | A2, A4, HW-18, HW-41 part |
 | **S3** | AYN Thor (3140972f) | same APK, then the pinned AutoTDP APK (`claude/qa-apk-pins`, SHA-256 1178d545...) | dual screen: HW-19 (Android Home on the lower screen), HW-26 (Volt second-screen text), HW-41 with a 2.0 layout on top; then install the AutoTDP APK for HW-38 (read-only) + HW-39 (simulated) | HW-19, HW-26, HW-41 dual, HW-38 / 39 |
-| **S4** | Flip 2 / Odin 2 Portal / Odin 3 (whichever is connected) | PR #26 head QA APK | D332 Flip 2 x1.3 popup gate; HW-41 smoke on each; HW-6 Flip 2 | D332, HW-41 coverage |
+| **S4** | Flip 2 / Odin 2 Portal / Odin 3 (whichever is connected) | a12d51c QA APK | D332 Flip 2 x1.3 popup gate; HW-41 smoke on each; HW-6 Flip 2 | D332, HW-41 coverage |
 
 ### Running S1 / S2 / S4 with minimal manual work (792)
 Everything safe is automated; the owner only looks at screenshots and uses a physical controller. One command per device, from
