@@ -159,6 +159,8 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
 
 ## 6. Status Bar 2.0 (PR #26) - where it stands
 See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and SUMMARY 790 / 791.
+- **State (791, PR #26 head ff83bf4a):** all 53 layouts designed, refinements per the owner's review, customisation, D342 fixed, full suite 5 272 / 5 272.
+  Gallery + ZIP delivered for approval.
 - Preview switch: `Features.statusV2`, **off by default**.
 - Placement per layout: `HomeLayout.statusPlacement2()`.
 - Per-layout overrides: `Features.statusV2Over`.
@@ -215,14 +217,27 @@ See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and S
   - F backlog: Save Sync two-device, Thor dual-screen H13 / HW-19, play-anchor rule, badges, pixel font.
 - `tools/qa/defects.json` holds the open defects (e.g. D407 hardware feel).
 
-## 12. Decisions awaiting the owner
-See the newest SUMMARY entry's "Awaiting the owner" list. As of 30 Nov:
-- approve the Status Bar 2.0 per-layout designs (gallery);
-- the D403 font;
-- play-anchor;
-- the GBA prototype;
-- the Smart Art merge path;
-- when to run HW-38/39 (and HW-41).
+## 12. Decisions awaiting the owner (30 Nov, after 791)
+1. **Release scope v0.7.1** (RELEASE_COMPLETION_CHECKLIST.md, proposed):
+   - PR #24 included;
+   - PR #26 included with 2.0 OFF;
+   - PR #25 held for HW-40;
+   - Smart Art, D403, play-anchor, GB prototype later.
+2. **Status Bar 2.0 per-layout designs:** the 53-layout gallery + ZIP (791). Points to judge:
+   - Memory card header shade;
+   - Cardboard box printed marking;
+   - Twin desk paper slip;
+   - which layouts start under the cluster (less room given back).
+3. **D64:** pause the idle gameplay clip by default on weak devices (`clipIdlePause` is off by default today). It's a behaviour change, so it's the owner's call.
+4. **When to run the hardware sessions S1-S4**: one QA APK from PR #26 head ff83bf4a covers PRs #24 and #26.
 
-## 13. Next recommended tasks
-Kept current by each session; see the newest SUMMARY entry.
+## 13. Next recommended tasks (in order)
+1. Hardware sessions S1 + S2 (KONKR, RP Classic) with the PR #26 QA APK - unblocks A2 / A3 / A4 / A5.
+2. Cloud, while waiting:
+   - D207 (twin windows touch);
+   - D109 (Box cold category);
+   - D24 (cold start: encrypted stores off the main thread - measure first);
+   - D352 (Twin icons badge spacing);
+   - close or verify the suspects D96 / D168 / D169 / D298 with real art in the render harness.
+3. After the owner's GO: merge order PR #26 -> PR #24 -> main; RC freeze (`freeze_rc.py`), signing on the owner's PC, `PRE_RELEASE_CHECKLIST.md`.
+4. Not before the release: new features, D403, Smart Art default changes, AutoTDP (HW-40).
