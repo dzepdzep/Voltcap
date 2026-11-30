@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.size
@@ -87,8 +88,15 @@ internal object AppIconCache {
     fun loadIcon(context: Context, pkg: String): ImageBitmap? = runCatching {
         // 192px is sharp on a banner card without holding big bitmaps for
         // every app in the library.
-        context.packageManager.getApplicationIcon(pkg).toBitmap(192, 192).asImageBitmap()
+        val d = context.packageManager.getApplicationIcon(pkg)
+        // (779: a plain bitmap icon's own size - a 48 px legacy icon blown up to 400 px is a blur; adaptive / vector icons scale.)
+        if (d is android.graphics.drawable.BitmapDrawable) d.bitmap?.let { b -> nativePx[pkg] = maxOf(b.width, b.height) } else nativePx.remove(pkg)
+        d.toBitmap(192, 192).asImageBitmap()
     }.getOrNull()?.also { icons.put(pkg, it) }
+
+    /** 779: a bitmap icon's own pixel size (null: adaptive / vector, scales to any size). */
+    private val nativePx = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    fun nativeIconPx(pkg: String): Int? = nativePx[pkg]
 
     fun cachedMono(pkg: String): IconCandidate? = monos.get(pkg)
 
@@ -533,7 +541,9 @@ internal fun StyledAppCapsule(packageName: String?, modifier: Modifier, title: S
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
                 0f to Color.Black.copy(alpha = 0.58f), 0.5f to Color.Black.copy(alpha = 0.22f), 1f to Color.Black.copy(alpha = 0.08f))))
             BoxWithConstraints(Modifier.fillMaxSize()) {
-                val side = styledIconSide(maxWidth.value, maxHeight.value).dp
+                // (779: never drawn larger than 1.5 x a bitmap icon's own pixels - a small legacy icon stays a crisp mark.)
+                val nativeCap = packageName?.let { AppIconCache.nativeIconPx(it) }?.let { px -> with(androidx.compose.ui.platform.LocalDensity.current) { (px * 1.5f).toDp().value } }
+                val side = styledIconSide(maxWidth.value, maxHeight.value).let { if (nativeCap != null) minOf(it, nativeCap) else it }.dp
                 val cx = maxWidth * STYLED_ICON_X
                 val cy = maxHeight / 2
                 val glow = Color(amb.glow)
@@ -577,25 +587,73 @@ internal fun StyledTitle(title: String, modifier: Modifier, cardH: androidx.comp
 }
 
 /**
- * 777 (tier D: "completely missing artwork", Automatic): a calm plate in the game's own hue - its console's logo faint on the
- * right, the reading side left - instead of a bare gradient; the layout's name over it as before, or [title]. One draw, nothing
- * loaded. [platform] null (an app with no icon): no logo.
+ * 777 / 779 (tier D: "completely missing artwork", Automatic - owner after 778: "too dark and visually generic"): a plate in the
+ * console's own colour (its badge colour, consoleColor; the game's hue where there is no console) kept in a bright but readable
+ * range ([plateTones]: white text stays >= 4.5:1), a faint diagonal weave, the console's logo clear on the right; the layout's name
+ * over it as before, or [title]. One draw, nothing loaded. [platform] null (an app with no icon): its hue, no logo.
  */
 @Composable
 internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, title: String? = null,
     /** The console's logo (off where the layout centres the name over the plate). */
     logo: Boolean = true) {
-    BoxWithConstraints(modifier.clipToBounds().background(Brush.linearGradient(listOf(
-        Color.hsl(hue.toFloat(), 0.42f, 0.27f), Color.hsl(((hue + 24) % 360).toFloat(), 0.48f, 0.12f))))) {
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.35f), 0.6f to Color.Transparent)))
+    val base = if (platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) consoleColor(platform).toArgb() else Color.hsl(hue.toFloat(), 0.5f, 0.4f).toArgb()
+    val (top, bottom) = androidx.compose.runtime.remember(base) { plateTones(base) }
+    BoxWithConstraints(modifier.clipToBounds().background(Brush.linearGradient(listOf(Color(top), Color(bottom))))) {
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            val step = 14.dp.toPx(); val w = 1.dp.toPx()
+            var x = -size.height
+            while (x < size.width) {
+                drawLine(Color.White.copy(alpha = 0.06f), androidx.compose.ui.geometry.Offset(x, size.height), androidx.compose.ui.geometry.Offset(x + size.height, 0f), w)
+                x += step
+            }
+            // a soft light from the upper right, where the logo sits
+            drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.12f), Color.Transparent),
+                androidx.compose.ui.geometry.Offset(size.width * 0.8f, size.height * 0.3f), size.maxDimension * 0.6f))
+        }
+        // the reading side (left) a little darker for the layout's name
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.22f), 0.55f to Color.Transparent)))
         if (logo && platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) Box(
-            Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.06f).fillMaxWidth(0.34f).fillMaxHeight(0.42f)
-                .graphicsLayer { alpha = 0.22f }
+            Modifier.align(Alignment.CenterEnd).padding(end = maxWidth * 0.06f).fillMaxWidth(0.36f).fillMaxHeight(0.46f)
+                .graphicsLayer { alpha = 0.5f }
         ) { PlatformLogo(platform, com.shelf.launcher.data.ConsoleNames.display(platform), Modifier.fillMaxSize(), tint = Color.White, textColor = Color.White) }
         if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart).padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f)
             .fillMaxWidth(0.56f), maxHeight)
     }
 }
+
+/**
+ * 779: the plate's two tones from a console colour [argb]: its hue, saturation 0.35-0.7, the top at lightness 0.38 and the bottom
+ * at 0.2 - brighter than 777's (0.27 / 0.12) and still dark enough that white text on it keeps >= 4.5:1 contrast. Pure.
+ */
+internal fun plateTones(argb: Int): Pair<Int, Int> {
+    val r = ((argb shr 16) and 255) / 255f; val g = ((argb shr 8) and 255) / 255f; val b = (argb and 255) / 255f
+    val mx = maxOf(r, g, b); val mn = minOf(r, g, b); val d = mx - mn
+    val l = (mx + mn) / 2f
+    val sRaw = if (d == 0f) 0f else d / (1f - kotlin.math.abs(2f * l - 1f))
+    val h = when {
+        d == 0f -> 0f
+        mx == r -> 60f * (((g - b) / d) % 6f)
+        mx == g -> 60f * (((b - r) / d) + 2f)
+        else -> 60f * (((r - g) / d) + 4f)
+    }.let { if (it < 0f) it + 360f else it }
+    val s = if (sRaw < 0.08f) sRaw else sRaw.coerceIn(0.35f, 0.7f)
+    // (yellow / green hues are bright at any lightness: step down until white text keeps 4.5:1)
+    var top = 0.38f
+    while (top > 0.2f && whiteContrastOn(Color.hsl(h, s, top).toArgb()) < PLATE_MIN_CONTRAST) top -= 0.02f
+    return Color.hsl(h, s, top).toArgb() to Color.hsl((h + 12f) % 360f, s, minOf(0.2f, top * 0.55f)).toArgb()
+}
+
+/** 779: white text on the plate keeps at least this contrast (WCAG AA for normal text). */
+internal const val PLATE_MIN_CONTRAST = 4.5f
+
+/** 779: the WCAG relative luminance of [argb] (for the contrast checks). Pure. */
+internal fun relLuminance(argb: Int): Float {
+    fun ch(v: Int): Float { val c = v / 255f; return if (c <= 0.03928f) c / 12.92f else Math.pow(((c + 0.055f) / 1.055f).toDouble(), 2.4).toFloat() }
+    return 0.2126f * ch((argb shr 16) and 255) + 0.7152f * ch((argb shr 8) and 255) + 0.0722f * ch(argb and 255)
+}
+
+/** 779: contrast ratio of white text on [argb]. Pure. */
+internal fun whiteContrastOn(argb: Int): Float = 1.05f / (relLuminance(argb) + 0.05f)
 
 /**
  * 777: each app's ambient field (its icon read down to a 4 x 3 grid of calm colours) and its glow colour - made once per app from

@@ -9,6 +9,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
@@ -156,6 +163,95 @@ internal fun SmartArt(
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f)))))
             AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
                 onSuccess = onSuccess)
+        }
+    }
+}
+
+
+/**
+ * 779 (owner review of 778: "cover-only portrait artwork sometimes looks pasted into an unrelated wide card"; "narrow Channel
+ * tiles look cramped with the current portrait-cover treatment"; "improve the presentation responsively rather than forcing
+ * identical fallback artwork across every layout"): how a wide slot shows a game's portrait cover under Automatic.
+ *  - PRESENTED: the slot has room to show the cover as an object - the whole cover, inset, with a soft shadow and a thin rim,
+ *    on its own colours ([PresentedCover]);
+ *  - CROP_TOP: a small or nearly square slot - the cover fills it, cropped, keeping its top (where its title and logo are);
+ *    a little whole cover there was "cramped".
+ * Pure.
+ */
+internal enum class WideCover { PRESENTED, CROP_TOP }
+
+internal object WideCoverRules {
+    /** The smallest slot height (dp) that presents a whole cover (inset 84 %: a ~74 dp cover) ... */
+    const val MIN_H_DP = 88f
+    /** ... and how much wider than high it must be (a cover beside room for the name). */
+    const val MIN_ASPECT = 1.45f
+
+    fun mode(wDp: Float, hDp: Float): WideCover =
+        if (hDp >= MIN_H_DP && hDp > 0f && wDp / hDp >= MIN_ASPECT) WideCover.PRESENTED else WideCover.CROP_TOP
+
+    /**
+     * The presented cover's box in a [wDp] x [hDp] slot: (x, y, w, h) dp, at [bias] (-1 left .. 1 right), clear of the slot's
+     * bottom [reserveBottom] share (a card's own buttons along its foot). Pure.
+     */
+    fun place(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float = 0f): FloatArray {
+        val a = aspect.takeIf { it.isFinite() && it > 0.2f } ?: (2f / 3f)
+        val room = hDp * (1f - reserveBottom.coerceIn(0f, 0.5f))
+        var h = room * (if (reserveBottom > 0f) 0.9f else 0.84f)
+        var w = h * a
+        if (w > wDp * 0.5f) { w = wDp * 0.5f; h = w / a }
+        val x = (wDp - w) * ((bias.coerceIn(-1f, 1f) + 1f) / 2f)
+        return floatArrayOf(x, (room - h) / 2f, w, h)
+    }
+}
+
+/**
+ * 779: a portrait cover presented in a wide slot - the ground is the cover's own colours (its soft copy, dimmed, darker toward the
+ * reading side), the cover itself whole and inset with a soft shadow, rounded corners and a thin light rim, so it reads as the
+ * game's box laid on the card, not a picture pasted over a blur. [bias]: where it stands across the slot.
+ */
+@Composable
+internal fun PresentedCover(
+    url: String, contentDescription: String?, modifier: Modifier, bias: Float = 0f, request: Any? = null, onLoaded: () -> Unit = {},
+    /** The slot's bottom share kept clear (the Voltcap row's wide card: its Play / star / more buttons). */
+    reserveBottom: Float = 0f
+) {
+    BoxWithConstraints(modifier.clipToBounds()) {
+        var aspect by remember(url) { mutableStateOf(CoverAspects.rawOf(url)) }
+        val req = request ?: rememberStyleArtRequest(url)
+        AsyncImage(rememberSoftArt(url), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f },
+            contentScale = ContentScale.Crop, filterQuality = FilterQuality.High,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.7f, 0.7f, 0.7f, 1f) }))
+        // the reading side darker, the cover's side left in its colour
+        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+            if (bias >= 0f) listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.2f))
+            else listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.45f)))))
+        val box = WideCoverRules.place(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom)
+        val shape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
+        Box(
+            Modifier.offset(box[0].dp, box[1].dp).size(box[2].dp, box[3].dp)
+                .shadow(10.dp, shape, clip = false)
+                .clip(shape)
+                .border(0.75.dp, Color.White.copy(alpha = 0.24f), shape)
+        ) {
+            AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { st ->
+                val sz = st.painter.intrinsicSize
+                if (sz.width > 0f && sz.height > 0f && sz.width.isFinite() && sz.height.isFinite()) {
+                    CoverAspects.note(url, sz.width, sz.height); aspect = sz.width / sz.height
+                }
+                onLoaded()
+            })
+        }
+    }
+}
+
+/** 779: a wide slot's cover under Automatic - presented where there is room, else cropped keeping its top (WideCoverRules). */
+@Composable
+internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f) {
+    BoxWithConstraints(modifier) {
+        when (WideCoverRules.mode(maxWidth.value, maxHeight.value)) {
+            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request)
+            WideCover.CROP_TOP -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
+                contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
     }
 }

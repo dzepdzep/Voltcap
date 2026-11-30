@@ -444,6 +444,10 @@ fun GameCard(
                 art = CoverAspects.rawOf(coverUrl), room = sizes.focused.width / sizes.focused.height)
             // (Batch 523, motion pass: the soft copy decoded tiny instead of a 24 dp RenderEffect blur - that blur was redrawn on
             // every frame of a scroll, per card, the KONKR's GPU cost while the row moved. Looks the same at rest.)
+            // (779, owner: "looks pasted" - Automatic: the cover presented on the card's right side, PresentedCover.)
+            if (portraitInWide && banner && ArtFallback.automatic()) PresentedCover(url, game.name, Modifier.matchParentSize(), bias = 0.86f,
+                request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f)
+            else {
             if (portraitInWide) AsyncImage(
                 model = rememberSoftArt(url),
                 contentDescription = null,
@@ -476,6 +480,7 @@ fun GameCard(
                         translationX = -size.width * reveal.value
                     } else Modifier)
             )
+            }
         }
         (wideLayer ?: artUrl?.takeIf { reveal.value > 0f && it != baseUrl })?.let { url ->
             AsyncImage(

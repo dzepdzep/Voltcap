@@ -70,3 +70,26 @@ Automatic as default; per-game choice; respect each layout's artwork shape; leav
   own wide art; big app card; Channel; Live tiles - before = As designed, after = Automatic).
 - Still to do: TV room / Arcade only take the styled app card (their cover handling is their design); a per-game "missing art
   style" if the picker proves not enough; HW-34.
+
+## 779 (owner review of Batch 778)
+Owner: keep As designed the default (existing and new installs; Automatic opt-in); refine the cover pasted into an unrelated wide
+card, cramped narrow Channel tiles and dark, generic missing-art plates; responsive, not one fallback for every layout; test real
+artwork and icon resolutions; never change artwork overrides.
+- **Cover in a wide slot is presented, not pasted (Automatic, `PresentedCover` / `CoverInWideSlot`, ui/SmartArt.kt):** the cover
+  stands inset in the slot at its own shape (84 % of the height, at most half the width) with a 3 dp rounded edge, a fine light
+  rim and a soft drop shadow, over its own blurred, dimmed copy and a gradient on the reading side - a framed print in the card,
+  not a crop next to a hard edge. The Voltcap row's wide card keeps its foot clear: the cover sits above the Play / star / more
+  row (`reserveBottom = 0.3`). Shared by the row, the style homes' wide slots, Grid's wide tiles and the second screen.
+- **Responsive (`WideCoverRules.mode`):** only a slot >= 88 dp tall and >= 1.45 : 1 presents the cover; a narrow or short slot
+  (Channel's small tiles) fills with the cover cropped round its middle (its artwork: a cut through the printed title at the tile edge or under the console badge read as a slice of a word) instead of a stamp-sized cover.
+- **Missing-art plates (MissingArtPlate):** the console's own colour (the badge colour, else the game's hue) as a lit gradient,
+  fine diagonal grain, a soft light and the console logo at 50 %; brighter than 777 and the white title keeps >= 4.5 : 1 contrast
+  on every console's plate (`plateTones`, checked for all consoles in SmartArtRules779Test).
+- **Real icon resolutions:** an app icon is never drawn above 1.5x its decoded size (`nativeIconPx`): a 48 px legacy icon stays a
+  crisp smaller mark on its soft field instead of a blurred 176 dp enlargement; 192 / 432 px icons are unchanged.
+- **Overrides:** unchanged - tier A (your wide / hero art) is drawn before any of this (pixel-identical As designed vs Automatic:
+  SmartArt777 gallery tierA-diff = 0).
+- Tests: SmartArtRules779Test (mode, placement, the button row kept clear, plate contrast), SmartArtGallery779RoboTest (CLOUD
+  RENDER: 600x900 / 300x450 / 1000x1000 / 640x466 covers, 48 / 192 / 432 px icons, missing art; Voltcap row, Channel, Live,
+  app cards) -> docs/qa-evidence/cloud-779-smartart.
+- Hardware (HW-34): readability and focus ring on the KONKR / Thor at x1.0 / x1.3 with Automatic on.

@@ -1,3 +1,16 @@
+# Update 779 (30 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork refinements (owner review of Batch 778)
+- As designed stays the default (existing and new installs); everything below is Automatic only. Artwork overrides untouched.
+- Cover in a wide slot presented, not pasted (`PresentedCover` / `CoverInWideSlot`): inset at its own shape with a rounded edge, a
+  fine rim and a soft shadow over its own soft copy; on the Voltcap row's wide card above the Play / star / more row. Responsive
+  (`WideCoverRules`): a narrow / short slot (Channel) fills with the cover's middle instead of a stamp-sized cover.
+- Missing-art plates in the console's colour with grain, light and its logo; white title >= 4.5 : 1 on every console's plate.
+- Icons never drawn above 1.5x their decoded size (48 px legacy icons stay crisp).
+- Tests: SmartArtRules779Test, SmartArtGallery779RoboTest (CLOUD RENDER, real resolutions), SmartArt776RoboTest threshold for
+  the smaller cover. Full unit suite: 5257 tests, 1 failure (that threshold, fixed and rerun green with the Smart Art tests).
+  Gallery docs/qa-evidence/cloud-779-smartart. Not tested on hardware (HW-34). Doc: docs/claude/SMART_ART_776.md (779).
+- Files: ui/SmartArt.kt, GameCard.kt, StyleHomes.kt, GridHome.kt, SecondScreenHome.kt, AppIcons.kt; tests SmartArt779Test.kt
+  (new), SmartArt776Test.kt.
+
 # Update 777 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork: As designed default; attractive icon-only wide cards; every wide slot
 - Owner: "Automatic currently changes existing users' screens" - Missing wide artwork is now As designed (default, exactly as before
   776) / Automatic / Crop to fill; new pref key missing_art_777. Every 776 / 777 look is behind Automatic.
