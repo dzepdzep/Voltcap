@@ -6,6 +6,8 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -164,7 +166,9 @@ internal fun StatusBar(
      *  caller, its accent was read in the home screen's scope and the colour glide re-composed the whole screen). */
     lookLayout: com.shelf.launcher.data.HomeLayout? = null,
     /** Update 479 (B3): the small bar — the clock and the battery only (Settings › Status bar › Minimal, or the layout's choice). */
-    minimal: Boolean = false
+    minimal: Boolean = false,
+    /** 790 (Status Bar 2.0 preview): how it sits on the layout (StatusLooks.StatusPlacement); null: [lookLayout]'s, BAND with the preview off. */
+    placement: StatusPlacement? = null
 ) {
     if (QaTrace.on) androidx.compose.runtime.SideEffect { QaTrace.count("StatusBar") } // (Update 496, QA only: charging-light check)
     // (677d, QA only: the bar's conditional pieces on demand - TestHooks.statusFake; null in every normal build / session.)
@@ -173,7 +177,8 @@ internal fun StatusBar(
     val trophyCount = fake?.get("trophy") ?: trophyCount
     val raProfile = fake?.get("points")?.let { p -> (raProfile ?: com.shelf.launcher.data.RaUserProfile()).copy(TotalPoints = p) } ?: raProfile
     com.shelf.launcher.Breadcrumbs.mark("StatusBar")
-    val look = animatedLook(if (lookLayout != null) statusLookFor(lookLayout, paleBehind) else look0)
+    val place = placement ?: statusPlacementNow(lookLayout)
+    val look = animatedLook((if (lookLayout != null) statusLookFor(lookLayout, paleBehind) else look0).placed(place))
     val ink = look.ink
     val barAccent = if (look.accent == Color.Unspecified) ShelfTheme.accent else look.accent
     val battery = rememberBatteryInfo()
@@ -189,6 +194,17 @@ internal fun StatusBar(
         }
     }
     var showDevices by remember { mutableStateOf(false) }
+    // 790 (CONTEXTUAL, Follow layout): the essentials only - and the whole cluster for a moment when what it shows changes
+    // (a controller connects, a notification or a trophy comes in), so a change is never missed.
+    var peek by remember { mutableStateOf(false) }
+    val peekKey = Triple(accessories.size, notificationCount, trophyCount)
+    val firstPeekKey = remember { peekKey }
+    if (place == StatusPlacement.CONTEXTUAL) androidx.compose.runtime.LaunchedEffect(peekKey) {
+        if (peekKey == firstPeekKey) return@LaunchedEffect
+        peek = true; kotlinx.coroutines.delay(4_000); peek = false
+    }
+    val essentials = place == StatusPlacement.CONTEXTUAL && !peek && !minimal &&
+        com.shelf.launcher.data.Features.statusMode.state.value == com.shelf.launcher.data.Features.StatusMode.FOLLOW
     // Narrow screens: the clock and the first accessory keep their place, RA points go first.
     val widthDp = LocalConfiguration.current.screenWidthDp
     val maxChips = if (widthDp < 480) 1 else 2
@@ -237,7 +253,17 @@ internal fun StatusBar(
             }
             Row(
                 Modifier.editablePart(LayoutParts.id(HomeEditState.layout, "status"), "Clock, battery & icons").statusClusterTag()
-                    .then(if (ClipBackdrop.on) Modifier.videoTextScrim() else Modifier).statusContainer(look, atBottom).then(pieceH)
+                    .then(if (ClipBackdrop.on) Modifier.videoTextScrim() else Modifier)
+                    .statusFloatShade(look, place == StatusPlacement.FLOATING || place == StatusPlacement.CONTEXTUAL)
+                    .statusContainer(look, atBottom).then(pieceH)
+                    // (790: on the layout's own header line where it has one - StatusHeader; 2.0 placements at the top only.)
+                    .then(if (place != StatusPlacement.BAND && !atBottom) Modifier.layout { m, cs ->
+                        val p = m.measure(cs)
+                        val line = StatusHeader.centerY
+                        val top = 6.dp.toPx() // the bar's own top padding
+                        val dy = if (line == null) 0 else (line - top - p.height / 2f).roundToInt().coerceIn(0, 40.dp.roundToPx())
+                        layout(p.width, p.height) { p.place(0, dy) }
+                    } else Modifier)
                     .onGloballyPositioned { onCluster(it.boundsInRoot()) },
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -258,14 +284,14 @@ internal fun StatusBar(
                 Sep()
             }
             // Controllers and other devices.
-            if (accessories.isNotEmpty() && !minimal && level < 3) {
+            if (accessories.isNotEmpty() && !minimal && !essentials && level < 3) {
                 Group { AccessoryChips(accessories, maxChips, ink) { showDevices = true } }
                 Sep()
             }
             // Search, the trophy from the last game, notifications.
-            val actionsShown = !minimal && (level < 3 || (trophyCount > 0 && level < 6) || notificationCount > 0)
+            val actionsShown = !minimal && ((level < 3 && !essentials) || (trophyCount > 0 && level < 6) || notificationCount > 0)
             if (actionsShown) Group {
-                if (level < 3) Icon(Icons.Filled.Search, null, tint = ink, modifier = Modifier.size(look.iconSize).tapOnly(onSearchButtonClick))
+                if (level < 3 && !essentials) Icon(Icons.Filled.Search, null, tint = ink, modifier = Modifier.size(look.iconSize).tapOnly(onSearchButtonClick))
                 if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, onTrophy) // (677f: level 6 - the last game's trophy chip)
                 if (notificationCount > 0) Row(Modifier.tapOnly(onNotifications), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Notifications, null, tint = ink, modifier = Modifier.size(look.iconSize))
@@ -279,7 +305,8 @@ internal fun StatusBar(
             if (actionsShown) Sep()
             // Wi-Fi and the battery.
             Group {
-                if (!minimal && level < 4) Icon(if (wifiConnected) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ink, modifier = Modifier.size(look.iconSize))
+                // (790, CONTEXTUAL: Wi-Fi only when it's off - the one state worth a glance.)
+                if (!minimal && level < 4 && !(essentials && wifiConnected)) Icon(if (wifiConnected) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ink, modifier = Modifier.size(look.iconSize))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     // Volt looks: a little charge gauge (HomeExtras.kt) — update 334: in the bar's ink unless it's really low.
                     if (voltGauge) VoltBattery(battery.percent, battery.charging, LowBatteryColor, ink, fill = if (look.plainBattery) ink else null)
@@ -293,7 +320,7 @@ internal fun StatusBar(
             val avatarUrl = profilePictureUrl(RaBadges.mediaUrl(raProfile?.UserPic))
             if (!minimal) Group {
                 // (677g: not when the layout shows the profile itself - its points are there, OwnProfile.)
-                if (raProfile != null && widthDp >= 600 && level < 5 && OwnProfile.count == 0) raProfile.TotalPoints?.let { points ->
+                if (raProfile != null && widthDp >= 600 && level < 5 && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
                     Text(
                         "$points", color = barAccent, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                         // (0.6.17: a dark edge — in the theme's colour over a picture of the same colour it disappeared.
@@ -398,7 +425,17 @@ internal fun StatusBar(
             }
         }
         // (Update 339: in the top right corner, or the top left for a look that wants it — StatusLook.left.)
-        if (!look.left) StatusFit(cluster)
+        if (!look.left) {
+            // (790: beside a layout header that keeps its width - StatusHeader.reserveEnd - the cluster gets the room right of it and
+            // compacts into it with its own levels.)
+            val reserve = StatusHeader.reserveEnd.takeIf { place != StatusPlacement.BAND && !atBottom }
+            if (reserve == null) StatusFit(cluster)
+            else {
+                val rootPx = androidx.compose.ui.platform.LocalView.current.rootView.width
+                val room = with(androidx.compose.ui.platform.LocalDensity.current) { (rootPx - reserve).toDp() - 12.dp - 12.dp }
+                Box(Modifier.widthIn(max = room.coerceAtLeast(60.dp))) { StatusFit(cluster) }
+            }
+        }
     }
     if (showDevices) ConnectedDevicesDialog { showDevices = false }
 }

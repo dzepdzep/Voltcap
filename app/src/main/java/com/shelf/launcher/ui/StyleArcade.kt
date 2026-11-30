@@ -157,7 +157,8 @@ internal fun StyleArcade(c: StyleCtx, modifier: Modifier = Modifier) {
     rememberLayoutKit(LayoutKit.ARCADE, Features.arSounds.state.value, c.state.appearance.soundsEnabled)
     // Plain if / else, never an early return out of an inline composable lambda.
     if (g == null) StyleEmpty(modifier)
-    else Box(modifier.graphicsLayer {
+    // (790, Status Bar 2.0: the LED readout hangs over the room, the room starts just under it - its sign keeps its whole width.)
+    else Box(modifier.belowStatus(2.dp).graphicsLayer {
         val z = ArcadeNav.zoom.value
         // (Into the big machine's monitor in the showcase, the middle one's in the hall.)
         val hall = Features.arMode.value == Features.ArMode.HALL

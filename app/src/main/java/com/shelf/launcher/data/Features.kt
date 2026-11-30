@@ -1601,6 +1601,13 @@ object Features {
      */
     enum class StatusMode(val label: String) { FOLLOW("Follow layout"), ALWAYS("Always"), MINIMAL("Minimal") }
     val statusMode = EnumPref("status_mode", StatusMode.FOLLOW, StatusMode.values())
+    /**
+     * 790 (owner, Status Bar 2.0 - PREVIEW, off by default: no silent change for anyone): the status information placed the
+     * layout's way (StatusLooks.statusPlacement2 - in the layout's own header, floating in a corner, or just the essentials)
+     * instead of a band across the top, and the band's room given back to the layout. Follow layout / Always / Minimal still
+     * decide how much it shows.
+     */
+    val statusV2 = BoolPref("status_v2_preview", false)
     val dashStatus = BoolPref("dash_status", true)
     /** Dashboard: panel look, opacity (%), and cut (angled) corners instead of round ones. */
     val dashPanel = EnumPref("dash_panel", PanelLook.LIGHT, PanelLook.values())

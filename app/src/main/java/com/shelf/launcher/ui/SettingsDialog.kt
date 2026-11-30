@@ -4397,6 +4397,17 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
                 modifier = m
             )
         }
+        // 790 Status Bar 2.0 (PREVIEW, off by default): the status placed each layout's way, its band's room given back.
+        item { m ->
+            SwitchRow(
+                icon = Icons.Filled.Palette,
+                title = "Status bar 2.0 (preview)",
+                subtitle = "Designed layouts so far: Classic, Hero, Spotlight, Cinema (a quiet corner over the art), Arcade, Case flow, Night, Bar (just the essentials) and Cube, Cardboard box, Storage boxes, Memory card (in their own header). The rest keep today's bar. Follow layout / Always / Minimal still decide how much it shows.",
+                checked = com.shelf.launcher.data.Features.statusV2.state.value,
+                onChange = { com.shelf.launcher.data.Features.statusV2.value = it },
+                modifier = m
+            )
+        }
     }
     StatusBarSettingsCard()
 }

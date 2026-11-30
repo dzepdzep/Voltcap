@@ -125,7 +125,7 @@ private fun BarCategoryTab(c: StyleCtx, compact: Boolean) {
     val step by rememberUpdatedState(c.actions.category)
     val on = StyleNav.on(StyleNav.Zone.TOP, 0)
     Row(
-        Modifier.padding(start = 2.dp)
+        Modifier.padding(start = 2.dp).statusHeaderLine(keepWidth = true) // (790: the status pieces on the tab's line; a crowded bar compacts, the tab keeps its width)
             .then(if (on) Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 3.dp) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp), verticalAlignment = Alignment.CenterVertically
     ) {

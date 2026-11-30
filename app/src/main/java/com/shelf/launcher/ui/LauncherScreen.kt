@@ -3677,6 +3677,18 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 ShortcutCorner.resolve(sp, state.appearance.dockHere, fullScreenLayout).top
         }
         val styleTopFree = if (menuTopBand) 56.dp else 12.dp
+        // 790 (Status Bar 2.0 preview): the layout's placement, and the room the status pieces really take (the cluster's
+        // measured bounds) instead of the fixed max(46 dp, bar + 4 dp) band. BAND (preview off / not yet designed): as before.
+        val place2 = if (barHere) statusPlacementNow(state.appearance.homeLayout) else StatusPlacement.BAND
+        val rootW = androidx.compose.ui.platform.LocalView.current.rootView.width.toFloat()
+        val dens2 = androidx.compose.ui.platform.LocalDensity.current
+        val statusLane = if (place2 == StatusPlacement.BAND) StatusLane() else barClusterRect?.let { r ->
+            val left = r.center.x < rootW / 2
+            with(dens2) { StatusLane(place2, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(),
+                if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree) }
+        } ?: StatusLane(place2, height = statusBarDp, contentTop = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree)
+        val styleBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree
+        val styleBandUnder = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
         SideEffect { if (HomeMenuSlot.want != menuInOwnSlot) { HomeMenuSlot.want = menuInOwnSlot; if (!menuInOwnSlot) HomeMenuSlot.rect = null } }
         if (barHere) vcTraceC("VC:statusBar") { HomeStatusBar(
             menuSlot = menuInBarSlot,
@@ -4267,7 +4279,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         fun BoxScope.GameRows() {
         if (styleLayout) {
             // The style homes (StyleHomes.kt): their own menus, cards and panels over the whole screen.
-            vcTraceC("VC:styleHome") { StyleHome(
+            vcTraceC("VC:styleHome") { androidx.compose.runtime.CompositionLocalProvider(LocalStatusLane provides statusLane) { StyleHome(
                 layout = state.appearance.homeLayout, state = state, art = displayArt, shortcuts = tileShortcuts,
                 actions = run {
                     val freshActions = StyleActions(
@@ -4354,10 +4366,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         )
                     }
                 },
-                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree) else 0.dp,
+                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) styleBandUnder else styleTopFree) else 0.dp,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
                     .padding(
-                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree,
+                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) styleBand else styleTopFree,
                         // (Update 479, B1: the full-bleed homes — Cinema, Arctic — run to all four edges; they keep their own
                         // gutters for words and rows. Only the legend's strip stays reserved.)
                         bottom = if (legendShown) 28.dp else if (state.appearance.homeLayout.fullBleed()) 0.dp else 8.dp,
@@ -4365,7 +4377,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         start = if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.SIDE || state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp,
                         end = if (state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp
                     )
-            ) }
+            ) } }
         } else if (tvLayout) {
             // TV room (TvRoomHome.kt): the game on an old TV, the games beside it, its story under it.
             if (visibleGames.isEmpty()) Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))

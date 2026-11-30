@@ -308,6 +308,25 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - OPEN
+- (Numbered after HW-38..40 on claude/autotdp-audit, so the queues don't collide when the branches meet.)
+- Device(s): KONKR x1.0 + x1.3, RP Classic, Flip 2, Odin, Thor and dual screen. Whatever is USB-connected; the rest NOT TESTED. LEVEL 1, QA app only.
+- Build: the CI QA APK of the claude/statusbar-2 head named in the packet.
+- Setup: in the QA app, Appearance > Status bar > "Status bar 2.0 (preview)" ON, and Follow layout.
+- Layouts: Classic, Hero, Cinema, Arcade, Case flow, Night, Bar, Cube, Cardboard box, Storage boxes, Memory card.
+- Per layout:
+  - screenshot + `popclip.sh` QaClip dump;
+  - check no status piece lies over the layout's words, and nothing is cut at the screen edge or in a gesture area;
+  - check the header shares the status line where designed (Bar, Storage, Memory card);
+  - check the soft shade keeps the clock readable over the real art.
+- Then:
+  - connect a controller: the contextual layouts (Arcade, Case flow, Night, Bar) show the whole cluster for about 4 s, then the essentials again;
+  - touch: the bell / avatar / sync chip still open what they open;
+  - D-pad: nothing about focus changed (the bar has no focus stops).
+- Dual screen: the second screen's own header is unchanged.
+- Restore: preview OFF, the QA app's own status mode as found.
+- Evidence label: QA. Cloud renders (docs/qa-evidence and the gallery) are NOT hardware evidence.
+
 ### HW-35 777b / 778 Night and Bar unusual names, walk identity (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 778 commit or later (consolidated packet with HW-30..HW-33).

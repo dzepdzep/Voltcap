@@ -129,7 +129,9 @@ class StatusFit677Test {
     private fun src(n: String) = listOf("src/main/java/com/shelf/launcher/ui/$n", "app/src/main/java/com/shelf/launcher/ui/$n").map { File(it) }.first { it.exists() }.readText()
     @Test fun wired() {
         val h = src("HomeChrome.kt")
-        assertTrue(h.contains("if (!look.left) StatusFit(cluster)") && h.contains("if (look.left) { StatusFit(cluster);"))
+        // (790: beside a header that keeps its width the cluster gets the room right of it - still StatusFit, never squeezed.)
+        assertTrue(h.contains("if (reserve == null) StatusFit(cluster)") && h.contains("Box(Modifier.widthIn(max = room.coerceAtLeast(60.dp))) { StatusFit(cluster) }") &&
+            h.contains("if (look.left) { StatusFit(cluster);"))
         assertTrue(h.contains("maxWidth = androidx.compose.ui.unit.Constraints.Infinity")) // measured unsqueezed
         assertTrue(h.contains("TileSwitch.hideBarAvatar || OwnProfile.count > 0"))
         assertTrue(h.contains("level < 5 && OwnProfile.count == 0"))

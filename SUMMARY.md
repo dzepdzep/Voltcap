@@ -1,3 +1,42 @@
+# Update 790 (30 Nov 2026, cloud session, branch claude/statusbar-2 - draft, PREVIEW) - Status Bar 2.0: audit, architecture, first prototypes
+- Audit (StatusAudit790RoboTest, all 53 layouts, x1.0 / x1.3, plain / crowded; CLOUD RENDERS):
+  - one shared row on 46 layouts (7 draw their own header);
+  - every style home loses a full-width 46 dp band, while the bar needs 28 - 40 dp and its cluster 30 - 45 % of the width (crowded x1.3: 60 - 75 %);
+  - 0 overlaps today (the band is what keeps them apart);
+  - repeated outlined pills (SEGMENTS / CAPSULE on 11 layouts);
+  - hardcoded `max(46 / 48 / 44 / 30 dp, bar + n)` insets listed in docs/claude/STATUS_BAR_2_790.md.
+- Architecture: three placements chosen per layout (`statusPlacement2`), BAND = today's bar (StatusLooks.kt).
+  - INTEGRATED: in the layout's own header line (`statusHeaderLine`, `clearOfStatus`, `besideStatus` - beside the header while it keeps a readable width, else under the cluster, rule 11).
+  - FLOATING: a corner cluster with a soft local shade (`statusFloatShade`), no band.
+  - CONTEXTUAL: time / battery / picture / what's waiting; the rest in R1; a 4 s peek when something changes.
+  - The room is MEASURED (`LocalStatusLane` from the cluster's bounds, `contentTop`, `reach`), replacing `max(46 dp, ...)` for 2.0 layouts.
+  - A header that keeps its width (`keepWidth`) makes a crowded cluster compact with its own levels instead of lying over it.
+  - Follow layout / Always / Minimal reused unchanged.
+- Prototypes (one set per family):
+  - Floating: Classic, Hero, Spotlight, Cinema.
+  - Contextual: Arcade (readout over the room, sign whole), Case flow, Night, Bar (on its tab line).
+  - Integrated: Cube (facet over the library panel), Cardboard box, Storage boxes (tabs on the box-name line), Memory card (status over the game's name).
+  - The rest stay BAND until approved.
+  - Measured: Bar / Cube / Memory card / Box words start 34 dp higher, Night 21, Arcade 14, Storage 10 (its grid 34), Cinema 10.
+- **Off by default**: `Features.statusV2` ("Status bar 2.0 (preview)", Appearance > Status bar; voltcap_features = backed up). Nothing changes for anyone who doesn't switch it on.
+- Checks:
+  - StatusAudit790RoboTest v2 pass, always in CI: no status piece over the layout's words, none off screen; 12 designed layouts, x1.0 / x1.3, plain / crowded; 0 / 0.
+  - StatusBar2Preview790Test: off by default, BAND unchanged, the designed-layout map, no band outside BAND.
+  - static_checks --strict PASS.
+- Files:
+  - data/Features.kt
+  - ui/StatusLooks.kt
+  - ui/HomeChrome.kt
+  - ui/LauncherScreen.kt
+  - ui/SettingsDialog.kt
+  - ui/StyleArcade.kt
+  - ui/StyleIconBar.kt
+  - ui/StyleMemoryCard.kt
+  - ui/StyleStorageBoxes.kt
+  - tests StatusAudit790RoboTest, StatusBar2Preview790Test
+  - docs/claude/STATUS_BAR_2_790.md
+- NOT TESTED: hardware (KONKR, RP Classic, Flip 2, Odin, Thor, dual screen); themes other than the default; the other 41 layouts.
+
 # Update 779 (30 Nov 2026, cloud session, PR #24) - owner review of Batch 778: Night's console tag, D404 real screenshots, D407 timing, behaviour tests
 - Night at x1.3 (owner: "the category / console label is cut awkwardly at the left edge ... instead of exposing an arbitrary
   substring"): the console tag shows the whole official name when it fits on one line, else the console's short name ("SNES") -

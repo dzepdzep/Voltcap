@@ -224,8 +224,12 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
         if (previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight())
         Column(Modifier.weight(0.7f).fillMaxHeight()) {
             // The box's name between its arrows.
+            // (790, Status Bar 2.0: the status tabs sit on this line beside the box's name while it keeps a readable width; else
+            // the name's frame starts just under them.)
+            // (With the preview on the right, the preview is what sits under the status pieces - it starts below them.)
+            val headW = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.let { with(androidx.compose.ui.platform.LocalDensity.current) { it.toDp() } } * 0.7f
             Row(
-                Modifier.fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
+                (if (previewLeft) Modifier.besideStatus(headW - 36.dp, 220.dp) else Modifier).fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("◀", color = Color(0xFF4C6A8E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -274,7 +278,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
                 }
             }
         }
-        if (!previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight())
+        if (!previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight().belowStatus(2.dp))
     }
 }
 

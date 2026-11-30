@@ -13,6 +13,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -628,4 +630,127 @@ internal object OwnClock {
             onDispose { count-- }
         }
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// 790 STATUS BAR 2.0 (PREVIEW - Features.statusV2, off by default). Owner: "the status information integrated differently into each
+// layout ... not 53 layouts with the same generic status overlay attached". Three ways of placing it, chosen per layout:
+//  INTEGRATED - in the layout's own header line: the layout's top row ends where the pieces start (clearOfStatus), its material
+//               (label, facet, tab) kept; no band across the screen.
+//  FLOATING   - a small cluster in the corner over the art, a soft local shade behind it only (readable on any picture); the art
+//               and the layout start at the top.
+//  CONTEXTUAL - the essentials only (time, battery, what's waiting - notifications / a trophy - and your picture); the rest is in
+//               the R1 panel, and shows for a moment when it changes (a controller connects, a notification comes in).
+// BAND is today's bar (every layout not yet designed, and everything while the preview is off). Follow layout / Always / Minimal
+// keep their meaning: Always shows every piece in the layout's placement, Minimal the clock and battery.
+// The room the bar takes is MEASURED (the cluster's bounds, LocalStatusLane) - not max(46 dp, ...) - so x1.3 type and a crowded bar
+// move the layout's header aside by exactly what they take.
+// ---------------------------------------------------------------------------------------------------------------------------------
+
+internal enum class StatusPlacement { BAND, INTEGRATED, FLOATING, CONTEXTUAL }
+
+/** 790: the 2.0 design's placement for [this] layout (the representative layouts of each family; the rest stay BAND until approved). */
+internal fun HomeLayout.statusPlacement2(): StatusPlacement = when (this) {
+    // Art-led layouts: a quiet corner over the picture.
+    HomeLayout.CLASSIC, HomeLayout.HERO, HomeLayout.SPOT, HomeLayout.CINEMA -> StatusPlacement.FLOATING
+    // Full-screen "machines" and the Night / Bar menus: only what matters, nothing over their titles.
+    HomeLayout.ARCADE, HomeLayout.CASEFLOW, HomeLayout.NIGHT, HomeLayout.BAR -> StatusPlacement.CONTEXTUAL
+    // Layouts with a header / material of their own: the pieces join it.
+    HomeLayout.CUBE, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.MEMCARD -> StatusPlacement.INTEGRATED
+    else -> StatusPlacement.BAND
+}
+
+/** 790: what applies to [layout] now: BAND unless the preview is on. */
+@Composable
+internal fun statusPlacementNow(layout: HomeLayout?): StatusPlacement =
+    if (layout == null || !Features.statusV2.state.value) StatusPlacement.BAND else layout.statusPlacement2()
+
+/** 790: [this] look placed [p]'s way: no band across the screen outside BAND (the shade / toolbar strip go; boxes, labels, facets stay). */
+internal fun StatusLook.placed(p: StatusPlacement): StatusLook = when (p) {
+    StatusPlacement.BAND -> this
+    StatusPlacement.FLOATING, StatusPlacement.CONTEXTUAL ->
+        if (backing == BarBacking.SHADE || backing == BarBacking.TOOLBAR || backing == BarBacking.NONE || backing == BarBacking.UNDERLINE)
+            copy(backing = BarBacking.NONE, shade = 0f, shadowed = glow == null && ink.luminance() > 0.5f)
+        else copy(shade = 0f)
+    StatusPlacement.INTEGRATED -> copy(shade = 0f, backing = if (backing == BarBacking.TOOLBAR || backing == BarBacking.SHADE) BarBacking.NONE else backing)
+}
+
+/**
+ * 790: a soft shade behind the cluster only (FLOATING / CONTEXTUAL with nothing else behind the pieces): readable over any
+ * picture, gone at its edges - instead of a band across the whole screen. Dark under light type, pale under dark type.
+ */
+internal fun Modifier.statusFloatShade(look: StatusLook, on: Boolean): Modifier = if (!on || look.boxed || look.backing == BarBacking.SEGMENTS) this else this.drawBehind {
+    val c = if (look.ink.luminance() > 0.5f) Color.Black else Color.White
+    for ((grow, a) in listOf(12f to 0.07f, 8f to 0.08f, 4f to 0.10f, 0f to 0.12f)) {
+        val g = grow * density
+        drawRoundRect(c.copy(alpha = a), Offset(-g, -g * 0.6f), Size(size.width + 2 * g, size.height + 1.2f * g), CornerRadius((size.height / 2 + g)))
+    }
+}
+
+/** 790: the room the status pieces take (LauncherScreen measures the cluster; BAND: none - the layout is already below the band). */
+internal data class StatusLane(
+    val placement: StatusPlacement = StatusPlacement.BAND, val left: Boolean = false, val width: Dp = 0.dp, val height: Dp = 0.dp,
+    /** Where the layout itself starts (from the screen's top): what lies under the cluster is [height] - [contentTop] of it. */
+    val contentTop: Dp = 0.dp
+) {
+    /** How far into the layout the cluster reaches (0 under BAND). */
+    val reach: Dp get() = if (placement == StatusPlacement.BAND) 0.dp else (height - contentTop).coerceAtLeast(0.dp)
+}
+
+internal val LocalStatusLane = androidx.compose.runtime.compositionLocalOf { StatusLane() }
+
+/**
+ * 790: a layout's top row keeps clear of the status pieces beside it - its end (or start, for a look on the left) stops [gap] short of
+ * the measured cluster. Nothing outside the 2.0 placements (BAND: the layout is below the band already).
+ */
+@Composable
+internal fun Modifier.clearOfStatus(gap: Dp = 8.dp): Modifier {
+    val lane = LocalStatusLane.current
+    if (lane.placement == StatusPlacement.BAND || lane.width <= 0.dp) return this
+    return if (lane.left) this.padding(start = lane.width + gap) else this.padding(end = lane.width + gap)
+}
+
+/** 790: for what can't move aside (a full-width panel at the top): starts under the measured cluster. */
+@Composable
+internal fun Modifier.belowStatus(gap: Dp = 4.dp): Modifier {
+    val lane = LocalStatusLane.current
+    if (lane.placement == StatusPlacement.BAND || lane.reach <= 0.dp) return this
+    return this.padding(top = lane.reach + gap)
+}
+
+/**
+ * 790: the line the layout's own header sits on (root px, its vertical centre) - published by the header ([statusHeaderLine]) while a
+ * 2.0 placement is on, read by StatusBar, which sets its cluster on that line: the clock and the layout's title read as ONE row.
+ */
+internal object StatusHeader {
+    var centerY by androidx.compose.runtime.mutableStateOf<Float?>(null)
+    /** The right edge (root px) of a header at the left that keeps its whole width: the status cluster compacts (its own levels -
+     *  StatusFit) to the room right of it instead of lying over it. */
+    var reserveEnd by androidx.compose.runtime.mutableStateOf<Float?>(null)
+}
+
+/** 790: this row is the layout's header line - the status pieces line up with it (2.0 placements only; nothing under BAND). */
+@Composable
+internal fun Modifier.statusHeaderLine(keepWidth: Boolean = false, align: Boolean = true): Modifier {
+    val on = LocalStatusLane.current.placement != StatusPlacement.BAND
+    androidx.compose.runtime.DisposableEffect(on, keepWidth) { onDispose { StatusHeader.centerY = null; StatusHeader.reserveEnd = null } }
+    if (!on) return this
+    return this.then(Modifier.onGloballyPositioned {
+        val r = it.boundsInRoot()
+        val y = if (align) r.center.y else null
+        if (StatusHeader.centerY != y) StatusHeader.centerY = y
+        val end = if (keepWidth) r.right else null
+        if (StatusHeader.reserveEnd != end) StatusHeader.reserveEnd = end
+    })
+}
+
+/**
+ * 790: a header row beside the status pieces when it keeps at least [minWidth] of [available] there (its line shared with them),
+ * otherwise just under them (x1.3 type, a crowded bar) - never squeezed out of sight (rule 11).
+ */
+@Composable
+internal fun Modifier.besideStatus(available: Dp, minWidth: Dp, gap: Dp = 8.dp): Modifier {
+    val lane = LocalStatusLane.current
+    if (lane.placement == StatusPlacement.BAND) return this
+    return if (available - lane.width - gap >= minWidth) this.clearOfStatus(gap).statusHeaderLine() else this.belowStatus(2.dp)
 }
