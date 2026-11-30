@@ -312,6 +312,22 @@ class TestFocuscheck(Base):
         self.write("b.txt", bad)
         self.assertEqual(run("focuscheck.py", self.p("b.txt"))[0], 1)
 
+    def test_row_order_d138(self):
+        # 792 (D138): Arctic's recents row - global indices 1, 0, 164, 26 but one column each press: PASS with the row logged
+        good = ("I VoltcapQA: 1 focus 1 ALL A row=recent:0\nI VoltcapQA: 2 MARK seq R R R\n"
+                "I VoltcapQA: 3 focus 0 ALL B row=recent:1\nI VoltcapQA: 4 focus 164 ALL C row=recent:2\nI VoltcapQA: 5 focus 26 ALL D row=recent:3\n")
+        self.write("r.txt", good)
+        code, out = run("focuscheck.py", self.p("r.txt"))
+        self.assertEqual(code, 0, out)
+        # the same moves without the row (an older build): still read as wrong-direction moves - nothing is waved through
+        self.write("r0.txt", good.replace(" row=recent:0", "").replace(" row=recent:1", "").replace(" row=recent:2", "").replace(" row=recent:3", ""))
+        self.assertEqual(run("focuscheck.py", self.p("r0.txt"))[0], 1)
+        # a real skip inside the row still fails (column 1 -> 3 on one press)
+        self.write("r2.txt", good.replace("row=recent:2", "row=recent:3").replace("row=recent:3\n", "row=recent:4\n", 1))
+        code, out = run("focuscheck.py", self.p("r2.txt"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("column", out)
+
     # R23 ONE-PRESS: one key per MARK, logcat times in front of each line.
     def one(self, name, lines):
         self.write(name, "\n".join(lines) + "\n"); return self.p(name)
@@ -463,6 +479,23 @@ class TestRuncheck(Base):
         res = self.check(self.build(("CLASSIC", "TILES")))
         self.assertEqual(qalib.verdict(res), PASS, qalib.report_text(res))
         self.assertEqual(run("runcheck.py", self.p("out"), self.RUN)[0], 0)
+
+    def test_stills_mode(self):
+        # 792 (device/sb2session.sh): a still-only sweep passes on screen + fresh png, and still catches the rest
+        import runcheck
+        out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS)
+        self.assertEqual(run("runcheck.py", out, self.RUN, "--stills")[0], 0)
+        self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN)), PASS)   # without --stills the recording is still required
+        for kw in ({"png": False}, {"end": False}, {"screen": "PICKER"}, {"done": False}):
+            shutil.rmtree(self.p("out"), True)
+            out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False, **kw)
+            self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS, kw)
+        shutil.rmtree(self.p("out"), True)
+        out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        old = time.time() - 7200
+        os.utime(os.path.join(out, "T_CLASSIC_on_x10.png"), (old, old))
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), INFRA)   # stale screenshot
 
     def test_missing_manifest_and_dir(self):
         self.assertEqual(run("runcheck.py", self.d, "T")[0], 2)

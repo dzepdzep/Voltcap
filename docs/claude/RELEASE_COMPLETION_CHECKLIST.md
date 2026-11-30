@@ -83,7 +83,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Measure | 30 Nov 2026 |
 |---|---|
 | Release blockers done | 0 / 9 fully. Cloud parts done: A4 (D342 fixed, HW recheck left), A7 (5 272 / 5 272, CI green on ff83bf4). Waiting on hardware: A2, A3, A5. Waiting on the owner: A1, A8 (RC), A9 (only if PR #25 ships) |
-| Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov. **Audit 792 (`docs/claude/DEFECT_AUDIT_792.md`):** 37 fixed awaiting hardware, 14 hardware-dependent, 14 deferred (8 with AutoTDP, 6 GB track / third-party), 5 fixed in QA tooling, 5 genuinely open, 7 unreproducible, 1 verified on hardware (D350), 1 not a defect (D297), 1 owner decision (D322). None closed on cloud checks alone. |
+| Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov. **Audit 792 (`docs/claude/DEFECT_AUDIT_792.md`):** 37 fixed awaiting hardware, 15 hardware-dependent (D24 moved here: it needs a device cold-start sample), 14 deferred (8 with AutoTDP, 6 GB track / third-party), 6 fixed in QA tooling (D138 added in 792), 3 genuinely open (D67, D352, D399 - all low), 7 unreproducible, 1 verified on hardware (D350), 1 not a defect (D297), 1 owner decision (D322). None closed on cloud checks alone. |
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min |
@@ -107,6 +107,28 @@ One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's): **`vol
 | **S2** | RP Classic (+ RP Nova if available) | same APK | the same packet at 620 x 540 dp; D342 homecut on the RP family (after the cloud fix); HW-18 popup gate; frame pacing of the 2.0 glide (weakest GPU) | A2, A4, HW-18, HW-41 part |
 | **S3** | AYN Thor (3140972f) | same APK, then the pinned AutoTDP APK (`claude/qa-apk-pins`, SHA-256 1178d545...) | dual screen: HW-19 (Android Home on the lower screen), HW-26 (Volt second-screen text), HW-41 with a 2.0 layout on top; then install the AutoTDP APK for HW-38 (read-only) + HW-39 (simulated) | HW-19, HW-26, HW-41 dual, HW-38 / 39 |
 | **S4** | Flip 2 / Odin 2 Portal / Odin 3 (whichever is connected) | PR #26 head QA APK | D332 Flip 2 x1.3 popup gate; HW-41 smoke on each; HW-6 Flip 2 | D332, HW-41 coverage |
+
+### Running S1 / S2 / S4 with minimal manual work (792)
+Everything safe is automated; the owner only looks at screenshots and uses a physical controller. One command per device, from
+the project root in Git Bash, after the session APK is installed with the guarded `install_apk` (tools/adb_mcp):
+
+| Step | Who | Command / action | Time |
+|---|---|---|---|
+| 1 | auto | `sh tools/qa/tools/sb2run.sh BW0306N230000845 s1konkr core` (S1). Add `COLD=1` in front for D24's three QA-app cold starts | ~9 min |
+| 2 | auto | `D64=1 COLD=1 sh tools/qa/tools/sb2run.sh MC94516AQF091001112 s2rpc core` (S2: + the D64 idle-clip on / off samples, 2 x 2 min) | ~14 min |
+| 3 | auto | S4: `sh tools/qa/tools/sb2run.sh 2037b27d s4flip core` (and `b92036fb` for the Odin 2 Portal) | ~8 min each |
+| 4 | auto | KONKR's all-53 pass when time allows: the same command with `all1`, then `all2` (two runs, each under the 15-minute cap) | 2 x ~11 min |
+| 5 | owner | open `qa-out/<run>/` and judge the screenshots: per layout `off_x10` (today's bar, must look as before) vs `on_x10` / `on_x13` / `on_x13c` (2.0, crowded); `G_SHOP` = 3 shelves with all 12 cases, `G_BOX` / `G_SHELF` = cases visible (G1 / G2) | ~5 min |
+| 6 | owner | physical controller, ~3 min: D252 (one tap, then D-pad); on Arcade / Case flow / Night / Bar with 2.0 ON, connect the pad - the whole cluster shows ~4 s; bind "Show the whole status bar" to a Select combo and press it; Settings > Status bar 2.0 card by D-pad (focus on the first chip, B leaves) | ~3 min |
+
+What `sb2run.sh` does on its own: guard.js `check-target` (USB serial, ro.serialno, not a TV / Google TV Streamer, a known
+handheld) and the QA app installed - else nothing happens; LF-clean push; the session in the QA app only (settings snapshot
+saved and restored, session-only preview, no key presses - only `am start` intents to the QA app); aborts with nothing pressed if
+the QA app loses the front (then `sb2session.sh --restore`); the 15-minute cap; pull; `runcheck.py --stills` grading (start
+screen HOME + a fresh screenshot per name; a skipped or missing shot is SKIP / INFRA, never PASS); the production app's install
+state read before and after (read-only) and a FAIL if it changed. Results: `qa-out/<run>/RESULT.txt` (exit 0 = all PASS).
+S3 (Thor) stays a guided session: dual screen and the AutoTDP APK need the owner's eyes and the pinned-APK install step.
+Dry run in the cloud (stubbed Android tools): 13 / 13 PASS; production in front -> ABORT, nothing pressed, graded INFRA.
 
 Not in any session without a separate owner GO: HW-40 (real clocks), anything on the production app.
 

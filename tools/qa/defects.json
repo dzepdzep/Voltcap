@@ -859,7 +859,7 @@
    "found": "traces T3-T5; pass 5 am start -W: 889-963 ms",
    "note": "pass 3 (QaSampler stacks): LauncherViewModel's constructor opens TgdbKeyStore / ScreenScraperStore (CS1: 68 + 203 ms). Tried: prewarm in the ViewModel's order (CS2: worse), stores opened in parallel (CS3: 260 ms) \u2014 both reverted. Pass 5: the first UI state built without the account flags, filled from IO (C0 889-963 ms \u2192 C1 877-1034 ms, no measurable change) \u2014 reverted. Next: a new QaSampler run (coldsample.sh) to find where the first frame waits now.",
    "partial": "SecureStore: an already-open store is returned without the lock (compiled, installed)",
-   "audit_792": "OPEN - cloud investigation - cold start 830-960 ms: encrypted stores opened on the main thread - measure the start path, move off the critical path only if safe"
+   "audit_792": "HARDWARE-DEPENDENT - the start path must be measured on a device: coldsample.sh (792: retargeted to the isolated QA app; it used to cold-start the real Voltcap, which Batch 521 forbids) x3 in S1 / S2 via sb2run.sh COLD=1; three cloud attempts were measured on hardware and reverted, so no change without a new device sample"
   },
   {
    "id": "D63",
@@ -1627,7 +1627,7 @@
    "status": "open",
    "found": "2026-11-02 update 441 GT78 B4G_ARCTIC_op",
    "note": "Navigation itself is correct (the row order matches the moves). Teach focuscheck the row's own order (log the row position) before trusting it on multi-row layouts.",
-   "audit_792": "OPEN - QA tooling - focuscheck.py expects linear focus indices (Arctic recents) - tool fix, not app"
+   "audit_792": "FIXED in QA tooling (792) - awaiting a device run: Arctic / Cinema focus lines carry ' row=KEY:COL' (QaTrace.rowSuffix, set by RowCursor) and focuscheck.py checks \u25c0 \u25b6 against the column inside one row; selftest test_row_order_d138 (older logs without the row still fail - nothing waved through). Confirm with vqa.sh onepress on Arctic in the next session"
   },
   {
    "id": "D139",

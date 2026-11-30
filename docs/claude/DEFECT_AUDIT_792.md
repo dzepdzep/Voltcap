@@ -5,11 +5,11 @@ Owner: "Classify each as fixed, verified, genuinely open, hardware-dependent, du
 | Class | Count |
 |---|---|
 | FIXED | 37 |
-| HARDWARE-DEPENDENT | 14 |
+| HARDWARE-DEPENDENT | 15 |
 | DEFERRED with PR #25 | 8 |
 | DEFERRED | 6 |
-| FIXED in QA tooling | 5 |
-| OPEN | 5 |
+| FIXED in QA tooling | 6 |
+| OPEN | 3 |
 | UNREPRODUCIBLE in the cloud | 3 |
 | UNREPRODUCIBLE | 3 |
 | VERIFIED on hardware | 1 |
@@ -91,8 +91,8 @@ Owner: "Classify each as fixed, verified, genuinely open, hardware-dependent, du
 | D379 | medium | HARDWARE-DEPENDENT (performance) | needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first) |
 | D386 | medium | HARDWARE-DEPENDENT (performance) | needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first) |
 | D297 | low | NOT A DEFECT (QA checker false positive) | the screenshot shows no overlap; the checker read hidden back-sleeve titles |
-| D138 | low | OPEN - QA tooling | focuscheck.py expects linear focus indices (Arctic recents) - tool fix, not app |
-| D24 | medium | OPEN - cloud investigation | cold start 830-960 ms: encrypted stores opened on the main thread - measure the start path, move off the critical path only if safe |
+| D138 | low | FIXED in QA tooling (792) | Arctic / Cinema focus lines now carry the row position; focuscheck.py checks the column within a row (selftest). Device run of `vqa.sh onepress` on Arctic to confirm |
+| D24 | medium | HARDWARE-DEPENDENT | cold start 830-960 ms: three cloud fixes were measured on hardware and reverted, so the next step is a device sample: `coldsample.sh` (792: now the QA app - it used to cold-start the real Voltcap) x3 in S1 / S2 (`sb2run.sh ... COLD=1`) |
 | D67 | low | OPEN - low | a big logo placed in Edit Home covers the dock name on the RP Classic - user-placed; candidate polish |
 | D352 | low | OPEN - low | Twin icons badges 4 / 4.7 dp apart vs the lane's 6 dp - small fix, needs the badge check on device |
 | D399 | low | OPEN - low (deferrable) | Green core x1.3 header slides / RP Classic Details key text slides - rule-11-compliant slide; polish candidate |

@@ -253,27 +253,21 @@ See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and S
   - F backlog: Save Sync two-device, Thor dual-screen H13 / HW-19, play-anchor rule, badges, pixel font.
 - `tools/qa/defects.json` holds the open defects (e.g. D407 hardware feel).
 
-## 12. Decisions awaiting the owner (30 Nov, after 791)
-1. **Release scope v0.7.1** (RELEASE_COMPLETION_CHECKLIST.md, proposed):
-   - PR #24 included;
-   - PR #26 included with 2.0 OFF;
-   - PR #25 held for HW-40;
-   - Smart Art, D403, play-anchor, GB prototype later.
-2. **Status Bar 2.0 per-layout designs:** the 53-layout gallery + ZIP (791). Points to judge:
-   - Memory card header shade;
-   - Cardboard box printed marking;
-   - Twin desk paper slip;
-   - which layouts start under the cluster (less room given back).
-3. **D64:** pause the idle gameplay clip by default on weak devices (`clipIdlePause` is off by default today). It's a behaviour change, so it's the owner's call.
-4. **When to run the hardware sessions S1-S4**: one QA APK from PR #26 head ff83bf4a covers PRs #24 and #26.
+## 12. Decisions awaiting the owner (after 792)
+Decided on 30 Nov (evening, section 4): the 2.0 direction, the v0.7.1 scope, D64, the visual points. Still open:
+1. **Disc station "On CD" chip wording** (G4): today the chip reads the console's own name ("Super Nintendo CD" for a cartridge
+   game shown as a disc - a deliberate abstraction of the layout). Proposal: "On CD" for consoles that never had discs. Not changed.
+2. **GO for each hardware session** S1-S4 (Level 1, QA app only), and later GO for any merge / RC / release.
+3. **HW-40** (real-clock AutoTDP test): not approved; PR #25 stays separate.
 
 ## 13. Next recommended tasks (in order)
-1. Hardware sessions S1 + S2 (KONKR, RP Classic) with the PR #26 QA APK - unblocks A2 / A3 / A4 / A5.
-2. Cloud, while waiting:
-   - D207 (twin windows touch);
-   - D109 (Box cold category);
-   - D24 (cold start: encrypted stores off the main thread - measure first);
-   - D352 (Twin icons badge spacing);
-   - close or verify the suspects D96 / D168 / D169 / D298 with real art in the render harness.
-3. After the owner's GO: merge order PR #26 -> PR #24 -> main; RC freeze (`freeze_rc.py`), signing on the owner's PC, `PRE_RELEASE_CHECKLIST.md`.
-4. Not before the release: new features, D403, Smart Art default changes, AutoTDP (HW-40).
+1. **Hardware sessions** with the consolidated 792 QA APK (packet in `docs/claude/hw_handoffs/`, one APK for PRs #24 + #26):
+   `sh tools/qa/tools/sb2run.sh <serial> <run> core` per device (RELEASE_COMPLETION_CHECKLIST.md "Running S1 / S2 / S4");
+   the owner judges the screenshots and does ~3 min of physical-controller checks. S3 (Thor) guided.
+2. After the sessions: grade `qa-out/<run>/RESULT.txt`, statuscheck / badgecheck (D352), coldsample (D24), D64 samples;
+   update defects (only device evidence closes them) and the checklist.
+3. Cloud, low priority: D67 / D399 polish (owner may defer), D352 fix if the S1 badge dumps confirm < 6 dp.
+4. After the owner's GO: merge order PR #26 -> PR #24 -> main; RC freeze (`freeze_rc.py`), signing on the owner's PC,
+   `PRE_RELEASE_CHECKLIST.md`.
+5. Not before the release: new features, D403, Smart Art default changes, AutoTDP (HW-40).
+

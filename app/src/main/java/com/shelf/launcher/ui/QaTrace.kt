@@ -94,6 +94,14 @@ internal object QaTrace {
     /** What the home screen shows; logged only when it changes (the home screen rebuilds many times a second). */
     fun focus(what: String) { if (on && what != lastFocus) { lastFocus = what; event("focus", what) } }
 
+    /**
+     * 792 (D138): on a home of rows with their own order (Arctic, Cinema - RowCursor) the global focus index jumps (Arctic's
+     * recents: 1, 0, 164, 26) though each ◀ ▶ moves one card. The row cursor records "rowKey:column" with the game index it
+     * describes; the focus line carries it as " row=KEY:COL" while that game is still the one focused (focuscheck.py reads it).
+     */
+    @Volatile var rowPos: Pair<Int, String>? = null
+    fun rowSuffix(focusedIndex: Int): String = rowPos?.takeIf { it.first == focusedIndex }?.let { " row=${it.second}" } ?: ""
+
     private val counts = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
     @Volatile private var countSince = 0L
     /**

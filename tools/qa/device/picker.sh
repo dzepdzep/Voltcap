@@ -7,7 +7,7 @@
 # A stale mark (another pid) is never trusted: the old colour check decides, and only while awake with Voltcap in front.
 # Without a mark (an older build, hooks off) it falls back to the old check: the deep-blue top-left corner of the Midnight look.
 # Host tests: PK_MARK=<file> PK_PID=<pid> PK_AWAKE=1|0 PK_TOP=1|0 PK_RAW=<raw capture> replace the device reads.
-P=com.shelf.launcher
+P=${PK_PKG:-com.shelf.launcher.qa}   # (792: the isolated QA app - Batch 521: the owner's Voltcap is never a QA target; read-only either way)
 MARK=${PK_MARK:-/sdcard/Android/data/$P/files/voltcap_qa_screen}
 f=${PK_RAW:-/data/local/tmp/pk.raw}
 

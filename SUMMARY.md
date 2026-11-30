@@ -1,3 +1,47 @@
+# Update 792 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft; stabilisation after the owner's gallery review)
+- **Owner's evening decisions applied:**
+  - Cardboard box marking: a thinner, fainter printed rule.
+  - Live tiles: category tabs at 60 % (was 38 %) for contrast.
+- **Gallery findings G1-G4:**
+  - G1 / G2 (Rental shop / Box / Shelf without cases): a Robolectric renderer artefact, no app change. `Case3DIsolation792RoboTest` (VOLTCAP_CASEDIAG): offset-placed cases 12/12 draw, layer-translated 1/12. Confirmed on hardware by S1's `G_*` screenshots.
+  - G3 (TV room / Magazine console name cut): the whole name, or the short one where it doesn't fit (`FullTextOrShort`), never a slice.
+  - G4 (Disc station "Super Nintendo CD"): a deliberate abstraction; the "On CD" wording is proposed to the owner, not changed.
+- **D64:** pause the idle gameplay clip by default on weak handhelds (`WeakClips`: MemoryBudget.small or a Retroid Pocket Classic).
+  - Only while no choice is saved; the same MediaPlayer is paused / resumed.
+  - Stronger devices are unchanged. `WeakClipsD64Test`.
+- **Defect audit:** all 85 not-closed defects classified (`docs/claude/DEFECT_AUDIT_792.md`, `audit_792` in defects.json). None closed on cloud checks alone.
+  - D24: now hardware-dependent (needs a device cold-start sample).
+  - D138: fixed in QA tooling. Arctic / Cinema focus lines carry ` row=KEY:COL` (`QaTrace.rowSuffix`, set by `RowCursor`); `focuscheck.py` checks ◀ ▶ against the column inside one row. Self-test `test_row_order_d138`.
+- **Hardware sessions S1 / S2 / S4 automated:**
+  - New device script `tools/qa/device/sb2session.sh` (QA app only):
+    - 2.0 OFF / ON at x1.0 / x1.3, plus x1.3 crowded, per layout;
+    - G1 / G2 shots and the D352 Twin icons badge dumps;
+    - the D64 on / off samples;
+    - a QaClip dump per shot;
+    - aborts with nothing pressed if the QA app loses the front; `--restore`.
+  - New PC runner `tools/qa/tools/sb2run.sh SERIAL RUN [core|all1|all2]`:
+    - guard.js check-target, push, run, pull;
+    - grading: `runcheck.py --stills` (new mode), statuscheck, badgecheck;
+    - the production app's install state read before / after (FAIL if changed).
+- **QA safety fixes found while preparing the sessions:**
+  - `coldsample.sh` cold-started the REAL Voltcap. Now the QA app, with qaguard + the launch-block file.
+  - `picker.sh` looked for the production package, so every QA screen read UNKNOWN. Now `com.shelf.launcher.qa` (read-only either way).
+  - `vqa.sh`:
+    - `hooks` restarted `$PKG/.MainActivity`, a class the QA package doesn't have, so the QA app stayed stopped and a following `seq B` reached the home app. Now the full class name.
+    - `seq` / `hold` / `onepress` press nothing unless the QA app is resumed.
+  - `tools/adb_mcp/legacy_production_scripts.json`: the 106 pre-521 device scripts that still name the production app. guard.js already refuses them; guard.test.js now fails on any NEW one, and the list may only shrink.
+- **Test fix:** `Case3DIsolation792RoboTest` frames now send apply notifications (RoboFramesApply529Test rule).
+- **Files** (cloud: edited in `app/` directly):
+  - Kotlin: `ui/QaTrace.kt`, `ui/HomeCollections.kt`, `ui/LauncherScreen.kt`, `ui/TvRoomHome.kt`, `ui/StyleMagazine.kt`, `ui/StyleLiveTiles.kt`, `ui/StatusLooks.kt`, `data/Features.kt`.
+  - Tests: `Case3DIsolation792RoboTest.kt`, `WeakClipsD64Test.kt`.
+  - Tools: tools/qa/device/{sb2session,coldsample,picker,vqa}.sh, tools/qa/tools/{sb2run.sh,runcheck.py,focuscheck.py}, tools/qa/selftest/test_qa.py, tools/adb_mcp/{legacy_production_scripts.json,test/guard.test.js}.
+  - Docs: DEFECT_AUDIT_792.md, RELEASE_COMPLETION_CHECKLIST.md, DEV_HANDOVER.md, defects.json.
+- **Checked:**
+  - QA self-tests 286 OK; adb_mcp tests OK;
+  - sb2session dry run with stubbed Android tools: 10/10 PASS, and production in front gives ABORT with nothing pressed;
+  - full unit suite: 5 276 tests, 1 failure (Case3DIsolation792RoboTest broke the RoboFramesApply529 rule) - fixed, rerun green with the new edits (RoboFramesApply529Test, CategoryStable394Test, StatusAudit790RoboTest + 7 more); static checks strict PASS.
+- **NOT TESTED:** everything on hardware (S1-S4).
+
 # Update 791 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft, PREVIEW off by default) - Status Bar 2.0 for all 53 layouts, customisation, populated real-art gallery
 - **Owner review of 790:**
   - The three directions are approved, with individual attention per layout.

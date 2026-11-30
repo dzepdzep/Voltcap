@@ -68,7 +68,7 @@ internal class Case3DIsolation792RoboTest {
                 }
             }
         }
-        repeat(40) { compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); Thread.sleep(60) }
+        repeat(40) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)); Thread.sleep(60) }
         val v = host!!
         val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }
         java.io.FileOutputStream(File(File("build").apply { mkdirs() }, "case3d_isolation.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }

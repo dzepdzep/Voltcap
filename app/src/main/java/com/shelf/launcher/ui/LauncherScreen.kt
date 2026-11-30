@@ -481,7 +481,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // (Update 503: the badges of the game you're on and its neighbours read into memory ahead of the move, BadgeWarm.kt.)
     BadgeWarmEffect(visibleGames, state.focusedIndex, state.raAchievementDetails)
     // (QA: what the home screen shows from this frame on, for the frame checks — test builds with the hook file only.)
-    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}") }
+    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}" +
+        (if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.ARCTIC || state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CINEMA) QaTrace.rowSuffix(state.focusedIndex) else "")) }
     // Update 181: only the game you're on moves (Settings › Artwork › Only the game you're on moves; on by default).
     val animFocusOnly = com.shelf.launcher.data.Features.animatedFocusOnly.state.value
     SideEffect { com.shelf.launcher.data.AnimatedArt.focusOnly = animFocusOnly }
