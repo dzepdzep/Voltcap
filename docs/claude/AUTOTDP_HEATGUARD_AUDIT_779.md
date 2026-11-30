@@ -144,3 +144,18 @@ and the profile's own caps (a power target, a low tier) remain - they are choice
   behaviour on each handheld, the power reading on battery.
 - The ~5 s at full clocks at each session start: heat / battery cost on the device.
 - Real clocks / fan / thermal: NOT touched without the owner's separate approval (HW-36).
+### Own code review of PR #25 (781b)
+- FIXED: a target found under the battery BUDGET was looked for again whenever the draw dipped under the budget's band - on battery
+  that re-detected every ~15 s, each time a jump to full clocks (14 jumps in 400 s in AutoTdpR1781Test.aBudgetTargetIsNotReDetected-
+  OnBattery on the old logic, 0 now). Now: under the budget -> only once the charger is in (no battery reading); under a heat /
+  thermal restriction -> once it has gone and no budget binds.
+- FIXED: a session-only R1 change wrote the game's learned level / underclock step at game end - it learns nothing now (only what the
+  player saved is kept). Test: aSessionOnlyChangeLearnsNothing.
+- Checked, no change needed: unrelated fields (Underclock Off, tier, power target) survive every R1 press and save; nothing writes the
+  device-wide profile while a game runs (asserted in the console / emulator / device-wide tests); Heat guard steps survive an R1
+  re-apply (apply resets them only when the guard is off or no game runs); a QA test profile can't be saved; undo never crosses
+  into the next session.
+- OPEN (owner decision - tuning UX, not changed): the OTHER quick controls still edit the DEVICE-WIDE profile mid-game, as before -
+  the Quick Settings tiles (TunerTileService, UnderclockTileService), the notification's "power" action and the overlay's controls
+  (Tuner.cycleTile / cycleUnderclock), and the R1 CPU-cap / Underclock tiles (cycleTier / cycleUnderclock). The same active-game rule
+  could apply to them; not done without the owner's GO.

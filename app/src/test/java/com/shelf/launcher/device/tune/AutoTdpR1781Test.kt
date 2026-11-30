@@ -159,6 +159,37 @@ class AutoTdpR1781Test {
         assertFalse(Tuner.status.value.profile.autoTdp)
     }
 
+    @Test fun aSessionOnlyChangeLearnsNothing() {
+        Tuner.onGameLaunch(ctx, "com.example.learn", "Learn", "com.example.learn")   // device-wide: AutoTDP off
+        Tuner.cycleAutoTdpActive(ctx)                                                  // session-only: on
+        Tuner.setLevel(0.6f)
+        Tuner.onGameEnded(ctx)
+        assertNull("a session-only change wrote a learned level", store.learnedLevel("com.example.learn"))
+        assertNull(store.learnedLevel("uc:com.example.learn"))
+        assertNull(store.forKey("com.example.learn"))
+    }
+
+    /** Own review: a target found under the battery budget is not re-detected while still on battery (no jumps to full clocks). */
+    @Test fun aBudgetTargetIsNotReDetectedOnBattery() {
+        val c = AutoTdpController(AutoTdpMode.EFFICIENT, 0)
+        var level = 0.85f
+        var jumps = 0; var settled = false
+        for (t in 1..400) {
+            // a light game: 60 fps from level 0.5; at the start level it draws over the 7 W budget, settled well under it
+            val fps = 60f * minOf(1f, level / 0.5f)
+            val w = 3f + 6f * level
+            val out = c.tick(level, TdpInput(fps = fps, batteryW = w, screenHz = 60f))
+            if (c.target != null && t > 40) settled = true
+            if (settled && out >= 0.99f && level < 0.95f) jumps++
+            level = out
+        }
+        assertTrue("target found", c.target != null)
+        assertEquals("jumps to full clocks while on battery", 0, jumps)
+        // the charger in: the budget is gone - found again at full clocks
+        repeat(40) { level = c.tick(level, TdpInput(fps = 60f * minOf(1f, level / 0.5f), batteryW = null, screenHz = 60f)) }
+        assertEquals(60, c.target)
+    }
+
     @Test fun theHintNamesOnlyWhatThePlayerChose() {
         fun st(p: TuneProfile, level: Float = 1f, over: Boolean = false, fps: Float? = 40f) = TunerStatus(profile = p, level = level, budgetOver = over, fps = fps, targetFps = 60)
         val eff = TuneProfile(autoTdp = true, autoMode = AutoTdpMode.EFFICIENT)
