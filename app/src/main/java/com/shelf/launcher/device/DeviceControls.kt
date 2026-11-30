@@ -146,8 +146,16 @@ object DeviceControls {
                 val g = com.shelf.launcher.device.tune.TuneStore(context).global()
                 ControlState(g.tier != com.shelf.launcher.device.tune.PowerTier.OFF, g.tier.label)
             } else CpuTuning.currentCap().let { ControlState(it < 98, if (it >= 98) "Off" else "$it%") }
-            DeviceControl.AUTO_TDP -> com.shelf.launcher.device.tune.TuneStore(context).global().let {
-                ControlState(it.autoTdp, if (it.autoTdp) it.autoMode.label else "Off")
+            // (780, AutoTDP practical audit: the tile showed the device-wide profile even while a game's own was in charge, and never
+            // what AutoTDP was taking off right now - the Heat guard tile already did. Now the profile in charge, and its live cut.)
+            DeviceControl.AUTO_TDP -> {
+                val live = com.shelf.launcher.device.tune.Tuner.status.value
+                val p = if (live.source != "Device") live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
+                ControlState(p.autoTdp, when {
+                    !p.autoTdp -> "Off"
+                    live.level < 0.995f -> "${p.autoMode.label} −${((1f - live.level) * 100f).toInt()} % now"
+                    else -> p.autoMode.label
+                })
             }
             DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
                 val live = com.shelf.launcher.device.tune.Tuner.status.value

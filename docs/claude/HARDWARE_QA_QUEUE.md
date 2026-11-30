@@ -264,6 +264,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-38 Real clock / GPU tables, read-only (780, branch claude/autotdp-audit) - OPEN
+- Device(s): Thor (3140972f), KONKR (BW0306N230000845), RP Classic if connected. LEVEL 2 - PRODUCTION READ-ONLY / no app at all:
+  `adb -s <serial> shell cat` of /sys/devices/system/cpu/cpufreq/policy*/scaling_available_frequencies, cpuinfo_max_freq,
+  related_cpus and /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies, num_pwrlevels. Nothing written, nothing installed.
+- Why: the 780 practical audit ran on ESTIMATED tables (TuneSim.denseTables); caps snap down to a real step, so the real step
+  density decides how far a cap really lands. Pass: the tables recorded in docs/qa-evidence/hw-<date>/ and the audit rerun on them.
+
 ### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OPEN, NEEDS THE OWNER'S APPROVAL FOR REAL CLOCKS / FAN
 - First, without approval: the QA app's tuner simulator (TuneSim, `voltcap_test_tunesim`) on the RP Classic / Thor - Level 1, nothing
   real is written: Heat guard sheet says it is blind when no reading; fan curve held at its safe speed; fan released on service stop.

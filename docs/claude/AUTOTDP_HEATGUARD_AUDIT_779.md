@@ -69,3 +69,34 @@ any step it holds). Cleared by a reading or the game's end. Tests: HeatGuardBlin
 Nothing here needs real clocks to check first: the QA app's simulator (TuneSim, `voltcap_test_tunesim`) runs these paths on a
 handheld without touching hardware. Real-clock / real-fan confirmation of F1-F3 is a separate, explicitly approved step (HW queue
 entry HW-36, not run).
+
+## 780 - practical audit (owner, after Batch 779: "real-world behaviour, not just safety")
+CLOUD, SIMULATED. Dense Snapdragon 8 Gen 2-class frequency tables (TuneSim.denseTables - ESTIMATED from public kernel tables, NOT
+read from the handhelds; HW-38 reads the real ones), the real Tuner.compute, the real AutoTdpController and AutoUnderclock driven
+exactly as TuneService drives them, against MODELLED games (share of the fast cores / GPU each needs for its frame cap; a whole-
+handheld power model). The game and power numbers are assumptions; what is measured is what the real code does with them.
+Evidence: docs/qa-evidence/cloud-780-autotdp (matrix.md: 144 cap rows + Heat guard; loop.md / loop.json: 70 + 5 game sessions).
+
+### Findings
+| # | Finding | Evidence | Severity | Action |
+|---|---|---|---|---|
+| P1 | **Target detection locked low.** The first target came from readings at the session's start level (0.85, and the style's starting underclock). A game that runs 60 at full clocks read ~52 there, snapped to 45, and AutoTDP then held 45 for good - it never showed 60 again. | 6 / 70 sessions STARVED (PS2-class on Max 70 %, Balanced tier, Stock / Max / Smooth at the edge, all at 74-76 % of 60); with the target fixed at 60 every reachable game held it | high (everyday) | FIXED on this branch (below) |
+| P2 | **Efficient's starting underclock (Medium) blocked detection entirely**: a higher level changed nothing (Tuner refuses useless raises), so the level stayed at 0.85, no target was found, and AutoUnderclock had no target to lift its ceiling for. | after P1's first fix: 2 / 70 still STARVED (Efficient, PS2 at the edge / Switch, 76-78 %, target never found) | high | FIXED on this branch (below) |
+| P3 | The compounding (tier x power target x level, then the underclock ceiling, then the heat cut) reaches 18-35 % of the fast cores. Only light games get there: AutoTDP lowers only while the frame rate holds. | matrix: 78 rows under 40 % on full-speed tiers; loop: 2D at level 0.35 / PS1 at 0.50 at 100 % of their frame rate | info | no clamp - not justified by the runs |
+| P4 | **Power target with AutoTDP double-limits**: AutoTDP can't go above the power target, so a PS2-class game on Max 70 % can't reach 60 at all. Not AutoTDP's fault, but not obvious from the settings. | loop: "Max 70 % + AutoTDP" PS2 at the edge 52 % (profile-limited) | medium (UX) | the line now shows "Power 70 %"; a hint on the tuner page proposed |
+| P5 | Efficient's 7 W budget (whole handheld) on battery holds PS2 / Switch-class games at 72-78 % of their target - by design (POWER_LIMITED), but practically aggressive for those games. | loop: 2 budget-limited rows | medium | recommend: Balanced (9 W) as the suggested style for PS2+ consoles; owner decision |
+| P6 | Heat guard on top: Aggressive's deepest cut (40 %) at full level leaves ~51 % of the fast cores - the guard can't be undone by AutoTDP (by design: heat first). | matrix, Heat guard table | info | unchanged |
+| L1 | The line hid a tier below Max under AutoTDP ("AutoTDP Balanced" on the Eco tier) and "Balanced" read as the tier. | label test | medium | FIXED: "Eco tier + AutoTDP Balanced" |
+| L2 | AutoTDP's own live reduction was never shown (the heat guard's was). | label test | medium | FIXED: "AutoTDP −40 % now" |
+| L3 | A power target below 100 % was never shown. | label test | low | FIXED: "Power 70 %" |
+| R1 | The R1 AutoTDP tile showed (and cycles) the device-wide profile even while a game's own profile was in charge, and no live cut. | R1 tile test | medium | FIXED (display): the profile in charge + "−30 % now". OPEN (owner): should the tile's cycle edit the game's profile while one is in charge? |
+
+### The P1 / P2 fix (branch only, not merged, owner approval needed)
+- AutoTdpController: while the target is unknown, a reliable reading lifts the level (+0.05 / s) to the profile's own caps; the
+  first target is taken only from readings at level >= 0.97 (or where a ceiling refused the raise); over the budget, as before.
+- `underclockTarget`: while the target is still being found, AutoTDP's own underclock aims for the screen's rate, so a style that
+  starts deep lifts its ceiling when the game falls short. TuneService passes it to autoUnderclockTick.
+- Result: 0 / 70 STARVED; light games still go to the floor (2D 0.35, PS1 0.50 at 100 % of their rate); the 429 / 430 / 431 rules
+  (no-signal, unverified counter, budget) unchanged - every existing AutoTDP / tuner test passes.
+- Cost: the first seconds of a session run at the profile's own caps (about 3 s from 0.85 to 1.0) before AutoTDP starts saving.
+- Hardware: HW-38 (read-only clock tables) and HW-36 (real clocks, owner approval) decide whether the modelled numbers hold.

@@ -124,7 +124,7 @@ class TuneService : Service() {
                 tdpState = c.state
                 // (Update 237, #85: then AutoTDP's own underclock, from the same readings plus the CPU / GPU busy %.)
                 val ucFps = input.fps.takeIf { input.fresh }
-                runCatching { Tuner.autoUnderclockTick(ucFps, target, snap?.cpuPercent, snap?.gpuPercent, c.state == TdpState.POWER_LIMITED || (c.smoothedW ?: 0f) > p.autoMode.ceilingW, dt) }
+                runCatching { Tuner.autoUnderclockTick(ucFps, c.underclockTarget, snap?.cpuPercent, snap?.gpuPercent, c.state == TdpState.POWER_LIMITED || (c.smoothedW ?: 0f) > p.autoMode.ceilingW, dt) }
             } else { controller = null; controllerFor = null }
 
             // Fan

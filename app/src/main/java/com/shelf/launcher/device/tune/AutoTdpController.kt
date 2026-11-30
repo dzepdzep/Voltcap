@@ -76,6 +76,8 @@ object TdpSignals {
 class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: Int) {
     private var onTarget = 0
     private val recentFps = ArrayDeque<Float>()
+    /** (780) The level each of [recentFps] was read at: the first target comes only from readings at the profile's own caps. */
+    private val recentLevels = ArrayDeque<Float>()
     private var detected: Int? = null
     private var powerEma: Float? = null
     private var overTicks = 0
@@ -102,6 +104,14 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
 
     /** The frame rate being held: fixed, or worked out from what the game reaches. */
     val target: Int? get() = if (fixedTarget > 0) fixedTarget else detected
+
+    private var lastHz: Float? = null
+    /**
+     * (780) What AutoTDP's own underclock aims for: [target], or while it is still being found the screen's rate - so a style
+     * that starts its underclock deep (Efficient: Medium) lifts it when the game falls short, instead of the target being found
+     * under it (a PS2 game held at 45 for good).
+     */
+    val underclockTarget: Int? get() = target ?: lastHz?.let { snapTarget(it) }
 
     var state: TdpState = TdpState.NO_SIGNAL
         private set
@@ -132,6 +142,7 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         else raiseRefused = 0
         val fps = input.fps?.takeIf { it > 1f }
         val hz = input.screenHz
+        if (hz != null) lastHz = hz
         // Power: smoothed, with a few readings and a band before it counts as over / under.
         val w = input.batteryW
         if (w == null) { powerEma = null; overTicks = 0; powerOver = false }
@@ -149,6 +160,8 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         val warm = tickNo > WARMUP_TICKS || !input.displayCounter
         if (fps != null && input.fresh && warm) {
             recentFps.addLast(fps); while (recentFps.size > 20) recentFps.removeFirst()
+            // (a raise a ceiling refused - the underclock already holds every clock - is the profile's own caps too)
+            recentLevels.addLast(if (raiseRefused >= 2) 1f else level); while (recentLevels.size > 20) recentLevels.removeFirst()
             if (input.displayCounter && hz != null) {
                 if (fps < hz * 0.9f) capRun += fps else capRun.clear()
                 if (capRun.size > CAP_TICKS) capRun.removeAt(0)
@@ -239,6 +252,10 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
             // No usable frame rate: only the budget may move it (down, gently), never below [UNVERIFIED_FLOOR] — without a
             // reading nothing shows what a lower level costs the game. It never drifts on its own.
             if (over) l -= 0.02f
+            // (780, practical audit: a target found at the session's start level - 0.85 - snapped a game that runs 60 at full
+            // clocks to 45, and AutoTDP then held 45 for good. While the target is still being found, a reliable reading lifts the
+            // level to the profile's own caps, so the game shows what it really reaches.)
+            else if (fixedTarget <= 0 && detected == null && reliable) { l += DETECT_RAISE; state = TdpState.RECOVERING }
         }
         // The budget may go below the floors (it's the user's ceiling) only with a reliable reading; without one it stops at
         // [UNVERIFIED_FLOOR] (Update 430). Frame-rate lowering never goes below its floors. Over budget: no raise.
@@ -257,7 +274,12 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
     /** Snaps the best recent frame rate to the nearest common target (a game capped at 30 holds 30). */
     private fun detect(level: Float, over: Boolean, hz: Float?) {
         if (recentFps.size < 5) return
-        val peak = recentFps.sorted()[(recentFps.size * 0.9f).toInt().coerceAtMost(recentFps.size - 1)]
+        // (780) The first target: only from readings taken at the profile's own caps (level >= [DETECT_LEVEL]) - unless the
+        // budget keeps the level down (then what it reaches within the budget is the target, as before).
+        val atFull = recentFps.filterIndexed { i, _ -> recentLevels.getOrElse(i) { 1f } >= DETECT_LEVEL }
+        if (detected == null && !over && atFull.size < 5) return
+        val pool = if (detected == null && !over) atFull else recentFps.toList()
+        val peak = pool.sorted()[(pool.size * 0.9f).toInt().coerceAtMost(pool.size - 1)]
         var snapped = snapTarget(peak)
         if (hz != null) snapped = minOf(snapped, snapTarget(hz))
         val cur = detected
@@ -290,6 +312,10 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         const val WARMUP_TICKS = 5L
         const val RESPONSE_SPREAD = 0.05f
         const val START_DEFAULT = 0.85f
+        /** (780) While the target is still unknown, each reliable reading lifts the level this much (to the profile's caps). */
+        const val DETECT_RAISE = 0.05f
+        /** (780) Readings at or above this level count for the first target. */
+        const val DETECT_LEVEL = 0.97f
         const val START_MARGIN = 0.1f
 
         /** Where a game's session starts: its learned level plus [START_MARGIN], else [START_DEFAULT]. */

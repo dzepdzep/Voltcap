@@ -1,3 +1,19 @@
+# Update 780 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - AutoTDP practical audit (owner: real-world behaviour)
+- SIMULATED (TuneSim dense SD8G2-class tables, ESTIMATED; the real Tuner.compute, AutoTdpController and AutoUnderclock driven as
+  TuneService drives them; MODELLED games and power). 144-row cap matrix + Heat guard table; 75 game sessions. Evidence
+  docs/qa-evidence/cloud-780-autotdp; findings P1-P6, L1-L3, R1 in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (780).
+- FIXED on this branch (awaiting approval, not merged): P1 the first target was found at the session's start level and locked a
+  60-fps-capable game at 45 (6 / 70 sessions starved) - now found at the profile's own caps; P2 Efficient's starting underclock
+  blocked detection (2 more) - its underclock aims for the screen's rate until the target is known. After: 0 / 70 starved; light
+  games still drop to the floor (2D 0.35, PS1 0.50). Cost: ~3 s at the profile's caps at the start of a session.
+- Labels: the power line names a tier below Max under AutoTDP ("Eco tier + AutoTDP Balanced"), the power target ("Power 70 %") and
+  AutoTDP's live cut ("AutoTDP −40 % now"); the R1 AutoTDP tile shows the profile in charge (a game's own while it runs) and its
+  live cut. Open (owner): should the R1 tile's cycle edit the game's profile while one is in charge?
+- No clamp added (P3: the floor is only reached by light games). Recommended, not done: Balanced as the suggested AutoTDP style
+  for PS2+ consoles (P5); a tuner-page hint when a power target caps AutoTDP (P4). HW-38: read the real clock tables (read-only).
+- Files: device/tune/AutoTdpController.kt, TuneService.kt, TuneSim.kt, GameNotification.kt; device/DeviceControls.kt; test
+  AutoTdpPractical780Test.kt (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md, HARDWARE_QA_QUEUE.md (HW-38).
+
 # Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - O1 compounded limits checked on simulated hardware
 - TuneCaps779Test: all 64 tier x power target x AutoTDP level combinations through Tuner.compute on TuneSim - 0 problems (caps real
   and in range, floors under caps, lower level / target never faster, profile floors hold). Effective-cap table written to
