@@ -227,9 +227,10 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
             // (790, Status Bar 2.0: the status tabs sit on this line beside the box's name while it keeps a readable width; else
             // the name's frame starts just under them.)
             // (With the preview on the right, the preview is what sits under the status pieces - it starts below them.)
-            val headW = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.let { with(androidx.compose.ui.platform.LocalDensity.current) { it.toDp() } } * 0.7f
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val headW = maxWidth
             Row(
-                (if (previewLeft) Modifier.besideStatus(headW - 36.dp, 220.dp) else Modifier).fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
+                (if (previewLeft) Modifier.besideStatus(headW, 220.dp) else Modifier).fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("◀", color = Color(0xFF4C6A8E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -239,6 +240,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 Text("▶", color = Color(0xFF4C6A8E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
             }
             Spacer(Modifier.height(8.dp))
             // The box: its wallpaper and its slots; the next box slides in from the side you went.

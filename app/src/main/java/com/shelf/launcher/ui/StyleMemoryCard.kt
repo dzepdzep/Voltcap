@@ -367,7 +367,17 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
     // The card's name is the layout's own category label (no second title over it); R1 › Categories › Off takes it away.
     val caption = CategoryTitle.captionOn(c.state.appearance)
     if (caption) CategoryTitle.Native(null)
-    Row(Modifier.fillMaxWidth().height(height).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
+    // (791, Status Bar 2.0 - owner: "Memory Card: improve header readability and contrast": the white title and count, and the status
+    // line above them, sat on the pale browser grey. A soft shade from the screen's top behind the header only, fading out under it.)
+    val shade = Features.statusV2.state.value
+    Row(Modifier.fillMaxWidth().height(height)
+        .then(if (shade) Modifier.drawBehind {
+            val up = 24.dp.toPx()
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.16f), Color.Transparent),
+                startY = -up, endY = size.height), topLeft = androidx.compose.ui.geometry.Offset(-14.dp.toPx(), -up),
+                size = androidx.compose.ui.geometry.Size(size.width + 28.dp.toPx(), size.height + up))
+        } else Modifier)
+        .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
         // (790, Status Bar 2.0: the card's name keeps its room - a crowded status line compacts beside it instead of touching it.)
         if (!caption) Spacer(Modifier.weight(0.45f)) else Row(Modifier.weight(0.45f), verticalAlignment = Alignment.CenterVertically) {
             Row(Modifier.statusHeaderLine(keepWidth = true, align = false), verticalAlignment = Alignment.CenterVertically) {

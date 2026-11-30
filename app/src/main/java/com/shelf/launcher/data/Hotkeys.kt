@@ -48,7 +48,10 @@ enum class HotkeyAction(val label: String) {
     SECOND_SCREEN_PAGE("Second screen: next page"),
     RESTART_APP("Restart Voltcap"),
     /** Update 334: the profiles ("Who's playing?"). */
-    WHO_PLAYS("Who's playing?")
+    WHO_PLAYS("Who's playing?"),
+    /** 791 (Status Bar 2.0, owner: "an intuitive controller-based manual reveal without introducing shortcut conflicts"): the whole status
+     *  for a moment on a contextual layout. Bound to nothing by default - every home button already has a job; you pick a Select combo. */
+    SHOW_STATUS("Show the whole status bar")
 }
 
 /** One hotkey: a button (or Select + button) and what it does. */

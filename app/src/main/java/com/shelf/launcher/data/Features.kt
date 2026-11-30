@@ -1608,6 +1608,12 @@ object Features {
      * decide how much it shows.
      */
     val statusV2 = BoolPref("status_v2_preview", false)
+    /** 791 (owner: "Add per-layout placement overrides"): your own placement per layout, "LAYOUT=PLACEMENT;..." (StatusV2Prefs); empty = each
+     *  layout's design. Only read while the preview is on. */
+    val statusV2Over = StringPref("status_v2_over", "")
+    /** 791 (owner: "Make contextual reveal duration configurable ... four seconds as the default"): seconds the whole bar shows on a
+     *  contextual layout when something changes (0: never - the essentials only). */
+    val statusV2Reveal = IntPref("status_v2_reveal", 4, 0..15)
     val dashStatus = BoolPref("dash_status", true)
     /** Dashboard: panel look, opacity (%), and cut (angled) corners instead of round ones. */
     val dashPanel = EnumPref("dash_panel", PanelLook.LIGHT, PanelLook.values())

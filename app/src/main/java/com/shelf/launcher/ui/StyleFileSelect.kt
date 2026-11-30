@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
@@ -199,7 +200,10 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
     if (caption) CategoryTitle.Native(null)
     val outline = TextStyle(shadow = FsShadow)
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 6.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        // (791, Status Bar 2.0: the status capsule joins this title line while "SELECT FILE" and the category keep a readable width;
+        // a crowded / x1.3 bar puts the title line just under it instead - the crowded render squeezed "PAGE 1" to a letter a line.)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        Row(Modifier.besideStatus(maxWidth, 330.dp, 12.dp).fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
             Text("SELECT FILE", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black, style = outline)
             // (523z2, KONKR text x1.3: the category ran into "SELECT FILE" and lost its end - "...ENTERTAINMENT" without
             // "SYSTEM". It keeps a gap and takes only the room left, shown whole - it fits, else it slides - right-aligned as before.)
@@ -207,6 +211,7 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
                 if (caption) FullText(c.categoryLabel.uppercase(), color = Color(0xFFFFD84A), fontSize = 15.sp, fontWeight = FontWeight.Bold, style = outline, maxLines = 1)
                 if (pages > 1) Text("PAGE ${page + 1} / $pages", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, style = outline)
             }
+        }
         }
         Spacer(Modifier.height(8.dp))
         AnimatedContent(
@@ -336,7 +341,18 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                 var overflowed by remember(g.stableKey, boxH) { mutableStateOf(false) }
                 val nameLines = if (overflowed) 1 else fsTitleLines(with(fsd) { boxH.toPx() }, with(fsd) { twoNeed.toPx() })
                 if (QaTrace.on) SideEffect { android.util.Log.e("VoltcapQA", "fs '${g.name.take(20)}' box=$boxH need2=$twoNeed lines=$nameLines over=$overflowed") }
-                Column(Modifier.wrapContentHeight(unbounded = true).onSizeChanged { if (nameLines == 2 && it.height > with(fsd) { boxH.toPx() } + 1f) overflowed = true }) {
+                // (D342 / A4, 791: at x1.5 even the one-line block was taller than the card - "Never played" lost half its height at the
+                // card's foot. When that happens the column is drawn a little smaller (never under 75 %) so every line is whole; the
+                // two-line -> one-line step above comes first.)
+                Column(Modifier.layout { m, cs ->
+                    val p = m.measure(cs.copy(maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                    val room = if (cs.hasBoundedHeight) cs.maxHeight else p.height
+                    val k = if (nameLines == 1 && p.height > room) (room.toFloat() / p.height).coerceAtLeast(0.75f) else 1f
+                    val h = if (k < 1f) room else p.height
+                    layout(p.width, h) {
+                        p.placeWithLayer(0, (h - p.height) / 2) { scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
+                    }
+                }.onSizeChanged { if (nameLines == 2 && it.height > with(fsd) { boxH.toPx() } + 1f) overflowed = true }) {
                     FullText(consoleLabel, color = ink.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     FullText(titles.display(g.name), color = ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Black, maxLines = nameLines, style = if (ink == Color.White) TextStyle(shadow = FsShadow) else TextStyle())
                     Spacer(Modifier.height(4.dp))

@@ -68,7 +68,10 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         Features.statusV2.value = v2
     }
-    @org.junit.After fun reset() { TestHooks.statusFake.value = null; TestHooks.scale.value = null; Features.statusV2.value = false }
+    @org.junit.After fun reset() {
+        TestHooks.statusFake.value = null; TestHooks.scale.value = null; Features.statusV2.value = false; StatusV2Prefs.resetForTest()
+        for (l in OWN_BAR) setOwnBar(l, false)
+    }
     private var host: android.view.View? = null
     private val gated = System.getenv("VOLTCAP_SBAUDIT") != null
     private fun frames(n: Int) = repeat(n) {
@@ -82,6 +85,86 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
         start = androidx.compose.ui.geometry.Offset(0f, 0f), end = androidx.compose.ui.geometry.Offset(400f, 900f))
 
     private class Found(val text: String, val rect: Rect, val inBar: Boolean)
+
+    private val OWN_BAR = setOf(HomeLayout.SPOT, HomeLayout.CHAN, HomeLayout.HERO_TILES, HomeLayout.TWIN_SHOWCASE)
+    /** The layouts that draw their own header and never Voltcap's bar (2.0: battery + alerts go into that header). */
+    private val NATIVE = setOf(HomeLayout.CHAN, HomeLayout.POCKET, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON)
+    private fun setOwnBar(l: HomeLayout, on: Boolean) {
+        Features.spotStatusBar.value = on && l == HomeLayout.SPOT
+        Features.chanStatusBar.value = on && l == HomeLayout.CHAN
+        Features.heroTilesStatusBar.value = on && l == HomeLayout.HERO_TILES
+        Features.twinShowStatusBar.value = on && l == HomeLayout.TWIN_SHOWCASE
+    }
+
+    /**
+     * 791: the 4 own-header layouts with the preview on (battery + alerts in their own header): nothing in the header area lies over
+     * anything else, nothing leaves the screen, and the layout's controls are exactly those it has with the preview off.
+     */
+    private fun nativeHeader(l: HomeLayout, crowded: Boolean, failures: MutableList<String>) {
+        val tag = "$l (own header) x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}"
+        Features.statusV2.value = false; frames(40)
+        val base = controls(l)
+        Features.statusV2.value = true; frames(40)
+        val now = controls(l)
+        if (now.layoutControls != base.layoutControls) failures += "$tag: the layout's controls changed (${base.layoutControls} -> ${now.layoutControls})"
+        val dens = host!!.resources.displayMetrics.density * (if (big) 1.15f else 1f)
+        val top = ArrayList<Found>()
+        fun walk(n: SemanticsNode) {
+            val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
+            if (t != null && t.isNotBlank() && n.layoutInfo.isPlaced) {
+                var r = n.boundsInRoot; var p = n.layoutInfo.parentInfo
+                while (p != null) { if (p.isPlaced) r = r.intersect(p.coordinates.boundsInRoot()); p = p.parentInfo }
+                if (r.width > 1f && r.height > 1f && r.top < 60f * dens) top += Found(t, r, false)
+            }
+            n.children.forEach { walk(it) }
+        }
+        compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it) }
+        for (i in top.indices) for (j in i + 1 until top.size) {
+            val a = top[i]; val b = top[j]
+            if (a.text == b.text) continue
+            if (a.rect.overlaps(b.rect) && a.rect.intersect(b.rect).let { it.width > 2f && it.height > 2f }) failures += "$tag: '${a.text.take(16)}' over '${b.text.take(16)}'"
+        }
+        val rw = host!!.width.toFloat()
+        top.filter { it.rect.right > rw + 1f || it.rect.left < -1f }.forEach { failures += "$tag: '${it.text}' off screen" }
+        if (gated) {
+            val v = host!!
+            val bm = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }
+            java.io.FileOutputStream(File(File("build/sbaudit790"), "${l}_${if (big) "x13" else "x10"}${if (crowded) "_crowded" else ""}_native_v2.png")).use { bm.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    private class Controls(val layoutControls: Int, val barFocusStops: Int, val problems: List<String>, val barFocusNames: List<String> = emptyList())
+
+    /** 791: the layout's tap / A targets, the bar's focus stops, and the overlap / off-screen problems - as drawn now. */
+    private fun controls(l: HomeLayout): Controls {
+        var ctl = 0; var focus = 0
+        val focusNames = ArrayList<String>()
+        val found = ArrayList<Found>()
+        fun walk(n: SemanticsNode, inBar: Boolean) {
+            val bar = inBar || n.config.getOrNull(SemanticsProperties.TestTag) == "sbaudit_bar"
+            if (!bar && n.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) ctl++
+            // (only placed nodes can take focus - StatusFit's measuring probes are composed, never placed)
+            if (bar && n.layoutInfo.isPlaced && n.config.contains(SemanticsProperties.Focused)) { focus++; focusNames += (n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: n.children.joinToString("/") { c -> c.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: c.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() ?: "?" }) }
+            val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
+                ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
+            val vis = runCatching {
+                var r = n.boundsInRoot
+                var pi = n.layoutInfo.parentInfo
+                while (pi != null) { if (pi.isPlaced) r = r.intersect(pi.coordinates.boundsInRoot()); pi = pi.parentInfo }
+                if (r.width < 0f || r.height < 0f) Rect.Zero else r
+            }.getOrDefault(n.boundsInRoot)
+            if (t != null && n.layoutInfo.isPlaced && vis.width > 1f && vis.height > 1f) found += Found(t, vis, bar)
+            n.children.forEach { walk(it, bar) }
+        }
+        compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it, false) }
+        val pieces = found.filter { it.inBar }; val own = found.filter { !it.inBar }
+        fun decor(o: Found) = l == HomeLayout.NIGHT && o.text == "All".uppercase()
+        val rw = host!!.width.toFloat(); val rh = host!!.height.toFloat()
+        val problems = pieces.flatMap { p -> own.filter { o -> !decor(o) && p.rect.overlaps(o.rect) && p.rect.intersect(o.rect).let { it.width > 2f && it.height > 2f } }
+            .map { o -> "'${p.text.take(14)}' over '${o.text.take(20)}'" } }.distinct() +
+            pieces.filter { it.rect.left < -1f || it.rect.top < -1f || it.rect.right > rw + 1f || it.rect.bottom > rh + 1f }.map { "'${it.text}' off screen" }
+        return Controls(ctl, focus, problems, focusNames)
+    }
 
     @Test fun audit() {
         val names = listOf("Chrono Trigger", "Final Fantasy Tactics Advance", "Metroid Fusion", "The Legend of Zelda: The Minish Cap", "Golden Sun", "Advance Wars")
@@ -119,7 +202,8 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
                             with(dens) { StatusLane(place, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(),
                                 if (layout.drawsUnderStatusBar()) 0.dp else 12.dp) }
                         } ?: StatusLane(place, height = barDp, contentTop = if (layout.drawsUnderStatusBar()) 0.dp else 12.dp)
-                        val band = if (!a.statusOn) 12.dp else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp) else 12.dp
+                        val band = if (!a.statusOn) 12.dp else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp)
+                            else if (layout.statusStartsBelow()) maxOf(12.dp, lane.height + 4.dp) else 12.dp
                         val under = if (!a.statusOn) 12.dp else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp) else lane.height + 4.dp
                         Box(Modifier.fillMaxSize().background(ART_BACKDROP)) {
                             if (layout.styleHome) CompositionLocalProvider(LocalStatusLane provides lane) {
@@ -138,10 +222,14 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
                 }
             }
         }
-        for (l in HomeLayout.entries) for (crowded in listOf(false, true)) {
+        // (791: the own-header layouts are checked twice - as they ship (own top), and with their "Status bar" option switched on, so
+        // Spotlight / Channel / Hero tiles / Twin showcase are really tested with Voltcap's bar, not passed for showing none)
+        for (l in HomeLayout.entries) for (ownBar in (if (l in OWN_BAR) listOf(false, true) else listOf(false))) for (crowded in listOf(false, true)) {
             if (crowded && !big) continue
-            if (!gated && l.statusPlacement2() == StatusPlacement.BAND) continue
-            TestHooks.statusFake.value = if (crowded) mapOf("notes" to 3, "pads" to 2, "points" to 12345, "trophy" to 2) else null
+            setOwnBar(l, ownBar)
+            if (v2 && l in NATIVE && !ownBar) { if (layout != l) { layout = l; cluster = null }; nativeHeader(l, crowded, failures); continue }
+            if (!gated && l.statusPlacement2() == StatusPlacement.BAND && !ownBar) continue
+            TestHooks.statusFake.value = if (crowded) mapOf("notes" to 3, "pads" to 2, "points" to 12345, "trophy" to 2, "batt" to 14) else null
             if (layout != l) { layout = l; cluster = null }; frames(40)
             val a = AppearanceSettings(homeLayout = l)
             val dens = host!!.resources.displayMetrics.density * (if (big) 1.15f else 1f)
@@ -151,8 +239,16 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
                 val bar = inBar || n.config.getOrNull(SemanticsProperties.TestTag) == "sbaudit_bar"
                 val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
                     ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
-                if (t != null && n.layoutInfo.isPlaced && n.boundsInRoot.width > 1f && !(bar && n.config.getOrNull(SemanticsProperties.TestTag) == "sbaudit_bar"))
-                    found += Found(t, n.boundsInRoot, bar)
+                // (791: the VISIBLE bounds - clipped by the parents, as drawn. A tab a strip has scrolled out of sight (Library's
+                // overflow chips behind "+6") isn't on screen to be covered; the unclipped semantics bounds reported it as an overlap.)
+                val vis = runCatching {
+                    var r = n.boundsInRoot
+                    var pi = n.layoutInfo.parentInfo
+                    while (pi != null) { if (pi.isPlaced) r = r.intersect(pi.coordinates.boundsInRoot()); pi = pi.parentInfo }
+                    if (r.width < 0f || r.height < 0f) Rect.Zero else r
+                }.getOrDefault(n.boundsInRoot)
+                if (t != null && n.layoutInfo.isPlaced && vis.width > 1f && vis.height > 1f && !(bar && n.config.getOrNull(SemanticsProperties.TestTag) == "sbaudit_bar"))
+                    found += Found(t, vis, bar)
                 n.children.forEach { walk(it, bar) }
             }
             compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it, false) }
@@ -167,6 +263,26 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
             val rw = host!!.width.toFloat(); val rh = host!!.height.toFloat()
             val offScreen = pieces.filter { it.rect.left < -1f || it.rect.top < -1f || it.rect.right > rw + 1f || it.rect.bottom > rh + 1f }.map { "'${it.text}' off screen" }
             if (v2 && l.statusPlacement2() != StatusPlacement.BAND) (collisions + offScreen).forEach { failures += "$l x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}: $it" }
+            // 791 (owner: "Ensure per-layout overrides cannot introduce overlaps or broken navigation"): every placement the layout lets you
+            // pick (Settings > Status bar > Placement here), with the same checks - and navigation: the bar adds no focus stop, and the
+            // layout keeps exactly the controls (tap / A targets) it has with today's bar.
+            if (v2 && l.statusPlacementsAllowed().isNotEmpty()) {
+                val tag = "$l x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}"
+                Features.statusV2.value = false; frames(30)
+                val base = controls(l)
+                Features.statusV2.value = true
+                for (p in l.statusPlacementsAllowed()) {
+                    StatusV2Prefs.setOverride(l, p); frames(40)
+                    val now = controls(l)
+                    now.problems.forEach { failures += "$tag override $p: $it" }
+                    if (now.layoutControls != base.layoutControls)
+                        failures += "$tag override $p: the layout's controls changed (${base.layoutControls} with today's bar, ${now.layoutControls} now)"
+                    // (today's bar already has its tap targets - the bell, controller chips, trophy - as focusable nodes; the home's D-pad
+                    // runs its own zones, not Compose focus search. An override must not ADD any.)
+                    if (now.barFocusStops > base.barFocusStops) failures += "$tag override $p: the status bar took ${now.barFocusStops} focus stop(s), today's bar ${base.barFocusStops} (${now.barFocusNames} vs ${base.barFocusNames})"
+                }
+                StatusV2Prefs.setOverride(l, null); frames(20)
+            }
             val barHdp = barH / dens
             val place = if (a.statusOn) (if (v2) l.statusPlacement2() else StatusPlacement.BAND) else StatusPlacement.BAND
             val laneH = (cluster?.bottom ?: 0f) / dens

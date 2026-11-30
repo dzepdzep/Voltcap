@@ -1,5 +1,8 @@
 # VoltCap handoff (read first, update last)
 
+**30 Nov 2026: the canonical, current handover is `docs/claude/DEV_HANDOVER.md`** - project state, PRs and branches, pinned builds, the owner's requirements and decisions, hardware queue, release blockers, next tasks. This file is history behind it.
+
+
 **29 Nov 2026 (night) - 774a-d (newest).** Name / category alignment setting (As designed default), D404 / D405 fixed in code,
 8 more layouts walked. HW-30 / 31 / 32 in one packet (docs/claude/hw_handoffs/, newest). Next: mark the last 10 layouts' highlight
 and walk them; Night / Bar polish with the render tools; owner questions in ROADMAP_POST_070.md (Fill in grids / shelves, D405

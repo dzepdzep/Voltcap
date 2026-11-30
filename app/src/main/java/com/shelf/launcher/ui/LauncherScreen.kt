@@ -1801,6 +1801,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 viewModel.setFocus(pick)
                 openDetails()
             }
+            com.shelf.launcher.data.HotkeyAction.SHOW_STATUS -> StatusReveal.request()
             com.shelf.launcher.data.HotkeyAction.TOGGLE_LEGEND ->
                 viewModel.setAppearance(state.appearance.copy(showLegend = !state.appearance.showLegend))
             com.shelf.launcher.data.HotkeyAction.SORT -> showSortDialog = true
@@ -3687,8 +3688,11 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             with(dens2) { StatusLane(place2, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(),
                 if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree) }
         } ?: StatusLane(place2, height = statusBarDp, contentTop = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree)
-        val styleBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree
+        val styleBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp)
+            else if (state.appearance.homeLayout.statusStartsBelow()) maxOf(styleTopFree, statusLane.height + 4.dp) else styleTopFree
         val styleBandUnder = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
+        // (791: Grid and TV room - their covers fill the top; under 2.0 they start just under the measured cluster, not a 46 dp band)
+        val gridTvBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
         SideEffect { if (HomeMenuSlot.want != menuInOwnSlot) { HomeMenuSlot.want = menuInOwnSlot; if (!menuInOwnSlot) HomeMenuSlot.rect = null } }
         if (barHere) vcTraceC("VC:statusBar") { HomeStatusBar(
             menuSlot = menuInBarSlot,
@@ -4390,7 +4394,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSelect = viewModel::setFocus, onOpen = { openGame() },
                 onNeedMedia = { g -> viewModel.loadMedia(g); viewModel.loadVideoUrl(g, force = true); viewModel.loadMetadata(g) },
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
                 cardArtType = state.appearance.cardArtFor(), physicalMedia = state.physicalMedia,
                 onNeedPhysical = { viewModel.loadPhysicalMedia(it) },
                 // Update 135: Endless goes round in the TV room's carousel.
@@ -4398,7 +4402,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 consoleCategory = state.specialFilter == null && state.platformFilter != null && !com.shelf.launcher.data.isCollectionKey(state.platformFilter),
                 // The room fills the whole screen, past the padding above.
                 roomBleed = androidx.compose.foundation.layout.PaddingValues(
-                    top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
+                    top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
                 ),
                 // Recently unlocked badges (update 107), newest first.
                 recentBadges = emptyList(),
@@ -4421,7 +4425,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Grid home (GridHome.kt): categories on top, the games filling the rest of the screen.
             Column(
                 Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
             ) {
                 // (Update 202: the category bar and the games are moved / resized / taken off in Edit Home.)
                 if (state.appearance.categoryBarHere != com.shelf.launcher.data.CategoryBar.OFF) {

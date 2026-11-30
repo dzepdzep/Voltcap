@@ -91,6 +91,8 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
             val fullH = maxHeight
             Column(Modifier.fillMaxSize()) {
                 if (Features.liveTabs.state.value) {
+                    // (791, Status Bar 2.0: the strip keeps its whole width - narrowed, its gliding words were cut at the left edge
+                    // (rule 11); Live tiles starts just under the status capsule instead - statusStartsBelow.)
                     LiveTabs(c, ink, compact)
                     Spacer(Modifier.height(if (compact) 4.dp else 10.dp))
                 }

@@ -262,7 +262,8 @@ internal fun StyleTimeline(c: StyleCtx, modifier: Modifier = Modifier) {
 private fun TimelineHeader(c: StyleCtx, mode: Features.TimelineBy, compact: Boolean) {
     val titles = LocalTitleOptions.current
     val g = c.game
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = if (compact) 2.dp else 6.dp), verticalAlignment = Alignment.Top) {
+    // (791, Status Bar 2.0: the order button sits just left of the status line - the header ends where the pieces start.)
+    Row(Modifier.clearOfStatus(10.dp).fillMaxWidth().padding(top = 2.dp, bottom = if (compact) 2.dp else 6.dp), verticalAlignment = Alignment.Top) {
         // Update 151: the game's name and date are under it in the history now; up here its time played (and the
         // category), one short line.
         Box(Modifier.weight(1f).editablePart(LayoutParts.id(HomeLayout.TIMELINE, "title"), "Name & time played")) {

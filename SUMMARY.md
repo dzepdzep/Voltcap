@@ -1,3 +1,88 @@
+# Update 791 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft, PREVIEW off by default) - Status Bar 2.0 for all 53 layouts, customisation, populated real-art gallery
+- **Owner review of 790:**
+  - The three directions are approved, with individual attention per layout.
+  - Done per the notes:
+    - Arcade: themed LED kept.
+    - Bar: pills unified into one capsule.
+    - Cardboard box: a marking printed on the carton, no paper label or tape.
+    - Case flow: validated with real art.
+    - Cinema, Night (left), Cube, Storage: kept.
+    - Memory card: a soft top shade behind its header and the status in the header's outlined white, for contrast.
+    - Classic / Hero: re-rendered populated.
+    - Spotlight: previews with its own top and with Voltcap's bar.
+- **Every layout designed individually** (`statusPlacement2`, reasons per layout in docs/claude/STATUS_BAR_2_790.md "791"):
+  - 20 Floating, 4 Contextual, 25 Integrated.
+  - 4 keep their own header (Channel, Pocket x3), which now shows battery + alerts while the preview is on.
+  - Header hooks (shared tools: `clearOfStatus`, `besideStatus`, `belowStatus`, `statusHeaderLine(keepWidth, align)`, `statusStartsBelow`): Library, Timeline, File select, Terminal, Pocket camera, Bubbles, Storage, Memory card, Arcade, Bar.
+  - Live tiles, Dashboard, Disc station, Magazine and Rental shop start under the cluster.
+  - Grid / TV room start under the measured cluster.
+  - Circuit board shows ONE clock (the bar's chip readout replaces its own clock LCD; today, with the bar on, both showed).
+- **Look refinements (`refined2`):**
+  - SEGMENTS become one capsule / one screen status line (Bar, Live tiles, Terminal, Pocket camera).
+  - Box: a printed marking on a kraft ground (no tape).
+  - Twin desk: a paper slip (its dark ink was invisible over art above its panels today).
+  - Memory card: outlined white with the header shade.
+- **Graceful crowding:**
+  - the cluster never exceeds 58 % of the bar;
+  - beside a header that keeps its width, it compacts with its existing StatusFit levels.
+- **Smooth, no layout shifts:**
+  - SmoothCluster: 240 ms resize from the screen-side edge, the lane measured once;
+  - `clearOfStatus` eases in the layout phase (no recomposition per frame), and the first measurement snaps;
+  - static SNAP-ANIMATE reviewed.
+- **Customisation (preview on):**
+  - `StatusBar2Settings` (Appearance > Status bar): per-layout placement override (`Features.statusV2Over`, only placements the layout allows), contextual reveal time (`Features.statusV2Reveal`, default 4 s, Never / 2 / 4 / 6 / 10), interactive live preview of the real bar with "Bring in a notification" / "Connect a controller".
+  - New hotkey action "Show the whole status bar" (`HotkeyAction.SHOW_STATUS`, unbound by default - every home button already has a job; investigated, documented).
+  - Follow layout / Always / Minimal unchanged.
+- **Gallery harness `StatusGallery791RoboTest`** (on request, `VOLTCAP_SBGALLERY=main|variants|all`):
+  - REAL RETAIL ARTWORK (12 games, libretro-thumbnails, `tools/qa/tools/fetch_realart.py` -> app/build/realart, never committed), populated library, the style homes' own back layer;
+  - all 53 layouts before / after;
+  - variants on 12 layouts: themes, x0.85 / x1.5, RP Classic / Flip 2 / Odin / Thor-bottom sizes, charging / low / Wi-Fi off, dark / bright art, Always / Minimal, every override;
+  - QA-only TestHooks.statusFake "batt" / "chg" / "wifi".
+- **Tests:**
+  - StatusAudit790RoboTest v2 pass (CI) now covers all 49 designed layouts and reads VISIBLE bounds (clipped by every ancestor), so a tab scrolled out of sight is not an "overlap": 0 overlaps / 0 off screen.
+  - StatusBar2Preview790Test: every layout has a design, the owner's notes pinned, override rules, reveal default.
+  - Batch478Test / StatusFit677Test (CubeFacet676iTest.kt) pins updated to the restructured source (StatusFit still on every path; equal coverage, both sides + reserved path pinned).
+- **Critical review of the full gallery fixed:**
+  - File select / Library squeezed at x1.3 crowded (now besideStatus fallbacks);
+  - Live tiles' strip cutting a word;
+  - the Box marking off the carton;
+  - empty cluster boxes on header-line layouts (offset first in the chain, resize margin).
+- **Motion / overrides (owner follow-up):**
+  - StatusMotion791RoboTest (CI): monotonic glide, settles < 0.3 s, no overlap, home recomposes 1-2x per change.
+  - Fixed on the way: clipped-bounds lane (~7 relayouts per change -> 1), the clock jumping behind the resize clip, per-frame lane during the glide.
+  - Override sweep in StatusAudit790RoboTest (CI): every allowed placement x x1.0 / x1.3 / crowded; no overlap, none off screen, controls unchanged, no added focus stop; found Layout Studio's title (now starts under).
+- **D342 (release blocker A4, high) - FIXED in code, cloud-verified:**
+  - New CI check HomeCut342RoboTest: every style home x KONKR / RP Classic x0.85 / x1.0 / x1.3 / x1.5, long real names, 720 cases. A text is cut when its visible part is < 60 % of its own laid-out height (the device rule).
+  - Found and fixed:
+    - File select at x1.5 ("Never played" cut at the card foot): the text column is drawn smaller, >= 75 %, when even the one-line block is too tall.
+    - Arcade far marquees ("CASTLEVANIA: SYMPHONY OF" with "THE NIGHT" lost): the whole name where it fits, else the title's main part shown whole (the 779 FullTextOrShort pattern); the full name stays the accessible name and is whole on the machine you move onto.
+  - Now 0 cut texts. The other layouts listed in D342 (16 Nov) were already fixed by later updates; the measurement confirms it.
+  - RP-family hardware homecut recheck: session S2.
+- **53 / 53 validated:**
+  - 49 designed layouts: overlap + override + navigation sweep.
+  - Spotlight / Channel / Hero tiles / Twin showcase also with their own "Status bar" option on; before this they passed trivially for showing no bar.
+  - Channel + 3 Pocket native headers with the preview on: no overlapping words, the same controls.
+  - Probe nodes: StatusFit's measuring probes are composed, never placed. They can't take focus or be drawn; today's bar has them too.
+  - The home's D-pad never routes into the bar (zones: header, shortcuts, music).
+- **Pinned AutoTDP QA APK preserved** on `claude/qa-apk-pins` @ a9425f13 (exact bytes, SHA-256 1178d545…, provenance) before the artifact expires 14 Dec.
+- **Release phase:** `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (new): scope proposal for v0.7.1, blockers A1-A9, functional, polish, future, measurable progress.
+- **Robustness:** the bar's crowded-room maths and Storage's header width read their own bounds (a second screen / split window), not the window.
+- **Files:**
+  - data/Features.kt, data/Hotkeys.kt;
+  - ui/StatusLooks.kt, ui/HomeChrome.kt, ui/LauncherScreen.kt, ui/SettingsDialog.kt, ui/StatusBar2Settings.kt (new);
+  - layouts: ui/StyleArcade.kt, ui/StyleIconBar.kt, ui/StyleMemoryCard.kt, ui/StyleStorageBoxes.kt, ui/StyleLiveTiles.kt, ui/StyleLibrary.kt, ui/StyleTimeline.kt, ui/StyleFileSelect.kt, ui/StyleCircuit.kt, ui/StyleTerminal.kt, ui/StylePocketCamera.kt, ui/StyleBubbles.kt, ui/StyleConsoleHomes.kt, ui/PocketShared.kt, ui/PocketClassic.kt, ui/PocketRibbon.kt, ui/StylePocketQuest.kt;
+  - ui/StyleFileSelect.kt, ui/StyleArcade.kt (D342);
+  - tests HomeCut342RoboTest (new), StatusGallery791RoboTest (new), StatusMotion791RoboTest (new), StatusAudit790RoboTest, StatusBar2Preview790Test, Batch478Test, CubeFacet676iTest;
+  - tools/qa/tools/fetch_realart.py (new);
+  - docs/claude/STATUS_BAR_2_790.md, DEV_HANDOVER.md (new, canonical), RELEASE_COMPLETION_CHECKLIST.md (new), HARDWARE_QA_QUEUE.md (HW-41), HANDOFF.md / COWORK_HANDOFF.md / CURRENT_TASK.md pointers.
+- **NOT TESTED:**
+  - hardware (HW-41: KONKR, RP Classic, Flip 2, Odin 2 Portal / 3 / 3 Ultra, Thor incl. dual screen);
+  - transitions in motion and frame pacing;
+  - the full LauncherScreen for Classic / Tiles / Hero / Grid / TV (rebuilt from parts in the renders).
+- **Awaiting the owner:**
+  - visual approval of the 53 per-layout designs (gallery);
+  - whether HW-41 joins the next hardware session.
+
 # Update 790 (30 Nov 2026, cloud session, branch claude/statusbar-2 - draft, PREVIEW) - Status Bar 2.0: audit, architecture, first prototypes
 - Audit (StatusAudit790RoboTest, all 53 layouts, x1.0 / x1.3, plain / crowded; CLOUD RENDERS):
   - one shared row on 46 layouts (7 draw their own header);

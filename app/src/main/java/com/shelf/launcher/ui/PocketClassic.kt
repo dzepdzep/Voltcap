@@ -180,6 +180,7 @@ private fun PocketClassicTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
     val calendarOn = Features.classicCalendar.state.value
     val analogue = Features.classicAnalogue.state.value
     val battery = rememberBatteryInfo()
+    val alerts = rememberNativeAlerts()
     val user = pocketUser(c.state)
     PocketFrame(modifier, framed) {
         PocketScreen(Modifier.fillMaxSize(), responsive = !Features.pocketPixel.state.value, outside = PaperC) {
@@ -198,6 +199,11 @@ private fun PocketClassicTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
             // (Update 261, #120 Thor: 104 wide — at 90 the pixel font's "10/19  17:33" lost its minutes: "17:…".)
             PocketText(this, clock, width - 24f - 104f, 2.5f, 104f, 10f, 8f, Color.White, font, TextAlign.End, screenX = true)
             Canvas(Modifier.atScreen(width - 18f, 3f, 14f, 7f)) { pocketBattery(uPx, battery.percent, Color.White) }
+            // (791, Status Bar 2.0 preview: waiting notifications in the bar - a pixel envelope and how many, before the date.)
+            if (alerts > 0) {
+                Canvas(Modifier.atScreen(width - 24f - 104f - 24f, 1.5f, 10f, 10f)) { pocketIcon(PocketIcons.MAIL, Color.White, accent) }
+                PocketText(this, if (alerts > 99) "99+" else "$alerts", width - 24f - 104f - 13f, 2.5f, 16f, 10f, 8f, Color.White, font, TextAlign.Start, screenX = true)
+            }
             // Update 187: browsing a page of games or categories, the top screen shows the one you're on instead.
             if (Features.classicTopArt.state.value && PocketNav.page != PocketNav.Page.HOME) PocketTopBrowse(this, c, font)
             else {

@@ -321,7 +321,8 @@ internal fun StyleTerminal(c: StyleCtx, modifier: Modifier = Modifier) {
             if (boot.value < 1f) TermBoot(boot.value, style, tc)
             else Column(Modifier.fillMaxSize().padding(horizontal = if (narrow) 8.dp else 14.dp, vertical = 6.dp)) {
                 // The title line, in reverse.
-                Row(Modifier.fillMaxWidth().background(tc.hi).padding(horizontal = 6.dp)) {
+                // (791, Status Bar 2.0: the status line sits at this title line's end, in the terminal's own type; the path ends before it.)
+                Row(Modifier.clearOfStatus(6.dp).statusHeaderLine().fillMaxWidth().background(tc.hi).padding(horizontal = 6.dp)) {
                     // (Update 679d, rule 11 / D353: the path is shown whole - it takes the room the name leaves, right-aligned, and
                     // slides when a long category doesn't fit; one size, so the monospace grid stays.)
                     Text(if (narrow) " VOLTCAP OS " else " VOLTCAP OS  v1.0 ", style = style.copy(color = tc.hiInk, shadow = null), maxLines = 1, softWrap = false)

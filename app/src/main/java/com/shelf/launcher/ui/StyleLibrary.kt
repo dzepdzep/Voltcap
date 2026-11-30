@@ -122,7 +122,11 @@ internal fun StyleLibrary(c: StyleCtx, modifier: Modifier = Modifier) {
         val panelW = (maxWidth * 0.28f).coerceIn(168.dp, 380.dp)
         Column(Modifier.fillMaxSize()) {
             if (tabsOn) {
-                LibraryTabs(c, compact, Modifier.fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs"))
+                // (791, Status Bar 2.0: the tab strip shares its line with the status pieces while it keeps room for its tabs; a crowded /
+                // x1.3 bar puts the strip just under it - squeezed, it showed one icon and "+5".)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    LibraryTabs(c, compact, Modifier.besideStatus(maxWidth, 300.dp, 10.dp).fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs"))
+                }
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             }
             Row(Modifier.weight(1f).fillMaxWidth()) {

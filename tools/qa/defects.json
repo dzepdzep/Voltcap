@@ -3982,8 +3982,10 @@
    "title": "Home texts cut in HEIGHT (homecut 676u, box < 60 % of the line height) - RP Nova x1.3 r676x13: Arctic platform line, Blades 6 / 10, Bubbles name, Card binder facts + platform, Circuit LCD facts, Cross folder label, Cube category line, Memory card info, Resume achievement, Stacks clock, Storage pill name, Hub achievement, Greencore / Arcade / Crate platform names; x1.0: Arcade, Cross",
    "rule": "R18",
    "severity": "high",
-   "status": "open: pre-existing; owner 16 Nov 'fix all for v0.6.73'",
-   "found": "2026-11-16"
+   "status": "fixed in code 791 (cloud-verified: HomeCut342RoboTest 0 / 720 cases, every style home x KONKR + RP Classic x0.85-1.5); RP-family hardware recheck pending (session S2)",
+   "found": "2026-11-16",
+   "fix": "791: File select text column fit-to-block at extreme scales; Arcade far marquee whole name or whole main title (FullTextOrShort pattern); the rest fixed by 676y-779 (measured)",
+   "test": "HomeCut342RoboTest"
   },
   {
    "id": "D349",
@@ -4451,7 +4453,7 @@
   },
   {
    "id": "D406",
-   "title": "Unusual names on Night / Bar (cloud survey 778): Bar's small tiles and the coverless name plate broke 'NieR:Automata™' / 'Supercalifragilistic…' inside the word; Night at x1.3 cut 'Never played' at its pill's edge (the console pill took the row); Night's unfocused list rows all slid at once",
+   "title": "Unusual names on Night / Bar (cloud survey 778): Bar's small tiles and the coverless name plate broke 'NieR:Automata\u2122' / 'Supercalifragilistic\u2026' inside the word; Night at x1.3 cut 'Never played' at its pill's edge (the console pill took the row); Night's unfocused list rows all slid at once",
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 778: name plate (StyleNamePlate, shared) and Bar tile labels keep words whole (still: whole-word lines condensed to >= 78 % where needed, else one still line with a faded end); Bar's focused name whole words, slides if one word is too long; Night's tag - time pill keeps its width, console pill gives way, row capped at the frame side; Night's unfocused rows still at their own size with a faded end, the focused row slides (D405 rule). NightBar778RoboTest 4 (Night / Bar x1.0 / x1.3, 8 unusual names, SNES long category): 0 findings; handheld NOT TESTED (HW-35)",

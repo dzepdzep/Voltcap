@@ -19,19 +19,36 @@ class StatusBar2Preview790Test {
         assertSame(PlainStatusLook, PlainStatusLook.placed(StatusPlacement.BAND))
     }
 
-    @Test fun onlyTheRepresentativeLayoutsAreDesignedYet() {
-        val designed = HomeLayout.entries.filter { it.statusPlacement2() != StatusPlacement.BAND }.associateWith { it.statusPlacement2() }
-        assertEquals(
-            mapOf(
-                HomeLayout.CLASSIC to StatusPlacement.FLOATING, HomeLayout.HERO to StatusPlacement.FLOATING,
-                HomeLayout.SPOT to StatusPlacement.FLOATING, HomeLayout.CINEMA to StatusPlacement.FLOATING,
-                HomeLayout.ARCADE to StatusPlacement.CONTEXTUAL, HomeLayout.CASEFLOW to StatusPlacement.CONTEXTUAL,
-                HomeLayout.NIGHT to StatusPlacement.CONTEXTUAL, HomeLayout.BAR to StatusPlacement.CONTEXTUAL,
-                HomeLayout.CUBE to StatusPlacement.INTEGRATED, HomeLayout.BOX to StatusPlacement.INTEGRATED,
-                HomeLayout.STORAGE to StatusPlacement.INTEGRATED, HomeLayout.MEMCARD to StatusPlacement.INTEGRATED
-            ),
-            designed
-        )
+    /** 791: every layout has its own designed placement now; only the four that draw their own header keep none (battery / alerts go
+     *  into that header). Changing a layout's placement is a design decision - this list makes it a visible one. */
+    @Test fun everyLayoutHasItsDesignedPlacement() {
+        val p = HomeLayout.entries.associateWith { it.statusPlacement2() }
+        val own = setOf(HomeLayout.CHAN, HomeLayout.POCKET, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON)
+        for (l in own) assertEquals("$l draws its own header", StatusPlacement.BAND, p[l])
+        for (l in HomeLayout.entries - own) org.junit.Assert.assertNotEquals("$l has no 2.0 design", StatusPlacement.BAND, p[l])
+        // the owner's 30 Nov notes, pinned
+        assertEquals(StatusPlacement.CONTEXTUAL, p[HomeLayout.ARCADE]); assertEquals(StatusPlacement.CONTEXTUAL, p[HomeLayout.CASEFLOW])
+        assertEquals(StatusPlacement.FLOATING, p[HomeLayout.CINEMA]); assertEquals(StatusPlacement.INTEGRATED, p[HomeLayout.CUBE])
+        assertEquals(StatusPlacement.CONTEXTUAL, p[HomeLayout.NIGHT]); assertEquals(StatusPlacement.INTEGRATED, p[HomeLayout.STORAGE])
+        assertEquals(StatusPlacement.INTEGRATED, p[HomeLayout.BOX]); assertEquals(StatusPlacement.INTEGRATED, p[HomeLayout.MEMCARD])
+        // every allowed placement list holds the layout's own design (an override can always go back)
+        for (l in HomeLayout.entries - own) org.junit.Assert.assertTrue(l.name, p[l] in l.statusPlacementsAllowed())
+    }
+
+    /** 791: overrides - only a placement the layout allows wins; "the layout's design" removes the override; bad text is ignored. */
+    @Test fun overridesKeepToWhatTheLayoutAllows() {
+        try {
+            StatusV2Prefs.resetForTest()
+            StatusV2Prefs.setOverride(HomeLayout.CUBE, StatusPlacement.FLOATING)
+            assertEquals(StatusPlacement.FLOATING, statusPlacementFor(HomeLayout.CUBE))
+            StatusV2Prefs.setOverride(HomeLayout.CUBE, null)
+            assertEquals(StatusPlacement.INTEGRATED, statusPlacementFor(HomeLayout.CUBE))
+            Features.statusV2Over.value = "CLASSIC=INTEGRATED;NOPE=FLOATING;CUBE=WHAT"
+            // (Classic has no header to join: Integrated isn't allowed there - its design stays)
+            assertEquals(StatusPlacement.FLOATING, statusPlacementFor(HomeLayout.CLASSIC))
+            assertEquals(StatusPlacement.INTEGRATED, statusPlacementFor(HomeLayout.CUBE))
+            assertEquals(4, Features.statusV2Reveal.default)
+        } finally { StatusV2Prefs.resetForTest() }
     }
 
     @Test fun noBandAcrossTheScreenOutsideBand() {

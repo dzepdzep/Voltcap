@@ -278,7 +278,8 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         }
         // The album's name top left, the hints along the bottom.
         if (caption) Text(("ALBUM: " + c.categoryLabel).uppercase(), color = c2, fontFamily = font, fontSize = fs(5f), maxLines = 1,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u))
+            // (791, Status Bar 2.0: the album's name keeps its room - a crowded status line compacts beside it.)
+            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u).statusHeaderLine(keepWidth = true, align = false))
         Text(
             "< > SELECT   ^ v " + when (source) { 1 -> "SCREENSHOT"; 2 -> "ARTWORK"; else -> "COVER" } + "   A VIEW",
             color = c2, fontFamily = font, fontSize = fs(4.5f), maxLines = 1,

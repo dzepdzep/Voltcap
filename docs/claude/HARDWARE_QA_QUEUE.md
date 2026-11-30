@@ -313,7 +313,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Device(s): KONKR x1.0 + x1.3, RP Classic, Flip 2, Odin, Thor and dual screen. Whatever is USB-connected; the rest NOT TESTED. LEVEL 1, QA app only.
 - Build: the CI QA APK of the claude/statusbar-2 head named in the packet.
 - Setup: in the QA app, Appearance > Status bar > "Status bar 2.0 (preview)" ON, and Follow layout.
-- Layouts: Classic, Hero, Cinema, Arcade, Case flow, Night, Bar, Cube, Cardboard box, Storage boxes, Memory card.
+- Layouts (791: every layout has a 2.0 design): all 53 on KONKR x1.0 + x1.3; on the other devices at least Classic, Hero,
+  Cinema, Arcade, Case flow, Night, Bar, Cube, Cardboard box, Storage boxes, Memory card, Library, Circuit, File select, Terminal,
+  Channel, Pocket Quest. Thor: dual screen with a 2.0 layout on top (the second screen's own header unchanged).
+- 791 additions to check:
+  - Settings card "Status bar 2.0 on <layout>": per-layout placement chips, reveal time, live preview buttons. D-pad reaches
+    every chip, focus starts on the first, B leaves; the override takes effect on the home and survives a restart.
+  - Hotkey "Show the whole status bar" bound to a Select combo in the QA app reveals the cluster on a contextual layout. No other
+    hotkey or button changes.
+  - Notification arrives / controller connects / battery % changes: no jump (240 ms glide), no flicker. Frame pacing on the
+    RP Classic (weakest).
+  - Channel: battery level before the clock, a count on the bell. Pocket layouts: a pixel envelope + count.
 - Per layout:
   - screenshot + `popclip.sh` QaClip dump;
   - check no status piece lies over the layout's words, and nothing is cut at the screen edge or in a gesture area;

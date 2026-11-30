@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -725,9 +726,12 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
         // lay under the category name or on the save sync button.)
         HomeMenuSlot.Room()
         if (!Features.chanStatusBar.state.value) {
+            // (791, Status Bar 2.0 preview: the battery joins the clock - the layout's own grey type, no box.)
+            if (Features.statusV2.state.value) { NativeBattery(ink, 13.sp); Spacer(Modifier.width(10.dp)) }
             Text(time, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(12.dp))
         }
+        val alerts = rememberNativeAlerts()
         items.forEachIndexed { i, (icon, act) ->
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             Box(
@@ -742,6 +746,14 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
             ) {
                 if (i == 0 && avatar != null) AsyncImage(avatar, "Profile", contentScale = ContentScale.Crop, modifier = Modifier.avatarTag("channel").fillMaxSize().padding(2.dp).clip(CircleShape))
                 else Icon(icon, null, tint = if (on) ShelfTheme.accent else ink.copy(alpha = 0.85f), modifier = Modifier.size(19.dp))
+            }
+            // (791, Status Bar 2.0 preview: how many notifications wait - a small count on the bell button's rim.)
+            // (a zero-size anchor: the count overlaps the button's top-right rim and takes no room in the row)
+            if (i == 2 && alerts > 0) Box(Modifier.size(0.dp).wrapContentSize(Alignment.TopStart, unbounded = true)) {
+                Box(Modifier.offset(x = (-15).dp, y = (-19).dp).height(16.dp).clip(CircleShape).background(ShelfTheme.accent).padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(if (alerts > 99) "99+" else "$alerts", color = if (ShelfTheme.accent.luminance() > 0.55f) Color(0xFF14171C) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
             }
         }
     }

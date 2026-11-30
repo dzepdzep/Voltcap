@@ -4402,12 +4402,14 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             SwitchRow(
                 icon = Icons.Filled.Palette,
                 title = "Status bar 2.0 (preview)",
-                subtitle = "Designed layouts so far: Classic, Hero, Spotlight, Cinema (a quiet corner over the art), Arcade, Case flow, Night, Bar (just the essentials) and Cube, Cardboard box, Storage boxes, Memory card (in their own header). The rest keep today's bar. Follow layout / Always / Minimal still decide how much it shows.",
+                subtitle = "Each layout places the clock, battery and alerts its own way - in its own header, as a quiet corner over the art, or just the essentials - and gives the empty band back to the layout. Channel and the Pocket layouts show battery and alerts in their own header. Follow layout / Always / Minimal still decide how much it shows.",
                 checked = com.shelf.launcher.data.Features.statusV2.state.value,
                 onChange = { com.shelf.launcher.data.Features.statusV2.value = it },
                 modifier = m
             )
         }
+        // 791: per-layout placement, the reveal time and the live preview - while the preview is on.
+        if (com.shelf.launcher.data.Features.statusV2.state.value) item { m -> StatusBar2Settings(appearance.homeLayout, m) }
     }
     StatusBarSettingsCard()
 }

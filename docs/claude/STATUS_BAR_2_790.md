@@ -85,3 +85,150 @@ Shared rules:
 - Channel / Pocket native-header additions.
 - Theme variants beyond the default theme. The renders use a bright-sky-to-dark synthetic artwork backdrop to test contrast.
 - Hardware: KONKR, RP Classic, Flip 2, Odin, Thor and dual screen at x1.0 / x1.3. These are queued, not run (cloud renders only).
+
+---
+
+# 791: every layout, refinements, customisation (owner review of the 790 gallery, 30 Nov)
+
+The owner approved Integrated / Floating / Contextual as the general directions, with individual attention per layout. Their notes and
+what was done:
+- **Arcade:** the themed LED readout is kept.
+- **Bar:** the separate pills are now one smoked capsule.
+- **Cardboard box:** the taped paper label became a marking printed on the carton (its own ink, a printed rule, no tape).
+- **Case flow:** kept, now validated with real art.
+- **Cinema:** stays floating.
+- **Classic, Hero:** re-rendered fully populated.
+- **Cube:** kept.
+- **Memory card:** the grey type (invisible over art today) became the header's outlined white.
+- **Night:** stays left.
+- **Storage:** kept.
+- **Spotlight:** previews added, both with its own top and with Voltcap's bar.
+
+## Placement per layout (`HomeLayout.statusPlacement2()`, every one chosen from the populated renders)
+| Layout | 2.0 | How it sits / why |
+|---|---|---|
+| Voltcap row (Classic) | Floating | Its games are at the bottom, so there is no top band to give back. The full-width shade is gone. |
+| Tile home, Hero carousel | Floating | Art-led: a quiet corner over the picture. |
+| Grid, TV room | Floating | Covers fill the top: content starts just under the measured cluster instead of a 46 dp band. |
+| Dashboard | Integrated, starts under | Its "Now playing" card can't move aside. |
+| Live tiles | Integrated, starts under | Narrowed, its gliding category strip cut words (rule 11). It keeps full width under the capsule instead. Pills unified into one capsule. |
+| Side menu, Game shelf, Console hub, Resume, Case stacks, Console stack, Card binder, Twin icons, Record crate | Integrated | Their header / panel sits left or below: the pieces take the free top-right of their header line, in each layout's own look. |
+| Layout Studio | Floating, starts under | Your own layouts put anything top-right (its big title did at x1.3): it starts under the cluster. |
+| Cross menu, Hero tiles, Twin showcase, Orbit, Airy, Blades, Bubbles, Panels, Arctic, Coverflow details, Artwork library | Floating | Art-led or open space at the top. Bubbles' name pill keeps its room; a crowded bar compacts beside it. |
+| Spotlight | Floating (own top by default) | Its Home menu draws its own top row (unchanged). With Voltcap's bar on, a floating corner. |
+| Icon bar | Contextual | On its category tab's line; the tab keeps its width, a crowded cluster compacts. One unified capsule. |
+| Arcade cabinets | Contextual | The themed LED readout hangs over the room; the room starts just under it. The sign keeps its whole width. |
+| Case flow | Contextual | Essentials only over the cases. |
+| Night menu | Contextual (left) | Its left corner. The giant category word is a 9 %-alpha decoration behind it. |
+| Circuit board | Integrated | One clock: the bar's chip readout takes the board's clock LCD place on its category line. Today both showed a clock. |
+| Library panel | Integrated | Its tab strip shares the line and ends where the pieces start. |
+| Timeline | Integrated | The order button ("Last played") sits just left of the status line. |
+| Disc station, Game magazine, Rental shop | Integrated / Floating, starts under | Their "Now selected" panel, spread and neon sign can't move aside. |
+| Twin desk | Integrated | Printed on its paper (its own dark ink). |
+| Green Core | Integrated | Its glass capsule beside the "GREEN CORE" title. |
+| File select | Integrated | The capsule joins the "SELECT FILE" title line; category / page end before it. |
+| Pocket camera, Terminal | Integrated | One status line of the screen itself (LCD / terminal line, not a pill per group). The terminal's title bar ends where it starts. |
+| Cube menu | Integrated | The facet hangs over the library panel. |
+| Memory card | Integrated | Over the game's name; the card name keeps its room. |
+| Cardboard box | Integrated | Printed on the carton. |
+| Storage boxes | Integrated | Tabs on the box-name line, or under it when the name would get too narrow. |
+| Channel grid, Pocket Quest / classic / ribbon | Own header | No Voltcap bar. While the preview is on: battery (Channel: icon + level before the clock) and waiting notifications (Channel: a count on its bell button; Pocket: a pixel envelope and the count in their status lines). |
+
+## Behaviour
+- **Room:**
+  - measured from the cluster's bounds (`LocalStatusLane`: width, height, contentTop / reach);
+  - `statusStartsBelow()` for layouts whose top can't move aside;
+  - `clearOfStatus`, `besideStatus`, `belowStatus`, `statusHeaderLine(keepWidth, align)` for the rest.
+- **Crowding degrades gracefully:**
+  - the cluster never takes more than 58 % of the bar;
+  - it never lies over a header that keeps its width;
+  - it compacts with its existing StatusFit levels: separators, %, search / controllers, Wi-Fi, points.
+- **No sudden shifts:**
+  - the cluster grows / shrinks over 240 ms from its screen-side edge (SmoothCluster);
+  - a header beside it eases its room in the layout phase (no recomposition per frame; the first measurement snaps, so nothing slides in when a home appears);
+  - animations off: both instant;
+  - category changes don't touch it (rule 14).
+- **Contrast:**
+  - floating / contextual clusters get a soft local shade (dark under light type, pale under dark type) instead of a full-width band;
+  - layouts with their own material keep it.
+- **Contextual reveal:**
+  - when controllers / notifications / a trophy change, the whole cluster shows for `Features.statusV2Reveal` seconds (default 4; 2 / 4 / 6 / 10 or Never);
+  - manual reveal: the hotkey action **"Show the whole status bar"**, unbound by default.
+  - Why a hotkey: every home button already has a job (Select menu, Select+X hotkeys, L3 quick-jump, R3 controls card, Start options, L1 / R1 panels), so an unbound action you assign is the only conflict-free option.
+
+## Customisation (Appearance › Status bar, while the preview is on)
+- Follow layout / Always / Minimal: unchanged.
+- **Placement here:**
+  - "Layout's design" or the placements the layout allows (Integrated / Floating / Contextual; Classic, Tiles and Hero have no header, so Floating / Contextual);
+  - stored per layout in `Features.statusV2Over`;
+  - "Use every layout's design" clears them all.
+- **Contextual: show everything for:** Never / 2 / 4 / 6 / 10 s.
+- **Live preview:**
+  - the real StatusBar, dressed and placed for the layout you're on, over a picture with a stand-in header;
+  - "Bring in a notification" / "Connect a controller" / "Clear" demonstrate the reveal and the crowded bar;
+  - every control is a Chip (D-pad / A and touch).
+- All of it is behind the preview switch (off by default). Preferences live in `voltcap_features` (backed up).
+
+## Today's bar problems found by the populated renders
+These are fixed in 2.0; today's bar is untouched while the preview is off.
+Verified on the renders with the style homes' own back layer (a first baseline without that layer wrongly suggested Airy and Memory card
+were unreadable too - corrected).
+- **Twin desk:** its dark instrument ink sits over the art above its paper panels; only "1234 P" reads.
+  - 2.0: a slip of the desk's paper behind it.
+- **Circuit board:** shows two clocks and two batteries with the bar on.
+  - 2.0: one, on the board's own line.
+- **Memory card:** its white header ("All / 12 Games", the game's name) sits on the pale browser grey with little contrast.
+  - 2.0: a soft shade from the top behind the header only, and the status in the header's outlined white.
+
+## Review fixes after the first full 2.0 gallery (791 critical pass)
+- **File select (x1.3 crowded):** the header was squeezed until "PAGE 1" stacked a letter per line and "SELECT FILE" was lost.
+  - Fix: besideStatus(330 dp) - under the cluster when it can't keep that.
+- **Library (x1.3 crowded):** the tab strip was squeezed to one icon and "+5".
+  - Fix: besideStatus(300 dp).
+- **Live tiles:** narrowed, its gliding category strip cut the previous word ("uper Nintendo").
+  - Fix: full width, starting under the capsule.
+- **Cardboard box:** the transparent printed marking ran off the carton onto the dark beyond its edge.
+  - Fix: a kraft ground in the carton's colour, the printed rule kept, no tape.
+- **Header-line layouts** (Library, Live tiles, Circuit, File select, Terminal): the cluster's box rendered EMPTY. The header-line offset moved the pieces, not the box, and the new smooth-resize clip hid them.
+  - Fix: the offset is first in the chain, the cluster's space grows by it, and the resize keeps a 12 dp margin for the soft shade.
+  - The overlap check couldn't see this (it reads words, not pixels). It was caught by looking.
+
+## Checks
+- **`StatusAudit790RoboTest`** v2 pass (CI, every push):
+  - covers all 49 designed layouts at x1.0 / x1.3, plain / crowded;
+  - fails if a status piece covers a layout word **visible on screen** (bounds clipped by every ancestor; a tab a strip has scrolled out of sight is not on screen) or leaves the screen;
+  - result: **0 / 0**.
+- **`StatusBar2Preview790Test`:**
+  - off by default; BAND unchanged; every layout has a design;
+  - the owner's notes are pinned;
+  - overrides stay within what a layout allows; reveal default 4 s.
+- **`StatusGallery791RoboTest`** (on request):
+  - the approval gallery with REAL RETAIL ARTWORK (libretro-thumbnails via `tools/qa/tools/fetch_realart.py`, build output only, never committed);
+  - all 53 layouts before / after, x1.0 and x1.3 crowded;
+  - variants on 12 representative layouts: themes Cobalt / Matcha / Mono, x0.85 and x1.5, RP Classic / Flip 2 / Odin / Thor-bottom sizes, charging, low battery with Wi-Fi off, dark / bright art, Always / Minimal, every placement override.
+  - Classic, Tiles, Hero, Grid and TV room are rebuilt from their real parts (backdrop art + GameDock / TileHomeRow / HeroCarousel / HomeGameGrid / TvRoomHome), not the whole LauncherScreen, which needs the app's view model.
+
+**Not tested (hardware, HW-41):**
+- real devices and real dual screen (the gallery's Thor-bottom size is only a size);
+- notification / controller transitions in motion;
+- frame pacing on weak handhelds.
+
+
+## Motion and override safety (791, owner: "Ensure per-layout overrides cannot introduce overlaps or broken navigation"; "Verify that the 240 ms animations do not cause visible content jitter or unnecessary performance overhead")
+- **`StatusMotion791RoboTest`** (CI) measures a notification arriving, frame by frame, on Timeline, Icon bar (a contextual reveal) and Storage. Measured on the final code:
+  - the cluster's visible edge moves one way only (Timeline 358 -> 322, Icon bar 480 -> 362, Storage 383 -> 356 px);
+  - settled within 0.3 s;
+  - no frame with a piece over the layout's words;
+  - the home recomposes **1-2 times per change** (not per frame).
+- The test found three real problems on the way, all fixed:
+  1. The measured cluster used clipped bounds, so the home's lane followed the resize clip and the home re-laid out about 7 times per change. Now the cluster reports where it ENDS UP (the bar's fixed edge minus its width): one change.
+  2. The resize pinned the pieces to the screen edge, so a piece added mid-row made the clock jump behind the clip and wipe back in (the edge stepped back once on Icon bar). Now the pieces are pinned to the cluster's inner edge and the whole row glides.
+  3. Pinned inside, the pieces moved each frame and the measured cluster did too (12-16 recompositions). Fixed by (1).
+- **Override sweep in `StatusAudit790RoboTest`** (CI): every layout x every placement it allows x (x1.0, x1.3, x1.3 crowded). Checked:
+  - no piece over the layout's visible words;
+  - none off screen;
+  - the layout's tap / A targets identical to today's bar;
+  - no focus stop added by the bar (only placed nodes count: StatusFit's measuring probes are composed, never placed).
+  - Found: Layout Studio's big title under the cluster at x1.3. Fixed (starts under).
+  - Result on the final code: **0 problems**.
+- What the cloud can't show: frame pacing of the glide on real handhelds (RP Classic is the weakest). That is HW-41.

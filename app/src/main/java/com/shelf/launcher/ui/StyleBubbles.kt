@@ -445,7 +445,9 @@ internal fun StyleBubbles(c: StyleCtx, modifier: Modifier = Modifier) {
             // The name of the bubble you're on, in a white pill at the top in the middle.
             val name = if (view == BubbleNav.View.FOLDERS) c.stops.getOrNull(systems.getOrNull(BubbleNav.folder) ?: -1)?.label
                 else g?.let { LocalTitleOptions.current.display(it.name) }
-            if (name != null) androidx.compose.animation.Crossfade(targetState = name, label = "bvName", modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)) { nm ->
+            if (name != null) androidx.compose.animation.Crossfade(targetState = name, label = "bvName", modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
+                // (791, Status Bar 2.0: the name keeps its place in the middle; a crowded status line compacts right of it)
+                .statusHeaderLine(keepWidth = true, align = false)) { nm ->
                 FullText(nm, color = Color(0xFF16202C), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     modifier = Modifier.widthIn(max = nameMax).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 16.dp, vertical = 5.dp))
             }

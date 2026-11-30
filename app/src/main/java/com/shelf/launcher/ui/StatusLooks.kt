@@ -2,9 +2,12 @@ package com.shelf.launcher.ui
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,6 +17,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -649,21 +654,99 @@ internal object OwnClock {
 
 internal enum class StatusPlacement { BAND, INTEGRATED, FLOATING, CONTEXTUAL }
 
-/** 790: the 2.0 design's placement for [this] layout (the representative layouts of each family; the rest stay BAND until approved). */
+/**
+ * 790 / 791: the 2.0 design's placement for each layout, chosen one by one from the populated renders (owner 30 Nov: "each layout must
+ * receive individual design attention"; directions approved: Integrated, Floating, Contextual). docs/claude/STATUS_BAR_2_790.md has the
+ * reason for every layout.
+ */
 internal fun HomeLayout.statusPlacement2(): StatusPlacement = when (this) {
-    // Art-led layouts: a quiet corner over the picture.
-    HomeLayout.CLASSIC, HomeLayout.HERO, HomeLayout.SPOT, HomeLayout.CINEMA -> StatusPlacement.FLOATING
-    // Full-screen "machines" and the Night / Bar menus: only what matters, nothing over their titles.
+    // FLOATING - art-led layouts and ones whose top is picture or open space: a quiet corner, nothing over their art.
+    HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.HERO, HomeLayout.SPOT, HomeLayout.CINEMA, HomeLayout.ARCTIC,
+    HomeLayout.COVERDETAILS, HomeLayout.ARTLIB, HomeLayout.CROSS, HomeLayout.HERO_TILES, HomeLayout.TWIN_SHOWCASE,
+    HomeLayout.CUSTOM, HomeLayout.ORBIT, HomeLayout.AIRY, HomeLayout.BLADES, HomeLayout.BUBBLES, HomeLayout.PANELS,
+    HomeLayout.SHOP, HomeLayout.GRID, HomeLayout.TV -> StatusPlacement.FLOATING
+    // CONTEXTUAL - full-screen "machines" and the Night / Bar menus: only what matters, their titles undisturbed.
     HomeLayout.ARCADE, HomeLayout.CASEFLOW, HomeLayout.NIGHT, HomeLayout.BAR -> StatusPlacement.CONTEXTUAL
-    // Layouts with a header / material of their own: the pieces join it.
-    HomeLayout.CUBE, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.MEMCARD -> StatusPlacement.INTEGRATED
-    else -> StatusPlacement.BAND
+    // INTEGRATED - layouts with a header, a top strip or a material of their own: the pieces join it.
+    HomeLayout.CUBE, HomeLayout.BOX, HomeLayout.STORAGE, HomeLayout.MEMCARD, HomeLayout.DASH,
+    HomeLayout.LIVE, HomeLayout.SIDE, HomeLayout.SHELF, HomeLayout.HUB, HomeLayout.RESUME, HomeLayout.CIRCUIT, HomeLayout.LIBRARY,
+    HomeLayout.STACKS, HomeLayout.TIMELINE, HomeLayout.CONSOLES, HomeLayout.DISCS, HomeLayout.TWIN_DESK, HomeLayout.TWIN_ICONS,
+    HomeLayout.CRATE, HomeLayout.CARDS, HomeLayout.GREENCORE, HomeLayout.FILESELECT, HomeLayout.CAMERA, HomeLayout.MAGAZINE,
+    HomeLayout.TERMINAL -> StatusPlacement.INTEGRATED
+    // Their own header (no Voltcap bar): Channel, the Pocket layouts - battery and alerts go into it (NativeHeaderStatus).
+    HomeLayout.CHAN, HomeLayout.POCKET, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON -> StatusPlacement.BAND
 }
 
-/** 790: what applies to [layout] now: BAND unless the preview is on. */
+/**
+ * 791: the 2.0 refinements of a layout's look (owner: "Avoid excessive pills, outlines, shadows and heavy typography"; per-layout notes):
+ * groups in separate pills become one quiet container; the Cardboard box's taped label becomes a marking printed on the carton;
+ * Memory card's grey type becomes the header's own outlined white. BAND: the look as it was.
+ */
+internal fun StatusLook.refined2(layout: HomeLayout?, p: StatusPlacement): StatusLook {
+    if (p == StatusPlacement.BAND || layout == null) return this
+    return when (layout) {
+        // Bar (owner: "reduce separate pill backgrounds and unify the cluster"): one slim smoked capsule, no outline.
+        HomeLayout.BAR, HomeLayout.LIVE -> if (backing == BarBacking.SEGMENTS)
+            copy(backing = BarBacking.CAPSULE, bg = bg.copy(alpha = (bg.alpha * 0.8f).coerceAtMost(0.62f)), rim = null, corner = 50.dp, gap = 9.dp) else this
+        // Terminal / Pocket camera: one status line of the screen itself (like a terminal's status line), not a pill per group.
+        HomeLayout.TERMINAL, HomeLayout.CAMERA -> if (backing == BarBacking.SEGMENTS)
+            copy(backing = BarBacking.LCD, corner = 2.dp, gap = 10.dp) else this
+        // Cardboard box (owner: "integrate the indicators naturally into the cardboard aesthetic"): printed on the carton like its
+        // handling marks - the carton's own ink, a printed rule round it, no paper, no tape.
+        // (791 review: transparent, the marking ran off the carton's edge onto the dark behind it and its brown ink vanished - it
+        // keeps a ground of the carton's own kraft, so it reads on the box and past it.)
+        HomeLayout.BOX -> copy(decor = BarDecor.NONE, rim = ink.copy(alpha = 0.5f), rimWidth = 1.5.dp, corner = 2.dp,
+            weight = FontWeight.Bold, shadowed = false, glow = null)
+        // Twin desk: its dark instrument ink sat over the art above its paper panels (only the points read) - a slip of the desk's
+        // own paper behind it, a fine rule, nothing else.
+        HomeLayout.TWIN_DESK -> copy(backing = BarBacking.LABEL, bg = Color(0xF2F6F3EA), rim = ink.copy(alpha = 0.22f), corner = 3.dp, shade = 0f)
+        // Memory card (owner: "improve header readability and contrast"): the header's own outlined white over the pale browser.
+        // (with the header's soft top shade - StyleMemoryCard - so the card's own white title and the status read together)
+        HomeLayout.MEMCARD -> copy(ink = Color(0xFFF7F8FA), shadowed = true, weight = FontWeight.Medium, clockWeight = FontWeight.SemiBold)
+        else -> this
+    }
+}
+
+/** 790: what applies to [layout] now: BAND unless the preview is on; your override (791) before the layout's design. */
 @Composable
 internal fun statusPlacementNow(layout: HomeLayout?): StatusPlacement =
-    if (layout == null || !Features.statusV2.state.value) StatusPlacement.BAND else layout.statusPlacement2()
+    if (layout == null || !Features.statusV2.state.value) StatusPlacement.BAND
+    else { Features.statusV2Over.state.value; statusPlacementFor(layout) }
+
+/** 791: [layout]'s placement with the preview on: your override where it's one the layout allows, else the layout's design. */
+internal fun statusPlacementFor(layout: HomeLayout): StatusPlacement =
+    StatusV2Prefs.override(layout)?.takeIf { it in layout.statusPlacementsAllowed() } ?: layout.statusPlacement2()
+
+/**
+ * 791: the placements [this] layout can take (owner: "Allow users to choose Integrated, Floating or Contextual wherever compatible").
+ * Layouts that draw their own header (no Voltcap bar) take none; the Voltcap-row homes with nothing at the top (Classic, Tiles, Hero)
+ * have no header to integrate into - Floating or Contextual.
+ */
+internal fun HomeLayout.statusPlacementsAllowed(): List<StatusPlacement> = when (this) {
+    HomeLayout.CHAN, HomeLayout.POCKET, HomeLayout.POCKET_CLASSIC, HomeLayout.POCKET_RIBBON -> emptyList()
+    HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.HERO -> listOf(StatusPlacement.FLOATING, StatusPlacement.CONTEXTUAL)
+    else -> listOf(StatusPlacement.INTEGRATED, StatusPlacement.FLOATING, StatusPlacement.CONTEXTUAL)
+}
+
+/** 791: the per-layout overrides and the reveal time (Features.statusV2Over / statusV2Reveal). */
+internal object StatusV2Prefs {
+    fun overrides(): Map<HomeLayout, StatusPlacement> = Features.statusV2Over.value.split(';').mapNotNull { kv ->
+        val (k, v) = kv.split('=').takeIf { it.size == 2 } ?: return@mapNotNull null
+        val l = HomeLayout.entries.firstOrNull { it.name == k.trim() } ?: return@mapNotNull null
+        val p = StatusPlacement.entries.firstOrNull { it.name == v.trim() } ?: return@mapNotNull null
+        l to p
+    }.toMap()
+    fun override(l: HomeLayout): StatusPlacement? = overrides()[l]
+    /** null: back to the layout's design. */
+    fun setOverride(l: HomeLayout, p: StatusPlacement?) {
+        val m = overrides().toMutableMap()
+        if (p == null || p == l.statusPlacement2()) m.remove(l) else m[l] = p
+        Features.statusV2Over.value = m.entries.sortedBy { it.key.name }.joinToString(";") { "${it.key.name}=${it.value.name}" }
+    }
+    fun revealMs(): Long = Features.statusV2Reveal.value * 1000L
+    /** (tests) */
+    fun resetForTest() { Features.statusV2Over.value = ""; Features.statusV2Reveal.value = 4 }
+}
 
 /** 790: [this] look placed [p]'s way: no band across the screen outside BAND (the shade / toolbar strip go; boxes, labels, facets stay). */
 internal fun StatusLook.placed(p: StatusPlacement): StatusLook = when (p) {
@@ -706,8 +789,24 @@ internal val LocalStatusLane = androidx.compose.runtime.compositionLocalOf { Sta
 @Composable
 internal fun Modifier.clearOfStatus(gap: Dp = 8.dp): Modifier {
     val lane = LocalStatusLane.current
+    // (791: the room eases to a new width - a notification arriving doesn't make the header jump; only this header re-lays out)
+    // (the first measurement snaps - nothing slides in when the home appears)
+    val anim = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(lane.width, Dp.VectorConverter) }
+    androidx.compose.runtime.LaunchedEffect(lane.width) { // qa-ok: SNAP-ANIMATE (a snap is drawn at its target by the layout below in the same frame the key changes - no frame of the old value)
+        if (anim.value <= 0.dp || lane.width <= 0.dp || !Features.statusV2.value) anim.snapTo(lane.width) else anim.animateTo(lane.width, androidx.compose.animation.core.tween(240))
+    }
     if (lane.placement == StatusPlacement.BAND || lane.width <= 0.dp) return this
-    return if (lane.left) this.padding(start = lane.width + gap) else this.padding(end = lane.width + gap)
+    // (read in the layout phase: the glide re-measures this row only, no recomposition per frame)
+    val target = lane.width
+    return this.then(androidx.compose.ui.Modifier.layout { m, c ->
+        // (a jump the effect will snap - from nothing, or with animations off - is drawn at its target at once, never one frame of
+        // the old value first; only a glide between two real widths reads the animation)
+        val now = anim.value
+        val w = if (now <= 0.dp || target <= 0.dp || !Features.statusV2.value) target else now
+        val pad = (w + gap).roundToPx().coerceAtMost(if (c.hasBoundedWidth) c.maxWidth else Int.MAX_VALUE)
+        val p = m.measure(c.offset(horizontal = -pad))
+        layout(p.width + pad, p.height) { p.place(if (lane.left) pad else 0, 0) }
+    })
 }
 
 /** 790: for what can't move aside (a full-width panel at the top): starts under the measured cluster. */
@@ -754,3 +853,50 @@ internal fun Modifier.besideStatus(available: Dp, minWidth: Dp, gap: Dp = 8.dp):
     if (lane.placement == StatusPlacement.BAND) return this
     return if (available - lane.width - gap >= minWidth) this.clearOfStatus(gap).statusHeaderLine() else this.belowStatus(2.dp)
 }
+
+
+/**
+ * 791 (owner: "Integrate battery and alerts into Channel's and Pocket's native headers"): how many notifications wait, for a layout's own
+ * header - the same count as the status bar's bell. 0 while the preview is off (no change for anyone who hasn't switched it on).
+ */
+@Composable
+internal fun rememberNativeAlerts(): Int {
+    val on = Features.statusV2.state.value
+    val resumed = rememberIsResumed()
+    val none = androidx.compose.runtime.remember { kotlinx.coroutines.flow.MutableStateFlow<List<com.shelf.launcher.data.ShelfNotification>>(emptyList()) }
+    val notes = (if (on && resumed) com.shelf.launcher.data.ShelfNotificationListener.notifications else none).collectAsState().value
+    val fake = TestHooks.statusFake.value?.get("notes")
+    return if (!on) 0 else fake ?: notes.count { !it.ongoing }
+}
+
+/** 791: the battery in a layout's own type - its icon (low: red) and the level, charging shown by the icon. */
+@Composable
+internal fun NativeBattery(ink: Color, size: TextUnit) {
+    val fake = TestHooks.statusFake.value
+    val b = rememberBatteryInfo().let { real -> fake?.get("batt")?.let { BatteryInfo(it, fake["chg"] == 1) } ?: real }
+    androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(batteryIconFor(b.percent, b.charging), null, tint = if (b.percent < 15 && !b.charging) LowBatteryColor else ink.copy(alpha = 0.85f),
+            modifier = Modifier.padding(end = 3.dp).then(Modifier.size(16.dp)))
+        androidx.compose.material3.Text("${b.percent}%", color = ink, fontSize = size, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
+    }
+}
+
+
+/** 791: the manual reveal (HotkeyAction.SHOW_STATUS): StatusBar shows everything for the reveal time after [request]. */
+internal object StatusReveal {
+    var at by androidx.compose.runtime.mutableLongStateOf(0L)
+        private set
+    fun request() { at = android.os.SystemClock.uptimeMillis() }
+}
+
+
+/**
+ * 791: layouts whose top is a full-width panel, sign or page that can't move aside (Dashboard's "Now playing" card, Disc station's
+ * "Now selected" panel, Magazine's spread, Rental shop's neon sign): under Status Bar 2.0 they start just under the measured cluster
+ * (lane + 4 dp) instead of under a 46 dp band - less room given back, nothing covered (owner: "Do not sacrifice usability simply to
+ * reclaim space").
+ */
+internal fun HomeLayout.statusStartsBelow(): Boolean = this == HomeLayout.DASH || this == HomeLayout.DISCS || this == HomeLayout.MAGAZINE ||
+    this == HomeLayout.SHOP || this == HomeLayout.LIVE ||
+    // (Layout Studio: your own layouts put anything top-right - its big title did at x1.3; it starts under the cluster)
+    this == HomeLayout.CUSTOM

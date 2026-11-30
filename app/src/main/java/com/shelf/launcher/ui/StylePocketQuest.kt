@@ -462,7 +462,15 @@ private fun PqStatus(pal: PqPalette, compact: Boolean) {
     val clock = remember(time.longValue) {
         runCatching { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(time.longValue)) }.getOrDefault("")
     }
+    val alerts = rememberNativeAlerts()
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // (791, Status Bar 2.0 preview: waiting notifications - the pixel envelope and how many, before the battery.)
+        if (alerts > 0) {
+            Canvas(Modifier.size(if (compact) 12.dp else 14.dp)) { pocketIcon(PocketIcons.MAIL, pal.ink, pal.accent) }
+            Spacer(Modifier.width(3.dp))
+            Text(if (alerts > 99) "99+" else "$alerts", color = pal.ink, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(9.dp))
+        }
         Canvas(Modifier.size(if (compact) 16.dp else 19.dp, if (compact) 8.dp else 9.dp)) {
             pocketBattery(1.dp.toPx().coerceAtLeast(1f), battery.percent, if (battery.charging) pal.accent else pal.ink)
         }

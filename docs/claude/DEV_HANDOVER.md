@@ -1,0 +1,228 @@
+# VoltCap - canonical development handover
+
+**Read this first in every new session**, then CLAUDE.md, then the newest SUMMARY.md entries for the system you touch.
+This file is the one place that says where development stands. HANDOFF.md, COWORK_HANDOFF.md and CURRENT_TASK.md are the
+history behind it. **Update this file at the end of every work session** (owner, 30 Nov 2026: "Maintain this handover
+continuously").
+
+Legend: **[V]** verified in the repository / GitHub / an owner message in this session · **[A]** assumption or inference -
+check it before relying on it.
+
+---
+
+## 1. Project state (30 Nov 2026)
+- **[V]** VoltCap is an Android game launcher for handhelds.
+  - Kotlin + Jetpack Compose, single module `:app`, package `com.shelf.launcher`.
+  - User-facing name: Voltcap. QA app: `com.shelf.launcher.qa`.
+- **[V]** `main` = tag **v0.7.0** = `db44e5c4` (released 26 Nov 2026, versionCode 81). It is protected and unchanged.
+- **[V]** Development is cloud-first (Claude Code on the web).
+  - The owner's Windows PC is used only for USB ADB on real handhelds and for release signing.
+  - Workflow: `docs/claude/CLOUD_DEVELOPMENT.md`, `docs/claude/LOCAL_ADB_HANDOFF.md`.
+  - Hardware packets: `tools/cloud/hw_handoff.py` -> `docs/claude/hw_handoffs/`.
+- **[V]** The old hourly scheduled task is **paused** (owner, 29 Nov).
+
+## 2. Open PRs and branch dependencies
+
+| PR | Branch | Base | Head | CI | State |
+|---|---|---|---|---|---|
+| [dzepdzep/Voltcap#24](https://github.com/dzepdzep/Voltcap/pull/24) | `claude/beautiful-edison-au83l0` | main | b6fb9b5c | green | draft. Visual stabilisation (770a-779), Smart-art-free. HW-30..33, HW-35 open |
+| [dzepdzep/Voltcap#25](https://github.com/dzepdzep/Voltcap/pull/25) | `claude/autotdp-audit` | main | 084ccc35 | green | draft. AutoTDP / Heat Guard / one performance-control scope. **Tuner frozen** |
+| [dzepdzep/Voltcap#26](https://github.com/dzepdzep/Voltcap/pull/26) | `claude/statusbar-2` | `claude/beautiful-edison-au83l0` | see SUMMARY 791 | see the PR | draft. Status Bar 2.0 preview (off by default). **Depends on PR #24** |
+
+Branches without a PR that are still alive:
+- `claude/smart-art-fallback`: Smart Artwork (As designed default; QA APK eb808d13). Paused.
+- `claude/gb-geometry-proto`: GB / GBC / GBA physical-model prototype. Not approved, isolated, never merged into production geometry.
+- `claude/pixel-font-descent-exp`: D403 font metrics experiment. Waiting for the owner.
+- `claude/native-runtimes`: Switch runtimes. Contracts must be re-verified before any rebase.
+- `claude/v0674-play-anchor`, `claude/v0674-pixel-font`, `claude/pixel-font-small`, `claude/v0674-badges`: owner decisions pending (ROADMAP_POST_070.md F).
+
+Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them untouched.
+
+## 3. Pinned build artifacts
+- **[V] AutoTDP QA APK (PR #25):**
+  - commit `89c0750a2a3cc0fdb984eff65b995bd2c9dc967d`; run 46410389283;
+  - artifact `qa-device-apk-89c0750a…`;
+  - APK SHA-256 `1178d5459b676b6a67afdc617e8ba3903e0e29ef73db47192ebe93501ae1f8da` (re-downloaded and checked 30 Nov);
+  - signer 4d133dde (pinned QA key);
+  - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
+  - The later commits a8c55ebb and 084ccc35 are docs only.
+  - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
+- **[V]** PR #24 QA APK: 0748fb0a (run 46369071920), packet `20261130-3a71646.md`.
+- **[V]** Smart Art QA APK: eb808d13 (run 46366082227).
+- **[V]** `[qa-apk]` in a head commit message makes CI build and sign the QA APK (signer 4d133dde). Real release keys never go into the cloud.
+
+## 4. Owner's established requirements (verified)
+- **Hard limits:**
+  - No merge, tag, release or production install without the owner's explicit GO.
+  - Keep PRs in draft.
+  - Never delete user data.
+  - Never touch `com.shelf.launcher` (production) on a device; only the isolated QA app (Level 1, CLAUDE.md).
+  - USB ADB only, never wireless.
+  - **Never target the Google TV Streamer for ADB testing** (owner, 30 Nov).
+  - Never expose ADB to the internet.
+- **Evidence:** cloud renders, simulations and automated tests are never presented as hardware evidence. Label evidence CLOUD RENDER / SIMULATED / QA / PRODUCTION.
+- **Tests:** never weaken a test to get green. If an intentional design change needs a test changed, say exactly why, and keep equal or stronger coverage.
+- **Text and layout:**
+  - Rule 11: no truncated text.
+  - Rule 14: a category change never reloads the shell.
+  - R26: popup geometry gate.
+  - R25: reference-first physical media.
+- **Settings:** new preferences go into SettingsScopes (`voltcap_features` is backed up as a whole). Preserve existing settings and artwork choices. No silent visual change for existing users: new looks are opt-in or behind a preview until approved.
+- **Vision (owner, 30 Nov):** a premium, console-inspired launcher with:
+  - exceptional customisation, performance and controller-first usability;
+  - smooth, stable animations without flicker;
+  - real retail artwork, not generic monochrome stand-ins;
+  - consistent typography and popups;
+  - predictable focus;
+  - per-console customisation and layout overrides;
+  - reliable dual screen;
+  - strong performance on weak handhelds;
+  - backwards compatibility.
+- **Target devices:**
+  - Retroid Pocket Classic, Retroid Pocket Flip 2;
+  - AYN Odin 2 Portal, Odin 3, Odin 3 Ultra;
+  - KONKR handhelds (GT78 `BW0306N230000845`);
+  - AYN Thor (`3140972f`, dual screen).
+
+### Added 30 Nov 2026 (later messages)
+- **[V] Final development and stabilisation phase:**
+  - finish the launcher; stop expanding scope;
+  - complete and polish existing features before new ones;
+  - aim for a finished, stable release before **14 Dec 2026** only if technically realistic, never at the cost of safety, performance or quality;
+  - work autonomously; stop only for hardware testing, design approval or an important decision;
+  - report measurable progress.
+  - The checklist: `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`.
+- **[V] Status Bar 2.0 requirements:**
+  - native to each layout, never a generic overlay; keep every layout's identity;
+  - no unnecessary reserved space;
+  - few pills / outlines / shadows / heavy type; consistent icon sizes and hierarchy;
+  - never obscure art, titles, navigation or controller hints;
+  - no sudden shifts when battery %, controllers or notifications change; subtle, smooth, performant transitions;
+  - contrast on bright and dark art without darkening the whole screen;
+  - graceful crowding; usability over reclaimed space.
+- **[V] Status Bar 2.0 customisation:**
+  - per-layout overrides only where compatible;
+  - a live preview;
+  - Follow / Always / Minimal kept;
+  - configurable reveal (default 4 s);
+  - a conflict-free manual reveal;
+  - battery + alerts in Channel / Pocket headers;
+  - backwards compatible;
+  - **off by default until final approval**.
+- **[V] Visual validation:**
+  - real retail artwork and populated libraries ("empty layouts are not sufficient");
+  - normal / crowded;
+  - bright / dark art;
+  - themes;
+  - scale extremes;
+  - screen sizes;
+  - dual screen;
+  - transitions;
+  - battery / charging;
+  - every placement and override.
+  - Do your own critical review: don't report success because overlap tests pass.
+  - Label reconstructed renders apart from screenshots of the real LauncherScreen.
+  - Provide a downloadable ZIP organised by layout, and a summary table of all 53 layouts (placement, rationale, concerns).
+- **[V] Overrides must not introduce overlaps or broken navigation.** The 240 ms animations must show no jitter and add no needless
+  overhead. Both are checked by tests: StatusAudit790RoboTest override sweep, StatusMotion791RoboTest.
+- **[V] Preserve the pinned AutoTDP QA APK before 14 Dec.** Done: branch `claude/qa-apk-pins` @ a9425f13 (exact bytes + provenance).
+- **[V] Real retail artwork** is fetched for renders only (`tools/qa/tools/fetch_realart.py`, libretro-thumbnails). It is never committed or bundled (R25).
+- **[V] Target devices:**
+  - Retroid Pocket Classic, Retroid Pocket Flip 2;
+  - AYN Odin 2 Portal, Odin 3, Odin 3 Ultra;
+  - KONKR handhelds;
+  - AYN Thor (incl. dual screen).
+  - **Never the Google TV Streamer.**
+
+## 5. Design decisions
+**Approved:**
+- Status Bar 2.0 general directions: **Integrated, Floating, Contextual** (owner, 30 Nov). Each layout still needs individual design attention.
+- Owner's 30 Nov per-layout notes:
+  - Arcade: keep the themed bar.
+  - Cinema: subtle floating.
+  - Cube: keep the composition and reclaimed space.
+  - Night: keep it left-aligned.
+  - Storage: keep the vertical-space gain.
+  - Case flow: direction kept; validate with real art.
+- Smart Artwork: As designed stays the default; Automatic / Crop are explicit choices.
+- AutoTDP:
+  - the target-detection fix (for QA, not release);
+  - the R1 tile scope rules;
+  - one performance-control scope across R1, the tiles, the notification and the overlay;
+  - no arbitrary power clamp; recommend Balanced and show a hint, never auto-change.
+
+**Not approved / rejected:**
+- GBA prototype: improved, still not approved (front face prototyped, isolated).
+- Every visual change in PR #24 still awaits the owner's visual approval.
+- Real-clock / fan / thermal testing (HW-40): **not approved**.
+- Any untested watchdog for real-clock recovery: rejected. Document the limitation instead.
+
+## 6. Status Bar 2.0 (PR #26) - where it stands
+See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and SUMMARY 790 / 791.
+- Preview switch: `Features.statusV2`, **off by default**.
+- Placement per layout: `HomeLayout.statusPlacement2()`.
+- Per-layout overrides: `Features.statusV2Over`.
+- Reveal time: `Features.statusV2Reveal`, default 4 s.
+- Manual reveal: hotkey action "Show the whole status bar", unbound by default.
+- Settings card: `ui/StatusBar2Settings.kt`, with a live preview.
+- Native headers: Channel and the Pocket layouts show battery and alerts while the preview is on.
+- **Gallery harness:** `StatusGallery791RoboTest`.
+  - Real retail art via `python3 tools/qa/tools/fetch_realart.py`; it is never committed.
+  - `VOLTCAP_SBGALLERY=main|variants`.
+  - `StatusAudit790RoboTest` v2 pass is the CI overlap / off-screen check.
+- **Hardware:** HW-41 (queued).
+
+## 7. AutoTDP (PR #25) - frozen
+- No tuner change without hardware evidence and the owner's approval.
+- HW-38 is read-only (frequency tables). HW-39 is simulated-only (TuneSim). They can run together in one short session.
+- **HW-40 (real-clock recovery after process death without a service restart) is RELEASE-BLOCKING and NOT approved.** No mechanism restores clocks in that case: they stay until Home, a service start, a reboot or vendor software resets them.
+- Keep:
+  - the trusted-FPS requirements;
+  - the recovery mechanisms (Tuner.start in onStartCommand, session overrides never persisted, Undo tied to game + session);
+  - Underclock Off;
+  - the power targets.
+
+## 8. Hardware queue (docs/claude/HARDWARE_QA_QUEUE.md)
+- **HW-41:** Status Bar 2.0.
+- **HW-38 / HW-39:** AutoTDP.
+- **HW-40:** blocked on the owner's GO.
+- **HW-37:** GB caliper.
+- **HW-30..35:** PR #24.
+- **HW-34:** Smart Art.
+- Older open items: HW-28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7, 6.
+- Order agreed with the owner: PR #24 packet -> Smart Artwork -> GBA -> AutoTDP. Status Bar 2.0 is added after them [A: the owner hasn't ordered HW-41 yet].
+
+## 9. Release blockers
+**See `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (canonical: scope proposal, blockers A1-A9, functional, polish, future, progress).** Summary:
+- HW-40: real-clock crash recovery (only if PR #25 ships).
+- Owner visual approval of PR #24, and of PR #26 if it ships.
+- `tools/release/PRE_RELEASE_CHECKLIST.md`: green build, tests, no open FAIL, no unverified claim.
+
+## 10. QA requirements (summary; details in tools/qa/README.md, tools/qa/RULES.md)
+- Run the unit tests / static checks the change touches: `python3 tools/qa/tools/static_checks.py app/src/main/java/com/shelf/launcher --strict`.
+- After touching any QA tool: `python3 tools/qa/selftest/test_qa.py`.
+- A bug fix gets a test that fails on the old code where practical.
+- Only exit code 0 / PASS counts.
+- Cloud build: `bash ./gradlew --no-daemon --max-workers=3 -PvoltcapCiWithoutDiscord=true :app:testDebugUnitTest`, with `ANDROID_HOME`, `VOLTCAP_CLOUD=1` and the Maven mirror (CLOUD_DEVELOPMENT.md). Run one Gradle at a time.
+
+## 11. Outstanding work (beyond the PRs)
+- `docs/ROADMAP_POST_070.md` holds the priority table:
+  - V visual stabilisation;
+  - D403 font;
+  - E performance;
+  - A-C Switch runtimes;
+  - D PXPlay;
+  - F backlog: Save Sync two-device, Thor dual-screen H13 / HW-19, play-anchor rule, badges, pixel font.
+- `tools/qa/defects.json` holds the open defects (e.g. D407 hardware feel).
+
+## 12. Decisions awaiting the owner
+See the newest SUMMARY entry's "Awaiting the owner" list. As of 30 Nov:
+- approve the Status Bar 2.0 per-layout designs (gallery);
+- the D403 font;
+- play-anchor;
+- the GBA prototype;
+- the Smart Art merge path;
+- when to run HW-38/39 (and HW-41).
+
+## 13. Next recommended tasks
+Kept current by each session; see the newest SUMMARY entry.

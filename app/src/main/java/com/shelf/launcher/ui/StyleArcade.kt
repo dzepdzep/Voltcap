@@ -419,8 +419,14 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
         if (logo != null && !failed) {
             AsyncImage(logo, titles.display(g.name), contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize())
         } else {
+            // (D342 / release blocker A4, 791: on a far machine's small marquee a long name didn't fit even at its smallest size and
+            // stood still cut in height ("CASTLEVANIA: SYMPHONY OF" - "THE NIGHT" lost, 31 % of the text box showing, KONKR x1.3). As
+            // with Night's console tag (779, FullTextOrShort): the whole name where it fits, else the title's main part shown whole -
+            // never a slice; the full name stays the sign's accessible name and is whole on the machine you move onto.)
+            val full = titles.display(g.name).uppercase()
+            val shown = if (detail || live) full else arcadeSignText(full, 5.sp, 2)
             FitText(
-                titles.display(g.name).uppercase(), Color.White, maxSize = if (detail) 22.sp else 10.sp, minSize = 5.sp, maxLines = 2,
+                shown, Color.White, maxSize = if (detail) 22.sp else 10.sp, minSize = 5.sp, maxLines = 2,
                 fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
                 style = uiFontStyle().copy(fontStyle = FontStyle.Italic, shadow = Shadow(Color.Black.copy(alpha = 0.75f), Offset(0f, 2f), 6f)),
                 lineHeightRatio = 1.05f, slideWhenCut = ArcadeTubeText.legacy.value || live,
@@ -930,3 +936,27 @@ internal fun Modifier.arcadeCached(on: Boolean): Modifier =
 /** 682as: QA-only same-build A/B for the Arcade tubes' and signs' text (`--es voltcap_test_arattract legacy|new`, isolated QA app,
  *  session only): legacy = every tube and sign slides where its words don't fit (before 682as). */
 internal object ArcadeTubeText { val legacy = androidx.compose.runtime.mutableStateOf(false) }
+
+
+/**
+ * D342 (791): the words a far machine's marquee can show whole: [full] when it fits the sign in [maxLines] lines at [minSize] (whole
+ * words), else its main part - before ":" or " - " (CASTLEVANIA: SYMPHONY OF THE NIGHT -> CASTLEVANIA) - when that fits; else [full]
+ * (FitText then keeps its own rule). Measured with the sign's own width / height.
+ */
+@Composable
+private fun arcadeSignText(full: String, minSize: androidx.compose.ui.unit.TextUnit, maxLines: Int): String {
+    val main = full.split(": ", ":", " - ").first().trim()
+    if (main.isBlank() || main == full) return full
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    androidx.compose.foundation.layout.Spacer(Modifier.fillMaxSize().onSizeChanged { box = it })
+    if (box.width <= 0 || box.height <= 0) return full
+    val style = uiFontStyle().copy(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Black, fontSize = minSize, lineHeight = minSize * 1.05f)
+    fun fits(t: String): Boolean {
+        val r = measurer.measure(t, style, constraints = androidx.compose.ui.unit.Constraints(maxWidth = box.width), maxLines = maxLines + 1)
+        // whole words only: a word wider than the sign doesn't fit either
+        val widest = t.split(' ').maxOf { w -> measurer.measure(w, style).size.width }
+        return r.lineCount <= maxLines && r.size.height <= box.height && widest <= box.width
+    }
+    return if (fits(full)) full else if (fits(main)) main else full
+}
