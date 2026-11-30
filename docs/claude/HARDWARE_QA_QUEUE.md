@@ -310,12 +310,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - OPEN
 - Device(s): Thor (3140972f) and KONKR (BW0306N230000845) if connected. LEVEL 1, QA app only (its own fixture library).
-- Build: the CI QA APK of the branch's 776 commit (a separate packet - this branch is not in PR #24).
+- Build: the CI QA APK of 4c326ad (779; run 46366082227, voltcap-qa-4c326ad.apk, SHA-256 eb808d133f5f3415..., signer 4d133dde) -
+  a separate packet (this branch is not in PR #24). 779 adds: the cover stands framed above the card's Play / star / more row; narrow
+  Channel tiles fill with the cover's middle; console-coloured missing-art plates; small app icons not enlarged past 1.5x.
 - Tests (~6 min): first, with the default (As designed) - nothing looks different from the 775 build. Then Settings › Home › Game
   look › Missing wide artwork › Automatic: Voltcap row (Cover look, Wide) - a cover-only game's focused card shows the whole cover
   on the right, an app without art its icon card, a game without art the hue plate with its console logo; Channel / Live tiles /
   Grid wide tiles / the second screen with the same games; browsing stays smooth (vqa.sh onepress on the row). Crop to fill: the
-  cover cropped. Restore As designed.
+  cover cropped. Also (779): at x1.0 and x1.3 - the title on a missing-art plate reads clearly, the focus ring shows round a
+  presented cover's card, a 48 px app icon looks sharp (not blurred). Restore As designed.
 
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
