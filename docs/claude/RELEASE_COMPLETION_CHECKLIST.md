@@ -87,7 +87,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min. **793: S1 / S2 / S4 are one command each (`sb2run.sh`, ~9-14 min unattended); owner time per device ~5 min screenshots + ~3 min controller (S1)** |
-| QA APK installs needed | **1 per device** (a12d51c consolidates 791-793) |
+| QA APK installs needed | **1 per device** (frozen 93473b9 consolidates 791-794) |
 
 ## Is 14 December realistic?
 Yes for v0.7.1 = PR #24 + Status Bar 2.0 (off), **if**:
@@ -98,10 +98,10 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's) and **consolidates every cloud fix to date (791 + 792 +
-793)**: **`voltcap-qa-a12d51c.apk`, SHA-256 `7204951ea33db0e9b76e8c00b5168a3fee7f606ef82bef2ee33c5a94b8267e1e`**, CI run
-46496574439 (artifact expires 14 Dec; also pinned on `claude/qa-apk-pins` / `statusbar2-a12d51c/`). Packet:
-**`docs/claude/hw_handoffs/20261130-a12d51c.md`** (supersedes 20261130-ff83bf4.md; the ff83bf4 pin is kept).
+**FROZEN QA BUILD (794, owner-approved consolidated approach):** one APK covers PRs #24 and #26 and every cloud fix -
+**`voltcap-qa-93473b9.apk`, SHA-256 `2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52`**, commit 93473b9b, CI run
+46509450873 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-93473b9/`, ledger id `qa-794-93473b9`. Packet:
+**`docs/claude/hw_handoffs/20261130-93473b9.md`**; runbook **`docs/claude/HW_VALIDATION_RUNBOOK.md`**. No unrelated changes from here.
 
 | Session | Device | One command (Git Bash, project root, after the guarded install) | Covers | Owner, by hand |
 |---|---|---|---|---|

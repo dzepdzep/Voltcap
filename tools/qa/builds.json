@@ -1804,6 +1804,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 b034511",
    "tree_hash": "claude/beautiful-edison-au83l0 b034511",
    "note": "PR #24 head: 770a..775c + 777b + 778 - consolidated HW-30..HW-33 + HW-35 packet"
+  },
+  {
+   "id": "qa-794-93473b9",
+   "apk_sha256": "2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46509450873)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 93473b9",
+   "tree_hash": "claude/statusbar-2 93473b9",
+   "note": "FROZEN v0.7.1-candidate QA build (PRs #24 + #26, 791-794) for S1-S4; pinned on claude/qa-apk-pins release-qa-93473b9/"
   }
  ]
 }

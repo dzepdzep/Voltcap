@@ -11,6 +11,9 @@ check it before relying on it.
 ---
 
 ## 1. Project state (30 Nov 2026)
+- **[V] PHASE: final hardware validation and release preparation (owner, 30 Nov).** QA build FROZEN at 93473b9 (section 3);
+  no unrelated changes; nothing merged / released / installed on production without the owner's explicit approval; AutoTDP
+  (PR #25) separate, HW-40 not approved.
 - **[V]** VoltCap is an Android game launcher for handhelds.
   - Kotlin + Jetpack Compose, single module `:app`, package `com.shelf.launcher`.
   - User-facing name: Voltcap. QA app: `com.shelf.launcher.qa`.
@@ -47,7 +50,11 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] Consolidated S1-S4 QA APK (PRs #24 + #26, 791-793):** commit `a12d51c92690a5cd421601a3123f617e8dbcf725`, run 46496574439,
+- **[V] FROZEN QA APK for final hardware validation (791-794):** commit `93473b9ba971199182390aa71d7a2f235a0a7fc1`, run 46509450873
+  (all CI green), APK SHA-256 `2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52` (signer 4d133dde), pinned on
+  `claude/qa-apk-pins` / `release-qa-93473b9/` (blob re-hashed after push), ledger `qa-794-93473b9`; packet
+  `docs/claude/hw_handoffs/20261130-93473b9.md`; runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.
+- **[V] Superseded (kept) - consolidated S1-S4 QA APK (791-793):** commit `a12d51c92690a5cd421601a3123f617e8dbcf725`, run 46496574439,
   APK SHA-256 `7204951ea33db0e9b76e8c00b5168a3fee7f606ef82bef2ee33c5a94b8267e1e` (signer 4d133dde, guard.js check-apk allowed),
   pinned on `claude/qa-apk-pins` / `statusbar2-a12d51c/` (blob re-hashed after push); packet `docs/claude/hw_handoffs/20261130-a12d51c.md`.
   The earlier ff83bf4 pin (`statusbar2-ff83bf4/`) and the AutoTDP pin stay unchanged.
