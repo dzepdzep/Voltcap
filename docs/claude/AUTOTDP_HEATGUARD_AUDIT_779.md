@@ -225,3 +225,11 @@ there is an actual mechanism proving it")
   level, no other game's profile (PerfControls782Test.aServiceRestartMidGameSavesNothingAndAppliesNoOtherGame). In a new process:
   no session exists, the device-wide profile is applied, nothing is saved; the Recents check only runs while a game session runs,
   so no library game's profile is applied by guessing.
+
+### RELEASE BLOCKERS for the PR #25 tuner changes (owner, 30 Nov 2026 - tuner scope frozen here)
+1. Real-clock crash recovery (above): RELEASE-BLOCKING until device evidence (HW-40, owner's separate GO) or an accepted documented
+   mitigation. No untested watchdog.
+2. HW-38 (read-only clock tables) and HW-39 (the controls on the QA app's SIMULATED tuner) not yet run.
+3. HW-36 (real fan / clocks fail-safes) and the AutoTDP behaviour on real games (loads, frame-rate readers, battery readings): need
+   the owner's GO for real clocks.
+4. The owner's GO for merge / release (PR #25 stays draft).
