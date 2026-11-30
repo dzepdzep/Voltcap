@@ -910,7 +910,7 @@
    "status": "open",
    "found": "crash3d runs E3T / E3W (carousel, 3D cartridges): logo over 'Game Boy Color \u00b7 Pokemon Silver Version'",
    "note": "User-placed part (fractions of the screen); the Thor's taller dp height leaves room. Option: keep the logo clear of the dock like the category part's keepClearOf.",
-   "audit_792": "OPEN - low - a big logo placed in Edit Home covers the dock name on the RP Classic - user-placed; candidate polish"
+   "audit_792": "FIXED in code (359 + 794) - awaiting hardware verification: a logo part placed in Edit Home is drawn smaller to stay clear of the games row (359); 794 closes the gap left when even half its size reached the row (it is also lifted, never above the screen) - dockFit, DockFitD67Test (fails on the 359 code). RP Classic screenshot with a big placed logo in S2"
   },
   {
    "id": "D68",
@@ -4080,7 +4080,7 @@
    "severity": "low",
    "status": "open: badges do not overlap; spacing under the lane's own rule - check BadgeLane gap on Twin icons tiles",
    "found": "2026-11-17 k678n10",
-   "audit_792": "OPEN - low - Twin icons badges 4 / 4.7 dp apart vs the lane's 6 dp - small fix, needs the badge check on device"
+   "audit_792": "FIXED in code (794) - awaiting hardware verification: cause found - Twin layouts on one screen draw each half scaled (TwinScaled, 0.73 on the KONKR), so the lane's 6 dp became 4.4 dp as drawn. The lane now keeps 6 dp AS DRAWN (LocalBadgeDrawScale -> laneGapPx). BadgeGap352RoboTest reproduced 4.4 dp on the old code; 0 pairs under 6 dp now. Confirm with badgecheck on the S1 core dumps (sb2run.sh)"
   },
   {
    "id": "D347",
@@ -4481,7 +4481,7 @@
    "severity": "low",
    "status": "open (minor, deferrable)",
    "found": "2026-11-25",
-   "audit_792": "OPEN - low (deferrable) - Green core x1.3 header slides / RP Classic Details key text slides - rule-11-compliant slide; polish candidate"
+   "audit_792": "PARTLY FIXED (794): the Green core header shows 'GAMES \u00b7 <category>' whole, or the category alone where that doesn't fit (FullTextOrShort) - it no longer slides. The RP Classic x1.3 Details key text is a rule-11 slide in a window (full text reachable); its exact key isn't in the record - S2's popup gate (pop13) lists every sliding text; fix there if one is found, else keep as the documented slide"
   },
   {
    "id": "D400",

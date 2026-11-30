@@ -4,18 +4,19 @@ Owner: "Classify each as fixed, verified, genuinely open, hardware-dependent, du
 
 | Class | Count |
 |---|---|
-| FIXED | 37 |
+| FIXED | 39 |
 | HARDWARE-DEPENDENT | 15 |
 | DEFERRED with PR #25 | 8 |
 | DEFERRED | 6 |
 | FIXED in QA tooling | 6 |
-| OPEN | 3 |
+| OPEN | 0 (D399 partly fixed: its remaining part is located on hardware) |
 | UNREPRODUCIBLE in the cloud | 3 |
 | UNREPRODUCIBLE | 3 |
 | VERIFIED on hardware | 1 |
 | NOT A DEFECT | 1 |
 | UNREPRODUCIBLE / third-party | 1 |
 | OWNER DECISION | 1 |
+| PARTLY FIXED | 1 |
 | **Total** | **85** |
 
 | ID | Severity | Class | Why / next |
@@ -93,9 +94,9 @@ Owner: "Classify each as fixed, verified, genuinely open, hardware-dependent, du
 | D297 | low | NOT A DEFECT (QA checker false positive) | the screenshot shows no overlap; the checker read hidden back-sleeve titles |
 | D138 | low | FIXED in QA tooling (792) | Arctic / Cinema focus lines now carry the row position; focuscheck.py checks the column within a row (selftest). Device run of `vqa.sh onepress` on Arctic to confirm |
 | D24 | medium | HARDWARE-DEPENDENT | cold start 830-960 ms: three cloud fixes were measured on hardware and reverted, so the next step is a device sample: `coldsample.sh` (792: now the QA app - it used to cold-start the real Voltcap) x3 in S1 / S2 (`sb2run.sh ... COLD=1`) |
-| D67 | low | OPEN - low | a big logo placed in Edit Home covers the dock name on the RP Classic - user-placed; candidate polish |
-| D352 | low | OPEN - low | Twin icons badges 4 / 4.7 dp apart vs the lane's 6 dp - small fix, needs the badge check on device |
-| D399 | low | OPEN - low (deferrable) | Green core x1.3 header slides / RP Classic Details key text slides - rule-11-compliant slide; polish candidate |
+| D67 | low | FIXED (359 + 794), awaiting HW | a placed logo shrinks, and since 794 also lifts, to stay clear of the games row (DockFitD67Test) |
+| D352 | low | FIXED (794), awaiting HW | cause: Twin halves drawn scaled (0.73); the lane now keeps 6 dp as drawn (BadgeGap352RoboTest: 4.4 dp before, 0 under 6 now); badgecheck in S1 |
+| D399 | low | PARTLY FIXED (794) | Green core header whole or category-only (no slide); the Details key slide (rule-11 compliant) is located by S2's popup gate |
 | D322 | low | OWNER DECISION | pickup 0.10-0.14 s from A to first motion (shared by every pickup since 0.6.71) - acceptable or tune |
 | D319 | medium | UNREPRODUCIBLE | not reproduced in 56 traced rounds |
 | D330 | low | UNREPRODUCIBLE (flaky test environment) | one-off unit-test failures, not reproduced in later full suites (5 272 / 5 272 twice, 30 Nov) |

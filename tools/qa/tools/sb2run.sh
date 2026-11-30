@@ -1,23 +1,36 @@
 #!/bin/sh
-# VoltCap QA - one command per device for hardware sessions S1 / S2 / S4 (docs/claude/RELEASE_COMPLETION_CHECKLIST.md).
-# Run on the owner's PC (Git Bash) from the project root, with the session's QA APK already installed via the guarded install_apk:
-#   sh tools/qa/tools/sb2run.sh SERIAL RUN [set]      set = core (default, 22 layouts, ~8 min) | all1 | all2 (the 53 in two halves)
-#   D64=1 sh tools/qa/tools/sb2run.sh MC94516AQF091001112 s2rpc core      (S2 RP Classic: also the D64 idle-clip on / off samples)
-#   COLD=1 ...                                                               (also D24: coldsample.sh, the QA app's cold start x3)
+# VoltCap QA - the release-validation fast path: one command per device (docs/claude/RELEASE_COMPLETION_CHECKLIST.md, S1-S4).
+# Run on the owner's PC (Git Bash) from the project root, after the session's QA APK is installed with the guarded install_apk:
+#   sh tools/qa/tools/sb2run.sh SERIAL RUN [SUITES]
+# SUITES (space-separated, in one quoted argument; default "core"):
+#   core     Status Bar 2.0 OFF / ON x1.0 / x1.3 / crowded on 22 layouts, G1 / G2 shots, D352 Twin icons badges   (A3, A4, G1-G4)
+#            graded: runcheck --stills, statuscheck, homecut (D342 on the RP family), badgecheck (D352)
+#   extra    the same for the gallery-finding layouts: TV room + Magazine (G3 console name whole), Disc station ("Disc View"
+#            on cartridge games, real CD-ROM / DVD-ROM kept), Green core (D399 header), Rental shop (G1)          (G1-G4, D399)
+#   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
+#   pages    HW-30 pages review: Pocket camera + Pocket classic, x1.0 and x1.3 (p2review.sh) -> popclip.py      (A2)
+#   fill     HW-31 Fill the row: Dashboard / Side menu / Classic, Fill on and off (fill31.sh) -> focuscheck + videos  (A2)
+#   pop13 | pop10   the popup gate (HW-18 / D332): pop529.sh over the 53 layouts at x1.3 / x1.0 -> popclip, badgecheck
+#   d64      D64: the idle clip on vs off, 2 x 2 min samples (weak handhelds: RP Classic)
+#   cold     D24: three QA-app cold starts with the main-thread sampler (coldsample.sh)
+# Example (S2): sh tools/qa/tools/sb2run.sh MC94516AQF091001112 s2rpc "core extra pages fill pop13 d64 cold"
 # LEVEL 1 - the isolated QA app only. Refuses (nothing pushed, nothing pressed) unless tools/adb_mcp/guard.js check-target passes:
-# a USB serial, ro.serialno matches, not a TV / Google TV Streamer, a known handheld, com.shelf.launcher.qa installed. Records the
-# production app's install state before and after and fails if it changed (it is never started, stopped or touched here).
-# Output: qa-out/RUN/ (screenshots + manifest + RESULT.txt). Owner: look at the screenshots; everything else is graded here.
+# a USB serial, ro.serialno matches, not a TV / Google TV Streamer, a known handheld, com.shelf.launcher.qa installed. The
+# production app's install state is read before and after (read-only) and the run FAILs if it changed. Every suite saves and
+# restores the QA app's settings; keys only while the QA app is resumed; never A on Play (launches blocked).
+# Output: qa-out/RUN/ - RESULT.txt (one line per check, exit 0 = every check PASS), screenshots / videos for the owner's eyes.
 export MSYS_NO_PATHCONV=1
-S=${1:?serial}; RUN=${2:?run name}; SET=${3:-core}
+S=${1:?serial}; RUN=${2:?run name}; SUITES=${3:-core}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd); cd "$ROOT" || exit 2
-D=/data/local/tmp/vqa; OUT=qa-out/$RUN; mkdir -p "$OUT"
-case "$SET" in
-  core) L="CLASSIC HERO CINEMA ARCADE CASEFLOW NIGHT BAR CUBE BOX STORAGE MEMCARD LIBRARY CIRCUIT FILESELECT TERMINAL TIMELINE LIVE DASH SHOP CUSTOM CHAN POCKET";;
-  all1) L="CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE";;
-  all2) L="CRATE CARDS CUSTOM POCKET_CLASSIC POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ARCTIC COVERDETAILS ARTLIB";;
-  *) echo "set must be core | all1 | all2"; exit 2;;
-esac
+D=/data/local/tmp/vqa; OUT=qa-out/$RUN; mkdir -p "$OUT"; R="$OUT/RESULT.txt"; : > "$R"
+CORE="CLASSIC HERO CINEMA ARCADE CASEFLOW NIGHT BAR CUBE BOX STORAGE MEMCARD LIBRARY CIRCUIT FILESELECT TERMINAL TIMELINE LIVE DASH SHOP CUSTOM CHAN POCKET"
+ALL1="CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE"
+ALL2="CRATE CARDS CUSTOM POCKET_CLASSIC POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ARCTIC COVERDETAILS ARTLIB"
+rc=0
+line() { echo "$1" >> "$R"; echo "$1"; }
+grade() { # grade NAME EXIT
+  if [ "$2" = 0 ]; then line "PASS  $1"; else line "FAIL/INFRA (exit $2)  $1"; rc=1; fi
+}
 # 1. the target, through the same fail-closed check the guarded install uses
 t=$(node tools/adb_mcp/guard.js check-target "$S") || { echo "STOP: guard check failed to run - nothing done"; exit 2; }
 echo "$t" > "$OUT/target.json"
@@ -26,23 +39,84 @@ adb -s "$S" shell pm path com.shelf.launcher.qa > /dev/null 2>&1 || { echo "STOP
 prod() { adb -s "$S" shell dumpsys package com.shelf.launcher | grep -E "versionCode=|lastUpdateTime=" | head -2 | tr -d '\r' | tr -s ' '; }
 prod > "$OUT/production_before.txt"
 adb -s "$S" shell dumpsys package com.shelf.launcher.qa | grep -m2 -E "versionName=|lastUpdateTime=" | tr -d '\r' > "$OUT/qa_build.txt"
-# 2. the device scripts, LF-clean, and the session
+# 2. the device scripts, LF-clean
 sh tools/qa/tools/pushqa.sh "$S" || exit 2
-adb -s "$S" shell "rm -f $D/out/${RUN}_*"
-adb -s "$S" shell "cd $D && D64=${D64:-0} sh sb2session.sh $RUN '$L'" | tee "$OUT/session_log.txt"
-grep -q "^ABORT" "$OUT/session_log.txt" && echo "The run aborted (QA app lost the front). Nothing was pressed. Bring the QA app back (am start of com.shelf.launcher.qa only), then: adb -s $S shell 'cd $D && sh sb2session.sh --restore'"
-if [ "${COLD:-0}" = 1 ]; then for i in 1 2 3; do adb -s "$S" shell "cd $D && sh coldsample.sh ${RUN}_cold$i" | tee -a "$OUT/session_log.txt"; done; fi
-adb -s "$S" shell "ls $D/out/ | grep '^${RUN}_'" | tr -d '\r' | while read -r f; do adb -s "$S" pull "$D/out/$f" "$OUT/$f" > /dev/null; done
-# 3. grading: the manifest + fresh stills (runcheck --stills), and the production app unchanged
+adb -s "$S" push tools/qa/device/evidence.sh /data/local/tmp/evidence.sh > /dev/null 2>&1
+QAF=/sdcard/Android/data/com.shelf.launcher.qa/files
+pullrun() { adb -s "$S" shell "ls $D/out/ | grep '^$1_'" | tr -d '\r' | while read -r f; do adb -s "$S" pull "$D/out/$f" "$OUT/$f" > /dev/null; done; }
+pullpc() { mkdir -p "$OUT/$1"; adb -s "$S" pull "/sdcard/pc/$1/." "$OUT/$1" > /dev/null 2>&1
+  adb -s "$S" shell "ls $QAF/qa_clip/ | grep '^$1_'" | tr -d '\r' | while read -r f; do
+    mkdir -p "$OUT/$1/qa_clip"; adb -s "$S" pull "$QAF/qa_clip/$f" "$OUT/$1/qa_clip/$f" > /dev/null; done; }
+waitdone() { # waitdone LOGDIR MAXMIN - a detached run's log ends with DONE
+  i=0; while [ $i -lt $(( $2 * 6 )) ]; do adb -s "$S" shell "grep -q '^DONE' /sdcard/pc/$1/log.txt 2>/dev/null" && return 0; sleep 10; i=$((i + 1)); done; return 1; }
+aborted() { grep -q "^ABORT\|^STOP" "$1" 2>/dev/null && line "      (a script stopped - nothing more was pressed; QA-app values back: adb -s $S shell 'cd $D && sh sb2session.sh --restore')"; }
+
+stills() { # stills NAME LAYOUTS [D64+GLIDE]
+  n=${RUN}_$1
+  adb -s "$S" shell "rm -f $D/out/${n}_*; cd $D && D64=${3:-0} GLIDE=${3:-0} sh sb2session.sh $n '$2'" | tee "$OUT/${n}_log.txt"; aborted "$OUT/${n}_log.txt"
+  pullrun "$n"
+  python3 tools/qa/tools/runcheck.py "$OUT" "$n" --stills --json "$OUT/${n}_runcheck.json" > "$OUT/${n}_runcheck.txt"; grade "$1: screenshots complete and fresh (runcheck --stills)" $?
+  python3 tools/qa/tools/statuscheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_statuscheck.json" > "$OUT/${n}_statuscheck.txt" 2>&1; grade "$1: Status Bar 2.0 cluster fit (statuscheck)" $?
+  python3 tools/qa/tools/homecut.py $(ls "$OUT"/${n}_*_x13*.json 2>/dev/null) --json "$OUT/${n}_homecut.json" > "$OUT/${n}_homecut.txt" 2>&1; grade "$1: home texts not cut at x1.3 (homecut, D342 / A4)" $?
+  if ls "$OUT"/${n}_TWIN_ICONS_badges_*.json > /dev/null 2>&1; then
+    python3 tools/qa/tools/badgecheck.py "$OUT"/${n}_TWIN_ICONS_badges_*.json --gap-dp 6 --json "$OUT/${n}_badgecheck.json" > "$OUT/${n}_badgecheck.txt" 2>&1; grade "$1: Twin icons badges 6 dp apart (badgecheck, D352)" $?
+  fi
+  line "      owner: $OUT/${n}_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases"
+}
+popgate() { # popgate x13|x10 - the 53 layouts in two halves, each a detached popclip run that ends its log with DONE
+  sc=$([ $1 = x13 ] && echo "font=1.3,density=1.15" || echo off)
+  for half in 1 2; do
+    lays=$([ $half = 1 ] && echo "$ALL1" || echo "$ALL2"); tg=${RUN}_pop$1h$half
+    adb -s "$S" shell "cd $D && sh pop529.sh run $tg '$sc' '$lays' OWN"
+    waitdone "$tg" 16 || line "INFRA  popup gate $1 half $half: no DONE within 16 min"
+    adb -s "$S" shell "cd $D && sh pop529.sh restore $tg"
+    pullpc "$tg"; pullpc "${tg}_w"
+    python3 tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" --md "$OUT/${tg}_popclip.md" > "$OUT/${tg}_popclip.txt" 2>&1; grade "popup gate $1 half $half (popclip, HW-18 / D332)" $?
+    python3 tools/qa/tools/badgecheck.py "$OUT/$tg" --gap-dp 6 > "$OUT/${tg}_badgecheck.txt" 2>&1; grade "popup gate $1 half $half: badges (badgecheck)" $?
+  done
+}
+pages() { # HW-30: p2review runs inline and ends its log with DONE
+  for sc in off "font=1.3,density=1.15"; do
+    tg=${RUN}_pages$([ "$sc" = off ] && echo x10 || echo x13)
+    adb -s "$S" shell "cd $D && sh p2review.sh run $tg '$sc' 'CAMERA POCKET_CLASSIC'"
+    waitdone "$tg" 14 || line "INFRA  pages $sc: no DONE within 14 min"
+    adb -s "$S" shell "cd $D && sh p2review.sh restore $tg"
+    pullpc "$tg"
+    python3 tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" > "$OUT/${tg}_popclip.txt" 2>&1; grade "HW-30 pages $sc (popclip on the page dumps)" $?
+    line "      owner: $OUT/$tg/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'"
+  done
+}
+fill() { # HW-31
+  n=${RUN}_fill
+  adb -s "$S" shell "rm -f $D/out/${n}_*; cd $D && sh fill31.sh $n" | tee "$OUT/${n}_log.txt"; aborted "$OUT/${n}_log.txt"
+  pullrun "$n"
+  for q in "$OUT"/${n}_*_qa.txt; do
+    [ -f "$q" ] || { line "INFRA  HW-31: no focus logs pulled"; rc=1; continue; }
+    b=${q%_qa.txt}; sz=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('gameCount',-1))" "$b.json" 2>/dev/null || echo -1)
+    if [ "${sz:--1}" -gt 0 ] 2>/dev/null; then python3 tools/qa/tools/focuscheck.py "$q" --size "$sz" > "${b}_focus.txt" 2>&1; grade "HW-31 $(basename "$b"): one game per press, round the ends (focuscheck, $sz games)" $?
+    else line "INFRA  HW-31 $(basename "$b"): no game count in the dump"; rc=1; fi
+  done
+  line "      owner: watch $OUT/${n}_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)"
+}
+
+for s in $SUITES; do case $s in
+  core) stills core "$CORE" ;;
+  extra) stills extra "TV MAGAZINE DISCS GREENCORE SHOP" ;;
+  all1) stills all1 "$ALL1" ;;
+  all2) stills all2 "$ALL2" ;;
+  d64) stills d64 "CLASSIC" 1; line "      D64 samples: $OUT/${RUN}_d64_D64_{on,off}_* (gfxinfo + battery current, on vs off)"
+       line "INFO  2.0 glide frame pacing (8 cluster changes on Bar): $(grep -hE 'Total frames|Janky|90th' "$OUT"/${RUN}_d64_glide_summary.txt 2>/dev/null | tr -s ' ' | tr '\n' ' ')" ;;
+  cold) for i in 1 2 3; do adb -s "$S" shell "cd $D && sh coldsample.sh ${RUN}_cold$i" | tee -a "$OUT/cold_log.txt"; done; aborted "$OUT/cold_log.txt"; pullrun "${RUN}_cold"
+        line "INFO  D24 cold start: $(grep -h 'coldsample' "$OUT/cold_log.txt" | tr '\n' ' ')" ;;
+  pages) pages ;;
+  fill) fill ;;
+  pop13) popgate x13 ;;
+  pop10) popgate x10 ;;
+  *) line "INFRA  unknown suite '$s' (core extra all1 all2 pages fill pop13 pop10 d64 cold)"; rc=1 ;;
+esac; done
+
 prod > "$OUT/production_after.txt"
-python3 tools/qa/tools/runcheck.py "$OUT" "$RUN" --stills --json "$OUT/runcheck.json" > "$OUT/RESULT.txt"; rc=$?
-# the same frames' layout dumps: the status cluster (2.0 ON shots) and the tile badges (D352) - graded, reported separately
-python3 tools/qa/tools/statuscheck.py $(ls "$OUT"/${RUN}_*_on_*.json 2>/dev/null) --json "$OUT/statuscheck.json" > "$OUT/statuscheck.txt" 2>&1; sc=$?
-python3 tools/qa/tools/badgecheck.py $(ls "$OUT"/${RUN}_TWIN_ICONS_badges_*.json 2>/dev/null) --gap-dp 6 --json "$OUT/badgecheck.json" > "$OUT/badgecheck.txt" 2>&1; bc=$?
-echo "statuscheck (2.0 ON dumps): exit $sc - $(tail -1 "$OUT/statuscheck.txt")" >> "$OUT/RESULT.txt"
-echo "badgecheck D352 (Twin icons, 6 dp): exit $bc - $(tail -1 "$OUT/badgecheck.txt")" >> "$OUT/RESULT.txt"
-if cmp -s "$OUT/production_before.txt" "$OUT/production_after.txt"; then echo "production app: unchanged (read-only check)" >> "$OUT/RESULT.txt"
-else echo "FAIL: production app install state changed during the run - stop and report" >> "$OUT/RESULT.txt"; rc=1; fi
-cat "$OUT/RESULT.txt"
-echo "evidence label: QA ($(tr '\n' ' ' < "$OUT/qa_build.txt")) serial $S - screenshots in $OUT for the owner's visual check"
+if cmp -s "$OUT/production_before.txt" "$OUT/production_after.txt"; then line "PASS  production app unchanged (read-only check)"
+else line "FAIL  production app install state changed during the run - stop and report"; rc=1; fi
+line "evidence label: QA ($(tr '\n' ' ' < "$OUT/qa_build.txt")) serial $S"
 exit $rc

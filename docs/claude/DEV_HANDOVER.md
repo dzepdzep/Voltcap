@@ -257,21 +257,20 @@ See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and S
   - F backlog: Save Sync two-device, Thor dual-screen H13 / HW-19, play-anchor rule, badges, pixel font.
 - `tools/qa/defects.json` holds the open defects (e.g. D407 hardware feel).
 
-## 12. Decisions awaiting the owner (after 792)
-Decided on 30 Nov (evening, section 4): the 2.0 direction, the v0.7.1 scope, D64, the visual points. Still open:
-1. **Disc station "On CD" chip wording** (G4): today the chip reads the console's own name ("Super Nintendo CD" for a cartridge
-   game shown as a disc - a deliberate abstraction of the layout). Proposal: "On CD" for consoles that never had discs. Not changed.
-2. **GO for each hardware session** S1-S4 (Level 1, QA app only), and later GO for any merge / RC / release.
-3. **HW-40** (real-clock AutoTDP test): not approved; PR #25 stays separate.
+## 12. Decisions awaiting the owner (after 794)
+Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, the consolidated hardware QA approach, and
+"Disc View" for cartridge games on the Disc station (applied in 794). Still open:
+1. **GO for the hardware sessions** S1-S4 (Level 1, QA app only) - everything needed is in `docs/claude/HW_VALIDATION_RUNBOOK.md`
+   and the newest packet.
+2. After the sessions: **GO for merge / RC / release** (never without it).
+3. **HW-40** (real-clock AutoTDP): not approved; PR #25 stays separate.
 
-## 13. Next recommended tasks (in order)
-1. **Hardware sessions** with the consolidated 792 QA APK (packet in `docs/claude/hw_handoffs/`, one APK for PRs #24 + #26):
-   `sh tools/qa/tools/sb2run.sh <serial> <run> core` per device (RELEASE_COMPLETION_CHECKLIST.md "Running S1 / S2 / S4");
-   the owner judges the screenshots and does ~3 min of physical-controller checks. S3 (Thor) guided.
-2. After the sessions: grade `qa-out/<run>/RESULT.txt`, statuscheck / badgecheck (D352), coldsample (D24), D64 samples;
-   update defects (only device evidence closes them) and the checklist.
-3. Cloud, low priority: D67 / D399 polish (owner may defer), D352 fix if the S1 badge dumps confirm < 6 dp.
-4. After the owner's GO: merge order PR #26 -> PR #24 -> main; RC freeze (`freeze_rc.py`), signing on the owner's PC,
-   `PRE_RELEASE_CHECKLIST.md`.
-5. Not before the release: new features, D403, Smart Art default changes, AutoTDP (HW-40).
-
+## 13. Next recommended tasks (in order) - FROZEN QA BUILD: no unrelated changes from here
+**State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for
+defects found in the hardware sessions go in, each as its own reviewed change, followed by one new consolidated QA build.
+1. Hardware sessions S1-S4 with the frozen QA APK: `docs/claude/HW_VALIDATION_RUNBOOK.md` (one `sb2run.sh` command per device,
+   graded into `qa-out/<run>/RESULT.txt`; the owner's part is ~7-15 min per device).
+2. Grade and record: defects closed only with device evidence; RELEASE_COMPLETION_CHECKLIST A2-A5 and measurable progress.
+3. After the owner's GO: merge order PR #26 -> PR #24 -> main; RC freeze (`freeze_rc.py`), signing on the owner's PC,
+   `tools/release/PRE_RELEASE_CHECKLIST.md`.
+4. Not in v0.7.1: AutoTDP (PR #25, needs HW-40 approval), Smart Art default, D403, GB prototype, new features.

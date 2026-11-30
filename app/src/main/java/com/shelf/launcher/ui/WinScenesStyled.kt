@@ -583,11 +583,12 @@ internal val coverDetailsVeil: Brush = Brush.horizontalGradient(0f to Color.Blac
 /** Update 425: the Disc station window's labels for what the game really comes on. */
 internal fun discPanelLabels(platform: String): Pair<String, String> =
     // (Update 506, owner review of the 505 visual report: Disc station's window said "CARTRIDGE / SLOT A" on a disc player whose
-    // home says "On CD" — the deck plays everything as a disc. Its own terms now: the disc kind the home shows, read as a disc.)
+    // home says "Disc View" (794; it was "On CD") — the deck plays everything as a disc. Its own terms now: the disc kind the home shows, read as a disc.)
     discKindPlate(discKind(platform)) to "DISC 1 · TRACK 01"
 
-/** Update 506: the home's disc kind as the deck's plate ("On CD", a cartridge game pressed on CD here: COMPACT DISC). */
-internal fun discKindPlate(kind: String): String = if (kind == "On CD") "COMPACT DISC" else kind.uppercase()
+/** Update 506: the home's disc kind as the deck's plate. 794: a game that never came on a disc reads DISC VIEW (it said
+ *  COMPACT DISC - a format the cartridge game never shipped on); real formats print as they are (CD-ROM, DVD-ROM...). */
+internal fun discKindPlate(kind: String): String = kind.uppercase()
 
 /** Update 471: Cover details' header line already shows these. */
 internal val COVER_DETAIL_OMIT = setOf("Console", "Year")

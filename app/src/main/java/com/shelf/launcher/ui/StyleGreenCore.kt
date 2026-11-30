@@ -555,7 +555,7 @@ private fun GcGameList(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         if (g != null) GcPreview(c, g, w * GC_GAMES_X, h * GC_GAMES_Y, w * 0.3f, h * 0.6f, accent)
         Column(Modifier.align(Alignment.TopEnd).width(w * 0.64f).fillMaxHeight()) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
-            GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true)
+            GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true, short = c.categoryLabel.uppercase())
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             if (c.games.isEmpty()) {
                 GcNothing("NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.weight(1f).fillMaxWidth())
@@ -857,7 +857,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         // (Drawn last: over the drag area, so its chips take taps.)
         GcHeader(
             c, "GAMES · ${c.categoryLabel.uppercase()}", if (n == 0) null else "${c.focus + 1} / $n", accent, compact, tools = true,
-            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth()
+            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth(), short = c.categoryLabel.uppercase()
         )
     }
 }
@@ -1043,12 +1043,17 @@ private fun GcStopLogo(st: StyleStop, accent: Color, modifier: Modifier, big: Bo
 
 /** The page's header: ◀ (back), where you are, the count; L2 / R2, Sort and Search for touch. */
 @Composable
-private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, compact: Boolean, tools: Boolean, modifier: Modifier = Modifier) {
+private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, compact: Boolean, tools: Boolean, modifier: Modifier = Modifier,
+    /** 794 (D399): what the path shows where the whole of it doesn't fit (x1.3: "GAMES · <console>" slid) - the category alone. */
+    short: String? = null) {
     val live by rememberUpdatedState(c)
     Row(modifier.fillMaxWidth().height(if (compact) 26.dp else 30.dp), verticalAlignment = Alignment.CenterVertically) {
         GcChip("◀", accent) { gcBack(live) }
         Spacer(Modifier.width(8.dp))
-        FullText(
+        if (short != null) FullTextOrShort(
+            path, short, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(letterSpacing = 2.sp), modifier = Modifier.weight(1f, fill = false)
+        ) else FullText(
             path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
             maxLines = 1, modifier = Modifier.weight(1f, fill = false)
         )

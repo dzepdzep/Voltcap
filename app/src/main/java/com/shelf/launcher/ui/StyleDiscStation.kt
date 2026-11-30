@@ -117,7 +117,7 @@ internal fun discStationKey(ctx: StyleKeyCtx): Boolean = when (ctx.key) {
 
 @Composable
 internal fun DiscStationSettings() {
-    MutedNote("One disc player: the game you're on is the disc in the tray on the left, its name, console, time played, achievements and a few lines about it on the right. Moving to another game ejects the disc and loads the next one. Every game is a disc here — cartridge games and apps get a plain CD with their label or cover on it. ◀ ▶ move between games, ▼ goes to the buttons.")
+    MutedNote("One disc player: the game you're on is the disc in the tray on the left, its name, console, time played, achievements and a few lines about it on the right. Moving to another game ejects the disc and loads the next one. Every game is a disc here — cartridge games and apps get a plain disc with their label or cover on it, marked Disc View. ◀ ▶ move between games, ▼ goes to the buttons.")
     Spacer(Modifier.height(10.dp))
     SwitchRow(
         Icons.Filled.Album, "Spin the loaded disc", "The disc turns slowly once it's in the tray. Off: it stands still (a little lighter on the battery).",
@@ -467,14 +467,21 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
     }
 }
 
-/** What kind of disc the game came on (cartridge games: what they'd be pressed on here, a CD). */
+/**
+ * What kind of disc the game came on. 794 (owner, 30 Nov: "On CD" still implied a wrong original medium): a game that was
+ * never on a disc (cartridges, game cards, apps) reads "Disc View" - the deck's way of showing it, not a format it shipped on.
+ * Real disc games keep their real format (CD-ROM, DVD-ROM, Blu-ray, Mini disc, UMD).
+ */
 internal fun discKind(platform: String): String = when (platform) {
     "PS2", "Xbox", "Wii", "PS3" -> if (platform == "PS3") "Blu-ray" else "DVD-ROM"
     "PS4", "PS5", "WiiU", "XboxOne", "XboxSeries", "Switch" -> if (platform == "Switch") "Game card" else "Blu-ray"
     "GameCube" -> "Mini disc"
     "PSP" -> "UMD"
-    else -> if (mediaKind(platform) == "disc") "CD-ROM" else "On CD"
+    else -> if (mediaKind(platform) == "disc") "CD-ROM" else DISC_VIEW
 }
+
+/** 794: the chip for a game that never came on a disc (see [discKind]). */
+internal const val DISC_VIEW = "Disc View"
 
 @Composable
 private fun DiscChip(text: String, color: Color, compact: Boolean, tint: Boolean = false) {

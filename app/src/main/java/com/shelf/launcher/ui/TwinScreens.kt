@@ -241,7 +241,10 @@ internal fun TwinHost(
 @Composable
 private fun TwinScaled(w: Dp, h: Dp, s: Float, content: @Composable (Modifier) -> Unit) {
     Box(Modifier.size(w * s, h * s), contentAlignment = Alignment.Center) {
-        content(Modifier.requiredSize(w, h).graphicsLayer { scaleX = s; scaleY = s })
+        // (794, D352: the badges inside keep their 6 dp apart as drawn at this scale - BadgeLane's LocalBadgeDrawScale.)
+        androidx.compose.runtime.CompositionLocalProvider(LocalBadgeDrawScale provides s) {
+            content(Modifier.requiredSize(w, h).graphicsLayer { scaleX = s; scaleY = s })
+        }
     }
 }
 

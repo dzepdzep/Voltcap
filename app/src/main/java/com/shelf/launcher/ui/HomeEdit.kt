@@ -776,15 +776,12 @@ internal fun BoxScope.MovableWidget(
     ) {
         // (Update 359, D67: drawn smaller when it would reach into the games row — see clearOfDock.)
         val dockTop = DockClear.topDp
-        val fit = if (!clearOfDock || editing || dockTop <= 0f || size == IntSize.Zero) 1f else {
-            val top = (origin?.y ?: 0f) / density.density + pos.y.value
-            val bottom = top + h.value
-            val room = dockTop - 6f - top
-            if (bottom <= dockTop - 6f || room <= 0f) 1f else (room / h.value).coerceIn(0.5f, 1f)
-        }
+        val (fit, lift) = if (!clearOfDock || editing || dockTop <= 0f || size == IntSize.Zero) 1f to 0f
+            else dockFit((origin?.y ?: 0f) / density.density + pos.y.value, h.value, dockTop)
         // (Update 116: in its own style — backing, see-through, outline, shape, still.)
-        Box(Modifier.stretched(sx, sy).then(if (fit < 1f) Modifier.graphicsLayer {
+        Box(Modifier.stretched(sx, sy).then(if (fit < 1f || lift > 0f) Modifier.graphicsLayer {
             scaleX = fit; scaleY = fit; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 0f)
+            translationY = -lift * density.density
         } else Modifier)) {
             ScaledWidget(scale) { StyledPart(id) { if (fixedWidth != null) Box(Modifier.width(fixedWidth)) { content() } else content() } }
         }
@@ -1528,6 +1525,21 @@ internal object HomeNest {
  * Update 258 (#120): where each floating part is drawn in its layer (dp, as a Rect), for the parts that step out of
  * another's way while they haven't been moved (MovableWidget's keepClearOf).
  */
+/**
+ * Update 359 / 794 (D67): how a logo part placed at [top] dp with height [h] dp is drawn so it stays clear of the games row that
+ * starts at [dockTop] dp (6 dp apart): (scale, lift dp). Clear already, or placed inside the row on purpose (its top below the
+ * row's): unchanged. Else smaller, down to half its size (anchored at its top); if half still reaches the row (794: it covered the
+ * name line on the RP Classic), it is also lifted by the rest - never above the screen's top. Only out of edit mode.
+ */
+internal fun dockFit(top: Float, h: Float, dockTop: Float): Pair<Float, Float> {
+    val limit = dockTop - 6f
+    if (h <= 0f || top + h <= limit || top >= limit) return 1f to 0f
+    val room = limit - top
+    val fit = (room / h).coerceIn(0.5f, 1f)
+    val over = top + h * fit - limit
+    return fit to over.coerceIn(0f, top.coerceAtLeast(0f))
+}
+
 /** Update 359 (D67): where the games row (with its name line) starts on screen, root dp; 0 = no row (set by the home screen). */
 internal object DockClear {
     var topDp by mutableStateOf(0f)

@@ -27,7 +27,15 @@ class Batch506Test {
     }
 
     @Test fun discStationSpeaksDiscAndOpensBesideTheDeck() {
-        assertEquals("COMPACT DISC", discKindPlate(discKind("N64")))
+        // 794 (owner): a cartridge game never reads as CD / COMPACT DISC - "Disc View"; real discs keep their format
+        for (p in listOf("N64", "SNES", "GBA", "GB", "Genesis", "NES")) {
+            assertEquals(p, "Disc View", discKind(p))
+            assertEquals(p, "DISC VIEW", discKindPlate(discKind(p)))
+            assertFalse(p, discKind(p).contains("CD") || discKindPlate(discKind(p)).contains("CD"))
+        }
+        assertEquals("Game card", discKind("Switch"))
+        assertEquals("UMD", discKind("PSP"))
+        assertEquals("Mini disc", discKind("GameCube"))
         assertEquals("CD-ROM", discKindPlate(discKind("PS1")))
         assertEquals("DVD-ROM", discKindPlate(discKind("PS2")))
         for (p in listOf("N64", "SNES", "GBA", "PS1", "PS2")) {

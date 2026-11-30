@@ -1,3 +1,32 @@
+# Update 794 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - final cloud fixes before the QA build freeze
+- **Owner decisions applied:**
+  - Consolidated hardware QA approach approved.
+  - **Disc station: "Disc View"** for games that never came on a disc (cartridges, cards, apps). The window's plate reads DISC VIEW (it said COMPACT DISC). Real disc games keep their real format (CD-ROM, DVD-ROM, Blu-ray, Mini disc, UMD); Switch keeps "Game card". `discKind` / `discKindPlate`; Batch506Test now fails on any "CD" for a cartridge console.
+- **The three remaining low-priority defects:**
+  - **D352 fixed.** Cause found: Twin layouts on one screen draw each half scaled (`TwinScaled`, 0.73 on the KONKR), so the badge lane's 6 dp was drawn as 4.4 dp. The lane now keeps 6 dp as drawn (`LocalBadgeDrawScale`, `laneGapPx`). `BadgeGap352RoboTest` (new, real laid-out badge bounds, KONKR / RP Classic, x1.0 / x1.3) reproduced 4.4 dp on the old code; 0 pairs under 6 dp now.
+  - **D67 fixed.** The 359 rule shrank a placed logo to half its size at most, so a logo whose half still reached the games row covered the name line. It is now also lifted (never above the screen): `dockFit`, `DockFitD67Test`.
+  - **D399 partly fixed.**
+    - The Green core header shows "GAMES · <category>" whole, or the category alone where that doesn't fit (`FullTextOrShort`); no slide.
+    - The RP Classic Details key slide is a rule-11 slide; its exact key isn't in the record, so S2's popup gate (pop13) locates it.
+- **Release-validation fast path extended** (`tools/qa/tools/sb2run.sh SERIAL RUN "SUITES"`), covering every release-blocking hardware check that can be automated:
+  - `core`, `extra`, `all1`, `all2`: 2.0 stills, plus homecut (A4), statuscheck, badgecheck (D352) and the gallery layouts G1-G4 / Disc View / D399.
+  - `pages`: HW-30, via `p2review.sh`.
+  - `fill`: HW-31, via the new `fill31.sh`; focuscheck with the row's game count, plus a recording for the owner.
+  - `pop13` / `pop10`: the HW-18 / D332 popup gate, via `pop529.sh`.
+  - `d64` and `cold` (D24).
+  - QA-only additions in the app: the view state / QaClip dump carry the row's game count (`count` / `gameCount`).
+- **Files:**
+  - Kotlin: `ui/StyleDiscStation.kt`, `ui/WinScenesStyled.kt`, `ui/BadgeLane.kt`, `ui/TwinScreens.kt`, `ui/HomeEdit.kt`, `ui/StyleGreenCore.kt`, `ui/QaClip.kt`, `LauncherViewModel.kt`.
+  - Tests: `BadgeGap352RoboTest.kt` (new), `DockFitD67Test.kt` (new), `Batch506Test.kt`.
+  - Tools: tools/qa/tools/sb2run.sh, tools/qa/device/fill31.sh (new).
+  - Docs: defects.json, DEFECT_AUDIT_792.md, RELEASE_COMPLETION_CHECKLIST.md, DEV_HANDOVER.md, the packet.
+- **Checked:**
+  - CI green on 4e0b05ec, the head before 794.
+  - Targeted tests: BadgeGap352, DockFitD67, Batch506, BadgeLane676, BadgeOverlay680a, HomeCut342 (0 cuts).
+  - Static strict PASS; QA self-tests and guard tests OK.
+  - Full suite on this code: 5 282 tests, 0 failures (188 skipped: on-request gallery / diagnostic tests).
+- **NOT TESTED:** hardware (S1-S4).
+
 # Update 792 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft; stabilisation after the owner's gallery review)
 - **Owner's evening decisions applied:**
   - Cardboard box marking: a thinner, fainter printed rule.

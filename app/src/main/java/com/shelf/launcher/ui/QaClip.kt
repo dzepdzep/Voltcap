@@ -289,6 +289,8 @@ internal object QaClip {
         // (676d: the home layout on screen - popclip.sh checks a layout switch took before its first key.)
         val vmLayout = runCatching { TestHooks.viewState?.invoke()?.optString("layout") }.getOrNull()?.takeIf { it.isNotEmpty() }
         sb.append("\"homeLayout\":${vmLayout?.let { "\"" + esc(it) + "\"" } ?: "null"},")
+        // (794: the number of games in the row on screen - the Fill walk's focuscheck --size.)
+        sb.append("\"gameCount\":${runCatching { TestHooks.viewState?.invoke()?.optInt("count", -1) }.getOrNull() ?: -1},")
         sb.append("\"originKey\":${GameOrigin.key?.takeIf { it != GameOrigin.FOCUSED }?.let { "\"" + esc(it.takeLast(120)) + "\"" } ?: "null"},")
         sb.append("\"origin\":${GameOrigin.rect?.let { "[${it.left.toInt()},${it.top.toInt()},${it.width.toInt()},${it.height.toInt()}]" } ?: "null"},")
         sb.append("\"popupGame\":${GamePopup.game?.let { "\"" + esc(it.stableKey.takeLast(120)) + "\"" } ?: "null"},")

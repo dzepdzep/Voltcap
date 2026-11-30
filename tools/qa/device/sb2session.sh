@@ -64,6 +64,16 @@ $A --es voltcap_test_layout TWIN_ICONS > /dev/null 2>&1; sleep 4
 shot TWIN_ICONS_badges_x10
 $A --es voltcap_test_scale "font=1.3,density=1.15" > /dev/null 2>&1; sleep 2; shot TWIN_ICONS_badges_x13
 $A --es voltcap_test_scale off > /dev/null 2>&1
+# 2.0 glide frame pacing (GLIDE=1, S2 RP Classic - the weakest GPU): Bar with 2.0 ON, the status cluster changed 8 times (a
+# notification count, a pad, battery) while gfxinfo records; the summary is read on the PC (janky % / 90th percentile).
+if [ "$GLIDE" = 1 ]; then
+  fgq; $A --es voltcap_test_pref "status_v2_preview=true" > /dev/null 2>&1; $A --es voltcap_test_layout BAR > /dev/null 2>&1; sleep 3
+  sh vqa.sh perf_reset > /dev/null
+  for v in "notes=1" "notes=2,pads=1" "notes=3,pads=2,batt=40" "notes=3,pads=2,batt=14,wifi=1" "notes=2" "pads=1" "batt=60" off; do
+    $A --es voltcap_test_status "$v" > /dev/null 2>&1; sleep 1
+  done
+  sh vqa.sh perf_dump ${run}_glide > /dev/null
+fi
 # D64: the idle clip on vs off (S2, RP Classic). Read-only samples: gfxinfo + battery current (no system setting changed).
 if [ "$D64" = 1 ]; then
   for v in on off; do

@@ -4214,6 +4214,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             .put("profile", com.shelf.launcher.data.Profiles.activeId.value)
             // (676d, D334b: the layout on screen, so a QA script checks its layout switch took before pressing anything.)
             .put("layout", s.appearance.homeLayout.name)
+            // (794: how many games the row has - the Fill walk's grader (fill31.sh / focuscheck --size) reads it from QaClip.)
+            .put("count", s.visibleGames.size)
     }
 
     /**
