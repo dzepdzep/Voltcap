@@ -450,7 +450,8 @@ object Tuner {
         // have to go back.
         val key = currentKey ?: run { GameExtras.restore(context); return }
         // (Update 431: a QA test profile learns nothing — your saved levels stay as they were.)
-        val testing = testProfile != null
+        // (781: a session-only R1 change learns nothing either - nothing of it is kept unless the player saved it.)
+        val testing = testProfile != null || sessionTdp != null
         if (current.autoTdp && !testing) TuneStore(context).setLearnedLevel(key, level)
         // (Update 237, #85: and the underclock step AutoTDP ended on, under "uc:<key>" in the same map.)
         if (ucStep >= 0 && !testing) TuneStore(context).setLearnedLevel("uc:$key", ucStep.toFloat())

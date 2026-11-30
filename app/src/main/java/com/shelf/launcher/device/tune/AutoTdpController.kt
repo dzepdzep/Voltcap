@@ -82,6 +82,7 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
     private val recentLevels = ArrayDeque<Float>()
     /** (781) The target was found while the budget or a restriction held the clocks down: found again once that has lifted. */
     private var detectedConstrained = false
+    private var detectedUnderBudget = false
     private var freeTicks = 0
     /** (781) The power budget is holding the clocks down right now. */
     val budgetOver: Boolean get() = powerOver
@@ -167,9 +168,13 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         // is found again at the profile's own caps, so plugging in or cooling down gives the game its full rate back.)
         val constrained = over || input.restricted
         if (detectedConstrained && fixedTarget <= 0) {
-            if (!constrained) freeTicks++ else freeTicks = 0
+            // (Own review: a target found under the BUDGET is looked for again only once there is no budget at all - the charger
+            // in, no battery reading - never merely because the draw dipped under it: that re-detected every ~15 s on battery,
+            // each time a jump to full clocks. One found under a heat / thermal restriction: once that has gone and no budget binds.)
+            val free = if (detectedUnderBudget) input.batteryW == null else !input.restricted && !over
+            if (free) freeTicks++ else freeTicks = 0
             if (freeTicks >= RELEASE_TICKS) {
-                detected = null; detectedConstrained = false; freeTicks = 0
+                detected = null; detectedConstrained = false; detectedUnderBudget = false; freeTicks = 0
                 recentFps.clear(); recentLevels.clear(); capRun.clear()
             }
         }
@@ -308,7 +313,7 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         // Up when the game really runs faster; down only when it stays well below with the clocks near full (and not
         // held back by the budget) — so neither a dip nor AutoTDP's own lowering is mistaken for a cap.
         val lower = cur != null && recentFps.size >= 20 && recentFps.all { it < cur * 0.8f } && (level >= 0.95f || raiseRefused >= 5) && !over
-        if (cur == null && lastConstrained) detectedConstrained = true
+        if (cur == null && lastConstrained) { detectedConstrained = true; detectedUnderBudget = over }
         detected = if (cur == null || snapped > cur || lower) snapped else cur
     }
 
