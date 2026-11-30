@@ -109,3 +109,15 @@ One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's): **`vol
 | **S4** | Flip 2 / Odin 2 Portal / Odin 3 (whichever is connected) | PR #26 head QA APK | D332 Flip 2 x1.3 popup gate; HW-41 smoke on each; HW-6 Flip 2 | D332, HW-41 coverage |
 
 Not in any session without a separate owner GO: HW-40 (real clocks), anything on the production app.
+
+
+## Owner gallery findings 30 Nov (evening) - investigation log
+| Finding | State | Evidence so far |
+|---|---|---|
+| G1 Rental shop x1.0: 3 games on 3 shelves | **GENUINE, pre-existing, investigating** | Not a Status Bar 2.0 regression in itself: 2.0 gives KONKR x1.0 12 dp more height, the shop switches from 2 to 3 shelves (`maxHeight >= 380 dp`). In 3-shelf mode only the LAST few cases are visible (Odin 960 x 540: 3 of 12; RP Classic: 6 of 12; x0.85: 3). Even 2-shelf mode drops the first columns (KONKR x1.0 today: 8 of 12, the focused Chrono Trigger missing - its "NEW!" tag shows where its case should be). Ruled out: the harness's throwaway render (VOLTCAP_SBNOWARM), Coil's memory cache size (VOLTCAP_SBBIGCACHE, 384 MB), cache eviction recycling (none in Case3D.kt). Common factor: the 3D case path (Case3D) - shadows drawn, case bodies not. |
+| G2 Cardboard box / Game shelf without game objects | **investigating (same Case3D path as G1)** | Box: the cases' shadows show inside the box, their bodies don't; Shelf: an empty dark panel. |
+| G3 TV room / Magazine console name clipped | open | to fix: whole text (wrap / fit / slide per rule 11) |
+| G4 Disc station: Chrono Trigger as a "Super Nintendo CD" | open - audit first | Disc station "always shows discs" by design (StyleHomes: needsLookup) - check its "On CD" wording for cartridge consoles before changing anything |
+| Box marking border | done (rule alpha 0.26, 1 dp) | |
+| Live tiles category contrast | open | |
+| D64 idle video pause on weak devices | approved, open | |

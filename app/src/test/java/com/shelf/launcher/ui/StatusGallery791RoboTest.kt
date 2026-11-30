@@ -71,6 +71,12 @@ internal class StatusGallery791RoboTest {
         org.junit.Assume.assumeTrue("gallery: VOLTCAP_SBGALLERY=main|variants", mode != null)
         org.junit.Assume.assumeTrue("real artwork missing: run tools/qa/tools/fetch_realart.py", File(artDir, "box_Chrono_Trigger.png").exists())
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        // (VOLTCAP_SBBIGCACHE: Coil's memory cache at a handheld's size - Robolectric's memory class makes it tiny; diagnosis of the
+        // cases that stayed blank on Rental shop / Cardboard box / Game shelf)
+        if (System.getenv("VOLTCAP_SBBIGCACHE") != null) {
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(384 * 1024 * 1024).build() }.build())
+        }
     }
     @org.junit.After fun reset() {
         TestHooks.statusFake.value = null; Features.statusV2.value = false; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
@@ -166,7 +172,10 @@ internal class StatusGallery791RoboTest {
             setOwnBar(s.layout, s.ownBar)
             if (shot?.layout != s.layout || shot?.w != s.w) cluster = null
             // (the first picture of a layout: a throwaway render first, so every cover is decoded and cached when the real one draws)
-            if (shot?.layout != s.layout) { shot = s.copy(name = "_warm"); settleLoads(); settleLoads(); if (s.layout == HomeLayout.CLASSIC) repeat(4) { settleLoads() } }
+            // (VOLTCAP_SBNOWARM: no throwaway render first - diagnosing loads a re-keyed composition may leave unfinished)
+            val noWarm = System.getenv("VOLTCAP_SBNOWARM") != null
+            if (shot?.layout != s.layout && !noWarm) { shot = s.copy(name = "_warm"); settleLoads(); settleLoads(); if (s.layout == HomeLayout.CLASSIC) repeat(4) { settleLoads() } }
+            if (noWarm && shot?.layout != s.layout) { shot = s; repeat(6) { settleLoads() } }
             shot = s
             settleLoads()
             if (s.settleMs > 0) { compose.mainClock.advanceTimeBy(s.settleMs); frames(20) }

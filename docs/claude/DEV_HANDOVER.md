@@ -134,6 +134,42 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - AYN Thor (incl. dual screen).
   - **Never the Google TV Streamer.**
 
+### Owner decisions 30 Nov 2026 (evening) - [V]
+- **Status Bar 2.0 general direction APPROVED.** v0.7.1 scope APPROVED subject to fixes + hardware validation. NOT authorisation to merge or release.
+  - Memory card header shade: approved.
+  - Twin desk paper slip: approved.
+  - Cardboard box printed marking: approved, border more subtle (ink on cardboard, not a UI container).
+  - Dashboard / Disc station / Layout Studio placement + spacing: approved.
+  - Live tiles: placement approved; improve the category text contrast.
+  - Magazine / Rental shop: spacing acceptable.
+  - Don't force more space reclamation where it hurts composition.
+- **Gallery findings to investigate and fix (owner):**
+  - Rental shop x1.0: 3 games on 3 shelves vs several on 2 (after vs before).
+  - Cardboard box / Game shelf: no game objects in renders.
+  - TV room / Magazine: console name clipped (fix even if pre-existing: wrap / fit / proper handling, never cut letters).
+  - Disc station: Chrono Trigger shown as a "Super Nintendo CD" - audit physical media accuracy before changing anything.
+- **D64 APPROVED:** pause the idle gameplay video by default on identified weak devices (RP Classic first).
+  - Resume smoothly on input.
+  - Keep the setting; never overwrite an explicit user choice.
+  - Don't recreate the decoder repeatedly.
+  - Verify GPU / power / rendering savings.
+  - Stronger devices unchanged unless evidence supports it.
+- **Release scope v0.7.1:**
+  - PR #24 in after validation.
+  - PR #26 in as an optional preview, off by default until hardware validation + final approval.
+  - **PR #25 AutoTDP stays separate until HW-40 and all safety requirements are resolved - NOT abandoned, part of the completion plan.**
+  - Smart Artwork: keep the default, experiments outside the release.
+  - No unrelated integrations.
+- **Stabilisation work list:**
+  - D207, D109, D24, D271, D352, the art / title suspects;
+  - audit the 85 not-closed defects (fixed / verified / open / hardware-dependent / duplicate / unreproducible / deferred with reason) - never close on automated checks where hardware evidence is required.
+- **Hardware prep:**
+  - S1-S4 automated through ADB where safe; the owner only for visual judgement, physical controller and what can't be automated.
+  - Consolidate cloud fixes into ONE new QA APK + one handoff.
+  - Preserve both pinned APKs.
+  - No production data, no Google TV Streamer, no HW-40 real clocks without explicit authorisation.
+- **Goal:** finished, not endlessly developed. v0.7.1 stable by 14 Dec if all gates pass. Deferred work (AutoTDP etc.) stays tracked.
+
 ## 5. Design decisions
 **Approved:**
 - Status Bar 2.0 general directions: **Integrated, Floating, Contextual** (owner, 30 Nov). Each layout still needs individual design attention.
