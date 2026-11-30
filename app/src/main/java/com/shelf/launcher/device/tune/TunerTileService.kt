@@ -26,7 +26,7 @@ class TunerTileService : TileService() {
         super.onClick()
         val app = applicationContext
         Thread {
-            runCatching { Tuner.cycleTile(app) }
+            perfPress(app, Tuner.PerfControl.POWER_CYCLE) // (782: the active game's profile / this session / device-wide)
             runCatching { GameNotification.refresh(app) }
             runCatching { render() }
         }.start()
@@ -34,10 +34,11 @@ class TunerTileService : TileService() {
 
     private fun render() {
         val tile = qsTile ?: return
-        val p = TuneStore(this).global()
+        // (782: the profile a press changes - the active game's / this session's / the device-wide one - and its scope.)
+        val p = perfShown(this)
         tile.label = if (p.autoTdp) "AutoTDP ${p.autoMode.label}" else "Power: ${p.tier.label}"
         tile.state = if (!Tuner.supported) Tile.STATE_UNAVAILABLE else if (p.active) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
-        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = if (p.autoTdp) "AutoTDP ${p.autoMode.label}" else p.tier.blurb
+        if (Build.VERSION.SDK_INT >= 29) tile.subtitle = perfScopeShort().replaceFirstChar { it.uppercase() }
         tile.updateTile()
     }
 }

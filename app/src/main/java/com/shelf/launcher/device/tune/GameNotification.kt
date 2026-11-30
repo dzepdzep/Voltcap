@@ -202,7 +202,8 @@ object GameNotification {
             "opacity" -> PerfSettings.update(context) { c ->
                 c.copy(overlayOpacity = when { c.overlayOpacity > 75 -> 75; c.overlayOpacity > 50 -> 50; c.overlayOpacity > 30 -> 30; else -> 100 })
             }
-            "power" -> if (Tuner.supported) runCatching { Tuner.cycleTile(context) }
+            // (782: the active game's profile / this session / device-wide - Tuner.perfAction, with its feedback.)
+            "power" -> if (Tuner.supported) perfPress(context, Tuner.PerfControl.POWER_CYCLE)
         }
         // The Quick Settings tiles show the new state next time the shade opens.
         if (Build.VERSION.SDK_INT >= 24) runCatching {
@@ -270,4 +271,26 @@ internal fun tdpHint(st: TunerStatus): String? {
             "AutoTDP is at the ceiling of the ${p.powerTarget} % power target - raise the power target if this game needs more."
         else -> null
     }
+}
+
+/**
+ * 782: a performance control's press from outside Voltcap's own screens (Quick Settings tiles, the notification, the overlay) -
+ * Tuner.perfAction, then a toast naming the profile it changed and whether saved or for this session only. Any thread.
+ */
+internal fun perfPress(context: Context, c: Tuner.PerfControl): Tuner.PerfChange? {
+    val change = runCatching { Tuner.perfAction(context, c) }.getOrNull() ?: return null
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+        runCatching { android.widget.Toast.makeText(context.applicationContext, change.message, android.widget.Toast.LENGTH_LONG).show() }
+    }
+    return change
+}
+
+/** 782: the profile every performance control shows - the one Tuner applied (the device-wide one before it has applied any). */
+internal fun perfShown(context: Context): TuneProfile = Tuner.status.value.let { if (it.supported) it.profile else TuneStore(context).global() }
+
+/** 782: whose profile a press would change, short, for tiles and chips ("Doom", "this session", "device-wide"). */
+internal fun perfScopeShort(): String = when {
+    !Tuner.gameRunning -> "device-wide"
+    Tuner.status.value.sessionOnly || Tuner.perfTarget().startsWith("this session") -> "this session"
+    else -> "this game"
 }

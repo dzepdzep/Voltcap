@@ -455,46 +455,53 @@ internal fun HeatGuardPopup(onDismiss: () -> Unit) {
     }
 }
 
+/** (782) The R1 device tiles that are performance controls - they go through Tuner.perfAction. */
+internal fun perfControlOf(c: com.shelf.launcher.device.DeviceControl): com.shelf.launcher.device.tune.Tuner.PerfControl? = when (c) {
+    com.shelf.launcher.device.DeviceControl.CPU_CAP -> com.shelf.launcher.device.tune.Tuner.PerfControl.TIER
+    com.shelf.launcher.device.DeviceControl.AUTO_TDP -> com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP
+    com.shelf.launcher.device.DeviceControl.UNDERCLOCK -> com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK
+    else -> null
+}
+
 /**
- * 781 (owner, after 780: "Provide clear feedback showing the changed profile, mode and whether the change is temporary or saved.
- * Provide an easy way to undo"): holding the R1 AutoTDP tile - which profile the tile changes right now, what it is set to, the
- * power hint, and Undo / Save for this game. The tile's text, this sheet and the tuner page all read Tuner.status - the profile in
- * charge - so what is shown and what a press changes always agree.
+ * 781 / 782 (owner: "Provide 'Save for this game', Undo, and clear feedback identifying the affected profile and whether changes
+ * are temporary or saved"): holding an R1 performance tile (Power, Underclock, AutoTDP) - which profile a press changes right now
+ * (Tuner.perfTarget), what [control] is set to, the power hint, the last change, then Next / Undo / Save for this game. Everything
+ * here reads Tuner.status - the profile in charge - so what is shown and what a press changes always agree.
  */
 @Composable
-internal fun AutoTdpPopup(onDismiss: () -> Unit) {
+internal fun PerfScopePopup(control: com.shelf.launcher.device.tune.Tuner.PerfControl, onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val st by com.shelf.launcher.device.tune.Tuner.status.collectAsState()
     var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val p = st.profile
-    val inGame = com.shelf.launcher.device.tune.Tuner.gameRunning
+    val T = com.shelf.launcher.device.tune.Tuner
+    val title = when (control) {
+        com.shelf.launcher.device.tune.Tuner.PerfControl.TIER -> "Power"
+        com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK -> "Underclock"
+        else -> "AutoTDP"
+    }
     ShelfDialog(
-        icon = androidx.compose.material.icons.Icons.Filled.Speed, title = "AutoTDP",
-        subtitle = when {
-            !inGame -> "No game running: the tile changes the device-wide profile."
-            st.sourceKind == com.shelf.launcher.device.tune.TuneSource.QA_TEST -> "QA test profile: changes last this session only and are never saved."
-            st.sessionOnly -> "Set for this session only - ${st.sourceKind.text(st.source)} is unchanged. Save it to keep it for this game."
-            st.sourceKind == com.shelf.launcher.device.tune.TuneSource.GAME || st.sourceKind == com.shelf.launcher.device.tune.TuneSource.APP ->
-                "The tile changes this game's own saved profile."
-            else -> "This game uses ${st.sourceKind.text(st.source)}: the tile changes AutoTDP for this session only, the shared profile stays as it is."
-        },
+        icon = androidx.compose.material.icons.Icons.Filled.Speed, title = title,
+        subtitle = androidx.compose.runtime.key(tick) { "A press changes " + T.perfTarget() + "." },
         onDismiss = onDismiss, maxContentHeightFraction = 0.75f
     ) {
         androidx.compose.runtime.key(tick) {
-            MutedNote("Now: " + (if (p.autoTdp) "AutoTDP ${p.autoMode.label}" + (if (st.level < 0.995f) ", −${((1f - st.level) * 100f).toInt()} % right now" else "") else "AutoTDP off") +
-                (com.shelf.launcher.device.tune.Tuner.lastTdpChange?.let { " · last change: ${it.message.substringBefore(" · hold")}" } ?: ""))
+            val p = st.profile
+            MutedNote("Now: " + T.perfState(control, p) +
+                (if (control == com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP && p.autoTdp && st.level < 0.995f) ", −${((1f - st.level) * 100f).toInt()} % right now" else "") +
+                (T.lastPerfChange?.let { " · last change: ${it.message.substringBefore(" · save or undo")}" } ?: ""))
             com.shelf.launcher.device.tune.tdpHint(st)?.let { Spacer(Modifier.height(6.dp)); MutedNote(it) }
             Spacer(Modifier.height(8.dp))
-            MenuRow(androidx.compose.material.icons.Icons.Filled.Speed, "Next AutoTDP style", "Off, Efficient, Balanced, Smooth", focusFirst = true) {
-                com.shelf.launcher.device.tune.Tuner.cycleAutoTdpActive(context); tick++
+            MenuRow(androidx.compose.material.icons.Icons.Filled.Speed, "Next", when (control) {
+                com.shelf.launcher.device.tune.Tuner.PerfControl.TIER -> "Stock, Max, Balanced, Power saving, Eco"
+                com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK -> "With power, Off, Light, Medium, Heavy"
+                else -> "Off, Efficient, Balanced, Smooth"
+            }, focusFirst = true) { T.perfAction(context, control); tick++ }
+            if (T.canUndoPerf) MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo, "Undo the last change", null) {
+                T.undoPerf(context); tick++
             }
-            if (com.shelf.launcher.device.tune.Tuner.canUndoTdp) MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo, "Undo the last change", null) {
-                com.shelf.launcher.device.tune.Tuner.undoTdp(context); tick++
-            }
-            if (com.shelf.launcher.device.tune.Tuner.canSaveSessionTdp) MenuRow(androidx.compose.material.icons.Icons.Filled.Save, "Save for this game",
-                "Keeps this AutoTDP as the game's own profile") {
-                com.shelf.launcher.device.tune.Tuner.saveSessionTdpForGame(context); tick++
-            }
+            if (T.canSaveSessionPerf) MenuRow(androidx.compose.material.icons.Icons.Filled.Save, "Save for this game",
+                "Keeps what runs now as the game's own profile - later changes to the profile it inherits won't reach it") { T.saveSessionPerfForGame(context); tick++ }
         }
     }
 }

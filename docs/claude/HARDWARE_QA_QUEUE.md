@@ -308,6 +308,22 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OPEN
+- Device(s): KONKR (BW0306N230000845) and / or Thor (3140972f), USB. LEVEL 1 - QA APP ONLY, on its SIMULATED tuner
+  (`--es voltcap_test_tunesim on`, then `launch:<key>|<name>|<package>`): nothing real is written - no clock, fan or thermal file.
+- Build: the CI QA APK of the PR #25 head named in the packet.
+- Tests (~8 min): with tunesim on, launch a simulated game that has its OWN profile -> R1 AutoTDP tap: toast "… saved in <game>'s
+  profile", tile shows the new style; hold -> Undo puts it back. Launch one that inherits the device-wide profile -> tap: toast "…
+  this session only (the device-wide profile unchanged) · hold to save or undo", tile "… · session"; hold -> Save for this game, then
+  Undo. End the game (`end`) -> the session change is gone. No game -> the tile changes the device-wide profile. QA test profile
+  (`--es voltcap_test_tune auto:EFFICIENT`) -> session only, no Save row. Tuner page "Now" card: the hint with Efficient on battery
+  can't be produced in the simulator without a battery reading - NOT TESTED there (cloud tests cover it). Controller: D-pad reaches
+  every row of the hold sheet, first row focused (popclip.sh on the sheet). Restore: tunesim off, test profile off.
+- 782 adds: repeat the own-profile / inherited / no-game steps with the R1 Power and Underclock tiles, the Quick Settings Power and
+  Underclock tiles (subtitle: this game / this session / device-wide), the notification's Power button and the overlay panel's chips
+  (its "Changes:" line, Undo / Save chips). Each press: the toast names the profile and saved / this session / device-wide.
+- Pass: toasts, tiles, chips and sheets agree with what changed; nothing written outside the QA app; popclip all-PASS on the sheets.
+
 ### HW-38 Real clock / GPU tables, read-only (780, branch claude/autotdp-audit) - OPEN
 - Device(s): Thor (3140972f), KONKR (BW0306N230000845), RP Classic if connected. LEVEL 2 - PRODUCTION READ-ONLY / no app at all:
   `adb -s <serial> shell cat` of /sys/devices/system/cpu/cpufreq/policy*/scaling_available_frequencies, cpuinfo_max_freq,

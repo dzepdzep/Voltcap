@@ -38,6 +38,18 @@ enum class DeviceControl(val label: String) {
 data class ControlState(val on: Boolean, val value: String? = null, val supported: Boolean = true)
 
 object DeviceControls {
+    /**
+     * (782) The profile every performance control shows: the one Tuner applied (the active game's own, its inherited one with this
+     * session's changes, or the device-wide one) - so what a tile shows is what its press starts from. Before Tuner has applied
+     * anything: the stored device-wide profile.
+     */
+    internal fun perfProfile(context: Context): com.shelf.launcher.device.tune.TuneProfile {
+        val live = com.shelf.launcher.device.tune.Tuner.status.value
+        return if (live.supported) live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
+    }
+    /** (782) " · session" while this session's changes are in force. */
+    internal fun perfScopeSuffix(): String = if (com.shelf.launcher.device.tune.Tuner.status.value.sessionOnly) " · session" else ""
+
     private const val PERF = "performance_mode"            // 0 standard, 1 performance, 2 high performance
     private const val FAN = "fan_mode"                     // 0 off, 1 quiet, 4 smart, 5 sport (6 custom)
     private const val SEPARATION = "is_charging_separation"
@@ -142,9 +154,10 @@ object DeviceControls {
             }
             DeviceControl.FLOATING_BUTTON -> ControlState(floatingSettingKey()?.let { getSystem(it) } == "1")
             DeviceControl.TUNER_APP -> ControlState(false, CpuTuning.tunerApp(context)?.label ?: "Tuner")
+            // (782, owner: every performance control shows the profile its press changes - the one Tuner applied.)
             DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) {
-                val g = com.shelf.launcher.device.tune.TuneStore(context).global()
-                ControlState(g.tier != com.shelf.launcher.device.tune.PowerTier.OFF, g.tier.label)
+                val g = perfProfile(context)
+                ControlState(g.tier != com.shelf.launcher.device.tune.PowerTier.OFF, g.tier.label + perfScopeSuffix())
             } else CpuTuning.currentCap().let { ControlState(it < 98, if (it >= 98) "Off" else "$it%") }
             // (780, AutoTDP practical audit: the tile showed the device-wide profile even while a game's own was in charge, and never
             // what AutoTDP was taking off right now - the Heat guard tile already did. Now the profile in charge, and its live cut.)
@@ -152,8 +165,8 @@ object DeviceControls {
                 val live = com.shelf.launcher.device.tune.Tuner.status.value
                 // (781: the profile Tuner applied - a game on the device-wide profile reads "Device" as its source too, so the source
                 // can't tell; the store's device-wide profile only before Tuner has applied anything.)
-                val p = if (live.supported) live.profile else com.shelf.launcher.device.tune.TuneStore(context).global()
-                val scope = if (live.sessionOnly) " · session" else ""
+                val p = perfProfile(context)
+                val scope = perfScopeSuffix()
                 ControlState(p.autoTdp, when {
                     !p.autoTdp -> "Off$scope"
                     live.level < 0.995f -> "${p.autoMode.label} −${((1f - live.level) * 100f).toInt()} % now$scope"
@@ -165,10 +178,10 @@ object DeviceControls {
                 ControlState(st.heatGuard, if (!st.heatGuard) "Off" else if (live.heatCut > 0) "−${live.heatCut} % now"
                     else "${st.heatGuardPreset.label} ${st.heatGuardC} °C")
             }
-            DeviceControl.UNDERCLOCK -> com.shelf.launcher.device.tune.TuneStore(context).global().let {
+            DeviceControl.UNDERCLOCK -> perfProfile(context).let {
                 // While it is on, the top speed it holds right now follows the level ("Light 2.4 GHz").
                 val ghz = runCatching { com.shelf.launcher.device.tune.Tuner.underclockTopGhz(it) }.getOrNull()
-                ControlState(it.underclocked, it.effectiveUnderclock.label + (ghz?.let { g -> " $g" } ?: ""))
+                ControlState(it.underclocked, it.effectiveUnderclock.label + (ghz?.let { g -> " $g" } ?: "") + perfScopeSuffix())
             }
         }
     }.getOrDefault(ControlState(false))
@@ -236,11 +249,12 @@ object DeviceControls {
             }
             DeviceControl.FLOATING_BUTTON -> floatingSettingKey()?.let { putSystem(it, if (cur.on) "0" else "1") } ?: false
             DeviceControl.TUNER_APP -> CpuTuning.tunerApp(context)?.let { CpuTuning.openTuner(context, it) } ?: false
-            DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) { com.shelf.launcher.device.tune.Tuner.cycleTier(context); true }
+            // (782: through the one action system - the active game's profile, a session-only change, or device-wide.)
+            DeviceControl.CPU_CAP -> if (com.shelf.launcher.device.tune.Tuner.supported) { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.TIER); true }
                 else CpuTuning.cycleCap() != null
             // (781, owner: the active game's profile - its own saved one, else a session-only change - never a shared one silently.)
-            DeviceControl.AUTO_TDP -> { com.shelf.launcher.device.tune.Tuner.cycleAutoTdpActive(context); true }
-            DeviceControl.UNDERCLOCK -> { com.shelf.launcher.device.tune.Tuner.cycleUnderclock(context); true }
+            DeviceControl.AUTO_TDP -> { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP); true }
+            DeviceControl.UNDERCLOCK -> { com.shelf.launcher.device.tune.Tuner.perfAction(context, com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK); true }
             DeviceControl.HEAT_GUARD -> com.shelf.launcher.device.tune.TuneStore(context).let { st ->
                 st.heatGuard = !st.heatGuard
                 com.shelf.launcher.device.tune.Tuner.profileChanged(context, null)
