@@ -1,3 +1,17 @@
+# Update 779 (30 Nov 2026, cloud session, branch claude/gb-geometry-proto) - Game Boy geometry prototype, owner review of Batch 778
+- Per model (owner: "Do not alter all Game Boy-family cartridges based on one unverified geometry assumption"): CartProto.models
+  replaces the one `on` switch; empty in the app (production unchanged), tests turn models on one at a time.
+- GBC 7.8 vs 9 mm: the 9 mm is given for the DMG pak too (iFixit) and the CC BY-SA side photos measure both bodies at 7.8 - most
+  consistent with a measurement-location difference (body vs the top grip ridge). HYPOTHESIS, labelled ESTIMATED; HW-37 (owner,
+  optional: one caliper reading). docs/claude/GB_GEOMETRY_PROTO_778.md (779).
+- Inspect (the game window) draws the step too, gated by the same switch: slices behind the thin part cut to the grip, the back on two
+  planes, the clear pak's board on the thin back. Off: unchanged - the old seam loop is now `slabSliceOrder` (pure; Batch492Test checks
+  the real function instead of the loop's source text). `SlabSide.shellOf` shared by Inspect's side spec and the prototype.
+- Renders (CLOUD RENDER, docs/qa-evidence/cloud-779-gb-proto): INSPECT_<model> (55 / 90 / 125 degrees and from below, current vs
+  proposed), LIFT_<model> (the lift at 15 / 45 / 80 / 100 %). Known gap: the connector end's underside is still drawn at full depth.
+- Files: ui/CartProto.kt, SolidPiece.kt, MediaInspectView.kt; tests GbGeometry779Test.kt (new), GbGeometry778RoboTest.kt,
+  Batch492Test.kt; docs GB_GEOMETRY_PROTO_778.md, HARDWARE_QA_QUEUE.md (HW-37). Not on hardware; nothing approved.
+
 # Update 778 (29 Nov 2026, cloud session, branch claude/gb-geometry-proto) - Game Boy family geometry PROTOTYPE (not in the app)
 - Owner: build an isolated prototype from published references instead of waiting for a photo; GBA stepped grip, GB / GBC separately;
   current vs proposed from identical cameras, on shelves and in motion; production geometry untouched until reviewed.

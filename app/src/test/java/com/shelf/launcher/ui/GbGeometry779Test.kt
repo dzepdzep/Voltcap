@@ -96,45 +96,45 @@ internal class GbGeometry779RoboTest {
     @Test fun inspectViews() {
         val models = listOf("gb" to "GB", "gbc" to "GBC", "gbc_dual" to "GBC", "gba" to "GBA")
         val poses = listOf(55f to -12f, 90f to 0f, 125f to -12f, 70f to 28f)
-        for ((id, console) in models) {
-            CartProto.off()
-            var piece by mutableStateOf(pieceFor(id, console))
-            compose.mainClock.autoAdvance = false
-            compose.setContent {
-                host = androidx.compose.ui.platform.LocalView.current.rootView
-                Row(Modifier.background(Color(0xFF2A2D33)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    for ((yaw, pitch) in poses) Box(Modifier.size(260.dp, 380.dp).padding(10.dp), contentAlignment = Alignment.Center) {
-                        Box(Modifier.size(220.dp, 340.dp)) { InspectSlab(piece, { yaw }, { pitch }) }
-                    }
+        CartProto.off()
+        var piece by mutableStateOf(pieceFor(models[0].first, models[0].second))
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            host = androidx.compose.ui.platform.LocalView.current.rootView
+            Row(Modifier.background(Color(0xFF2A2D33)).padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                for ((yaw, pitch) in poses) Box(Modifier.size(260.dp, 380.dp).padding(10.dp), contentAlignment = Alignment.Center) {
+                    androidx.compose.runtime.key(piece) { Box(Modifier.size(220.dp, 340.dp)) { InspectSlab(piece, { yaw }, { pitch }) } }
                 }
             }
-            settle(60); save("inspect_${id}_current")
+        }
+        for ((id, console) in models) {
+            CartProto.off(); piece = pieceFor(id, console)
+            settle(30); repeat(12) { Thread.sleep(80); settle(6) }; settle(30); save("inspect_${id}_current")
             CartProto.models.value = setOf(id)
             piece = pieceFor(id, console) // (its depth: the model's full thickness)
-            settle(60); save("inspect_${id}_proposed")
+            settle(30); repeat(12) { Thread.sleep(80); settle(6) }; settle(30); save("inspect_${id}_proposed")
         }
     }
 
     /** The lift out of the game window and back: the same piece at lift 0.15 / 0.45 / 0.8 / 1, current then proposed. */
     @Test fun liftAndReturn() {
-        for ((id, console) in listOf("gba" to "GBA", "gb" to "GB")) {
-            val piece = pieceFor(id, console)
-            for (proto in listOf(false, true)) {
-                CartProto.models.value = if (proto) setOf(id) else emptySet()
-                val motion = InspectMotion()
-                compose.mainClock.autoAdvance = false
-                var shown by mutableStateOf(true)
-                compose.setContent {
-                    host = androidx.compose.ui.platform.LocalView.current.rootView
-                    Box(Modifier.fillMaxSize().background(Color(0xFF1E2127))) {
-                        if (shown) MediaInspectPiece(piece, motion, Rect(560f, 60f, 1060f, 700f), 0, hint = false)
-                    }
-                }
-                for (k in listOf(0.15f, 0.45f, 0.8f, 1f)) {
-                    motion.lift.floatValue = k; settle(8)
-                    save("lift_${id}_${if (proto) "proposed" else "current"}_${(k * 100).toInt()}")
-                }
-                shown = false; settle(2)
+        CartProto.off()
+        var piece by mutableStateOf(pieceFor("gba", "GBA"))
+        var motion by mutableStateOf(InspectMotion())
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            host = androidx.compose.ui.platform.LocalView.current.rootView
+            Box(Modifier.fillMaxSize().background(Color(0xFF1E2127))) {
+                androidx.compose.runtime.key(piece, motion) { MediaInspectPiece(piece, motion, Rect(560f, 60f, 1060f, 700f), 0, hint = false) }
+            }
+        }
+        for ((id, console) in listOf("gba" to "GBA", "gb" to "GB")) for (proto in listOf(false, true)) {
+            CartProto.models.value = if (proto) setOf(id) else emptySet()
+            piece = pieceFor(id, console); motion = InspectMotion()
+            motion.lift.floatValue = 0.15f; settle(10); repeat(12) { Thread.sleep(80); settle(4) }
+            for (k in listOf(0.15f, 0.45f, 0.8f, 1f)) {
+                motion.lift.floatValue = k; settle(8)
+                save("lift_${id}_${if (proto) "proposed" else "current"}_${(k * 100).toInt()}")
             }
         }
     }
