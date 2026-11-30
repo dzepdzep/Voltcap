@@ -212,23 +212,27 @@ object Tuner {
         return Triple(withSession(p), key, label)
     }
 
-    // ---- 781 (owner, after 780: "the R1 AutoTDP control should affect the active game rather than silently editing device-wide
-    // settings") ----
+    // ---- 781 / 782 - one action system for every performance control (owner: "the R1 AutoTDP control should affect the active
+    // game rather than silently editing device-wide settings"; 782: "Make the other performance-related controls follow the same
+    // profile-scoping rules ... Use one shared performance-control action system") ----
 
-    /** Where an R1 AutoTDP change went. */
-    enum class TdpScope { SAVED_PROFILE, SESSION_ONLY, DEVICE_WIDE }
+    /** The performance controls that go through [perfAction] (R1 tiles, Quick Settings tiles, the notification, the overlay). */
+    enum class PerfControl { TIER, AUTO_TDP, UNDERCLOCK, POWER_CYCLE }
 
-    /** What an R1 AutoTDP press changed: [profileName] is whose profile it is, [autoTdp] / [mode] what it is now. */
-    data class TdpChange(val scope: TdpScope, val profileName: String, val autoTdp: Boolean, val mode: AutoTdpMode) {
-        val state: String get() = if (autoTdp) "AutoTDP ${mode.label}" else "AutoTDP off"
+    /** Where a change went. */
+    enum class PerfScope { SAVED_PROFILE, SESSION_ONLY, DEVICE_WIDE }
+
+    /** What a control press changed: [profileName] whose profile, [state] what that control is set to now. */
+    data class PerfChange(val scope: PerfScope, val profileName: String, val control: PerfControl, val state: String,
+        val autoTdp: Boolean, val mode: AutoTdpMode) {
         val message: String get() = when (scope) {
-            TdpScope.SAVED_PROFILE -> "$state · saved in $profileName"
-            TdpScope.SESSION_ONLY -> "$state · this session only ($profileName unchanged) · hold to save or undo"
-            TdpScope.DEVICE_WIDE -> "$state · device-wide"
+            PerfScope.SAVED_PROFILE -> "$state · saved in $profileName"
+            PerfScope.SESSION_ONLY -> "$state · this session only ($profileName unchanged) · save or undo in the quick panel"
+            PerfScope.DEVICE_WIDE -> "$state · device-wide"
         }
     }
 
-    /** The R1 cycle: off -> each style in turn -> off. Pure. */
+    /** The R1 AutoTDP cycle: off -> each style in turn -> off. Pure. */
     fun nextTdp(on: Boolean, mode: AutoTdpMode): Pair<Boolean, AutoTdpMode> {
         val modes = AutoTdpMode.values()
         return when {
@@ -238,26 +242,101 @@ object Tuner {
         }
     }
 
-    /** This game session's own AutoTDP (on, style), over whatever profile it inherits - never saved. Null: none. */
-    @Volatile private var sessionTdp: Pair<Boolean, AutoTdpMode>? = null
-    private fun withSession(p: TuneProfile): TuneProfile = sessionTdp?.let { (on, m) -> p.copy(autoTdp = on, autoMode = m) } ?: p
-
-    private sealed class TdpUndo {
-        class Device(val before: TuneProfile) : TdpUndo()
-        class Saved(val key: String, val before: TuneProfile?) : TdpUndo()
-        class Session(val session: Int, val before: Pair<Boolean, AutoTdpMode>?) : TdpUndo()
+    /**
+     * A control's next step on a game's / a session's profile [p] - only that control's own fields: never the governor, the
+     * power target, floors, fan, an underclock the control isn't about (an explicit Underclock Off stays), or anything else. Pure.
+     * (The device-wide steps keep their own, older behaviour - [cycleTier], [cycleAutoTdp], [cycleUnderclock], [cycleTile].)
+     */
+    fun perfStep(c: PerfControl, p: TuneProfile): TuneProfile = when (c) {
+        PerfControl.TIER -> p.copy(tier = CYCLE[(CYCLE.indexOf(p.tier).coerceAtLeast(0) + 1) % CYCLE.size])
+        PerfControl.AUTO_TDP -> nextTdp(p.autoTdp, p.autoMode).let { (on, m) -> p.copy(autoTdp = on, autoMode = m) }
+        PerfControl.UNDERCLOCK -> {
+            val order = buildList {
+                add(Underclock.AUTO); add(Underclock.OFF); add(Underclock.LIGHT); add(Underclock.MEDIUM); add(Underclock.HEAVY)
+                if (p.underclockKhz.isNotEmpty() || p.underclockGpuMhz > 0) add(Underclock.CUSTOM)
+            }
+            p.copy(underclock = order[(order.indexOf(p.underclock).coerceAtLeast(0) + 1) % order.size])
+        }
+        PerfControl.POWER_CYCLE -> {
+            val modes = AutoTdpMode.values()
+            when {
+                p.autoTdp && p.autoMode == modes.last() -> p.copy(autoTdp = false, tier = PowerTier.OFF)
+                p.autoTdp -> p.copy(autoMode = modes[p.autoMode.ordinal + 1])
+                p.tier == CYCLE.last() -> p.copy(autoTdp = true, autoMode = modes.first(), tier = PowerTier.MAX)
+                else -> p.copy(tier = CYCLE[(CYCLE.indexOf(p.tier).coerceAtLeast(0) + 1) % CYCLE.size])
+            }
+        }
     }
-    @Volatile private var tdpUndo: TdpUndo? = null
-    /** The last R1 AutoTDP change (for the panel's feedback), null after an undo. */
-    @Volatile var lastTdpChange: TdpChange? = null
-        private set
+
+    /** What [c] shows for [p] ("Power: Balanced", "AutoTDP Smooth", "Underclock Off"). Pure. */
+    fun perfState(c: PerfControl, p: TuneProfile): String = when (c) {
+        PerfControl.TIER -> "Power: ${p.tier.label}"
+        PerfControl.AUTO_TDP -> if (p.autoTdp) "AutoTDP ${p.autoMode.label}" else "AutoTDP off"
+        PerfControl.UNDERCLOCK -> "Underclock ${p.underclock.label}"
+        PerfControl.POWER_CYCLE -> if (p.autoTdp) "AutoTDP ${p.autoMode.label}" else "Power: ${p.tier.label}"
+    }
+
+    /** This game session's own changes - only the fields the controls touch - over whatever profile it inherits. Never saved. */
+    data class PerfPatch(val tier: PowerTier? = null, val autoTdp: Boolean? = null, val autoMode: AutoTdpMode? = null, val underclock: Underclock? = null) {
+        fun applyTo(p: TuneProfile): TuneProfile =
+            p.copy(tier = tier ?: p.tier, autoTdp = autoTdp ?: p.autoTdp, autoMode = autoMode ?: p.autoMode, underclock = underclock ?: p.underclock)
+        /** This patch plus what changed from [from] to [to]. */
+        fun plus(from: TuneProfile, to: TuneProfile): PerfPatch = copy(
+            tier = if (to.tier != from.tier) to.tier else tier,
+            autoTdp = if (to.autoTdp != from.autoTdp) to.autoTdp else autoTdp,
+            autoMode = if (to.autoMode != from.autoMode) to.autoMode else autoMode,
+            underclock = if (to.underclock != from.underclock) to.underclock else underclock)
+    }
+    @Volatile private var sessionPatch: PerfPatch? = null
+    private fun withSession(p: TuneProfile): TuneProfile = sessionPatch?.applyTo(p) ?: p
+
+    /** What the last press changed - tied to the session (and so the game) it was made in. */
+    private sealed class PerfUndo(val session: Int) {
+        class Device(session: Int, val before: TuneProfile) : PerfUndo(session)
+        class Saved(session: Int, val key: String, val before: TuneProfile?) : PerfUndo(session)
+        class Session(session: Int, val before: PerfPatch?) : PerfUndo(session)
+        /** A "Save for this game": undoing it removes the saved profile AND gives the session's changes back, as before the save. */
+        class SavedFromSession(session: Int, val key: String, val before: TuneProfile?, val patch: PerfPatch) : PerfUndo(session)
+    }
+    @Volatile private var perfUndo: PerfUndo? = null
+    /** The last change made through [perfAction] (for the panels' feedback); null after an undo or in a later session. */
+    @Volatile private var lastChange: Pair<Int, PerfChange>? = null
+    val lastPerfChange: PerfChange? get() = lastChange?.takeIf { it.first == session }?.second
     /** (781) A game's session is running (its own, an inherited or a QA test profile in charge). */
     val gameRunning: Boolean get() = currentKey != null
-    val canUndoTdp: Boolean get() = tdpUndo.let { it != null && (it !is TdpUndo.Session || it.session == session) }
+    /** Undo is possible only in the very session (and game) the change was made in. */
+    val canUndoPerf: Boolean get() = perfUndo?.session == session
     /** A session-only change can be kept for this game (never while a QA test profile runs). */
-    val canSaveSessionTdp: Boolean get() = sessionTdp != null && game != null && testProfile == null
+    val canSaveSessionPerf: Boolean get() = sessionPatch != null && game != null && testProfile == null
+    /** Whose profile a press changes right now, for the panels ("Doom's profile", "this session (PS2 profile unchanged)"...). */
+    fun perfTarget(): String {
+        val g = game ?: return "the device-wide profile (no game recognised)"
+        val kind = _status.value.sourceKind
+        return when {
+            testProfile != null -> "this session only (QA test profile - never saved)"
+            sessionPatch == null && (kind == TuneSource.GAME || kind == TuneSource.APP) -> "${g.name}'s own profile (saved)"
+            else -> "this session only (${sharedName(kind)} unchanged)"
+        }
+    }
+    private fun sharedName(kind: TuneSource): String = when {
+        testProfile != null -> "the QA test profile"
+        kind == TuneSource.CONSOLE -> _status.value.source
+        kind == TuneSource.EMULATOR -> "the emulator's profile"
+        kind == TuneSource.GAME || kind == TuneSource.APP -> "${game?.name ?: "the game"}'s profile"
+        else -> "the device-wide profile"
+    }
 
-    /** Works the running game's profile out again and applies it now (the R1 changes: synchronous, unlike [profileChanged]). */
+    /**
+     * (782, owner: "Saving a game-only override never ... unintentionally copies unrelated settings") What "Save for this game"
+     * keeps: exactly what runs now - the inherited profile's settings in force plus this session's changes (a game's own profile
+     * replaces its inheritance as a whole, so the rest has to come along to keep the game as it is). The per-game extras (screen rate,
+     * button layout, charge limit) are only in force for a console / emulator profile; inherited from the DEVICE-WIDE profile they
+     * never applied to this game, so they are left out - saving must not switch them on. Pure.
+     */
+    internal fun savedFromSession(running: TuneProfile, inheritedKey: String?): TuneProfile =
+        if (inheritedKey == null) running.copy(refreshHz = 0, buttonLayout = null, chargeLimit = null) else running
+
+    /** Works the running game's profile out again and applies it now (synchronous, unlike [profileChanged]). */
     private fun reapplyGame(context: Context) {
         val g = game ?: return
         val store = TuneStore(context)
@@ -269,81 +348,88 @@ object Tuner {
     }
 
     /**
-     * The R1 AutoTDP tile's press. While a game runs:
-     *  - its OWN saved profile (the game's, or the Android app's own) is in charge: that profile's AutoTDP / style cycle, saved -
-     *    every other field (tier, underclock, an explicit Underclock Off...) untouched;
-     *  - it inherits a shared one (console, emulator, device-wide) or a QA test profile runs: a change for THIS SESSION ONLY - the
-     *    shared profile is not written; [saveSessionTdpForGame] keeps it as the game's own, if the player asks.
-     * No game: the device-wide profile, as before ([cycleAutoTdp]). [undoTdp] puts back what the last press changed.
+     * Every performance control's press (R1 Power / Underclock / AutoTDP tiles, the Quick Settings tiles, the notification's power
+     * action, the overlay's chips). While a recognised game runs:
+     *  - its OWN saved profile (the game's, or the Android app's own) is in charge: that profile's field(s) for [c] change, saved -
+     *    everything else in it stays (Underclock Off, power target, governor...);
+     *  - it inherits a shared one (console, emulator, device-wide) or a QA test profile runs: a change for THIS SESSION ONLY, nothing
+     *    written; [saveSessionPerfForGame] keeps it as the game's own when the player asks (never for a QA test profile).
+     * No recognised game: the device-wide profile, as each control always did - and the feedback says "device-wide".
      */
     @Synchronized
-    fun cycleAutoTdpActive(context: Context): TdpChange {
+    fun perfAction(context: Context, c: PerfControl): PerfChange {
         val g = game
         val store = TuneStore(context)
         val change = if (currentKey == null || g == null) {
             val before = store.global()
-            cycleAutoTdp(context)
+            when (c) {
+                PerfControl.TIER -> cycleTier(context)
+                PerfControl.AUTO_TDP -> cycleAutoTdp(context)
+                PerfControl.UNDERCLOCK -> cycleUnderclock(context)
+                PerfControl.POWER_CYCLE -> cycleTile(context)
+            }
             val after = store.global()
-            tdpUndo = TdpUndo.Device(before)
-            TdpChange(TdpScope.DEVICE_WIDE, "Device-wide", after.autoTdp, after.autoMode)
+            perfUndo = PerfUndo.Device(session, before)
+            PerfChange(PerfScope.DEVICE_WIDE, "the device-wide profile", c, perfState(c, after), after.autoTdp, after.autoMode)
         } else {
             val kind = _status.value.sourceKind
             val src = currentSourceKey
-            if (testProfile == null && sessionTdp == null && (kind == TuneSource.GAME || kind == TuneSource.APP) && src != null) {
+            if (testProfile == null && sessionPatch == null && (kind == TuneSource.GAME || kind == TuneSource.APP) && src != null) {
                 val saved = store.forKey(src) ?: current
-                val (on, m) = nextTdp(saved.autoTdp, saved.autoMode)
-                tdpUndo = TdpUndo.Saved(src, store.forKey(src))
-                store.setForKey(src, saved.copy(autoTdp = on, autoMode = m))
+                val next = perfStep(c, saved)
+                perfUndo = PerfUndo.Saved(session, src, store.forKey(src))
+                store.setForKey(src, next)
                 reapplyGame(context)
-                TdpChange(TdpScope.SAVED_PROFILE, "${g.name}'s profile", on, m)
+                PerfChange(PerfScope.SAVED_PROFILE, "${g.name}'s profile", c, perfState(c, next), next.autoTdp, next.autoMode)
             } else {
-                val (on, m) = nextTdp(current.autoTdp, current.autoMode)
-                tdpUndo = TdpUndo.Session(session, sessionTdp)
-                sessionTdp = on to m
+                val shared = sharedName(kind)
+                val next = perfStep(c, current)
+                perfUndo = PerfUndo.Session(session, sessionPatch)
+                sessionPatch = (sessionPatch ?: PerfPatch()).plus(current, next)
                 reapplyGame(context)
-                val shared = when {
-                    testProfile != null -> "the QA test profile"
-                    kind == TuneSource.CONSOLE -> _status.value.source.removeSuffix(" · this session")
-                    kind == TuneSource.EMULATOR -> "the emulator's profile"
-                    else -> "the device-wide profile"
-                }
-                TdpChange(TdpScope.SESSION_ONLY, shared, on, m)
+                PerfChange(PerfScope.SESSION_ONLY, shared, c, perfState(c, current), current.autoTdp, current.autoMode)
             }
         }
-        lastTdpChange = change
+        lastChange = session to change
         return change
     }
 
-    /** Puts back what the last R1 AutoTDP press changed. Returns false when there is nothing (left) to undo. */
+    /** (781) The R1 AutoTDP tile: [perfAction] for AutoTDP. */
+    fun cycleAutoTdpActive(context: Context): PerfChange = perfAction(context, PerfControl.AUTO_TDP)
+
+    /** Puts back what the last [perfAction] changed - only in the same session (and so the same game). False: nothing to undo. */
     @Synchronized
-    fun undoTdp(context: Context): Boolean {
-        val u = tdpUndo ?: return false
+    fun undoPerf(context: Context): Boolean {
+        val u = perfUndo ?: return false
+        if (u.session != session) { perfUndo = null; return false }
         val store = TuneStore(context)
         when (u) {
-            is TdpUndo.Device -> { store.setGlobal(u.before); if (currentKey == null) applyGlobal(context) else reapplyGame(context) }
-            is TdpUndo.Saved -> { store.setForKey(u.key, u.before); reapplyGame(context) }
-            is TdpUndo.Session -> { if (u.session != session) { tdpUndo = null; return false }; sessionTdp = u.before; reapplyGame(context) }
+            is PerfUndo.Device -> { store.setGlobal(u.before); if (currentKey == null) applyGlobal(context) else reapplyGame(context) }
+            is PerfUndo.Saved -> { store.setForKey(u.key, u.before); reapplyGame(context) }
+            is PerfUndo.Session -> { sessionPatch = u.before; reapplyGame(context) }
+            is PerfUndo.SavedFromSession -> { store.setForKey(u.key, u.before); sessionPatch = u.patch; reapplyGame(context) }
         }
-        tdpUndo = null
-        lastTdpChange = null
+        perfUndo = null
+        lastChange = null
         return true
     }
 
     /**
-     * Keeps this session's AutoTDP as the game's OWN profile (a copy of what it runs now - the inherited profile plus the session's
-     * AutoTDP), on the player's request. Never for a QA test profile. Returns the change, or null when there is nothing to save.
+     * Keeps this session's changes as the game's OWN profile (a copy of what it runs now - the inherited profile plus the session's
+     * changes), on the player's request. Never for a QA test profile. Returns the change, or null when there is nothing to save.
      */
     @Synchronized
-    fun saveSessionTdpForGame(context: Context): TdpChange? {
+    fun saveSessionPerfForGame(context: Context): PerfChange? {
         val g = game ?: return null
-        val s = sessionTdp ?: return null
+        val patch = sessionPatch ?: return null
         if (testProfile != null) return null
         val store = TuneStore(context)
-        tdpUndo = TdpUndo.Saved(g.key, store.forKey(g.key))
-        store.setForKey(g.key, current)
-        sessionTdp = null
+        perfUndo = PerfUndo.SavedFromSession(session, g.key, store.forKey(g.key), patch)
+        store.setForKey(g.key, savedFromSession(current, currentSourceKey))
+        sessionPatch = null
         reapplyGame(context)
-        return TdpChange(TdpScope.SAVED_PROFILE, "${g.name}'s profile", s.first, s.second).also { lastTdpChange = it }
+        return PerfChange(PerfScope.SAVED_PROFILE, "${g.name}'s profile", PerfControl.POWER_CYCLE, "This session's settings", current.autoTdp, current.autoMode)
+            .also { lastChange = session to it }
     }
 
     /**
@@ -357,7 +443,7 @@ object Tuner {
         val g = RunningGame(key, name, packageName, platform, consoleName)
         game = g
         session++
-        sessionTdp = null // (781: a session-only AutoTDP change ends with its session)
+        sessionPatch = null // (781 / 782: a session-only change ends with its session)
         heatReset()
         val (profile, sourceKey, label) = resolve(store, g)
         // (Update 429: from what the game learned plus a margin — the saved level is where the last session ENDED, often a
@@ -451,7 +537,7 @@ object Tuner {
         val key = currentKey ?: run { GameExtras.restore(context); return }
         // (Update 431: a QA test profile learns nothing — your saved levels stay as they were.)
         // (781: a session-only R1 change learns nothing either - nothing of it is kept unless the player saved it.)
-        val testing = testProfile != null || sessionTdp != null
+        val testing = testProfile != null || sessionPatch != null
         if (current.autoTdp && !testing) TuneStore(context).setLearnedLevel(key, level)
         // (Update 237, #85: and the underclock step AutoTDP ended on, under "uc:<key>" in the same map.)
         if (ucStep >= 0 && !testing) TuneStore(context).setLearnedLevel("uc:$key", ucStep.toFloat())
@@ -461,7 +547,7 @@ object Tuner {
         currentSourceKey = null
         game = null
         session++
-        sessionTdp = null
+        sessionPatch = null
         heatReset()
         level = 1f
         GameExtras.restore(context)
@@ -525,7 +611,7 @@ object Tuner {
         // runs the device-wide one, and now says so.)
         val kind = when { testProfile != null -> TuneSource.QA_TEST; key == null -> TuneSource.DEVICE; else -> TuneSource.of(currentSourceKey, key) }
         _status.value = _status.value.copy(supported = true, source = source, sourceKind = kind, profile = p, level = level, heatStep = heatStep, heatCut = heatCutNow(), resets = 0, autoUnderclock = liveUcLabel(), vendorThrottle = false,
-            sessionOnly = key != null && sessionTdp != null)
+            sessionOnly = key != null && sessionPatch != null)
         // Any active profile needs the loop: the vendor's daemon lifts caps within seconds, also
         // outside games (the device-wide tier used to be written once and then quietly undone).
         // During a game the heat guard and the measurements need it too.

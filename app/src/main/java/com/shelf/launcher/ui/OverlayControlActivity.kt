@@ -183,22 +183,32 @@ class OverlayControlActivity : ComponentActivity() {
                     var tick by remember { mutableIntStateOf(0) }
                     // Also re-read when a Quick Settings tile changed it while this panel is open.
                     val sync by com.shelf.launcher.device.SystemSync.version.collectAsState()
-                    val g = remember(tick, sync) { com.shelf.launcher.device.tune.TuneStore(ctx).global() }
+                    // (782: the profile a press changes - the active game's / this session's / the device-wide one - and the scope.)
+                    val g = remember(tick, sync) { com.shelf.launcher.device.tune.perfShown(ctx) }
                     val label = if (g.autoTdp) "AutoTDP ${g.autoMode.label}" else g.tier.label
+                    val scope = remember(tick, sync) { com.shelf.launcher.device.tune.perfScopeShort() }
+                    Text("Changes: $scope", color = ShelfTheme.textMuted, fontSize = 11.sp)
                     ChipFlow {
                         Chip("Power: $label  ›", accent = true) {
                             Thread {
-                                runCatching { com.shelf.launcher.device.tune.Tuner.cycleTile(ctx) }
+                                com.shelf.launcher.device.tune.perfPress(ctx, com.shelf.launcher.device.tune.Tuner.PerfControl.POWER_CYCLE)
                                 com.shelf.launcher.device.tune.GameNotification.refresh(ctx)
                                 runOnUiThread { tick++ }
                             }.start()
                         }
                         Chip("Underclock: ${g.effectiveUnderclock.label}  ›", accent = g.underclocked) {
                             Thread {
-                                runCatching { com.shelf.launcher.device.tune.Tuner.cycleUnderclock(ctx) }
+                                com.shelf.launcher.device.tune.perfPress(ctx, com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK)
                                 com.shelf.launcher.device.tune.GameNotification.refresh(ctx)
                                 runOnUiThread { tick++ }
                             }.start()
+                        }
+                        // (782: Undo / Save for this game, as in the quick panel - only in the session the change was made in.)
+                        if (com.shelf.launcher.device.tune.Tuner.canUndoPerf) Chip("Undo") {
+                            Thread { runCatching { com.shelf.launcher.device.tune.Tuner.undoPerf(ctx) }; com.shelf.launcher.device.tune.GameNotification.refresh(ctx); runOnUiThread { tick++ } }.start()
+                        }
+                        if (com.shelf.launcher.device.tune.Tuner.canSaveSessionPerf) Chip("Save for this game") {
+                            Thread { runCatching { com.shelf.launcher.device.tune.Tuner.saveSessionPerfForGame(ctx) }; com.shelf.launcher.device.tune.GameNotification.refresh(ctx); runOnUiThread { tick++ } }.start()
                         }
                     }
                 }

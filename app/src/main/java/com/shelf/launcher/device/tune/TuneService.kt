@@ -49,6 +49,11 @@ class TuneService : Service() {
             return START_NOT_STICKY
         }
         running = true
+        // (782, owner: "Temporary session overrides cannot be accidentally restored after process death or service restart" - the
+        // session's changes live only in memory and die with the process; but the CLOCKS keep what was last written. Android
+        // restarting this sticky service in a fresh process left them so (nothing re-applied until Voltcap's screen next opened). Now
+        // the tuner starts here as the app does: the device-wide profile is applied - a known state, the stock record kept.)
+        runCatching { Tuner.start(applicationContext) }
         if (loop == null) loop = scope.launch { run() }
         return START_STICKY
     }
@@ -98,7 +103,9 @@ class TuneService : Service() {
             } else lastTemp
 
             // (682bd: a recognised library game switched to from Recents while another game's profile runs - its own now.)
-            if (Tuner.libraryApps.isNotEmpty() && Tuner.status.value.source != "Device" && nowMs - lastFgAt > 5_000L) {
+            // (782: whenever a game session runs - a game on the device-wide profile reads "Device" as its source too, so it was never
+            // checked, and a switch from it kept its session-only changes into the next game.)
+            if (Tuner.libraryApps.isNotEmpty() && Tuner.gameRunning && nowMs - lastFgAt > 5_000L) {
                 lastFgAt = nowMs
                 Tuner.foregroundPackage(applicationContext)?.let { fg -> runCatching { Tuner.onForeground(applicationContext, fg) } }
             }

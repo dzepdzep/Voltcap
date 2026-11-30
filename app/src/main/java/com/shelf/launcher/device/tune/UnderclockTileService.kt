@@ -29,7 +29,7 @@ class UnderclockTileService : TileService() {
         // Reading the chip and writing clocks go through the root service (binder calls): off the tile's thread.
         Thread {
             if (!Tuner.supported) { runCatching { render() }; return@Thread }
-            runCatching { Tuner.cycleUnderclock(app) }
+            perfPress(app, Tuner.PerfControl.UNDERCLOCK) // (782: the active game's profile / this session / device-wide)
             runCatching { GameNotification.refresh(app) }
             runCatching { render() }
         }.start()
@@ -38,7 +38,7 @@ class UnderclockTileService : TileService() {
     private fun render() {
         val tile = qsTile ?: return
         val app = applicationContext
-        val p = TuneStore(app).global()
+        val p = perfShown(app) // (782: the profile a press changes)
         tile.label = when {
             p.underclock == Underclock.AUTO -> "Underclock: with power"
             p.underclock == Underclock.OFF -> "Underclock"
@@ -51,7 +51,7 @@ class UnderclockTileService : TileService() {
         }
         if (Build.VERSION.SDK_INT >= 29) {
             tile.subtitle = if (!Tuner.supported) "Needs the handheld's root service"
-            else runCatching { Tuner.underclockSummary(p) }.getOrDefault(p.effectiveUnderclock.label)
+            else (runCatching { Tuner.underclockSummary(p) }.getOrDefault(p.effectiveUnderclock.label) + " · " + perfScopeShort())
         }
         tile.updateTile()
     }

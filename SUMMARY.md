@@ -1,3 +1,13 @@
+# Update 782 (30 Nov 2026, cloud session, PR #25) - every performance control on the active game (owner decision)
+- One action system (Tuner.perfAction / perfStep / PerfPatch) for the R1 Power, AutoTDP and Underclock tiles, the Quick Settings Power
+  and Underclock tiles, the notification's power action and the overlay chips: the recognised game's own profile -> saved; inherited
+  (console / emulator / device-wide) or QA test -> this session only (patch, never written); no recognised game -> device-wide as before.
+  Steps touch only their own fields (governor, power target, floors, Underclock Off kept). Displays read the applied profile and say
+  the scope; toasts after each press; Save for this game / Undo (session-bound) in the R1 sheets and the overlay panel.
+- Tests: PerfControls782Test (controls x entry points x profile sources, switching, persistence). Files: device/tune/Tuner.kt,
+  GameNotification.kt, TunerTileService.kt, UnderclockTileService.kt; device/DeviceControls.kt; ui/QuickSettings.kt, R1Extras.kt
+  (PerfScopePopup), OverlayControlActivity.kt, PerfOverlayService.kt. Not on hardware (HW-39).
+
 # Update 781 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - R1 AutoTDP on the active game; target fix verified; hint
 - Owner approved the target fix for the development PR / QA (not merge / release). Verified on 13 simulated cases + game switching
   (docs/qa-evidence/cloud-781-autotdp/verify781.md): 0 false targets; budget limits reported as intentional. 781 additions: straight

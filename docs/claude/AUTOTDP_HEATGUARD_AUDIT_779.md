@@ -159,3 +159,69 @@ and the profile's own caps (a power target, a low tier) remain - they are choice
   the Quick Settings tiles (TunerTileService, UnderclockTileService), the notification's "power" action and the overlay's controls
   (Tuner.cycleTile / cycleUnderclock), and the R1 CPU-cap / Underclock tiles (cycleTier / cycleUnderclock). The same active-game rule
   could apply to them; not done without the owner's GO.
+
+## 782 - one scope for every performance control (owner: "Make the other performance-related controls follow the same rules")
+- ONE action system: `Tuner.perfAction(control)` for the Power tier, AutoTDP, Underclock and the power cycle (Quick Settings /
+  notification / overlay). `Tuner.perfStep` is each control's pure step - only its own fields (tier / AutoTDP + style / underclock);
+  never the governor, power target, floors, fan, refresh rate or an underclock it isn't about. Scope, the same for every control:
+  the recognised game's OWN saved profile (game / Android app) -> saved there; an inherited profile (console, emulator, device-wide)
+  or a QA test profile -> this session only, as a field patch over it (`PerfPatch`) - never written; no recognised game -> the
+  device-wide profile with each control's old behaviour (cycleTier / cycleAutoTdp / cycleUnderclock / cycleTile).
+- Entry points, all through it: R1 Power / AutoTDP / Underclock tiles (DeviceControls.next), the Quick Settings Power and Underclock
+  tiles, the notification's power action (GameNotification.handle), the overlay panel's Power / Underclock chips (perfPress).
+- Display = action: every one of them reads the profile Tuner applied (`perfShown` / DeviceControls.perfProfile) and says the scope -
+  R1 tile values end "· session" during a session change; the Quick Settings tiles' subtitles and the overlay panel say "this game" /
+  "this session" / "device-wide"; the toast after each press names the profile and saved / this session / device-wide.
+- Save for this game and Undo: the R1 hold sheet of each of the three tiles (PerfScopePopup) and the overlay panel. Undo is tied to
+  the session (and so the game) it was made in - never another game's; a session's changes end with it (game end, another game,
+  Recents switch; a crash ends the process and them with it).
+- Unrecognised game: no session is made (only library games named by their package are recognised - Tuner.onForeground); the scope
+  then reads "device-wide" before the press and the toast says device-wide - never a guess.
+- Kept apart: Heat guard, charge limit and the handheld's own settings (fan mode tile, refresh rate, controller) are not profile
+  controls and are unchanged.
+- Tests: PerfControls782Test - every control x every entry point x game / app own profile, console / emulator / device-wide inherited,
+  QA test, no game, unrecognised app; session changes add up, save together, end with the session; undo tied to the session; the
+  steps touch only their own fields; every display agrees with the profile in charge.
+### 782 edge cases (owner, before the hardware handoff)
+1. Process death / service restart - APP STATE vs CLOCKS kept apart:
+   - App state: a session's changes (PerfPatch) and the undo record live only in memory; nothing of them is written (no profile, no
+     learned level - PerfControls782Test.aSessionChangeIsNeverPersisted compares the whole "tuner" store before / after). A new
+     process starts without them: nothing can restore them.
+   - Clocks: the kernel keeps what was last written. The app's start (Tuner.start -> applyGlobal) writes the device-wide profile;
+     but Android restarting only the sticky TuneService in a fresh process applied nothing until Voltcap's screen opened again -
+     the session's caps stayed on the chip with no session behind them. FIXED: TuneService.onStartCommand starts the tuner too
+     (device-wide profile applied; the stock record survives via its boot-stamped "dirty" file, update 254). If a game is still in
+     front then, it runs on the device-wide profile until it is launched from Voltcap again (its own profile is not guessed).
+     HARDWARE-ONLY: that a restarted service really writes on the handheld (root service availability at that moment).
+2. Save for this game: never writes the inherited profile (console / emulator / device-wide - tests); it keeps exactly what runs now.
+   FIXED: from a DEVICE-WIDE-inherited session it carried the device-wide profile's per-game extras (screen rate, button layout,
+   charge limit) into the game's own profile - they never applied to that game, and saving would have switched them on. Left out
+   now; from a console / emulator profile they were in force and stay. (A game's own profile replaces its inheritance as a whole,
+   so later edits of the inherited profile no longer reach it - said in the Save row.)
+3. Undo: before a save it removes the session change; FIXED: undoing a Save removed the saved profile but also dropped the session's
+   changes - it now returns to exactly the state before the save (no own profile, the session changes in force). One undo per
+   change; never across sessions or games (tests).
+- Also FIXED (found in this review): TuneService's Recents check ran only when the profile's source wasn't "Device" - a game on the
+  device-wide profile was never checked, so a Recents switch from it to another library game kept its session changes. Now: whenever
+  a game session runs.
+### 782 - the whole process killed and the tuner service NOT restarted (owner: "do not claim hardware caps are restored ... unless
+there is an actual mechanism proving it")
+- App state: gone with the process - the session's changes, the undo record, the running game; nothing of them was ever written.
+- Clocks: NOT restored by Voltcap. The kernel keeps the caps last written (a game's, a session's or the device-wide profile's) and
+  no Voltcap code runs until one of these, none of which is guaranteed to come soon:
+  - the player goes Home: Voltcap is the home app, Android starts it again, and its start (LauncherViewModel -> Tuner.start ->
+    applyGlobal) writes the device-wide profile;
+  - the tuner service is started again (by Voltcap, or Android restarting it - START_STICKY is a request, not a promise): since 782
+    it applies the device-wide profile itself;
+  - a reboot: the kernel's own defaults; with "Apply on boot" on, the device-wide profile again (ChargeLimitService);
+  - the handheld's own software: AYN's root service puts its clocks back every 10 s in some performance modes (update 201) - the
+    handheld's behaviour, not Voltcap's, and the RP Classic's software never does (update 254).
+  There is no watchdog, alarm or job for the tuner, and none was added (a background job that writes clocks with nobody in charge
+  of the session is the risky kind of workaround). The stock record survives (boot-stamped "dirty" file, update 254), so whatever
+  next applies a profile does it from the true stock clocks.
+- HARDWARE-VALIDATION LIMITATION (HW-39 notes it; a real-clock check needs the owner's separate GO): how long caps stay after a
+  kill with a game in front on each handheld, and whether the vendor software resets them.
+- Service restart while the game still runs, the same process: the session stays exactly as it was - nothing saved, no learned
+  level, no other game's profile (PerfControls782Test.aServiceRestartMidGameSavesNothingAndAppliesNoOtherGame). In a new process:
+  no session exists, the device-wide profile is applied, nothing is saved; the Recents check only runs while a game session runs,
+  so no library game's profile is applied by guessing.

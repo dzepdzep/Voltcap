@@ -57,7 +57,7 @@ class AutoTdpR1781Test {
         Tuner.onGameLaunch(ctx, "/roms/ps2/x.chd", "X", "org.pcsx2", "PS2", "PS2")
         assertEquals(TuneSource.GAME, Tuner.status.value.sourceKind)
         val c = Tuner.cycleAutoTdpActive(ctx)
-        assertEquals(Tuner.TdpScope.SAVED_PROFILE, c.scope)
+        assertEquals(Tuner.PerfScope.SAVED_PROFILE, c.scope)
         assertTrue(c.message, c.message.contains("saved in X's profile") && c.message.startsWith("AutoTDP Efficient"))
         val saved = store.forKey("/roms/ps2/x.chd")!!
         assertTrue(saved.autoTdp); assertEquals(AutoTdpMode.EFFICIENT, saved.autoMode)
@@ -65,7 +65,7 @@ class AutoTdpR1781Test {
         assertEquals(TuneProfile(), store.global())                                             // nothing else written
         assertAgrees()
         // undo: the saved profile as it was
-        assertTrue(Tuner.undoTdp(ctx))
+        assertTrue(Tuner.undoPerf(ctx))
         assertEquals(own, store.forKey("/roms/ps2/x.chd")); assertFalse(Tuner.status.value.profile.autoTdp)
         assertAgrees()
     }
@@ -75,7 +75,7 @@ class AutoTdpR1781Test {
         Tuner.onGameLaunch(ctx, "com.example.app", "App", "com.example.app")
         assertEquals(TuneSource.APP, Tuner.status.value.sourceKind)
         val c = Tuner.cycleAutoTdpActive(ctx)                    // Smooth -> off
-        assertEquals(Tuner.TdpScope.SAVED_PROFILE, c.scope); assertFalse(c.autoTdp)
+        assertEquals(Tuner.PerfScope.SAVED_PROFILE, c.scope); assertFalse(c.autoTdp)
         assertFalse(store.forKey("pkg:com.example.app")!!.autoTdp)
         assertAgrees()
     }
@@ -87,7 +87,7 @@ class AutoTdpR1781Test {
         Tuner.onGameLaunch(ctx, "/roms/ps2/y.chd", "Y", "org.pcsx2", "PS2", "PS2")
         assertEquals(TuneSource.CONSOLE, Tuner.status.value.sourceKind)
         val c = Tuner.cycleAutoTdpActive(ctx)
-        assertEquals(Tuner.TdpScope.SESSION_ONLY, c.scope)
+        assertEquals(Tuner.PerfScope.SESSION_ONLY, c.scope)
         assertTrue(c.message, c.message.contains("this session only") && c.message.contains("PS2 profile unchanged"))
         assertEquals(console, store.forKey("plat:PS2"))           // the shared profile: untouched
         assertNull(store.forKey("/roms/ps2/y.chd"))               // no game override made
@@ -105,24 +105,24 @@ class AutoTdpR1781Test {
         store.setForKey("pkg:org.retroarch", TuneProfile(tier = PowerTier.SAVER))
         Tuner.onGameLaunch(ctx, "/roms/snes/z.sfc", "Z", "org.retroarch", "SNES", "SNES")
         assertEquals(TuneSource.EMULATOR, Tuner.status.value.sourceKind)
-        assertEquals(Tuner.TdpScope.SESSION_ONLY, Tuner.cycleAutoTdpActive(ctx).scope)
+        assertEquals(Tuner.PerfScope.SESSION_ONLY, Tuner.cycleAutoTdpActive(ctx).scope)
         assertEquals(TuneProfile(tier = PowerTier.SAVER), store.forKey("pkg:org.retroarch"))
         // save for this game: the game's own profile = what runs now; the emulator's stays as it was
-        assertTrue(Tuner.canSaveSessionTdp)
-        val s = Tuner.saveSessionTdpForGame(ctx)!!
-        assertEquals(Tuner.TdpScope.SAVED_PROFILE, s.scope)
+        assertTrue(Tuner.canSaveSessionPerf)
+        val s = Tuner.saveSessionPerfForGame(ctx)!!
+        assertEquals(Tuner.PerfScope.SAVED_PROFILE, s.scope)
         val own = store.forKey("/roms/snes/z.sfc")!!
         assertTrue(own.autoTdp && own.tier == PowerTier.SAVER)
         assertEquals(TuneProfile(tier = PowerTier.SAVER), store.forKey("pkg:org.retroarch"))
         assertEquals(TuneSource.GAME, Tuner.status.value.sourceKind); assertFalse(Tuner.status.value.sessionOnly)
         assertAgrees()
         // undo the save: the game has no own profile again
-        assertTrue(Tuner.undoTdp(ctx)); assertNull(store.forKey("/roms/snes/z.sfc"))
+        assertTrue(Tuner.undoPerf(ctx)); assertNull(store.forKey("/roms/snes/z.sfc"))
         // device-wide inherited: also session-only
         Tuner.onGameEnded(ctx)
         Tuner.onGameLaunch(ctx, "com.example.other", "Other", "com.example.other")
         assertEquals(TuneSource.DEVICE, Tuner.status.value.sourceKind)
-        assertEquals(Tuner.TdpScope.SESSION_ONLY, Tuner.cycleAutoTdpActive(ctx).scope)
+        assertEquals(Tuner.PerfScope.SESSION_ONLY, Tuner.cycleAutoTdpActive(ctx).scope)
         assertEquals(TuneProfile(), store.global())
         assertAgrees()
     }
@@ -130,9 +130,9 @@ class AutoTdpR1781Test {
     @Test fun noGameKeepsTheDeviceWideBehaviour() {
         Tuner.applyGlobal(ctx)
         val c = Tuner.cycleAutoTdpActive(ctx)
-        assertEquals(Tuner.TdpScope.DEVICE_WIDE, c.scope)
+        assertEquals(Tuner.PerfScope.DEVICE_WIDE, c.scope)
         assertTrue(store.global().autoTdp)
-        assertTrue(Tuner.undoTdp(ctx)); assertFalse(store.global().autoTdp)
+        assertTrue(Tuner.undoPerf(ctx)); assertFalse(store.global().autoTdp)
     }
 
     @Test fun aQaTestProfileNeverWritesASavedProfile() {
@@ -141,10 +141,10 @@ class AutoTdpR1781Test {
         Tuner.onGameLaunch(ctx, "/roms/gba/q.gba", "Q", "it.dbtecno.pizzaboypro", "GBA", "GBA")
         assertEquals(TuneSource.QA_TEST, Tuner.status.value.sourceKind)
         val c = Tuner.cycleAutoTdpActive(ctx)
-        assertEquals(Tuner.TdpScope.SESSION_ONLY, c.scope)
+        assertEquals(Tuner.PerfScope.SESSION_ONLY, c.scope)
         assertTrue(c.message.contains("the QA test profile unchanged"))
         assertEquals(TuneProfile(autoTdp = false), store.forKey("/roms/gba/q.gba"))
-        assertFalse(Tuner.canSaveSessionTdp); assertNull(Tuner.saveSessionTdpForGame(ctx))
+        assertFalse(Tuner.canSaveSessionPerf); assertNull(Tuner.saveSessionPerfForGame(ctx))
         assertEquals(TuneProfile(autoTdp = false), store.forKey("/roms/gba/q.gba"))
         assertAgrees()
     }
@@ -154,8 +154,8 @@ class AutoTdpR1781Test {
         Tuner.cycleAutoTdpActive(ctx)
         Tuner.onGameEnded(ctx)
         Tuner.onGameLaunch(ctx, "com.example.b", "B", "com.example.b")
-        assertFalse(Tuner.canUndoTdp)
-        assertFalse(Tuner.undoTdp(ctx))
+        assertFalse(Tuner.canUndoPerf)
+        assertFalse(Tuner.undoPerf(ctx))
         assertFalse(Tuner.status.value.profile.autoTdp)
     }
 
