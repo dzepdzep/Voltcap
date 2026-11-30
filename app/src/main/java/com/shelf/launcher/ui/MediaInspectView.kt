@@ -2151,6 +2151,8 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
             val boardEdge = obtainGraphicsLayer()
             val partsEdge = obtainGraphicsLayer()
             val seam = obtainGraphicsLayer().also { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
+            // (779 prototype only: the lit copy for the rounded edges' and the ledge's highlights.)
+            val rim = obtainGraphicsLayer().also { it.compositingStrategy = androidx.compose.ui.graphics.layer.CompositingStrategy.Offscreen }
             onDrawWithContent {
                 face.record { this@onDrawWithContent.drawContent() }
                 // Update 238 (#117): turned and tilted (PiecePose) — over its top and under its bottom the same slices
@@ -2179,7 +2181,8 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
                 // colour — copies of the whole face showed its label in stripes along the side as it turned.
                 val sideTone = (saved ?: shell ?: PhotoTones.of(p.realScan) ?: p.tone).copy(alpha = 1f)
                 solid.record { drawLayer(face) }
-                edge.colorFilter = SlabLight.of(0.42f + 0.22f * abs(sn))
+                // (779 prototype: a stepped pak's sides lit as moulded plastic under a neutral key light - production keeps its own.)
+                edge.colorFilter = if (stepG != null) SlabLight.of(0.56f + 0.3f * abs(sn)) else SlabLight.of(0.42f + 0.22f * abs(sn))
                 edge.record {
                     drawLayer(solid)
                     drawRect(sideTone, blendMode = BlendMode.SrcIn)
@@ -2200,14 +2203,14 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
                     val aspect = p.aspect
                     val pw = minOf(w, h * aspect); val ph = pw / aspect
                     val ppm = pw / ss.shell.w // px per mm across the face
-                    val zpm = depth / ss.shell.t // px per mm through its thickness
+                    val zpm = depth / ss.t // px per mm through its thickness (779: the prototype's full thickness where it has one)
                     val piece = androidx.compose.ui.geometry.Rect((w - pw) / 2f, (h - ph) / 2f, (w + pw) / 2f, (h + ph) / 2f)
                     fun atIn(z: Float, insetPx: Float, block: androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit) {
                         if (insetPx <= 0.05f) { at(z, block); return }
                         pose.matrix(mx, center, z)
                         withTransform({ transform(mx); scale(1f - 2f * insetPx / pw, 1f - 2f * insetPx / ph, center) }) { block() }
                     }
-                    val seamZ = depth / 2f - SlabSide.FRONT_HALF * zpm
+                    val seamZ = depth / 2f - ss.frontHalf * zpm
                     if (ss.grips) grips.record {
                         // (Its grips: grooves across the front half's sides, 3–14 mm from the top — the GBC Game Pak side photos.)
                         // (Each groove at least ~2.5 px wide as the turn draws it: edge-on, a slice is the face's outline
@@ -2258,6 +2261,9 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
                     // (Update 492, owner's Inspect video: drawn in its place among the slices, far to near — drawn after all of
                     // them, its darkened copy of the whole outline lay over the nearer slices: a dark band down the side.)
                     seam.record { drawLayer(layer); drawRect(Color.Black, alpha = 0.6f, blendMode = BlendMode.SrcAtop) }
+                    // (779 prototype: the edges' and the ledge's light - the outline brightened, read where the plastic turns to the light.)
+                    if (stepG != null) rim.record { drawLayer(layer); drawRect(Color.White, alpha = 0.28f, blendMode = BlendMode.SrcAtop) }
+                    val ledgeH = 0.45f * ppm
                     // (779: the order - far to near, the seam in its place - is slabSliceOrder, tested on its own.)
                     for (k in slabSliceOrder(c, depth, n, seamZ)) {
                         if (k == SLAB_SEAM) { at(seamZ) { drawLayer(seam) }; continue }
@@ -2267,13 +2273,18 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
                         val d = (depth / 2f - abs(z)) / zpm
                         val r = SlabSide.EDGE_R
                         val inset = if (d < r) (r - kotlin.math.sqrt((r * r - (r - d) * (r - d)).coerceAtLeast(0f))) * ppm else 0f
-                        atIn(z, inset, band(z) { drawLayer(layer) })
+                        // (779 prototype: the rounded edge's slices catch the light; behind the step, the ledge's lip does.)
+                        val lip = stepG != null && d < r * 0.8f
+                        atIn(z, inset, band(z) { drawLayer(if (lip) rim else layer) })
+                        if (stepG != null && bandY != null && thinZ != null && z < thinZ - 0.01f)
+                            atIn(z, inset) { clipRect(-w, bandY - ledgeH, 2f * w, bandY) { drawLayer(rim) } }
                         if (ss.grips && z >= seamZ) atIn(z, inset, band(z) { drawLayer(grips) })
                     }
                     if (clear) drawContext.canvas.restore()
                 }
                 // (Update 275: the bottom face round the openings — a drawn shell's own.)
-                val uv = under?.let { u -> CartUndersides.View(u.shell, w, h, depth, pose.cy, pose.sy, pose.cp, pose.sp, stretch = !u.full, frame = u.frame) }
+                val uv = under?.let { u -> CartUndersides.View(u.shell, w, h, depth, pose.cy, pose.sy, pose.cp, pose.sp, stretch = !u.full, frame = u.frame,
+                    zScale = stepG?.thin ?: 1f) }
                 val plasticArgb = sideTone.toArgb()
                 if (under != null && uv != null && under.full) CartUndersides.drawRim(this, under.geo, uv, plasticArgb, under.opacity)
                 // Update 458 (D175, Thor: a striped, coloured 1–2 px column down a GBA cartridge's side at 90°): the face is
@@ -2335,7 +2346,7 @@ internal fun InspectSlab(p: InspectPiece, yawOf: () -> Float, pitchOf: () -> Flo
                     CartUndersides.drawInside(this, under.geo, uv, plasticArgb, under.opacity)
                     cv.saveLayer(room, androidx.compose.ui.graphics.Paint().apply { blendMode = BlendMode.DstIn })
                     val mn = n.coerceAtLeast(1)
-                    for (k in 0..mn) at(-depth / 2f + depth * k / mn) { drawLayer(solid) }
+                    for (k in 0..mn) (-depth / 2f + depth * k / mn).let { z -> at(z, band(z) { drawLayer(solid) }) }
                     cv.restore()
                     cv.restore()
                 }
@@ -2376,7 +2387,11 @@ internal fun boardTypeOf(g: Game): Int? = com.shelf.launcher.data.LabelIds.of(g.
  * walls you see the green board through, the board lying on the back half (PokemonSilverBoard.jpg: chips on the label
  * side). Measured for the Game Boy, black Color and clear Color paks (one mould); the GBA and the special paks are not.
  */
-internal class SlabSide(val shell: CartShell, val clear: Boolean, val boardType: Int?, val grips: Boolean) {
+internal class SlabSide(
+    val shell: CartShell, val clear: Boolean, val boardType: Int?, val grips: Boolean,
+    /** 779: the thickness the slices span (mm) and the seam's distance from the front (mm) - the prototype's where it has them. */
+    val t: Float = shell.t, val frontHalf: Float = FRONT_HALF
+) {
     companion object {
         const val FRONT_HALF = 5.8f
         const val GRIP_TOP = 4f; const val GRIP_PITCH = 1.3f; const val GRIP_LINES = 8
@@ -2388,9 +2403,12 @@ internal class SlabSide(val shell: CartShell, val clear: Boolean, val boardType:
 
         fun of(p: InspectPiece): SlabSide? = runCatching {
             val (sh, colour) = shellOf(p) ?: return@runCatching null
-            if (sh.id !in MEASURED) return@runCatching null
+            // (779 prototype - tests only: a model with its step on gets the measured-shell side too, with its own numbers.)
+            val proto = CartProto.step(sh)
+            if (sh.id !in MEASURED && proto == null) return@runCatching null
             val clear = colour.opacity < 0.85f && CartBacks.of(sh.id)?.board != null
-            SlabSide(sh, clear, if (clear) boardTypeOf(p.game) else null, grips = true)
+            SlabSide(sh, clear, if (clear) boardTypeOf(p.game) else null, grips = sh.id in MEASURED,
+                t = proto?.fullT ?: sh.t, frontHalf = proto?.seamFromFront ?: FRONT_HALF)
         }.getOrNull()
 
         /** The drawn shell an Inspect piece is (a picked shell, or the shell of the game's own photo of that shape) and its colour. */

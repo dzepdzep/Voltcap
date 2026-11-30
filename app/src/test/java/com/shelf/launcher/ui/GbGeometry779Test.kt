@@ -1,6 +1,7 @@
 package com.shelf.launcher.ui
 
 import android.os.Looper
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -116,26 +117,63 @@ internal class GbGeometry779RoboTest {
         }
     }
 
-    /** The lift out of the game window and back: the same piece at lift 0.15 / 0.45 / 0.8 / 1, current then proposed. */
+    /**
+     * 779b (owner's GBA review: "Rendering larger close-ups of the side profile, upper shoulder and three-quarter views ... neutral,
+     * brighter comparison lighting and the exact same camera angles"): one GBA pak large, on a neutral mid-grey, at each camera -
+     * current (production) then proposed (the GBA model on). app/build/gbsheet779/gba_<pose>_<current|proposed>.png.
+     */
+    @Test fun gbaCloseUps() {
+        val poses = listOf("front3q" to (35f to -10f), "side" to (90f to 0f), "shoulder" to (78f to -24f),
+            "rear3q" to (145f to -12f), "below" to (60f to 30f), "rear" to (180f to 0f))
+        CartProto.off()
+        var piece by mutableStateOf(pieceFor("gba", "GBA"))
+        var pose by mutableStateOf(poses[0].second)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            host = androidx.compose.ui.platform.LocalView.current.rootView
+            Box(Modifier.size(760.dp, 640.dp).background(Color(0xFFA9ADB4)), contentAlignment = Alignment.Center) {
+                androidx.compose.runtime.key(piece) { Box(Modifier.size(520.dp, 520.dp)) { InspectSlab(piece, { pose.first }, { pose.second }) } }
+            }
+        }
+        for (proto in listOf(false, true)) {
+            CartProto.models.value = if (proto) setOf("gba") else emptySet()
+            piece = pieceFor("gba", "GBA")
+            settle(20); repeat(12) { Thread.sleep(80); settle(6) }
+            for ((name, pp) in poses) { pose = pp; settle(12); save("gba_${name}_${if (proto) "proposed" else "current"}") }
+        }
+    }
+
+    /**
+     * The genuine pickup and return (InspectMotion.open / close - the 680 ms flight from the card's place on the home screen): flight
+     * frames 4 / 12 / 22 / 44, then turned in the hand (holdAt 62 degrees), then the return frames 8 / 18 - current, then proposed.
+     */
     @Test fun liftAndReturn() {
         CartProto.off()
         var piece by mutableStateOf(pieceFor("gba", "GBA"))
         var motion by mutableStateOf(InspectMotion())
+        var scope: kotlinx.coroutines.CoroutineScope? = null
         compose.mainClock.autoAdvance = false
         compose.setContent {
             host = androidx.compose.ui.platform.LocalView.current.rootView
-            Box(Modifier.fillMaxSize().background(Color(0xFF1E2127))) {
-                androidx.compose.runtime.key(piece, motion) { MediaInspectPiece(piece, motion, Rect(560f, 60f, 1060f, 700f), 0, hint = false) }
+            scope = androidx.compose.runtime.rememberCoroutineScope()
+            Box(Modifier.fillMaxSize().background(Color(0xFFA9ADB4))) {
+                androidx.compose.runtime.key(piece, motion) { MediaInspectPiece(piece, motion, Rect(520f, 40f, 1080f, 720f), 0, hint = false) }
             }
         }
         for ((id, console) in listOf("gba" to "GBA", "gb" to "GB")) for (proto in listOf(false, true)) {
             CartProto.models.value = if (proto) setOf(id) else emptySet()
+            val tag = "${id}_${if (proto) "proposed" else "current"}"
             piece = pieceFor(id, console); motion = InspectMotion()
-            motion.lift.floatValue = 0.15f; settle(10); repeat(12) { Thread.sleep(80); settle(4) }
-            for (k in listOf(0.15f, 0.45f, 0.8f, 1f)) {
-                motion.lift.floatValue = k; settle(8)
-                save("lift_${id}_${if (proto) "proposed" else "current"}_${(k * 100).toInt()}")
-            }
+            settle(4); repeat(10) { Thread.sleep(60); settle(2) }
+            val m = motion
+            m.from = Rect(60f, 520f, 230f, 620f) // its card on the home screen, lower left
+            m.open(scope!!, full = true, spin = false)
+            var f = 0
+            for (k in listOf(4, 12, 22, 44)) { settle(k - f); f = k; save("lift_${tag}_f$k") }
+            m.holdAt(62f, -14f); settle(40); save("lift_${tag}_held")
+            val back = scope!!.launch { m.close(full = true) }
+            settle(8); save("lift_${tag}_ret8"); settle(10); save("lift_${tag}_ret18"); settle(40)
+            back.cancel()
         }
     }
 }

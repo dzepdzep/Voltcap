@@ -25,12 +25,17 @@ internal object CartProto {
      * A pak whose back steps in: [fullT] mm thick above [thinFrom] mm (from the top of its face), [thinT] mm below it (the step
      * on its back). [measured]: which of the numbers come from a source (the rest are ESTIMATED).
      */
-    class Step(val fullT: Float, val thinT: Float, val thinFrom: Float, val measured: String, val estimated: String)
+    class Step(val fullT: Float, val thinT: Float, val thinFrom: Float, val measured: String, val estimated: String,
+        /** 779: where the two shell halves meet, mm from the front face. */
+        val seamFromFront: Float = SlabSide.FRONT_HALF)
 
     val STEPS: Map<String, Step> = mapOf(
         "gba" to Step(fullT = 9f, thinT = 6f, thinFrom = 22.5f,
-            measured = "9 mm (ConsoleMods 60 x 35 x 9; Wikipedia's upper bound); 6 mm (Wikipedia's lower bound; GameRascal ~6; iFixit 0.25 in)",
-            estimated = "the step's height 22.5 mm (the rear photo's ledge line already in CartBacks, update 466) and that the step is on the back"),
+            measured = "9 mm (ConsoleMods 60 x 35 x 9; Wikipedia's upper bound); 6 mm (Wikipedia's lower bound; GameRascal ~6; iFixit 0.25 in); " +
+                "the step on the back at 22.5 mm (CartBacks' rear photo, update 466; 779: the opened back shell in JWolfie98's CC BY-SA 4.0 " +
+                "photo reads 23.3 mm)",
+            estimated = "the seam 3.5 mm from the front (the side groove in the PD three-quarter photo, by eye)",
+            seamFromFront = 3.5f),
         "gb" to Step(fullT = 7.8f, thinT = 6.6f, thinFrom = 54.5f,
             measured = "7.8 mm (ConsoleMods; update 468 side photos)",
             estimated = "6.6 mm below the step (7.8 minus the 1.2 mm of back shell behind the board - SlabSide, update 469) and its line at 54.5 mm (CartBacks)"),

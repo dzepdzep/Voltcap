@@ -72,7 +72,8 @@ Known gap: the connector-end underside (CartUndersides) is still drawn at the fu
 ### Renders (docs/qa-evidence/cloud-779-gb-proto)
 - `INSPECT_<model>.png`: current above, proposed below; 55 / 90 / 125 degrees and 70 degrees from below, the game window's own
   renderer at about 3x the shelf size.
-- `LIFT_<model>.png`: the lift out of the game window at 15 / 45 / 80 / 100 %, current above, proposed below.
+- ~~`LIFT_<model>.png`~~ (779 correction: the first lift sheets were BLANK - the piece only draws once `InspectMotion.open` runs; they are
+  replaced by the genuine pickup / return sheets below).
 
 ## Not covered / open
 - 778: the game window's Inspect was not reached - done in 779 (above). Shelves / carousels / stacks use SolidPiece and are covered.
@@ -80,3 +81,37 @@ Known gap: the connector-end underside (CartUndersides) is still drawn at the fu
 - Nothing is hardware-checked; nothing is approved. Production geometry is untouched.
 - To adopt: the owner's review of these renders, model by model; then that model's numbers move from CartProto into CartShells
   (a `step` per shell) - one reviewable change per model, with the same sheets as before / after.
+
+## 779b - GBA model review (owner: "NOT APPROVED YET ... almost indistinguishable from production ... a thin, dark rectangular slab")
+### References (photographs; none bundled in the app or the repo - linked, with their licences)
+| Photo | Licence | What it shows | Used for |
+|---|---|---|---|
+| [Nintendo-Game-Boy-Advance-Cartridge.jpg](https://commons.wikimedia.org/wiki/File:Nintendo-Game-Boy-Advance-Cartridge.jpg) (Evan-Amos) | Public domain | front three-quarter, grey OEM shell | shoulder notch at the top corners, the arched recess with the embossed logo above the label, the side groove (seam), the side latch recess, the thinner connector end |
+| [Grand_Theft_Auto_Advance_Cartridge.jpg](https://commons.wikimedia.org/wiki/File:Grand_Theft_Auto_Advance_Cartridge.jpg) | Public domain | front, near straight-on, dark shell | top : body width 0.96 (60 : 57.5 mm - production's outline agrees); the wide top's height reads 5.9-7.6 mm (perspective; production 8, ESTIMATED) |
+| [Gameboy_advance_sp_cartridge.jpg](https://commons.wikimedia.org/wiki/File:Gameboy_advance_sp_cartridge.jpg) (JWolfie98) | CC BY-SA 4.0 | opened shells, the back half from inside / outside | the back steps in at ~23.3 mm of 35 from the top (CartBacks' 22.5 agrees) - the step is on the back |
+No public photo found shows a true side profile (90 degrees); the side close-ups are judged against the three-quarter photo.
+
+### Measured vs estimated (GBA)
+| Value | Status | Source |
+|---|---|---|
+| width 60 (top) / 57.5 (body), height 35 | measured | production (ConsoleMods), GTA photo ratio 0.96 |
+| full thickness 9 mm, thin part 6 mm | measured by others, not by us | ConsoleMods / Wikipedia 6-9 / iFixit 0.25 in / GameRascal ~6 |
+| the step on the back at 22.5 mm from the top | measured off photos | CartBacks rear photo; JWolfie98's back shell 23.3 |
+| seam 3.5 mm from the front | ESTIMATED | the side groove in the PD three-quarter photo, by eye |
+| edge radius 0.5 mm | ESTIMATED | as the GB family's (side photos of the GBC pak) |
+| wide top 8 mm tall | ESTIMATED | GTA photo reads 5.9-7.6 (perspective) - not changed |
+
+### What changed in the prototype (Inspect renderer; gated, off in the app)
+- The GBA gets the measured-shell side path: rounded edges (slices within 0.5 mm of a face drawn inset), the shell seam at 3.5 mm.
+- Material: the stepped pak's sides under a neutral key light (side light 0.56-0.86 instead of 0.42-0.64) and a lit copy on the
+  rounded edges' slices and on the ledge's lip - the black plastic's form reads without a gloss.
+- The connector end (CartUndersides) at the thin part's depth (`zScale`): the full-depth underside stuck out past the thinner back.
+- Review sheets (CLOUD RENDER, docs/qa-evidence/cloud-779-gb-proto): `GBA_<pose>.png` - one pak large on a neutral mid-grey, the same
+  six cameras current / proposed (front three-quarter 35, side 90, shoulder 78 / -24, rear three-quarter 145, from above 60 / 30,
+  rear 180); `PICKUP_<model>.png` - the genuine InspectMotion.open / close: flight frames 4 / 12 / 22 / 44, turned in the hand,
+  return frames 8 / 18; the carousel sheets (778) with the models on.
+
+### Found, not changed (production, needs its own reviewed change)
+- The drawn GBA front has four horizontal ridges across the top band (`rid(4, 1, 52, 5, 4)`); the reference photos show an arched
+  recess with the embossed "GAME BOY ADVANCE" logo there and no ridges. Front-face detail is outside this geometry prototype.
+- The real grey OEM shell is lighter than production's "Dark grey" 0xFF4A4A50 reads under the home lighting; colour unchanged.

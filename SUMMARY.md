@@ -1,3 +1,15 @@
+# Update 779b (30 Nov 2026, cloud session, branch claude/gb-geometry-proto) - GBA prototype after the owner's visual review (NOT APPROVED)
+- Owner: "almost indistinguishable from production ... a thin, dark rectangular slab". References (linked, not bundled): Evan-Amos's
+  PD three-quarter photo, a PD straight-on GTA Advance front, JWolfie98's CC BY-SA 4.0 opened shells (the back steps in at ~23 mm).
+- Inspect prototype (gated, off in the app): the GBA gets the measured-shell side - rounded edges, the seam (3.5 mm, ESTIMATED);
+  neutral side lighting with lit edges and a lit ledge lip; the connector end drawn at the thin part's depth (the full-depth one
+  stuck out past the back). Production unchanged: CartUndersides.View's zScale 1, SlabSide's new fields default to the old values.
+- Evidence (CLOUD RENDER): GBA_<pose>.png (six identical cameras, neutral grey), PICKUP_<model>.png (the genuine open / close
+  flight, turned in the hand, return). CORRECTION: 779's LIFT sheets were blank (the piece draws only after open()); removed.
+- Found (production, not changed): the drawn GBA front has 4 ridges where the real pak has an arched recess with the embossed logo.
+- Tests: Inspect / Slab / Underside / Cart / Batch49x / GbGeometry / RealScans / Media subsets green; previous commit cb2be14e
+  full suite green. Files: ui/MediaInspectView.kt, CartUnderside.kt, CartProto.kt; GbGeometry779Test.kt; GB_GEOMETRY_PROTO_778.md.
+
 # Update 779 (30 Nov 2026, cloud session, branch claude/gb-geometry-proto) - Game Boy geometry prototype, owner review of Batch 778
 - Per model (owner: "Do not alter all Game Boy-family cartridges based on one unverified geometry assumption"): CartProto.models
   replaces the one `on` switch; empty in the app (production unchanged), tests turn models on one at a time.

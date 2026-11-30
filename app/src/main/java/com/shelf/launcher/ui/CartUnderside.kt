@@ -505,7 +505,9 @@ internal object CartUndersides {
          * Update 276: the shell's frame stretched over this part of the node instead (left, top, right, bottom as shares
          * of the node) — your pack's cartridge pictures have a clear margin round the shell ([packFit]).
          */
-        frame: FloatArray? = null
+        frame: FloatArray? = null,
+        /** 779 prototype: a pak whose back steps in - its connector end is this share of the full thickness, from the front. */
+        zScale: Float = 1f
     ) {
         private val pw = if (frame != null) nodeW * (frame[2] - frame[0]) else if (stretch) nodeW else minOf(nodeW, nodeH * s.aspect)
         private val ph = if (frame != null) nodeH * (frame[3] - frame[1]) else if (stretch) nodeH else pw / s.aspect
@@ -513,7 +515,7 @@ internal object CartUndersides {
         private val bottom = if (frame != null) nodeH * frame[3] else (nodeH + ph) / 2f
         private val q = pw / s.w
         private val qy = ph / s.h
-        private val zk = depthPx / s.t.coerceAtLeast(0.01f)
+        private val zk = depthPx / s.t.coerceAtLeast(0.01f) * zScale
         private val half = depthPx / 2f
         private val px = nodeW / 2f
         private val py = nodeH / 2f
