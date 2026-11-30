@@ -912,7 +912,9 @@ internal object CartShells {
         val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow)) && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
         // (Update 468: which parts the clear pak's board has — its ROM header's cartridge type, GbBoard.)
         val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(title)?.cartType else null
-        val key = "f13|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
+        // (780 prototype - tests only: the GBA front's arched recess and moulded name; part of the cache key so both can be compared.)
+        val protoFront = CartProto.frontOn(s.id)
+        val key = "f13|${if (protoFront) "pf|" else ""}${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
         cache.get(key)?.let { return it }
         if (peek) return null
         val k = maxPx / maxOf(s.w, s.h)
@@ -968,7 +970,8 @@ internal object CartShells {
         val rd = s.ridgeDepth.coerceIn(0f, 1f)
         // (Update 215: lines that are only seams — ridgeDepth under 1 — are thinner too.)
         val rw = if (rd < 1f) 0.5f else 1f
-        for (r in s.ridges) {
+        if (protoFront && s.id == "gba") GbaFrontProto.draw(c, k, base, op, p)
+        for (r in if (protoFront && s.id == "gba") emptyList() else s.ridges) {
             val n = r[4].toInt().coerceAtLeast(1)
             val across = r[5] > 0.5f
             for (i in 0 until n) {

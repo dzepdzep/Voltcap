@@ -115,3 +115,20 @@ No public photo found shows a true side profile (90 degrees); the side close-ups
 - The drawn GBA front has four horizontal ridges across the top band (`rid(4, 1, 52, 5, 4)`); the reference photos show an arched
   recess with the embossed "GAME BOY ADVANCE" logo there and no ridges. Front-face detail is outside this geometry prototype.
 - The real grey OEM shell is lighter than production's "Dark grey" 0xFF4A4A50 reads under the home lighting; colour unchanged.
+
+## 780 - GBA front face (owner, after 779: "the front face is still not convincing enough ... arched recess, embossed / shaped GAME
+BOY ADVANCE area, front-face detailing that better matches real cartridges"). NOT APPROVED; production untouched.
+- `ui/GbaFrontProto.kt`, behind its own test-only switch `CartProto.fronts` (separate from the thickness `models`): the four
+  horizontal ridges are replaced by an ARCHED RECESS above the label window (a shallow arc from shoulder to shoulder, its floor one
+  step down, shaded under its top wall, a lit lip at its floor), the console's name MOULDED in it (raised letters in the shell's
+  plastic, lit from above; plain bold-italic sans - no logo typeface copied), and the small debossed INSERTION TRIANGLE under the
+  window. Measured: the face (60 x 35, label window 43 x 22 at 8.5 / 9 - production). ESTIMATED (by eye from the PD three-quarter
+  and front photos): the arc's ends (x 3.5 / 56.5) and top (y 2.2), the name's size and place (cap 2.1 mm, centred x 33, baseline
+  7.4), the triangle (4.0 x 1.5 mm at y 32.3).
+- It draws wherever the drawn shell's face is used: the game window's Inspect (pickup, hold, return) and the home screens with the
+  drawn shells ("3D cartridges: Real"). NOT reached: the DEFAULT cartridge look, which draws the GBA from its template picture
+  (`res/drawable-nodpi/tpl_cart_gba`, ridges baked in) - if the face is approved, that template is a separate, reviewed asset change.
+- GBC thickness (owner): 7.8 mm body stays the working value; the 9 mm figure possibly the top ridge - NOT settled (HW-37).
+- Renders (CLOUD RENDER, docs/qa-evidence/cloud-780-gb-front): GBA_<pose>.png - seven identical cameras, current vs proposed
+  (thickness + face); PICKUP_gba.png - the genuine pickup over the Green core home, held side / three-quarter, return;
+  CAROUSEL_gba.png - the carousel with the drawn shells.

@@ -17,9 +17,17 @@ internal object CartProto {
      * prototype draws stepped, one by one - empty (always, in the app): every pak as before.
      */
     val models = mutableStateOf<Set<String>>(emptySet())
+    /**
+     * 780 (owner: "Prototype the front-face correction next: arched recess, embossed / shaped GAME BOY ADVANCE area, front-face
+     * detailing that better matches real cartridges"): the models whose front face is drawn the prototype's way. Empty (always,
+     * in the app): the production face. Separate from [models], so the face and the thickness are reviewed on their own.
+     */
+    val fronts = mutableStateOf<Set<String>>(emptySet())
+    fun frontOn(id: String): Boolean = id in fronts.value
+
     /** Every model with a proposed step on (comparison sheets). */
     fun all() { models.value = STEPS.keys }
-    fun off() { models.value = emptySet() }
+    fun off() { models.value = emptySet(); fronts.value = emptySet() }
 
     /**
      * A pak whose back steps in: [fullT] mm thick above [thinFrom] mm (from the top of its face), [thinT] mm below it (the step

@@ -1,3 +1,11 @@
+# Update 780 (30 Nov 2026, cloud session, branch claude/gb-geometry-proto) - GBA front-face prototype (NOT APPROVED)
+- GbaFrontProto (CartProto.fronts, test-only, off in the app): arched recess above the label, the moulded console name, the insertion
+  triangle - replacing the four ridges; estimated positions labelled. Reaches Inspect (pickup / hold / return) and the drawn-shell
+  homes; the default look's GBA template picture (ridges baked in) is NOT reached - a separate asset change if approved.
+- Evidence: docs/qa-evidence/cloud-780-gb-front (seven cameras, pickup over the real home, carousel). Tests: GbaFrontProto780Test,
+  GbGeometry780RoboTest (renders); cartridge / shell / Inspect / label subsets green.
+- Files: ui/GbaFrontProto.kt (new), CartProto.kt, CartShells.kt; tests GbGeometry780Test.kt; doc GB_GEOMETRY_PROTO_778.md.
+
 # Update 779b (30 Nov 2026, cloud session, branch claude/gb-geometry-proto) - GBA prototype after the owner's visual review (NOT APPROVED)
 - Owner: "almost indistinguishable from production ... a thin, dark rectangular slab". References (linked, not bundled): Evan-Amos's
   PD three-quarter photo, a PD straight-on GTA Advance front, JWolfie98's CC BY-SA 4.0 opened shells (the back steps in at ~23 mm).
