@@ -56,6 +56,33 @@ object TuneSim {
         files["$GPU/gpu_available_frequencies"] = listOf(719, 680, 615, 550, 475, 401, 220).joinToString(" ") { (it * 1_000_000L).toString() }
     }
 
+    /**
+     * (780, AutoTDP practical audit) Dense frequency tables in place of the six-step ones: a Snapdragon 8 Gen 2-class layout
+     * (A510 / A715 / X3, Adreno 740). ESTIMATED from public kernel tables of that SoC family - NOT read from the owner's
+     * handhelds (HW-38 reads the real ones, read-only). Caps snap down to a real step, so the step density decides how far a
+     * requested cap really lands - the six-step tables overstate that loss.
+     */
+    fun denseTables() {
+        val clusters = listOf(
+            "policy0" to listOf(300000, 403200, 499200, 595200, 691200, 806400, 902400, 998400, 1094400, 1209600, 1305600, 1401600,
+                1497600, 1612800, 1708800, 1804800, 1900800, 2016000),
+            "policy3" to listOf(499200, 595200, 691200, 806400, 902400, 1017600, 1113600, 1209600, 1324800, 1440000, 1555200, 1670400,
+                1785600, 1900800, 1996800, 2112000, 2227200, 2342400, 2419200, 2496000, 2592000, 2688000, 2764800, 2803200),
+            "policy7" to listOf(595200, 705600, 806400, 902400, 1017600, 1113600, 1209600, 1324800, 1440000, 1555200, 1670400, 1785600,
+                1900800, 1996800, 2112000, 2227200, 2342400, 2419200, 2496000, 2592000, 2688000, 2764800, 2841600, 2956800, 3187200)
+        )
+        clusters.forEach { (pol, f) ->
+            val d = "$CPUFREQ/$pol"
+            files["$d/cpuinfo_max_freq"] = f.last().toString(); files["$d/cpuinfo_min_freq"] = f.first().toString()
+            files["$d/scaling_available_frequencies"] = f.joinToString(" ")
+            files["$d/scaling_max_freq"] = f.last().toString(); files["$d/scaling_min_freq"] = f.first().toString()
+        }
+        val gpu = listOf(719, 680, 615, 550, 475, 401, 348, 295, 220)
+        files["$GPU/min_pwrlevel"] = "${gpu.lastIndex}"; files["$GPU/num_pwrlevels"] = "${gpu.size}"
+        files["$GPU/gpu_available_frequencies"] = gpu.joinToString(" ") { (it * 1_000_000L).toString() }
+        TuneHardware.resetCaches()
+    }
+
     /** (779) Gives the stand-in a PWM fan (duty / period), as AYN handhelds have - off by default, so older tests see no fan. */
     fun addFan() { files["/sys/class/gpio5_pwm2/duty"] = "50"; files["/sys/class/gpio5_pwm2/period"] = "100"; TuneHardware.resetCaches() }
 
