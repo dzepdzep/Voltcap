@@ -51,6 +51,13 @@ any step it holds). Cleared by a reading or the game's end. Tests: HeatGuardBlin
 ## Open (not changed - evidence or a decision needed)
 - **O1 Compounded limits** (from 429 1.7 / 1.8): tier x power target x AutoTDP level multiply (0.35 x Eco 30 % GPU reaches the
   slowest GPU step). Safe thermally; a performance question - device table of effective caps per combination (HW).
+  779 (cloud, SIMULATED hardware): TuneCaps779Test runs all 64 combinations (Max / Balanced / Saver / Eco x target 100 / 70 / 50 / 30
+  x level 1 / 0.7 / 0.5 / 0.35) through the real Tuner.compute: 0 problems - every cap a real speed in range, no floor above its
+  cap, a lower level or target never faster, profile floors hold. Table: docs/qa-evidence/cloud-779-autotdp/EFFECTIVE_CAPS_SIMULATED.md.
+  What it shows: the compounding reaches the chip's bottom quickly - Max at 100 % with AutoTDP at its floor (0.35) caps Big at
+  499 MHz and Prime at 595 MHz (Little stays at 691, faster than Big there); at target 70 % the floor is reached from level 0.5.
+  Thermally safe; it is O4's starvation risk in numbers. No change made - a change to MIN_LEVEL or the multiplication is a tuning
+  decision for the owner, to be measured on the device (HW-36).
 - **O2 A stuck-low sensor** (reads plausibly but frozen) is not detected: the guard would never act. Detecting it needs real
   traces from each handheld (frozen value vs genuinely steady temperature) - collect in a read-only hardware session.
 - **O3 Fail-safe values** (6 s grace, 80 %, 10 s blind) are conservative choices, not measured; to be confirmed on the Thor /

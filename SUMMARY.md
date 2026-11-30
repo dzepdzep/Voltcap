@@ -1,3 +1,10 @@
+# Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - O1 compounded limits checked on simulated hardware
+- TuneCaps779Test: all 64 tier x power target x AutoTDP level combinations through Tuner.compute on TuneSim - 0 problems (caps real
+  and in range, floors under caps, lower level / target never faster, profile floors hold). Effective-cap table written to
+  docs/qa-evidence/cloud-779-autotdp. Finding: at the AutoTDP floor the caps reach the chip's lowest speeds (Max 100 %: Big 499 /
+  Prime 595 MHz) - O4's starvation risk quantified; no tuning change (owner decision, HW-36). No real clocks, fan or thermal files.
+- Files: test device/tune/TuneCaps779Test.kt (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md.
+
 # Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit from main) - AutoTDP / Heat Guard safety audit
 - Owner: comprehensive AutoTDP and Heat Guard audit as an independent, high-priority workstream; tuning changes separate, evidence,
   no invasive real-clock testing without approval. Audit: docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (14 safety properties).
