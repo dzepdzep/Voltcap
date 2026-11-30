@@ -176,6 +176,102 @@ class AutoTdpPractical780Test {
         return Run(name, g.name, if (onBattery) "battery" else "charger", ctl.target, endLevel, fpsPct, below, recover, reachable, "$verdict [uc $uc]")
     }
 
+    /**
+     * 781 (owner: "verify 30 FPS games on 60/120 Hz displays, 60 FPS games initially running around 45 FPS, fixed target versus
+     * automatic detection, learned starting levels, Efficient / Balanced / Smooth, charging versus battery, power-budget and Heat
+     * Guard restrictions, FPS sensor loss and unreliable readings, switching games and returning from Recents"). One session per
+     * case, driven as TuneService drives it; each case reports the target found and the frame rate held, and what limited it -
+     * a false target (FALSE TARGET) is told apart from an intentional limit (budget / heat / the profile's own caps).
+     */
+    data class Case(val name: String, val prof: TuneProfile, val g: GameModel, val hz: Float = 60f, val fixed: Int = 0, val learned: Float? = null,
+        val battery: (Int) -> Boolean = { false }, val hot: (Int) -> Boolean = { false }, val noFps: (Int) -> Boolean = { false },
+        val panel: Boolean = false, val ticks: Int = 400, val expectTarget: Int?)
+
+    private fun session(c: Case): Triple<Int?, Int, String> {
+        runCatching { Tuner.onGameEnded(ctx) }
+        ctx.getSharedPreferences("tuner", Context.MODE_PRIVATE).edit().clear().commit()
+        val key = "com.example.case${runNo++}"
+        val p = c.prof.copy(targetFps = c.fixed)
+        val store = TuneStore(ctx)
+        store.setForKey(key, p)
+        store.heatGuard = true; store.heatGuardPreset = HeatGuardPreset.AGGRESSIVE; store.heatGuardC = 85
+        c.learned?.let { store.setLearnedLevel(key, it) }
+        Tuner.onGameLaunch(ctx, key, c.g.name, key)
+        val startLevel = Tuner.autoTdpLevel()
+        val ctl = AutoTdpController(p.autoMode, p.targetFps)
+        val tail = ArrayList<Float>()
+        for (tick in 1..c.ticks) {
+            Tuner.heatTick(if (c.hot(tick)) 97f else 60f, 1_000L)
+            val q = parts(Tuner.compute(Tuner.currentProfile(), Tuner.autoTdpLevel()))
+            val fps = minOf(fpsOf(c.g, q), c.hz)
+            if (tick > c.ticks - 60) tail += fps
+            val w = wattsOf(c.g, q)
+            val live = Tuner.status.value
+            val input = TdpInput(fps = if (c.noFps(tick)) null else fps, fresh = true, displayCounter = c.panel,
+                batteryW = if (c.battery(tick)) w else null, screenHz = c.hz, restricted = live.heatCut > 0 || live.vendorThrottle)
+            Tuner.setLevel(ctl.tick(Tuner.autoTdpLevel(), input))
+            val ratio = fps / c.g.capFps
+            val cpuBusy = (c.g.cpu * ratio / cpuShare(q).coerceAtLeast(0.01f) * 100).roundToInt().coerceIn(0, 100)
+            val gpuBusy = (c.g.gpu * ratio / q.gpu.coerceAtLeast(0.01f) * 100).roundToInt().coerceIn(0, 100)
+            Tuner.autoUnderclockTick(if (c.noFps(tick)) null else fps, ctl.underclockTarget, cpuBusy, gpuBusy,
+                ctl.state == TdpState.POWER_LIMITED || ctl.budgetOver, 1_000L)
+        }
+        val pct = (tail.average() / minOf(c.g.capFps.toFloat(), c.hz) * 100).roundToInt()
+        return Triple(ctl.target, pct, "start level ${"%.2f".format(startLevel)}, end ${"%.2f".format(Tuner.autoTdpLevel())}")
+    }
+
+    @Test fun targetFixVerification() {
+        val bal = TuneProfile(tier = PowerTier.MAX, autoTdp = true)
+        val g30 = GameModel("30 fps game", 0.55f, 0.50f, 30)
+        val g60 = GameModel("PS2-class at the edge", 0.92f, 0.70f, 60) // ~45-52 fps at the start level, 60 at full clocks
+        val cases = listOf(
+            Case("30 fps game, 60 Hz", bal, g30, 60f, expectTarget = 30),
+            Case("30 fps game, 120 Hz", bal, g30, 120f, expectTarget = 30),
+            Case("60 fps game starting near 45", bal, g60, expectTarget = 60),
+            Case("same, fixed target 60", bal, g60, fixed = 60, expectTarget = 60),
+            Case("same, learned start 0.35", bal, g60, learned = 0.35f, expectTarget = 60),
+            Case("same, Efficient", bal.copy(autoMode = AutoTdpMode.EFFICIENT), g60, expectTarget = 60),
+            Case("same, Smooth", bal.copy(autoMode = AutoTdpMode.SMOOTH), g60, expectTarget = 60),
+            Case("same, on battery (Efficient budget) the whole time", bal.copy(autoMode = AutoTdpMode.EFFICIENT), g60, battery = { true }, expectTarget = null),
+            Case("battery for 120 s, then the charger", bal.copy(autoMode = AutoTdpMode.EFFICIENT), g60, battery = { it <= 120 }, expectTarget = 60),
+            Case("hot at the start (heat guard cutting), then cool", bal, g60, hot = { it <= 150 }, ticks = 600, expectTarget = 60),
+            Case("frame-rate reading lost 20 s mid-session", bal, g60, noFps = { it in 200..219 }, expectTarget = 60),
+            Case("no frame-rate reading at all", bal, g60, noFps = { true }, expectTarget = null),
+            Case("panel counter (unverified) on a 60 Hz panel", bal, g60, panel = true, expectTarget = 60)
+        )
+        val sb = StringBuilder("| Case | Target found | fps % of cap (last 60 s) | Levels | Expected target | Result |\n|---|---|---|---|---|---|\n")
+        val fails = mutableListOf<String>()
+        for (c in cases) {
+            val (t, pct, lv) = session(c)
+            val ok = when {
+                c.expectTarget == null -> true // budget / no signal: an intentional limit, reported
+                else -> t == c.expectTarget
+            }
+            val result = when {
+                !ok -> "FALSE TARGET"
+                c.battery(c.ticks) -> "budget-limited (intentional)"
+                c.noFps(c.ticks) -> "no signal: holds, never lowers"
+                else -> "ok"
+            }
+            if (!ok) fails += "${c.name}: target $t, expected ${c.expectTarget}"
+            sb.append("| ${c.name} | ${t ?: "-"} | $pct | $lv | ${c.expectTarget ?: "(limit)"} | $result |\n")
+        }
+        // switching games / back from Recents: a new session starts a fresh controller and drops a session-only change
+        Tuner.onGameLaunch(ctx, "com.example.first", "First", "com.example.first")
+        val s1 = Tuner.session
+        Tuner.cycleAutoTdpActive(ctx)
+        Tuner.libraryApps = mapOf("com.example.second" to "Second")
+        assertTrue(Tuner.onForeground(ctx, "com.example.second"))
+        assertTrue("a new session", Tuner.session > s1)
+        assertTrue("the session-only change did not follow into the next game", !Tuner.status.value.sessionOnly)
+        Tuner.libraryApps = emptyMap()
+        sb.append("| Switching games / back from Recents | new session (${s1} -> ${Tuner.session}), session-only change dropped | - | - | - | ok |\n")
+        write("verify781.md", "# AutoTDP target fix - verification (SIMULATED, real controller / Tuner, MODELLED games)\n\n$sb")
+        println("AUTOTDP781 cases=${cases.size} falseTargets=${fails.size}")
+        fails.forEach { println("AUTOTDP781   $it") }
+        assertTrue(fails.joinToString("\n"), fails.isEmpty())
+    }
+
     @Test fun closedLoop() {
         val profiles = listOf(
             "Max + AutoTDP Efficient" to TuneProfile(tier = PowerTier.MAX, autoTdp = true, autoMode = AutoTdpMode.EFFICIENT),

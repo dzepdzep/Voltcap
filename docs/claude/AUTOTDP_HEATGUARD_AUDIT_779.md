@@ -100,3 +100,47 @@ Evidence: docs/qa-evidence/cloud-780-autotdp (matrix.md: 144 cap rows + Heat gua
   (no-signal, unverified counter, budget) unchanged - every existing AutoTDP / tuner test passes.
 - Cost: the first seconds of a session run at the profile's own caps (about 3 s from 0.85 to 1.0) before AutoTDP starts saving.
 - Hardware: HW-38 (read-only clock tables) and HW-36 (real clocks, owner approval) decide whether the modelled numbers hold.
+
+## 781 - owner decisions after 780 (target fix approved for the development PR / QA; not for merge or release)
+### Target fix, verified (SIMULATED: real controller / Tuner / AutoUnderclock, MODELLED games; docs/qa-evidence/cloud-781-autotdp)
+| Case | Target | fps % | Note |
+|---|---|---|---|
+| 30 fps game on 60 Hz / 120 Hz | 30 / 30 | 100 / 100 | saves to level 0.58 |
+| 60 fps game starting near 45 (auto / fixed 60 / learned start 0.35) | 60 | 99 | |
+| Efficient / Balanced / Smooth | 60 | 99 | |
+| on battery, Efficient budget, all along | 45 | 72 | INTENTIONAL limit (budget), not a false target - the hint says so |
+| battery 120 s, then the charger | 60 | 99 | 781: a target found under the budget is found again once it lifts |
+| hot at the start (heat guard cutting), then cool | 60 | 99 | 781: same for a target found under a heat / thermal restriction |
+| frame-rate reading lost 20 s | 60 | 100 | held, nothing lowered while blind |
+| no frame-rate reading at all | none | 91 | holds the start level, never lowers |
+| unverified panel counter (60 Hz) | 60 | 99 | 781: the detection raise also on panel readings (else no target ever) |
+| switching games / back from Recents | new session | - | fresh controller; a session-only R1 change is dropped |
+781 changes to the fix: the raise goes straight to the profile's caps (a learned start of 0.45 took 11 s in 0.05 steps; now ~5 s
+from any start); a target found while over the budget or under a restriction (heat guard cut, the handheld's own limit) is looked
+for again after 10 s without it. This does NOT claim every starvation is solved: the budget limits (Efficient on battery: 72 %)
+and the profile's own caps (a power target, a low tier) remain - they are choices, now named by the hint.
+
+### R1 AutoTDP tile (approved design, implemented)
+- A game's / Android app's OWN profile in charge: the press cycles AutoTDP / style in that saved profile; every other field kept.
+- An inherited profile (console, emulator, device-wide) or a QA test profile: a SESSION-ONLY change - nothing written; it ends with
+  the session (game end, another game, Recents). "Save for this game" (hold the tile) keeps it as the game's own profile; never for
+  a QA test profile.
+- No game: the device-wide profile, as before.
+- Feedback: a toast after each press - "AutoTDP Balanced · saved in Doom's profile" / "... · this session only (PS2 profile unchanged)
+  · hold to save or undo" / "... · device-wide"; the tile shows the profile in charge ("Smooth −30 % now · session"); the hold sheet
+  says which profile the tile changes, the hint, Undo and Save. Undo puts back exactly what the last press / save changed (a session
+  undo never reaches into the next game).
+- The tile reads the profile Tuner applied (a game on the device-wide profile reports "Device" as its source too - the tile showed
+  the stored device-wide profile instead of the session's change; fixed and tested).
+- Tests: AutoTdpR1781Test - game, app, console, emulator / device-wide, no game, QA profile; undo; save; Underclock Off kept; the
+  tile agrees with the profile in charge after every step.
+### Hint (owner: "when Efficient mode or an explicit power target is preventing a game from reaching its FPS target")
+- On the tuner page and in the expanded notification: the style's budget holding the clocks down right now ("Efficient's 7 W budget
+  is holding this game below its full speed - Balanced suits demanding games (PS2, GameCube, Switch)"), or AutoTDP at the ceiling
+  of a power target under 100 %. Never changes the mode. No hint for the heat guard (temporary, said apart).
+### Still hardware-only (not claimed)
+- The real frequency tables (HW-38, read-only script ready) - the audit's cap numbers use ESTIMATED tables.
+- Whether the modelled game loads match real emulators (PCSX2 / Dolphin / Yuzu-class) - frame-rate readers, the panel counter's
+  behaviour on each handheld, the power reading on battery.
+- The ~5 s at full clocks at each session start: heat / battery cost on the device.
+- Real clocks / fan / thermal: NOT touched without the owner's separate approval (HW-36).

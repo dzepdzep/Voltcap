@@ -17,7 +17,9 @@ data class TdpInput(
     val fresh: Boolean = true,
     val displayCounter: Boolean = false,
     val batteryW: Float? = null,
-    val screenHz: Float? = null
+    val screenHz: Float? = null,
+    /** (781) A temporary restriction holds the clocks under the profile's (the heat guard's cut, the handheld's own thermal limit). */
+    val restricted: Boolean = false
 )
 
 /** What AutoTDP is doing right now (shown on the tuner page). */
@@ -78,6 +80,11 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
     private val recentFps = ArrayDeque<Float>()
     /** (780) The level each of [recentFps] was read at: the first target comes only from readings at the profile's own caps. */
     private val recentLevels = ArrayDeque<Float>()
+    /** (781) The target was found while the budget or a restriction held the clocks down: found again once that has lifted. */
+    private var detectedConstrained = false
+    private var freeTicks = 0
+    /** (781) The power budget is holding the clocks down right now. */
+    val budgetOver: Boolean get() = powerOver
     private var detected: Int? = null
     private var powerEma: Float? = null
     private var overTicks = 0
@@ -106,6 +113,7 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
     val target: Int? get() = if (fixedTarget > 0) fixedTarget else detected
 
     private var lastHz: Float? = null
+    private var lastConstrained = false
     /**
      * (780) What AutoTDP's own underclock aims for: [target], or while it is still being found the screen's rate - so a style
      * that starts its underclock deep (Efficient: Medium) lifts it when the game falls short, instead of the target being found
@@ -154,6 +162,18 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
             else if (e < mode.ceilingW * UNDER_BAND) powerOver = false
         }
         val over = powerOver
+        // (781, owner: "separate false target detection from intentional power-budget limitations": a target found under the budget
+        // or a heat / thermal restriction is what the game reached THEN - once the limit has been gone for [RELEASE_TICKS], the target
+        // is found again at the profile's own caps, so plugging in or cooling down gives the game its full rate back.)
+        val constrained = over || input.restricted
+        if (detectedConstrained && fixedTarget <= 0) {
+            if (!constrained) freeTicks++ else freeTicks = 0
+            if (freeTicks >= RELEASE_TICKS) {
+                detected = null; detectedConstrained = false; freeTicks = 0
+                recentFps.clear(); recentLevels.clear(); capRun.clear()
+            }
+        }
+        lastConstrained = constrained
         // (Update 431, Odin 2 Portal: for a second or two after a launch the panel counter still counts Voltcap's own
         // animated screen — 118 fps read as the game's and a target of 120 detected. Panel readings in the first
         // [WARMUP_TICKS] of a session are not used for detection or proof.)
@@ -255,7 +275,9 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
             // (780, practical audit: a target found at the session's start level - 0.85 - snapped a game that runs 60 at full
             // clocks to 45, and AutoTDP then held 45 for good. While the target is still being found, a reliable reading lifts the
             // level to the profile's own caps, so the game shows what it really reaches.)
-            else if (fixedTarget <= 0 && detected == null && reliable) { l += DETECT_RAISE; state = TdpState.RECOVERING }
+            // (781: from any fresh reading - an unproved panel counter too: raising is the safe direction, and without it a counter
+            // that never dips would never let a target be found.)
+            else if (fixedTarget <= 0 && detected == null && fps != null && input.fresh && warm) { l += DETECT_RAISE; state = TdpState.RECOVERING }
         }
         // The budget may go below the floors (it's the user's ceiling) only with a reliable reading; without one it stops at
         // [UNVERIFIED_FLOOR] (Update 430). Frame-rate lowering never goes below its floors. Over budget: no raise.
@@ -286,6 +308,7 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         // Up when the game really runs faster; down only when it stays well below with the clocks near full (and not
         // held back by the budget) — so neither a dip nor AutoTDP's own lowering is mistaken for a cap.
         val lower = cur != null && recentFps.size >= 20 && recentFps.all { it < cur * 0.8f } && (level >= 0.95f || raiseRefused >= 5) && !over
+        if (cur == null && lastConstrained) detectedConstrained = true
         detected = if (cur == null || snapped > cur || lower) snapped else cur
     }
 
@@ -312,8 +335,13 @@ class AutoTdpController(private val mode: AutoTdpMode, private val fixedTarget: 
         const val WARMUP_TICKS = 5L
         const val RESPONSE_SPREAD = 0.05f
         const val START_DEFAULT = 0.85f
-        /** (780) While the target is still unknown, each reliable reading lifts the level this much (to the profile's caps). */
-        const val DETECT_RAISE = 0.05f
+        /**
+         * (780) While the target is still unknown, each fresh reading lifts the level this much. (781: straight to the profile's caps
+         * - from a learned start of 0.45 the 0.05 steps took 11 s; now the target is found ~5 s into a session from any start.)
+         */
+        const val DETECT_RAISE = 1f
+        /** (781) Ticks without the budget / a restriction before a target found under one is looked for again. */
+        const val RELEASE_TICKS = 10
         /** (780) Readings at or above this level count for the first target. */
         const val DETECT_LEVEL = 0.97f
         const val START_MARGIN = 0.1f

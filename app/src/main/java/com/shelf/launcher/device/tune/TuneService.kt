@@ -118,7 +118,11 @@ class TuneService : Service() {
                 val c = controller!!
                 // (Update 429: only the game's frame rate (never the screen's refresh rate) and only a battery reading
                 // taken on battery reach the controller; see TdpSignals.)
+                val live = Tuner.status.value
+                // (781: the heat guard's cut / the handheld's own thermal limit marks readings as restricted - a target found then is
+                // looked for again once it lifts, AutoTdpController.)
                 val input = TdpSignals.from(snap?.fps, snap?.fpsKind?.name, snap?.powerW, snap?.plugged, snap?.charging, snap?.screenHz)
+                    .copy(restricted = live.heatCut > 0 || live.vendorThrottle)
                 Tuner.setLevel(c.tick(Tuner.autoTdpLevel(), input))
                 target = c.target
                 tdpState = c.state
@@ -171,7 +175,8 @@ class TuneService : Service() {
             else if (kind != com.shelf.launcher.data.perf.FpsKind.HELD) lastFreshKind = null
             val shownFps = snap?.fps?.takeIf { lastFreshKind != null }
             val fpsVerified = lastFreshKind == com.shelf.launcher.data.perf.FpsKind.GAME_LAYER || controller?.displayVerified == true
-            Tuner.updateLive(shownFps, target, shownW, temp, fan ?: lastFanPercent.takeIf { Tuner.status.value.fanFailSafe }, tdpState, fpsVerified)
+            Tuner.updateLive(shownFps, target, shownW, temp, fan ?: lastFanPercent.takeIf { Tuner.status.value.fanFailSafe }, tdpState, fpsVerified,
+                budgetOver = controller?.budgetOver == true)
             // (Update 431, QA only: one line a tick for the hardware comparisons — with the test hooks file and a test profile only.)
             if (qaLog && Tuner.testProfile != null) android.util.Log.i("VoltcapTdp", "fps=${snap?.fps} kind=${snap?.fpsKind} tgt=$target lvl=${"%.3f".format(Tuner.autoTdpLevel())} " +
                 "st=$tdpState ver=$fpsVerified gpu%=${snap?.gpuPercent} cpu%=${snap?.cpuPercent} cpuMax=${snap?.cpuMaxMhz} gpuMhz=${snap?.gpuMhz} " +
