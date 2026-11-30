@@ -151,6 +151,10 @@ object Features {
         if (!p.contains("picker_look")) pickerLook.value = firstPickerLook(FirstRun.isDone(context.applicationContext))
         // Update 479 (B3): an install that already had the status bar keeps the full one; a new one follows the layout.
         if (!p.contains("status_mode")) statusMode.value = if (FirstRun.isDone(context.applicationContext)) StatusMode.ALWAYS else StatusMode.FOLLOW
+        // D64 (owner 30 Nov 2026, approved): on a weak handheld the background gameplay clip holds its frame after 30 s without input
+        // (and plays on at the first press) by default - only while no choice is saved, so an explicit on / off is never overwritten.
+        // Stronger devices keep looping as before. (WeakClips: MemoryBudget.small, or a Retroid Pocket Classic.)
+        if (!p.contains("clip_idle_pause") && WeakClips.isWeak(context.applicationContext)) clipIdlePause.value = true
         // "Category tiles show" moved here from the appearance settings (update 81). The console photo was the old
         // default; it now starts on the games' own art (still pickable).
         if (!p.contains("category_art")) {
@@ -1551,6 +1555,15 @@ object Features {
      * input (HomeIdle.calm) and plays on at the first press. Off by default: clips loop continuously as since update 307.
      */
     val clipIdlePause = BoolPref("clip_idle_pause", false)
+
+    /** D64: the handhelds where an idle, looping gameplay clip costs the most (GPU at ~30 fps for good on the RP Classic). */
+    object WeakClips {
+        fun isWeak(context: android.content.Context): Boolean =
+            com.shelf.launcher.device.MemoryBudget.small(context) || isPocketClassic()
+        /** The Retroid Pocket Classic (D64's measured device), by its own model name. */
+        fun isPocketClassic(model: String = android.os.Build.MODEL.orEmpty()): Boolean =
+            model.contains("Pocket Classic", ignoreCase = true) || model.contains("RP Classic", ignoreCase = true)
+    }
     /** Update 358 (Toni): Tile home › Switch style — on by default; off is Tile home as before. Each part its own switch (TileSwitch.kt). */
     val tileSwitch = BoolPref("tile_switch", true)
     val tileSwitchPlain = BoolPref("tile_switch_plain", true)

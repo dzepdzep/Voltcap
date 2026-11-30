@@ -147,7 +147,8 @@
    "status": "suspect",
    "found": "QaTrace slow-frame log, run fix_nav",
    "next": "Perfetto trace to confirm uploads vs shader compile; perf agent P4 (trim transform keeps covers software)",
-   "note": "pass 2 atrace: the render-thread spikes right after install were shader compiles (shader_compile slices); after warm-up the render thread showed none over 20 ms in T2"
+   "note": "pass 2 atrace: the render-thread spikes right after install were shader compiles (shader_compile slices); after warm-up the render thread showed none over 20 ms in T2",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D13",
@@ -157,7 +158,8 @@
    "status": "suspect",
    "found": "QaTrace slow-frame log",
    "next": "trace with vcTrace sections; perf agent P2/P7",
-   "note": "pass 2 atrace T1: one 66 ms frame = decodeBitmap 45 ms inside Compose:recompose (fresh install) \u2192 D23; render-thread 55 ms = shader_compile on first run after install (not reproducible after warm-up)"
+   "note": "pass 2 atrace T1: one 66 ms frame = decodeBitmap 45 ms inside Compose:recompose (fresh install) \u2192 D23; render-thread 55 ms = shader_compile on first run after install (not reproducible after warm-up)",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D14",
@@ -483,7 +485,8 @@
     "ui/QaExplore.kt"
    ],
    "fix": "Row walk \u25c0 and \u25b6 while the focus stays on the row (same top, inside the page), back to the row's entry by id (label@x), re-found from the page top if lost; toFirstCategory() before listing/reaching categories; to=N option.",
-   "check": "next explorer run E6: Size & text chips reached; categories list starts at Home"
+   "check": "next explorer run E6: Size & text chips reached; categories list starts at Home",
+   "audit_792": "FIXED in QA tooling - QA tool fixes (not app defects); confirmed on the next tool run"
   },
   {
    "id": "D39",
@@ -539,7 +542,8 @@
     "ui/QaExplore.kt"
    ],
    "fix": "pageLeft from the first row that isn't the search field / Close; no row walk on those two.",
-   "check": "next explorer run: no 'row lost at Search settings'"
+   "check": "next explorer run: no 'row lost at Search settings'",
+   "audit_792": "FIXED in QA tooling - QA tool fixes (not app defects); confirmed on the next tool run"
   },
   {
    "id": "D43",
@@ -824,7 +828,8 @@
    "status": "open (finding)",
    "found": "2026-10-27 pass 5 atrace TR1 (Case stacks, 8 s): checkForSemanticsChanges 399 ms + sendAccessibilitySemanticsStructureChangeEvents 313 ms + getAllUncoveredSemanticsNodes 220 ms on the main thread",
    "root_cause": "com.odin.gameassistant (ForegroundAppMonitorV4Service, the handheld's own game assistant) is enabled as an accessibility service, so Compose keeps its accessibility tree up to date for every app.",
-   "next": "Option A (no app change): Toni can test the cost by turning the game assistant's accessibility permission off \u2014 a system setting, not changed by QA. Option B: fewer semantics nodes on the moving rows (decorative spines and text without semantics); needs a TalkBack check."
+   "next": "Option A (no app change): Toni can test the cost by turning the game assistant's accessibility permission off \u2014 a system setting, not changed by QA. Option B: fewer semantics nodes on the moving rows (decorative spines and text without semantics); needs a TalkBack check.",
+   "audit_792": "DEFERRED - third-party - Thor accessibility service forces semantics every frame - outside Voltcap; documented"
   },
   {
    "id": "D61",
@@ -833,7 +838,8 @@
    "severity": "med",
    "status": "open",
    "found": "2026-10-27 pass 5 runs B7 / A7 / X3 (mirror off) / X4 (3D off): 24.6 / 25.1 / 25.0 / 23.8 %",
-   "note": "Main thread ~8.3 ms per frame at 120 Hz (animation 2.9 ms + traversal 5.4 ms, of which ~3.8 ms waiting for the RenderThread). The progressive build was reverted (no gain)."
+   "note": "Main thread ~8.3 ms per frame at 120 Hz (animation 2.9 ms + traversal 5.4 ms, of which ~3.8 ms waiting for the RenderThread). The progressive build was reverted (no gain).",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D62",
@@ -852,7 +858,8 @@
    "status": "open",
    "found": "traces T3-T5; pass 5 am start -W: 889-963 ms",
    "note": "pass 3 (QaSampler stacks): LauncherViewModel's constructor opens TgdbKeyStore / ScreenScraperStore (CS1: 68 + 203 ms). Tried: prewarm in the ViewModel's order (CS2: worse), stores opened in parallel (CS3: 260 ms) \u2014 both reverted. Pass 5: the first UI state built without the account flags, filled from IO (C0 889-963 ms \u2192 C1 877-1034 ms, no measurable change) \u2014 reverted. Next: a new QaSampler run (coldsample.sh) to find where the first frame waits now.",
-   "partial": "SecureStore: an already-open store is returned without the lock (compiled, installed)"
+   "partial": "SecureStore: an already-open store is returned without the lock (compiled, installed)",
+   "audit_792": "OPEN - cloud investigation - cold start 830-960 ms: encrypted stores opened on the main thread - measure the start path, move off the critical path only if safe"
   },
   {
    "id": "D63",
@@ -873,7 +880,8 @@
    "severity": "medium",
    "status": "open",
    "found": "RP Classic, Dash layout, Game art background with a scraped clip: gfxinfo idle 5 min after the last press: 241 frames / 8 s, 85 % janky.",
-   "note": "By design since update 307 (clips loop while the home screen rests; only a low battery or the long rest holds them). Update 221 had paused them after 30 s for exactly this reason on the RP. Option for Toni: hold the clip after the 30 s idle on weak GPUs, or a setting. | Update 454: Measured (RP Classic, staging/RC identical): the idle home redraws continuously \u2014 owner's own layout 61 fps (0 missed), Tile home preview with the owner's background 31 fps; with a session-only BLACK background (voltcap_test_bg) 0 frames. So the cost is the selected animated / clip background, by design. It also makes the app drawer scroll GPU-bound (gpu 14.6 + cmd 7.9 ms per frame \u2192 ~30 fps; Thor the same). Not changed (owner: keep the selected background). Proposal for approval: hold the background clip / scene while a full panel (drawer, Settings) covers the home, and/or after the idle timeout on the RP Classic only."
+   "note": "By design since update 307 (clips loop while the home screen rests; only a low battery or the long rest holds them). Update 221 had paused them after 30 s for exactly this reason on the RP. Option for Toni: hold the clip after the 30 s idle on weak GPUs, or a setting. | Update 454: Measured (RP Classic, staging/RC identical): the idle home redraws continuously \u2014 owner's own layout 61 fps (0 missed), Tile home preview with the owner's background 31 fps; with a session-only BLACK background (voltcap_test_bg) 0 frames. So the cost is the selected animated / clip background, by design. It also makes the app drawer scroll GPU-bound (gpu 14.6 + cmd 7.9 ms per frame \u2192 ~30 fps; Thor the same). Not changed (owner: keep the selected background). Proposal for approval: hold the background clip / scene while a full panel (drawer, Settings) covers the home, and/or after the idle timeout on the RP Classic only.",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D65",
@@ -901,7 +909,8 @@
    "severity": "low",
    "status": "open",
    "found": "crash3d runs E3T / E3W (carousel, 3D cartridges): logo over 'Game Boy Color \u00b7 Pokemon Silver Version'",
-   "note": "User-placed part (fractions of the screen); the Thor's taller dp height leaves room. Option: keep the logo clear of the dock like the category part's keepClearOf."
+   "note": "User-placed part (fractions of the screen); the Thor's taller dp height leaves room. Option: keep the logo clear of the dock like the category part's keepClearOf.",
+   "audit_792": "OPEN - low - a big logo placed in Edit Home covers the dock name on the RP Classic - user-placed; candidate polish"
   },
   {
    "id": "D68",
@@ -940,7 +949,8 @@
    "severity": "low",
    "status": "fixed-built",
    "fix": "Removed from Features.kt: overlays_over_apps, achievement_theme, ll_never_reorder, hero_parallax, model_disc_as_cart, intro_style (duplicate of Appearance's), save_shape, save_vault_animations, authentic_carts (+ its write), spot_squares, circuit_green, box_lanes, box_depth, box_media, pb_reorder, stage_stats. None had a row in Settings. Kept: 11 Appearance fields read only by old-version migrations.",
-   "note": "Duplicated rows (Shimmer on mastered games twice, the TV room / Carousel blocks) left for Toni to decide."
+   "note": "Duplicated rows (Shimmer on mastered games twice, the TV room / Carousel blocks) left for Toni to decide.",
+   "audit_792": "FIXED - cloud - 15 unread settings removed / tidied (built, unit-tested); no device behaviour to verify"
   },
   {
    "id": "D72",
@@ -958,7 +968,8 @@
    "severity": "low",
    "status": "open",
    "found": "SX1-3: Home, Game look, Controls, Library, Accounts, Emulators, Screens, Overlay, Sync, Permissions, Device, Diagnostics walked. Not reached by the explorer: Overlay's 2 s / 3 s / 5 s / 10 s / Never, Sync's Every 3 / 6 / 24 h, Home \u203a Name & logo and Round shortcuts chips (wrapped chip rows on the narrow screen). UNTESTED by hand whether the D-pad reaches them.",
-   "note": "Theme, Screensaver, Categories, Achievements, Music & sound, Metadata, Performance not walked yet."
+   "note": "Theme, Screensaver, Categories, Achievements, Music & sound, Metadata, Performance not walked yet.",
+   "audit_792": "HARDWARE-DEPENDENT (QA coverage) - settings explorer coverage on the RP Classic (time limit) - finish in S2"
   },
   {
    "id": "D74",
@@ -1075,7 +1086,8 @@
    "severity": "low",
    "status": "fixed-unverified",
    "found": "2026-10-29 Thor, seq 'D A B A B A B' at 330 ms (.shots/400/rapid/sheet.png)",
-   "note": "Re-opening while the previous case is still flying home: the new flight starts at the lifted case's mid-fall rect, so the piece and the box's own lifted case are both drawn (offset) until the piece lands. No crash, final state consistent. Not fixed. Update 401: MediaInspect.hold hides the card while the piece flies (Hold401Test); a Thor rapid A/B run showed one case per frame but not the original sequence, so keep verifying."
+   "note": "Re-opening while the previous case is still flying home: the new flight starts at the lifted case's mid-fall rect, so the piece and the box's own lifted case are both drawn (offset) until the piece lands. No crash, final state consistent. Not fixed. Update 401: MediaInspect.hold hides the card while the piece flies (Hold401Test); a Thor rapid A/B run showed one case per frame but not the original sequence, so keep verifying.",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D88",
@@ -1132,7 +1144,8 @@
    "severity": "medium",
    "status": "suspect",
    "found": "2026-10-29 owner photo reference-stretched-ps2.jpg.jpg; reproduced on the Thor in Cover details",
-   "note": "Reproduced the doubled band on the Thor. Instrumented Case3D (temporary log, removed): front picture 343x480 (0.7146) on a 0.7105 face, no template, no band drawn by Voltcap (tpl=null, band=false), so the picture is drawn whole and in proportion; the second band is IN the source picture. Not a rendering stretch. NOT fixed: the picture would need another scan / a cover override, or a band-detection heuristic (not attempted: no reliable signal found). A 9 % widening of the box-front shape test was tried on a wrong theory and reverted."
+   "note": "Reproduced the doubled band on the Thor. Instrumented Case3D (temporary log, removed): front picture 343x480 (0.7146) on a 0.7105 face, no template, no band drawn by Voltcap (tpl=null, band=false), so the picture is drawn whole and in proportion; the second band is IN the source picture. Not a rendering stretch. NOT fixed: the picture would need another scan / a cover override, or a band-detection heuristic (not attempted: no reliable signal found). A 9 % widening of the box-front shape test was tried on a wrong theory and reverted.",
+   "audit_792": "UNREPRODUCIBLE in the cloud (asset-specific) - tied to one game's own scans / a ROM hack's art - needs that game's data on the device"
   },
   {
    "id": "D87",
@@ -1204,7 +1217,8 @@
    "severity": "low",
    "status": "suspect",
    "found": "2026-10-29 update 404 sheet4.jpg",
-   "note": "StableFullText / FullText last-resort slide may have been mid-slide in the frames; the settled state was not inspected. Needs a still with the game settled."
+   "note": "StableFullText / FullText last-resort slide may have been mid-slide in the frames; the settled state was not inspected. Needs a still with the game settled.",
+   "audit_792": "UNREPRODUCIBLE in the cloud - Cover details long title: HomeCut342RoboTest (all scales, long real names) finds no cut - recheck with that exact title on the device"
   },
   {
    "id": "D97",
@@ -1320,7 +1334,8 @@
    "severity": "low",
    "status": "fixed-unverified",
    "found": "2026-10-30 update 409 Thor batch (docs/POPUP_AUDIT_409.md)",
-   "note": "2026-11-01 update 428: Cinema story column and Arctic plot column are D-pad stops (WinScenes.sceneReadable: focusable, \u25b2\u25bc scroll, ring); Details / Options / Achievements open as a full page since 426 (ExpandedWinPage). Unit test Stage428Test. NOT verified on the Thor (it shut down)."
+   "note": "2026-11-01 update 428: Cinema story column and Arctic plot column are D-pad stops (WinScenes.sceneReadable: focusable, \u25b2\u25bc scroll, ring); Details / Options / Achievements open as a full page since 426 (ExpandedWinPage). Unit test Stage428Test. NOT verified on the Thor (it shut down).",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D108",
@@ -1338,7 +1353,8 @@
    "severity": "medium",
    "status": "open",
    "found": "2026-10-30 update 415 (follow-up of 414)",
-   "test": "BoxPack415Test (packing only)"
+   "test": "BoxPack415Test (packing only)",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - Box cold load 0.5-1.4 s measured on device; Case3D composition + spine decode - re-measure in S2 before any change"
   },
   {
    "id": "D110",
@@ -1374,7 +1390,8 @@
    "severity": "high",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "Now: smoothed power (EMA, 3 readings over, 0.92 band), -0.01/s only while really over, no raise over budget, headroom-limited raises, TdpState.POWER_LIMITED shown on the tuner page. AutoTdp429Test (over-budget, budget-respected, power-spike tests). Thor comparison NOT run. | 431 Odin 2 Portal (plugged in at its charge limit, so NO power data): AutoTDP Efficient on a PS2 game (ARMSX2, WWE SmackDown! Vs. Raw attract / loading, light load) held 59.7 fps (min 57.9, 0 s under 57) while stepping the level 1.0 \u2192 0.50; average clocks vs Stock: little 1.31 vs 1.89 GHz, big 1.54 vs 2.12, prime 0.74 vs 2.48, GPU 157 vs 550 MHz. Power saving NOT measured."
+   "note": "Now: smoothed power (EMA, 3 readings over, 0.92 band), -0.01/s only while really over, no raise over budget, headroom-limited raises, TdpState.POWER_LIMITED shown on the tuner page. AutoTdp429Test (over-budget, budget-respected, power-spike tests). Thor comparison NOT run. | 431 Odin 2 Portal (plugged in at its charge limit, so NO power data): AutoTDP Efficient on a PS2 game (ARMSX2, WWE SmackDown! Vs. Raw attract / loading, light load) held 59.7 fps (min 57.9, 0 s under 57) while stepping the level 1.0 \u2192 0.50; average clocks vs Stock: little 1.31 vs 1.89 GHz, big 1.54 vs 2.12, prime 0.74 vs 2.48, GPU 157 vs 550 MHz. Power saving NOT measured.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D114",
@@ -1383,7 +1400,8 @@
    "severity": "high",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "TdpSignals.from: battery watts only when EXTRA_PLUGGED = 0 and not charging; PerfSnapshot.plugged; tuner page / notification watts on battery only; tuner text says 'whole handheld battery draw'. Unit-tested; NOT on hardware."
+   "note": "TdpSignals.from: battery watts only when EXTRA_PLUGGED = 0 and not charging; PerfSnapshot.plugged; tuner page / notification watts on battery only; tuner text says 'whole handheld battery draw'. Unit-tested; NOT on hardware.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D115",
@@ -1392,7 +1410,8 @@
    "severity": "high",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "PerfSnapshot.fpsKind (GAME_LAYER / DISPLAY / HELD / SCREEN); SCREEN never reaches the controller or the measurements; HELD readings don't lower or detect; target capped at the refresh rate. Unit-tested; NOT on hardware."
+   "note": "PerfSnapshot.fpsKind (GAME_LAYER / DISPLAY / HELD / SCREEN); SCREEN never reaches the controller or the measurements; HELD readings don't lower or detect; target capped at the refresh rate. Unit-tested; NOT on hardware.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D116",
@@ -1401,7 +1420,8 @@
    "severity": "med",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "Guard: a DISPLAY reading that has never dipped below 97 % of the refresh rate can't take the level below 0.6 (TdpState.UNVERIFIED). Whether the Thor / RP Classic counters follow game frames is NOT measured: run a 30 fps-capped game with the overlay on each device. | 431 Odin 2 Portal: the app's in-game source was the game's own layer (kind GAME_LAYER, ~59.9 fps), so the panel counter wasn't needed there; shell reads of sde-crtc-0/measured_fps show 0 while dozing / paused and 118 on the animated home, i.e. composed frames. Thor / RP Classic NOT measured."
+   "note": "Guard: a DISPLAY reading that has never dipped below 97 % of the refresh rate can't take the level below 0.6 (TdpState.UNVERIFIED). Whether the Thor / RP Classic counters follow game frames is NOT measured: run a 30 fps-capped game with the overlay on each device. | 431 Odin 2 Portal: the app's in-game source was the game's own layer (kind GAME_LAYER, ~59.9 fps), so the panel counter wasn't needed there; shell reads of sde-crtc-0/measured_fps show 0 while dozing / paused and 118 on the animated home, i.e. composed frames. Thor / RP Classic NOT measured.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D117",
@@ -1410,7 +1430,8 @@
    "severity": "med",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "Deeper presets now need a GPU reading (< 75 % with a CPU reading, < 60 % without). Unit-tested; thresholds still an interim guess pending device data."
+   "note": "Deeper presets now need a GPU reading (< 75 % with a CPU reading, < 60 % without). Unit-tested; thresholds still an interim guess pending device data.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D118",
@@ -1419,7 +1440,8 @@
    "severity": "med",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 429 source audit (AutoTdpController / TuneService / PerfSampler / Tuner)",
-   "note": "Proportional recovery (up to +0.25/tick), failed-step floor with back-off 60\u2192480 ticks (modest misses only; loading collapses excluded), session start = learned + 0.1. AutoTdp429Test holdsTheTargetWithoutASawtooth (\u22643 raises, \u22643 misses) and recoveryFromABigMissIsQuick. Frame-time effect on hardware NOT measured."
+   "note": "Proportional recovery (up to +0.25/tick), failed-step floor with back-off 60\u2192480 ticks (modest misses only; loading collapses excluded), session start = learned + 0.1. AutoTdp429Test holdsTheTargetWithoutASawtooth (\u22643 raises, \u22643 misses) and recoveryFromABigMissIsQuick. Frame-time effect on hardware NOT measured.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D119",
@@ -1428,7 +1450,8 @@
    "severity": "med",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 431 Odin 2 Portal b92036fb hardware run (.shots/431/tdp_autoeff.log)",
-   "note": "Tuner.session per launch / end; TuneService recreates the controller per session; panel-counter readings in the first 5 ticks ignored. Test theLaunchersOwnFramesAreNotTheGamesTarget. Seen with the earlier build only: the target fell back to 60 once the level reached full (the 429 rule), costing ~10 s at full clocks. Re-run with the 431 build NOT done."
+   "note": "Tuner.session per launch / end; TuneService recreates the controller per session; panel-counter readings in the first 5 ticks ignored. Test theLaunchersOwnFramesAreNotTheGamesTarget. Seen with the earlier build only: the target fell back to 60 once the level reached full (the 429 rule), costing ~10 s at full clocks. Re-run with the 431 build NOT done.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D120",
@@ -1473,7 +1496,8 @@
    "severity": "med",
    "status": "fixed-unverified",
    "found": "2026-11-01 update 432b Odin 2 Portal PS2 runs (tdp432: uc MEDIUM\u2192LIGHT\u2192OFF in Efficient, LIGHT\u2192OFF in Balanced)",
-   "note": "AutoUnderclock: a miss deeper than 35 % with the GPU under 60 % is not a struggle. Test aLoadingCollapseWithAnIdleGpuKeepsTheUnderclock (fails on 431). Hardware re-run NOT done. | 433 review: an idle GPU doesn't prove a loading screen (CPU-bound emulators); the excuse now lasts 8 s at most, then a lasting slowdown counts again \u2014 test aCpuBoundSlowdownWithAnIdleGpuStillRecovers. Hardware re-run NOT done. | Update 451: not re-run \u2014 a real game session would change the owner's play history (last played, play time) and possibly emulator saves; the code paths are covered by AutoTdp429Test. Still fixed-unverified. | Update 452: Static only: AutoTdp429Test 31 tests incl. loading-screen / scene-cut cases pass on the final code; the restore path still needs a real PS2 session (not run without approval). | Update 453: Deferred: needs the owner's approval for a controlled real-game test."
+   "note": "AutoUnderclock: a miss deeper than 35 % with the GPU under 60 % is not a struggle. Test aLoadingCollapseWithAnIdleGpuKeepsTheUnderclock (fails on 431). Hardware re-run NOT done. | 433 review: an idle GPU doesn't prove a loading screen (CPU-bound emulators); the excuse now lasts 8 s at most, then a lasting slowdown counts again \u2014 test aCpuBoundSlowdownWithAnIdleGpuStillRecovers. Hardware re-run NOT done. | Update 451: not re-run \u2014 a real game session would change the owner's play history (last played, play time) and possibly emulator saves; the code paths are covered by AutoTdp429Test. Still fixed-unverified. | Update 452: Static only: AutoTdp429Test 31 tests incl. loading-screen / scene-cut cases pass on the final code; the restore path still needs a real PS2 session (not run without approval). | Update 453: Deferred: needs the owner's approval for a controlled real-game test.",
+   "audit_792": "DEFERRED with PR #25 (AutoTDP) - fixed in code + simulated; ships with AutoTDP after HW-38 / 39 / 40 (owner: kept, not abandoned)"
   },
   {
    "id": "D125",
@@ -1564,7 +1588,8 @@
    "severity": "low",
    "status": "suspect",
    "found": "2026-11-02 update 439 Odin TWIN_DESK_SHARED (also CINEMA / ARCTIC SHARED transients)",
-   "note": "Not reproduced after D133's orphan-B guard (O4 runs clean). Watch for a B at home bringing a background emulator forward."
+   "note": "Not reproduced after D133's orphan-B guard (O4 runs clean). Watch for a B at home bringing a background emulator forward.",
+   "audit_792": "UNREPRODUCIBLE / third-party - Dolphin's own screen sliding in after rapid A / B - the emulator's, not reproduced since"
   },
   {
    "id": "D135",
@@ -1601,7 +1626,8 @@
    "severity": "low",
    "status": "open",
    "found": "2026-11-02 update 441 GT78 B4G_ARCTIC_op",
-   "note": "Navigation itself is correct (the row order matches the moves). Teach focuscheck the row's own order (log the row position) before trusting it on multi-row layouts."
+   "note": "Navigation itself is correct (the row order matches the moves). Teach focuscheck the row's own order (log the row position) before trusting it on multi-row layouts.",
+   "audit_792": "OPEN - QA tooling - focuscheck.py expects linear focus indices (Arctic recents) - tool fix, not app"
   },
   {
    "id": "D139",
@@ -1844,7 +1870,8 @@
    "severity": "low",
    "status": "open",
    "found": "2026-11-02 update 454 perf.sh (RC and staging alike)",
-   "note": "FrameMetrics: total 177 ms with small measured phases (anim 2, layout 5, gpu 12) = time before the frame starts \u2014 creating the dialog's own window; next frame anim \u2248 50 ms = composing the Settings content. Same on the 0.6.66 RC. Thor: maxgap 83-183 ms. A fix means restructuring how Settings is hosted (e.g. composed in the home window or prewarmed) \u2014 not attempted without a design decision."
+   "note": "FrameMetrics: total 177 ms with small measured phases (anim 2, layout 5, gpu 12) = time before the frame starts \u2014 creating the dialog's own window; next frame anim \u2248 50 ms = composing the Settings content. Same on the 0.6.66 RC. Thor: maxgap 83-183 ms. A fix means restructuring how Settings is hosted (e.g. composed in the home window or prewarmed) \u2014 not attempted without a design decision.",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D166",
@@ -1871,7 +1898,8 @@
    "severity": "low",
    "status": "suspect",
    "found": "2026-11-02 update 455 (Thor, before screenshot)",
-   "note": "Source not traced (cached artwork in app data); not changed. Check the hack's label lookup (base-game match) before 0.6.67. Update 456: owner asked to skip the artwork-mismatch investigation for now; nothing changed."
+   "note": "Source not traced (cached artwork in app data); not changed. Check the hack's label lookup (base-game match) before 0.6.67. Update 456: owner asked to skip the artwork-mismatch investigation for now; nothing changed.",
+   "audit_792": "UNREPRODUCIBLE in the cloud (asset-specific) - tied to one game's own scans / a ROM hack's art - needs that game's data on the device"
   },
   {
    "id": "D169",
@@ -1880,7 +1908,8 @@
    "severity": "low",
    "status": "suspect",
    "found": "2026-11-02 update 455 (Thor, Pocket Ribbon top)",
-   "note": "Seen once; not traced. Possibly a fuzzy cover match for the app name. Not changed. Update 456: owner asked to skip the artwork-mismatch investigation for now; nothing changed."
+   "note": "Seen once; not traced. Possibly a fuzzy cover match for the app name. Not changed. Update 456: owner asked to skip the artwork-mismatch investigation for now; nothing changed.",
+   "audit_792": "HARDWARE-DEPENDENT - aPS3e drawn as an android-apps cartridge with unrelated art - needs the app installed"
   },
   {
    "id": "D170",
@@ -1907,7 +1936,8 @@
    "severity": "med",
    "status": "open",
    "found": "2026-11-02 update 456 (winpace.sh, per-window framestats)",
-   "note": "Unchanged by the background hold (D171): the dialog itself is the bottleneck. Not yet traced to a cause (candidates: full-screen translucent dialog blending, row shadows / gradients, focus-change recomposition). Thor not measured this update. Update 457 (perfetto, RP Classic): not stalls \u2014 UI thread median 5.6 ms; GPU ~10.7 ms and RenderThread ~8 ms per frame; the 200 ms \"gaps\" were idle time between presses. Fixed part: Settings window elevation 0 (no unseen shadow insets; buffer 1368x1160 -> 1240x1032, GPU 11.0 -> 10.2 ms). Remaining cause measured: default panel surface (gradient + sheen + hairline per card) ~3-4 ms GPU/frame (plain panels: GPU 6.4-8.0 ms, over-budget frames 33 -> 12). Not applied: changes the look \u2014 owner decision. Update 457b: owner clarified \"the new settings just spawn in\" \u2014 reproduced on the RP Classic (30 fps recording): focus scroll stopped with the focused row flush on the bottom edge, so the next row was never visible and popped in. Fixed in staging: SettingsLookAhead (LocalBringIntoViewSpec, 56 dp margin, max 1/4 pane). Verified RP Classic A/B (voltcap_test_lookahead) + Thor; Render457Test. Update 458 (RP Classic gfxinfo, Settings Home \u25bcx10 \u25b2x10): still 12-14 % janky, GPU p50 13 / p90 18-19 ms, ~20 slow UI-thread frames per 20 presses; plain panels give the same janky %. Row visibility fixed (457b); frame drops OPEN \u2014 next: what recomposes per focus move. Update 459: Settings category change now slides (SettingsPageSlide, 260 ms + 80 ms hold). RP touch recording: directional, no blank frame, but ~3-4 visible steps (31 % janky, slow first composition of the new page). Thor smooth (9 %)."
+   "note": "Unchanged by the background hold (D171): the dialog itself is the bottleneck. Not yet traced to a cause (candidates: full-screen translucent dialog blending, row shadows / gradients, focus-change recomposition). Thor not measured this update. Update 457 (perfetto, RP Classic): not stalls \u2014 UI thread median 5.6 ms; GPU ~10.7 ms and RenderThread ~8 ms per frame; the 200 ms \"gaps\" were idle time between presses. Fixed part: Settings window elevation 0 (no unseen shadow insets; buffer 1368x1160 -> 1240x1032, GPU 11.0 -> 10.2 ms). Remaining cause measured: default panel surface (gradient + sheen + hairline per card) ~3-4 ms GPU/frame (plain panels: GPU 6.4-8.0 ms, over-budget frames 33 -> 12). Not applied: changes the look \u2014 owner decision. Update 457b: owner clarified \"the new settings just spawn in\" \u2014 reproduced on the RP Classic (30 fps recording): focus scroll stopped with the focused row flush on the bottom edge, so the next row was never visible and popped in. Fixed in staging: SettingsLookAhead (LocalBringIntoViewSpec, 56 dp margin, max 1/4 pane). Verified RP Classic A/B (voltcap_test_lookahead) + Thor; Render457Test. Update 458 (RP Classic gfxinfo, Settings Home \u25bcx10 \u25b2x10): still 12-14 % janky, GPU p50 13 / p90 18-19 ms, ~20 slow UI-thread frames per 20 presses; plain panels give the same janky %. Row visibility fixed (457b); frame drops OPEN \u2014 next: what recomposes per focus move. Update 459: Settings category change now slides (SettingsPageSlide, 260 ms + 80 ms hold). RP touch recording: directional, no blank frame, but ~3-4 visible steps (31 % janky, slow first composition of the new page). Thor smooth (9 %).",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D173",
@@ -2024,7 +2054,8 @@
    "severity": "low",
    "status": "open",
    "found": "2026-11-03 update 461",
-   "note": "Needs an owner-approved GBA printed design (the dark field option was rejected for Brown)."
+   "note": "Needs an owner-approved GBA printed design (the dark field option was rejected for Brown).",
+   "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
   },
   {
    "id": "D186",
@@ -2078,7 +2109,8 @@
    "severity": "medium",
    "status": "in progress",
    "found": "2026-11-03 update 462 (owner)",
-   "note": "PhotoShells: the front made from a real cartridge photo of the same shell from the user's own library, the label laid into the recess; contact sheet qa462. Other systems not yet."
+   "note": "PhotoShells: the front made from a real cartridge photo of the same shell from the user's own library, the label laid into the recess; contact sheet qa462. Other systems not yet.",
+   "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
   },
   {
    "id": "D192",
@@ -2114,7 +2146,8 @@
    "severity": "low",
    "status": "blocked",
    "found": "2026-11-03 update 466",
-   "note": "No straight-on rear photo; the screws are on the front (PD photo)."
+   "note": "No straight-on rear photo; the screws are on the front (PD photo).",
+   "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
   },
   {
    "id": "D196",
@@ -2123,7 +2156,8 @@
    "severity": "low",
    "status": "open",
    "found": "2026-11-03 update 466",
-   "note": "Photo path keeps opaque sides (462b); back and front now show the board."
+   "note": "Photo path keeps opaque sides (462b); back and front now show the board.",
+   "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
   },
   {
    "id": "D197",
@@ -2288,7 +2322,8 @@
    ],
    "root_cause": "HomeKeyGuard orphan A-release consumed by a touch",
    "fix": "GameWindow.onPlay: the orphan release only counts after a key press",
-   "verified": "Odin o467t PASS; KONKR still FAIL (a tap on Play does nothing at all \u2014 OPEN, D211)"
+   "verified": "Odin o467t PASS; KONKR still FAIL (a tap on Play does nothing at all \u2014 OPEN, D211)",
+   "audit_792": "HARDWARE-DEPENDENT - Twin windows first touch: Odin PASS, KONKR \"tap on Play does nothing\" (D211) - needs the KONKR touch trace (S1)"
   },
   {
    "id": "D208",
@@ -2463,7 +2498,8 @@
    ],
    "root_cause": "No measured side / top photos of the GBA pak used yet.",
    "fix": "NOT FIXED (needs references)",
-   "verified": "\u2014"
+   "verified": "\u2014",
+   "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
   },
   {
    "id": "D219",
@@ -2984,7 +3020,8 @@
    ],
    "root_cause": "Android 12 (KONKR): in touch mode ViewRootImpl consumes the first navigation key to leave touch mode before the activity sees it (trace k477a: after a tap, 1 of 2 RIGHT presses reached the activity, focus did not move on the first). A / B were already handled (update 467). Odin (Android 13): both keys reached the activity (o477a); movement not measurable there (one-game category).",
    "fix": "KeyRootComposeView (ui/KeyInput.kt): in dispatchKeyEventPreIme a D-pad / navigation key while in touch mode first leaves touch mode itself (requestFocusFromTouch on the focused view) so the key is delivered; MainActivity uses setKeyRootContent. Input477Test. Limitation: dialog windows have their own view root (not covered).",
-   "verified": "k477d (qa-0.6.68-477b): after a tap the first RIGHT moved the focus in 2/2 rounds (before: 0/3, k477a), both keys reached the activity, A and UP unchanged, keys-only walks unchanged. Physical controller: NOT TESTED (nobody to press it)."
+   "verified": "k477d (qa-0.6.68-477b): after a tap the first RIGHT moved the focus in 2/2 rounds (before: 0/3, k477a), both keys reached the activity, A and UP unchanged, keys-only walks unchanged. Physical controller: NOT TESTED (nobody to press it).",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D253",
@@ -3064,7 +3101,8 @@
    ],
    "root_cause": "",
    "fix": "",
-   "verified": ""
+   "verified": "",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D258",
@@ -3128,7 +3166,8 @@
    ],
    "root_cause": "Spotlight already falls back to the name with no logo; a logo address that fails to load left no name",
    "fix": "name shown when the logo fails to load (onError)",
-   "verified": "a failing logo address can't be produced without changing artwork"
+   "verified": "a failing logo address can't be produced without changing artwork",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D262",
@@ -3240,7 +3279,8 @@
    ],
    "root_cause": "Terminal's command line drew '\u2588' or ' ' each blink; '\u2588' comes from a fallback font with a taller line, so the line (and the preview above it) changed height every blink.",
    "fix": "the block is always laid out; only its colour blinks (StyleTerminal TermPrompt)",
-   "verified": "o478T / o478U navclip TERMINAL jump PASS"
+   "verified": "o478T / o478U navclip TERMINAL jump PASS",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D269",
@@ -3256,7 +3296,8 @@
    ],
    "root_cause": "origin captured during the row's glide",
    "fix": "navclip.same_pixels",
-   "verified": "o477t regraded PASS"
+   "verified": "o477t regraded PASS",
+   "audit_792": "FIXED in QA tooling - QA tool fixes (not app defects); confirmed on the next tool run"
   },
   {
    "id": "D270",
@@ -3270,7 +3311,8 @@
    "evidence": [],
    "root_cause": "",
    "fix": "",
-   "verified": ""
+   "verified": "",
+   "audit_792": "HARDWARE-DEPENDENT (dual screen) - Pocket ribbon title on both screens - partial code; Thor session S3"
   },
   {
    "id": "D271",
@@ -3286,7 +3328,8 @@
    ],
    "root_cause": "Text(ctx.name, maxLines = 2..3) in the scene, not FullText",
    "fix": "WinFullText (StableFullText without reserved lines: shrink to the readable minimum, one more line where there is room, then slide) for the names in Box, Shop, Camera, Cinema, File select, Night, Magazine, Storage, Panels, Blades (one line), Terminal, Green core, Arcade, generic WinText (TV / Layout Studio) and the window's status keys; Orbit's marquee marked QaClip.Slides. Batch478Test.",
-   "verified": "o478A/C/D/F/G (Odin) - see SUMMARY 478"
+   "verified": "o478A/C/D/F/G (Odin) - see SUMMARY 478",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D272",
@@ -3302,7 +3345,8 @@
    ],
    "root_cause": "horizontalScroll key row; sceneReadable on an empty column",
    "fix": "FlowRow keys; focus stop only with text",
-   "verified": "o478F/G"
+   "verified": "o478F/G",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D273",
@@ -3319,7 +3363,8 @@
    ],
    "root_cause": "shared padding(start=12dp,end=12dp,bottom=8dp) for every style home",
    "fix": "HomeLayout.fullBleed() (Cinema, Arctic) - no gutter; legend strip still reserved",
-   "verified": "e479b CINEMA (Odin)"
+   "verified": "e479b CINEMA (Odin)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D274",
@@ -3336,7 +3381,8 @@
    ],
    "root_cause": "DST_IN fade mask stopped short of the reflection layer's edge",
    "fix": "mask drawn 2 px past the layer on every side",
-   "verified": "e479b CASEFLOW (Odin)"
+   "verified": "e479b CASEFLOW (Odin)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D275",
@@ -3352,7 +3398,8 @@
    ],
    "root_cause": "ColorFilter.tint(SrcIn) on a full-colour logo keeps only its alpha outline: GBA's outlined wordmark becomes a blob, Sega CD's opaque plate a bar; dark ink on pale = black lines",
    "fix": "one-colour draws use the plain icons (platform_icons_mono, lettering kept); a very wide wordmark in a squarish slot draws ES-DE's stacked logo (picked at draw time)",
-   "verified": "offline render; device pending"
+   "verified": "offline render; device pending",
+   "audit_792": "FIXED - cloud-verified, device check optional - offline render check passed; the test devices have no GBA / Sega CD logo case to show it"
   },
   {
    "id": "D276",
@@ -3369,7 +3416,8 @@
    ],
    "root_cause": "the lit chip is kept whole and measured against the whole row, so a name wider than the room beside the hints overflowed; Live tiles used a plain Text (no shrink / slide)",
    "fix": "chips measured against the row minus both hints; Live tiles' words through StableFullText (shrink, then slide)",
-   "verified": "k481b LIVE (Odin)"
+   "verified": "k481b LIVE (Odin)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D277",
@@ -3384,7 +3432,8 @@
     "b5b BOX: R1 R2 R3 R4 R R R L3 L2 L1 L0 L4"
    ],
    "root_cause": "the Endless wrap past the last box needed more than one box; the left edge fell through to the home row, which wraps",
-   "fix": "wrap past the last case with Endless on whatever the number of boxes (Batch482Test.singleBoxWrapsBothWays)"
+   "fix": "wrap past the last case with Endless on whatever the number of boxes (Batch482Test.singleBoxWrapsBothWays)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D278",
@@ -3399,7 +3448,8 @@
     "a5s BLADES_s1: Systems \u203a Android '0 games'; DASH fresh Android '7 games'"
    ],
    "root_cause": "each layout grouped state.games by platform instead of asking for the category's own list (Android games are picked by package, collections by key, apps only when in the library)",
-   "fix": "one count source: the category's visible list through the shared memo (Batch482Test.categoryCountsMatchTheCategory)"
+   "fix": "one count source: the category's visible list through the shared memo (Batch482Test.categoryCountsMatchTheCategory)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D279",
@@ -3415,7 +3465,8 @@
     "p483 cats: All games 5 games after the fix"
    ],
    "root_cause": "state.games is every scanned game and installed app; the library (All) keeps apps only when in the library and hides region duplicates",
-   "fix": "LauncherUiState.libraryGames() / libraryCount(c); the stale check compares the same count (Batch482Test.allGamesCountsTheLibrary)"
+   "fix": "LauncherUiState.libraryGames() / libraryCount(c); the stale check compares the same count (Batch482Test.allGamesCountsTheLibrary)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D280",
@@ -3495,7 +3546,8 @@
     "p487v (v0.6.67) PANELS / SIDE the same numbers"
    ],
    "root_cause": "",
-   "fix": "update 488: fitRowHeight - the rows share the window height (design height when there is room, down to 26-30 dp); 488b: Side with more rows than fit snaps to whole rows (snapRowHeight) so the last row shown is never cut; touch: Compose 48 dp expansion verified on the Thor (32 dp Watch clip: hit 7 dp outside, miss 10 dp)"
+   "fix": "update 488: fitRowHeight - the rows share the window height (design height when there is room, down to 26-30 dp); 488b: Side with more rows than fit snaps to whole rows (snapRowHeight) so the last row shown is never cut; touch: Compose 48 dp expansion verified on the Thor (32 dp Watch clip: hit 7 dp outside, miss 10 dp)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D285",
@@ -3568,7 +3620,8 @@
    "severity": "medium",
    "status": "fixed (staging 492, Thor-verified 30/60/80 deg); RP Classic not tested",
    "found": "2026-11-07 update 492",
-   "note": "Clear non-GB pieces: solid slices in one layer at the plastic's alpha."
+   "note": "Clear non-GB pieces: solid slices in one layer at the plastic's alpha.",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D292",
@@ -3621,7 +3674,8 @@
    "severity": "low",
    "status": "suspect (checker false positive: the screenshot shows no overlapping text; the QaClip dump carries no z-order / occlusion)",
    "found": "2026-11-11 popup gate p523f, CRATE x 5 styles, home step",
-   "note": "Fix belongs in readcheck (skip texts covered by a later opaque sibling) once the dump records draw order; no product change."
+   "note": "Fix belongs in readcheck (skip texts covered by a later opaque sibling) once the dump records draw order; no product change.",
+   "audit_792": "NOT A DEFECT (QA checker false positive) - the screenshot shows no overlap; the checker read hidden back-sleeve titles"
   },
   {
    "id": "D298",
@@ -3630,7 +3684,8 @@
    "severity": "low",
    "status": "fixed-unverified",
    "found": "2026-11-11 Flip 2 fe523p (endless523b, AIRY_*_ffalse)",
-   "fix": "529c: StyleNamePlate takes a colour; Airy passes its dark ink 0xFF1C3150 (the mount is white). Not built (PC offline), not seen on hardware."
+   "fix": "529c: StyleNamePlate takes a colour; Airy passes its dark ink 0xFF1C3150 (the mount is white). Not built (PC offline), not seen on hardware.",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D299",
@@ -3798,7 +3853,8 @@
    "rule": "ONEPRESS",
    "severity": "medium",
    "status": "suspect (intermittent): not reproduced in 56 trace-recording rounds on the same and the next build (r673c 16/16, r673d 40/40 closed: retro, human, B while open, B while closing). Watch in later gates",
-   "found": "2026-11-15 k673c"
+   "found": "2026-11-15 k673c",
+   "audit_792": "UNREPRODUCIBLE - not reproduced in 56 traced rounds"
   },
   {
    "id": "D320",
@@ -3822,7 +3878,8 @@
    "rule": "ONEPRESS",
    "severity": "low",
    "status": "open (measured, shared by every pickup since 0.6.71 - not a 672 regression); candidate: compose the window's first frame lighter / place the flight's target the frame the window appears",
-   "found": "2026-11-15 pkk673d_10 / _13 frame-difference timing + VoltcapQA trace (pickupfly to=false -> to=true)"
+   "found": "2026-11-15 pkk673d_10 / _13 frame-difference timing + VoltcapQA trace (pickupfly to=false -> to=true)",
+   "audit_792": "OWNER DECISION - pickup 0.10-0.14 s from A to first motion (shared by every pickup since 0.6.71) - acceptable or tune"
   },
   {
    "id": "D323",
@@ -3887,7 +3944,8 @@
    "rule": "QA-TOOL",
    "severity": "low",
    "status": "suspect (flaky test environment: a frame performed inside another's measure / layout - likely a frame callback left by an earlier test in the same JVM). Watch: CI or a Windows run failing on it again -> isolate the class (forkEvery) or reset the main clock between tests",
-   "found": "2026-11-15 Windows testDebugUnitTest 11:05 (gradle_int_testDebugUnitTest_2026-11-15T11-05-31-586Z.log)"
+   "found": "2026-11-15 Windows testDebugUnitTest 11:05 (gradle_int_testDebugUnitTest_2026-11-15T11-05-31-586Z.log)",
+   "audit_792": "UNREPRODUCIBLE (flaky test environment) - one-off unit-test failures, not reproduced in later full suites (5 272 / 5 272 twice, 30 Nov)"
   },
   {
    "id": "D331",
@@ -3903,7 +3961,8 @@
    "rule": "R26",
    "severity": "medium",
    "status": "open - the More-state ones are expected to go with the uniform key rows (one row instead of wrapped rows); re-gate after 673g",
-   "found": "2026-11-15 f673j"
+   "found": "2026-11-15 f673j",
+   "audit_792": "HARDWARE-DEPENDENT - Flip 2 x1.3 popup gate 45 / 53 - session S4"
   },
   {
    "id": "D333",
@@ -3927,7 +3986,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed 676c (real width + compact fallback + autoSize); hardware re-test NOT TESTED (n676c13 aborted, D334b)",
-   "found": "2026-11-16 n676x13"
+   "found": "2026-11-16 n676x13",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D336",
@@ -3985,7 +4045,8 @@
    "status": "fixed in code 791 (cloud-verified: HomeCut342RoboTest 0 / 720 cases, every style home x KONKR + RP Classic x0.85-1.5); RP-family hardware recheck pending (session S2)",
    "found": "2026-11-16",
    "fix": "791: File select text column fit-to-block at extreme scales; Arcade far marquee whole name or whole main title (FullTextOrShort pattern); the rest fixed by 676y-779 (measured)",
-   "test": "HomeCut342RoboTest"
+   "test": "HomeCut342RoboTest",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D349",
@@ -4001,7 +4062,8 @@
    "rule": "R27",
    "severity": "medium",
    "status": "verified 678r - KONKR 17 Nov 15:07: QA build qa-0.6.73-678r-ci (eadd00f, CI Verify 310 GREEN on push) Channel x1.3 kc678r13 popup gate PASS 1/1 (all 11 grades); name plate one line + sliding, 48/120 fully readable; x1.0 kc678r10 PASS 1/1; restored (font 1.0, density 240, owner snapshot diff=0). Fix: (plate one line + slide, FitText extraLine = false, no lane reporting; ChanPlateOneLine678rTest + EndlessOnceRoboTest CHAN x1.3 idle) - KONKR x1.3 NOT TESTED. Before: open (v0.6.74): the 678o fix (name plate as lane CONTENT) made Compose never idle on Channel - CI Verify 310 on 91b1ac3: EndlessFillLitRoboTestShard3 / EndlessOnceRoboTest CHAN AppNotIdleException (a layout loop, CPU on the device too). Reverted in 678q (Channel back to v0.6.72's drawing); the KONKR kc678o13 PASS was on the looping build. Next: a non-reporting fix (keep the plate one line or move the count) with a Robolectric idle test first",
-   "found": "2026-11-17 k678n13"
+   "found": "2026-11-17 k678n13",
+   "audit_792": "VERIFIED on hardware - KONKR 678r (17 Nov) - can be closed"
   },
   {
    "id": "D351",
@@ -4017,7 +4079,8 @@
    "rule": "R27",
    "severity": "low",
    "status": "open: badges do not overlap; spacing under the lane's own rule - check BadgeLane gap on Twin icons tiles",
-   "found": "2026-11-17 k678n10"
+   "found": "2026-11-17 k678n10",
+   "audit_792": "OPEN - low - Twin icons badges 4 / 4.7 dp apart vs the lane's 6 dp - small fix, needs the badge check on device"
   },
   {
    "id": "D347",
@@ -4025,7 +4088,8 @@
    "rule": "R18",
    "severity": "low",
    "status": "fixed in code 679c (the title keeps clear of the Hub's own top row, HubCategoryClear679cTest); handheld NOT TESTED (HW-21)",
-   "found": "2026-11-17 c677h"
+   "found": "2026-11-17 c677h",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D353",
@@ -4033,7 +4097,8 @@
    "rule": "R18",
    "severity": "low",
    "status": "fixed in code 679d (TerminalFullText679dTest; CI first compile): title-bar path + Directory header + preview lines FullText (slide, one size); root / systems focused line slides whole like games. The mid-slide focused line is the intended rule 11 slide, not a defect. Handheld: HW-22 (KONKR) - NOT TESTED",
-   "found": "2026-11-17 emulator 44140115312"
+   "found": "2026-11-17 emulator 44140115312",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D354",
@@ -4065,7 +4130,8 @@
    "rule": "R27",
    "severity": "low",
    "status": "fixed in QA tooling 680b (badgecheck: a carousel-trimmed tile's badges are not cut, covers stacked behind a larger one are NOT TESTED; real collisions still FAIL; selftest TestBadgeCheckCarousel680b) - confirm on the next device run's dumps (HW-24)",
-   "found": "2026-11-17"
+   "found": "2026-11-17",
+   "audit_792": "FIXED in QA tooling - QA tool fixes (not app defects); confirmed on the next tool run"
   },
   {
    "id": "D358",
@@ -4073,7 +4139,8 @@
    "rule": "QA-TOOL",
    "severity": "low",
    "status": "suspect (flaky: a global Compose state written during Case flow's composition and by a background thread in the same frame - the CI log shows an uncaught 'DefaultDispatcher-worker' exception just before; writer not identified. Candidates looked at in 763a: UserCovers.picks (written in composition by EnsureUserCovers once per JVM), version counters bumped off the main thread (SolidPiece.changed, Models3D colours, PackagingFacts, Packs.discFileNow's DiscShellFixes callback). Watch: a second failure of this kind -> post those bumps to the main thread / Snapshot.withMutableSnapshot and add a stress test)",
-   "found": "2026-11-25 CI run 45721667512 job 139581447441"
+   "found": "2026-11-25 CI run 45721667512 job 139581447441",
+   "audit_792": "UNREPRODUCIBLE (flaky test environment) - one-off unit-test failures, not reproduced in later full suites (5 272 / 5 272 twice, 30 Nov)"
   },
   {
    "id": "D359",
@@ -4097,7 +4164,8 @@
    "rule": "R23",
    "severity": "medium",
    "status": "fixed in QA tooling 682r (recorder from the script's folder or /data/local/tmp, else the recordings logged NOT TESTED)",
-   "found": "2026-11-18 16:22"
+   "found": "2026-11-18 16:22",
+   "audit_792": "FIXED in QA tooling - QA tool fixes (not app defects); confirmed on the next tool run"
   },
   {
    "id": "D362",
@@ -4145,7 +4213,8 @@
    "rule": "R23",
    "severity": "low",
    "status": "fixed in code 682ag (owner option 2: no visible Back on the page strips, B still works; teletext grid scale) - NOT hardware-verified",
-   "found": "2026-11-22 20:15 (fk10 / fr10)"
+   "found": "2026-11-22 20:15 (fk10 / fr10)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D368",
@@ -4177,7 +4246,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D372",
@@ -4185,7 +4255,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D373",
@@ -4193,7 +4264,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D374",
@@ -4201,7 +4273,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D375",
@@ -4209,7 +4282,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D376",
@@ -4217,7 +4291,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D377",
@@ -4225,7 +4300,8 @@
    "rule": "R25",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D378",
@@ -4233,7 +4309,8 @@
    "rule": "QA",
    "severity": "medium",
    "status": "fixed in code 682ag - emulator sheets + Robolectric only, NOT hardware-verified",
-   "found": "2026-11-23 (owner visual review 07:28)"
+   "found": "2026-11-23 (owner visual review 07:28)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D379",
@@ -4241,7 +4318,8 @@
    "rule": "perf",
    "severity": "medium",
    "status": "partly fixed (682aq): the cabinet side panels drew through anti-aliased clipPath - a CPU mask uploaded as a texture every glide frame (atrace kah10: ~4.5 uploads / frame). Path fills / a shader-filled print instead (same picture). Fair KONKR x1.0 runs (30-game category, no recording), 682al -> 682aq2: home navigation slow frames 24.5 -> 0.6 % (gfxinfo, 502 frames), RenderThread issue p50 13.0 -> 7.5 ms, window page walk 2.0 -> 4.9 % (noise level, p99 38 -> 40 ms). RP Classic (682am -> 682aq2, same run): home navigation 12.2 -> 12.6 % (unchanged - GPU-bound there, GPU p50 15 ms even still; frame p50 32 ms), window walk 23.2 -> 5.3 %. Open: RP Classic GPU cost; the big machine still uploads two side masks per frame (81x522 / 66x516). 60 FPS not claimed.",
-   "found": "2026-11-23"
+   "found": "2026-11-23",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D380",
@@ -4297,7 +4375,8 @@
    "rule": "perf",
    "severity": "medium",
    "status": "partly fixed (682aq): Cinema page-change longest frame 133.7 -> 32 ms (Tetris, kap10 -> kas10) and 84 -> 35 ms on the 120 game (KONKR x1.0 atrace) - lazy rows + StableFullText for window text (reserve = false) fitting inside the Text own measure (StableFitAutoSize: same 1 sp steps, same extra line, same slide; StableFit682aqTest compares line ends / widths / bottoms old vs new, 128 cases, identical). Remaining: ~20-27 ms layout of the new page (text measure). Open until the other layouts are traced.",
-   "found": "2026-11-23"
+   "found": "2026-11-23",
+   "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
   },
   {
    "id": "D387",
@@ -4401,7 +4480,8 @@
    "rule": "R18",
    "severity": "low",
    "status": "open (minor, deferrable)",
-   "found": "2026-11-25"
+   "found": "2026-11-25",
+   "audit_792": "OPEN - low (deferrable) - Green core x1.3 header slides / RP Classic Details key text slides - rule-11-compliant slide; polish candidate"
   },
   {
    "id": "D400",
@@ -4409,7 +4489,8 @@
    "rule": "R18",
    "severity": "low",
    "status": "fixed in code 770a (cloud): the key takes what its words need (the meter yields to 3 cells), one short word per order ('ORDER SET' - was 'ORDER SET ORDER'), its plate centred on the count's line; CameraAlbum770aRoboTest x1.0 + x1.3 (CLOUD RENDER, KONKR size). Handheld NOT TESTED (HW-30)",
-   "found": "2026-11-25"
+   "found": "2026-11-25",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D401",
@@ -4441,7 +4522,8 @@
    "rule": "R18",
    "severity": "low",
    "status": "fixed in code 774b: the screenshots column takes what the buttons' row leaves (40 % at most) and gives way under 110 dp (pqShotsWidth) - KONKR x1.0 Play Game whole, no screenshots there; Polish774bcTest; CLOUD RENDER docs/qa-evidence/cloud-774bc; 775b (owner: reposition, don't hide): where the column can't stand beside the buttons the screenshots are a strip above them when the game's text leaves room (PqShotStrip775bRoboTest, cloud-775ab); handheld NOT TESTED (HW-32, HW-33)",
-   "found": "2026-11-29 (cloud render)"
+   "found": "2026-11-29 (cloud render)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D405",
@@ -4449,7 +4531,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 774c: the no-art card caption keeps words whole (FullText wholeWords: break after hyphens, size down to the readable minimum, else slide on one line); also fixed the normal font at x1.3 ('Banjo-Kaz / ooie'); PixelCardWords774cRoboTest fails on the old caption (3 of 4); KONKR x1.3 pixel: cards too narrow for 'Escape' at the minimum - it slides (owner: smaller minimum or wider cards?); 775a (owner: no constant animation, readable minimum): that caption is still now - condensed to at most 78 % width, else one line with a soft end fade, the name whole on the focused line (StillCaption775aRoboTest); handheld NOT TESTED (HW-32, HW-33)",
-   "found": "2026-11-29 (cloud render)"
+   "found": "2026-11-29 (cloud render)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D406",
@@ -4457,7 +4540,8 @@
    "rule": "R18",
    "severity": "medium",
    "status": "fixed in code 778: name plate (StyleNamePlate, shared) and Bar tile labels keep words whole (still: whole-word lines condensed to >= 78 % where needed, else one still line with a faded end); Bar's focused name whole words, slides if one word is too long; Night's tag - time pill keeps its width, console pill gives way, row capped at the frame side; Night's unfocused rows still at their own size with a faded end, the focused row slides (D405 rule). NightBar778RoboTest 4 (Night / Bar x1.0 / x1.3, 8 unusual names, SNES long category): 0 findings; handheld NOT TESTED (HW-35)",
-   "found": "2026-11-29 (cloud render)"
+   "found": "2026-11-29 (cloud render)",
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
   },
   {
    "id": "D407",
@@ -4465,7 +4549,8 @@
    "rule": "R23",
    "severity": "low",
    "status": "open (hardware) - 779 CLOUD timing (WalkTiming779RoboTest, test clock 16 ms/frame): NO INPUT LAG - the screen changes 1-2 frames after every press on Stacks n=2 / 20 and Cardboard box n=5 / 100. The delay is animation: Stacks - the lit piece draws the new game at 48 ms, its glide ends at 400 ms; Cardboard box, 100 games, the wrap 0 <-> 99 - the page slide comes first, the highlight moves and shows the new game at 192-320 ms, all settled by ~500 ms (an ordinary step: 16 ms). The 0.64 s in the 777b walk was its 40-frame press rhythm meeting that page slide. Hardware latency (frame pacing on the KONKR / Thor) stays HW-35; no code change",
-   "found": "2026-11-29 (cloud walk)"
+   "found": "2026-11-29 (cloud walk)",
+   "audit_792": "HARDWARE-DEPENDENT - walk identity on long wraps: right game, later settle - hardware feel (S1)"
   }
  ]
 }

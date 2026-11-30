@@ -191,7 +191,7 @@ private fun LiveTabs(c: StyleCtx, ink: Color, compact: Boolean) {
 private fun LiveTabsWindow(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<Pair<Int, String>>, lit: Int, move: (Int) -> Unit) {
     WholeChipRow(
         tabs.size, lit, Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.LIVE, "tabs"), "Category tabs"),
-        spacing = 0.dp, hintColor = ink.copy(alpha = 0.38f), hintSize = if (compact) 16.sp else 22.sp
+        spacing = 0.dp, hintColor = ink.copy(alpha = LIVE_TAB_DIM), hintSize = if (compact) 16.sp else 22.sp
     ) { i -> LiveWord(tabs[i].first, tabs[i].second, StyleNav.on(StyleNav.Zone.TOP, i), ink, compact, move) }
 }
 
@@ -202,7 +202,7 @@ private fun LiveWord(d: Int, label: String, on: Boolean, ink: Color, compact: Bo
     StableFullText(
         // (Update 136: as written — no all-lower-case labels.)
         label,
-        color = if (d == 0 || on) ink else ink.copy(alpha = 0.38f),
+        color = if (d == 0 || on) ink else ink.copy(alpha = LIVE_TAB_DIM),
         fontSize = if (compact) 22.sp else 34.sp, fontWeight = if (on) FontWeight.Normal else FontWeight.Light, maxLines = 1,
         style = androidx.compose.material3.LocalTextStyle.current.copy(textDecoration = if (on) androidx.compose.ui.text.style.TextDecoration.Underline else null),
         reserve = false,
@@ -245,7 +245,7 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
                     LiveWord(d, if (d == 0) c.categoryLabel else c.stopAt(d)?.label.orEmpty(), i >= 0 && StyleNav.on(StyleNav.Zone.TOP, i), ink, compact, move)
                 }
             }
-            Text("+${hidden.intValue} ›", color = ink.copy(alpha = 0.38f), fontSize = hintSize, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            Text("+${hidden.intValue} ›", color = ink.copy(alpha = LIVE_TAB_DIM), fontSize = hintSize, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
         },
         modifier = Modifier.fillMaxWidth().clipToBounds()
@@ -439,3 +439,10 @@ internal fun LiveSlateBackdrop(modifier: Modifier = Modifier) {
         drawCircle(Color.White.copy(alpha = 0.03f), r * 0.9f, Offset(size.width * 0.95f, size.height * 1.05f), style = Stroke(width = r * 0.14f))
     }
 }
+
+
+/**
+ * 792 (owner 30 Nov - Live tiles: "improve category text contrast"): the neighbouring category words and the "+N" hint. At 38 % of the
+ * ink they were ~2:1 on the pale backdrop; 60 % is ~4:1 there and still clearly under the current category's full ink.
+ */
+internal const val LIVE_TAB_DIM = 0.6f

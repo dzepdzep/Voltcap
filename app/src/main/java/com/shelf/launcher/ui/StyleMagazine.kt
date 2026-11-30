@@ -349,8 +349,12 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
             // (Update 346: "Feature", not "Review" — there's no review of ours behind it.)
             MagKicker(if (c.games.indexOf(g) == 0) "Cover story" else "Feature", st, compact)
             Spacer(Modifier.width(6.dp))
-            FullText((if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)).uppercase(), color = Color.White, fontFamily = st.head,
-                fontWeight = FontWeight.Bold, fontSize = if (compact) 9.sp else 11.sp, letterSpacing = 1.sp, maxLines = 1)
+            // (792, owner 30 Nov - the console name visibly clipped beside the kicker: the whole name where it fits, else the console's
+            // short name - whole and still (Night's 779 pattern); the full name stays the accessible name.)
+            val consoleFull = (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)).uppercase()
+            val consoleShort = (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else com.shelf.launcher.data.ConsoleNames.short(g.platform)).uppercase()
+            FullTextOrShort(consoleFull, consoleShort, color = Color.White, fontSize = if (compact) 9.sp else 11.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 1.sp), modifier = Modifier.weight(1f, fill = false))
         }
         // The product shot: the game in your game look, a little tilted, bottom right.
         if (Features.mgShot.state.value) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (compact) 64.dp else 86.dp)

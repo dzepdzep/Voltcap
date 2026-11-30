@@ -83,7 +83,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Measure | 30 Nov 2026 |
 |---|---|
 | Release blockers done | 0 / 9 fully. Cloud parts done: A4 (D342 fixed, HW recheck left), A7 (5 272 / 5 272, CI green on ff83bf4). Waiting on hardware: A2, A3, A5. Waiting on the owner: A1, A8 (RC), A9 (only if PR #25 ships) |
-| Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov; D342 moved to "fixed in code, HW recheck" (791) |
+| Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov. **Audit 792 (`docs/claude/DEFECT_AUDIT_792.md`):** 37 fixed awaiting hardware, 14 hardware-dependent, 14 deferred (8 with AutoTDP, 6 GB track / third-party), 5 fixed in QA tooling, 5 genuinely open, 7 unreproducible, 1 verified on hardware (D350), 1 not a defect (D297), 1 owner decision (D322). None closed on cloud checks alone. |
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min |
@@ -116,8 +116,8 @@ Not in any session without a separate owner GO: HW-40 (real clocks), anything on
 |---|---|---|
 | G1 Rental shop x1.0: 3 games on 3 shelves | **Harness (renderer) artefact - evidence below; the shelf-count change is real and approved** | Status Bar 2.0 gives KONKR x1.0 12 dp more height, so the shop uses 3 shelves (`maxHeight >= 380 dp`, as on Odin / RP Classic today). The missing cases are a renderer artefact. `Case3DIsolation792RoboTest` (VOLTCAP_CASEDIAG): 12 real-art Case3D cases placed by a **layout offset** all draw (806-1 712 lit px each). The same cases moved by a **graphics-layer translation** (the shop / box / shelf code - it keeps the camera glide off the layout pass) draw only the untranslated one. Robolectric's software canvas drops Case3D's perspective drawing (setPolyToPoly on the native canvas) inside a translated layer. Also ruled out: the harness's throwaway render, Coil's cache size, cache eviction. Device records show these cases drawn (D86: two copies of a Box case for a few frames; D109: Box cases timed loading on the Pocket Classic). **No app change.** Hardware confirmation in S1 (screenshots below). |
 | G2 Cardboard box / Game shelf without game objects | **Same renderer artefact as G1** | Box: the cases' shadows (plain draws) show, their perspective bodies don't. Shelf: the same. Populated previews need the device: S1 screenshots. |
-| G3 TV room / Magazine console name clipped | open | to fix: whole text (wrap / fit / slide per rule 11) |
-| G4 Disc station: Chrono Trigger as a "Super Nintendo CD" | open - audit first | Disc station "always shows discs" by design (StyleHomes: needsLookup) - check its "On CD" wording for cartridge consoles before changing anything |
-| Box marking border | done (rule alpha 0.26, 1 dp) | |
-| Live tiles category contrast | open | |
-| D64 idle video pause on weak devices | approved, open | |
+| G3 TV room / Magazine console name clipped | **fixed in code (792)** | it was a rule-11 slide caught mid-way in a still frame. Now Night's 779 pattern: the whole name where it fits, else the console's short name, whole and still; the full name stays the accessible name. TV sticker + Magazine kicker. |
+| G4 Disc station: Chrono Trigger as a "Super Nintendo CD" | **audited - deliberate abstraction; one wording proposal for the owner** | The layout's design (update 147) is one disc player: "a plain CD with its label for cartridge games and apps". Update 159 already never prints a cartridge's photo on a disc (it prints the cover). The only inaccuracy is the chip "On CD" for cartridge consoles (`discKind`). Proposal: say the real medium ("Cartridge", "Game card") while the player keeps its disc metaphor. Not changed - owner decision. |
+| Box marking border | **done (792)**: rule alpha 0.26, 1 dp | |
+| Live tiles category contrast | **fixed in code (792)** | neighbouring category words and the "+N" hint 38 % -> 60 % of the ink (~2:1 -> ~4:1 on the pale backdrop) |
+| D64 idle video pause on weak devices | **fixed in code (792)**, measure in S2 | default ON only while no choice is saved, on weak handhelds (MemoryBudget.small or a Retroid Pocket Classic); explicit choices untouched; the same MediaPlayer is paused and resumed (no decoder recreated); stronger devices unchanged. WeakClipsD64Test. S2: gfxinfo + battery over 2 min idle, on vs off |
