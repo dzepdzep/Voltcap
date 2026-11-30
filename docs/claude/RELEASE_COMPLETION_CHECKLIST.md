@@ -33,7 +33,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 |---|---|---|---|---|
 | A1 | Owner GO for the scope above (merge order PR #26 -> PR #24 -> main) | open | owner decision | owner |
 | A2 | HW-30, 31, 32, 33, 35: PR #24's changes on KONKR + RP Classic, x1.0 / x1.3 | open (packet `20261130-3a71646.md`, QA APK 0748fb0a) | one hardware session, then the next | owner + PC |
-| A3 | HW-41 (Status Bar 2.0): at least the **preview-OFF regression** (today's bar unchanged on 5 layouts) and the settings card's controller navigation | open | same session as A2 | owner + PC |
+| A3 | HW-41 (Status Bar 2.0) - cloud: all 53 designed, overlap / override / navigation / motion / home-cut checks PASS, CI green ff83bf4; at least the **preview-OFF regression** (today's bar unchanged on 5 layouts) and the settings card's controller navigation | open | same session as A2 | owner + PC |
 | A4 | D342 (high): home texts cut in height at x1.3 (RP Nova r676x13) | **IMPL + AUTO (791)**: HomeCut342RoboTest 0 / 720 cases (all style homes x 2 screens x 4 scales); 2 fixes (File select x1.5, Arcade far marquee) | RP-family homecut recheck in S2 | HW |
 | A5 | D252 (medium): after a touch, the first D-pad press is lost | fixed in staging 477b, KONKR ADB-verified; **physical controller NOT TESTED** | 1-minute check with a physical controller | HW |
 | A6 | D271 (medium): very long game names in about a dozen windows | partial | cloud: PageSheet survey of the remaining windows; finish | cloud |
@@ -82,8 +82,8 @@ Keep this file current. DEV_HANDOVER.md links here.
 ## Measurable progress (update every session)
 | Measure | 30 Nov 2026 |
 |---|---|
-| Release blockers done | 0 / 9 (A7 green on PR heads but not yet on an RC) |
-| Defects not closed (`defects.json`) | 85 of 402 |
+| Release blockers done | 0 / 9 fully. Cloud parts done: A4 (D342 fixed, HW recheck left), A7 (5 272 / 5 272, CI green on ff83bf4). Waiting on hardware: A2, A3, A5. Waiting on the owner: A1, A8 (RC), A9 (only if PR #25 ships) |
+| Defects not closed (`defects.json`) | 85 of 402 at the start of 30 Nov; D342 moved to "fixed in code, HW recheck" (791) |
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min |
@@ -97,8 +97,9 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's), built by CI from PR #26's head with `[qa-apk]`. The packet
-will be generated with `tools/cloud/hw_handoff.py` once the head is final.
+One QA APK covers PRs #24 and #26 (PR #26's branch is built on PR #24's): **`voltcap-qa-ff83bf4.apk`, SHA-256
+`fe9ce2a0f342f393055c4ccd9865fcdd70ee5d7985d7e798470fd329499399ab`**, CI run 46481095948 (artifact expires 14 Dec). Packet:
+**`docs/claude/hw_handoffs/20261130-ff83bf4.md`**.
 
 | Session | Device(s) | Build | What (all in one sitting, <= 15 min per device) | Covers |
 |---|---|---|---|---|
