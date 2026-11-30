@@ -50,11 +50,12 @@ class Polish775Test {
         assertFalse(pqStripFits(room = 400, text = 0, strip = 0, gap = 10))
     }
     @Test fun stripCountsWholeFrames() {
-        // 52 dp frames are ~92 dp wide: 300 dp holds 3, never more than the shots or 4
-        assertEquals(3, pqStripCount(300f, 52f, 6f, 5))
-        assertEquals(2, pqStripCount(300f, 52f, 6f, 2))
-        assertEquals(4, pqStripCount(900f, 52f, 6f, 9))
-        assertEquals(0, pqStripCount(80f, 52f, 6f, 3))
+        // 52 dp 16:9 frames are ~88 dp wide: 300 dp holds 3, never more than the loaded shots or 4 (779: each at its own aspect)
+        val wide = 16f / 9f
+        assertEquals(3, pqStripFitCount(300f, 52f, 6f, List(5) { wide }))
+        assertEquals(2, pqStripFitCount(300f, 52f, 6f, List(2) { wide }))
+        assertEquals(4, pqStripFitCount(900f, 52f, 6f, List(9) { wide }))
+        assertEquals(0, pqStripFitCount(80f, 52f, 6f, List(3) { wide }))
     }
 }
 

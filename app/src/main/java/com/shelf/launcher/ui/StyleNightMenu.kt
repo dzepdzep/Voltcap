@@ -328,10 +328,12 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             alpha = e * (1f - 0.7f * NightMotion.window.floatValue)
         }) {
             // (778, x1.3 with "SUPER NINTENDO ENTERTAINMENT SYSTEM": the console pill took the row and cut "Never played" at its
-            // edge. The time / trophies pill keeps its own width; the console pill takes what is left and slides if it must.)
+            // edge. The time / trophies pill keeps its own width; the console pill takes what is left.)
+            // (779, owner: at x1.3 the sliding name showed an arbitrary slice. Too long for its room: the console's short name.)
             Box(Modifier.weight(1f, fill = false).clip(slantShape(0.4f)).background(hi).padding(horizontal = 18.dp, vertical = 4.dp)) {
-                FullText(titles.console(g.platform).uppercase(), color = Color(col.bottom), fontSize = 13.sp, fontWeight = FontWeight.Black,
-                    style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic), autoFit = false)
+                val label = titles.console(g.platform)
+                FullTextOrShort(label.uppercase(), nightShortConsole(g.platform, label).uppercase(), color = Color(col.bottom), fontSize = 13.sp,
+                    fontWeight = FontWeight.Black, style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic))
             }
             Spacer(Modifier.width(4.dp))
             Box(Modifier.clip(slantShape(0.4f)).background(Color.White).padding(horizontal = 18.dp, vertical = 4.dp)) {
@@ -489,3 +491,8 @@ internal fun NightMenuSettings() {
     Toggle(Icons.Filled.NightsStay, "Full moon", "The moon high on the right, glowing. Off: just the night.", Features.nmMoon)
     Toggle(Icons.Filled.Water, "Water", "Still water below with the moon's reflection rippling. Off: no water.", Features.nmWater)
 }
+
+/** The console tag's short form: the console's short name - unless the label is a collection / test name, which has none. */
+internal fun nightShortConsole(platform: String, label: String): String =
+    if (com.shelf.launcher.data.isCollectionKey(platform) || com.shelf.launcher.ui.TestHooks.catName.value != null) label
+    else com.shelf.launcher.data.ConsoleNames.short(platform)

@@ -716,19 +716,64 @@ internal val PQ_STRIP_COMPACT = 38.dp
 /** 775b (pure): whether a strip [strip] px tall fits under text [text] px tall, [gap] apart, in a column [room] px tall. */
 internal fun pqStripFits(room: Int, text: Int, strip: Int, gap: Int): Boolean = strip > 0 && text + gap + strip <= room
 
-/** 775b (pure): how many 16:9 frames [h] tall, [gap] apart, a strip [w] wide holds, of [count] (4 at most). */
-internal fun pqStripCount(w: Float, h: Float, gap: Float, count: Int): Int =
-    if (h <= 0f) 0 else minOf(count, 4, ((w + gap) / (h * 16f / 9f + gap)).toInt()).coerceAtLeast(0)
+/** 779 (pure): a decoded screenshot's frame aspect, or null when it is no usable screenshot (a stub, a sliver, a banner strip). */
+internal fun pqShotAspect(wPx: Int, hPx: Int): Float? {
+    if (wPx < 64 || hPx < 48) return null
+    val a = wPx.toFloat() / hPx
+    return a.takeIf { it in 0.5f..2.4f }
+}
 
-/** 775b: the game's screenshots in a row of small chamfered frames (still - no rotation, nothing to focus). */
+/** 779 (pure): a frame's width (dp) for a shot of [aspect] in a strip [h] tall: the picture keeps its own shape inside the 3 dp rim. */
+internal fun pqFrameW(h: Float, aspect: Float): Float = (h - 6f) * aspect + 6f
+
+/** 779 (pure): how many of the loaded shots ([aspects], in order) fit side by side in a strip [w] x [h], [gap] apart (4 at most). */
+internal fun pqStripFitCount(w: Float, h: Float, gap: Float, aspects: List<Float>): Int {
+    var used = 0f; var n = 0
+    for (a in aspects.take(4)) {
+        val need = (if (n == 0) 0f else used + gap) + pqFrameW(h, a)
+        if (need > w + 0.01f) break
+        used = need; n++
+    }
+    return n
+}
+
+/**
+ * 779: the game's screenshots (the first 6) that have loaded and are usable pictures ([pqShotAspect]), in order, each with its
+ * aspect - one source for the strip and the column, so neither draws a frame for a missing, broken or stub image.
+ */
+@Composable
+internal fun rememberPqLoadedShots(shots: List<String>): List<Pair<androidx.compose.ui.graphics.painter.Painter, Float>> {
+    val ctx = LocalContext.current
+    val painters = shots.take(6).map { url ->
+        key(url) {
+            coil.compose.rememberAsyncImagePainter(remember(url) { coil.request.ImageRequest.Builder(ctx).data(url).size(480).build() })
+        }
+    }
+    return painters.mapNotNull { p ->
+        val d = (p.state as? coil.compose.AsyncImagePainter.State.Success)?.result?.drawable ?: return@mapNotNull null
+        pqShotAspect(d.intrinsicWidth, d.intrinsicHeight)?.let { p to it }
+    }
+}
+
+/**
+ * 775b: the game's screenshots in a row of small chamfered frames (still - no rotation, nothing to focus).
+ * 779 (owner, D404: "If screenshots are missing or invalid, do not show meaningless coloured blocks"): a frame only for a shot
+ * that has really loaded and is a picture of a usable shape, each at its own aspect (GBA 3:2, SNES 8:7, PS1 4:3, 16:9); while
+ * they load, or when none is usable, the strip is empty - no placeholder panels.
+ */
 @Composable
 private fun PqShotStrip(shots: List<String>, pal: PqPalette, h: androidx.compose.ui.unit.Dp) {
+    val loaded = rememberPqLoadedShots(shots)
     BoxWithConstraints(Modifier.fillMaxWidth().height(h).testTag("pqShotStrip")) {
-        val n = pqStripCount(maxWidth.value, h.value, 6f, shots.size)
+        val n = pqStripFitCount(maxWidth.value, h.value, 6f, loaded.map { it.second })
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            for (i in 0 until n) Box(
-                Modifier.height(h).aspectRatio(16f / 9f).pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
-            ) { AsyncImage(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp))) }
+            for (i in 0 until n) {
+                val (painter, aspect) = loaded[i]
+                Box(
+                    Modifier.height(h).width(pqFrameW(h.value, aspect).dp).testTag("pqShot")
+                        .pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
+                ) { androidx.compose.foundation.Image(painter, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp))) }
+            }
         }
     }
 }
@@ -888,7 +933,8 @@ private fun PqKeyGlyph(symbol: String, pal: PqPalette, size: Dp) {
 /** A screenshot (its slideshow while you rest on the game) and three small ones under it (a tap shows that one big). */
 @Composable
 private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
-    val shots = c.state.screenshots[g.stableKey].orEmpty()
+    // (779, D404: only shots that loaded as real pictures - a missing or stub file leaves no empty frame behind.)
+    val shots = rememberPqLoadedShots(c.state.screenshots[g.stableKey].orEmpty()).map { it.first }
     val reduced = pqReduced()
     var pick by remember(g.stableKey) { mutableIntStateOf(0) }
     val count = shots.size.coerceAtMost(4)
@@ -899,12 +945,16 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
             if (!HomeIdle.calm) pick = (pick + 1) % count
         }
     }
-    val big = shots.getOrNull(pick) ?: c.backdrop(g)
+    val big: Any? = shots.getOrNull(pick.coerceAtMost(maxOf(count - 1, 0))) ?: c.backdrop(g)
     Column(modifier) {
         Box(Modifier.weight(1f).fillMaxWidth().pqPanel(pal, cut = 6.dp, edge = 1.dp, deep = true, studs = false).padding(4.dp).clip(PqChamfer(4.dp))) {
             Crossfade(targetState = big, animationSpec = tween(if (reduced) 90 else pqMs(280)), label = "pqShot") { u ->
-                if (u != null) AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                when (u) {
+                    is androidx.compose.ui.graphics.painter.Painter ->
+                        androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    null -> Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
             }
         }
         if (count > 1) {
@@ -913,11 +963,13 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                 val others = (0 until count).filter { it != pick }.take(3)
                 for (k in 0 until 3) {
                     val i = others.getOrNull(k)
+                    // (779: an unused slot stays empty space - no blank panel.)
+                    if (i == null) { Spacer(Modifier.weight(1f)); continue }
                     Box(
                         Modifier.weight(1f).fillMaxHeight().pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
-                            .then(if (i != null) Modifier.tapOnly { pick = i } else Modifier)
+                            .tapOnly { pick = i }
                     ) {
-                        if (i != null) AsyncImage(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp)))
+                        androidx.compose.foundation.Image(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp)))
                     }
                 }
             }

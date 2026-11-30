@@ -1,3 +1,25 @@
+# Update 779 (30 Nov 2026, cloud session, PR #24) - owner review of Batch 778: Night's console tag, D404 real screenshots, D407 timing, behaviour tests
+- Night at x1.3 (owner: "the category / console label is cut awkwardly at the left edge ... instead of exposing an arbitrary
+  substring"): the console tag shows the whole official name when it fits on one line, else the console's short name ("SNES") -
+  still, whole, never a sliding slice; the full name stays its accessible name. Shared `FullTextOrShort` (FitText.kt);
+  collections / test names (no short form) keep FullText. NightConsoleTag779RoboTest (x1.0 / x1.3).
+- D404 Pocket Quest (owner: "Render representative games with realistic screenshot aspect ratios and real image content ... If
+  screenshots are missing or invalid, do not show meaningless coloured blocks"): the strip and the wide column draw a frame only
+  for a shot that has loaded and is a usable picture (`pqShotAspect`: >= 64 x 48 px, 0.5-2.4 : 1), each at its own shape
+  (GBA 3:2, SNES 8:7, PS1 4:3, 16:9 - `pqFrameW` / `pqStripFitCount`); while loading or with only broken shots: no frames, the
+  column's unused thumbnail slots are empty space (were empty panels). One loader for both (`rememberPqLoadedShots`).
+  PqRealShots779RoboTest: drawn game scenes at each console's resolution (SYNTHETIC FIXTURES - no real game captures bundled) plus a
+  missing file, a 1x1 stub and a banner strip; PqShotRules779Test (pure).
+- D407 (owner: "distinguish intentional animation duration from input lag"): WalkTiming779RoboTest measures per press, on the test
+  clock, the first frame the highlight moves (input), the frame the highlighted piece draws the new game (identity) and the frame
+  the motion stops (animation) - Stacks n=2 / 20, Cardboard box n=100 / 5, wrap back / wrap forward / forward. See D407 in
+  tools/qa/defects.json for the numbers. CLOUD measurement; the handheld's stays HW-35.
+- Brittle tests (owner: behaviour over exact source formatting): BadgeLane676Test no longer counts the source line
+  `else -> StyleNamePlate(..., lane = lane)`; CoverlessPlateLane779RoboTest renders Cube / Hero tiles (x1.0 / x1.3) with coverless
+  long names and achievements and checks no badge covers the name (the safety check on BadgeLane stays).
+- Files: ui/FitText.kt, ui/StyleNightMenu.kt, ui/StylePocketQuest.kt; tests PocketNight779Test.kt, WalkTiming779RoboTest.kt,
+  CoverlessPlateLane779RoboTest.kt (new), Polish775Test.kt, BadgeLane676Test.kt. Not tested on hardware (HW-35).
+
 # Update 777b + 778 (29 Nov 2026, cloud session, PR #24) - walk identifies the selected game; Night / Bar with unusual names
 - 777b (owner: "identify the selected game, not just the highlight's position ... No false PASS"): qaLit(on, game) / qaLitGame
   (test-only semantics QaClip.LitGame) on the 14 art-only layouts (incl. the shared StyleArt, Game shelf's pulled case, Stacks'

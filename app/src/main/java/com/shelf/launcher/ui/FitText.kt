@@ -28,6 +28,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 
 /**
  * Text that shrinks (from [maxSize] down to [minSize]) until it fits the room it's given in at most
@@ -155,6 +156,29 @@ internal fun uiFontStyle(): TextStyle = TextStyle(fontFamily = androidx.compose.
 internal fun fitMin(size: TextUnit): TextUnit =
     if (size.isSp) kotlin.math.max(size.value * 0.6f, kotlin.math.min(size.value, 10f)).sp else size * 0.6f
 
+
+/**
+ * 779 (owner, Night at x1.3): a label with a standard shorter form - a console's short name ("SNES" for "Super Nintendo
+ * Entertainment System") - shows [full] when it fits on one line in the room it has, else [short], so the tag never shows an
+ * arbitrary slice of a sliding name. Only if even [short] doesn't fit does it slide ([FullText], start first). [full] stays the
+ * label's accessible name either way.
+ */
+@Composable
+internal fun FullTextOrShort(
+    full: String, short: String, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier,
+    fontWeight: FontWeight? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current
+) {
+    val measurer = rememberTextMeasurer()
+    val merged = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(fontSize = fontSize, fontWeight = fontWeight ?: style.fontWeight)
+    BoxWithConstraints(modifier.semantics { contentDescription = full }) {
+        val maxW = constraints.maxWidth
+        val fullW = remember(full, merged, maxW) {
+            measurer.measure(full, merged, maxLines = 1, softWrap = false).size.width
+        }
+        val shown = if (maxW == Constraints.Infinity || fullW <= maxW || short.isBlank() || short == full) full else short
+        FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = false)
+    }
+}
 
 /**
  * Permanent rule (CLAUDE.md #11, QA R18): a label shown whole, never cut with "…". It wraps onto up to [maxLines] lines,
