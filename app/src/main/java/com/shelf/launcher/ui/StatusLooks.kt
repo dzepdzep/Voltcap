@@ -695,7 +695,9 @@ internal fun StatusLook.refined2(layout: HomeLayout?, p: StatusPlacement): Statu
         // handling marks - the carton's own ink, a printed rule round it, no paper, no tape.
         // (791 review: transparent, the marking ran off the carton's edge onto the dark behind it and its brown ink vanished - it
         // keeps a ground of the carton's own kraft, so it reads on the box and past it.)
-        HomeLayout.BOX -> copy(decor = BarDecor.NONE, rim = ink.copy(alpha = 0.5f), rimWidth = 1.5.dp, corner = 2.dp,
+        // (owner 30 Nov: "make the border slightly more subtle so it looks like ink printed on cardboard rather than another UI
+        // container" - a thin, faint rule like a printed box marking.)
+        HomeLayout.BOX -> copy(decor = BarDecor.NONE, rim = ink.copy(alpha = 0.26f), rimWidth = 1.dp, corner = 1.dp,
             weight = FontWeight.Bold, shadowed = false, glow = null)
         // Twin desk: its dark instrument ink sat over the art above its paper panels (only the points read) - a slip of the desk's
         // own paper behind it, a fine rule, nothing else.
