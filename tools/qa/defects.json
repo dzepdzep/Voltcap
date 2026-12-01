@@ -4670,10 +4670,10 @@
   },
   {
    "id": "D420",
-   "title": "Side menu x1.3 game window: the page text 'PS2' cut inside its own box (1 line, 32 of 129 px) - popup gate geometry + settle FAIL, RP Classic",
+   "title": "Side menu and Cube x1.3 game windows: the page text 'PS2' cut inside its own box (Side: 1 line, 32 of 129 px; Cube: 2 lines, box 92 of 130 px, a whole line out) - popup gate geometry + settle FAIL, RP Classic",
    "rule": "R26",
    "severity": "medium",
-   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13_b1__SIDE_OWN_main.jpg, _page; s2rpc_pop13/s2rpc_pop13_popx13b1_popclip.md",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13_b1__SIDE_OWN_main.jpg, _page; s2rpc_pop13s_b1__CUBE_OWN_main.jpg, _page",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "status": "open (hardware)"
   },
@@ -4763,6 +4763,24 @@
    "kind": "qa-tooling",
    "status": "open - session work-around: a python3 shim in the session scratchpad (no system change). Runbook: check `python3 --version` first",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+  },
+  {
+   "id": "D430",
+   "title": "Cardboard box and Panel dashboard x1.3 game windows: 'Save sync is not set up' cut inside its own box (Box: 1 line, reads 'Save sync is not set'; Panels: 2 lines, still cut) - popup gate geometry + settle FAIL, RP Classic",
+   "rule": "R26",
+   "severity": "medium",
+   "status": "open (hardware)",
+   "found": "2026-12-01 (S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13s_b1__BOX_OWN_main.jpg, _page; s2rpc_pop13s_b2__PANELS_OWN_main.jpg, _page"
+  },
+  {
+   "id": "D431",
+   "title": "Cinema x1.3 game window: the 'PLAYSTATION 2' page fact has no room (laid out 328 x 0 px, not shown) and low contrast ('PS2' 2.1-2.2:1, 'PLAYSTATION 2' 2.7:1, the clock 2.3:1) - popup gate readability FAIL, RP Classic",
+   "rule": "R26",
+   "severity": "medium",
+   "status": "open (hardware)",
+   "found": "2026-12-01 (S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13s_b3__CINEMA_OWN_main.jpg, _page"
   }
  ]
 }
