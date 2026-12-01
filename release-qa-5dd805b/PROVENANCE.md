@@ -9,4 +9,4 @@
 | Contains | ca32d9a + the cloud's 800 (4cc5f39a: D441, D436, D418, D408 x1.3, D422 stills, QA tooling D442 / D443) + 801 (D418 owner's "More room", D436 last step, D441 all meters, D434 badgecheck) |
 | Supersedes for the sessions | `release-qa-ca32d9a/` (kept, as every older pin). 800 (4cc5f39a) was never pinned - the owner chose one consolidated build |
 | Packet | docs/claude/hw_handoffs/20261201-5dd805b.md on `claude/statusbar-2` |
-| Artifact expiry | 90 days from 1 Dec 2026 (this pin keeps it) |
+| Artifact expiry | 15 Dec 2026 (this pin keeps it) |
