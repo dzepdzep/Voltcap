@@ -292,9 +292,14 @@ Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, 
 ## 13. Next recommended tasks (in order) - FROZEN QA BUILD: no unrelated changes from here
 **State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for
 defects found in the hardware sessions go in, each as its own reviewed change, followed by one new consolidated QA build.
-0. **(1 Dec)** Fix the QA tooling defects D424-D428 (D424 first - false PASS), then the app FAILs D408 / D409 / D412-D421 as reviewed
-   changes -> one new consolidated QA build -> re-run S1 / S2 (`sb2run.sh` per suite in a fresh QA process; RP Classic popup gate in
-   batches of 10). Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
+0. **(1 Dec) DONE in the cloud - 796:**
+   - the QA tooling D424-D429;
+   - the app FAILs D408 / D409 / D412-D422 and 795b's D420 Cube / D430 / D431, each from the device dumps;
+   - HomeCut342RoboTest made to catch the device's class: it fails on 93473b9, passes now;
+   - one new consolidated QA build - see section 3 and the newest packet.
+   **Next: re-run S1 / S2 on that build** (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
+   Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
+   Not changed, for the owner's glance: D410, D411, the rest of D421.
 1. Hardware sessions S1-S4 with the frozen QA APK: `docs/claude/HW_VALIDATION_RUNBOOK.md` (one `sb2run.sh` command per device,
    graded into `qa-out/<run>/RESULT.txt`; the owner's part is ~7-15 min per device).
 2. Grade and record: defects closed only with device evidence; RELEASE_COMPLETION_CHECKLIST A2-A5 and measurable progress.

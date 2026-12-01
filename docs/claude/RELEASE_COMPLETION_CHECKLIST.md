@@ -32,9 +32,9 @@ Keep this file current. DEV_HANDOVER.md links here.
 | # | Item | State | Next action | Who |
 |---|---|---|---|---|
 | A1 | Owner GO for the scope above (merge order PR #26 -> PR #24 -> main) | open | owner decision | owner |
-| A2 | HW-30, 31, 32, 33, 35: PR #24's changes on KONKR + RP Classic, x1.0 / x1.3 | **S1 / S2 ran 1 Dec (QA 93473b9, docs/qa-evidence/hw-20261201-93473b9/README.md):** HW-31 **6/6 PASS on both**; HW-30 KONKR OK, **RP Classic x1.3 FAIL (D421)**; HW-33 / HW-35 stills captured, **Bar x1.3 FAIL on RP Classic (D414)**; HW-32 NOT TESTED (owner away) | cloud: fix D421 / D414 -> new frozen build; owner: HW-32 + video watch | cloud + owner + PC |
-| A3 | HW-41 (Status Bar 2.0) - preview-OFF regression + settings card controller navigation | **S1 / S2 1 Dec:** KONKR all 53 x off/on x1.0/x1.3/crowded + RP Classic core captured; **FAIL: D408 Green core header under the 2.0 cluster (RP Classic), D409 Bubbles crowded x1.3 off the screen edge (KONKR)**; D410 / D411 suspect; glide 1.69 % janky on the RP Classic. Owner glance at off_x10 (= today) and controller / hotkey / settings card NOT TESTED (owner away) | cloud: D408 / D409; owner: off_x10 glance + controller | cloud + owner |
-| A4 | D342 (high): home texts cut in height at x1.3 | **REOPENED - hardware FAIL 1 Dec**: KONKR Arcade / Cardboard box / Resume / Bubbles / Art library / Card binder, RP Classic Arcade / Bar (D412-D417); the cloud HomeCut342RoboTest does not reproduce the device | cloud: fix + make the robo test match the device; then HW recheck | cloud + HW |
+| A2 | HW-30, 31, 32, 33, 35: PR #24's changes on KONKR + RP Classic, x1.0 / x1.3 | **796: D421 ORDER key / D414 Bar fixed in the cloud - re-check on the new build.** **S1 / S2 ran 1 Dec (QA 93473b9, docs/qa-evidence/hw-20261201-93473b9/README.md):** HW-31 **6/6 PASS on both**; HW-30 KONKR OK, **RP Classic x1.3 FAIL (D421)**; HW-33 / HW-35 stills captured, **Bar x1.3 FAIL on RP Classic (D414)**; HW-32 NOT TESTED (owner away) | cloud: fix D421 / D414 -> new frozen build; owner: HW-32 + video watch | cloud + owner + PC |
+| A3 | HW-41 (Status Bar 2.0) - preview-OFF regression + settings card controller navigation | **796: D408 / D409 fixed in the cloud - re-check on the new build.** **S1 / S2 1 Dec:** KONKR all 53 x off/on x1.0/x1.3/crowded + RP Classic core captured; **FAIL: D408 Green core header under the 2.0 cluster (RP Classic), D409 Bubbles crowded x1.3 off the screen edge (KONKR)**; D410 / D411 suspect; glide 1.69 % janky on the RP Classic. Owner glance at off_x10 (= today) and controller / hotkey / settings card NOT TESTED (owner away) | cloud: D408 / D409; owner: off_x10 glance + controller | cloud + owner |
+| A4 | D342 (high): home texts cut in height at x1.3 | **796: fixed in the cloud (D412-D417), HomeCut342RoboTest now catches the device class (29 cuts on 93473b9, 0 now) - hardware re-check on the new build.** Before: **REOPENED - hardware FAIL 1 Dec**: KONKR Arcade / Cardboard box / Resume / Bubbles / Art library / Card binder, RP Classic Arcade / Bar (D412-D417); the cloud HomeCut342RoboTest does not reproduce the device | cloud: fix + make the robo test match the device; then HW recheck | cloud + HW |
 | A5 | D252 (medium): after a touch, the first D-pad press is lost | fixed in staging 477b, KONKR ADB-verified; **physical controller NOT TESTED (1 Dec: owner away)** | 1-minute check with a physical controller | owner |
 | A6 | D271 (medium): very long game names in about a dozen windows | partial | cloud: PageSheet survey of the remaining windows; finish | cloud |
 | A7 | Full unit suite + strict static checks + QA self-tests green on the release commit | **791: 5 272 / 5 272 pass (0 fail), static strict PASS, QA self-tests 284 OK** on the PR #26 code; CI on push | rerun on the RC commit | cloud / CI |
@@ -123,14 +123,14 @@ INFRA / SKIP, never PASS); the production app's install state read before and af
 
 | Release check | Suite | Graded by |
 |---|---|---|
-| A2 HW-30 pages (Pocket camera / Pocket classic) | `pages` | popclip.py (+ owner glance) |
+| A2 HW-30 pages (Pocket camera / Pocket classic) | `pages` | p2grade.py - the walk (796, D426) + owner glance at the pages |
 | A2 HW-31 Fill the row | `fill` | focuscheck.py with the row's game count (+ owner watches the video) |
 | A2 HW-32 alignment setting | - | owner, D-pad (~3 min; a settings walk with visual judgement) |
 | A2 HW-33 / HW-35 stills (Pocket Quest strip, Night / Bar names) | `core` | homecut.py + owner glance |
 | A3 HW-41 Status Bar 2.0 | `core`, `extra`, `all1/all2` | runcheck --stills, statuscheck.py + owner glance |
 | A4 D342 home texts at x1.3 (RP family) | `core` on RP Classic / Nova | homecut.py |
 | A5 D252 first D-pad press after a touch | - | owner, physical controller (1 min) |
-| HW-18 / D332 popup gate | `pop13` (`pop10`) | popclip.py, badgecheck.py |
+| HW-18 / D332 popup gate | `pop13` (`pop10`), batches of 10 in fresh QA processes (796, D427) | popclip.py, badgecheck.py |
 | D352 badges / G1-G4 / Disc View / D399 header | `core`, `extra` | badgecheck.py + owner glance |
 | D64 / D24; 2.0 glide frame pacing (RP Classic) | `d64`, `cold` | samples in the evidence note; gfxinfo summary of 8 cluster changes |
 

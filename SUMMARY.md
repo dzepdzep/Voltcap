@@ -26,6 +26,10 @@ The device dumps committed there were the reference for every fix below (exact t
   - **D422:** Green core menu subtitles and the Magazine score line are fitted.
   - **D408:** Green core GAMES headers go beside the 2.0 cluster, else under it.
   - **D409:** a status cluster that doesn't fit even at its most compact level is drawn smaller (<= 40 % less), never off the screen.
+  - **From 795b (the finished RP Classic x1.3 popup gate, 48 / 53, merged here):**
+    - D420 Cube: the no-art plate's initials are one fitted line.
+    - D430: the Cardboard box / Panel dashboard status chips wrap ('Save sync is not set up' was cut).
+    - D431: Cinema's no-art band leaves the console's name its line and makes it readable.
   - Not changed (suspects, owner glance): D410 Library, D411 Night watermark, and the rest of D421.
 - **Test strengthened (A4 / D342, owner's 795 note "make the robo test match the device"):** `HomeCut342RoboTest` now also FAILs a
   word broken across lines (the device's homecut check the cloud lacked) and uses the hardware fixture's names. **On the old code
@@ -34,7 +38,7 @@ The device dumps committed there were the reference for every fix below (exact t
   ** (all style homes x KONKR / RP Classic x 0.85 / 1.0 / 1.3 / 1.5). Cut-in-height by a parent stays a device check (Robolectric's
   fonts differ), so the re-run's homecut is still the final word.
 - **Files:**
-  - Kotlin: ui/{TestHooks, LauncherScreen, FitText, StyleArcade, StyleCardboardBox, StyleConsoleHomes, StyleBubbles, StyleArtLibrary, StyleCardBinder, StyleIconBar, StyleHomes, GridHome, WinScenesHomes2, WinPagesCamera, StyleGreenCore, StyleMagazine, HomeChrome, StyleCinema}.kt.
+  - Kotlin: ui/{TestHooks, LauncherScreen, FitText, StyleArcade, StyleCardboardBox, StyleConsoleHomes, StyleBubbles, StyleArtLibrary, StyleCardBinder, StyleIconBar, StyleHomes, GridHome, WinScenesHomes2, WinPagesCamera, StyleGreenCore, StyleMagazine, HomeChrome, StyleCinema, WinSceneFamilies, WinScenes, WinScenesConsole, WinPagesCinema}.kt.
   - Tests: PreviewEndD424Test, StatusFitScaleD409Test (new), HomeCut342RoboTest.
   - Tools: tools/qa/device/{qafresh (new), fill31, sb2session, picker}.sh, tools/qa/tools/{sb2run.sh, runcheck.py, badgecheck.py, p2grade.py (new)}, selftests.
   - defects.json `audit_795`.
