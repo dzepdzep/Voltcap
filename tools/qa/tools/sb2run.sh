@@ -8,6 +8,7 @@
 #   extra    the same for the gallery-finding layouts: TV room + Magazine (G3 console name whole), Disc station ("Disc View"
 #            on cartridge games, real CD-ROM / DVD-ROM kept), Green core (D399 header), Rental shop (G1)          (G1-G4, D399)
 #   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
+#   recheck  (800) the short re-run: Hero (D436), Twin icons (D418), Green core GAMES + MENU (D408 x1.3, D422) - stills as above
 #   pages    HW-30 pages review: Pocket camera + Pocket classic, x1.0 and x1.3 (p2review.sh) -> popclip.py      (A2)
 #   fill     HW-31 Fill the row: Dashboard / Side menu / Classic, Fill on and off (fill31.sh) -> focuscheck + videos  (A2)
 #   pop13 | pop10   the popup gate (HW-18 / D332): pop529.sh over the 53 layouts at x1.3 / x1.0 -> popclip, badgecheck
@@ -123,6 +124,7 @@ fresh() { # (795, D424 / D425) every suite starts in a fresh QA-app process on i
 for s in $SUITES; do fresh "$s" || continue; case $s in
   core) stills core "$CORE_A"; fresh core2 && stills core2 "$CORE_B" 0 1 ;;
   extra) stills extra "TV MAGAZINE DISCS GREENCORE SHOP" ;;
+  recheck) stills recheck "HERO TWIN_ICONS GREENCORE" 0 1 ;;
   all1) stills all1 "$ALL1" ;;
   all2) stills all2 "$ALL2" ;;
   d64) stills d64 "CLASSIC" 1; line "      D64 samples: $OUT/${RUN}_d64_D64_{on,off}_* (gfxinfo + battery current, on vs off)"
@@ -135,7 +137,7 @@ for s in $SUITES; do fresh "$s" || continue; case $s in
   fill) fill ;;
   pop13) popgate x13 ;;
   pop10) popgate x10 ;;
-  *) line "INFRA  unknown suite '$s' (core extra all1 all2 pages fill pop13 pop10 d64 cold)"; rc=1 ;;
+  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 d64 cold)"; rc=1 ;;
 esac; done
 
 prod > "$OUT/production_after.txt"

@@ -39,6 +39,19 @@ internal object QaClip {
      *  it slides (rule 11), like a scrolled one; geomcheck read it as cut (Airy's long name, k477i). */
     val Slides = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaSlides") { a, b -> a == true || b == true }
 
+    /** 800 (D442): inside a no-art card's name plate (StyleNamePlate) - its name stands in for the cover, so a plate name that
+     *  slides / fades at rest is graded as cut by homecut.py (the owner's D418 by eye; homecut passed it as a slide). */
+    val Plate = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaPlate") { a, b -> a == true || b == true }
+
+    /** 800 (D442): a label / key / header that must fit its box (TrackedFitText) - if it still slides, homecut.py grades it cut. */
+    val Label = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaLabel") { a, b -> a == true || b == true }
+
+    private fun under(n: SemanticsNode, key: androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>): Boolean {
+        var p: SemanticsNode? = n
+        while (p != null) { if (p.config.getOrNull(key) == true) return true; p = p.parent }
+        return false
+    }
+
     /** Sprint 525: on the game that wears the layout's selection highlight (styleFocus, focusedCard, the lit Night /
      *  Airy / Art library row) - set only while [litMarks] is on (unit tests), so Endless › Fill the row can be checked
      *  for exactly one lit copy. Nothing changes on screen. */
@@ -231,6 +244,8 @@ internal object QaClip {
                 // (Update 477, D266: a text a full FlowRow / Column dropped is measured but never placed — its box is the last
                 // one it had, so 'full' and 'shown' look fine while nothing is drawn (Airy's chips with More open, k477e).)
                 sb.append("\"placed\":${placed(n)},")
+                if (under(n, Plate)) sb.append("\"plate\":true,")
+                if (under(n, Label)) sb.append("\"label\":true,")
                 sb.append("\"scroll\":${scrolls(n)},\"giveway\":${givesWay(n)},\"id\":${n.id}}")
             }
             sb.append("],")

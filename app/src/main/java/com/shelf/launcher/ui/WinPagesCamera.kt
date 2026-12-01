@@ -116,8 +116,16 @@ internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int {
     val e = earned.coerceIn(0, total)
     if (e == 0) return 0
     if (e == total) return cells
+    // (800, D441 - RP Classic: the 797 ORDER-key fix left the meter one cell; coerceIn(1, 0) threw and the QA app crashed on the
+    // Pocket camera pages. A single cell lights only when everything is earned - lit for 4 / 10 it would read as complete.)
+    if (cells < 2) return 0
     return (e * cells / total).coerceIn(1, cells - 1)
 }
+
+/** 800 (D441): how many 2-unit cells (1 unit apart) fit [widthPx] at [unitPx] - none when not even one fits (it was forced to 1
+ *  and drawn past its box). Pure. */
+internal fun cameraMeterCellCount(widthPx: Float, unitPx: Float): Int =
+    if (unitPx <= 0f || widthPx <= 0f) 0 else ((widthPx + unitPx) / (unitPx * 3)).toInt().coerceAtLeast(0)
 
 internal fun cameraMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform =
     fadeIn(tween(NATIVE_PAGE_MS / 4)) togetherWith fadeOut(tween(NATIVE_OUT_MS))
@@ -232,7 +240,7 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             Text(cameraAlbumCount(t.earned, t.total), color = k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1, softWrap = false)
             Canvas(Modifier.weight(1f).padding(horizontal = k.u * 3).height(k.u * 3)) {
                 val p = k.u.toPx()
-                val cells = ((size.width + p) / (p * 3)).toInt().coerceAtLeast(1)
+                val cells = cameraMeterCellCount(size.width, p)
                 val lit = cameraMeterCells(t.earned, t.total, cells)
                 for (c in 0 until cells) drawRect(if (c < lit) k.c0 else k.c2, Offset(c * p * 3, 0f), Size(p * 2, size.height))
             }

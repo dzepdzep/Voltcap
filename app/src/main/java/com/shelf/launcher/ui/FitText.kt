@@ -199,6 +199,53 @@ internal fun FullTextOrShort(
 }
 
 /**
+ * 800 (D408 x1.3, RP Classic + KONKR: Green core's 'SELECTED TITL', 'DETAI', 'OTHER A' / 'PLAYSTA', 'ALL' - spaced-out lettering a
+ * few px too wide for its fixed box, so it fell back to a slide that rests cut): which of [labels] (the whole first, then a standard
+ * shorter form) shows on one line, and how - the spacing tightens first (0.5 sp steps from [spacing] to [minSpacing]), then the size
+ * steps down (0.5 sp from [size] to [minSize]) at the tightest spacing. [fits] says whether a label fits at a size and spacing.
+ * Null = nothing fits: the caller slides the last label. Pure.
+ */
+internal fun trackedFit(labels: List<String>, size: Float, minSize: Float, spacing: Float, minSpacing: Float,
+                        fits: (String, Float, Float) -> Boolean): Triple<String, Float, Float>? {
+    for (label in labels.filter { it.isNotEmpty() }.distinct()) {
+        var sp = spacing
+        while (true) { if (fits(label, size, sp)) return Triple(label, size, sp); if (sp <= minSpacing) break; sp = maxOf(minSpacing, sp - 0.5f) }
+        var sz = size
+        while (sz > minSize) { sz = maxOf(minSize, sz - 0.5f); if (fits(label, sz, minSpacing)) return Triple(label, sz, minSpacing) }
+    }
+    return null
+}
+
+/**
+ * 800 (D408): one line of spaced-out lettering in a fixed box ([trackedFit]); a line height of 1.15 em, so a fixed-height row never
+ * clips it in height (the 30 dp header at x1.3 did, and 'ALL' slid). Nothing fits: the shorter form (or the whole) slides (FullText).
+ */
+@Composable
+internal fun TrackedFitText(
+    text: String, color: Color, fontSize: TextUnit, letterSpacing: TextUnit, modifier: Modifier = Modifier,
+    minSize: TextUnit = fitMin(fontSize), minSpacing: TextUnit = 0.5.sp, short: String? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, fontWeight: FontWeight? = null, textAlign: TextAlign? = null
+) {
+    val measurer = rememberTextMeasurer(cacheSize = 16)
+    val base = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(fontFamily = fontFamily, fontWeight = fontWeight,
+        lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em)))
+    BoxWithConstraints(modifier.semantics { contentDescription = text; this[QaClip.Label] = true }) {
+        val w = constraints.maxWidth
+        val pick = remember(text, short, w, base, fontSize, minSize, letterSpacing, minSpacing) {
+            if (w == Constraints.Infinity) Triple(text, fontSize.value, letterSpacing.value)
+            else trackedFit(listOfNotNull(text, short), fontSize.value, minSize.value, letterSpacing.value, minSpacing.value) { l, sz, sp ->
+                measurer.measure(l, base.copy(fontSize = sz.sp, letterSpacing = sp.sp), maxLines = 1, softWrap = false).size.width <= w
+            }
+        }
+        if (pick != null) Text(pick.first, color = color, style = base.copy(fontSize = pick.second.sp, letterSpacing = pick.third.sp),
+            textAlign = textAlign, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        else FullText(short?.takeIf { it.isNotEmpty() } ?: text, color = color, fontSize = minSize, fontWeight = fontWeight, fontFamily = fontFamily,
+            letterSpacing = minSpacing, lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em),
+            textAlign = textAlign, maxLines = 1, autoFit = false, reserve = false)
+    }
+}
+
+/**
  * Permanent rule (CLAUDE.md #11, QA R18): a label shown whole, never cut with "…". It wraps onto up to [maxLines] lines,
  * shrinks to a size that stays readable ([fitMin], when [autoFit]), and if it still doesn't fit it slides along one line
  * (a slow marquee) so all of it can be read. Use it instead of `maxLines = n, overflow = TextOverflow.Ellipsis`. (qa-ok: TRUNCATE - doc comment naming what this replaces)
@@ -547,21 +594,32 @@ internal data class WholeWordsAutoSize(val max: Float, val min: Float, val longe
  * fits a line AND the whole text fits the lines it may use - words stay whole; at [min] whatever is left is the caller's (an
  * unfocused name's ellipsis there - the focused one slides whole).
  */
-internal data class WholeWordsFitAutoSize(val max: Float, val min: Float, val longest: String) : androidx.compose.foundation.text.TextAutoSize {
+internal data class WholeWordsFitAutoSize(val max: Float, val min: Float, val words: List<String>) : androidx.compose.foundation.text.TextAutoSize {
     override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
         constraints: Constraints, text: androidx.compose.ui.text.AnnotatedString
     ): TextUnit {
         val w = constraints.maxWidth
         var s = max
         if (w > 0 && w != Constraints.Infinity) {
-            val word = androidx.compose.ui.text.AnnotatedString(longest)
-            while (s > min && ((longest.isNotEmpty() && performLayout(Constraints(), word, s.sp).size.width > w) ||
-                    performLayout(constraints, text, s.sp).hasVisualOverflow)) s = maxOf(min, s - 0.5f)
+            // (800, D436: every word measured - the most letters is not always the widest, 'Metroid' vs 'Fusion')
+            fun widest(sz: Float) = words.maxOfOrNull { performLayout(Constraints(), androidx.compose.ui.text.AnnotatedString(it), sz.sp).size.width } ?: 0
+            while (s > min && (widest(s) > w || performLayout(constraints, text, s.sp).hasVisualOverflow)) s = maxOf(min, s - 0.5f)
         }
         performLayout(constraints, text, s.sp)
         return s.sp
     }
 }
+
+/** 800 (D436): the words a name breaks between (spaces, line breaks; a hyphen stays with its word - the line may break after it). Pure. */
+internal fun nameWords(text: String): List<String> = text.split(' ', '\n').filter { it.isNotEmpty() }
+
+/**
+ * 800 (D436, Hero x1.3: the side names beside the wheel are 10 sp, and fitMin(10 sp) is 10 sp - the whole-words fitter could not
+ * step down at all, 'Pokemo / n' and 'EarthBound' broke): a small name may go to 80 % of its size (8 sp for 10 sp - still 10.4 sp at
+ * x1.3), never under 7 sp; a large one keeps [fitMin]. Pure.
+ */
+internal fun wholeWordsMin(size: TextUnit): TextUnit =
+    if (size.isSp) minOf(fitMin(size).value, maxOf(size.value * 0.8f, 7f)).sp else fitMin(size)
 
 /**
  * 677h (owner, RP Classic: Storage Boxes "6 / 1 0", "Neve / r play / ed"): a line break inside a word (677l: detection only on
@@ -591,7 +649,7 @@ private data class FitPick(val first: Float, val second: Int, val third: Boolean
 
 /** 682as: lay the content out [wide] px wide (its longest word's width) and draw it squeezed into the width it was given -
  *  horizontally only, never below half; centred in that width. */
-private fun Modifier.condensedTo(wide: Int): Modifier = layout { m, c ->
+internal fun Modifier.condensedTo(wide: Int): Modifier = layout { m, c ->
     val room = c.maxWidth
     val k = (room.toFloat() / wide).coerceIn(0.5f, 1f)
     val inner = (room / k).toInt()

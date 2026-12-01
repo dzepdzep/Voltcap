@@ -68,6 +68,12 @@ does the few checks marked **OWNER** below. Everything else is automated and gra
 - **test_qa.py on Windows:** the device-script test classes need a POSIX `sh` and are skipped on Windows (D440a). The full self-test run is the cloud / Linux one.
 - **statuscheck** no longer calls a cluster drawn uniformly smaller (the D409 last-resort fit) "cut" (D438).
 
+## Lessons from re-run 2 (1 Dec, 799) - handled by the tools (800)
+- **Check out the commit the packet names** - since 800 that is the build's pin / ledger commit, not the build commit itself, so popclip finds the APK in `tools/qa/builds.json` (D443). The APK still comes from the build commit's artifact or `claude/qa-apk-pins`.
+- **Short re-run suite `recheck`:** Hero, Twin icons, Green core GAMES + MENU (x1.0 / x1.3, 2.0 off / on) - graded like `core`.
+- **homecut** now also FAILs a no-art tile name or an app-marked label that slides at rest (D442) - such a line names its text and "shows N of M px".
+- **cold:** the `art:` part reads the first real compile status and the number of error entries (D443).
+
 ## D439 cold-start A/B (S2, RP Classic `MC94516AQF091001112`, LEVEL 1, ~12 min; only if the `cold` suite is still slow)
 The 796 build's cold start (1814-1856 ms) was sampled minutes after its install; 93473b9's (1271-1291 ms) after a longer time on
 the device. A fresh install runs without its ahead-of-time compilation until Android's background dexopt, so first compare at the

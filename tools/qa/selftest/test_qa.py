@@ -2755,6 +2755,24 @@ class TestHomecut676o(unittest.TestCase):
         self.assertEqual(r[0].status, "FAIL")
         self.assertEqual(homecut.check([f], {"SPOT_OWN": {"OPTIONS": "owner-approved decoration"}})[0].status, "PASS")
 
+    def test_plate_names_and_marked_labels_must_not_slide_d442(self):
+        # 800 (D442 - 799 dumps): Twin icons 'Mario Kart 64' on a no-art plate showed 56 of 146 px as a "slide", Green core x1.3
+        # 'SELECTED TITLE' 295 of 306 px - homecut passed both. Now a plate name or an app-marked label that slides at rest FAILs;
+        # a long name that slides (not a plate) and an unmarked upper-case slide still pass (D444 is the owner's triage).
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import homecut
+        plate = {"text": "Mario Kart 64", "needW": 146, "boxW": 146, "shown": [515, 211, 56, 18], "ovW": True, "scroll": True,
+                 "plate": True, "placed": True}
+        label = {"text": "SELECTED TITLE", "needW": 306, "boxW": 306, "shown": [917, 190, 295, 32], "ovH": True, "scroll": True,
+                 "label": True, "placed": True}
+        name = dict(plate, plate=False, text="Final Fantasy VII (Disc 1)")
+        upper = dict(label, label=False, text="SONIC THE HEDGEHOG")
+        whole_plate = dict(plate, shown=[515, 211, 146, 18])
+        cut = homecut.cut_texts(self._dump([plate, label, name, upper, whole_plate]))
+        self.assertEqual([c[0] for c in cut], ["Mario Kart 64 (no-art name not whole)", "SELECTED TITLE (label slides)"])
+        # gave way by design: not graded
+        self.assertEqual(homecut.cut_texts(self._dump([dict(plate, giveway=True)])), [])
+
     def test_height_cuts_fail_even_when_sliding(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
         import homecut
@@ -3706,6 +3724,30 @@ class TestSb2Run797(unittest.TestCase):
         # 797 (D408): the GREENCORE stills are taken on the GAMES page (a fresh process opens MENU), set before the first shot
         loop = self.sess[self.sess.index("for L in $LAYOUTS; do\n  $A --es voltcap_test_layout"):]
         self.assertLess(loop.index('[ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES'), loop.index("shot ${L}_${v}_x10"))
+
+    def test_green_core_menu_stills_d422(self):
+        # 800 (D422): the MENU page is captured again beside the GAMES stills, expected in the manifest, graded as GREENCORE
+        import sys; sys.path.insert(0, TOOLS); import runcheck
+        self.assertEqual(runcheck.expected_layout("GREENCORE_menu_on_x13"), "GREENCORE")
+        self.assertEqual(runcheck.expected_layout("GREENCORE_menu_off_x10"), "GREENCORE")
+        self.assertEqual(runcheck.expected_layout("GREENCORE_on_x13"), "GREENCORE")
+        for m in ("menu_off_x10", "menu_off_x13", "menu_on_x13"):
+            self.assertIn("shot GREENCORE_" + m, self.sess)
+        self.assertIn('for m in menu_off_x10 menu_off_x13 menu_on_x13; do man_expect $run GREENCORE_$m', self.sess)
+        menu = self.sess.index("voltcap_test_gcpage MENU")
+        self.assertLess(menu, self.sess.index("shot GREENCORE_menu_off_x10"))
+
+    def test_pages_walk_asks_twice_for_a_dump_d443(self):
+        # 800 (D443): a lost QaClip request is asked for once more before "dump missing" (one per shot, after the first wait)
+        p2 = open(os.path.join(os.path.dirname(HERE), "device", "p2review.sh"), encoding="utf-8").read()
+        shot = p2[p2.index("shot() {"):p2.index('log "dump missing: $1"; }')]
+        self.assertEqual(shot.count('echo "${TAG}_$1" > $F/qa_clip_req'), 2)
+        self.assertLess(shot.index("-lt 40"), shot.index("-lt 25"))
+
+    def test_recheck_suite_800(self):
+        # 800: the short re-run - the three layouts the 799 FAILs were on, stills graded as every stills suite
+        self.assertIn('recheck) stills recheck "HERO TWIN_ICONS GREENCORE" 0 1 ;;', self.run_sh)
+        self.assertIn("recheck all1", self.run_sh)
 
     def test_cold_pulls_each_sample(self):
         self.assertIn('for i in 1 2 3; do pullrun "${RUN}_cold$i"; done', self.run_sh)

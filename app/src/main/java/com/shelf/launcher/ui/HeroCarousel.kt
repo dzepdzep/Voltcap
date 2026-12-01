@@ -441,7 +441,24 @@ private fun CoverWheel(
             // Its name, to the left of the cover (right when mirrored) — only as wide as the room between the cover
             // and the column's edge, so it wraps onto two lines / slides instead of running off the screen (small
             // screens like the Retroid Pocket Classic cut the start off). No room at all: no name.
-            val nameRoom = if (mirrored) maxWidth - (x + w / 2 + 12.dp) - 8.dp else x - w / 2 - 12.dp - 8.dp
+            // (800, D436 - KONKR x1.3: 'Sonic The / Hedgehog' ran under the 3DS chip of the cover one row down - that cover sits
+            // further out on the arc than this row's. Where the name's lines reach down beside it, the room ends at that cover too.)
+            val nameLineDp = ((10 + 3 * sel) * 1.2f * nameFontScale).dp
+            val nameBottom = y - 9.dp + nameLineDp * heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
+            val below = v + 1
+            val belowShown = sideCovers == Features.HeroSideCovers.ALL && below <= last && (looping || below <= games.lastIndex)
+            val (edge, nextEdge) = run {
+                val dn = below - pos; val adn = abs(dn); val seln = (1f - adn).coerceIn(0f, 1f)
+                val scalen = if (flat) 1f + 0.25f * seln else 1f + pop * seln - 0.05f * adn.coerceAtMost(6f)
+                val yn = centerY + spacing * dn + if (flat) 0.dp else spacing * ((if (dn > 0) 1f else -1f) * 0.55f * adn.coerceAtMost(1f))
+                val bendn = if (flat) 0.dp else 14.dp * adn * adn.coerceAtMost(3f) * 0.6f
+                val xn = if (mirrored) centerX + bendn else centerX - bendn
+                val own = if (mirrored) x + w / 2 else x - w / 2
+                val next = if (mirrored) xn + baseW * scalen / 2 else xn - baseW * scalen / 2
+                own to (if (belowShown && yn - baseH * scalen / 2 < nameBottom) next else own)
+            }
+            val nameEdge = if (mirrored) maxOf(edge, nextEdge) else minOf(edge, nextEdge)
+            val nameRoom = if (mirrored) maxWidth - (nameEdge + 12.dp) - 8.dp else nameEdge - 12.dp - 8.dp
             // (Update 505, rule 11: the names beside the wheel ended in "…" after two lines ("Super Mario World 2 Yoshi'…", "The
             // Legend …" on the GT78 / Thor). A third line where the rows leave room for it — the step between rows is far more than
             // three lines at this size — so a long name is whole; the one you're on still slides when even that isn't enough.)
@@ -453,7 +470,7 @@ private fun CoverWheel(
                 fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,
                 modifier = Modifier
-                    .offset(x = if (mirrored) x + w / 2 + 12.dp else 8.dp, y = y - 9.dp)
+                    .offset(x = if (mirrored) nameEdge + 12.dp else 8.dp, y = y - 9.dp)
                     .width(nameRoom)
                     .graphicsLayer { this.alpha = if (ad > 6f) 0f else 1f }
             )

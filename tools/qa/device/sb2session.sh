@@ -27,6 +27,8 @@ fgq() { r=$(dumpsys activity activities | grep -m1 "ResumedActivity: "); case "$
 CROWD="notes=3,pads=2,points=12345,trophy=2,batt=14,wifi=1"
 man_start $run
 for L in $LAYOUTS; do for m in off_x10 off_x13 on_x10 on_x13 on_x13c; do man_expect $run ${L}_$m; done; done
+# (800, D422: the GREENCORE stills above are its GAMES page (D408) - its MENU page (the panel label / sub D422 fixed) as well)
+case " $LAYOUTS " in *" GREENCORE "*) for m in menu_off_x10 menu_off_x13 menu_on_x13; do man_expect $run GREENCORE_$m; done;; esac
 # (797, D440b: NOEXTRA=1 - the second half of a split suite skips the G1 / G2 and Twin icons shots the first half took)
 [ "$NOEXTRA" = 1 ] || for g in SHOP BOX SHELF; do man_expect $run G_$g; done
 [ "$NOEXTRA" = 1 ] || for s in x10 x13; do man_expect $run TWIN_ICONS_badges_$s; done
@@ -60,6 +62,14 @@ for L in $LAYOUTS; do
   $A --es voltcap_test_status "$CROWD" > /dev/null 2>&1; sleep 2; shot ${L}_on_x13c
   $A --es voltcap_test_status off > /dev/null 2>&1
   $A --es voltcap_test_scale off > /dev/null 2>&1
+  # (800, D422: Green core's MENU page - x1.0 today's bar (the owner's glance at the sub line), x1.3 off and on)
+  if [ "$L" = GREENCORE ]; then
+    $A --es voltcap_test_gcpage MENU > /dev/null 2>&1; sleep 2
+    $A --es voltcap_test_pref "status_v2_preview=false" > /dev/null 2>&1; sleep 1; shot GREENCORE_menu_off_x10
+    $A --es voltcap_test_scale "font=1.3,density=1.15" > /dev/null 2>&1; sleep 2; shot GREENCORE_menu_off_x13
+    $A --es voltcap_test_pref "status_v2_preview=true" > /dev/null 2>&1; sleep 2; shot GREENCORE_menu_on_x13
+    $A --es voltcap_test_scale off > /dev/null 2>&1
+  fi
   echo "$L done"
 done
 # G1 / G2: the 3D cases on the device (the cloud renderer can't draw them inside translated layers - Case3DIsolation792RoboTest)

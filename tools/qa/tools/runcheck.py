@@ -44,7 +44,8 @@ def expected_layout(name):
     layout; G_SHOP -> SHOP; None when the name doesn't say (nothing checked)."""
     if name.startswith("G_"):
         return name[2:]
-    for sep in ("_off_", "_on_", "_badges_", "_fillon", "_filloff"):
+    # (800, D422: GREENCORE_menu_on_x13 - a page qualifier before the bar / scale part; the layout is still GREENCORE)
+    for sep in ("_menu_", "_off_", "_on_", "_badges_", "_fillon", "_filloff"):
         if sep in name:
             return name.split(sep)[0]
     return None

@@ -10,7 +10,10 @@ check it before relying on it.
 
 ---
 
-## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec)
+## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800)
+- **[V] 1 Dec 2026 - 800 (cloud):** D441 crash fixed first (unit test fails on ca32d9a's code), then D436 (Hero), D418 (Twin icons tile names),
+  D408 x1.3 (Green core labels: new shared TrackedFitText), D422 MENU stills back, QA tooling D442 / D443, new `recheck` suite; D444 (other layouts'
+  sliding labels) recorded for the owner's triage. One new QA build for a SHORT re-run (section 3 and the newest packet).
 - **[V] 1 Dec 2026 - S1 / S2 RE-RUN 2 on the frozen 798 build ca32d9a (APK 3aecdf46)** (local PC, LEVEL 1, QA app only, guarded install; production
   vc81 unchanged on both; QA settings restored). Canonical results **`docs/qa-evidence/hw-20261201-ca32d9a/README.md`**.
   - Fixed on hardware: D414 Bar (RP Classic), D437 Terminal, D433 Hub, D408 at x1.0, QA tooling D438, D440b; popup gate x1.3 + x1.0 **53 / 53** (RP Classic);
@@ -332,8 +335,9 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    D436 (Hero whole words), D437 (Terminal width cache), D408 made reachable (`voltcap_test_gcpage GAMES`), QA tooling D438 / D440a / D440b,
    D439 analysed (compile state recorded per cold sample, stall stacks pulled, A/B protocol in the runbook), D435 selftest; one new
    consolidated QA build - see section 3 and the newest packet. **DONE 1 Dec (local): the S1 / S2 re-run 2 on it - docs/qa-evidence/hw-20261201-ca32d9a/README.md.**
-   **Next (cloud): D441 (crash, high), D436, D418 names, D408 x1.3 panel, a MENU-page Green core still for D422, D442 / D443 (homecut gaps, ledger
-   in the build commit, art reader); then one new QA build and a short re-run (RP Classic pages + core / extra, KONKR core / all1).**
+   **DONE 1 Dec (cloud) - 800:** D441 (crash, with a unit test that fails on ca32d9a), D436, D418 names, D408 x1.3 panel, a MENU-page Green core still
+   for D422, D442 / D443 (homecut plate / label rules, `hw_handoff.py --build`, art reader, dump retry), `recheck` suite; D444 recorded for triage;
+   one new QA build. **Next (local): the short re-run in the newest packet (`recheck pages cold` on both devices).**
    (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.

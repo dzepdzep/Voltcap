@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.asAndroidBitmap
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -1235,7 +1236,12 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
 /** The game's name in the middle of a card that has no picture yet. */
 @Composable
 internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha = 0.92f), lane: BadgeLane? = LocalBadgeLane.current) {
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+    // (800, D418 - KONKR Twin icons x1.3: a 49 dp tile left the name 56 x 26 px inside its 6 dp padding and the console band - one
+    // line at the 10 sp minimum, 'Mario K' / 'Pokem' faded at the edge. A tile under 56 dp keeps 3 dp and may go to 7.5 sp (9.75 sp
+    // at x1.3) - two whole lines; bigger tiles exactly as before.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().semantics { this[QaClip.Plate] = true }) { // (800, D442: QA dumps only)
+    val tiny = namePlateTiny(maxWidth)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(if (tiny) 3.dp else 6.dp), contentAlignment = Alignment.Center) {
         // (676z, Nova x1.3 badge review: a narrow coverless card broke its name inside a word - "Coloss / us". The size steps
         // down until the longest word fits on a line (to the readable minimum; past it the name slides - FullText).)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -1244,7 +1250,7 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         // (676z, Nova badge review + badgecheck "covers text": the console badge sat over the plate's first line on ~20 layouts
         // (Bar, Chan, Cross, Hero tiles, Library, Cube, Twin...). On a card with a badge lane the plate leaves the console's
         // band free - the same sums as ConsoleBadge (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6), at its corner.)
-        val tileW = maxWidth + 12.dp
+        val tileW = maxWidth + if (tiny) 6.dp else 12.dp
         val consoleCorner = badgeCornerOr(Alignment.TopStart)
         val band = if (lane != null && com.shelf.launcher.data.Features.consoleBadges.state.value && tileW >= 44.dp)
             (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp else 0.dp
@@ -1254,7 +1260,7 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         val availH = if (constraints.hasBoundedHeight) constraints.maxHeight - with(androidx.compose.ui.platform.LocalDensity.current) { band.coerceAtLeast(0.dp).roundToPx() } else Int.MAX_VALUE
         val size = remember(name, avail, availH, style) {
             val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
-            val min = fitMin(12.sp).value
+            val min = if (tiny) NAME_PLATE_TINY_MIN else fitMin(12.sp).value
             var sp = 12f
             while (sp > min && avail > 0 &&
                 measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
@@ -1277,10 +1283,17 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             wholeWords = true, still = true,
             // (676e: in the band the card's badges leave free - BadgeLane.kt laneContent)
             modifier = Modifier.padding(top = if (atTop) band.coerceAtLeast(0.dp) else 0.dp, bottom = if (!atTop) band.coerceAtLeast(0.dp) else 0.dp)
-                .laneContent(lane, 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
+                .laneContent(lane, if (tiny) 3.dp else 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
         )
     }
+    }
 }
+
+/** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */
+internal fun namePlateTiny(tileW: androidx.compose.ui.unit.Dp): Boolean = tileW < 56.dp
+
+/** 800 (D418): the tiny plate's smallest size (sp) - 9.75 sp at x1.3, where these tiles get this small. */
+internal const val NAME_PLATE_TINY_MIN = 7.5f
 
 /** A smooth 0 → 1 while [on] (the focus lift of a card). */
 @Composable

@@ -52,11 +52,37 @@ internal fun ScrollingName(
                 maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
                 modifier = Modifier.fillMaxWidth().basicMarquee(iterations = if (lite) 3 else Int.MAX_VALUE, initialDelayMillis = 700, repeatDelayMillis = 900, velocity = 36.dp)
             )
+        } else if (wholeWords) {
+            // (800, D436: words whole - the size steps down to wholeWordsMin for the widest word and the lines; a word still wider
+            // than the room at that size is drawn a little condensed (FitText's still treatment, never under STILL_CONDENSE_MIN)
+            // instead of breaking inside itself. The one you're on slides whole when it still overflows, as before.)
+            val words = remember(text) { nameWords(text) }
+            val min = wholeWordsMin(fontSize)
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
+            val st = style.merge(TextStyle(fontSize = min, fontWeight = fontWeight, lineHeight = lineHeight))
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val room = constraints.maxWidth
+                val inner = remember(words, room, st) {
+                    if (room <= 0 || room == androidx.compose.ui.unit.Constraints.Infinity) room
+                    else {
+                        val wordW = words.maxOfOrNull { measurer.measure(it, st, softWrap = false, maxLines = 1).size.width } ?: 0
+                        val k = stillCondense(room, wordW) ?: STILL_CONDENSE_MIN
+                        if (k < 1f) kotlin.math.ceil(room / k).toInt() else room
+                    }
+                }
+                Text(
+                    text, color = color, fontSize = fontSize,
+                    autoSize = remember(words, fontSize, min) { WholeWordsFitAutoSize(fontSize.value, min.value, words) },
+                    lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
+                    maxLines = lines, minLines = lines, overflow = TextOverflow.Ellipsis, // qa-ok: TRUNCATE (unfocused name in a fixed-height row, update 274; the focused one slides whole, above)
+                    onTextLayout = { overflows = it.hasVisualOverflow },
+                    modifier = if (inner > room) Modifier.fillMaxWidth().condensedTo(inner) else Modifier.fillMaxWidth()
+                )
+            }
         } else {
             Text(
                 text, color = color, fontSize = fontSize,
-                autoSize = if (wholeWords) remember(text, fontSize) { com.shelf.launcher.ui.WholeWordsFitAutoSize(fontSize.value, com.shelf.launcher.ui.fitMin(fontSize).value, text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()) }
-                    else androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(fontSize), maxFontSize = fontSize), lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
+                autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(fontSize), maxFontSize = fontSize), lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
                 maxLines = lines, minLines = lines, overflow = TextOverflow.Ellipsis, // qa-ok: TRUNCATE (unfocused name in a fixed-height row, update 274; the focused one slides whole, above)
                 onTextLayout = { overflows = it.hasVisualOverflow }
             )

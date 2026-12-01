@@ -46,6 +46,20 @@ def cut_texts(dump):
             if t.get("brokenWord"):
                 out.append((t.get("text", "") + " (word broken)", f"broken inside a word across {t.get('lines')} lines"))
                 continue
+            # (800, D442 - S1 / S2 1 Dec on ca32d9a: two cuts passed as slides. A slide is whole only for a long name whose own
+            # line shows it; a no-art card's name (it stands in for the cover - Twin icons 'Mario K', D418) and a short upper-case
+            # label / key / header the app marks as one that must fit (TrackedFitText: 'SELECTED TITL', 'DETAI', 'ALL' on Green core
+            # x1.3, D408) - shown narrower than its one-line width at rest = cut. Other upper-case slides are not graded here (a broad
+            # rule flagged 15 more layouts on the 799 dumps, Night's upper-case game names among them - D444, owner triage).)
+            if t.get("scroll") and not t.get("giveway"):
+                need = nw if nw is not None else (t.get("full") or [0, 0, 0, 0])[2]
+                if need and sh[2] + TOL < need:
+                    if t.get("plate"):
+                        out.append((t.get("text", "") + " (no-art name not whole)", f"shows {sh[2]} of {need} px at rest"))
+                        continue
+                    if t.get("label"):
+                        out.append((t.get("text", "") + " (label slides)", f"shows {sh[2]} of {need} px at rest"))
+                        continue
             if t.get("scroll") or t.get("giveway") or not t.get("ovH"):
                 continue
             if nw is None or bw is None or nw <= bw + TOL:

@@ -12,8 +12,15 @@ touch $F/qa_nolaunch
 # (797, D439: the RP Classic cold start went 1271 -> ~1840 ms with no change on the Classic start path; a freshly installed APK runs
 # without its ahead-of-time compilation until Android's background dexopt. Read-only: the QA app's compile state and install time,
 # so two builds are only compared at the same state.)
-art=$(dumpsys package $P | grep -m4 -oE "(status|filter)=[a-z-]+|lastUpdateTime=[0-9: -]+" | tr '\n' ' ')
-echo "$art" > out/${n}_art.txt
+# (800, D443 - RP Classic 1 Dec: after the first start dumpsys also lists an entry "[status=error] ... [location is error]", and the
+# first status= read was that one - every later sample said "error". The whole Dexopt block goes to the file; the summary is the
+# first real status, with how many error entries there were.)
+dumpsys package $P | sed -n '/Dexopt state/,/^$/p' > out/${n}_art.txt
+upd=$(dumpsys package $P | grep -m1 -oE "lastUpdateTime=[0-9: -]+")
+st=$(grep -oE "status=[a-z-]+" out/${n}_art.txt | grep -v "status=error" | head -1)
+ne=$(grep -c "status=error" out/${n}_art.txt)
+art="$upd ${st:-status=unknown} (error entries: $ne)"
+echo "$art" >> out/${n}_art.txt
 sh vqa.sh hooks on > /dev/null; touch $F/voltcap_test_sampler
 am force-stop $P; sleep 1; logcat -c
 am start -W -n $P/com.shelf.launcher.MainActivity > out/${n}_start.txt 2>&1; sleep 8

@@ -745,9 +745,11 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
                 PlatformLogo(g.platform, titles.console(g.platform), Modifier.fillMaxSize(), textSize = 9.sp)
             }
             Spacer(Modifier.width(8.dp))
-            FullText(
-                titles.console(g.platform).uppercase(), color = accent, fontSize = 9.sp, fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.sp, maxLines = 1
+            // (800, D408 x1.3 - 'PLAYSTA' (KONKR) / 'OTHER A' (RP Classic): tighter spacing, 8 sp, then the console's standard
+            // short name (as TV room / Magazine / Night) beside its logo; the whole name is on the GAMES list row)
+            TrackedFitText(
+                titles.console(g.platform).uppercase(), color = accent, fontSize = 9.sp, letterSpacing = 1.sp, minSize = 8.sp, minSpacing = 0.sp,
+                short = com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase(), fontFamily = FontFamily.Monospace
             )
         }
         Spacer(Modifier.height(if (compact) 5.dp else 8.dp))
@@ -1057,12 +1059,11 @@ private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, c
     Row(modifier.fillMaxWidth().height(if (compact) 26.dp else 30.dp), verticalAlignment = Alignment.CenterVertically) {
         GcChip("◀", accent) { gcBack(live) }
         Spacer(Modifier.width(8.dp))
-        if (short != null) FullTextOrShort(
-            path, short, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold,
-            style = androidx.compose.ui.text.TextStyle(letterSpacing = 2.sp), modifier = Modifier.weight(1f, fill = false)
-        ) else FullText(
-            path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
-            maxLines = 1, modifier = Modifier.weight(1f, fill = false)
+        // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
+        // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
+        TrackedFitText(
+            path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 10.sp else 11.sp,
+            short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
         )
         if (right != null) {
             Spacer(Modifier.width(8.dp))
@@ -1108,13 +1109,15 @@ private fun GcButton(text: String, primary: Boolean, accent: Color, modifier: Mo
         contentAlignment = Alignment.Center
     ) {
         // (676r, D340 - RP Nova x1.3: "DETAIL" cut in its fixed width: shrink, then slide - rule 11.)
-        FullText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        // (800, D408 x1.3 - 'DETAI' on both devices: the spacing tightens, then 11 -> 9 sp, before any slide)
+        TrackedFitText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun GcLabel(text: String, accent: Color) {
-    FullText(text, accent.copy(alpha = 0.7f), 9.sp, maxLines = 1, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp) // (676r, D340: "SELECTED TITL")
+    // (676r, D340: "SELECTED TITL"; 800, D408 x1.3 - still 'SELECTED TITL' on both devices: the spacing tightens, then 9 -> 8 sp)
+    TrackedFitText(text, accent.copy(alpha = 0.7f), 9.sp, letterSpacing = 2.sp, minSize = 8.sp, fontFamily = FontFamily.Monospace)
 }
 
 @Composable
