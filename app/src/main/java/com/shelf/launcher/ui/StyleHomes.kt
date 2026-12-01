@@ -1078,8 +1078,11 @@ internal fun StyleArt(
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)
-                StyleProgressChip(c, g)
-                StyleMetacriticChip(c, g)
+                // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
+                // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
+                // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
+                if (!roomy) StyleProgressChip(c, g)
+                if (!roomy) StyleMetacriticChip(c, g)
             }
         }
         return

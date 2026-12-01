@@ -47,6 +47,8 @@ internal class TwinTileNames418RoboTest {
         val s = src.readText()
         assertTrue(s.contains("else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)"))
         assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
+        // (804: nor its corner chips - the progress chip sat on the roomy plate's name on the device)
+        assertTrue(s.contains("if (!roomy) StyleProgressChip(c, g)")); assertTrue(s.contains("if (!roomy) StyleMetacriticChip(c, g)"))
         assertTrue(s.contains("val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)))"))
         // (802: the Twin tray is laid out large and drawn scaled to fit - its tiles say they are small; the size test never fired there)
         val twin = java.io.File(src.parentFile, "TwinIcons.kt").readText()
