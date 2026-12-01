@@ -9,6 +9,8 @@
 #            on cartridge games, real CD-ROM / DVD-ROM kept), Green core (D399 header), Rental shop (G1)          (G1-G4, D399)
 #   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
 #   recheck  (800) the short re-run: Hero (D436), Twin icons (D418), Green core GAMES + MENU (D408 x1.3, D422) - stills as above
+#   long271  (805, release blocker A6 / D271) the popup gate at x1.3 with VERY long names (fixture names=long) on the 13 window
+#            scenes D271 fixed (KONKR list; verified only on the Odin so far) -> popclip: every name whole, wrapped or sliding
 #   pages    HW-30 pages review: Pocket camera + Pocket classic, x1.0 and x1.3 (p2review.sh) -> popclip.py      (A2)
 #   fill     HW-31 Fill the row: Dashboard / Side menu / Classic, Fill on and off (fill31.sh) -> focuscheck + videos  (A2)
 #   pop13 | pop10   the popup gate (HW-18 / D332): pop529.sh over the 53 layouts at x1.3 / x1.0 -> popclip, badgecheck
@@ -91,6 +93,21 @@ popgate() { # popgate x13|x10 - the 53 layouts in batches of <= 10 (795, D427: a
     py tools/qa/tools/badgecheck.py "$OUT/$tg" --gap-dp 6 > "$OUT/${tg}_badgecheck.txt" 2>&1; grade "popup gate $sx batch $b: badges (badgecheck)" $?
   done
 }
+# (805, A6 / D271: the window scenes whose names were cut at a line limit - update 477 KONKR list + Orbit)
+L271="ARCADE BOX CAMERA CUSTOM FILESELECT MAGAZINE NIGHT PANELS SHOP STORAGE TERMINAL TV ORBIT"
+long271() { # two batches (<= 10 layouts each, the 15-minute cap), x1.3, very long names; graded like the popup gate
+  set -- $L271; b=0
+  while [ $# -gt 0 ]; do
+    b=$((b + 1)); lays=""; k=0; while [ $# -gt 0 ] && [ $k -lt 7 ]; do lays="$lays $1"; shift; k=$((k + 1)); done
+    tg=${RUN}_long271b$b
+    [ $b -gt 1 ] && { fresh "long271b$b" || continue; }
+    adb -s "$S" shell "cd $D && QA_FIXTURE='names=long,art=covers,meta=real' sh pop529.sh run $tg 'font=1.3,density=1.15' '$lays' OWN"
+    waitdone "$tg" 15 || line "INFRA  D271 long names batch $b: no DONE within 15 min"
+    adb -s "$S" shell "cd $D && sh pop529.sh restore $tg"
+    pullpc "$tg"; pullpc "${tg}_w"
+    py tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" --md "$OUT/${tg}_popclip.md" > "$OUT/${tg}_popclip.txt" 2>&1; grade "A6 / D271 very long names x1.3 batch $b ($lays ) (popclip)" $?
+  done
+}
 pages() { # HW-30: p2review runs inline and ends its log with DONE
   for sc in off "font=1.3,density=1.15"; do
     [ "$sc" = off ] || { fresh pagesx13 || continue; }
@@ -137,7 +154,8 @@ for s in $SUITES; do fresh "$s" || continue; case $s in
   fill) fill ;;
   pop13) popgate x13 ;;
   pop10) popgate x10 ;;
-  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 d64 cold)"; rc=1 ;;
+  long271) long271 ;;
+  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 long271 d64 cold)"; rc=1 ;;
 esac; done
 
 prod > "$OUT/production_after.txt"

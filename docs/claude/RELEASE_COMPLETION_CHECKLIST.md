@@ -28,48 +28,46 @@ Keep this file current. DEV_HANDOVER.md links here.
 | D403 pixel font, play-anchor rule, pixel font 62.5 %, badges, GBA / GB geometry prototype | **No** (future) | Experiments / not approved; each reflows many layouts. |
 | Switch runtimes, PXPlay | **No** (future) | New integrations - out of the stabilisation scope. |
 
-## A. Release blockers (all must be done; none may be waived silently)
-| # | Item | State | Next action | Who |
-|---|---|---|---|---|
-| A1 | Owner GO for the scope above (merge order PR #26 -> PR #24 -> main) | open | owner decision | owner |
-| A2 | HW-30, 31, 32, 33, 35: PR #24's changes on KONKR + RP Classic, x1.0 / x1.3 | **Short re-runs 1 Dec: HW-30 pages PASS both (D441 fixed on hardware), Hero / Twin names PASS (D436, D418 fixed on hardware). Left: HW-32 (owner).** **Owner 1 Dec: 5 / 6 Fill videos PASS by eye (RP Classic Dashboard: automated PASS only); HW-32 owner-only, prepared (docs/qa-evidence/hw-20261201-ca32d9a/OWNER_CHECKS.md). 801: D436 last step, D418 'More room', all-meter D441 hardening.** **Re-run 2 on ca32d9a (docs/qa-evidence/hw-20261201-ca32d9a/README.md): HW-31 6/6 PASS both; D414 Bar fixed on hardware; HW-30 KONKR PASS x1.0 + x1.3 (ORDER SET whole); RP Classic pages crash the QA app (D441, new, high) - D421 NOT TESTED there; Hero D436 still FAIL.** **798 (cloud): D421 ORDER key and D414 Bar fixed again (the plate's size and lines from its height) - re-check on the 798 build.** **Re-run 1 Dec on fdc18e5 (docs/qa-evidence/hw-20261201-fdc18e5/README.md): HW-31 6/6 PASS both; pages graded PASS; D421 ORDER key still FAIL ('ORDE / R / SET'), D414 Bar still FAIL on the RP Classic.** **796: D421 ORDER key / D414 Bar fixed in the cloud - re-check on the new build.** **S1 / S2 ran 1 Dec (QA 93473b9, docs/qa-evidence/hw-20261201-93473b9/README.md):** HW-31 **6/6 PASS on both**; HW-30 KONKR OK, **RP Classic x1.3 FAIL (D421)**; HW-33 / HW-35 stills captured, **Bar x1.3 FAIL on RP Classic (D414)**; HW-32 NOT TESTED (owner away) | cloud: fix D421 / D414 -> new frozen build; owner: HW-32 + video watch | cloud + owner + PC |
-| A3 | HW-41 (Status Bar 2.0) - preview-OFF regression + settings card controller navigation | **Owner 1 Dec: preview-OFF regression visual PASS both devices + baseline equivalence 50 / 52 identical (docs/qa-evidence/hw-20261201-ca32d9a/check6_baseline_equivalence.md). Controller parts owner-only, prepared (OWNER_CHECKS.md).** **Re-run 2 ca32d9a: D438 fixed on hardware; D408 x1.0 PASS (GAMES header clear), x1.3 panel still cut; D410 / Night avatar unchanged; owner parts open.** **798 (cloud): D408 now reachable (the suites open Green core on GAMES); statuscheck D438 fixed - re-check on the 798 build.** **Re-run fdc18e5: D409 fixed (by the frame); D408 NOT TESTED (Green core opened on MENU); D410 / Night avatar unchanged; statuscheck false FAIL on scaled clusters (D438).** **796: D408 / D409 fixed in the cloud - re-check on the new build.** **S1 / S2 1 Dec:** KONKR all 53 x off/on x1.0/x1.3/crowded + RP Classic core captured; **FAIL: D408 Green core header under the 2.0 cluster (RP Classic), D409 Bubbles crowded x1.3 off the screen edge (KONKR)**; D410 / D411 suspect; glide 1.69 % janky on the RP Classic. Owner glance at off_x10 (= today) and controller / hotkey / settings card NOT TESTED (owner away) | cloud: D408 / D409; owner: off_x10 glance + controller | cloud + owner |
-| A4 | D342 (high): home texts cut in height at x1.3 | **803 (1 Dec): homecut PASS on `recheck` on both devices - D436, D418, D408, D422 fixed on hardware.** **Re-run 2 ca32d9a: D414 (Bar) and D437 (Terminal) fixed on hardware; still FAIL: D436 Hero (both), D418 Twin icons names (by eye); D422 menu NOT TESTED (stills now on the GAMES page); homecut gaps D442.** **798 (cloud): D414, D418, D422, D436, D437 fixed - re-check on the 798 build.** **Re-run fdc18e5: D412, D413, D415, D416, D417 fixed on hardware; still FAIL: Bar on the RP Classic (D414); new: Hero words broken (D436, both), Terminal row cut (D437, RP Classic), Green core menu cut (D422, RP Classic).** **796: fixed in the cloud (D412-D417), HomeCut342RoboTest now catches the device class (29 cuts on 93473b9, 0 now) - hardware re-check on the new build.** Before: **REOPENED - hardware FAIL 1 Dec**: KONKR Arcade / Cardboard box / Resume / Bubbles / Art library / Card binder, RP Classic Arcade / Bar (D412-D417); the cloud HomeCut342RoboTest does not reproduce the device | cloud: fix + make the robo test match the device; then HW recheck | cloud + HW |
-| A5 | D252 (medium): after a touch, the first D-pad press is lost | fixed in staging 477b, KONKR ADB-verified; **physical controller NOT TESTED (1 Dec: owner away)** | 1-minute check with a physical controller | owner |
-| A6 | D271 (medium): very long game names in about a dozen windows | partial | cloud: PageSheet survey of the remaining windows; finish | cloud |
-| A7 | Full unit suite + strict static checks + QA self-tests green on the release commit | **791: 5 272 / 5 272 pass (0 fail), static strict PASS, QA self-tests 284 OK** on the PR #26 code; CI on push (798, ca32d9a: 5 291 / 0 failures, static strict PASS, self-tests 295 OK, all CI green) | rerun on the RC commit | cloud / CI |
-| A8 | `PRE_RELEASE_CHECKLIST.md` (versionCode, signing on the owner's PC, R8 release build, secret scan, `freeze_rc.py`) | not started | after A1-A7 | owner + PC |
-| A9 | HW-40 | release-blocking **only if** PR #25 ships | not approved for testing | owner |
-
-## B. Functional issues (fix or consciously defer, each with a reason)
-| Item | Severity | State | Plan |
+## A. Release blockers - RECONCILED 1 Dec 2026 (805) against the latest evidence; candidate = QA build 804 (`5b5f4e2`), accepted by the owner subject to R1
+Older cell texts (the FAIL history of 795-803) are in git history and `SUMMARY.md`; every FAIL they listed is fixed and verified below.
+Plan, merge steps and PC build steps: **`docs/claude/RELEASE_0.7.1_PLAN.md`**. Release notes: `docs/claude/RELEASE_0.7.1_NOTES.md`.
+| # | Item | State (evidence) | Still needed |
 |---|---|---|---|
-| D207 Twin windows: first touch on Play after opening with A taken as the A release | medium | partly fixed | cloud fix + test, HW touch check |
-| D109 Cardboard box: cold category shows an empty box first | medium | open | cloud investigation (render harness can show the first frames) |
-| D24 Cold start 830-960 ms (encrypted stores on the main thread) | medium | open | measure; move store opening off the critical path if safe |
-| D64 RP Classic: idle gameplay clip keeps the GPU at ~30 fps forever | medium | open | pause rule exists (clipIdlePause, off by default) - owner: default on for weak devices? |
-| D172 / D165 Settings frames expensive / first-open stall on RP Classic | medium / low | open | profile on HW, then targeted fix |
-| D61 Case stacks / Arcade render-bound (25-30 % slow frames) | medium | open | performance track E (HW measurement first) |
-| D60 Thor: always-on accessibility service -> semantics every frame | medium | finding | document; third-party cause |
-| D12 / D13 render / composition spikes on focus move | medium | suspect | re-measure on HW before any change |
-| D332 Flip 2 x1.3 popup gate 45 / 53 | medium | open | Flip 2 session |
-| D319, D134, D330, D358 | low | intermittent / flaky | re-run; close as not reproduced or fix |
-| HW-13 / 14 / 15 / 16 rule-11 text checks (Save Vault, Settings, Save-sync prompts, Category screen) | - | in progress | finish in the A2 sessions |
-| HW-19 / HW-26 Thor dual-screen (Android Home on the lower screen; Volt second screen text) | - | open (Thor) | Thor session |
-| Save Sync two-device end-to-end (A1 of the roadmap) | - | owner test "worked", not QA-verified | owner's two-device script |
-| Fixed-unverified AutoTDP D113-D124 | high / med | fixed in code, simulated | ship only with PR #25 (not in v0.7.1) |
+| A1 | Owner GO: scope + merge order PR #26 -> PR #24 -> main | candidate accepted (804); merge sequence prepared (plan §4); both PRs mergeable / clean | **owner: release approval + merges** |
+| A2 | HW-30, 31, 32, 33, 35 (PR #24 on KONKR + RP Classic, x1.0 / x1.3) | **HW**: HW-30 pages PASS both (801); HW-31 6 / 6 both, 5 / 6 videos watched; HW-33 / 35 homecut PASS (ca32d9a core / all, 803-804 recheck) | **owner: HW-32 alignment + the 6th Fill video (R1)** |
+| A3 | HW-41 Status Bar 2.0 (preview OFF regression, controller parts) | **HW + OWNER**: preview OFF = today's bar (owner PASS, 50 / 52 stills identical); statuscheck PASS on recheck; off by default (test) | **owner: reveal / hotkey / Settings card by controller (R1)** |
+| A4 | D342 home texts cut at x1.3 | **DONE - HW**: homecut PASS on both devices (ca32d9a core / core2 / all1 / all2 + 803 / 804 recheck: D412-D418, D422, D436, D437 fixed) | - |
+| A5 | D252 first D-pad press after a touch | fixed (477b), KONKR ADB-verified | **owner: 1 min with a physical controller (R1)** |
+| A6 | D271 very long game names in the window scenes | **code DONE** (WinFullText in every listed scene; `Batch478Test` fails any scene that cuts the name at a line limit); verified with the long-name fixture **only on the Odin** (17 scenes, 0.6.68) - the 13 KONKR scenes were never re-run and the windows were reworked since. The popup gate's 53 / 53 used real names. **Outstanding = hardware evidence, not code.** | **R2: `sb2run.sh BW0306N230000845 s1konkr9 long271` (~15 min, unattended)** |
+| A7 | Unit suite + static + QA self-tests on the release commit | **AUTO**: 804 full suite 5 316 / 0 failures (cloud) and 6 032 / 0 (CI); release commit (0.7.1 / 82): see SUMMARY 805 | CI on the merged main |
+| A8 | Production build: version, signing, R8, secret scan, RC freeze, install over 0.7.0 | **prepared**: version 0.7.1 / 82 committed; steps in plan §5. The QA build already runs R8 + resource shrinking with the same keep rules (hardware-verified); the release variant (Discord SDK, production manifest, release key) can only be built on the PC | **owner PC: R4 + R5** |
+| A9 | HW-40 AutoTDP real clocks | **N/A for 0.7.1** - PR #25 is not in the release | - (stays with PR #25) |
+| A10 | Device compatibility beyond KONKR + RP Classic | Thor never ran a 79x-80x build; this round changed the Twin layouts and the home status bar | **R3: Thor `core cold` + owner's dual-screen look (~30 min)**; Odin 2 Portal `core` recommended, not blocking |
 
-## C. Visual polish (finish what's started; nothing new)
-| Item | State | Plan |
+## B. Functional issues - classified (none blocks 0.7.1; each deferred with its reason)
+| Item | Classification | Reason / next step (next release) |
 |---|---|---|
-| Status Bar 2.0 per-layout designs (53) | IMPL + AUTO, gallery | owner approval; then HW-41 full |
-| D399 Green core x1.3 header slides / D400 Pocket camera key / D404 / D405 / D406 | fixed in code or minor | HW in A2 |
-| D352 Twin icons badge spacing 4 vs 6 dp | open, low | small cloud fix |
-| D185 / D196 / D218 / D191 GB family drawn paks | open / in progress | stays with the GB prototype (not in v0.7.1) |
-| D322 pickup 0.10-0.14 s to first motion | measured | owner call: acceptable or tune |
-| D96 / D168 / D169 / D91 art / title suspects | suspect | verify with real art in the render harness, close or fix |
-| D298 Airy fallback title white on white | fixed-unverified | render check |
-| D407 walk identity on long wraps | hardware feel | HW |
+| D24, D61, D109, D12 / D13, D165 / D172 | deferred - performance track | need device traces first; no regression in this round (D439 cold start = compile state; KONKR 400-430 ms) |
+| D64 idle clip on weak devices | fixed in code (792, owner-approved default for weak devices); RP Classic sample INCONCLUSIVE (no clip in the fixture) | listed in the release notes; measure with a real clip later |
+| D207 Twin window first touch on the KONKR | deferred - hardware-dependent | KONKR touch trace; Odin PASS |
+| D332 Flip 2 x1.3 popup gate 45 / 53 | deferred - Flip 2 not in the release device set; known before this round | S4 session after the release |
+| D319, D134, D330, D358 | unreproducible / flaky test env (records unchanged) | not reproduced since (56 traced rounds; full suites clean) |
+| HW-13..16 rule-11 extra windows, HW-19 / HW-26 Thor dual-screen | HW-19 / 26: in R3; HW-13..16: deferred | the popup gate 53 / 53 covers the game windows; Save Vault / Settings / prompts next release |
+| D60 Thor accessibility service | third-party, documented | - |
+| Save Sync two-device end-to-end | deferred - unchanged code since 0.7.0 | owner's two-device script |
+| AutoTDP D113-D124 | not in 0.7.1 | ships with PR #25 only |
+
+## C. Visual polish - classified
+| Item | Classification |
+|---|---|
+| Status Bar 2.0 per-layout designs (53) | in 0.7.1 as an **off-by-default preview**; default-on = later, owner approval + full HW-41 |
+| D399 / D400 / D404 / D405 / D406 | covered by the A2 / A4 hardware runs (D400: pages PASS both; D399: Green core header PASS with D408; D404 / D405 / D406: homecut and popup gate 53 / 53 PASS) - no separate sign-off; records stay 'awaiting hardware' until someone ties a run to each |
+| D352 Twin icons badge spacing | superseded by 801-804 (small no-art tiles carry no badges / chips); badgecheck PASS 26 / 26 + 10 / 10 on 804 |
+| D444 labels that slide at rest (15 layouts) | deferred - `D444_TRIAGE_PROPOSAL.md` (one small change after the release) |
+| D322 pickup timing, D410, D411, D432 | owner decisions (not defects) |
+| D96 / D168 / D169 / D91 art / title suspects | unreproducible in the cloud / asset-specific - kept as suspects |
+| D185 / D191 / D196 / D218 GB family | not in 0.7.1 (GB prototype track) |
+| D298 Airy fallback title, D407 walk identity | low; deferred (no regression reported on the S1 / S2 runs) |
 
 ## D. Optional future improvements (after the release - not started now)
 - Switch runtimes, PXPlay per-game entries, Peanuts / Banana Native.
@@ -82,7 +80,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 ## Measurable progress (update every session)
 | Measure | 30 Nov 2026 |
 |---|---|
-| Release blockers done | 0 / 9 fully. **1 Dec S1 / S2 hardware session:** A2 partly (HW-31 PASS both; HW-30 / Bar FAIL on RP Classic), A3 FAIL (D408, D409), **A4 reopened (D342 hardware FAIL)**, A5 still owner-only. A7 cloud done. Waiting on the owner: A1, A8, A9 |
+| Release blockers done | **805 (1 Dec): A4 done; A9 N/A; A7 done in the cloud (CI on main after the merges); A1 / A2 / A3 / A5 wait on the owner (R1 + approval); A6 needs R2 (long271, ~15 min); A8 needs the PC build (R4 / R5); A10 needs the Thor (R3).** |
 | Defects not closed (`defects.json`) | **801: D418 (owner 'More room'), D436 (no break past the condense limit), D441 all-meter hardening on top of 800; D434 fixed in QA tooling.** **Re-run 2 ca32d9a: +3 (D441 high app crash - Pocket camera meter; D442, D443 QA tooling); verified on hardware: D414, D437, D433, D438, D440b; D439 closed (not an app regression); still open: D436, D418, D408 x1.3, D421 (RP Classic, blocked by D441), D422 (not captured).** 85 of 402 at the start of 30 Nov. **Audit 792 (`docs/claude/DEFECT_AUDIT_792.md`):** 39 fixed awaiting hardware, 15 hardware-dependent (D24 moved here: it needs a device cold-start sample), 14 deferred (8 with AutoTDP, 6 GB track / third-party), 6 fixed in QA tooling (D138 added in 792), 0 genuinely open (794: D67 and D352 fixed, D399 partly fixed - its Details-key part is located by S2's popup gate), 7 unreproducible, 1 verified on hardware (D350), 1 not a defect (D297), 1 owner decision (D322). None closed on cloud checks alone. **1 Dec: +27 new (D408-D434: 20 app findings, 7 QA-tooling / safety), D342 reopened. Re-run fdc18e5: +6 (D435-D440: 3 app / perf - D436 Hero, D437 Terminal, D439 RP Classic cold start; 3 QA tooling - D435 fixed locally, D438, D440); fixed on hardware: D409, D412, D413, D415, D416, D417, D419, D420, D424, D426, D427, D430, D431. 798 (cloud): fixed in code, awaiting hardware D414, D418, D421, D422, D436, D437; QA tooling fixed D438, D440a / b (D440c explained), D435 selftest; D439 analysed (A/B pending); D408 made reachable.** |
 | Hardware requests open (HW queue) | **Re-run 2 1 Dec ca32d9a: HW-18 x1.3 + x1.0 53 / 53 PASS; HW-31 6/6 both; HW-30 KONKR PASS, RP Classic crash (D441); D439 closed (compile state: 1273-1315 ms after compiling the QA package).** **Re-run 1 Dec fdc18e5: HW-18 x1.3 53 / 53 PASS; HW-31 6/6 both; HW-30 D421 FAIL; cold start RP Classic +45 % (D439).** 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) **1 Dec: HW-31 automated PASS (owner video watch left); HW-30 FAIL on RP Classic; HW-18 RP Classic x1.3 48 / 53, x1.0 51 / 53 PASS (D419, D420, D430, D431, D433, D434); HW-41 touch PASS; HW-41 / 35 / 33 IN PROGRESS; HW-32 NOT TESTED.** |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |

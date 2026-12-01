@@ -3749,6 +3749,14 @@ class TestSb2Run797(unittest.TestCase):
         self.assertIn('recheck) stills recheck "HERO TWIN_ICONS GREENCORE" 0 1 ;;', self.run_sh)
         self.assertIn("recheck all1", self.run_sh)
 
+    def test_long271_suite_805(self):
+        # 805 (A6 / D271): the very-long-name window check - the 13 scenes D271 fixed, x1.3, names=long, graded by popclip
+        self.assertIn('L271="ARCADE BOX CAMERA CUSTOM FILESELECT MAGAZINE NIGHT PANELS SHOP STORAGE TERMINAL TV ORBIT"', self.run_sh)
+        self.assertIn("QA_FIXTURE='names=long,art=covers,meta=real' sh pop529.sh run", self.run_sh)
+        self.assertIn("long271) long271 ;;", self.run_sh)
+        pop = open(os.path.join(os.path.dirname(HERE), "device", "pop529.sh"), encoding="utf-8").read()
+        self.assertIn('voltcap_test_fixture "${QA_FIXTURE:-names=real,art=covers,meta=real}"', pop)
+
     def test_cold_pulls_each_sample(self):
         self.assertIn('for i in 1 2 3; do pullrun "${RUN}_cold$i"; done', self.run_sh)
         self.assertNotIn('pullrun "${RUN}_cold"\n', self.run_sh + "\n")

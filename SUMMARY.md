@@ -1,3 +1,26 @@
+# Update 805 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - v0.7.1 release preparation (nothing merged or published)
+Owner: "Build 804 is accepted as the final QA candidate, subject to the remaining owner checks. Prepare the final v0.7.1 release."
+- **Version 0.7.1 / 82** in `app/build.gradle.kts` (the 0.7.x = 81 + patch rule, `Batch512Test`). No behaviour change on top of 804.
+- **Plan:** `docs/claude/RELEASE_0.7.1_PLAN.md` - what is genuinely open (R1-R6), what is verified / outdated / deferred, the merge
+  sequence (PR #26 -> PR #24 -> main, merge commits, PR #25 stays separate), the PC build (R8 with Discord, release signer, secret scan
+  with the real values, `freeze_rc.py`), install over 0.7.0 (owner-approved production step) and publishing from the frozen files.
+- **Checklist reconciled:** `RELEASE_COMPLETION_CHECKLIST.md` A-C rewritten from the evidence: A4 done, A9 N/A, A7 done in the cloud;
+  open: A1 / A2 / A3 / A5 (owner checks + approval), **A6**, A8 (PC build), **A10 (new: Thor)**.
+- **A6 / D271 - still outstanding, as hardware evidence:** the code fix is complete and test-guarded (`Batch478Test`, static TRUNCATE),
+  but the long-name fixture ran only on the Odin (0.6.68); the 13 KONKR window scenes never did, and the popup gate 53 / 53 used real
+  names. New QA suite `long271` (`pop529.sh` `QA_FIXTURE`, x1.3, 2 batches, popclip) closes it in ~15 min unattended.
+- **Device compatibility:** Thor never ran a 79x-80x build while this round changed the Twin layouts and the home status bar ->
+  R3 `core cold` + the owner's dual-screen look. Odin 2 Portal `core` recommended. Nothing changed in second-screen, start-up,
+  manifest, sync, launching, scanning or device code since v0.7.0 (git diff). New settings live in `voltcap_features` (backed up, GLOBAL).
+- **Release notes final:** `docs/claude/RELEASE_0.7.1_NOTES.md` (was the draft): exact Settings paths, the D64 idle-clip default for weak
+  handhelds added (owner-approved behaviour change), a paste-ready GitHub text.
+- **Deferred to the next release (documented):** performance track (D24, D61, D109, D12 / D13, D165 / D172), D207, D332 (Flip 2), HW-13..16,
+  Save Sync two-device, D444, GB track, Smart Artwork, pixel font, Status Bar 2.0 default-on, AutoTDP (PR #25).
+- **Files:** `app/build.gradle.kts`, `tools/qa/device/pop529.sh`, `tools/qa/tools/sb2run.sh`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`
+  (D271 `audit_805`), docs (plan, notes, checklist, handover, packet).
+- **Checked (cloud):** Batch512Test, UpdateVariantTest, StatusBar2Preview790Test, DataIntegrity682bdTest PASS on 0.7.1 / 82; __A7__
+  **Not done:** R1-R5 (owner / PC / devices); no merge, no tag, no release.
+
 # Update 804 (1 Dec 2026, local PC session, `claude/statusbar-2`) - pop10 on 803 (owner: "do 2"), the Twin chip fix, 804 verified and pinned
 - **pop10 on qa-803-b586656, RP Classic, all 53 layouts x1.0** (`docs/qa-evidence/hw-20261201-b586656/s2rpc7/`):
   - popclip 52 / 53;

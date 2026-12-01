@@ -3330,7 +3330,7 @@
    "rule": "rule 11 / R26",
    "severity": "medium",
    "kind": "defect (truncated text)",
-   "status": "PARTIAL - fixed in staging qa-0.6.68-478d, verified on the Odin (real + long-name fixture, 17 window scenes); KONKR NOT TESTED (off USB this session)",
+   "status": "fixed in code; hardware evidence OUTSTANDING (release blocker A6): long-name window run on the KONKR",
    "found": "update 477 T3 k477T3A / o477T3A (names=long fixture)",
    "where": "KONKR: Arcade, Box, Camera, Custom, File select, Magazine, Night, Panels, Shop, Storage, Terminal, TV (+ Orbit's own slide read as cut); Odin: Camera, Custom, Night (+ Orbit)",
    "evidence": [
@@ -3339,7 +3339,8 @@
    "root_cause": "Text(ctx.name, maxLines = 2..3) in the scene, not FullText",
    "fix": "WinFullText (StableFullText without reserved lines: shrink to the readable minimum, one more line where there is room, then slide) for the names in Box, Shop, Camera, Cinema, File select, Night, Magazine, Storage, Panels, Blades (one line), Terminal, Green core, Arcade, generic WinText (TV / Layout Studio) and the window's status keys; Orbit's marquee marked QaClip.Slides. Batch478Test.",
    "verified": "o478A/C/D/F/G (Odin) - see SUMMARY 478",
-   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)"
+   "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)",
+   "audit_805": "RECONCILED (805, release prep): the code fix is complete and guarded - WinFullText in every scene listed, Batch478Test fails any window scene that cuts the name at a line limit, static TRUNCATE (R18) passes. Hardware: only the Odin ran the long-name fixture (17 scenes, 0.6.68); the 13 KONKR scenes (Arcade, Box, Camera, Custom, File select, Magazine, Night, Panels, Shop, Storage, Terminal, TV, Orbit) never did, the windows were reworked since, and the RP Classic popup gate 53 / 53 (795-804) used REAL names (pop529.sh names=real). New suite: sb2run.sh <KONKR> <run> long271 (pop529.sh QA_FIXTURE=names=long, x1.3, 2 batches, popclip-graded). Close only on its PASS."
   },
   {
    "id": "D272",

@@ -11,6 +11,9 @@ check it before relying on it.
 ---
 
 ## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800; local 801)
+- **[V] 1 Dec 2026 - 805 (cloud): v0.7.1 release prepared, NOT merged or published.** Candidate = QA build 804 (`5b5f4e2`) + version 0.7.1 / 82.
+  Plan + open checks R1-R6: **`docs/claude/RELEASE_0.7.1_PLAN.md`**; notes `docs/claude/RELEASE_0.7.1_NOTES.md`; checklist reconciled. Open: owner checks (R1),
+  A6 / D271 long-name run on the KONKR (R2, `long271`), Thor (R3), PC release build (R4), install over 0.7.0 (R5, owner-approved), owner's merge / release GO.
 - **[V] 1 Dec 2026 - 801 (local PC session, on the cloud's 800 - the owner chose to build on it):** D418 as the owner chose ("More room" - a
   small square tile without art drops the console badge and its band), D436's last step (no word broken past the 78 % condense
   limit), D441 hardening (one never-throwing rule for all eight meters), D434 (badgecheck own-tile rule); the owner's review of the
