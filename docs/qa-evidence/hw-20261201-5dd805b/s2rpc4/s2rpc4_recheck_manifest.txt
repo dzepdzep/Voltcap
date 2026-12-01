@@ -1,0 +1,56 @@
+start 1796143594
+expect HERO_off_x10
+expect HERO_off_x13
+expect HERO_on_x10
+expect HERO_on_x13
+expect HERO_on_x13c
+expect TWIN_ICONS_off_x10
+expect TWIN_ICONS_off_x13
+expect TWIN_ICONS_on_x10
+expect TWIN_ICONS_on_x13
+expect TWIN_ICONS_on_x13c
+expect GREENCORE_off_x10
+expect GREENCORE_off_x13
+expect GREENCORE_on_x10
+expect GREENCORE_on_x13
+expect GREENCORE_on_x13c
+expect GREENCORE_menu_off_x10
+expect GREENCORE_menu_off_x13
+expect GREENCORE_menu_on_x13
+screen HERO_off_x10 HOME
+done HERO_off_x10
+screen HERO_off_x13 HOME
+done HERO_off_x13
+screen HERO_on_x10 HOME
+done HERO_on_x10
+screen HERO_on_x13 HOME
+done HERO_on_x13
+screen HERO_on_x13c HOME
+done HERO_on_x13c
+screen TWIN_ICONS_off_x10 HOME
+done TWIN_ICONS_off_x10
+screen TWIN_ICONS_off_x13 HOME
+done TWIN_ICONS_off_x13
+screen TWIN_ICONS_on_x10 HOME
+done TWIN_ICONS_on_x10
+screen TWIN_ICONS_on_x13 HOME
+done TWIN_ICONS_on_x13
+screen TWIN_ICONS_on_x13c HOME
+done TWIN_ICONS_on_x13c
+screen GREENCORE_off_x10 HOME
+done GREENCORE_off_x10
+screen GREENCORE_off_x13 HOME
+done GREENCORE_off_x13
+screen GREENCORE_on_x10 HOME
+done GREENCORE_on_x10
+screen GREENCORE_on_x13 HOME
+done GREENCORE_on_x13
+screen GREENCORE_on_x13c HOME
+done GREENCORE_on_x13c
+screen GREENCORE_menu_off_x10 HOME
+done GREENCORE_menu_off_x10
+screen GREENCORE_menu_off_x13 HOME
+done GREENCORE_menu_off_x13
+screen GREENCORE_menu_on_x13 HOME
+done GREENCORE_menu_on_x13
+end 1796143746

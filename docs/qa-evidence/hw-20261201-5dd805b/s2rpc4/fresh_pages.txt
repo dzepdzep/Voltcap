@@ -1,0 +1,2 @@
+Failed to write while dumping service power: Broken pipe
+qafresh: QA app fresh on its home (versionName=0.7.0-qa)

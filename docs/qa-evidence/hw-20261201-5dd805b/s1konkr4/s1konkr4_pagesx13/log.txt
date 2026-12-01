@@ -1,0 +1,12 @@
+17:55:00 owner snapshot files kept
+17:55:05 home: HOME
+17:55:16 setup scale=font=1.3,density=1.15 layouts=CAMERA POCKET_CLASSIC mixed='Tetris (World)' long='Crazy Taxi (USA)'
+17:57:26 CAMERA: destructive row armed (confirmation shown) and left (cancelled; never confirmed)
+17:57:56 CAMERA done (launches: 0)
+18:00:33 POCKET_CLASSIC: destructive row armed (confirmation shown) and left (cancelled; never confirmed)
+18:01:21 POCKET_CLASSIC done (launches: 0)
+18:01:22 run done fatal=0
+DONE
+18:01:29 restore verify: OK {"platform":"","special":"","focus":"\/storage\/emulated\
+18:01:29 owner snapshot files back: diff=0
+18:01:29 QA app stopped

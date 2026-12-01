@@ -91,7 +91,11 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] QA APK for the SHORT TARGETED RE-RUN (801):** commit `5dd805bf6708b6ee71ca8ff3d8d76c395344e615` (run 46684437462 QA app + 46684436711
+- **[V] VERIFIED QA APK (803):** commit `b586656e` (803 `6db2103e` + the cloud's 802 docs; run 46704523168 QA app + 46704523095 source-check, all
+  green: 6 032 tests ended, 0 failed), APK SHA-256 `f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094`, pinned `release-qa-b586656/`
+  (blob re-hashed), ledger `qa-803-b586656`, packet `docs/claude/hw_handoffs/20261201-b586656.md`. KONKR + RP Classic `recheck` all PASS
+  (docs/qa-evidence/hw-20261201-b586656/). Artifact expires 15 Dec 2026 (the pin keeps it).
+- **[V] Superseded (kept) - QA APK for the SHORT TARGETED RE-RUN (801):** commit `5dd805bf6708b6ee71ca8ff3d8d76c395344e615` (run 46684437462 QA app + 46684436711
   source-check, all green: 6 028 tests ended, 0 failed), APK SHA-256 `224e324b1cea7baed3f646d66cbc3f00a89e3031ac58a3187badd8c63fced28d` (signer 4d133dde),
   pinned `release-qa-5dd805b/` (blob re-hashed after push), ledger `qa-801-5dd805b`, packet **`docs/claude/hw_handoffs/20261201-5dd805b.md`**
   (`recheck pages` on both devices). Artifact expires 15 Dec 2026 (the pin keeps it). = ca32d9a + the cloud's 800 (never pinned) + 801.
@@ -347,7 +351,9 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    **DONE 1 Dec (cloud) - 800:** D441 (crash, with a unit test that fails on ca32d9a), D436, D418 names, D408 x1.3 panel, a MENU-page Green core still
    for D422, D442 / D443 (homecut plate / label rules, `hw_handoff.py --build`, art reader, dump retry), `recheck` suite; D444 recorded for triage;
    one new QA build. **DONE 1 Dec (local) - 801 on 800:** D418 'More room', D436 last step, D441 all meters, D434; owner review recorded.
-   **Next (local): the short re-run in packet `docs/claude/hw_handoffs/20261201-5dd805b.md` (`recheck pages` on both devices) and the owner's OWNER_CHECKS.md.**
+   **DONE 1 Dec (local) - short re-runs:** 801 (pages PASS both: D441 / D421 key; Twin FAIL on the KONKR), 802 (D418 fixed; Green core header FAIL on
+   a longer category), 803 (header fixed) - `recheck` all PASS on both. **Next: the owner's OWNER_CHECKS.md; then the release path (section 13, step 3)
+   once the owner says go. Optional: pop10 on the RP Classic for D434.**
    (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.

@@ -1870,6 +1870,17 @@
    "base_commit": "claude/statusbar-2 8393a55",
    "tree_hash": "claude/statusbar-2 8393a55",
    "note": "802: 801 + D418 the Twin icons tray says its tiles are small (801's size test never fired on the device); supersedes qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-8393a55/"
+  },
+  {
+   "id": "qa-803-b586656",
+   "apk_sha256": "f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46704523168)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 b586656",
+   "tree_hash": "claude/statusbar-2 b586656",
+   "note": "803: 802 + D408 Green core header path takes the room the keys leave (+ the cloud's 802 docs merged); supersedes qa-802-8393a55 and qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-b586656/"
   }
  ]
 }

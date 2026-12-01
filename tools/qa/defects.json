@@ -4571,7 +4571,7 @@
    "rule": "HW-41",
    "severity": "medium",
    "kind": "statusbar2",
-   "status": "open (hardware) - x1.0 fixed on hardware; x1.3 fixed in code (800), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec: Green core GAMES x1.0 + x1.3 on both, incl. a longer category, qa-803)",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_extra2__s2rpc_extra2_extra_GREENCORE_on_x10.jpg (+ _on_x13, _off_x13); s2rpc_extra2/*_statuscheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core's GAMES headers (list and carousel pages) go beside the 2.0 cluster where the row has room, else under it (besideStatus). Today's bar unchanged (its x1.3 frame shows no overlap in the dump: the rows above the list are laid out, clipped by the list - re-glance on hardware).",
@@ -4579,7 +4579,8 @@
    "audit_797": "Re-run made possible (797): QA-only `voltcap_test_gcpage GAMES` (hooks only); sb2session takes the GREENCORE stills on the GAMES page (self-test test_green_core_stills_on_games_page_d408, GcPageD408Test). The 795 fix itself is unchanged - awaiting hardware.",
    "hw_20261201_rerun2": "GAMES page captured on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (the 798 hook works). statuscheck extra PASS on both: at x1.0 the header (ALL n / 34, L2 / R2 / SORT / SEARCH) is clear of the 2.0 cluster and DETAILS is whole. At x1.3 (both devices, today's bar too): 'SELECTED TITL' / 'SELECTED TIT', 'PLAYSTA' / 'OTHER A', 'DETAI', and the header 'ALL' clipped (RP Classic off_x13) - homecut does not flag it (D442). docs/qa-evidence/hw-20261201-ca32d9a/findings/D408_*.jpg, D442_greencore_games_x13_panel_cut_RPC.jpg",
    "audit_800": "x1.3 FIXED in code (800) - awaiting hardware: the panel label, PLAY / DETAILS keys, the console line beside the logo and the header path use the new shared TrackedFitText - spacing tightens first, then the size steps down to a readable floor (8 / 9 / 8 / 10-11 sp), the console line takes its standard short name (ConsoleNames.short, as TV room / Magazine / Night) before any slide, and a 1.15 em line keeps the header's 'ALL' inside the 30 dp row. These are marked as labels for homecut (D442).",
-   "audit_801": "801: GreenCoreGames408RoboTest (KONKR / RP Classic, x1.0 / x1.3) PASSES on 800's TrackedFitText - panel label, console (whole or its short name 'PS2'), Play / Details and the header's category whole; fails on ca32d9a at x1.3 exactly as the device (SELECTED TITLE, PLAYSTATION 2, DETAILS). No change needed on top of 800."
+   "audit_801": "801: GreenCoreGames408RoboTest (KONKR / RP Classic, x1.0 / x1.3) PASSES on 800's TrackedFitText - panel label, console (whole or its short name 'PS2'), Play / Details and the header's category whole; fails on ca32d9a at x1.3 exactly as the device (SELECTED TITLE, PLAYSTATION 2, DETAILS). No change needed on top of 800.",
+   "hw_20261201_shortrerun": "802 re-run, RP Classic x1.3: the header's category 'GAME BOY' slid (86 of 172 px) - the path shared the free room 50 / 50 with the spacer before the keys. 803: one row for back key, path and count. qa-803-b586656: recheck homecut PASS both; the Game Boy category captured on the RP Classic x1.3 - 'GAME BOY' 172 / 172 px, homecut PASS. docs/qa-evidence/hw-20261201-b586656/"
   },
   {
    "id": "D409",
@@ -4690,13 +4691,14 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_TWIN_ICONS_badges_x10.jpg; *_badgecheck.txt in s1konkr / s1konkr_extra2 / s1konkr53a / s1konkr53b",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - fixed in code (800 + 801, owner decision \"More room\"), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec: KONKR Twin icons x1.3 homecut PASS on qa-802 / qa-803)",
    "audit_795": "FIXED (795) - awaiting hardware: the coverless name plate also steps its size down until the whole name fits the height (it took 3 lines in 45 px); the 'CONSOLE clipped 34x19 -> 30x16' was a badgecheck rounding artefact on a tile drawn at 0.894 (fixed in the checker: uniform scale within 1.5 px; selftest).",
    "hw_20261201_rerun": "badge half NOT TESTED (badgecheck: no tile with two badges in the TWIN_ICONS stills on either device); name half STILL FAILS by eye - KONKR x1.3 unfocused tile \"Pokem\" cut at the tile edge (focused \"Shadow\" may be a marquee frame). docs/qa-evidence/hw-20261201-fdc18e5/findings/D418_twin_icons_x13_pokem_KONKR.jpg",
    "audit_797": "FIXED in code (797) - awaiting hardware: same StyleNamePlate change as D414 (size and lines chosen together from the plate's height).",
    "hw_20261201_rerun2": "Name half FAIL by eye on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): KONKR all1 Twin icons x1.3 no-art tiles read 'Mario K', 'Pokem', 'Shadow' (cut at the tile edge); homecut passes them (it does not grade tile names - D442). Badge half NOT TESTED again (no tile with two badges in any run). docs/qa-evidence/hw-20261201-ca32d9a/findings/D418_twin_icons_x13_names_cut_KONKR.jpg",
    "audit_800": "FIXED in code (800) - awaiting hardware: a name plate on a tile under 56 dp keeps 3 dp padding (was 6) and may go to 7.5 sp (9.75 sp at x1.3): on the KONKR all1 dump the name gets 65 x 35 px - 'Mario / Kart 64', 'Pokemon / Emerald' whole on two lines. 'Shadow Of The Colossus' needs three lines and stays the still faded line (the tile's Open bar and preview show it whole) - expect homecut to name it (D442 plate rule): owner decision whether that is acceptable on a 49 dp tile. Badge half still NOT TESTED (no tile with two badges in the fixture).",
-   "audit_801": "801 (owner's choice 1 Dec, 'More room'): on top of 800's small plate (3 dp, 7.5 sp), a small square tile without art (namePlateRoomy, < 56 dp) drops the console badge and gives its plate no badge lane - no band; the Open bar and the game window name the game and its console. TwinTileNames418RoboTest: 44 dp tile at x1.3, typical names whole; the tile path checked in source."
+   "audit_801": "801 (owner's choice 1 Dec, 'More room'): on top of 800's small plate (3 dp, 7.5 sp), a small square tile without art (namePlateRoomy, < 56 dp) drops the console badge and gives its plate no badge lane - no band; the Open bar and the game window name the game and its console. TwinTileNames418RoboTest: 44 dp tile at x1.3, typical names whole; the tile path checked in source.",
+   "hw_20261201_shortrerun": "801 on the KONKR: unchanged ('Mario K') - the Twin tray lays its tiles out at ~56-65 dp and draws the tray scaled to fit, so the size test never fired. 802: the tray's tiles say they are small (smallTile) - homecut PASS on the KONKR (qa-802-8393a55, qa-803-b586656) and the RP Classic. docs/qa-evidence/hw-20261201-8393a55/, docs/qa-evidence/hw-20261201-b586656/"
   },
   {
    "id": "D419",
@@ -4727,25 +4729,27 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_pagesx13__CAMERA_trophies.jpg, _trophies_open",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - KONKR PASS; RP Classic NOT TESTED (the camera pages crash, D441)",
+   "status": "ORDER key fixed (verified on hardware 1 Dec, RP Classic x1.3: \"ORDER / SET\" each word whole); the closed entry line and the blank cover remain (known)",
    "audit_795": "PARTLY FIXED (795): the Pocket camera ORDER key wraps its whole words onto a second line where one has no room (no slide). Not changed, to re-check on the RP Classic: the closed entry's one-line summary is a rule-11 slide (whole when opened); 'TIME / NEVER PLAYED' is the two-column fact wrapping; the blank Game Boy cover needs the fixture's art checked.",
    "hw_20261201_rerun": "ORDER key STILL FAILS on the RP Classic x1.3, now worse: the Pocket camera ALBUM key reads \"ORDE / R / SET\" - broken inside the word (was sliding). The closed entry \"Synthetic fixt...\" is still cut at the right; TIME NEVER / PLAYED gap and the blank cover unchanged (not part of the fix). docs/qa-evidence/hw-20261201-fdc18e5/findings/D421_camera_order_key_orde_r_RPC.jpg, D421_camera_order_key_open_RPC.jpg",
    "audit_797": "FIXED in code (797) - awaiting hardware: Camera ORDER key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width instead of breaking.",
-   "hw_20261201_rerun2": "KONKR: p2grade PASS x1.0 + x1.3 (s1konkr3_pages), ALBUM 'ORDER SET' whole on one line (docs/qa-evidence/hw-20261201-ca32d9a/findings/D421_camera_x13_order_set_whole_KONKR.jpg); the closed entry line 'Synthetic fixture (QA' still cut at the right. RP Classic: NOT TESTED - the Pocket camera pages walk crashes the QA app at x1.0 and x1.3 (D441, a regression of this fix's shorter meter)."
+   "hw_20261201_rerun2": "KONKR: p2grade PASS x1.0 + x1.3 (s1konkr3_pages), ALBUM 'ORDER SET' whole on one line (docs/qa-evidence/hw-20261201-ca32d9a/findings/D421_camera_x13_order_set_whole_KONKR.jpg); the closed entry line 'Synthetic fixture (QA' still cut at the right. RP Classic: NOT TESTED - the Pocket camera pages walk crashes the QA app at x1.0 and x1.3 (D441, a regression of this fix's shorter meter).",
+   "hw_20261201_shortrerun": "RP Classic x1.3 on qa-801-5dd805b: the key reads ORDER / SET on two lines, words whole; 'Synthetic fixt' and the blank Game Boy cover unchanged. docs/qa-evidence/hw-20261201-5dd805b/frames/s2rpc4_pagesx13_CAMERA_trophies.jpg"
   },
   {
    "id": "D422",
    "title": "Green core MENU page x1.3: the menu subtitles are clipped hard ('ANDROID APPLICATION', 'MEMORY / CLOUD SAVE', 'SYSTEM CONFIGUR'); Magazine x1.3: the 'YOUR TIME' box shows 'Not pla' (KONKR + RP Classic, also with today's bar) - homecut did not flag either",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - menu stills restored (800), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec: Green core MENU x1.3 homecut PASS on both, qa-801 / qa-803)",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr_extra2__s1konkr_extra2_extra_GREENCORE_on_x13.jpg, s1konkr_extra2__s1konkr_extra2_extra_MAGAZINE_on_x13.jpg, s2rpc_extra2__s2rpc_extra2_extra_MAGAZINE_on_x13.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core menu subtitles step down to fit before any slide; Magazine score line fitted in its two lines with whole words.",
    "hw_20261201_rerun": "Magazine score box whole at x1.3 (RP Classic, PASS by eye). Green core menu at x1.3 on the RP Classic FAILS: last row \"SETTING\" (S cut) + \"SYSTEM CONFIGURAT\", \"SAVE VAULT\" at the edge (homecut 369 vs 362 px, 303 vs 265 px). docs/qa-evidence/hw-20261201-fdc18e5/findings/D422_greencore_x13_setting_cut_RPC.jpg, D422_magazine_x13_ok_RPC.jpg",
    "audit_797": "FIXED in code (797) - awaiting hardware: Green core menu panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp with 0.8 sp letter spacing (was fixed). Visible at x1.0 too: the sub's letter spacing is slightly tighter - owner glance in the packet.",
    "hw_20261201_rerun2": "NOT TESTED on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): sb2session opens Green core on GAMES (the D408 change), so the MENU page this defect is about was not captured; extra / all2 homecut PASS grades the GAMES page. Needs a MENU-page still (cloud: a second GREENCORE shot with voltcap_test_gcpage MENU). Owner x1.0 glance at the sub spacing also open.",
-   "audit_800": "Re-run made possible (800): sb2session takes GREENCORE_menu_off_x10 (the owner's glance at the sub line), _menu_off_x13 and _menu_on_x13 (voltcap_test_gcpage MENU) beside the GAMES stills; runcheck grades them as GREENCORE. The 797 fix itself unchanged."
+   "audit_800": "Re-run made possible (800): sb2session takes GREENCORE_menu_off_x10 (the owner's glance at the sub line), _menu_off_x13 and _menu_on_x13 (voltcap_test_gcpage MENU) beside the GAMES stills; runcheck grades them as GREENCORE. The 797 fix itself unchanged.",
+   "hw_20261201_shortrerun": "The MENU-page stills (800) graded PASS on the KONKR and the RP Classic (qa-801-5dd805b, qa-803-b586656). docs/qa-evidence/hw-20261201-b586656/"
   },
   {
    "id": "D423",
@@ -4901,13 +4905,14 @@
    "title": "Hero x1.3: names in the side list break inside a word - KONKR 'Pokemo / n Silver' (off_x13, on_x13, on_x13c), RP Classic 'EarthBound' and 'Metroid Fusion'; 'Hedgehog' also runs under the next cover (KONKR). homecut FAIL; the 93473b9 runs passed Hero",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - fixed in code (800), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec: Hero x1.3 homecut PASS on both devices, qa-801 / qa-803)",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR (core, all1) + S2 RP Classic (core)",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D436_hero_x13_pokemo_n_silver_KONKR.jpg, D436_hero_x13_RPC.jpg; s1konkr2_core/*_homecut.txt, s2rpc2_core/*_homecut.txt",
    "audit_797": "FIXED in code (797) - awaiting hardware: the Hero side list (CoverWheel ScrollingName) uses whole-word fitting (WholeWordsFitAutoSize: steps down 0.5 sp until the longest word fits and the text has no overflow) - no 'Pokemo / n'.",
    "hw_20261201_rerun2": "FAIL on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): homecut core KONKR 'Pokemo / n Silver' (off_x13, on_x13, on_x13c; also all1), RP Classic 'EarthBound', 'Metroid Fusion'; 'Hedgehog' still runs under the 3DS chip (KONKR). The WholeWordsFitAutoSize change did not reach the frame. docs/qa-evidence/hw-20261201-ca32d9a/findings/D436_*.jpg; s1konkr3/*_core_homecut.txt, s2rpc3/*_core_homecut.txt",
    "audit_800": "FIXED in code (800) - awaiting hardware. Root cause of the 798 miss: the side names are 10 sp and fitMin(10 sp) = 10 sp, so the whole-words fitter could not step down at all. Now: wholeWordsMin (80 %, never under 7 sp: 8 sp = 10.4 sp at x1.3), every word measured in px (not the most letters), and a word still too wide at that size drawn condensed (FitText's still treatment, >= 78 %). 'Hedgehog' under the 3DS chip: the name's room also ends at the cover one row down where the name's lines reach beside it (nameEdge).",
-   "audit_801": "801 (on 800): 800 condensed a word to at most 78 % and past that the line breaker still split it - 'Earth / Bound' in a 36-40 dp column (HeroNameWholeWords436RoboTest, x1.0 / x1.3, 36-140 dp). A word too wide even condensed: unfocused, FullText's still line faded at its end (775a); the one you're on slides whole (a broken word counts as overflow). Known, not this defect: an unfocused name too long for its lines still ends in an ellipsis (update 274 exemption, qa-ok: TRUNCATE)."
+   "audit_801": "801 (on 800): 800 condensed a word to at most 78 % and past that the line breaker still split it - 'Earth / Bound' in a 36-40 dp column (HeroNameWholeWords436RoboTest, x1.0 / x1.3, 36-140 dp). A word too wide even condensed: unfocused, FullText's still line faded at its end (775a); the one you're on slides whole (a broken word counts as overflow). Known, not this defect: an unfocused name too long for its lines still ends in an ellipsis (update 274 exemption, qa-ok: TRUNCATE).",
+   "hw_20261201_shortrerun": "homecut PASS (HERO x1.3) on the KONKR and the RP Classic on qa-801-5dd805b and qa-803-b586656. docs/qa-evidence/hw-20261201-b586656/"
   },
   {
    "id": "D437",
@@ -4960,13 +4965,14 @@
    "title": "QA app crash on the Pocket camera pages: IllegalArgumentException \"Cannot coerce value to an empty range: maximum 0 is less than minimum 1\" at WinPagesCameraKt.cameraMeterCells - (e * cells / total).coerceIn(1, cells - 1) with cells == 1 and a partly earned game (Tetris 4 / 10). RP Classic x1.0 and x1.3 (the 797 D421 fix made the meter shorter); the KONKR's meter has more cells. Each crash handed the screen to the home app (the owner's Voltcap) - winguard stopped with nothing pressed; an invisible \"Application Error\" window then held mCurrentFocus for ~1.5 h",
    "rule": "crash",
    "severity": "high",
-   "status": "open (hardware) - fixed in code (800), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec: RP Classic + KONKR pages x1.0 / x1.3 PASS on qa-801-5dd805b, no crash)",
    "found": "2026-12-01 (S1 / S2 re-run 2, QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa)) - S2 RP Classic pages x1.0 + x1.3",
    "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/findings/D441_camera_x10_walk_crash_tile_RPC.jpg, D441_camera_x10_last_frame_before_crash_RPC.jpg, D441_leftover_error_window_screen_RPC.jpg; s2rpc3/s2rpc3_pagesx10_p2grade.txt, s2rpc3/s2rpc3_pagesx13_p2grade.txt, s2rpc3/s2rpc3_pagesx10/log.txt",
    "fix_hint": "cameraMeterCells: handle cells == 1 (e.g. return 1 when 0 < e, or coerceIn(1, maxOf(1, cells - 1))); unit test cameraMeterCells(4, 10, 1) and (1, 2, 1); a p2review Pocket camera walk at the RP Classic width in the cloud render",
    "production_note": "LEVEL 1 held: no key or tap reached com.shelf.launcher; the next suite restored the QA app with am start of the QA package; production install state unchanged (sb2run PASS)",
    "audit_800": "FIXED in code (800) - awaiting hardware: cameraMeterCells no longer throws (a single cell lights only when everything is earned - lit for 4 / 10 it would read as complete); the cell count is a pure helper (cameraMeterCellCount) that gives 0 cells when not even one fits (it was forced to 1 and drawn past its box). CameraMeterD441Test fails on ca32d9a (cameraMeterCells(4, 10, 1) throws) and checks every input from -2..17 / -1..15 / -2..12.",
-   "audit_801": "801 (local PC session, on 800): every achievement meter - Camera, Core, Disc, Gallery, Panels, Shop, Pocket, Memory card / Box / File - goes through one pure, total rule, nativeMeterLit (NativePageKit.kt), the same results as 800's Camera rule; Long arithmetic (no Int overflow past ~200 M). MeterNeverThrows441Test sweeps all eight over 16 x 35 x 41 inputs + extremes; CameraMeterD441Test (800) still guards Camera. The other coerceIn(1, n - 1) sites: AudioReactive returns below 8 FFT bins; CustomCarts' clamps sit inside runCatching."
+   "audit_801": "801 (local PC session, on 800): every achievement meter - Camera, Core, Disc, Gallery, Panels, Shop, Pocket, Memory card / Box / File - goes through one pure, total rule, nativeMeterLit (NativePageKit.kt), the same results as 800's Camera rule; Long arithmetic (no Int overflow past ~200 M). MeterNeverThrows441Test sweeps all eight over 16 x 35 x 41 inputs + extremes; CameraMeterD441Test (800) still guards Camera. The other coerceIn(1, n - 1) sites: AudioReactive returns below 8 FFT bins; CustomCarts' clamps sit inside runCatching.",
+   "hw_20261201_shortrerun": "PASS on qa-801-5dd805b: pages x1.0 + x1.3 graded PASS on the RP Classic and the KONKR; the RP Classic's crash buffer empty. docs/qa-evidence/hw-20261201-5dd805b/"
   },
   {
    "id": "D442",

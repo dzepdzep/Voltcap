@@ -1,3 +1,30 @@
+# Update 803 (1 Dec 2026, local PC session, `claude/statusbar-2`) - short re-runs on 801 / 802 / 803; 803 verified on hardware and pinned
+- **801 (qa-801-5dd805b), `recheck pages` on KONKR + RP Classic** (`docs/qa-evidence/hw-20261201-5dd805b/`):
+  - **D441 fixed on hardware:** pages PASS x1.0 / x1.3 on both, no crash. The ORDER key reads "ORDER / SET", each word whole.
+  - Hero, Green core GAMES / MENU PASS on both.
+  - **D418 still FAIL on the KONKR.** The Twin tray lays its tiles out at ~56-65 dp and draws the whole tray scaled to fit, so the < 56 dp test never fired.
+- **802 (8393a55):** the Twin tray says its tiles are small (`smallTile`). KONKR **PASS** (D418 fixed on hardware). The RP Classic FAILED on Green core's header:
+  - the category 'GAME BOY' slid, 86 of 172 px;
+  - the path shared the free room 50 / 50 with the spacer before the keys;
+  - 'ALL' fitted in its half, so 801 had passed.
+- **803 (6db2103e, merged with the cloud's 802 docs = b586656):**
+  - back key, path and count share one row that takes everything the keys leave;
+  - GreenCoreGames408RoboTest.aLongerCategoryHeaderIsWhole fails on 802 exactly as the device.
+  - **`recheck` all PASS on both**, plus a Game Boy-category capture on the RP Classic x1.3: 'GAME BOY' 172 / 172 px, homecut PASS.
+- **The build:**
+  - CI green on b586656e: 6 032 tests ended, 0 failed.
+  - APK f45ca69b... pinned on `claude/qa-apk-pins` / `release-qa-b586656/`; ledger rows qa-802-8393a55 and qa-803-b586656.
+  - Packet `docs/claude/hw_handoffs/20261201-b586656.md`.
+- **Hardware-verified now:** D441, D436, D418, D408, D422, and D421's key.
+- **Still open:**
+  - the owner's checks (OWNER_CHECKS.md: D252, HW-41 controller parts, HW-32, D67, one video);
+  - D434 needs pop10 (optional);
+  - known, unchanged: D421's closed-entry line and blank cover, D410, D411.
+- **Production vc81 unchanged on both throughout; LEVEL 1 only.** The cloud session was kept informed, and it paused pushes while 803 was verified.
+- **Files:**
+  - App: StyleHomes.kt, TwinIcons.kt, StyleGreenCore.kt + TwinTileNames418RoboTest, GreenCoreGames408RoboTest.
+  - Records: tools/qa/builds.json, tools/qa/defects.json (`hw_20261201_shortrerun`), the queue, the checklist, the handover, three evidence folders.
+
 # Update 802b (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft; docs only) - while the owner is away (the local session's 802 = commit 8393a55, a new D418 build; the checks below are of 801 / 5dd805b)
 - **801 verified in the cloud:** full unit suite on 5dd805b (Linux) 5 312 tests, 0 failures, 0 errors; static strict, QA self-tests, guard PASS;
   CI green on 5dd805b and on the freeze e4a3351 (the red check on 99da989 is its cancelled runs); the pinned APK re-hashed (224e324b...).
