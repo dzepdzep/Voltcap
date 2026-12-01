@@ -1859,6 +1859,17 @@
    "base_commit": "claude/statusbar-2 5dd805b",
    "tree_hash": "claude/statusbar-2 5dd805b",
    "note": "801 consolidated build for the short re-run: ca32d9a + the cloud's 800 (4cc5f39a, never pinned) + 801 (D418 owner's 'More room', D436 last step, D441 all meters, D434 badgecheck); supersedes qa-798-ca32d9a; pinned on claude/qa-apk-pins release-qa-5dd805b/"
+  },
+  {
+   "id": "qa-802-8393a55",
+   "apk_sha256": "4868776c8a18f81c4f37f3c9b0c4baa5d9148dd1e5159bbbb229f49875ba9e9e",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46698320792)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8393a55",
+   "tree_hash": "claude/statusbar-2 8393a55",
+   "note": "802: 801 + D418 the Twin icons tray says its tiles are small (801's size test never fired on the device); supersedes qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-8393a55/"
   }
  ]
 }

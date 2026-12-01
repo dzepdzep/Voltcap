@@ -106,4 +106,43 @@ internal class GreenCoreGames408RoboTest(private val device: String, private val
         found.distinct().forEach { println("GC408 $device big=$big $it") }
         assertTrue("$device big=$big:\n" + found.distinct().joinToString("\n"), found.isEmpty())
     }
+
+    /** 802 (D408 - RP Classic x1.3, 801 re-run: on the Game Boy category the header read 'GAME BOY' sliding in 86 of 172 px - the
+     *  path shared the free room 50 / 50 with the spacer before the keys; 'ALL' fitted in its half). A longer category's header whole. */
+    @Test fun aLongerCategoryHeaderIsWhole() {
+        val games = listOf(Game("Tetris", "GB", 1, SourceType.ROM, romPath = "/r/t.gb"), Game("Kirby's Dream Land", "GB", 1, SourceType.ROM, romPath = "/r/k.gb"))
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        val (w, h) = if (device == "KONKR") 640.dp to 427.dp else 620.dp to 540.dp
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides (if (big) Density(d.density * 1.15f, d.fontScale * 1.3f) else d)) {
+                com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+                    Box(Modifier.size(if (big) w / 1.15f else w, if (big) h / 1.15f else h)) {
+                        StyleHome(HomeLayout.GREENCORE, LauncherUiState(games = games, focusedIndex = 0, platformFilter = "GB",
+                            appearance = AppearanceSettings(homeLayout = HomeLayout.GREENCORE, loopRow = false)), emptyMap(), emptyList(), actions)
+                    }
+                }
+            }
+        }
+        repeat(60) {
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+        }
+        val nodes = compose.onAllNodes(SemanticsMatcher("text") { it.config.getOrNull(SemanticsProperties.Text) != null }, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val texts = mutableMapOf<String, Boolean>()
+        for (n in nodes) {
+            val rs = mutableListOf<TextLayoutResult>()
+            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(rs)
+            val r = rs.firstOrNull() ?: continue
+            val t = r.layoutInput.text.text.uppercase()
+            if ("GAME BOY" !in t || n.boundsInRoot.top > 60f) continue // the header only (the panel / rows name the console too)
+            val inkW = inkedWidth((0 until r.lineCount).map { r.getLineLeft(it) }, (0 until r.lineCount).map { r.getLineRight(it) })
+            val cut = cutAtEdge(inkW, r.size.width, r.multiParagraph.height, r.size.height, r.multiParagraph.didExceedMaxLines)
+            texts[t] = n.config.getOrNull(QaClip.Slides) != true && !cut && clipFindingOf(n) == null
+        }
+        println("GC408H $device big=$big $texts")
+        assertTrue("$device big=$big: the header's category 'GAME BOY' not whole: $texts", texts.values.any { it })
+    }
 }

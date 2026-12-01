@@ -1057,20 +1057,26 @@ private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, c
     short: String? = null) {
     val live by rememberUpdatedState(c)
     Row(modifier.fillMaxWidth().height(if (compact) 26.dp else 30.dp), verticalAlignment = Alignment.CenterVertically) {
-        GcChip("◀", accent) { gcBack(live) }
-        Spacer(Modifier.width(8.dp))
-        // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
-        // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
-        TrackedFitText(
-            path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 10.sp else 11.sp,
-            short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
-        )
-        if (right != null) {
+        // (802, D408 - RP Classic x1.3, 801 re-run: the category 'GAME BOY' slid in 86 of the 172 px it needs with room to spare - the
+        // path's weight(1f, fill = false) shared the free room half and half with the Spacer(weight(1f)) that pushed the keys right
+        // ('ALL' fitted in its half, a longer category did not). Back key, path and count now sit in one row that takes everything
+        // the keys leave; the keys stay at the right edge as before.)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            GcChip("◀", accent) { gcBack(live) }
             Spacer(Modifier.width(8.dp))
-            Text(right, color = accent, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
+            // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
+            // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
+            TrackedFitText(
+                path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 10.sp else 11.sp,
+                short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
+            )
+            if (right != null) {
+                Spacer(Modifier.width(8.dp))
+                Text(right, color = accent, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
+            }
         }
-        Spacer(Modifier.weight(1f))
         if (tools) {
+            Spacer(Modifier.width(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 GcChip("L2", accent) { live.actions.category(-1) }
                 GcChip("R2", accent) { live.actions.category(1) }
