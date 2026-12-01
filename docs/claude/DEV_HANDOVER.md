@@ -67,7 +67,11 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] FROZEN QA APK for final hardware validation (791-794):** commit `93473b9ba971199182390aa71d7a2f235a0a7fc1`, run 46509450873
+- **[V] QA APK for the S1 / S2 RE-RUN (796):** commit `fdc18e5b017558b15427c1f9c6da12db9455ffea`, run 46573522265 (all CI green),
+  APK SHA-256 `fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4` (signer 4d133dde), pinned on `claude/qa-apk-pins` /
+  `release-qa-fdc18e5/` (blob re-hashed after push), ledger `qa-796-fdc18e5`; packet `docs/claude/hw_handoffs/20261201-fdc18e5.md`.
+  = the frozen 93473b9 build + the fixes for the S1 / S2 findings only.
+- **[V] Tested 1 Dec (795 / 795b) - FROZEN QA APK for final hardware validation (791-794):** commit `93473b9ba971199182390aa71d7a2f235a0a7fc1`, run 46509450873
   (all CI green), APK SHA-256 `2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52` (signer 4d133dde), pinned on
   `claude/qa-apk-pins` / `release-qa-93473b9/` (blob re-hashed after push), ledger `qa-794-93473b9`; packet
   `docs/claude/hw_handoffs/20261130-93473b9.md`; runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.

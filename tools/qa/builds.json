@@ -1815,6 +1815,17 @@
    "base_commit": "claude/statusbar-2 93473b9",
    "tree_hash": "claude/statusbar-2 93473b9",
    "note": "FROZEN v0.7.1-candidate QA build (PRs #24 + #26, 791-794) for S1-S4; pinned on claude/qa-apk-pins release-qa-93473b9/"
+  },
+  {
+   "id": "qa-796-fdc18e5",
+   "apk_sha256": "fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46573522265)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 fdc18e5",
+   "tree_hash": "claude/statusbar-2 fdc18e5",
+   "note": "796: the frozen 93473b9 build + fixes for the S1 / S2 hardware findings (D408-D431, QA tooling D424-D429) - the S1 / S2 re-run build; pinned on claude/qa-apk-pins release-qa-fdc18e5/"
   }
  ]
 }

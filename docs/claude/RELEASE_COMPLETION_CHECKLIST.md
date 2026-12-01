@@ -87,7 +87,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Hardware requests open (HW queue) | 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) **1 Dec: HW-31 automated PASS (owner video watch left); HW-30 FAIL on RP Classic; HW-18 RP Classic x1.3 48 / 53 PASS (D419, D420, D430, D431); HW-41 / 35 / 33 IN PROGRESS; HW-32 NOT TESTED.** |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min. **793: S1 / S2 / S4 are one command each (`sb2run.sh`, ~9-14 min unattended); owner time per device ~5 min screenshots + ~3 min controller (S1)** |
-| QA APK installs needed | **1 per device** (frozen 93473b9 consolidates 791-794) |
+| QA APK installs needed | **1 per device** for the re-run (fdc18e5 = 93473b9 + the S1 / S2 fixes) |
 
 ## Is 14 December realistic?
 Yes for v0.7.1 = PR #24 + Status Bar 2.0 (off), **if**:
@@ -98,10 +98,10 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**FROZEN QA BUILD (794, owner-approved consolidated approach):** one APK covers PRs #24 and #26 and every cloud fix -
-**`voltcap-qa-93473b9.apk`, SHA-256 `2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52`**, commit 93473b9b, CI run
-46509450873 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-93473b9/`, ledger id `qa-794-93473b9`. Packet:
-**`docs/claude/hw_handoffs/20261130-93473b9.md`**; runbook **`docs/claude/HW_VALIDATION_RUNBOOK.md`**. No unrelated changes from here.
+**QA BUILD FOR THE S1 / S2 RE-RUN (796):** `voltcap-qa-fdc18e5.apk`, SHA-256 `fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4`,
+commit fdc18e5b, CI run 46573522265 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-fdc18e5/`, ledger `qa-796-fdc18e5`;
+packet **`docs/claude/hw_handoffs/20261201-fdc18e5.md`** (with the re-run checklist); runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.
+It is the frozen 93473b9 build plus only the fixes for the S1 / S2 findings. Earlier: frozen 794 build 93473b9 (tested 1 Dec, 795 / 795b).
 
 | Session | Device | One command (Git Bash, project root, after the guarded install) | Covers | Owner, by hand |
 |---|---|---|---|---|
