@@ -74,7 +74,14 @@ internal fun FitText(
      * text stays still at the smallest size - whole lines only, no "…" - instead of the lyrics' ellipsis. For text whose whole
      * wording is reachable elsewhere (the machine you move onto shows it in full, and the game's name is beside it).
      */
-    stillWhenCut: Boolean = false
+    stillWhenCut: Boolean = false,
+    /**
+     * 795 (D412, S1 KONKR / S2 RP Classic x1.3: a far arcade machine's tube left 10 - 23 px for its name and the name was laid out in
+     * 2 - 4 lines anyway - cut in height): never more lines than the box's height holds at the size picked (condensed to fit them),
+     * and where not even one line fits, no text at all - for decoration whose whole wording is reachable elsewhere (the machine you
+     * move onto shows it in full). Needs a bounded height. Off = as before.
+     */
+    roomLines: Boolean = false
 ) {
     // Centred / end-aligned text fills the width, so it's placed the same way while it fades in and out
     // (it used to start at the left edge and then jump to the middle once the old line was gone).
@@ -84,7 +91,7 @@ internal fun FitText(
         val w = constraints.maxWidth
         val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
         val h = if (maxHeight > 0) minOf(maxHeight, parentH) else parentH
-        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut) {
+        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut, roomLines) {
             fun styled(s: Float) = style.copy(fontSize = s.sp, lineHeight = (s * lineHeightRatio).sp, fontWeight = fontWeight ?: style.fontWeight)
             val longest = if (wholeWords) text.split(' ', '\n').maxByOrNull { it.length }.orEmpty() else ""
             fun fits(s: Float, lines: Int): Boolean {
@@ -106,6 +113,14 @@ internal fun FitText(
             // FitSearch.legacy: the old walk, QA A/B only.)
             s = fitStepSize(top, bottom, FitSearch.legacy.value) { fits(it, lines) }
             if (extraLine && !fits(s, lines)) lines = maxLines + 1
+            // (795, D412: no more lines than the box holds; none at all = nothing drawn)
+            var none = false
+            if (roomLines && h != Constraints.Infinity && h > 0) {
+                val lineH = measurer.measure("Ag", styled(s), softWrap = false, maxLines = 1).size.height.coerceAtLeast(1)
+                val room = h / lineH
+                if (room < 1) none = true else if (lines > room) lines = room
+            }
+            if (none) return@remember FitPick(s, 0, false, true, 0)
             // (682as: a still text that fits nowhere at its smallest size is laid out wider and drawn condensed - the least squeeze,
             // never under half, that holds the whole text in its lines and the longest word on one line.)
             var layoutW = 0
@@ -118,9 +133,12 @@ internal fun FitText(
                 var k = 0.95f
                 while (k >= 0.5f && !fitsAt((w / k).toInt())) k -= 0.05f
                 layoutW = (w / k.coerceAtLeast(0.5f)).toInt()
+                // (795, roomLines: even half as wide it doesn't fit the lines the box holds - nothing drawn, never a cut text)
+                if (roomLines && !fitsAt(layoutW)) return@remember FitPick(s, 0, false, true, 0)
             }
             FitPick(s, lines, slideWhenCut && !fits(s, lines), layoutW == 0, layoutW)
         }
+        if (fit.second == 0) return@BoxWithConstraints // (795, roomLines: not one line fits - nothing drawn)
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
         // (676y: it slides at the size it shrank to - a far arcade machine's sign is a few px tall; at the full size its letters
         // were cut in height.)

@@ -1241,13 +1241,6 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val style = androidx.compose.material3.LocalTextStyle.current
         val avail = constraints.maxWidth
-        val size = remember(name, avail, style) {
-            val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
-            var sp = 12f
-            while (sp > fitMin(12.sp).value && avail > 0 &&
-                measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
-            sp.sp
-        }
         // (676z, Nova badge review + badgecheck "covers text": the console badge sat over the plate's first line on ~20 layouts
         // (Bar, Chan, Cross, Hero tiles, Library, Cube, Twin...). On a card with a badge lane the plate leaves the console's
         // band free - the same sums as ConsoleBadge (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6), at its corner.)
@@ -1256,6 +1249,20 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         val band = if (lane != null && com.shelf.launcher.data.Features.consoleBadges.state.value && tileW >= 44.dp)
             (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp else 0.dp
         val atTop = consoleCorner == Alignment.TopStart || consoleCorner == Alignment.TopEnd || consoleCorner == Alignment.TopCenter
+        // (795, D418 - KONKR Twin icons x1.0: 'Shadow Of The Colossus' took 3 lines (54 px) in the 45 px under the console band - its
+        // last line cut at the tile's edge. The size also steps down until the whole name fits the height left, to the readable minimum.)
+        val availH = if (constraints.hasBoundedHeight) constraints.maxHeight - with(androidx.compose.ui.platform.LocalDensity.current) { band.coerceAtLeast(0.dp).roundToPx() } else Int.MAX_VALUE
+        val size = remember(name, avail, availH, style) {
+            val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
+            val min = fitMin(12.sp).value
+            var sp = 12f
+            while (sp > min && avail > 0 &&
+                measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
+            fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+            while (sp > min && avail > 0 && availH > 0 && availH != Int.MAX_VALUE &&
+                measurer.measure(name, lh(sp), maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).size.height > availH) sp -= 0.5f
+            sp.sp
+        }
         FullText(
             name, color = color, fontSize = size, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
             textAlign = TextAlign.Center, maxLines = 4,

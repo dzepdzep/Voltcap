@@ -15,6 +15,9 @@ touch $QF/qa_nolaunch
 dumpsys power | grep -q "mWakefulness=Awake" || { echo "STOP: display asleep - not woken"; exit 3; }
 man_start $run
 for L in $LAYS; do for f in on off; do man_expect $run ${L}_fill$f; done; done
+# (795, D425: after another suite force-stopped the QA app, a fresh start opened "Who's playing?" and every case was skipped -
+# qafresh.sh passes it with one guarded B, or stops with nothing pressed)
+[ "$(cut -d' ' -f1 /sdcard/Android/data/com.shelf.launcher.qa/files/voltcap_qa_screen 2>/dev/null)" = PICKER ] && { sh qafresh.sh || { echo "ABORT: picker not passed - nothing pressed"; exit 2; }; }
 A --ez voltcap_test_fixture_roms true --ez voltcap_test_nolaunch true; sleep 5
 A --es voltcap_test_snapshot save; sleep 2
 A --ez voltcap_test_preview true; sleep 1

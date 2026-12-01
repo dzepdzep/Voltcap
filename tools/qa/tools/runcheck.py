@@ -39,6 +39,17 @@ def read_manifest(path):
     return m
 
 
+def expected_layout(name):
+    """795 (D424): the home layout a still-sweep name is for - CLASSIC_off_x10 / TWIN_ICONS_badges_x13 / DASH_fillon -> the
+    layout; G_SHOP -> SHOP; None when the name doesn't say (nothing checked)."""
+    if name.startswith("G_"):
+        return name[2:]
+    for sep in ("_off_", "_on_", "_badges_", "_fillon", "_filloff"):
+        if sep in name:
+            return name.split(sep)[0]
+    return None
+
+
 def check_one(d, run, name, man, min_frames, need_png=True, stills=False):
     base = os.path.join(d, f"{run}_{name}")
     t0 = man["start"]
@@ -47,8 +58,22 @@ def check_one(d, run, name, man, min_frames, need_png=True, stills=False):
     s = qalib.check_screen(scr if scr != "UNKNOWN" else None, "HOME", f"{name} start screen")
     if s.status != PASS:
         return [s]  # wrong screen / unknown screen: nothing recorded after it is evidence
-    if stills:  # (792: still-only sweeps such as device/sb2session.sh - the screen and a fresh screenshot are the evidence)
-        need_png = True
+    if stills:  # (792: still-only sweeps such as device/sb2session.sh - the screen and a fresh screenshot are the evidence;
+        # --allow-missing-png only to re-grade committed evidence whose PNGs stayed on the owner's PC)
+        # (795 / D424, S1 + S2 1 Dec: a second preview session in one QA process fell back to Classic, and every still of 'extra' /
+        # 'd64' showed Classic while this said PASS. The app's own dump of the same frame must name the layout the still is for.)
+        want = expected_layout(name)
+        dump = base + ".json"
+        if want:
+            try:
+                got = json.load(open(dump, encoding="utf-8", errors="replace")).get("homeLayout")
+            except (OSError, ValueError):
+                got = None
+                out.append(Result(f"{name} layout", INFRA, "no readable layout dump beside the still - the layout on screen can't be confirmed", dump))
+            if got is not None and got != want:
+                out.append(Result(f"{name} layout", FAIL, f"the still shows {got}, not {want} (wrong layout captured - D424)", dump))
+            elif got == want:
+                out.append(Result(f"{name} layout", PASS, want, dump))
     else:
         out += qalib.check_recording(base + ".mp4", min_frames=min_frames, not_before=t0, name=f"{name} recording")
     if not stills and os.path.exists(base + "_summary.txt"):

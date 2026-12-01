@@ -27,6 +27,13 @@ CORE="CLASSIC HERO CINEMA ARCADE CASEFLOW NIGHT BAR CUBE BOX STORAGE MEMCARD LIB
 ALL1="CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE"
 ALL2="CRATE CARDS CUSTOM POCKET_CLASSIC POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ARCTIC COVERDETAILS ARTLIB"
 rc=0
+# (795, D429 - owner PC: Git Bash's `python3` was the Microsoft Store stub, so every grader failed (exit 9009 / 49). The first
+# Python 3.8+ that really runs: $PYTHON, python3, py -3, python, C:/Python 3/python.exe.)
+PYBIN=""; PYARG=""
+try_py() { "$1" $2 -c "import sys; sys.exit(0 if sys.version_info >= (3, 8) else 1)" > /dev/null 2>&1 && { PYBIN=$1; PYARG=$2; return 0; }; return 1; }
+[ -n "$PYTHON" ] && try_py "$PYTHON" "" || try_py python3 "" || try_py py -3 || try_py python "" || try_py "/c/Python 3/python.exe" "" || try_py "C:/Python 3/python.exe" "" \
+  || { echo "STOP: no working Python 3.8+ (set PYTHON=/path/to/python.exe) - nothing done"; exit 2; }
+py() { "$PYBIN" $PYARG "$@"; }
 line() { echo "$1" >> "$R"; echo "$1"; }
 grade() { # grade NAME EXIT
   if [ "$2" = 0 ]; then line "PASS  $1"; else line "FAIL/INFRA (exit $2)  $1"; rc=1; fi
@@ -55,34 +62,40 @@ stills() { # stills NAME LAYOUTS [D64+GLIDE]
   n=${RUN}_$1
   adb -s "$S" shell "rm -f $D/out/${n}_*; cd $D && D64=${3:-0} GLIDE=${3:-0} sh sb2session.sh $n '$2'" | tee "$OUT/${n}_log.txt"; aborted "$OUT/${n}_log.txt"
   pullrun "$n"
-  python3 tools/qa/tools/runcheck.py "$OUT" "$n" --stills --json "$OUT/${n}_runcheck.json" > "$OUT/${n}_runcheck.txt"; grade "$1: screenshots complete and fresh (runcheck --stills)" $?
-  python3 tools/qa/tools/statuscheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_statuscheck.json" > "$OUT/${n}_statuscheck.txt" 2>&1; grade "$1: Status Bar 2.0 cluster fit (statuscheck)" $?
-  python3 tools/qa/tools/homecut.py $(ls "$OUT"/${n}_*_x13*.json 2>/dev/null) --json "$OUT/${n}_homecut.json" > "$OUT/${n}_homecut.txt" 2>&1; grade "$1: home texts not cut at x1.3 (homecut, D342 / A4)" $?
+  py tools/qa/tools/runcheck.py "$OUT" "$n" --stills --json "$OUT/${n}_runcheck.json" > "$OUT/${n}_runcheck.txt"; grade "$1: screenshots complete and fresh (runcheck --stills)" $?
+  py tools/qa/tools/statuscheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_statuscheck.json" > "$OUT/${n}_statuscheck.txt" 2>&1; grade "$1: Status Bar 2.0 cluster fit (statuscheck)" $?
+  py tools/qa/tools/homecut.py $(ls "$OUT"/${n}_*_x13*.json 2>/dev/null) --json "$OUT/${n}_homecut.json" > "$OUT/${n}_homecut.txt" 2>&1; grade "$1: home texts not cut at x1.3 (homecut, D342 / A4)" $?
   if ls "$OUT"/${n}_TWIN_ICONS_badges_*.json > /dev/null 2>&1; then
-    python3 tools/qa/tools/badgecheck.py "$OUT"/${n}_TWIN_ICONS_badges_*.json --gap-dp 6 --json "$OUT/${n}_badgecheck.json" > "$OUT/${n}_badgecheck.txt" 2>&1; grade "$1: Twin icons badges 6 dp apart (badgecheck, D352)" $?
+    py tools/qa/tools/badgecheck.py "$OUT"/${n}_TWIN_ICONS_badges_*.json --gap-dp 6 --json "$OUT/${n}_badgecheck.json" > "$OUT/${n}_badgecheck.txt" 2>&1; grade "$1: Twin icons badges 6 dp apart (badgecheck, D352)" $?
   fi
   line "      owner: $OUT/${n}_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases"
 }
-popgate() { # popgate x13|x10 - the 53 layouts in two halves, each a detached popclip run that ends its log with DONE
+popgate() { # popgate x13|x10 - the 53 layouts in batches of <= 10 (795, D427: an RP Classic half of 26-27 layouts at ~70 s each
+  # hit the 15-minute cap and was graded nothing); each batch a detached popclip run that ends its log with DONE
   sc=$([ $1 = x13 ] && echo "font=1.3,density=1.15" || echo off)
-  for half in 1 2; do
-    lays=$([ $half = 1 ] && echo "$ALL1" || echo "$ALL2"); tg=${RUN}_pop$1h$half
+  set -- $1 $ALL1 $ALL2; sx=$1; shift; b=0
+  while [ $# -gt 0 ]; do
+    b=$((b + 1)); lays=""; k=0; while [ $# -gt 0 ] && [ $k -lt 10 ]; do lays="$lays $1"; shift; k=$((k + 1)); done
+    tg=${RUN}_pop${sx}b$b
+    [ $b -gt 1 ] && { fresh "pop${sx}b$b" || continue; }
     adb -s "$S" shell "cd $D && sh pop529.sh run $tg '$sc' '$lays' OWN"
-    waitdone "$tg" 16 || line "INFRA  popup gate $1 half $half: no DONE within 16 min"
+    waitdone "$tg" 15 || line "INFRA  popup gate $sx batch $b: no DONE within 15 min"
     adb -s "$S" shell "cd $D && sh pop529.sh restore $tg"
     pullpc "$tg"; pullpc "${tg}_w"
-    python3 tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" --md "$OUT/${tg}_popclip.md" > "$OUT/${tg}_popclip.txt" 2>&1; grade "popup gate $1 half $half (popclip, HW-18 / D332)" $?
-    python3 tools/qa/tools/badgecheck.py "$OUT/$tg" --gap-dp 6 > "$OUT/${tg}_badgecheck.txt" 2>&1; grade "popup gate $1 half $half: badges (badgecheck)" $?
+    py tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" --md "$OUT/${tg}_popclip.md" > "$OUT/${tg}_popclip.txt" 2>&1; grade "popup gate $sx batch $b ($lays ) (popclip, HW-18 / D332)" $?
+    py tools/qa/tools/badgecheck.py "$OUT/$tg" --gap-dp 6 > "$OUT/${tg}_badgecheck.txt" 2>&1; grade "popup gate $sx batch $b: badges (badgecheck)" $?
   done
 }
 pages() { # HW-30: p2review runs inline and ends its log with DONE
   for sc in off "font=1.3,density=1.15"; do
+    [ "$sc" = off ] || { fresh pagesx13 || continue; }
     tg=${RUN}_pages$([ "$sc" = off ] && echo x10 || echo x13)
     adb -s "$S" shell "cd $D && sh p2review.sh run $tg '$sc' 'CAMERA POCKET_CLASSIC'"
     waitdone "$tg" 14 || line "INFRA  pages $sc: no DONE within 14 min"
     adb -s "$S" shell "cd $D && sh p2review.sh restore $tg"
     pullpc "$tg"
-    python3 tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" > "$OUT/${tg}_popclip.txt" 2>&1; grade "HW-30 pages $sc (popclip on the page dumps)" $?
+    # (795, D426: p2review writes no evidence manifest, so popclip.py graded every pages run INFRA - the walk's own grader)
+    py tools/qa/tools/p2grade.py "$OUT/$tg" "CAMERA POCKET_CLASSIC" --json "$OUT/${tg}_p2grade.json" > "$OUT/${tg}_p2grade.txt" 2>&1; grade "HW-30 pages $sc: the review walk complete (p2grade; the look is the owner's)" $?
     line "      owner: $OUT/$tg/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'"
   done
 }
@@ -92,14 +105,18 @@ fill() { # HW-31
   pullrun "$n"
   for q in "$OUT"/${n}_*_qa.txt; do
     [ -f "$q" ] || { line "INFRA  HW-31: no focus logs pulled"; rc=1; continue; }
-    b=${q%_qa.txt}; sz=$(python3 -c "import json,sys;print(json.load(open(sys.argv[1])).get('gameCount',-1))" "$b.json" 2>/dev/null || echo -1)
-    if [ "${sz:--1}" -gt 0 ] 2>/dev/null; then python3 tools/qa/tools/focuscheck.py "$q" --size "$sz" > "${b}_focus.txt" 2>&1; grade "HW-31 $(basename "$b"): one game per press, round the ends (focuscheck, $sz games)" $?
+    b=${q%_qa.txt}; sz=$(py -c "import json,sys;print(json.load(open(sys.argv[1])).get('gameCount',-1))" "$b.json" 2>/dev/null || echo -1)
+    if [ "${sz:--1}" -gt 0 ] 2>/dev/null; then py tools/qa/tools/focuscheck.py "$q" --size "$sz" > "${b}_focus.txt" 2>&1; grade "HW-31 $(basename "$b"): one game per press, round the ends (focuscheck, $sz games)" $?
     else line "INFRA  HW-31 $(basename "$b"): no game count in the dump"; rc=1; fi
   done
   line "      owner: watch $OUT/${n}_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)"
 }
 
-for s in $SUITES; do case $s in
+fresh() { # (795, D424 / D425) every suite starts in a fresh QA-app process on its home screen; else the suite is not run
+  if adb -s "$S" shell "cd $D && sh qafresh.sh" > "$OUT/fresh_$1.txt" 2>&1; then return 0; fi
+  line "INFRA  $1: the QA app could not be started fresh on its home - suite not run ($(tail -1 "$OUT/fresh_$1.txt"))"; rc=1; return 1; }
+
+for s in $SUITES; do fresh "$s" || continue; case $s in
   core) stills core "$CORE" ;;
   extra) stills extra "TV MAGAZINE DISCS GREENCORE SHOP" ;;
   all1) stills all1 "$ALL1" ;;

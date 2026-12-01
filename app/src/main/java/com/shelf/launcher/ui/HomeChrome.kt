@@ -510,6 +510,10 @@ private fun SmoothCluster(on: Boolean, left: Boolean, content: @Composable () ->
     ) { content() }
 }
 
+/** 795 (D409): how much smaller a cluster [w] px wide is drawn to fit [room] px - 1 when it fits, never under 0.6. Pure. */
+internal fun statusFitScale(w: Int, room: Int): Float =
+    if (w <= 0 || room == androidx.compose.ui.unit.Constraints.Infinity || w <= room) 1f else (room.toFloat() / w).coerceIn(0.6f, 1f)
+
 /** 677f: the most compact [StatusBar] cluster level (see the cluster's head). */
 private const val STATUS_LEVELS = 7
 
@@ -538,7 +542,15 @@ private fun StatusFit(content: @Composable (Int) -> Unit) {
         val ps = subcompose("real") { content(chosen) }.map { it.measure(loose) }
         val w = ps.maxOfOrNull { it.width } ?: 0
         val h = ps.maxOfOrNull { it.height } ?: 0
-        layout(w.coerceAtMost(c.maxWidth).coerceAtLeast(c.minWidth), h) { ps.forEach { it.place(0, 0) } }
+        // (795, D409 - KONKR Bubbles crowded x1.3: even the most compact level needed 298 px of the 267 left, was placed at full width
+        // in a box reported 267 wide, and ran 31 px off the screen - the battery % and the picture cut. When the last level still
+        // doesn't fit it is drawn uniformly smaller to the room (every piece in proportion, never squeezed), at most to 60 %.)
+        val k = statusFitScale(w, c.maxWidth)
+        layout(w.coerceAtMost(c.maxWidth).coerceAtLeast(c.minWidth), h) {
+            ps.forEach { if (k >= 1f) it.place(0, 0) else it.placeWithLayer(0, 0) {
+                scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+            } }
+        }
     }
 }
 

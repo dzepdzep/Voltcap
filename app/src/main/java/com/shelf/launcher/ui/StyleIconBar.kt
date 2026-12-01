@@ -234,7 +234,9 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                     // (778, owner: unusual names on Bar - "NieR:Automata™", "Supercalifragilistic…" broke inside the word on the small
                     // tiles: words whole; where none fits, still and a little condensed - the big name beside shows it whole.)
                     FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold,
-                        wholeWords = true, stillWhenCut = true)
+                        // (795, D414 - RP Classic x1.3: 'Mario / Kart / 64' laid out in 3 lines in a 57 px tile - cut in height.
+                        // Only the lines the tile holds, condensed to fit; the focused tile's big name shows it whole.)
+                        wholeWords = true, stillWhenCut = true, roomLines = true)
                 }
             }
         }

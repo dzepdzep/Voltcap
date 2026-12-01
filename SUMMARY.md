@@ -1,3 +1,49 @@
+# Update 796 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 hardware findings (795), one new QA build
+Input: the owner's local session 795 (S1 KONKR + S2 RP Classic on the frozen build 93473b9; `docs/qa-evidence/hw-20261201-93473b9/`).
+The device dumps committed there were the reference for every fix below (exact texts, boxes, line counts, badge rects).
+- **QA tooling first (D424 was a false-PASS risk):**
+  - **D424:**
+    - Root cause in the QA app: `WithTestScale` switched between two composition trees. The first scale change rebuilt the launcher screen, whose "preview ended" effect ran again and put the saved layout (Classic) back mid-preview. Now one tree, and each preview end is handled once (`TestHooks.takePreviewEnd`, `PreviewEndD424Test`).
+    - `runcheck --stills` now FAILs a still whose dump names another layout. The first-pass `extra` runs on both devices regrade FAIL (21 wrong stills each); the valid re-runs PASS.
+    - `sb2run` starts every suite in a fresh QA process (new `qafresh.sh`).
+  - **D425:** "Who's playing?" is passed with one guarded B (`qafresh.sh`, also inside `fill31.sh` / `sb2session.sh`).
+  - **D426:** pages graded by the walk's own grader (new `p2grade.py` over `grade_trial.grade_p2_run`).
+  - **D427:** popup gate in batches of <= 10.
+  - **D428:** `picker.sh` samples an 8 x 8 grid (a dark Terminal frame read UNKNOWN).
+  - **D429:** `sb2run` finds a working Python itself.
+  - badgecheck: a uniformly scaled badge within 1.5 px of rounding is not "cut" (the D418 console-badge half).
+- **App fixes (all awaiting hardware re-check):**
+  - **D412 Arcade x1.3:** far tubes / signs use only the lines their box holds (new `FitText(roomLines)`: condensed to fit; no name where not even one line fits - it is whole on the machine you move onto). The Play / Details keys step down to fit.
+  - **D413 / D415 / D416:** Cardboard box note, Resume cards and Bubbles names keep words whole.
+  - **D414 Bar:** small tile names use only the lines the tile holds.
+  - **D417:**
+    - Art library (mixed category): the console line is measured first and fitted.
+    - Card binder: the name bar and type line are fitted to their heights.
+  - **D418:** the coverless name plate also fits its height.
+  - **D419:** the Grid's coverless name is the shared plate, which joins the badge lane, so the progress chip keeps clear of it.
+  - **D420:** Side menu banner initials are sized to the banner.
+  - **D421 (part):** the Pocket camera ORDER key wraps its whole words.
+  - **D422:** Green core menu subtitles and the Magazine score line are fitted.
+  - **D408:** Green core GAMES headers go beside the 2.0 cluster, else under it.
+  - **D409:** a status cluster that doesn't fit even at its most compact level is drawn smaller (<= 40 % less), never off the screen.
+  - Not changed (suspects, owner glance): D410 Library, D411 Night watermark, and the rest of D421.
+- **Test strengthened (A4 / D342, owner's 795 note "make the robo test match the device"):** `HomeCut342RoboTest` now also FAILs a
+  word broken across lines (the device's homecut check the cloud lacked) and uses the hardware fixture's names. **On the old code
+  (93473b9) it now fails with 29 cut texts** - Resume 'Achievements', Arcade tubes, Cardboard box, Bubbles (the device's class) and
+  a new one beyond the hardware scales, Cinema 'More info' at x1.5 (fixed: the button label fits on its line). **On this code: 0 cut texts
+  ** (all style homes x KONKR / RP Classic x 0.85 / 1.0 / 1.3 / 1.5). Cut-in-height by a parent stays a device check (Robolectric's
+  fonts differ), so the re-run's homecut is still the final word.
+- **Files:**
+  - Kotlin: ui/{TestHooks, LauncherScreen, FitText, StyleArcade, StyleCardboardBox, StyleConsoleHomes, StyleBubbles, StyleArtLibrary, StyleCardBinder, StyleIconBar, StyleHomes, GridHome, WinScenesHomes2, WinPagesCamera, StyleGreenCore, StyleMagazine, HomeChrome, StyleCinema}.kt.
+  - Tests: PreviewEndD424Test, StatusFitScaleD409Test (new), HomeCut342RoboTest.
+  - Tools: tools/qa/device/{qafresh (new), fill31, sb2session, picker}.sh, tools/qa/tools/{sb2run.sh, runcheck.py, badgecheck.py, p2grade.py (new)}, selftests.
+  - defects.json `audit_795`.
+- **Source pins updated (same guarantees, plus the new ones):** CubeFacet676iTest (Arcade tube: still + whole words + roomLines),
+  ConsoleHubFullText678kTest (Resume sub: + whole words), ChanPlateOneLine678rTest (FitText's remember keys: + roomLines).
+- **Checked:** full unit suite 5 288 tests, **0 failures** (188 skipped: on-request gallery / diagnostic tests); static strict PASS;
+  QA self-tests OK; guard tests OK.
+- **NOT TESTED:** hardware (the re-run of S1 / S2 on the new build).
+
 # Update 795 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 KONKR + S2 RP Classic on the frozen QA build 93473b9
 - **No app code changed.** Hardware validation only: LEVEL 1, isolated QA app `com.shelf.launcher.qa`, APK `voltcap-qa-93473b9.apk`
   (SHA-256 2a01932d... verified, `claude/qa-apk-pins/release-qa-93473b9/`), guarded `install_apk`, USB serials BW0306N230000845 (KONKR) and

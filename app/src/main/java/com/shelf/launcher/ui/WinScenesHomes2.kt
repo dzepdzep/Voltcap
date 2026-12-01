@@ -890,8 +890,11 @@ internal fun sideDrawerShare(maxWdp: Float, maxHdp: Float, fontScale: Float): Fl
  *  (the name is drawn over it by the layout). */
 @Composable
 internal fun NoArtBanner(ctx: WinSceneCtx, modifier: Modifier) {
-    Box(modifier.background(placeholderBrush(ctx.g.hue)).clearAndSetSemantics { }, contentAlignment = Alignment.CenterEnd) {
-        Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.16f), fontSize = 48.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false, // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)).clearAndSetSemantics { }, contentAlignment = Alignment.CenterEnd) {
+        // (795, D420 - RP Classic x1.3, Side menu: the 48 sp initials were ~129 px tall in a 32 px banner - cut. Sized to the banner:
+        // at most 48 sp, else 80 % of its height, the same at every text scale (a picture, not reading text).)
+        val size = with(androidx.compose.ui.platform.LocalDensity.current) { minOf(48.dp, maxHeight * 0.8f).toSp() }
+        Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.16f), fontSize = size, lineHeight = size, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false, // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
             modifier = Modifier.padding(end = 18.dp))
     }
 }

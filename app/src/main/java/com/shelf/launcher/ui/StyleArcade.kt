@@ -389,7 +389,10 @@ internal fun ArcadeAttract(g: Game, detail: Boolean, live: Boolean) {
         val legacy = ArcadeTubeText.legacy.value
         FitText(titles.display(g.name).uppercase(), Color(0xFFFFE15A), maxSize = if (detail) 20.sp else 10.sp, minSize = 6.sp, maxLines = 3,
             fontWeight = FontWeight.Black, textAlign = TextAlign.Center, style = TextStyle(fontFamily = pocketFont(), shadow = Shadow(Color(0xFFFF3D7F), Offset(2f, 2f), 0f)),
-            slideWhenCut = legacy || live, wholeWords = !legacy, stillWhenCut = !legacy && !live, modifier = Modifier.weight(1f, fill = false))
+            slideWhenCut = legacy || live, wholeWords = !legacy, stillWhenCut = !legacy && !live,
+            // (795, D412 - KONKR / RP Classic x1.3: a far machine's tube left 10 - 23 px and its name was drawn in 2 - 4 lines, cut in
+            // height. Only the lines the tube holds; none = no name on that small tube - it is whole on the machine you move onto.)
+            roomLines = !legacy && !live && !detail, modifier = Modifier.weight(1f, fill = false))
         // (The console line: "PLAYSTATION 2" was a few px wider than the tube at 9 sp and slid for good. It steps down to 7 sp,
         // then wraps at a space.)
         if (detail) {
@@ -430,7 +433,8 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
                 fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
                 style = uiFontStyle().copy(fontStyle = FontStyle.Italic, shadow = Shadow(Color.Black.copy(alpha = 0.75f), Offset(0f, 2f), 6f)),
                 lineHeightRatio = 1.05f, slideWhenCut = ArcadeTubeText.legacy.value || live,
-                wholeWords = !ArcadeTubeText.legacy.value, stillWhenCut = !ArcadeTubeText.legacy.value && !live
+                wholeWords = !ArcadeTubeText.legacy.value, stillWhenCut = !ArcadeTubeText.legacy.value && !live,
+                roomLines = !ArcadeTubeText.legacy.value && !live && !detail // (795, D412: as the tube's name)
             )
         }
     }
@@ -917,9 +921,11 @@ private fun ArcadePush(label: String, color: Color, on: Boolean, compact: Boolea
             )
         }
         Spacer(Modifier.width(if (compact) 6.dp else 9.dp))
-        Text(
-            label.uppercase(), color = Color.White, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false
+        // (795, D412 - RP Classic x1.3: 'DETAILS' at 14 sp needed 194 px where the row left 172 - cut at its end and in height.
+        // The label steps down to fit, sliding only if even its smallest size can't - rule 11, never a cut word.)
+        FitText(
+            label.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
+            fontWeight = FontWeight.Bold, style = TextStyle(fontFamily = FontFamily.Monospace), extraLine = false, slideWhenCut = true
         )
     }
 }

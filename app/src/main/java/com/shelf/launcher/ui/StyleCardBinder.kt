@@ -609,9 +609,11 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
             Row(Modifier.fillMaxWidth().height(d.typeH), verticalAlignment = Alignment.CenterVertically) {
                 TypeGem(g, d.gem * 0.85f)
                 Spacer(Modifier.width(d.gap))
-                FullText(
-                    titles.console(g.platform), color = p.ink, fontSize = d.bodySp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 1, modifier = Modifier.weight(1f)
+                // (795, D417 - KONKR x1.3: 'Nintendo Entertainment System' slid with 18 of its 36 px showing - cut in height. Fitted
+                // to the type line's own height first, sliding only at the smallest size.)
+                FitText(
+                    titles.console(g.platform), p.ink, maxSize = d.bodySp, minSize = d.bodySp * 0.7f, maxLines = 1,
+                    fontWeight = FontWeight.SemiBold, lineHeightRatio = 1.15f, extraLine = false, slideWhenCut = true, modifier = Modifier.weight(1f)
                 )
                 Text("No. ${game + 1} / ${f.count}", color = p.muted, fontSize = d.smallSp, maxLines = 1, softWrap = false)
             }
@@ -692,8 +694,10 @@ private fun CardTitle(name: String, g: Game, p: CardPalette, d: CardDims) {
             .padding(horizontal = d.pad * 0.7f),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FullText(
-            name, color = p.ink, fontSize = d.titleSp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f)
+        // (795, D417 - KONKR x1.3: 'Shadow Of The Colossus' slid with 23 of its 39 px showing in the name bar - fitted to the bar.)
+        FitText(
+            name, p.ink, maxSize = d.titleSp, minSize = d.titleSp * 0.7f, maxLines = 1, fontWeight = FontWeight.Bold,
+            lineHeightRatio = 1.15f, extraLine = false, slideWhenCut = true, modifier = Modifier.weight(1f)
         )
         Spacer(Modifier.width(d.gap))
         TypeGem(g, d.gem)

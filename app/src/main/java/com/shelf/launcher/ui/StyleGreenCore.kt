@@ -516,9 +516,11 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
                     label, color = if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), fontSize = if (height < 46.dp) 15.sp else 18.sp,
                     fontWeight = FontWeight.Bold, letterSpacing = 3.sp, maxLines = 1, softWrap = false
                 )
-                FullText(
-                    sub, color = accent.copy(alpha = if (on) 0.95f else 0.5f), fontSize = 9.sp, fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.5.sp, maxLines = 1
+                // (795, D422 - KONKR / RP Classic x1.3: 'SYSTEM CONFIGUR' - the 9 sp line slid and, resting, read as hard-clipped.
+                // It steps down to fit first, sliding only at its smallest size.)
+                FitText(
+                    sub, accent.copy(alpha = if (on) 0.95f else 0.5f), maxSize = 9.sp, minSize = 6.5.sp, maxLines = 1,
+                    style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp), extraLine = false, slideWhenCut = true
                 )
             }
         }
@@ -553,7 +555,9 @@ private fun GcGameList(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         val g = c.game
         // The game you're on, in your game look, floating in front of the sphere's core.
         if (g != null) GcPreview(c, g, w * GC_GAMES_X, h * GC_GAMES_Y, w * 0.3f, h * 0.6f, accent)
-        Column(Modifier.align(Alignment.TopEnd).width(w * 0.64f).fillMaxHeight()) {
+        // (795, D408 - RP Classic: with Status Bar 2.0 the cluster lay over this header's 'ALL', '11 / 34' and its L2 / R2 / SORT /
+        // SEARCH keys. The header goes beside the cluster where the row has room, else the column starts under it.)
+        Column(Modifier.align(Alignment.TopEnd).width(w * 0.64f).fillMaxHeight().besideStatus(w * 0.64f, 300.dp)) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
             GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true, short = c.categoryLabel.uppercase())
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
@@ -857,7 +861,8 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         // (Drawn last: over the drag area, so its chips take taps.)
         GcHeader(
             c, "GAMES · ${c.categoryLabel.uppercase()}", if (n == 0) null else "${c.focus + 1} / $n", accent, compact, tools = true,
-            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth(), short = c.categoryLabel.uppercase()
+            // (795, D408: beside the 2.0 cluster where there's room, else under it - as the list page's header)
+            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().besideStatus(maxWidth, 300.dp), short = c.categoryLabel.uppercase()
         )
     }
 }

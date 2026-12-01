@@ -480,22 +480,47 @@ class TestRuncheck(Base):
         self.assertEqual(qalib.verdict(res), PASS, qalib.report_text(res))
         self.assertEqual(run("runcheck.py", self.p("out"), self.RUN)[0], 0)
 
+    def dump(self, out, name, layout):
+        with open(os.path.join(out, f"{self.RUN}_{name}.json"), "w") as f:
+            json.dump({"homeLayout": layout, "windows": []}, f)
+
     def test_stills_mode(self):
-        # 792 (device/sb2session.sh): a still-only sweep passes on screen + fresh png, and still catches the rest
+        # 792 (device/sb2session.sh): a still-only sweep passes on screen + fresh png + the layout dump, and still catches the rest
         import runcheck
         out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), INFRA)   # 795: no layout dump = unconfirmed
+        self.dump(out, "CLASSIC_on_x10", "CLASSIC")
         self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS)
         self.assertEqual(run("runcheck.py", out, self.RUN, "--stills")[0], 0)
         self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN)), PASS)   # without --stills the recording is still required
         for kw in ({"png": False}, {"end": False}, {"screen": "PICKER"}, {"done": False}):
             shutil.rmtree(self.p("out"), True)
             out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False, **kw)
+            self.dump(out, "CLASSIC_on_x10", "CLASSIC")
             self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS, kw)
         shutil.rmtree(self.p("out"), True)
         out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        self.dump(out, "CLASSIC_on_x10", "CLASSIC")
         old = time.time() - 7200
         os.utime(os.path.join(out, "T_CLASSIC_on_x10.png"), (old, old))
         self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), INFRA)   # stale screenshot
+
+    def test_stills_wrong_layout_fails_d424(self):
+        # 795 (D424, S1 + S2 1 Dec): 'extra' after 'core' in one QA process captured Classic for Disc station / Twin icons / G_SHOP
+        # and the sweep said PASS. A still whose dump names another layout FAILs.
+        import runcheck
+        names = ("DISCS_on_x10", "G_SHOP", "TWIN_ICONS_badges_x13", "DASH_fillon")
+        out = self.build(names, video=False, summary=False, qa=False)
+        for n in names:
+            self.dump(out, n, runcheck.expected_layout(n))
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS)
+        self.assertEqual([runcheck.expected_layout(n) for n in names], ["DISCS", "SHOP", "TWIN_ICONS", "DASH"])
+        for n in names:
+            self.dump(out, n, "CLASSIC")
+            res = runcheck.run_checks(out, self.RUN, stills=True)
+            self.assertEqual(qalib.verdict(res), FAIL, n)
+            self.assertIn("wrong layout", qalib.report_text(res))
+            self.dump(out, n, runcheck.expected_layout(n))
 
     def test_missing_manifest_and_dir(self):
         self.assertEqual(run("runcheck.py", self.d, "T")[0], 2)
@@ -638,6 +663,14 @@ class TestDeviceScreenScripts(unittest.TestCase):
         self.assertEqual(self.marked("PICKER 4242\n", grey), "PICKER")
         self.assertEqual(self.marked("HOME 4242\n", blue), "HOME")
         self.assertEqual(self.marked("HOME 4242\n", grey), "HOME")
+
+    def test_dark_layout_with_a_little_text_is_home_d428(self):
+        # 795 (D428, KONKR Terminal 2.0 x1.0): black with a thin band of dim green text missed every one of the old 5 points
+        h = self.H
+        term = self.raw("term.raw", lambda x, y: (0, 46, 12) if int(h * 0.05) <= y <= int(h * 0.12) else (0, 0, 0))
+        self.assertEqual(self.marked("HOME 4242\n", term), "HOME")
+        self.assertEqual(self.marked("HOME 4242\n", self.raw("blk.raw", lambda x, y: (0, 0, 0))), "UNKNOWN")   # still never black
+        self.assertEqual(self.marked("HOME 4242\n", self.raw("dim.raw", lambda x, y: (4, 5, 6))), "UNKNOWN")   # a dimmed-off panel
 
     def test_mark_never_passes_a_bad_screen(self):
         black = self.raw("black.raw", lambda x, y: (0, 0, 0))
@@ -2430,6 +2463,19 @@ class TestBadgeCheck676a(unittest.TestCase):
             {"kind": "CONSOLE", "lane": "a", "full": [106, 106, 227, 45], "shown": [106, 106, 184, 36], "placed": True},
             {"kind": "PROGRESS", "lane": "a", "full": [216, 160, 101, 86], "shown": [216, 160, 82, 70], "placed": True}]))
         self.assertEqual(r.returncode, 0, r.stdout)
+
+    def test_a_lifted_scaled_tile_rounding_is_not_a_cut_d418(self):
+        # 795 (D418, KONKR Twin icons): 34x19 drawn at 0.894 showed as 30x16 (each side rounded down) - not a cut; a real one-side
+        # trim still is
+        tiles = [{"lane": "a", "full": [848, 268, 83, 83], "shown": [848, 268, 74, 74]}]
+        ok = self._run(self._win([
+            {"kind": "CONSOLE", "lane": "a", "full": [853, 273, 34, 19], "shown": [853, 273, 30, 16], "placed": True},
+            {"kind": "PROGRESS", "lane": "a", "full": [853, 300, 60, 14], "shown": [853, 300, 53, 12], "placed": True}], tiles), density=1.5)
+        self.assertNotIn("cut", ok.stdout)
+        cut = self._run(self._win([
+            {"kind": "CONSOLE", "lane": "a", "full": [853, 273, 34, 19], "shown": [853, 273, 30, 9], "placed": True},
+            {"kind": "PROGRESS", "lane": "a", "full": [853, 300, 60, 14], "shown": [853, 300, 53, 12], "placed": True}], tiles), density=1.5)
+        self.assertIn("CONSOLE cut", cut.stdout)
 
     def test_a_badge_over_the_name_fails(self):
         # 676z, Nova x1.3 Tiles: the console pill (bottom right) over the end of a coverless tile's name

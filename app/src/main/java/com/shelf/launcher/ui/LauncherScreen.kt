@@ -1409,7 +1409,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     QaCardSheetHost()
     val previewEnds = TestHooks.previewEnded.intValue
     LaunchedEffect(previewEnds) {
-        if (previewEnds > 0) {
+        // (795, D424: once per preview end - a screen composed again later must not reload your layout over a newer preview.)
+        if (previewEnds > 0 && TestHooks.takePreviewEnd(previewEnds)) {
             android.util.Log.e("VoltcapQA", "preview ended"); viewModel.reloadAppearance()
             // (Update 496, D293: your layout coming back is not a layout switch — its standard look is not applied again.)
             LayoutLookGate.restored(viewModel.uiState.value.appearance.homeLayout)

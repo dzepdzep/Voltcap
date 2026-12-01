@@ -31,6 +31,9 @@ for g in SHOP BOX SHELF; do man_expect $run G_$g; done
 for s in x10 x13; do man_expect $run TWIN_ICONS_badges_$s; done
 $A --es voltcap_test_snapshot save > /dev/null 2>&1; sleep 1
 $A --ez voltcap_test_preview true > /dev/null 2>&1; sleep 2
+# (795, D425: after another suite force-stopped the QA app, a fresh start opened "Who's playing?" and every case was skipped -
+# qafresh.sh passes it with one guarded B, or stops with nothing pressed)
+[ "$(cut -d' ' -f1 /sdcard/Android/data/com.shelf.launcher.qa/files/voltcap_qa_screen 2>/dev/null)" = PICKER ] && { sh qafresh.sh || { echo "ABORT: picker not passed - nothing pressed"; exit 2; }; }
 fgq
 shot() { # shot NAME   (past the run's deadline: the rest is skipped - an honest INFRA / SKIP, never a silent PASS)
   [ "$(date +%s)" -lt "$QA_T_END" ] || { man_skip $run $1 "15-minute cap reached"; return; }

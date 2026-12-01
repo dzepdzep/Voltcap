@@ -62,8 +62,10 @@ internal class HomeCut342RoboTest {
 
     @Test fun noHomeTextIsCutInHeight() {
         val names = listOf("Castlevania: Symphony of the Night", "The Legend of Zelda: The Minish Cap", "Final Fantasy Tactics Advance",
-            "Chrono Trigger", "Metroid Fusion", "Sonic the Hedgehog 2", "Super Mario World 2: Yoshi's Island", "Golden Sun: The Lost Age")
-        val plats = listOf("PS1", "GBA", "GBA", "SNES", "GBA", "Genesis", "SNES", "GBA")
+            "Chrono Trigger", "Metroid Fusion", "Sonic the Hedgehog 2", "Super Mario World 2: Yoshi's Island", "Golden Sun: The Lost Age",
+            // (795: the hardware fixture's names behind D412-D417)
+            "Shadow Of The Colossus", "Pokemon Emerald", "Mario Kart 64", "Super Mario Bros.")
+        val plats = listOf("PS1", "GBA", "GBA", "SNES", "GBA", "Genesis", "SNES", "GBA", "PS2", "GBA", "N64", "NES")
         val games = names.mapIndexed { i, n -> Game(n, plats[i], 1, SourceType.ROM, romPath = "/r/$i.rom") }
         val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
         var case by mutableStateOf<Case?>(null)
@@ -116,6 +118,22 @@ internal class HomeCut342RoboTest {
                         n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
                         out.firstOrNull()?.size?.height?.toFloat()
                     }.getOrNull()?.takeIf { it > 0f } ?: full.height
+                    // (795, D413 / D415 / D416 - S1 KONKR x1.3: 'Colossu / s', 'Achievements' and 'Pokemo / n' broke inside a word; the
+                    // device's homecut caught it, this test didn't look. A line that ends between two letters of one word is a cut too.)
+                    val broken = runCatching {
+                        val out = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+                        n.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)
+                        val r = out.firstOrNull()
+                        r != null && r.lineCount > 1 && (0 until r.lineCount - 1).any { li ->
+                            val e = r.getLineEnd(li, visibleEnd = true); val src = r.layoutInput.text.text
+                            e in 1 until src.length && src[e - 1].isLetter() && src[e].isLetter()
+                        }
+                    }.getOrDefault(false)
+                    if (broken && vis.width > 2f && vis.height > 0f) {
+                        shotNeeded = "${l}_${sn}_x$scale"; cutRects += full
+                        cuts += "$l $sn x$scale: '${t.take(40)}' broken inside a word"
+                        report.appendText("$l\t$sn\t$scale\t${t.take(60)}\tword-broken\n")
+                    }
                     if (full.height > 4f && vis.width > 2f && vis.height > 0f) {
                         val pct = (vis.height / minOf(full.height, textH)).coerceAtMost(1f)
                         if (pct < 0.6f) {

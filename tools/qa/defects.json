@@ -4566,7 +4566,8 @@
    "kind": "statusbar2",
    "status": "open (hardware) - RP Classic S2 (statuscheck FAIL on GREENCORE_on_x10 / x13 / x13c); the KONKR opens Green core on its MENU page (header whole) - the GAMES page was not captured there",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_extra2__s2rpc_extra2_extra_GREENCORE_on_x10.jpg (+ _on_x13, _off_x13); s2rpc_extra2/*_statuscheck.txt",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Green core's GAMES headers (list and carousel pages) go beside the 2.0 cluster where the row has room, else under it (besideStatus). Today's bar unchanged (its x1.3 frame shows no overlap in the dump: the rows above the list are laid out, clipped by the list - re-glance on hardware)."
   },
   {
    "id": "D409",
@@ -4576,7 +4577,8 @@
    "kind": "statusbar2",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr53b__s1konkr53b_all2_BUBBLES_on_x13c.jpg; s1konkr53b/*_all2_statuscheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: cause - StatusFit placed the most compact level at full width (298 px) in a box reported 267 wide, so it ran 31 px off the screen. A cluster that doesn't fit even then is drawn uniformly smaller to the room (statusFitScale, never under 60 %, nothing squeezed). StatusFitScaleD409Test. Also applies to today's bar, only in that overflow case."
   },
   {
    "id": "D410",
@@ -4585,7 +4587,8 @@
    "severity": "low",
    "status": "suspect - the x1.0 frame looks clean (the overlapped words are not drawn); the caption wraps need a look; Library grid captions are also clipped hard ('Pokemon Emer', 'Nights Into Dre') - rule 11 check",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_LIBRARY_on_x10.jpg, _on_x13; s2rpc__s2rpc_core_LIBRARY_on_x10.jpg",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "SUSPECT - not changed (795): the KONKR x1.0 words under '+20' are hidden category chips (not drawn) and the x1.3 captions wrap whole (no broken word) - statuscheck strictness; owner glance in the re-run"
   },
   {
    "id": "D411",
@@ -4594,7 +4597,8 @@
    "severity": "low",
    "status": "suspect - decorative watermark; decide whether statuscheck should ignore it or the avatar should keep clear",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_NIGHT_on_x10.jpg; s2rpc__s2rpc_core_NIGHT_on_x10.jpg",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "SUSPECT - not changed (795): the 'ALL' under the picture is Night's decorative category watermark (drawn behind everything, like art) - design, not a collision; owner glance"
   },
   {
    "id": "D412",
@@ -4603,7 +4607,8 @@
    "severity": "high",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_ARCADE_on_x13.jpg, _off_x13; s2rpc__s2rpc_core_ARCADE_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: far arcade tubes / marquee signs only use the lines their box holds (FitText roomLines: condensed to fit, no name on a tube with no room for one line - whole on the machine you move onto); the Play / Details push keys step down to fit (DETAILS 194 px in 172)."
   },
   {
    "id": "D413",
@@ -4612,7 +4617,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_BOX_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Cardboard box note card - words whole (FullText wholeWords)."
   },
   {
    "id": "D414",
@@ -4621,7 +4627,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_core_BAR_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Bar small tile names use only the lines the tile holds (roomLines, condensed) - no 3 lines in 57 px."
   },
   {
    "id": "D415",
@@ -4630,7 +4637,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr53a__s1konkr53a_all1_RESUME_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Resume cards' title / subtitle keep words whole (FitText wholeWords)."
   },
   {
    "id": "D416",
@@ -4639,7 +4647,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr53b__s1konkr53b_all2_BUBBLES_off_x13.jpg, _on_x13c",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Bubbles coverless names keep words whole."
   },
   {
    "id": "D417",
@@ -4648,7 +4657,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr53b__s1konkr53b_all2_ARTLIB_off_x13.jpg, s1konkr53b__s1konkr53b_all2_CARDS_off_x13.jpg, _on_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Art library (mixed category) console line measured first and fitted, the name in what is left; Card binder name bar and type line fitted to their fixed heights (FitText)."
   },
   {
    "id": "D418",
@@ -4657,7 +4667,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_TWIN_ICONS_badges_x10.jpg; *_badgecheck.txt in s1konkr / s1konkr_extra2 / s1konkr53a / s1konkr53b",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED (795) - awaiting hardware: the coverless name plate also steps its size down until the whole name fits the height (it took 3 lines in 45 px); the 'CONSOLE clipped 34x19 -> 30x16' was a badgecheck rounding artefact on a tile drawn at 0.894 (fixed in the checker: uniform scale within 1.5 px; selftest)."
   },
   {
    "id": "D419",
@@ -4666,7 +4677,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13_b1__GRID_OWN_home.jpg; s2rpc_pop13/s2rpc_pop13_popx13b1_badgecheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: the Grid's coverless name is the shared StyleNamePlate - it joins the tile's badge lane, so the progress chip keeps clear of it (the plain text never did)."
   },
   {
    "id": "D420",
@@ -4675,7 +4687,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13_b1__SIDE_OWN_main.jpg, _page; s2rpc_pop13/s2rpc_pop13_popx13b1_popclip.md",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Side menu's no-art banner initials ('PS2') sized to the banner (48 sp was ~129 px in a 32 px banner at x1.3)."
   },
   {
    "id": "D421",
@@ -4684,7 +4697,8 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_pagesx13__CAMERA_trophies.jpg, _trophies_open",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "PARTLY FIXED (795): the Pocket camera ORDER key wraps its whole words onto a second line where one has no room (no slide). Not changed, to re-check on the RP Classic: the closed entry's one-line summary is a rule-11 slide (whole when opened); 'TIME / NEVER PLAYED' is the two-column fact wrapping; the blank Game Boy cover needs the fixture's art checked."
   },
   {
    "id": "D422",
@@ -4693,7 +4707,8 @@
    "severity": "medium",
    "status": "suspect - could be slide start frames; check rule 11 behaviour and why homecut misses them",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr_extra2__s1konkr_extra2_extra_GREENCORE_on_x13.jpg, s1konkr_extra2__s1konkr_extra2_extra_MAGAZINE_on_x13.jpg, s2rpc_extra2__s2rpc_extra2_extra_MAGAZINE_on_x13.jpg",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "FIXED in code (795) - awaiting hardware: Green core menu subtitles step down to fit before any slide; Magazine score line fitted in its two lines with whole words."
   },
   {
    "id": "D423",
@@ -4703,7 +4718,8 @@
    "kind": "qa-tooling",
    "status": "open - the guards worked (abort, nothing pressed). The dialog is a system USB setting and stays for the owner (CANCEL). Tooling idea: detect a com.rp.settings / USB dialog in the pre-run check and stop with a clear INFRA line",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__USB_dialog_blocks_qa_0320.jpg; README.md 'Popup gate'",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "QA SAFETY (795): Android's 'Use USB for' dialog takes the focus after a USB re-enumeration - every script stops with nothing pressed (as designed); qafresh.sh now refuses to start a suite unless the QA app is in front (INFRA line in RESULT.txt). Runbook: tap CANCEL on the dialog before a run. Not an app defect."
   },
   {
    "id": "D424",
@@ -4713,7 +4729,8 @@
    "kind": "qa-tooling",
    "status": "open - work-around used: each suite in a fresh QA process (force-stop + am start of the QA package). Fix: runcheck.py checks the dump's homeLayout against the frame name; sb2run restarts the QA process between suites; look at TestHooks pvEnd (preview end) state",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/ s1konkr/ and s2rpc/ *_extra_*.json homeLayout CLASSIC vs s1konkr_extra2/ s2rpc_extra2/ (fresh process, all correct)",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "FIXED (795): app - WithTestScale keeps one composition tree (no rebuild on the first scale change) and each preview end is handled once (TestHooks.takePreviewEnd) - PreviewEndD424Test; tooling - runcheck --stills FAILs a still whose QaClip dump names another layout (the first-pass s1konkr / s2rpc 'extra' runs now grade FAIL, 21 wrong-layout stills each; the valid re-runs PASS), sb2run starts every suite in a fresh QA process (qafresh.sh)."
   },
   {
    "id": "D425",
@@ -4723,7 +4740,8 @@
    "kind": "qa-tooling",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/s1konkr/s1konkr_fill_manifest.txt; valid re-runs s1konkr_fill2 / s2rpc_fill2",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in QA tooling (795): qafresh.sh passes 'Who's playing?' with one guarded B (winguard wg_pass_picker) before each suite; fill31.sh / sb2session.sh do the same when they start on the picker."
   },
   {
    "id": "D426",
@@ -4733,7 +4751,8 @@
    "kind": "qa-tooling",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/s1konkr/s1konkr_pagesx10_popclip.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in QA tooling (795): sb2run grades 'pages' with p2grade.py (the walk's own grader, grade_trial.grade_p2_run) instead of popclip.py; the pages' look stays the owner's review."
   },
   {
    "id": "D427",
@@ -4743,7 +4762,8 @@
    "kind": "qa-tooling",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/s2rpc/s2rpc_popx13h1_popclip.txt; s2rpc_pop13/ (batches)",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in QA tooling (795): sb2run's popup gate runs the 53 layouts in batches of <= 10, each in a fresh QA process."
   },
   {
    "id": "D428",
@@ -4753,7 +4773,8 @@
    "kind": "qa-tooling",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/s1konkr/s1konkr_core_runcheck.txt, s1konkr53b/s1konkr53b_all2_runcheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware)"
+   "status": "open (hardware)",
+   "audit_795": "FIXED in QA tooling (795): picker.sh samples an 8 x 8 grid with a lower floor - a dark layout with a little text reads HOME; a black / dimmed-off capture still never does (selftest)."
   },
   {
    "id": "D429",
@@ -4762,7 +4783,8 @@
    "severity": "low",
    "kind": "qa-tooling",
    "status": "open - session work-around: a python3 shim in the session scratchpad (no system change). Runbook: check `python3 --version` first",
-   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)"
+   "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
+   "audit_795": "FIXED in QA tooling (795): sb2run finds a working Python 3.8+ itself ($PYTHON, python3, py -3, python, C:/Python 3/python.exe) and stops before touching the device if none runs."
   }
  ]
 }

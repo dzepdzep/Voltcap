@@ -489,9 +489,10 @@ private fun MagVerdict(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean) {
         }
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            FullText(
-                magScoreLine(score != null, c.playtime(g)?.takeIf { it > 0 } != null),
-                color = st.ink, fontFamily = st.body, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2
+            // (795, D422 - KONKR / RP Classic x1.3: 'Not pla' in the score box - fitted in its two lines, words whole.)
+            FitText(
+                magScoreLine(score != null, c.playtime(g)?.takeIf { it > 0 } != null), st.ink, maxSize = 10.sp, minSize = 7.sp, maxLines = 2,
+                style = androidx.compose.ui.text.TextStyle(fontFamily = st.body), lineHeightRatio = 1.2f, extraLine = false, wholeWords = true, slideWhenCut = true
             )
         }
     }

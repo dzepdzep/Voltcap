@@ -55,6 +55,13 @@ does the few checks marked **OWNER** below. Everything else is automated and gra
    - `tools/qa/defects.json`: verified only with this device evidence;
    - `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A2-A5 rows, measurable progress).
 
+## Lessons from S1 / S2 (1 Dec, 795) - now handled by the tools
+- Every suite starts in a **fresh QA-app process** (`qafresh.sh`): a second preview in one process used to fall back to Classic (D424). runcheck now FAILs any still whose dump shows another layout.
+- **"Who's playing?"** after a restart is passed with one guarded B (D425).
+- The **popup gate** runs in batches of 10 layouts (D427). On the RP Classic a full x1.3 gate is ~60-70 min of device time.
+- **Python on the PC:** sb2run finds `py -3` / `C:/Python 3/python.exe` itself. If it stops, set `PYTHON=` to a real python.exe (D429).
+- **Android's "Use USB for" dialog** (RP Classic, after the USB connection re-enumerates) takes the focus, and the guards stop with nothing pressed (D423). **Before a run, and if a suite reports INFRA "could not be started fresh":** tap **CANCEL** on that dialog on the handheld, then re-run the suite. Never change the USB setting itself.
+
 ## OWNER checks (only what needs eyes or a physical controller)
 | When | What | Time |
 |---|---|---|

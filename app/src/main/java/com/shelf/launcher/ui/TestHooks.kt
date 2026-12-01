@@ -221,6 +221,10 @@ internal object TestHooks {
     val perf = mutableStateOf<String?>(null)
     /** Pass 5: counts previews ended (`--ez voltcap_test_preview false`); the launcher screen reloads your appearance. */
     val previewEnded = androidx.compose.runtime.mutableIntStateOf(0)
+    /** 795 (D424): the last preview end the launcher screen acted on - a screen built again never acts on an old one. */
+    @Volatile var previewEndHandled = 0
+    /** 795 (D424): true once for each new preview end ([ended] = [previewEnded]'s value). Pure apart from the counter. */
+    fun takePreviewEnd(ended: Int): Boolean = if (ended > previewEndHandled) { previewEndHandled = ended; true } else false
     /**
      * Update 274: `--es voltcap_test_inspect "Game_name|shellId|yaw|pitch"` — that game's window with its piece out on that
      * library shell (this time only, nothing saved), held at that angle: for checking the cartridge bottoms.
@@ -1040,12 +1044,13 @@ internal fun cloudHold(context: android.content.Context, mode: String) {
 @androidx.compose.runtime.Composable
 internal fun WithTestScale(content: @androidx.compose.runtime.Composable () -> Unit) {
     val s = TestHooks.scale.value
-    if (s == null) content() else {
-        val base = androidx.compose.ui.platform.LocalDensity.current
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first)
-        ) { content() }
-    }
+    // (795, D424 - S1 / S2 1 Dec: `content()` alone without a scale and inside a provider with one were two different trees, so the
+    // first scale change threw the whole launcher screen away and built it again - its "preview ended" effect ran once more and
+    // put the SAVED layout back in the middle of a second preview (every 'extra' still showed Classic). One tree either way.)
+    val base = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first))
+    ) { content() }
 }
 
 /** 682s: the page named by `voltcap_test_winpage` (details / options / trophies, or main); anything else is no request. Pure. */

@@ -247,7 +247,9 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
                 // (770a: the key's plate centred in its 32 dp touch box - it sat at the box's top, above the count's line.)
                 Box(Modifier.heightIn(min = NATIVE_ROW_MIN.dp).wrapContentHeight()
                     .background(if (lit) k.c0 else k.c2).padding(horizontal = k.u * 3, vertical = k.u)) {
-                    WinFullText("ORDER " + cameraOrderWord(t.order), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1)
+                    // (795, D421 - RP Classic x1.3: even with the meter at its minimum the key slid ('ORDE' / 'RDER', never whole).
+                    // Its words wrap whole onto a second line where one line has no room - the key grows taller, never cut.)
+                    WholeWordsText("ORDER " + cameraOrderWord(t.order), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f))
                 }
             }
         }
