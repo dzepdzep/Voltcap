@@ -100,11 +100,7 @@ internal fun pocketPageName(face: PocketFace, p: WinPage): String = when (face) 
 
 /** The blocks of a ten-block bar that are filled: none when none is earned, all only when every one is; one earned always
  *  shows one block. Pure. */
-internal fun pocketBlocks(earned: Int, total: Int, n: Int = 10): Int {
-    if (total <= 0 || earned <= 0 || n <= 0) return 0
-    if (earned >= total) return n
-    return Math.round(earned.toFloat() * n / total).coerceIn(1, n - 1)
-}
+internal fun pocketBlocks(earned: Int, total: Int, n: Int = 10): Int = nativeMeterLit(earned, total, n, MeterRound.NEAREST) // (801, D441)
 
 /** "N/M" (Pocket classic) or "N / M" (Pocket Quest) - earned never above the total, nothing below 0. Pure. */
 internal fun pocketCount(earned: Int, total: Int, spaced: Boolean): String {

@@ -246,6 +246,11 @@ internal object QaClip {
                 sb.append("\"placed\":${placed(n)},")
                 if (under(n, Plate)) sb.append("\"plate\":true,")
                 if (under(n, Label)) sb.append("\"label\":true,")
+                // (801, D434 - RP Classic Consoles x1.0: badgecheck read the category picker's names, drawn OVER a dimmed game card, as
+                // covered by that card's badges. The badge tile a text belongs to - its nearest tagged ancestor - so a badge only
+                // covers its own tile's words; "" = in no tile.)
+                val inTile = runCatching { generateSequence(n.parent) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(BadgeTileTag) } }.getOrNull()
+                sb.append("\"tile\":\"${esc(inTile?.toString().orEmpty())}\",")
                 sb.append("\"scroll\":${scrolls(n)},\"giveway\":${givesWay(n)},\"id\":${n.id}}")
             }
             sb.append("],")

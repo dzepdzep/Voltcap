@@ -1,0 +1,93 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/**
+ * 801 (D418 - S1 / S2 re-run 2, KONKR x1.3: Twin icons tiles without art read 'Mario K', 'Pokem', 'Shadow' - the console badge's
+ * band left the name one readable line in a ~44 dp tile). 800 gave small plates 3 dp padding and a 7.5 sp floor; the owner's choice
+ * "More room" (801) also drops the console badge and its band on a small square tile without art. Typical names (two or three
+ * words) are whole on such a tile at x1.3; a very long one may end in a soft fade (marked as sliding), never broken inside a word.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w640dp-h427dp-land-mdpi")
+internal class TwinTileNames418RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+
+    @Test fun theTileDropsTheBadgeAndBandWhenRoomy() {
+        // (the tile path: a roomy tile's plate gets no badge lane - no band - and its console badge stays out)
+        val src = java.io.File("src/main/java/com/shelf/launcher/ui/StyleHomes.kt").takeIf { it.exists() }
+            ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt")
+        val s = src.readText()
+        assertTrue(s.contains("else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane)"))
+        assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
+    }
+
+    @Test fun onlySmallTilesWithoutArtGetTheRoom() {
+        assertTrue(namePlateRoomy(true, 44.dp)); assertTrue(namePlateRoomy(true, 55.9.dp))
+        assertFalse(namePlateRoomy(true, 56.dp)); assertFalse(namePlateRoomy(true, 120.dp)) // bigger tiles keep their badge and band
+        assertFalse(namePlateRoomy(false, 44.dp)) // a tile with art keeps its badge
+        assertFalse(namePlateRoomy(true, 0.dp)) // not measured yet
+    }
+
+    private val typical = listOf("Mario Kart 64", "Mario Kart DS", "Pokemon Silver", "Pokemon Emerald", "Super Metroid", "Tetris", "Golden Sun")
+    private val long = listOf("Shadow Of The Colossus", "Super Mario 3D Land", "Sonic The Hedgehog")
+
+    @Test fun smallTwinTilesShowTypicalNamesWhole() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides Density(d.density * 1.15f, d.fontScale * 1.3f)) {
+                Row { for (n in typical + long) Box(Modifier.size(44.dp)) { StyleNamePlate(n, lane = null) } } // (10 x 44 dp fit the 640 dp test screen)
+            }
+        }
+        repeat(8) {
+            androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+        }
+        val nodes = compose.onAllNodes(SemanticsMatcher("text") { it.config.getOrNull(SemanticsProperties.Text) != null }, useUnmergedTree = true)
+            .fetchSemanticsNodes()
+        val found = mutableListOf<String>()
+        val shownWhole = mutableSetOf<String>()
+        for (n in nodes) {
+            val rs = mutableListOf<TextLayoutResult>()
+            n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(rs)
+            val r = rs.firstOrNull() ?: continue
+            val t = r.layoutInput.text.text
+            if (brokenWord(r)) found += "'$t' broken inside a word"
+            val slides = n.config.getOrNull(QaClip.Slides) == true
+            if (!slides && !r.hasVisualOverflow) shownWhole += t
+            if (!slides && r.hasVisualOverflow) found += "'$t' cut without being marked (lines ${r.lineCount}, size ${r.size}, " +
+                "ovW ${r.didOverflowWidth} ovH ${r.didOverflowHeight}, c ${r.layoutInput.constraints}, max ${r.layoutInput.maxLines}, font ${r.layoutInput.style.fontSize})"
+        }
+        for (t in typical) if (t !in shownWhole) found += "'$t' not whole on a small Twin tile"
+        found.forEach { println("TWIN418 $it") }
+        assertEquals("Twin tile names:\n" + found.joinToString("\n"), emptyList<String>(), found)
+    }
+}

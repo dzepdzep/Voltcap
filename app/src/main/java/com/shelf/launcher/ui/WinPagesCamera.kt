@@ -111,16 +111,9 @@ internal const val CAM_LH_SMALL = 5.5f
 internal const val CAM_LH_BODY = 6f
 
 /** How many of the meter's [cells] are filled: none at 0, all only when everything is earned, at least one once one is. Pure. */
-internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int {
-    if (total <= 0 || cells <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return cells
-    // (800, D441 - RP Classic: the 797 ORDER-key fix left the meter one cell; coerceIn(1, 0) threw and the QA app crashed on the
-    // Pocket camera pages. A single cell lights only when everything is earned - lit for 4 / 10 it would read as complete.)
-    if (cells < 2) return 0
-    return (e * cells / total).coerceIn(1, cells - 1)
-}
+// (800, D441 - RP Classic: the 797 ORDER-key fix left the meter one cell; coerceIn(1, 0) threw and the QA app crashed on the Pocket
+// camera pages. A single cell lights only when everything is earned. 801: the shared rule, nativeMeterLit.)
+internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells)
 
 /** 800 (D441): how many 2-unit cells (1 unit apart) fit [widthPx] at [unitPx] - none when not even one fits (it was forced to 1
  *  and drawn past its box). Pure. */

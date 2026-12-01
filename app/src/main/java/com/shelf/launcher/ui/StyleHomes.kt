@@ -1057,16 +1057,21 @@ internal fun StyleArt(
         val url = if (wide) c.wide(g) else cover ?: c.wide(g)
         // (Update 113: the game you're on reports where it is, so the game window grows out of it.)
         val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
-        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+            // (801, D418 - the owner's choice 1 Dec, "More room": the 800 small plate (3 dp, 7.5 sp) still left the name only the room
+            // under the console badge's band - two lines at x1.3 on the KONKR's ~48 dp Twin tile. A small square tile WITHOUT art
+            // drops the console badge, so its name has the whole tile (no band); the Open bar and the game window name the game and
+            // its console. Tiles with art, apps and bigger tiles exactly as before.)
+            val roomy = namePlateRoomy(url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP, minOf(maxWidth, maxHeight))
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
-                else -> StyleNamePlate(titles.display(g.name), lane = lane)
+                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
-                ConsoleBadge(g.platform, packageName = g.packageName)
+                if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)
                 StyleProgressChip(c, g)
                 StyleMetacriticChip(c, g)
             }
@@ -1291,6 +1296,10 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
 
 /** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */
 internal fun namePlateTiny(tileW: androidx.compose.ui.unit.Dp): Boolean = tileW < 56.dp
+
+/** 801 (D418, owner "More room", pure): a square tile without art under 56 dp - its console badge stays out and its name plate
+ *  takes the whole tile (no band); 0 = not measured yet. */
+internal fun namePlateRoomy(noArt: Boolean, tile: androidx.compose.ui.unit.Dp): Boolean = noArt && tile.value > 0f && namePlateTiny(tile)
 
 /** 800 (D418): the tiny plate's smallest size (sp) - 9.75 sp at x1.3, where these tiles get this small. */
 internal const val NAME_PLATE_TINY_MIN = 7.5f

@@ -57,6 +57,16 @@
   - coldsample's `art:` reads `status=error` from dumpsys's "[location is error]" line after the first sample.
   - The KONKR x1.3 pages walk lost its POCKET_CLASSIC_trophies dump once; the re-run passed.
 
+## Owner review, 1 Dec (the files Claude sent; reviewed independently)
+| Check | Owner's result | Limits / follow-up |
+|---|---|---|
+| 6 - today's status bar (2.0 OFF, x1.0) looks as before | **visual PASS on both devices**, subject to baseline equivalence | **Baseline equivalence (Claude, 799):** 50 / 52 layouts' x1.0 stills match fdc18e5 pixel for pixel below the status strip (`check6_baseline_equivalence.md`). The two that differ are Green core on both devices, because 798 moved its stills from the MENU to the GAMES page (D408), not a look change |
+| 7 - Rental shop, Cardboard box, Game shelf (G1 / G2) | **PASS** - populated correctly | KONKR `s1konkr3_core_G_*.png` |
+| 8 - Disc station chips (G4) | **PS2 → DVD-ROM and Android app → Disc View confirmed**; cartridge and PS1 to verify separately | **Done (Claude, 799, LEVEL 1, KONKR, QA hooks only):** Game Boy cartridge (Tetris) → "Game Boy · Disc View", PS1 (Final Fantasy VII) → "PlayStation · CD-ROM", PS2 → "PlayStation 2 · DVD-ROM", read from the app's own layout dump (`g4disc/`). Production unchanged; QA settings restored |
+| 9 - Fill videos | **PASS by eye**: KONKR Classic, Dashboard, Side menu; RP Classic Classic, Side menu - the selection stays anchored, the games scroll | **RP Classic Dashboard was not in the set sent** - not reviewed by eye; its automated focuscheck PASS stands on its own (`s2rpc3_fill_DASH_fillon`). Sent with the owner checklist |
+
+Still owner-only: D252, HW-41 controller parts, HW-32, D67 - prepared in `OWNER_CHECKS.md` (one prep command each, `tools/qa/tools/ownerprep.sh`). Not marked passed.
+
 ## Not tested (owner-only or not in the packet)
 - D252 physical controller; HW-41 controller reveal, hotkey and Settings card; HW-32 alignment walk; D67 big logo.
 - The off_x10 'looks as today' glance; watching the Fill videos; G4 Disc station chip; D422 owner glance (and its menu page, above).

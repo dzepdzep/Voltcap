@@ -178,6 +178,11 @@ def check_dump(path, gap_dp=6.0):
                     ts = tt.get("shown") or tt.get("full")
                     if tt.get("placed", True) is False or not ts or ts[2] <= 0 or ts[3] <= 0:
                         continue
+                    # (801, D434 - RP Classic Consoles x1.0: the category picker's names, drawn over a dimmed game card, read as covered
+                    # by that card's badges. Dumps from 801 on say which badge tile a text belongs to ("tile"); a text of another tile,
+                    # or of none, is in another layer - a badge can't cover it. Older dumps: as before.)
+                    if "tile" in tt and tt["tile"] != lane:
+                        continue
                     sx, sy, sw_, sh_ = ts
                     cx, cy = sx + sw_ / 2, sy + sh_ / 2
                     if not (tx0 <= cx <= tx1 and ty0 <= cy <= ty1):

@@ -3763,5 +3763,40 @@ class TestSb2Run797(unittest.TestCase):
         self.assertNotIn("com.shelf.launcher/", q.replace("com.shelf.launcher/com.shelf", ""))
 
 
+class TestTools801(unittest.TestCase):
+    """801: D434 - a badge covers only its own tile's words (the RP Classic Consoles picker over a dimmed card was read as covered);
+    ownerprep.sh - the owner's hands-on checks prepared by intents to the QA app only."""
+    def _badge_run(self, texts):
+        import subprocess, tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [1240, 1080], "density": 2.0, "windows": [{"nodes": [], "texts": texts,
+                     "badgeTiles": [{"lane": "a", "full": [632, 354, 242, 336], "shown": [632, 354, 242, 336]}],
+                     "badges": [{"kind": "CONSOLE", "lane": "a", "full": [641, 363, 182, 36], "shown": [641, 363, 182, 36], "placed": True},
+                                {"kind": "PROGRESS", "lane": "a", "full": [766, 411, 98, 36], "shown": [766, 411, 98, 36], "placed": True}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "badgecheck.py"), f], capture_output=True, text=True)
+
+    def test_a_badge_covers_only_its_own_tiles_words_d434(self):
+        # the device's numbers (pop10 batch 3 CONSOLES_OWN_after): the picker's 'Android games' over a dimmed card's PROGRESS badge
+        over = {"text": "Android games", "full": [633, 410, 165, 76], "shown": [633, 410, 165, 76], "placed": True}
+        self.assertEqual(self._badge_run([dict(over, tile="")]).returncode, 0)   # in no tile: another layer
+        self.assertEqual(self._badge_run([dict(over, tile="b")]).returncode, 0)  # another tile's words
+        mine = self._badge_run([dict(over, tile="a")])                            # the tile's own words: still FAIL
+        self.assertEqual(mine.returncode, 1, mine.stdout); self.assertIn("covers text", mine.stdout)
+        self.assertEqual(self._badge_run([over]).returncode, 1)                   # a dump from before 801: as before
+
+    def test_ownerprep_is_level1_only(self):
+        s = open(os.path.join(TOOLS, "ownerprep.sh"), encoding="utf-8").read()
+        body = s[s.index("export MSYS_NO_PATHCONV"):]
+        self.assertLess(body.index("guard.js check-target"), body.index("adb -s"))
+        self.assertIn("P=com.shelf.launcher.qa", body)
+        self.assertNotIn("com.shelf.launcher/", body.replace("$P/com.shelf.launcher.MainActivity", ""))
+        keys = [l for l in body.splitlines() if "input keyevent" in l or "input tap" in l or "input swipe" in l]
+        self.assertEqual(len(keys), 1); self.assertIn("mWakefulness=Awake || input keyevent KEYCODE_WAKEUP", keys[0])
+        self.assertIn("[ -f $F/ownerprep_snapshot ] || { $A --es voltcap_test_snapshot save", body)
+        self.assertIn("voltcap_test_snapshot restore", body[body.index('if [ "$C" = restore ]'):])
+        self.assertIn('*[!A-Z_]*) echo "STOP', body)  # a layout name only - nothing else reaches the shell
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

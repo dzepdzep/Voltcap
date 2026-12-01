@@ -10,7 +10,12 @@ check it before relying on it.
 
 ---
 
-## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800)
+## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800; local 801)
+- **[V] 1 Dec 2026 - 801 (local PC session, on the cloud's 800 - the owner chose to build on it):** D418 as the owner chose ("More room" - a
+  small square tile without art drops the console badge and its band), D436's last step (no word broken past the 78 % condense
+  limit), D441 hardening (one never-throwing rule for all eight meters), D434 (badgecheck own-tile rule); the owner's review of the
+  re-run 2 files recorded (docs/qa-evidence/hw-20261201-ca32d9a/README.md) and the owner's hands-on checks prepared (docs/qa-evidence/hw-20261201-ca32d9a/OWNER_CHECKS.md,
+  `tools/qa/tools/ownerprep.sh`). One consolidated QA build (section 3) replaces 800's for the short re-run.
 - **[V] 1 Dec 2026 - 800 (cloud):** D441 crash fixed first (unit test fails on ca32d9a's code), then D436 (Hero), D418 (Twin icons tile names),
   D408 x1.3 (Green core labels: new shared TrackedFitText), D422 MENU stills back, QA tooling D442 / D443, new `recheck` suite; D444 (other layouts'
   sliding labels) recorded for the owner's triage. One new QA build for a SHORT re-run (section 3 and the newest packet).
@@ -337,7 +342,8 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    consolidated QA build - see section 3 and the newest packet. **DONE 1 Dec (local): the S1 / S2 re-run 2 on it - docs/qa-evidence/hw-20261201-ca32d9a/README.md.**
    **DONE 1 Dec (cloud) - 800:** D441 (crash, with a unit test that fails on ca32d9a), D436, D418 names, D408 x1.3 panel, a MENU-page Green core still
    for D422, D442 / D443 (homecut plate / label rules, `hw_handoff.py --build`, art reader, dump retry), `recheck` suite; D444 recorded for triage;
-   one new QA build. **Next (local): the short re-run in the newest packet (`recheck pages cold` on both devices).**
+   one new QA build. **DONE 1 Dec (local) - 801 on 800:** D418 'More room', D436 last step, D441 all meters, D434; owner review recorded.
+   **Next (local): the short re-run in the newest packet (the 801 build; `recheck pages cold` on both devices) and the owner's OWNER_CHECKS.md.**
    (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.

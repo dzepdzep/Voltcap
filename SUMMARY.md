@@ -1,3 +1,27 @@
+# Update 801 (1 Dec 2026, local PC session, `claude/statusbar-2`) - on the cloud's 800: owner review recorded, D418 "More room", D436 / D441 / D434, one QA build
+- **Why on 800:** this session and the cloud fixed the same findings in parallel. The owner chose to build on the cloud's 800 (its full suite was green).
+  This entry adds only what 800 lacked; the cloud session was asked not to pin 800.
+- **Owner review of the re-run 2 files** (`docs/qa-evidence/hw-20261201-ca32d9a/README.md`, "Owner review"):
+  - today's bar x1.0 visual PASS on both, with baseline equivalence 50 / 52 stills identical to fdc18e5 (Green core differs only by its page);
+  - G1 / G2 PASS;
+  - G4: PS2 / Android confirmed by the owner, Game Boy cartridge "Disc View" and PS1 "CD-ROM" read from the QA app's dump (KONKR, LEVEL 1);
+  - Fill: 5 / 6 videos PASS by eye; RP Classic Dashboard keeps its automated PASS.
+  - Not marked passed: D252, the HW-41 controller parts, HW-32, D67 - prepared in `OWNER_CHECKS.md` + `tools/qa/tools/ownerprep.sh`.
+- **App (all awaiting hardware):**
+  - **D418** (owner: "More room"): a small square tile without art drops the console badge and its band (`namePlateRoomy`), on top of 800's 3 dp / 7.5 sp plate.
+  - **D436:** a word too wide even at 800's 78 % condense limit is the still faded line (unfocused) or a slide (focused) - never 'Earth / Bound'.
+  - **D441:** `nativeMeterLit` is one never-throwing rule for all eight achievement meters (800 fixed Camera only).
+  - **D408:** no change. GreenCoreGames408RoboTest passes on 800's TrackedFitText and fails on ca32d9a.
+- **QA tooling:** D434 - QaClip records `tile`, and badgecheck's own-tile rule uses it; new `ownerprep.sh`.
+- **Tests:** MeterNeverThrows441Test, HeroNameWholeWords436RoboTest, TwinTileNames418RoboTest, GreenCoreGames408RoboTest, TestTools801.
+- **Run locally:**
+  - 1 395 unit tests: 9 failures, all the known Windows-only CRLF source-slicing failures (NativePages*, files untouched). CI on Linux is the authority.
+  - static strict PASS; QA self-tests (affected classes) OK; hw_handoff tests OK.
+- **Files:**
+  - App: NativePageKit.kt, WinPagesCamera / Core / Disc / Gallery / Panels / Shop / Pocket / MemCard.kt, ScrollingName.kt, StyleHomes.kt, QaClip.kt + the 4 tests.
+  - Tools: badgecheck.py, ownerprep.sh, test_qa.py.
+  - Records: defects.json (`audit_801`), the queue, the checklist, the handover, the evidence folder (README owner review, OWNER_CHECKS.md, check6_baseline_equivalence.md, g4disc/).
+
 # Update 800 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 re-run 2 findings (799), one new QA build
 Input: the owner's local session 799 (re-run 2 on ca32d9a; `docs/qa-evidence/hw-20261201-ca32d9a/`). Its dumps and frames were the reference.
 - **D441 first (high, QA app crash on the Pocket camera pages, RP Classic):** `cameraMeterCells` threw on a one-cell meter (`coerceIn(1, 0)`) - the 797 ORDER-key fix had left the meter one cell wide. A single cell now lights only when everything is earned; the cell count is a pure helper that gives 0 cells when not even one fits (it was forced to 1 and drawn past its box). `CameraMeterD441Test` throws on ca32d9a's code.
