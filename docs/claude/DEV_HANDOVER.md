@@ -19,7 +19,7 @@ check it before relying on it.
   - **FAIL -> fixes needed before a new frozen build:** D408 (2.0 cluster over Green core's GAMES header, RP Classic), D409 (Bubbles
     crowded x1.3 cluster off the screen edge), **D342 reopened** = D412-D417 (x1.3 home texts: Arcade, Cardboard box, Bar, Resume,
     Bubbles, Art library, Card binder), D418 (Twin icons badge / name clip), D419 (Grid badge over title), D420 (Side menu window 'PS2'),
-    D421 (HW-30 Pocket camera ORDER key slides on the RP Classic x1.3), D430 (Box / Panels window 'Save sync is not set up' cut), D431 (Cinema window fact not shown, low contrast). RP Classic popup gate x1.3: 48 / 53 PASS. Suspect: D410, D411, D422.
+    D421 (HW-30 Pocket camera ORDER key slides on the RP Classic x1.3), D430 (Box / Panels window 'Save sync is not set up' cut), D431 (Cinema window fact not shown, low contrast). RP Classic popup gate x1.3: 48 / 53 PASS; x1.0: 51 / 53 (D433 Hub name over the progress pill, D434 Consoles badges). D432 Pocket classic Start key size differs from Info. HW-41 touch check PASS (KONKR). Suspect: D410, D411, D422.
   - Still open: D24 on the RP Classic (~1.27 s cold start), D64 not measurable with the fixture (no clip).
   - **QA tooling fixes first (D424 is a false-PASS risk):** D424 second preview session falls back to Classic (sb2run extra / d64
     after core captured Classic and still said PASS; runcheck must check homeLayout; restart the QA process between suites), D425 fill
@@ -27,7 +27,7 @@ check it before relying on it.
     10), D428 Terminal frame UNKNOWN, D429 owner PC `python3` = Store stub. D423 safety event: Android's "Use USB for" dialog took the
     focus on the RP Classic (guards aborted, nothing pressed; production then in front, untouched).
   - NOT TESTED (owner away): A5 / D252 physical controller, HW-41 controller reveal / hotkey / settings card, HW-32 alignment, D67,
-    Fill video watch, off_x10 "looks as today" glance; RP Classic x1.0 popup gate (the x1.3 gate finished 48 / 53 after Claude tapped CANCEL on the USB dialog at the owner's request). Flip 2 / Odin / Thor / Nova not in this session.
+    Fill video watch, off_x10 "looks as today" glance; (The RP Classic popup gate finished after Claude tapped CANCEL on the USB dialog at the owner's request.) Flip 2 / Odin / Thor / Nova not in this session.
 - **[V] PHASE: final hardware validation and release preparation (owner, 30 Nov).** QA build FROZEN at 93473b9 (section 3);
   no unrelated changes; nothing merged / released / installed on production without the owner's explicit approval; AutoTDP
   (PR #25) separate, HW-40 not approved.

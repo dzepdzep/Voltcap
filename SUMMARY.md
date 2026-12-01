@@ -55,7 +55,7 @@ The device dumps committed there were the reference for every fix below (exact t
   QA-app settings restored on both (snapshot verify OK, owner snapshot diff=0).
 - **Results:** `docs/qa-evidence/hw-20261201-93473b9/README.md` (graded RESULT files, QaClip dumps, contact sheets of every layout,
   full-size frames behind each finding, re-encoded videos; original PNG / MP4 hashes in ORIGINALS.sha256, originals on the owner's PC).
-  - PASS: HW-31 Fill 6/6 on both devices; RP Classic popup gate x1.3 **48 / 53** (FAIL Side, Cube D420, Box, Panels D430, Cinema D431); G1 / G2 cases drawn on
+  - PASS: HW-31 Fill 6/6 on both devices; RP Classic popup gate x1.3 **48 / 53** (FAIL Side, Cube D420, Box, Panels D430, Cinema D431) and x1.0 **51 / 53** (FAIL Hub D433, Cinema; Consoles badges D434); HW-41 touch PASS on the KONKR; D432 Pocket classic Start key size; G1 / G2 cases drawn on
     hardware; G3 console names whole; G4 real formats kept + 'Disc View' for an app; D399 header (KONKR); KONKR cold start ~0.4 s.
   - FAIL: D408 (2.0 over Green core's GAMES header), D409 (Bubbles crowded x1.3 off the edge), D342 reopened as D412-D417 (x1.3 home
     texts), D418 (Twin icons badge / name), D419 (Grid badge over title), D420 (Side menu window 'PS2'), D421 (HW-30 RP Classic x1.3).
@@ -64,7 +64,7 @@ The device dumps committed there were the reference for every fix below (exact t
     stills after core were Classic and still graded PASS; re-run in fresh processes for valid results).
   - NOT TESTED (owner away): D252 physical controller, HW-41 controller / hotkey / settings card, HW-32, D67, the off_x10 glance; RP
     Classic x1.0 popup gate. Android's 'Use USB for' dialog (D423) was CANCELled by Claude at the owner's request, then the x1.3 gate finished.
-- **Files:** `tools/qa/defects.json` (D408-D431 added; D24, D64, D67, D252, D342, D352, D399 updated), `docs/claude/HARDWARE_QA_QUEUE.md`
+- **Files:** `tools/qa/defects.json` (D408-D434 added; D24, D64, D67, D252, D342, D352, D399 updated), `docs/claude/HARDWARE_QA_QUEUE.md`
   (HW-41, 35, 33, 32, 31, 30, 18 results), `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A2-A5, progress), `docs/claude/DEV_HANDOVER.md`,
   `docs/qa-evidence/hw-20261201-93473b9/`. Nothing to copy into `app/`. Nothing merged or released.
 

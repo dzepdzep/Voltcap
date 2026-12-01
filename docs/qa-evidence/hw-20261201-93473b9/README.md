@@ -23,6 +23,8 @@ owner snapshot files diff=0, 0 crashes).
 - `findings/` - full-size frames behind each finding. Other stills are kept on the owner's PC (`qa-out/`); every original PNG / MP4
   is listed with its SHA-256 in `ORIGINALS.sha256`.
 - `*_console.txt` - the PC-side console of each run.
+- `scripts/` - this session's helper scripts (not repo tools): `popbatch.sh` (popup gate in batches of <= 10, D427), `fresh.sh`
+  (each suite in a fresh QA process, D424 work-around), `touch41.sh` (HW-41 touch check). Paths inside point at the session's scratchpad.
 
 ## Runs
 | Run | Device | Suites | Valid? |
@@ -53,7 +55,9 @@ owner snapshot files diff=0, 0 crashes).
 | **D67** | - | NOT TESTED (owner away) |
 | **D24 cold start** | 397 / 408 / 416 ms, 2-3 main-thread stalls | **1271 / 1273 / 1291 ms, 6-9 stalls** - still open on the RP Classic |
 | **D64 idle clip** | - | **INCONCLUSIVE**: the QA fixture has no gameplay clip; pause ON 419 frames / -269 mA vs OFF 2 frames / -207 mA (inverted = nothing playing) |
-| **HW-18 popup gate x1.3** | - | **48 / 53 PASS** (FAIL Side, Cube, Cardboard box, Panels, Cinema; Grid badge) |
+| **HW-18 popup gate** | - | **x1.3 48 / 53 PASS** (FAIL Side, Cube, Cardboard box, Panels, Cinema; Grid badge); **x1.0 51 / 53** (FAIL Hub, Cinema; Hub + Consoles badges) |
+| **HW-41 touch** | **PASS** - Classic + Bar, today's bar vs 2.0: the bell opens the notification panel and the picture opens Profile in both (run s1konkr_touch41, findings/classic_taps_grid.png, bar_taps_grid.png); sync chip NOT TESTED (save sync not set up in the QA app) | - |
+| **HW-30 773a / 773b** | 'Full details' / 'Full list' whole inside the key; **Start differs in size / place from Info (D432)**; Pocket ribbon NOT TESTED | same (D432) |
 
 ## Popup gate (RP Classic x1.3, HW-18)
 Run `s2rpc_pop13` (popbatch: pop529.sh in batches of 10, popclip.py + badgecheck.py re-graded on the PC with real Python - T6):
@@ -78,7 +82,9 @@ focus after the USB connection re-enumerated (D423). At the owner's explicit req
 | s2rpc_pop13t | POCKET (alone) | **1 / 1 PASS** | PASS |
 
 **RP Classic popup gate x1.3 total: 48 / 53 layouts PASS; FAIL: SIDE, CUBE (D420), BOX, PANELS (D430), CINEMA (D431); badges FAIL on
-GRID (D419).** Production unchanged; QA app restored after every batch (owner snapshot diff=0, 0 crashes). x1.0 gate NOT TESTED.
+GRID (D419).** Production unchanged; QA app restored after every batch (owner snapshot diff=0, 0 crashes).
+
+**x1.0 (run s2rpc_pop10, 6 batches): 51 / 53 PASS** - FAIL **HUB** (name and progress pill drawn over each other, D433) and **CINEMA** (D431); badges FAIL on HUB (D433) and CONSOLES (labels under badges, D434); batch 6 badges NOT TESTED (no tile with two badges).
 The first-pass halves `s2rpc_popx13h1/h2` (in `s2rpc/`) are INFRA (T4) - superseded by the batches; their dumps are kept.
 
 ## Test-infrastructure findings (T1-T6) - why some first-pass lines are INFRA / invalid

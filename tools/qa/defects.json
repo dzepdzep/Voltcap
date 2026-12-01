@@ -4804,7 +4804,35 @@
    "status": "open (hardware)",
    "found": "2026-12-01 (S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop13s_b3__CINEMA_OWN_main.jpg, _page",
-   "audit_795": "FIXED in code (796) - awaiting hardware: Cinema's no-art band - the initials are sized to leave the console's name its line (the name had 0 px) and the name is no longer faint (0.85 + a soft shadow). The 'PS2' initials stay a faint decorative watermark (2.1:1 by design); the clock's 2.3:1 over a light band is re-checked in the re-run."
+   "audit_795": "FIXED in code (796) - awaiting hardware: Cinema's no-art band - the initials are sized to leave the console's name its line (the name had 0 px) and the name is no longer faint (0.85 + a soft shadow). The 'PS2' initials stay a faint decorative watermark (2.1:1 by design); the clock's 2.3:1 over a light band is re-checked in the re-run.",
+   "hw_x10_20261201": "RP Classic x1.0 popup gate (s2rpc_pop10): readability FAIL too - 'PS2' 1.7:1, the 'PLAYSTATION 2' fact laid out 224 x 0 px (not shown); evidence docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop10_b5__CINEMA_OWN_main.jpg"
+  },
+  {
+   "id": "D432",
+   "title": "Pocket classic window (773a/b): the Start (Play) key on the Details and Achievements pages is not the same size / place as on Info - KONKR x1.3 Info 381x48 at (94,494) vs Details / Achievements 409x76 at (66,466); RP Classic x1.3 502x64 vs 539x102; KONKR x1.0 331x42 vs 355x42 ('Full details' / 'Full list' themselves sit whole inside their keys)",
+   "rule": "R26",
+   "severity": "low",
+   "status": "open (hardware)",
+   "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S1 KONKR + S2 RP Classic",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_pagesx13__POCKET_CLASSIC_info.jpg, _details; s2rpc__s2rpc_pagesx13__POCKET_CLASSIC_info.jpg, _details"
+  },
+  {
+   "id": "D433",
+   "title": "Console hub x1.0: the focused tile's name and its progress pill are drawn over each other ('Colossus48/120 - 40%'; popup gate readability FAIL 'home overlap', badgecheck PROGRESS covers text 237x33 px) - RP Classic (same pattern as D350 on Channel)",
+   "rule": "R27",
+   "severity": "medium",
+   "status": "open (hardware)",
+   "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop10_b2__HUB_OWN_home.jpg; s2rpc_pop10/s2rpc_pop10_popx10b2_popclip.md, _badgecheck.txt"
+  },
+  {
+   "id": "D434",
+   "title": "Consoles home x1.0: tile badges cover the tile labels - CONSOLE badge over 'Other apps' / '0 games', PROGRESS badge over 'Android games' (badgecheck) - RP Classic",
+   "rule": "R27",
+   "severity": "low",
+   "status": "open (hardware) - check the frame (badgecheck only)",
+   "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop10/s2rpc_pop10_popx10b3_badgecheck.txt; findings/s2rpc_pop10_b3__CONSOLES_OWN_home.jpg"
   }
  ]
 }

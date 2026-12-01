@@ -1,0 +1,3 @@
+Badge collision gate: FAIL  (INFRA=0, FAIL=2, NOT TESTED=0, SKIP=0, PASS=31, total=33)
+  [FAIL] s2rpc_pop10_popx10b3_CONSOLES_OWN_after.json tile 5664989: CONSOLE covers text 'Other apps' (62x23 px); CONSOLE covers text '0 games' (39x5 px) (CONSOLE@[908, 415, 182, 36])
+  [FAIL] s2rpc_pop10_popx10b3_CONSOLES_OWN_after.json tile b16f42: PROGRESS covers text 'Android games' (32x36 px) (CONSOLE@[641, 363, 182, 36], PROGRESS@[766, 411, 98, 36])
