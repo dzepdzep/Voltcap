@@ -12,7 +12,7 @@ check it before relying on it.
 
 ## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800; local 801)
 - **[V] 1 Dec 2026 - 806 (cloud): Status Bar 2.0 REPLACES the original status bar (owner correction)** - switch + old band removed, settings migrated,
-  parity / rollback in `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`; needs its QA build + the R0 hardware re-run before the release.
+  parity / rollback in `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`. **806 QA build (release-candidate code):** `voltcap-qa-8e8b677.apk`, SHA-256 `dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee`, 0.7.1-qa (82), commit 8e8b677 (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8e8b677/`, ledger `qa-806-8e8b677`; packet **`docs/claude/hw_handoffs/20261201-8e8b677.md`** (R0 re-run + owner checks). Rollback: 804 / `release-qa-5b5f4e2/`. Next: the R0 re-run (local session) + owner checks.
 - **[V] 1 Dec 2026 - 805 (cloud): v0.7.1 release prepared, NOT merged or published.** Candidate = QA build 806 (804 + 806) + version 0.7.1 / 82.
   Plan + open checks R1-R6: **`docs/claude/RELEASE_0.7.1_PLAN.md`**; notes `docs/claude/RELEASE_0.7.1_NOTES.md`; checklist reconciled. Open: owner checks (R1),
   A6 / D271 long-name run on the KONKR (R2, `long271`), Thor (R3), PC release build (R4), install over 0.7.0 (R5, owner-approved), owner's merge / release GO.

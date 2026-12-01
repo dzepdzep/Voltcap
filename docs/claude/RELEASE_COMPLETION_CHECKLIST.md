@@ -95,7 +95,9 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**FINAL VERIFIED QA BUILD (804):** `voltcap-qa-5b5f4e2.apk`, SHA-256 `aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea`, commit 5b5f4e2c
+**806 QA build (release-candidate code):** `voltcap-qa-8e8b677.apk`, SHA-256 `dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee`, 0.7.1-qa (82), commit 8e8b677 (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8e8b677/`, ledger `qa-806-8e8b677`; packet **`docs/claude/hw_handoffs/20261201-8e8b677.md`** (R0 re-run + owner checks). Rollback: 804 / `release-qa-5b5f4e2/`.
+
+(Previous, the rollback build) **FINAL VERIFIED QA BUILD (804):** `voltcap-qa-5b5f4e2.apk`, SHA-256 `aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea`, commit 5b5f4e2c
 (all CI green), pinned on `claude/qa-apk-pins` / `release-qa-5b5f4e2/`, ledger `qa-804-5b5f4e2`; packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`.
 Verified: docs/qa-evidence/hw-20261201-5b5f4e2/README.md (+ 803's `recheck` and pop10, 801's `pages`). Left: the owner's checks (OWNER_CHECKS.md).
 

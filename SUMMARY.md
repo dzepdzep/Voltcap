@@ -19,8 +19,9 @@ maintain two competing status bar systems permanently. Keep Git history and prev
   bar on (`CHAN_bar_on_*`); no preview pref anywhere (`ownerprep.sh` too); runcheck knows the `_bar_on_` names; self-tests.
 - **Docs:** release notes (the new status bar is the headline), plan (candidate = 806; R0 = its re-run), checklist (scope, A3, C),
   handover, runbook, `STATUS_BAR_2_790.md` note.
+- **Build:** **806 QA build (release-candidate code):** `voltcap-qa-8e8b677.apk`, SHA-256 `dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee`, 0.7.1-qa (82), commit 8e8b677 (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8e8b677/`, ledger `qa-806-8e8b677`; packet **`docs/claude/hw_handoffs/20261201-8e8b677.md`** (R0 re-run + owner checks). Rollback: 804 / `release-qa-5b5f4e2/`. CI: ubuntu-24.04 source check re-run once (attempt 1 lost its NDK download before any code ran).
 - **Checked (cloud):** full unit suite 5 316 tests, 0 failures, 0 errors (186 skipped - StatusAudit790RoboTest now runs on every build); static strict PASS;
-  QA self-tests 304 OK; guard 101 OK; hw_handoff tests OK; StatusBar2Replace806Test, StatusAudit790RoboTest x1.0 / x1.3 PASS. **Not done:** the 806 QA build, its pin and the R0 hardware re-run; owner checks; nothing merged or released.
+  QA self-tests 304 OK; guard 101 OK; hw_handoff tests OK; StatusBar2Replace806Test, StatusAudit790RoboTest x1.0 / x1.3 PASS. **Not done:** the R0 hardware re-run (packet above); owner checks; nothing merged or released.
 
 # Update 805 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - v0.7.1 release preparation (nothing merged or published)
 Owner: "Build 804 is accepted as the final QA candidate, subject to the remaining owner checks. Prepare the final v0.7.1 release."
