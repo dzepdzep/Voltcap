@@ -1,7 +1,7 @@
 # Voltcap 0.7.1 - release notes DRAFT (not published; for the owner's approval)
 
-Status: **draft** - updated after the 803 verification (QA build b586656: CI green, full suite 0 failures, `recheck` PASS on the
-KONKR and RP Classic). Written in the cloud on 1 Dec 2026 from `SUMMARY.md` 762a-801 and the proposed scope in
+Status: **draft** - updated after the 804 verification (QA build 5b5f4e2: CI green, full suite 0 failures, `recheck` PASS on the
+KONKR, popup gate + badges PASS on the RP Classic). Written in the cloud on 1 Dec 2026 from `SUMMARY.md` 762a-801 and the proposed scope in
 `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`. Nothing is tagged, bumped, merged or released. The final text depends on the
 short hardware re-run of QA build 5dd805b (801) and the owner's checks. Edit freely.
 
@@ -28,7 +28,9 @@ short hardware re-run of QA build 5dd805b (801) and the owner's checks. Edit fre
 - **Fill the row.** On Dashboard and Side menu with "Fill the row" on, the selection keeps going through every game instead of
   jumping back to the first card.
 - **Disc station.** A game that came on a cartridge is labelled "Disc View"; real CD and DVD games keep their CD-ROM / DVD-ROM labels.
-- **Small tiles without cover art** (Twin icons and similar) give the game's name more room, so short names fit on two lines.
+- **Small tiles without cover art** (Twin icons, Twin desk and similar) give the game's name the whole tile: the console badge and
+  the corner chips (achievement progress, Metacritic) step aside, so short names fit whole on two lines; the game window still
+  shows the progress.
 - **Night and Bar** handle very long and unusual game names, and Night shows each game's console.
 - **Pocket camera and Pocket classic** pages: the album, medals and order keys are tidier and always readable.
 - **Readability and accessibility:** stronger contrast for white text over cover art and on the status bar, larger touch areas
@@ -43,7 +45,7 @@ short hardware re-run of QA build 5dd805b (801) and the owner's checks. Edit fre
 and D409, the crowded Status Bar 2.0 preview - never reached a release.)*
 
 ## Before publishing (owner steps - not done)
-1. ~~Short hardware re-run~~ DONE on 803 / b586656 (packet `docs/claude/hw_handoffs/20261201-b586656.md`); left: the owner checks (`OWNER_CHECKS.md`), pop10 for D434 optional.
+1. ~~Short hardware re-run~~ DONE on 804 / 5b5f4e2 (packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`; D434 PASS); left: the owner checks (`OWNER_CHECKS.md`).
 2. Merge order PR #26 -> PR #24 -> main (owner approval).
 3. Version: `versionCode` 81 -> 82, `versionName` 0.7.0 -> 0.7.1 (`app/build.gradle.kts`) - a production-identity change, owner approval.
 4. Release build signed on the owner's PC (keys never in the cloud), `freeze_rc.py`, `apk_secret_scan.py` with the real props,
