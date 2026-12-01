@@ -48,7 +48,7 @@ The device dumps committed there were the reference for every fix below (exact t
   - defects.json `audit_795`.
 - **Source pins updated (same guarantees, plus the new ones):** CubeFacet676iTest (Arcade tube: still + whole words + roomLines),
   ConsoleHubFullText678kTest (Resume sub: + whole words), ChanPlateOneLine678rTest (FitText's remember keys: + roomLines).
-- **Checked:** full unit suite 5 288 tests, **0 failures** (188 skipped: on-request gallery / diagnostic tests); static strict PASS;
+- **Checked:** full unit suite 5 289 tests (with the 795c fix), **0 failures** (188 skipped: on-request gallery / diagnostic tests); static strict PASS;
   QA self-tests OK; guard tests OK.
 - **NOT TESTED:** hardware (the re-run of S1 / S2 on the new build).
 
