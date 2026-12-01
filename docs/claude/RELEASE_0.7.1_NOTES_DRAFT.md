@@ -1,6 +1,7 @@
 # Voltcap 0.7.1 - release notes DRAFT (not published; for the owner's approval)
 
-Status: **draft**. Written in the cloud on 1 Dec 2026 from `SUMMARY.md` 762a-801 and the proposed scope in
+Status: **draft** - updated after the 803 verification (QA build b586656: CI green, full suite 0 failures, `recheck` PASS on the
+KONKR and RP Classic). Written in the cloud on 1 Dec 2026 from `SUMMARY.md` 762a-801 and the proposed scope in
 `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`. Nothing is tagged, bumped, merged or released. The final text depends on the
 short hardware re-run of QA build 5dd805b (801) and the owner's checks. Edit freely.
 
@@ -35,15 +36,14 @@ short hardware re-run of QA build 5dd805b (801) and the owner's checks. Edit fre
 - **Popups and game windows** stay whole on small screens at large font sizes (every layout checked on a Retroid Pocket Classic).
 
 ### Fixed
-- With many status icons at large font sizes, the status bar no longer runs past the screen edge (it is drawn a little smaller
-  instead). *(Check before publishing: confirm this was already in 0.7.0 - D409.)*
-- Cube, Box, Panels and Cinema game windows fit small screens at large font sizes. *(Same check - D420 / D430 / D431.)*
+- Game windows on small screens at large font sizes (Side menu, Cube, Cardboard box, Panel dashboard, Cinema) show their page
+  text whole - checked on every layout on a Retroid Pocket Classic (popup gate 53 / 53 at x1.0 and x1.3).
 
-*(Not listed on purpose: problems introduced and fixed within this round's own QA builds - e.g. D441, the Pocket camera meter crash -
-never reached a release.)*
+*(Not listed on purpose: problems introduced and fixed within this round's own QA builds - e.g. D441, the Pocket camera meter crash,
+and D409, the crowded Status Bar 2.0 preview - never reached a release.)*
 
 ## Before publishing (owner steps - not done)
-1. Short hardware re-run of 5dd805b PASS (packet `docs/claude/hw_handoffs/20261201-5dd805b.md`) and the owner checks (`OWNER_CHECKS.md`).
+1. ~~Short hardware re-run~~ DONE on 803 / b586656 (packet `docs/claude/hw_handoffs/20261201-b586656.md`); left: the owner checks (`OWNER_CHECKS.md`), pop10 for D434 optional.
 2. Merge order PR #26 -> PR #24 -> main (owner approval).
 3. Version: `versionCode` 81 -> 82, `versionName` 0.7.0 -> 0.7.1 (`app/build.gradle.kts`) - a production-identity change, owner approval.
 4. Release build signed on the owner's PC (keys never in the cloud), `freeze_rc.py`, `apk_secret_scan.py` with the real props,
@@ -53,7 +53,7 @@ never reached a release.)*
 | Check | Result |
 |---|---|
 | Package `com.shelf.launcher`, version | PASS - package unchanged; version still 0.7.0 (81): **bump needed** (step 3) |
-| Full unit suite on 5dd805b (Linux) | PASS - 5 312 tests, 0 failures, 0 errors |
+| Full unit suite on 5dd805b (801) / b586656 (803), Linux | PASS - 5 312 / 5 316 tests, 0 failures, 0 errors |
 | Static checks (strict), QA self-tests, guard tests | PASS |
 | CI on the build commit 5dd805b and the freeze commit e4a3351 | PASS (all green) |
 | Pinned QA APK 224e324b... re-hashed; guard check-apk | PASS - QA package, pinned QA key |
