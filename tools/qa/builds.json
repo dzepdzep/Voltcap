@@ -1892,6 +1892,17 @@
    "base_commit": "claude/statusbar-2 5b5f4e2",
    "tree_hash": "claude/statusbar-2 5b5f4e2",
    "note": "804: 803 + a roomy Twin tile keeps no corner chips (the progress chip sat on the name, pop10 on 803); supersedes qa-803-b586656; pinned on claude/qa-apk-pins release-qa-5b5f4e2/"
+  },
+  {
+   "id": "qa-806-8e8b677",
+   "apk_sha256": "dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46759897843)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8e8b677",
+   "tree_hash": "claude/statusbar-2 8e8b677",
+   "note": "806 release-candidate QA build: 804 + 805 (0.7.1 / 82, release docs, long271) + 806 (Status Bar 2.0 replaces the original status bar, settings migrated); rollback build qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8e8b677/"
   }
  ]
 }
