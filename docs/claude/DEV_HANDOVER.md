@@ -67,7 +67,10 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] QA APK for the S1 / S2 RE-RUN (796):** commit `fdc18e5b017558b15427c1f9c6da12db9455ffea`, run 46573522265 (all CI green),
+- **[V] QA APK for the S1 / S2 RE-RUN (796, final):** commit `a71d09488bb2184aed725f9ceb01fced9bce4851`, run 46590899193 (all CI green), APK SHA-256
+  `8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da`, pinned `release-qa-a71d094/`, ledger `qa-796-a71d094`, packet
+  `docs/claude/hw_handoffs/20261201-a71d094.md` (fdc18e5 + the 795c fix D433).
+- **[V] Superseded (kept) - QA APK fdc18e5:** commit `fdc18e5b017558b15427c1f9c6da12db9455ffea`, run 46573522265 (all CI green),
   APK SHA-256 `fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4` (signer 4d133dde), pinned on `claude/qa-apk-pins` /
   `release-qa-fdc18e5/` (blob re-hashed after push), ledger `qa-796-fdc18e5`; packet `docs/claude/hw_handoffs/20261201-fdc18e5.md`.
   = the frozen 93473b9 build + the fixes for the S1 / S2 findings only.

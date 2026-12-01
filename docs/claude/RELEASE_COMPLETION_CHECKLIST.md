@@ -98,9 +98,10 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**QA BUILD FOR THE S1 / S2 RE-RUN (796):** `voltcap-qa-fdc18e5.apk`, SHA-256 `fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4`,
-commit fdc18e5b, CI run 46573522265 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-fdc18e5/`, ledger `qa-796-fdc18e5`;
-packet **`docs/claude/hw_handoffs/20261201-fdc18e5.md`** (with the re-run checklist); runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.
+**QA BUILD FOR THE S1 / S2 RE-RUN (796):** `voltcap-qa-a71d094.apk`, SHA-256 `8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da`,
+commit a71d0948, CI run 46590899193 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-a71d094/`, ledger `qa-796-a71d094`
+(adds the 795c fix D433 to fdc18e5, which it supersedes);
+packet **`docs/claude/hw_handoffs/20261201-a71d094.md`** (with the re-run checklist); runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.
 It is the frozen 93473b9 build plus only the fixes for the S1 / S2 findings. Earlier: frozen 794 build 93473b9 (tested 1 Dec, 795 / 795b).
 
 | Session | Device | One command (Git Bash, project root, after the guarded install) | Covers | Owner, by hand |
