@@ -333,7 +333,13 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                     .then(if (on) Modifier.focusedCard() else Modifier)
                     .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
             ) {
-                StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
+                // (795c, D433 - RP Classic x1.0 Console hub: the focused tile's progress pill lay over its name caption
+                // ('Colossus48/120 - 40%'). As Channel's plate (680a, D356): the caption's band - two lines at its largest size and its
+                // padding - is an overlay the tile's badge lane keeps clear of. A fixed band, no reporting back (Compose stays idle).)
+                val captionBand = if (grow < 0.5f) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) { (14.sp * 1.18f * 2f).toDp() } + 12.dp
+                androidx.compose.runtime.CompositionLocalProvider(LocalBadgeOverlayBottom provides captionBand) {
+                    StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
+                }
                 // (Update 151: the frame in the theme's accent, it was always green.)
                 if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 if (grow >= 0.5f) Box(

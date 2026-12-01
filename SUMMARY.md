@@ -30,6 +30,10 @@ The device dumps committed there were the reference for every fix below (exact t
     - D420 Cube: the no-art plate's initials are one fitted line.
     - D430: the Cardboard box / Panel dashboard status chips wrap ('Save sync is not set up' was cut).
     - D431: Cinema's no-art band leaves the console's name its line and makes it readable.
+  - **From 795c (RP Classic x1.0 gate 51 / 53):**
+    - D433: the Hub's focused caption band is kept clear by the tile's badges (the Channel fix). HubCaption433RoboTest guards the Hub but can't reproduce the device case in the cloud.
+    - D434: suspect only (category tiles of the chooser vs game-card badges).
+    - D432: owner decision (the uniform key row).
   - Not changed (suspects, owner glance): D410 Library, D411 Night watermark, and the rest of D421.
 - **Test strengthened (A4 / D342, owner's 795 note "make the robo test match the device"):** `HomeCut342RoboTest` now also FAILs a
   word broken across lines (the device's homecut check the cloud lacked) and uses the hardware fixture's names. **On the old code

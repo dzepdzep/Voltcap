@@ -4814,7 +4814,8 @@
    "severity": "low",
    "status": "open (hardware)",
    "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S1 KONKR + S2 RP Classic",
-   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_pagesx13__POCKET_CLASSIC_info.jpg, _details; s2rpc__s2rpc_pagesx13__POCKET_CLASSIC_info.jpg, _details"
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_pagesx13__POCKET_CLASSIC_info.jpg, _details; s2rpc__s2rpc_pagesx13__POCKET_CLASSIC_info.jpg, _details",
+   "audit_795": "OWNER DECISION (796, not changed): the uniform key row (673g) gives every key the tallest key's size - on Details / Achievements 'Full details' / 'Full list' need two lines at x1.3, so Start grows with them; holding Start's size would make the row uneven. Options for the owner: keep (consistent within a page) or pin the row height across pages."
   },
   {
    "id": "D433",
@@ -4823,7 +4824,8 @@
    "severity": "medium",
    "status": "open (hardware)",
    "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
-   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop10_b2__HUB_OWN_home.jpg; s2rpc_pop10/s2rpc_pop10_popx10b2_popclip.md, _badgecheck.txt"
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop10_b2__HUB_OWN_home.jpg; s2rpc_pop10/s2rpc_pop10_popx10b2_popclip.md, _badgecheck.txt",
+   "audit_795": "FIXED in code (796, from 795c) - awaiting hardware: the focused Hub tile's caption band (two lines at its largest size + padding) is an overlay its badge lane keeps clear of (LocalBadgeOverlayBottom - the Channel fix of D350 / D356). HubCaption433RoboTest guards badges over texts on the Hub but does not reproduce the device case in the cloud (it passes on the old code too) - the re-run's popup gate decides."
   },
   {
    "id": "D434",
@@ -4832,7 +4834,8 @@
    "severity": "low",
    "status": "open (hardware) - check the frame (badgecheck only)",
    "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
-   "evidence": "docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop10/s2rpc_pop10_popx10b3_badgecheck.txt; findings/s2rpc_pop10_b3__CONSOLES_OWN_home.jpg"
+   "evidence": "docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop10/s2rpc_pop10_popx10b3_badgecheck.txt; findings/s2rpc_pop10_b3__CONSOLES_OWN_home.jpg",
+   "audit_795": "SUSPECT (796, not changed): the texts 'Android games' / 'Other apps' / '0 games' are category tiles (the chooser drawn over the home in the 'after' dump), not the game cards' labels the badges belong to - badgecheck compares texts across the whole window. Re-check in the re-run's x1.0 gate; a badgecheck layer rule if confirmed as an artefact."
   }
  ]
 }
