@@ -45,8 +45,12 @@ internal class TwinTileNames418RoboTest {
         val src = java.io.File("src/main/java/com/shelf/launcher/ui/StyleHomes.kt").takeIf { it.exists() }
             ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt")
         val s = src.readText()
-        assertTrue(s.contains("else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane)"))
+        assertTrue(s.contains("else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)"))
         assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
+        assertTrue(s.contains("val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)))"))
+        // (802: the Twin tray is laid out large and drawn scaled to fit - its tiles say they are small; the size test never fired there)
+        val twin = java.io.File(src.parentFile, "TwinIcons.kt").readText()
+        assertTrue(twin.contains("StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = 7.dp, smallTile = true)"))
     }
 
     @Test fun onlySmallTilesWithoutArtGetTheRoom() {
@@ -64,7 +68,7 @@ internal class TwinTileNames418RoboTest {
         compose.setContent {
             val d = androidx.compose.ui.platform.LocalDensity.current
             CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides Density(d.density * 1.15f, d.fontScale * 1.3f)) {
-                Row { for (n in typical + long) Box(Modifier.size(44.dp)) { StyleNamePlate(n, lane = null) } } // (10 x 44 dp fit the 640 dp test screen)
+                Row { for (n in typical + long) Box(Modifier.size(60.dp)) { StyleNamePlate(n, lane = null, small = true) } } // (the device: ~60 dp laid out, drawn smaller; 10 x 60 dp fit the 640 dp test screen)
             }
         }
         repeat(8) {

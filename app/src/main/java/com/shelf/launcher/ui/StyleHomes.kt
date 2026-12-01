@@ -1041,7 +1041,10 @@ internal fun StyleArt(
     ring: Color = ShelfTheme.accent,
     outline: Dp = 2.dp,
     /** Update 389: the highlight's strength 0..1, read while drawing (a followed row: it fades with the row's glide). Null: full. */
-    focusAlpha: (() -> Float)? = null
+    focusAlpha: (() -> Float)? = null,
+    /** 802 (D418): the caller knows the tile is drawn small (Twin icons' tray is laid out large and drawn scaled to fit, so the
+     *  tile's own size can't tell) - a square tile without art then always takes the roomy name plate. */
+    smallTile: Boolean = false
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1062,12 +1065,15 @@ internal fun StyleArt(
             // under the console badge's band - two lines at x1.3 on the KONKR's ~48 dp Twin tile. A small square tile WITHOUT art
             // drops the console badge, so its name has the whole tile (no band); the Open bar and the game window name the game and
             // its console. Tiles with art, apps and bigger tiles exactly as before.)
-            val roomy = namePlateRoomy(url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP, minOf(maxWidth, maxHeight))
+            // (802, D418 - the 801 re-run, KONKR x1.3: no change on the device - the Twin tray lays its tiles out at ~56-65 dp and
+            // draws the whole tray scaled to fit (TwinScreens), so the size test never fired. The tray says so: smallTile.)
+            val noArt = url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP
+            val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)))
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
-                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane)
+                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1240,12 +1246,14 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
 
 /** The game's name in the middle of a card that has no picture yet. */
 @Composable
-internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha = 0.92f), lane: BadgeLane? = LocalBadgeLane.current) {
+internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha = 0.92f), lane: BadgeLane? = LocalBadgeLane.current,
+    /** 802 (D418): the caller knows the tile is drawn small - the tiny plate's margin and floor whatever its laid-out size. */
+    small: Boolean = false) {
     // (800, D418 - KONKR Twin icons x1.3: a 49 dp tile left the name 56 x 26 px inside its 6 dp padding and the console band - one
     // line at the 10 sp minimum, 'Mario K' / 'Pokem' faded at the edge. A tile under 56 dp keeps 3 dp and may go to 7.5 sp (9.75 sp
     // at x1.3) - two whole lines; bigger tiles exactly as before.)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().semantics { this[QaClip.Plate] = true }) { // (800, D442: QA dumps only)
-    val tiny = namePlateTiny(maxWidth)
+    val tiny = small || namePlateTiny(maxWidth)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(if (tiny) 3.dp else 6.dp), contentAlignment = Alignment.Center) {
         // (676z, Nova x1.3 badge review: a narrow coverless card broke its name inside a word - "Coloss / us". The size steps
         // down until the longest word fits on a line (to the readable minimum; past it the name slides - FullText).)
