@@ -308,7 +308,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
-### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - OPEN
+### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - IN PROGRESS (S1 / S2 1 Dec: FAILs found)
+- **Result 1 Dec (S1 KONKR + S2 RP Classic, QA build qa-794-93473b9, LEVEL 1, evidence docs/qa-evidence/hw-20261201-93473b9/):** KONKR all 53 layouts x off/on x1.0/x1.3/crowded captured (runs s1konkr core, s1konkr53a/b, s1konkr_extra2 - valid); RP Classic core 22 + gallery layouts (s2rpc, s2rpc_extra2). statuscheck FAIL: D408 Green core GAMES header under the 2.0 cluster (RP Classic), D409 Bubbles crowded x1.3 cluster off the screen edge (KONKR), D410 Library (suspect), D411 Night watermark (suspect). Glide pacing RP Classic (Bar, valid re-run): 1.69 % janky, 90th 29 ms. Owner parts NOT TESTED (owner away): controller reveal, hotkey, settings card, touch, off_x10 'looks as today' glance. Flip 2 / Odin / Thor: NOT TESTED (not in this session).
 - (Numbered after HW-38..40 on claude/autotdp-audit, so the queues don't collide when the branches meet.)
 - Device(s): KONKR x1.0 + x1.3, RP Classic, Flip 2, Odin, Thor and dual screen. Whatever is USB-connected; the rest NOT TESTED. LEVEL 1, QA app only.
 - Build: the CI QA APK of the claude/statusbar-2 head named in the packet.
@@ -337,7 +338,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Restore: preview OFF, the QA app's own status mode as found.
 - Evidence label: QA. Cloud renders (docs/qa-evidence and the gallery) are NOT hardware evidence.
 
-### HW-35 777b / 778 Night and Bar unusual names, walk identity (branch claude/beautiful-edison-au83l0) - OPEN
+### HW-35 777b / 778 Night and Bar unusual names, walk identity (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
+- **Result 1 Dec (KONKR + RP Classic, qa-794-93473b9):** Night / Bar stills in the core + all runs (docs/qa-evidence/hw-20261201-93473b9/contact/). homecut: Night / Bar PASS on the KONKR; **Bar x1.3 FAIL on the RP Classic (D414)**. Night x1.3 SNES tag, Pocket Quest strip, D407 wrap clip (60 fps) NOT TESTED (not in sb2run).
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 778 commit or later (consolidated packet with HW-30..HW-33).
 - Tests (~5 min): Night and Bar homes with the QA fixture's long / odd names (and a console with a long name, e.g. SNES): no
@@ -351,7 +353,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   the next frame; record a 60 fps clip of 5 wraps (the cloud measured 192-320 ms until the highlight lands on the new game - the
   page slide - and no input lag; the handheld's frame pacing decides whether that feels slow).
 
-### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
+### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
+- **Result 1 Dec (qa-794-93473b9):** Pocket Quest / Voltcap row stills captured on both devices (contact sheets docs/qa-evidence/hw-20261201-93473b9/contact/), homecut PASS on Pocket; the 10 s 'captions never move' watch and the Pixel-UI font check NOT TESTED (owner away).
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).
 - Tests (~4 min): Pocket Quest home with a game that has screenshots (QA fixture): at KONKR x1.0 / x1.3 and RP Classic the
@@ -360,7 +363,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   unfocused captions never move (watch 10 s), condensed letters stay readable, a faded end where it doesn't fit; the focused name
   line shows the whole name. Restore the font and scale. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
 
-### HW-32 774a-d alignment setting, D404 / D405 (branch claude/beautiful-edison-au83l0) - OPEN
+### HW-32 774a-d alignment setting, D404 / D405 (branch claude/beautiful-edison-au83l0) - OPEN (NOT TESTED 1 Dec - owner away)
+- **Result 1 Dec:** NOT TESTED - the alignment walk is an owner D-pad check; owner away. Queued for the next session with the owner.
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 774 commit or later (consolidated packet with HW-30 / HW-31).
 - Tests (~6 min): Settings › Home › Name & logo › Alignment - every choice with the D-pad (A cycles, the live preview follows);
@@ -370,7 +374,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   (screenshots column hidden at KONKR x1.0). Global Pixel UI style (Look › Font › 32-bit everywhere) on the Voltcap row with no-art
   cards: no name broken inside a word ("Banjo- / Kazooie"); restore the font afterwards. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
 
-### HW-31 772a Fill mode: the selection goes on through every game (Dashboard, Side menu) - OPEN
+### HW-31 772a Fill mode: the selection goes on through every game (Dashboard, Side menu) - IN PROGRESS (automated PASS 1 Dec)
+- **Result 1 Dec (qa-794-93473b9):** fill31 Dashboard / Side menu / Classic, Fill on + off, focuscheck **6/6 PASS on the KONKR (s1konkr_fill2, 32 games) and 6/6 PASS on the RP Classic (s2rpc_fill2, 34 games)**; videos in docs/qa-evidence/hw-20261201-93473b9/s1konkr_fill2/ and s2rpc_fill2/. NOT TESTED: owner video watch, 2 / 5 / 100-game categories, x1.3, analog stick (fill31 covers category All, x1.0). First-pass fill runs were INFRA (D425).
 - Device(s): KONKR (GT78, BW0306N230000845) and RP Classic (MC94516AQF091001112) if connected; x1.0 + x1.3. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 772a commit or later on claude/beautiful-edison-au83l0 (packet: tools/cloud/hw_handoff.py --hw HW-31).
 - Why not emulator / cloud: the owner saw the bounce on a handheld; the cloud walk (FillWalk772aRoboTest) drives the state the
@@ -384,7 +389,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   focuscheck.py on DASH / SIDE for both directions. Restore Fill to its previous value (QA snapshot).
 - Known, not part of this fix (owner decision): Game shelf, Timeline, Arctic wrap jumps (both Fill modes) - ROADMAP_POST_070.md.
 
-### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - OPEN
+### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - FAIL on RP Classic x1.3 (1 Dec)
+- **Result 1 Dec (qa-794-93473b9):** KONKR x1.0 + x1.3: Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines, open entry with time; Pocket classic 'ORDER: SET' whole (visual review - popclip grading INFRA, D426). **RP Classic x1.3 FAIL (D421):** the ORDER key slides ('ORDE' / 'RDER'), entry text cut at the right, 'TIME NEVER / PLAYED' with an empty line, cover blank. 773a/773b Details / Achievements keys and the Classic card's achievement line NOT TESTED.
 - Device(s): KONKR (GT78, BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) x1.3 if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK ("QA app for handhelds", artifact qa-device-apk-<sha>) of the 770a commit or later on
   claude/beautiful-edison-au83l0. Packet: `python3 tools/cloud/hw_handoff.py --hw HW-30 --devices KONKR,"RP Classic" ...`.
@@ -703,7 +709,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Result:
 
 - KONKR 17 Nov evening (qa-679c-e4669b9-ci, status677 k679ss HUB + CUBE at font=1.3,density=1.4): status 12/12, home text 6/6 PASS - the category title clear of the profile row on the KONKR. RP Classic (the device it was found on) still NOT TESTED.
-### HW-18 RP Classic full 53-layout popup gate (after the fixture fix, H6) - OPEN (tooling fixed 678l, needs the Classic)
+### HW-18 RP Classic full 53-layout popup gate (after the fixture fix, H6) - IN PROGRESS (30 / 53 layouts 1 Dec)
+- **Result 1 Dec (RP Classic x1.3, qa-794-93473b9, popbatch = pop529 in batches of 10 - halves of 26 hit the 15-min cap, D427):** standins=32, fixture loaded. Batch 1 popclip 9/10 (**D420 Side menu 'PS2' cut**), badges FAIL (**D419 Grid progress badge over the title**); batch 2 10/10 + badges PASS; batch 3 10/10 + badges PASS. **23 layouts NOT TESTED** (POCKET_RIBBON .. ARTLIB): batch 4 aborted at Pocket when Android's 'Use USB for' dialog took the focus (D423, nothing pressed) - the dialog is still up; owner: tap CANCEL, then re-run `popbatch` for the 23. x1.0 NOT TESTED. Evidence docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop13/.
 - Device(s): RP Classic. Level L1.
 - Why: j677c10 stopped at setup "no game matches 'Shadow of the Colossus'" / "'ActRaiser'": the fixture library does not load
   there (files/roms empty after setup). Cloud first: find why voltcap_test_fixture_roms / names=real don't take on the Classic.

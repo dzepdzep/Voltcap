@@ -1,0 +1,1 @@
+OK {"platform":"","special":"","focus":"\/storage\/emulated\/0\/Android\/data\/com.shelf.launcher.qa\/files\/roms\/ps2\/Shadow of the Colossus (USA).iso","profile":0,"layout":"CLASSIC","count":32}

@@ -1,0 +1,7 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=6, NOT TESTED=0, SKIP=0, PASS=73, total=79)
+  [FAIL] all1_ARCADE_of: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 8
+  [FAIL] all1_ARCADE_o: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10
+  [FAIL] all1_ARCADE_on: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10
+  [FAIL] all1_RESUME_of: 'Achievements (word broken)' broken inside a word across 2 lines
+  [FAIL] all1_RESUME_o: 'Achievements (word broken)' broken inside a word across 2 lines
+  [FAIL] all1_RESUME_on: 'Achievements (word broken)' broken inside a word across 2 lines

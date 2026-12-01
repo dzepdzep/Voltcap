@@ -1,0 +1,17 @@
+Evidence: INFRA: interrupted run (no finished=)
+Popup gate (applicable, n/a rows left out): INFRA
+Popup gate: INFRA  (INFRA=14, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=14)
+  [INFRA] BOX_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CARDS_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CASEFLOW_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CRATE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CUBE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CUSTOM_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] FILESELECT_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] GREENCORE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] MEMCARD_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] ORBIT_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] POCKET_CLASSIC_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] POCKET_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] POCKET_RIBBON_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] STORAGE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA

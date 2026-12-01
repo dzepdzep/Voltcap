@@ -1,3 +1,23 @@
+# Update 795 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 KONKR + S2 RP Classic on the frozen QA build 93473b9
+- **No app code changed.** Hardware validation only: LEVEL 1, isolated QA app `com.shelf.launcher.qa`, APK `voltcap-qa-93473b9.apk`
+  (SHA-256 2a01932d... verified, `claude/qa-apk-pins/release-qa-93473b9/`), guarded `install_apk`, USB serials BW0306N230000845 (KONKR) and
+  MC94516AQF091001112 (RP Classic). Flip 2 connected but not touched. Production `com.shelf.launcher` install unchanged in every run;
+  QA-app settings restored on both (snapshot verify OK, owner snapshot diff=0).
+- **Results:** `docs/qa-evidence/hw-20261201-93473b9/README.md` (graded RESULT files, QaClip dumps, contact sheets of every layout,
+  full-size frames behind each finding, re-encoded videos; original PNG / MP4 hashes in ORIGINALS.sha256, originals on the owner's PC).
+  - PASS: HW-31 Fill 6/6 on both devices; RP Classic popup gate x1.3 batches 2-3 (20/20) and 9/10 in batch 1; G1 / G2 cases drawn on
+    hardware; G3 console names whole; G4 real formats kept + 'Disc View' for an app; D399 header (KONKR); KONKR cold start ~0.4 s.
+  - FAIL: D408 (2.0 over Green core's GAMES header), D409 (Bubbles crowded x1.3 off the edge), D342 reopened as D412-D417 (x1.3 home
+    texts), D418 (Twin icons badge / name), D419 (Grid badge over title), D420 (Side menu window 'PS2'), D421 (HW-30 RP Classic x1.3).
+    Suspect: D410, D411, D422. D24 still ~1.27 s on the RP Classic; D64 not measurable with the fixture.
+  - QA tooling defects D423-D429 (D424: a second preview session in the same QA process falls back to Classic - sb2run's extra / d64
+    stills after core were Classic and still graded PASS; re-run in fresh processes for valid results).
+  - NOT TESTED (owner away): D252 physical controller, HW-41 controller / hotkey / settings card, HW-32, D67, the off_x10 glance; RP
+    Classic popup gate 23 layouts (Android's 'Use USB for' dialog holds the focus - owner taps CANCEL).
+- **Files:** `tools/qa/defects.json` (D408-D429 added; D24, D64, D67, D252, D342, D352, D399 updated), `docs/claude/HARDWARE_QA_QUEUE.md`
+  (HW-41, 35, 33, 32, 31, 30, 18 results), `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A2-A5, progress), `docs/claude/DEV_HANDOVER.md`,
+  `docs/qa-evidence/hw-20261201-93473b9/`. Nothing to copy into `app/`. Nothing merged or released.
+
 # Update 794 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - final cloud fixes before the QA build freeze
 - **Owner decisions applied:**
   - Consolidated hardware QA approach approved.

@@ -1,0 +1,504 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 11,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 71
+ },
+ "results": [
+  {
+   "name": "all2_AIRY_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_AIRY_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_AIRY_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARCTIC_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARCTIC_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARCTIC_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARTLIB_of",
+   "status": "FAIL",
+   "reason": "'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARTLIB_o",
+   "status": "FAIL",
+   "reason": "'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13",
+   "evidence": null
+  },
+  {
+   "name": "all2_ARTLIB_on",
+   "status": "FAIL",
+   "reason": "'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13",
+   "evidence": null
+  },
+  {
+   "name": "all2_BLADES_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_BLADES_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_BLADES_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_BOX_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_BOX_o",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines",
+   "evidence": null
+  },
+  {
+   "name": "all2_BOX_on",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines",
+   "evidence": null
+  },
+  {
+   "name": "all2_BUBBLES_of",
+   "status": "FAIL",
+   "reason": "'Pokemon Emerald (word broken)' broken inside a word across 3 lines",
+   "evidence": null
+  },
+  {
+   "name": "all2_BUBBLES_o",
+   "status": "FAIL",
+   "reason": "'Pokemon Emerald (word broken)' broken inside a word across 3 lines",
+   "evidence": null
+  },
+  {
+   "name": "all2_BUBBLES_on",
+   "status": "FAIL",
+   "reason": "'Pokemon Emerald (word broken)' broken inside a word across 3 lines",
+   "evidence": null
+  },
+  {
+   "name": "all2_CAMERA_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CAMERA_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CAMERA_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CARDS_of",
+   "status": "FAIL",
+   "reason": "'Nintendo Entertainment System (height)' needs 35 px, has 16; 'Sega Mega Drive / Genesis (height)' needs 35 px, has 16; 'Shadow Of The Colossus (height)' needs 39 px, has 23",
+   "evidence": null
+  },
+  {
+   "name": "all2_CARDS_o",
+   "status": "FAIL",
+   "reason": "'Nintendo Entertainment System (height)' needs 36 px, has 18; 'Sega Mega Drive / Genesis (height)' needs 36 px, has 18",
+   "evidence": null
+  },
+  {
+   "name": "all2_CARDS_on",
+   "status": "FAIL",
+   "reason": "'Nintendo Entertainment System (height)' needs 36 px, has 18; 'Sega Mega Drive / Genesis (height)' needs 36 px, has 18",
+   "evidence": null
+  },
+  {
+   "name": "all2_CASEFLOW_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CASEFLOW_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CASEFLOW_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CINEMA_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CINEMA_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CINEMA_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_COVERDETAILS_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_COVERDETAILS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_COVERDETAILS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CRATE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CRATE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CRATE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUBE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUBE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUBE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUSTOM_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUSTOM_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_CUSTOM_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_FILESELECT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_FILESELECT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_FILESELECT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_GREENCORE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_GREENCORE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_GREENCORE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MAGAZINE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MAGAZINE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MAGAZINE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MEMCARD_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MEMCARD_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_MEMCARD_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_NIGHT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_NIGHT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_NIGHT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ORBIT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ORBIT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_ORBIT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_PANELS_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_PANELS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_PANELS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_CLASSIC_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_CLASSIC_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_CLASSIC_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_RIBBON_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_RIBBON_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_RIBBON_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_POCKET_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_SHOP_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_SHOP_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_SHOP_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_STORAGE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_STORAGE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_STORAGE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_TERMINAL_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_TERMINAL_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_TERMINAL_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all2_TWIN_ICONS_badge",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  }
+ ]
+}

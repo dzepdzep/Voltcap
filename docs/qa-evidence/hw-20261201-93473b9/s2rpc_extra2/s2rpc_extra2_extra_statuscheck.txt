@@ -1,0 +1,4 @@
+Status bar + avatar gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=42, total=45)
+  [FAIL] s2rpc_extra2_extra_GREENCORE_on_x10.json status: '11 / 34' over '12:45 AM' (33x9 px) (cluster@[634, 12, 582, 52])
+  [FAIL] s2rpc_extra2_extra_GREENCORE_on_x13.json status: '11 / 34' over '12:45 AM' (131x19 px) (cluster@[586, 14, 626, 61])
+  [FAIL] s2rpc_extra2_extra_GREENCORE_on_x13c.json status: 'ALL' squeezed: needs 87 px, has 68; 'ALL' over '12:45 AM' (68x25 px); '11 / 34' over '12:45 AM' (73x19 px) (cluster@[506, 14, 706, 61])

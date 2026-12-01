@@ -1,0 +1,18 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 1,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 0
+ },
+ "results": [
+  {
+   "name": "s1konkr_core_TWIN_ICONS_badges_x10.json tile b3ed9e4",
+   "status": "FAIL",
+   "reason": "CONSOLE cut: laid out 34x19 px, shown 30x16",
+   "evidence": "CONSOLE@[853, 273, 34, 19]"
+  }
+ ]
+}

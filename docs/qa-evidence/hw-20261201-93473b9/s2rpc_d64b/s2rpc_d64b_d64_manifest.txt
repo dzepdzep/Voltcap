@@ -1,0 +1,32 @@
+start 1796082414
+expect CLASSIC_off_x10
+expect CLASSIC_off_x13
+expect CLASSIC_on_x10
+expect CLASSIC_on_x13
+expect CLASSIC_on_x13c
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen CLASSIC_off_x10 HOME
+done CLASSIC_off_x10
+screen CLASSIC_off_x13 HOME
+done CLASSIC_off_x13
+screen CLASSIC_on_x10 HOME
+done CLASSIC_on_x10
+screen CLASSIC_on_x13 HOME
+done CLASSIC_on_x13
+screen CLASSIC_on_x13c HOME
+done CLASSIC_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796082735

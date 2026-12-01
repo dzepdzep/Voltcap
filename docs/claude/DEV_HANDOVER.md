@@ -10,7 +10,25 @@ check it before relying on it.
 
 ---
 
-## 1. Project state (30 Nov 2026)
+## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec)
+- **[V] 1 Dec 2026 - S1 (KONKR BW0306N230000845) + S2 (RP Classic MC94516AQF091001112) ran on the frozen QA build 93473b9**
+  (local PC session, LEVEL 1, QA app only, guarded install; production unchanged on both; QA settings restored). Canonical results:
+  **`docs/qa-evidence/hw-20261201-93473b9/README.md`**. In short:
+  - PASS: HW-31 Fill 6/6 on both; RP Classic popup gate x1.3 batches 2 + 3 (20/20); G1 / G2 cases drawn; G3 / G4 / D399 header (KONKR);
+    D24 cold start on the KONKR ~0.4 s; production install unchanged in every run.
+  - **FAIL -> fixes needed before a new frozen build:** D408 (2.0 cluster over Green core's GAMES header, RP Classic), D409 (Bubbles
+    crowded x1.3 cluster off the screen edge), **D342 reopened** = D412-D417 (x1.3 home texts: Arcade, Cardboard box, Bar, Resume,
+    Bubbles, Art library, Card binder), D418 (Twin icons badge / name clip), D419 (Grid badge over title), D420 (Side menu window 'PS2'),
+    D421 (HW-30 Pocket camera ORDER key slides on the RP Classic x1.3). Suspect: D410, D411, D422.
+  - Still open: D24 on the RP Classic (~1.27 s cold start), D64 not measurable with the fixture (no clip).
+  - **QA tooling fixes first (D424 is a false-PASS risk):** D424 second preview session falls back to Classic (sb2run extra / d64
+    after core captured Classic and still said PASS; runcheck must check homeLayout; restart the QA process between suites), D425 fill
+    after pages lands on the picker, D426 pages never graded (no manifest), D427 RP Classic gate halves exceed 15 min (use batches of
+    10), D428 Terminal frame UNKNOWN, D429 owner PC `python3` = Store stub. D423 safety event: Android's "Use USB for" dialog took the
+    focus on the RP Classic (guards aborted, nothing pressed; production then in front, untouched).
+  - NOT TESTED (owner away): A5 / D252 physical controller, HW-41 controller reveal / hotkey / settings card, HW-32 alignment, D67,
+    Fill video watch, off_x10 "looks as today" glance; RP Classic popup gate 23 layouts (USB dialog still up - owner taps CANCEL),
+    x1.0 gate. Flip 2 / Odin / Thor / Nova not in this session.
 - **[V] PHASE: final hardware validation and release preparation (owner, 30 Nov).** QA build FROZEN at 93473b9 (section 3);
   no unrelated changes; nothing merged / released / installed on production without the owner's explicit approval; AutoTDP
   (PR #25) separate, HW-40 not approved.
@@ -275,6 +293,9 @@ Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, 
 ## 13. Next recommended tasks (in order) - FROZEN QA BUILD: no unrelated changes from here
 **State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for
 defects found in the hardware sessions go in, each as its own reviewed change, followed by one new consolidated QA build.
+0. **(1 Dec)** Fix the QA tooling defects D424-D428 (D424 first - false PASS), then the app FAILs D408 / D409 / D412-D421 as reviewed
+   changes -> one new consolidated QA build -> re-run S1 / S2 (`sb2run.sh` per suite in a fresh QA process; RP Classic popup gate in
+   batches of 10). Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
 1. Hardware sessions S1-S4 with the frozen QA APK: `docs/claude/HW_VALIDATION_RUNBOOK.md` (one `sb2run.sh` command per device,
    graded into `qa-out/<run>/RESULT.txt`; the owner's part is ~7-15 min per device).
 2. Grade and record: defects closed only with device evidence; RELEASE_COMPLETION_CHECKLIST A2-A5 and measurable progress.

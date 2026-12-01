@@ -1,0 +1,2 @@
+INFO  batch 1: POCKET_RIBBON GREENCORE CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT
+Failed to write while dumping service power: Broken pipe

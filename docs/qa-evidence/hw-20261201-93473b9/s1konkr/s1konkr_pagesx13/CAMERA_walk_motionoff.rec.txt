@@ -1,0 +1,3 @@
+rec /sdcard/pc/s1konkr_pagesx13/CAMERA_walk_motionoff limit=10s bitrate=12000000 start=1796078953.108
+seg 1 file=CAMERA_walk_motionoff.mp4 start=1796078953.211 end=1796078959.740 exit=0 why=stop
+done

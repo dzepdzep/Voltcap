@@ -1,0 +1,7 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=6, NOT TESTED=0, SKIP=0, PASS=61, total=67)
+  [FAIL] core_ARCADE_of: 'DETAILS' needs 194 px, has 186; 'MARIO KART 64 (height)' needs 40 px, has 22
+  [FAIL] core_ARCADE_o: 'DETAILS' needs 194 px, has 172; 'MARIO KART 64 (height)' needs 40 px, has 23
+  [FAIL] core_ARCADE_on: 'DETAILS' needs 194 px, has 172; 'MARIO KART 64 (height)' needs 40 px, has 23
+  [FAIL] core_BAR_of: 'Mario Kart 64 (height)' needs 105 px, has 57; 'Mario Kart DS (height)' needs 105 px, has 57
+  [FAIL] core_BAR_o: 'Mario Kart 64 (height)' needs 105 px, has 57; 'Mario Kart DS (height)' needs 105 px, has 57
+  [FAIL] core_BAR_on: 'Mario Kart 64 (height)' needs 105 px, has 57; 'Mario Kart DS (height)' needs 105 px, has 57
