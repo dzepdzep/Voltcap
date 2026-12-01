@@ -1,3 +1,13 @@
+# Update 802 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft; docs only, the QA build 5dd805b stays frozen) - while the owner is away
+- **801 verified in the cloud:** full unit suite on 5dd805b (Linux) 5 312 tests, 0 failures, 0 errors; static strict, QA self-tests, guard PASS;
+  CI green on 5dd805b and on the freeze e4a3351 (the red check on 99da989 is its cancelled runs); the pinned APK re-hashed (224e324b...).
+- **Pre-release dry run** of what the cloud can check, and a **v0.7.1 release-notes draft**: `docs/claude/RELEASE_0.7.1_NOTES_DRAFT.md`
+  (nothing tagged or bumped; version is still 0.7.0 (81) - the bump is an owner step).
+- **D444 triage proposal:** `docs/claude/D444_TRIAGE_PROPOSAL.md` (one small change after the release, re-using TrackedFitText).
+- **CLOUD RENDERS** (not hardware evidence) of the frozen code: Twin icons x1.3 (the no-art tiles with "More room") and Green core MENU x1.3
+  with 2.0 (D422 subtitles whole) sent to the owner; Hero's wheel does not draw in the cloud renderer (HeroNameWholeWords436RoboTest covers it).
+- **Not done:** the short hardware re-run and the owner checks (owner away; the cloud never reaches the devices).
+
 # Update 801 (1 Dec 2026, local PC session, `claude/statusbar-2`) - on the cloud's 800: owner review recorded, D418 "More room", D436 / D441 / D434, one QA build
 - **Why on 800:** this session and the cloud fixed the same findings in parallel. The owner chose to build on the cloud's 800 (its full suite was green).
   This entry adds only what 800 lacked; the cloud session was asked not to pin 800.
