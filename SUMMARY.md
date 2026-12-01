@@ -15,6 +15,7 @@ Input: the owner's local session 797 (re-run on fdc18e5; `docs/qa-evidence/hw-20
 - **Files:** app `ui/FitText.kt`, `ui/ScrollingName.kt`, `ui/HeroCarousel.kt`, `ui/StyleHomes.kt`, `ui/WinPagesCamera.kt`, `ui/StyleGreenCore.kt`, `ui/StyleTerminal.kt`, `ui/TestHooks.kt`; test `GcPageD408Test` (new);
   tools `tools/qa/tools/sb2run.sh`, `tools/qa/tools/statuscheck.py`, `tools/qa/device/sb2session.sh`, `tools/qa/device/coldsample.sh`, `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json` (`audit_797`);
   docs `docs/claude/HW_VALIDATION_RUNBOOK.md`, `DEV_HANDOVER.md`, `RELEASE_COMPLETION_CHECKLIST.md`, the new packet.
+- **Build (frozen for hardware validation):** ca32d9a, CI run 46625298530 (all 4 checks green), APK `voltcap-qa-ca32d9a.apk` SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d` (signer 4d133dde), pinned `claude/qa-apk-pins` / `release-qa-ca32d9a/` (re-hashed after push), ledger `qa-798-ca32d9a`, packet `docs/claude/hw_handoffs/20261201-ca32d9a.md`.
 - **Checked (cloud):** static checks strict PASS; `test_qa.py` OK; guard tests OK; targeted 93 / 93; full unit suite 5 291 tests, 0 failures, 0 errors (188 skipped); self-tests 295 OK; guard 101 OK. **Not tested:** everything on hardware (re-run checklist in the packet).
 
 # Update 797 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run on the 796 QA build fdc18e5

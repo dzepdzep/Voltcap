@@ -76,7 +76,10 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] QA APK for the S1 / S2 RE-RUN (796, final):** commit `a71d09488bb2184aed725f9ceb01fced9bce4851`, run 46590899193 (all CI green), APK SHA-256
+- **[V] FROZEN QA APK for the S1 / S2 RE-RUN 2 (798):** commit `ca32d9a2362f38aa7e5f2b33e8b060a5956a45d2`, run 46625298530 (all 4 CI checks green),
+  APK SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d` (signer 4d133dde), pinned `release-qa-ca32d9a/` (blob re-hashed after push),
+  ledger `qa-798-ca32d9a`, packet **`docs/claude/hw_handoffs/20261201-ca32d9a.md`**. Artifact expires 15 Dec 2026 (the pin keeps it).
+- **[V] Superseded (kept) - QA APK a71d094 (796):** commit `a71d09488bb2184aed725f9ceb01fced9bce4851`, run 46590899193 (all CI green), APK SHA-256
   `8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da`, pinned `release-qa-a71d094/`, ledger `qa-796-a71d094`, packet
   `docs/claude/hw_handoffs/20261201-a71d094.md` (fdc18e5 + the 795c fix D433).
 - **[V] Superseded (kept) - QA APK fdc18e5:** commit `fdc18e5b017558b15427c1f9c6da12db9455ffea`, run 46573522265 (all CI green),

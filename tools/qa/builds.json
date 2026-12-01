@@ -1837,6 +1837,17 @@
    "base_commit": "claude/statusbar-2 a71d094",
    "tree_hash": "claude/statusbar-2 a71d094",
    "note": "796 re-run build: 93473b9 + the fixes for every S1 / S2 finding (795, 795b, 795c); supersedes qa-796-fdc18e5; pinned on claude/qa-apk-pins release-qa-a71d094/"
+  },
+  {
+   "id": "qa-798-ca32d9a",
+   "apk_sha256": "3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46625298530)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 ca32d9a",
+   "tree_hash": "claude/statusbar-2 ca32d9a",
+   "note": "798 frozen hardware-validation build: a71d094 + the fixes for the 797 re-run findings (D414, D418, D421, D422, D436, D437, D408 reachability; QA tooling D435, D438, D439, D440); supersedes qa-796-a71d094; pinned on claude/qa-apk-pins release-qa-ca32d9a/"
   }
  ]
 }

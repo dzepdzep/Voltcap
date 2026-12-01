@@ -37,7 +37,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | A4 | D342 (high): home texts cut in height at x1.3 | **798 (cloud): D414, D418, D422, D436, D437 fixed - re-check on the 798 build.** **Re-run fdc18e5: D412, D413, D415, D416, D417 fixed on hardware; still FAIL: Bar on the RP Classic (D414); new: Hero words broken (D436, both), Terminal row cut (D437, RP Classic), Green core menu cut (D422, RP Classic).** **796: fixed in the cloud (D412-D417), HomeCut342RoboTest now catches the device class (29 cuts on 93473b9, 0 now) - hardware re-check on the new build.** Before: **REOPENED - hardware FAIL 1 Dec**: KONKR Arcade / Cardboard box / Resume / Bubbles / Art library / Card binder, RP Classic Arcade / Bar (D412-D417); the cloud HomeCut342RoboTest does not reproduce the device | cloud: fix + make the robo test match the device; then HW recheck | cloud + HW |
 | A5 | D252 (medium): after a touch, the first D-pad press is lost | fixed in staging 477b, KONKR ADB-verified; **physical controller NOT TESTED (1 Dec: owner away)** | 1-minute check with a physical controller | owner |
 | A6 | D271 (medium): very long game names in about a dozen windows | partial | cloud: PageSheet survey of the remaining windows; finish | cloud |
-| A7 | Full unit suite + strict static checks + QA self-tests green on the release commit | **791: 5 272 / 5 272 pass (0 fail), static strict PASS, QA self-tests 284 OK** on the PR #26 code; CI on push | rerun on the RC commit | cloud / CI |
+| A7 | Full unit suite + strict static checks + QA self-tests green on the release commit | **791: 5 272 / 5 272 pass (0 fail), static strict PASS, QA self-tests 284 OK** on the PR #26 code; CI on push (798, ca32d9a: 5 291 / 0 failures, static strict PASS, self-tests 295 OK, all CI green) | rerun on the RC commit | cloud / CI |
 | A8 | `PRE_RELEASE_CHECKLIST.md` (versionCode, signing on the owner's PC, R8 release build, secret scan, `freeze_rc.py`) | not started | after A1-A7 | owner + PC |
 | A9 | HW-40 | release-blocking **only if** PR #25 ships | not approved for testing | owner |
 
@@ -87,7 +87,7 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Hardware requests open (HW queue) | **Re-run 1 Dec fdc18e5: HW-18 x1.3 53 / 53 PASS; HW-31 6/6 both; HW-30 D421 FAIL; cold start RP Classic +45 % (D439).** 21 (HW-41, 35, 33, 32, 31, 30, 28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7; HW-3 blocked) **1 Dec: HW-31 automated PASS (owner video watch left); HW-30 FAIL on RP Classic; HW-18 RP Classic x1.3 48 / 53, x1.0 51 / 53 PASS (D419, D420, D430, D431, D433, D434); HW-41 touch PASS; HW-41 / 35 / 33 IN PROGRESS; HW-32 NOT TESTED.** |
 | PRs open for the release | 2 (#24, #26), both draft, CI green |
 | Hardware sessions needed (estimate) | KONKR + RP Classic: 2 x 15 min; Thor: 1 x 15 min; Flip 2: 1 x 15 min. **793: S1 / S2 / S4 are one command each (`sb2run.sh`, ~9-14 min unattended); owner time per device ~5 min screenshots + ~3 min controller (S1)** |
-| QA APK installs needed | **1 per device** for the re-run (fdc18e5 = 93473b9 + the S1 / S2 fixes) |
+| QA APK installs needed | **1 per device** for the re-run 2 (ca32d9a = a71d094 + the 798 fixes) |
 
 ## Is 14 December realistic?
 Yes for v0.7.1 = PR #24 + Status Bar 2.0 (off), **if**:
@@ -98,7 +98,12 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**QA BUILD FOR THE S1 / S2 RE-RUN (796):** `voltcap-qa-a71d094.apk`, SHA-256 `8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da`,
+**FROZEN QA BUILD FOR THE S1 / S2 RE-RUN 2 (798):** `voltcap-qa-ca32d9a.apk`, SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d`,
+commit ca32d9a2, CI run 46625298530 (all 4 checks green), pinned on `claude/qa-apk-pins` / `release-qa-ca32d9a/`, ledger `qa-798-ca32d9a`;
+packet **`docs/claude/hw_handoffs/20261201-ca32d9a.md`** (re-run checklist + owner-only checks). Full unit suite 5 291 / 0 failures.
+From here: no unrelated changes; only fixes for defects the hardware sessions find.
+
+(superseded, kept) **QA BUILD FOR THE S1 / S2 RE-RUN (796):** `voltcap-qa-a71d094.apk`, SHA-256 `8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da`,
 commit a71d0948, CI run 46590899193 (all checks green), pinned on `claude/qa-apk-pins` / `release-qa-a71d094/`, ledger `qa-796-a71d094`
 (adds the 795c fix D433 to fdc18e5, which it supersedes);
 packet **`docs/claude/hw_handoffs/20261201-a71d094.md`** (with the re-run checklist); runbook `docs/claude/HW_VALIDATION_RUNBOOK.md`.
