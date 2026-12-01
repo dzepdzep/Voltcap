@@ -14,6 +14,10 @@
   - **D408:** no change. GreenCoreGames408RoboTest passes on 800's TrackedFitText and fails on ca32d9a.
 - **QA tooling:** D434 - QaClip records `tile`, and badgecheck's own-tile rule uses it; new `ownerprep.sh`.
 - **Tests:** MeterNeverThrows441Test, HeroNameWholeWords436RoboTest, TwinTileNames418RoboTest, GreenCoreGames408RoboTest, TestTools801.
+- **The build:** CI green on 5dd805bf (6 028 tests ended, 0 failed; QA APK signed with the pinned key).
+  - APK SHA-256 224e324b... pinned on `claude/qa-apk-pins` / `release-qa-5dd805b/`; ledger `qa-801-5dd805b`.
+  - Packet `docs/claude/hw_handoffs/20261201-5dd805b.md`: `recheck pages` on both devices, pop10 optional for D434.
+  - Full QA self-tests on Windows: 300 / 301; the one error is TestCiWatchdog673's Windows-only timing, in untouched code.
 - **Run locally:**
   - 1 395 unit tests: 9 failures, all the known Windows-only CRLF source-slicing failures (NativePages*, files untouched). CI on Linux is the authority.
   - static strict PASS; QA self-tests (affected classes) OK; hw_handoff tests OK.

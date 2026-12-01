@@ -98,7 +98,12 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**FROZEN QA BUILD FOR THE S1 / S2 RE-RUN 2 (798):** `voltcap-qa-ca32d9a.apk`, SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d`,
+**QA BUILD FOR THE SHORT TARGETED RE-RUN (801):** `voltcap-qa-5dd805b.apk`, SHA-256 `224e324b1cea7baed3f646d66cbc3f00a89e3031ac58a3187badd8c63fced28d`,
+commit 5dd805bf (all CI green), pinned on `claude/qa-apk-pins` / `release-qa-5dd805b/`, ledger `qa-801-5dd805b`; packet
+**`docs/claude/hw_handoffs/20261201-5dd805b.md`** (`recheck pages` on KONKR + RP Classic; owner-only checks in
+`docs/qa-evidence/hw-20261201-ca32d9a/OWNER_CHECKS.md`).
+
+(Superseded) **FROZEN QA BUILD FOR THE S1 / S2 RE-RUN 2 (798):** `voltcap-qa-ca32d9a.apk`, SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d`,
 commit ca32d9a2, CI run 46625298530 (all 4 checks green), pinned on `claude/qa-apk-pins` / `release-qa-ca32d9a/`, ledger `qa-798-ca32d9a`;
 packet **`docs/claude/hw_handoffs/20261201-ca32d9a.md`** (re-run checklist + owner-only checks). Full unit suite 5 291 / 0 failures.
 From here: no unrelated changes; only fixes for defects the hardware sessions find.

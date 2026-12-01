@@ -91,7 +91,11 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] FROZEN QA APK for the S1 / S2 RE-RUN 2 (798):** commit `ca32d9a2362f38aa7e5f2b33e8b060a5956a45d2`, run 46625298530 (all 4 CI checks green),
+- **[V] QA APK for the SHORT TARGETED RE-RUN (801):** commit `5dd805bf6708b6ee71ca8ff3d8d76c395344e615` (run 46684437462 QA app + 46684436711
+  source-check, all green: 6 028 tests ended, 0 failed), APK SHA-256 `224e324b1cea7baed3f646d66cbc3f00a89e3031ac58a3187badd8c63fced28d` (signer 4d133dde),
+  pinned `release-qa-5dd805b/` (blob re-hashed after push), ledger `qa-801-5dd805b`, packet **`docs/claude/hw_handoffs/20261201-5dd805b.md`**
+  (`recheck pages` on both devices). Artifact expires 15 Dec 2026 (the pin keeps it). = ca32d9a + the cloud's 800 (never pinned) + 801.
+- **[V] Superseded (kept) - FROZEN QA APK for the S1 / S2 RE-RUN 2 (798):** commit `ca32d9a2362f38aa7e5f2b33e8b060a5956a45d2`, run 46625298530 (all 4 CI checks green),
   APK SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d` (signer 4d133dde), pinned `release-qa-ca32d9a/` (blob re-hashed after push),
   ledger `qa-798-ca32d9a`, packet **`docs/claude/hw_handoffs/20261201-ca32d9a.md`**. Artifact expires 15 Dec 2026 (the pin keeps it).
 - **[V] Superseded (kept) - QA APK a71d094 (796):** commit `a71d09488bb2184aed725f9ceb01fced9bce4851`, run 46590899193 (all CI green), APK SHA-256
@@ -343,7 +347,7 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    **DONE 1 Dec (cloud) - 800:** D441 (crash, with a unit test that fails on ca32d9a), D436, D418 names, D408 x1.3 panel, a MENU-page Green core still
    for D422, D442 / D443 (homecut plate / label rules, `hw_handoff.py --build`, art reader, dump retry), `recheck` suite; D444 recorded for triage;
    one new QA build. **DONE 1 Dec (local) - 801 on 800:** D418 'More room', D436 last step, D441 all meters, D434; owner review recorded.
-   **Next (local): the short re-run in the newest packet (the 801 build; `recheck pages cold` on both devices) and the owner's OWNER_CHECKS.md.**
+   **Next (local): the short re-run in packet `docs/claude/hw_handoffs/20261201-5dd805b.md` (`recheck pages` on both devices) and the owner's OWNER_CHECKS.md.**
    (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.
