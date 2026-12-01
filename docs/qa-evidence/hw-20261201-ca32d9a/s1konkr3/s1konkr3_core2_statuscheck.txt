@@ -1,0 +1,4 @@
+Status bar + avatar gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=84, total=87)
+  [FAIL] s1konkr3_core2_LIBRARY_on_x10.json status: 'Continue playing' over '12:20 PM' (68x18 px); 'Continue playing' over '|' (4x19 px); 'Nintendo 3DS' over '100%' (43x19 px); 'Nintendo 3DS' over '|' (4x19 px) (cluster@[595, 32, 347, 30])
+  [FAIL] s1konkr3_core2_LIBRARY_on_x13.json status: 'Donkey Konga 2' broken onto 3 lines (cluster@[496, 10, 443, 35])
+  [FAIL] s1konkr3_core2_LIBRARY_on_x13c.json status: 'Donkey Konga 2' broken onto 3 lines (cluster@[459, 10, 480, 35])

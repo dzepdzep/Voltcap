@@ -861,7 +861,8 @@
    "partial": "SecureStore: an already-open store is returned without the lock (compiled, installed)",
    "audit_792": "HARDWARE-DEPENDENT - the start path must be measured on a device: coldsample.sh (792: retargeted to the isolated QA app; it used to cold-start the real Voltcap, which Batch 521 forbids) x3 in S1 / S2 via sb2run.sh COLD=1; three cloud attempts were measured on hardware and reverted, so no change without a new device sample",
    "hw_20261201": "cold start (coldsample, QA build qa-794-93473b9): KONKR 397 / 408 / 416 ms (2-3 main-thread stalls); RP Classic 1271 / 1273 / 1291 ms (6-9 stalls) - still open on the RP Classic",
-   "hw_20261201_rerun": "cold start on fdc18e5 (coldsample, 3 + 3 samples): RP Classic 1837 / 1852 / 1839 ms and again 1814 / 1856 / 1850 ms (10-12 stalls; battery 24 C, CPU zone 43.5 C) - about +45 % against 93473b9 (1271-1291 ms, 6-9 stalls); KONKR 420 / 441 / 400 ms (93473b9 397-416) - see D439"
+   "hw_20261201_rerun": "cold start on fdc18e5 (coldsample, 3 + 3 samples): RP Classic 1837 / 1852 / 1839 ms and again 1814 / 1856 / 1850 ms (10-12 stalls; battery 24 C, CPU zone 43.5 C) - about +45 % against 93473b9 (1271-1291 ms, 6-9 stalls); KONKR 420 / 441 / 400 ms (93473b9 397-416) - see D439",
+   "hw_20261201_rerun2": "KONKR 430 / 421 / 400 ms; RP Classic 1819-1879 ms fresh (run-from-apk), 1273-1315 ms after compiling the QA package (see D439). QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa)"
   },
   {
    "id": "D63",
@@ -885,7 +886,8 @@
    "note": "By design since update 307 (clips loop while the home screen rests; only a low battery or the long rest holds them). Update 221 had paused them after 30 s for exactly this reason on the RP. Option for Toni: hold the clip after the 30 s idle on weak GPUs, or a setting. | Update 454: Measured (RP Classic, staging/RC identical): the idle home redraws continuously \u2014 owner's own layout 61 fps (0 missed), Tile home preview with the owner's background 31 fps; with a session-only BLACK background (voltcap_test_bg) 0 frames. So the cost is the selected animated / clip background, by design. It also makes the app drawer scroll GPU-bound (gpu 14.6 + cmd 7.9 ms per frame \u2192 ~30 fps; Thor the same). Not changed (owner: keep the selected background). Proposal for approval: hold the background clip / scene while a full panel (drawer, Settings) covers the home, and/or after the idle timeout on the RP Classic only.",
    "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)",
    "hw_20261201": "S2 RP Classic: INCONCLUSIVE - the QA fixture has no gameplay clip; clip_idle_pause ON 419 frames / mean -269 mA vs OFF 2 frames / -207 mA in 2 min (inverted = nothing was playing). Needs a fixture game with a real clip (cloud)",
-   "hw_20261201_rerun": "still INCONCLUSIVE on fdc18e5: ON 3 frames / mean 259 mA vs OFF 14 frames / 295 mA in 2 min - nothing plays (the fixture has no gameplay clip)"
+   "hw_20261201_rerun": "still INCONCLUSIVE on fdc18e5: ON 3 frames / mean 259 mA vs OFF 14 frames / 295 mA in 2 min - nothing plays (the fixture has no gameplay clip)",
+   "hw_20261201_rerun2": "INCONCLUSIVE again on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (2 / 4 frames on vs off - no gameplay clip in the fixture)."
   },
   {
    "id": "D65",
@@ -4569,12 +4571,13 @@
    "rule": "HW-41",
    "severity": "medium",
    "kind": "statusbar2",
-   "status": "open (hardware) - fix NOT verified: the GAMES page was not reached on the re-run (Green core opens on MENU in a fresh process)",
+   "status": "open (hardware) - x1.0 fixed on hardware (header clear of the 2.0 cluster, DETAILS whole); x1.3 panel / header still cut",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_extra2__s2rpc_extra2_extra_GREENCORE_on_x10.jpg (+ _on_x13, _off_x13); s2rpc_extra2/*_statuscheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core's GAMES headers (list and carousel pages) go beside the 2.0 cluster where the row has room, else under it (besideStatus). Today's bar unchanged (its x1.3 frame shows no overlap in the dump: the rows above the list are laid out, clipped by the list - re-glance on hardware).",
    "hw_20261201_rerun": "NOT TESTED on fdc18e5: every suite now starts in a fresh QA process, so Green core opened on its MENU page (statuscheck GREENCORE on_* PASS is the menu page) and the GAMES-page header was never captured. Needs a step that opens Green core on GAMES (cloud: sb2session) - docs/qa-evidence/hw-20261201-fdc18e5/findings/greencore_menu_page_on_x13_RPC__D408_games_page_not_reached.jpg",
-   "audit_797": "Re-run made possible (797): QA-only `voltcap_test_gcpage GAMES` (hooks only); sb2session takes the GREENCORE stills on the GAMES page (self-test test_green_core_stills_on_games_page_d408, GcPageD408Test). The 795 fix itself is unchanged - awaiting hardware."
+   "audit_797": "Re-run made possible (797): QA-only `voltcap_test_gcpage GAMES` (hooks only); sb2session takes the GREENCORE stills on the GAMES page (self-test test_green_core_stills_on_games_page_d408, GcPageD408Test). The 795 fix itself is unchanged - awaiting hardware.",
+   "hw_20261201_rerun2": "GAMES page captured on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (the 798 hook works). statuscheck extra PASS on both: at x1.0 the header (ALL n / 34, L2 / R2 / SORT / SEARCH) is clear of the 2.0 cluster and DETAILS is whole. At x1.3 (both devices, today's bar too): 'SELECTED TITL' / 'SELECTED TIT', 'PLAYSTA' / 'OTHER A', 'DETAI', and the header 'ALL' clipped (RP Classic off_x13) - homecut does not flag it (D442). docs/qa-evidence/hw-20261201-ca32d9a/findings/D408_*.jpg, D442_greencore_games_x13_panel_cut_RPC.jpg"
   },
   {
    "id": "D409",
@@ -4597,7 +4600,8 @@
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_LIBRARY_on_x10.jpg, _on_x13; s2rpc__s2rpc_core_LIBRARY_on_x10.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "SUSPECT - not changed (795): the KONKR x1.0 words under '+20' are hidden category chips (not drawn) and the x1.3 captions wrap whole (no broken word) - statuscheck strictness; owner glance in the re-run",
-   "hw_20261201_rerun": "unchanged on fdc18e5 (statuscheck): KONKR Library on_x10 caption over the clock / battery, on_x13 / x13c \"Donkey Konga 2\" on 3 lines, plus a small new avatar overlap \"Nintendo 3DS\" 7x24 px; RP Classic \"Crash Bandicoot\" / \"Chrono Trigger\" on 2 lines"
+   "hw_20261201_rerun": "unchanged on fdc18e5 (statuscheck): KONKR Library on_x10 caption over the clock / battery, on_x13 / x13c \"Donkey Konga 2\" on 3 lines, plus a small new avatar overlap \"Nintendo 3DS\" 7x24 px; RP Classic \"Crash Bandicoot\" / \"Chrono Trigger\" on 2 lines",
+   "hw_20261201_rerun2": "unchanged on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (statuscheck Library on_x10 / x13 / x13c on both devices)."
   },
   {
    "id": "D411",
@@ -4638,10 +4642,11 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_core_BAR_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec, qa-798-ca32d9a: homecut BAR x1.3 PASS on the RP Classic and the KONKR)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Bar small tile names use only the lines the tile holds (roomLines, condensed) - no 3 lines in 57 px.",
    "hw_20261201_rerun": "STILL FAIL on the RP Classic x1.3 (core): Bar small tiles \"Mario / Kart\" - the second line is cut at the tile bottom (needs 105 px, has 57; same numbers as 93473b9). KONKR PASS. docs/qa-evidence/hw-20261201-fdc18e5/findings/D414_bar_x13_mario_kart_cut_RPC.jpg",
-   "audit_797": "FIXED in code (797) - awaiting hardware: StyleNamePlate picks the size and the line count together from the height the plate has (lines = height / line height, 1-4); the 796 roomLines only capped FitText but the plate passed its own maxLines - 'Mario / Kart' gets the lines it has room for at a size that fits them whole."
+   "audit_797": "FIXED in code (797) - awaiting hardware: StyleNamePlate picks the size and the line count together from the height the plate has (lines = height / line height, 1-4); the 796 roomLines only capped FitText but the plate passed its own maxLines - 'Mario / Kart' gets the lines it has room for at a size that fits them whole.",
+   "hw_20261201_rerun2": "PASS on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): RP Classic core homecut fails only Hero - Bar x1.3 whole (docs/qa-evidence/hw-20261201-ca32d9a/findings/D414_bar_x13_ok_RPC.jpg); KONKR PASS."
   },
   {
    "id": "D415",
@@ -4683,10 +4688,11 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_TWIN_ICONS_badges_x10.jpg; *_badgecheck.txt in s1konkr / s1konkr_extra2 / s1konkr53a / s1konkr53b",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "open (hardware) - name half still FAILS by eye on qa-798-ca32d9a; badge half NOT TESTED",
    "audit_795": "FIXED (795) - awaiting hardware: the coverless name plate also steps its size down until the whole name fits the height (it took 3 lines in 45 px); the 'CONSOLE clipped 34x19 -> 30x16' was a badgecheck rounding artefact on a tile drawn at 0.894 (fixed in the checker: uniform scale within 1.5 px; selftest).",
    "hw_20261201_rerun": "badge half NOT TESTED (badgecheck: no tile with two badges in the TWIN_ICONS stills on either device); name half STILL FAILS by eye - KONKR x1.3 unfocused tile \"Pokem\" cut at the tile edge (focused \"Shadow\" may be a marquee frame). docs/qa-evidence/hw-20261201-fdc18e5/findings/D418_twin_icons_x13_pokem_KONKR.jpg",
-   "audit_797": "FIXED in code (797) - awaiting hardware: same StyleNamePlate change as D414 (size and lines chosen together from the plate's height)."
+   "audit_797": "FIXED in code (797) - awaiting hardware: same StyleNamePlate change as D414 (size and lines chosen together from the plate's height).",
+   "hw_20261201_rerun2": "Name half FAIL by eye on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): KONKR all1 Twin icons x1.3 no-art tiles read 'Mario K', 'Pokem', 'Shadow' (cut at the tile edge); homecut passes them (it does not grade tile names - D442). Badge half NOT TESTED again (no tile with two badges in any run). docs/qa-evidence/hw-20261201-ca32d9a/findings/D418_twin_icons_x13_names_cut_KONKR.jpg"
   },
   {
    "id": "D419",
@@ -4717,22 +4723,24 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_pagesx13__CAMERA_trophies.jpg, _trophies_open",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "open (hardware) - KONKR PASS; RP Classic NOT TESTED (the camera pages crash, D441)",
    "audit_795": "PARTLY FIXED (795): the Pocket camera ORDER key wraps its whole words onto a second line where one has no room (no slide). Not changed, to re-check on the RP Classic: the closed entry's one-line summary is a rule-11 slide (whole when opened); 'TIME / NEVER PLAYED' is the two-column fact wrapping; the blank Game Boy cover needs the fixture's art checked.",
    "hw_20261201_rerun": "ORDER key STILL FAILS on the RP Classic x1.3, now worse: the Pocket camera ALBUM key reads \"ORDE / R / SET\" - broken inside the word (was sliding). The closed entry \"Synthetic fixt...\" is still cut at the right; TIME NEVER / PLAYED gap and the blank cover unchanged (not part of the fix). docs/qa-evidence/hw-20261201-fdc18e5/findings/D421_camera_order_key_orde_r_RPC.jpg, D421_camera_order_key_open_RPC.jpg",
-   "audit_797": "FIXED in code (797) - awaiting hardware: Camera ORDER key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width instead of breaking."
+   "audit_797": "FIXED in code (797) - awaiting hardware: Camera ORDER key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width instead of breaking.",
+   "hw_20261201_rerun2": "KONKR: p2grade PASS x1.0 + x1.3 (s1konkr3_pages), ALBUM 'ORDER SET' whole on one line (docs/qa-evidence/hw-20261201-ca32d9a/findings/D421_camera_x13_order_set_whole_KONKR.jpg); the closed entry line 'Synthetic fixture (QA' still cut at the right. RP Classic: NOT TESTED - the Pocket camera pages walk crashes the QA app at x1.0 and x1.3 (D441, a regression of this fix's shorter meter)."
   },
   {
    "id": "D422",
    "title": "Green core MENU page x1.3: the menu subtitles are clipped hard ('ANDROID APPLICATION', 'MEMORY / CLOUD SAVE', 'SYSTEM CONFIGUR'); Magazine x1.3: the 'YOUR TIME' box shows 'Not pla' (KONKR + RP Classic, also with today's bar) - homecut did not flag either",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "open (hardware) - menu fix NOT verified: the suites now take Green core on its GAMES page",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr_extra2__s1konkr_extra2_extra_GREENCORE_on_x13.jpg, s1konkr_extra2__s1konkr_extra2_extra_MAGAZINE_on_x13.jpg, s2rpc_extra2__s2rpc_extra2_extra_MAGAZINE_on_x13.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core menu subtitles step down to fit before any slide; Magazine score line fitted in its two lines with whole words.",
    "hw_20261201_rerun": "Magazine score box whole at x1.3 (RP Classic, PASS by eye). Green core menu at x1.3 on the RP Classic FAILS: last row \"SETTING\" (S cut) + \"SYSTEM CONFIGURAT\", \"SAVE VAULT\" at the edge (homecut 369 vs 362 px, 303 vs 265 px). docs/qa-evidence/hw-20261201-fdc18e5/findings/D422_greencore_x13_setting_cut_RPC.jpg, D422_magazine_x13_ok_RPC.jpg",
-   "audit_797": "FIXED in code (797) - awaiting hardware: Green core menu panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp with 0.8 sp letter spacing (was fixed). Visible at x1.0 too: the sub's letter spacing is slightly tighter - owner glance in the packet."
+   "audit_797": "FIXED in code (797) - awaiting hardware: Green core menu panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp with 0.8 sp letter spacing (was fixed). Visible at x1.0 too: the sub's letter spacing is slightly tighter - owner glance in the packet.",
+   "hw_20261201_rerun2": "NOT TESTED on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): sb2session opens Green core on GAMES (the D408 change), so the MENU page this defect is about was not captured; extra / all2 homecut PASS grades the GAMES page. Needs a MENU-page still (cloud: a second GREENCORE shot with voltcap_test_gcpage MENU). Owner x1.0 glance at the sub spacing also open."
   },
   {
    "id": "D423",
@@ -4852,21 +4860,23 @@
    "title": "Console hub x1.0: the focused tile's name and its progress pill are drawn over each other ('Colossus48/120 - 40%'; popup gate readability FAIL 'home overlap', badgecheck PROGRESS covers text 237x33 px) - RP Classic (same pattern as D350 on Channel)",
    "rule": "R27",
    "severity": "medium",
-   "status": "open (hardware)",
+   "status": "fixed (verified on hardware 1 Dec, qa-798-ca32d9a: pop10 batch 2 popclip + badges PASS, Hub included)",
    "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_pop10_b2__HUB_OWN_home.jpg; s2rpc_pop10/s2rpc_pop10_popx10b2_popclip.md, _badgecheck.txt",
    "audit_795": "FIXED in code (796, from 795c) - awaiting hardware: the focused Hub tile's caption band (two lines at its largest size + padding) is an overlay its badge lane keeps clear of (LocalBadgeOverlayBottom - the Channel fix of D350 / D356). HubCaption433RoboTest guards badges over texts on the Hub but does not reproduce the device case in the cloud (it passes on the old code too) - the re-run's popup gate decides.",
-   "hw_20261201_rerun": "NOT TESTED - the fix is in a71d0948, after the fdc18e5 build; pop10 was not in the re-run packet"
+   "hw_20261201_rerun": "NOT TESTED - the fix is in a71d0948, after the fdc18e5 build; pop10 was not in the re-run packet",
+   "hw_20261201_rerun2": "PASS on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): RP Classic pop10 batch 2 (BAR SHELF HUB ...) popclip PASS, badgecheck PASS."
   },
   {
    "id": "D434",
    "title": "Consoles home x1.0: tile badges cover the tile labels - CONSOLE badge over 'Other apps' / '0 games', PROGRESS badge over 'Android games' (badgecheck) - RP Classic",
    "rule": "R27",
    "severity": "low",
-   "status": "open (hardware) - check the frame (badgecheck only)",
+   "status": "suspect - a badgecheck artefact by the frame (the boxes are on the dimmed home behind \"Choose a category\")",
    "found": "2026-12-01 (QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026) - S2 RP Classic",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop10/s2rpc_pop10_popx10b3_badgecheck.txt; findings/s2rpc_pop10_b3__CONSOLES_OWN_home.jpg",
-   "audit_795": "SUSPECT (796, not changed): the texts 'Android games' / 'Other apps' / '0 games' are category tiles (the chooser drawn over the home in the 'after' dump), not the game cards' labels the badges belong to - badgecheck compares texts across the whole window. Re-check in the re-run's x1.0 gate; a badgecheck layer rule if confirmed as an artefact."
+   "audit_795": "SUSPECT (796, not changed): the texts 'Android games' / 'Other apps' / '0 games' are category tiles (the chooser drawn over the home in the 'after' dump), not the game cards' labels the badges belong to - badgecheck compares texts across the whole window. Re-check in the re-run's x1.0 gate; a badgecheck layer rule if confirmed as an artefact.",
+   "hw_20261201_rerun2": "badgecheck still FAILs on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (pop10 batch 3 CONSOLES_OWN_after: CONSOLE over 'Other apps' / '0 games', PROGRESS over 'Android games'). The frame is the \"Choose a category\" screen; the badge boxes belong to the dimmed Consoles home behind it, not to a visible badge on the picker's names. Cloud: badgecheck should ignore nodes under a covering full-screen layer. docs/qa-evidence/hw-20261201-ca32d9a/findings/D434_consoles_x10_badgecheck_artefact_RPC.jpg"
   },
   {
    "id": "D435",
@@ -4877,27 +4887,30 @@
    "status": "fixed in QA tooling (797, local hardware session) - qafresh.sh waits up to 5 s for the QA window's focus and needs HOME to hold 6 s before it calls wg_pass_picker; verified on both devices (every later suite started on HOME). Cloud: run test_qa.py (it hangs on Windows, D440) and add a qafresh selftest",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR + S2 RP Classic",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/aborted_attempts/ (consoles + the 115-SKIP runcheck); findings/D435_picker_left_up_whole_suite_KONKR.jpg; tools/qa/device/qafresh.sh",
-   "audit_797": "KEPT (797): the owner's qafresh.sh fix (focus wait + HOME must hold 6 s before wg_pass_picker). Cloud self-test test_qafresh_waits_out_the_early_home_d435."
+   "audit_797": "KEPT (797): the owner's qafresh.sh fix (focus wait + HOME must hold 6 s before wg_pass_picker). Cloud self-test test_qafresh_waits_out_the_early_home_d435.",
+   "hw_20261201_rerun2": "qafresh started every suite on HOME on both devices (QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa))."
   },
   {
    "id": "D436",
    "title": "Hero x1.3: names in the side list break inside a word - KONKR 'Pokemo / n Silver' (off_x13, on_x13, on_x13c), RP Classic 'EarthBound' and 'Metroid Fusion'; 'Hedgehog' also runs under the next cover (KONKR). homecut FAIL; the 93473b9 runs passed Hero",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "open (hardware) - still FAILS on qa-798-ca32d9a (both devices)",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR (core, all1) + S2 RP Classic (core)",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D436_hero_x13_pokemo_n_silver_KONKR.jpg, D436_hero_x13_RPC.jpg; s1konkr2_core/*_homecut.txt, s2rpc2_core/*_homecut.txt",
-   "audit_797": "FIXED in code (797) - awaiting hardware: the Hero side list (CoverWheel ScrollingName) uses whole-word fitting (WholeWordsFitAutoSize: steps down 0.5 sp until the longest word fits and the text has no overflow) - no 'Pokemo / n'."
+   "audit_797": "FIXED in code (797) - awaiting hardware: the Hero side list (CoverWheel ScrollingName) uses whole-word fitting (WholeWordsFitAutoSize: steps down 0.5 sp until the longest word fits and the text has no overflow) - no 'Pokemo / n'.",
+   "hw_20261201_rerun2": "FAIL on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): homecut core KONKR 'Pokemo / n Silver' (off_x13, on_x13, on_x13c; also all1), RP Classic 'EarthBound', 'Metroid Fusion'; 'Hedgehog' still runs under the 3DS chip (KONKR). The WholeWordsFitAutoSize change did not reach the frame. docs/qa-evidence/hw-20261201-ca32d9a/findings/D436_*.jpg; s1konkr3/*_core_homecut.txt, s2rpc3/*_core_homecut.txt"
   },
   {
    "id": "D437",
    "title": "Terminal x1.3 (RP Classic): a long directory row is cut at the list's right edge - 'FINAL FANTASY VII (DISC 1' (the '1)' clipped by the preview panel); homecut also flags every padded row (needs 936 px, has 634) - check whether the padding is a grader artefact",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - fixed in code (797), re-run pending",
+   "status": "fixed (verified on hardware 1 Dec, qa-798-ca32d9a: RP Classic core2 homecut 33 / 33, Terminal x1.3 whole)",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S2 RP Classic (core)",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D437_terminal_x13_ff7_cut_RPC.jpg; s2rpc2_core/*_homecut.txt",
-   "audit_797": "FIXED in code (797) - awaiting hardware: Terminal's character-width cache is keyed on density and font scale, so a scale change re-measures (the stale x1.0 width cut lines at x1.3)."
+   "audit_797": "FIXED in code (797) - awaiting hardware: Terminal's character-width cache is keyed on density and font scale, so a scale change re-measures (the stale x1.0 width cut lines at x1.3).",
+   "hw_20261201_rerun2": "PASS on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): RP Classic core2 homecut 33 / 33 (docs/qa-evidence/hw-20261201-ca32d9a/findings/D437_terminal_x13_ok_RPC.jpg)."
   },
   {
    "id": "D438",
@@ -4905,20 +4918,22 @@
    "rule": "QA",
    "severity": "medium",
    "kind": "qa-tooling",
-   "status": "fixed in QA tooling (797)",
+   "status": "fixed in QA tooling (798) - verified on hardware 1 Dec (KONKR all2 Bubbles on_x13c not called cut)",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR (all2)",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s1konkr2_all2/s1konkr2_all2_all2_statuscheck.txt; findings/D409_bubbles_x13c_scaled_cluster_ok_KONKR.jpg",
-   "audit_797": "FIXED in QA tooling (797): statuscheck.py treats a cluster / avatar drawn uniformly smaller (the D409 last-resort scale, both axes within 1.5 px) as whole, not 'cut'; a one-sided trim still FAILs. Self-test test_uniformly_scaled_cluster_is_not_cut_d438."
+   "audit_797": "FIXED in QA tooling (797): statuscheck.py treats a cluster / avatar drawn uniformly smaller (the D409 last-resort scale, both axes within 1.5 px) as whole, not 'cut'; a one-sided trim still FAILs. Self-test test_uniformly_scaled_cluster_is_not_cut_d438.",
+   "hw_20261201_rerun2": "PASS on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): KONKR all2 statuscheck 217 / 219, only the known Night avatar - Bubbles x13c no longer flagged."
   },
   {
    "id": "D439",
    "title": "Cold start regression on the RP Classic: fdc18e5 1814-1856 ms (6 samples, 10-12 main-thread stalls) against 93473b9 1271-1291 ms (6-9 stalls), same device, same library (34), not hot (battery 24 C); the KONKR is flat (400-441 vs 397-416 ms). Suspect the new FitText(roomLines) / fit measurements on the start path (796)",
    "rule": "PERF",
    "severity": "medium",
-   "status": "open (hardware) - analysed (797), A/B cold-start re-run pending",
+   "status": "closed - not an app regression: the fresh install's compile state (run-from-apk); after compiling the QA package 1273-1315 ms = the 93473b9 baseline",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S2 RP Classic (cold + repeat)",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_cold/cold_log.txt, s2rpc2r_cold/cold_log.txt, s1konkr2_cold/cold_log.txt",
-   "audit_797": "ANALYSED (797), hardware A/B pending: nothing in 796 is on the Classic cold-start path (WithTestScale now provides the same Density object when no scale is set; statusFitScale is arithmetic; the FitText / name plate changes are other layouts). Likely cause: fdc18e5 was sampled minutes after install, before Android's background dexopt (the 93473b9 install had been on the device longer); the KONKR's faster CPU hides it. Tools: coldsample.sh records the QA app's compile state + install time per sample (out/<run>_art.txt, also in the log line); sb2run's cold suite now pulls the stall stacks (it matched '<run>_cold_' but the files are '<run>_cold1_...'). Protocol in HW_VALIDATION_RUNBOOK.md 'D439 cold-start A/B'."
+   "audit_797": "ANALYSED (797), hardware A/B pending: nothing in 796 is on the Classic cold-start path (WithTestScale now provides the same Density object when no scale is set; statusFitScale is arithmetic; the FitText / name plate changes are other layouts). Likely cause: fdc18e5 was sampled minutes after install, before Android's background dexopt (the 93473b9 install had been on the device longer); the KONKR's faster CPU hides it. Tools: coldsample.sh records the QA app's compile state + install time per sample (out/<run>_art.txt, also in the log line); sb2run's cold suite now pulls the stall stacks (it matched '<run>_cold_' but the files are '<run>_cold1_...'). Protocol in HW_VALIDATION_RUNBOOK.md 'D439 cold-start A/B'.",
+   "hw_20261201_rerun2": "RP Classic cold on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): 1831 / 1879 / 1819 ms with ART run-from-apk. Runbook step 2 (owner-approved, QA package only): cmd package compile -m speed-profile -f com.shelf.launcher.qa -> status verify (no profile yet), then s2rpcA cold 1315 / 1273 / 1277 ms (93473b9: 1271-1291). Step 3 not needed. KONKR 430 / 421 / 400 ms (speed-profile). Stall stacks docs/qa-evidence/hw-20261201-ca32d9a/s2rpc3/*_cold*_qa.txt, s2rpcA/*_cold*_qa.txt. Nit: the art reader shows status=error after the first sample (D443)."
   },
   {
    "id": "D440",
@@ -4929,7 +4944,39 @@
    "status": "fixed in QA tooling (797): a, b; c explained",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa))",
    "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_core/*_runcheck.txt; s2rpc2_d64/s2rpc2_d64_d64_glide_summary.txt",
-   "audit_797": "(a) FIXED (797): the Windows-shell device-script test classes are skipped on Windows (os.name == 'nt') - they need a POSIX sh; the cloud / Linux run keeps them. (b) FIXED (797): sb2run's core suite runs as two halves (CORE_A / CORE_B), each in a fresh QA-app process with its own 15-minute cap; the second half skips the G / Twin shots (NOEXTRA=1). Self-tests TestSb2Run797. (c) EXPLAINED: the D64 idle-clip auto-pause stops the background clip, so the glide sample counts only the glide's own frames (93 vs 533) - not comparable; the packet compares glide frames only."
+   "audit_797": "(a) FIXED (797): the Windows-shell device-script test classes are skipped on Windows (os.name == 'nt') - they need a POSIX sh; the cloud / Linux run keeps them. (b) FIXED (797): sb2run's core suite runs as two halves (CORE_A / CORE_B), each in a fresh QA-app process with its own 15-minute cap; the second half skips the G / Twin shots (NOEXTRA=1). Self-tests TestSb2Run797. (c) EXPLAINED: the D64 idle-clip auto-pause stops the background clip, so the glide sample counts only the glide's own frames (93 vs 533) - not comparable; the packet compares glide frames only.",
+   "hw_20261201_rerun2": "(b) verified on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa): RP Classic core 60 / 60 + core2 55 / 55, no cap SKIP. (c) the glide sample caught 93 frames again (10.75 % janky, 90th 34 ms) - as explained."
+  },
+  {
+   "id": "D441",
+   "title": "QA app crash on the Pocket camera pages: IllegalArgumentException \"Cannot coerce value to an empty range: maximum 0 is less than minimum 1\" at WinPagesCameraKt.cameraMeterCells - (e * cells / total).coerceIn(1, cells - 1) with cells == 1 and a partly earned game (Tetris 4 / 10). RP Classic x1.0 and x1.3 (the 797 D421 fix made the meter shorter); the KONKR's meter has more cells. Each crash handed the screen to the home app (the owner's Voltcap) - winguard stopped with nothing pressed; an invisible \"Application Error\" window then held mCurrentFocus for ~1.5 h",
+   "rule": "crash",
+   "severity": "high",
+   "status": "open - regression in 798 (qa-798-ca32d9a); blocks D421 on the RP Classic",
+   "found": "2026-12-01 (S1 / S2 re-run 2, QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa)) - S2 RP Classic pages x1.0 + x1.3",
+   "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/findings/D441_camera_x10_walk_crash_tile_RPC.jpg, D441_camera_x10_last_frame_before_crash_RPC.jpg, D441_leftover_error_window_screen_RPC.jpg; s2rpc3/s2rpc3_pagesx10_p2grade.txt, s2rpc3/s2rpc3_pagesx13_p2grade.txt, s2rpc3/s2rpc3_pagesx10/log.txt",
+   "fix_hint": "cameraMeterCells: handle cells == 1 (e.g. return 1 when 0 < e, or coerceIn(1, maxOf(1, cells - 1))); unit test cameraMeterCells(4, 10, 1) and (1, 2, 1); a p2review Pocket camera walk at the RP Classic width in the cloud render",
+   "production_note": "LEVEL 1 held: no key or tap reached com.shelf.launcher; the next suite restored the QA app with am start of the QA package; production install state unchanged (sb2run PASS)"
+  },
+  {
+   "id": "D442",
+   "title": "homecut misses cut text it should grade: the Green core GAMES page at x1.3 ('SELECTED TITL', 'PLAYSTA' / 'OTHER A', 'DETAI', header 'ALL' clipped) and the Twin icons no-art tile names ('Mario K', 'Pokem', 'Shadow', D418) - homecut PASS on both",
+   "rule": "QA",
+   "severity": "medium",
+   "kind": "qa-tooling",
+   "status": "open (QA tooling)",
+   "found": "2026-12-01 (S1 / S2 re-run 2, QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa))",
+   "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/findings/D442_greencore_games_x13_panel_cut_RPC.jpg, D408_D442_greencore_games_on_x13_KONKR.jpg, D418_twin_icons_x13_names_cut_KONKR.jpg; s2rpc3/s2rpc3_extra_homecut.txt, s1konkr3_53/s1konkr3_53_all1_homecut.txt"
+  },
+  {
+   "id": "D443",
+   "title": "QA tooling / process: (a) the packet checks out the build commit (ca32d9a) but the APK's ledger row is only in the freeze commit (4681e40a) - popclip graded pop13 batch 1 INFRA \"installed APK ... is not in builds.json\" (re-graded 10 / 10 PASS with the freeze commit's builds.json); (b) coldsample's art: reads status=error from dumpsys's \"[location is error]\" line after the first sample; (c) the KONKR x1.3 pages walk lost its POCKET_CLASSIC_trophies dump once (NOT TESTED; the re-run passed)",
+   "rule": "QA",
+   "severity": "low",
+   "kind": "qa-tooling",
+   "status": "open (QA tooling); worked around locally (ledger taken from the freeze commit before batch 2)",
+   "found": "2026-12-01 (S1 / S2 re-run 2, QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa))",
+   "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/s2rpc3/s2rpc3_popx13b1_popclip.txt, s2rpc3_popx13b1_popclip_regrade.txt; s2rpc3/cold_log.txt; s1konkr3/s1konkr3_pagesx13_p2grade.txt, s1konkr3_pages/"
   }
  ]
 }

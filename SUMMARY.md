@@ -1,3 +1,23 @@
+# Update 799 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run 2 on the frozen 798 QA build ca32d9a
+- **Build:** qa-798-ca32d9a (APK SHA-256 3aecdf46..., from `claude/qa-apk-pins` / `release-qa-ca32d9a/`). Guarded install on KONKR `BW0306N230000845` + RP Classic `MC94516AQF091001112` (LEVEL 1).
+  Production vc81 unchanged on both (sb2run PASS every run); QA settings restored; Flip 2 connected but not touched; RP Nova not connected.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-ca32d9a/README.md`.
+- **Fixed on hardware:**
+  - D414 Bar x1.3 (RP Classic), D437 Terminal x1.3, D433 Hub x1.0;
+  - D408 at x1.0 (the GAMES page is captured now; header clear of the 2.0 cluster);
+  - QA tooling D438 (scaled cluster), D440b (core in two halves: 60 + 55 stills, no cap), D435 (every suite started on HOME);
+  - popup gate x1.3 and x1.0 **53 / 53** on the RP Classic; HW-31 6/6 on both; HW-30 KONKR PASS x1.0 + x1.3.
+- **D439 closed:** RP Classic cold 1819-1879 ms fresh (ART run-from-apk); after `cmd package compile` of the QA package only (owner-approved), 1273-1315 ms = the 93473b9 baseline. Not an app regression.
+- **New:**
+  - **D441 (high): the QA app crashes on the Pocket camera pages on the RP Classic** (x1.0 and x1.3): `cameraMeterCells` ends with `coerceIn(1, cells - 1)`, which throws when the meter has one cell. A regression from the D421 fix.
+    The home app (the owner's Voltcap) came to the front after the crash; the guard stopped with nothing pressed, and the QA app was brought back with `am start` of the QA package only.
+  - D442 (QA tooling): homecut misses the Green core GAMES x1.3 panel cuts and the Twin icons tile names.
+  - D443 (QA tooling): the packet's build commit has no ledger row for its own APK, so popclip grades INFRA until it is added; coldsample's art reader shows `error`; one lost pages dump.
+- **Still FAIL:** D436 Hero x1.3 (both), D418 Twin icons tile names (by eye), D408 x1.3 panel / header (both). D410 / Night avatar unchanged.
+- **NOT TESTED:** D421 on the RP Classic (blocked by D441); D422 (the MENU page is no longer captured); D418 badges; D64 (no clip); the owner-only checks.
+- **Files:** `tools/qa/defects.json` (D441-D443 + `hw_20261201_rerun2` fields), `docs/claude/HARDWARE_QA_QUEUE.md`, `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`, `docs/claude/DEV_HANDOVER.md`, the evidence folder.
+- **Compiled:** nothing (hardware session). No source or tool changes.
+
 # Update 798 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 re-run findings (797), one new QA build
 Input: the owner's local session 797 (re-run on fdc18e5; `docs/qa-evidence/hw-20261201-fdc18e5/`). Its device dumps were the reference.
 - **App fixes (all awaiting the hardware re-run):**
