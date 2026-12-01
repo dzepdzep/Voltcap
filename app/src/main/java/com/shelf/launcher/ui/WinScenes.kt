@@ -630,7 +630,9 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                                 verticalAlignment = Alignment.CenterVertically) {
                                 Icon(a.icon, null, tint = if (a.urgent) SheetRed else SheetMuted, modifier = Modifier.size(14.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text(a.label, color = if (a.urgent) SheetRed else SheetMuted, fontSize = 11.sp, fontFamily = mono, maxLines = 1,
+                                // (795b, D430 - RP Classic x1.3: 'Save sync is not set up' needed 472 px of 459 on one line and was cut ('…not set').
+                                // A status line wraps in words, as the other windows' status lines do.)
+                                Text(a.label, color = if (a.urgent) SheetRed else SheetMuted, fontSize = 11.sp, fontFamily = mono, maxLines = 3,
                                     textDecoration = if (on) androidx.compose.ui.text.style.TextDecoration.Underline else null)
                             }
                         }

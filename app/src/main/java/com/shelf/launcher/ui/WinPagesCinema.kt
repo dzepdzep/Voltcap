@@ -227,7 +227,10 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
  *  under it names the game). */
 @Composable
 internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
-    Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+        // (795b, D431 - RP Classic x1.3: the 44 sp initials took 119 px of the 94 px band and the console's name under them got 0 px -
+        // not shown. The initials are sized to leave the name its line, at every text scale; the name is read, so it is no longer faint.)
+        val initials = with(androidx.compose.ui.platform.LocalDensity.current) { minOf(44.dp, maxHeight * 0.5f).toSp() }
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             val beam = androidx.compose.ui.graphics.Path().apply {
                 moveTo(size.width * 0.92f, 0f); lineTo(size.width * 0.18f, size.height); lineTo(size.width * 0.62f, size.height); close()
@@ -240,8 +243,9 @@ internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
             }
         }
         Column(Modifier.padding(end = 28.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.End) {
-            Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = 44.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
-            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+            Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = initials, lineHeight = initials, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
+            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1f), 4f)))
         }
     }
 }

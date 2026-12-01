@@ -1,0 +1,7 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+POCKET: pq_a_plays=false for the sweep
+POCKET_OWN More reached with 3 D-pad presses (the row scrolled)
+POCKET_OWN done
+launch blocked: 0
+DONE

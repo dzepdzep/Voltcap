@@ -53,7 +53,7 @@ owner snapshot files diff=0, 0 crashes).
 | **D67** | - | NOT TESTED (owner away) |
 | **D24 cold start** | 397 / 408 / 416 ms, 2-3 main-thread stalls | **1271 / 1273 / 1291 ms, 6-9 stalls** - still open on the RP Classic |
 | **D64 idle clip** | - | **INCONCLUSIVE**: the QA fixture has no gameplay clip; pause ON 419 frames / -269 mA vs OFF 2 frames / -207 mA (inverted = nothing playing) |
-| **HW-18 popup gate x1.3** | - | see "Popup gate" |
+| **HW-18 popup gate x1.3** | - | **48 / 53 PASS** (FAIL Side, Cube, Cardboard box, Panels, Cinema; Grid badge) |
 
 ## Popup gate (RP Classic x1.3, HW-18)
 Run `s2rpc_pop13` (popbatch: pop529.sh in batches of 10, popclip.py + badgecheck.py re-graded on the PC with real Python - T6):
@@ -66,11 +66,19 @@ Run `s2rpc_pop13` (popbatch: pop529.sh in batches of 10, popclip.py + badgecheck
 | b4 | POCKET_RIBBON GREENCORE POCKET ... | **INFRA** - aborted at POCKET (focus lost, nothing pressed); POCKET_RIBBON / GREENCORE walked but the run is incomplete | - |
 | s2rpc_pop13r b1 | (re-run of the rest) | **INFRA** - aborted at start, same focus loss | - |
 
-**Cause of b4 / re-run aborts:** Android's "Use USB for" dialog (`com.rp.settings`, SYSTEM_ALERT window, `findings/s2rpc__USB_dialog_blocks_qa_0320.jpg`)
-appeared when the USB connection re-enumerated (most likely when the first PC session ended and the adb daemon restarted) and kept
-the focus. It is a system USB setting: not touched. **23 layouts NOT TESTED** on the RP Classic x1.3 (POCKET_RIBBON GREENCORE POCKET
-CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ARCTIC
-COVERDETAILS ARTLIB) until the owner taps CANCEL on the dialog. x1.0 popup gate: NOT TESTED (not in the session).
+**b4 / first re-run aborts:** Android's "Use USB for" dialog (`com.rp.settings`, `findings/s2rpc__USB_dialog_blocks_qa_0320.jpg`) took the
+focus after the USB connection re-enumerated (D423). At the owner's explicit request (1 Dec, by message, owner away) Claude tapped
+**CANCEL** on it (USB mode unchanged: 'No data transfer'); then the remaining 23 layouts ran:
+
+| Run / batch | Layouts | popclip | badgecheck |
+|---|---|---|---|
+| s2rpc_pop13s b1 | POCKET_RIBBON GREENCORE CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT | **6 / 8** - **CUBE** ('PS2' cut, D420), **BOX** ('Save sync is not set up' cut, D430) | 8 / 8 PASS |
+| s2rpc_pop13s b2 | ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE | **7 / 8** - **PANELS** ('Save sync is not set up' cut, D430) | PASS |
+| s2rpc_pop13s b3 | SHOP TERMINAL CINEMA ARCTIC COVERDETAILS ARTLIB | **5 / 6** - **CINEMA** readability ('PLAYSTATION 2' fact not shown, low contrast, D431) | NOT TESTED (no tile with two badges) |
+| s2rpc_pop13t | POCKET (alone) | **1 / 1 PASS** | PASS |
+
+**RP Classic popup gate x1.3 total: 48 / 53 layouts PASS; FAIL: SIDE, CUBE (D420), BOX, PANELS (D430), CINEMA (D431); badges FAIL on
+GRID (D419).** Production unchanged; QA app restored after every batch (owner snapshot diff=0, 0 crashes). x1.0 gate NOT TESTED.
 The first-pass halves `s2rpc_popx13h1/h2` (in `s2rpc/`) are INFRA (T4) - superseded by the batches; their dumps are kept.
 
 ## Test-infrastructure findings (T1-T6) - why some first-pass lines are INFRA / invalid

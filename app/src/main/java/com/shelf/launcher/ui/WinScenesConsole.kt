@@ -792,7 +792,8 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                             fact("Played", ctx.played); fact("Last played", ctx.last); fact("Released", ctx.year); fact("Made by", ctx.developer); fact("Kind", ctx.genres)
                             ctx.chips.forEach { a ->
                                 SceneControl(a, Modifier) { on ->
-                                    Text(a.label, color = if (on) p.accent else if (a.urgent) Color(0xFFC0700A) else ink.copy(alpha = 0.65f), fontSize = 12.sp, maxLines = 2,
+                                    // (795b, D430 - RP Classic x1.3: 'Save sync is not set up' needed a third line in the narrow panel and was cut)
+                                    Text(a.label, color = if (on) p.accent else if (a.urgent) Color(0xFFC0700A) else ink.copy(alpha = 0.65f), fontSize = 12.sp, maxLines = 4,
                                         textDecoration = if (on) androidx.compose.ui.text.style.TextDecoration.Underline else null)
                                 }
                             }
