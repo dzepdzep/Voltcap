@@ -543,6 +543,27 @@ internal data class WholeWordsAutoSize(val max: Float, val min: Float, val longe
 }
 
 /**
+ * 797 (D436, Hero x1.3: 'Pokemo / n Silver', 'EarthBound' broken beside the cover wheel): the size steps down until the longest word
+ * fits a line AND the whole text fits the lines it may use - words stay whole; at [min] whatever is left is the caller's (an
+ * unfocused name's ellipsis there - the focused one slides whole).
+ */
+internal data class WholeWordsFitAutoSize(val max: Float, val min: Float, val longest: String) : androidx.compose.foundation.text.TextAutoSize {
+    override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints, text: androidx.compose.ui.text.AnnotatedString
+    ): TextUnit {
+        val w = constraints.maxWidth
+        var s = max
+        if (w > 0 && w != Constraints.Infinity) {
+            val word = androidx.compose.ui.text.AnnotatedString(longest)
+            while (s > min && ((longest.isNotEmpty() && performLayout(Constraints(), word, s.sp).size.width > w) ||
+                    performLayout(constraints, text, s.sp).hasVisualOverflow)) s = maxOf(min, s - 0.5f)
+        }
+        performLayout(constraints, text, s.sp)
+        return s.sp
+    }
+}
+
+/**
  * 677h (owner, RP Classic: Storage Boxes "6 / 1 0", "Neve / r play / ed"): a line break inside a word (677l: detection only on
  * the v0.6.73 line - QaClip "brokenWord"; the fitters keeping words whole moved to v0.6.74, branch claude/whole-words-v0674) - the two characters
  * either side of a line end are letters or digits of a script that separates its words with spaces. Chinese, Japanese,

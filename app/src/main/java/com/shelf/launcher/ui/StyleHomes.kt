@@ -1261,11 +1261,16 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
             while (sp > min && avail > 0 && availH > 0 && availH != Int.MAX_VALUE &&
                 measurer.measure(name, lh(sp), maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).size.height > availH) sp -= 0.5f
-            sp.sp
+            // (797, D414 / D418 - RP Classic Bar x1.3 / KONKR Twin icons: even at the readable minimum the name needed 3 lines (105 px)
+            // where the tile left 57 - the last lines were cut. Only the lines the height holds: the still text then condenses / fades
+            // its end inside them, never a line cut through.)
+            val lineH = measurer.measure("Ag", lh(sp), maxLines = 1).size.height.coerceAtLeast(1)
+            val lines = if (availH == Int.MAX_VALUE || availH <= 0) 4 else (availH / lineH).coerceIn(1, 4)
+            sp.sp to lines
         }
         FullText(
-            name, color = color, fontSize = size, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
-            textAlign = TextAlign.Center, maxLines = 4,
+            name, color = color, fontSize = size.first, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
+            textAlign = TextAlign.Center, maxLines = size.second,
             // (778, owner - unusual names on Night / Bar: "Supercalifragilistic…", "NieR:Automata™" broke inside the word on a
             // coverless card. Words whole, as D405's card captions: a word that can't fit at the readable size is drawn still and
             // a little condensed, else on one line with a soft fade - the layout's own name line shows the whole title.)

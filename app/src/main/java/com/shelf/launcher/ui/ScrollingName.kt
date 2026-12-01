@@ -32,7 +32,9 @@ import androidx.compose.ui.unit.sp
 internal fun ScrollingName(
     text: String, scrolling: Boolean, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier,
     lineHeight: TextUnit = (fontSize.value * 1.2f).sp, fontWeight: FontWeight? = null,
-    textAlign: TextAlign? = null, style: TextStyle = TextStyle.Default, lines: Int = 2
+    textAlign: TextAlign? = null, style: TextStyle = TextStyle.Default, lines: Int = 2,
+    /** 797 (D436): words stay whole - the size steps down for the longest word too (WholeWordsFitAutoSize). Off = as before. */
+    wholeWords: Boolean = false
 ) {
     var overflows by remember(text, fontSize) { mutableStateOf(false) }
     // (Update 274, Toni: "a two-line name moves the row and brings it back" — the name was a Text the height of its two
@@ -52,7 +54,9 @@ internal fun ScrollingName(
             )
         } else {
             Text(
-                text, color = color, fontSize = fontSize, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(fontSize), maxFontSize = fontSize), lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
+                text, color = color, fontSize = fontSize,
+                autoSize = if (wholeWords) remember(text, fontSize) { com.shelf.launcher.ui.WholeWordsFitAutoSize(fontSize.value, com.shelf.launcher.ui.fitMin(fontSize).value, text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()) }
+                    else androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(fontSize), maxFontSize = fontSize), lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
                 maxLines = lines, minLines = lines, overflow = TextOverflow.Ellipsis, // qa-ok: TRUNCATE (unfocused name in a fixed-height row, update 274; the focused one slides whole, above)
                 onTextLayout = { overflows = it.hasVisualOverflow }
             )

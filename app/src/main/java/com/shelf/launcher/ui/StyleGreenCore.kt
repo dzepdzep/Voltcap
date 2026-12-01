@@ -512,15 +512,17 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
             GcLight(accent, lit, Modifier.size(height * 0.28f))
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(
-                    label, color = if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), fontSize = if (height < 46.dp) 15.sp else 18.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp, maxLines = 1, softWrap = false
+                // (797, D422 - RP Classic x1.3: the panel's name was clipped ('SETTING') - it steps down to fit, sliding only at its smallest.)
+                FitText(
+                    label, if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), maxSize = if (height < 46.dp) 15.sp else 18.sp, minSize = 10.sp, maxLines = 1,
+                    fontWeight = FontWeight.Bold, style = androidx.compose.ui.text.TextStyle(letterSpacing = 3.sp), extraLine = false, slideWhenCut = true
                 )
                 // (795, D422 - KONKR / RP Classic x1.3: 'SYSTEM CONFIGUR' - the 9 sp line slid and, resting, read as hard-clipped.
                 // It steps down to fit first, sliding only at its smallest size.)
                 FitText(
-                    sub, accent.copy(alpha = if (on) 0.95f else 0.5f), maxSize = 9.sp, minSize = 6.5.sp, maxLines = 1,
-                    style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp), extraLine = false, slideWhenCut = true
+                    sub, accent.copy(alpha = if (on) 0.95f else 0.5f), maxSize = 9.sp, minSize = 6.sp, maxLines = 1,
+                    // (797, D422: still 'SYSTEM CONFIGURAT' on the RP Classic x1.3 at 6.5 sp - a little smaller and tighter spaced)
+                    style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, letterSpacing = 0.8.sp), extraLine = false, slideWhenCut = true
                 )
             }
         }

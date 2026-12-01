@@ -24,6 +24,10 @@ S=${1:?serial}; RUN=${2:?run name}; SUITES=${3:-core}
 ROOT=$(cd "$(dirname "$0")/../../.." && pwd); cd "$ROOT" || exit 2
 D=/data/local/tmp/vqa; OUT=qa-out/$RUN; mkdir -p "$OUT"; R="$OUT/RESULT.txt"; : > "$R"
 CORE="CLASSIC HERO CINEMA ARCADE CASEFLOW NIGHT BAR CUBE BOX STORAGE MEMCARD LIBRARY CIRCUIT FILESELECT TERMINAL TIMELINE LIVE DASH SHOP CUSTOM CHAN POCKET"
+# (797, D440b: on the RP Classic the whole core list no longer fits the 15-minute cap after a fresh start - two halves, each its own
+# fresh process and cap; the second skips the G / Twin shots the first took)
+CORE_A="CLASSIC HERO CINEMA ARCADE CASEFLOW NIGHT BAR CUBE BOX STORAGE MEMCARD"
+CORE_B="LIBRARY CIRCUIT FILESELECT TERMINAL TIMELINE LIVE DASH SHOP CUSTOM CHAN POCKET"
 ALL1="CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE"
 ALL2="CRATE CARDS CUSTOM POCKET_CLASSIC POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ARCTIC COVERDETAILS ARTLIB"
 rc=0
@@ -58,9 +62,9 @@ waitdone() { # waitdone LOGDIR MAXMIN - a detached run's log ends with DONE
   i=0; while [ $i -lt $(( $2 * 6 )) ]; do adb -s "$S" shell "grep -q '^DONE' /sdcard/pc/$1/log.txt 2>/dev/null" && return 0; sleep 10; i=$((i + 1)); done; return 1; }
 aborted() { grep -q "^ABORT\|^STOP" "$1" 2>/dev/null && line "      (a script stopped - nothing more was pressed; QA-app values back: adb -s $S shell 'cd $D && sh sb2session.sh --restore')"; }
 
-stills() { # stills NAME LAYOUTS [D64+GLIDE]
+stills() { # stills NAME LAYOUTS [D64+GLIDE] [NOEXTRA]
   n=${RUN}_$1
-  adb -s "$S" shell "rm -f $D/out/${n}_*; cd $D && D64=${3:-0} GLIDE=${3:-0} sh sb2session.sh $n '$2'" | tee "$OUT/${n}_log.txt"; aborted "$OUT/${n}_log.txt"
+  adb -s "$S" shell "rm -f $D/out/${n}_*; cd $D && D64=${3:-0} GLIDE=${3:-0} NOEXTRA=${4:-0} sh sb2session.sh $n '$2'" | tee "$OUT/${n}_log.txt"; aborted "$OUT/${n}_log.txt"
   pullrun "$n"
   py tools/qa/tools/runcheck.py "$OUT" "$n" --stills --json "$OUT/${n}_runcheck.json" > "$OUT/${n}_runcheck.txt"; grade "$1: screenshots complete and fresh (runcheck --stills)" $?
   py tools/qa/tools/statuscheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_statuscheck.json" > "$OUT/${n}_statuscheck.txt" 2>&1; grade "$1: Status Bar 2.0 cluster fit (statuscheck)" $?
@@ -117,13 +121,15 @@ fresh() { # (795, D424 / D425) every suite starts in a fresh QA-app process on i
   line "INFRA  $1: the QA app could not be started fresh on its home - suite not run ($(tail -1 "$OUT/fresh_$1.txt"))"; rc=1; return 1; }
 
 for s in $SUITES; do fresh "$s" || continue; case $s in
-  core) stills core "$CORE" ;;
+  core) stills core "$CORE_A"; fresh core2 && stills core2 "$CORE_B" 0 1 ;;
   extra) stills extra "TV MAGAZINE DISCS GREENCORE SHOP" ;;
   all1) stills all1 "$ALL1" ;;
   all2) stills all2 "$ALL2" ;;
   d64) stills d64 "CLASSIC" 1; line "      D64 samples: $OUT/${RUN}_d64_D64_{on,off}_* (gfxinfo + battery current, on vs off)"
        line "INFO  2.0 glide frame pacing (8 cluster changes on Bar): $(grep -hE 'Total frames|Janky|90th' "$OUT"/${RUN}_d64_glide_summary.txt 2>/dev/null | tr -s ' ' | tr '\n' ' ')" ;;
-  cold) for i in 1 2 3; do adb -s "$S" shell "cd $D && sh coldsample.sh ${RUN}_cold$i" | tee -a "$OUT/cold_log.txt"; done; aborted "$OUT/cold_log.txt"; pullrun "${RUN}_cold"
+  cold) for i in 1 2 3; do adb -s "$S" shell "cd $D && sh coldsample.sh ${RUN}_cold$i" | tee -a "$OUT/cold_log.txt"; done; aborted "$OUT/cold_log.txt"
+        # (797, D439 / D440: the stall stacks were never pulled - pullrun matched '<run>_cold_' but the files are '<run>_cold1_...')
+        for i in 1 2 3; do pullrun "${RUN}_cold$i"; done
         line "INFO  D24 cold start: $(grep -h 'coldsample' "$OUT/cold_log.txt" | tr '\n' ' ')" ;;
   pages) pages ;;
   fill) fill ;;

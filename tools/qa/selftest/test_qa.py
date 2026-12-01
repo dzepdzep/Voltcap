@@ -584,6 +584,7 @@ class TestRuncheck(Base):
         self.assertEqual(qalib.verdict(res), NOT_TESTED)
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestDeviceScreenScripts(unittest.TestCase):
     """picker.sh / guard.sh screen_state / pop.sh on synthetic raw screencaps (header w,h,fmt,cs + RGBA): wrong screens are rejected."""
     DEV = os.path.join(os.path.dirname(HERE), "device")
@@ -697,6 +698,7 @@ class TestDeviceScreenScripts(unittest.TestCase):
         self.assertNotIn("picker.sh)\" = PICKER", src)
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestRepoIntegrity(unittest.TestCase):
     """Fixtures and scripts the CI relies on exist and parse."""
 
@@ -1189,6 +1191,7 @@ class TestPopupGate(unittest.TestCase):
         self.assertEqual(g["geometry"][0], "FAIL")
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestPopclipScript(unittest.TestCase):
     """Update 467 (R26): the sweep never sends an intent while a popup is up (it closes the popups in the home screen) and
     never lets a tap start a game."""
@@ -2647,6 +2650,14 @@ class TestStatusCheck677d(unittest.TestCase):
         ok = dict(pts, full=[1100, 20, 70, 30], shown=[1100, 20, 70, 30], boxW=70)
         self.assertEqual(self._run({"statusBars": [bar], "avatars": [], "texts": [ok]}).returncode, 0)
 
+    def test_uniformly_scaled_cluster_is_not_cut_d438(self):
+        # 797 (D438, KONKR Bubbles crowded x1.3): the D409 last-resort scale drew the cluster 0.87x both ways - whole, not "cut";
+        # a cluster trimmed on one side still is
+        ok = self._run({"statusBars": [{"full": [693, 10, 282, 38], "shown": [693, 10, 246, 33]}], "avatars": [], "texts": []})
+        self.assertNotIn("cluster cut", ok.stdout)
+        cut = self._run({"statusBars": [{"full": [693, 10, 282, 38], "shown": [693, 10, 246, 38]}], "avatars": [], "texts": []})
+        self.assertIn("cluster cut", cut.stdout)
+
     def test_points_on_two_lines_and_initial_squeezed_away_fail(self):
         bar = {"full": [41, 17, 1204, 141], "shown": [41, 17, 1204, 141]}
         pts = {"text": "12345678", "full": [1095, 26, 138, 120], "shown": [1095, 26, 138, 120], "lines": 2, "textH": 120, "boxH": 120, "placed": True}
@@ -2851,6 +2862,7 @@ class TestCrateChecklist678o(unittest.TestCase):
 
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestP2ReviewPlayFocused681x(unittest.TestCase):
     """681x (P2 emulator review 44233448467): p2review.sh playfocused() did not match on the device (toybox grep, the old ERE's
     [^]] bracket) - the TV dump had Play focused and A was pressed. The check uses fixed strings only, one node per line."""
@@ -2961,6 +2973,7 @@ class TestGradeTrialReview681z(unittest.TestCase):
         self.assertEqual("VERDICT: NOT TESTED", open(os.path.join(d, "verdict.txt")).readline().strip())
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestP2ReviewRestore681z(unittest.TestCase):
     """681z: p2review.sh restore with an EMPTY keep folder (fresh emulator: no snapshot files before the run) logged diff=1 from
     the literal glob; it now says nothing existed. A real difference still logs diff=1."""
@@ -2987,6 +3000,7 @@ class TestP2ReviewRestore681z(unittest.TestCase):
 
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestWinGuard682jc(unittest.TestCase):
     """682j-c (owner 18 Nov 14:54): navigation keys only while the QA app's expected window has the focus; the picker,
     Android quick settings, the production app or another window = ABORT with nothing pressed. Host run with shims for
@@ -3662,6 +3676,49 @@ class TestPlay720Grader720a(unittest.TestCase):
         self.assertLess(sh.index("voltcap_test_snapshot save"), sh.index('voltcap_test_pref "home_header=false"'))
         self.assertLess(sh.index("E open; E select:$ID"), sh.index("ek DPAD_DOWN"))
         self.assertLess(sh.rindex(" ek "), sh.index("voltcap_test_snapshot restore"))
+
+
+class TestSb2Run797(unittest.TestCase):
+    """797 (D439 / D440b): the cold suite pulls each sample's stall stacks ('<run>_cold1_...'), and core runs as two halves,
+    each in a fresh QA-app process, every layout exactly once, the second half without the G / Twin shots the first took."""
+    def setUp(self):
+        self.run_sh = open(os.path.join(TOOLS, "sb2run.sh"), encoding="utf-8").read()
+        self.sess = open(os.path.join(os.path.dirname(HERE), "device", "sb2session.sh"), encoding="utf-8").read()
+
+    def _list(self, name):
+        import re
+        return re.search(r'^%s="([^"]*)"' % name, self.run_sh, re.M).group(1).split()
+
+    def test_core_halves_cover_every_layout_once(self):
+        a, b, core = self._list("CORE_A"), self._list("CORE_B"), self._list("CORE")
+        self.assertEqual(sorted(a + b), sorted(core))
+        self.assertFalse(set(a) & set(b))
+        self.assertIn('stills core "$CORE_A"; fresh core2 && stills core2 "$CORE_B" 0 1', self.run_sh)
+
+    def test_second_half_skips_extra_shots(self):
+        self.assertIn("NOEXTRA=${4:-0}", self.run_sh)
+        for exp in ("man_expect $run G_$g", "man_expect $run TWIN_ICONS_badges_$s"):
+            line = [l for l in self.sess.splitlines() if exp in l][0]
+            self.assertIn('[ "$NOEXTRA" = 1 ] ||', line)
+        self.assertLess(self.sess.index('if [ "$NOEXTRA" != 1 ]; then'), self.sess.index("shot G_$g"))
+
+    def test_green_core_stills_on_games_page_d408(self):
+        # 797 (D408): the GREENCORE stills are taken on the GAMES page (a fresh process opens MENU), set before the first shot
+        loop = self.sess[self.sess.index("for L in $LAYOUTS; do\n  $A --es voltcap_test_layout"):]
+        self.assertLess(loop.index('[ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES'), loop.index("shot ${L}_${v}_x10"))
+
+    def test_cold_pulls_each_sample(self):
+        self.assertIn('for i in 1 2 3; do pullrun "${RUN}_cold$i"; done', self.run_sh)
+        self.assertNotIn('pullrun "${RUN}_cold"\n', self.run_sh + "\n")
+
+    def test_qafresh_waits_out_the_early_home_d435(self):
+        # 797 (D435, the owner's fix kept): HOME written ~1 s after a fresh start, the picker ~3 s - qafresh waits for the QA
+        # window's focus and for HOME to hold before wg_pass_picker, which presses at most one B on PICKER
+        q = open(os.path.join(os.path.dirname(HERE), "device", "qafresh.sh"), encoding="utf-8").read()
+        hold = q.index('while [ $i -lt 12 ] && [ "$(wg_mark)" = HOME ]')
+        self.assertLess(q.index("wg_focus"), hold)
+        self.assertLess(hold, q.index("\nwg_pass_picker"))
+        self.assertNotIn("com.shelf.launcher/", q.replace("com.shelf.launcher/com.shelf", ""))
 
 
 if __name__ == "__main__":

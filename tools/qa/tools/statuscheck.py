@@ -22,6 +22,15 @@ TOL = 1
 VCUT = 0.6
 
 
+def uniformly_scaled(f, s, tol=1.5):
+    """797 (D438): [s] is [f] drawn smaller the same way both ways (StatusFit's last-resort scale, D409; a lifted / scaled tile) -
+    within [tol] px of rounding - not a cut. A real cut trims one side only."""
+    if f[2] <= 0 or f[3] <= 0 or s[2] <= 0 or s[3] <= 0:
+        return False
+    k = max(s[2] / f[2], s[3] / f[3])
+    return k < 1 and abs(s[2] - f[2] * k) <= tol and abs(s[3] - f[3] * k) <= tol
+
+
 def rect(a):
     x, y, w, h = a
     return (x, y, x + w, y + h)
@@ -103,7 +112,7 @@ def check_dump(path):
             out.append(qalib.Result(f"{name} avatars", qalib.PASS, f"{len(avs)} profile picture"))
         for a in w.get("avatars", []):
             f, s_ = a["full"], a.get("shown") or [0, 0, 0, 0]
-            if f[2] > 0 and visible(a) and (f[2] - s_[2] > TOL or f[3] - s_[3] > TOL):
+            if f[2] > 0 and visible(a) and (f[2] - s_[2] > TOL or f[3] - s_[3] > TOL) and not uniformly_scaled(f, s_):
                 out.append(qalib.Result(f"{name} avatars", qalib.FAIL, f"{a['where']} picture cut: laid out {f[2]}x{f[3]}, shown {s_[2]}x{s_[3]}"))
         bars = [b for b in w["statusBars"] if visible(b)]
         out += place_avatars(name, avs, bars, w.get("texts", []), sw, sh)
@@ -113,7 +122,7 @@ def check_dump(path):
         for b in bars:
             bad = []
             f, s = b["full"], b["shown"]
-            if f[2] - s[2] > TOL or f[3] - s[3] > TOL:
+            if (f[2] - s[2] > TOL or f[3] - s[3] > TOL) and not uniformly_scaled(f, s):
                 bad.append(f"cluster cut: laid out {f[2]}x{f[3]} px, shown {s[2]}x{s[3]}")
             if sw and sh and (s[0] < -TOL or s[1] < -TOL or s[0] + s[2] > sw + TOL or s[1] + s[3] > sh + TOL):
                 bad.append(f"cluster off the screen at {s}")

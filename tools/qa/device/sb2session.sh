@@ -27,8 +27,9 @@ fgq() { r=$(dumpsys activity activities | grep -m1 "ResumedActivity: "); case "$
 CROWD="notes=3,pads=2,points=12345,trophy=2,batt=14,wifi=1"
 man_start $run
 for L in $LAYOUTS; do for m in off_x10 off_x13 on_x10 on_x13 on_x13c; do man_expect $run ${L}_$m; done; done
-for g in SHOP BOX SHELF; do man_expect $run G_$g; done
-for s in x10 x13; do man_expect $run TWIN_ICONS_badges_$s; done
+# (797, D440b: NOEXTRA=1 - the second half of a split suite skips the G1 / G2 and Twin icons shots the first half took)
+[ "$NOEXTRA" = 1 ] || for g in SHOP BOX SHELF; do man_expect $run G_$g; done
+[ "$NOEXTRA" = 1 ] || for s in x10 x13; do man_expect $run TWIN_ICONS_badges_$s; done
 $A --es voltcap_test_snapshot save > /dev/null 2>&1; sleep 1
 $A --ez voltcap_test_preview true > /dev/null 2>&1; sleep 2
 # (795, D425: after another suite force-stopped the QA app, a fresh start opened "Who's playing?" and every case was skipped -
@@ -49,6 +50,8 @@ shot() { # shot NAME   (past the run's deadline: the rest is skipped - an honest
 }
 for L in $LAYOUTS; do
   $A --es voltcap_test_layout $L > /dev/null 2>&1; sleep 3
+  # (797, D408: a fresh QA process opens Green core on its MENU page - the GAMES page's header is the one the 2.0 cluster met)
+  [ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES > /dev/null 2>&1; sleep 2; }
   for v in off on; do
     $A --es voltcap_test_pref "status_v2_preview=$([ $v = on ] && echo true || echo false)" > /dev/null 2>&1; sleep 1
     $A --es voltcap_test_scale off > /dev/null 2>&1; sleep 2; shot ${L}_${v}_x10
@@ -61,11 +64,13 @@ for L in $LAYOUTS; do
 done
 # G1 / G2: the 3D cases on the device (the cloud renderer can't draw them inside translated layers - Case3DIsolation792RoboTest)
 $A --es voltcap_test_pref "status_v2_preview=true" > /dev/null 2>&1
+if [ "$NOEXTRA" != 1 ]; then
 for g in SHOP BOX SHELF; do $A --es voltcap_test_layout $g > /dev/null 2>&1; sleep 4; shot G_$g; done
 # D352: Twin icons tiles' console / progress badges (badgecheck.py --gap-dp 6 on the dumps), x1.0 and x1.3
 $A --es voltcap_test_layout TWIN_ICONS > /dev/null 2>&1; sleep 4
 shot TWIN_ICONS_badges_x10
 $A --es voltcap_test_scale "font=1.3,density=1.15" > /dev/null 2>&1; sleep 2; shot TWIN_ICONS_badges_x13
+fi
 $A --es voltcap_test_scale off > /dev/null 2>&1
 # 2.0 glide frame pacing (GLIDE=1, S2 RP Classic - the weakest GPU): Bar with 2.0 ON, the status cluster changed 8 times (a
 # notification count, a pad, battery) while gfxinfo records; the summary is read on the PC (janky % / 90th percentile).

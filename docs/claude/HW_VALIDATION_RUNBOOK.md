@@ -62,6 +62,33 @@ does the few checks marked **OWNER** below. Everything else is automated and gra
 - **Python on the PC:** sb2run finds `py -3` / `C:/Python 3/python.exe` itself. If it stops, set `PYTHON=` to a real python.exe (D429).
 - **Android's "Use USB for" dialog** (RP Classic, after the USB connection re-enumerates) takes the focus, and the guards stop with nothing pressed (D423). **Before a run, and if a suite reports INFRA "could not be started fresh":** tap **CANCEL** on that dialog on the handheld, then re-run the suite. Never change the USB setting itself.
 
+## Lessons from the S1 / S2 re-run (1 Dec, 797) - handled by the tools
+- **`core` runs as two halves** (`core` + `core2`), each in a fresh QA-app process with its own 15-minute cap: on the RP Classic the whole list no longer fitted after the fresh start (D440b). Both halves are graded; the G / Twin shots are taken once, in the first half.
+- **The cold suite pulls its stall stacks** (D439 evidence was missing) and records the QA app's ART compile state per sample (`<run>_cold<i>_art.txt`, also at the end of each `coldsample` line).
+- **test_qa.py on Windows:** the device-script test classes need a POSIX `sh` and are skipped on Windows (D440a). The full self-test run is the cloud / Linux one.
+- **statuscheck** no longer calls a cluster drawn uniformly smaller (the D409 last-resort fit) "cut" (D438).
+
+## D439 cold-start A/B (S2, RP Classic `MC94516AQF091001112`, LEVEL 1, ~12 min; only if the `cold` suite is still slow)
+The 796 build's cold start (1814-1856 ms) was sampled minutes after its install; 93473b9's (1271-1291 ms) after a longer time on
+the device. A fresh install runs without its ahead-of-time compilation until Android's background dexopt, so first compare at the
+same compile state:
+1. Read the `art:` part of the three `coldsample` lines in `qa-out/<run>/cold_log.txt`.
+   - `status=speed-profile` (or `speed`) and still > 1500 ms: a real regression - go to step 3.
+   - `verify` / `quicken` / `run-from-apk`: not comparable yet - step 2.
+2. Compile the **QA package only** (never the owner's Voltcap, never a system-wide job; **owner-approved 1 Dec 2026 for `com.shelf.launcher.qa` only** - no need to ask again), then sample again:
+   ```bash
+   adb -s MC94516AQF091001112 shell cmd package compile -m speed-profile -f com.shelf.launcher.qa
+   ```
+   ```bash
+   sh tools/qa/tools/sb2run.sh MC94516AQF091001112 s2rpcA cold
+   ```
+   Under 1500 ms now: D439 = install-time compile state, not the app. Record it and stop here.
+3. Only if still slow: the same steps on the previous pinned QA build, then back. Guarded installs of the QA app only:
+   1. install `claude/qa-apk-pins` / `release-qa-93473b9/` with `install_apk` (hash checked against its SHA256SUMS);
+   2. the compile command from step 2, then `sb2run.sh MC94516AQF091001112 s2rpcB cold`;
+   3. reinstall the frozen QA APK, the compile command again, then `sb2run.sh MC94516AQF091001112 s2rpcC cold`.
+   Compare B against C (same device, same library, same compile state); attach the three `cold_log.txt` and the pulled stall stacks.
+
 ## OWNER checks (only what needs eyes or a physical controller)
 | When | What | Time |
 |---|---|---|

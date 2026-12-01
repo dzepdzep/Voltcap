@@ -447,7 +447,8 @@ private fun CoverWheel(
             // three lines at this size — so a long name is whole; the one you're on still slides when even that isn't enough.)
             val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
             if (nameRoom >= 36.dp) ScrollingName(
-                gameDisplayName(g.name), scrolling = sel > 0.5f, lines = nameLines,
+                // (797, D436 - KONKR / RP Classic x1.3: 'Pokemo / n Silver', 'EarthBound' broke inside a word in the narrow room)
+                gameDisplayName(g.name), scrolling = sel > 0.5f, lines = nameLines, wholeWords = true,
                 color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.72f)),
                 fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,

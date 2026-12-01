@@ -9,6 +9,11 @@ n=${1:-CS}
 . ./qaguard.sh   # (the 15-minute cap; and the launch-block file: Back at the QA app's root never hands the screen to the home app, D334)
 pm path $P > /dev/null 2>&1 || { echo "STOP: $P not installed - nothing pressed"; exit 1; }
 touch $F/qa_nolaunch
+# (797, D439: the RP Classic cold start went 1271 -> ~1840 ms with no change on the Classic start path; a freshly installed APK runs
+# without its ahead-of-time compilation until Android's background dexopt. Read-only: the QA app's compile state and install time,
+# so two builds are only compared at the same state.)
+art=$(dumpsys package $P | grep -m4 -oE "(status|filter)=[a-z-]+|lastUpdateTime=[0-9: -]+" | tr '\n' ' ')
+echo "$art" > out/${n}_art.txt
 sh vqa.sh hooks on > /dev/null; touch $F/voltcap_test_sampler
 am force-stop $P; sleep 1; logcat -c
 am start -W -n $P/com.shelf.launcher.MainActivity > out/${n}_start.txt 2>&1; sleep 8
@@ -17,4 +22,4 @@ sh vqa.sh seq "B" 200; sleep 2
 sh vqa.sh seq "R2 W1200 R2 W1200 R2 W1500 L2 W800 L2 W800 L2 W800" 300; sleep 2
 logcat -d -s VoltcapQA > out/${n}_qa.txt
 rm -f $F/voltcap_test_sampler; sh vqa.sh hooks off > /dev/null; sh vqa.sh seq "B" 200
-echo "coldsample $n: $(grep -E 'TotalTime|WaitTime' out/${n}_start.txt | tr '\n' ' ')$(grep -c ' stall ' out/${n}_qa.txt) stalls, $(grep -c ' decode ' out/${n}_qa.txt) decodes"
+echo "coldsample $n: $(grep -E 'TotalTime|WaitTime' out/${n}_start.txt | tr '\n' ' ')$(grep -c ' stall ' out/${n}_qa.txt) stalls, $(grep -c ' decode ' out/${n}_qa.txt) decodes; art: $art"

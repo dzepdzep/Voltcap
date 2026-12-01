@@ -411,7 +411,10 @@ private fun TermListing(c: StyleCtx, tc: TermColors, style: TextStyle, lineH: an
     val open by rememberUpdatedState(c.actions.open)
     val latest by rememberUpdatedState(c)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val charW = remember(style.fontFamily, style.fontSize) { measurer.measure("MMMMMMMMMM", style.copy(shadow = null)).size.width / 10f }
+    // (797, D437 - RP Classic x1.3: the width was kept from x1.0 (not keyed on the density / text scale), so the listing laid out
+    // ~1.5 x the columns it has - 936 px of padded line in 634, 'FINAL FANTASY VII (DISC 1' cut by the preview. Keyed on the density.)
+    val dens = LocalDensity.current
+    val charW = remember(style.fontFamily, style.fontSize, dens.density, dens.fontScale) { measurer.measure("MMMMMMMMMM", style.copy(shadow = null)).size.width / 10f }
     val marquee = rememberAnimationsEnabled()
     BoxWithConstraints(modifier.clipToBounds().pointerInput(Unit) {
         var acc = 0f

@@ -241,7 +241,11 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             // it - keeps at least three cells.)
             val meterMin = with(androidx.compose.ui.platform.LocalDensity.current) { (k.u * (3 * 3 + 6)).roundToPx() }
             NativeItem(onClick = t.nextOrder, Modifier.layout { m, c ->
-                val p = m.measure(c.copy(minWidth = 0, maxWidth = if (c.hasBoundedWidth) cameraOrderKeyMax(c.maxWidth, meterMin) else c.maxWidth))
+                // (797, D421 - RP Classic x1.3: even the meter's minimum left the key narrower than the word ORDER - 'ORDE / R / SET'.
+                // Where its longest word needs more, the key takes the meter's room too (the count beside the cup says the same).)
+                val cap = if (c.hasBoundedWidth) cameraOrderKeyMax(c.maxWidth, meterMin) else c.maxWidth
+                val word = m.minIntrinsicWidth(if (c.hasBoundedHeight) c.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+                val p = m.measure(c.copy(minWidth = 0, maxWidth = if (c.hasBoundedWidth && word > cap) c.maxWidth else cap))
                 layout(p.width, p.height) { p.place(0, 0) }
             }, focus = focus, live = live) { lit ->
                 // (770a: the key's plate centred in its 32 dp touch box - it sat at the box's top, above the count's line.)

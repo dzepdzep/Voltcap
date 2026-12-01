@@ -1,3 +1,22 @@
+# Update 798 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 re-run findings (797), one new QA build
+Input: the owner's local session 797 (re-run on fdc18e5; `docs/qa-evidence/hw-20261201-fdc18e5/`). Its device dumps were the reference.
+- **App fixes (all awaiting the hardware re-run):**
+  - **D414 / D418 (Bar small tiles, Twin icons tile name, x1.3):** `StyleNamePlate` picks the size and the line count together from the plate's height (lines = height / line height, 1-4). The 796 `roomLines` only capped FitText while the plate passed its own maxLines.
+  - **D421 (Camera ORDER key 'ORDE / R / SET'):** the key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width.
+  - **D422 (Green core menu 'SETTING' cut, RP Classic x1.3):** the panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp, letter spacing 0.8 sp. **Visible at x1.0 too** (the sub's spacing is slightly tighter) - owner glance in the packet.
+  - **D436 (Hero side list breaks inside words):** `ScrollingName(wholeWords = true)` with a new `WholeWordsFitAutoSize` (steps down 0.5 sp until the longest word fits without overflow); used by the Hero CoverWheel.
+  - **D437 (Terminal x1.3 row cut):** the character-width cache is keyed on density and font scale.
+  - **D408 (not reached on the re-run):** QA-only `--es voltcap_test_gcpage GAMES` (hooks only) - the suites take the GREENCORE stills on the GAMES page the 2.0 cluster had covered.
+- **QA tooling:**
+  - **D438:** statuscheck treats a uniformly scaled cluster / avatar (the D409 fit) as whole; a one-sided trim still FAILs.
+  - **D440a:** the device-script self-test classes are skipped on Windows (need a POSIX sh). **D440b:** `core` runs as two halves (`core` + `core2`), each fresh with its own 15-minute cap; the second skips the G / Twin shots. **D440c:** explained (the idle-clip pause leaves only the glide's own frames; not comparable).
+  - **D439 (RP Classic cold start +45 %):** nothing in 796 is on the Classic start path; likely the fresh install's compile state. `coldsample.sh` now records the QA app's ART compile state per sample, the cold suite pulls its stall stacks (it never did), and the runbook has an A/B protocol (QA package only; `cmd package compile` on the QA app approved by the owner 1 Dec).
+  - **D435:** the owner's `qafresh.sh` fix kept; cloud self-test added.
+- **Files:** app `ui/FitText.kt`, `ui/ScrollingName.kt`, `ui/HeroCarousel.kt`, `ui/StyleHomes.kt`, `ui/WinPagesCamera.kt`, `ui/StyleGreenCore.kt`, `ui/StyleTerminal.kt`, `ui/TestHooks.kt`; test `GcPageD408Test` (new);
+  tools `tools/qa/tools/sb2run.sh`, `tools/qa/tools/statuscheck.py`, `tools/qa/device/sb2session.sh`, `tools/qa/device/coldsample.sh`, `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json` (`audit_797`);
+  docs `docs/claude/HW_VALIDATION_RUNBOOK.md`, `DEV_HANDOVER.md`, `RELEASE_COMPLETION_CHECKLIST.md`, the new packet.
+- **Checked (cloud):** static checks strict PASS; `test_qa.py` OK; guard tests OK; targeted 93 / 93; full unit suite 5 291 tests, 0 failures, 0 errors (188 skipped); self-tests 295 OK; guard 101 OK. **Not tested:** everything on hardware (re-run checklist in the packet).
+
 # Update 797 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run on the 796 QA build fdc18e5
 - **Build:** qa-796-fdc18e5 (APK SHA-256 fc86cc9b..., from `claude/qa-apk-pins`). Guarded install on KONKR `BW0306N230000845` + RP Classic `MC94516AQF091001112` (LEVEL 1).
   Production vc81 unchanged on both; QA settings restored; Flip 2 connected but not touched; RP Nova not connected.

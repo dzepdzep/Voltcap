@@ -374,6 +374,9 @@ internal object TestHooks {
         if (intent?.getBooleanExtra("voltcap_test_libdump", false) == true && com.shelf.launcher.data.QaVariant.isolated(context)) libDump.intValue++
         intent?.getStringExtra("voltcap_test_winmore")?.let { v -> if (enabled(context)) winMore.value = v == "on" }
         intent?.getStringExtra("voltcap_test_winpage")?.let { v -> if (enabled(context)) winPage.value = qaWinPage(v) }
+        // (797, D408: every suite starts in a fresh QA process, where Green core opens on its MENU page - its GAMES-page header under
+        // the 2.0 cluster was never captured. `--es voltcap_test_gcpage GAMES|SYSTEMS|MENU` opens that page; QA hooks only.)
+        intent?.getStringExtra("voltcap_test_gcpage")?.let { v -> if (enabled(context)) qaGcPage(v)?.let { GreenCoreNav.gamesFromSystems = false; GreenCoreNav.page = it } }
         intent?.getStringExtra("voltcap_test_wininspect")?.let { v -> if (enabled(context)) winInspect.value = v == "on" }
         intent?.getStringExtra("voltcap_test_appinfo")?.let { v ->
             if (enabled(context)) appInfo(context, v.split(',').map { it.trim() }.filter { it.isNotEmpty() })
@@ -1052,6 +1055,9 @@ internal fun WithTestScale(content: @androidx.compose.runtime.Composable () -> U
         androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first))
     ) { content() }
 }
+
+/** 797 (D408): the Green core page named by `voltcap_test_gcpage` (MENU / GAMES / SYSTEMS, any case); anything else is no request. Pure. */
+internal fun qaGcPage(v: String): GreenCoreNav.Page? = GreenCoreNav.Page.values().firstOrNull { it.name.equals(v.trim(), ignoreCase = true) }
 
 /** 682s: the page named by `voltcap_test_winpage` (details / options / trophies, or main); anything else is no request. Pure. */
 internal fun qaWinPage(v: String): WinPage? = when (v.trim().lowercase()) {

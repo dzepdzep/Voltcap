@@ -4573,7 +4573,8 @@
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc_extra2__s2rpc_extra2_extra_GREENCORE_on_x10.jpg (+ _on_x13, _off_x13); s2rpc_extra2/*_statuscheck.txt",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core's GAMES headers (list and carousel pages) go beside the 2.0 cluster where the row has room, else under it (besideStatus). Today's bar unchanged (its x1.3 frame shows no overlap in the dump: the rows above the list are laid out, clipped by the list - re-glance on hardware).",
-   "hw_20261201_rerun": "NOT TESTED on fdc18e5: every suite now starts in a fresh QA process, so Green core opened on its MENU page (statuscheck GREENCORE on_* PASS is the menu page) and the GAMES-page header was never captured. Needs a step that opens Green core on GAMES (cloud: sb2session) - docs/qa-evidence/hw-20261201-fdc18e5/findings/greencore_menu_page_on_x13_RPC__D408_games_page_not_reached.jpg"
+   "hw_20261201_rerun": "NOT TESTED on fdc18e5: every suite now starts in a fresh QA process, so Green core opened on its MENU page (statuscheck GREENCORE on_* PASS is the menu page) and the GAMES-page header was never captured. Needs a step that opens Green core on GAMES (cloud: sb2session) - docs/qa-evidence/hw-20261201-fdc18e5/findings/greencore_menu_page_on_x13_RPC__D408_games_page_not_reached.jpg",
+   "audit_797": "Re-run made possible (797): QA-only `voltcap_test_gcpage GAMES` (hooks only); sb2session takes the GREENCORE stills on the GAMES page (self-test test_green_core_stills_on_games_page_d408, GcPageD408Test). The 795 fix itself is unchanged - awaiting hardware."
   },
   {
    "id": "D409",
@@ -4637,9 +4638,10 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_core_BAR_on_x13.jpg, _off_x13",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - re-run 1 Dec (fdc18e5): fix not effective on the RP Classic",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "audit_795": "FIXED in code (795) - awaiting hardware: Bar small tile names use only the lines the tile holds (roomLines, condensed) - no 3 lines in 57 px.",
-   "hw_20261201_rerun": "STILL FAIL on the RP Classic x1.3 (core): Bar small tiles \"Mario / Kart\" - the second line is cut at the tile bottom (needs 105 px, has 57; same numbers as 93473b9). KONKR PASS. docs/qa-evidence/hw-20261201-fdc18e5/findings/D414_bar_x13_mario_kart_cut_RPC.jpg"
+   "hw_20261201_rerun": "STILL FAIL on the RP Classic x1.3 (core): Bar small tiles \"Mario / Kart\" - the second line is cut at the tile bottom (needs 105 px, has 57; same numbers as 93473b9). KONKR PASS. docs/qa-evidence/hw-20261201-fdc18e5/findings/D414_bar_x13_mario_kart_cut_RPC.jpg",
+   "audit_797": "FIXED in code (797) - awaiting hardware: StyleNamePlate picks the size and the line count together from the height the plate has (lines = height / line height, 1-4); the 796 roomLines only capped FitText but the plate passed its own maxLines - 'Mario / Kart' gets the lines it has room for at a size that fits them whole."
   },
   {
    "id": "D415",
@@ -4681,9 +4683,10 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_TWIN_ICONS_badges_x10.jpg; *_badgecheck.txt in s1konkr / s1konkr_extra2 / s1konkr53a / s1konkr53b",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - re-run 1 Dec (fdc18e5): tile name still cut",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "audit_795": "FIXED (795) - awaiting hardware: the coverless name plate also steps its size down until the whole name fits the height (it took 3 lines in 45 px); the 'CONSOLE clipped 34x19 -> 30x16' was a badgecheck rounding artefact on a tile drawn at 0.894 (fixed in the checker: uniform scale within 1.5 px; selftest).",
-   "hw_20261201_rerun": "badge half NOT TESTED (badgecheck: no tile with two badges in the TWIN_ICONS stills on either device); name half STILL FAILS by eye - KONKR x1.3 unfocused tile \"Pokem\" cut at the tile edge (focused \"Shadow\" may be a marquee frame). docs/qa-evidence/hw-20261201-fdc18e5/findings/D418_twin_icons_x13_pokem_KONKR.jpg"
+   "hw_20261201_rerun": "badge half NOT TESTED (badgecheck: no tile with two badges in the TWIN_ICONS stills on either device); name half STILL FAILS by eye - KONKR x1.3 unfocused tile \"Pokem\" cut at the tile edge (focused \"Shadow\" may be a marquee frame). docs/qa-evidence/hw-20261201-fdc18e5/findings/D418_twin_icons_x13_pokem_KONKR.jpg",
+   "audit_797": "FIXED in code (797) - awaiting hardware: same StyleNamePlate change as D414 (size and lines chosen together from the plate's height)."
   },
   {
    "id": "D419",
@@ -4714,20 +4717,22 @@
    "severity": "medium",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__s2rpc_pagesx13__CAMERA_trophies.jpg, _trophies_open",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "status": "open (hardware) - re-run 1 Dec (fdc18e5): ORDER key broken inside the word",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "audit_795": "PARTLY FIXED (795): the Pocket camera ORDER key wraps its whole words onto a second line where one has no room (no slide). Not changed, to re-check on the RP Classic: the closed entry's one-line summary is a rule-11 slide (whole when opened); 'TIME / NEVER PLAYED' is the two-column fact wrapping; the blank Game Boy cover needs the fixture's art checked.",
-   "hw_20261201_rerun": "ORDER key STILL FAILS on the RP Classic x1.3, now worse: the Pocket camera ALBUM key reads \"ORDE / R / SET\" - broken inside the word (was sliding). The closed entry \"Synthetic fixt...\" is still cut at the right; TIME NEVER / PLAYED gap and the blank cover unchanged (not part of the fix). docs/qa-evidence/hw-20261201-fdc18e5/findings/D421_camera_order_key_orde_r_RPC.jpg, D421_camera_order_key_open_RPC.jpg"
+   "hw_20261201_rerun": "ORDER key STILL FAILS on the RP Classic x1.3, now worse: the Pocket camera ALBUM key reads \"ORDE / R / SET\" - broken inside the word (was sliding). The closed entry \"Synthetic fixt...\" is still cut at the right; TIME NEVER / PLAYED gap and the blank cover unchanged (not part of the fix). docs/qa-evidence/hw-20261201-fdc18e5/findings/D421_camera_order_key_orde_r_RPC.jpg, D421_camera_order_key_open_RPC.jpg",
+   "audit_797": "FIXED in code (797) - awaiting hardware: Camera ORDER key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width instead of breaking."
   },
   {
    "id": "D422",
    "title": "Green core MENU page x1.3: the menu subtitles are clipped hard ('ANDROID APPLICATION', 'MEMORY / CLOUD SAVE', 'SYSTEM CONFIGUR'); Magazine x1.3: the 'YOUR TIME' box shows 'Not pla' (KONKR + RP Classic, also with today's bar) - homecut did not flag either",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware) - re-run 1 Dec (fdc18e5): Magazine OK, Green core menu titles cut on the RP Classic x1.3",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr_extra2__s1konkr_extra2_extra_GREENCORE_on_x13.jpg, s1konkr_extra2__s1konkr_extra2_extra_MAGAZINE_on_x13.jpg, s2rpc_extra2__s2rpc_extra2_extra_MAGAZINE_on_x13.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "FIXED in code (795) - awaiting hardware: Green core menu subtitles step down to fit before any slide; Magazine score line fitted in its two lines with whole words.",
-   "hw_20261201_rerun": "Magazine score box whole at x1.3 (RP Classic, PASS by eye). Green core menu at x1.3 on the RP Classic FAILS: last row \"SETTING\" (S cut) + \"SYSTEM CONFIGURAT\", \"SAVE VAULT\" at the edge (homecut 369 vs 362 px, 303 vs 265 px). docs/qa-evidence/hw-20261201-fdc18e5/findings/D422_greencore_x13_setting_cut_RPC.jpg, D422_magazine_x13_ok_RPC.jpg"
+   "hw_20261201_rerun": "Magazine score box whole at x1.3 (RP Classic, PASS by eye). Green core menu at x1.3 on the RP Classic FAILS: last row \"SETTING\" (S cut) + \"SYSTEM CONFIGURAT\", \"SAVE VAULT\" at the edge (homecut 369 vs 362 px, 303 vs 265 px). docs/qa-evidence/hw-20261201-fdc18e5/findings/D422_greencore_x13_setting_cut_RPC.jpg, D422_magazine_x13_ok_RPC.jpg",
+   "audit_797": "FIXED in code (797) - awaiting hardware: Green core menu panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp with 0.8 sp letter spacing (was fixed). Visible at x1.0 too: the sub's letter spacing is slightly tighter - owner glance in the packet."
   },
   {
    "id": "D423",
@@ -4871,25 +4876,28 @@
    "kind": "qa-tooling",
    "status": "fixed in QA tooling (797, local hardware session) - qafresh.sh waits up to 5 s for the QA window's focus and needs HOME to hold 6 s before it calls wg_pass_picker; verified on both devices (every later suite started on HOME). Cloud: run test_qa.py (it hangs on Windows, D440) and add a qafresh selftest",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR + S2 RP Classic",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/aborted_attempts/ (consoles + the 115-SKIP runcheck); findings/D435_picker_left_up_whole_suite_KONKR.jpg; tools/qa/device/qafresh.sh"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/aborted_attempts/ (consoles + the 115-SKIP runcheck); findings/D435_picker_left_up_whole_suite_KONKR.jpg; tools/qa/device/qafresh.sh",
+   "audit_797": "KEPT (797): the owner's qafresh.sh fix (focus wait + HOME must hold 6 s before wg_pass_picker). Cloud self-test test_qafresh_waits_out_the_early_home_d435."
   },
   {
    "id": "D436",
    "title": "Hero x1.3: names in the side list break inside a word - KONKR 'Pokemo / n Silver' (off_x13, on_x13, on_x13c), RP Classic 'EarthBound' and 'Metroid Fusion'; 'Hedgehog' also runs under the next cover (KONKR). homecut FAIL; the 93473b9 runs passed Hero",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware)",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR (core, all1) + S2 RP Classic (core)",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D436_hero_x13_pokemo_n_silver_KONKR.jpg, D436_hero_x13_RPC.jpg; s1konkr2_core/*_homecut.txt, s2rpc2_core/*_homecut.txt"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D436_hero_x13_pokemo_n_silver_KONKR.jpg, D436_hero_x13_RPC.jpg; s1konkr2_core/*_homecut.txt, s2rpc2_core/*_homecut.txt",
+   "audit_797": "FIXED in code (797) - awaiting hardware: the Hero side list (CoverWheel ScrollingName) uses whole-word fitting (WholeWordsFitAutoSize: steps down 0.5 sp until the longest word fits and the text has no overflow) - no 'Pokemo / n'."
   },
   {
    "id": "D437",
    "title": "Terminal x1.3 (RP Classic): a long directory row is cut at the list's right edge - 'FINAL FANTASY VII (DISC 1' (the '1)' clipped by the preview panel); homecut also flags every padded row (needs 936 px, has 634) - check whether the padding is a grader artefact",
    "rule": "R18",
    "severity": "medium",
-   "status": "open (hardware)",
+   "status": "open (hardware) - fixed in code (797), re-run pending",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S2 RP Classic (core)",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D437_terminal_x13_ff7_cut_RPC.jpg; s2rpc2_core/*_homecut.txt"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/findings/D437_terminal_x13_ff7_cut_RPC.jpg; s2rpc2_core/*_homecut.txt",
+   "audit_797": "FIXED in code (797) - awaiting hardware: Terminal's character-width cache is keyed on density and font scale, so a scale change re-measures (the stale x1.0 width cut lines at x1.3)."
   },
   {
    "id": "D438",
@@ -4897,18 +4905,20 @@
    "rule": "QA",
    "severity": "medium",
    "kind": "qa-tooling",
-   "status": "open (cloud)",
+   "status": "fixed in QA tooling (797)",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S1 KONKR (all2)",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s1konkr2_all2/s1konkr2_all2_all2_statuscheck.txt; findings/D409_bubbles_x13c_scaled_cluster_ok_KONKR.jpg"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s1konkr2_all2/s1konkr2_all2_all2_statuscheck.txt; findings/D409_bubbles_x13c_scaled_cluster_ok_KONKR.jpg",
+   "audit_797": "FIXED in QA tooling (797): statuscheck.py treats a cluster / avatar drawn uniformly smaller (the D409 last-resort scale, both axes within 1.5 px) as whole, not 'cut'; a one-sided trim still FAILs. Self-test test_uniformly_scaled_cluster_is_not_cut_d438."
   },
   {
    "id": "D439",
    "title": "Cold start regression on the RP Classic: fdc18e5 1814-1856 ms (6 samples, 10-12 main-thread stalls) against 93473b9 1271-1291 ms (6-9 stalls), same device, same library (34), not hot (battery 24 C); the KONKR is flat (400-441 vs 397-416 ms). Suspect the new FitText(roomLines) / fit measurements on the start path (796)",
    "rule": "PERF",
    "severity": "medium",
-   "status": "open (cloud first, then hardware)",
+   "status": "open (hardware) - analysed (797), A/B cold-start re-run pending",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa)) - S2 RP Classic (cold + repeat)",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_cold/cold_log.txt, s2rpc2r_cold/cold_log.txt, s1konkr2_cold/cold_log.txt"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_cold/cold_log.txt, s2rpc2r_cold/cold_log.txt, s1konkr2_cold/cold_log.txt",
+   "audit_797": "ANALYSED (797), hardware A/B pending: nothing in 796 is on the Classic cold-start path (WithTestScale now provides the same Density object when no scale is set; statusFitScale is arithmetic; the FitText / name plate changes are other layouts). Likely cause: fdc18e5 was sampled minutes after install, before Android's background dexopt (the 93473b9 install had been on the device longer); the KONKR's faster CPU hides it. Tools: coldsample.sh records the QA app's compile state + install time per sample (out/<run>_art.txt, also in the log line); sb2run's cold suite now pulls the stall stacks (it matched '<run>_cold_' but the files are '<run>_cold1_...'). Protocol in HW_VALIDATION_RUNBOOK.md 'D439 cold-start A/B'."
   },
   {
    "id": "D440",
@@ -4916,9 +4926,10 @@
    "rule": "QA",
    "severity": "low",
    "kind": "qa-tooling",
-   "status": "open (cloud)",
+   "status": "fixed in QA tooling (797): a, b; c explained",
    "found": "2026-12-01 (S1 / S2 re-run, QA build qa-796-fdc18e5 (APK fc86cc9b, com.shelf.launcher.qa))",
-   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_core/*_runcheck.txt; s2rpc2_d64/s2rpc2_d64_d64_glide_summary.txt"
+   "evidence": "docs/qa-evidence/hw-20261201-fdc18e5/s2rpc2_core/*_runcheck.txt; s2rpc2_d64/s2rpc2_d64_d64_glide_summary.txt",
+   "audit_797": "(a) FIXED (797): the Windows-shell device-script test classes are skipped on Windows (os.name == 'nt') - they need a POSIX sh; the cloud / Linux run keeps them. (b) FIXED (797): sb2run's core suite runs as two halves (CORE_A / CORE_B), each in a fresh QA-app process with its own 15-minute cap; the second half skips the G / Twin shots (NOEXTRA=1). Self-tests TestSb2Run797. (c) EXPLAINED: the D64 idle-clip auto-pause stops the background clip, so the glide sample counts only the glide's own frames (93 vs 533) - not comparable; the packet compares glide frames only."
   }
  ]
 }
