@@ -91,7 +91,11 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - packet `docs/claude/hw_handoffs/20261130-89c0750.md`.
   - The later commits a8c55ebb and 084ccc35 are docs only.
   - **The artifact expires 14 Dec 2026.** Re-run the workflow on 89c0750a before then if HW-38 / HW-39 haven't run.
-- **[V] VERIFIED QA APK (803):** commit `b586656e` (803 `6db2103e` + the cloud's 802 docs; run 46704523168 QA app + 46704523095 source-check, all
+- **[V] FINAL VERIFIED QA APK (804):** commit `5b5f4e2c9188fad14a050bbd95606e03e45419f8` (run 46724174640 QA app + 46724174696 source-check, all green:
+  6 032 tests ended, 0 failed), APK SHA-256 `aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea`, pinned `release-qa-5b5f4e2/` (blob re-hashed),
+  ledger `qa-804-5b5f4e2`, packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`. KONKR `recheck` PASS; RP Classic popup gate + badges x1.0 / x1.3 on
+  Consoles + the Twin layouts PASS (docs/qa-evidence/hw-20261201-5b5f4e2/). = 803 + a roomy Twin tile keeps no corner chips. Artifact expires 15 Dec 2026.
+- **[V] Superseded (kept) - VERIFIED QA APK (803):** commit `b586656e` (803 `6db2103e` + the cloud's 802 docs; run 46704523168 QA app + 46704523095 source-check, all
   green: 6 032 tests ended, 0 failed), APK SHA-256 `f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094`, pinned `release-qa-b586656/`
   (blob re-hashed), ledger `qa-803-b586656`, packet `docs/claude/hw_handoffs/20261201-b586656.md`. KONKR + RP Classic `recheck` all PASS
   (docs/qa-evidence/hw-20261201-b586656/). Artifact expires 15 Dec 2026 (the pin keeps it).
@@ -353,7 +357,8 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    one new QA build. **DONE 1 Dec (local) - 801 on 800:** D418 'More room', D436 last step, D441 all meters, D434; owner review recorded.
    **DONE 1 Dec (local) - short re-runs:** 801 (pages PASS both: D441 / D421 key; Twin FAIL on the KONKR), 802 (D418 fixed; Green core header FAIL on
    a longer category), 803 (header fixed) - `recheck` all PASS on both. **Next: the owner's OWNER_CHECKS.md; then the release path (section 13, step 3)
-   once the owner says go. Optional: pop10 on the RP Classic for D434.**
+   once the owner says go.**
+   **DONE 1 Dec (local) - pop10 on 803 (owner: "do 2") and 804:** D434 PASS; the Twin progress chip over the roomy name fixed in 804, verified.
    (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.

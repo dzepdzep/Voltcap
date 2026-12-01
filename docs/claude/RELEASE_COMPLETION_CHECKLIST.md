@@ -98,7 +98,11 @@ The cloud items A4 / A6 fit in the cloud days before that. Not realistic for Aut
 should follow in a later release.
 
 ## Hardware validation - grouped into the fewest sessions (Level 1, QA app only, USB, never the Google TV Streamer)
-**VERIFIED QA BUILD (803):** `voltcap-qa-b586656.apk`, SHA-256 `f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094`, commit b586656e
+**FINAL VERIFIED QA BUILD (804):** `voltcap-qa-5b5f4e2.apk`, SHA-256 `aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea`, commit 5b5f4e2c
+(all CI green), pinned on `claude/qa-apk-pins` / `release-qa-5b5f4e2/`, ledger `qa-804-5b5f4e2`; packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`.
+Verified: docs/qa-evidence/hw-20261201-5b5f4e2/README.md (+ 803's `recheck` and pop10, 801's `pages`). Left: the owner's checks (OWNER_CHECKS.md).
+
+(Superseded) **VERIFIED QA BUILD (803):** `voltcap-qa-b586656.apk`, SHA-256 `f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094`, commit b586656e
 (all CI green: 6 032 tests ended, 0 failed), pinned on `claude/qa-apk-pins` / `release-qa-b586656/`, ledger `qa-803-b586656`; KONKR + RP Classic
 `recheck` all PASS (docs/qa-evidence/hw-20261201-b586656/README.md), `pages` PASS on 801 (docs/qa-evidence/hw-20261201-5dd805b/). Packet `docs/claude/hw_handoffs/20261201-b586656.md`
 (what is left: the owner's checks; pop10 for D434 optional).

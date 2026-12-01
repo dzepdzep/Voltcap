@@ -1881,6 +1881,17 @@
    "base_commit": "claude/statusbar-2 b586656",
    "tree_hash": "claude/statusbar-2 b586656",
    "note": "803: 802 + D408 Green core header path takes the room the keys leave (+ the cloud's 802 docs merged); supersedes qa-802-8393a55 and qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-b586656/"
+  },
+  {
+   "id": "qa-804-5b5f4e2",
+   "apk_sha256": "aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46724174640)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 5b5f4e2",
+   "tree_hash": "claude/statusbar-2 5b5f4e2",
+   "note": "804: 803 + a roomy Twin tile keeps no corner chips (the progress chip sat on the name, pop10 on 803); supersedes qa-803-b586656; pinned on claude/qa-apk-pins release-qa-5b5f4e2/"
   }
  ]
 }

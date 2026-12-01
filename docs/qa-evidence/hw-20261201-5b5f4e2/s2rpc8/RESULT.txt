@@ -1,0 +1,5 @@
+PASS  popup gate x10 (CONSOLES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE ) (popclip)
+PASS  popup gate x10: badges (badgecheck)
+PASS  popup gate x13 (CONSOLES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE ) (popclip)
+PASS  popup gate x13: badges (badgecheck)
+PASS  production app unchanged (read-only check)

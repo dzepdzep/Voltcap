@@ -1,3 +1,18 @@
+# Update 804 (1 Dec 2026, local PC session, `claude/statusbar-2`) - pop10 on 803 (owner: "do 2"), the Twin chip fix, 804 verified and pinned
+- **pop10 on qa-803-b586656, RP Classic, all 53 layouts x1.0** (`docs/qa-evidence/hw-20261201-b586656/s2rpc7/`):
+  - popclip 52 / 53;
+  - **D434 fixed** - Consoles no longer flagged;
+  - **new FAIL**: on Twin icons / Twin desk the focused tile without art drew its progress chip ('40%') over the name that 802's roomy plate spreads
+    over the whole tile.
+- **804 (5b5f4e2):** a roomy tile keeps no corner chips (console, progress, Metacritic); the game window shows the progress. TwinTileNames418RoboTest checks it.
+- **Verified on 804 (`docs/qa-evidence/hw-20261201-5b5f4e2/`):**
+  - RP Classic popup gate + badges on Consoles, Twin desk / icons / showcase at x1.0 and x1.3: **all PASS**. Driver `popsome.sh`, sb2run's popgate for chosen layouts.
+  - KONKR `recheck` **all PASS**.
+  - Production unchanged.
+- **The build:** CI green on 5b5f4e2c (6 032 tests ended, 0 failed); APK aaec37ce... pinned `release-qa-5b5f4e2/`; ledger qa-804-5b5f4e2; packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`.
+- **Left:** the owner's checks only (OWNER_CHECKS.md).
+- **Files:** StyleHomes.kt, TwinTileNames418RoboTest.kt, builds.json, defects.json (D434, D418), handover, checklist, two evidence folders.
+
 # Update 803 (1 Dec 2026, local PC session, `claude/statusbar-2`) - short re-runs on 801 / 802 / 803; 803 verified on hardware and pinned
 - **801 (qa-801-5dd805b), `recheck pages` on KONKR + RP Classic** (`docs/qa-evidence/hw-20261201-5dd805b/`):
   - **D441 fixed on hardware:** pages PASS x1.0 / x1.3 on both, no crash. The ORDER key reads "ORDER / SET", each word whole.

@@ -17,4 +17,9 @@
 
 - **D441 / D421** (the camera pages) were verified on 801 (`hw-20261201-5dd805b/`): `pages` PASS x1.0 / x1.3 on both, no crash, ORDER key whole.
   802 and 803 do not touch those pages.
-- **Not run:** pop10 (D434, the badgecheck tooling fix - optional); the owner-only checks (`hw-20261201-ca32d9a/OWNER_CHECKS.md`).
+- **pop10, all 53 layouts x1.0 (s2rpc7, the owner's "do 2"):** popclip PASS on batches 1, 2, 4, 5, 6 and 9 / 10 in batch 3. Badges PASS
+  on b1, b2, b4, b5; **D434 Consoles no longer flagged**; b6 NOT TESTED (no tile with two badges).
+  - **FAIL - Twin icons / Twin desk:** the focused no-art tile's progress chip ('40%') over the name that 802's roomy plate spreads over the whole
+    tile (badgecheck "PROGRESS covers text", popclip home overlap). Frames: `frames/s2rpc7_pop10b3_*`.
+  - Fixed and verified in **804** (`hw-20261201-5b5f4e2/`).
+- **Not run:** the owner-only checks (`hw-20261201-ca32d9a/OWNER_CHECKS.md`).
