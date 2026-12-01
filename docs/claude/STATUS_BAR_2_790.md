@@ -1,5 +1,8 @@
 # Status Bar 2.0 — audit, architecture, first prototypes (790)
 
+> **806 (1 Dec 2026, owner): Status Bar 2.0 is no longer a preview - it replaces the original status bar in v0.7.1.** The preview switch and
+> the old band are gone; see `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`. Notes below that say "preview" / "off by default" are history.
+
 Branch `claude/statusbar-2` (from PR #24's head b6fb9b5c). **Preview only:** `Features.statusV2` ("Status bar 2.0 (preview)" in
 Appearance › Status bar) is **off by default**, so nothing changes for anyone until they switch it on. Production v0.7.0 is untouched.
 All pictures are **CLOUD RENDERS** (Robolectric, KONKR-size 640 x 427 dp, x1.0 and x1.3). They are not hardware evidence.

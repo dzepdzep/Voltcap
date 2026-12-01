@@ -1,19 +1,22 @@
 # Voltcap 0.7.1 - release notes (FINAL TEXT, not published - waits for the owner's release approval)
 
-Release candidate: QA build 804 (`5b5f4e2`) + version 0.7.1 / 82 (no behaviour change on top). Plan, open checks and build steps:
+Release candidate: QA build 806 (Status Bar 2.0 as the only status bar, owner 1 Dec) + version 0.7.1 / 82. Plan, open checks and build steps:
 `docs/claude/RELEASE_0.7.1_PLAN.md`. Nothing is merged, tagged or published.
 
 ## Scope
-- **In:** PR #24 (layout polish and fixes after 0.7.0) and PR #26 (Status Bar 2.0 - optional, **off by default**).
+- **In:** PR #24 (layout polish and fixes after 0.7.0) and PR #26 (**Status Bar 2.0 - replaces the original status bar**).
 - **Not in:** AutoTDP / Heat guard changes (PR #25), Smart Artwork fallback, pixel font, Game Boy family geometry, new integrations.
 
 ## Release notes (user-facing)
 
 ### New
-- **Status Bar 2.0 (preview, off by default).** Settings › Home › Extras › "Status bar 2.0 (preview)". A cleaner status bar designed for
-  every home layout: it moves out of the way of each layout's own header, shows the whole bar for a few seconds when a controller
-  connects, and can be shown in full with a button combination. You can turn it on for one layout only. With the preview off, the
-  status bar is exactly as before.
+- **A new status bar, designed for each layout.** The clock, battery and alerts now sit the layout's own way instead of in a band
+  across the top: in the layout's own header line, as a small cluster in a corner over the art, or - on full-screen "machines" such as
+  Arcade, Case flow, Night and Bar - just the essentials, with everything shown for a few seconds when something changes (a controller
+  connects, a notification comes in) or on a button combination ("Show the whole status bar"). The space the old band took goes back to
+  the layout. Channel and the Pocket layouts show battery and alerts in their own header. Your settings carry over: shown / hidden,
+  Follow layout / Always / Minimal, the layout's style or plain. New in Settings › Home › Extras › "Status bar on <layout>": pick another
+  placement for the layout you're on, how long the whole bar shows, and a live preview.
 - **Name and logo alignment.** Settings › Home › Name & logo › Alignment: left, centre, right or as the layout is designed, for
   every layout or only the one you're on.
 
@@ -49,8 +52,10 @@ and D409, the crowded Status Bar 2.0 preview - never reached a release.)*
 Voltcap 0.7.1 - polish and readability
 
 New
-- Status Bar 2.0 (preview, off by default): Settings > Home > Extras > "Status bar 2.0 (preview)". A status bar designed for each home
-  layout; with the preview off, the status bar is exactly as before.
+- A new status bar designed for each layout: in the layout's own header, as a small corner cluster over the art, or just the essentials
+  on full-screen layouts (everything shows for a moment when something changes, or on a button combination). The old band across the top
+  is gone and its space goes back to the layout. Your status bar settings carry over; Settings > Home > Extras > "Status bar on <layout>"
+  adds a per-layout placement and the reveal time.
 - Name and logo alignment: Settings > Home > Name & logo > Alignment - for every layout or only the one you're on.
 
 Improved

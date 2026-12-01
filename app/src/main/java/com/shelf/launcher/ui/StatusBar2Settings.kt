@@ -28,7 +28,7 @@ import com.shelf.launcher.data.NameBackdrop
 import com.shelf.launcher.ui.theme.ShelfTheme
 
 /**
- * 791 STATUS BAR 2.0 (preview) settings, Appearance › Status bar - shown only while the preview is on (owner 30 Nov):
+ * 791 STATUS BAR 2.0 settings, Home › Extras (806: always - 2.0 is the status bar since 0.7.1; owner 30 Nov):
  *  - "Add per-layout placement overrides" / "Allow users to choose Integrated, Floating or Contextual wherever compatible":
  *    the layout you're on - its design, or one of the placements it allows (StatusPlacement / statusPlacementsAllowed);
  *  - "Make contextual reveal duration configurable, with the current four-second duration as the default";
@@ -47,7 +47,7 @@ internal fun StatusBar2Settings(layout: HomeLayout, modifier: Modifier = Modifie
     var demoPads by remember { mutableStateOf(0) }
     Box(modifier) {
         ShelfCard {
-            SettingsHeading("Status bar 2.0 on ${layout.label}")
+            SettingsHeading("Status bar on ${layout.label}")
             // ---- the live preview ----
             StatusBar2Preview(layout, now, demoNotes, demoPads, overText)
             ChipFlow {
@@ -56,7 +56,9 @@ internal fun StatusBar2Settings(layout: HomeLayout, modifier: Modifier = Modifie
                 if (demoNotes > 0 || demoPads > 0) Chip("Clear", accent = false) { demoNotes = 0; demoPads = 0 }
             }
             // ---- placement on this layout ----
-            if (allowed.isEmpty()) MutedNote("${layout.label} draws its own header: the battery and waiting notifications are in it.")
+            if (layout == HomeLayout.CHAN && Features.chanStatusBar.state.value)
+                MutedNote("Voltcap's status bar is on here (Channel's layout options): a small cluster in the corner, the grid starts under it.")
+            else if (allowed.isEmpty()) MutedNote("${layout.label} draws its own header: the battery and waiting notifications are in it.")
             else {
                 SectionLabel("Placement here")
                 ChipFlow {
@@ -107,12 +109,12 @@ internal val StatusPlacement.label: String get() = when (this) {
     StatusPlacement.INTEGRATED -> "Integrated"
     StatusPlacement.FLOATING -> "Floating"
     StatusPlacement.CONTEXTUAL -> "Contextual"
-    StatusPlacement.BAND -> "Full bar"
+    StatusPlacement.BAND -> "Own header"
 }
 
 private val StatusPlacement.explain: String get() = when (this) {
     StatusPlacement.INTEGRATED -> "In the layout's own header line, in its own material; the header makes room beside it."
     StatusPlacement.FLOATING -> "A small cluster in the corner over the art, with a soft shade behind it only."
     StatusPlacement.CONTEXTUAL -> "Just the time, battery, your picture and what's waiting; the rest shows for a moment when it changes."
-    StatusPlacement.BAND -> "Today's bar across the top."
+    StatusPlacement.BAND -> "The layout's own header shows the status."
 }

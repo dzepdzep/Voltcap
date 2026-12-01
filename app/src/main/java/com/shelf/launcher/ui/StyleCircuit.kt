@@ -105,9 +105,9 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
     BoxWithConstraints(modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
         val compact = maxHeight < 380.dp
         Column(Modifier.fillMaxSize()) {
-            // (791, Status Bar 2.0: one clock - the status bar's chip readout takes the board's own clock LCD's place on this line.
-            // Today, with the bar on, both showed a clock and a battery.)
-            val barReadout = Features.statusV2.state.value && c.state.appearance.statusOn
+            // (791, Status Bar 2.0: one clock - the status bar's chip readout takes the board's own clock LCD's place on this line;
+            // the board's LCD clock shows when the status bar is hidden. 806: always, 2.0 is the status bar.)
+            val barReadout = c.state.appearance.statusOn
             Row(Modifier.fillMaxWidth().then(if (barReadout) Modifier.statusHeaderLine() else Modifier), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "category"), "Category LCD")) { CircuitCategory(c, ink) }
                 Spacer(Modifier.weight(1f))

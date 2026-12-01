@@ -11,7 +11,9 @@ check it before relying on it.
 ---
 
 ## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec; cloud fixes 798; re-run 2 on ca32d9a 1 Dec; cloud fixes 800; local 801)
-- **[V] 1 Dec 2026 - 805 (cloud): v0.7.1 release prepared, NOT merged or published.** Candidate = QA build 804 (`5b5f4e2`) + version 0.7.1 / 82.
+- **[V] 1 Dec 2026 - 806 (cloud): Status Bar 2.0 REPLACES the original status bar (owner correction)** - switch + old band removed, settings migrated,
+  parity / rollback in `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`; needs its QA build + the R0 hardware re-run before the release.
+- **[V] 1 Dec 2026 - 805 (cloud): v0.7.1 release prepared, NOT merged or published.** Candidate = QA build 806 (804 + 806) + version 0.7.1 / 82.
   Plan + open checks R1-R6: **`docs/claude/RELEASE_0.7.1_PLAN.md`**; notes `docs/claude/RELEASE_0.7.1_NOTES.md`; checklist reconciled. Open: owner checks (R1),
   A6 / D271 long-name run on the KONKR (R2, `long271`), Thor (R3), PC release build (R4), install over 0.7.0 (R5, owner-approved), owner's merge / release GO.
 - **[V] 1 Dec 2026 - 801 (local PC session, on the cloud's 800 - the owner chose to build on it):** D418 as the owner chose ("More room" - a
@@ -74,7 +76,7 @@ check it before relying on it.
 |---|---|---|---|---|---|
 | [dzepdzep/Voltcap#24](https://github.com/dzepdzep/Voltcap/pull/24) | `claude/beautiful-edison-au83l0` | main | b6fb9b5c | green | draft. Visual stabilisation (770a-779), Smart-art-free. HW-30..33, HW-35 open |
 | [dzepdzep/Voltcap#25](https://github.com/dzepdzep/Voltcap/pull/25) | `claude/autotdp-audit` | main | 084ccc35 | green | draft. AutoTDP / Heat Guard / one performance-control scope. **Tuner frozen** |
-| [dzepdzep/Voltcap#26](https://github.com/dzepdzep/Voltcap/pull/26) | `claude/statusbar-2` | `claude/beautiful-edison-au83l0` | see SUMMARY 791 | see the PR | draft. Status Bar 2.0 preview (off by default). **Depends on PR #24** |
+| [dzepdzep/Voltcap#26](https://github.com/dzepdzep/Voltcap/pull/26) | `claude/statusbar-2` | `claude/beautiful-edison-au83l0` | see SUMMARY 791 | see the PR | draft. Status Bar 2.0 - **the only status bar since 806** (owner 1 Dec). **Depends on PR #24** |
 
 Branches without a PR that are still alive:
 - `claude/smart-art-fallback`: Smart Artwork (As designed default; QA APK eb808d13). Paused.
@@ -185,7 +187,7 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - a conflict-free manual reveal;
   - battery + alerts in Channel / Pocket headers;
   - backwards compatible;
-  - **off by default until final approval**.
+  - (superseded 1 Dec by the owner: 2.0 replaces the original bar in v0.7.1 - 806).
 - **[V] Visual validation:**
   - real retail artwork and populated libraries ("empty layouts are not sufficient");
   - normal / crowded;
@@ -237,7 +239,7 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
   - Stronger devices unchanged unless evidence supports it.
 - **Release scope v0.7.1:**
   - PR #24 in after validation.
-  - PR #26 in as an optional preview, off by default until hardware validation + final approval.
+  - PR #26 in, **Status Bar 2.0 replacing the original status bar** (owner correction 1 Dec; 806; preview switch and old band removed).
   - **PR #25 AutoTDP stays separate until HW-40 and all safety requirements are resolved - NOT abandoned, part of the completion plan.**
   - Smart Artwork: keep the default, experiments outside the release.
   - No unrelated integrations.
@@ -278,13 +280,14 @@ Older PRs (#3, #12, #13, #22) and pre-0.6.72 branches are history. Leave them un
 See `docs/claude/STATUS_BAR_2_790.md` (design, per-layout reasons, checks) and SUMMARY 790 / 791.
 - **State (791, PR #26 head ff83bf4a):** all 53 layouts designed, refinements per the owner's review, customisation, D342 fixed, full suite 5 272 / 5 272.
   Gallery + ZIP delivered for approval.
-- Preview switch: `Features.statusV2`, **off by default**.
+- **806: no preview switch any more** - 2.0 is the status bar; `status_v2_preview` is removed from saved settings by `Features.migrateStatusBar2`.
+  Replacement record + parity table + rollback: `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`.
 - Placement per layout: `HomeLayout.statusPlacement2()`.
 - Per-layout overrides: `Features.statusV2Over`.
 - Reveal time: `Features.statusV2Reveal`, default 4 s.
 - Manual reveal: hotkey action "Show the whole status bar", unbound by default.
 - Settings card: `ui/StatusBar2Settings.kt`, with a live preview.
-- Native headers: Channel and the Pocket layouts show battery and alerts while the preview is on.
+- Native headers: Channel and the Pocket layouts show battery and alerts in their own header; Channel with its own "Status bar" option on floats the cluster (806).
 - **Gallery harness:** `StatusGallery791RoboTest`.
   - Real retail art via `python3 tools/qa/tools/fetch_realart.py`; it is never committed.
   - `VOLTCAP_SBGALLERY=main|variants`.

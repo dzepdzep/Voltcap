@@ -733,8 +733,8 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
         // lay under the category name or on the save sync button.)
         HomeMenuSlot.Room()
         if (!Features.chanStatusBar.state.value) {
-            // (791, Status Bar 2.0 preview: the battery joins the clock - the layout's own grey type, no box.)
-            if (Features.statusV2.state.value) { NativeBattery(ink, 13.sp); Spacer(Modifier.width(10.dp)) }
+            // (791, Status Bar 2.0: the battery joins the clock - the layout's own grey type, no box. 806: always.)
+            NativeBattery(ink, 13.sp); Spacer(Modifier.width(10.dp))
             Text(time, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(12.dp))
         }

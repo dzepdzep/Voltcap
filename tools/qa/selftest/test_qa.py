@@ -3723,7 +3723,7 @@ class TestSb2Run797(unittest.TestCase):
     def test_green_core_stills_on_games_page_d408(self):
         # 797 (D408): the GREENCORE stills are taken on the GAMES page (a fresh process opens MENU), set before the first shot
         loop = self.sess[self.sess.index("for L in $LAYOUTS; do\n  $A --es voltcap_test_layout"):]
-        self.assertLess(loop.index('[ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES'), loop.index("shot ${L}_${v}_x10"))
+        self.assertLess(loop.index('[ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES'), loop.index("shot ${L}_on_x10"))
 
     def test_green_core_menu_stills_d422(self):
         # 800 (D422): the MENU page is captured again beside the GAMES stills, expected in the manifest, graded as GREENCORE
@@ -3731,11 +3731,11 @@ class TestSb2Run797(unittest.TestCase):
         self.assertEqual(runcheck.expected_layout("GREENCORE_menu_on_x13"), "GREENCORE")
         self.assertEqual(runcheck.expected_layout("GREENCORE_menu_off_x10"), "GREENCORE")
         self.assertEqual(runcheck.expected_layout("GREENCORE_on_x13"), "GREENCORE")
-        for m in ("menu_off_x10", "menu_off_x13", "menu_on_x13"):
+        for m in ("menu_on_x10", "menu_on_x13"):
             self.assertIn("shot GREENCORE_" + m, self.sess)
-        self.assertIn('for m in menu_off_x10 menu_off_x13 menu_on_x13; do man_expect $run GREENCORE_$m', self.sess)
+        self.assertIn('for m in menu_on_x10 menu_on_x13; do man_expect $run GREENCORE_$m', self.sess)
         menu = self.sess.index("voltcap_test_gcpage MENU")
-        self.assertLess(menu, self.sess.index("shot GREENCORE_menu_off_x10"))
+        self.assertLess(menu, self.sess.index("shot GREENCORE_menu_on_x10"))
 
     def test_pages_walk_asks_twice_for_a_dump_d443(self):
         # 800 (D443): a lost QaClip request is asked for once more before "dump missing" (one per shot, after the first wait)
@@ -3756,6 +3756,32 @@ class TestSb2Run797(unittest.TestCase):
         self.assertIn("long271) long271 ;;", self.run_sh)
         pop = open(os.path.join(os.path.dirname(HERE), "device", "pop529.sh"), encoding="utf-8").read()
         self.assertIn('voltcap_test_fixture "${QA_FIXTURE:-names=real,art=covers,meta=real}"', pop)
+
+    def test_status_bar_2_only_806(self):
+        # 806: Status Bar 2.0 is the only status bar - the stills never switch a preview and never take "off" (today's band) shots
+        self.assertNotIn("status_v2_preview", self.sess)
+        self.assertNotIn("off_x10", self.sess)
+        self.assertIn("for m in on_x10 on_x13 on_x13c; do man_expect", self.sess)
+        prep = open(os.path.join(TOOLS, "ownerprep.sh"), encoding="utf-8").read()
+        self.assertNotIn("status_v2_preview", prep)
+        # Channel with its own "Status bar" option on is captured (the floating cluster that replaced its band), and graded as CHAN
+        self.assertIn("for m in bar_on_x10 bar_on_x13 bar_on_x13c; do man_expect $run CHAN_$m", self.sess)
+        self.assertLess(self.sess.index('"chan_status_bar=true"'), self.sess.index("shot CHAN_bar_on_x10"))
+        self.assertLess(self.sess.index("shot CHAN_bar_on_x13c"), self.sess.index('"chan_status_bar=false"'))
+        import sys; sys.path.insert(0, TOOLS); import runcheck
+        self.assertEqual(runcheck.expected_layout("CHAN_bar_on_x13"), "CHAN")
+
+    def test_prefs806_grades_the_migration(self):
+        # 806: the device check of Features.migrateStatusBar2 - the QA app's own settings dump
+        import sys, tempfile, json as _j; sys.path.insert(0, TOOLS); import prefs806
+        d = tempfile.mkdtemp()
+        def run(obj):
+            p = os.path.join(d, "p.json"); _j.dump(obj, open(p, "w")); return [r.status for r in prefs806.check(p)]
+        self.assertEqual(run({"voltcap_features": {"status_mode": "s:ALWAYS", "status_v2_reveal": "i:6"}}), ["PASS", "PASS", "PASS"])
+        self.assertIn("FAIL", run({"voltcap_features": {"status_mode": "s:ALWAYS", "status_v2_preview": "b:true"}}))
+        self.assertEqual(run({"appearance": {}}), ["INFRA"])
+        self.assertEqual([r.status for r in prefs806.check(os.path.join(d, "missing.json"))], ["INFRA"])
+        self.assertIn('prefs806) adb -s "$S" shell "am start -n com.shelf.launcher.qa/', self.run_sh)
 
     def test_cold_pulls_each_sample(self):
         self.assertIn('for i in 1 2 3; do pullrun "${RUN}_cold$i"; done', self.run_sh)

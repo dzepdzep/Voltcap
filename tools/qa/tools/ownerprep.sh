@@ -30,7 +30,7 @@ else
   adb -s "$S" shell "[ -f $F/ownerprep_snapshot ] || { $A --es voltcap_test_snapshot save > /dev/null 2>&1; sleep 1; touch $F/ownerprep_snapshot; }"
   case "$C" in
     d252|home) adb -s "$S" shell "$A --es voltcap_test_layout CLASSIC > /dev/null 2>&1" ;;
-    hw41) adb -s "$S" shell "$A --es voltcap_test_pref status_v2_preview=true > /dev/null 2>&1; sleep 1; $A --es voltcap_test_layout $L > /dev/null 2>&1" ;;
+    hw41) adb -s "$S" shell "$A --es voltcap_test_layout $L > /dev/null 2>&1" ;;  # (806: Status Bar 2.0 is the status bar - no preview switch)
   esac
 fi
 sleep 2

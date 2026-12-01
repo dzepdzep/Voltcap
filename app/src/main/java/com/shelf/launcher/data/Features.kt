@@ -151,6 +151,8 @@ object Features {
         if (!p.contains("picker_look")) pickerLook.value = firstPickerLook(FirstRun.isDone(context.applicationContext))
         // Update 479 (B3): an install that already had the status bar keeps the full one; a new one follows the layout.
         if (!p.contains("status_mode")) statusMode.value = if (FirstRun.isDone(context.applicationContext)) StatusMode.ALWAYS else StatusMode.FOLLOW
+        // 806: Status Bar 2.0 is the status bar - the old preview switch goes (its value no longer changes anything).
+        migrateStatusBar2(p)
         // D64 (owner 30 Nov 2026, approved): on a weak handheld the background gameplay clip holds its frame after 30 s without input
         // (and plays on at the first press) by default - only while no choice is saved, so an explicit on / off is never overwritten.
         // Stronger devices keep looping as before. (WeakClips: MemoryBudget.small, or a Retroid Pocket Classic.)
@@ -165,6 +167,17 @@ object Features {
                 else -> CategoryTileArt.SLIDESHOW
             }
         }
+    }
+
+    /**
+     * 806: removes the obsolete Status Bar 2.0 preview switch ([OBSOLETE_STATUS_V2_PREVIEW]) - on or off, the status bar is now 2.0 for
+     * everyone. Nothing else is touched: status_mode, status_matches_layout, status_v2_over, status_v2_reveal, show_status_bar and the
+     * per-layout "status bar" switches keep their values. True when it removed the key. Safe to run on every start.
+     */
+    internal fun migrateStatusBar2(p: android.content.SharedPreferences): Boolean {
+        if (!p.contains(OBSOLETE_STATUS_V2_PREVIEW)) return false
+        p.edit().remove(OBSOLETE_STATUS_V2_PREVIEW).apply()
+        return true
     }
 
     /**
@@ -1615,14 +1628,14 @@ object Features {
     enum class StatusMode(val label: String) { FOLLOW("Follow layout"), ALWAYS("Always"), MINIMAL("Minimal") }
     val statusMode = EnumPref("status_mode", StatusMode.FOLLOW, StatusMode.values())
     /**
-     * 790 (owner, Status Bar 2.0 - PREVIEW, off by default: no silent change for anyone): the status information placed the
-     * layout's way (StatusLooks.statusPlacement2 - in the layout's own header, floating in a corner, or just the essentials)
-     * instead of a band across the top, and the band's room given back to the layout. Follow layout / Always / Minimal still
-     * decide how much it shows.
+     * 806 (owner 1 Dec 2026: "Status Bar 2.0 is intended to completely replace the original status bar in v0.7.1"): the status
+     * information is always placed the layout's way (StatusLooks.statusPlacement2 - in the layout's own header, floating in a corner,
+     * or just the essentials); the 790 preview switch "status_v2_preview" is gone ([migrateStatusBar2] removes it once). Follow
+     * layout / Always / Minimal, the layout look / plain look, the per-layout overrides and the reveal time are kept as they were.
      */
-    val statusV2 = BoolPref("status_v2_preview", false)
+    const val OBSOLETE_STATUS_V2_PREVIEW = "status_v2_preview"
     /** 791 (owner: "Add per-layout placement overrides"): your own placement per layout, "LAYOUT=PLACEMENT;..." (StatusV2Prefs); empty = each
-     *  layout's design. Only read while the preview is on. */
+     *  layout's design. */
     val statusV2Over = StringPref("status_v2_over", "")
     /** 791 (owner: "Make contextual reveal duration configurable ... four seconds as the default"): seconds the whole bar shows on a
      *  contextual layout when something changes (0: never - the essentials only). */

@@ -638,7 +638,7 @@ internal object OwnClock {
 }
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// 790 STATUS BAR 2.0 (PREVIEW - Features.statusV2, off by default). Owner: "the status information integrated differently into each
+// 790 STATUS BAR 2.0 - the status bar (806, owner 1 Dec 2026: it replaces the original band in v0.7.1). Owner: "the status information integrated differently into each
 // layout ... not 53 layouts with the same generic status overlay attached". Three ways of placing it, chosen per layout:
 //  INTEGRATED - in the layout's own header line: the layout's top row ends where the pieces start (clearOfStatus), its material
 //               (label, facet, tab) kept; no band across the screen.
@@ -646,7 +646,8 @@ internal object OwnClock {
 //               and the layout start at the top.
 //  CONTEXTUAL - the essentials only (time, battery, what's waiting - notifications / a trophy - and your picture); the rest is in
 //               the R1 panel, and shows for a moment when it changes (a controller connects, a notification comes in).
-// BAND is today's bar (every layout not yet designed, and everything while the preview is off). Follow layout / Always / Minimal
+// BAND is what remains of the old band: the layouts that draw their own header (Channel, the Pocket layouts - battery and alerts go
+// into it) and a home with the status bar hidden (nothing is drawn; the layout keeps its usual top). Follow layout / Always / Minimal
 // keep their meaning: Always shows every piece in the layout's placement, Minimal the clock and battery.
 // The room the bar takes is MEASURED (the cluster's bounds, LocalStatusLane) - not max(46 dp, ...) - so x1.3 type and a crowded bar
 // move the layout's header aside by exactly what they take.
@@ -709,13 +710,26 @@ internal fun StatusLook.refined2(layout: HomeLayout?, p: StatusPlacement): Statu
     }
 }
 
-/** 790: what applies to [layout] now: BAND unless the preview is on; your override (791) before the layout's design. */
+/** 790 / 806: what applies to [layout] now: your override (791) before the layout's design; BAND only without a layout. */
 @Composable
-internal fun statusPlacementNow(layout: HomeLayout?): StatusPlacement =
-    if (layout == null || !Features.statusV2.state.value) StatusPlacement.BAND
-    else { Features.statusV2Over.state.value; statusPlacementFor(layout) }
+internal fun statusPlacementNow(layout: HomeLayout?): StatusPlacement {
+    Features.statusV2Over.state.value // (re-read when an override changes)
+    return statusPlacementOf(layout, Features.chanStatusBar.state.value)
+}
 
-/** 791: [layout]'s placement with the preview on: your override where it's one the layout allows, else the layout's design. */
+/**
+ * 806 (owner: "Status Bar 2.0 ... completely replace the original status bar"; "Do not maintain two competing status bar systems"):
+ * [layout]'s placement. Channel draws its own header (battery and alerts in it) - but with its "Status bar" option on ([chanBar])
+ * it took the old band; now the cluster floats in the corner and Channel starts just under it (statusStartsBelow), like Dashboard.
+ * Pure apart from the overrides.
+ */
+internal fun statusPlacementOf(layout: HomeLayout?, chanBar: Boolean): StatusPlacement = when {
+    layout == null -> StatusPlacement.BAND
+    layout == HomeLayout.CHAN && chanBar -> StatusPlacement.FLOATING
+    else -> statusPlacementFor(layout)
+}
+
+/** 791: [layout]'s placement: your override where it's one the layout allows, else the layout's design. */
 internal fun statusPlacementFor(layout: HomeLayout): StatusPlacement =
     StatusV2Prefs.override(layout)?.takeIf { it in layout.statusPlacementsAllowed() } ?: layout.statusPlacement2()
 
@@ -795,7 +809,7 @@ internal fun Modifier.clearOfStatus(gap: Dp = 8.dp): Modifier {
     // (the first measurement snaps - nothing slides in when the home appears)
     val anim = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(lane.width, Dp.VectorConverter) }
     androidx.compose.runtime.LaunchedEffect(lane.width) { // qa-ok: SNAP-ANIMATE (a snap is drawn at its target by the layout below in the same frame the key changes - no frame of the old value)
-        if (anim.value <= 0.dp || lane.width <= 0.dp || !Features.statusV2.value) anim.snapTo(lane.width) else anim.animateTo(lane.width, androidx.compose.animation.core.tween(240))
+        if (anim.value <= 0.dp || lane.width <= 0.dp) anim.snapTo(lane.width) else anim.animateTo(lane.width, androidx.compose.animation.core.tween(240))
     }
     if (lane.placement == StatusPlacement.BAND || lane.width <= 0.dp) return this
     // (read in the layout phase: the glide re-measures this row only, no recomposition per frame)
@@ -804,7 +818,7 @@ internal fun Modifier.clearOfStatus(gap: Dp = 8.dp): Modifier {
         // (a jump the effect will snap - from nothing, or with animations off - is drawn at its target at once, never one frame of
         // the old value first; only a glide between two real widths reads the animation)
         val now = anim.value
-        val w = if (now <= 0.dp || target <= 0.dp || !Features.statusV2.value) target else now
+        val w = if (now <= 0.dp || target <= 0.dp) target else now
         val pad = (w + gap).roundToPx().coerceAtMost(if (c.hasBoundedWidth) c.maxWidth else Int.MAX_VALUE)
         val p = m.measure(c.offset(horizontal = -pad))
         layout(p.width + pad, p.height) { p.place(if (lane.left) pad else 0, 0) }
@@ -859,16 +873,15 @@ internal fun Modifier.besideStatus(available: Dp, minWidth: Dp, gap: Dp = 8.dp):
 
 /**
  * 791 (owner: "Integrate battery and alerts into Channel's and Pocket's native headers"): how many notifications wait, for a layout's own
- * header - the same count as the status bar's bell. 0 while the preview is off (no change for anyone who hasn't switched it on).
+ * header - the same count as the status bar's bell (806: always, the 2.0 status bar is the status bar).
  */
 @Composable
 internal fun rememberNativeAlerts(): Int {
-    val on = Features.statusV2.state.value
     val resumed = rememberIsResumed()
     val none = androidx.compose.runtime.remember { kotlinx.coroutines.flow.MutableStateFlow<List<com.shelf.launcher.data.ShelfNotification>>(emptyList()) }
-    val notes = (if (on && resumed) com.shelf.launcher.data.ShelfNotificationListener.notifications else none).collectAsState().value
+    val notes = (if (resumed) com.shelf.launcher.data.ShelfNotificationListener.notifications else none).collectAsState().value
     val fake = TestHooks.statusFake.value?.get("notes")
-    return if (!on) 0 else fake ?: notes.count { !it.ongoing }
+    return fake ?: notes.count { !it.ongoing }
 }
 
 /** 791: the battery in a layout's own type - its icon (low: red) and the level, charging shown by the icon. */
@@ -900,5 +913,7 @@ internal object StatusReveal {
  */
 internal fun HomeLayout.statusStartsBelow(): Boolean = this == HomeLayout.DASH || this == HomeLayout.DISCS || this == HomeLayout.MAGAZINE ||
     this == HomeLayout.SHOP || this == HomeLayout.LIVE ||
+    // (806: Channel with its "Status bar" option on - its top row can't move aside; it starts under the floating cluster)
+    this == HomeLayout.CHAN ||
     // (Layout Studio: your own layouts put anything top-right - its big title did at x1.3; it starts under the cluster)
     this == HomeLayout.CUSTOM

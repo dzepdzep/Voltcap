@@ -55,8 +55,8 @@ import java.time.Duration
 internal class StatusMotion791RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
-    @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue; Features.statusV2.value = true }
-    @org.junit.After fun reset() { TestHooks.statusFake.value = null; Features.statusV2.value = false }
+    @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
+    @org.junit.After fun reset() { TestHooks.statusFake.value = null }
 
     private fun frame() {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()

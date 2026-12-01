@@ -8,13 +8,11 @@ import org.junit.Assert.assertSame
 import org.junit.Test
 
 /**
- * 790 Status Bar 2.0 (preview): no silent change for anyone - the preview is off by default and BAND (today's bar, today's
- * max(46 dp, bar + 4 dp) room) is what every layout gets without it; the designed families are the representative layouts only.
+ * 790 Status Bar 2.0 - since 806 the only status bar (StatusBar2Replace806Test: the preview switch is gone, its key migrated away).
+ * BAND is left for the layouts that draw their own header; every other layout has its designed placement.
  * (The layout checks with the preview on - collisions, pieces on screen, x1.0 / x1.3, crowded - are StatusAudit790RoboTest's v2 pass.)
  */
 class StatusBar2Preview790Test {
-    @Test fun previewIsOffByDefault() = assertFalse(Features.statusV2.default)
-
     @Test fun bandLeavesTheLookAsItIs() {
         assertSame(PlainStatusLook, PlainStatusLook.placed(StatusPlacement.BAND))
     }

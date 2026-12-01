@@ -9,6 +9,7 @@
 #            on cartridge games, real CD-ROM / DVD-ROM kept), Green core (D399 header), Rental shop (G1)          (G1-G4, D399)
 #   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
 #   recheck  (800) the short re-run: Hero (D436), Twin icons (D418), Green core GAMES + MENU (D408 x1.3, D422) - stills as above
+#   prefs806 (806) the QA app's own settings after the 806 install: the Status Bar 2.0 preview switch is gone, the status settings kept
 #   long271  (805, release blocker A6 / D271) the popup gate at x1.3 with VERY long names (fixture names=long) on the 13 window
 #            scenes D271 fixed (KONKR list; verified only on the Odin so far) -> popclip: every name whole, wrapped or sliding
 #   pages    HW-30 pages review: Pocket camera + Pocket classic, x1.0 and x1.3 (p2review.sh) -> popclip.py      (A2)
@@ -75,7 +76,7 @@ stills() { # stills NAME LAYOUTS [D64+GLIDE] [NOEXTRA]
   if ls "$OUT"/${n}_TWIN_ICONS_badges_*.json > /dev/null 2>&1; then
     py tools/qa/tools/badgecheck.py "$OUT"/${n}_TWIN_ICONS_badges_*.json --gap-dp 6 --json "$OUT/${n}_badgecheck.json" > "$OUT/${n}_badgecheck.txt" 2>&1; grade "$1: Twin icons badges 6 dp apart (badgecheck, D352)" $?
   fi
-  line "      owner: $OUT/${n}_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases"
+  line "      owner: $OUT/${n}_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases"
 }
 popgate() { # popgate x13|x10 - the 53 layouts in batches of <= 10 (795, D427: an RP Classic half of 26-27 layouts at ~70 s each
   # hit the 15-minute cap and was graded nothing); each batch a detached popclip run that ends its log with DONE
@@ -155,7 +156,10 @@ for s in $SUITES; do fresh "$s" || continue; case $s in
   pop13) popgate x13 ;;
   pop10) popgate x10 ;;
   long271) long271 ;;
-  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 long271 d64 cold)"; rc=1 ;;
+  prefs806) adb -s "$S" shell "am start -n com.shelf.launcher.qa/com.shelf.launcher.MainActivity --es voltcap_test_prefsdump ${RUN}_prefs > /dev/null 2>&1"; sleep 4
+        adb -s "$S" pull "$QAF/prefsdump/${RUN}_prefs.json" "$OUT/${RUN}_prefs.json" > /dev/null 2>&1
+        py tools/qa/tools/prefs806.py "$OUT/${RUN}_prefs.json" --json "$OUT/${RUN}_prefs806.json" > "$OUT/${RUN}_prefs806.txt" 2>&1; grade "806 settings migration (no preview switch; status settings kept) (prefs806)" $? ;;
+  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 long271 prefs806 d64 cold)"; rc=1 ;;
 esac; done
 
 prod > "$OUT/production_after.txt"

@@ -1,17 +1,19 @@
 # Voltcap 0.7.1 - final release plan (prepared 1 Dec 2026; NOTHING merged or published - owner approval required)
 
-**Candidate:** QA build **804** (`5b5f4e2`), accepted by the owner as the final QA candidate subject to the owner checks.
-The release commit adds only the version (0.7.1 / 82) and docs on top of 804 - no app behaviour change.
-**Scope:** PR #24 (layout polish and fixes since 0.7.0) + PR #26 (Status Bar 2.0 - optional, **off by default**,
-`StatusBar2Preview790Test.previewIsOffByDefault`). **Not in it:** PR #25 AutoTDP (stays separate, HW-40 not approved), Smart Artwork,
+**Candidate:** QA build **806** = the accepted 804 (`5b5f4e2`) + **Status Bar 2.0 as the only status bar** (owner correction 1 Dec: it
+replaces the original bar - `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`) + version 0.7.1 / 82. 806 needs its own CI build, pin and the
+targeted hardware re-run (R0) before the rest; 804 stays pinned as the rollback build.
+**Scope:** PR #24 (layout polish and fixes since 0.7.0) + PR #26 (**Status Bar 2.0 replaces the original status bar**; settings migrated,
+the preview switch and the old band removed). **Not in it:** PR #25 AutoTDP (stays separate, HW-40 not approved), Smart Artwork,
 pixel font, GB / GBA geometry, new integrations (Switch runtimes, PXPlay), D444 label pass.
 
 ## 1. What is still genuinely open before the release (nothing else is - see 2)
 | # | Check | Why it is release-critical | How (time) | Who |
 |---|---|---|---|---|
-| R1 | **Owner checks 1-5** (`docs/qa-evidence/hw-20261201-ca32d9a/OWNER_CHECKS.md`): D252 first D-pad press after a touch; HW-41 Status Bar 2.0 reveal / hotkey / Settings card by controller; HW-32 alignment setting; D67 big logo; one Fill video | need a physical controller or a person's eye; the candidate's acceptance is "subject to" them | ~12 min, KONKR + RP Classic, QA app, prep lines in the file | owner |
-| R2 | **A6 / D271 very long names in the window scenes** | rule 11 (no cut text) was verified with the long-name fixture only on the Odin (17 scenes, 0.6.68); the 13 KONKR scenes it named were never re-checked and the windows have been reworked since | `sh tools/qa/tools/sb2run.sh BW0306N230000845 s1konkr9 long271` - unattended, 2 batches, ~15 min, graded by popclip | local session (PC) |
-| R3 | **Thor (`3140972f`): cold start + second screen + Twin layouts** | the checklist's device table: crash-on-start history, two screens; this round changed the Twin layouts (TwinScreens / TwinIcons / TwinDesk) and the home status bar; no 79x-80x build ran on the Thor | `sh tools/qa/tools/sb2run.sh 3140972f s3thor "core cold"` (~25 min unattended) + owner look: Android Home on the lower screen, Volt second-screen text, a Twin layout on top (~4 min) | local session + owner |
+| R0 | **806 QA build: CI, pin, targeted re-run of the status bar replacement** | the status bar now changes on every layout for every user; the 2.0 path was graded on hardware as a preview (KONKR all 53, RP Classic core / extra), but the build without the switch, the migration, Channel's floating bar and the popup gate with 2.0 have not run | packet `docs/claude/hw_handoffs/<date>-<806 sha>.md`: KONKR `core extra all1 all2 fill long271`, RP Classic `core extra fill pop13` (unattended; RP Classic pop13 ~60-70 min) | local session (PC) |
+| R1 | **Owner checks 1-5** on the 806 build (`docs/qa-evidence/hw-20261201-ca32d9a/OWNER_CHECKS.md`; the HW-41 prep no longer sets a preview): D252 first D-pad press after a touch; HW-41 status bar reveal / hotkey / Settings card by controller; HW-32 alignment setting; D67 big logo; one Fill video; **plus a look at the status bar on your own usual layouts** (it changes for every user) | need a physical controller or a person's eye; the candidate's acceptance is "subject to" them | ~12 min, KONKR + RP Classic, QA app, prep lines in the file | owner |
+| R2 | **A6 / D271 very long names in the window scenes** (in R0's KONKR command) | rule 11 (no cut text) was verified with the long-name fixture only on the Odin (17 scenes, 0.6.68); the 13 KONKR scenes it named were never re-checked and the windows have been reworked since | `sh tools/qa/tools/sb2run.sh BW0306N230000845 s1konkr9 long271` - unattended, 2 batches, ~15 min, graded by popclip | local session (PC) |
+| R3 | **Thor (`3140972f`): cold start + top screen** | the checklist's device table: crash-on-start history, two screens; this round changed the Twin layouts and the home status bar; no 79x-80x build ran on the Thor (HW-26 Volt second-screen text: optional in the same session - its fix was already in 0.7.0 and the second-screen code is unchanged) | QA app only (LEVEL 1): guarded install of the 804 APK, `sh tools/qa/tools/sb2run.sh 3140972f s3thor "core cold"` (~25 min unattended); optional HW-26 owner look at the lower screen (~3 min). **If the Thor is not available** (not with the owner since 17 Nov per the queue): an explicit owner decision to release without it, with the risk stated - second-screen, start-up and manifest code are unchanged since 0.7.0 - never a silent waiver | local session + owner |
 | R4 | **Release build on the owner's PC** (section 4): R8 with the Discord SDK, release signer, secret scan with the real values, RC freeze | the cloud cannot build a release (no release key, no Discord SDK - the build refuses by design); the QA build ran R8 with the same keep rules but not the Discord classes / production manifest | ~20 min | owner (PC) |
 | R5 | **Install over 0.7.0 on one handheld + smoke test** (LEVEL 3 - production; owner's explicit approval of that step) | proves the release key / update path and that existing data stays; PRE_RELEASE §1 smoke list | ~10 min | owner |
 | R6 | **A7 on the release commit**: full unit suite + static + QA self-tests | rule | cloud: done on this commit (section 3); CI on push | cloud / CI |
@@ -25,7 +27,8 @@ shape (16:9 1080p) for the text-fitting changes; KONKR (3:2-ish) and RP Classic 
 - A2 HW-31 Fill the row: 6 / 6 PASS on both (all re-runs); owner watched 5 / 6 videos (the 6th is R1 #5).
 - A2 HW-33 / HW-35 stills, A4 D342 home texts at x1.3: homecut PASS - core / core2 / all1 / all2 on ca32d9a apart from the items
   fixed since (D436 Hero, D418 Twin, D408 Green core), which `recheck` PASSES on 803 and 804 (both devices).
-- A3 HW-41 preview OFF = today's bar: owner visual PASS + 50 / 52 stills identical to the previous build (`check6_baseline_equivalence.md`).
+- A3 HW-41 (preview era): 2.0 stills graded on all 53 layouts (KONKR) and core / extra (RP Classic); the 'preview OFF = today's bar' check is
+  moot now that the old bar is gone (806) - the 806 re-run (R0) replaces it.
 - Popup gate HW-18: 53 / 53 at x1.3 and x1.0 on the RP Classic; badges PASS (D434 closed on 803 / 804).
 - G1-G4 gallery findings (Rental shop, Cardboard box, Game shelf, Disc station "Disc View" / CD-ROM / DVD-ROM): owner PASS on device.
 - D439 cold start: not an app regression (compile state); KONKR 400-430 ms.
@@ -34,12 +37,13 @@ D437, D441) - all fixed and verified on hardware; A8 "not started" (prepared her
 **Deferred to the next release (documented, not blockers):**
 - Performance track (hardware traces first): D24, D61, D109, D12 / D13, D165 / D172. D64: fixed in code (weak-device idle clip pause), the
   RP Classic sample stays INCONCLUSIVE (no clip in the fixture) - behaviour change is owner-approved and listed in the notes.
-- D207 Twin window first touch (KONKR touch trace), D332 Flip 2 x1.3 popup gate (45 / 53, known since before this round), HW-13..16 / HW-19 /
-  HW-26 rule-11 extra windows (beyond R3), Save Sync two-device test, D444 sliding labels (`D444_TRIAGE_PROPOSAL.md`).
+- D207 Twin window first touch (KONKR touch trace), D332 Flip 2 x1.3 popup gate (45 / 53, known since before this round), HW-13..16
+  rule-11 extra windows, HW-19 Thor Android Home after a top-screen launch (LEVEL 2 on the production app - the QA app blocks launches;
+  second-screen code unchanged since 0.7.0), Save Sync two-device test, D444 sliding labels (`D444_TRIAGE_PROPOSAL.md`).
 - Owner decisions, not defects: D322 pickup timing, D410 Library caption, D411 Night watermark, D432 uniform key row.
 - Unreproducible / third-party: D60, D96, D91, D134, D168, D169, D319, D330, D358.
 - Not in 0.7.1 by scope: PR #25 AutoTDP (D113-D124; HW-38 / 39 / 40), GB family (D185, D191, D196, D218), Smart Artwork, pixel font,
-  Status Bar 2.0 on by default, Switch runtimes, PXPlay.
+  Switch runtimes, PXPlay.
 
 **Not re-tested because nothing changed there (git diff v0.7.0..804):** second-screen code, start-up / MainActivity, manifest, sync,
 launching, scanning, device / tuner code. New settings (alignment, Status Bar 2.0, D64) live in `voltcap_features`, which backup treats
@@ -47,7 +51,7 @@ as portable (GLOBAL) - backed up and restored with no change; their defaults kee
 
 ## 3. Cloud checks on the release commit (A7)
 Version 0.7.1 / 82 (`Batch512Test` rule 0.7.x = 81 + patch), UpdateVariantTest, DataIntegrity682bdTest, StatusBar2Preview790Test PASS;
-full unit suite, strict static checks, QA self-tests and guard tests: see `SUMMARY.md` 805. CI on the pushed commit.
+full unit suite 5 316 / 0 failures (806 code, cloud), strict static checks, QA self-tests and guard tests PASS (`SUMMARY.md` 806). CI on the pushed commit.
 
 ## 4. Merge sequence (owner approval first - nothing is merged now)
 The branches are linear: `main` (v0.7.0) is in PR #24's branch, PR #24's branch is in PR #26's branch; GitHub reports both PRs
@@ -101,7 +105,8 @@ Keys stay on the PC: `keystore.properties` + `voltcap-release.jks` (gitignored),
    ```
 7. R5 (owner-approved production step): install `release_candidates/0.7.1/Voltcap-0.7.1-rc1-release-*.apk` over 0.7.0 on one handheld
    (`adb install -r`). It must update in place (same key) - never uninstall. Smoke test: start, home, a game launch, Settings,
-   Sync status, scraping, RetroAchievements, Discord presence; your data, layouts and profiles unchanged. Status Bar 2.0 off.
+   Sync status, scraping, RetroAchievements, Discord presence; your data, layouts and profiles unchanged; the status bar is the 2.0 one
+   with your Follow / Always / Minimal choice kept.
 
 ## 6. Publish (only after the owner's explicit "release" - not now)
 From the frozen files, with the final notes (`docs/claude/RELEASE_0.7.1_NOTES.md`, the "Release notes" section):

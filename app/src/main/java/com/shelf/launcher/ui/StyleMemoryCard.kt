@@ -368,8 +368,9 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
     val caption = CategoryTitle.captionOn(c.state.appearance)
     if (caption) CategoryTitle.Native(null)
     // (791, Status Bar 2.0 - owner: "Memory Card: improve header readability and contrast": the white title and count, and the status
-    // line above them, sat on the pale browser grey. A soft shade from the screen's top behind the header only, fading out under it.)
-    val shade = Features.statusV2.state.value
+    // line above them, sat on the pale browser grey. A soft shade from the screen's top behind the header only, fading out under it.
+    // 806: always - 2.0 is the status bar.)
+    val shade = true
     Row(Modifier.fillMaxWidth().height(height)
         .then(if (shade) Modifier.drawBehind {
             val up = 24.dp.toPx()

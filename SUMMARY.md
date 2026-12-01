@@ -1,3 +1,27 @@
+# Update 806 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - Status Bar 2.0 REPLACES the original status bar (owner correction)
+Owner: "Status Bar 2.0 is intended to completely replace the original status bar in v0.7.1, not coexist as an optional preview ... Do not
+maintain two competing status bar systems permanently. Keep Git history and previous APKs available for rollback."
+- **One status bar:** every `Features.statusV2` branch is gone (placement gate, lane glide guard, native-header alerts, Circuit's readout,
+  Channel's native battery, Memory card's shade, the Settings switch). The old band is drawn on no layout; `BAND` remains only for the
+  own-header layouts (Channel, Pocket x3) and a hidden bar. **Channel with its own "Status bar" option on** (the only layout that still took
+  the band) now floats the cluster and starts under it (`statusPlacementOf`, `statusStartsBelow`).
+- **Migration:** `Features.migrateStatusBar2` removes the obsolete `status_v2_preview` key at start (once, idempotent); show / hide,
+  Follow layout / Always / Minimal, layout look / plain, per-layout overrides, the reveal time and the per-layout "Status bar" options keep
+  their values. The "Status bar on <layout>" card is always in Settings › Home › Extras.
+- **Nothing lost:** both were the same composable; parity table, kept settings and rollback (804 / `release-qa-5b5f4e2/`, commits 5b5f4e2 /
+  e90389b) in `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`.
+- **Tests:** new `StatusBar2Replace806Test` (migration on real SharedPreferences, every layout's placement without a switch, no switch /
+  second bar left in the sources); `StatusAudit790RoboTest` reworked (no old-bar parameter; runs on every build at x1.0 / x1.3; the
+  layout's own controls checked against the bar HIDDEN, focus stops against the layout's design; Channel's floating bar now graded);
+  `StatusBar2Preview790Test` (off-by-default test retired - replaced by the above), `StatusMotion791RoboTest`, `StatusGallery791RoboTest`
+  (no "before" shots).
+- **QA tools:** `sb2session.sh` takes only the 2.0 stills (`on_x10 / on_x13 / on_x13c`), Green core MENU at x1.0 / x1.3, and Channel with its
+  bar on (`CHAN_bar_on_*`); no preview pref anywhere (`ownerprep.sh` too); runcheck knows the `_bar_on_` names; self-tests.
+- **Docs:** release notes (the new status bar is the headline), plan (candidate = 806; R0 = its re-run), checklist (scope, A3, C),
+  handover, runbook, `STATUS_BAR_2_790.md` note.
+- **Checked (cloud):** full unit suite 5 316 tests, 0 failures, 0 errors (186 skipped - StatusAudit790RoboTest now runs on every build); static strict PASS;
+  QA self-tests 304 OK; guard 101 OK; hw_handoff tests OK; StatusBar2Replace806Test, StatusAudit790RoboTest x1.0 / x1.3 PASS. **Not done:** the 806 QA build, its pin and the R0 hardware re-run; owner checks; nothing merged or released.
+
 # Update 805 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - v0.7.1 release preparation (nothing merged or published)
 Owner: "Build 804 is accepted as the final QA candidate, subject to the remaining owner checks. Prepare the final v0.7.1 release."
 - **Version 0.7.1 / 82** in `app/build.gradle.kts` (the 0.7.x = 81 + patch rule, `Batch512Test`). No behaviour change on top of 804.
@@ -10,7 +34,8 @@ Owner: "Build 804 is accepted as the final QA candidate, subject to the remainin
   but the long-name fixture ran only on the Odin (0.6.68); the 13 KONKR window scenes never did, and the popup gate 53 / 53 used real
   names. New QA suite `long271` (`pop529.sh` `QA_FIXTURE`, x1.3, 2 batches, popclip) closes it in ~15 min unattended.
 - **Device compatibility:** Thor never ran a 79x-80x build while this round changed the Twin layouts and the home status bar ->
-  R3 `core cold` + the owner's dual-screen look. Odin 2 Portal `core` recommended. Nothing changed in second-screen, start-up,
+  R3 `core cold` (HW-26 optional: its fix was already in 0.7.0; HW-19 deferred - LEVEL 2, unchanged code); if the Thor is unavailable, an explicit
+  owner decision with the risk stated. Odin 2 Portal `core` recommended. Nothing changed in second-screen, start-up,
   manifest, sync, launching, scanning or device code since v0.7.0 (git diff). New settings live in `voltcap_features` (backed up, GLOBAL).
 - **Release notes final:** `docs/claude/RELEASE_0.7.1_NOTES.md` (was the draft): exact Settings paths, the D64 idle-clip default for weak
   handhelds added (owner-approved behaviour change), a paste-ready GitHub text.
@@ -18,7 +43,7 @@ Owner: "Build 804 is accepted as the final QA candidate, subject to the remainin
   Save Sync two-device, D444, GB track, Smart Artwork, pixel font, Status Bar 2.0 default-on, AutoTDP (PR #25).
 - **Files:** `app/build.gradle.kts`, `tools/qa/device/pop529.sh`, `tools/qa/tools/sb2run.sh`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`
   (D271 `audit_805`), docs (plan, notes, checklist, handover, packet).
-- **Checked (cloud):** Batch512Test, UpdateVariantTest, StatusBar2Preview790Test, DataIntegrity682bdTest PASS on 0.7.1 / 82; __A7__
+- **Checked (cloud):** Batch512Test, UpdateVariantTest, StatusBar2Preview790Test, DataIntegrity682bdTest PASS on 0.7.1 / 82; superseded by 806 (the same release commit carries the status bar replacement; its numbers are in 806).
   **Not done:** R1-R5 (owner / PC / devices); no merge, no tag, no release.
 
 # Update 804 (1 Dec 2026, local PC session, `claude/statusbar-2`) - pop10 on 803 (owner: "do 2"), the Twin chip fix, 804 verified and pinned

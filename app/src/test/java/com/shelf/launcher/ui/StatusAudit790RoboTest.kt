@@ -54,22 +54,21 @@ import java.time.Duration
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(qualifiers = "w640dp-h427dp-land-mdpi")
-internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: Boolean) {
+internal class StatusAudit790RoboTest(private val big: Boolean) {
     companion object {
-        /** v2: the Status Bar 2.0 preview on (Features.statusV2) - the same cameras, the layout's placement and the measured lane. */
-        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "big={0} v2={1}")
-        fun cases(): List<Array<Any>> = listOf(false, true).flatMap { v -> listOf(arrayOf<Any>(false, v), arrayOf<Any>(true, v)) }
+        /** 806: Status Bar 2.0 is the status bar (the 790 preview switch and today's band are gone) - x1.0 and x1.3. */
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "big={0}")
+        fun cases(): List<Array<Any>> = listOf(false, true).map { arrayOf<Any>(it) }
     }
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() {
         // (The 2.0 pass always runs on the layouts it designs - a regression check, no files; everything else on request.)
-        org.junit.Assume.assumeTrue("audit: VOLTCAP_SBAUDIT=1 only", gated || v2)
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
-        Features.statusV2.value = v2
+        barOn = true
     }
     @org.junit.After fun reset() {
-        TestHooks.statusFake.value = null; TestHooks.scale.value = null; Features.statusV2.value = false; StatusV2Prefs.resetForTest()
+        TestHooks.statusFake.value = null; TestHooks.scale.value = null; barOn = true; StatusV2Prefs.resetForTest()
         for (l in OWN_BAR) setOwnBar(l, false)
     }
     private var host: android.view.View? = null
@@ -96,15 +95,18 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
         Features.twinShowStatusBar.value = on && l == HomeLayout.TWIN_SHOWCASE
     }
 
+    /** 806: the status bar shown / hidden (Settings › Status bar) - the baseline for "the layout keeps its own controls". */
+    private var barOn by mutableStateOf(true)
+
     /**
-     * 791: the 4 own-header layouts with the preview on (battery + alerts in their own header): nothing in the header area lies over
-     * anything else, nothing leaves the screen, and the layout's controls are exactly those it has with the preview off.
+     * 791 / 806: the 4 own-header layouts (battery + alerts in their own header): nothing in the header area lies over anything else,
+     * nothing leaves the screen, and the layout's controls are the same with the status bar hidden and shown (the native pieces add none).
      */
     private fun nativeHeader(l: HomeLayout, crowded: Boolean, failures: MutableList<String>) {
         val tag = "$l (own header) x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}"
-        Features.statusV2.value = false; frames(40)
+        barOn = false; frames(40)
         val base = controls(l)
-        Features.statusV2.value = true; frames(40)
+        barOn = true; frames(40)
         val now = controls(l)
         if (now.layoutControls != base.layoutControls) failures += "$tag: the layout's controls changed (${base.layoutControls} -> ${now.layoutControls})"
         val dens = host!!.resources.displayMetrics.density * (if (big) 1.15f else 1f)
@@ -178,7 +180,7 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
         val dir = File(if (gated) "build/sbaudit790" else "build/sbaudit790-check").apply { mkdirs() }
         val failures = ArrayList<String>()
         val sfx = (if (big) "x13" else "x10")
-        val tsv = File(dir, "metrics_$sfx${if (v2) "_v2" else ""}.tsv")
+        val tsv = File(dir, "metrics_$sfx.tsv")
         tsv.writeText("layout\tscale\tcrowded\tbar_on\tminimal\tlook\tplacement\tbar_h_dp\tband_dp\tunused_band_dp\tpieces_w_dp\tfirst_word_dp\tcollisions\n")
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -188,7 +190,7 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
                 (if (big) androidx.compose.ui.unit.Density(d.density * 1.15f, d.fontScale * 1.3f) else d)) {
                 com.shelf.launcher.ui.theme.ShelfLauncherTheme {
                     androidx.compose.runtime.key(layout) {
-                        val a = AppearanceSettings(homeLayout = layout, loopRow = false)
+                        val a = AppearanceSettings(homeLayout = layout, loopRow = false, showStatusBar = barOn)
                         val st = LauncherUiState(games = games, focusedIndex = 1, appearance = a)
                         val dens = androidx.compose.ui.platform.LocalDensity.current
                         val lk = statusLookFor(layout, false)
@@ -227,8 +229,10 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
         for (l in HomeLayout.entries) for (ownBar in (if (l in OWN_BAR) listOf(false, true) else listOf(false))) for (crowded in listOf(false, true)) {
             if (crowded && !big) continue
             setOwnBar(l, ownBar)
-            if (v2 && l in NATIVE && !ownBar) { if (layout != l) { layout = l; cluster = null }; nativeHeader(l, crowded, failures); continue }
-            if (!gated && l.statusPlacement2() == StatusPlacement.BAND && !ownBar) continue
+            if (l in NATIVE && !ownBar) { if (layout != l) { layout = l; cluster = null }; nativeHeader(l, crowded, failures); continue }
+            // (806: the placement it really gets - Channel with its own "Status bar" option on floats, it no longer takes a band)
+            val placed = statusPlacementOf(l, Features.chanStatusBar.value)
+            if (!gated && placed == StatusPlacement.BAND) continue
             TestHooks.statusFake.value = if (crowded) mapOf("notes" to 3, "pads" to 2, "points" to 12345, "trophy" to 2, "batt" to 14) else null
             if (layout != l) { layout = l; cluster = null }; frames(40)
             val a = AppearanceSettings(homeLayout = l)
@@ -262,29 +266,42 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
             val firstWord = own.filter { it.rect.height > 4f && !decor(it) }.minOfOrNull { it.rect.top }?.let { "%.0f".format(it / dens) } ?: "-"
             val rw = host!!.width.toFloat(); val rh = host!!.height.toFloat()
             val offScreen = pieces.filter { it.rect.left < -1f || it.rect.top < -1f || it.rect.right > rw + 1f || it.rect.bottom > rh + 1f }.map { "'${it.text}' off screen" }
-            if (v2 && l.statusPlacement2() != StatusPlacement.BAND) (collisions + offScreen).forEach { failures += "$l x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}: $it" }
+            if (placed != StatusPlacement.BAND) (collisions + offScreen).forEach { failures += "$l x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}: $it" }
             // 791 (owner: "Ensure per-layout overrides cannot introduce overlaps or broken navigation"): every placement the layout lets you
             // pick (Settings > Status bar > Placement here), with the same checks - and navigation: the bar adds no focus stop, and the
             // layout keeps exactly the controls (tap / A targets) it has with today's bar.
-            if (v2 && l.statusPlacementsAllowed().isNotEmpty()) {
+            if (l.statusPlacementsAllowed().isNotEmpty()) {
                 val tag = "$l x${if (big) "1.3" else "1.0"}${if (crowded) " crowded" else ""}"
-                Features.statusV2.value = false; frames(30)
-                val base = controls(l)
-                Features.statusV2.value = true
+                // (806: two baselines now that there is no other bar - the layout's controls with the status bar HIDDEN (a placement must
+                // not take or add any of the layout's own), and the bar's focus stops in the layout's DESIGNED placement (an override must
+                // not add any). Before: both against today's band.)
+                barOn = false; frames(30)
+                val bare = controls(l)
+                barOn = true; StatusV2Prefs.setOverride(l, null); frames(30)
+                val design = controls(l)
+                // (the bar's own tap targets - controller chips, the bell, the trophy - are what the FULL cluster has: a Contextual design
+                // shows only the essentials under Follow layout, so its focus stops are measured with Always too, as today's band had them)
+                val modeWas = Features.statusMode.value
+                Features.statusMode.value = Features.StatusMode.ALWAYS; frames(30)
+                val full = controls(l)
+                Features.statusMode.value = modeWas; frames(20)
+                val base = if (full.barFocusStops >= design.barFocusStops) full else design
+                if (design.layoutControls != bare.layoutControls)
+                    failures += "$tag design: the layout's controls changed (${bare.layoutControls} without the status bar, ${design.layoutControls} with it)"
                 for (p in l.statusPlacementsAllowed()) {
                     StatusV2Prefs.setOverride(l, p); frames(40)
                     val now = controls(l)
                     now.problems.forEach { failures += "$tag override $p: $it" }
-                    if (now.layoutControls != base.layoutControls)
-                        failures += "$tag override $p: the layout's controls changed (${base.layoutControls} with today's bar, ${now.layoutControls} now)"
+                    if (now.layoutControls != bare.layoutControls)
+                        failures += "$tag override $p: the layout's controls changed (${bare.layoutControls} without the status bar, ${now.layoutControls} now)"
                     // (today's bar already has its tap targets - the bell, controller chips, trophy - as focusable nodes; the home's D-pad
                     // runs its own zones, not Compose focus search. An override must not ADD any.)
-                    if (now.barFocusStops > base.barFocusStops) failures += "$tag override $p: the status bar took ${now.barFocusStops} focus stop(s), today's bar ${base.barFocusStops} (${now.barFocusNames} vs ${base.barFocusNames})"
+                    if (now.barFocusStops > base.barFocusStops) failures += "$tag override $p: the status bar took ${now.barFocusStops} focus stop(s), the full bar in the layout's design ${base.barFocusStops} (${now.barFocusNames} vs ${base.barFocusNames})"
                 }
                 StatusV2Prefs.setOverride(l, null); frames(20)
             }
             val barHdp = barH / dens
-            val place = if (a.statusOn) (if (v2) l.statusPlacement2() else StatusPlacement.BAND) else StatusPlacement.BAND
+            val place = if (a.statusOn) placed else StatusPlacement.BAND
             val laneH = (cluster?.bottom ?: 0f) / dens
             // band: where the layout's own content starts; 2.0: 12 dp (the pieces sit beside its header in the measured lane)
             val band = if (!a.statusOn) 12f else if (place == StatusPlacement.BAND) maxOf(46f, barHdp + 4f) else 12f
@@ -295,7 +312,7 @@ internal class StatusAudit790RoboTest(private val big: Boolean, private val v2: 
             if (!gated) continue
             val v = host!!
             val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }
-            java.io.FileOutputStream(File(dir, "${l}_$sfx${if (crowded) "_crowded" else ""}${if (v2) "_v2" else ""}.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            java.io.FileOutputStream(File(dir, "${l}_$sfx${if (crowded) "_crowded" else ""}.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             // CONTEXTUAL: what just changed shows for 4 s (the peek above), then the essentials again - the settled bar too.
             if (crowded && place == StatusPlacement.CONTEXTUAL) {
                 compose.mainClock.advanceTimeBy(4_500); frames(20)

@@ -40,12 +40,13 @@ def read_manifest(path):
 
 
 def expected_layout(name):
-    """795 (D424): the home layout a still-sweep name is for - CLASSIC_off_x10 / TWIN_ICONS_badges_x13 / DASH_fillon -> the
+    """795 (D424): the home layout a still-sweep name is for - CLASSIC_on_x10 / TWIN_ICONS_badges_x13 / DASH_fillon -> the
     layout; G_SHOP -> SHOP; None when the name doesn't say (nothing checked)."""
     if name.startswith("G_"):
         return name[2:]
     # (800, D422: GREENCORE_menu_on_x13 - a page qualifier before the bar / scale part; the layout is still GREENCORE)
-    for sep in ("_menu_", "_off_", "_on_", "_badges_", "_fillon", "_filloff"):
+    # (806: CHAN_bar_on_x10 - Channel with its own "Status bar" option on; the layout is CHAN)
+    for sep in ("_menu_", "_bar_on_", "_off_", "_on_", "_badges_", "_fillon", "_filloff"):
         if sep in name:
             return name.split(sep)[0]
     return None

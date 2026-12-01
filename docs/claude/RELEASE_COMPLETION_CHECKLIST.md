@@ -22,27 +22,27 @@ Keep this file current. DEV_HANDOVER.md links here.
 | Track | In the release? | Why |
 |---|---|---|
 | PR #24 visual stabilisation (770a-779) | **Yes**, after HW-30..35 PASS + owner look | Polish and fixes of existing layouts. Green CI. |
-| PR #26 Status Bar 2.0 | **Yes, switched OFF** (preview), after HW-41 BAND-regression check | Off by default: today's bar is byte-for-byte the same path; anyone can try 2.0. Default-on needs owner approval + HW-41 full PASS. |
+| PR #26 Status Bar 2.0 | **Yes - it REPLACES the original status bar** (owner correction 1 Dec, 806) | One status bar for all 53 layouts; preview switch and old band removed; settings migrated (`STATUS_BAR_2_REPLACEMENT_806.md`). Needs the 806 build's re-run (R0). |
 | PR #25 AutoTDP / one performance scope | **No** - unless HW-40 is resolved | HW-40 (real-clock recovery after process death) is release-blocking and needs the owner's separate GO for real-clock testing. Tuner frozen. |
 | Smart Artwork (`claude/smart-art-fallback`) | Owner decision | As designed stays default; the branch needs a rebase on PR #24 + HW-34. |
 | D403 pixel font, play-anchor rule, pixel font 62.5 %, badges, GBA / GB geometry prototype | **No** (future) | Experiments / not approved; each reflows many layouts. |
 | Switch runtimes, PXPlay | **No** (future) | New integrations - out of the stabilisation scope. |
 
-## A. Release blockers - RECONCILED 1 Dec 2026 (805) against the latest evidence; candidate = QA build 804 (`5b5f4e2`), accepted by the owner subject to R1
+## A. Release blockers - RECONCILED 1 Dec 2026 (805, updated 806) against the latest evidence; candidate = QA build 806 (804 + Status Bar 2.0 as the only status bar)
 Older cell texts (the FAIL history of 795-803) are in git history and `SUMMARY.md`; every FAIL they listed is fixed and verified below.
 Plan, merge steps and PC build steps: **`docs/claude/RELEASE_0.7.1_PLAN.md`**. Release notes: `docs/claude/RELEASE_0.7.1_NOTES.md`.
 | # | Item | State (evidence) | Still needed |
 |---|---|---|---|
 | A1 | Owner GO: scope + merge order PR #26 -> PR #24 -> main | candidate accepted (804); merge sequence prepared (plan §4); both PRs mergeable / clean | **owner: release approval + merges** |
 | A2 | HW-30, 31, 32, 33, 35 (PR #24 on KONKR + RP Classic, x1.0 / x1.3) | **HW**: HW-30 pages PASS both (801); HW-31 6 / 6 both, 5 / 6 videos watched; HW-33 / 35 homecut PASS (ca32d9a core / all, 803-804 recheck) | **owner: HW-32 alignment + the 6th Fill video (R1)** |
-| A3 | HW-41 Status Bar 2.0 (preview OFF regression, controller parts) | **HW + OWNER**: preview OFF = today's bar (owner PASS, 50 / 52 stills identical); statuscheck PASS on recheck; off by default (test) | **owner: reveal / hotkey / Settings card by controller (R1)** |
+| A3 | HW-41 Status Bar 2.0 - now THE status bar (806) | 2.0 graded on hardware as a preview (KONKR all 53 layouts, RP Classic core / extra; remaining statuscheck items D410 / D411 are owner-decision suspects); replacement code + migration: cloud tests (StatusBar2Replace806Test, StatusAudit790RoboTest on every build) | **R0: the 806 re-run (stills / statuscheck / homecut all 53, Channel with its bar, popup gate x1.3, Fill); owner: reveal / hotkey / Settings card + a look at your usual layouts (R1)** |
 | A4 | D342 home texts cut at x1.3 | **DONE - HW**: homecut PASS on both devices (ca32d9a core / core2 / all1 / all2 + 803 / 804 recheck: D412-D418, D422, D436, D437 fixed) | - |
 | A5 | D252 first D-pad press after a touch | fixed (477b), KONKR ADB-verified | **owner: 1 min with a physical controller (R1)** |
 | A6 | D271 very long game names in the window scenes | **code DONE** (WinFullText in every listed scene; `Batch478Test` fails any scene that cuts the name at a line limit); verified with the long-name fixture **only on the Odin** (17 scenes, 0.6.68) - the 13 KONKR scenes were never re-run and the windows were reworked since. The popup gate's 53 / 53 used real names. **Outstanding = hardware evidence, not code.** | **R2: `sb2run.sh BW0306N230000845 s1konkr9 long271` (~15 min, unattended)** |
-| A7 | Unit suite + static + QA self-tests on the release commit | **AUTO**: 804 full suite 5 316 / 0 failures (cloud) and 6 032 / 0 (CI); release commit (0.7.1 / 82): see SUMMARY 805 | CI on the merged main |
+| A7 | Unit suite + static + QA self-tests on the release commit | **AUTO**: 804 full suite 5 316 / 0 failures (cloud) and 6 032 / 0 (CI); release commit (0.7.1 / 82 + 806): 5 316 / 0 failures, static strict PASS, self-tests 304 OK (SUMMARY 806) | CI on the push; CI on the merged main |
 | A8 | Production build: version, signing, R8, secret scan, RC freeze, install over 0.7.0 | **prepared**: version 0.7.1 / 82 committed; steps in plan §5. The QA build already runs R8 + resource shrinking with the same keep rules (hardware-verified); the release variant (Discord SDK, production manifest, release key) can only be built on the PC | **owner PC: R4 + R5** |
 | A9 | HW-40 AutoTDP real clocks | **N/A for 0.7.1** - PR #25 is not in the release | - (stays with PR #25) |
-| A10 | Device compatibility beyond KONKR + RP Classic | Thor never ran a 79x-80x build; this round changed the Twin layouts and the home status bar | **R3: Thor `core cold` + owner's dual-screen look (~30 min)**; Odin 2 Portal `core` recommended, not blocking |
+| A10 | Device compatibility beyond KONKR + RP Classic | Thor never ran a 79x-80x build; this round changed the Twin layouts and the home status bar | **R3: Thor `core cold` (~25 min; HW-26 optional - already in 0.7.0, unchanged); if the Thor is unavailable: owner decision with the risk stated**; Odin 2 Portal `core` recommended, not blocking |
 
 ## B. Functional issues - classified (none blocks 0.7.1; each deferred with its reason)
 | Item | Classification | Reason / next step (next release) |
@@ -52,7 +52,7 @@ Plan, merge steps and PC build steps: **`docs/claude/RELEASE_0.7.1_PLAN.md`**. R
 | D207 Twin window first touch on the KONKR | deferred - hardware-dependent | KONKR touch trace; Odin PASS |
 | D332 Flip 2 x1.3 popup gate 45 / 53 | deferred - Flip 2 not in the release device set; known before this round | S4 session after the release |
 | D319, D134, D330, D358 | unreproducible / flaky test env (records unchanged) | not reproduced since (56 traced rounds; full suites clean) |
-| HW-13..16 rule-11 extra windows, HW-19 / HW-26 Thor dual-screen | HW-19 / 26: in R3; HW-13..16: deferred | the popup gate 53 / 53 covers the game windows; Save Vault / Settings / prompts next release |
+| HW-13..16 rule-11 extra windows, HW-19 / HW-26 Thor dual-screen | HW-26: optional in R3 (fix already in 0.7.0, code unchanged); HW-19: deferred (LEVEL 2 production read-only, the QA app blocks launches; second-screen code unchanged); HW-13..16: deferred | the popup gate 53 / 53 covers the game windows; Save Vault / Settings / prompts next release |
 | D60 Thor accessibility service | third-party, documented | - |
 | Save Sync two-device end-to-end | deferred - unchanged code since 0.7.0 | owner's two-device script |
 | AutoTDP D113-D124 | not in 0.7.1 | ships with PR #25 only |
@@ -60,7 +60,7 @@ Plan, merge steps and PC build steps: **`docs/claude/RELEASE_0.7.1_PLAN.md`**. R
 ## C. Visual polish - classified
 | Item | Classification |
 |---|---|
-| Status Bar 2.0 per-layout designs (53) | in 0.7.1 as an **off-by-default preview**; default-on = later, owner approval + full HW-41 |
+| Status Bar 2.0 per-layout designs (53) | in 0.7.1 as **the** status bar (806); validation R0 |
 | D399 / D400 / D404 / D405 / D406 | covered by the A2 / A4 hardware runs (D400: pages PASS both; D399: Green core header PASS with D408; D404 / D405 / D406: homecut and popup gate 53 / 53 PASS) - no separate sign-off; records stay 'awaiting hardware' until someone ties a run to each |
 | D352 Twin icons badge spacing | superseded by 801-804 (small no-art tiles carry no badges / chips); badgecheck PASS 26 / 26 + 10 / 10 on 804 |
 | D444 labels that slide at rest (15 layouts) | deferred - `D444_TRIAGE_PROPOSAL.md` (one small change after the release) |
@@ -74,7 +74,6 @@ Plan, merge steps and PC build steps: **`docs/claude/RELEASE_0.7.1_PLAN.md`**. R
 - D403 pixel font descent, pixel font 62.5 %, badge styles, play / category anchor rule.
 - GBA / GB physical-model prototype (not approved), Smart Artwork Automatic as default.
 - AutoTDP release (after HW-38 / 39 / 40 evidence).
-- Status Bar 2.0 on by default (after owner approval + HW-41).
 - Favourite layouts / presets quick switch, exportable QA diagnostics (approved recommendations tracker).
 
 ## Measurable progress (update every session)

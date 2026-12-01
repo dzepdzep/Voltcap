@@ -79,7 +79,7 @@ internal class StatusGallery791RoboTest {
         }
     }
     @org.junit.After fun reset() {
-        TestHooks.statusFake.value = null; Features.statusV2.value = false; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
+        TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
         for (l in OWN_HEADER_WITH_BAR) setOwnBar(l, false)
     }
 
@@ -131,13 +131,10 @@ internal class StatusGallery791RoboTest {
         // (VOLTCAP_SBAFTERONLY=1: only the 2.0 pictures - "today" doesn't change while 2.0 is worked on)
         val afterOnly = System.getenv("VOLTCAP_SBAFTERONLY") != null
         if (mode == "main" || mode == "all") for (l in layouts) {
-            if (!afterOnly) list += Shot(l, false, "${l}_b10")
             list += Shot(l, true, "${l}_a10")
-            if (!afterOnly) list += Shot(l, false, "${l}_b13c", big = true, fake = CROWDED)
             list += Shot(l, true, "${l}_a13c", big = true, fake = CROWDED)
             // (owner: "Spotlight: include the missing previews" - the own-header layouts also with Voltcap's bar switched on)
             if (l in OWN_HEADER_WITH_BAR) {
-                if (!afterOnly) list += Shot(l, false, "${l}_bar_b10", ownBar = true)
                 list += Shot(l, true, "${l}_bar_a10", ownBar = true)
                 list += Shot(l, true, "${l}_bar_a13c", big = true, fake = CROWDED, ownBar = true)
             }
@@ -164,7 +161,7 @@ internal class StatusGallery791RoboTest {
         val metrics = File(dir, "metrics_$mode.tsv")
         metrics.writeText("name\tlayout\tv2\tplacement\tcluster_l\tcluster_t\tcluster_r\tcluster_b\n")
         for (s in list) {
-            Features.statusV2.value = s.v2
+            // (806: no "before" shots any more - Status Bar 2.0 is the only status bar; the 791 before / after pairs are in git history)
             Features.statusMode.value = s.mode
             StatusV2Prefs.resetForTest()
             s.placementOverride?.let { StatusV2Prefs.setOverride(s.layout, it) }
