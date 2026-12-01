@@ -14,6 +14,14 @@ am force-stop $P; sleep 1
 am start -n $P/com.shelf.launcher.MainActivity --ez voltcap_test_nolaunch true > /dev/null 2>&1
 i=0; while [ $i -lt 20 ]; do m=$(wg_mark); [ "$m" = HOME ] || [ "$m" = PICKER ] && break; sleep 0.5; i=$((i + 1)); done
 case "$(dumpsys activity activities | grep -m1 'ResumedActivity: ')" in *" $P/"*) ;; *) echo "ABORT: the QA app is not in front after its start - nothing pressed"; exit 2;; esac
+# (797, D435 - S1 / S2 re-run 1 Dec: the app wrote PICKER before Android gave its window the focus; mCurrentFocus read null and
+# wg_pass_picker aborted every suite as "nothing (asleep?)". Wait up to 5 s for the QA window's focus; nothing is pressed here.)
+i=0; while [ $i -lt 10 ]; do case "$(wg_focus)" in *" $P/"*) break;; esac; sleep 0.5; i=$((i + 1)); done
+# (797, D435 part 2 - KONKR, build fdc18e5: a fresh start writes HOME at ~1 s and opens the picker at ~3 s, so the loop above
+# stopped on the first HOME, no B was pressed and a whole suite (115 stills) was taken on the picker. HOME must hold 6 s.)
+i=0; while [ $i -lt 12 ] && [ "$(wg_mark)" = HOME ]; do sleep 0.5; i=$((i + 1)); done
+i=0; while [ $i -lt 10 ]; do case "$(wg_focus)" in *" $P/"*) break;; esac; sleep 0.5; i=$((i + 1)); done
 wg_pass_picker
+sleep 2
 [ "$(wg_mark)" = HOME ] || { echo "ABORT: the QA app shows $(wg_mark), not its home - nothing more pressed"; exit 2; }
 echo "qafresh: QA app fresh on its home ($(dumpsys package $P | grep -m1 versionName | tr -d ' '))"

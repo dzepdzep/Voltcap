@@ -1,0 +1,20 @@
+start 1796111350
+expect DASH_fillon
+expect DASH_filloff
+expect SIDE_fillon
+expect SIDE_filloff
+expect CLASSIC_fillon
+expect CLASSIC_filloff
+screen DASH_fillon HOME
+done DASH_fillon
+screen SIDE_fillon HOME
+done SIDE_fillon
+screen CLASSIC_fillon HOME
+done CLASSIC_fillon
+screen DASH_filloff HOME
+done DASH_filloff
+screen SIDE_filloff HOME
+done SIDE_filloff
+screen CLASSIC_filloff HOME
+done CLASSIC_filloff
+end 1796111579

@@ -1,3 +1,26 @@
+# Update 797 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run on the 796 QA build fdc18e5
+- **Build:** qa-796-fdc18e5 (APK SHA-256 fc86cc9b..., from `claude/qa-apk-pins`). Guarded install on KONKR `BW0306N230000845` + RP Classic `MC94516AQF091001112` (LEVEL 1).
+  Production vc81 unchanged on both; QA settings restored; Flip 2 connected but not touched; RP Nova not connected.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-fdc18e5/README.md`.
+- **Fixed on hardware:**
+  - D409, D412, D413, D415, D416, D417 (KONKR homecut all2 82/82);
+  - D419, D420, D430, D431 (RP Classic popup gate x1.3 **53 / 53**);
+  - D424, D426, D427 (QA tooling); HW-31 6/6 on both.
+- **Still FAIL:** D414 (Bar x1.3, RP Classic), D418 (Twin icons tile name), D421 (ORDER key 'ORDE / R / SET'), D422 (Green core menu 'SETTING' cut, RP Classic x1.3).
+- **New:**
+  - D436 Hero x1.3 words broken;
+  - D437 Terminal x1.3 row cut;
+  - **D439 RP Classic cold start +45 %** (1.81-1.86 s vs 1.27-1.29 s; KONKR flat);
+  - D438 statuscheck false FAIL on a scaled cluster;
+  - D440 the selftest hangs on Windows, the RP Classic core is over the 15-min cap, the glide sample is not like-for-like.
+- **NOT TESTED:** D408 (Green core opened on MENU in the fresh process - the GAMES page was never captured), D433 (fix after this build), D64 (no clip), and the owner-only checks.
+- **QA tooling fix (D435) - `tools/qa/device/qafresh.sh`:**
+  - Wait for the QA window's focus. HOME must hold 6 s before the one guarded B, because the app writes HOME at ~1 s and opens the picker at ~3 s.
+  - The first two attempts were INFRA: 'asleep' aborts, then a whole core suite on the picker. Both are kept in `aborted_attempts/`.
+  - `test_qa.py` could not complete on Windows (D440): **the cloud must run it.**
+- **Files:** `tools/qa/device/qafresh.sh`, `tools/qa/defects.json` (D435-D440 + `hw_20261201_rerun` fields), `docs/claude/HARDWARE_QA_QUEUE.md`, `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`, `docs/claude/DEV_HANDOVER.md`, the evidence folder.
+- **Compiled:** nothing (hardware session).
+
 # Update 796 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 hardware findings (795), one new QA build
 Input: the owner's local session 795 (S1 KONKR + S2 RP Classic on the frozen build 93473b9; `docs/qa-evidence/hw-20261201-93473b9/`).
 The device dumps committed there were the reference for every fix below (exact texts, boxes, line counts, badge rects).

@@ -309,6 +309,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ## Requests
 
 ### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - IN PROGRESS (S1 / S2 1 Dec: FAILs found)
+- **Re-run 1 Dec (qa-796-fdc18e5, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261201-fdc18e5/README.md):** statuscheck KONKR core 177/183, extra 45/45, all1 206/210, all2 216/220; RP Classic core 176/181, extra 45/45. **D409 fixed** (Bubbles crowded cluster drawn 0.87x, whole - statuscheck's 'cut' is a grader false FAIL, D438). **D408 NOT TESTED** (Green core opened on MENU, not GAMES). D410 Library / Night avatar unchanged. Glide on the RP Classic 93 frames / 10.75 % janky - not like-for-like (D440). Owner parts still NOT TESTED.
 - **Result 1 Dec (S1 KONKR + S2 RP Classic, QA build qa-794-93473b9, LEVEL 1, evidence docs/qa-evidence/hw-20261201-93473b9/):** KONKR all 53 layouts x off/on x1.0/x1.3/crowded captured (runs s1konkr core, s1konkr53a/b, s1konkr_extra2 - valid); RP Classic core 22 + gallery layouts (s2rpc, s2rpc_extra2). statuscheck FAIL: D408 Green core GAMES header under the 2.0 cluster (RP Classic), D409 Bubbles crowded x1.3 cluster off the screen edge (KONKR), D410 Library (suspect), D411 Night watermark (suspect). Glide pacing RP Classic (Bar, valid re-run): 1.69 % janky, 90th 29 ms. **Touch (s1konkr_touch41): PASS** - Classic + Bar, today's bar vs 2.0, the bell opens the notification panel and the picture opens Profile; sync chip NOT TESTED. Owner parts NOT TESTED (owner away): controller reveal, hotkey, settings card, off_x10 'looks as today' glance. Flip 2 / Odin / Thor: NOT TESTED (not in this session).
 - (Numbered after HW-38..40 on claude/autotdp-audit, so the queues don't collide when the branches meet.)
 - Device(s): KONKR x1.0 + x1.3, RP Classic, Flip 2, Odin, Thor and dual screen. Whatever is USB-connected; the rest NOT TESTED. LEVEL 1, QA app only.
@@ -339,6 +340,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Evidence label: QA. Cloud renders (docs/qa-evidence and the gallery) are NOT hardware evidence.
 
 ### HW-35 777b / 778 Night and Bar unusual names, walk identity (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
+- **Re-run 1 Dec (qa-796-fdc18e5, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261201-fdc18e5/README.md):** homecut: Night PASS both; **Bar x1.3 still FAIL on the RP Classic** ('Mario / Kart' cut, D414), PASS on the KONKR. New: Hero x1.3 words broken (D436), Terminal x1.3 RP Classic row cut (D437).
 - **Result 1 Dec (KONKR + RP Classic, qa-794-93473b9):** Night / Bar stills in the core + all runs (docs/qa-evidence/hw-20261201-93473b9/contact/). homecut: Night / Bar PASS on the KONKR; **Bar x1.3 FAIL on the RP Classic (D414)**. Night x1.3 SNES tag, Pocket Quest strip, D407 wrap clip (60 fps) NOT TESTED (not in sb2run).
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 778 commit or later (consolidated packet with HW-30..HW-33).
@@ -375,6 +377,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   cards: no name broken inside a word ("Banjo- / Kazooie"); restore the font afterwards. Evidence: docs/qa-evidence/hw-<date>-<sha7>/.
 
 ### HW-31 772a Fill mode: the selection goes on through every game (Dashboard, Side menu) - IN PROGRESS (automated PASS 1 Dec)
+- **Re-run 1 Dec (qa-796-fdc18e5, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261201-fdc18e5/README.md):** **6/6 PASS on both** in one run each (s1konkr2_fill 32 games, s2rpc2_fill 34 games; D425 picker handling works with the D435 qafresh fix). Owner video watch NOT TESTED.
 - **Result 1 Dec (qa-794-93473b9):** fill31 Dashboard / Side menu / Classic, Fill on + off, focuscheck **6/6 PASS on the KONKR (s1konkr_fill2, 32 games) and 6/6 PASS on the RP Classic (s2rpc_fill2, 34 games)**; videos in docs/qa-evidence/hw-20261201-93473b9/s1konkr_fill2/ and s2rpc_fill2/. NOT TESTED: owner video watch, 2 / 5 / 100-game categories, x1.3, analog stick (fill31 covers category All, x1.0). First-pass fill runs were INFRA (D425).
 - Device(s): KONKR (GT78, BW0306N230000845) and RP Classic (MC94516AQF091001112) if connected; x1.0 + x1.3. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 772a commit or later on claude/beautiful-edison-au83l0 (packet: tools/cloud/hw_handoff.py --hw HW-31).
@@ -389,7 +392,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   focuscheck.py on DASH / SIDE for both directions. Restore Fill to its previous value (QA snapshot).
 - Known, not part of this fix (owner decision): Game shelf, Timeline, Arctic wrap jumps (both Fill modes) - ROADMAP_POST_070.md.
 
-### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - FAIL on RP Classic x1.3 (1 Dec)
+### HW-30 770a premium polish: Pocket camera ALBUM, Pocket classic MEDALS, "Order: Set" (branch claude/beautiful-edison-au83l0) - FAIL on RP Classic x1.3 (1 Dec; re-run fdc18e5: D421 still FAIL)
+- **Re-run 1 Dec (qa-796-fdc18e5, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261201-fdc18e5/README.md):** p2grade PASS x1.0 + x1.3 on both (D426 fixed). **RP Classic x1.3 D421 still FAIL:** the ORDER key reads 'ORDE / R / SET' (word broken; was sliding); the closed entry 'Synthetic fixt' still cut. D432 unchanged (owner decision).
 - **Result 1 Dec (qa-794-93473b9):** KONKR x1.0 + x1.3: Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines, open entry with time; Pocket classic 'ORDER: SET' whole (visual review - popclip grading INFRA, D426). **RP Classic x1.3 FAIL (D421):** the ORDER key slides ('ORDE' / 'RDER'), entry text cut at the right, 'TIME NEVER / PLAYED' with an empty line, cover blank. 773a/773b: 'Full details' / 'Full list' whole inside the key on both devices, but **Start differs in size / place from Info (D432)**; Pocket ribbon and the Classic card's achievement line NOT TESTED.
 - Device(s): KONKR (GT78, BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) x1.3 if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK ("QA app for handhelds", artifact qa-device-apk-<sha>) of the 770a commit or later on
@@ -709,7 +713,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Result:
 
 - KONKR 17 Nov evening (qa-679c-e4669b9-ci, status677 k679ss HUB + CUBE at font=1.3,density=1.4): status 12/12, home text 6/6 PASS - the category title clear of the profile row on the KONKR. RP Classic (the device it was found on) still NOT TESTED.
-### HW-18 RP Classic full 53-layout popup gate (after the fixture fix, H6) - RUN 1 Dec: x1.3 48 / 53, x1.0 51 / 53 PASS
+### HW-18 RP Classic full 53-layout popup gate (after the fixture fix, H6) - RUN 1 Dec: x1.3 48 / 53, x1.0 51 / 53 PASS; re-run fdc18e5 x1.3 53 / 53 PASS
+- **Re-run 1 Dec (qa-796-fdc18e5, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261201-fdc18e5/README.md):** **x1.3: 53 / 53 PASS** in 6 batches (s2rpc2_pop13; badgecheck PASS b1-b5, b6 NOT TESTED) - D419, D420, D430, D431 fixed. x1.0 not re-run (D433's fix is after this build).
 - **Result 1 Dec (RP Classic x1.3, qa-794-93473b9, popbatch = pop529 in batches of 10 - halves of 26 hit the 15-min cap, D427):** standins=32, fixture loaded. Batch 1 popclip 9/10 (**D420 Side menu 'PS2' cut**), badges FAIL (**D419 Grid progress badge over the title**); batch 2 10/10 + badges PASS; batch 3 10/10 + badges PASS. remaining 23: the 'Use USB for' dialog (D423) was CANCELled at the owner's request, then s2rpc_pop13s / s2rpc_pop13t: 19 / 23 PASS - FAIL Cube 'PS2' (D420), Cardboard box + Panels 'Save sync is not set up' cut (D430), Cinema readability (D431). **Total x1.3: 48 / 53 PASS.** x1.0 (s2rpc_pop10): **51 / 53 PASS** - FAIL Hub (D433, name over the progress pill), Cinema (D431); badges FAIL Hub, Consoles (D434). Evidence docs/qa-evidence/hw-20261201-93473b9/s2rpc_pop13*/.
 - Device(s): RP Classic. Level L1.
 - Why: j677c10 stopped at setup "no game matches 'Shadow of the Colossus'" / "'ActRaiser'": the fixture library does not load

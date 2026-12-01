@@ -1,0 +1,7 @@
+09:41:14 owner snapshot files kept
+09:41:15 standins=32 via=shell
+09:41:30 setup done scale=font=1.3,density=1.15 game=Shadow of the Colossus layouts=10 styles=OWN pref=none
+09:41:30 popclip started
+09:51:11 restore verify: OK {"platform":"","special":"","focus":"cyou.joiplay.joiplay
+09:51:12 owner snapshot files back: diff=0
+09:51:12 fatal=0

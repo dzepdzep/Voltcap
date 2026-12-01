@@ -10,7 +10,14 @@ check it before relying on it.
 
 ---
 
-## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec)
+## 1. Project state (30 Nov 2026; S1 / S2 hardware results 1 Dec; re-run on fdc18e5 1 Dec)
+- **[V] 1 Dec 2026 - S1 / S2 RE-RUN on the 796 build fdc18e5 (APK fc86cc9b)** (local PC, LEVEL 1, QA app only, guarded install; production vc81
+  unchanged on both; QA settings restored). Canonical results **`docs/qa-evidence/hw-20261201-fdc18e5/README.md`**.
+  - Fixed on hardware: D409, D412, D413, D415, D416, D417 (KONKR), D419, D420, D430, D431 (RP Classic popup gate x1.3 **53 / 53**), QA tooling D424, D426, D427; HW-31 6/6 both.
+  - Still FAIL: D414 Bar x1.3 (RP Classic), D418 Twin icons tile name, D421 ORDER key ('ORDE / R / SET', RP Classic x1.3), D422 Green core menu cut (RP Classic x1.3).
+  - New: D436 Hero x1.3 words broken (both), D437 Terminal x1.3 row cut (RP Classic), **D439 RP Classic cold start +45 % (1.81-1.86 s, KONKR flat)**,
+    D435 qafresh race (QA tooling, fixed locally in qafresh.sh - cloud: selftest), D438 statuscheck false FAIL on a scaled cluster, D440 selftest hangs on Windows / RP Classic core over the cap / glide sample.
+  - NOT TESTED: D408 (Green core opened on MENU, not GAMES), D418 badges, D433 (fix after this build), owner-only checks.
 - **[V] 1 Dec 2026 - S1 (KONKR BW0306N230000845) + S2 (RP Classic MC94516AQF091001112) ran on the frozen QA build 93473b9**
   (local PC session, LEVEL 1, QA app only, guarded install; production unchanged on both; QA settings restored). Canonical results:
   **`docs/qa-evidence/hw-20261201-93473b9/README.md`**. In short:
@@ -304,7 +311,8 @@ defects found in the hardware sessions go in, each as its own reviewed change, f
    - the app FAILs D408 / D409 / D412-D422 and 795b's D420 Cube / D430 / D431, each from the device dumps;
    - HomeCut342RoboTest made to catch the device's class: it fails on 93473b9, passes now;
    - one new consolidated QA build - see section 3 and the newest packet.
-   **Next: re-run S1 / S2 on that build** (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
+   **DONE 1 Dec (local): S1 / S2 re-run on fdc18e5 - docs/qa-evidence/hw-20261201-fdc18e5/README.md. Next (cloud): D414, D418, D421, D422, D436, D437, D439, D438, D435 selftest, a way to open Green core on GAMES for D408; then one new QA build.**
+   (was: Next: re-run S1 / S2 on that build) (`sb2run.sh`; every suite in a fresh QA process, the popup gate in batches of 10).
    Owner-only checks still open: A5 / D252, HW-41 controller parts, HW-32, D67, the off_x10 glance.
    Not changed, for the owner's glance: D410, D411, the rest of D421.
 1. Hardware sessions S1-S4 with the frozen QA APK: `docs/claude/HW_VALIDATION_RUNBOOK.md` (one `sb2run.sh` command per device,

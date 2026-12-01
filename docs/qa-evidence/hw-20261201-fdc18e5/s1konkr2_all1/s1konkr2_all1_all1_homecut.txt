@@ -1,0 +1,4 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=76, total=79)
+  [FAIL] all1_all1_HERO_of: 'Pokemon Silver (word broken)' broken inside a word across 2 lines
+  [FAIL] all1_all1_HERO_o: 'Pokemon Silver (word broken)' broken inside a word across 2 lines
+  [FAIL] all1_all1_HERO_on: 'Pokemon Silver (word broken)' broken inside a word across 2 lines

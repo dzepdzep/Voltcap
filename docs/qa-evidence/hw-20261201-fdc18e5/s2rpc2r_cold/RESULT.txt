@@ -1,0 +1,3 @@
+INFO  D24 cold start: coldsample s2rpc2r_cold_cold1: TotalTime: 1814 WaitTime: 1819 12 stalls, 0 decodes coldsample s2rpc2r_cold_cold2: TotalTime: 1856 WaitTime: 1859 10 stalls, 0 decodes coldsample s2rpc2r_cold_cold3: TotalTime: 1850 WaitTime: 1858 10 stalls, 0 decodes 
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:52 ) serial MC94516AQF091001112

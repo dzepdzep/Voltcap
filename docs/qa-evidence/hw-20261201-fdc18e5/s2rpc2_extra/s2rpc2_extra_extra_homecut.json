@@ -1,0 +1,108 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 3,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 13
+ },
+ "results": [
+  {
+   "name": "extra_extra_DISCS_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_DISCS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_DISCS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_GREENCORE_of",
+   "status": "FAIL",
+   "reason": "'SAVE VAULT' needs 369 px, has 362; 'SETTINGS' needs 303 px, has 265",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_GREENCORE_o",
+   "status": "FAIL",
+   "reason": "'SAVE VAULT' needs 369 px, has 362; 'SETTINGS' needs 303 px, has 265",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_GREENCORE_on",
+   "status": "FAIL",
+   "reason": "'SAVE VAULT' needs 369 px, has 362; 'SETTINGS' needs 303 px, has 265",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_MAGAZINE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_MAGAZINE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_MAGAZINE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_SHOP_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_SHOP_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_SHOP_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_TV_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_TV_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_TV_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "extra_extra_TWIN_ICONS_badge",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  }
+ ]
+}
