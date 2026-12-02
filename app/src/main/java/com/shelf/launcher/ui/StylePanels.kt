@@ -481,7 +481,12 @@ private fun PanelFace(c: StyleCtx, p: PanelPalette, ch: Int, i: Int, lit: Boolea
         when (ch) {
             PanelNav.GAMES -> c.games.getOrNull(i)?.let { g ->
                 // The game's own art behind, softened, and the game in your look in front of it.
-                (c.wide(g) ?: c.backdrop(g))?.let { AsyncImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                val behind = c.wide(g) ?: c.backdrop(g)
+                // (812, Automatic: only a cover behind - its soft copy (a crisp crop through its printed title under the game's own cover
+                // read as a double); nothing - the app's colours / the console's plate. As designed: as before)
+                if (ArtFallback.automatic() && behind != null && behind == c.cover(g)) AsyncImage(rememberSoftArt(behind), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else if (ArtFallback.automatic() && behind == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
+                else behind?.let { AsyncImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.panel.copy(alpha = 0.55f), p.panel.copy(alpha = 0.85f)))))
                 BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
                     val aspect = lookSlotAspect(c.type)
@@ -493,7 +498,11 @@ private fun PanelFace(c: StyleCtx, p: PanelPalette, ch: Int, i: Int, lit: Boolea
             else -> PanelNav.itemsOf(ch).getOrNull(i)?.let { item ->
                 val gg = item.game
                 if (gg != null) {
-                    (c.wide(gg) ?: c.cover(gg))?.let { AsyncImage(rememberStyleArtRequest(it), gg.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    // (812, Automatic: SmartTileArt - its wide art as before, else the cover presented whole, the app's icon scene, the
+                    // console's plate; the label below names it. As designed: as before)
+                    SmartTileArt(gg, c.wide(gg) ?: c.cover(gg), c.cover(gg), wide = true, title = null, modifier = Modifier.fillMaxSize()) {
+                        (c.wide(gg) ?: c.cover(gg))?.let { AsyncImage(rememberStyleArtRequest(it), gg.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    }
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
                     FullText(item.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                         modifier = Modifier.align(Alignment.BottomStart).padding(8.dp))

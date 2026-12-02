@@ -136,7 +136,9 @@ internal fun SmartArt(
     request: Any? = null,
     /** The largest share a crop may cut ([SmartFill.maxCropFor]: less for a cover than for scenery). */
     maxCrop: Float = SmartFill.MAX_CROP,
-    noArt: @Composable (Modifier) -> Unit = { m -> Box(m.background(well)) }
+    noArt: @Composable (Modifier) -> Unit = { m -> Box(m.background(well)) },
+    /** 812: the picture failed to load (a tile then counts it as none - StyleArtFailed). */
+    onError: () -> Unit = {}
 ) {
     if (url == null) { noArt(modifier); return }
     BoxWithConstraints(modifier) {
@@ -152,7 +154,7 @@ internal fun SmartArt(
         }
         if (a != null && SmartFill.fills(a, room, maxCrop)) {
             AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess)
+                alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess, onError = { onError() })
         } else {
             val soft = rememberSoftArt(url)
             Box(Modifier.fillMaxSize().background(well))
@@ -162,7 +164,7 @@ internal fun SmartArt(
             Box(Modifier.fillMaxSize().background(well.copy(alpha = 0.28f)))
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f)))))
             AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
-                onSuccess = onSuccess)
+                onSuccess = onSuccess, onError = { onError() })
         }
     }
 }
@@ -213,18 +215,16 @@ internal object WideCoverRules {
 internal fun PresentedCover(
     url: String, contentDescription: String?, modifier: Modifier, bias: Float = 0f, request: Any? = null, onLoaded: () -> Unit = {},
     /** The slot's bottom share kept clear (the Voltcap row's wide card: its Play / star / more buttons). */
-    reserveBottom: Float = 0f
+    reserveBottom: Float = 0f,
+    /** 812: the cover failed to load (the screen saver moves on). */
+    onError: () -> Unit = {},
+    /** 812: false = the cover alone (the caller drew the soft ground under a larger area - the screen saver). */
+    ground: Boolean = true
 ) {
     BoxWithConstraints(modifier.clipToBounds()) {
         var aspect by remember(url) { mutableStateOf(CoverAspects.rawOf(url)) }
         val req = request ?: rememberStyleArtRequest(url)
-        AsyncImage(rememberSoftArt(url), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f },
-            contentScale = ContentScale.Crop, filterQuality = FilterQuality.High,
-            colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.7f, 0.7f, 0.7f, 1f) }))
-        // the reading side darker, the cover's side left in its colour
-        Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
-            if (bias >= 0f) listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.2f))
-            else listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.45f)))))
+        if (ground) CoverGround(url, bias)
         val box = WideCoverRules.place(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom)
         val shape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
         Box(
@@ -239,17 +239,29 @@ internal fun PresentedCover(
                     CoverAspects.note(url, sz.width, sz.height); aspect = sz.width / sz.height
                 }
                 onLoaded()
-            })
+            }, onError = { onError() })
         }
     }
 }
 
+/** 779 / 812: a cover's own soft colours as a ground (its tiny decode scaled up, dimmed), darker on the reading side (away from [bias]). */
+@Composable
+internal fun CoverGround(url: String, bias: Float) {
+    AsyncImage(rememberSoftArt(url), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f },
+        contentScale = ContentScale.Crop, filterQuality = FilterQuality.High,
+        colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.7f, 0.7f, 0.7f, 1f) }))
+    // the reading side darker, the cover's side left in its colour
+    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
+        if (bias >= 0f) listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.2f))
+        else listOf(Color.Black.copy(alpha = 0.2f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.45f)))))
+}
+
 /** 779: a wide slot's cover under Automatic - presented where there is room, else cropped keeping its top (WideCoverRules). */
 @Composable
-internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f) {
+internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f, reserveBottom: Float = 0f) {
     BoxWithConstraints(modifier) {
-        when (WideCoverRules.mode(maxWidth.value, maxHeight.value)) {
-            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request)
+        when (WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
+            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom)
             WideCover.CROP_TOP -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
@@ -278,10 +290,11 @@ internal fun SmartTileArt(
             // (real art: the layout's own drawing, exactly - never a different request or filter for a picture the game has)
             SmartTile.OWN -> asDesigned()
             SmartTile.COVER_PRESENTED -> CoverInWideSlot(cov!!, title, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cov, trim = true))
-            SmartTile.COVER_CROPPED -> AsyncImage(rememberStyleArtRequest(cov!!, trim = true), title, contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize().pixelArtwork(), onError = { StyleArtFailed.note(cov) })
+            // (812: a tile whose shape would cut the cover by more than 16 % (a square) shows it whole over its soft copy - SmartArt)
+            SmartTile.COVER_CROPPED -> SmartArt(cov!!, title, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(cov, trim = true),
+                onError = { StyleArtFailed.note(cov) })
             SmartTile.APP -> if (wide) StyledAppCapsule(g.packageName, Modifier.fillMaxSize(), title = title)
-                else AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                else AppArtScene(g.packageName, Modifier.fillMaxSize(), title = title)
             SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = title == null)
         }
     }
@@ -311,13 +324,44 @@ internal fun smartTileChoice(own: Boolean, ownIsCover: Boolean, cover: Boolean, 
 @Composable
 internal fun SmartBackdrop(
     g: com.shelf.launcher.data.Game, url: String?, cover: String?, wideGround: Boolean, modifier: Modifier,
+    /** 812: where a presented cover stands across (-1 left .. 1 right; the reading side is the other). */
+    bias: Float = 0f,
+    /** 812: the ground's bottom share kept clear (the card's own name and buttons along its foot). */
+    reserveBottom: Float = 0f,
+    /** 812: an app gets its whole icon scene (AppArtScene) and a console game its plate with the console's logo - for grounds
+     *  nothing else on screen shows the icon / names the console (the Dashboard card, the details banner). */
+    scene: Boolean = false,
     asDesigned: @Composable () -> Unit
 ) {
     if (!ArtFallback.automatic()) { asDesigned(); return }
     val u = url?.takeUnless { StyleArtFailed.has(it) }
     when {
-        u == null -> HeroArtlessBackdrop(g, modifier)
-        wideGround && u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true))
+        u == null -> HeroArtlessBackdrop(g, modifier, scene = scene, reserveBottom = reserveBottom, logo = scene)
+        wideGround && u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom)
         else -> asDesigned()
+    }
+}
+
+/**
+ * 812 (owner 2 Dec: "for cover-only games, preserve the complete cover and use a tasteful matching background instead of aggressively
+ * cropping or stretching it"; the doc's "cover-only hero grounds"): a full-bleed hero ground (Cinema's billboard, Arctic's fanart, the
+ * Dashboard's Now playing card) under Automatic -
+ *  - only the cover: presented whole at [bias] (the side away from the words) over its own soft colours, clear of the ground's
+ *    bottom [reserveBottom] share (CoverInWideSlot / PresentedCover) - it was cropped edge to edge through its printed title;
+ *  - no picture: the game's own ground - an app's icon scene (AppArtScene), a console game's plate - and [held] over it (a picture
+ *    that loads later still fades in);
+ *  - otherwise, and always under As designed: [held] (the layout's own held picture, pixel-identical).
+ */
+@Composable
+internal fun SmartHeroGround(
+    g: com.shelf.launcher.data.Game, backdrop: String?, cover: String?, modifier: Modifier,
+    bias: Float = 0.7f, reserveBottom: Float = 0f, held: @Composable () -> Unit
+) {
+    if (!ArtFallback.automatic()) { held(); return }
+    val u = backdrop?.takeUnless { StyleArtFailed.has(it) }
+    when {
+        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = reserveBottom); held() }
+        u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom)
+        else -> held()
     }
 }

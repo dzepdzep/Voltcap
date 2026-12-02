@@ -429,19 +429,7 @@ fun GameDetailsOverlay(
             ) {
                 // ---- The banner: wide art edge to edge, the logo (or name) on it ----
                 Box(Modifier.fillMaxWidth().height(bannerH).background(hueBrush(game.hue))) {
-                    when {
-                        heroUrl != null -> AsyncImage(
-                            model = rememberFullQualityHero(heroUrl), contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().pixelArtwork()
-                        )
-                        coverUrl != null -> AsyncImage(
-                            model = coverUrl, contentDescription = null, contentScale = ContentScale.Crop,
-                            modifier = Modifier.fillMaxSize().blur(24.dp).alpha(0.8f)
-                        )
-                        game.sourceType == SourceType.APP -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            AppIconArt(game.packageName, wide = false, modifier = Modifier.size(bannerH * 0.5f))
-                        }
-                    }
+                    DetailsBannerArt(game, heroUrl, coverUrl, bannerH)
                     // Fades into the page at the bottom, so the buttons sit on the art's own colours.
                     Box(
                         Modifier.fillMaxSize().background(
@@ -1526,4 +1514,36 @@ internal fun detailsBannerH(maxHeight: androidx.compose.ui.unit.Dp): androidx.co
     maxHeight < 400.dp -> (maxHeight * 0.32f).coerceIn(104.dp, 340.dp)
     maxHeight < 480.dp -> (maxHeight * 0.36f).coerceIn(140.dp, 340.dp)
     else -> (maxHeight * 0.42f).coerceIn(140.dp, 340.dp)
+}
+
+/**
+ * The details banner's picture: its hero, else its cover (blurred), else an app's icon. (812: moved out of the overlay - its method
+ * stays under the JVM size limit.) With Missing artwork › Automatic (owner 2 Dec: "preserve the complete cover"; "attractive
+ * icon-based artwork"): only a cover - presented whole on the right over its own colours, clear of the name and the fade at the
+ * banner's foot; an app - its icon scene; nothing - the console's plate with its logo. As designed: as before, pixel for pixel.
+ */
+@Composable
+private fun DetailsBannerArt(game: com.shelf.launcher.data.Game, heroUrl: String?, coverUrl: String?, bannerH: androidx.compose.ui.unit.Dp) {
+    if (heroUrl == null && ArtFallback.automatic()) {
+        SmartBackdrop(game, coverUrl, coverUrl, wideGround = true, modifier = Modifier.fillMaxSize(), bias = 0.78f, reserveBottom = 0.24f, scene = true) {
+            DetailsBannerArtAsDesigned(game, null, coverUrl, bannerH)
+        }
+    } else DetailsBannerArtAsDesigned(game, heroUrl, coverUrl, bannerH)
+}
+
+@Composable
+private fun DetailsBannerArtAsDesigned(game: com.shelf.launcher.data.Game, heroUrl: String?, coverUrl: String?, bannerH: androidx.compose.ui.unit.Dp) {
+    when {
+        heroUrl != null -> AsyncImage(
+            model = rememberFullQualityHero(heroUrl), contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().pixelArtwork()
+        )
+        coverUrl != null -> AsyncImage(
+            model = coverUrl, contentDescription = null, contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize().blur(24.dp).alpha(0.8f)
+        )
+        game.sourceType == SourceType.APP -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            AppIconArt(game.packageName, wide = false, modifier = Modifier.size(bannerH * 0.5f))
+        }
+    }
 }

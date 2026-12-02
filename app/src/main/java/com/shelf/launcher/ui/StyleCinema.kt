@@ -265,8 +265,11 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
         Box(Modifier.fillMaxWidth().height(heroH + 40.dp).clipToBounds()) {
             // (811, Smart Artwork - Automatic: a game with no picture gets its own artless ground (an app's icon colours, a console's
             // plate) under the held picture - a picture still fades in over it; As designed: the dark room as before)
-            if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
-            HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
+            // (812, Automatic: only a cover - presented whole on the right over its own colours, not cropped full-bleed; an app - its
+            // icon scene. SmartHeroGround; As designed: the held picture exactly as before)
+            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f) {
+                HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
+            }
             if (clip != null) {
                 VideoCrossfade(
                     clip, c.state.appearance.videoSound, Modifier.fillMaxSize(),

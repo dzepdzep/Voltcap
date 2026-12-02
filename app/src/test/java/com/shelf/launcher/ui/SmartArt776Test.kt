@@ -111,7 +111,7 @@ class ArtFallback776Test {
 internal class SmartArt776RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
-    @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
+    @org.junit.Before fun warm() { Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue; JvmImageDecoding.install(androidx.test.core.app.ApplicationProvider.getApplicationContext()) }
     @org.junit.After fun reset() { Features.missingArt.value = Features.MissingArt.AS_DESIGNED }
     private var host: android.view.View? = null
     private fun frames(n: Int) = repeat(n) {
@@ -140,7 +140,7 @@ internal class SmartArt776RoboTest {
             p.color = -1; c.drawRect(90f, 300f, 510f, 520f, p)
             java.io.FileOutputStream(f).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
-        return f.absolutePath
+        return JvmImageDecoding.path(f) // (812: loads on Windows too)
     }
 
     private fun count(b: android.graphics.Bitmap, pred: (Int, Int, Int) -> Boolean): Int {

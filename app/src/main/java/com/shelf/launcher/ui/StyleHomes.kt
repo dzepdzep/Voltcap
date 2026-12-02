@@ -1093,6 +1093,10 @@ internal fun StyleArt(
                 // (777, Missing wide artwork › Automatic: a wide slot with only the portrait cover shows it whole over its soft copy.)
                 url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, if (wide) 2f else 1f) ->
                     CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+                // (812, Automatic: a cover-only game's square tile - the Hub's big tile, Resume, Twin icons - shows the cover whole over its own
+                // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
+                url != null && !wide && url == cover && c.wide(g) == cover && ArtFallback.automatic() -> // (c.wide falls back to the cover: no wide / hero art)
+                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())

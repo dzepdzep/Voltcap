@@ -71,8 +71,44 @@ data class ScreensaverSlide(
      * (Update 238, #87: the game's animated hero, played over [imageUrl] (its still hero) once the slide is in. Null:
      * a still slide, as before. Filled in by [heroSlides] from the library, so the callers stay as they are.)
      */
-    val animatedUrl: String? = null
+    val animatedUrl: String? = null,
+    /** 812 (Missing artwork › Automatic): [imageUrl] is the game's cover - shown whole over its soft colours, never cropped. */
+    val coverOnly: Boolean = false,
+    /** 812: an app's slide - its icon scene (AppArtScene); [imageUrl] is then only a key. */
+    val packageName: String? = null
 )
+
+/** 812: with fewer hero slides than this, Automatic fills the slideshow with cover-only games and apps (a small library looped
+ *  the same few heroes, or showed none at all). */
+internal const val SAVER_FILL_BELOW = 24
+
+/**
+ * The slideshow's slides from [pool]: each game with a hero or wide picture (as before), shuffled, at most 80. 812 - with Missing
+ * artwork › Automatic and fewer than [SAVER_FILL_BELOW] such games: also the cover-only games (their cover presented whole) and the
+ * apps without pictures (their icon scene); games with nothing at all stay out (nothing to show). As designed: as before.
+ */
+internal fun saverSlides(state: com.shelf.launcher.LauncherUiState, pool: List<com.shelf.launcher.data.Game>, automatic: Boolean): List<ScreensaverSlide> {
+    val heroes = pool.mapNotNull { g ->
+        val override = state.artOverrides[g.stableKey]
+        val art = state.art[g.stableKey]
+        val image = override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl ?: return@mapNotNull null
+        ScreensaverSlide(g.name, g.platform, image, override?.logo ?: art?.logoUrl)
+    }
+    if (!automatic || heroes.size >= SAVER_FILL_BELOW) return heroes.shuffled().take(80)
+    val extras = pool.mapNotNull { g ->
+        val override = state.artOverrides[g.stableKey]
+        val art = state.art[g.stableKey]
+        if ((override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl) != null) return@mapNotNull null
+        val cover = override?.cover ?: art?.gridUrl
+        when {
+            cover != null -> ScreensaverSlide(g.name, g.platform, cover, override?.logo ?: art?.logoUrl, coverOnly = true)
+            g.sourceType == com.shelf.launcher.data.SourceType.APP && g.packageName != null ->
+                ScreensaverSlide(g.name, g.platform, "app:" + g.packageName, null, packageName = g.packageName)
+            else -> null
+        }
+    }
+    return (heroes + extras).shuffled().take(80)
+}
 
 /**
  * (Update 238, #87: the slideshow's slides with their animated heroes — Settings › Screensaver › Heroes.)
@@ -343,6 +379,7 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
         if (slides.size < 2) return@LaunchedEffect
         delay(4_000)
         val next = slides[(index + 1) % slides.size]
+        if (next.packageName != null) return@LaunchedEffect // (812: an app's slide loads no picture)
         runCatching {
             coil.Coil.imageLoader(outerContext).enqueue(
                 saverStillRequest(outerContext, next.imageUrl, next.animatedUrl != null, w, h, sharpen, lite, small, low)
@@ -374,7 +411,13 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
                 val request = remember(current.imageUrl, current.animatedUrl, sharpen, lite, low, w, h) {
                     saverStillRequest(context, current.imageUrl, current.animatedUrl != null, w, h, sharpen, lite, small, low)
                 }
-                AsyncImage(
+                // (812, Automatic: a cover-only game's / an app's slide - SaverFallbackSlide; heroes as before)
+                if (current.coverOnly || current.packageName != null) SaverFallbackSlide(current, Modifier.fillMaxSize().graphicsLayer {
+                    val p = ((clock.value - shownAt) / 14f).coerceIn(0f, 1f)
+                    scaleX = 1f + 0.06f * p
+                    scaleY = scaleX
+                }, onLoaded = { failures = 0; if (current == slide) loaded = true }, onError = { failures++ })
+                else AsyncImage(
                     model = request,
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
@@ -482,6 +525,23 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
                 .offset(dx, dy)
                 .padding(32.dp)
         )
+    }
+}
+
+/**
+ * 812: a slide with no hero (Missing artwork › Automatic): a cover-only game's cover whole on its own soft colours, clear of the clock
+ * (top right) and the name / logo (bottom left); an app's icon scene. The slow zoom is half the heroes' (a whole cover stays whole).
+ */
+@Composable
+private fun SaverFallbackSlide(s: ScreensaverSlide, modifier: Modifier, onLoaded: () -> Unit, onError: () -> Unit) {
+    if (s.packageName != null) {
+        LaunchedEffect(s) { onLoaded() }
+        AppArtScene(s.packageName, modifier, iconX = 0.7f, reserveBottom = 0.12f, reserveTop = 0.26f)
+        return
+    }
+    Box(modifier) {
+        CoverGround(s.imageUrl, 0.6f)
+        PresentedCover(s.imageUrl, s.title, Modifier.fillMaxSize().padding(top = 112.dp, bottom = 24.dp), bias = 0.6f, onLoaded = onLoaded, onError = onError, ground = false)
     }
 }
 

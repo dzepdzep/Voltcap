@@ -140,10 +140,51 @@ Gallery: `docs/qa-evidence/cloud-811-smartart/SMART_ART_811_ARTLESS.jpg`, `SMART
 | Voltcap row wide card, style homes' wide slots, Grid wide tiles, Channel / Live tiles, second screen | done (776-779) |
 | Hero carousel ground | done (780) |
 | Cinema / Arctic tiles + hero ground, game window banner, Magazine cover page, Twin showcase top | done (811) |
-| Cover-only hero grounds (Cinema / Arctic: the cover cropped full-bleed) | next: present it beside the info, not cropped through its title |
+| Cover-only hero grounds (Cinema / Arctic / Dashboard) | done (812): the cover presented whole on the far side of the words |
 | List thumbnails and every coverless tile / card (Night rows + preview, Twin desk / Library lists, all style homes' square tiles and cards) | done (811b): the console plate under the name (logo where no name is printed) - one look across tiles, cards and lists |
-| Hub big tile, Dashboard "Now playing", Panels, details overlay, screen saver, Tile home, launch animation | next, one by one |
+| Hub big tile, Dashboard "Now playing", Panels, details overlay, screen saver, Tile home | done (812) |
+| Launch animation | not in 812 (not in the owner's list) |
 | TV room set, Arcade cabinet screen, cases / discs / cartridges, spines | their own design - unchanged (owner) |
 
 **Remaining owner items:** side-by-side approval before Automatic becomes anyone's default; HW-34 on the KONKR / RP Classic
 (sharpness, focus ring, readability at x1.0 / x1.3); per-game "missing art style" only if the picker proves not enough.
+
+## 812 (2 Dec 2026, branch `claude/smart-art-fallback` only) - the remaining surfaces and real icon artwork
+Owner, 2 Dec: finish the remaining surfaces (Hub big tile, Dashboard Now playing, Panels, details overlay, screen saver, Tile home,
+cover-only hero grounds); "genuinely attractive icon-based artwork, not just colored rectangles with names" for Android apps, emulators
+and utilities, composed for wide capsules, portrait tiles, square cards, banners and full-screen heroes; cover-only games keep the
+whole cover on a matching ground; real retail art and per-game overrides untouched; a gallery of every relevant surface; As designed
+stays the default until the owner approves the gallery; no merge into the release branch.
+
+**App artwork - `AppArtScene` (ui/AppIcons.kt), one composition per shape (pure `appSceneOf` / `appScenePlace`):**
+| Slot | Composition |
+|---|---|
+| wide card (>= 1.3:1, 88-300 dp high) | icon right (74 %), name on the shaded left (as 777's styled capsule) |
+| hero (>= 300 dp high) | the same, icon <= 26 % of the width / 46 % of the height, never over 176 dp |
+| banner (short strip or >= 3:1) | icon left, name beside it, vertically centred |
+| square (0.8-1.3) | icon centred in the upper part, name centred under it (or a larger icon when the layout prints the name) |
+| portrait (< 0.8) | the same, taller; the name may take 3 lines |
+| tiny (< 56 dp) | the icon alone |
+Ground: the icon's own colours as a soft field (AppAmbient, cached), a soft light from the top left, a glow in the icon's colour, two
+faint rings round the icon, a contact shadow; the icon sharp at its drawn size (never > 1.5 x a bitmap icon's pixels). The name is
+FullText (wraps, steps down, never cut). An app's TV banner still wins on wide cards (tier A). `AppIconArt` takes it for every shape
+under Automatic (before: wide only), so every layout's app tile changes with it; SmartTileArt passes its title.
+
+**Covers:** `SmartHeroGround` (Cinema billboard, Arctic fanart - Fanart mode only, Dashboard Now playing): only a cover -> presented
+whole on the far side of the words, clear of the card's foot (`reserveBottom`); no picture -> the app's icon scene / the console's
+plate under the held picture. Square tiles (StyleArt square path: Hub's big tile, Resume, Twin icons; Tile home; SmartTileArt's portrait
+slot) show a cover-only game's cover whole over its soft copy where the square crop would cut more than 16 % (SmartArt). Panels: the
+game face's ground is the cover's soft copy (not a crisp crop under the game's own cover), the other faces use SmartTileArt. Details
+overlay banner (`DetailsBannerArt`, moved out of the overlay): cover presented right, app scene, console plate with its logo. Screen
+saver (`saverSlides`): with fewer than 24 hero slides, Automatic adds the cover-only games (cover presented whole, clear of clock and
+name) and apps (icon scene); games with nothing stay out.
+
+**Unchanged:** As designed everywhere (the same drawing, moved code only); every game with a wide / hero picture; real scans, cases,
+discs, cartridges, spines, TV room, Arcade; per-game picks (they are the pictures used).
+
+**Checked (CLOUD RENDER, Robolectric - local Windows run):** `SmartArt812RoboTest` - pure rules (shapes; icon whole inside the slot,
+<= 176 dp, readable; the name never over the icon; saver slides) and a library where every game has its own art: 0 px changed on
+Cinema, Arctic, Dashboard, Hub, Panels, Resume, Magazine, Twin showcase, Live, Channel, Spotlight, Tile home and the details overlay;
+the saver shows the same slides. SmartArt811RoboTest now passes locally too (0 px; Twin desk 26 px) and SmartArt776's cover test -
+both had failed on Windows only because the test pictures' `C:\` paths never loaded (JvmImageDecoding, test only).
+Gallery: `docs/qa-evidence/cloud-812-smartart/`.

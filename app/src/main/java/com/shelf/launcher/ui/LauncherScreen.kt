@@ -2267,7 +2267,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     val secondSaverShowsArt = secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.KEEP &&
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.BLACK &&
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.CLOCK
-    val secondSaverSlides = remember(screensaverOn, secondSaverMode, state.games, state.art, state.artOverrides, state.lastPlayedAt) {
+    val secondSaverAuto = ArtFallback.automatic()
+    val secondSaverSlides = remember(screensaverOn, secondSaverMode, state.games, state.art, state.artOverrides, state.lastPlayedAt, secondSaverAuto) {
         if (screensaverOn && secondSaverShowsArt) {
             val recentFirst = secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.RECOMMENDED &&
                 state.games.any { state.lastPlayedAt.containsKey(it.stableKey) }
@@ -2275,13 +2276,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 state.games.filter { state.lastPlayedAt.containsKey(it.stableKey) }
                     .sortedByDescending { state.lastPlayedAt[it.stableKey] ?: 0L }.take(40)
             } else state.games
-            pool.mapNotNull { g ->
-                val override = state.artOverrides[g.stableKey]
-                val art = state.art[g.stableKey]
-                val image = override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl
-                    ?: return@mapNotNull null
-                ScreensaverSlide(g.name, g.platform, image, override?.logo ?: art?.logoUrl)
-            }.shuffled().take(80)
+            saverSlides(state, pool, secondSaverAuto) // (812: Automatic fills a hero-poor slideshow - saverSlides)
         } else {
             emptyList()
         }
@@ -5436,14 +5431,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // "Continue playing" and a pinned PXPlay over the screensaver (owner, Voltcap row with Edit Home changes).
             modifier = Modifier.zIndex(SCREENSAVER_Z)
         ) {
-            val slides = remember(state.games, state.art, state.artOverrides) {
-                state.games.mapNotNull { game ->
-                    val override = state.artOverrides[game.stableKey]
-                    val art = state.art[game.stableKey]
-                    val image = override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl
-                        ?: return@mapNotNull null
-                    ScreensaverSlide(game.name, game.platform, image, override?.logo ?: art?.logoUrl)
-                }.shuffled().take(80)
+            val saverAuto = ArtFallback.automatic()
+            val slides = remember(state.games, state.art, state.artOverrides, saverAuto) {
+                saverSlides(state, state.games, saverAuto) // (812: Automatic fills a hero-poor slideshow - saverSlides)
             }
             ScreenSaver(
                 slides = slides,

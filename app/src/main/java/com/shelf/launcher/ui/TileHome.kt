@@ -828,6 +828,10 @@ private fun HomeTile(
             Box(Modifier.fillMaxSize().then(if (shineOn) Modifier.masteredShineOverShape(if (focused) 0.55f else 0.32f) else Modifier)) {
                 MediaFocus(focused) { RealMediaPicture(typedArtUrl!!, mediaRound(game.platform), Modifier.fillMaxSize().padding(8.dp), platform = game.platform, gameKey = game.stableKey) }
             }
+        } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic()) {
+            // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
+            // its printed title. Games with wide / hero art and every other look: as before.)
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request)
         } else if (request != null) {
             AsyncImage(
                 model = request,
@@ -841,6 +845,8 @@ private fun HomeTile(
             AppIconArt(game.packageName, wide = false, modifier = Modifier.fillMaxSize())
         } else {
             // No art yet: the name, so the tile still says which game it is.
+            // (812, Automatic: on the console's plate - its colour, a soft light - instead of the bare hue square)
+            if (ArtFallback.automatic()) MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
             // (676z, Nova x1.3 badge review: the console badge Auto puts in the bottom right covered the name's last line
             // ("Co[PlayStation 2]ssus"). With the badge at the bottom the name stands above its pill - same corner sums as
             // ConsoleBadge: (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6).)

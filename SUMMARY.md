@@ -1,3 +1,26 @@
+# Update 812-art (2 Dec 2026, local session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
+Owner, 2 Dec: finish the Smart Artwork surfaces (Hub big tile, Dashboard Now playing, Panels, details overlay, screen saver, Tile home,
+cover-only hero grounds); attractive icon-based art for Android apps / emulators / utilities in every shape; cover-only games whole on a
+matching ground; real art and per-game overrides untouched; a full comparison gallery; As designed stays the default.
+- **App artwork:** `AppArtScene` (ui/AppIcons.kt) - one composition per slot shape (wide card, hero, banner, square, portrait, tiny; pure
+  `appSceneOf` / `appScenePlace`): the icon's own colour field, light, glow, two faint rings, contact shadow, the sharp icon, the name
+  whole where the layout doesn't print it. `AppIconArt` uses it for every shape under Automatic; `StyledAppCapsule` = TV banner or scene.
+  Reserved bands (`reserveTop` / `reserveBottom`) keep the icon clear of a clock or a caption; a tile's icon never outgrows the room left.
+- **Covers:** `SmartHeroGround` (Cinema, Arctic Fanart, Dashboard Now playing) presents a cover-only game's cover whole beside the words;
+  square tiles (StyleArt square path = Hub big tile / Resume / Twin icons, Tile home, SmartTileArt) show it whole over its soft copy
+  instead of a 33 % crop; Panels faces (soft ground + SmartTileArt); details banner (`DetailsBannerArt`); screen saver (`saverSlides`:
+  cover-only games and apps fill a slideshow with fewer than 24 heroes).
+- **No art:** the console plate (Tile home, Dashboard, details banner with the console's logo); apps get their icon scene.
+- **Tests:** SmartArt812RoboTest (pure rules; real art 0 px changed on Cinema, Arctic, Dashboard, Hub, Panels, Resume, Magazine, Twin
+  showcase, Live, Channel, Spotlight, Tile home, details; saver slides unchanged); SmartArt811 / 776 pass locally now (their test pictures'
+  `C:` paths never loaded on Windows - JvmImageDecoding, test only); the other SmartArt tests, RealScans464, CategoryStable394 pass;
+  static checks PASS.
+- **Gallery:** `docs/qa-evidence/cloud-812-smartart/` (CLOUD RENDER, Robolectric, labelled; synthetic art).
+- **Not done:** hardware (HW-34 + these surfaces), the owner's approval, launch animation. Nothing merged.
+Files: ui/AppIcons.kt, SmartArt.kt, HeroCarousel.kt, StyleCinema.kt, StyleArctic.kt, StyleDashboard.kt, StylePanels.kt, StyleHomes.kt,
+TileHome.kt, GameDetailsOverlay.kt, ScreenSaver.kt, LauncherScreen.kt; tests SmartArt812RoboTest, JvmImageDecoding (+ path fix in
+SmartArt776Test, SmartArt811RoboTest, SmartArtGallery777RoboTest); tools/qa/tools/smartart_gallery812.py; docs SMART_ART_776.md, checklist.
+
 # Update 811-art (2 Dec 2026, cloud session, branch `claude/smart-art-fallback` ONLY - not v0.7.1, not the 810 QA build)
 Owner, 2 Dec: while build 810 is on hardware, recover and audit `claude/smart-art-fallback` (47 commits, galleries, approved designs,
 unfinished requirements) and continue the fallback artwork for wide capsules, hero cards, banners, Android app icons and coverless

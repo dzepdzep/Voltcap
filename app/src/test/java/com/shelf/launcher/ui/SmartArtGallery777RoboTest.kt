@@ -82,7 +82,7 @@ internal class SmartArtGallery777RoboTest {
     private fun file(name: String, make: () -> android.graphics.Bitmap): String {
         val f = java.io.File(System.getProperty("java.io.tmpdir"), "g777_$name.png")
         if (!f.exists()) java.io.FileOutputStream(f).use { make().compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
-        return f.absolutePath
+        return JvmImageDecoding.path(f) // (812: loads on Windows too)
     }
     private fun cover(): String = file("cover") {
         android.graphics.Bitmap.createBitmap(600, 900, android.graphics.Bitmap.Config.ARGB_8888).also { b ->

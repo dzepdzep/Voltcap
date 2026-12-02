@@ -181,9 +181,17 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
         if (g != null && art != Features.ArArt.PLAIN) {
             Box(Modifier.fillMaxSize().clipToBounds()) {
                 // (811, Smart Artwork - Automatic: as Cinema - the game's own artless ground under the held picture)
-                if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
-                HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
-                    imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
+                // (812, Automatic, Fanart: only a cover - presented whole in the upper right, clear of the widgets, over its own colours;
+                // an app - its icon scene; Blurred fanart keeps its blurred picture. As designed: as before)
+                val held: @Composable () -> Unit = {
+                    HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
+                        imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
+                }
+                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, held = held)
+                else {
+                    if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
+                    held()
+                }
             }
         }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to ArcticSlate, 0.35f to ArcticSlate.copy(alpha = 0.78f), 0.7f to ArcticSlate.copy(alpha = 0.25f), 1f to Color.Transparent)))

@@ -348,7 +348,10 @@ internal fun AppIconArt(
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AppIconArt")
     // (777, owner: "genuinely attractive icon-only wide cards" - Missing wide artwork › Automatic. As designed: below, unchanged.)
-    if (wide && ArtFallback.automatic()) StyledAppCapsule(packageName, modifier, title) else AppIconArtAsDesigned(packageName, wide, modifier)
+    // (812, owner: "adapt the composition to ... portrait tiles, square cards, banners" - every shape under Automatic: AppArtScene.)
+    if (!ArtFallback.automatic()) AppIconArtAsDesigned(packageName, wide, modifier)
+    else if (wide) StyledAppCapsule(packageName, modifier, title)
+    else AppArtScene(packageName, modifier, title)
 }
 
 @Composable
@@ -528,45 +531,159 @@ internal object AppArtTones {
  */
 @Composable
 internal fun StyledAppCapsule(packageName: String?, modifier: Modifier, title: String? = null) {
-    val small = rememberOwnAppIcon(packageName)
     val banner = rememberAppBanner(packageName)
-    Box(modifier.clipToBounds()) {
-        if (banner != null) {
-            Image(banner, null, contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize())
-        } else if (small != null) {
-            val amb = AppAmbient.of(packageName, small)
-            Image(amb.field, null, contentScale = ContentScale.FillBounds, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
-                modifier = Modifier.fillMaxSize())
-            // The reading side: darker on the left, the icon's side left in its colour.
-            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
-                0f to Color.Black.copy(alpha = 0.58f), 0.5f to Color.Black.copy(alpha = 0.22f), 1f to Color.Black.copy(alpha = 0.08f))))
-            BoxWithConstraints(Modifier.fillMaxSize()) {
-                // (779: never drawn larger than 1.5 x a bitmap icon's own pixels - a small legacy icon stays a crisp mark.)
-                val nativeCap = packageName?.let { AppIconCache.nativeIconPx(it) }?.let { px -> with(androidx.compose.ui.platform.LocalDensity.current) { (px * 1.5f).toDp().value } }
-                val side = styledIconSide(maxWidth.value, maxHeight.value).let { if (nativeCap != null) minOf(it, nativeCap) else it }.dp
-                val cx = maxWidth * STYLED_ICON_X
-                val cy = maxHeight / 2
-                val glow = Color(amb.glow)
-                androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
-                    val c = androidx.compose.ui.geometry.Offset(cx.toPx(), cy.toPx())
-                    val r = side.toPx()
-                    drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f), Color.Transparent), c, r * 1.15f), r * 1.15f, c)
-                    // contact shadow: a soft ellipse just under the icon
-                    val sh = androidx.compose.ui.geometry.Size(r * 0.95f, r * 0.2f)
-                    val at = androidx.compose.ui.geometry.Offset(c.x - sh.width / 2f, c.y + r * 0.44f)
-                    drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
-                        androidx.compose.ui.geometry.Offset(c.x, at.y + sh.height / 2f), sh.width / 2f), at, sh)
-                }
-                val sharp = rememberSharpAppIcon(packageName, small, with(androidx.compose.ui.platform.LocalDensity.current) { side.toPx() })
-                Image(
-                    sharp ?: small, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
-                    modifier = Modifier.offset(x = cx - side / 2, y = cy - side / 2).size(side).clip(RoundedCornerShape(side * 0.22f))
-                )
-                if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart)
-                    .padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f).fillMaxWidth(STYLED_ICON_X - side.value / maxWidth.value / 2f - 0.08f), maxHeight)
-            }
-        } else MissingArtPlate(null, packageName?.hashCode()?.let { ((it % 360) + 360) % 360 } ?: 210, modifier = Modifier.fillMaxSize(), title = title)
+    if (banner != null) Box(modifier.clipToBounds()) {
+        Image(banner, null, contentScale = ContentScale.Crop, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize())
+    } else AppArtScene(packageName, modifier, title)
+}
+
+/**
+ * 812 (owner 2 Dec: "genuinely attractive icon-based artwork, not just colored rectangles with names ... adapt the composition to
+ * wide capsules, portrait tiles, square cards, banners and full-screen heroes"): an app's / emulator's / utility's artwork built
+ * from its own icon, composed for the slot's shape ([appSceneOf] / [appScenePlace], pure):
+ *  - the ground: the icon's own colours as a soft field (AppAmbient, one tiny picture per app, made once), a soft light from the
+ *    top left, a glow in the icon's colour round the icon and two faint rings - the icon's "stage";
+ *  - the icon whole and sharp at its own proportions (loaded at the size drawn, never above 1.5 x a bitmap icon's own pixels),
+ *    with a contact shadow;
+ *  - [title] (only where the layout doesn't print the name): bold, white, shadowed, whole (wraps, steps down, never cut):
+ *    beside the icon on a banner, under it (centred) on a square / portrait tile, on the shaded left of a wide card / hero.
+ * Wide card / hero: the icon right ([iconX]); banner: left of the name; square / portrait: centred, upper part. [reserveBottom]:
+ * the slot's bottom share kept clear (a card's own name / buttons along its foot). No icon: [MissingArtPlate] in its hue.
+ * Nothing per frame: the field and tones are cached, the request remembered.
+ */
+@Composable
+internal fun AppArtScene(packageName: String?, modifier: Modifier, title: String? = null, iconX: Float = STYLED_ICON_X, reserveBottom: Float = 0f,
+    /** 812: the slot's top share kept clear (the screen saver's clock). */ reserveTop: Float = 0f) {
+    val small = rememberOwnAppIcon(packageName)
+    if (small == null) {
+        MissingArtPlate(null, packageName?.hashCode()?.let { ((it % 360) + 360) % 360 } ?: 210, modifier = modifier, title = title)
+        return
     }
+    val amb = AppAmbient.of(packageName, small)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    BoxWithConstraints(modifier.clipToBounds()) {
+        val w = maxWidth.value; val h = maxHeight.value
+        val scene = appSceneOf(w, h)
+        val p = appScenePlace(scene, w, h, title != null, iconX, reserveBottom, reserveTop)
+        // (779: never drawn larger than 1.5 x a bitmap icon's own pixels - a small legacy icon stays a crisp mark.)
+        val nativeCap = packageName?.let { AppIconCache.nativeIconPx(it) }?.let { px -> with(density) { (px * 1.5f).toDp().value } }
+        val side = (if (nativeCap != null) minOf(p[2], nativeCap) else p[2]).dp
+        val cx = p[0].dp; val cy = p[1].dp
+        val glow = Color(amb.glow)
+        Image(amb.field, null, contentScale = ContentScale.FillBounds, filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = Modifier.fillMaxSize())
+        val stage = scene != AppScene.TINY && scene != AppScene.BANNER
+        androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
+            // a soft light from the top left: the field reads as lit space, not a flat band
+            drawRect(Brush.linearGradient(listOf(Color.White.copy(alpha = 0.07f), Color.Transparent), androidx.compose.ui.geometry.Offset.Zero,
+                androidx.compose.ui.geometry.Offset(size.width * 0.6f, size.height)))
+            // the reading side: a wide card / hero darker on the left, a titled tile darker along its foot
+            when {
+                scene == AppScene.WIDE || scene == AppScene.HERO -> drawRect(Brush.horizontalGradient(
+                    0f to Color.Black.copy(alpha = 0.58f), 0.5f to Color.Black.copy(alpha = 0.22f), 1f to Color.Black.copy(alpha = 0.08f)))
+                title != null && (scene == AppScene.SQUARE || scene == AppScene.PORTRAIT) -> drawRect(Brush.verticalGradient(
+                    0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.5f)))
+                title != null && scene == AppScene.BANNER -> drawRect(Color.Black.copy(alpha = 0.16f))
+                else -> Unit
+            }
+            val c = androidx.compose.ui.geometry.Offset(cx.toPx(), cy.toPx())
+            val r = side.toPx()
+            drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f), Color.Transparent), c, r * 1.2f), r * 1.2f, c)
+            if (stage) {
+                drawCircle(Color.White.copy(alpha = 0.07f), r * 0.98f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(maxOf(1f, r * 0.022f)))
+                drawCircle(Color.White.copy(alpha = 0.04f), r * 1.5f, c, style = androidx.compose.ui.graphics.drawscope.Stroke(maxOf(1f, r * 0.016f)))
+            }
+            // contact shadow: a soft ellipse just under the icon
+            val sh = androidx.compose.ui.geometry.Size(r * 0.95f, r * 0.2f)
+            val at = androidx.compose.ui.geometry.Offset(c.x - sh.width / 2f, c.y + r * 0.44f)
+            drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.42f), Color.Transparent),
+                androidx.compose.ui.geometry.Offset(c.x, at.y + sh.height / 2f), sh.width / 2f), at, sh)
+        }
+        val sharp = rememberSharpAppIcon(packageName, small, with(density) { side.toPx() })
+        Image(
+            sharp ?: small, null, contentScale = ContentScale.Fit, filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
+            modifier = Modifier.offset(x = cx - side / 2, y = cy - side / 2).size(side).clip(RoundedCornerShape(side * 0.22f))
+        )
+        if (title != null && p[5] > 0f && p[6] > 0f) {
+            val center = p[7] == 1f
+            val fs = with(density) { appSceneTitleDp(scene, w, h).dp.toSp() }
+            Box(Modifier.offset(p[3].dp, p[4].dp).size(p[5].dp, p[6].dp),
+                contentAlignment = when { center -> Alignment.TopCenter; scene == AppScene.BANNER -> Alignment.CenterStart; else -> Alignment.BottomStart }) {
+                FullText(title, Color.White, fs, maxLines = if (scene == AppScene.PORTRAIT) 3 else 2, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                    lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false, wholeWords = true,
+                    textAlign = if (center) androidx.compose.ui.text.style.TextAlign.Center else null,
+                    style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f),
+                        androidx.compose.ui.geometry.Offset(0f, 2f), 6f)))
+            }
+        }
+    }
+}
+
+/** 812: the shapes an app scene is composed for. */
+internal enum class AppScene { TINY, BANNER, WIDE, HERO, SQUARE, PORTRAIT }
+
+/** 812: the scene for a [w] x [h] dp slot: under 56 dp a lone icon; a short strip (under 88 dp high) or 3:1 and wider a banner;
+ *  wider than 1.3:1 a wide card (a hero from 300 dp high); 0.8-1.3 square; narrower portrait. Pure. */
+internal fun appSceneOf(w: Float, h: Float): AppScene {
+    if (w <= 0f || h <= 0f) return AppScene.TINY
+    val a = w / h
+    return when {
+        minOf(w, h) < 56f -> AppScene.TINY
+        a >= 3f || (a >= 1.3f && h < 88f) -> AppScene.BANNER
+        a >= 1.3f && h >= 300f -> AppScene.HERO
+        a >= 1.3f -> AppScene.WIDE
+        a >= 0.8f -> AppScene.SQUARE
+        else -> AppScene.PORTRAIT
+    }
+}
+
+/**
+ * 812: where an app scene puts its icon and its name, dp: [cx, cy, side, textX, textY, textW, textH, centred (1 / 0)] (text size 0
+ * = no name). The icon is a mark, never artwork: at most 176 dp, at least 24 dp (or the slot), whole inside the slot. Pure.
+ */
+internal fun appScenePlace(scene: AppScene, w: Float, h: Float, titled: Boolean, iconX: Float = STYLED_ICON_X, reserveBottom: Float = 0f,
+                           reserveTop: Float = 0f): FloatArray {
+    val top = h * reserveTop.coerceIn(0f, 0.4f)
+    val room = (h * (1f - reserveBottom.coerceIn(0f, 0.6f)) - top).coerceAtLeast(h * 0.2f)
+    val m = minOf(w, room)
+    return appScenePlaceIn(scene, w, room, m, titled, iconX).also { it[1] += top; it[4] += top }
+}
+
+private fun appScenePlaceIn(scene: AppScene, w: Float, room: Float, m: Float, titled: Boolean, iconX: Float): FloatArray {
+    fun cap(s: Float) = s.coerceAtMost(176f).coerceAtLeast(minOf(24f, m * 0.9f)).coerceAtMost(m * 0.9f)
+    return when (scene) {
+        AppScene.TINY -> { val s = cap(m * 0.66f); floatArrayOf(w / 2f, room / 2f, s, 0f, 0f, 0f, 0f, 0f) }
+        AppScene.BANNER -> {
+            val s = cap(minOf(room * 0.64f, w * 0.3f))
+            if (titled) {
+                val pad = maxOf(8f, room * 0.18f)
+                val tx = pad + s + pad
+                floatArrayOf(pad + s / 2f, room / 2f, s, tx, 0f, (w - tx - pad).coerceAtLeast(0f), room, 0f)
+            } else floatArrayOf(w * iconX, room / 2f, s, 0f, 0f, 0f, 0f, 0f)
+        }
+        AppScene.WIDE, AppScene.HERO -> {
+            val s = cap(if (scene == AppScene.HERO) minOf(room * 0.46f, w * 0.26f, 176f) else styledIconSide(w, room))
+            val cx = w * iconX
+            val tw = (cx - s / 2f - w * 0.08f - w * 0.05f).coerceAtLeast(0f)
+            floatArrayOf(cx, room / 2f, s, w * 0.05f, 0f, if (titled) tw else 0f, if (titled) room * 0.9f else 0f, 0f)
+        }
+        AppScene.SQUARE, AppScene.PORTRAIT -> {
+            val portrait = scene == AppScene.PORTRAIT
+            val k = if (titled) (if (portrait) 0.36f else 0.38f) else (if (portrait) 0.45f else 0.5f)
+            // sized by the width on a portrait tile, but never taller than the room above its centre allows (a short band left
+            // between reserved top / bottom bands)
+            val s = cap(minOf(if (titled) (if (portrait) w * 0.54f else m * 0.42f) else (if (portrait) w * 0.56f else m * 0.5f), room * k * 2f))
+            val cy = room * k
+            val ty = cy + s / 2f + room * 0.07f
+            floatArrayOf(w / 2f, cy, s, w * 0.07f, ty, if (titled) w * 0.86f else 0f, if (titled) (room - ty - room * 0.04f).coerceAtLeast(0f) else 0f, 1f)
+        }
+    }
+}
+
+/** 812: the name's size (dp) on an app scene: by the slot's height on wide / banner / hero slots, by its width on tiles; 11-30. Pure. */
+internal fun appSceneTitleDp(scene: AppScene, w: Float, h: Float): Float = when (scene) {
+    AppScene.WIDE, AppScene.HERO -> (h * 0.13f).coerceIn(14f, 30f)
+    AppScene.BANNER -> (h * 0.26f).coerceIn(12f, 22f)
+    else -> (minOf(w, h) * 0.11f).coerceIn(11f, 22f)
 }
 
 /** 777: where the styled capsule's icon stands across the card (its centre, share of the width). */

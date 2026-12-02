@@ -49,6 +49,7 @@ internal class SmartArt811RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() {
+        JvmImageDecoding.install(ctx) // (812: real pictures in a local Windows render too)
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue; StyleArtFailed.clear()
         // (the heroes' slow zoom would make two captures differ by time alone - animations off, as a device with them off)
         android.provider.Settings.Global.putFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 0f)
@@ -91,7 +92,7 @@ internal class SmartArt811RoboTest {
                 p.color = 0x66FFFFFF; c.drawCircle(w / 2f, h * 0.55f, minOf(w, h) / 4f, p)
             }.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
         }
-        return f.absolutePath
+        return JvmImageDecoding.path(f) // (812: loads on Windows too)
     }
     private fun icon(): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(432, 432, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
         val c = android.graphics.Canvas(b); val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG)
