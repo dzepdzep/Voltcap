@@ -22,6 +22,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.filled.Settings
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
@@ -168,6 +169,11 @@ internal class StatusAudit790RoboTest(private val big: Boolean) {
         return Controls(ctl, focus, problems, focusNames)
     }
 
+    // (810, D457 / D458: with no shortcuts the layouts' own tool strips / top icons never showed here - on the handhelds they do. Ten
+    // round shortcuts, as a full home has; each icon names itself (contentDescription), so the collision check sees it.)
+    private val SHORTCUTS = listOf("Library", "Apps", "Search", "Notifications", "Music", "Achievements", "Stats", "Quick", "Saves", "Settings")
+        .map { HomeShortcut(it, androidx.compose.material.icons.Icons.Filled.Settings, androidx.compose.ui.graphics.Color.White) {} }
+
     @Test fun audit() {
         val names = listOf("Chrono Trigger", "Final Fantasy Tactics Advance", "Metroid Fusion", "The Legend of Zelda: The Minish Cap", "Golden Sun", "Advance Wars")
         val games = names.mapIndexed { i, n -> Game(n, if (i % 2 == 0) "SNES" else "GBA", 1, SourceType.ROM, romPath = "/r/$i.rom") }
@@ -209,7 +215,7 @@ internal class StatusAudit790RoboTest(private val big: Boolean) {
                         val under = if (!a.statusOn) 12.dp else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp) else lane.height + 4.dp
                         Box(Modifier.fillMaxSize().background(ART_BACKDROP)) {
                             if (layout.styleHome) CompositionLocalProvider(LocalStatusLane provides lane) {
-                                StyleHome(layout, st, emptyMap(), emptyList(), actions,
+                                StyleHome(layout, st, emptyMap(), SHORTCUTS, actions,
                                 modifier = Modifier.fillMaxSize().padding(top = if (layout.drawsUnderStatusBar()) 0.dp else band, start = 12.dp, end = 12.dp, bottom = 8.dp),
                                 statusInset = if (layout.drawsUnderStatusBar()) under else 0.dp) }
                             if (a.statusOn) Box(Modifier.fillMaxWidth().align(Alignment.TopCenter).testTag("sbaudit_bar")
@@ -241,8 +247,11 @@ internal class StatusAudit790RoboTest(private val big: Boolean) {
             val found = ArrayList<Found>()
             fun walk(n: SemanticsNode, inBar: Boolean) {
                 val bar = inBar || n.config.getOrNull(SemanticsProperties.TestTag) == "sbaudit_bar"
+                // (810, D457 / D458: the layout's own icon buttons with no words - Hub's top icons, Stacks' toolbar - were never looked
+                // at, so the cluster over them passed. A tap target of the layout's counts as its own "word" too.)
                 val t = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }
                     ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ")
+                    ?: (if (n.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) "<control>" else null)
                 // (791: the VISIBLE bounds - clipped by the parents, as drawn. A tab a strip has scrolled out of sight (Library's
                 // overflow chips behind "+6") isn't on screen to be covered; the unclipped semantics bounds reported it as an overlap.)
                 val vis = runCatching {
@@ -260,7 +269,9 @@ internal class StatusAudit790RoboTest(private val big: Boolean) {
             val own = found.filter { !it.inBar }
             // (Night menu's category word is a 9 %-alpha decoration behind everything, 120 sp - not a collision.)
             fun decor(o: Found) = l == HomeLayout.NIGHT && o.text == "All".uppercase()
-            val collisions = pieces.flatMap { p -> own.filter { o -> !decor(o) && p.rect.overlaps(o.rect) && p.rect.intersect(o.rect).let { it.width > 2f && it.height > 2f } }
+            val rootArea = host!!.width.toFloat() * host!!.height.toFloat()
+            fun backdrop(o: Found) = o.text == "<control>" && o.rect.width * o.rect.height > 0.25f * rootArea // (the home's own big tap areas)
+            val collisions = pieces.flatMap { p -> own.filter { o -> !decor(o) && !backdrop(o) && p.rect.overlaps(o.rect) && p.rect.intersect(o.rect).let { it.width > 2f && it.height > 2f } }
                 .map { o -> "'${p.text.take(14)}' over '${o.text.take(20)}'" } }.distinct()
             // where the layout's own words start (dp from the top) - measured, for the room given back
             val firstWord = own.filter { it.rect.height > 4f && !decor(it) }.minOfOrNull { it.rect.top }?.let { "%.0f".format(it / dens) } ?: "-"

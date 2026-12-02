@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -281,7 +282,9 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         if (caption) Text(
             c.categoryLabel.uppercase(), color = hi.copy(alpha = 0.09f), fontSize = 120.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic,
             autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 24.sp, maxFontSize = 120.sp),
-            maxLines = 1, softWrap = false, modifier = Modifier.offset(x = (-12).dp, y = maxHeight * 0.02f).then(Modifier.widthIn(max = maxWidth * 0.9f)).graphicsLayer {
+            // (810, D411 approved / D474: the backdrop's decoration - graders let pictures and the status lie over it)
+            maxLines = 1, softWrap = false, modifier = Modifier.offset(x = (-12).dp, y = maxHeight * 0.02f).then(Modifier.widthIn(max = maxWidth * 0.9f))
+                .semantics { this[QaClip.Decor] = true }.graphicsLayer {
                 rotationZ = -6f
                 // (It drifts in from the left, slower than the rest - the farthest layer.)
                 val e = NightMotion.ease(NightMotion.layer(enter.value, 0f, 0f, 0.9f))
@@ -307,21 +310,25 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                     alpha = e * (1f - 0.85f * w)
                 }
         ) {
-            Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).clip(slantShape(0.12f)).background(hi.copy(alpha = 0.35f)))
+            Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).clip(slantShape(NIGHT_FRAME_SKEW)).background(hi.copy(alpha = 0.35f)))
             Box(Modifier.fillMaxSize().clip(slantShape(0.12f)).background(Color.White).padding(5.dp).clip(slantShape(0.12f)).background(Color(col.bottom)).gameOrigin(g.stableKey, true)) {
-                val cover = c.cover(g)
+                val cover = c.cover(g)?.takeUnless { StyleArtFailed.has(it) } // (810, D451 / D470: a cover that failed is none - the name)
                 // (Update 529: a category change shows the new game's cover in the same frame - rule 14 - never a crossfade from the
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
                     animationSpec = tween(if (animate && !CategorySlide.justChanged()) 200 else 0)) { cv ->
-                    if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                        onError = { StyleArtFailed.note(cv) })
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
-                    else StyleNamePlate(titles.display(g.name))
+                    // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
+                    // slant - the frame's skew is 12 % of its height - and wraps there.)
+                    else Box(Modifier.fillMaxSize().padding(horizontal = frameH * NIGHT_FRAME_SKEW)) { StyleNamePlate(titles.display(g.name)) }
                 }
             }
         }
         // Its tag under the frame: console, time played, achievements.
-        Row(Modifier.padding(start = maxWidth * 0.04f, top = maxHeight * 0.81f).widthIn(max = maxWidth * 0.40f).graphicsLayer {
+        val tagRoom = maxWidth * 0.40f
+        Row(Modifier.padding(start = maxWidth * 0.04f, top = maxHeight * 0.81f).widthIn(max = tagRoom).graphicsLayer {
             rotationZ = -3f
             val e = NightMotion.ease(NightMotion.layer(enter.value, 2f, 0.1f, 0.5f))
             translationX = -(1f - e) * 120.dp.toPx() - NightMotion.window.floatValue * 30.dp.toPx()
@@ -330,15 +337,30 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             // (778, x1.3 with "SUPER NINTENDO ENTERTAINMENT SYSTEM": the console pill took the row and cut "Never played" at its
             // edge. The time / trophies pill keeps its own width; the console pill takes what is left.)
             // (779, owner: at x1.3 the sliding name showed an arbitrary slice. Too long for its room: the console's short name.)
-            Box(Modifier.weight(1f, fill = false).clip(slantShape(0.4f)).background(hi).padding(horizontal = 18.dp, vertical = 4.dp)) {
-                val label = titles.console(g.platform)
-                FullTextOrShort(label.uppercase(), nightShortConsole(g.platform, label).uppercase(), color = Color(col.bottom), fontSize = 13.sp,
+            // (810, D470 - RP Classic x1.3: even 'SNES' slid in the 62 px the pill had left. The sides stay 18 dp - the 40 % slant cuts
+            // into anything closer (the gallery's 10 dp try clipped 'SNES' to 'SNE'); when the two tags don't fit their room at 13 sp,
+            // both step down together, to 10 sp at least (nightTagSize).)
+            val label = titles.console(g.platform)
+            val timeText = listOfNotNull(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), c.progress(g)?.let { (e, t) -> "★ $e/$t" }).joinToString("   ")
+            val tagMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+            val tagDens = androidx.compose.ui.platform.LocalDensity.current
+            val tagBase = androidx.compose.material3.LocalTextStyle.current
+            val tagSp = remember(label, timeText, tagRoom, tagDens, tagBase) {
+                // (measured in the style the tags draw with - the theme's text style - plus 8 dp for rounding: the gallery's first try
+                // measured a bare style, narrower than the theme's, and 'SNES' still lost its last letter to the slant)
+                val st = tagBase.merge(androidx.compose.ui.text.TextStyle(fontSize = 13.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic))
+                fun w(t: String) = with(tagDens) { tagMeasurer.measure(t, st, softWrap = false, maxLines = 1).size.width.toDp() }
+                nightTagSize(w(nightShortConsole(g.platform, label).uppercase()) + w(timeText) + 8.dp, tagRoom)
+            }
+            val tagPad = 18.dp
+            Box(Modifier.weight(1f, fill = false).clip(slantShape(0.4f)).background(hi).padding(horizontal = tagPad, vertical = 4.dp)) {
+                FullTextOrShort(label.uppercase(), nightShortConsole(g.platform, label).uppercase(), color = Color(col.bottom), fontSize = tagSp.sp,
                     fontWeight = FontWeight.Black, style = androidx.compose.ui.text.TextStyle(fontStyle = FontStyle.Italic))
             }
             Spacer(Modifier.width(4.dp))
-            Box(Modifier.clip(slantShape(0.4f)).background(Color.White).padding(horizontal = 18.dp, vertical = 4.dp)) {
-                Text(listOfNotNull(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), c.progress(g)?.let { (e, t) -> "★ $e/$t" }).joinToString("   "),
-                    color = Color(0xFF101828), fontSize = 13.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, maxLines = 1, softWrap = false)
+            Box(Modifier.clip(slantShape(0.4f)).background(Color.White).padding(horizontal = tagPad, vertical = 4.dp)) {
+                Text(timeText,
+                    color = Color(0xFF101828), fontSize = tagSp.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, maxLines = 1, softWrap = false)
             }
         }
         // The list of slanted bars down the right, tipped a little.
@@ -463,7 +485,7 @@ private fun NightBar(c: StyleCtx, g: Game, on: Boolean, pull: () -> Float, col: 
         ) {
             Row(Modifier.fillMaxSize().padding(start = 30.dp, end = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.fillMaxHeight(0.78f).aspectRatio(1.3f).clip(slantShape(0.3f)).background(Color.Black)) {
-                    c.cover(g)?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    c.cover(g)?.takeUnless { StyleArtFailed.has(it) }?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { _ -> StyleArtFailed.note(it) }) }
                 }
                 Spacer(Modifier.width(14.dp))
                 // (778, owner - D405 for every unfocused title: the rows you're not on stay still - their end fades - instead of all
@@ -490,6 +512,17 @@ internal fun NightMenuSettings() {
     StyleChoice("Colour", Features.NmColor.values(), Features.nmColor.state.value, { it.label }) { Features.nmColor.value = it }
     Toggle(Icons.Filled.NightsStay, "Full moon", "The moon high on the right, glowing. Off: just the night.", Features.nmMoon)
     Toggle(Icons.Filled.Water, "Water", "Still water below with the moon's reflection rippling. Off: no water.", Features.nmWater)
+}
+
+/** 810 (D470): the Night preview frame's slant - [slantShape] of 12 % of its height. */
+internal const val NIGHT_FRAME_SKEW = 0.12f
+
+/** 810 (D470, pure): the two tags' text size (sp) - 13 when both texts ([texts], measured at 13 sp) fit [room] with their 18 dp
+ *  sides, else as much smaller as they need, never under 10. */
+internal fun nightTagSize(texts: androidx.compose.ui.unit.Dp, room: androidx.compose.ui.unit.Dp): Float {
+    val free = room - 4.dp - 18.dp * 4
+    if (texts.value <= 0f || texts <= free) return 13f
+    return (13f * free.value / texts.value).coerceIn(10f, 13f)
 }
 
 /** The console tag's short form: the console's short name - unless the label is a collection / test name, which has none. */

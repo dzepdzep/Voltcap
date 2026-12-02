@@ -342,13 +342,13 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     val plate = remember(pal) { Brush.verticalGradient(listOf(pal.accentLight, pal.accent, pal.accentDeep)) }
     CategoryTitle.Native() // (Update 212: the layout's own category title.)
-    // (Update 294, Toni: "never show a partly hidden chip": whole tabs only, "+N ›" for the rest, the lit one always
-    // whole — WholeChipRow. The plate is placed from each tab's place read against the row's own.)
+    // (810, D466 / D475: the tabs scroll - WholeChipRow is the shared scrolling strip now; no "+N" counters. The plate is placed
+    // from each tab's place read against the row's own, so it follows the scroll.)
     val rowX = remember { floatArrayOf(0f) }
-    // (Update 456: the room a tab's name may take — the bar less the "‹ +N" / "+N ›" hints and the tab's icon and padding —
-    // so even the narrowest bar (RP Classic) shows the tab you're in whole, with its plate, between the two hints.)
+    // (Update 456: the room a tab's name may take. 810, D466 - RP Classic x1.3: it was the bar less the two "+N" hints, 22 px
+    // for 'Game Boy' ('G'), 'Game / Boy' on two lines at x1.0. Now the strip less the tab's own icon and padding.)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
-    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 104.dp else 120.dp).coerceAtLeast(56.dp)
+    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 40.dp else 48.dp).coerceAtLeast(56.dp)
     WholeChipRow(
         tabs, lit,
         Modifier.fillMaxSize().onPlaced { rowX[0] = it.positionInRoot().x }

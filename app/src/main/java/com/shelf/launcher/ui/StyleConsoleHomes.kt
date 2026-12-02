@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import com.shelf.launcher.data.statusOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -236,9 +238,23 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         if (spec.art != null) AsyncImage(spec.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f })
         if (spec.next.isNotEmpty()) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
-        Row(Modifier.align(Alignment.BottomStart).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(spec.icon, null, tint = spec.tint, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(8.dp))
+        // (810, D467 - Resume x1.3: 'Achievements' slid as 'Achieveme' in a third of the width beside the 22 dp icon. A card too
+        // narrow for its title's longest word beside the icon at the readable minimum leaves the icon out - the title says what it
+        // does - and the words get the whole card; wider cards (the Hub, x1.0) exactly as before.)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        val baseStyle = androidx.compose.material3.LocalTextStyle.current
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp)) {
+        val word = remember(spec.title, baseStyle, dens) {
+            val longest = spec.title.split(' ').maxByOrNull { it.length }.orEmpty()
+            with(dens) { measurer.measure(longest, baseStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width.toDp() }
+        }
+        val iconOn = wideCardKeepsIcon(word, maxWidth)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (iconOn) {
+                Icon(spec.icon, null, tint = spec.tint, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+            }
             Column {
                 // (677i, RP Nova x1.3 narrow s677is: "Super Mario Sunshine" under Play was cut, 281 px in 224 - two lines, then a
                 // slide; never cut.)
@@ -247,8 +263,12 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
                 if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)
             }
         }
+        }
     }
 }
+
+/** 810 (pure, D467): a console card keeps its icon when its title's longest word ([wordAtMin], at the readable minimum) fits beside it. */
+internal fun wideCardKeepsIcon(wordAtMin: androidx.compose.ui.unit.Dp, room: androidx.compose.ui.unit.Dp): Boolean = wordAtMin + 30.dp <= room
 
 // ───────────────────────────── Console hub ─────────────────────────────
 
@@ -272,13 +292,15 @@ internal fun StyleConsoleHub(c: StyleCtx, modifier: Modifier) {
         val big = small * 1.7f
         val cardH = (maxHeight * 0.17f).coerceIn(50.dp, 92.dp)
         // (679c, H7 / D347: the category title keeps clear of this row - at density 1.4 it lay over the profile name / score.)
-        Row(Modifier.fillMaxWidth().align(Alignment.TopStart).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.HUB, "top"), "Profile, icons & clock").then(if (topOff) Modifier else Modifier.keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.HUB, "top"))), verticalAlignment = Alignment.CenterVertically) {
+        // (810, D457 - KONKR, every scale: the Status Bar 2.0 cluster lay over the Hub's own top icons. The row keeps clear of the
+        // measured cluster (clearOfStatus, as Terminal / Timeline): profile and icons share the room it leaves.)
+        Row(Modifier.fillMaxWidth().align(Alignment.TopStart).clearOfStatus().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.HUB, "top"), "Profile, icons & clock").then(if (topOff) Modifier else Modifier.keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.HUB, "top"))), verticalAlignment = Alignment.CenterVertically) {
             ConsoleProfile(c)
-            Spacer(Modifier.weight(1f))
-            if (icons.isNotEmpty()) {
-                HubIcons(icons)
-                Spacer(Modifier.weight(1f))
-            }
+            Spacer(Modifier.width(12.dp))
+            // (810: the icons in the room the profile and the cluster leave - the shared strip, whole icons that scroll; at x1.3 crowded
+            // they ran over the profile name and the last ones were cut)
+            if (icons.isNotEmpty()) HubIcons(icons, Modifier.weight(1f))
+            else Spacer(Modifier.weight(1f))
             // Update 136: not when the status bar is on as well (two clocks and two batteries, one above the other).
             if (!c.state.appearance.statusOn) ConsoleStatus()
         }
@@ -297,15 +319,19 @@ internal fun StyleConsoleHub(c: StyleCtx, modifier: Modifier) {
 }
 
 @Composable
-private fun HubIcons(icons: List<HomeShortcut>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        icons.forEachIndexed { i, s ->
+private fun HubIcons(icons: List<HomeShortcut>, modifier: Modifier = Modifier) {
+    val lit = icons.indices.firstOrNull { StyleNav.on(StyleNav.Zone.TOP, it) } ?: -1
+    WholeChipRow(icons.size, lit, modifier, spacing = 14.dp, align = Alignment.CenterHorizontally) { i ->
+        val s = icons[i]
+        run {
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             val click by rememberUpdatedState(s.onClick)
             Box(
                 Modifier.size(34.dp).clip(CircleShape)
                     .background(if (on) Color.White.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.25f))
-                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } },
+                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } }
+                    // (810, D474: a button to accessibility and the QA dump - the tap it already had; clashcheck sees it beside the status)
+                    .semantics { onClick(label = s.label) { StyleNav.tapped(StyleNav.Zone.TOP, i); click(); true } },
                 contentAlignment = Alignment.Center
             ) { Icon(s.icon, s.label, tint = if (on) Color(0xFF222222) else Color.White, modifier = Modifier.size(18.dp)) }
         }
@@ -342,7 +368,8 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                 }
                 // (Update 151: the frame in the theme's accent, it was always green.)
                 if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
-                if (grow >= 0.5f) Box(
+                // (810, D463: not over a tile that already shows its name on its picture - the name plate)
+                if (grow >= 0.5f && !c.nameOnPicture(g, wide = false)) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
                         .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                         .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -381,8 +408,16 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
         val cell = (tile - 4.dp) / 2
         val cellH = (maxHeight * 0.11f).coerceIn(34.dp, 70.dp)
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "top"), "Profile & clock"), verticalAlignment = Alignment.CenterVertically) {
+            // (810, D467 - every scale: the fallback category title ('All games') floated over the row of next games - Resume has no
+            // free corner for it. Resume names the category itself now, in its top row beside the profile, kept clear of the status
+            // bar's cluster; the fallback then stays away (CategoryTitle.Native).)
+            // (810 gallery, x1.3 crowded: the cluster left the title 'All g' - beside it only while profile + title fit, else under it.)
+            Row(Modifier.fillMaxWidth().clearOfStatusOrBelow(RESUME_TOP_MIN).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "top"), "Profile & clock"), verticalAlignment = Alignment.CenterVertically) {
                 ConsoleProfile(c)
+                Spacer(Modifier.width(16.dp))
+                CategoryTitle.Native()
+                CategoryNamePart(CategoryTitle.text(c.state.sortCategoryKey, c.state.searchQuery), c.state.appearance.nameBackdrop,
+                    modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.weight(1f))
                 if (!c.state.appearance.statusOn) ConsoleStatus()
             }
@@ -596,7 +631,8 @@ private fun ChanTile(c: StyleCtx, i: Int, light: Boolean, modifier: Modifier, se
             .border(if (sel) 4.dp else 2.dp, if (sel) ShelfTheme.accent else androidx.compose.ui.graphics.lerp(if (chanOled()) Color(0xFF3A414C) else if (light) chanColors().edge else Color(0xFFB9C3D0), ShelfTheme.accent, 0.3f), shape)
             .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
     ) {
-        val plate = Features.chanNames.state.value && on
+        // (810, D463: a tile with no art already shows its name on its picture - no second, sliding copy over it)
+        val plate = Features.chanNames.state.value && on && !c.nameOnPicture(g, wide = true)
         // (680a, D356, KONKR x1.3 k679p13: the progress pill reached 5 px into the name plate drawn over the art's bottom - the
         // plate's band (6 dp margin + 2 x 3 dp padding + one line at the drawn text size, less the art's own 3 dp inset) is an
         // overlay the tile's badge lane keeps clear of. No lane reporting from the plate (678o: Compose never idle).)
@@ -956,3 +992,6 @@ private fun ResumeSpot(
         }
     }
 }
+
+/** 810: the room Resume's top row (profile + the category's name) needs beside the status cluster; less, and it goes under it. */
+internal val RESUME_TOP_MIN = 260.dp

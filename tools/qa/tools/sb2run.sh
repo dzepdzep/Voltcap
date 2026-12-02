@@ -4,7 +4,7 @@
 #   sh tools/qa/tools/sb2run.sh SERIAL RUN [SUITES]
 # SUITES (space-separated, in one quoted argument; default "core"):
 #   core     Status Bar 2.0 OFF / ON x1.0 / x1.3 / crowded on 22 layouts, G1 / G2 shots, D352 Twin icons badges   (A3, A4, G1-G4)
-#            graded: runcheck --stills, statuscheck, homecut (D342 on the RP family), badgecheck (D352)
+#            graded: runcheck --stills, statuscheck, clashcheck (810, D474), homecut (D342 on the RP family), badgecheck (D352)
 #   extra    the same for the gallery-finding layouts: TV room + Magazine (G3 console name whole), Disc station ("Disc View"
 #            on cartridge games, real CD-ROM / DVD-ROM kept), Green core (D399 header), Rental shop (G1)          (G1-G4, D399)
 #   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
@@ -75,6 +75,8 @@ stills() { # stills NAME LAYOUTS [D64+GLIDE] [NOEXTRA]
   pullrun "$n"
   py tools/qa/tools/runcheck.py "$OUT" "$n" --stills --json "$OUT/${n}_runcheck.json" > "$OUT/${n}_runcheck.txt"; grade "$1: screenshots complete and fresh (runcheck --stills)" $?
   py tools/qa/tools/statuscheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_statuscheck.json" > "$OUT/${n}_statuscheck.txt" 2>&1; grade "$1: Status Bar 2.0 cluster fit (statuscheck)" $?
+  # (810, D474: controls under the cluster, the same words twice side by side, collapsed controls, short labels / tiny boxes sliding)
+  py tools/qa/tools/clashcheck.py $(ls "$OUT"/${n}_*_on_*.json 2>/dev/null) --json "$OUT/${n}_clashcheck.json" > "$OUT/${n}_clashcheck.txt" 2>&1; grade "$1: layout clashes (clashcheck)" $?
   py tools/qa/tools/homecut.py $(ls "$OUT"/${n}_*_x13*.json 2>/dev/null) --json "$OUT/${n}_homecut.json" > "$OUT/${n}_homecut.txt" 2>&1; grade "$1: home texts not cut at x1.3 (homecut, D342 / A4)" $?
   if ls "$OUT"/${n}_TWIN_ICONS_badges_*.json > /dev/null 2>&1; then
     py tools/qa/tools/badgecheck.py "$OUT"/${n}_TWIN_ICONS_badges_*.json --gap-dp 6 --json "$OUT/${n}_badgecheck.json" > "$OUT/${n}_badgecheck.txt" 2>&1; grade "$1: Twin icons badges 6 dp apart (badgecheck, D352)" $?

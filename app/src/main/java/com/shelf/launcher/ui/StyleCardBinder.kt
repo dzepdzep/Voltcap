@@ -615,6 +615,8 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
                     titles.console(g.platform), p.ink, maxSize = d.bodySp, minSize = d.bodySp * 0.7f, maxLines = 1,
                     fontWeight = FontWeight.SemiBold, lineHeightRatio = 1.15f, extraLine = false, slideWhenCut = true, modifier = Modifier.weight(1f)
                 )
+                // (810, D474 - KONKR on 808: the console's line ran up to the number, 'PlayStation 2' under 'No. 19 / 32' - a gap between)
+                Spacer(Modifier.width(d.gap))
                 Text("No. ${game + 1} / ${f.count}", color = p.muted, fontSize = d.smallSp, maxLines = 1, softWrap = false)
             }
             Spacer(Modifier.height(d.gap))

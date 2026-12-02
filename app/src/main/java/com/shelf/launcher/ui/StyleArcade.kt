@@ -397,8 +397,21 @@ internal fun ArcadeAttract(g: Game, detail: Boolean, live: Boolean) {
         // then wraps at a space.)
         if (detail) {
             if (legacy) FullText(titles.console(g.platform).uppercase(), Color(0xFF7FDBFF), 9.sp, maxLines = 1, fontFamily = pocketFont())
-            else FitText(titles.console(g.platform).uppercase(), Color(0xFF7FDBFF), maxSize = 9.sp, minSize = 7.sp, maxLines = 1,
-                textAlign = TextAlign.Center, style = TextStyle(fontFamily = pocketFont()), slideWhenCut = live, wholeWords = true, stillWhenCut = !live)
+            // (810, D474 - RP Classic x1.3 on 808: 'SUPER NINTENDO ENTERTAINMENT SYSTEM' slid in 220 px of 700 on the machine you're on.
+            // The console's short name where the official one doesn't fit at the tube's smallest size - Night / Magazine / Hero's rule.)
+            else androidx.compose.foundation.layout.BoxWithConstraints {
+                val full = titles.console(g.platform).uppercase()
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+                val font = pocketFont()
+                val room = constraints.maxWidth
+                val shown = androidx.compose.runtime.remember(full, room, font) {
+                    val w = measurer.measure(full, TextStyle(fontFamily = font, fontSize = 7.sp), maxLines = 1, softWrap = false).size.width
+                    if (room == androidx.compose.ui.unit.Constraints.Infinity || w <= room) full
+                    else nightShortConsole(g.platform, titles.console(g.platform)).uppercase()
+                }
+                FitText(shown, Color(0xFF7FDBFF), maxSize = 9.sp, minSize = 7.sp, maxLines = 1,
+                    textAlign = TextAlign.Center, style = TextStyle(fontFamily = font), slideWhenCut = live, wholeWords = true, stillWhenCut = !live)
+            }
         }
     }
 }

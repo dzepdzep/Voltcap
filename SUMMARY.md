@@ -1,3 +1,99 @@
+# Update 810 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the D457-D475 batch and the open defects, shared fixes first
+Owner, 2 Dec: the complete D457-D475 list and the remaining defects; fix the shared component where several layouts share a cause; natural
+horizontal scrolling for category strips (Settings, Library ...) instead of '+N' counters; coverless vs art, long vs short names, selected vs
+not, small screens / x1.3, crowded bars, controller + touch, each layout's identity; tests that fail before and pass after; one consolidated QA
+APK and a gallery (x1.0, x1.3, crowded); no merge, no release; Status Bar 2.0 stays the only bar; AutoTDP separate.
+Details per defect: `tools/qa/defects.json` `audit_810`.
+
+**Shared fixes (one cause, many layouts)**
+- **Category strips (D475, D472, D462, D466):** `WholeChipRow` rewritten as the one scrolling strip - every tab laid out at its own width,
+  the D-pad keeps the focused tab whole (`StripScroll.target`), touch swipes it, soft edge fades, no '+N' counters, no hidden tabs. Settings,
+  Library, Pocket Quest, Stacks' tools, Spotlight's icons, Live tiles (right-edge fade, counter gone) and the rest of its callers.
+- **Top rows vs the status cluster (D457 Hub, D458 Stacks, D459 Cover details, D462 Spotlight, D467 Resume):** `clearOfStatus()` /
+  `keepPartsClear()` on each layout's own top row; new `clearOfStatusOrBelow(minRoom)` (D471 Timeline): a header stays beside the cluster only
+  while the room left holds its readable minimum, else it starts under the cluster at full width.
+- **Pictures that fail to load (D451 Dashboard Fill, D469 Hero RP Classic, Night previews):** `StyleArtFailed` - a failed link is remembered
+  (5 min, observable); StyleArt's square / wide and card paths, Night's preview + rows, Hero's / Spotlight's logos and the RA logo part show the
+  name / title instead of a blank tile. Root cause of D451 (badge only, no name, focused or not) and D469 (the 54 dp gap with no title).
+- **Duplicate names (D463):** `StyleCtx.nameOnPicture` - a caption repeating a no-art tile's own plate is left out (Channel, Hub, Live tiles);
+  Twin showcase's no-art background draws no second plate.
+- **Tiny no-art tiles (D445 rest):** the tiny plate condenses to 0.66 and at x1.3 its floor steps under 7.5 sp to no less than 115 % of x1.0's
+  on-screen size (`NAME_PLATE_TINY_CONDENSE`, `tinyPlateMin`). Cloud plate rule: 653 plates, 0 cut (was 8: 'WWE SmackDown', 'Kirby
+  Superstar', 'Pokemon Emerald', 'Shadow Of The Colossus', 'Spyro: Enter the Dragonfly' on Bar / Circuit at 40-50 dp).
+- **Pocket text at x1.3 (D464 Pocket classic, D465 Pocket ribbon):** root cause `PocketScope.sp(dots)` converted at text scale 1 - every label
+  was drawn 1.3x in boxes measured in dots. The pocket screen's text now grows with the screen like its boxes, pixel font and icons.
+- **No '…' in names (D469):** `ScrollingName` (Hero's side list and its other callers) never ends in an ellipsis: lines that don't hold an
+  unfocused name take FullText's still form; the focused one slides whole as before.
+- **Contrast on light bars (D473):** `statusGround` / `statusReadable` - the RA points (4.5:1) and the trophy's gold (3:1) move in lightness only
+  against what the bar's type is read on; the trophy count takes the bar's ink. Looks that already read are unchanged.
+- **Accent chips (D454, D455):** shared `Chip` / `focusRing(filled)` - the Volt focus on an accent chip is the two-tone ring; `ChipFlow` keeps
+  RIGHT on a row's last chip (LEFT / UP / DOWN unchanged).
+
+**Layout-specific (no shared cause found)**
+- D460 Airy: the name keeps clear of the preview panel (`airyNameWidth`). D461 Disc Station: controls size to the row, Play pill >= 34 dp.
+- D467 Resume: the console card leaves its icon out when the title's word can't fit beside it (`wideCardKeepsIcon`); the category title is the
+  layout's own part. D468 Circuit: Settings / Details as wide as 'SETTINGS' needs (`circuitButtonsWidth`).
+- D469 Hero: the console line uses the short name when the official one doesn't fit (`FullTextOrShort`).
+- D470 Night: the tags take 10 dp sides when needed (`nightTagPad`); the preview's no-art name stays inside the 12 % slant.
+- D452 Alignment preview: shows what Classic draws (no name line with names inside a wide focused card - the banner, left) and says why.
+- D453 Settings search: 'Alignment: game & app names' and 'Alignment: category row'.
+- D456 status levels: the RA points go before the battery percentage (points at level 2, percentage at 5).
+
+**Graders (D474) - would have caught this round**
+- `statuscheck.py`: texts count by where they are SHOWN (hidden / paged / off-screen words are not the cluster's - D472 / D410 false FAIL);
+  decorative texts (`QaClip.Decor`, Night's approved watermark - D411) are never a collision.
+- New `clashcheck.py` (run by `sb2run.sh`): a layout control under the status cluster; the same words shown twice within 24 dp; a control
+  narrower than its label; a short label (<= 12 chars) or a box under 40 % of its text sliding.
+- Dump fields: texts carry `decor` and `slides`. The Hub's icons and Case stacks' tools are buttons to accessibility and the dump
+  (their tap as a semantics click) - clashcheck can see them beside the cluster; Circuit's silkscreen 'U20' labels are decoration.
+- **Proven on the real 808 hardware dumps** (336 of `docs/qa-evidence/hw-20261202-8baf13a/`): clashcheck FAILs exactly where the owner saw
+  D459, D462, D463 (Channel, Hub, Live, Twin showcase - and Magazine, which the review missed), D465, D466, D468, D470, D471; self-test
+  `test_the_808_dumps_fail_where_the_owner_saw_it`. Tuned on those dumps so by-design cases stay out: a caption under a tile and a layout's
+  title area (not duplicates), names in a scrolling grid (faded at rest, D405), turned cards, line boxes touching by a few px, the owner's
+  by-design marquees (Terminal path / 'Directory of', Hero / Cinema console names). D457 / D458 / D461 were invisible to the dumps (no
+  click semantics / no text) - D457 / D458 now visible; D461 stays with the cloud audit.
+- Found by the new grader and fixed: Magazine's product shot repeated the headline's name (`StyleArt(showPlate = false)`); Arcade's
+  console line slid 'SUPER NINTENDO ENTERTAINMENT SYSTEM' in 220 px of 700 (short name where it doesn't fit, Night's rule); Library's stat
+  value 'Never played' slid at x1.3 (two whole-word lines); Card binder's console line ran into the card number (a gap).
+
+**Gallery round (the cloud gallery of every affected layout, x1.0 / x1.3 / x1.3 crowded, reviewed before the build)**
+- Found and fixed before any hardware time:
+  - Cover details: the 810 head clearing crushed it - `clearOfStatus` assumes a row that spans the screen. New shared
+    `clearOfStatusWhereItMeets(minRoom)`: clears only what really meets the cluster, from where the block sits.
+  - Hub: icons ran into the profile and were cut - now the shared strip.
+  - Spotlight menu icons shrank to dots at x1.3 crowded - spread while each share holds an icon (`spotIconsSpread`), else the strip.
+  - Resume's title 'All g' at x1.3 crowded - `clearOfStatusOrBelow`.
+  - Night 'SNES' still lost a letter to the tag's slant - 18 dp sides kept, both tags step down to >= 10 sp, measured in the drawn style
+    (`nightTagSize`).
+  - Twin desk: a gap before '2 / 6'.
+  - Focused console lines that slid 'Super Nintendo Entertainment System' at x1.3 now use the short name where the official one doesn't
+    fit (`FullTextOrShort`): Library panel, Magazine page, Disc Station, Circuit readout (a plain `Text` that CUT the name - rule 11),
+    Twin desk, Hero.
+  - Library narrow stat line: the value takes its own line when it doesn't fit beside the label.
+- Pocket classic / ribbon at x1.3: whole labels, clock, calendar (the D464 / D465 root-cause fix) - confirmed in the renders.
+- Known harness limits: Hero and Cards render incomplete in this Robolectric harness (not style homes) - they need the hardware run.
+
+**Gallery:** `docs/qa-evidence/cloud-810-gallery/` (6 sheets, CLOUD RENDER).
+
+**Tests (fail before, pass after)**
+- `DeadArt810RoboTest` (D451: Dashboard + Bar, every cover a missing file - FAILED on 809 with no plate names, passes now).
+- `PlateRule809RoboTest` with the 806 / 808 names: 8 cut -> 0. `ChipStrip810RoboTest` (no '+', chips unsqueezed, focused chip whole, swipe).
+- `StatusAudit790RoboTest` now finds layout controls under the cluster (failed on Hub / Spotlight before the fixes).
+- `Fixes810Test` (pure + source pins for every item above). Pins updated: CubeFacet676iTest (status levels).
+- QA self-tests: `TestStatusCheck810`, `TestClashCheck810` (with the real 808 dumps) - 317 OK. Full unit suite: 5447 tests; its 4 failures were stale pins of replaced code (TwinDeskFullText695a, Batch480 roomMax) and the frame-step rule in two new tests (RoboFramesApply529) - updated, those classes pass; static checks strict PASS; guard 101 OK.
+
+**Not tested / owner decisions**
+- Physical controller checks (D455 RIGHT, strip D-pad scrolling): NOT TESTED - hardware re-run (injected keys are labelled INJECTED).
+- Pocket's text no longer grows with the text-size setting inside the pocket screen (it grows with the screen) - owner may prefer otherwise.
+- Night KONKR: MAKER stays one scroll away (809 note) - unchanged.
+- clashcheck is new: its first hardware run may report pre-existing cases outside this batch - triage them, don't read them as regressions.
+
+Files: `app/src/main/java/com/shelf/launcher/ui/` WholeChipRow, StyleLiveTiles, StylePocketQuest, StyleConsoleHomes, StyleMagazine, StyleArcade, StyleLibrary, StyleCardBinder, StyleCaseStacks,
+StacksArch, StyleSpotlight, StyleCoverDetails, StyleDiscStation, StyleAiryHome, StyleHomes, TwinShowcase, FitText, StyleArtRequests,
+Motion, HeroCarousel, HomeParts, ScrollingName, PocketShared, StyleCircuit, StyleNightMenu, StyleTimeline, StatusLooks, HomeChrome, TwinDesk, StyleDiscStation,
+SettingsDialog, SettingsIndex, TextAlignPrefs, DialogChrome, QaClip; tests above; `tools/qa/tools/` statuscheck.py, clashcheck.py (new),
+sb2run.sh; `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json`.
+
 # Update 809 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the R0 findings resolved to the owner's rules; D410 / D411 sheets; owner checks automated
 Owner, 2 Dec: Status Bar 2.0 stays the permanent replacement (no legacy bar, no preview toggle); resolve D445-D450 to the stated rules;
 D410 / D411 comparison screenshots before any design change; investigate related layouts; one pinned QA APK for a short KONKR + RP Classic

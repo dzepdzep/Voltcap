@@ -306,7 +306,9 @@ internal fun FullText(
      * (no "…"). For text whose whole wording is shown elsewhere the moment it matters (an unfocused card: the focused name line
      * and the game window show it whole). Off = slides as before.
      */
-    still: Boolean = false
+    still: Boolean = false,
+    /** 810 (D445): the still form's narrowest condensing ([STILL_CONDENSE_MIN] by default; a tiny name plate goes further). */
+    stillMin: Float = STILL_CONDENSE_MIN
 ) {
     // (Update 470, long-name run: the slide was decided once and kept — a window's first layout pass, narrower while it opens
     // beside an inspected piece, made a name overflow and it then slid for good on one line although its full width had room
@@ -322,7 +324,7 @@ internal fun FullText(
     // (778: at the size the text had reached - the readable minimum where it shrinks first, its own size where it doesn't.)
     if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color,
         if (autoFit || wholeWords) fitMin(fontSize) else fontSize, maxLines,
-        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
+        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style, stillMin)
     else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
         if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
@@ -356,7 +358,8 @@ internal fun stillCondense(room: Int, wordW: Int, min: Float = STILL_CONDENSE_MI
 @Composable
 private fun FullTextStill(
     shown: String, longest: String, color: Color, fontSize: TextUnit, maxLines: Int, modifier: Modifier, fontWeight: FontWeight?,
-    fontFamily: androidx.compose.ui.text.font.FontFamily?, letterSpacing: TextUnit, lineHeight: TextUnit, textAlign: TextAlign?, style: TextStyle
+    fontFamily: androidx.compose.ui.text.font.FontFamily?, letterSpacing: TextUnit, lineHeight: TextUnit, textAlign: TextAlign?, style: TextStyle,
+    stillMin: Float = STILL_CONDENSE_MIN
 ) {
     val st = style.merge(TextStyle(color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
         letterSpacing = letterSpacing, lineHeight = lineHeight, textAlign = textAlign ?: TextAlign.Unspecified))
@@ -365,9 +368,9 @@ private fun FullTextStill(
         val w = constraints.maxWidth
         // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing keeps every word whole within
         // [maxLines] - one still line, faded at its end.
-        val plan = remember(shown, longest, w, st, maxLines) {
+        val plan = remember(shown, longest, w, st, maxLines, stillMin) {
             if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0) to false
-            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width) ?: return@remember 0 to false
+            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width, stillMin) ?: return@remember 0 to false
             val lw = (w / k).toInt()
             val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = lw))
             // (778: lines left out are a cut by rule 11's gate (ShelfTextRoboTest) even with a fade - more lines than room: the one

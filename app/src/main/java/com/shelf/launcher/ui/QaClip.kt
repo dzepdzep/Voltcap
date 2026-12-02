@@ -43,6 +43,10 @@ internal object QaClip {
      *  slides / fades at rest is graded as cut by homecut.py (the owner's D418 by eye; homecut passed it as a slide). */
     val Plate = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaPlate") { a, b -> a == true || b == true }
 
+    /** 810 (D411 approved, D474): a decorative backdrop text - Night's huge faint category - that pictures and the status cluster may
+     *  lie over by design; graders leave it out of overlap checks. */
+    val Decor = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaDecor") { a, b -> a == true || b == true }
+
     /** 800 (D442): a label / key / header that must fit its box (TrackedFitText) - if it still slides, homecut.py grades it cut. */
     val Label = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaLabel") { a, b -> a == true || b == true }
     /** 809 (D445, owner 2 Dec): a dedicated title area beside the selected tile - the selected game's whole name (Bar's name pill).
@@ -258,6 +262,8 @@ internal object QaClip {
                 if (underLit(n)) sb.append("\"lit\":true,")
                 if (under(n, Title)) sb.append("\"title\":true,")
                 if (under(n, Label)) sb.append("\"label\":true,")
+                if (under(n, Decor)) sb.append("\"decor\":true,")
+                if (under(n, Slides)) sb.append("\"slides\":true,")
                 // (801, D434 - RP Classic Consoles x1.0: badgecheck read the category picker's names, drawn OVER a dimmed game card, as
                 // covered by that card's badges. The badge tile a text belongs to - its nearest tagged ancestor - so a badge only
                 // covers its own tile's words; "" = in no tile.)

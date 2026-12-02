@@ -25,7 +25,7 @@ import androidx.compose.ui.unit.sp
 
 /**
  * A game's name that never gets cut off: it wraps onto up to two lines and, when that still isn't enough, the one you're
- * on ([scrolling]) slides along a single line so you can read all of it. Always takes room for [lines] lines, so rows stay even.
+ * on ([scrolling]) slides along a single line so you can read all of it; the others take FullText's still form (810: never "…"). Always takes room for [lines] lines, so rows stay even.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -76,7 +76,14 @@ internal fun ScrollingName(
                     }
                 }
                 val inner = plan.first
-                if (!plan.second) {
+                // (810, D469 - KONKR Hero x1.3 on 806: an unfocused name needing more lines than its row ended in "…" ('Super / Mario 3D…',
+                // rule 11). Lines that don't hold it: FullText's still form over the same lines - condensed, else one line faded at its
+                // end; the one you're on slides whole as before.)
+                var cut by remember(text, fontSize, room) { mutableStateOf(false) }
+                if (cut && !scrolling) {
+                    FullText(text, color = color, fontSize = min, maxLines = lines, fontWeight = fontWeight, lineHeight = lineHeight,
+                        textAlign = textAlign, style = style, wholeWords = true, still = true, reserve = false, modifier = Modifier.fillMaxWidth())
+                } else if (!plan.second) {
                     // (801, D436 - the 800 fix condensed a word to at most 78 % and past that the line breaker split it - 'Earth / Bound'
                     // in a 36-40 dp column (HeroNameWholeWords436RoboTest). A word that wide even condensed: unfocused, the still line
                     // faded at its end (FullText's still form, 775a); the one you're on slides whole.)
@@ -87,18 +94,22 @@ internal fun ScrollingName(
                     text, color = color, fontSize = fontSize,
                     autoSize = remember(words, fontSize, min) { WholeWordsFitAutoSize(fontSize.value, min.value, words) },
                     lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
-                    maxLines = lines, minLines = lines, overflow = TextOverflow.Ellipsis, // qa-ok: TRUNCATE (unfocused name in a fixed-height row, update 274; the focused one slides whole, above)
+                    maxLines = lines, minLines = lines, overflow = TextOverflow.Clip,
                     // (801, D436: a line break inside a word counts as not fitting - the one you're on slides whole)
-                    onTextLayout = { overflows = it.hasVisualOverflow || brokenWord(it) },
+                    onTextLayout = { overflows = it.hasVisualOverflow || brokenWord(it); if (it.hasVisualOverflow) cut = true },
                     modifier = if (inner > room) Modifier.fillMaxWidth().condensedTo(inner) else Modifier.fillMaxWidth()
                 )
             }
         } else {
-            Text(
+            // (810, D469: no "…" here either - the same still form as above when the lines don't hold the name)
+            var cut by remember(text, fontSize) { mutableStateOf(false) }
+            if (cut && !scrolling) FullText(text, color = color, fontSize = fitMin(fontSize), maxLines = lines, fontWeight = fontWeight,
+                lineHeight = lineHeight, textAlign = textAlign, style = style, still = true, reserve = false, modifier = Modifier.fillMaxWidth())
+            else Text(
                 text, color = color, fontSize = fontSize,
                 autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(fontSize), maxFontSize = fontSize), lineHeight = lineHeight, fontWeight = fontWeight, textAlign = textAlign, style = style,
-                maxLines = lines, minLines = lines, overflow = TextOverflow.Ellipsis, // qa-ok: TRUNCATE (unfocused name in a fixed-height row, update 274; the focused one slides whole, above)
-                onTextLayout = { overflows = it.hasVisualOverflow }
+                maxLines = lines, minLines = lines, overflow = TextOverflow.Clip,
+                onTextLayout = { overflows = it.hasVisualOverflow; if (it.hasVisualOverflow) cut = true }
             )
         }
     }

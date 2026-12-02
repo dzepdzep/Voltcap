@@ -43,13 +43,20 @@ internal const val POCKET_W = 256f
 internal class PocketScope(
     val u: Dp, val width: Float, val density: Float,
     /** Update 182: the screen's whole height in dots (at least the design's), and the design's offset down it. */
-    val fullH: Float = POCKET_H, val cy: Float = 0f
+    val fullH: Float = POCKET_H, val cy: Float = 0f,
+    /** 810 (D464 / D465): the text scale the screen is shown at - [sp] cancels it (see there). */
+    val fontScale: Float = 1f
 ) {
     /** The 256-dot design centred in a wider screen. */
     val cx: Float = (width - POCKET_W) / 2f
     fun d(dots: Float): Dp = u * dots
-    /** Text [dots] tall (the pixel font's size). */
-    fun sp(dots: Float): TextUnit = with(androidx.compose.ui.unit.Density(density)) { (u * dots).toSp() }
+    /**
+     * Text [dots] tall (the pixel font's size). 810 (D464 / D465 - KONKR / RP Classic x1.3 on 806: every Pocket label is laid out in
+     * boxes measured in dots, but its size was converted at text scale 1, so x1.3 drew it 1.3 x bigger in the same box -
+     * 'Achievements' 159 px in 121, the clock '11:3', 'All Categorie', calendar days running together). The pocket screen is a drawn
+     * screen: it already fills the room the display gives it, its text grows with it, exactly as its boxes, pixel font and icons do.
+     */
+    fun sp(dots: Float): TextUnit = with(androidx.compose.ui.unit.Density(density, fontScale)) { (u * dots).toSp() }
     /** A box at [x],[y] (dots, in the 256-wide design), [w] × [h] dots. */
     fun Modifier.at(x: Float, y: Float, w: Float, h: Float): Modifier = this.offset(u * (x + cx), u * y).size(u * w, u * h)
     /** The same, measured from the screen's own left edge (backgrounds, full-width bars). */
@@ -85,7 +92,7 @@ internal fun PocketScreen(
         // in its middle — it used to be a small 4:3 picture letterboxed on the Thor's screens.
         val width = (wPx / uPx).coerceIn(POCKET_W, if (responsive) POCKET_H * 2.25f else wPx / uPx) // (182: to the edges of a wide screen)
         val fullH = (hPx / uPx).coerceAtLeast(designH)
-        val scope = PocketScope((uPx / density).dp, width, density, fullH, ((fullH - designH) / 2f).coerceAtLeast(0f))
+        val scope = PocketScope((uPx / density).dp, width, density, fullH, ((fullH - designH) / 2f).coerceAtLeast(0f), LocalDensity.current.fontScale)
         Box(Modifier.size(scope.d(scope.width), scope.d(fullH))) {
             // The design in the middle of the screen's height; backgrounds reach the whole screen with atFull.
             Box(Modifier.offset(y = scope.d(scope.cy)).size(scope.d(scope.width), scope.d(designH))) {

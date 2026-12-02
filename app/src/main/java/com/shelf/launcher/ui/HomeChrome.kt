@@ -185,6 +185,13 @@ internal fun StatusBar(
     val look = animatedLook((if (lookLayout != null) statusLookFor(lookLayout, paleBehind) else look0).placed(place).refined2(lookLayout, place))
     val ink = look.ink
     val barAccent = if (look.accent == Color.Unspecified) ShelfTheme.accent else look.accent
+    // (810, D473 - crowded x1.3 on 806: the trophy count was white / pale gold on the cream bars of Airy, Twin desk, Magazine and
+    // Cardboard box, the points dark orange on Memory card's grey. What the type is read against (the look's box, else the side its
+    // ink was chosen for) decides: the points' colour and the trophy's gold only move in lightness (legibleOn, hue kept), the count
+    // takes the bar's ink. Looks that already read are unchanged.)
+    val ground = statusGround(look)
+    val pointsInk = statusReadable(barAccent, ground, 4.5f)
+    val trophyGold = statusReadable(com.shelf.launcher.ui.theme.Ds.gold, ground, 3f)
     // (791, QA only: TestHooks.statusFake "batt" / "chg" / "wifi" - a battery level, charging, Wi-Fi on / off for renders.)
     val battery = rememberBatteryInfo().let { real -> fake?.get("batt")?.let { BatteryInfo(it, fake["chg"] == 1) } ?: real }
     val context = LocalContext.current
@@ -325,7 +332,7 @@ internal fun StatusBar(
                 // (809, D450: a tap box of at least 24 dp round the icon that takes no room in the bar - statusTouchArea)
                 if (level < 3 && !essentials) Icon(Icons.Filled.Search, null, tint = ink,
                     modifier = Modifier.statusTouchArea().tapOnly(onSearchButtonClick).wrapContentSize().size(look.iconSize))
-                if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, onTrophy) // (677f: level 6 - the last game's trophy chip)
+                if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, trophyGold, ink, onTrophy) // (677f: level 6 - the last game's trophy chip)
                 if (notificationCount > 0) Row(Modifier.statusTouchArea().tapOnly(onNotifications).wrapContentSize(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Notifications, null, tint = ink, modifier = Modifier.size(look.iconSize))
                     Text(
@@ -344,7 +351,9 @@ internal fun StatusBar(
                     // Volt looks: a little charge gauge (HomeExtras.kt) — update 334: in the bar's ink unless it's really low.
                     if (voltGauge) VoltBattery(battery.percent, battery.charging, LowBatteryColor, ink, fill = if (look.plainBattery) ink else null)
                     else PlainBattery(battery.percent, battery.charging, ink, look.iconSize)
-                    if (bar.showPercent && !(compact && voltGauge) && level < 2) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
+                    // (810, D456 - RP Classic Arcade, the whole bar on 806: the percentage went at level 2 and the points stayed to 5 - the
+                    // score took the battery's place. The percentage outlasts the points now: the points go at 2, it at 5.)
+                    if (bar.showPercent && !(compact && voltGauge) && level < 5) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
                 }
             }
             if (!minimal) Sep()
@@ -353,9 +362,9 @@ internal fun StatusBar(
             val avatarUrl = profilePictureUrl(RaBadges.mediaUrl(raProfile?.UserPic))
             if (!minimal) Group {
                 // (677g: not when the layout shows the profile itself - its points are there, OwnProfile.)
-                if (raProfile != null && widthDp >= 600 && level < 5 && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
+                if (raProfile != null && widthDp >= 600 && level < 2 && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
                     Text(
-                        "$points", color = barAccent, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                        "$points", color = pointsInk, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                         // (0.6.17: a dark edge — in the theme's colour over a picture of the same colour it disappeared.
                         //  Update 334: not on a box of its own, where it's on the box's colour.)
                         style = if (look.boxed || segmented || ink.luminance() < 0.5f) textStyle else textStyle.merge(
@@ -2132,7 +2141,7 @@ internal fun CategoryNameSwap(label: String, anim: com.shelf.launcher.data.Categ
 
 /** The gold trophy in the status bar after a session with unlocks: a gentle shine, the count; tap opens them. */
 @Composable
-private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
+private fun ReturnTrophy(count: Int, gold: Color, ink: Color, onClick: () -> Unit) {
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "trophy")
     val glow by t.animateFloat(
         0.55f, 1f,
@@ -2141,7 +2150,6 @@ private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
         ), label = "glow"
     )
     // The glow is read while drawing only, so the status bar doesn't recompose every frame.
-    val gold = com.shelf.launcher.ui.theme.Ds.gold
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -2155,7 +2163,7 @@ private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
             tint = gold, modifier = Modifier.size(15.dp).graphicsLayer { alpha = 0.7f + 0.3f * glow }
         )
         Text(
-            "$count", color = Color.White, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
+            "$count", color = ink, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
             style = uiFontStyle().merge(CenteredLine), modifier = Modifier.padding(start = 2.dp)
         )
     }

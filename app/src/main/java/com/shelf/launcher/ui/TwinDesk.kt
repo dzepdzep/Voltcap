@@ -497,11 +497,15 @@ private fun DeskNameStrip(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                     maxLines = 1, fontWeight = FontWeight.Bold,
                     maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { ((if (compact) 14.sp else 18.sp).toPx() * 1.3f).toInt() }
                 )
-                FullText(
-                    titles.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
-                    color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, reserve = false
+                // (810 gallery, x1.3: 'Super Nintendo Entertainment System · Never played' slid up to the counter. The console's short
+                // name where the whole line doesn't fit - Night / Hero / Arcade's rule; a gap before the counter.)
+                val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
+                FullTextOrShort(
+                    titles.console(g.platform) + " · " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform) + " · " + played,
+                    color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Text("${c.focus + 1} / ${c.games.size}", color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1)
         }
     }

@@ -17,6 +17,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -421,9 +422,10 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
             maxLines = 2, fontWeight = FontWeight.Bold, style = ink
         )
         Spacer(Modifier.height(4.dp))
-        FullText(
-            titles.console(g.platform) + " · " + discKind(g.platform), color = Color.White.copy(alpha = 0.8f),
-            fontSize = if (compact) 11.sp else 14.sp, maxLines = 1, style = ink
+        // (810 gallery, x1.3: the line slid - the console's short name where the official one doesn't fit)
+        FullTextOrShort(
+            titles.console(g.platform) + " · " + discKind(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform) + " · " + discKind(g.platform),
+            color = Color.White.copy(alpha = 0.8f), fontSize = if (compact) 11.sp else 14.sp, style = ink
         )
         Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -449,12 +451,19 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         } else Spacer(Modifier.weight(1f))
         // The buttons: ◀ Play ▶ and Details (▼ reaches them; ◀ ▶ between them).
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
+        // (810, D461 - RP Classic x1.3: the three round buttons and their gaps took the row and Play was squeezed to an empty white
+        // sliver. The row is sized from the width it has: the round buttons and gaps step down first (discRowSizes), and Play never gets
+        // less than its play symbol with a little room round it - the word as before, when it fits.)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val (roundS, gap) = discRowSizes(maxWidth, compact)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap)) {
             val bar = StyleNav.bar
-            DiscRound(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous", StyleNav.on(StyleNav.Zone.BAR, 0), compact) { bar.getOrNull(0)?.invoke() }
-            DiscPill(Icons.Filled.PlayArrow, if (c.lastPlayed(g) != null) "Continue" else "Play", StyleNav.on(StyleNav.Zone.BAR, 1), accent, compact, Modifier.weight(1f)) { bar.getOrNull(1)?.invoke() }
-            DiscRound(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next", StyleNav.on(StyleNav.Zone.BAR, 2), compact) { bar.getOrNull(2)?.invoke() }
-            DiscRound(Icons.Filled.Info, "Details", StyleNav.on(StyleNav.Zone.BAR, 3), compact) { bar.getOrNull(3)?.invoke() }
+            DiscRound(Icons.AutoMirrored.Filled.KeyboardArrowLeft, "Previous", StyleNav.on(StyleNav.Zone.BAR, 0), compact, roundS) { bar.getOrNull(0)?.invoke() }
+            DiscPill(Icons.Filled.PlayArrow, if (c.lastPlayed(g) != null) "Continue" else "Play", StyleNav.on(StyleNav.Zone.BAR, 1), accent, compact,
+                Modifier.weight(1f).widthIn(min = DISC_PILL_MIN)) { bar.getOrNull(1)?.invoke() }
+            DiscRound(Icons.AutoMirrored.Filled.KeyboardArrowRight, "Next", StyleNav.on(StyleNav.Zone.BAR, 2), compact, roundS) { bar.getOrNull(2)?.invoke() }
+            DiscRound(Icons.Filled.Info, "Details", StyleNav.on(StyleNav.Zone.BAR, 3), compact, roundS) { bar.getOrNull(3)?.invoke() }
+        }
         }
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         // (Update 315: off for this layout — Categories tile / Settings — no caption.)
@@ -495,8 +504,9 @@ private fun DiscChip(text: String, color: Color, compact: Boolean, tint: Boolean
 }
 
 @Composable
-private fun DiscRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, compact: Boolean, onTap: () -> Unit) {
-    val s = if (compact) 34.dp else 44.dp
+private fun DiscRound(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, compact: Boolean,
+                      size: androidx.compose.ui.unit.Dp = if (compact) 34.dp else 44.dp, onTap: () -> Unit) {
+    val s = size
     Box(
         Modifier
             .graphicsLayer { val k = if (on) 1.08f else 1f; scaleX = k; scaleY = k }
@@ -509,6 +519,19 @@ private fun DiscRound(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
     ) { Icon(icon, label, tint = Color.White, modifier = Modifier.size(if (compact) 20.dp else 24.dp)) }
 }
 
+/** 810 (D461): the Play pill's least width - its play symbol and a little room round it. */
+internal val DISC_PILL_MIN = 34.dp
+
+/**
+ * 810 (pure, D461): the round buttons' size and the gap for Disc Station's control row [row] wide - as designed while Play keeps
+ * [DISC_PILL_MIN] beside three of them; else smaller steps (36, then 32 dp, gaps 4 dp, never under the 24 dp touch size).
+ */
+internal fun discRowSizes(row: androidx.compose.ui.unit.Dp, compact: Boolean): Pair<androidx.compose.ui.unit.Dp, androidx.compose.ui.unit.Dp> {
+    val design = (if (compact) 34.dp else 44.dp) to (if (compact) 6.dp else 8.dp)
+    for ((s, g) in listOf(design, 36.dp to 4.dp, 32.dp to 4.dp)) if (s * 3 + g * 3 + DISC_PILL_MIN <= row) return s to g
+    return 32.dp to 4.dp
+}
+
 @Composable
 private fun DiscPill(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, on: Boolean, accent: Color, compact: Boolean, modifier: Modifier = Modifier, onTap: () -> Unit) {
     val pill = RoundedCornerShape(50)
@@ -517,8 +540,9 @@ private fun DiscPill(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     // Decided by the width it really gets: the word when it fits at a readable size, else the play symbol alone — like the round
     // buttons beside it — with the word kept for screen readers.)
     BoxWithConstraints(modifier) {
-        val pad = if (compact) 8.dp else 16.dp
         val iconSize = if (compact) 18.dp else 22.dp
+        // (810, D461: never more padding than leaves the play symbol whole)
+        val pad = minOf(if (compact) 8.dp else 16.dp, ((maxWidth - iconSize) / 2).coerceAtLeast(4.dp))
         val textRoom = maxWidth - pad * 2 - iconSize - 6.dp
         val showWord = textRoom >= (label.length * (if (compact) 7.5f else 9f)).dp
         Row(

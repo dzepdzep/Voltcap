@@ -2741,6 +2741,122 @@ class TestStatusCheck677d(unittest.TestCase):
         self.assertEqual(r.returncode, 1, r.stdout)
 
 
+class TestStatusCheck810(unittest.TestCase):
+    """810 (D472 / D411 / D474): texts count by where they are SHOWN - a hidden tab word laid out under the clock is not the
+    cluster's; Night's decorative watermark under the picture is never a collision. Both FAILed on 808."""
+    def _run(self, win):
+        import tempfile, subprocess, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        _j.dump({"screen": [1280, 960], "density": 2.0, "windows": [dict(win, focus=True)]}, open(f, "w"))
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "statuscheck.py")
+        return subprocess.run([sys.executable, "-I", tool, f], capture_output=True, text=True)
+
+    bar = {"full": [900, 10, 370, 50], "shown": [900, 10, 370, 50]}
+    clock = {"text": "11:26 AM", "full": [920, 20, 120, 30], "shown": [920, 20, 120, 30], "needW": 118, "boxW": 120, "textH": 30, "boxH": 30, "placed": True}
+
+    def test_hidden_tab_word_under_the_clock_is_not_counted_d472(self):
+        hidden = {"text": "Continue playing", "full": [930, 22, 200, 30], "shown": [0, 0, 0, 0], "needW": 200, "boxW": 200,
+                  "textH": 30, "boxH": 30, "placed": True, "lines": 1}
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [self.clock, hidden]})
+        self.assertEqual(r.returncode, 0, r.stdout)
+        # the same word really drawn there is still over the clock
+        drawn = dict(hidden, shown=[930, 22, 200, 30])
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [self.clock, drawn]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("over", r.stdout)
+
+    def test_squeezed_to_nothing_still_fails(self):
+        ini = {"text": "P", "full": [1233, 20, 0, 30], "shown": [0, 0, 0, 0], "needW": 26, "boxW": 0, "lines": 1, "placed": True}
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [ini]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("squeezed to nothing", r.stdout)
+
+    def test_night_watermark_under_the_picture_d411(self):
+        mark = {"text": "ALL", "full": [0, 0, 1100, 260], "shown": [0, 0, 1100, 260], "placed": True}
+        pic = {"where": "bar", "full": [1210, 15, 50, 50], "shown": [1210, 15, 50, 50]}
+        big = {"full": [700, 10, 570, 60], "shown": [700, 10, 570, 60]}
+        r = self._run({"statusBars": [big], "avatars": [dict(pic, full=[1040, 15, 50, 50], shown=[1040, 15, 50, 50])], "texts": [mark]})
+        self.assertEqual(r.returncode, 1, r.stdout)  # an ordinary text there is a collision
+        r = self._run({"statusBars": [big], "avatars": [dict(pic, full=[1040, 15, 50, 50], shown=[1040, 15, 50, 50])], "texts": [dict(mark, decor=True)]})
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
+class TestClashCheck810(unittest.TestCase):
+    """810 (D474): clashcheck.py - a control under the status cluster (D457 / D458 / D459 / D462), the same words shown twice side by
+    side (D463), a control narrower than its label (D461 / D466), a short label or a tiny box sliding (D465 / D466 / D470 / D471)."""
+    def _run(self, win, density=2.0):
+        import tempfile, subprocess, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        _j.dump({"screen": [1280, 960], "density": density, "windows": [dict(win, focus=True)]}, open(f, "w"))
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "clashcheck.py")
+        return subprocess.run([sys.executable, "-I", tool, f], capture_output=True, text=True)
+
+    bar = {"full": [900, 10, 370, 50], "shown": [900, 10, 370, 50]}
+
+    def test_control_under_the_status_fails_d457(self):
+        icon = {"label": "Settings", "kind": "control", "full": [860, 15, 48, 48], "shown": [860, 15, 48, 48], "paged": False}
+        r = self._run({"statusBars": [self.bar], "nodes": [icon], "texts": []})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("under the status", r.stdout)
+        clear = dict(icon, full=[800, 15, 48, 48], shown=[800, 15, 48, 48])
+        self.assertEqual(self._run({"statusBars": [self.bar], "nodes": [clear], "texts": []}).returncode, 0)
+        # the cluster's own search / bell are inside it - not a clash
+        own = dict(icon, label="Search", full=[1100, 20, 40, 40], shown=[1100, 20, 40, 40])
+        self.assertEqual(self._run({"statusBars": [self.bar], "nodes": [own], "texts": []}).returncode, 0)
+
+    def test_same_name_twice_side_by_side_fails_d463(self):
+        # (the 808 Hub dump: the no-art tile's plate and the caption over it)
+        plate = {"text": "Shadow Of The Colossus", "full": [51, 387, 158, 87], "shown": [51, 387, 158, 87], "placed": True, "plate": True}
+        caption = {"text": "Shadow Of The Colossus", "full": [54, 445, 152, 49], "shown": [54, 445, 152, 49], "placed": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [plate, caption]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("twice", r.stdout)
+        # a caption under the tile, the layout's title area, two names without a plate: by design
+        under = dict(caption, full=[54, 490, 152, 30], shown=[54, 490, 152, 30])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [plate, under]}).returncode, 0)
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [plate, dict(caption, title=True)]}).returncode, 0)
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [dict(plate, plate=False), caption]}).returncode, 0)
+
+    def test_the_808_dumps_fail_where_the_owner_saw_it(self):
+        """The real 808 hardware dumps (QA build qa-808-8baf13a): D459 / D462 / D463 / D465 / D466 / D468 / D470 / D471 FAIL."""
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "qa-evidence", "hw-20261202-8baf13a")
+        if not os.path.isdir(base):
+            self.skipTest("808 evidence not in this checkout")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import clashcheck
+        def fails(name, part):
+            rs = clashcheck.check_dump(os.path.join(base, name))
+            return [r.reason for r in rs if r.status == "FAIL" and part in r.name]
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_COVERDETAILS_on_x13.json", "texts apart"))  # D459
+        self.assertTrue(fails("s2rpc11/s2rpc11_core2_LIVE_on_x13c.json", "texts apart"))  # D462 '+3' over 'Game Boy'
+        for f in ("s1konkr11/s1konkr11_all1_HUB_on_x10.json", "s1konkr11/s1konkr11_all1_LIVE_on_x10.json",
+                  "s1konkr11/s1konkr11_all1_TWIN_SHOWCASE_on_x13.json", "s1konkr11/s1konkr11_all1_CHAN_on_x13c.json"):
+            self.assertTrue(fails(f, "duplicate"), f)  # D463
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_POCKET_RIBBON_on_x13.json", "tiny slide"))  # D465
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_POCKET_on_x13.json", "tiny slide"))  # D466
+        self.assertTrue(fails("s1konkr11/s1konkr11_core2_CIRCUIT_on_x13c.json", "tiny slide"))  # D468
+        self.assertTrue(fails("s2rpc11/s2rpc11_core_NIGHT_on_x13c.json", "tiny slide"))  # D470
+        self.assertTrue(fails("s1konkr11/s1konkr11_all1_TIMELINE_on_x13c.json", "tiny slide"))  # D471
+
+    def test_collapsed_control_fails_d461(self):
+        pill = {"label": "Play", "kind": "control", "full": [500, 500, 20, 40], "shown": [500, 500, 20, 40]}
+        word = {"text": "PLAY", "full": [502, 510, 16, 20], "shown": [502, 510, 16, 20], "needW": 60, "boxW": 16, "placed": True, "slides": True}
+        r = self._run({"statusBars": [], "nodes": [pill], "texts": [word]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("collapsed", r.stdout)
+        ok = (dict(pill, full=[500, 500, 90, 40], shown=[500, 500, 90, 40]), dict(word, boxW=60, full=[515, 510, 60, 20], shown=[515, 510, 60, 20], slides=False))
+        self.assertEqual(self._run({"statusBars": [], "nodes": [ok[0]], "texts": [ok[1]]}).returncode, 0)
+
+    def test_short_label_or_tiny_box_sliding_fails_d465(self):
+        clock = {"text": "11:31", "full": [10, 10, 77, 30], "shown": [10, 10, 77, 30], "needW": 97, "boxW": 77, "placed": True, "slides": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [clock]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("slides", r.stdout)
+        long_ok = {"text": "Castlevania: Symphony of the Night", "full": [10, 10, 300, 30], "shown": [10, 10, 300, 30], "needW": 420, "boxW": 300, "placed": True, "slides": True}
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [long_ok]}).returncode, 0)
+        tiny = dict(long_ok, text="Shadow Of The Colossus  ·  Never played", boxW=73, needW=396, full=[10, 10, 73, 30], shown=[10, 10, 73, 30])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [tiny]}).returncode, 1)
+        # a no-art plate is homecut's (D445 rule), decoration never counts
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [dict(clock, plate=True)]}).returncode, 0)
+
+    def test_no_dump_keys_is_infra(self):
+        self.assertEqual(self._run({"texts": []}).returncode, 2)
+
+
 class TestAvatarPlace681e(unittest.TestCase):
     """681e (owner v0.6.74 item 6): the profile picture in its corner (the bar's inside the status bar), on the screen, never
     under a text; its own initial is part of it."""

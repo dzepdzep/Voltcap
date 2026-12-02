@@ -3,6 +3,9 @@
 Owner, 30 Nov 2026: "final development and stabilization phase ... finish the launcher, not keep expanding its scope ... completing and
 polishing existing functionality over new features ... Do not compromise safety, performance or quality to meet that date."
 
+**Whole project (every requested feature, also those deferred past 0.7.1 - native runtimes, PXPlay, AutoTDP, fallback artwork):
+`docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md` (owner 2 Dec 2026).** This file stays the release's list.
+
 This is the single list that decides "finished". Sources:
 - `tools/qa/defects.json`: 402 entries, 85 not closed (open / suspect / fixed but not hardware-verified);
 - `docs/claude/HARDWARE_QA_QUEUE.md`;

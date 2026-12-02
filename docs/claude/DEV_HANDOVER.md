@@ -1,5 +1,7 @@
 # VoltCap - canonical development handover
 
+**Everything still to finish (0.7.1 and every deferred request): `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md` (owner 2 Dec 2026).**
+
 **Read this first in every new session**, then CLAUDE.md, then the newest SUMMARY.md entries for the system you touch.
 This file is the one place that says where development stands. HANDOFF.md, COWORK_HANDOFF.md and CURRENT_TASK.md are the
 history behind it. **Update this file at the end of every work session** (owner, 30 Nov 2026: "Maintain this handover

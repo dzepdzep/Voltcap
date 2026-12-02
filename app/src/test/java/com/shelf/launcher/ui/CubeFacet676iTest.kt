@@ -144,7 +144,7 @@ class StatusFit677Test {
             h.contains("if (!on || !rememberAnimationsEnabled()) { content(); return }"))
         assertTrue(h.contains("maxWidth = androidx.compose.ui.unit.Constraints.Infinity")) // measured unsqueezed
         assertTrue(h.contains("TileSwitch.hideBarAvatar || OwnProfile.count > 0"))
-        assertTrue(h.contains("level < 5 && OwnProfile.count == 0"))
+        assertTrue(h.contains("level < 2 && OwnProfile.count == 0")) // (810, D456: the points go before the battery percentage)
         val hub = src("StyleConsoleHomes.kt")
         assertTrue(hub.contains("OwnProfile.Mark()\n    val open by rememberUpdatedState(c.actions.profile)"))
         assertTrue(src("StyleStorageBoxes.kt").contains("StorageFact(\"Achievements\""))

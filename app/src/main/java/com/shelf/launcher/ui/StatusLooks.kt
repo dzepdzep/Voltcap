@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.layout.findRootCoordinates
+import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.VectorConverter
@@ -394,6 +396,18 @@ private val BoxedBackings = setOf(BarBacking.TOOLBAR, BarBacking.CAPSULE, BarBac
 internal fun barBoxOver(box: Color, under: Color): Color {
     val a = box.alpha
     return Color(box.red * a + under.red * (1 - a), box.green * a + under.green * (1 - a), box.blue * a + under.blue * (1 - a), 1f)
+}
+
+/**
+ * 810 (D473, pure): what the bar's type is read against - its box where it has one (barIsBoxed), else the side its ink was chosen
+ * for (dark ink: a pale ground, light ink: a dark one). Coarse on purpose: the box / the ink are the look's own decision.
+ */
+internal fun statusGround(look: StatusLook): Color =
+    if (barIsBoxed(look)) look.bg.copy(alpha = 1f) else if (look.ink.luminance() < 0.5f) Color(0xFFEDEDED) else Color(0xFF161616)
+
+/** 810 (D473, pure): [c] made to reach [min] against [ground] - lightness only (legibleOn), else white / black, whichever reads. */
+internal fun statusReadable(c: Color, ground: Color, min: Float): Color = c.legibleOn(min, listOf(ground)).let { f ->
+    if (contrast(f, ground) >= min) f else if (contrast(Color.White, ground) >= contrast(Color.Black, ground)) Color.White else Color.Black
 }
 
 /** 769a (P12 contrast): the look's box is mostly opaque (below 60 % the scene decides; the bar's shade / shadow carry the type). */
@@ -824,6 +838,72 @@ internal fun Modifier.clearOfStatus(gap: Dp = 8.dp): Modifier {
         layout(p.width + pad, p.height) { p.place(if (lane.left) pad else 0, 0) }
     })
 }
+
+/**
+ * 810 (D471 - Timeline x1.3 on 806: the header kept 73 px beside the crowded cluster for '<name> · Never played' (396) and RP
+ * Classic's category 93 for 246 - marquees no one can read): a header that needs [minRoom] beside the status pieces stays beside
+ * them ([clearOfStatus]'s sums) while the room left holds that, else it starts under the cluster at its whole width ([belowStatus]'s).
+ * Decided in the layout pass from the width it is given - never a frame of the squeezed form first.
+ */
+@Composable
+internal fun Modifier.clearOfStatusOrBelow(minRoom: Dp, gap: Dp = 8.dp): Modifier {
+    val lane = LocalStatusLane.current
+    if (lane.placement == StatusPlacement.BAND || lane.width <= 0.dp) return this
+    return this.then(androidx.compose.ui.Modifier.layout { m, c ->
+        val pad = (lane.width + gap).roundToPx()
+        if (statusBeside(if (c.hasBoundedWidth) c.maxWidth else Int.MAX_VALUE, pad, minRoom.roundToPx())) {
+            val p = m.measure(c.offset(horizontal = -pad))
+            layout(p.width + pad, p.height) { p.place(if (lane.left) pad else 0, 0) }
+        } else {
+            val top = (lane.reach + 4.dp).roundToPx()
+            val p = m.measure(c.offset(vertical = -top))
+            layout(p.width, p.height + top) { p.place(0, top) }
+        }
+    })
+}
+
+/**
+ * 810: [clearOfStatusOrBelow] for a block that does NOT span the screen (Cover details' head: the left part of the top) - it clears
+ * only what really meets the cluster, from where it sits on the screen (measured as placed; until then it lays out as it is, so
+ * nothing is squeezed or moved for a cluster that is nowhere near it). Then: narrower by the overlap while it keeps [minRoom], else
+ * under the cluster at its whole width.
+ */
+@Composable
+internal fun Modifier.clearOfStatusWhereItMeets(minRoom: Dp, gap: Dp = 8.dp): Modifier {
+    val lane = LocalStatusLane.current
+    val at = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(Float.NaN to 0f) } // (own left, root width) px
+    if (lane.placement == StatusPlacement.BAND || lane.width <= 0.dp) return this
+    return this
+        .then(androidx.compose.ui.Modifier.onGloballyPositioned { lc ->
+            val l = lc.positionInRoot().x; val rw = lc.findRootCoordinates().size.width.toFloat()
+            if (at.value.first != l || at.value.second != rw) at.value = l to rw
+        })
+        .then(androidx.compose.ui.Modifier.layout { m, c ->
+            val (left, rootW) = at.value
+            val pad = (lane.width + gap).toPx()
+            val overlap = if (left.isNaN() || rootW <= 0f || !c.hasBoundedWidth) 0
+                else statusOverlap(left, c.maxWidth.toFloat(), rootW, pad, lane.left)
+            when {
+                overlap <= 0 -> { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
+                c.maxWidth - overlap >= minRoom.roundToPx() -> {
+                    val p = m.measure(c.offset(horizontal = -overlap))
+                    layout(p.width + overlap, p.height) { p.place(if (lane.left) overlap else 0, 0) }
+                }
+                else -> {
+                    val top = (lane.reach + 4.dp).roundToPx()
+                    val p = m.measure(c.offset(vertical = -top))
+                    layout(p.width, p.height + top) { p.place(0, top) }
+                }
+            }
+        })
+}
+
+/** 810 (pure): how many px of a block at [left] .. [left] + [width] lie under a cluster of [pad] px at the screen's right (or left). */
+internal fun statusOverlap(left: Float, width: Float, rootW: Float, pad: Float, clusterLeft: Boolean): Int =
+    kotlin.math.ceil(if (clusterLeft) pad - left else left + width - (rootW - pad)).toInt().coerceAtLeast(0)
+
+/** 810 (pure, D471): whether a header [minRoom] px wide stays beside a status cluster taking [lanePx] of [width]. */
+internal fun statusBeside(width: Int, lanePx: Int, minRoom: Int): Boolean = width == Int.MAX_VALUE || width - lanePx >= minRoom
 
 /** 790: for what can't move aside (a full-width panel at the top): starts under the measured cluster. */
 @Composable

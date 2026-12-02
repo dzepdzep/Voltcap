@@ -62,6 +62,15 @@ internal object TextAlignPrefs {
      * edge; the carousel and "first game wide" keep the left start whatever is chosen (a centred / right name ran under the big
      * logo or the fixed capsule - update 144). Reads state.
      */
+    /**
+     * 810 (D452, pure): whether Classic draws the game's name on its own line by the row (what the alignment moves) - GameDock's
+     * nameOnLine for the game you're on in the usual case: not with names hidden, nor inside a wide focused card (the banner names
+     * it there), except past "first game wide"'s fixed capsule.
+     */
+    fun classicLineShown(placement: com.shelf.launcher.data.TitlePlacement, focusedWide: Boolean, pinnedFirst: Boolean): Boolean =
+        placement != com.shelf.launcher.data.TitlePlacement.HIDDEN &&
+            (placement != com.shelf.launcher.data.TitlePlacement.INSIDE || !focusedWide || pinnedFirst)
+
     fun classicNameNow(carousel: Boolean, pinnedFirst: Boolean, focusCenter: Boolean): HAlign =
         if (carousel || pinnedFirst) HAlign.START else nameNow(HomeLayout.CLASSIC, if (focusCenter) HAlign.CENTER else HAlign.START)
 

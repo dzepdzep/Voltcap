@@ -606,11 +606,15 @@ private fun InfoRegion(
         }
         Spacer(Modifier.height(14.dp))
         // The small caps line + achievements line, like a console's own home.
-        val line = buildList {
-            add(info.console.uppercase())
+        fun line(console: String) = buildList {
+            add(console.uppercase())
             if (info.playtimeMs >= 60_000L) add("PLAYTIME " + PlaytimeStore.format(info.playtimeMs).uppercase())
         }.joinToString(" · ")
-        FullText(line, color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
+        // (810, D469 - RP Classic x1.3: 'SUPER NINTENDO ENTERTAINM' slid in the panel. The console's standard short name when the
+        // official one doesn't fit, as Night / Magazine / TV room (FullTextOrShort, 779).)
+        val shortConsole = com.shelf.launcher.data.ConsoleNames.short(info.game.platform)
+        FullTextOrShort(line(info.console), line(shortConsole), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(letterSpacing = 1.sp))
         if (info.total > 0) {
             Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -627,9 +631,12 @@ private fun InfoRegion(
         }
         Spacer(Modifier.height(6.dp))
         // The title (its logo when there is one), right-aligned like the reference.
-        if (info.logo != null && Features.detailLayerLogo.state.value) {
+        // (810, D469 - RP Classic on 806, every scale: a logo that couldn't load left the 54 dp gap and no title at all. A logo
+        // that failed (StyleArtFailed, D451's memo) gives way to the title text.)
+        val logo = info.logo?.takeUnless { StyleArtFailed.has(it) }
+        if (logo != null && Features.detailLayerLogo.state.value) {
             FadeInImage(
-                model = info.logo, contentDescription = info.title, contentScale = ContentScale.Fit,
+                model = logo, contentDescription = info.title, contentScale = ContentScale.Fit,
                 alignment = if (right) Alignment.CenterStart else Alignment.CenterEnd,
                 modifier = Modifier.height(54.dp).widthIn(max = 320.dp)
             )

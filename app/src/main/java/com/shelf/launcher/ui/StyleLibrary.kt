@@ -339,9 +339,10 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 19.sp, minSize = 11.sp,
                 maxLines = 2, fontWeight = FontWeight.Bold
             )
-            FullText(
-                titles.console(g.platform), color = ShelfTheme.accent, fontSize = if (compact) 10.sp else 12.sp,
-                fontWeight = FontWeight.SemiBold, maxLines = 1
+            // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
+            FullTextOrShort(
+                titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = ShelfTheme.accent,
+                fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             LibraryStats(c, g, compact)
@@ -396,7 +397,9 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
     ) {
         FullText(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Spacer(Modifier.height(2.dp))
-        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 1, fontWeight = FontWeight.SemiBold)
+        // (810, D474 - KONKR / RP Classic x1.3 on 808: 'Never played' slid in its stat box (127 px of 143). Two whole-word lines
+        // before any slide.)
+        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true)
         if (progress != null) {
             Spacer(Modifier.height(3.dp))
             LibraryBar(progress)
@@ -405,13 +408,15 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun LibraryStatLine(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-        Spacer(Modifier.width(6.dp))
-        FullText(
-            value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.weight(1f)
-        )
+    // (810 gallery, KONKR x1.3: 'Never played' slid beside its label in the narrow panel. Label left, value right while both fit;
+    // else the value takes the next line, whole.)
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            modifier = Modifier.padding(end = 6.dp).align(Alignment.CenterVertically))
+        FullText(value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End)
     }
 }
 

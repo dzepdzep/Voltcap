@@ -334,7 +334,9 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
             val req = remember(url, wPx, hPx) { heroRequest(context, url, wPx, hPx, g.stableKey) }
             AsyncImage(req, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().slowZoom(g.stableKey).pixelArtwork())
         } else {
-            StyleArt(c, g, Modifier.fillMaxSize(), wide = true, corner = 0.dp)
+            // (810, D463 - every scale: with no picture, StyleArt's name plate showed the name and the big name over it showed it again.
+            // The no-art ground alone; the big name below is the one name.)
+            Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
         }
         // A soft shade round the middle so the logo reads on any picture.
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))))

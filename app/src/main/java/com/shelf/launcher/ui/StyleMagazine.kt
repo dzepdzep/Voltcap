@@ -361,7 +361,9 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
             .size(if (compact) 74.dp else 104.dp).graphicsLayer { rotationZ = 6f }) {
             val aspect = styleAspect(c.type)
             Box(Modifier.align(Alignment.Center).size((if (compact) 74.dp else 104.dp) * minOf(1f, aspect), (if (compact) 74.dp else 104.dp) * minOf(1f, 1f / aspect))) {
-                StyleArt(c, g, Modifier.fillMaxSize())
+                // (810, D463 - KONKR on 808: a no-art game's shot showed its name plate under the headline naming it - twice. The
+                // headline is the one name.)
+                StyleArt(c, g, Modifier.fillMaxSize(), showPlate = false)
             }
         }
         // The headline.
@@ -391,9 +393,11 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
     Column(modifier.clipToBounds().background(st.paper).padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) {
         FullText(titles.display(g.name), color = st.ink, fontFamily = st.head, fontWeight = st.headWeight, fontSize = if (compact) 15.sp else 20.sp, maxLines = 2,
             style = androidx.compose.ui.text.TextStyle(fontStyle = if (st.italicHead) FontStyle.Italic else FontStyle.Normal))
-        FullText(
-            listOfNotNull(meta?.developer, meta?.releaseYear?.toString(), meta?.genres?.firstOrNull()).joinToString("  ·  ").ifEmpty { titles.console(g.platform) },
-            color = st.muted, fontFamily = st.body, fontSize = if (compact) 10.sp else 11.sp, maxLines = 1
+        // (810 gallery, x1.3: with no facts on file the console's official name slid - its short name where it doesn't fit)
+        val facts = listOfNotNull(meta?.developer, meta?.releaseYear?.toString(), meta?.genres?.firstOrNull()).joinToString("  ·  ")
+        FullTextOrShort(
+            facts.ifEmpty { titles.console(g.platform) }, facts.ifEmpty { com.shelf.launcher.data.ConsoleNames.short(g.platform) },
+            color = st.muted, fontSize = if (compact) 10.sp else 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = st.body)
         )
         Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(2.dp).background(st.ink))
         Row(Modifier.weight(1f)) {
