@@ -8,11 +8,13 @@ entries - isolated from the release branch, reusing what exists, performance fir
   card path's plate moved into 809's no-art branch.
 - **New shared pieces (ui/SmartArt.kt):** `SmartTileArt` and `SmartBackdrop` (+ pure `smartTileChoice`) - the layout's own drawing under
   As designed and for any real picture; presented covers, styled app cards and console plates for the rest under Automatic.
-- **Applied (Automatic):** Cinema and Arctic tiles + hero ground, the game window banner, Magazine's cover page, Twin showcase's top screen.
+- **Applied (Automatic):** Cinema and Arctic tiles + hero ground, the game window banner, Magazine's cover page, Twin showcase's top screen;
+  811b: every coverless tile / card / list thumbnail in the style homes (StyleArt) and Night's rows + preview stand on the console plate under
+  their name - one look across tiles, cards and lists (TwinTileNames418 pin follows the moved line).
 - **Tests:** SmartArt811RoboTest (real art pixel-identical in all four layouts, artless improved; animations off, stable captures);
   the existing SmartArt tests, BadgeLane676, RealScans464, CategoryStable394 and the 810 set pass on the branch; static strict PASS.
 - **Gallery:** `docs/qa-evidence/cloud-811-smartart/` (CLOUD RENDER).
-- **Not done:** HW-34 (hardware), the owner's side-by-side approval, cover-only hero grounds, list thumbnails, Hub / Dashboard / Panels /
+- **Not done:** HW-34 (hardware), the owner's side-by-side approval, cover-only hero grounds, Hub / Dashboard / Panels /
   details overlay / screen saver. Nothing merged into the release line.
 Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
 test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.

@@ -35,7 +35,7 @@ import java.time.Duration
 
 /**
  * 811 (owner 2 Dec: coverless entries in wide capsules, hero cards and banners; real retail covers preserved): Cinema, Arctic,
- * Magazine and Twin showcase - before (As designed) and after (Missing wide artwork › Automatic) with
+ * Magazine, Twin showcase, Night (row thumbnails) and Twin desk (list tiles) - before (As designed) and after (Missing wide artwork › Automatic) with
  *  - a library where every game has its own art: the two settings draw the same (real art untouched - the shared SmartTileArt /
  *    SmartBackdrop hand over to the layout's own drawing);
  *  - a library of an Android game, an app, a cover-only game and a game with nothing: Automatic changes what is drawn (presented
@@ -157,7 +157,7 @@ internal class SmartArt811RoboTest {
         }
         val report = StringBuilder()
         val fails = ArrayList<String>()
-        val layouts = listOf(HomeLayout.CINEMA, HomeLayout.ARCTIC, HomeLayout.MAGAZINE, HomeLayout.TWIN_SHOWCASE)
+        val layouts = listOf(HomeLayout.CINEMA, HomeLayout.ARCTIC, HomeLayout.MAGAZINE, HomeLayout.TWIN_SHOWCASE, HomeLayout.NIGHT, HomeLayout.TWIN_DESK)
         // (a first pass under both settings loads every picture into memory - the compared frames then differ only by the setting,
         // not by which picture had finished loading)
         for (l in layouts) for (li in 0..1) for (style in Features.MissingArt.values()) { Features.missingArt.value = style; layout = l; lib = li; settle(); settle(30) }
@@ -172,7 +172,8 @@ internal class SmartArt811RoboTest {
             val d = diff(s["before"]!!, s["after"]!!)
             report.append("$l ${if (li == 0) "real-art" else "artless"} diff=$d\n")
             if (li == 0 && d > 300) fails += "$l: real art changed under Automatic ($d px)"
-            if (li == 1 && d < 1500) fails += "$l: Automatic left the artless library as it was ($d px)"
+            // (Night and Twin desk change their small row / list tiles; the others repaint whole tiles and grounds)
+            if (li == 1 && d < (if (l == HomeLayout.NIGHT || l == HomeLayout.TWIN_DESK) 150 else 1500)) fails += "$l: Automatic left the artless library as it was ($d px)"
         }
         println("SMARTART811\n$report")
         assertTrue(fails.joinToString("\n") + "\n" + report, fails.isEmpty())

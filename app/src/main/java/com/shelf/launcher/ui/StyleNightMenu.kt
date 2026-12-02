@@ -322,7 +322,11 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
                     // slant - the frame's skew is 12 % of its height - and wraps there.)
-                    else Box(Modifier.fillMaxSize().padding(horizontal = frameH * NIGHT_FRAME_SKEW)) { StyleNamePlate(titles.display(g.name)) }
+                    else {
+                        // (811, Smart Artwork - Automatic: the preview of a game with nothing stands on its console's plate)
+                        if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                        Box(Modifier.fillMaxSize().padding(horizontal = frameH * NIGHT_FRAME_SKEW)) { StyleNamePlate(titles.display(g.name)) }
+                    }
                 }
             }
         }
@@ -485,7 +489,11 @@ private fun NightBar(c: StyleCtx, g: Game, on: Boolean, pull: () -> Float, col: 
         ) {
             Row(Modifier.fillMaxSize().padding(start = 30.dp, end = 40.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.fillMaxHeight(0.78f).aspectRatio(1.3f).clip(slantShape(0.3f)).background(Color.Black)) {
-                    c.cover(g)?.takeUnless { StyleArtFailed.has(it) }?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { _ -> StyleArtFailed.note(it) }) }
+                    // (811, Smart Artwork - Automatic: a row without a cover shows the app's icon or the console's plate with its logo,
+                    // not a black slot; a cover is drawn exactly as before)
+                    SmartTileArt(g, c.cover(g), c.cover(g), wide = false, title = null, modifier = Modifier.fillMaxSize()) {
+                        c.cover(g)?.takeUnless { StyleArtFailed.has(it) }?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { _ -> StyleArtFailed.note(it) }) }
+                    }
                 }
                 Spacer(Modifier.width(14.dp))
                 // (778, owner - D405 for every unfocused title: the rows you're not on stay still - their end fades - instead of all

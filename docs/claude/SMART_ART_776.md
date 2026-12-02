@@ -129,7 +129,7 @@ with 810's failed-picture memo (StyleArtFailed), 809's name-beside rule and show
 picture although it has a cover) and their full-screen hero ground (black / slate -> the artless ground under the held picture);
 the game window's banner (every layout's game window); Magazine's cover page; Twin showcase's top screen.
 
-**Checked (CLOUD RENDER):** `SmartArt811RoboTest` - Cinema, Arctic, Magazine, Twin showcase: a library with real art is
+**Checked (CLOUD RENDER):** `SmartArt811RoboTest` - Cinema, Arctic, Magazine, Twin showcase, Night, Twin desk: a library with real art is
 pixel-identical under As designed and Automatic (0 px in all four, two runs); an artless library (an app, a cover-only game, games
 with nothing) changes under Automatic (4 900 - 28 400 px). RealScans464 unchanged; the 810 regression set passes on the merge.
 Gallery: `docs/qa-evidence/cloud-811-smartart/SMART_ART_811_ARTLESS.jpg`, `SMART_ART_811_REAL_ART.jpg`.
@@ -141,7 +141,7 @@ Gallery: `docs/qa-evidence/cloud-811-smartart/SMART_ART_811_ARTLESS.jpg`, `SMART
 | Hero carousel ground | done (780) |
 | Cinema / Arctic tiles + hero ground, game window banner, Magazine cover page, Twin showcase top | done (811) |
 | Cover-only hero grounds (Cinema / Arctic: the cover cropped full-bleed) | next: present it beside the info, not cropped through its title |
-| List thumbnails (Night rows' black squares, Twin desk / Library list icons) | next: SmartTileArt at square size |
+| List thumbnails and every coverless tile / card (Night rows + preview, Twin desk / Library lists, all style homes' square tiles and cards) | done (811b): the console plate under the name (logo where no name is printed) - one look across tiles, cards and lists |
 | Hub big tile, Dashboard "Now playing", Panels, details overlay, screen saver, Tile home, launch animation | next, one by one |
 | TV room set, Arcade cabinet screen, cases / discs / cartridges, spines | their own design - unchanged (owner) |
 

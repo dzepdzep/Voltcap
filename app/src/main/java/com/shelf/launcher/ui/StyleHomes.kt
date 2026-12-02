@@ -1099,14 +1099,23 @@ internal fun StyleArt(
                 // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
                 nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                     !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
-                } -> Unit
+                } -> {
+                    // (811, Smart Artwork - Automatic: the tile too small for a name, whose title stands beside it (Twin desk's list,
+                    // Library rows), shows the console's plate with its logo instead of an empty hue square)
+                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = true)
+                }
                 // (777, Automatic: a wide slot with no picture at all gets the calm plate in the game's hue under its name.)
                 wide && ArtFallback.automatic() -> {
                     MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
                     if (showPlate) StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
                 }
                 !showPlate -> Unit
-                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                else -> {
+                    // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
+                    // one look across tiles, cards and lists; As designed: the hue placeholder as before)
+                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                    StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                }
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1165,7 +1174,9 @@ internal fun StyleArt(
             }
             // (777 / merge with 809-810: a landscape card with no picture at all, Missing wide artwork › Automatic - the calm console plate
             // under the name; the no-art cards are handled here since 809, so the plate moved here from the card path below)
-            if (styleAspect(c.type) > 1f && ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+            // (811: also a card too small for a name whose title stands beside it - the plate with the console's logo, not an empty square)
+            // (811: every coverless card under Automatic - the logo only where no name is printed over it)
+            if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = none)
             if (!none && showPlate) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
