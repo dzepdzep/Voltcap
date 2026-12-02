@@ -1,0 +1,9 @@
+PASS  d64: screenshots complete and fresh (runcheck --stills)
+PASS  d64: Status Bar 2.0 cluster fit (statuscheck)
+PASS  d64: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  d64: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc2_d64/s2rpc2_d64_d64_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+      D64 samples: qa-out/s2rpc2_d64/s2rpc2_d64_d64_D64_{on,off}_* (gfxinfo + battery current, on vs off)
+INFO  2.0 glide frame pacing (8 cluster changes on Bar): Total frames rendered: 93 Janky frames: 10 (10.75%) Janky frames (legacy): 46 (49.46%) 90th percentile: 42ms 90th gpu percentile: 18ms 
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:52 ) serial MC94516AQF091001112

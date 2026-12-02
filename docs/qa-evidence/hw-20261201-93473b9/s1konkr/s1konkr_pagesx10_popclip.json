@@ -1,0 +1,31 @@
+{
+ "verdict": "INFRA",
+ "counts": {
+  "INFRA": 2,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 0
+ },
+ "results": [
+  {
+   "name": "CAMERA_back",
+   "status": "INFRA",
+   "reason": "open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA",
+   "evidence": null
+  },
+  {
+   "name": "POCKET_CLASSIC_back",
+   "status": "INFRA",
+   "reason": "open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA",
+   "evidence": null
+  }
+ ],
+ "evidence": {
+  "status": "INFRA",
+  "reason": "no manifest.txt (run not bound to a build: evidence.sh missing or an older script)",
+  "label": null,
+  "manifest": {},
+  "build": null
+ }
+}

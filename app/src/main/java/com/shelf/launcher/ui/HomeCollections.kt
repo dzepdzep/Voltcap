@@ -77,10 +77,11 @@ internal class RowCursor {
         val at = cols[r.key]?.let { r.games.getOrNull(it) }
         if (at == focus) return
         val here = r.games.indexOf(focus)
-        if (here >= 0) { cols[r.key] = here; return }
+        if (here >= 0) { cols[r.key] = here; if (QaTrace.on) QaTrace.rowPos = focus to "${r.key}:$here"; return }
         // Another row has it: the category's row always does.
         val k = rows.indexOfFirst { it.key == "all" }.coerceAtLeast(0)
         row = k; cols[rows[k].key] = rows[k].games.indexOf(focus).coerceAtLeast(0)
+        if (QaTrace.on) QaTrace.rowPos = focus to "${rows[k].key}:${cols[rows[k].key]}"
     }
 
     fun col(rows: List<HomeRow>): Int = rows.getOrNull(row)?.let { (cols[it.key] ?: 0).coerceIn(0, (it.games.size - 1).coerceAtLeast(0)) } ?: 0
@@ -90,7 +91,7 @@ internal class RowCursor {
         val r = rows.getOrNull(row) ?: return false
         val now = col(rows); val to = now + d
         if (to !in r.games.indices) return false
-        cols[r.key] = to; select(r.games[to]); return true
+        cols[r.key] = to; if (QaTrace.on) QaTrace.rowPos = r.games[to] to "${r.key}:$to"; select(r.games[to]); return true
     }
 
     /** ▲ ▼: the row [d] away, on the game it was last on there (false past the first / last row). */
@@ -100,7 +101,7 @@ internal class RowCursor {
         row = to
         val r = rows[to]
         val c = (cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
-        cols[r.key] = c; select(r.games[c]); return true
+        cols[r.key] = c; if (QaTrace.on) QaTrace.rowPos = r.games[c] to "${r.key}:$c"; select(r.games[c]); return true
     }
 }
 

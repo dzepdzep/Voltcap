@@ -1,0 +1,1 @@
+806 status bar settings migration: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=5, total=5)

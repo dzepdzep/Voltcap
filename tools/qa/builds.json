@@ -1782,6 +1782,149 @@
    "base_commit": "claude/beautiful-edison-au83l0 c18c646",
    "tree_hash": "claude/beautiful-edison-au83l0 c18c646",
    "note": "PR #24 head: 770a + 772a + 773a/b + 774a-d - consolidated HW-30 + HW-31 + HW-32 packet"
+  },
+  {
+   "id": "qa-775-65f924b",
+   "apk_sha256": "e8e09c1f6f3f49af51f5286ea647ec6ca0833aefb2862b69d72fa4f418a44f5a",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46294531724)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 65f924b",
+   "tree_hash": "claude/beautiful-edison-au83l0 65f924b",
+   "note": "PR #24 head: 770a + 772a + 773a/b + 774a-d + 775a-c - consolidated HW-30 + HW-31 + HW-32 + HW-33 packet"
+  },
+  {
+   "id": "qa-778-b034511",
+   "apk_sha256": "608b6d9d624ed5babe908e42d01a64d3dbf5528997dd351be4887422a490864c",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46311621284)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 b034511",
+   "tree_hash": "claude/beautiful-edison-au83l0 b034511",
+   "note": "PR #24 head: 770a..775c + 777b + 778 - consolidated HW-30..HW-33 + HW-35 packet"
+  },
+  {
+   "id": "qa-794-93473b9",
+   "apk_sha256": "2a01932dcc35d7ceb9ab280b87cf2a1421eba0e8c1d75e23cedbbb6bb989ff52",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46509450873)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 93473b9",
+   "tree_hash": "claude/statusbar-2 93473b9",
+   "note": "FROZEN v0.7.1-candidate QA build (PRs #24 + #26, 791-794) for S1-S4; pinned on claude/qa-apk-pins release-qa-93473b9/"
+  },
+  {
+   "id": "qa-796-fdc18e5",
+   "apk_sha256": "fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46573522265)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 fdc18e5",
+   "tree_hash": "claude/statusbar-2 fdc18e5",
+   "note": "796: the frozen 93473b9 build + fixes for the S1 / S2 hardware findings (D408-D431, QA tooling D424-D429) - the S1 / S2 re-run build; pinned on claude/qa-apk-pins release-qa-fdc18e5/"
+  },
+  {
+   "id": "qa-796-a71d094",
+   "apk_sha256": "8a81ec767129167133459cdbe11a1b48113c679187281c30e9c68988f6ec79da",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46590899193)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 a71d094",
+   "tree_hash": "claude/statusbar-2 a71d094",
+   "note": "796 re-run build: 93473b9 + the fixes for every S1 / S2 finding (795, 795b, 795c); supersedes qa-796-fdc18e5; pinned on claude/qa-apk-pins release-qa-a71d094/"
+  },
+  {
+   "id": "qa-798-ca32d9a",
+   "apk_sha256": "3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46625298530)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 ca32d9a",
+   "tree_hash": "claude/statusbar-2 ca32d9a",
+   "note": "798 frozen hardware-validation build: a71d094 + the fixes for the 797 re-run findings (D414, D418, D421, D422, D436, D437, D408 reachability; QA tooling D435, D438, D439, D440); supersedes qa-796-a71d094; pinned on claude/qa-apk-pins release-qa-ca32d9a/"
+  },
+  {
+   "id": "qa-801-5dd805b",
+   "apk_sha256": "224e324b1cea7baed3f646d66cbc3f00a89e3031ac58a3187badd8c63fced28d",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46684437462)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 5dd805b",
+   "tree_hash": "claude/statusbar-2 5dd805b",
+   "note": "801 consolidated build for the short re-run: ca32d9a + the cloud's 800 (4cc5f39a, never pinned) + 801 (D418 owner's 'More room', D436 last step, D441 all meters, D434 badgecheck); supersedes qa-798-ca32d9a; pinned on claude/qa-apk-pins release-qa-5dd805b/"
+  },
+  {
+   "id": "qa-802-8393a55",
+   "apk_sha256": "4868776c8a18f81c4f37f3c9b0c4baa5d9148dd1e5159bbbb229f49875ba9e9e",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46698320792)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8393a55",
+   "tree_hash": "claude/statusbar-2 8393a55",
+   "note": "802: 801 + D418 the Twin icons tray says its tiles are small (801's size test never fired on the device); supersedes qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-8393a55/"
+  },
+  {
+   "id": "qa-803-b586656",
+   "apk_sha256": "f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46704523168)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 b586656",
+   "tree_hash": "claude/statusbar-2 b586656",
+   "note": "803: 802 + D408 Green core header path takes the room the keys leave (+ the cloud's 802 docs merged); supersedes qa-802-8393a55 and qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-b586656/"
+  },
+  {
+   "id": "qa-804-5b5f4e2",
+   "apk_sha256": "aaec37ce15d6e77851cf42f32d4589914a2f6dae9de235cadcfbc95c300407ea",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46724174640)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 5b5f4e2",
+   "tree_hash": "claude/statusbar-2 5b5f4e2",
+   "note": "804: 803 + a roomy Twin tile keeps no corner chips (the progress chip sat on the name, pop10 on 803); supersedes qa-803-b586656; pinned on claude/qa-apk-pins release-qa-5b5f4e2/"
+  },
+  {
+   "id": "qa-806-8e8b677",
+   "apk_sha256": "dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46759897843)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8e8b677",
+   "tree_hash": "claude/statusbar-2 8e8b677",
+   "note": "806 release-candidate QA build: 804 + 805 (0.7.1 / 82, release docs, long271) + 806 (Status Bar 2.0 replaces the original status bar, settings migrated); rollback build qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8e8b677/"
+  },
+  {
+   "id": "qa-808-8baf13a",
+   "apk_sha256": "d81bd3b52f39001d6d4d3669c7c2e34129b5599d1a04729afc1df61c01b44e6c",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46847854728)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8baf13a",
+   "tree_hash": "claude/statusbar-2 8baf13a",
+   "note": "808 release-candidate QA build: 806 + fixes for the R0 findings D445-D450 (status bar tap targets 24 dp, no-art plate room, Green core header, Night / Storage windows, Arcade tilted-text grading); rollback builds qa-806-8e8b677, qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8baf13a/"
+  },
+  {
+   "id": "qa-810-14897f7",
+   "apk_sha256": "23125c6dd841df80f79cee1721d745321bc6707cac9b089a2b5e6267f96f0b2d",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46906400000)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 14897f7",
+   "tree_hash": "claude/statusbar-2 14897f7",
+   "note": "810 release-candidate QA build: 809 (D445-D450 rules) + 810 (D457-D475: one scrolling category strip, top rows clear of the status, failed pictures show names, one name per tile, tiny-tile names, Pocket text at x1.3, x1.3 boxes, contrast, Settings items, graders statuscheck / clashcheck); rollback qa-808-8baf13a, qa-806-8e8b677, qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-14897f7/"
   }
  ]
 }

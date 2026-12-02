@@ -336,7 +336,10 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     ) {
         Icon(icon, null, tint = if (white) Color.Black else Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, color = if (white) Color.Black else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        // (795: 'More info' broke into 'More inf / o' at x1.5 where the row was narrow - the label steps down to fit on its line,
+        // sliding only at its smallest size; never split inside a word.)
+        FitText(label, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+            extraLine = false, slideWhenCut = true, wholeWords = true)
     }
 }
 

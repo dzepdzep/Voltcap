@@ -1,0 +1,1272 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 3,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 207
+ },
+ "results": [
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[903, 12, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[593, 9, 349, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 13, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[460, 10, 479, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 13, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_ARCADE_on_x13c.json status",
+   "status": "PASS",
+   "reason": "4 text(s) whole",
+   "evidence": "cluster@[436, 10, 503, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[900, 17, 36, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[685, 14, 257, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 20, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[607, 17, 332, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 20, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_BAR_on_x13c.json status",
+   "status": "PASS",
+   "reason": "6 text(s) whole",
+   "evidence": "cluster@[284, 17, 655, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_CHAN_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CHAN_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CHAN_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[906, 29, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[575, 26, 367, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 38, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[479, 35, 460, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 38, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_CIRCUIT_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[435, 35, 504, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[903, 9, 39, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[585, 9, 357, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 10, 45, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[491, 10, 448, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 10, 45, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CLASSIC_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[444, 10, 495, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[906, 12, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[569, 9, 373, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[469, 10, 470, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_CONSOLES_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[417, 10, 522, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[903, 9, 39, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[533, 9, 409, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 10, 45, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[430, 10, 509, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 10, 45, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_CROSS_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[418, 10, 521, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[900, 12, 36, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x10.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[532, 9, 410, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 13, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[424, 10, 515, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 13, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_DASH_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[389, 10, 550, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[906, 12, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[559, 9, 383, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 15, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[455, 10, 484, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 15, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_DISCS_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[411, 10, 528, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[909, 9, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[620, 9, 322, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[530, 10, 409, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_GRID_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[488, 10, 451, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_TILES_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_TILES_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_TILES_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[900, 9, 42, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x10.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[542, 9, 400, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 10, 48, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[437, 10, 502, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 10, 48, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_HERO_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[401, 10, 538, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[39, 18, 51, 51]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x10.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[579, 9, 363, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[45, 21, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[480, 10, 459, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[45, 21, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_HUB_on_x13c.json status",
+   "status": "PASS",
+   "reason": "4 text(s) whole",
+   "evidence": "cluster@[387, 10, 552, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[912, 32, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x10.json status",
+   "status": "FAIL",
+   "reason": "'Continue playing' over '12:44 AM' (69x18 px); 'Continue playing' over '|' (4x19 px); 'Nintendo 3DS' over '100%' (43x19 px); 'Nintendo 3DS' over '|' (4x19 px)",
+   "evidence": "cluster@[594, 32, 348, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[904, 10, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13.json status",
+   "status": "FAIL",
+   "reason": "'Donkey Konga 2' broken onto 3 lines",
+   "evidence": "cluster@[495, 10, 444, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[904, 10, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIBRARY_on_x13c.json status",
+   "status": "FAIL",
+   "reason": "'Donkey Konga 2' broken onto 3 lines",
+   "evidence": "cluster@[458, 10, 481, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[900, 12, 36, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[551, 9, 391, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 13, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[452, 10, 487, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[891, 13, 41, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_LIVE_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[403, 10, 536, 47]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[42, 18, 51, 51]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x10.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[579, 9, 363, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[49, 21, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[480, 10, 459, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[49, 21, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_RESUME_on_x13c.json status",
+   "status": "PASS",
+   "reason": "4 text(s) whole",
+   "evidence": "cluster@[387, 10, 552, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[906, 12, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[576, 9, 366, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[478, 10, 461, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_SHELF_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[429, 10, 510, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[909, 9, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[556, 9, 386, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[454, 10, 485, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_SIDE_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[395, 10, 544, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[48, 38, 51, 51]"
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[56, 33, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_SPOT_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "console picture clear, top-left",
+   "evidence": "console@[56, 33, 59, 59]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[906, 12, 30, 30]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x10.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[654, 9, 288, 36]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[595, 10, 344, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[897, 13, 35, 35]"
+  },
+  {
+   "name": "s1konkr53a_all1_STACKS_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[425, 10, 514, 41]"
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x10.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[585, 9, 357, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x13.json status",
+   "status": "PASS",
+   "reason": "2 text(s) whole",
+   "evidence": "cluster@[487, 10, 452, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TILES_on_x13c.json status",
+   "status": "PASS",
+   "reason": "4 text(s) whole",
+   "evidence": "cluster@[448, 10, 491, 45]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[909, 9, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x10.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[528, 9, 414, 42]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[405, 10, 534, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TIMELINE_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[396, 10, 543, 48]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[909, 9, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[538, 9, 404, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[434, 10, 505, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TV_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[423, 10, 516, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[903, 12, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x10.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[521, 9, 421, 39]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 13, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13.json status",
+   "status": "PASS",
+   "reason": "7 text(s) whole",
+   "evidence": "cluster@[404, 10, 535, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[894, 13, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_DESK_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[407, 10, 532, 44]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x10.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[909, 9, 33, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x10.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[583, 9, 359, 33]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13.json status",
+   "status": "PASS",
+   "reason": "3 text(s) whole",
+   "evidence": "cluster@[492, 10, 447, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "1 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13c.json avatar place",
+   "status": "PASS",
+   "reason": "bar picture clear, top-right",
+   "evidence": "bar@[901, 10, 38, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_ICONS_on_x13c.json status",
+   "status": "PASS",
+   "reason": "5 text(s) whole",
+   "evidence": "cluster@[443, 10, 496, 38]"
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_SHOWCASE_on_x10.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_SHOWCASE_on_x13.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr53a_all1_TWIN_SHOWCASE_on_x13c.json avatars",
+   "status": "PASS",
+   "reason": "0 profile picture",
+   "evidence": null
+  }
+ ]
+}

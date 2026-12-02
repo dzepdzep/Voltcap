@@ -84,11 +84,11 @@ internal const val MC_BLOCKS_MAX = 40
  * block, and every block is lit only when every achievement is earned. Pure.
  */
 internal fun mcBlocks(earned: Int, total: Int, max: Int = MC_BLOCKS_MAX): Pair<Int, Int> {
-    if (total <= 0) return 0 to 0
+    if (total <= 0 || max <= 0) return 0 to 0
     val e = earned.coerceIn(0, total)
     if (total <= max) return total to e
     if (e == total) return max to max
-    val lit = if (e == 0) 0 else ((e.toLong() * max + total - 1) / total).toInt().coerceIn(1, max - 1)
+    val lit = nativeMeterLit(e, total, max, MeterRound.UP) // (801, D441: a one-block strip never throws)
     return max to lit
 }
 

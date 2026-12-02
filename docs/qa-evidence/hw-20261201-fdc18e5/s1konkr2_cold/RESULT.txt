@@ -1,0 +1,3 @@
+INFO  D24 cold start: coldsample s1konkr2_cold_cold1: TotalTime: 420 WaitTime: 426 1 stalls, 0 decodes coldsample s1konkr2_cold_cold2: TotalTime: 441 WaitTime: 444 2 stalls, 0 decodes coldsample s1konkr2_cold_cold3: TotalTime: 400 WaitTime: 402 2 stalls, 0 decodes 
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:46 ) serial BW0306N230000845

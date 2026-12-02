@@ -1,0 +1,702 @@
+{
+ "verdict": "SKIP",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 7,
+  "PASS": 108
+ },
+ "results": [
+  {
+   "name": "CLASSIC_off_x10",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_off_x13",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x10",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x13",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x13c",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "HERO_off_x10",
+   "status": "PASS",
+   "reason": "HERO",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "HERO_off_x13",
+   "status": "PASS",
+   "reason": "HERO",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "HERO_on_x10",
+   "status": "PASS",
+   "reason": "HERO",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "HERO_on_x13",
+   "status": "PASS",
+   "reason": "HERO",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "HERO_on_x13c",
+   "status": "PASS",
+   "reason": "HERO",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CINEMA_off_x10",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CINEMA_off_x13",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x10",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x13",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x13c",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "ARCADE_off_x10",
+   "status": "PASS",
+   "reason": "ARCADE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "ARCADE_off_x13",
+   "status": "PASS",
+   "reason": "ARCADE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "ARCADE_on_x10",
+   "status": "PASS",
+   "reason": "ARCADE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "ARCADE_on_x13",
+   "status": "PASS",
+   "reason": "ARCADE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "ARCADE_on_x13c",
+   "status": "PASS",
+   "reason": "ARCADE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_off_x10",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_off_x13",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x10",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x13",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x13c",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "NIGHT_off_x10",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "NIGHT_off_x13",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x10",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x13",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x13c",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BAR_off_x10",
+   "status": "PASS",
+   "reason": "BAR",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BAR_off_x13",
+   "status": "PASS",
+   "reason": "BAR",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BAR_on_x10",
+   "status": "PASS",
+   "reason": "BAR",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BAR_on_x13",
+   "status": "PASS",
+   "reason": "BAR",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BAR_on_x13c",
+   "status": "PASS",
+   "reason": "BAR",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUBE_off_x10",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUBE_off_x13",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x10",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x13",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x13c",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BOX_off_x10",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BOX_off_x13",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x10",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x13",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x13c",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "STORAGE_off_x10",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "STORAGE_off_x13",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x10",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x13",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x13c",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_off_x10",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_off_x13",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x10",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x13",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x13c",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_off_x10",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_off_x13",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_on_x10",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_on_x13",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_on_x13c",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_off_x10",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_off_x13",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x10",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x13",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x13c",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_off_x10",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_off_x13",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x10",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13c",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_off_x10",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_off_x13",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x10",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13c",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_off_x10",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_off_x13",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x10",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x13",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x13c",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIVE_off_x10",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIVE_off_x13",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x10",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x13",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x13c",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "DASH_off_x10",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "DASH_off_x13",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x10",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x13",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x13c",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "SHOP_off_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "SHOP_off_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13c",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_off_x10",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_off_x13",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x10",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13c",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CHAN_off_x10",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CHAN_off_x13",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x10",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x13",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x13c",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "POCKET_off_x10",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "POCKET_off_x13",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x10",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13c",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "G_SHOP",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "G_BOX",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "G_SHELF",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x10",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x13",
+   "status": "SKIP",
+   "reason": "15-minute cap reached",
+   "evidence": "qa-out/s2rpc2_core\\s2rpc2_core_core_manifest.txt"
+  }
+ ]
+}

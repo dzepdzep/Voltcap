@@ -1,0 +1,9 @@
+PASS  HW-31 s2rpc_fill2_fill_CLASSIC_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_CLASSIC_fillon: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_DASH_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_DASH_fillon: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_SIDE_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_SIDE_fillon: one game per press, round the ends (focuscheck, 34 games)
+      owner: watch qa-out/s2rpc_fill2/s2rpc_fill2_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:55 ) serial MC94516AQF091001112

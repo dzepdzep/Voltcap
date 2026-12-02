@@ -1,0 +1,24 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 2
+ },
+ "results": [
+  {
+   "name": "s2rpc_d64_TWIN_ICONS_badges_x13.json tile 8c05f68",
+   "status": "PASS",
+   "reason": "",
+   "evidence": "CONSOLE@[1004, 744, 168, 33], PROGRESS@[1090, 791, 119, 42]"
+  },
+  {
+   "name": "s2rpc_d64_TWIN_ICONS_badges_x13.json tile a35b5fe",
+   "status": "PASS",
+   "reason": "",
+   "evidence": "CONSOLE@[1237, 744, 65, 33], PROGRESS@[1323, 744, 119, 42]"
+  }
+ ]
+}

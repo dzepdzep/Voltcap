@@ -1,3 +1,13 @@
+**Current task (2 Dec 2026, update 810):** v0.7.1 = PR #24 + PR #26 (`claude/statusbar-2`, draft) with **Status Bar 2.0 as the permanent and
+only status bar** (no preview toggle, no legacy bar - never restore them). PR #25 AutoTDP stays separate (HW-40 not approved).
+**LOCAL SESSION (owner's PC) - next step, no need to ask the owner again:** run the newest packet `docs/claude/hw_handoffs/20261202-14897f7.md`
+(QA build 810, APK `23125c6d...`, pinned `release-qa-14897f7/`): guarded install on the KONKR and the RP Classic only, the R0c commands it
+lists (unattended; `clashcheck.py` is new in `sb2run.sh`), then push the evidence (qa-evidence + RESULT.txt) to `claude/statusbar-2`.
+LEVEL 1 only (QA app); nothing on `com.shelf.launcher`; no Thor / Google TV Streamer / wireless ADB; never report an injected-input result
+as a physical-controller one. Nothing is merged or released without the owner's explicit approval.
+**Everything still to finish, also past 0.7.1 (native runtimes, PXPlay, AutoTDP, fallback artwork): `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`.**
+Full state: `docs/claude/DEV_HANDOVER.md`, `docs/claude/RELEASE_0.7.1_PLAN.md`.
+
 **IN PROGRESS (update 514, staging only, checkpoint 38, FEATURE FREEZE — STOP for the owner's approvals):** focused stabilization done: "Who's playing?" fills the RP Classic (edge to edge), wide covers on 3D cases fixed (stand-in check + wrap bound), Case Flow title ghost, Side drawer and art-pack sheet fixed on 4:3, Classic Shelf pacing measured (even, GPU-bound, no change); patch 75e70fc1, release APK b6c72313. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 513, staging only, checkpoint 37, FEATURE FREEZE — STOP for the owner's approvals):** Ken Burns kept smooth (511, measured); Game shelf flash fixed (Nova 8→0, Classic 7→0); Camera / Night / Panels narrow-screen words fixed; "Who's playing?" settles when idle; Retroid Classic + Nova QA done; backup plan DATA_BACKUP_513.md; patch b0d1b0d8, release APK 50eb3b30. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 512, staging only, checkpoint 36, FEATURE FREEZE — STOP for the owner's release approval):** 0.6.68 / vc 75 staged (release APK ac387697…), release ignores the hooks file, Thor hooks file removed after backup, Ken Burns sub-pixel steps (CPU down, frames slower — owner judges), recovery = roll forward. Next (owner): KONKR, Part B step by step, merge go.

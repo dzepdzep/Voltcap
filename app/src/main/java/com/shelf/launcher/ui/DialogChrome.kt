@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -130,7 +132,10 @@ internal fun onAccentColor(): Color =
  * top of the content, so it never changes an element's size.
  */
 @Composable
-internal fun Modifier.focusRing(focused: Boolean, shape: Shape): Modifier {
+internal fun Modifier.focusRing(focused: Boolean, shape: Shape,
+    /** 810 (D454): the control is filled with the accent - the Volt look's accent outline and glow would vanish into it, so it
+     *  gets the two-tone ring (text colour outside, background inside) like every other look. */
+    filled: Boolean = false): Modifier {
     com.shelf.launcher.Breadcrumbs.mark("focusRing")
     // Colours are read every time and there's a single return: drawing code
     // must never leave early (see the note in AppIcons.kt).
@@ -145,7 +150,7 @@ internal fun Modifier.focusRing(focused: Boolean, shape: Shape): Modifier {
     // (Update 467, QA only: the ring is how a window shows its controller focus — many windows keep it as a selected index,
     // not Compose focus — so the geometry gate reads "this one is focused" from the ring itself. Off without test hooks.)
     val base = if (focused && QaTrace.on) this.semantics { this[QaClip.Ring] = true } else this
-    return if (!focused) base else if (volt) base.voltFocus(true, shape, accent, glow && !pixelFocus, pixelFocus, crtFocus) else base.drawWithContent {
+    return if (!focused) base else if (volt && !filled) base.voltFocus(true, shape, accent, glow && !pixelFocus, pixelFocus, crtFocus) else base.drawWithContent {
         drawContent()
         val outerWidth = 2.5.dp.toPx()
         // Something can be focused while it's still (or again) zero-sized —
@@ -169,6 +174,8 @@ internal fun Modifier.focusRing(focused: Boolean, shape: Shape): Modifier {
 internal fun Modifier.shelfClickable(
     shape: Shape = uiRounded(12.dp),
     enabled: Boolean = true,
+    /** 810 (D454): filled with the accent - see [focusRing]. */
+    filled: Boolean = false,
     onClick: () -> Unit
 ): Modifier {
     com.shelf.launcher.Breadcrumbs.mark("shelfClickable")
@@ -177,7 +184,7 @@ internal fun Modifier.shelfClickable(
     val sounds = LocalUiSounds.current
     LaunchedEffect(focused) { if (focused) sounds?.play(UiSound.MOVE) }
     return this
-        .focusRing(focused, shape)
+        .focusRing(focused, shape, filled)
         .clickable(
             interactionSource = source,
             indication = LocalIndication.current,
@@ -924,7 +931,8 @@ internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true
                 }
             )
             .then(if (volt && !accent && enabled) Modifier.border(1.dp, VoltUi.hairline, uiRounded(50)) else Modifier)
-            .shelfClickable(uiRounded(50), enabled = enabled) { onClick() }
+            // (810, D454 - KONKR on 806: on an accent chip the Volt focus was the accent on the accent - the D-pad's place unseen)
+            .shelfClickable(uiRounded(50), enabled = enabled, filled = accent && enabled) { onClick() }
             .padding(horizontal = 16.dp, vertical = 9.dp)
     ) {
         // 713a (rule 11): a chip's label whole - readable size, then slide when its row leaves too little room.
@@ -955,7 +963,12 @@ internal fun ChipFlow(
     content: @Composable () -> Unit
 ) {
     androidx.compose.foundation.layout.FlowRow(
-        modifier = modifier.fillMaxWidth(),
+        // (810, D455 - KONKR on 806, Settings card 'Status bar 2.0 on <layout>': RIGHT on a row's last chip left the card for the
+        // Settings tabs, in the two-column grid for the other column. The flow is the whole width - nothing lies to its right:
+        // RIGHT stays on the last chip. LEFT, UP and DOWN move on as before.)
+        modifier = modifier.fillMaxWidth().focusGroup().focusProperties {
+            onExit = { if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Right) cancelFocusChange() }
+        },
         horizontalArrangement = if (center) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

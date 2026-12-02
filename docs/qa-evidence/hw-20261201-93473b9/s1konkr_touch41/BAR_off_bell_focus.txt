@@ -1,0 +1,1 @@
+  mCurrentFocus=Window{e50d4e4 u0 com.shelf.launcher.qa/com.shelf.launcher.MainActivity}

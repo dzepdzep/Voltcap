@@ -23,6 +23,8 @@ internal object QaTrace {
     fun init(activity: android.app.Activity) {
         on = TestHooks.enabled(activity)
         if (!on) return
+        // (809, D445: the selected game is marked in the QA dumps too - homecut grades its tile's plate by it. Semantics only.)
+        QaClip.litMarks = true
         // (Update 495, D293: settings changed during a QA preview stay in memory; every change is logged as
         // `setting <key> <old>-><new> held|SAVED`, so a run can check nothing was saved by accident.)
         com.shelf.launcher.data.Features.holdWrites = { TestHooks.previewOnly && !TestHooks.allowWrites }
@@ -93,6 +95,14 @@ internal object QaTrace {
     @Volatile private var lastFocus: String? = null
     /** What the home screen shows; logged only when it changes (the home screen rebuilds many times a second). */
     fun focus(what: String) { if (on && what != lastFocus) { lastFocus = what; event("focus", what) } }
+
+    /**
+     * 792 (D138): on a home of rows with their own order (Arctic, Cinema - RowCursor) the global focus index jumps (Arctic's
+     * recents: 1, 0, 164, 26) though each ◀ ▶ moves one card. The row cursor records "rowKey:column" with the game index it
+     * describes; the focus line carries it as " row=KEY:COL" while that game is still the one focused (focuscheck.py reads it).
+     */
+    @Volatile var rowPos: Pair<Int, String>? = null
+    fun rowSuffix(focusedIndex: Int): String = rowPos?.takeIf { it.first == focusedIndex }?.let { " row=${it.second}" } ?: ""
 
     private val counts = java.util.concurrent.ConcurrentHashMap<String, java.util.concurrent.atomic.AtomicInteger>()
     @Volatile private var countSince = 0L

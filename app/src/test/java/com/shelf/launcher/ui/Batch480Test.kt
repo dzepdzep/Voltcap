@@ -77,7 +77,10 @@ class Batch480Test {
     // A5 (481): a very long category name never runs past a chip row's edge (room beside both hints) nor off Live tiles' header.
     @Test fun longCategoryNamesStayInTheirRow() {
         val w = src("WholeChipRow.kt")
-        assertTrue(w.contains("val roomMax = (avail - padS - padE - (if (count > 1) 2 * (hw + gap) else 0)).coerceAtLeast(0)"))
+        // (810, D475: the strip scrolls - every tab laid out at its own width, no '+N' hints taking room; StripScroll keeps the focused
+        // tab whole - ChipStrip810RoboTest)
+        assertTrue(w.contains("internal object StripScroll"))
+        assertTrue(!w.contains("\"+\$"))
         // (529j: the word is its own LiveWord now, shared by the strip and the one-word window.)
         assertTrue(src("StyleLiveTiles.kt").contains("StableFullText(\n        // (Update 136: as written"))
         assertTrue(src("GameTitles.kt").contains("TestHooks.catName.value != null"))

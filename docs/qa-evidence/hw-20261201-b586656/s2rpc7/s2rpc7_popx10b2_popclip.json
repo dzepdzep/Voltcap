@@ -1,0 +1,114 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 10
+ },
+ "results": [
+  {
+   "name": "ARCADE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "BAR_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CHAN_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CIRCUIT_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "HUB_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "LIBRARY_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "RESUME_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "SHELF_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "STACKS_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "TIMELINE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  }
+ ],
+ "evidence": {
+  "status": "PASS",
+  "reason": "build qa-803-b586656 (0.7.0-qa / 81), Retroid Pocket Classic 1080x1240 320 dpi font 1.0",
+  "label": "qa-803-b586656 apk f45ca69b3604 base claude/ patch - tree claude/statu | Retroid Pocket Classic MC94516AQF091001112 1080x1240 320dpi font 1.0 | run s2rpc7_popx10b2 1796151026\u20131796151668",
+  "manifest": {
+   "manifest": "1",
+   "tag": "s2rpc7_popx10b2",
+   "started": "1796151026",
+   "serial": "MC94516AQF091001112",
+   "model": "Retroid Pocket Classic",
+   "android": "14",
+   "display": "1080x1240",
+   "display_override": "",
+   "density": "320",
+   "density_override": "",
+   "font_scale": "1.0",
+   "animator": "null",
+   "version_name": "0.7.0-qa",
+   "version_code": "81",
+   "apk_sha256": "f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094",
+   "apk_revision": "b586656eda1073ee7a451ed3495afebc3c759c6c",
+   "pid": "928",
+   "layouts": " BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE",
+   "styles": "OWN",
+   "game": "Shadow of the Colossus",
+   "content": "real-covers scale=off pref=none",
+   "script_sha256": "1427a5e674bf01cff560319fcf81be66a310657555d52b2b5496ea24a000e1dc",
+   "game_match": "Shadow Of The Colossus (USA)",
+   "finished": "1796151668"
+  },
+  "build": {
+   "id": "qa-803-b586656",
+   "apk_sha256": "f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46704523168)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 b586656",
+   "tree_hash": "claude/statusbar-2 b586656",
+   "note": "803: 802 + D408 Green core header path takes the room the keys leave (+ the cloud's 802 docs merged); supersedes qa-802-8393a55 and qa-801-5dd805b; pinned on claude/qa-apk-pins release-qa-b586656/"
+  }
+ }
+}

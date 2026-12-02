@@ -1,0 +1,43 @@
+pushqa: 250 scripts pushed to BW0306N230000845, no CR
+Failed to write while dumping service power: Broken pipe
+fill31 s1konkr2_fill_fill finished
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_filloff.json: 1 file pulled, 0 skipped. 15.8 MB/s (22545 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_filloff.mp4: 1 file pulled, 0 skipped. 43.8 MB/s (26687882 bytes in 0.581s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_filloff.png: 1 file pulled, 0 skipped. 38.0 MB/s (424472 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_filloff_qa.txt: 1 file pulled, 0 skipped. 32.7 MB/s (146294 bytes in 0.004s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_fillon.json: 1 file pulled, 0 skipped. 15.5 MB/s (23032 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_fillon.mp4: 1 file pulled, 0 skipped. 43.5 MB/s (27080453 bytes in 0.594s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_fillon.png: 1 file pulled, 0 skipped. 37.2 MB/s (424903 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_CLASSIC_fillon_qa.txt: 1 file pulled, 0 skipped. 32.0 MB/s (119641 bytes in 0.004s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_filloff.json: 1 file pulled, 0 skipped. 15.1 MB/s (19735 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_filloff.mp4: 1 file pulled, 0 skipped. 43.7 MB/s (15499404 bytes in 0.338s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_filloff.png: 1 file pulled, 0 skipped. 36.3 MB/s (312896 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_filloff_qa.txt: 1 file pulled, 0 skipped. 27.6 MB/s (116570 bytes in 0.004s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_fillon.json: 1 file pulled, 0 skipped. 9.2 MB/s (15142 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_fillon.mp4: 1 file pulled, 0 skipped. 41.4 MB/s (16397410 bytes in 0.377s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_fillon.png: 1 file pulled, 0 skipped. 34.0 MB/s (312005 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_DASH_fillon_qa.txt: 1 file pulled, 0 skipped. 24.8 MB/s (84549 bytes in 0.003s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_filloff.json: 1 file pulled, 0 skipped. 9.0 MB/s (16268 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_filloff.mp4: 1 file pulled, 0 skipped. 42.0 MB/s (13074301 bytes in 0.297s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_filloff.png: 1 file pulled, 0 skipped. 34.8 MB/s (385739 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_filloff_qa.txt: 1 file pulled, 0 skipped. 11.7 MB/s (116168 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_fillon.json: 1 file pulled, 0 skipped. 9.1 MB/s (16207 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_fillon.mp4: 1 file pulled, 0 skipped. 41.8 MB/s (12737131 bytes in 0.291s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_fillon.png: 1 file pulled, 0 skipped. 34.7 MB/s (385486 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_SIDE_fillon_qa.txt: 1 file pulled, 0 skipped. 25.0 MB/s (89704 bytes in 0.003s)
+/data/local/tmp/vqa/out/s1konkr2_fill_fill_manifest.txt: 1 file pulled, 0 skipped. 0.3 MB/s (419 bytes in 0.001s)
+PASS  HW-31 s1konkr2_fill_fill_CLASSIC_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_CLASSIC_fillon: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_DASH_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_DASH_fillon: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_SIDE_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_SIDE_fillon: one game per press, round the ends (focuscheck, 32 games)
+      owner: watch qa-out/s1konkr2_fill/s1konkr2_fill_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:46 ) serial BW0306N230000845

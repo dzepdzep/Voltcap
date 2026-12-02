@@ -1,0 +1,20 @@
+[s1konkr3] 12:13:09 start: core extra pages fill cold
+[s1konkr3] 12:49:11 end exit=1 :: 14 PASS / 14 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-26 08:21:41
+Failed to write while dumping service package: Broken pipe
+[s1konkr3] ALL DONE
+Failed to write while dumping service power: Broken pipe
+[s1konkr3_53] 12:49:16 start: all1 all2
+[s1konkr3_53] 13:19:28 end exit=1 :: 4 PASS / 8 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-26 08:21:41
+Failed to write while dumping service package: Broken pipe
+[s1konkr3_53] ALL DONE
+Failed to write while dumping service power: Broken pipe
+[s1konkr3_pages] 13:19:44 start: pages
+[s1konkr3_pages] 13:33:18 end exit=0 :: 3 PASS / 3 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-26 08:21:41
+Failed to write while dumping service package: Broken pipe
+[s1konkr3_pages] ALL DONE

@@ -1,0 +1,6 @@
+r1 RIGHT before=Shadow of the Colossus (USA).iso afterTap=Shadow of the Colossus (USA).iso afterOnePress=Sonic the Hedgehog (USA, Europe).md keysSeen=1
+r1 LEFT before=Sonic the Hedgehog (USA, Europe).md afterTap=Sonic the Hedgehog (USA, Europe).md afterOnePress=Shadow of the Colossus (USA).iso keysSeen=1
+r2 RIGHT before=Shadow of the Colossus (USA).iso afterTap=Shadow of the Colossus (USA).iso afterOnePress=Sonic the Hedgehog (USA, Europe).md keysSeen=1
+r2 LEFT before=Sonic the Hedgehog (USA, Europe).md afterTap=Sonic the Hedgehog (USA, Europe).md afterOnePress=Shadow of the Colossus (USA).iso keysSeen=1
+r3 RIGHT before=Shadow of the Colossus (USA).iso afterTap=Shadow of the Colossus (USA).iso afterOnePress=Sonic the Hedgehog (USA, Europe).md keysSeen=1
+r3 LEFT before=Sonic the Hedgehog (USA, Europe).md afterTap=Sonic the Hedgehog (USA, Europe).md afterOnePress=Shadow of the Colossus (USA).iso keysSeen=1

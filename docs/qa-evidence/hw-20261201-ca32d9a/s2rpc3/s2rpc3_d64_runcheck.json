@@ -1,0 +1,72 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 10
+ },
+ "results": [
+  {
+   "name": "CLASSIC_off_x10",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_off_x13",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x10",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x13",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "CLASSIC_on_x13c",
+   "status": "PASS",
+   "reason": "CLASSIC",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "G_SHOP",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "G_BOX",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "G_SHELF",
+   "status": "PASS",
+   "reason": "SHELF",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x10",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x13",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s2rpc3\\s2rpc3_d64_manifest.txt"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+p2review s2rpc3_pagesx13: INFRA  (INFRA=1, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=1)
+  [INFRA] page review walk CAMERA POCKET_CLASSIC: winguard aborted the walk: before R1: the game window lost the focus to another app: Application Error: com.shelf.launcher.qa - nothing more pressed, run stopped (qa-out/s2rpc3/s2rpc3_pagesx13)

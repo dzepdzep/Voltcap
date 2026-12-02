@@ -192,8 +192,10 @@ private fun StacksBody(c: StyleCtx, g: Game, barOn: Boolean, toolsOn: Boolean, m
                 .editablePart(LayoutParts.id(HomeLayout.STACKS, "bar"), "Bottom panel")
         ) { StacksPanel(c, g, compact, Modifier.fillMaxSize()) }
         Column(Modifier.fillMaxSize()) {
+            // (810, D458: the strip keeps clear of the Status Bar 2.0 cluster - it covered the strip's right end - and scrolls when
+            // your shortcuts are more than the room left: StacksToolbar rides the shared chip strip)
             if (toolsRoom) Box(
-                Modifier.fillMaxWidth().height(toolsH).editablePart(LayoutParts.id(HomeLayout.STACKS, "tools"), "Tool strip"),
+                Modifier.fillMaxWidth().height(toolsH).clearOfStatus().editablePart(LayoutParts.id(HomeLayout.STACKS, "tools"), "Tool strip"),
                 contentAlignment = Alignment.Center
             ) { StacksToolbar(c, Modifier) }
             // Without the panel the name stays above the games, as before.
@@ -554,7 +556,7 @@ private fun StacksItem(
                     alpha = if (th > 89f) 0f else 1f
                     flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
                 }
-                .then(if (centre && near) Modifier.focusedCard() else Modifier)
+                .then(if (centre && near) Modifier.focusedCard() else Modifier).qaLitGame(centre && near, g) // (777b: the walk reads which game is lit)
                 .then(if (near) Modifier.pointerInput(game) { detectTapGestures { onTap(game) } } else Modifier)
         ) {
             StacksFront(c, g, focused, Modifier.fillMaxSize())

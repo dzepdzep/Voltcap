@@ -1,0 +1,414 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 5,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 62
+ },
+ "results": [
+  {
+   "name": "core_ARCADE_of",
+   "status": "FAIL",
+   "reason": "'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 8",
+   "evidence": null
+  },
+  {
+   "name": "core_ARCADE_o",
+   "status": "FAIL",
+   "reason": "'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10",
+   "evidence": null
+  },
+  {
+   "name": "core_ARCADE_on",
+   "status": "FAIL",
+   "reason": "'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10",
+   "evidence": null
+  },
+  {
+   "name": "core_BAR_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_BAR_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_BAR_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_BOX_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_BOX_o",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines",
+   "evidence": null
+  },
+  {
+   "name": "core_BOX_on",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines",
+   "evidence": null
+  },
+  {
+   "name": "core_CASEFLOW_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CASEFLOW_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CASEFLOW_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CHAN_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CHAN_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CHAN_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CINEMA_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CINEMA_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CINEMA_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CIRCUIT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CIRCUIT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CIRCUIT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CLASSIC_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CLASSIC_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CLASSIC_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUBE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUBE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUBE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUSTOM_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUSTOM_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_CUSTOM_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_DASH_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_DASH_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_DASH_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_FILESELECT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_FILESELECT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_FILESELECT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_HERO_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_HERO_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_HERO_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIBRARY_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIBRARY_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIBRARY_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIVE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIVE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_LIVE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_MEMCARD_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_MEMCARD_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_MEMCARD_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_NIGHT_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_NIGHT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_NIGHT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_POCKET_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_POCKET_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_POCKET_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_SHOP_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_SHOP_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_SHOP_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_STORAGE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_STORAGE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_STORAGE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TERMINAL_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TERMINAL_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TERMINAL_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TIMELINE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TIMELINE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TIMELINE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "core_TWIN_ICONS_badge",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  }
+ ]
+}

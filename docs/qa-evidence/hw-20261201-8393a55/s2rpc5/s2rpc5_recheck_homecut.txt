@@ -1,0 +1,4 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=8, total=11)
+  [FAIL] recheck_GREENCORE_of: 'GAME BOY (label slides)' shows 86 of 172 px at rest
+  [FAIL] recheck_GREENCORE_o: 'GAME BOY (label slides)' shows 86 of 172 px at rest
+  [FAIL] recheck_GREENCORE_on: 'GAME BOY (label slides)' shows 86 of 172 px at rest

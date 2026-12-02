@@ -1,0 +1,78 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 3,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 8
+ },
+ "results": [
+  {
+   "name": "recheck_GREENCORE_menu_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_menu_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_of",
+   "status": "FAIL",
+   "reason": "'Mario Kart 64 (no-art name not whole)' shows 56 of 146 px at rest; 'Mario Kart DS (no-art name not whole)' shows 56 of 149 px at rest; 'Pokemon Emerald (no-art name not whole)' shows 56 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 59 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_o",
+   "status": "FAIL",
+   "reason": "'Mario Kart 64 (no-art name not whole)' shows 56 of 146 px at rest; 'Mario Kart DS (no-art name not whole)' shows 56 of 149 px at rest; 'Pokemon Emerald (no-art name not whole)' shows 56 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 59 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_on",
+   "status": "FAIL",
+   "reason": "'Mario Kart 64 (no-art name not whole)' shows 56 of 146 px at rest; 'Mario Kart DS (no-art name not whole)' shows 56 of 149 px at rest; 'Pokemon Emerald (no-art name not whole)' shows 56 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 59 of 270 px at rest",
+   "evidence": null
+  }
+ ]
+}

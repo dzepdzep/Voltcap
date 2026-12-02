@@ -1,0 +1,34 @@
+manifest=1
+tag=s2rpc7_popx10b5
+started=1796153126
+serial=MC94516AQF091001112
+model=Retroid Pocket Classic
+android=14
+display=1080x1240
+display_override=
+density=320
+density_override=
+font_scale=1.0
+animator=null
+version_name=0.7.0-qa
+version_code=81
+apk_sha256=f45ca69b36045e8f0d137a0c82a9e7fd9707ebc6a36d1ab2f8e36f4e814c7094
+apk_revision=b586656eda1073ee7a451ed3495afebc3c759c6c
+pid=5166
+layouts= AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA
+styles=OWN
+game=Shadow of the Colossus
+content=real-covers scale=off pref=none
+script_sha256=1427a5e674bf01cff560319fcf81be66a310657555d52b2b5496ea24a000e1dc
+game_match=Shadow Of The Colossus (USA)
+style_set AIRY_OWN 1
+style_set NIGHT_OWN 1
+style_set BLADES_OWN 1
+style_set BUBBLES_OWN 1
+style_set CAMERA_OWN 1
+style_set PANELS_OWN 1
+style_set MAGAZINE_OWN 1
+style_set SHOP_OWN 1
+style_set TERMINAL_OWN 1
+style_set CINEMA_OWN 1
+finished=1796153694

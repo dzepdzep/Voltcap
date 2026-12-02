@@ -1,0 +1,2 @@
+Popup gate: INFRA  (INFRA=1, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=1)
+  [INFRA] popup sweep: no *_main.png in qa-out/s2rpc_pop13/s2rpc_pop13_popx13b4

@@ -1,0 +1,24 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+CLASSIC done
+HERO done
+CINEMA done
+ARCADE done
+CASEFLOW done
+NIGHT done
+BAR done
+CUBE done
+BOX done
+STORAGE done
+MEMCARD done
+LIBRARY done
+CIRCUIT done
+FILESELECT done
+TERMINAL done
+TIMELINE done
+LIVE done
+DASH done
+SHOP done
+CUSTOM done
+CHAN done
+POCKET done
+sb2session s2rpc2_core_core finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc2_core_core --stills

@@ -73,13 +73,7 @@ internal fun panelAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked ${it.trim()}" } ?: "Unlocked"
 
 /** How many of the meter's [segments] are lit: one earned always lights one, all only when every one is earned. Pure. */
-internal fun panelMeterLit(earned: Int, total: Int, segments: Int): Int {
-    if (total <= 0 || segments <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return segments
-    return (e * segments / total).coerceIn(1, segments - 1)
-}
+internal fun panelMeterLit(earned: Int, total: Int, segments: Int): Int = nativeMeterLit(earned, total, segments) // (801, D441: never throws)
 
 internal const val PANEL_SEGMENTS = 10
 

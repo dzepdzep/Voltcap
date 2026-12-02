@@ -1,0 +1,7 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=6, NOT TESTED=0, SKIP=0, PASS=49, total=55)
+  [FAIL] all1_BAR_o: 'Shadow Of The Colossus (no-art name not whole)' shows 90 of 270 px at rest
+  [FAIL] all1_BAR_on: 'Shadow Of The Colossus (no-art name not whole)' shows 90 of 270 px at rest
+  [FAIL] all1_CHAN_bar_o: 'Pokemon Emerald (no-art name not whole)' shows 177 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 184 of 270 px at rest
+  [FAIL] all1_CHAN_bar_on: 'Pokemon Emerald (no-art name not whole)' shows 177 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 184 of 270 px at rest
+  [FAIL] all1_HERO_TILES_o: 'Shadow Of The Colossus (no-art name not whole)' shows 85 of 270 px at rest
+  [FAIL] all1_HERO_TILES_on: 'Shadow Of The Colossus (no-art name not whole)' shows 85 of 270 px at rest

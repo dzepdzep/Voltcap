@@ -108,9 +108,8 @@ class BadgeContent676eTest {
             BadgeBox(BadgeKind.PROGRESS, Alignment.TopEnd, 4, 4, 101, 86), BadgeBox(BadgeKind.CONTENT, Alignment.TopStart, 14, 28, 134, 168)), 14)
         assertTrue(plan.getValue(BadgeKind.CONSOLE).shown)
         assertFalse(plan.getValue(BadgeKind.PROGRESS).shown)
-        val s = listOf("src/main/java/com/shelf/launcher/ui/StyleHomes.kt", "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt").map { File(it) }.first { it.exists() }.readText()
-        assertEquals(2, s.split("else -> StyleNamePlate(titles.display(g.name), lane = lane)").size - 1)
-        assertTrue(s.contains(".laneContent(lane, 6.dp, shiftY ="))
+        // (779, owner: behaviour over source formatting - that the coverless name plate joins the tile's lane is now rendered and
+        // measured: CoverlessPlateLane779RoboTest. The safety check below stays.)
         val l = listOf("src/main/java/com/shelf/launcher/ui/BadgeLane.kt", "app/src/main/java/com/shelf/launcher/ui/BadgeLane.kt").map { File(it) }.first { it.exists() }.readText()
         assertFalse("a badge with no room is not placed (no alpha-0 text left under another)", l.contains("placeWithLayer(0, 0) { alpha = 0f }"))
     }

@@ -300,7 +300,11 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
     // (529t: where the name's words really end on screen - the game window's panel opens right of them, never over the name.)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
     val nameSize = if (compact) 22.sp else 28.sp
-    Column(modifier.onGloballyPositioned { lc ->
+    // (810, D459 - every scale: the fallback category title ('All games') was drawn over this title. The block is registered as the
+    // layout's own region (keepPartsClear), so the category title sits clear of it, as on the Hub.)
+    // (810, StatusAudit790 x1.3 crowded: the name's box ran on under the status cluster - a longer name would have met it. Beside the
+    // cluster, narrower by what meets it, while the room left holds a readable head, else under it (clearOfStatusWhereItMeets).)
+    Column(modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN).keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "head")).onGloballyPositioned { lc ->
         val r = lc.boundsInWindow(); val w = lc.size.width
         if (w > 0) {
             val t = measurer.measure(titles.display(g.name), TextStyle(fontSize = nameSize, fontWeight = FontWeight.Bold),
@@ -338,7 +342,7 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
             if (head) {
             StableFullText(
                 titles.display(g.name), color = Color.White, fontSize = if (compact) 24.sp else if (tight) 30.sp else 36.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, modifier = Modifier.fillMaxWidth()
+                maxLines = 2, modifier = Modifier.fillMaxWidth().keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "title"))
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -665,3 +669,6 @@ private fun CoverBigCases(c: StyleCtx, g: Game, depth: com.shelf.launcher.data.F
         }
     }
 }
+
+/** 810: the narrowest the Cover details head may be beside the status cluster - else it goes under it. */
+internal val COVER_HEAD_MIN = 200.dp

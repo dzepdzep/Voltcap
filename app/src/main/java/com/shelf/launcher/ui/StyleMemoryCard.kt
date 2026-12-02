@@ -326,7 +326,7 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
                             intro = intro, introDelay = (order * 0.035f).coerceAtMost(0.6f),
                             modifier = Modifier
                                 .offset { IntOffset(((col * cellW.value + dx) * density.density).roundToInt(), (((r - scroll.value) * rowH.value + dy) * density.density + headPx).roundToInt()) }
-                                .size(cellW, rowH).qaLit(i == focus), // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
+                                .size(cellW, rowH).qaLit(i == focus, g), // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                             onTap = { if (latestFocus == i) open() else select(i) }
                         )
                     }
@@ -367,8 +367,21 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
     // The card's name is the layout's own category label (no second title over it); R1 › Categories › Off takes it away.
     val caption = CategoryTitle.captionOn(c.state.appearance)
     if (caption) CategoryTitle.Native(null)
-    Row(Modifier.fillMaxWidth().height(height).padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
+    // (791, Status Bar 2.0 - owner: "Memory Card: improve header readability and contrast": the white title and count, and the status
+    // line above them, sat on the pale browser grey. A soft shade from the screen's top behind the header only, fading out under it.
+    // 806: always - 2.0 is the status bar.)
+    val shade = true
+    Row(Modifier.fillMaxWidth().height(height)
+        .then(if (shade) Modifier.drawBehind {
+            val up = 24.dp.toPx()
+            drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.34f), Color.Black.copy(alpha = 0.16f), Color.Transparent),
+                startY = -up, endY = size.height), topLeft = androidx.compose.ui.geometry.Offset(-14.dp.toPx(), -up),
+                size = androidx.compose.ui.geometry.Size(size.width + 28.dp.toPx(), size.height + up))
+        } else Modifier)
+        .padding(horizontal = 14.dp, vertical = 6.dp), verticalAlignment = Alignment.Top) {
+        // (790, Status Bar 2.0: the card's name keeps its room - a crowded status line compacts beside it instead of touching it.)
         if (!caption) Spacer(Modifier.weight(0.45f)) else Row(Modifier.weight(0.45f), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.statusHeaderLine(keepWidth = true, align = false), verticalAlignment = Alignment.CenterVertically) {
             GenericCardSymbol(Modifier.size(30.dp))
             Spacer(Modifier.width(8.dp))
             Column {
@@ -376,9 +389,12 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
                 val n = c.games.size
                 Text("$n ${if (n == 1) "Game" else "Games"}", color = Color.White.copy(alpha = 0.92f), fontSize = 14.sp, maxLines = 1, style = outline)
             }
+            }
         }
         if (Features.mcTitle.state.value && g != null) {
-            Column(Modifier.weight(0.55f), horizontalAlignment = Alignment.End) {
+            // (790, Status Bar 2.0: the status line sits over the game's name - the name starts under it.)
+            val laneTop = (LocalStatusLane.current.reach - 6.dp).coerceAtLeast(0.dp) // (the header's own 6 dp top padding)
+            Column(Modifier.weight(0.55f).padding(top = laneTop), horizontalAlignment = Alignment.End) {
                 val l1 = save?.takeIf { !it.fromDb }?.sys?.line1?.takeIf { it.isNotBlank() }
                 val l2 = save?.takeIf { !it.fromDb }?.sys?.line2?.takeIf { it.isNotBlank() }
                 if (l1 != null) {
@@ -387,7 +403,7 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
                 } else {
                     // (676y, D342 - Nova x1.3: a two-line name left the info line under it cut at the header's foot. Where the
                     // header can't hold both, the name keeps one line - shrinking, then sliding (rule 11).)
-                    val nameLines = if (height - 12.dp >= reservedLinesHeight(18.sp, 20.sp, FontWeight.Bold, style = outline, lines = 2) +
+                    val nameLines = if (height - 12.dp - laneTop >= reservedLinesHeight(18.sp, 20.sp, FontWeight.Bold, style = outline, lines = 2) +
                         reservedLinesHeight(12.sp, style = outline)) 2 else 1
                     FullText(titles.display(g.name), color = McYellow, fontSize = 18.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = nameLines, textAlign = TextAlign.End, style = outline)
                 }

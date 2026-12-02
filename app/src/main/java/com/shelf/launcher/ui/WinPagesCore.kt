@@ -77,13 +77,7 @@ internal fun coreAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${it.trim()}" } ?: "UNLOCKED"
 
 /** How many of the charge bar's [cells] are lit: one earned always charges one, all only when every one is earned. Pure. */
-internal fun coreCharge(earned: Int, total: Int, cells: Int): Int {
-    if (total <= 0 || cells <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return cells
-    return (e * cells / total).coerceIn(1, cells - 1)
-}
+internal fun coreCharge(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells) // (801, D441: never throws)
 
 internal const val CORE_CELLS = 12
 

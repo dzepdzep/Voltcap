@@ -1,0 +1,18 @@
+{
+ "verdict": "INFRA",
+ "counts": {
+  "INFRA": 1,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 0
+ },
+ "results": [
+  {
+   "name": "page review walk CAMERA POCKET_CLASSIC",
+   "status": "INFRA",
+   "reason": "winguard aborted the walk: before R1: the game window lost the focus to the production Voltcap - nothing more pressed, run stopped",
+   "evidence": "qa-out/s2rpc3/s2rpc3_pagesx10"
+  }
+ ]
+}

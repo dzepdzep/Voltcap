@@ -1,0 +1,42 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 5
+ },
+ "results": [
+  {
+   "name": "preview switch removed",
+   "status": "PASS",
+   "reason": "no status_v2_preview",
+   "evidence": null
+  },
+  {
+   "name": "status mode kept",
+   "status": "PASS",
+   "reason": "status_mode s:FOLLOW",
+   "evidence": null
+  },
+  {
+   "name": "status_v2_over kept",
+   "status": "PASS",
+   "reason": "s:",
+   "evidence": null
+  },
+  {
+   "name": "status_v2_reveal kept",
+   "status": "PASS",
+   "reason": "i:4",
+   "evidence": null
+  },
+  {
+   "name": "status_matches_layout kept",
+   "status": "PASS",
+   "reason": "b:true",
+   "evidence": null
+  }
+ ]
+}

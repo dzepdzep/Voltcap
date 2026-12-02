@@ -1,0 +1,13 @@
+{
+ "appearance/home_layout": "s:CLASSIC",
+ "appearance/hotkeys_v2": "s:SELECT_L1|PLAY_SPOTIFY||;SELECT_R1|LAST_GAME||;SELECT_Y|TOGGLE_MUSIC_PLAYER||;SELECT_X|RANDOM_GAME||;NONE|OFF||;NONE|OFF||",
+ "appearance/music_buttons": "s:PLAY_PAUSE=SELECT_A;NEXT=SELECT_RIGHT;PREVIOUS=SELECT_LEFT;SEEK_BACK=NONE;SEEK_FORWARD=NONE",
+ "appearance/name_side": "s:AUTO",
+ "layout_only/own": "s:{\"CLASSIC\":{\"f:name_align_774\":\"RIGHT\",\"f:category_align_774\":\"CENTER\"}}",
+ "layout_only/shared": "s:{\"f:name_align_774\":\"AS_DESIGNED\",\"f:category_align_774\":\"AS_DESIGNED\"}",
+ "voltcap_features/category_align_774": "s:CENTER",
+ "voltcap_features/name_align_774": "s:RIGHT",
+ "voltcap_features/overlay_parts": "s:TV=category;STACKS=category;CARDS=category;HUB=category;RESUME=category;HERO_TILES=category;TWIN_ICONS=category;HERO=category",
+ "voltcap_features/widget_positions": "s:",
+ "voltcap_features/widget_scales": "s:"
+}

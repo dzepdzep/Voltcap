@@ -1,0 +1,4 @@
+ARCADE: base=349x39@560,10 | pad+1s=504x42@438,9 | pad+3s=504x42@438,9 | pad+7s=349x39@593,9 | unplug+1s=473x42@469,9 | unplug+6s=349x39@593,9
+CASEFLOW: base=260x33@682,9 | pad+1s=426x36@516,9 | pad+3s=426x36@516,9 | pad+7s=260x33@682,9 | unplug+1s=395x36@547,9 | unplug+6s=260x33@682,9
+NIGHT: base=245x33@21,9 | pad+1s=417x36@21,9 | pad+3s=417x36@21,9 | pad+7s=245x33@21,9 | unplug+1s=386x36@21,9 | unplug+6s=245x33@21,9
+BAR: base=257x42@685,14 | pad+1s=418x42@524,14 | pad+3s=418x42@524,14 | pad+7s=257x42@685,14 | unplug+1s=387x42@555,14 | unplug+6s=257x42@685,14

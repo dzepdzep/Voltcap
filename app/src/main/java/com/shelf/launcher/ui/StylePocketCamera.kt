@@ -250,7 +250,7 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
             if (showSides) CameraAlbum(c, (1..4).map { c.focus - it }.reversed(), thumb, pal, u, font, fs, select, Alignment.End, Modifier.width(sideRoom).padding(end = u * 6))
             // The viewfinder (the game you're on - 774d: the walk's mark, QA tests only).
-            Box(Modifier.width(panelW).padding(vertical = u * 2).qaLit(true)) {
+            Box(Modifier.width(panelW).padding(vertical = u * 2).qaLit(true, g)) {
                 Canvas(Modifier.matchParentSize()) { pixelFrame(u.toPx(), c3, c0, 3) }
                 Column(Modifier.padding(u * 4)) {
                     // The bar: the cartridge's name and the photo's number.
@@ -278,7 +278,8 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         }
         // The album's name top left, the hints along the bottom.
         if (caption) Text(("ALBUM: " + c.categoryLabel).uppercase(), color = c2, fontFamily = font, fontSize = fs(5f), maxLines = 1,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u))
+            // (791, Status Bar 2.0: the album's name keeps its room - a crowded status line compacts beside it.)
+            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u).statusHeaderLine(keepWidth = true, align = false))
         Text(
             "< > SELECT   ^ v " + when (source) { 1 -> "SCREENSHOT"; 2 -> "ARTWORK"; else -> "COVER" } + "   A VIEW",
             color = c2, fontFamily = font, fontSize = fs(4.5f), maxLines = 1,

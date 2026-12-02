@@ -13,6 +13,7 @@ import androidx.compose.ui.layout.Measurable
 import androidx.compose.ui.layout.MeasureResult
 import androidx.compose.ui.layout.MeasureScope
 import androidx.compose.ui.node.LayoutModifierNode
+import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.semantics.SemanticsPropertyKey
 import androidx.compose.ui.semantics.SemanticsPropertyReceiver
@@ -159,6 +160,16 @@ internal class BadgeLane {
 /** 680a (D356): the height of an overlay a caller draws over the tile's bottom (Channel's name plate); the badges keep clear. */
 internal val LocalBadgeOverlayBottom = staticCompositionLocalOf { 0.dp }
 
+/**
+ * 794 (D352, KONKR Twin icons: console / progress 4 - 4.7 dp apart): how much smaller than laid out the tiles below are DRAWN
+ * (a graphics-layer scale over a whole half - Twin layouts on one screen, TwinScaled, 0.73 on the KONKR). The lane keeps its
+ * 6 dp as drawn: the laid-out gap is [BADGE_GAP] / this. 1 everywhere else (nothing changes there).
+ */
+internal val LocalBadgeDrawScale = staticCompositionLocalOf { 1f }
+
+/** 794: the laid-out gap that is [BADGE_GAP] once drawn at [drawScale] (never more than 1 / 0.3 of it). Pure. */
+internal fun laneGapPx(gapPx: Float, drawScale: Float): Int = kotlin.math.round(gapPx / drawScale.coerceIn(0.3f, 1f)).toInt()
+
 /** The lane of the tile being drawn (null: no lane - the badge sits in its corner as before). */
 internal val LocalBadgeLane = staticCompositionLocalOf<BadgeLane?> { null }
 
@@ -236,12 +247,13 @@ private data class BadgeTileElement(val lane: BadgeLane, val overlayBottom: Dp =
     override fun update(node: BadgeTileNode) { node.lane = lane; node.overlayBottom = overlayBottom }
 }
 
-private class BadgeTileNode(var lane: BadgeLane, var overlayBottom: Dp = 0.dp) : Modifier.Node(), LayoutModifierNode {
+private class BadgeTileNode(var lane: BadgeLane, var overlayBottom: Dp = 0.dp) : Modifier.Node(), LayoutModifierNode,
+    androidx.compose.ui.node.CompositionLocalConsumerModifierNode {
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val p = measurable.measure(constraints)
         val size = IntSize(p.width, p.height)
         if (lane.tile != size) lane.tile = size
-        val g = BADGE_GAP.roundToPx()
+        val g = laneGapPx(BADGE_GAP.toPx(), this@BadgeTileNode.currentValueOf(LocalBadgeDrawScale))
         if (lane.gap != g) lane.gap = g
         if (lane.dir != layoutDirection) lane.dir = layoutDirection
         val ob = overlayBottom.roundToPx()

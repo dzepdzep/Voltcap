@@ -1,0 +1,19 @@
+FAIL/INFRA (exit 3)  core: screenshots complete and fresh (runcheck --stills)
+FAIL/INFRA (exit 1)  core: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  core: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 1)  core: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s1konkr/s1konkr_core_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  extra: screenshots complete and fresh (runcheck --stills)
+PASS  extra: Status Bar 2.0 cluster fit (statuscheck)
+PASS  extra: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 1)  extra: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s1konkr/s1konkr_extra_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+FAIL/INFRA (exit 2)  HW-30 pages off (popclip on the page dumps)
+      owner: qa-out/s1konkr/s1konkr_pagesx10/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+FAIL/INFRA (exit 2)  HW-30 pages font=1.3,density=1.15 (popclip on the page dumps)
+      owner: qa-out/s1konkr/s1konkr_pagesx13/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+INFRA  HW-31: no focus logs pulled
+      owner: watch qa-out/s1konkr/s1konkr_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+INFO  D24 cold start: coldsample s1konkr_cold1: TotalTime: 397 WaitTime: 405 2 stalls, 0 decodes coldsample s1konkr_cold2: TotalTime: 408 WaitTime: 410 3 stalls, 0 decodes coldsample s1konkr_cold3: TotalTime: 416 WaitTime: 419 3 stalls, 0 decodes 
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:49 ) serial BW0306N230000845

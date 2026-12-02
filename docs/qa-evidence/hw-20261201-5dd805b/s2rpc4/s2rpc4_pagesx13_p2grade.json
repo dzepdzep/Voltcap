@@ -1,0 +1,18 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 1
+ },
+ "results": [
+  {
+   "name": "page review walk CAMERA POCKET_CLASSIC",
+   "status": "PASS",
+   "reason": "walk complete (CAMERA, POCKET_CLASSIC); the look is the owner's review",
+   "evidence": "qa-out/s2rpc4/s2rpc4_pagesx13"
+  }
+ ]
+}

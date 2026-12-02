@@ -1,0 +1,3 @@
+rec /sdcard/pc/s1konkr3_pagesx10/POCKET_CLASSIC_walk_motionoff limit=10s bitrate=12000000 start=1796124945.419
+seg 1 file=POCKET_CLASSIC_walk_motionoff.mp4 start=1796124945.530 end=1796124951.911 exit=0 why=stop
+done

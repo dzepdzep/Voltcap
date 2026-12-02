@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -111,11 +113,12 @@ internal fun StacksToolbar(c: StyleCtx, modifier: Modifier) {
     val tools = c.shortcuts
     if (tools.isEmpty()) return
     val shape = RoundedCornerShape(10.dp)
-    Row(
-        modifier.clip(shape).background(ink.panel).border(1.dp, ink.panelEdge.copy(alpha = 0.35f), shape).padding(horizontal = 6.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically
-    ) {
-        tools.forEachIndexed { i, t ->
+    // (810, D458: the tools on the shared scrolling strip - every tool reachable, the one the D-pad is on kept whole, the ends fading
+    // where more tools carry on; the panel hugs the strip)
+    val lit = if (StyleNav.zone == StyleNav.Zone.TOP) StyleNav.index else -1
+    Box(modifier.clip(shape).background(ink.panel).border(1.dp, ink.panelEdge.copy(alpha = 0.35f), shape).padding(horizontal = 6.dp, vertical = 4.dp)) {
+    WholeChipRow(tools.size, lit, Modifier, spacing = 4.dp) { i ->
+            val t = tools[i]
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             val click by rememberUpdatedState(t.onClick)
             val s = RoundedCornerShape(6.dp)
@@ -124,10 +127,12 @@ internal fun StacksToolbar(c: StyleCtx, modifier: Modifier) {
                     .clip(s)
                     .background(if (on) ink.accent.copy(alpha = 0.3f) else ink.ink.copy(alpha = 0.06f))
                     .border(if (on) 2.dp else 1.dp, if (on) ink.accent else ink.ink.copy(alpha = 0.12f), s)
-                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } },
+                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } }
+                    // (810, D474: a button to accessibility and the QA dump - clashcheck sees it beside the status)
+                    .semantics { onClick(label = t.label) { StyleNav.tapped(StyleNav.Zone.TOP, i); click(); true } },
                 contentAlignment = Alignment.Center
             ) { Icon(t.icon, t.label, tint = if (on) ink.accent else ink.ink.copy(alpha = 0.75f), modifier = Modifier.size(17.dp)) }
-        }
+    }
     }
 }
 

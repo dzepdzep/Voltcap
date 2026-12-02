@@ -1,0 +1,14 @@
+Failed to write while dumping service power: Broken pipe
+[s2rpc3] 12:13:30 start: core extra pages fill pop13 pop10 d64 cold
+[s2rpc3] 14:53:07 end exit=1 :: 36 PASS / 23 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-27 10:53:40
+Failed to write while dumping service package: Broken pipe
+[s2rpc3] ALL DONE
+Failed to write while dumping service power: Broken pipe
+[s2rpcA] 14:53:53 start: cold
+[s2rpcA] 14:56:40 end exit=0 :: 1 PASS / 2 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-27 10:53:40
+Failed to write while dumping service package: Broken pipe
+[s2rpcA] ALL DONE

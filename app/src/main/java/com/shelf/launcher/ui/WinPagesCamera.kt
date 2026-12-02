@@ -111,13 +111,14 @@ internal const val CAM_LH_SMALL = 5.5f
 internal const val CAM_LH_BODY = 6f
 
 /** How many of the meter's [cells] are filled: none at 0, all only when everything is earned, at least one once one is. Pure. */
-internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int {
-    if (total <= 0 || cells <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return cells
-    return (e * cells / total).coerceIn(1, cells - 1)
-}
+// (800, D441 - RP Classic: the 797 ORDER-key fix left the meter one cell; coerceIn(1, 0) threw and the QA app crashed on the Pocket
+// camera pages. A single cell lights only when everything is earned. 801: the shared rule, nativeMeterLit.)
+internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells)
+
+/** 800 (D441): how many 2-unit cells (1 unit apart) fit [widthPx] at [unitPx] - none when not even one fits (it was forced to 1
+ *  and drawn past its box). Pure. */
+internal fun cameraMeterCellCount(widthPx: Float, unitPx: Float): Int =
+    if (unitPx <= 0f || widthPx <= 0f) 0 else ((widthPx + unitPx) / (unitPx * 3)).toInt().coerceAtLeast(0)
 
 internal fun cameraMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform =
     fadeIn(tween(NATIVE_PAGE_MS / 4)) togetherWith fadeOut(tween(NATIVE_OUT_MS))
@@ -232,7 +233,7 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             Text(cameraAlbumCount(t.earned, t.total), color = k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1, softWrap = false)
             Canvas(Modifier.weight(1f).padding(horizontal = k.u * 3).height(k.u * 3)) {
                 val p = k.u.toPx()
-                val cells = ((size.width + p) / (p * 3)).toInt().coerceAtLeast(1)
+                val cells = cameraMeterCellCount(size.width, p)
                 val lit = cameraMeterCells(t.earned, t.total, cells)
                 for (c in 0 until cells) drawRect(if (c < lit) k.c0 else k.c2, Offset(c * p * 3, 0f), Size(p * 2, size.height))
             }
@@ -241,13 +242,19 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             // it - keeps at least three cells.)
             val meterMin = with(androidx.compose.ui.platform.LocalDensity.current) { (k.u * (3 * 3 + 6)).roundToPx() }
             NativeItem(onClick = t.nextOrder, Modifier.layout { m, c ->
-                val p = m.measure(c.copy(minWidth = 0, maxWidth = if (c.hasBoundedWidth) cameraOrderKeyMax(c.maxWidth, meterMin) else c.maxWidth))
+                // (797, D421 - RP Classic x1.3: even the meter's minimum left the key narrower than the word ORDER - 'ORDE / R / SET'.
+                // Where its longest word needs more, the key takes the meter's room too (the count beside the cup says the same).)
+                val cap = if (c.hasBoundedWidth) cameraOrderKeyMax(c.maxWidth, meterMin) else c.maxWidth
+                val word = m.minIntrinsicWidth(if (c.hasBoundedHeight) c.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+                val p = m.measure(c.copy(minWidth = 0, maxWidth = if (c.hasBoundedWidth && word > cap) c.maxWidth else cap))
                 layout(p.width, p.height) { p.place(0, 0) }
             }, focus = focus, live = live) { lit ->
                 // (770a: the key's plate centred in its 32 dp touch box - it sat at the box's top, above the count's line.)
                 Box(Modifier.heightIn(min = NATIVE_ROW_MIN.dp).wrapContentHeight()
                     .background(if (lit) k.c0 else k.c2).padding(horizontal = k.u * 3, vertical = k.u)) {
-                    WinFullText("ORDER " + cameraOrderWord(t.order), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1)
+                    // (795, D421 - RP Classic x1.3: even with the meter at its minimum the key slid ('ORDE' / 'RDER', never whole).
+                    // Its words wrap whole onto a second line where one line has no room - the key grows taller, never cut.)
+                    WholeWordsText("ORDER " + cameraOrderWord(t.order), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f))
                 }
             }
         }

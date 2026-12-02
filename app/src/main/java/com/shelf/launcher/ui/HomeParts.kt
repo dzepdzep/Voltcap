@@ -86,7 +86,7 @@ private val LOGO_PART_H = 140.dp
 internal fun HomeRaLogoPart(name: String, icon: String?) {
     // (Update 325: one fixed size, the icon in its middle — as HomeLogoPart.)
     Box(Modifier.fillMaxWidth().height(LOGO_PART_H), contentAlignment = Alignment.Center) {
-        if (icon != null) {
+        if (icon != null && !StyleArtFailed.has(icon)) { // (810, D469: an icon that failed gives way to the name)
             FadeInImage(
                 icon, name, contentScale = ContentScale.Fit, alignment = Alignment.Center,
                 modifier = Modifier.fillMaxHeight().aspectRatio(1f).clip(RoundedCornerShape(10.dp))

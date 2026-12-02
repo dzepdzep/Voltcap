@@ -243,6 +243,9 @@ internal object SettingsIndex {
         E("Clean up game names", "Home", "Name & logo", null, null),
         E("Hide everything in brackets", "Home", "Name & logo", null, null),
         E("Logos from RetroAchievements", "Home", "Name & logo", null, null),
+        // (810, D453: searching 'Alignment' found only the lyrics' - the names' and the category row's own entries)
+        E("Alignment: game & app names (left, centre, right)", "Home", "Name & logo", null, null),
+        E("Alignment: category row", "Home", "Name & logo", null, null),
         E("Game logo (game logos)", "Home", "Name & logo", null, null),
         E("Full console names", "Home", "Name & logo", null, null),
         E("Console name on the wide card", "Home", "Name & logo", null, null),

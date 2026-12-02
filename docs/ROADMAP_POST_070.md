@@ -49,7 +49,11 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
   Storage, Twin icons, Rental shop) are checked for presence + right game, not direction. Rows with problems = the known
   by-design / owner-call list below plus Bubbles, Channel, File select, Box, Terminal, Cards (grids, pages, a box, a listing -
   the wrap returns to the start) - none newly found to bounce inside a row. The 6 layouts outside the walk are those Endless
-  does not apply to.
+  does not apply to. **777b (owner: identify the selected game, no false PASS):** the lit element now says which game it draws
+  (QaClip.LitGame, test-only) on the 14 art-only layouts (Airy, Arcade, Box, Camera, Case flow, Memory card, Night, Orbit, Pocket,
+  Rental shop, Game shelf, Stacks, Storage, Terminal); a layout where neither a name nor the game can be read fails as NOT MEASURED.
+  Full walk: 47 / 47 lit every step, 14 / 14 art-only layouts identified on every step, 0 NOT MEASURED; WRONG GAME only on two
+  long wraps that settle later than 0.64 s (D407, right game with a longer settle).
 - **Fill ON, the other layouts (owner 29 Nov: continuous where the layout supports it, no forced loop where it looks unnatural):**
   Hero carousel - goes round from 2 games whatever Fill says (copies by drawnOnce): continuous, no change. Grid and TV room's case
   grid - 2-D grids; with few games every game is on screen and the wrap goes to the first card (top left); repeating rows of the
@@ -66,6 +70,16 @@ keys and Records order key at x1.3 - IMPL + AUTO, HW in the consolidated packet.
 - **Not covered by cloud renders:** home screens (no render harness yet - candidate tool), 3D cases / discs / cartridges in
   motion, pickup / return animations, frame pacing. Those need HW recordings (vqa.sh, popclip, catswitch).
 - **Not visually approved:** nothing in this track is owner-approved yet.
+
+## Approved recommendations - tracker (owner 29 Nov: keep tracked; do not restart or duplicate existing infrastructure)
+| Item | Builds on (existing) | State / next step |
+|---|---|---|
+| Appearance customization (per-layout overrides) | LayoutOnly "Save changes for: Only this layout", Features prefs, 774a alignment, 777 Missing wide artwork | incremental per layout; next: audit which layouts' own text areas can honour alignment (Night / Bar keep their design - checked 778) |
+| Automatic visual regression QA + failure gallery | Robolectric review sheets (PageSheet, PixelSheet773, SmartArtGallery777, GbGeometry778, NightBar778), H16 word / clip survey, FillWalk | next: one runner that collects every sheet into a dated gallery with PASS / FINDING per image |
+| Favorite layouts and saved appearance presets | data/LayoutPresetStore.kt, data/LayoutPresets.kt, ui/PresetsCard.kt, ui/PresetPreview.kt (existing) | extend these - not a new store; next: "favourite" flag + quick switch |
+| QA-only in-app diagnostics, exportable reports | ui/DiagnosticsContent.kt, ui/PerfDiag.kt, QA hooks (TestHooks, QaClip) | extend; export to the QA app's files only |
+| Performance (measured) | section E below (D379 / D386 / D387 / D389), static GLIDE / THEME / SNAP checks | measure on hardware first (HW queue) |
+| Peanuts Native, Banana Native, alt Switch runtimes, PXPlay, integrations | sections A-D below, branch claude/native-runtimes | unchanged; re-verify contracts before any rebase |
 
 ## D403 pixel font (experiment, not in PR #24)
 `volt_pixel.ttf` declares descent 0 while its glyphs reach -374/1000. Branch `claude/pixel-font-descent-exp`: descent = 374
@@ -90,6 +104,11 @@ layout (Pocket classic / ribbon / quest, Pocket camera, Terminal, Arcade, the pi
 | "Switch 2" folder spellings get Switch2's emulators | IMPL + AUTO on the branch (suggestions only, nothing renamed) | HW scan check |
 
 ## C. Peanuts / Banana Native - shared
+- **Re-checked 2 Dec 2026** against the projects' own docs (Peanuts `peanuts/docs/LAUNCHERS.md`; Banana `android/FRONTENDS.md`, the
+  repository now at git.eden-emu.dev/Wick3dPhant0m/BananaNative): the branch's components are still valid
+  (`dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity`, `dev.bananative.android/dev.bananative.android.Launch`). New since
+  25 Nov: `.nutshell` per-game entry files (frontends list them beside `.nup`), the extra `title_id`, and Peanuts' own title-ID pinned
+  shortcuts. All to fold into the branch after 0.7.1 (see `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md` section 2).
 - Launch: explicit component + extra `game` (absolute path) - "the most reliable form" per both projects (25 Nov); VIEW with
   file:// / SAF URI also documented. Anything that needs the user (Prepare, shaders, All files access) opens the runtime's Home.
 - Never claim a game launches without HW proof; the picker shows the runtime's own message for unprepared games.
@@ -109,7 +128,9 @@ Plan (documented surfaces only, no coordinate automation, no private APIs):
    Spike: list PXPlay's AppWidgetProviderInfo on a QA handheld (dumpsys appwidget), bind one in the QA app, fire it.
 3. Show each pinned PXPlay game as a PS5 game (existing PS5 platform, artwork, category) - one record per game, the PXPlay app
    entry and existing PS5 entries kept.
-State: NOT STARTED (research only). Needs PXPlay 9.x on a QA handheld and the owner's console pairing (owner step).
+State: NOT STARTED (research only; re-checked 2 Dec 2026: the 9.0.0 notes confirm per-game widgets that open the game on the selected
+console and "improved widget launch handling"; still no documented Android intent). Needs PXPlay 9.x on a QA handheld and the owner's
+console pairing (owner step).
 
 ## E. Performance
 | Item | State | Next |
@@ -138,3 +159,17 @@ State: NOT STARTED (research only). Needs PXPlay 9.x on a QA handheld and the ow
 | Hardware queue | HW-30, HW-31 (new) + HW-28, 26, 25, 24, 22, 21, 19, 18, 16, 15, 14, 13, 9, 8, 7, 6 open | one batched KONKR + RP Classic session; Thor items when it is back |
 | Branches with history only (pre-0.6.72 fix/*, feature/*, review/*, artwork/*, qa-pass-1) | superseded by releases | leave untouched; owner may archive |
 | `claude/v0674-screen-shortcut`, `claude/qa-apk-workflow`, `claude/charge-loop-674i` | patch-ids differ from main (mostly CI / handoff commits already carried in other forms) | owner triage before any merge |
+
+## G. Coverless / fallback artwork (owner 2 Dec 2026 - after 0.7.1; must not derail the release)
+Owner: "I still want VoltCap to handle entries without proper cover art much better, especially in layouts that depend on wide capsules,
+hero cards, banners or large featured artwork." Reuse `claude/smart-art-fallback` (776-780) and the 0.7.1 pieces; do not start over.
+| Item | State | Next |
+|---|---|---|
+| Failed pictures show the name / title (StyleArtFailed); whole names on tiny no-art tiles; one name per tile (nameOnPicture / showPlate) | IMPL + AUTO, in 0.7.1 (810) | HW via the 0.7.1 re-run |
+| Smart Artwork 776-780: "Missing wide artwork" setting, cover-only games whole on wide cards, sharp app icons, console-coloured plates (>= 4.5:1), icon-only wide cards, hero carousel no-art backdrop | IMPL + AUTO + cloud gallery; HW-34 OPEN; "As designed" default | rebase on 0.7.1 (47 commits ahead of main), re-render, HW-34, owner side-by-side before any default changes |
+| Wide-capsule fallback (Voltcap row, Channel, Hero tiles, Bar ...) | partly (776 / 777) | one shared presentation: cover centred on a blurred / colour-field ground, or an icon composition - never a stretched cover |
+| Hero / featured-card / banner fallback (Hero, Spotlight, Cinema, Magazine, Twin showcase) | partly (780 hero carousel) | the same shared ground + a proper title block (logo, else the name set large), no empty frame |
+| Consistent coverless tiles, cards and lists in every layout | partly (plates, 809 / 810 rules) | audit all 53 layouts with the PlateRule / clashcheck graders on a no-art library |
+| Icon-based fallback art for Android apps, emulators, utilities, native runtimes, PXPlay entries, other non-standard records | partly (sharp app icons 776) | icon at real resolution on a ground drawn from its own colours, centred with room; a record type badge where useful (runtime / PXPlay) |
+| Nicer backgrounds, spacing and title placement; no stretched icons, empty placeholders or weak generic blocks | OPEN | design pass with before / after renders on KONKR + RP Classic, x1.0 / x1.3, then HW |
+| Low-risk part in 0.7.1 | done: only the failure / duplicate / tiny-tile fixes above | nothing more before the release |

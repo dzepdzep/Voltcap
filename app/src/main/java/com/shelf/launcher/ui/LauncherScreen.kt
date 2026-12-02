@@ -481,7 +481,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // (Update 503: the badges of the game you're on and its neighbours read into memory ahead of the move, BadgeWarm.kt.)
     BadgeWarmEffect(visibleGames, state.focusedIndex, state.raAchievementDetails)
     // (QA: what the home screen shows from this frame on, for the frame checks — test builds with the hook file only.)
-    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}") }
+    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}" +
+        (if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.ARCTIC || state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CINEMA) QaTrace.rowSuffix(state.focusedIndex) else "")) }
     // Update 181: only the game you're on moves (Settings › Artwork › Only the game you're on moves; on by default).
     val animFocusOnly = com.shelf.launcher.data.Features.animatedFocusOnly.state.value
     SideEffect { com.shelf.launcher.data.AnimatedArt.focusOnly = animFocusOnly }
@@ -1408,7 +1409,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     QaCardSheetHost()
     val previewEnds = TestHooks.previewEnded.intValue
     LaunchedEffect(previewEnds) {
-        if (previewEnds > 0) {
+        // (795, D424: once per preview end - a screen composed again later must not reload your layout over a newer preview.)
+        if (previewEnds > 0 && TestHooks.takePreviewEnd(previewEnds)) {
             android.util.Log.e("VoltcapQA", "preview ended"); viewModel.reloadAppearance()
             // (Update 496, D293: your layout coming back is not a layout switch — its standard look is not applied again.)
             LayoutLookGate.restored(viewModel.uiState.value.appearance.homeLayout)
@@ -1801,6 +1803,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 viewModel.setFocus(pick)
                 openDetails()
             }
+            com.shelf.launcher.data.HotkeyAction.SHOW_STATUS -> StatusReveal.request()
             com.shelf.launcher.data.HotkeyAction.TOGGLE_LEGEND ->
                 viewModel.setAppearance(state.appearance.copy(showLegend = !state.appearance.showLegend))
             com.shelf.launcher.data.HotkeyAction.SORT -> showSortDialog = true
@@ -3678,6 +3681,21 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 ShortcutCorner.resolve(sp, state.appearance.dockHere, fullScreenLayout).top
         }
         val styleTopFree = if (menuTopBand) 56.dp else 12.dp
+        // 790 (Status Bar 2.0 preview): the layout's placement, and the room the status pieces really take (the cluster's
+        // measured bounds) instead of the fixed max(46 dp, bar + 4 dp) band. BAND (preview off / not yet designed): as before.
+        val place2 = if (barHere) statusPlacementNow(state.appearance.homeLayout) else StatusPlacement.BAND
+        val rootW = androidx.compose.ui.platform.LocalView.current.rootView.width.toFloat()
+        val dens2 = androidx.compose.ui.platform.LocalDensity.current
+        val statusLane = if (place2 == StatusPlacement.BAND) StatusLane() else barClusterRect?.let { r ->
+            val left = r.center.x < rootW / 2
+            with(dens2) { StatusLane(place2, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(),
+                if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree) }
+        } ?: StatusLane(place2, height = statusBarDp, contentTop = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree)
+        val styleBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp)
+            else if (state.appearance.homeLayout.statusStartsBelow()) maxOf(styleTopFree, statusLane.height + 4.dp) else styleTopFree
+        val styleBandUnder = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
+        // (791: Grid and TV room - their covers fill the top; under 2.0 they start just under the measured cluster, not a 46 dp band)
+        val gridTvBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
         SideEffect { if (HomeMenuSlot.want != menuInOwnSlot) { HomeMenuSlot.want = menuInOwnSlot; if (!menuInOwnSlot) HomeMenuSlot.rect = null } }
         if (barHere) vcTraceC("VC:statusBar") { HomeStatusBar(
             menuSlot = menuInBarSlot,
@@ -4268,7 +4286,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         fun BoxScope.GameRows() {
         if (styleLayout) {
             // The style homes (StyleHomes.kt): their own menus, cards and panels over the whole screen.
-            vcTraceC("VC:styleHome") { StyleHome(
+            vcTraceC("VC:styleHome") { androidx.compose.runtime.CompositionLocalProvider(LocalStatusLane provides statusLane) { StyleHome(
                 layout = state.appearance.homeLayout, state = state, art = displayArt, shortcuts = tileShortcuts,
                 actions = run {
                     val freshActions = StyleActions(
@@ -4355,10 +4373,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         )
                     }
                 },
-                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree) else 0.dp,
+                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) styleBandUnder else styleTopFree) else 0.dp,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
                     .padding(
-                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree,
+                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) styleBand else styleTopFree,
                         // (Update 479, B1: the full-bleed homes — Cinema, Arctic — run to all four edges; they keep their own
                         // gutters for words and rows. Only the legend's strip stays reserved.)
                         bottom = if (legendShown) 28.dp else if (state.appearance.homeLayout.fullBleed()) 0.dp else 8.dp,
@@ -4366,7 +4384,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         start = if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.SIDE || state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp,
                         end = if (state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp
                     )
-            ) }
+            ) } }
         } else if (tvLayout) {
             // TV room (TvRoomHome.kt): the game on an old TV, the games beside it, its story under it.
             if (visibleGames.isEmpty()) Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
@@ -4379,7 +4397,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSelect = viewModel::setFocus, onOpen = { openGame() },
                 onNeedMedia = { g -> viewModel.loadMedia(g); viewModel.loadVideoUrl(g, force = true); viewModel.loadMetadata(g) },
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
                 cardArtType = state.appearance.cardArtFor(), physicalMedia = state.physicalMedia,
                 onNeedPhysical = { viewModel.loadPhysicalMedia(it) },
                 // Update 135: Endless goes round in the TV room's carousel.
@@ -4387,7 +4405,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 consoleCategory = state.specialFilter == null && state.platformFilter != null && !com.shelf.launcher.data.isCollectionKey(state.platformFilter),
                 // The room fills the whole screen, past the padding above.
                 roomBleed = androidx.compose.foundation.layout.PaddingValues(
-                    top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
+                    top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
                 ),
                 // Recently unlocked badges (update 107), newest first.
                 recentBadges = emptyList(),
@@ -4410,7 +4428,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Grid home (GridHome.kt): categories on top, the games filling the rest of the screen.
             Column(
                 Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
             ) {
                 // (Update 202: the category bar and the games are moved / resized / taken off in Edit Home.)
                 if (state.appearance.categoryBarHere != com.shelf.launcher.data.CategoryBar.OFF) {

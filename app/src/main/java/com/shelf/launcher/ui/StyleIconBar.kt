@@ -125,7 +125,7 @@ private fun BarCategoryTab(c: StyleCtx, compact: Boolean) {
     val step by rememberUpdatedState(c.actions.category)
     val on = StyleNav.on(StyleNav.Zone.TOP, 0)
     Row(
-        Modifier.padding(start = 2.dp)
+        Modifier.padding(start = 2.dp).statusHeaderLine(keepWidth = true) // (790: the status pieces on the tab's line; a crowded bar compacts, the tab keeps its width)
             .then(if (on) Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 3.dp) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp), verticalAlignment = Alignment.CenterVertically
     ) {
@@ -231,7 +231,12 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                         .nameScrim(end = 0.6f, fade = 6.dp) // 771a: white name readable on any art
                         .padding(horizontal = 3.dp, vertical = 2.dp)
                 ) {
-                    FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                    // (778, owner: unusual names on Bar - "NieR:Automata™", "Supercalifragilistic…" broke inside the word on the small
+                    // tiles: words whole; where none fits, still and a little condensed - the big name beside shows it whole.)
+                    FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold,
+                        // (795, D414 - RP Classic x1.3: 'Mario / Kart / 64' laid out in 3 lines in a 57 px tile - cut in height.
+                        // Only the lines the tile holds, condensed to fit; the focused tile's big name shows it whole.)
+                        wholeWords = true, stillWhenCut = true, roomLines = true)
                 }
             }
         }
@@ -246,10 +251,13 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
             ) { name ->
                 // Update 112: on a busy picture the small name sits on a dark pill (Dock › Names over pictures).
                 val pill = Features.nameContrast.state.value == Features.NameContrast.PILL
+                // (809, D445 - owner: a selected tile's faded name is fine only where its whole name stands in a dedicated title area beside
+                // it. This line is that area - marked for the QA gate (QaClip.Title, QA runs only); the gate checks it is shown whole.)
                 Text(
                     LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false,
                     style = nameTextStyle(NameBackdrop.SHADOW),
-                    modifier = if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier
+                    modifier = (if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier)
+                        .then(if (QaClip.litMarks) Modifier.semantics { this[QaClip.Title] = true } else Modifier)
                 )
             }
         }
@@ -278,7 +286,9 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
             } else {
                 FitText(
                     titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = 13.sp,
-                    maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW)
+                    maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW),
+                    // (778: the focused name keeps its words whole; a word too long for the line slides - the whole title readable.)
+                    wholeWords = true, slideWhenCut = true
                 )
             }
             Spacer(Modifier.height(6.dp))

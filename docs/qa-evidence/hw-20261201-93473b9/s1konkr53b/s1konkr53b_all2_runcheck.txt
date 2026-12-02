@@ -1,0 +1,2 @@
+sweep s1konkr53b_all2: SKIP  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=1, PASS=139, total=140)
+  [SKIP] TERMINAL_on_x10: not on the home screen (UNKNOWN) (qa-out/s1konkr53b\s1konkr53b_all2_manifest.txt)

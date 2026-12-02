@@ -1,0 +1,2 @@
+ versionCode=81 minSdk=24 targetSdk=36
+ lastUpdateTime=2026-11-26 08:21:41

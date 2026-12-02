@@ -1,0 +1,3 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=2, NOT TESTED=0, SKIP=0, PASS=21, total=23)
+  [FAIL] core_BAR_o: 'WWE SmackDown (no-art name not whole)' shows 101 of 202 px at rest
+  [FAIL] core_BAR_on: 'WWE SmackDown (no-art name not whole)' shows 101 of 202 px at rest

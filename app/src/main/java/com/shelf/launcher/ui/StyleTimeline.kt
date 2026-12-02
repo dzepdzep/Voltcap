@@ -262,7 +262,22 @@ internal fun StyleTimeline(c: StyleCtx, modifier: Modifier = Modifier) {
 private fun TimelineHeader(c: StyleCtx, mode: Features.TimelineBy, compact: Boolean) {
     val titles = LocalTitleOptions.current
     val g = c.game
-    Row(Modifier.fillMaxWidth().padding(top = 2.dp, bottom = if (compact) 2.dp else 6.dp), verticalAlignment = Alignment.Top) {
+    // (791, Status Bar 2.0: the order button sits just left of the status line - the header ends where the pieces start.)
+    // (810, D471: beside the pieces only while the category and the name line fit there at their readable minimum with the order
+    // button; else the header takes its whole width under them - clearOfStatusOrBelow.)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val sub = if (g != null) titles.display(g.name) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null) else ""
+    val cat = if (CategoryTitle.captionOn(c.state.appearance)) c.categoryLabel else ""
+    val need = androidx.compose.runtime.remember(cat, sub, mode, compact, dens) {
+        fun w(t: String, sp: Float, weight: FontWeight? = null) = if (t.isEmpty()) 0.dp else with(dens) {
+            measurer.measure(t, androidx.compose.ui.text.TextStyle(fontSize = sp.sp, fontWeight = weight), softWrap = false, maxLines = 1).size.width.toDp()
+        }
+        val text = maxOf(w(cat, fitMin((if (compact) 16 else 20).sp).value, FontWeight.Bold), w(sub, fitMin((if (compact) 10 else 12).sp).value))
+        val chip = w(mode.label, if (compact) 11f else 13f, FontWeight.SemiBold) + 24.dp + (if (compact) 13.dp else 15.dp) + 6.dp + 4.dp
+        text + 10.dp + chip
+    }
+    Row(Modifier.clearOfStatusOrBelow(need, 10.dp).fillMaxWidth().padding(top = 2.dp, bottom = if (compact) 2.dp else 6.dp), verticalAlignment = Alignment.Top) {
         // Update 151: the game's name and date are under it in the history now; up here its time played (and the
         // category), one short line.
         Box(Modifier.weight(1f).editablePart(LayoutParts.id(HomeLayout.TIMELINE, "title"), "Name & time played")) {
@@ -276,7 +291,7 @@ private fun TimelineHeader(c: StyleCtx, mode: Features.TimelineBy, compact: Bool
                 )
                 }
                 if (g != null) FullText(
-                    titles.display(g.name) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
+                    sub,
                     color = Color.White.copy(alpha = 0.75f), fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)
                 )
             }

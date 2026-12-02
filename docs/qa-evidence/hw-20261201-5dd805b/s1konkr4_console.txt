@@ -1,0 +1,228 @@
+pushqa: 250 scripts pushed to BW0306N230000845, no CR
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.0-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_ICONS done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GREENCORE done
+sb2session s1konkr4_recheck finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s1konkr4_recheck --stills
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_off_x10.json: 1 file pulled, 0 skipped. 8.3 MB/s (9272 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_off_x10.png: 1 file pulled, 0 skipped. 37.8 MB/s (657238 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_off_x13.json: 1 file pulled, 0 skipped. 7.2 MB/s (9067 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_off_x13.png: 1 file pulled, 0 skipped. 39.5 MB/s (696730 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_on_x13.json: 1 file pulled, 0 skipped. 9.5 MB/s (9059 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_menu_on_x13.png: 1 file pulled, 0 skipped. 39.4 MB/s (693255 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_off_x10.json: 1 file pulled, 0 skipped. 14.8 MB/s (21479 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_off_x10.png: 1 file pulled, 0 skipped. 38.7 MB/s (555201 bytes in 0.014s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_off_x13.json: 1 file pulled, 0 skipped. 14.9 MB/s (20158 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_off_x13.png: 1 file pulled, 0 skipped. 39.2 MB/s (572839 bytes in 0.014s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x10.json: 1 file pulled, 0 skipped. 15.4 MB/s (19077 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x10.png: 1 file pulled, 0 skipped. 38.4 MB/s (560331 bytes in 0.014s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x13.json: 1 file pulled, 0 skipped. 14.5 MB/s (18987 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x13.png: 1 file pulled, 0 skipped. 33.2 MB/s (564415 bytes in 0.016s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x13c.json: 1 file pulled, 0 skipped. 13.7 MB/s (19580 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_GREENCORE_on_x13c.png: 1 file pulled, 0 skipped. 35.6 MB/s (559025 bytes in 0.015s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_off_x10.json: 1 file pulled, 0 skipped. 11.3 MB/s (16096 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_off_x10.png: 1 file pulled, 0 skipped. 32.2 MB/s (361401 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_off_x13.json: 1 file pulled, 0 skipped. 11.1 MB/s (15072 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_off_x13.png: 1 file pulled, 0 skipped. 32.3 MB/s (370582 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x10.json: 1 file pulled, 0 skipped. 12.4 MB/s (15662 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x10.png: 1 file pulled, 0 skipped. 31.9 MB/s (355977 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x13.json: 1 file pulled, 0 skipped. 13.0 MB/s (15633 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x13.png: 1 file pulled, 0 skipped. 37.5 MB/s (367147 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x13c.json: 1 file pulled, 0 skipped. 10.2 MB/s (13401 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_HERO_on_x13c.png: 1 file pulled, 0 skipped. 37.9 MB/s (367977 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_off_x10.json: 1 file pulled, 0 skipped. 14.7 MB/s (19040 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_off_x10.png: 1 file pulled, 0 skipped. 36.0 MB/s (284327 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_off_x13.json: 1 file pulled, 0 skipped. 8.2 MB/s (19971 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_off_x13.png: 1 file pulled, 0 skipped. 33.0 MB/s (288995 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x10.json: 1 file pulled, 0 skipped. 13.1 MB/s (15302 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x10.png: 1 file pulled, 0 skipped. 36.3 MB/s (285145 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x13.json: 1 file pulled, 0 skipped. 9.5 MB/s (15720 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x13.png: 1 file pulled, 0 skipped. 36.6 MB/s (291054 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x13c.json: 1 file pulled, 0 skipped. 13.8 MB/s (15839 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_TWIN_ICONS_on_x13c.png: 1 file pulled, 0 skipped. 35.9 MB/s (293729 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr4_recheck_manifest.txt: 1 file pulled, 0 skipped. 0.7 MB/s (1400 bytes in 0.002s)
+PASS  recheck: screenshots complete and fresh (runcheck --stills)
+PASS  recheck: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  recheck: home texts not cut at x1.3 (homecut, D342 / A4)
+      owner: qa-out/s1konkr4/s1konkr4_recheck_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_armed.json: 1 file pulled, 0 skipped. 4.9 MB/s (13454 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_disarmed.json: 1 file pulled, 0 skipped. 11.1 MB/s (13168 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_home.json: 1 file pulled, 0 skipped. 7.9 MB/s (8595 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_options.json: 1 file pulled, 0 skipped. 12.6 MB/s (13165 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step0.json: 1 file pulled, 0 skipped. 11.1 MB/s (13165 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step1.json: 1 file pulled, 0 skipped. 10.9 MB/s (13165 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step2.json: 1 file pulled, 0 skipped. 10.2 MB/s (13166 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step3.json: 1 file pulled, 0 skipped. 11.2 MB/s (13166 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step4.json: 1 file pulled, 0 skipped. 5.9 MB/s (13164 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_app_step5.json: 1 file pulled, 0 skipped. 7.7 MB/s (13163 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_back_main.json: 1 file pulled, 0 skipped. 11.1 MB/s (14693 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_big_home.json: 1 file pulled, 0 skipped. 5.4 MB/s (5975 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_big_trophies.json: 1 file pulled, 0 skipped. 8.0 MB/s (15686 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_big_trophies_far.json: 1 file pulled, 0 skipped. 13.4 MB/s (27805 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_closed.json: 1 file pulled, 0 skipped. 5.1 MB/s (9837 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_details.json: 1 file pulled, 0 skipped. 9.3 MB/s (15286 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_details_focus.json: 1 file pulled, 0 skipped. 11.5 MB/s (15286 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_home.json: 1 file pulled, 0 skipped. 6.3 MB/s (7750 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_info.json: 1 file pulled, 0 skipped. 8.2 MB/s (12781 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_info_key2.json: 1 file pulled, 0 skipped. 9.9 MB/s (12783 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_off_home.json: 1 file pulled, 0 skipped. 7.7 MB/s (8959 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_options.json: 1 file pulled, 0 skipped. 7.6 MB/s (19820 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_options_focus.json: 1 file pulled, 0 skipped. 13.1 MB/s (19822 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_trophies.json: 1 file pulled, 0 skipped. 11.5 MB/s (15857 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_trophies_focus.json: 1 file pulled, 0 skipped. 11.0 MB/s (15857 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_trophies_open.json: 1 file pulled, 0 skipped. 12.6 MB/s (16120 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_CAMERA_trophies_scroll.json: 1 file pulled, 0 skipped. 14.5 MB/s (20852 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_armed.json: 1 file pulled, 0 skipped. 14.4 MB/s (27638 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_disarmed.json: 1 file pulled, 0 skipped. 13.1 MB/s (27327 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_home.json: 1 file pulled, 0 skipped. 13.6 MB/s (20024 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_options.json: 1 file pulled, 0 skipped. 14.0 MB/s (27434 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step0.json: 1 file pulled, 0 skipped. 15.5 MB/s (27434 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step1.json: 1 file pulled, 0 skipped. 17.8 MB/s (27324 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step2.json: 1 file pulled, 0 skipped. 18.0 MB/s (27324 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step3.json: 1 file pulled, 0 skipped. 18.0 MB/s (27322 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step4.json: 1 file pulled, 0 skipped. 15.4 MB/s (27325 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_app_step5.json: 1 file pulled, 0 skipped. 17.3 MB/s (27319 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_back_main.json: 1 file pulled, 0 skipped. 19.5 MB/s (32209 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_big_home.json: 1 file pulled, 0 skipped. 14.3 MB/s (20189 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_big_trophies.json: 1 file pulled, 0 skipped. 17.9 MB/s (28777 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_big_trophies_far.json: 1 file pulled, 0 skipped. 20.3 MB/s (40400 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_closed.json: 1 file pulled, 0 skipped. 12.9 MB/s (20075 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_details.json: 1 file pulled, 0 skipped. 17.9 MB/s (28708 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_details_focus.json: 1 file pulled, 0 skipped. 15.3 MB/s (28708 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_home.json: 1 file pulled, 0 skipped. 10.7 MB/s (20241 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_info.json: 1 file pulled, 0 skipped. 17.4 MB/s (29109 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_info_key2.json: 1 file pulled, 0 skipped. 17.9 MB/s (29109 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_off_home.json: 1 file pulled, 0 skipped. 10.0 MB/s (20894 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_options.json: 1 file pulled, 0 skipped. 16.0 MB/s (32797 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_options_focus.json: 1 file pulled, 0 skipped. 11.3 MB/s (32798 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_trophies.json: 1 file pulled, 0 skipped. 18.3 MB/s (28721 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_trophies_focus.json: 1 file pulled, 0 skipped. 18.2 MB/s (28722 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_trophies_open.json: 1 file pulled, 0 skipped. 17.6 MB/s (28984 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_POCKET_CLASSIC_trophies_scroll.json: 1 file pulled, 0 skipped. 18.5 MB/s (32997 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx10_wg.json: 1 file pulled, 0 skipped. 14.2 MB/s (20303 bytes in 0.001s)
+PASS  HW-30 pages off: the review walk complete (p2grade; the look is the owner's)
+      owner: qa-out/s1konkr4/s1konkr4_pagesx10/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_armed.json: 1 file pulled, 0 skipped. 10.5 MB/s (13446 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_disarmed.json: 1 file pulled, 0 skipped. 10.3 MB/s (13157 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_home.json: 1 file pulled, 0 skipped. 2.6 MB/s (7915 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_options.json: 1 file pulled, 0 skipped. 6.8 MB/s (13167 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step0.json: 1 file pulled, 0 skipped. 6.8 MB/s (13167 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step1.json: 1 file pulled, 0 skipped. 6.6 MB/s (13167 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step2.json: 1 file pulled, 0 skipped. 6.2 MB/s (13168 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step3.json: 1 file pulled, 0 skipped. 3.9 MB/s (13161 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step4.json: 1 file pulled, 0 skipped. 9.0 MB/s (13159 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_app_step5.json: 1 file pulled, 0 skipped. 8.2 MB/s (13157 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_back_main.json: 1 file pulled, 0 skipped. 6.6 MB/s (14366 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_big_home.json: 1 file pulled, 0 skipped. 2.4 MB/s (5986 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_big_trophies.json: 1 file pulled, 0 skipped. 7.4 MB/s (15689 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_big_trophies_far.json: 1 file pulled, 0 skipped. 10.0 MB/s (27531 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_closed.json: 1 file pulled, 0 skipped. 4.7 MB/s (9388 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_details.json: 1 file pulled, 0 skipped. 7.2 MB/s (15297 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_details_focus.json: 1 file pulled, 0 skipped. 7.2 MB/s (15190 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_home.json: 1 file pulled, 0 skipped. 4.2 MB/s (8000 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_info.json: 1 file pulled, 0 skipped. 6.2 MB/s (13032 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_info_key2.json: 1 file pulled, 0 skipped. 6.7 MB/s (13034 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_off_home.json: 1 file pulled, 0 skipped. 7.5 MB/s (8903 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_options.json: 1 file pulled, 0 skipped. 8.1 MB/s (19483 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_options_focus.json: 1 file pulled, 0 skipped. 7.8 MB/s (19487 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_trophies.json: 1 file pulled, 0 skipped. 6.9 MB/s (15860 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_trophies_focus.json: 1 file pulled, 0 skipped. 6.7 MB/s (15860 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_trophies_open.json: 1 file pulled, 0 skipped. 7.5 MB/s (16102 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_CAMERA_trophies_scroll.json: 1 file pulled, 0 skipped. 8.9 MB/s (20494 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_armed.json: 1 file pulled, 0 skipped. 16.9 MB/s (27597 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_disarmed.json: 1 file pulled, 0 skipped. 17.3 MB/s (27287 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_home.json: 1 file pulled, 0 skipped. 14.3 MB/s (19964 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_options.json: 1 file pulled, 0 skipped. 15.2 MB/s (27388 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step0.json: 1 file pulled, 0 skipped. 16.2 MB/s (27388 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step1.json: 1 file pulled, 0 skipped. 17.8 MB/s (27271 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step2.json: 1 file pulled, 0 skipped. 16.3 MB/s (27269 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step3.json: 1 file pulled, 0 skipped. 15.3 MB/s (27279 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step4.json: 1 file pulled, 0 skipped. 16.9 MB/s (27279 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_app_step5.json: 1 file pulled, 0 skipped. 17.0 MB/s (27286 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_back_main.json: 1 file pulled, 0 skipped. 18.5 MB/s (31687 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_big_home.json: 1 file pulled, 0 skipped. 13.2 MB/s (20247 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_big_trophies.json: 1 file pulled, 0 skipped. 13.1 MB/s (27186 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_big_trophies_far.json: 1 file pulled, 0 skipped. 17.6 MB/s (35038 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_closed.json: 1 file pulled, 0 skipped. 13.3 MB/s (19963 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_details.json: 1 file pulled, 0 skipped. 16.5 MB/s (28555 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_details_focus.json: 1 file pulled, 0 skipped. 17.0 MB/s (28555 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_home.json: 1 file pulled, 0 skipped. 13.5 MB/s (20246 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_info.json: 1 file pulled, 0 skipped. 18.4 MB/s (29507 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_info_key2.json: 1 file pulled, 0 skipped. 17.6 MB/s (29507 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_off_home.json: 1 file pulled, 0 skipped. 14.2 MB/s (20837 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_options.json: 1 file pulled, 0 skipped. 16.4 MB/s (31688 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_options_focus.json: 1 file pulled, 0 skipped. 18.3 MB/s (31690 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_trophies.json: 1 file pulled, 0 skipped. 15.9 MB/s (26996 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_trophies_focus.json: 1 file pulled, 0 skipped. 16.3 MB/s (26997 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_trophies_open.json: 1 file pulled, 0 skipped. 18.4 MB/s (28829 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_POCKET_CLASSIC_trophies_scroll.json: 1 file pulled, 0 skipped. 16.1 MB/s (30473 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s1konkr4_pagesx13_wg.json: 1 file pulled, 0 skipped. 12.9 MB/s (20193 bytes in 0.001s)
+PASS  HW-30 pages font=1.3,density=1.15: the review walk complete (p2grade; the look is the owner's)
+      owner: qa-out/s1konkr4/s1konkr4_pagesx13/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 17:45:16 ) serial BW0306N230000845
