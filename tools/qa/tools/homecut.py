@@ -20,6 +20,21 @@ TOL = 1
 VCUT = 0.6  # a box under 60 % of the text's own line height cuts its letters (676u)
 
 
+def whole_elsewhere(texts, t):
+    """808 (D445): the same text shown whole somewhere else in the window - placed, on screen, not sliding, not a plate, its shown width
+    within TOL of its full width (and of its own one-line need when the dump has it)."""
+    for o in texts:
+        if o is t or o.get("text") != t.get("text") or o.get("plate") or o.get("scroll") or not o.get("placed", True):
+            continue
+        f, sh = o.get("full") or [0, 0, 0, 0], o.get("shown") or [0, 0, 0, 0]
+        if sh[2] <= 0 or sh[3] <= 0 or sh[2] + TOL < f[2] or sh[3] + TOL < f[3]:
+            continue
+        if o.get("needW") is not None and o.get("boxW") is not None and o["needW"] > o["boxW"] + TOL:
+            continue
+        return True
+    return False
+
+
 def cut_texts(dump):
     """(text, message) for every cut text of the focused window; None when the dump carries no texts."""
     out, seen = [], False
@@ -55,7 +70,11 @@ def cut_texts(dump):
                 need = nw if nw is not None else (t.get("full") or [0, 0, 0, 0])[2]
                 if need and sh[2] + TOL < need:
                     if t.get("plate"):
-                        out.append((t.get("text", "") + " (no-art name not whole)", f"shows {sh[2]} of {need} px at rest"))
+                        # (808, D445 - KONKR x1.3: the FOCUSED tile's plate on Bar / Hero tiles faded while the same name stood whole in
+                        # the layout's name line beside it. Rule 11: the full text must stay reachable - shown whole elsewhere on this
+                        # screen (not sliding, not another plate) is that; otherwise it is cut.)
+                        if not whole_elsewhere(w.get("texts", []), t):
+                            out.append((t.get("text", "") + " (no-art name not whole)", f"shows {sh[2]} of {need} px at rest"))
                         continue
                     if t.get("label"):
                         out.append((t.get("text", "") + " (label slides)", f"shows {sh[2]} of {need} px at rest"))

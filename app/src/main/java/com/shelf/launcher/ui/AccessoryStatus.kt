@@ -115,13 +115,19 @@ private fun Accessory.chipLevel(): Int? {
 }
 
 /** Up to [maxChips] compact chips; the rest collapse into "+N". Whole group opens the popup. */
+/** 808 (D450, rule R26): the smallest tap box of a status bar piece - 24 dp, whatever the look's icon size. */
+internal val STATUS_TOUCH_MIN = 24.dp
+
 @Composable
 internal fun AccessoryChips(accessories: List<Accessory>, maxChips: Int, tint: Color = Color.White, onClick: () -> Unit) {
     if (accessories.isEmpty() || maxChips <= 0) return
     val shape = RoundedCornerShape(8.dp)
+    // (808, D450 - RP Classic x1.3 popup gate: with Status Bar 2.0 always on, its controller item showed over a window as a 51 x 41 px
+    // touch target - under 24 dp. The chip keeps its look; its tap box is at least 24 x 24 dp, the pieces centred in it.)
     Row(
-        Modifier.clip(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 3.dp, vertical = 1.dp),
-        verticalAlignment = Alignment.CenterVertically
+        Modifier.heightIn(min = STATUS_TOUCH_MIN).widthIn(min = STATUS_TOUCH_MIN).clip(shape).shelfClickable(shape) { onClick() }
+            .padding(horizontal = 3.dp, vertical = 1.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center
     ) {
         val shown = if (accessories.size <= maxChips) accessories else accessories.take(1)
         shown.forEachIndexed { i, a ->

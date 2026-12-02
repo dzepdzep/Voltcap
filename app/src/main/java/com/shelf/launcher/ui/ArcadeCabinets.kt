@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -773,6 +774,9 @@ internal fun AffineBox(nomW: Int, nomH: Int, quad: () -> Triple<Offset, Offset, 
     val w = nomW.coerceAtLeast(1); val h = nomH.coerceAtLeast(1)
     Box(
         modifier
+            // (808, D449 - RP Classic x1.3: the tube's name and console lines, stacked, read as "drawn over each other" - the face is
+            // turned and skewed, so their straight boxes on screen are taller than the lines and cross. Marked tilted for the QA dump.)
+            .then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier)
             .layout { m, _ -> val pl = m.measure(Constraints.fixed(w, h)); layout(w, h) { pl.place(0, 0) } }
             .graphicsLayer {
                 val q = quad()

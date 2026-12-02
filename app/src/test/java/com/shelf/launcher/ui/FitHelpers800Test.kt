@@ -54,7 +54,7 @@ internal class FitHelpers800Test {
         val gc = src("StyleGreenCore.kt")
         assertTrue("DETAILS / PLAY keys", gc.contains("TrackedFitText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp"))
         assertTrue("console line beside the logo", gc.contains("short = com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase()"))
-        assertTrue("header path", gc.contains("short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)"))
+        assertTrue("header path", gc.contains("minSpacing = 0.sp, short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)"))
         assertFalse("no FullTextOrShort left in the header", gc.contains("FullTextOrShort("))
         val hero = src("HeroCarousel.kt")
         assertTrue("the name room ends at the cover one row down too", hero.contains("val nameEdge = if (mirrored) maxOf(edge, nextEdge) else minOf(edge, nextEdge)"))

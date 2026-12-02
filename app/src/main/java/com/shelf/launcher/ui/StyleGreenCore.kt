@@ -1066,9 +1066,11 @@ private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, c
             Spacer(Modifier.width(8.dp))
             // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
             // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
+            // (808, D446 - RP Classic x1.3 on 806: with Status Bar 2.0 always beside this header, 'GAME BOY' had 159 px of the 172 it
+            // needs at the 11 sp floor and slid; 10 sp and no extra spacing at the last step - 13 sp at x1.3, still bold capitals)
             TrackedFitText(
-                path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 10.sp else 11.sp,
-                short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
+                path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 9.sp else 10.sp,
+                minSpacing = 0.sp, short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
             )
             if (right != null) {
                 Spacer(Modifier.width(8.dp))

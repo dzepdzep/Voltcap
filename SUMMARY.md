@@ -1,3 +1,30 @@
+# Update 808 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the 806 re-run's findings D445-D450
+From the R0 re-run (`docs/qa-evidence/hw-20261201-8e8b677/README.md`). Each fix from the device evidence; details in defects.json `audit_808`.
+- **D450 (regression of 806) - status bar tap targets:** the accessory chips (controller / headset), the search button and the bell are at
+  least 24 dp (`STATUS_TOUCH_MIN`); the look is unchanged (transparent room, content centred).
+- **D445 - no-art name plates on mid-size tiles (KONKR x1.3):**
+  - app: a tile whose name would not fit under the console badge's band at the readable minimum takes the roomy plate (no badge, no corner
+    chips), as tiles under 56 dp have since 801 (`namePlateFitsUnderBand`);
+  - homecut: a plate name shown whole elsewhere on the screen (the focused game's name beside it) counts as reachable (`whole_elsewhere`).
+    **This grader part was one of the two owner-decision options - say if it should go; the app part stands on its own.**
+- **D446 - Green core header 'GAME BOY' sliding (RP Classic x1.3):** the header's TrackedFitText may close its letter spacing to 0 sp before
+  it slides (`minSpacing = 0.sp`).
+- **D447 - Night window, MAKER's value off view (KONKR x1.3, long names; pre-existing since 0.7.0):** at rest the facts panel ends at a
+  whole fact row (`nightSnapViewport`) - a label always comes with its value; the scroll cue shows the rest. The 471 rule is unchanged.
+- **D448 - Storage window, 'Save sync is not set up' 0 x 0 (KONKR x1.3, long names; pre-existing since 0.7.0):** a plain status line gives
+  way whole (WholeRows / GivesWay) when the menu takes the column - the status is one press away on SAVE SYNC; an urgent save problem keeps
+  its place.
+- **D449 - Arcade tube lines "over each other" (RP Classic x1.3): a grading artefact.** The tube's words are drawn on a turned / skewed face
+  (AffineBox); their straight boxes cross, the words don't. JVM sweep `ArcadeAttract808RoboTest` (tube 24x16 - 170x120 dp, x1.0 / x1.3):
+  the lines are always stacked. AffineBox now marks its content `QaClip.Tilted` (QA builds only), the dump carries `tilt` on texts and
+  readcheck grades an overlap of turned texts as a WARN (as sliding / auto-sized ones); not turned, the same boxes still FAIL.
+- **Tests:** new `Fixes808Test`, `ArcadeAttract808RoboTest`; `TwinTileNames418RoboTest` (+ a namePlateFitsUnderBand test, pin updated),
+  `FitHelpers800Test` and `Batch478Test` pins; test_qa self-tests for D445 and D449.
+- **Files:** `ui/AccessoryStatus.kt`, `ui/HomeChrome.kt`, `ui/StyleHomes.kt`, `ui/StyleGreenCore.kt`, `ui/WinScenes.kt`, `ui/ArcadeCabinets.kt`,
+  `ui/QaClip.kt`; tools/qa/tools/homecut.py, readcheck.py; tools/qa/selftest/test_qa.py; tools/qa/defects.json; plan, checklist, handover.
+- **Checked (cloud):** full unit suite 5 323 tests, 186 skipped, 1 failure (Batch478Test's source pin of the search icon, which D450 wrapped in its 24 dp box) - pin updated, Batch478Test 11 / 11; CI runs the full suite again; static strict PASS; QA self-tests 306 OK; targeted 1 281 tests 0 failures. **Not done:** the 808
+  hardware re-run (packet in `docs/claude/hw_handoffs/`), owner checks R1, Thor R3; nothing merged or released.
+
 # Update 807 (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0 re-run on the 806 build (8e8b677)
 - **Build:** qa-806-8e8b677 (0.7.1-qa / 82, APK dc147014...) from `release-qa-8e8b677/`. Guarded install on KONKR + RP Classic (LEVEL 1).
   - Production vc81 unchanged on both. The Thor was not connected (R3 NOT TESTED); the Flip 2 was not touched.

@@ -1068,7 +1068,19 @@ internal fun StyleArt(
             // (802, D418 - the 801 re-run, KONKR x1.3: no change on the device - the Twin tray lays its tiles out at ~56-65 dp and
             // draws the whole tray scaled to fit (TwinScreens), so the size test never fired. The tray says so: smallTile.)
             val noArt = url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP
-            val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)))
+            // (808, D445 - KONKR x1.3 on 806: Channel with its bar, Bar and Hero tiles - the plate under the console badge's band had one
+            // line left, 'Pokemon Emerald' / 'Shadow Of The Colossus' faded at the edge. The owner's "More room" (801) for every no-art
+            // tile whose name can't be shown whole under the band at the readable minimum: it drops the badge and corner chips too.
+            // Decided while the tile is measured - never a frame with the badge first.)
+            val plateMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val plateStyle = androidx.compose.material3.LocalTextStyle.current
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val plateName = titles.display(g.name)
+            val needRoom = noArt && !smallTile && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens,
+                    com.shelf.launcher.data.Features.consoleBadges.value)
+            }
+            val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
@@ -1303,6 +1315,28 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         )
     }
     }
+}
+
+/**
+ * 808 (D445): whether [name] fits a no-art tile of [tileW] x [tileH] under the console badge's band - the plate's own sums (6 dp margin,
+ * the band from StyleNamePlate, the readable minimum fitMin(12 sp), up to 4 lines, words whole). False = the name would fade at the edge:
+ * the tile takes the roomy plate (no badge, no corner chips). Without console badges there is no band - it always fits as before.
+ */
+internal fun namePlateFitsUnderBand(
+    name: String, tileW: androidx.compose.ui.unit.Dp, tileH: androidx.compose.ui.unit.Dp,
+    measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle,
+    density: androidx.compose.ui.unit.Density, badges: Boolean
+): Boolean {
+    if (!badges || tileW < 44.dp || tileW.value <= 0f || tileH.value <= 0f || name.isBlank()) return true
+    val band = (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
+    val availW = with(density) { (tileW - 12.dp).roundToPx() }
+    val availH = with(density) { (tileH - 12.dp - band.coerceAtLeast(0.dp)).roundToPx() }
+    if (availW <= 0 || availH <= 0) return false
+    val st = style.copy(fontSize = fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+    val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
+    if (measurer.measure(longest, st, maxLines = 1, softWrap = false).size.width > availW) return false
+    val r = measurer.measure(name, st, maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = availW))
+    return !r.hasVisualOverflow && r.size.height <= availH
 }
 
 /** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */

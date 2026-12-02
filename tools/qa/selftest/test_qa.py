@@ -1974,6 +1974,18 @@ class TestReadcheck476(unittest.TestCase):
         self.assertEqual(ov.status, PASS)
         self.assertTrue(ov.reason.startswith("WARN"))
 
+    def test_turned_text_overlap_is_only_a_warning_d449(self):
+        # 808 (D449, RP Classic x1.3 Arcade): the tube's name and console lines on the skewed screen face - straight boxes cross
+        import readcheck
+        name = self.t("SHADOW OF THE COLOSSUS", [270, 370, 230, 60], tilt=True)
+        cons = self.t("PLAYSTATION 2", [270, 400, 230, 50], tilt=True)
+        ov = [r for r in readcheck.evaluate(self.dump(name, cons)) if r.name.endswith("overlap")][0]
+        self.assertEqual(ov.status, PASS); self.assertTrue(ov.reason.startswith("WARN"), ov.reason)
+        # the same boxes, not turned: still a FAIL
+        name.pop("tilt"); cons.pop("tilt")
+        ov = [r for r in readcheck.evaluate(self.dump(name, cons)) if r.name.endswith("overlap")][0]
+        self.assertEqual(ov.status, FAIL)
+
     def test_a_fact_with_no_room_fails(self):
         import readcheck
         d = self.dump(self.t("2000", [266, 201, 44, 30]), self.t("★ 0 / 109", [0, 0, 0, 0], full=[248, 195, 0, 0]))
@@ -2772,6 +2784,24 @@ class TestHomecut676o(unittest.TestCase):
         self.assertEqual([c[0] for c in cut], ["Mario Kart 64 (no-art name not whole)", "SELECTED TITLE (label slides)"])
         # gave way by design: not graded
         self.assertEqual(homecut.cut_texts(self._dump([dict(plate, giveway=True)])), [])
+
+    def test_plate_name_shown_whole_elsewhere_is_reachable_d445(self):
+        # 808 (D445): the focused tile's plate fades, but the same name stands whole in the layout's name line - reachable (rule 11);
+        # a sliding or cut other copy, or another plate, does not count
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import homecut
+        plate = {"text": "Shadow Of The Colossus", "needW": 270, "boxW": 270, "full": [55, 107, 270, 26], "shown": [55, 107, 90, 26],
+                 "scroll": True, "plate": True, "placed": True}
+        line = {"text": "Shadow Of The Colossus", "needW": 288, "boxW": 288, "full": [186, 151, 288, 32], "shown": [186, 151, 288, 32],
+                "scroll": False, "placed": True}
+        self.assertEqual(homecut.cut_texts(self._dump([plate, line])), [])
+        sliding = dict(line, scroll=True, shown=[186, 151, 120, 32])
+        self.assertEqual(len(homecut.cut_texts(self._dump([plate, sliding]))), 1)
+        cut = dict(line, needW=300, boxW=288)
+        self.assertEqual(len(homecut.cut_texts(self._dump([plate, cut]))), 1)
+        other_plate = dict(plate, shown=[55, 107, 270, 26])
+        self.assertEqual(len(homecut.cut_texts(self._dump([plate, other_plate]))), 1)
+
 
     def test_height_cuts_fail_even_when_sliding(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))

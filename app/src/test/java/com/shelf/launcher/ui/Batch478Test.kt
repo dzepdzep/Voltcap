@@ -111,7 +111,7 @@ class Batch478Test {
         // (677f: also the compact levels of StatusFit - level 3 drops devices and search, 4 Wi-Fi.)
         // (790: Status Bar 2.0's CONTEXTUAL essentials drop the same pieces - preview only; BAND as before.)
         assertTrue(h.contains("if (accessories.isNotEmpty() && !minimal && !essentials && level < 3)"))
-        assertTrue(h.contains("val actionsShown = !minimal && (") && h.contains("if (actionsShown) Group {\n                if (level < 3 && !essentials) Icon(Icons.Filled.Search"))
+        assertTrue(h.contains("val actionsShown = !minimal && (") && h.contains("if (actionsShown) Group {\n                // (808, D450: the tap box at least 24 dp tall - the icon itself keeps the look's size, centred)\n                if (level < 3 && !essentials) Box(Modifier.heightIn(min = STATUS_TOUCH_MIN).tapOnly(onSearchButtonClick)"))
         assertTrue(h.contains("if (!minimal && level < 4 && !(essentials && wifiConnected)) Icon(if (wifiConnected)"))
         assertTrue(h.contains("val essentials = place == StatusPlacement.CONTEXTUAL && !peek && !minimal &&"))
         assertTrue(h.contains("if (progress.isNotEmpty() && !minimal"))

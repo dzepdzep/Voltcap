@@ -49,7 +49,8 @@ internal class TwinTileNames418RoboTest {
         assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
         // (804: nor its corner chips - the progress chip sat on the roomy plate's name on the device)
         assertTrue(s.contains("if (!roomy) StyleProgressChip(c, g)")); assertTrue(s.contains("if (!roomy) StyleMetacriticChip(c, g)"))
-        assertTrue(s.contains("val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)))"))
+        // (808, D445: also a tile where the name would not fit under the console badge's band takes the roomy plate)
+        assertTrue(s.contains("val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)"))
         // (802: the Twin tray is laid out large and drawn scaled to fit - its tiles say they are small; the size test never fired there)
         val twin = java.io.File(src.parentFile, "TwinIcons.kt").readText()
         assertTrue(twin.contains("StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = 7.dp, smallTile = true)"))
@@ -60,6 +61,27 @@ internal class TwinTileNames418RoboTest {
         assertFalse(namePlateRoomy(true, 56.dp)); assertFalse(namePlateRoomy(true, 120.dp)) // bigger tiles keep their badge and band
         assertFalse(namePlateRoomy(false, 44.dp)) // a tile with art keeps its badge
         assertFalse(namePlateRoomy(true, 0.dp)) // not measured yet
+    }
+
+    @Test fun aNameThatWontFitUnderTheBandTakesTheRoomyPlate808() {
+        // 808 (D445, KONKR x1.3 Fill: "SUPER MARIO 3D LAND" faded at the plate's edge under the band on a mid-size tile)
+        var tight = true; var roomyBig = false; var noBadges = false; var shortOk = false
+        compose.setContent {
+            val m = androidx.compose.ui.text.rememberTextMeasurer()
+            val st = androidx.compose.material3.LocalTextStyle.current.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Black)
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides Density(1f, 1.3f)) {
+                val d = androidx.compose.ui.platform.LocalDensity.current
+                tight = namePlateFitsUnderBand("The Legend of the Extraordinarily Long Subtitle Chronicles", 70.dp, 70.dp, m, st, d, badges = true)
+                roomyBig = namePlateFitsUnderBand("Super Mario 3D Land", 220.dp, 220.dp, m, st, d, badges = true)
+                shortOk = namePlateFitsUnderBand("Tetris", 90.dp, 90.dp, m, st, d, badges = true)
+                noBadges = namePlateFitsUnderBand("The Legend of the Extraordinarily Long Subtitle Chronicles", 70.dp, 70.dp, m, st, d, badges = false)
+            }
+        }
+        compose.waitForIdle()
+        assertFalse("a long name on a small tile does not fit under the band", tight)
+        assertTrue("a big tile keeps its badge and band", roomyBig)
+        assertTrue("a short name fits", shortOk)
+        assertTrue("no console badges: no band, nothing changes", noBadges)
     }
 
     private val typical = listOf("Mario Kart 64", "Mario Kart DS", "Pokemon Silver", "Pokemon Emerald", "Super Metroid", "Tetris", "Golden Sun")

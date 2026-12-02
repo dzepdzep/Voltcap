@@ -83,6 +83,8 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -1152,8 +1154,24 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                         }
                     }
                 if (ctx.chips.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    // (808, D448 - KONKR x1.3, long271 b2: the menu took the whole column and 'Save sync is not set up' was laid
+                    // out 0 x 0 px. A plain status line now gives way whole when the menu leaves no room for it - the same
+                    // status is one press away (the SAVE SYNC key) - as the facts above do. A save problem (urgent) keeps
+                    // its place: it needs you.)
+                    if (storageStatusGivesWay(ctx.chips.map { it.urgent })) WholeRows(Modifier.fillMaxWidth()) { StorageStatusLine(ctx, live) }
+                    else StorageStatusLine(ctx, live)
+                }
+            }
+        }
+}
+
+/** 808 (D448): whether the Storage window's status line may give way whole (no urgent chip in it; unit-tested). */
+internal fun storageStatusGivesWay(urgent: List<Boolean>): Boolean = urgent.isNotEmpty() && urgent.none { it }
+
+@Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+private fun StorageStatusLine(ctx: WinSceneCtx, live: Boolean) {
+                    FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         ctx.chips.forEach { a ->
                             SceneControl(a.live(live), Modifier) { on ->
                                 // (523x, Flip 2 fp523u: the line was a 40 px target at 360 dpi - under 24 dp. At least 24 dp tall now.)
@@ -1167,9 +1185,6 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                             }
                         }
                     }
-                }
-            }
-        }
 }
 
 /**
@@ -2179,7 +2194,15 @@ private fun NightStatus(ctx: WinSceneCtx) {
                     // (682ag, owner 23 Nov 11:21, RP Classic x1.3: the lines under the panel's foot read as cut - the panel shows
                     // that it scrolls (fading edge + the pages' scroll cue) and is a D-pad stop while it does, as Arctic's info list.)
                     val nightStats = androidx.compose.foundation.rememberScrollState()
-                    Column(Modifier.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)) {
+                    // (808, D447 - KONKR x1.3, long271 b1: the panel's foot fell between MAKER and its value - the label shown, the
+                    // value under the edge. The ends of the fact rows (content coordinates) are kept, and at rest the panel is as
+                    // tall as the whole rows that fit: a label always comes with its value; the scroll cue shows the rest.)
+                    val statEnds = remember { androidx.compose.runtime.mutableStateMapOf<Int, Int>() }
+                    Column(Modifier.layout { m, c ->
+                        val snapped = if (c.hasBoundedHeight) nightSnapViewport(c.maxHeight, statEnds.values.toList()) else c.maxHeight
+                        val pl = m.measure(c.copy(maxHeight = snapped))
+                        layout(pl.width, pl.height) { pl.placeRelative(0, 0) }
+                    }.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)) {
                         val statIdx = intArrayOf(0)
                         // (681t, H16 KONKR x1.3 k678n13: "ACHIEVED" / "RELEASED" broke inside the word in the fixed 96 dp / 40 %
                         // label column. The column is as wide as the widest label needs (40 % of the row at least, as before;
@@ -2200,7 +2223,9 @@ private fun NightStatus(ctx: WinSceneCtx) {
                             // column is at most 40 % of the panel now and the value keeps whole words, stepping its size down if it must.)
                             // (Update 529: the lines come in one after another, a short slide along the slant.)
                             val idx = statIdx[0]++
-                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().graphicsLayer {
+                            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().onPlaced { lc ->
+                                statEnds[idx] = (lc.positionInParent().y + lc.size.height).toInt()
+                            }.graphicsLayer {
                                 val e = NightMotion.ease(NightMotion.layer(ctx.reveal(), 5.7f + idx, 0.035f, 0.4f))
                                 translationX = (1f - e) * 36.dp.toPx(); alpha = e
                             }) {
@@ -2436,6 +2461,17 @@ internal fun nightLabelWidth(widest: androidx.compose.ui.unit.Dp, row: androidx.
  * ([fitMin] of 15 sp), is wider than the room beside the label column (2 % spare for rounding) - else it would break inside
  * the word.
  */
+/**
+ * 808 (pure, D447): the Night facts panel's height at rest - the bottom of the last whole fact row that fits in [room] when the
+ * rows ([rowEnds], content coordinates) run past it, so the panel's edge never falls between a label and its value. The room as
+ * it is when everything fits, nothing is measured yet, or the whole rows that fit would leave under half of it.
+ */
+internal fun nightSnapViewport(room: Int, rowEnds: List<Int>): Int {
+    if (rowEnds.isEmpty() || rowEnds.max() <= room) return room
+    val whole = rowEnds.filter { it <= room }.maxOrNull() ?: return room
+    return if (whole * 2 < room) room else whole
+}
+
 internal fun nightValueStacks(longestWordAtMin: androidx.compose.ui.unit.Dp, beside: androidx.compose.ui.unit.Dp): Boolean =
     longestWordAtMin.value > beside.value * 0.98f
 

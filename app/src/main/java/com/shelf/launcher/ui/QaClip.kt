@@ -251,6 +251,8 @@ internal object QaClip {
                 // covers its own tile's words; "" = in no tile.)
                 val inTile = runCatching { generateSequence(n.parent) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(BadgeTileTag) } }.getOrNull()
                 sb.append("\"tile\":\"${esc(inTile?.toString().orEmpty())}\",")
+                // (808, D449: a text on a turned / skewed face - its straight box is not its words' outline.)
+                if (tilted(n)) sb.append("\"tilt\":true,")
                 sb.append("\"scroll\":${scrolls(n)},\"giveway\":${givesWay(n)},\"id\":${n.id}}")
             }
             sb.append("],")
