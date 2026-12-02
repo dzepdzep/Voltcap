@@ -1169,12 +1169,16 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
 
 /**
  * 809 (D448): [content] laid out at its own height where the room left holds it; where it doesn't, nothing is placed here and
- * [onNoRoom] is called (once a frame at most) - the caller shows it in another place from the next frame on.
+ * [onNoRoom] is called (once a frame at most) - the caller shows it in another place from the next frame on. Also when it IS
+ * placed but something above it leaves part of it out of view (809-HW, KONKR x1.3 on 808: the line got its room in the column and
+ * was still cut 18 px by the record's edge - the menu above had overrun the column): what is drawn counts, not only the room given.
  */
 @Composable
 internal fun StatusFitsOrMoves(onNoRoom: () -> Unit, content: @Composable () -> Unit) {
     val latest = androidx.compose.runtime.rememberUpdatedState(onNoRoom)
-    androidx.compose.ui.layout.Layout(content) { ms, c ->
+    androidx.compose.ui.layout.Layout(content, Modifier.onGloballyPositioned { lc ->
+        if (lc.size.height > 0 && statusClipped(lc.size.height, lc.boundsInWindow().height)) latest.value()
+    }) { ms, c ->
         val ps = ms.map { it.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)) }
         val h = ps.sumOf { it.height }
         if (!statusFits(h, if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)) { latest.value(); layout(0, 0) {} }
@@ -1184,6 +1188,9 @@ internal fun StatusFitsOrMoves(onNoRoom: () -> Unit, content: @Composable () -> 
 
 /** 809 (pure, D448): whether a status line [h] px tall fits the [room] left. */
 internal fun statusFits(h: Int, room: Int): Boolean = h <= room
+
+/** 809 (pure, D448): whether a placed status line [h] px tall is cut - under its height in view (1 px for rounding). */
+internal fun statusClipped(h: Int, shownH: Float): Boolean = shownH < h - 1f
 
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

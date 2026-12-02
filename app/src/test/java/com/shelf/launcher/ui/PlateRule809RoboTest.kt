@@ -96,9 +96,12 @@ internal class PlateRule809RoboTest {
     }
 
     @Test fun aFadedPlateOnlyBesideItsWholeTitle() {
+        // (809-HW, RP Classic Bar x1.3 on 808: 'WWE SmackDown' - a short first word, a long second one - cut to "WWE Sm"; with the 806 / 808
+        // fixture's other one-long-word names)
         val names = listOf("Donkey Konga 2", "Mario Kart 64", "Pokemon Emerald", "Mario Kart DS", "Super Metroid", "Tetris", "Golden Sun",
-            "Super Mario Bros.", "Shadow Of The Colossus", "Castlevania: Symphony of the Night", "Chrono Trigger", "Metroid Fusion")
-        val plats = listOf("GC", "N64", "GBA", "NDS", "SNES", "GB", "GBA", "NES", "PS2", "PS1", "SNES", "GBA")
+            "Super Mario Bros.", "Shadow Of The Colossus", "Castlevania: Symphony of the Night", "Chrono Trigger", "Metroid Fusion",
+            "WWE SmackDown", "Kirby Superstar", "Ico", "Spyro: Enter the Dragonfly")
+        val plats = listOf("GC", "N64", "GBA", "NDS", "SNES", "GB", "GBA", "NES", "PS2", "PS1", "SNES", "GBA", "PS1", "SNES", "PS2", "PS2")
         val games = names.mapIndexed { i, n -> Game(n, plats[i], 1, SourceType.ROM, romPath = "/r/$i.rom") }
         val sel = names.indexOf("Shadow Of The Colossus")
         val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})

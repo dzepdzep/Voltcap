@@ -1,0 +1,32 @@
+key gamepad BUTTON_B
+shot d252_start
+key gamepad DPAD_RIGHT
+key gamepad DPAD_LEFT
+tap 300 90
+key gamepad DPAD_RIGHT
+shot r1_RIGHT_after
+key gamepad DPAD_LEFT
+key gamepad DPAD_RIGHT
+tap 300 90
+key gamepad DPAD_LEFT
+shot r1_LEFT_after
+key gamepad DPAD_RIGHT
+key gamepad DPAD_LEFT
+tap 300 90
+key gamepad DPAD_RIGHT
+shot r2_RIGHT_after
+key gamepad DPAD_LEFT
+key gamepad DPAD_RIGHT
+tap 300 90
+key gamepad DPAD_LEFT
+shot r2_LEFT_after
+key gamepad DPAD_RIGHT
+key gamepad DPAD_LEFT
+tap 300 90
+key gamepad DPAD_RIGHT
+shot r3_RIGHT_after
+key gamepad DPAD_LEFT
+key gamepad DPAD_RIGHT
+tap 300 90
+key gamepad DPAD_LEFT
+shot r3_LEFT_after

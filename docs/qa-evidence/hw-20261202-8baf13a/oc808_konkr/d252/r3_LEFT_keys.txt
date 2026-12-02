@@ -1,0 +1,4 @@
+131763993 touchmode false focus=ic
+131763993 leftouch DPAD_LEFT
+131763994 key DPAD_LEFT touchMode=false focus=ic
+131763994 keydone DPAD_LEFT handled=true

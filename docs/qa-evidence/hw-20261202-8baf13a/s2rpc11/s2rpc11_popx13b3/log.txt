@@ -1,0 +1,29 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+CONSOLES_OWN up by the app's own popupAgeMs 26603 (Play key not read: probe 6: Play keys 0, home 0, popupAgeMs 26603, 10758 bytes)
+CONSOLES_OWN More reached with 4 D-pad presses (the row scrolled)
+CONSOLES_OWN done
+DISCS_OWN up by the app's own popupAgeMs 27385 (Play key not read: probe 19: Play keys 0, home 0, popupAgeMs 27385, 12746 bytes)
+DISCS_OWN More reached with 4 D-pad presses (the row scrolled)
+DISCS_OWN done
+HERO_TILES_OWN up by the app's own popupAgeMs 21634 (Play key not read: probe 31: Play keys 0, home 0, popupAgeMs 21634, 8077 bytes)
+HERO_TILES_OWN up by the app's own popupAgeMs 25220 (Play key not read: probe 32: Play keys 0, home 0, popupAgeMs 25220, 8078 bytes)
+HERO_TILES_OWN More reached with 4 D-pad presses (the row scrolled)
+HERO_TILES_OWN done
+TWIN_DESK_OWN done
+TWIN_ICONS_OWN done
+TWIN_SHOWCASE_OWN done
+CRATE_OWN up by the app's own popupAgeMs 24004 (Play key not read: probe 71: Play keys 0, home 0, popupAgeMs 24004, 11343 bytes)
+CRATE_OWN up by the app's own popupAgeMs 27585 (Play key not read: probe 72: Play keys 0, home 0, popupAgeMs 27585, 11342 bytes)
+CRATE_OWN More reached with 4 D-pad presses (the row scrolled)
+CRATE_OWN done
+CARDS: cards_a_plays=false for the sweep
+CARDS_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+CARDS_OWN done
+CUSTOM_OWN done
+POCKET_CLASSIC_OWN up by the app's own popupAgeMs 22909 (Play key not read: probe 101: Play keys 0, home 0, popupAgeMs 22909, 25675 bytes)
+POCKET_CLASSIC_OWN up by the app's own popupAgeMs 26256 (Play key not read: probe 102: Play keys 0, home 0, popupAgeMs 26256, 25675 bytes)
+POCKET_CLASSIC_OWN More reached with 4 D-pad presses (the row scrolled)
+POCKET_CLASSIC_OWN done
+launch blocked: 0
+DONE
