@@ -2817,6 +2817,40 @@ class TestClashCheck810(unittest.TestCase):
         self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [plate, dict(caption, title=True)]}).returncode, 0)
         self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [dict(plate, plate=False), caption]}).returncode, 0)
 
+    def test_same_label_twice_on_one_line_fails_d478(self):
+        # (the 810 RP Classic Resume x1.3 dump: the layout's own title and the floating part, 'Game Boy' over 'Game Boy')
+        a = {"text": "Game Boy", "full": [361, 96, 223, 58], "shown": [361, 96, 223, 58], "placed": True}
+        b = {"text": "Game Boy", "full": [508, 107, 223, 58], "shown": [508, 107, 223, 58], "placed": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [a, b]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("twice on one line", r.stdout)
+        # touching ('All gamesAll games')
+        c = dict(a, text="All games", full=[182, 28, 116, 32], shown=[182, 28, 116, 32])
+        d = dict(c, full=[300, 28, 116, 32], shown=[300, 28, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, d]}).returncode, 1)
+        # far apart on the line, or on different lines: not this rule
+        far = dict(c, full=[600, 28, 116, 32], shown=[600, 28, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, far]}).returncode, 0)
+        below = dict(c, full=[182, 90, 116, 32], shown=[182, 90, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, below]}).returncode, 0)
+
+    def test_fanned_card_under_the_lit_one_passes_d479(self):
+        # (the 810 KONKR Cards dump: 'No. 19 / 32' cut by its own card, under the lit card's 'PlayStation 2')
+        under = {"text": "No. 19 / 32", "full": [322, 376, 71, 15], "shown": [322, 372, 44, 13], "placed": True}
+        lit = {"text": "PlayStation 2", "full": [353, 368, 89, 18], "shown": [353, 368, 88, 17], "placed": True, "lit": True}
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [under, lit]}).returncode, 0)
+        # the same overlap with neither cut nor lit is still a clash
+        whole = dict(under, shown=[322, 372, 71, 15])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [whole, dict(lit, lit=False)]}).returncode, 1)
+
+    def test_the_810_resume_dump_fails_d478(self):
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "qa-evidence", "hw-20261202-14897f7")
+        if not os.path.isdir(base):
+            self.skipTest("810 evidence not in this checkout")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import clashcheck
+        rs = clashcheck.check_dump(os.path.join(base, "s2rpc12/s2rpc12_all1_RESUME_on_x13.json"))
+        self.assertTrue([r for r in rs if r.status == "FAIL" and "no duplicate" in r.name], [(r.name, r.reason) for r in rs])
+
     def test_the_808_dumps_fail_where_the_owner_saw_it(self):
         """The real 808 hardware dumps (QA build qa-808-8baf13a): D459 / D462 / D463 / D465 / D466 / D468 / D470 / D471 FAIL."""
         base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "qa-evidence", "hw-20261202-8baf13a")

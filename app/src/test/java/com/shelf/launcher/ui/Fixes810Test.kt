@@ -92,15 +92,16 @@ class Fixes810Test {
 
     @Test fun batteryPercentOutlastsThePoints_D456() {
         val h = src("HomeChrome.kt")
-        assertTrue(h.contains("!(compact && voltGauge) && level < 5) FullText(\"\${battery.percent}%\""))
-        assertTrue(h.contains("widthDp >= 600 && level < 2 && OwnProfile.count == 0"))
+        // (812: one rule for compact and the whole-bar reveal - statusPercentShown / statusPointsShown, Fixes812Test)
+        assertTrue(h.contains("statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText(\"\${battery.percent}%\""))
+        assertTrue(h.contains("statusPointsShown(widthDp, level) && OwnProfile.count == 0"))
     }
 
     @Test fun alignmentPreviewShowsWhatClassicDraws_D452_D453() {
         assertTrue(!TextAlignPrefs.classicLineShown(com.shelf.launcher.data.TitlePlacement.INSIDE, focusedWide = true, pinnedFirst = false)) // the banner names it
         assertTrue(TextAlignPrefs.classicLineShown(com.shelf.launcher.data.TitlePlacement.INSIDE, focusedWide = false, pinnedFirst = false))
         assertTrue(!TextAlignPrefs.classicLineShown(com.shelf.launcher.data.TitlePlacement.HIDDEN, focusedWide = false, pinnedFirst = false))
-        assertTrue(src("SettingsDialog.kt").contains("if (!classicLine) HAlign.START else TextAlignPrefs.classicNameNow("))
+        assertTrue(src("SettingsDialog.kt").contains("TextAlignPrefs.classicPreview(TextAlignPrefs.classicDrawn, classicLine,")) // (812: what the row drew)
         assertTrue(SettingsIndex.all.any { it.label.startsWith("Alignment") && it.subpage == "Name & logo" })
     }
 

@@ -133,7 +133,10 @@ internal data class StatusLook(
     /** Update 339: in the top left corner instead of the right (Night menu: its list fills the right). */
     val left: Boolean = false,
     /** 769a: built from a fixed few-shade palette (Pocket camera's four shades): the contrast guard leaves it as designed. */
-    val ownPalette: Boolean = false
+    val ownPalette: Boolean = false,
+    /** 812 (D473): the RA points in the bar's own ink (and its shadow) - for an unboxed look over a mid-tone scene, where no accent hue
+     *  reads on both the scene and its shade (Memory card's pale browser). */
+    val pointsInInk: Boolean = false
 )
 
 /** The plain look (every layout before update 333, and with the switch off). */
@@ -719,7 +722,9 @@ internal fun StatusLook.refined2(layout: HomeLayout?, p: StatusPlacement): Statu
         HomeLayout.TWIN_DESK -> copy(backing = BarBacking.LABEL, bg = Color(0xF2F6F3EA), rim = ink.copy(alpha = 0.22f), corner = 3.dp, shade = 0f)
         // Memory card (owner: "improve header readability and contrast"): the header's own outlined white over the pale browser.
         // (with the header's soft top shade - StyleMemoryCard - so the card's own white title and the status read together)
-        HomeLayout.MEMCARD -> copy(ink = Color(0xFFF7F8FA), shadowed = true, weight = FontWeight.Medium, clockWeight = FontWeight.SemiBold)
+        // (812, D473 - 810 hardware, KONKR crowded and RP Classic x1.0 / x1.3: the points stayed dark orange on the grey - the light ink
+        // made the contrast rule assume a dark ground. The points take the header's white and its shadow, as the clock does.)
+        HomeLayout.MEMCARD -> copy(ink = Color(0xFFF7F8FA), shadowed = true, weight = FontWeight.Medium, clockWeight = FontWeight.SemiBold, pointsInInk = true)
         else -> this
     }
 }

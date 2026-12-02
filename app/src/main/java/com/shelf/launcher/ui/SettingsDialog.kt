@@ -6523,8 +6523,12 @@ internal fun NameCategoryAlignment(appearance: AppearanceSettings) {
         (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE ||
             (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY && pinnedFirstOn(appearance))) && !tileLookOn(appearance),
         pinnedFirstOn(appearance))
-    val nameAlign = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) (if (!classicLine) HAlign.START else TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter))
-        else TextAlignPrefs.nameNow(layout, HAlign.START)
+    // (812, D452: on Classic the preview shows what the row really drew (TextAlignPrefs.classicDrawn) - the rule worked out here only
+    // until the row has been drawn)
+    val classicShown = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) TextAlignPrefs.classicPreview(TextAlignPrefs.classicDrawn, classicLine,
+        TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter)) else null
+    val classicLineNow = classicShown?.first ?: classicLine
+    val nameAlign = classicShown?.second ?: TextAlignPrefs.nameNow(layout, HAlign.START)
     val catDesign = if (layout == com.shelf.launcher.data.HomeLayout.TILES) when (appearance.tileFocus) {
         com.shelf.launcher.data.TileFocus.CENTER -> HAlign.CENTER
         com.shelf.launcher.data.TileFocus.RIGHT -> HAlign.END
@@ -6552,7 +6556,7 @@ internal fun NameCategoryAlignment(appearance: AppearanceSettings) {
     Spacer(Modifier.height(6.dp))
     MutedNote(
         (if (TextAlignPrefs.namesHonoured(layout)) "On ${layout.label} the game's name on its own line follows it (a name on the art keeps the card's design)" +
-            (if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && !classicLine) " - with names inside the card there is no such line: the name stands in the banner, at the left (Game names › Above / Below the row gives it its line)"
+            (if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && !classicLineNow) " - with names inside the card there is no such line: the name stands in the banner, at the left (Game names › Above / Below the row gives it its line)"
             else if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && (carousel || pinnedFirstOn(appearance))) " (not with the carousel or \"first game wide\" - the name keeps the left there, clear of the big logo)" else "")
         else "${layout.label} keeps its own design for the game's name") + "; " +
             (if (TextAlignPrefs.categoryHonoured(layout)) "the category row follows it." else "its categories keep their own design.") +

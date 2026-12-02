@@ -1311,7 +1311,10 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
     // at x1.3) - two whole lines; bigger tiles exactly as before.)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().semantics { this[QaClip.Plate] = true }) { // (800, D442: QA dumps only)
     val tiny = small || namePlateTiny(maxWidth)
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(if (tiny) 3.dp else 6.dp), contentAlignment = Alignment.Center) {
+    // (812, D445: a tiny plate's margin 2 dp at the sides, 1 dp top and bottom, its lines 1.1 em apart - a 35-letter name holds 4 whole
+    // lines on a 40 dp tile)
+    val plateLh = androidx.compose.ui.unit.TextUnit(if (tiny) NAME_PLATE_TINY_LH else 1.167f, androidx.compose.ui.unit.TextUnitType.Em)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = if (tiny) 2.dp else 6.dp, vertical = if (tiny) 1.dp else 6.dp), contentAlignment = Alignment.Center) {
         // (676z, Nova x1.3 badge review: a narrow coverless card broke its name inside a word - "Coloss / us". The size steps
         // down until the longest word fits on a line (to the readable minimum; past it the name slides - FullText).)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -1320,7 +1323,7 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
         // (676z, Nova badge review + badgecheck "covers text": the console badge sat over the plate's first line on ~20 layouts
         // (Bar, Chan, Cross, Hero tiles, Library, Cube, Twin...). On a card with a badge lane the plate leaves the console's
         // band free - the same sums as ConsoleBadge (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6), at its corner.)
-        val tileW = maxWidth + if (tiny) 6.dp else 12.dp
+        val tileW = maxWidth + if (tiny) 4.dp else 12.dp
         val consoleCorner = badgeCornerOr(Alignment.TopStart)
         val band = if (lane != null && com.shelf.launcher.data.Features.consoleBadges.state.value && tileW >= 44.dp)
             (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp else 0.dp
@@ -1335,18 +1338,20 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             var sp = 12f
             while (sp > min && avail > 0 &&
                 measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
-            fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+            fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = plateLh)
             while (sp > min && avail > 0 && availH > 0 && availH != Int.MAX_VALUE &&
                 measurer.measure(name, lh(sp), maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).size.height > availH) sp -= 0.5f
             // (797, D414 / D418 - RP Classic Bar x1.3 / KONKR Twin icons: even at the readable minimum the name needed 3 lines (105 px)
             // where the tile left 57 - the last lines were cut. Only the lines the height holds: the still text then condenses / fades
             // its end inside them, never a line cut through.)
-            val lineH = measurer.measure("Ag", lh(sp), maxLines = 1).size.height.coerceAtLeast(1)
-            val lines = if (availH == Int.MAX_VALUE || availH <= 0) 4 else (availH / lineH).coerceIn(1, 4)
+            // (812, D445: up to NAME_PLATE_LINES where the tile's height holds them; counted by measuring that many real lines - one
+            // line's height times n came out a line more than FullText then reserved (RP Classic x1.3: 4 lines in a 34 dp plate))
+            val lines = if (availH == Int.MAX_VALUE || availH <= 0) 4 else
+                (NAME_PLATE_LINES downTo 1).firstOrNull { n -> measurer.measure(List(n) { "Ag" }.joinToString("\n"), lh(sp), maxLines = n, softWrap = false).size.height <= availH } ?: 1
             sp.sp to lines
         }
         FullText(
-            name, color = color, fontSize = size.first, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
+            name, color = color, fontSize = size.first, lineHeight = plateLh,
             textAlign = TextAlign.Center, maxLines = size.second,
             // (810, D445 - KONKR Bar x1.0 / x1.3, RP Bar x1.3, Circuit x1.3: on a 40-50 dp tile 'SmackDown', 'Colossus', 'Dragonfly',
             // 'Superstar' needed more than the 0.78 condensing at the tiny floor and faded - an unselected tile with no title beside
@@ -1358,7 +1363,7 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             wholeWords = true, still = true,
             // (676e: in the band the card's badges leave free - BadgeLane.kt laneContent)
             modifier = Modifier.padding(top = if (atTop) band.coerceAtLeast(0.dp) else 0.dp, bottom = if (!atTop) band.coerceAtLeast(0.dp) else 0.dp)
-                .laneContent(lane, if (tiny) 3.dp else 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
+                .laneContent(lane, if (tiny) 2.dp else 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
         )
     }
     }
@@ -1381,11 +1386,11 @@ internal fun namePlateFitsUnderBand(
     // (809: with no band - console badges off, or a tile under 44 dp, as StyleNamePlate - the name is still measured: one that can't
     // be shown whole at the floor takes the roomy plate too)
     val band = if (tiny || !badges || tileW < 44.dp) 0.dp else (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
-    val margin = if (tiny) 6.dp else 12.dp
+    val margin = if (tiny) 4.dp else 12.dp
     val availW = with(density) { (tileW - margin).roundToPx() }
-    val availH = with(density) { (tileH - margin - band.coerceAtLeast(0.dp)).roundToPx() }
+    val availH = with(density) { (tileH - (if (tiny) 2.dp else margin) - band.coerceAtLeast(0.dp)).roundToPx() }
     if (availW <= 0 || availH <= 0) return false
-    val st = style.copy(fontSize = if (tiny) NAME_PLATE_TINY_MIN.sp else fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+    val st = style.copy(fontSize = if (tiny) NAME_PLATE_TINY_MIN.sp else fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(if (tiny) NAME_PLATE_TINY_LH else 1.167f, androidx.compose.ui.unit.TextUnitType.Em))
     val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
     if (measurer.measure(longest, st, maxLines = 1, softWrap = false).size.width > availW) return false
     val r = measurer.measure(name, st, maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = availW))
@@ -1410,8 +1415,14 @@ internal fun namePlateRoomy(noArt: Boolean, tile: androidx.compose.ui.unit.Dp): 
 /** 800 (D418): the tiny plate's smallest size (sp) - 9.75 sp at x1.3, where these tiles get this small. */
 internal const val NAME_PLATE_TINY_MIN = 7.5f
 
+/** 812 (D445): a tiny plate's line spacing (em) - tighter than a roomy plate's 1.167. */
+internal const val NAME_PLATE_TINY_LH = 1.1f
+
+/** 812 (D445): the most lines a no-art name plate takes, where the tile's height holds them. */
+internal const val NAME_PLATE_LINES = 5
+
 /** 810 (D445): how far the tiny plate's still text may condense - a long single word on a 40 dp tile stays whole, still legible. */
-internal const val NAME_PLATE_TINY_CONDENSE = 0.66f
+internal const val NAME_PLATE_TINY_CONDENSE = 0.6f // (812: 0.66 -> 0.6, D445 - a 31 dp tile's "SmackDown")
 
 /**
  * 810 (D445, pure): the tiny plate's floor (sp) at [fontScale]. At x1.0 [NAME_PLATE_TINY_MIN]; with larger text (x1.3) it may step

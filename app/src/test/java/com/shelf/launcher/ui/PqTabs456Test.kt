@@ -19,7 +19,8 @@ class PqTabs456Test {
 
     @Test fun nameBoundedByTheBar() {
         assertTrue(tabs.contains("val textMax = minOf("))
-        assertTrue(tabs.contains("Modifier.widthIn(max = textMax)"))
+        // (812, D466: the selected tab may take up to the strip's width when its name doesn't fit - still bounded)
+        assertTrue(tabs.contains("Modifier.widthIn(max = if (tight) (stripW - 16.dp).coerceAtLeast(textMax) else textMax)"))
         assertTrue(tabs.contains("StableFullText("))
         assertTrue(tabs.contains("maxLines = 2"))
     }

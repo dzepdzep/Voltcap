@@ -386,6 +386,12 @@ internal fun GameDock(
             // (Update 237, #30: with no cards the name can't sit inside the capsule — it goes on the line.)
             (placement != com.shelf.launcher.data.TitlePlacement.INSIDE || noCards || !look.focusedWide || (bannerFree && !pinnedFirst) || (pinnedFirst && focus > 0))
         val lineShown = nameOnLine || look.playtimeOnHome
+        // (812, D452: what the row really draws, for the Settings › Name & logo › Alignment preview - one source)
+        val alignNow = TextAlignPrefs.classicNameNow(carousel, pinnedFirst, look.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER)
+        androidx.compose.runtime.SideEffect {
+            val d = TextAlignPrefs.classicDrawn
+            if (d == null || d.nameLine != nameOnLine || d.align != alignNow) TextAlignPrefs.classicDrawn = TextAlignPrefs.ClassicDrawn(nameOnLine, alignNow)
+        }
         // Right on top of the capsule — or under the row (Game names › Side).
         val lineAbove = !look.nameBelow
         val rowMotionOn = ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE
