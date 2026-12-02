@@ -1,3 +1,22 @@
+# Update 811-art (2 Dec 2026, cloud session, branch `claude/smart-art-fallback` ONLY - not v0.7.1, not the 810 QA build)
+Owner, 2 Dec: while build 810 is on hardware, recover and audit `claude/smart-art-fallback` (47 commits, galleries, approved designs,
+unfinished requirements) and continue the fallback artwork for wide capsules, hero cards, banners, Android app icons and coverless
+entries - isolated from the release branch, reusing what exists, performance first, real retail covers preserved.
+- **Audit:** 39 of the 47 commits are PR #24's own line, 8 are Smart Artwork (776-780 + HW-34 packet); owner decisions kept (As designed
+  default, Automatic opt-in, real art / scans / overrides untouched). Details and a coverage table: `docs/claude/SMART_ART_776.md` "811".
+- **Merged the 810 release line into the branch:** StyleArt combines 777-779 with 810 (failed-picture memo, name-beside, showPlate); the
+  card path's plate moved into 809's no-art branch.
+- **New shared pieces (ui/SmartArt.kt):** `SmartTileArt` and `SmartBackdrop` (+ pure `smartTileChoice`) - the layout's own drawing under
+  As designed and for any real picture; presented covers, styled app cards and console plates for the rest under Automatic.
+- **Applied (Automatic):** Cinema and Arctic tiles + hero ground, the game window banner, Magazine's cover page, Twin showcase's top screen.
+- **Tests:** SmartArt811RoboTest (real art pixel-identical in all four layouts, artless improved; animations off, stable captures);
+  the existing SmartArt tests, BadgeLane676, RealScans464, CategoryStable394 and the 810 set pass on the branch; static strict PASS.
+- **Gallery:** `docs/qa-evidence/cloud-811-smartart/` (CLOUD RENDER).
+- **Not done:** HW-34 (hardware), the owner's side-by-side approval, cover-only hero grounds, list thumbnails, Hub / Dashboard / Panels /
+  details overlay / screen saver. Nothing merged into the release line.
+Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
+test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.
+
 # Update 810 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the D457-D475 batch and the open defects, shared fixes first
 Owner, 2 Dec: the complete D457-D475 list and the remaining defects; fix the shared component where several layouts share a cause; natural
 horizontal scrolling for category strips (Settings, Library ...) instead of '+N' counters; coverless vs art, long vs short names, selected vs

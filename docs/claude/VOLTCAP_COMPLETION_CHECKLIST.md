@@ -72,7 +72,8 @@ Facts, re-checked 2 Dec 2026:
 | A picture that fails to load shows the name / title, never a blank tile (StyleArtFailed) | IMPL + AUTO - **in 0.7.1 (810)** | `claude/statusbar-2` |
 | No-art plates: whole names on tiny tiles, one name per tile (nameOnPicture, showPlate), Twin showcase / Magazine | IMPL + AUTO - in 0.7.1 (809 / 810) | same |
 | Smart Artwork 776-780 (setting "Missing wide artwork"; cover-only games whole on wide cards; sharp app icons at real resolution; console-coloured plates >= 4.5:1; icon-only wide cards; hero carousel backdrop for no-art games) | IMPL + AUTO + cloud gallery; HW-34 OPEN; "As designed" default | `claude/smart-art-fallback` (47 commits ahead of main: needs a rebase on 0.7.1) |
-| Remaining scope | NOT STARTED | ROADMAP_POST_070 section G: wide capsule fallback, hero / featured cards, banners, consistent tiles / cards / lists, icon-based art for Android apps / emulators / utilities / native runtimes / PXPlay entries, backgrounds / spacing / title placement, no stretched icons / empty placeholders / generic blocks |
+| 811 (2 Dec, this branch, merged with 810): shared `SmartTileArt` / `SmartBackdrop`; Cinema / Arctic tiles + hero ground, game window banner, Magazine cover, Twin showcase top | IMPL + AUTO (SmartArt811RoboTest: real art 0 px changed, artless improved; gallery cloud-811-smartart) | `claude/smart-art-fallback` - see SMART_ART_776.md "811" coverage table |
+| Remaining scope | PARTLY - next: cover-only hero grounds, list thumbnails, Hub / Dashboard / Panels / details / screen saver | ROADMAP_POST_070 section G: wide capsule fallback, hero / featured cards, banners, consistent tiles / cards / lists, icon-based art for Android apps / emulators / utilities / native runtimes / PXPlay entries, backgrounds / spacing / title placement, no stretched icons / empty placeholders / generic blocks |
 
 ## 6. Other requested work still open (detail: ROADMAP_POST_070 E / F)
 | Item | State |

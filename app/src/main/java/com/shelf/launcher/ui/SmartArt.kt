@@ -255,3 +255,69 @@ internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier:
         }
     }
 }
+
+/**
+ * 811 (owner 2 Dec: "handle entries without proper cover art much better ... wide capsules, hero cards, banners ... avoid stretched
+ * icons, empty placeholders and weak generic blocks"; reuse 776-780): ONE tile for the layouts that drew their own art or a flat box
+ * with the name (Cinema, Arctic ...). With Missing wide artwork › Automatic: the slot's own picture ([own], cropped as before), else -
+ * in a wide slot - the cover presented (CoverInWideSlot, 779), else the cover cropped (a portrait slot), else an app's styled card /
+ * icon (StyledAppCapsule / AppIconArt, at real resolution), else the console's plate with the name ([title]; MissingArtPlate, 779).
+ * As designed: [asDesigned] - the layout's own drawing, pixel-identical. A picture that fails to load counts as none (StyleArtFailed).
+ * Nothing is computed per frame: requests are remembered, the plate's tones and an app's colour field are cached.
+ */
+@Composable
+internal fun SmartTileArt(
+    g: com.shelf.launcher.data.Game, own: String?, cover: String?, wide: Boolean, title: String?, modifier: Modifier,
+    asDesigned: @Composable () -> Unit
+) {
+    if (!ArtFallback.automatic()) { asDesigned(); return }
+    val pic = own?.takeUnless { StyleArtFailed.has(it) }
+    val cov = cover?.takeUnless { StyleArtFailed.has(it) }
+    Box(modifier) {
+        when (smartTileChoice(pic != null, pic != null && pic == cov, cov != null, wide, g.sourceType == com.shelf.launcher.data.SourceType.APP)) {
+            // (real art: the layout's own drawing, exactly - never a different request or filter for a picture the game has)
+            SmartTile.OWN -> asDesigned()
+            SmartTile.COVER_PRESENTED -> CoverInWideSlot(cov!!, title, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cov, trim = true))
+            SmartTile.COVER_CROPPED -> AsyncImage(rememberStyleArtRequest(cov!!, trim = true), title, contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().pixelArtwork(), onError = { StyleArtFailed.note(cov) })
+            SmartTile.APP -> if (wide) StyledAppCapsule(g.packageName, Modifier.fillMaxSize(), title = title)
+                else AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = title == null)
+        }
+    }
+}
+
+/** 811: what [SmartTileArt] draws. */
+internal enum class SmartTile { OWN, COVER_PRESENTED, COVER_CROPPED, APP, PLATE }
+
+/**
+ * 811 (pure): [SmartTileArt]'s choice. The slot's own picture first - except a wide slot whose "own" picture is only the cover
+ * ([ownIsCover]): that cover is presented, never cut to a band. Real art, wide / hero art and overrides come through [own] untouched.
+ */
+internal fun smartTileChoice(own: Boolean, ownIsCover: Boolean, cover: Boolean, wide: Boolean, app: Boolean): SmartTile = when {
+    own && !(wide && ownIsCover) -> SmartTile.OWN
+    wide && cover -> SmartTile.COVER_PRESENTED
+    cover -> SmartTile.COVER_CROPPED
+    app -> SmartTile.APP
+    else -> SmartTile.PLATE
+}
+
+/**
+ * 811: a full-bleed ground (a game window's banner, Magazine's cover page, Twin showcase's top screen) with Automatic: no picture ->
+ * the game's own artless backdrop (an app's icon colour field, a console game's plate - HeroArtlessBackdrop, 780) instead of a flat
+ * hue; only the cover in a wide ground ([wideGround]) -> the cover presented over its soft copy instead of a crop through its printed
+ * title. Otherwise, and always under As designed: [asDesigned].
+ */
+@Composable
+internal fun SmartBackdrop(
+    g: com.shelf.launcher.data.Game, url: String?, cover: String?, wideGround: Boolean, modifier: Modifier,
+    asDesigned: @Composable () -> Unit
+) {
+    if (!ArtFallback.automatic()) { asDesigned(); return }
+    val u = url?.takeUnless { StyleArtFailed.has(it) }
+    when {
+        u == null -> HeroArtlessBackdrop(g, modifier)
+        wideGround && u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true))
+        else -> asDesigned()
+    }
+}

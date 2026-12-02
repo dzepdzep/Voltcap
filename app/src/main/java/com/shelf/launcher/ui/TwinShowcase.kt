@@ -336,7 +336,8 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
         } else {
             // (810, D463 - every scale: with no picture, StyleArt's name plate showed the name and the big name over it showed it again.
             // The no-art ground alone; the big name below is the one name.)
-            Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+            // (811, Smart Artwork - Automatic: the game's own artless ground; As designed: the plain hue as 810)
+            SmartBackdrop(g, null, null, wideGround = true, modifier = Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))) }
         }
         // A soft shade round the middle so the logo reads on any picture.
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))))

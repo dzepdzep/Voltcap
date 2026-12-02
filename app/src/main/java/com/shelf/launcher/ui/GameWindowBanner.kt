@@ -401,7 +401,7 @@ internal fun BannerGameWindow(
             val pad = if (narrow) 14.dp else 24.dp
             val downToTab = tabFocus.getValue(tab)
             Column(Modifier.fillMaxSize()) {
-                BannerHero(look, g, state, backdrop, { heroH.value }, pad, narrow, onClose)
+                BannerHero(look, g, state, backdrop, { heroH.value }, pad, narrow, onClose, bannerCover = cover)
                 // ---- the strip: Play, last played, play time, the round buttons ----
                 Column(Modifier.fillMaxWidth().background(look.strip)) {
                     Row(
@@ -801,7 +801,9 @@ private fun bannerFacts(meta: com.shelf.launcher.data.GameMetadata?, console: St
  */
 @Composable
 private fun BannerHero(
-    look: BannerLook, g: Game, state: LauncherUiState, backdrop: String?, heightOf: () -> Dp, pad: Dp, narrow: Boolean, onClose: () -> Unit
+    look: BannerLook, g: Game, state: LauncherUiState, backdrop: String?, heightOf: () -> Dp, pad: Dp, narrow: Boolean, onClose: () -> Unit,
+    /** 811: the game's cover - a backdrop that is only the cover is presented with Smart Artwork › Automatic. */
+    bannerCover: String? = null
 ) {
     val titles = LocalTitleOptions.current
     val logo = bigLogo(g, state)
@@ -816,7 +818,11 @@ private fun BannerHero(
             }
             .clipToBounds().background(placeholderBrush(g.hue))
     ) {
-        if (backdrop != null) AsyncImage(rememberBackdropRequest(backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+        // (811, Smart Artwork - Automatic: no picture -> the game's own artless ground (an app's icon colours, a console's plate); only
+        // the cover -> presented, not cut through its printed title. As designed: as before)
+        SmartBackdrop(g, backdrop, state.artOverrides[g.stableKey]?.cover ?: bannerCover, wideGround = true, modifier = Modifier.fillMaxSize()) {
+            if (backdrop != null) AsyncImage(rememberBackdropRequest(backdrop), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+        }
         val video = state.videoUrls[g.stableKey]
         VideoCrossfade(video, state.appearance.videoSound, Modifier.fillMaxSize())
         Box(

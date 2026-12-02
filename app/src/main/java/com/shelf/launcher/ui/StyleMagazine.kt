@@ -341,8 +341,11 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
     val titles = LocalTitleOptions.current
     val art = c.backdrop(g) ?: c.wide(g) ?: c.cover(g)
     Box(modifier.clipToBounds().background(st.paper)) {
-        if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+        // (811, Smart Artwork - Automatic: a cover page with no picture gets the game's own artless ground; As designed: as before)
+        SmartBackdrop(g, art, c.cover(g), wideGround = false, modifier = Modifier.fillMaxSize()) {
+            if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // The masthead strip along the top of the page.
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {

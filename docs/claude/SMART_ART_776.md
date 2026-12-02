@@ -102,3 +102,48 @@ artwork and icon resolutions; never change artwork overrides.
   docs/qa-evidence/cloud-780-smartart/hero_<app|snes|gba>_<as_designed|automatic>.png (CLOUD RENDER).
 - Next slices (not done): TV room / Arcade cover handling (their own design), a per-game "missing art style" if the picker proves not
   enough, HW-34 on the handhelds.
+
+## 811 (owner 2 Dec: recover, audit and continue while build 810 is on hardware - isolated from the v0.7.1 branch)
+**Audit of the branch's 47 commits** (ahead of main): 39 are PR #24's own line (already in the v0.7.1 candidate) and 8 are Smart
+Artwork: 776 (setting, cover-only wide card, sharp icons), 777 (As designed default, icon-only wide cards, whole covers in wide slots,
+missing-art plate), 777 source guard, 779 (presented covers, responsive narrow tiles, console plates >= 4.5:1, real icon
+resolutions), its HW-34 packet (x3) and 780 (hero carousel backdrop). Owner decisions kept: **As designed is the default** for
+existing and new installs (Automatic opt-in); real art, real scans, wide / hero art and per-game overrides are never changed; nothing
+is stretched; layouts keep their own presentation; responsive, not one fallback for every layout. Previous galleries:
+`docs/qa-evidence/cloud-776-smartart/`, `cloud-777-smartart/`, `cloud-779-smartart/`, `cloud-780-smartart/`. HW-34 (hardware) still OPEN.
+
+**Brought up to date:** the release line (`claude/statusbar-2` at 810) merged in - StyleArt keeps 777-779's wide-slot cover and plate
+with 810's failed-picture memo (StyleArtFailed), 809's name-beside rule and showPlate; the card path's missing-art plate moved into
+809's no-art branch (it was unreachable there).
+
+**One shared fallback for the remaining surfaces (ui/SmartArt.kt):**
+- `SmartTileArt(game, own, cover, wide, title, asDesigned)` - for layouts that drew their own picture or a flat box with the name:
+  own art -> the layout's own drawing (exactly); a wide slot with only the cover -> presented (CoverInWideSlot); a portrait slot ->
+  the cover; an app -> its styled card (StyledAppCapsule) / icon; nothing -> the console plate with the name (MissingArtPlate).
+  Choice is pure: `smartTileChoice`.
+- `SmartBackdrop(game, url, cover, wideGround, asDesigned)` - full-bleed grounds: no picture -> the game's own artless ground
+  (HeroArtlessBackdrop, 780: an app's icon colour field, a console plate); only the cover on a wide ground -> presented.
+- Both draw `asDesigned()` under As designed; requests are remembered, plate tones / app colour fields cached - nothing per frame.
+
+**Applied (Automatic only):** Cinema and Arctic hub tiles (were a dark box with the name; a cover-only game's wide tile had NO
+picture although it has a cover) and their full-screen hero ground (black / slate -> the artless ground under the held picture);
+the game window's banner (every layout's game window); Magazine's cover page; Twin showcase's top screen.
+
+**Checked (CLOUD RENDER):** `SmartArt811RoboTest` - Cinema, Arctic, Magazine, Twin showcase: a library with real art is
+pixel-identical under As designed and Automatic (0 px in all four, two runs); an artless library (an app, a cover-only game, games
+with nothing) changes under Automatic (4 900 - 28 400 px). RealScans464 unchanged; the 810 regression set passes on the merge.
+Gallery: `docs/qa-evidence/cloud-811-smartart/SMART_ART_811_ARTLESS.jpg`, `SMART_ART_811_REAL_ART.jpg`.
+
+**Coverage after 811** (big-picture surfaces; Automatic):
+| Surface | State |
+|---|---|
+| Voltcap row wide card, style homes' wide slots, Grid wide tiles, Channel / Live tiles, second screen | done (776-779) |
+| Hero carousel ground | done (780) |
+| Cinema / Arctic tiles + hero ground, game window banner, Magazine cover page, Twin showcase top | done (811) |
+| Cover-only hero grounds (Cinema / Arctic: the cover cropped full-bleed) | next: present it beside the info, not cropped through its title |
+| List thumbnails (Night rows' black squares, Twin desk / Library list icons) | next: SmartTileArt at square size |
+| Hub big tile, Dashboard "Now playing", Panels, details overlay, screen saver, Tile home, launch animation | next, one by one |
+| TV room set, Arcade cabinet screen, cases / discs / cartridges, spines | their own design - unchanged (owner) |
+
+**Remaining owner items:** side-by-side approval before Automatic becomes anyone's default; HW-34 on the KONKR / RP Classic
+(sharpness, focus ring, readability at x1.0 / x1.3); per-game "missing art style" only if the picker proves not enough.

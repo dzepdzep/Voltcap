@@ -180,6 +180,8 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
         val art = Features.arArt.state.value
         if (g != null && art != Features.ArArt.PLAIN) {
             Box(Modifier.fillMaxSize().clipToBounds()) {
+                // (811, Smart Artwork - Automatic: as Cinema - the game's own artless ground under the held picture)
+                if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
                 HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
                     imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
             }
@@ -365,8 +367,11 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                             .then(if (on) Modifier.focusedCard().border(2.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier)
                     ) {
                         val url = if (wide) c.wide(game) else c.cover(game)
-                        if (url != null) AsyncImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                        else FullText(titles.display(game.name), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false)
+                        // (811, Smart Artwork - Automatic: as Cinema; As designed: exactly as before)
+                        SmartTileArt(game, url, c.cover(game), wide = wide, title = if (url == null) titles.display(game.name) else null, modifier = Modifier.fillMaxSize()) {
+                            if (url != null) AsyncImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else Box(Modifier.fillMaxSize()) { FullText(titles.display(game.name), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
+                        }
                         if (game.stableKey in c.state.favorites) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(accent))
                     }
                 }
