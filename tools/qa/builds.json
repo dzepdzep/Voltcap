@@ -1914,6 +1914,17 @@
    "base_commit": "claude/statusbar-2 8baf13a",
    "tree_hash": "claude/statusbar-2 8baf13a",
    "note": "808 release-candidate QA build: 806 + fixes for the R0 findings D445-D450 (status bar tap targets 24 dp, no-art plate room, Green core header, Night / Storage windows, Arcade tilted-text grading); rollback builds qa-806-8e8b677, qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8baf13a/"
+  },
+  {
+   "id": "qa-810-14897f7",
+   "apk_sha256": "23125c6dd841df80f79cee1721d745321bc6707cac9b089a2b5e6267f96f0b2d",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46906400000)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 14897f7",
+   "tree_hash": "claude/statusbar-2 14897f7",
+   "note": "810 release-candidate QA build: 809 (D445-D450 rules) + 810 (D457-D475: one scrolling category strip, top rows clear of the status, failed pictures show names, one name per tile, tiny-tile names, Pocket text at x1.3, x1.3 boxes, contrast, Settings items, graders statuscheck / clashcheck); rollback qa-808-8baf13a, qa-806-8e8b677, qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-14897f7/"
   }
  ]
 }
