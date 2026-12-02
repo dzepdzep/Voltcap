@@ -4601,7 +4601,7 @@
    "title": "Status Bar 2.0, Library: statuscheck FAILs - KONKR x1.0 the cluster over the (hidden) category words 'Continue playing' / 'Nintendo 3DS' behind '+20'; KONKR x1.3 'Donkey Konga 2' and RP Classic 'Crash Bandicoot' / 'Chrono Trigger' grid captions broken onto 2-3 lines",
    "rule": "HW-41",
    "severity": "low",
-   "status": "suspect - the x1.0 frame looks clean (the overlapped words are not drawn); the caption wraps need a look; Library grid captions are also clipped hard ('Pokemon Emer', 'Nights Into Dre') - rule 11 check",
+   "status": "reclassified - grader false positive (hidden/paged tabs, off-screen captions); the real strip issue is D472",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_LIBRARY_on_x10.jpg, _on_x13; s2rpc__s2rpc_core_LIBRARY_on_x10.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "SUSPECT - not changed (795): the KONKR x1.0 words under '+20' are hidden category chips (not drawn) and the x1.3 captions wrap whole (no broken word) - statuscheck strictness; owner glance in the re-run",
@@ -4615,7 +4615,7 @@
    "title": "Status Bar 2.0, Night: the profile picture's place overlaps the layout's big 'ALL' watermark (statuscheck 'bar picture ALL over it', KONKR + RP Classic, x1.0 + x1.3)",
    "rule": "HW-41",
    "severity": "low",
-   "status": "suspect - decorative watermark; decide whether statuscheck should ignore it or the avatar should keep clear",
+   "status": "approved design (owner 2 Dec) - watermark stays; fix the statuscheck false positive (D474)",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_NIGHT_on_x10.jpg; s2rpc__s2rpc_core_NIGHT_on_x10.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "SUSPECT - not changed (795): the 'ALL' under the picture is Night's decorative category watermark (drawn behind everything, like art) - design, not a collision; owner glance",
@@ -5152,6 +5152,214 @@
     "frames/hotkey_arcade_after_combo.jpg",
     "frames/hotkey_arcade_strip_4fps.jpg"
    ]
+  },
+  {
+   "id": "D457",
+   "title": "Hub: the Status Bar 2.0 cluster sits over the Hub's own top icons (KONKR x1.0 / x1.3 / crowded)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/HUB.jpg"
+   ]
+  },
+  {
+   "id": "D458",
+   "title": "Stacks: the cluster covers the right end of the shortcut toolbar",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/STACKS.jpg"
+   ]
+  },
+  {
+   "id": "D459",
+   "title": "Cover Details: the 'All games' chip [30,30,166,44] is drawn over the selected title [45,40,404,99] at every scale",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/COVERDETAILS.jpg"
+   ]
+  },
+  {
+   "id": "D460",
+   "title": "Airy x1.3: the preview panel covers the end of the selected title ('Colossu')",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/AIRY.jpg"
+   ]
+  },
+  {
+   "id": "D461",
+   "title": "Disc Station, RP Classic x1.3: the Play button collapses to a narrow white pill (KONKR x1.3 fine)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/DISCS.jpg"
+   ]
+  },
+  {
+   "id": "D462",
+   "title": "Live Tiles, RP Classic x1.3: the '+3 >' counter [1060,109,102,67] is over the 'Game Boy' tab [716..1081]",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/LIVE.jpg"
+   ]
+  },
+  {
+   "id": "D463",
+   "title": "Duplicate titles (one shared fix): Twin Showcase draws the title twice in the upper panel (two nodes at [380,139] and [295,148]) at every scale; Live Tiles KONKR x1.3 focused coverless tile shows the plate name AND its caption; Channel KONKR selected coverless tile has a 2-line plate name plus a marquee caption; Hub focused no-art tile plate + caption. Not transient (same in two captures)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/TWIN_SHOWCASE.jpg",
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/LIVE.jpg",
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/CHAN.jpg",
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/HUB.jpg"
+   ]
+  },
+  {
+   "id": "D464",
+   "title": "Pocket Classic x1.3: real overflow (needW > boxW): Achievements 159>121, clock 97>77, date 245>219, title 443>250, 'All Categories', '21 to choose from', 'No music playing'; calendar 2-digit cells 38>36; the panel is also drawn at 0.71 scale; header clipped",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET_CLASSIC.jpg"
+   ]
+  },
+  {
+   "id": "D465",
+   "title": "Pocket Ribbon x1.3: title (554 in 421), clock '11:31' (97 in 77, reads '11'), 'START' (87 in 73) and the date are marquees in boxes too small and also cut vertically (ovH)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET_RIBBON.jpg"
+   ]
+  },
+  {
+   "id": "D466",
+   "title": "Pocket Quest: the category chips are 22 px wide ('Game Boy' needs 147): RP Classic x1.3 shows only 'G', crowded collapses to a bar (RPC) / icon only (KONKR); x1.0 'Game Boy' wraps onto 2 lines. Also uses '+6' / '+15' counters",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET.jpg"
+   ]
+  },
+  {
+   "id": "D467",
+   "title": "Resume x1.3: 'Achievements' (127 in 98, cut vertically too) reads 'Achieveme'; the 'All games' title floats over the tile row",
+   "rule": "HW-SB2",
+   "severity": "low",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/RESUME.jpg"
+   ]
+  },
+  {
+   "id": "D468",
+   "title": "Circuit KONKR x1.3: 'SETTINGS' (114 in 95) / 'DETAILS' (100 in 95) cramped and cut vertically ('SETTINC'); RP Classic fine",
+   "rule": "HW-SB2",
+   "severity": "low",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/CIRCUIT.jpg"
+   ]
+  },
+  {
+   "id": "D469",
+   "title": "Hero: KONKR side list 'Super Mario 3D Land' uses an ellipsis (rule 11 / R18); RP Classic is missing the big game title in the right panel at every scale (logo image that never renders?)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/HERO.jpg"
+   ]
+  },
+  {
+   "id": "D470",
+   "title": "Night: 'SNES' badge is a marquee in a 62 px box (needs 96; reads 'SNI') on RP Classic x1.3; KONKR x1.3 preview no-art name cut at the left ('hadow Of The Colossus')",
+   "rule": "HW-SB2",
+   "severity": "low",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/NIGHT.jpg"
+   ]
+  },
+  {
+   "id": "D471",
+   "title": "Timeline: the header '<title> . Never played' gets 73 px for 396 (KONKR x1.3) and the RP Classic category 93 px for 246 - technically marquees, unreadable in practice; give them room",
+   "rule": "HW-SB2",
+   "severity": "low",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/TIMELINE.jpg"
+   ]
+  },
+  {
+   "id": "D472",
+   "title": "Library (was D410): the category strip at KONKR x1.0 shows only 'All' + '+20 >' with empty room between - tabs that would sit under the status cluster are hidden instead of the strip being laid out in the space left. statuscheck counts these hidden (paged) tabs and off-screen captions (shown 0x0) - grader false positive",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/LIBRARY_top_konkr_x10_x13.jpg"
+   ]
+  },
+  {
+   "id": "D473",
+   "title": "Contrast: on light bars the crowded trophy count is pale yellow on cream (Airy, Twin Desk, Magazine, Cardboard Box) and the score is dark orange on grey (Memory Card); Live Tiles / Crate readable. Theme-aware colours, no big containers",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/triage809/CONTRAST_crowded.jpg"
+   ]
+  },
+  {
+   "id": "D474",
+   "title": "Graders: statuscheck must use the shown rect (ignore paged / off-screen / 0x0 nodes, D472) and accept the approved Night watermark (D411); add checks for overlap with layout icons / nav buttons / native controls (D457, D458, D459, D462), duplicate visible text (D463), collapsed controls (D461, D466) and marquee boxes far smaller than the text (D465, D466, D471)",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": []
+  },
+  {
+   "id": "D475",
+   "title": "Settings category strip (owner request): remove the '+N' hidden-category counters; one shared smoothly scrolling strip (D-pad auto-scroll keeping the focused tab whole, touch swipe, subtle edge fades, selected highlight, whole labels, no shrink, shoulder shortcuts kept) on every screen that uses it, all UI scales",
+   "rule": "HW-SB2",
+   "severity": "medium",
+   "status": "open - genuine, for the next consolidated QA build",
+   "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
+   "evidence": []
   }
  ]
 }
