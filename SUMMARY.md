@@ -1,3 +1,20 @@
+# Update 811-HW (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0c hardware re-run of the 810 build (14897f7), galleries
+Owner: install the pinned 810 QA APK on the KONKR and RP Classic only, test D457-D475 and the open defects, the Settings / Library strips
+(D-pad, touch, focus), every affected layout at x1.0 / x1.3 / crowded, Pocket text readable, owner checks by automation, full-resolution
+galleries, Claude's own look at the frames; no merge, no release.
+- **Build:** APK SHA-256 23125c6d... = ledger qa-810-14897f7; QA app only; production vc81 unchanged on both (read-only check).
+- **Results** (details: `docs/qa-evidence/hw-20261202-14897f7/README.md`; HW-41 R0c in docs/claude/HARDWARE_QA_QUEUE.md): fixed on hardware
+  D457 D458 D460 D461 D463 D468 D470 D471 D472 D475 D448 D453 D454, '+N' counters gone everywhere; still failing D459, D467 (-> regression
+  D477), D473 Memory card, D452, D455, D445 (RP Classic Bar), D456 reveal; partly D464 / D465 / D466 / D469. New defects D476-D489.
+- **Tools:** `tools/qa/tools/ownerauto.py` hw32 compares the value, not the dump's type prefix ("s:CENTER", D476) + selftest case (fails on
+  the old code). Working scripts (strips, swipes, first press, wrap recording, galleries) copied to the evidence `scripts/`.
+- **Galleries:** five self-contained HTML files (affected / indirect per device, interactions), every frame embedded at full pixel size,
+  808 before / 810 after, grader lines + Claude notes - branch `claude/qa-gallery-14897f7` (`galleries/`), hashes in the evidence folder.
+- **Not tested:** physical controller (all input INJECTED / HOOKS), badges (no two-badge tile), Thor / Flip 2 / Odin, KONKR popup gate
+  (unchanged since 808). Selftest: the hw32 case passes; the full suite has 2 Windows-only errors in untouched tools (badgecheck stdout,
+  watchdog timeout).
+- **Copy:** nothing for the app (QA tooling + docs only): `tools/qa/tools/ownerauto.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
+
 # Update 810 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the D457-D475 batch and the open defects, shared fixes first
 Owner, 2 Dec: the complete D457-D475 list and the remaining defects; fix the shared component where several layouts share a cause; natural
 horizontal scrolling for category strips (Settings, Library ...) instead of '+N' counters; coverless vs art, long vs short names, selected vs

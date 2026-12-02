@@ -1,0 +1,13 @@
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.1-qa
+LIBRARY done
+CIRCUIT done
+FILESELECT done
+TERMINAL done
+TIMELINE done
+LIVE done
+DASH done
+SHOP done
+CUSTOM done
+CHAN done
+POCKET done
+sb2session s1konkr12_core2 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s1konkr12_core2 --stills

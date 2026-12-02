@@ -1994,6 +1994,10 @@ class TestReadcheck476(unittest.TestCase):
         self.assertEqual(oa.main(["x", "hw32", pr, "CENTER"]), 0)
         self.assertEqual(oa.main(["x", "hw32", pr, "LEFT"]), 1)
         self.assertEqual(oa.main(["x", "hw32", w("q.json", {"voltcap_features": {}}), "CENTER"]), 3)
+        # D476 (810 hardware): the device's settings dump writes typed values ("s:CENTER") - the old compare FAILed a right value
+        typed = w("t.json", {"voltcap_features": {"name_align_774": "s:CENTER"}})
+        self.assertEqual(oa.main(["x", "hw32", typed, "CENTER"]), 0)
+        self.assertEqual(oa.main(["x", "hw32", typed, "RIGHT"]), 1)
 
     def test_cmpsheet_refuses_a_wrong_pair_and_draws_a_right_one_809(self):
         import importlib, json, tempfile

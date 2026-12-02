@@ -1,0 +1,121 @@
+key gamepad BUTTON_B
+shot s_align
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot s_pick
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+shot s_pd3
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+shot s_asdesigned
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+shot s_r5
+key gamepad DPAD_LEFT
+key gamepad BUTTON_B
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot sb_pick
+key gamepad BUTTON_B
+shot sb_s
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot sb_p
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+shot sb_card
+key gamepad DPAD_RIGHT
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+shot sc_end
+key gamepad DPAD_LEFT
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+shot D455_before
+key gamepad DPAD_RIGHT
+shot D455_after
+key gamepad BUTTON_B
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_A
+shot al_set
+shot al_state
+key gamepad BUTTON_B
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_A
+shot al_set
+shot al_prev
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+shot al_home
+key gamepad DPAD_RIGHT
+shot al_home2
+key gamepad DPAD_LEFT

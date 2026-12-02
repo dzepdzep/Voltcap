@@ -1,0 +1,37 @@
+INFO Settings x10: 21 tabs, 5 whole on screen at the start: ['Home', 'Game look', 'Theme', 'Screensaver', 'Categories']
+PASS Settings x10: no +N counter at the start 
+PASS Settings x10 R x13: focused tab whole + one focus every press 
+PASS Settings x10 R: no +N counters 
+PASS Settings x10 R: one tab per press in strip order 
+INFO Settings x10 R: focus path ['Game look', 'Theme', 'Screensaver', 'Categories', 'Achievements', 'Music & sound', 'Controls', 'Library', 'Accounts', 'Emulators', 'Screens', 'Metadata', 'Performance']; strip moved with the tab already whole: 1x
+PASS Settings x10 L x14: focused tab whole + one focus every press 
+PASS Settings x10 L: no +N counters 
+PASS Settings x10 L: one tab per press in strip order 
+INFO Settings x10 L: focus path ['Metadata', 'Screens', 'Emulators', 'Accounts', 'Library', 'Controls', 'Music & sound', 'Achievements', 'Categories', 'Screensaver', 'Theme', 'Game look', 'Home', 'Home']; strip moved with the tab already whole: 0x
+PASS Settings x10 R1 x3: focused tab whole + one focus every press 
+PASS Settings x10 R1: no +N counters 
+INFO Settings x10 R1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+PASS Settings x10 L1 x3: focused tab whole + one focus every press 
+PASS Settings x10 L1: no +N counters 
+INFO Settings x10 L1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+FAIL Settings x10 swipe: no dump (INFRA)
+FAIL Settings x10 swipeback: no dump (INFRA)
+INFO Settings x13: 21 tabs, 3 whole on screen at the start: ['Home', 'Game look', 'Theme']
+PASS Settings x13: no +N counter at the start 
+PASS Settings x13 R x13: focused tab whole + one focus every press 
+PASS Settings x13 R: no +N counters 
+PASS Settings x13 R: one tab per press in strip order 
+INFO Settings x13 R: focus path ['Theme', 'Screensaver', 'Categories', 'Achievements', 'Music & sound', 'Controls', 'Library', 'Accounts', 'Emulators', 'Screens', 'Metadata', 'Performance', 'Overlay']; strip moved with the tab already whole: 0x
+PASS Settings x13 L x14: focused tab whole + one focus every press 
+PASS Settings x13 L: no +N counters 
+PASS Settings x13 L: one tab per press in strip order 
+INFO Settings x13 L: focus path ['Performance', 'Metadata', 'Screens', 'Emulators', 'Accounts', 'Library', 'Controls', 'Music & sound', 'Achievements', 'Categories', 'Screensaver', 'Theme', 'Game look', 'Home']; strip moved with the tab already whole: 1x
+PASS Settings x13 R1 x3: focused tab whole + one focus every press 
+PASS Settings x13 R1: no +N counters 
+INFO Settings x13 R1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+PASS Settings x13 L1 x3: focused tab whole + one focus every press 
+PASS Settings x13 L1: no +N counters 
+INFO Settings x13 L1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+FAIL Settings x13 swipe: no dump (INFRA)
+FAIL Settings x13 swipeback: no dump (INFRA)
+stripgrade: 22 PASS, 4 FAIL

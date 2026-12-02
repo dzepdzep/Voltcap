@@ -1,0 +1,2502 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 8,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 407
+ },
+ "results": [
+  {
+   "name": "s1konkr12_all2_AIRY_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_AIRY_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARCTIC_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ARTLIB_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BLADES_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BOX_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_BUBBLES_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CAMERA_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x10.json texts apart",
+   "status": "FAIL",
+   "reason": "'No. 19 / 32' over 'PlayStation 2' (13x13 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13.json texts apart",
+   "status": "FAIL",
+   "reason": "'No. 19 / 32' over 'PlayStation 2' (16x13 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CARDS_on_x13c.json texts apart",
+   "status": "FAIL",
+   "reason": "'No. 19 / 32' over 'PlayStation 2' (16x13 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CASEFLOW_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CINEMA_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x10.json texts apart",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus' over 'All games' (87x11 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13.json texts apart",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus' over 'All games' (151x34 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_COVERDETAILS_on_x13c.json texts apart",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus' over 'All games' (151x34 px)",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CRATE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUBE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_CUSTOM_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_FILESELECT_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_menu_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_GREENCORE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MAGAZINE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_MEMCARD_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_NIGHT_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_ORBIT_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_PANELS_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_CLASSIC_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13.json no tiny slide",
+   "status": "FAIL",
+   "reason": "'12/02  17:46' slides in 189 px (needs 195) - a short label stays whole",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13c.json no tiny slide",
+   "status": "FAIL",
+   "reason": "'12/02  17:46' slides in 189 px (needs 195) - a short label stays whole",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_RIBBON_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_POCKET_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_SHOP_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_STORAGE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s1konkr12_all2_TERMINAL_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  }
+ ]
+}

@@ -1,0 +1,266 @@
+[
+ {
+  "id": "strip_settings_konkr",
+  "title": "KONKR - Settings category strip (D475): D-pad and touch",
+  "note": "INJECTED gamepad keys and adb swipes in the QA app, not a physical controller. RIGHT x14 then LEFT x14: one tab per press, the focused tab whole after every press, no '+N'. Opened with Select the first RIGHT moves (4 / 4). Swipe moves the strip (x1.0 901 px, x1.3 868 px) and the swipe back returns it. 'splash' frames are the hooks-on restart before the walk.",
+  "images": [
+   [
+    "x1.0 after RIGHT x14",
+    "qa-out/strip_konkr_set/set_x10_Rend.png"
+   ],
+   [
+    "x1.0 after LEFT x14",
+    "qa-out/strip_konkr_set/set_x10_Lend.png"
+   ],
+   [
+    "x1.3 after RIGHT x14",
+    "qa-out/strip_konkr_set/set_x13_Rend.png"
+   ],
+   [
+    "x1.3 after LEFT x14",
+    "qa-out/strip_konkr_set/set_x13_Lend.png"
+   ],
+   [
+    "x1.0 opened with Select (focus on Home)",
+    "qa-out/selfirst_konkr/sel_x10_1_open.png"
+   ],
+   [
+    "x1.3 opened with Select",
+    "qa-out/selfirst_konkr/sel_x13_1_open.png"
+   ],
+   [
+    "x1.0 before swipe",
+    "qa-out/setswipe2_konkr/set_x10_open.png"
+   ],
+   [
+    "x1.0 after swipe",
+    "qa-out/setswipe2_konkr/set_x10_swipe.png"
+   ],
+   [
+    "x1.0 after swipe back",
+    "qa-out/setswipe2_konkr/set_x10_swipeback.png"
+   ],
+   [
+    "x1.3 after swipe",
+    "qa-out/setswipe_konkr/set_x13_swipe.png"
+   ],
+   [
+    "x1.3 after swipe back",
+    "qa-out/setswipe_konkr/set_x13_swipeback.png"
+   ]
+  ]
+ },
+ {
+  "id": "strip_library_konkr",
+  "title": "KONKR - Library and Pocket Quest strips (D472 / D466)",
+  "note": "R2 x22 / L2 x22 (Library), R2 x8 / L2 x8 (Pocket Quest): the selected tab whole after every press, never under the cluster, no '+N'. R2 skips 'Continue playing' and 'Other apps'. Library x1.0 swipe inside the strip room moves it 489 px.",
+  "images": [
+   [
+    "Library x1.0 start",
+    "qa-out/strip_konkr/lib_x10_0.png"
+   ],
+   [
+    "Library x1.0 after R2 x22",
+    "qa-out/strip_konkr/lib_x10_R2end.png"
+   ],
+   [
+    "Library x1.0 after swipe in the strip room",
+    "qa-out/strip_konkr_lib10/lib_x10_swipe.png"
+   ],
+   [
+    "Library x1.3 start",
+    "qa-out/strip_konkr/lib_x13_0.png"
+   ],
+   [
+    "Library x1.3 after R2 x22",
+    "qa-out/strip_konkr/lib_x13_R2end.png"
+   ],
+   [
+    "Library x1.3 after swipe",
+    "qa-out/strip_konkr/lib_x13_swipe.png"
+   ],
+   [
+    "Library x1.3 crowded start",
+    "qa-out/strip_konkr/lib_x13c_0.png"
+   ],
+   [
+    "Library x1.3 crowded after R2 x22",
+    "qa-out/strip_konkr/lib_x13c_R2end.png"
+   ],
+   [
+    "Pocket Quest x1.0 start",
+    "qa-out/strip_konkr/pq_x10_0.png"
+   ],
+   [
+    "Pocket Quest x1.0 after R2 x8",
+    "qa-out/strip_konkr/pq_x10_R2end.png"
+   ],
+   [
+    "Pocket Quest x1.3 start",
+    "qa-out/strip_konkr/pq_x13_0.png"
+   ],
+   [
+    "Pocket Quest x1.3 after R2 x8",
+    "qa-out/strip_konkr/pq_x13_R2end.png"
+   ]
+  ]
+ },
+ {
+  "id": "strip_other_konkr",
+  "title": "KONKR - Live tiles, Stacks, Spotlight (shared strip, D475)",
+  "note": "R2 x8 then L2 x8 at x1.0 / x1.3 / crowded: every layout lands on Nintendo 64 after 8 R2 and back on All after 8 L2; no '+N'; Live's strip tab whole after every press (stripgrade2 24 / 24 PASS).",
+  "images": [
+   [
+    "LIVE x10 0",
+    "qa-out/strip_konkr_c/LIVE_x10_0.png"
+   ],
+   [
+    "LIVE x10 R2end",
+    "qa-out/strip_konkr_c/LIVE_x10_R2end.png"
+   ],
+   [
+    "LIVE x10 L2end",
+    "qa-out/strip_konkr_c/LIVE_x10_L2end.png"
+   ],
+   [
+    "LIVE x13 0",
+    "qa-out/strip_konkr_c/LIVE_x13_0.png"
+   ],
+   [
+    "LIVE x13 R2end",
+    "qa-out/strip_konkr_c/LIVE_x13_R2end.png"
+   ],
+   [
+    "LIVE x13 L2end",
+    "qa-out/strip_konkr_c/LIVE_x13_L2end.png"
+   ],
+   [
+    "LIVE x13c 0",
+    "qa-out/strip_konkr_c/LIVE_x13c_0.png"
+   ],
+   [
+    "LIVE x13c R2end",
+    "qa-out/strip_konkr_c/LIVE_x13c_R2end.png"
+   ],
+   [
+    "LIVE x13c L2end",
+    "qa-out/strip_konkr_c/LIVE_x13c_L2end.png"
+   ],
+   [
+    "STACKS x10 0",
+    "qa-out/strip_konkr_c/STACKS_x10_0.png"
+   ],
+   [
+    "STACKS x10 R2end",
+    "qa-out/strip_konkr_c/STACKS_x10_R2end.png"
+   ],
+   [
+    "STACKS x10 L2end",
+    "qa-out/strip_konkr_c/STACKS_x10_L2end.png"
+   ],
+   [
+    "STACKS x13 0",
+    "qa-out/strip_konkr_c/STACKS_x13_0.png"
+   ],
+   [
+    "STACKS x13 R2end",
+    "qa-out/strip_konkr_c/STACKS_x13_R2end.png"
+   ],
+   [
+    "STACKS x13 L2end",
+    "qa-out/strip_konkr_c/STACKS_x13_L2end.png"
+   ],
+   [
+    "STACKS x13c 0",
+    "qa-out/strip_konkr_c/STACKS_x13c_0.png"
+   ],
+   [
+    "STACKS x13c R2end",
+    "qa-out/strip_konkr_c/STACKS_x13c_R2end.png"
+   ],
+   [
+    "STACKS x13c L2end",
+    "qa-out/strip_konkr_c/STACKS_x13c_L2end.png"
+   ],
+   [
+    "SPOT x10 0",
+    "qa-out/strip_konkr_c/SPOT_x10_0.png"
+   ],
+   [
+    "SPOT x10 R2end",
+    "qa-out/strip_konkr_c/SPOT_x10_R2end.png"
+   ],
+   [
+    "SPOT x10 L2end",
+    "qa-out/strip_konkr_c/SPOT_x10_L2end.png"
+   ],
+   [
+    "SPOT x13 0",
+    "qa-out/strip_konkr_c/SPOT_x13_0.png"
+   ],
+   [
+    "SPOT x13 R2end",
+    "qa-out/strip_konkr_c/SPOT_x13_R2end.png"
+   ],
+   [
+    "SPOT x13 L2end",
+    "qa-out/strip_konkr_c/SPOT_x13_L2end.png"
+   ],
+   [
+    "SPOT x13c 0",
+    "qa-out/strip_konkr_c/SPOT_x13c_0.png"
+   ],
+   [
+    "SPOT x13c R2end",
+    "qa-out/strip_konkr_c/SPOT_x13c_R2end.png"
+   ],
+   [
+    "SPOT x13c L2end",
+    "qa-out/strip_konkr_c/SPOT_x13c_L2end.png"
+   ]
+  ]
+ },
+ {
+  "id": "settings_owner_konkr",
+  "title": "KONKR - Settings owner checks D452-D455 (INJECTED D-pad + HOOKS search)",
+  "note": "D453 PASS (search finds Alignment). D454 PASS (focus ring on an accent chip). D455 FAIL (RIGHT leaves the Status bar 2.0 card for the other column). D452 FAIL (preview right, home left). D485: the search pick leaves the focus on the page's back arrow. Settings restored to As designed afterwards.",
+  "images": [
+   [
+    "D453 search 'Alignment'",
+    "qa-out/oc810_konkr/s_align.png"
+   ],
+   [
+    "D453 / D485 after picking the hit",
+    "qa-out/oc810_konkr/s_pick.png"
+   ],
+   [
+    "D454 focus on the accent chip 'As designed'",
+    "qa-out/oc810_konkr/s_asdesigned.png"
+   ],
+   [
+    "D455 RIGHT on 'Right' (last alignment chip) -> 'Clean' row",
+    "qa-out/oc810_konkr/s_r5.png"
+   ],
+   [
+    "D455 before RIGHT (Status bar 2.0 card)",
+    "qa-out/oc810_konkr/D455_before.png"
+   ],
+   [
+    "D455 after RIGHT: focus in the other column",
+    "qa-out/oc810_konkr/D455_after.png"
+   ],
+   [
+    "D452 Alignment = Right selected",
+    "qa-out/oc810_konkr/al_set.png"
+   ],
+   [
+    "D452 preview: name at the right",
+    "qa-out/oc810_konkr/al_prev.png"
+   ],
+   [
+    "D452 Classic home: name at the left, no name line",
+    "qa-out/oc810_konkr/al_home.png"
+   ]
+  ]
+ }
+]

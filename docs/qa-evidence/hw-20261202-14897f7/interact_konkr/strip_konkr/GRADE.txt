@@ -1,0 +1,64 @@
+FAIL Settings x10: no focused tab at the start (set_x10_0.json)
+INFO Settings x13: 21 tabs, 3 whole on screen at the start: ['Home', 'Game look', 'Theme']
+PASS Settings x13: no +N counter at the start 
+PASS Settings x13 R x14: focused tab whole + one focus every press 
+PASS Settings x13 R: no +N counters 
+PASS Settings x13 R: one tab per press in strip order 
+INFO Settings x13 R: focus path ['Game look', 'Theme', 'Screensaver', 'Categories', 'Achievements', 'Music & sound', 'Controls', 'Library', 'Accounts', 'Emulators', 'Screens', 'Metadata', 'Performance', 'Overlay']; strip moved with the tab already whole: 0x
+PASS Settings x13 L x14: focused tab whole + one focus every press 
+PASS Settings x13 L: no +N counters 
+PASS Settings x13 L: one tab per press in strip order 
+INFO Settings x13 L: focus path ['Performance', 'Metadata', 'Screens', 'Emulators', 'Accounts', 'Library', 'Controls', 'Music & sound', 'Achievements', 'Categories', 'Screensaver', 'Theme', 'Game look', 'Home']; strip moved with the tab already whole: 1x
+PASS Settings x13 R1 x3: focused tab whole + one focus every press 
+PASS Settings x13 R1: no +N counters 
+INFO Settings x13 R1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+PASS Settings x13 L1 x3: focused tab whole + one focus every press 
+PASS Settings x13 L1: no +N counters 
+INFO Settings x13 L1: focus path ['Home', 'Home', 'Home']; strip moved with the tab already whole: 0x
+FAIL Settings x13 swipe: no dump (INFRA)
+FAIL Settings x13 swipeback: no dump (INFRA)
+INFO Library x10: 18 tabs, whole on screen at the start: ['All', 'Continue playing']
+PASS Library x10: no +N counter at the start 
+PASS Library x10: no tab under the status cluster at the start 
+PASS Library x10: no tab hidden while inside the strip room (a part-shown tab at a faded edge is fine) 
+PASS Library x10 R2 x22: the selected tab whole after every press 
+PASS Library x10 R2: no +N counters 
+PASS Library x10 R2: selected tab never under the status cluster 
+INFO Library x10 R2: path ['Nintendo 3DS', 'Sega Dreamcast', 'Game Boy', 'Game Boy Advance', 'Game Boy Color', 'Nintendo GameCube', 'Sega Mega Drive / Genesis', 'Nintendo 64', 'Nintendo DS', 'Nintendo Entertainment System', 'PlayStation', 'PlayStation 2', 'PlayStation 3', 'PlayStation Portable', 'Super Nintendo Entertainment System', 'Sega Saturn', 'Nintendo Wii', 'Xbox 360', 'All', 'Nintendo 3DS', 'Sega Dreamcast', 'Game Boy']
+PASS Library x10 L2 x22: the selected tab whole after every press 
+PASS Library x10 L2: no +N counters 
+PASS Library x10 L2: selected tab never under the status cluster 
+INFO Library x10 L2: path ['Sega Dreamcast', 'Nintendo 3DS', 'All', 'Xbox 360', 'Nintendo Wii', 'Sega Saturn', 'Super Nintendo Entertainment System', 'PlayStation Portable', 'PlayStation 3', 'PlayStation 2', 'PlayStation', 'Nintendo Entertainment System', 'Nintendo DS', 'Nintendo 64', 'Sega Mega Drive / Genesis', 'Nintendo GameCube', 'Game Boy Color', 'Game Boy Advance', 'Game Boy', 'Sega Dreamcast', 'Nintendo 3DS', 'All']
+FAIL Library x10 swipe: the touch swipe moved the strip (max 0 px)
+INFO Library x13: 21 tabs, whole on screen at the start: ['All', 'Continue playing', 'Nintendo 3DS']
+PASS Library x13: no +N counter at the start 
+PASS Library x13: no tab under the status cluster at the start 
+PASS Library x13: no tab hidden while inside the strip room (a part-shown tab at a faded edge is fine) 
+PASS Library x13 R2 x22: the selected tab whole after every press 
+PASS Library x13 R2: no +N counters 
+PASS Library x13 R2: selected tab never under the status cluster 
+INFO Library x13 R2: path ['Nintendo 3DS', 'Sega Dreamcast', 'Game Boy', 'Game Boy Advance', 'Game Boy Color', 'Nintendo GameCube', 'Sega Mega Drive / Genesis', 'Nintendo 64', 'Nintendo DS', 'Nintendo Entertainment System', 'PlayStation', 'PlayStation 2', 'PlayStation 3', 'PlayStation Portable', 'Super Nintendo Entertainment System', 'Sega Saturn', 'Nintendo Wii', 'Xbox 360', 'All', 'Nintendo 3DS', 'Sega Dreamcast', 'Game Boy']
+PASS Library x13 L2 x22: the selected tab whole after every press 
+PASS Library x13 L2: no +N counters 
+PASS Library x13 L2: selected tab never under the status cluster 
+INFO Library x13 L2: path ['Sega Dreamcast', 'Nintendo 3DS', 'All', 'Xbox 360', 'Nintendo Wii', 'Sega Saturn', 'Super Nintendo Entertainment System', 'PlayStation Portable', 'PlayStation 3', 'PlayStation 2', 'PlayStation', 'Nintendo Entertainment System', 'Nintendo DS', 'Nintendo 64', 'Sega Mega Drive / Genesis', 'Nintendo GameCube', 'Game Boy Color', 'Game Boy Advance', 'Game Boy', 'Sega Dreamcast', 'Nintendo 3DS', 'All']
+PASS Library x13 swipe: the touch swipe moved the strip (max 868 px)
+INFO Library x13c: 21 tabs, whole on screen at the start: ['Sega Dreamcast', 'Game Boy', 'Game Boy Advance']
+PASS Library x13c: no +N counter at the start 
+PASS Library x13c: no tab under the status cluster at the start 
+PASS Library x13c: no tab hidden while inside the strip room (a part-shown tab at a faded edge is fine) 
+PASS Library x13c R2 x22: the selected tab whole after every press 
+PASS Library x13c R2: no +N counters 
+PASS Library x13c R2: selected tab never under the status cluster 
+INFO Library x13c R2: path ['Nintendo 3DS', 'Sega Dreamcast', 'Game Boy', 'Game Boy Advance', 'Game Boy Color', 'Nintendo GameCube', 'Sega Mega Drive / Genesis', 'Nintendo 64', 'Nintendo DS', 'Nintendo Entertainment System', 'PlayStation', 'PlayStation 2', 'PlayStation 3', 'PlayStation Portable', 'Super Nintendo Entertainment System', 'Sega Saturn', 'Nintendo Wii', 'Xbox 360', 'All', 'Nintendo 3DS', 'Sega Dreamcast', 'Game Boy']
+PASS Library x13c L2 x22: the selected tab whole after every press 
+PASS Library x13c L2: no +N counters 
+PASS Library x13c L2: selected tab never under the status cluster 
+INFO Library x13c L2: path ['Sega Dreamcast', 'Nintendo 3DS', 'All', 'Xbox 360', 'Nintendo Wii', 'Sega Saturn', 'Super Nintendo Entertainment System', 'PlayStation Portable', 'PlayStation 3', 'PlayStation 2', 'PlayStation', 'Nintendo Entertainment System', 'Nintendo DS', 'Nintendo 64', 'Sega Mega Drive / Genesis', 'Nintendo GameCube', 'Game Boy Color', 'Game Boy Advance', 'Game Boy', 'Sega Dreamcast', 'Nintendo 3DS', 'All']
+PASS Pocket Quest x10 (17 dumps): no +N counters 
+PASS Pocket Quest x10: a whole tab in the strip after every press 
+INFO Pocket Quest x10: the selected chip is not in the dump - judged on the pq_x10_R2end frame
+PASS Pocket Quest x13 (17 dumps): no +N counters 
+PASS Pocket Quest x13: a whole tab in the strip after every press 
+INFO Pocket Quest x13: the selected chip is not in the dump - judged on the pq_x13_R2end frame
+stripgrade: 43 PASS, 4 FAIL
