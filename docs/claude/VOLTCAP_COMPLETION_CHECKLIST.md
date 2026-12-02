@@ -26,7 +26,7 @@ Rules for all post-0.7.1 work:
 | Item | State | Next |
 |---|---|---|
 | Status Bar 2.0 as the only status bar (53 layouts) | IMPL + AUTO + HW (806 / 808 runs) | stays; never the legacy bar or a preview toggle |
-| 809 / 810 stabilisation: D445-D475 (shared strip, top rows vs status, duplicates, coverless names, x1.3 boxes, contrast, Settings) | IMPL + AUTO (810) | KONKR + RP Classic re-run of the 810 QA build (packet R0c); only PASS counts |
+| 809 / 810 / 812 stabilisation: D445-D489 (shared strip, top rows vs status, one label per thing, whole names, x1.3 text, Pocket lines, chip-row D-pad, contrast, Settings) | IMPL + AUTO (812); 810 HW run done | KONKR + RP Classic re-run of the 812 QA build (packet R0d); only PASS counts |
 | Owner checks R1 (`OWNER_CHECKS.md`), D452 / D456 / Pocket text-scale decisions | open | owner |
 | Release steps: PR #24 + PR #26 merge, version 0.7.1, RC build, notes, `PRE_RELEASE_CHECKLIST.md` | prepared (`RELEASE_0.7.1_PLAN.md`) | owner's explicit approval for every merge / release step |
 
