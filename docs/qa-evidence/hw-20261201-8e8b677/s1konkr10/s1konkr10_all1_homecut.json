@@ -1,0 +1,342 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 6,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 49
+ },
+ "results": [
+  {
+   "name": "all1_ARCADE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_ARCADE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_BAR_o",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (no-art name not whole)' shows 90 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_BAR_on",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (no-art name not whole)' shows 90 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_CHAN_bar_o",
+   "status": "FAIL",
+   "reason": "'Pokemon Emerald (no-art name not whole)' shows 177 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 184 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_CHAN_bar_on",
+   "status": "FAIL",
+   "reason": "'Pokemon Emerald (no-art name not whole)' shows 177 of 196 px at rest; 'Shadow Of The Colossus (no-art name not whole)' shows 184 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_CHAN_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CHAN_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CIRCUIT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CIRCUIT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CLASSIC_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CLASSIC_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CONSOLES_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CONSOLES_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CROSS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_CROSS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_DASH_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_DASH_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_DISCS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_DISCS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_GRID_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_GRID_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_HERO_TILES_o",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (no-art name not whole)' shows 85 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_HERO_TILES_on",
+   "status": "FAIL",
+   "reason": "'Shadow Of The Colossus (no-art name not whole)' shows 85 of 270 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "all1_HERO_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_HERO_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_HUB_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_HUB_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_LIBRARY_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_LIBRARY_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_LIVE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_LIVE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_RESUME_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_RESUME_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SHELF_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SHELF_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SIDE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SIDE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SPOT_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_SPOT_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_STACKS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_STACKS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TILES_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TILES_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TIMELINE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TIMELINE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TV_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TV_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_DESK_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_DESK_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_ICONS_badge",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_ICONS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_ICONS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_SHOWCASE_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "all1_TWIN_SHOWCASE_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  }
+ ]
+}

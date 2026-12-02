@@ -1,0 +1,4 @@
+Evidence: qa-806-8e8b677 apk dc147014f821 base claude/ patch - tree claude/statu | GT78-VN BW0306N230000845 960x640 240dpi font 1.0 | run s1konkr10_long271b2 1796195201–1796195499
+Popup gate (applicable, n/a rows left out): FAIL
+Popup gate: FAIL  (INFRA=0, FAIL=1, NOT TESTED=0, SKIP=0, PASS=5, total=6)
+  [FAIL] STORAGE_OWN: readability=FAIL

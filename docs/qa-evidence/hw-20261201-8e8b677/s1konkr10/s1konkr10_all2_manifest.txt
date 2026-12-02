@@ -1,0 +1,266 @@
+start 1796193972
+expect CRATE_on_x10
+expect CRATE_on_x13
+expect CRATE_on_x13c
+expect CARDS_on_x10
+expect CARDS_on_x13
+expect CARDS_on_x13c
+expect CUSTOM_on_x10
+expect CUSTOM_on_x13
+expect CUSTOM_on_x13c
+expect POCKET_CLASSIC_on_x10
+expect POCKET_CLASSIC_on_x13
+expect POCKET_CLASSIC_on_x13c
+expect POCKET_RIBBON_on_x10
+expect POCKET_RIBBON_on_x13
+expect POCKET_RIBBON_on_x13c
+expect GREENCORE_on_x10
+expect GREENCORE_on_x13
+expect GREENCORE_on_x13c
+expect POCKET_on_x10
+expect POCKET_on_x13
+expect POCKET_on_x13c
+expect CUBE_on_x10
+expect CUBE_on_x13
+expect CUBE_on_x13c
+expect MEMCARD_on_x10
+expect MEMCARD_on_x13
+expect MEMCARD_on_x13c
+expect CASEFLOW_on_x10
+expect CASEFLOW_on_x13
+expect CASEFLOW_on_x13c
+expect BOX_on_x10
+expect BOX_on_x13
+expect BOX_on_x13c
+expect STORAGE_on_x10
+expect STORAGE_on_x13
+expect STORAGE_on_x13c
+expect FILESELECT_on_x10
+expect FILESELECT_on_x13
+expect FILESELECT_on_x13c
+expect ORBIT_on_x10
+expect ORBIT_on_x13
+expect ORBIT_on_x13c
+expect AIRY_on_x10
+expect AIRY_on_x13
+expect AIRY_on_x13c
+expect NIGHT_on_x10
+expect NIGHT_on_x13
+expect NIGHT_on_x13c
+expect BLADES_on_x10
+expect BLADES_on_x13
+expect BLADES_on_x13c
+expect BUBBLES_on_x10
+expect BUBBLES_on_x13
+expect BUBBLES_on_x13c
+expect CAMERA_on_x10
+expect CAMERA_on_x13
+expect CAMERA_on_x13c
+expect PANELS_on_x10
+expect PANELS_on_x13
+expect PANELS_on_x13c
+expect MAGAZINE_on_x10
+expect MAGAZINE_on_x13
+expect MAGAZINE_on_x13c
+expect SHOP_on_x10
+expect SHOP_on_x13
+expect SHOP_on_x13c
+expect TERMINAL_on_x10
+expect TERMINAL_on_x13
+expect TERMINAL_on_x13c
+expect CINEMA_on_x10
+expect CINEMA_on_x13
+expect CINEMA_on_x13c
+expect ARCTIC_on_x10
+expect ARCTIC_on_x13
+expect ARCTIC_on_x13c
+expect COVERDETAILS_on_x10
+expect COVERDETAILS_on_x13
+expect COVERDETAILS_on_x13c
+expect ARTLIB_on_x10
+expect ARTLIB_on_x13
+expect ARTLIB_on_x13c
+expect GREENCORE_menu_on_x10
+expect GREENCORE_menu_on_x13
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen CRATE_on_x10 HOME
+done CRATE_on_x10
+screen CRATE_on_x13 HOME
+done CRATE_on_x13
+screen CRATE_on_x13c HOME
+done CRATE_on_x13c
+screen CARDS_on_x10 HOME
+done CARDS_on_x10
+screen CARDS_on_x13 HOME
+done CARDS_on_x13
+screen CARDS_on_x13c HOME
+done CARDS_on_x13c
+screen CUSTOM_on_x10 HOME
+done CUSTOM_on_x10
+screen CUSTOM_on_x13 HOME
+done CUSTOM_on_x13
+screen CUSTOM_on_x13c HOME
+done CUSTOM_on_x13c
+screen POCKET_CLASSIC_on_x10 HOME
+done POCKET_CLASSIC_on_x10
+screen POCKET_CLASSIC_on_x13 HOME
+done POCKET_CLASSIC_on_x13
+screen POCKET_CLASSIC_on_x13c HOME
+done POCKET_CLASSIC_on_x13c
+screen POCKET_RIBBON_on_x10 HOME
+done POCKET_RIBBON_on_x10
+screen POCKET_RIBBON_on_x13 HOME
+done POCKET_RIBBON_on_x13
+screen POCKET_RIBBON_on_x13c HOME
+done POCKET_RIBBON_on_x13c
+screen GREENCORE_on_x10 HOME
+done GREENCORE_on_x10
+screen GREENCORE_on_x13 HOME
+done GREENCORE_on_x13
+screen GREENCORE_on_x13c HOME
+done GREENCORE_on_x13c
+screen GREENCORE_menu_on_x10 HOME
+done GREENCORE_menu_on_x10
+screen GREENCORE_menu_on_x13 HOME
+done GREENCORE_menu_on_x13
+screen POCKET_on_x10 HOME
+done POCKET_on_x10
+screen POCKET_on_x13 HOME
+done POCKET_on_x13
+screen POCKET_on_x13c HOME
+done POCKET_on_x13c
+screen CUBE_on_x10 HOME
+done CUBE_on_x10
+screen CUBE_on_x13 HOME
+done CUBE_on_x13
+screen CUBE_on_x13c HOME
+done CUBE_on_x13c
+screen MEMCARD_on_x10 HOME
+done MEMCARD_on_x10
+screen MEMCARD_on_x13 HOME
+done MEMCARD_on_x13
+screen MEMCARD_on_x13c HOME
+done MEMCARD_on_x13c
+screen CASEFLOW_on_x10 HOME
+done CASEFLOW_on_x10
+screen CASEFLOW_on_x13 HOME
+done CASEFLOW_on_x13
+screen CASEFLOW_on_x13c HOME
+done CASEFLOW_on_x13c
+screen BOX_on_x10 HOME
+done BOX_on_x10
+screen BOX_on_x13 HOME
+done BOX_on_x13
+screen BOX_on_x13c HOME
+done BOX_on_x13c
+screen STORAGE_on_x10 HOME
+done STORAGE_on_x10
+screen STORAGE_on_x13 HOME
+done STORAGE_on_x13
+screen STORAGE_on_x13c HOME
+done STORAGE_on_x13c
+screen FILESELECT_on_x10 HOME
+done FILESELECT_on_x10
+screen FILESELECT_on_x13 HOME
+done FILESELECT_on_x13
+screen FILESELECT_on_x13c HOME
+done FILESELECT_on_x13c
+screen ORBIT_on_x10 HOME
+done ORBIT_on_x10
+screen ORBIT_on_x13 HOME
+done ORBIT_on_x13
+screen ORBIT_on_x13c HOME
+done ORBIT_on_x13c
+screen AIRY_on_x10 HOME
+done AIRY_on_x10
+screen AIRY_on_x13 HOME
+done AIRY_on_x13
+screen AIRY_on_x13c HOME
+done AIRY_on_x13c
+screen NIGHT_on_x10 HOME
+done NIGHT_on_x10
+screen NIGHT_on_x13 HOME
+done NIGHT_on_x13
+screen NIGHT_on_x13c HOME
+done NIGHT_on_x13c
+screen BLADES_on_x10 HOME
+done BLADES_on_x10
+screen BLADES_on_x13 HOME
+done BLADES_on_x13
+screen BLADES_on_x13c HOME
+done BLADES_on_x13c
+screen BUBBLES_on_x10 HOME
+done BUBBLES_on_x10
+screen BUBBLES_on_x13 HOME
+done BUBBLES_on_x13
+screen BUBBLES_on_x13c HOME
+done BUBBLES_on_x13c
+screen CAMERA_on_x10 HOME
+done CAMERA_on_x10
+screen CAMERA_on_x13 HOME
+done CAMERA_on_x13
+screen CAMERA_on_x13c HOME
+done CAMERA_on_x13c
+screen PANELS_on_x10 HOME
+done PANELS_on_x10
+screen PANELS_on_x13 HOME
+done PANELS_on_x13
+screen PANELS_on_x13c HOME
+done PANELS_on_x13c
+screen MAGAZINE_on_x10 HOME
+done MAGAZINE_on_x10
+screen MAGAZINE_on_x13 HOME
+done MAGAZINE_on_x13
+screen MAGAZINE_on_x13c HOME
+done MAGAZINE_on_x13c
+screen SHOP_on_x10 HOME
+done SHOP_on_x10
+screen SHOP_on_x13 HOME
+done SHOP_on_x13
+screen SHOP_on_x13c HOME
+done SHOP_on_x13c
+screen TERMINAL_on_x10 HOME
+done TERMINAL_on_x10
+screen TERMINAL_on_x13 HOME
+done TERMINAL_on_x13
+screen TERMINAL_on_x13c HOME
+done TERMINAL_on_x13c
+screen CINEMA_on_x10 HOME
+done CINEMA_on_x10
+screen CINEMA_on_x13 HOME
+done CINEMA_on_x13
+screen CINEMA_on_x13c HOME
+done CINEMA_on_x13c
+screen ARCTIC_on_x10 HOME
+done ARCTIC_on_x10
+screen ARCTIC_on_x13 HOME
+done ARCTIC_on_x13
+screen ARCTIC_on_x13c HOME
+done ARCTIC_on_x13c
+screen COVERDETAILS_on_x10 HOME
+done COVERDETAILS_on_x10
+screen COVERDETAILS_on_x13 HOME
+done COVERDETAILS_on_x13
+screen COVERDETAILS_on_x13c HOME
+done COVERDETAILS_on_x13c
+screen ARTLIB_on_x10 HOME
+done ARTLIB_on_x10
+screen ARTLIB_on_x13 HOME
+done ARTLIB_on_x13
+screen ARTLIB_on_x13c HOME
+done ARTLIB_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796194535

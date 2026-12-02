@@ -346,6 +346,10 @@ Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, 
 3. **HW-40** (real-clock AutoTDP): not approved; PR #25 stays separate.
 
 ## 13. Next recommended tasks (in order) - FROZEN QA BUILD: no unrelated changes from here
+**R0 on 806 DONE 2 Dec (local PC) - docs/qa-evidence/hw-20261201-8e8b677/README.md:** prefs806, Fill 6 / 6 and the stills PASS on both; statuscheck only D410 / D411.
+FAILs to fix or decide before the release: D445 (owner decision or more room), D446 (Green core header, cause not found), D447 / D448 (long-name windows),
+D449 (Arcade cabinet screen), **D450 (new with 806: the status bar's controller touch target in windows)**. Thor (R3) NOT TESTED. Owner R1 open.
+
 **State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for
 defects found in the hardware sessions go in, each as its own reviewed change, followed by one new consolidated QA build.
 0. **(1 Dec) DONE in the cloud - 796:**

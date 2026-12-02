@@ -4605,7 +4605,8 @@
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "SUSPECT - not changed (795): the KONKR x1.0 words under '+20' are hidden category chips (not drawn) and the x1.3 captions wrap whole (no broken word) - statuscheck strictness; owner glance in the re-run",
    "hw_20261201_rerun": "unchanged on fdc18e5 (statuscheck): KONKR Library on_x10 caption over the clock / battery, on_x13 / x13c \"Donkey Konga 2\" on 3 lines, plus a small new avatar overlap \"Nintendo 3DS\" 7x24 px; RP Classic \"Crash Bandicoot\" / \"Chrono Trigger\" on 2 lines",
-   "hw_20261201_rerun2": "unchanged on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (statuscheck Library on_x10 / x13 / x13c on both devices)."
+   "hw_20261201_rerun2": "unchanged on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (statuscheck Library on_x10 / x13 / x13c on both devices).",
+   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect"
   },
   {
    "id": "D411",
@@ -4615,7 +4616,8 @@
    "status": "suspect - decorative watermark; decide whether statuscheck should ignore it or the avatar should keep clear",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_NIGHT_on_x10.jpg; s2rpc__s2rpc_core_NIGHT_on_x10.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "audit_795": "SUSPECT - not changed (795): the 'ALL' under the picture is Night's decorative category watermark (drawn behind everything, like art) - design, not a collision; owner glance"
+   "audit_795": "SUSPECT - not changed (795): the 'ALL' under the picture is Night's decorative category watermark (drawn behind everything, like art) - design, not a collision; owner glance",
+   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect"
   },
   {
    "id": "D412",
@@ -4761,7 +4763,8 @@
    "status": "open - the guards worked (abort, nothing pressed). The dialog is a system USB setting and stays for the owner (CANCEL). Tooling idea: detect a com.rp.settings / USB dialog in the pre-run check and stop with a clear INFRA line",
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s2rpc__USB_dialog_blocks_qa_0320.jpg; README.md 'Popup gate'",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
-   "audit_795": "QA SAFETY (795): Android's 'Use USB for' dialog takes the focus after a USB re-enumeration - every script stops with nothing pressed (as designed); qafresh.sh now refuses to start a suite unless the QA app is in front (INFRA line in RESULT.txt). Runbook: tap CANCEL on the dialog before a run. Not an app defect."
+   "audit_795": "QA SAFETY (795): Android's 'Use USB for' dialog takes the focus after a USB re-enumeration - every script stops with nothing pressed (as designed); qafresh.sh now refuses to start a suite unless the QA app is in front (INFRA line in RESULT.txt). Runbook: tap CANCEL on the dialog before a run. Not an app defect.",
+   "hw_20261202_r0": "the 'Use USB for' dialog blocked the RP Classic's first R0 attempt (every suite INFRA, nothing pressed); Claude tapped CANCEL under the owner's standing OK - no setting changed. docs/qa-evidence/hw-20261201-8e8b677/s2rpc10_blocked/"
   },
   {
    "id": "D424",
@@ -5007,6 +5010,60 @@
    "status": "open - owner triage (not graded; candidates for TrackedFitText one layout at a time after the release)",
    "found": "2026-12-01 (cloud replay of the S1 / S2 re-run 2 dumps, QA build qa-798-ca32d9a)",
    "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/ (*_on_x13.json / *_off_x13.json dumps; the replay rule is in the D442 audit note)"
+  },
+  {
+   "id": "D445",
+   "title": "KONKR x1.3: no-art name plates not whole (homecut's 800 plate rule) - mostly the FOCUSED game's tile, 'Shadow Of The Colossus' on Bar (90 of 270 px), Hero tiles (85 of 270) and Channel with its own bar (184 of 270), whose full name is shown whole beside it; also Channel's unfocused 'Pokemon Emerald' (177 of 196). RP Classic passes the same layouts",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "open - owner decision: grader exemption for a focused tile whose name is shown whole, or more room for those tiles",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR core / core2 / all1 homecut",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/*BAR_on_x13*, *HERO_TILES_on_x13*, *CHAN_bar_on_x13*; s1konkr10/*_homecut.txt"
+  },
+  {
+   "id": "D446",
+   "title": "RP Classic x1.3, Green core GAMES: the header's category 'GAME BOY' slides (159 of 172 px) on 806 - the header row is laid out exactly as on 803, where the same text was condensed and passed (172 / 172); TrackedFitText's choice differs although 806 didn't touch FitText.kt",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "open - cause not found (cloud: compare TrackedFitText inputs 803 vs 806 on the RP Classic x1.3 GB category)",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic extra homecut",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_s2rpc10_extra_GREENCORE_on_x13.jpg; s2rpc10/s2rpc10_extra_homecut.txt; compare docs/qa-evidence/hw-20261201-b586656/gchdr/"
+  },
+  {
+   "id": "D447",
+   "title": "KONKR x1.3, very long name (A6 / long271): Night's game window - MAKER's value '\u2014' is off the visible part of the facts column (popclip geometry)",
+   "rule": "R26",
+   "severity": "low",
+   "status": "open",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR long271 batch 1",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s1konkr10_long271b1_NIGHT_OWN_main.jpg; s1konkr10/s1konkr10_long271b1_popclip.md"
+  },
+  {
+   "id": "D448",
+   "title": "KONKR x1.3, very long name (A6 / long271): Storage's game window - 'Save sync is not set up' gets no room (0 x 0 px) (the D430 class)",
+   "rule": "R26",
+   "severity": "low",
+   "status": "open",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR long271 batch 2",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s1konkr10_long271b2_STORAGE_OWN_main.jpg; s1konkr10/s1konkr10_long271b2_popclip.md"
+  },
+  {
+   "id": "D449",
+   "title": "RP Classic x1.3: Arcade home - the cabinet screen's pixel lines 'THE COLOSSUS' and 'PLAYSTATION 2' drawn over each other (popclip readability); this run had Arcade on the PS2 category - whether 806 caused it is not proven",
+   "rule": "R18",
+   "severity": "low",
+   "status": "open",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic pop13 batch 2",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_popx13b2_ARCADE_OWN_home.jpg; s2rpc10/s2rpc10_popx13b2_popclip.md"
+  },
+  {
+   "id": "D450",
+   "title": "RP Classic x1.3, new with 806: Bubbles game window - the status bar's controller item ('Retroid Pocket Controller') is a touch target of 51 x 41 px (< 24 dp = 48 px) - Status Bar 2.0 is now always on, so its controller item shows in windows too",
+   "rule": "R26",
+   "severity": "medium",
+   "status": "open - regression of 806",
+   "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic pop13 batch 5",
+   "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_popx13b5_BUBBLES_OWN_main.jpg; s2rpc10/s2rpc10_popx13b5_popclip.md"
   }
  ]
 }

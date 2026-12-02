@@ -1,3 +1,26 @@
+# Update 807 (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0 re-run on the 806 build (8e8b677)
+- **Build:** qa-806-8e8b677 (0.7.1-qa / 82, APK dc147014...) from `release-qa-8e8b677/`. Guarded install on KONKR + RP Classic (LEVEL 1).
+  - Production vc81 unchanged on both. The Thor was not connected (R3 NOT TESTED); the Flip 2 was not touched.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-8e8b677/README.md`.
+- **The RP Classic's first attempt was blocked** by the "Use USB for" dialog (D423); every suite INFRA, nothing pressed.
+  - Claude tapped CANCEL under the owner's standing OK; no setting changed. The run was then restarted.
+- **PASS:**
+  - `prefs806` on both (no `status_v2_preview`, status settings kept);
+  - stills on every suite;
+  - Fill 6 / 6 on both;
+  - KONKR extra + all2 homecut; RP Classic core / core2 homecut and core2 / extra statuscheck;
+  - Channel's own-bar placement on the RP Classic;
+  - pop13 51 / 53 on the RP Classic, badges PASS b1-b5.
+- **statuscheck:** only the known suspects D410 (Library) and D411 (Night watermark).
+- **New FAIL:**
+  - D445 - KONKR x1.3: focused no-art plates on Bar / Hero tiles / Channel; Channel's 'Pokemon Emerald'.
+  - D446 - RP Classic x1.3 Green core header 'GAME BOY' slides; same geometry as 803, which passed.
+  - D447 - long271 Night window: MAKER's value off view.
+  - D448 - long271 Storage window: the save line gets no room.
+  - D449 - RP Classic Arcade cabinet screen lines overlap.
+  - **D450 - new with 806:** the status bar's controller item is a 41 px touch target in the Bubbles window.
+- **Files:** tools/qa/defects.json (D445-D450, D410 / D411 / D423 notes), the queue, the checklist, the handover, the evidence folder. Nothing compiled.
+
 # Update 806 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - Status Bar 2.0 REPLACES the original status bar (owner correction)
 Owner: "Status Bar 2.0 is intended to completely replace the original status bar in v0.7.1, not coexist as an optional preview ... Do not
 maintain two competing status bar systems permanently. Keep Git history and previous APKs available for rollback."
