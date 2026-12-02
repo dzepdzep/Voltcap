@@ -224,22 +224,24 @@ internal fun trackedFit(labels: List<String>, size: Float, minSize: Float, spaci
 internal fun TrackedFitText(
     text: String, color: Color, fontSize: TextUnit, letterSpacing: TextUnit, modifier: Modifier = Modifier,
     minSize: TextUnit = fitMin(fontSize), minSpacing: TextUnit = 0.5.sp, short: String? = null,
-    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, fontWeight: FontWeight? = null, textAlign: TextAlign? = null
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, fontWeight: FontWeight? = null, textAlign: TextAlign? = null,
+    /** 809 (D446): a still shorter standard form tried after [short] (a console's short name, "GBA") before anything slides. */
+    shortest: String? = null
 ) {
     val measurer = rememberTextMeasurer(cacheSize = 16)
     val base = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(fontFamily = fontFamily, fontWeight = fontWeight,
         lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em)))
     BoxWithConstraints(modifier.semantics { contentDescription = text; this[QaClip.Label] = true }) {
         val w = constraints.maxWidth
-        val pick = remember(text, short, w, base, fontSize, minSize, letterSpacing, minSpacing) {
+        val pick = remember(text, short, shortest, w, base, fontSize, minSize, letterSpacing, minSpacing) {
             if (w == Constraints.Infinity) Triple(text, fontSize.value, letterSpacing.value)
-            else trackedFit(listOfNotNull(text, short), fontSize.value, minSize.value, letterSpacing.value, minSpacing.value) { l, sz, sp ->
+            else trackedFit(listOfNotNull(text, short, shortest), fontSize.value, minSize.value, letterSpacing.value, minSpacing.value) { l, sz, sp ->
                 measurer.measure(l, base.copy(fontSize = sz.sp, letterSpacing = sp.sp), maxLines = 1, softWrap = false).size.width <= w
             }
         }
         if (pick != null) Text(pick.first, color = color, style = base.copy(fontSize = pick.second.sp, letterSpacing = pick.third.sp),
             textAlign = textAlign, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
-        else FullText(short?.takeIf { it.isNotEmpty() } ?: text, color = color, fontSize = minSize, fontWeight = fontWeight, fontFamily = fontFamily,
+        else FullText(shortest?.takeIf { it.isNotEmpty() } ?: short?.takeIf { it.isNotEmpty() } ?: text, color = color, fontSize = minSize, fontWeight = fontWeight, fontFamily = fontFamily,
             letterSpacing = minSpacing, lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em),
             textAlign = textAlign, maxLines = 1, autoFit = false, reserve = false)
     }

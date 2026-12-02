@@ -45,6 +45,15 @@ internal object QaClip {
 
     /** 800 (D442): a label / key / header that must fit its box (TrackedFitText) - if it still slides, homecut.py grades it cut. */
     val Label = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaLabel") { a, b -> a == true || b == true }
+    /** 809 (D445, owner 2 Dec): a dedicated title area beside the selected tile - the selected game's whole name (Bar's name pill).
+     *  homecut accepts a selected tile's faded plate only when this shows the same name whole within 24 dp of the tile. */
+    val Title = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaTitle") { a, b -> a == true || b == true }
+    /** 809: under the selected game's element ([Lit] / [LitGame], set while [litMarks] is on - unit tests and QA runs). */
+    private fun underLit(n: SemanticsNode): Boolean {
+        var p: SemanticsNode? = n
+        while (p != null) { if (p.config.getOrNull(Lit) == true || p.config.getOrNull(LitGame) != null) return true; p = p.parent }
+        return false
+    }
 
     private fun under(n: SemanticsNode, key: androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>): Boolean {
         var p: SemanticsNode? = n
@@ -245,6 +254,9 @@ internal object QaClip {
                 // one it had, so 'full' and 'shown' look fine while nothing is drawn (Airy's chips with More open, k477e).)
                 sb.append("\"placed\":${placed(n)},")
                 if (under(n, Plate)) sb.append("\"plate\":true,")
+                // (809, D445: the selected tile's plate, and the dedicated title area that may show its whole name)
+                if (underLit(n)) sb.append("\"lit\":true,")
+                if (under(n, Title)) sb.append("\"title\":true,")
                 if (under(n, Label)) sb.append("\"label\":true,")
                 // (801, D434 - RP Classic Consoles x1.0: badgecheck read the category picker's names, drawn OVER a dimmed game card, as
                 // covered by that card's badges. The badge tile a text belongs to - its nearest tagged ancestor - so a badge only

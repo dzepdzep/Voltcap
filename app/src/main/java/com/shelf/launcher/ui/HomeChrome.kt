@@ -322,12 +322,11 @@ internal fun StatusBar(
             // Search, the trophy from the last game, notifications.
             val actionsShown = !minimal && ((level < 3 && !essentials) || (trophyCount > 0 && level < 6) || notificationCount > 0)
             if (actionsShown) Group {
-                // (808, D450: the tap box at least 24 dp tall - the icon itself keeps the look's size, centred)
-                if (level < 3 && !essentials) Box(Modifier.heightIn(min = STATUS_TOUCH_MIN).tapOnly(onSearchButtonClick), contentAlignment = Alignment.Center) {
-                    Icon(Icons.Filled.Search, null, tint = ink, modifier = Modifier.size(look.iconSize))
-                }
+                // (809, D450: a tap box of at least 24 dp round the icon that takes no room in the bar - statusTouchArea)
+                if (level < 3 && !essentials) Icon(Icons.Filled.Search, null, tint = ink,
+                    modifier = Modifier.statusTouchArea().tapOnly(onSearchButtonClick).wrapContentSize().size(look.iconSize))
                 if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, onTrophy) // (677f: level 6 - the last game's trophy chip)
-                if (notificationCount > 0) Row(Modifier.heightIn(min = STATUS_TOUCH_MIN).tapOnly(onNotifications), verticalAlignment = Alignment.CenterVertically) {
+                if (notificationCount > 0) Row(Modifier.statusTouchArea().tapOnly(onNotifications).wrapContentSize(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Notifications, null, tint = ink, modifier = Modifier.size(look.iconSize))
                     Text(
                         if (notificationCount > 99) "99+" else "$notificationCount",

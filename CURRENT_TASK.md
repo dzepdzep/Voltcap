@@ -1,5 +1,11 @@
-**Current task (30 Nov 2026):** Status Bar 2.0 (PR #26, `claude/statusbar-2`, draft, preview off by default) - owner review of the
-53-layout gallery, then HW-41. AutoTDP (PR #25) frozen until hardware evidence. Full state: `docs/claude/DEV_HANDOVER.md`.
+**Current task (2 Dec 2026, update 809):** v0.7.1 = PR #24 + PR #26 (`claude/statusbar-2`, draft) with **Status Bar 2.0 as the permanent and
+only status bar** (no preview toggle, no legacy bar - never restore them). PR #25 AutoTDP stays separate (HW-40 not approved).
+**LOCAL SESSION (owner's PC) - next step, no need to ask the owner again:** run the newest packet in `docs/claude/hw_handoffs/` (the one
+for QA build 809; see SUMMARY 809): guarded install of its pinned APK on the KONKR and the RP Classic only, the commands it lists
+(unattended), then `cmpsheet.py --run` for the D410 / D411 sheets, then push the evidence (qa-evidence + RESULT.txt) to
+`claude/statusbar-2`. LEVEL 1 only (QA app); nothing on `com.shelf.launcher`; no Thor / Google TV Streamer / wireless ADB; never
+report an injected-input result as a physical-controller one. Nothing is merged or released without the owner's explicit approval.
+Full state: `docs/claude/DEV_HANDOVER.md`, `docs/claude/RELEASE_0.7.1_PLAN.md`.
 
 **IN PROGRESS (update 514, staging only, checkpoint 38, FEATURE FREEZE — STOP for the owner's approvals):** focused stabilization done: "Who's playing?" fills the RP Classic (edge to edge), wide covers on 3D cases fixed (stand-in check + wrap bound), Case Flow title ghost, Side drawer and art-pack sheet fixed on 4:3, Classic Shelf pacing measured (even, GPU-bound, no change); patch 75e70fc1, release APK b6c72313. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 513, staging only, checkpoint 37, FEATURE FREEZE — STOP for the owner's approvals):** Ken Burns kept smooth (511, measured); Game shelf flash fixed (Nova 8→0, Classic 7→0); Camera / Night / Panels narrow-screen words fixed; "Who's playing?" settles when idle; Retroid Classic + Nova QA done; backup plan DATA_BACKUP_513.md; patch b0d1b0d8, release APK 50eb3b30. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.

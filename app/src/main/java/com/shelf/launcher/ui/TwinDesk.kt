@@ -640,7 +640,7 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
             .padding(if (compact) 4.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StyleArt(c, g, Modifier.fillMaxHeight().aspectRatio(1f), square = true, corner = if (compact) 6.dp else 8.dp)
+        StyleArt(c, g, Modifier.fillMaxHeight().aspectRatio(1f), square = true, corner = if (compact) 6.dp else 8.dp, nameBeside = true) // (809, D445: the row's title beside it)
         Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
         // (Update 247, #94, RP Classic: the two lines at their own height — the theme's text style spaces each line 24 sp
         // apart, so in a small panel the console's line was cut in half under the name.)

@@ -74,14 +74,16 @@ internal class TwinTileNames418RoboTest {
                 tight = namePlateFitsUnderBand("The Legend of the Extraordinarily Long Subtitle Chronicles", 70.dp, 70.dp, m, st, d, badges = true)
                 roomyBig = namePlateFitsUnderBand("Super Mario 3D Land", 220.dp, 220.dp, m, st, d, badges = true)
                 shortOk = namePlateFitsUnderBand("Tetris", 90.dp, 90.dp, m, st, d, badges = true)
-                noBadges = namePlateFitsUnderBand("The Legend of the Extraordinarily Long Subtitle Chronicles", 70.dp, 70.dp, m, st, d, badges = false)
+                // (809: with no band the name is still measured - a long one on a small tile takes the roomy plate too)
+                noBadges = namePlateFitsUnderBand("Tetris", 70.dp, 70.dp, m, st, d, badges = false) &&
+                    !namePlateFitsUnderBand("The Legend of the Extraordinarily Long Subtitle Chronicles", 70.dp, 70.dp, m, st, d, badges = false)
             }
         }
         compose.waitForIdle()
         assertFalse("a long name on a small tile does not fit under the band", tight)
         assertTrue("a big tile keeps its badge and band", roomyBig)
         assertTrue("a short name fits", shortOk)
-        assertTrue("no console badges: no band, nothing changes", noBadges)
+        assertTrue("no console badges: no band - a short name fits, a very long one still gets the room", noBadges)
     }
 
     private val typical = listOf("Mario Kart 64", "Mario Kart DS", "Pokemon Silver", "Pokemon Emerald", "Super Metroid", "Tetris", "Golden Sun")

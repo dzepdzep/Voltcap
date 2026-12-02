@@ -23,6 +23,8 @@ internal object QaTrace {
     fun init(activity: android.app.Activity) {
         on = TestHooks.enabled(activity)
         if (!on) return
+        // (809, D445: the selected game is marked in the QA dumps too - homecut grades its tile's plate by it. Semantics only.)
+        QaClip.litMarks = true
         // (Update 495, D293: settings changed during a QA preview stay in memory; every change is logged as
         // `setting <key> <old>-><new> held|SAVED`, so a run can check nothing was saved by accident.)
         com.shelf.launcher.data.Features.holdWrites = { TestHooks.previewOnly && !TestHooks.allowWrites }

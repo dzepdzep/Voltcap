@@ -1054,7 +1054,9 @@ private fun GcStopLogo(st: StyleStop, accent: Color, modifier: Modifier, big: Bo
 @Composable
 private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, compact: Boolean, tools: Boolean, modifier: Modifier = Modifier,
     /** 794 (D399): what the path shows where the whole of it doesn't fit (x1.3: "GAMES · <console>" slid) - the category alone. */
-    short: String? = null) {
+    short: String? = null,
+    /** 809 (D446): the console's short name ("GBA") when the category is a console - tried after [short] before anything slides. */
+    shortest: String? = c.state.platformFilter?.takeIf { c.state.specialFilter == null }?.let { com.shelf.launcher.data.ConsoleNames.short(it).uppercase() }) {
     val live by rememberUpdatedState(c)
     Row(modifier.fillMaxWidth().height(if (compact) 26.dp else 30.dp), verticalAlignment = Alignment.CenterVertically) {
         // (802, D408 - RP Classic x1.3, 801 re-run: the category 'GAME BOY' slid in 86 of the 172 px it needs with room to spare - the
@@ -1066,11 +1068,13 @@ private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, c
             Spacer(Modifier.width(8.dp))
             // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
             // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
-            // (808, D446 - RP Classic x1.3 on 806: with Status Bar 2.0 always beside this header, 'GAME BOY' had 159 px of the 172 it
-            // needs at the 11 sp floor and slid; 10 sp and no extra spacing at the last step - 13 sp at x1.3, still bold capitals)
+            // (808 / 809, D446 - RP Classic x1.3: 'GAME BOY' had 159 px of the 172 it needs at the 11 sp floor and slid. Not a regression of
+            // 806: the 803 dump marks the same text as sliding too ("scroll": true) - homecut read the moving text's unclipped 172 px box
+            // there and the 159 px clip on 806. Now 10 sp and no extra spacing at the last step (13 sp at x1.3, still bold capitals),
+            // then the category alone, then the console's short name ("GBA") - a slide only if even that can't fit.)
             TrackedFitText(
                 path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 9.sp else 10.sp,
-                minSpacing = 0.sp, short = short, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
+                minSpacing = 0.sp, short = short, shortest = shortest, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
             )
             if (right != null) {
                 Spacer(Modifier.width(8.dp))

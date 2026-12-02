@@ -70,7 +70,7 @@ class HomeCuts676rTest {
         assertTrue(src("StyleCircuit.kt").contains("FullText(label, if (on) ink"))
         // (800, D408 x1.3: the label tightens its spacing, then shrinks to 8 sp - TrackedFitText - and only then slides (its FullText))
         assertTrue(src("StyleGreenCore.kt").contains("TrackedFitText(text, accent.copy(alpha = 0.7f), 9.sp, letterSpacing = 2.sp, minSize = 8.sp"))
-        assertTrue(src("FitText.kt").contains("else FullText(short?.takeIf { it.isNotEmpty() } ?: text"))
+        assertTrue(src("FitText.kt").contains("else FullText(shortest?.takeIf { it.isNotEmpty() } ?: short?.takeIf { it.isNotEmpty() } ?: text"))
         assertTrue(src("StylePocketCamera.kt").contains("FullText(\"POCKET CAMERA\""))
         assertTrue(src("StyleOrbitDeck.kt").contains("FullText(bits.joinToString(\"   ·   \")"))
         assertTrue(src("StyleRecordCrate.kt").contains("horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment"))

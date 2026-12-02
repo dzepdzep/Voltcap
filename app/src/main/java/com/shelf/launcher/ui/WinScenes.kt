@@ -1015,6 +1015,9 @@ private fun StorageTabs(ctx: WinSceneCtx, tabs: List<WinPage>, w: Dp, red: Color
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, labStorage: Boolean, live: Boolean) {
+        // (809, D448: where the save line stands - under the menu, or under the name plate when the menu leaves it no room; kept for
+        // this game and window size, so it never moves back and forth)
+        val statusLeft = androidx.compose.runtime.remember(ctx.g.stableKey, w) { androidx.compose.runtime.mutableStateOf(false) }
         Row(Modifier.fillMaxWidth().weight(1f).padding(12.dp)) {
             // The sprite on its stand, the name plate, the console tag.
             Column(Modifier.width(w * 0.33f).fillMaxHeight(), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1058,6 +1061,8 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                     WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, maxLines = 1)
                 }
                 }
+                // (809, D448: the save line, moved here when the menu leaves it no room on the right - the picture above gives way)
+                if (statusLeft.value && ctx.chips.isNotEmpty()) StorageStatusLine(ctx, live)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -1153,20 +1158,32 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                             }
                         }
                     }
-                if (ctx.chips.isNotEmpty()) {
-                    // (808, D448 - KONKR x1.3, long271 b2: the menu took the whole column and 'Save sync is not set up' was laid
-                    // out 0 x 0 px. A plain status line now gives way whole when the menu leaves no room for it - the same
-                    // status is one press away (the SAVE SYNC key) - as the facts above do. A save problem (urgent) keeps
-                    // its place: it needs you.)
-                    if (storageStatusGivesWay(ctx.chips.map { it.urgent })) WholeRows(Modifier.fillMaxWidth()) { StorageStatusLine(ctx, live) }
-                    else StorageStatusLine(ctx, live)
-                }
+                // (809, D448 - owner 2 Dec: "preserve Storage's Save Sync status message regardless of game-name length". KONKR x1.3,
+                // long271 b2: the menu took the whole column and 'Save sync is not set up' was laid out 0 x 0 px. It stays under the menu
+                // where it fits; where the menu leaves it no room it moves under the name plate on the left, whose picture gives way
+                // (StatusFitsOrMoves) - never left out. 808's "gives way" is withdrawn.)
+                if (ctx.chips.isNotEmpty() && !statusLeft.value) StatusFitsOrMoves(onNoRoom = { statusLeft.value = true }) { StorageStatusLine(ctx, live) }
             }
         }
 }
 
-/** 808 (D448): whether the Storage window's status line may give way whole (no urgent chip in it; unit-tested). */
-internal fun storageStatusGivesWay(urgent: List<Boolean>): Boolean = urgent.isNotEmpty() && urgent.none { it }
+/**
+ * 809 (D448): [content] laid out at its own height where the room left holds it; where it doesn't, nothing is placed here and
+ * [onNoRoom] is called (once a frame at most) - the caller shows it in another place from the next frame on.
+ */
+@Composable
+internal fun StatusFitsOrMoves(onNoRoom: () -> Unit, content: @Composable () -> Unit) {
+    val latest = androidx.compose.runtime.rememberUpdatedState(onNoRoom)
+    androidx.compose.ui.layout.Layout(content) { ms, c ->
+        val ps = ms.map { it.measure(c.copy(minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity)) }
+        val h = ps.sumOf { it.height }
+        if (!statusFits(h, if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)) { latest.value(); layout(0, 0) {} }
+        else layout((ps.maxOfOrNull { it.width } ?: 0).coerceIn(c.minWidth, c.maxWidth), h) { var y = 0; ps.forEach { it.placeRelative(0, y); y += it.height } }
+    }
+}
+
+/** 809 (pure, D448): whether a status line [h] px tall fits the [room] left. */
+internal fun statusFits(h: Int, room: Int): Boolean = h <= room
 
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -2246,7 +2263,15 @@ private fun NightStatus(ctx: WinSceneCtx) {
                             }
                             // (682ag: also where the row itself is narrow - the stats panel gives the command column its room - the label
                             // column there can't hold "ACHIEVED" whole at the readable minimum: under 96 dp for the value, stack.)
-                            if (nightValueStacks(valueWord, maxWidth - labelW) || maxWidth - labelW < 96.dp) Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
+                            // (809, D447 - owner 2 Dec: "preserve Night's MAKER metadata when very long game names are displayed". KONKR x1.3:
+                            // under 96 dp EVERY fact went under its label, even '—', and the panel ran past MAKER. Now per row: a fact stacks
+                            // when its own label's words can't stand whole in the label column at the size picked, when its value's longest
+                            // word can't fit beside it, or when under 32 dp is left beside it - '—', dates and short names stay beside their
+                            // label, one line each, so the panel holds them all. 682ag's case (ACHIEVED) still stacks.)
+                            val labelWordW = remember(label, labelSize, dens) {
+                                with(dens) { label.split(' ').maxOf { wd -> labelMeasurer.measure(wd, labelBase.copy(fontSize = labelSize.sp), softWrap = false, maxLines = 1).size.width }.toDp() }
+                            }
+                            if (nightRowStacks(labelWordW, labelW, valueWord, maxWidth - labelW)) Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                                 // (682ag: over its value the label keeps its word whole too - the stats panel gives the wider command
                                 // column its room, and at KONKR x1.3 "ACHIEVED" broke at the panel's edge; the line's width keeps the
                                 // italic's lean inside it.)
@@ -2471,6 +2496,15 @@ internal fun nightSnapViewport(room: Int, rowEnds: List<Int>): Int {
     val whole = rowEnds.filter { it <= room }.maxOrNull() ?: return room
     return if (whole * 2 < room) room else whole
 }
+
+/**
+ * 809 (pure, D447): a Night fact goes under its label when its label's longest word ([labelWordW], at the size picked) doesn't fit the
+ * label column ([labelW] less the gap), when its value's longest word doesn't fit beside it ([nightValueStacks]), or when under 32 dp is
+ * left beside the label column. Otherwise label and value share one row.
+ */
+internal fun nightRowStacks(labelWordW: androidx.compose.ui.unit.Dp, labelW: androidx.compose.ui.unit.Dp,
+                            valueWordAtMin: androidx.compose.ui.unit.Dp, beside: androidx.compose.ui.unit.Dp): Boolean =
+    labelWordW.value > (labelW - NIGHT_LABEL_GAP).value * 0.98f || nightValueStacks(valueWordAtMin, beside) || beside < 32.dp
 
 internal fun nightValueStacks(longestWordAtMin: androidx.compose.ui.unit.Dp, beside: androidx.compose.ui.unit.Dp): Boolean =
     longestWordAtMin.value > beside.value * 0.98f

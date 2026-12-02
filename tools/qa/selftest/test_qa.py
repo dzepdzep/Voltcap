@@ -1974,6 +1974,47 @@ class TestReadcheck476(unittest.TestCase):
         self.assertEqual(ov.status, PASS)
         self.assertTrue(ov.reason.startswith("WARN"))
 
+    def test_ownerauto_d252_hw32_and_tap_809(self):
+        # 809: the owner-check graders - INJECTED / HOOKS verdicts; a missing dump value is INFRA, never a PASS
+        import importlib, json, tempfile
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        oa = importlib.import_module("ownerauto")
+        dump = {"screen": [400, 300], "windows": [{"focus": True, "nodes": [{"kind": "control", "full": [0, 0, 400, 300]},
+                {"kind": "control", "full": [0, 100, 400, 100]}], "texts": [{"text": "x", "full": [10, 10, 60, 20]}]}]}
+        x, y = oa.tap_point(dump)
+        self.assertFalse(100 - 24 <= y <= 200 + 24, (x, y))  # never on the row of controls (with a cell's margin)
+        d = tempfile.mkdtemp()
+        def w(name, obj):
+            p = os.path.join(d, name); json.dump(obj, open(p, "w")); return p
+        a = w("a.json", {"focusedGame": "/r/a.gb"}); b = w("b.json", {"focusedGame": "/r/b.gb"}); n = w("n.json", {})
+        self.assertEqual(oa.main(["x", "d252", a, b]), 0)
+        self.assertEqual(oa.main(["x", "d252", a, a]), 1)
+        self.assertEqual(oa.main(["x", "d252", a, n]), 3)
+        pr = w("p.json", {"voltcap_features": {"name_align_774": "CENTER"}})
+        self.assertEqual(oa.main(["x", "hw32", pr, "CENTER"]), 0)
+        self.assertEqual(oa.main(["x", "hw32", pr, "LEFT"]), 1)
+        self.assertEqual(oa.main(["x", "hw32", w("q.json", {"voltcap_features": {}}), "CENTER"]), 3)
+
+    def test_cmpsheet_refuses_a_wrong_pair_and_draws_a_right_one_809(self):
+        import importlib, json, tempfile
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("PIL")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        cs = importlib.import_module("cmpsheet")
+        d = tempfile.mkdtemp(); png = os.path.join(d, "r_NIGHT_on_x10.png"); Image.new("RGB", (300, 200), (10, 20, 40)).save(png)
+        dump = {"windows": [{"texts": [{"text": "ALL", "shown": [0, 10, 120, 90]}], "statusBars": [{"shown": [10, 5, 100, 20]}],
+                             "avatars": [{"shown": [90, 5, 20, 20]}]}]}
+        js = os.path.join(d, "r_NIGHT_on_x10.json"); json.dump(dump, open(js, "w"))
+        out = os.path.join(d, "s.png")
+        self.assertEqual(cs.main([png, js, "--names", "ALL,Nope", "--title", "t", "--out", out]), 2)  # 'Nope' not in the dump
+        self.assertFalse(os.path.exists(out))
+        self.assertEqual(cs.main([png, js, "--names", "ALL", "--title", "t", "--out", out]), 0)
+        self.assertTrue(os.path.exists(out))
+        self.assertEqual(cs.main(["--run", d]), 0)  # the run-folder mode finds the Night still with its dump
+        self.assertTrue(os.path.exists(os.path.join(d, "r_NIGHT_on_x10_cmp.png")))
+
     def test_turned_text_overlap_is_only_a_warning_d449(self):
         # 808 (D449, RP Classic x1.3 Arcade): the tube's name and console lines on the skewed screen face - straight boxes cross
         import readcheck
@@ -2785,23 +2826,29 @@ class TestHomecut676o(unittest.TestCase):
         # gave way by design: not graded
         self.assertEqual(homecut.cut_texts(self._dump([dict(plate, giveway=True)])), [])
 
-    def test_plate_name_shown_whole_elsewhere_is_reachable_d445(self):
-        # 808 (D445): the focused tile's plate fades, but the same name stands whole in the layout's name line - reachable (rule 11);
-        # a sliding or cut other copy, or another plate, does not count
+    def test_selected_plate_needs_an_adjacent_title_area_d445(self):
+        # 809 (D445, owner 2 Dec): a SELECTED tile's faded plate passes only when the same name stands whole in a dedicated title area
+        # (QaClip "title") within 24 dp of that tile. Unselected plates, titles elsewhere on the screen, plain lines and sliding / cut
+        # titles never excuse a faded plate (808's "shown whole anywhere" rule is withdrawn).
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
         import homecut
         plate = {"text": "Shadow Of The Colossus", "needW": 270, "boxW": 270, "full": [55, 107, 270, 26], "shown": [55, 107, 90, 26],
-                 "scroll": True, "plate": True, "placed": True}
-        line = {"text": "Shadow Of The Colossus", "needW": 288, "boxW": 288, "full": [186, 151, 288, 32], "shown": [186, 151, 288, 32],
-                "scroll": False, "placed": True}
-        self.assertEqual(homecut.cut_texts(self._dump([plate, line])), [])
-        sliding = dict(line, scroll=True, shown=[186, 151, 120, 32])
-        self.assertEqual(len(homecut.cut_texts(self._dump([plate, sliding]))), 1)
-        cut = dict(line, needW=300, boxW=288)
-        self.assertEqual(len(homecut.cut_texts(self._dump([plate, cut]))), 1)
-        other_plate = dict(plate, shown=[55, 107, 270, 26])
-        self.assertEqual(len(homecut.cut_texts(self._dump([plate, other_plate]))), 1)
-
+                 "scroll": True, "plate": True, "placed": True, "lit": True, "tile": "t1"}
+        title = {"text": "Shadow Of The Colossus", "needW": 288, "boxW": 288, "full": [186, 151, 288, 32], "shown": [186, 151, 288, 32],
+                 "scroll": False, "placed": True, "title": True}
+        tiles = [{"lane": "t1", "full": [45, 67, 110, 110], "shown": [45, 67, 110, 110]}]
+        def run(*texts, dens=1.5):
+            d = self._dump(list(texts)); d["density"] = dens
+            for w in d["windows"]: w["badgeTiles"] = tiles
+            return homecut.cut_texts(d)
+        self.assertEqual(run(plate, title), [])  # Bar: the pill right beside the selected tile
+        self.assertEqual(len(run(dict(plate, lit=False), title)), 1)  # not the selected tile
+        self.assertEqual(len(run(plate, dict(title, title=False))), 1)  # a plain line (Hero tiles' banner): not a title area
+        self.assertEqual(len(run(plate, dict(title, full=[600, 400, 288, 32], shown=[600, 400, 288, 32]))), 1)  # far from the tile
+        self.assertEqual(len(run(plate, dict(title, scroll=True, shown=[186, 151, 120, 32]))), 1)  # the title slides
+        self.assertEqual(len(run(plate, dict(title, needW=300))), 1)  # the title is cut
+        self.assertEqual(len(run(plate, dict(title, text="Shadow Of The"))), 1)  # not the same name
+        self.assertEqual(len(run(plate)), 1)  # nothing beside it: the tile must give the name room
 
     def test_height_cuts_fail_even_when_sliding(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))

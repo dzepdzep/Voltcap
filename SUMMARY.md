@@ -1,3 +1,45 @@
+# Update 809 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the R0 findings resolved to the owner's rules; D410 / D411 sheets; owner checks automated
+Owner, 2 Dec: Status Bar 2.0 stays the permanent replacement (no legacy bar, no preview toggle); resolve D445-D450 to the stated rules;
+D410 / D411 comparison screenshots before any design change; investigate related layouts; one pinned QA APK for a short KONKR + RP Classic
+re-run; automate the owner checks where possible (never claim a physical-controller PASS); coordinate with the local session via GitHub.
+Supersedes the unrun 808 build / packet (808's D445 grader rule and D448 give-way are withdrawn). Details: defects.json `audit_809`.
+- **D450 (status bar tap target):** `statusTouchArea` - the controller chip's (and search's / the bell's) tap and focus node is >= 24 x 24 dp,
+  centred, while the bar lays the piece out at its own size: the bar's height, the pieces' places, the chip, its focus ring and ripple don't
+  change (808's `heightIn` grew them). Every 807 dump swept: the accessory chip was the only control under 24 dp.
+- **D446 (Green core header) - root cause:** not a regression of 806. The 803 dump marks the same header text as sliding too; homecut read the
+  moving text's unclipped 172 px box there and the 159 px clip on 806. Fix: 10 sp floor + spacing to 0 (808), then the category alone, then
+  the console's short name ("GBA") before any slide (`TrackedFitText` `shortest`).
+- **D445 (no-art names) - the owner's rule, consistently:** homecut accepts a faded plate only on the SELECTED tile with the same name whole
+  in a dedicated title area (QaClip.Title) within 24 dp (Bar's name pill, marked - unchanged on screen); 808's "whole anywhere" is gone.
+  Everything else gets room: 808's rule now also reaches StyleArt's card path (Library's cards faded under the badge band) and tiles without a
+  band; a picture too small for any readable name whose own whole title is beside it (Twin desk rows, Library's panel) shows no name text.
+  `PlateRule809RoboTest`: every style home, KONKR + RP Classic, x1.0 + x1.3, the long name selected - 543 plates, 0 cut.
+- **D449 (Arcade tube) - reproduced, not an app overlap:** `ArcadeTube809RoboTest` reproduces readcheck's straight-box overlap at RP Classic
+  x1.3 (and x1.0, KONKR x1.0), but in the screen face's own coordinates the two lines never cross; the render agrees. No app change; 808's
+  tilted marking stays (readcheck WARN) and the test fails if the drawn lines ever cross.
+- **D448 (Storage save line) - preserved:** it stays under the menu where it fits, else moves under the name plate (the picture gives way);
+  never left out. `WinFacts809RoboTest` incl. two stress screens: in view on every one.
+- **D447 (Night MAKER):** facts stack per row only where they must (`nightRowStacks`), so short values sit beside their label; 808's whole-row
+  end of the panel stays. Cloud: RP Classic x1.3 - MAKER with its value in view; KONKR x1.3 - one scroll away in the panel's scroll list,
+  never split from its value. **Owner decision:** must MAKER be in view at rest on the KONKR (that needs a different panel layout)?
+- **D410 / D411:** comparison sheets sent (HARDWARE frames of build 794 + the 806 statuscheck boxes): Library x1.0's "covered" words are
+  folded tabs (not drawn); Night's picture sits on the faint "ALL" watermark. No design change. New `cmpsheet.py` (+ `--run`, sb2run `cmp410`)
+  makes the same sheets from any run's stills - the x1.3 one from the 806 PNGs on the PC.
+- **Owner checks automated (sb2run `owner`):** D252 - INJECTED touch on an empty spot + one D-pad press, graded from the dumps
+  (`ownerauto.py d252`); HW-32 - alignment kept across a restart (HOOKS). Reported as INJECTED / HOOKS, never physical. Still the owner's
+  (physical): HW-41 reveal on a controller connect, the hotkey on a pad, the Settings card with a pad; D67 big logo.
+- **Tests:** new `PlateRule809RoboTest`, `ArcadeTube809RoboTest`, `WinFacts809RoboTest` (every layout's window, long name, x1.3, the device
+  graders' facts rules + stress screens), `StatusTouch809RoboTest`, `Fixes809Test` (replaces Fixes808Test); pins updated (Batch478Test,
+  FitHelpers800Test, TwinTileNames418RoboTest); QA self-tests for title_beside, ownerauto, cmpsheet.
+- **Files:** ui/AccessoryStatus.kt, HomeChrome.kt, StyleHomes.kt, StyleIconBar.kt, StyleGreenCore.kt, FitText.kt, WinScenes.kt, TwinDesk.kt,
+  StyleLibrary.kt, ArcadeCabinets.kt, QaClip.kt, QaTrace.kt; tools/qa/tools/homecut.py, readcheck.py, ownerauto.py (new), cmpsheet.py (new),
+  sb2run.sh; tools/qa/selftest/test_qa.py; tools/qa/defects.json; CURRENT_TASK.md, plan, checklist, handover.
+- **Checked (cloud):** full unit suite 5 429 tests, 186 skipped, 2 failures - a source pin of FitText's slide fallback (D446 changed the line)
+  and NightBar778RoboTest Bar: a two-line version of Bar's name pill tried here broke its CJK check -> the pill stays one line as before;
+  both re-run green (13 / 13), CI runs the full suite again. Targeted 809 tests 136 / 136; static strict PASS; QA self-tests 308 OK.
+  **Not done:** the 809 hardware re-run (packet in `docs/claude/hw_handoffs/`), the physical owner checks, the owner's D410 / D411 / D447
+  decisions, Thor R3; nothing merged or released.
+
 # Update 808 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the 806 re-run's findings D445-D450
 From the R0 re-run (`docs/qa-evidence/hw-20261201-8e8b677/README.md`). Each fix from the device evidence; details in defects.json `audit_808`.
 - **D450 (regression of 806) - status bar tap targets:** the accessory chips (controller / headset), the search button and the bell are at

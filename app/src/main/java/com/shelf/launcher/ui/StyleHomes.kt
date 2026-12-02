@@ -1044,7 +1044,10 @@ internal fun StyleArt(
     focusAlpha: (() -> Float)? = null,
     /** 802 (D418): the caller knows the tile is drawn small (Twin icons' tray is laid out large and drawn scaled to fit, so the
      *  tile's own size can't tell) - a square tile without art then always takes the roomy name plate. */
-    smallTile: Boolean = false
+    smallTile: Boolean = false,
+    /** 809 (D445): the caller shows this game's whole name in its own title right beside the picture (Twin desk's rows, Library's
+     *  panel). A no-art picture whose name can't be shown whole inside it then shows no name text - never a faded slice of it. */
+    nameBeside: Boolean = false
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1085,6 +1088,10 @@ internal fun StyleArt(
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
+                // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
+                nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                    !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
+                } -> Unit
                 else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
             // Update 115: the console's badge.
@@ -1123,7 +1130,35 @@ internal fun StyleArt(
     val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring, fx ?: 0f) else Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha)
     val here = modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
-    Box((if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+    val tileMod = (if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)
+    // (809, D445 - the cloud plate check (PlateRule809RoboTest) on Library RP Classic x1.3: 808's room for a no-art name reached only
+    // the square / wide tiles; a card (cover-shaped) with only its name kept the console badge's band and faded 'Castlevania: Symph'
+    // in one line of a 65 x 85 dp card. The same rule here: a plain no-art card whose name can't be shown whole under the band at the
+    // readable minimum drops the badge and corner chips and gives the name the whole card; one too small even for that, with the
+    // name whole beside it (nameBeside), shows no name text. Media, cases, scans, covers and apps exactly as before.)
+    if (pick == null && box3d == null && realScanOf(gArt, typed, g.platform) == null && url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP) {
+        androidx.compose.foundation.layout.BoxWithConstraints(tileMod) {
+            val plateMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val plateStyle = androidx.compose.material3.LocalTextStyle.current
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val plateName = titles.display(g.name)
+            val badges = com.shelf.launcher.data.Features.consoleBadges.value
+            val roomy = androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens, badges) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges)
+            }
+            val none = nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
+            }
+            if (!none) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
+            if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
+                ConsoleBadge(g.platform, packageName = g.packageName)
+                StyleProgressChip(c, g)
+                StyleMetacriticChip(c, g)
+            }
+        }
+        return
+    }
+    Box(tileMod) {
         when {
             pick != null -> MediaFocus(g.stableKey == c.game?.stableKey) { PhysicalMedia(pick.shell, labelScan ?: url ?: appIcon, Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = pick.platform, labelIsScan = labelScan != null || (typed != null && url == typed), caseCover = cover ?: appIcon, title = g.name) }
             box3d != null -> MediaFocus(g.stableKey == c.game?.stableKey) { CaseArt(
@@ -1320,19 +1355,25 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
 /**
  * 808 (D445): whether [name] fits a no-art tile of [tileW] x [tileH] under the console badge's band - the plate's own sums (6 dp margin,
  * the band from StyleNamePlate, the readable minimum fitMin(12 sp), up to 4 lines, words whole). False = the name would fade at the edge:
- * the tile takes the roomy plate (no badge, no corner chips). Without console badges there is no band - it always fits as before.
+ * the tile takes the roomy plate (no badge, no corner chips). 809: also cards (StyleArt's cover-shaped path); without a band (badges
+ * off, a tile under 44 dp) the name is measured with no band; [tiny] measures the roomy plate itself (no band, 3 dp, 7.5 sp).
  */
 internal fun namePlateFitsUnderBand(
     name: String, tileW: androidx.compose.ui.unit.Dp, tileH: androidx.compose.ui.unit.Dp,
     measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle,
-    density: androidx.compose.ui.unit.Density, badges: Boolean
+    density: androidx.compose.ui.unit.Density, badges: Boolean,
+    /** 809: the roomy plate's sums instead - no band, 3 dp margin, the tiny floor ([NAME_PLATE_TINY_MIN]); with [badges] false. */
+    tiny: Boolean = false
 ): Boolean {
-    if (!badges || tileW < 44.dp || tileW.value <= 0f || tileH.value <= 0f || name.isBlank()) return true
-    val band = (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
-    val availW = with(density) { (tileW - 12.dp).roundToPx() }
-    val availH = with(density) { (tileH - 12.dp - band.coerceAtLeast(0.dp)).roundToPx() }
+    if (tileW.value <= 0f || tileH.value <= 0f || name.isBlank()) return true // (not measured yet)
+    // (809: with no band - console badges off, or a tile under 44 dp, as StyleNamePlate - the name is still measured: one that can't
+    // be shown whole at the floor takes the roomy plate too)
+    val band = if (tiny || !badges || tileW < 44.dp) 0.dp else (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
+    val margin = if (tiny) 6.dp else 12.dp
+    val availW = with(density) { (tileW - margin).roundToPx() }
+    val availH = with(density) { (tileH - margin - band.coerceAtLeast(0.dp)).roundToPx() }
     if (availW <= 0 || availH <= 0) return false
-    val st = style.copy(fontSize = fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+    val st = style.copy(fontSize = if (tiny) NAME_PLATE_TINY_MIN.sp else fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em))
     val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
     if (measurer.measure(longest, st, maxLines = 1, softWrap = false).size.width > availW) return false
     val r = measurer.measure(name, st, maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = availW))

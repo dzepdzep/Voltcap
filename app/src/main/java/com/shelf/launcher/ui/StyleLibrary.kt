@@ -332,7 +332,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 val aspect = if (spinesOn(c.type)) 0.72f else styleAspect(c.type)
                 val w = minOf(maxWidth, maxHeight * aspect)
                 val h = w / aspect
-                StyleArt(c, g, Modifier.size(w, h), corner = 10.dp)
+                StyleArt(c, g, Modifier.size(w, h), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title under it)
             }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             FitText(

@@ -349,9 +349,10 @@ Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, 
 **R0 on 806 DONE 2 Dec (local PC) - docs/qa-evidence/hw-20261201-8e8b677/README.md:** prefs806, Fill 6 / 6 and the stills PASS on both; statuscheck only D410 / D411.
 FAILs to fix or decide before the release: D445 (owner decision or more room), D446 (Green core header, cause not found), D447 / D448 (long-name windows),
 D449 (Arcade cabinet screen), **D450 (new with 806: the status bar's controller touch target in windows)**. Thor (R3) NOT TESTED. Owner R1 open.
-**808 (2 Dec, cloud): D445-D450 fixed** (SUMMARY 808; defects.json `audit_808`) - QA build qa-808-8baf13a (APK d81bd3b5..., pinned release-qa-8baf13a/), short re-run packet
-`docs/claude/hw_handoffs/20261202-8baf13a.md` (KONKR: core / core2 / all1 homecut + long271; RP Classic: extra + pop13). D445's grader part (a plate name shown
-whole elsewhere is reachable) was the owner-decision option - the app part (more room) is in too; say if the grader part should go.
+**809 (2 Dec, cloud) supersedes 808 (never run): D445-D450 resolved to the owner's rules** (SUMMARY 809; defects.json `audit_809`) -
+one QA build, pinned, and a short KONKR + RP Classic packet in `docs/claude/hw_handoffs/` (also `owner` and `cmp410` suites). Owner
+decisions open: D410 / D411 (sheets sent), D447 on the KONKR (MAKER in view at rest needs a different Night panel), the physical owner
+checks (HW-41 reveal / hotkey / Settings card with a pad, D67).
 
 **State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for
 defects found in the hardware sessions go in, each as its own reviewed change, followed by one new consolidated QA build.

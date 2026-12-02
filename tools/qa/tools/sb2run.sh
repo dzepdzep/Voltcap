@@ -10,6 +10,9 @@
 #   all1 | all2   the same over all 53 layouts in two halves (each under the 15-minute cap)                       (A3 full)
 #   recheck  (800) the short re-run: Hero (D436), Twin icons (D418), Green core GAMES + MENU (D408 x1.3, D422) - stills as above
 #   prefs806 (806) the QA app's own settings after the 806 install: the Status Bar 2.0 preview switch is gone, the status settings kept
+#   owner    (809) the owner checks injected input / hooks reach: D252 (INJECTED touch + one D-pad press), HW-32 alignment kept
+#            across a restart (HOOKS) - never reported as physical-controller results; the physical ones are listed NOT TESTED
+#   cmp410   (809) D410 / D411 comparison sheets (cmpsheet.py) from this run's Library / Night stills - for the owner's look
 #   long271  (805, release blocker A6 / D271) the popup gate at x1.3 with VERY long names (fixture names=long) on the 13 window
 #            scenes D271 fixed (KONKR list; verified only on the Odin so far) -> popclip: every name whole, wrapped or sliding
 #   pages    HW-30 pages review: Pocket camera + Pocket classic, x1.0 and x1.3 (p2review.sh) -> popclip.py      (A2)
@@ -109,6 +112,43 @@ long271() { # two batches (<= 10 layouts each, the 15-minute cap), x1.3, very lo
     py tools/qa/tools/popclip.py "$OUT/$tg" --ledger tools/qa/builds.json --json "$OUT/${tg}_popclip.json" --md "$OUT/${tg}_popclip.md" > "$OUT/${tg}_popclip.txt" 2>&1; grade "A6 / D271 very long names x1.3 batch $b ($lays ) (popclip)" $?
   done
 }
+owner() { # 809: the owner checks injected input / the QA app's hooks can reach - evidence INJECTED / HOOKS, never "physical"
+  A="am start -n com.shelf.launcher.qa/com.shelf.launcher.MainActivity"
+  fg() { adb -s "$S" shell "dumpsys window | grep -m1 mCurrentFocus" | grep -q "com.shelf.launcher.qa/"; }
+  clip() { adb -s "$S" shell "rm -f $QAF/qa_clip/$1.json; $A --es voltcap_test_clip $1 > /dev/null 2>&1"
+    i=0; while [ $i -lt 20 ]; do adb -s "$S" shell "[ -s $QAF/qa_clip/$1.json ]" && break; sleep 0.5; i=$((i + 1)); done
+    adb -s "$S" pull "$QAF/qa_clip/$1.json" "$OUT/$1.json" > /dev/null 2>&1; }
+  adb -s "$S" shell "cd $D && sh vqa.sh hooks on > /dev/null 2>&1; sh qafresh.sh" | grep -E "qafresh:|STOP|ABORT" || true
+  fg || { line "INFRA  owner checks: the QA app is not in front - nothing pressed"; rc=1; return; }
+  adb -s "$S" shell "$A --es voltcap_test_snapshot save > /dev/null 2>&1"; sleep 1
+  # D252 (owner check 1): Classic home, a touch on an empty spot, then ONE D-pad right - the selection must move on that press
+  adb -s "$S" shell "$A --es voltcap_test_layout CLASSIC > /dev/null 2>&1"; sleep 3
+  clip "${RUN}_d252_a"
+  xy=$(py tools/qa/tools/ownerauto.py tap "$OUT/${RUN}_d252_a.json")
+  if [ $? -ne 0 ]; then line "INFRA  D252 (INJECTED): no empty spot to touch in the home's dump"; rc=1
+  elif fg; then
+    adb -s "$S" shell "input tap $xy"; sleep 0.6
+    if fg; then adb -s "$S" shell "input keyevent KEYCODE_DPAD_RIGHT"; sleep 1; clip "${RUN}_d252_b"
+      py tools/qa/tools/ownerauto.py d252 "$OUT/${RUN}_d252_a.json" "$OUT/${RUN}_d252_b.json" > "$OUT/${RUN}_d252.txt" 2>&1
+      grade "D252 first D-pad press after a touch - INJECTED touch + key, not a physical controller (ownerauto d252)" $?
+    else line "INFRA  D252: the QA app lost the focus after the touch - no key pressed"; rc=1; fi
+  else line "INFRA  D252: the QA app is not in front - nothing pressed"; rc=1; fi
+  # HW-32 (owner check 3, the part hooks reach): the name alignment is kept across a restart of the QA app
+  adb -s "$S" shell "$A --es voltcap_test_pref name_align_774=CENTER > /dev/null 2>&1"; sleep 1
+  adb -s "$S" shell "cd $D && sh qafresh.sh" | grep -E "STOP|ABORT" || true
+  adb -s "$S" shell "$A --es voltcap_test_prefsdump ${RUN}_hw32 > /dev/null 2>&1"; sleep 4
+  adb -s "$S" pull "$QAF/prefsdump/${RUN}_hw32.json" "$OUT/${RUN}_hw32_prefs.json" > /dev/null 2>&1
+  py tools/qa/tools/ownerauto.py hw32 "$OUT/${RUN}_hw32_prefs.json" CENTER > "$OUT/${RUN}_hw32.txt" 2>&1
+  grade "HW-32 name alignment kept across a restart - HOOKS (ownerauto hw32)" $?
+  adb -s "$S" shell "$A --es voltcap_test_pref name_align_774=AS_DESIGNED > /dev/null 2>&1; sleep 1; $A --es voltcap_test_snapshot restore > /dev/null 2>&1"; sleep 1
+  adb -s "$S" shell "cd $D && sh vqa.sh hooks off > /dev/null 2>&1; sleep 2; $A > /dev/null 2>&1"
+  line "NOT TESTED (owner, physical): HW-41 reveal on a controller connect, the Select hotkey on a pad, the Settings card with a pad; D67 big logo (Edit Home)"
+}
+cmp410() { # 809 (D410 / D411): comparison sheets from THIS run's stills - the flagged boxes on the frame + a zoom (owner glance)
+  py tools/qa/tools/cmpsheet.py --run "$OUT" > "$OUT/cmp410.txt" 2>&1
+  [ $? = 0 ] && line "PASS  D410 / D411 comparison sheets for the owner: $(tail -1 "$OUT/cmp410.txt") (qa-out/$RUN/*_cmp.png - a look, not a grade)" \
+    || { line "INFRA  D410 / D411 sheets: no Library / Night still with its dump in this run (run core first)"; rc=1; }
+}
 pages() { # HW-30: p2review runs inline and ends its log with DONE
   for sc in off "font=1.3,density=1.15"; do
     [ "$sc" = off ] || { fresh pagesx13 || continue; }
@@ -156,10 +196,12 @@ for s in $SUITES; do fresh "$s" || continue; case $s in
   pop13) popgate x13 ;;
   pop10) popgate x10 ;;
   long271) long271 ;;
+  owner) owner ;;
+  cmp410) cmp410 ;;
   prefs806) adb -s "$S" shell "am start -n com.shelf.launcher.qa/com.shelf.launcher.MainActivity --es voltcap_test_prefsdump ${RUN}_prefs > /dev/null 2>&1"; sleep 4
         adb -s "$S" pull "$QAF/prefsdump/${RUN}_prefs.json" "$OUT/${RUN}_prefs.json" > /dev/null 2>&1
         py tools/qa/tools/prefs806.py "$OUT/${RUN}_prefs.json" --json "$OUT/${RUN}_prefs806.json" > "$OUT/${RUN}_prefs806.txt" 2>&1; grade "806 settings migration (no preview switch; status settings kept) (prefs806)" $? ;;
-  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 long271 prefs806 d64 cold)"; rc=1 ;;
+  *) line "INFRA  unknown suite '$s' (core extra recheck all1 all2 pages fill pop13 pop10 long271 prefs806 owner cmp410 d64 cold)"; rc=1 ;;
 esac; done
 
 prod > "$OUT/production_after.txt"
