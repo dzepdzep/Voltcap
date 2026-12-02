@@ -1,0 +1,68 @@
+start 1796206847
+expect TV_on_x10
+expect TV_on_x13
+expect TV_on_x13c
+expect MAGAZINE_on_x10
+expect MAGAZINE_on_x13
+expect MAGAZINE_on_x13c
+expect DISCS_on_x10
+expect DISCS_on_x13
+expect DISCS_on_x13c
+expect GREENCORE_on_x10
+expect GREENCORE_on_x13
+expect GREENCORE_on_x13c
+expect SHOP_on_x10
+expect SHOP_on_x13
+expect SHOP_on_x13c
+expect GREENCORE_menu_on_x10
+expect GREENCORE_menu_on_x13
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen TV_on_x10 HOME
+done TV_on_x10
+screen TV_on_x13 HOME
+done TV_on_x13
+screen TV_on_x13c HOME
+done TV_on_x13c
+screen MAGAZINE_on_x10 HOME
+done MAGAZINE_on_x10
+screen MAGAZINE_on_x13 HOME
+done MAGAZINE_on_x13
+screen MAGAZINE_on_x13c HOME
+done MAGAZINE_on_x13c
+screen DISCS_on_x10 HOME
+done DISCS_on_x10
+screen DISCS_on_x13 HOME
+done DISCS_on_x13
+screen DISCS_on_x13c HOME
+done DISCS_on_x13c
+screen GREENCORE_on_x10 HOME
+done GREENCORE_on_x10
+screen GREENCORE_on_x13 HOME
+done GREENCORE_on_x13
+screen GREENCORE_on_x13c HOME
+done GREENCORE_on_x13c
+screen GREENCORE_menu_on_x10 HOME
+done GREENCORE_menu_on_x10
+screen GREENCORE_menu_on_x13 HOME
+done GREENCORE_menu_on_x13
+screen SHOP_on_x10 HOME
+done SHOP_on_x10
+screen SHOP_on_x13 HOME
+done SHOP_on_x13
+screen SHOP_on_x13c HOME
+done SHOP_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796207039

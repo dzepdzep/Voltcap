@@ -1,3 +1,23 @@
+# Update 809 (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0b re-run on the 808 build, owner checks automated, Status Bar 2.0 gallery
+Hardware QA only (no app code changed). LEVEL 1, QA app `com.shelf.launcher.qa`, build `qa-808-8baf13a`; KONKR `BW0306N230000845` + RP Classic
+`MC94516AQF091001112` over USB; production vc81 unchanged on both. Evidence and the full table: `docs/qa-evidence/hw-20261202-8baf13a/README.md`.
+- **808 fixes on hardware:** D446, D447, D449, D450 **PASS**; D445 **PASS on the KONKR** (every suite), **FAIL on the RP Classic** - a new
+  instance on Bar x1.3 (the unfocused no-art tile 'WWE SmackDown', one line 202 px clipped to 101; new coverage: the category was All, not
+  Game Boy as on 806). **D448 still FAIL** (Storage window, 'Save sync is not set up' cut by 18 px at x1.3 with a very long name).
+- **Unchanged:** statuscheck only D410 Library / D411 Night - Claude's look: grader false alarms; owner design approval asked with a
+  gallery of all 53 layouts (KONKR) + the core / extra layouts (RP Classic) at x1.0 / x1.3 / crowded.
+- **Owner checks automated (all PASS):** D252 (6 / 6, KONKR), reveal x4 (fake controller hook, KONKR), hotkey Select + B -> Show the whole
+  status bar (RP Classic Arcade, 446 -> 628 px for ~4 s), Status bar 2.0 settings card (D-pad only), HW-32 alignment, D67 big logo
+  (lifted clear of the row out of Edit Home), Dashboard Fill video (806) by frame review.
+- **New findings:** D451 Dashboard no-art names late (suspect), D452 Alignment preview vs Classic first-wide, D453 Settings search has no
+  Alignment, D454 accent-chip focus hard to see, D455 RIGHT leaves the card into the tab row, D456 the whole status bar drops the battery %
+  for the score on the RP Classic (suspect).
+- **NOT TESTED:** Thor R3 (not connected); a physical controller plug (the hook covers the reveal logic, not input-device detection);
+  Twin icons badgecheck (no tile with two badges, as every run).
+- **Files:** `docs/qa-evidence/hw-20261202-8baf13a/` (README, run folders, frames, gallery sheets, scripts); `tools/qa/defects.json`;
+  `docs/claude/HARDWARE_QA_QUEUE.md` (HW-41, HW-32 DONE, HW-31, HW-18); `docs/claude/DEV_HANDOVER.md`;
+  `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A3, A6). Nothing to copy into `app/`.
+
 # Update 808 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the 806 re-run's findings D445-D450
 From the R0 re-run (`docs/qa-evidence/hw-20261201-8e8b677/README.md`). Each fix from the device evidence; details in defects.json `audit_808`.
 - **D450 (regression of 806) - status bar tap targets:** the accessory chips (controller / headset), the search button and the bell are at

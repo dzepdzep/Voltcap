@@ -1,0 +1,77 @@
+shot s1
+tap 620 437
+shot s2
+tap 620 437
+key gamepad DPAD_DOWN
+shot s4
+key gamepad BUTTON_A
+shot s5
+key keyboard BACK
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+shot s6
+key gamepad BUTTON_B
+shot s7a
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+shot s7b
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot f2
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_LEFT
+shot h1
+key gamepad BUTTON_A
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+key gamepad BUTTON_A
+shot h4
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+shot a0
+combo KEYCODE_BUTTON_SELECT KEYCODE_BUTTON_B
+shot c1
+shot c3

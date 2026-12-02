@@ -3031,7 +3031,8 @@
    "verified": "k477d (qa-0.6.68-477b): after a tap the first RIGHT moved the focus in 2/2 rounds (before: 0/3, k477a), both keys reached the activity, A and UP unchanged, keys-only walks unchanged. Physical controller: NOT TESTED (nobody to press it).",
    "audit_792": "FIXED - awaiting hardware verification - fixed in code; the status names the device evidence still missing - S1-S4 (never closed on cloud checks alone)",
    "hw_20261201": "physical controller check NOT TESTED 1 Dec (owner away); still the only open part",
-   "hw_20261201_rerun": "NOT TESTED (owner away)"
+   "hw_20261201_rerun": "NOT TESTED (owner away)",
+   "hw_20261202_808": "808 KONKR (Android 12): 6 / 6 trials PASS with the D-pad sent as a gamepad source after a tap (oc808_konkr/d252/trials.txt). Physical controller still NOT TESTED. (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D253",
@@ -4606,7 +4607,8 @@
    "audit_795": "SUSPECT - not changed (795): the KONKR x1.0 words under '+20' are hidden category chips (not drawn) and the x1.3 captions wrap whole (no broken word) - statuscheck strictness; owner glance in the re-run",
    "hw_20261201_rerun": "unchanged on fdc18e5 (statuscheck): KONKR Library on_x10 caption over the clock / battery, on_x13 / x13c \"Donkey Konga 2\" on 3 lines, plus a small new avatar overlap \"Nintendo 3DS\" 7x24 px; RP Classic \"Crash Bandicoot\" / \"Chrono Trigger\" on 2 lines",
    "hw_20261201_rerun2": "unchanged on QA build qa-798-ca32d9a (APK 3aecdf46, com.shelf.launcher.qa) (statuscheck Library on_x10 / x13 / x13c on both devices).",
-   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect"
+   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect",
+   "hw_20261202_808": "unchanged on 808: KONKR core2 / all1 statuscheck FAIL x1.0 (hidden tab words 'Continue playing' / 'Nintendo 3DS' counted under the clock) and x1.3 / crowded ('Donkey Konga 2' 3 lines); RP Classic Library PASS. Claude's look at the frames (gallery/sheet_00_D410_D411.jpg, frames/D410_D411_overview_konkr.jpg): the cluster is clean, the counted words are not drawn - grader false alarm; owner design approval asked. (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D411",
@@ -4617,7 +4619,8 @@
    "evidence": "docs/qa-evidence/hw-20261201-93473b9/findings/s1konkr__s1konkr_core_NIGHT_on_x10.jpg; s2rpc__s2rpc_core_NIGHT_on_x10.jpg",
    "found": "2026-12-01 (S1 KONKR BW0306N230000845 / S2 RP Classic MC94516AQF091001112, QA build qa-794-93473b9 (APK 2a01932d, com.shelf.launcher.qa), 1 Dec 2026)",
    "audit_795": "SUSPECT - not changed (795): the 'ALL' under the picture is Night's decorative category watermark (drawn behind everything, like art) - design, not a collision; owner glance",
-   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect"
+   "hw_20261202_r0": "unchanged on QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa) (statuscheck, KONKR core2 / all1 Library; Night avatar over the watermark on both) - owner-decision suspect",
+   "hw_20261202_808": "unchanged on 808: Night avatar over the decorative 'ALL' watermark - KONKR core / all2 x1.0 + x1.3, RP Classic core x1.0 + x1.3 (x1.3 crowded PASS on both). Claude's look: the picture sits on the watermark only; no text collision - owner design approval asked (gallery/sheet_00_D410_D411.jpg). (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D412",
@@ -5016,60 +5019,139 @@
    "title": "KONKR x1.3: no-art name plates not whole (homecut's 800 plate rule) - mostly the FOCUSED game's tile, 'Shadow Of The Colossus' on Bar (90 of 270 px), Hero tiles (85 of 270) and Channel with its own bar (184 of 270), whose full name is shown whole beside it; also Channel's unfocused 'Pokemon Emerald' (177 of 196). RP Classic passes the same layouts",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code (808) - hardware re-run pending",
+   "status": "partly fixed - KONKR PASS, RP Classic FAIL (new instance)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR core / core2 / all1 homecut",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/*BAR_on_x13*, *HERO_TILES_on_x13*, *CHAN_bar_on_x13*; s1konkr10/*_homecut.txt",
-   "audit_808": "808: (a) app - a no-art tile whose name would not fit under the console badge's band at the readable minimum (namePlateFitsUnderBand: 6 dp margins, the band's height, up to 4 lines, words whole) takes the roomy plate (no badge, no corner chips), as the small tiles do since 801; (b) homecut - a plate text shown whole elsewhere on the same screen (the focused game's name beside it) is reachable (whole_elsewhere), not a cut. Replay of the 807 dumps after (b): only Channel's 'Pokemon Emerald' left, which (a) covers. Tests: TwinTileNames418RoboTest (aNameThatWontFitUnderTheBandTakesTheRoomyPlate808), test_qa test_plate_name_shown_whole_elsewhere_is_reachable_d445."
+   "audit_808": "808: (a) app - a no-art tile whose name would not fit under the console badge's band at the readable minimum (namePlateFitsUnderBand: 6 dp margins, the band's height, up to 4 lines, words whole) takes the roomy plate (no badge, no corner chips), as the small tiles do since 801; (b) homecut - a plate text shown whole elsewhere on the same screen (the focused game's name beside it) is reachable (whole_elsewhere), not a cut. Replay of the 807 dumps after (b): only Channel's 'Pokemon Emerald' left, which (a) covers. Tests: TwinTileNames418RoboTest (aNameThatWontFitUnderTheBandTakesTheRoomyPlate808), test_qa test_plate_name_shown_whole_elsewhere_is_reachable_d445.",
+   "hw_20261202_808": "KONKR homecut PASS on core 23/23, core2 24/24, extra 12/12, all1 55/55, all2 56/56 (Bar, Hero tiles, Channel now whole). RP Classic core homecut 21/23 FAIL: Bar x1.3 (category All, 34 games) the UNFOCUSED no-art tile 'WWE SmackDown' is one line 202 px wide clipped to 101 px ('WWE Sm'), while 'Super Metroid' / 'Chrono Trigger' wrap - the plate does not wrap or shrink a name whose second word alone is too wide. The 806 RP Classic pass was on the Game Boy category (1 game), so this is new coverage, not a proven regression. Frame frames/D445_rpc_BAR_on_x13_WWE_plate.jpg; s2rpc11/s2rpc11_core_homecut.txt. Rule 11 (R18). (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D446",
    "title": "RP Classic x1.3, Green core GAMES: the header's category 'GAME BOY' slides (159 of 172 px) on 806 - the header row is laid out exactly as on 803, where the same text was condensed and passed (172 / 172); TrackedFitText's choice differs although 806 didn't touch FitText.kt",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code (808) - hardware re-run pending",
+   "status": "verified on hardware (808)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic extra homecut",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_s2rpc10_extra_GREENCORE_on_x13.jpg; s2rpc10/s2rpc10_extra_homecut.txt; compare docs/qa-evidence/hw-20261201-b586656/gchdr/",
-   "audit_808": "808: the Green core header's TrackedFitText may close its letter spacing down to 0 sp before it slides (minSpacing = 0.sp) - the 803 / 806 difference was a few px of the theme's tracking at x1.3; 'GAME BOY' is condensed whole again instead of sliding. Pin: FitHelpers800Test, Fixes808Test."
+   "audit_808": "808: the Green core header's TrackedFitText may close its letter spacing down to 0 sp before it slides (minSpacing = 0.sp) - the 803 / 806 difference was a few px of the theme's tracking at x1.3; 'GAME BOY' is condensed whole again instead of sliding. Pin: FitHelpers800Test, Fixes808Test.",
+   "hw_20261202_808": "RP Classic extra homecut PASS 12/12 - Green core GAMES header 'GAME BOY' whole; core2 24/24. (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D447",
    "title": "KONKR x1.3, very long name (A6 / long271): Night's game window - MAKER's value '\u2014' is off the visible part of the facts column (popclip geometry)",
    "rule": "R26",
    "severity": "low",
-   "status": "fixed in code (808) - hardware re-run pending",
+   "status": "verified on hardware (808)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR long271 batch 1",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s1konkr10_long271b1_NIGHT_OWN_main.jpg; s1konkr10/s1konkr10_long271b1_popclip.md",
-   "audit_808": "808: pre-existing since 0.7.0 (the window code is unchanged by 806). Night's facts panel keeps the ends of its fact rows and at rest is as tall as the whole rows that fit (nightSnapViewport): the edge never falls between a label and its value; the scroll cue shows the rest. The 471 rule (label shown, value hidden = FAIL) is unchanged. Test: Fixes808Test.nightPanelEndsAtAWholeFactRow_D447."
+   "audit_808": "808: pre-existing since 0.7.0 (the window code is unchanged by 806). Night's facts panel keeps the ends of its fact rows and at rest is as tall as the whole rows that fit (nightSnapViewport): the edge never falls between a label and its value; the scroll cue shows the rest. The 471 rule (label shown, value hidden = FAIL) is unchanged. Test: Fixes808Test.nightPanelEndsAtAWholeFactRow_D447.",
+   "hw_20261202_808": "KONKR long271 batch 1 PASS 7/7 (Night window: MAKER's value on the visible facts). (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D448",
    "title": "KONKR x1.3, very long name (A6 / long271): Storage's game window - 'Save sync is not set up' gets no room (0 x 0 px) (the D430 class)",
    "rule": "R26",
    "severity": "low",
-   "status": "fixed in code (808) - hardware re-run pending",
+   "status": "still FAIL on hardware (808)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR long271 batch 2",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s1konkr10_long271b2_STORAGE_OWN_main.jpg; s1konkr10/s1konkr10_long271b2_popclip.md",
-   "audit_808": "808: pre-existing since 0.7.0. With 5 menu rows at x1.3 the menu takes the whole column. A plain (not urgent) status line in the Storage window now gives way whole (WholeRows, marked QaClip.GivesWay) - the same status is one press away on the SAVE SYNC key - as the facts above it already do; an urgent save problem keeps its place. Test: Fixes808Test.storageStatusLineGivesWayUnlessUrgent_D448."
+   "audit_808": "808: pre-existing since 0.7.0. With 5 menu rows at x1.3 the menu takes the whole column. A plain (not urgent) status line in the Storage window now gives way whole (WholeRows, marked QaClip.GivesWay) - the same status is one press away on the SAVE SYNC key - as the facts above it already do; an urgent save problem keeps its place. Test: Fixes808Test.storageStatusLineGivesWayUnlessUrgent_D448.",
+   "hw_20261202_808": "KONKR long271 batch 2 FAIL: STORAGE_OWN geometry - 'Save sync is not set up' (control) cut by 18 px (full [389,528,312,41], shown 23 px tall). The 808 'gives way whole' change does not make it give way whole at x1.3 with a very long name - it is still squeezed. s1konkr11/s1konkr11_long271b2_popclip.md. (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D449",
    "title": "RP Classic x1.3: Arcade home - the cabinet screen's pixel lines 'THE COLOSSUS' and 'PLAYSTATION 2' drawn over each other (popclip readability); this run had Arcade on the PS2 category - whether 806 caused it is not proven",
    "rule": "R18",
    "severity": "low",
-   "status": "fixed in the QA tools (808) - hardware re-run pending; owner glance",
+   "status": "verified on hardware (808)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic pop13 batch 2",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_popx13b2_ARCADE_OWN_home.jpg; s2rpc10/s2rpc10_popx13b2_popclip.md",
-   "audit_808": "808: not an app overlap. The tube's lines are drawn on an AffineBox (the screen face turned and skewed in perspective): their straight on-screen boxes are taller than the lines and cross, while the words don't (frame). JVM sweep ArcadeAttract808RoboTest (tube 24x16 - 170x120 dp, x1.0 / x1.3, live and not): the name and console line are always stacked, never crossing. Likely trigger: the console line took a second line on 806's slightly smaller tube, so readcheck's one-line 'turned' exemption no longer applied. Fix: AffineBox marks its content QaClip.Tilted (QA builds only), the dump carries 'tilt' on texts, and readcheck reports an overlap of turned texts as a WARN (not provable from straight boxes, as sliding / auto-sized texts already are). Self-test test_turned_text_overlap_is_only_a_warning_d449 (the same boxes not turned still FAIL)."
+   "audit_808": "808: not an app overlap. The tube's lines are drawn on an AffineBox (the screen face turned and skewed in perspective): their straight on-screen boxes are taller than the lines and cross, while the words don't (frame). JVM sweep ArcadeAttract808RoboTest (tube 24x16 - 170x120 dp, x1.0 / x1.3, live and not): the name and console line are always stacked, never crossing. Likely trigger: the console line took a second line on 806's slightly smaller tube, so readcheck's one-line 'turned' exemption no longer applied. Fix: AffineBox marks its content QaClip.Tilted (QA builds only), the dump carries 'tilt' on texts, and readcheck reports an overlap of turned texts as a WARN (not provable from straight boxes, as sliding / auto-sized texts already are). Self-test test_turned_text_overlap_is_only_a_warning_d449 (the same boxes not turned still FAIL).",
+   "hw_20261202_808": "RP Classic popup gate x1.3 batch 2 PASS incl. ARCADE (cabinet screen lines no longer over each other); all 6 batches PASS (53 / 53). (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
   },
   {
    "id": "D450",
    "title": "RP Classic x1.3, new with 806: Bubbles game window - the status bar's controller item ('Retroid Pocket Controller') is a touch target of 51 x 41 px (< 24 dp = 48 px) - Status Bar 2.0 is now always on, so its controller item shows in windows too",
    "rule": "R26",
    "severity": "medium",
-   "status": "fixed in code (808) - hardware re-run pending",
+   "status": "verified on hardware (808)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - RP Classic pop13 batch 5",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/s2rpc10_popx13b5_BUBBLES_OWN_main.jpg; s2rpc10/s2rpc10_popx13b5_popclip.md",
-   "audit_808": "808: the status bar's tap targets are at least 24 dp (STATUS_TOUCH_MIN): the accessory chips (controller / headset) heightIn + widthIn, the search button and the notification bell heightIn. The chips' look is unchanged (the extra room is transparent, the content centred). Test: Fixes808Test.statusBarTouchTargetsAreAtLeast24dp_D450."
+   "audit_808": "808: the status bar's tap targets are at least 24 dp (STATUS_TOUCH_MIN): the accessory chips (controller / headset) heightIn + widthIn, the search button and the notification bell heightIn. The chips' look is unchanged (the extra room is transparent, the content centred). Test: Fixes808Test.statusBarTouchTargetsAreAtLeast24dp_D450.",
+   "hw_20261202_808": "RP Classic popup gate x1.3 batch 5 PASS incl. BUBBLES_OWN (12 / 12 grades) - the status bar's controller item is no longer an undersized touch target. (QA build qa-808-8baf13a (APK d81bd3b5, com.shelf.launcher.qa), KONKR BW0306N230000845 run s1konkr11 / RP Classic MC94516AQF091001112 run s2rpc11, 2 Dec 2026; evidence docs/qa-evidence/hw-20261202-8baf13a/)"
+  },
+  {
+   "id": "D451",
+   "title": "Dashboard with Fill on (806 video, RP Classic): some unfocused no-art tiles show no name for 3 s or more while the row slides (badge only), and the focused no-art tile never shows its name on the tile",
+   "rule": "R18",
+   "severity": "low",
+   "status": "suspect - owner glance (the focused game's name is shown in the big title; the unfocused ones may be a late-loading text)",
+   "found": "2026-12-02 Claude's frame review of s2rpc3_fill_DASH_fillon.mp4 (QA build qa-806-8e8b677) - the Fill check itself PASS (the highlight stays put, never jumps back)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/frames/dash_fill_806_sheet.jpg",
+    "frames/dash_fill_806_noname_pair.jpg",
+    "frames/dash_fill_806_noname_trio.jpg"
+   ]
+  },
+  {
+   "id": "D452",
+   "title": "Settings > Home > Name & logo > Alignment: the live preview shows 'Right' on Classic, the home keeps the names at the start (Classic's 'first game wide' forces START in TextAlignPrefs.classicNameNow) - preview and home disagree",
+   "rule": "R23",
+   "severity": "low",
+   "status": "open - either the preview applies the same first-wide rule or the setting says why it has no effect there",
+   "found": "2026-12-02 HW-32 automation, KONKR, QA build qa-808-8baf13a",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/frames/HW32_classic_before_after.jpg",
+    "frames/HW32_preview_choices.jpg",
+    "oc808_konkr/align/"
+   ]
+  },
+  {
+   "id": "D453",
+   "title": "Settings search has no entry for the names' Alignment: searching 'Alignment' finds only Lyrics alignment ('Name & logo' finds the page)",
+   "rule": "R23",
+   "severity": "low",
+   "status": "open - add the SettingsIndex entry",
+   "found": "2026-12-02 HW-32 automation, KONKR, QA build qa-808-8baf13a",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/frames/HW32_search_no_alignment.jpg"
+   ]
+  },
+  {
+   "id": "D454",
+   "title": "Settings card 'Status bar 2.0 on <layout>': the D-pad focus on an accent (selected) chip is hard to see - the focus ring barely differs from the selected fill",
+   "rule": "R23",
+   "severity": "low",
+   "status": "open - owner glance",
+   "found": "2026-12-02 settings-card automation, KONKR, QA build qa-808-8baf13a (the check itself PASS: focus starts on the first chip, every chip reachable, B leaves)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/frames/card_accent_chip_focus.jpg",
+    "oc808_konkr/card/"
+   ]
+  },
+  {
+   "id": "D455",
+   "title": "Settings card 'Status bar 2.0 on <layout>': RIGHT on the last chip of a row leaves the card into the Settings tab row instead of staying (the two-column Settings grid also jumps columns on RIGHT)",
+   "rule": "R23",
+   "severity": "low",
+   "status": "open",
+   "found": "2026-12-02 settings-card automation, KONKR, QA build qa-808-8baf13a",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/oc808_konkr/card/"
+   ]
+  },
+  {
+   "id": "D456",
+   "title": "Status Bar 2.0 'Show the whole status bar' (hotkey) on the RP Classic's Arcade: the full cluster replaces the battery percentage ('78%') with the score ('3508'); the short form shows the percentage. On the KONKR (no score) the full form keeps '100%'",
+   "rule": "HW-41",
+   "severity": "low",
+   "status": "suspect - design decision: should the whole bar keep the battery %?",
+   "found": "2026-12-02 hotkey automation, RP Classic, QA build qa-808-8baf13a",
+   "evidence": [
+    "docs/qa-evidence/hw-20261202-8baf13a/frames/hotkey_arcade_before.jpg",
+    "frames/hotkey_arcade_after_combo.jpg",
+    "frames/hotkey_arcade_strip_4fps.jpg"
+   ]
   }
  ]
 }
