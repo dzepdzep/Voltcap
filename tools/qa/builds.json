@@ -1903,6 +1903,17 @@
    "base_commit": "claude/statusbar-2 8e8b677",
    "tree_hash": "claude/statusbar-2 8e8b677",
    "note": "806 release-candidate QA build: 804 + 805 (0.7.1 / 82, release docs, long271) + 806 (Status Bar 2.0 replaces the original status bar, settings migrated); rollback build qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8e8b677/"
+  },
+  {
+   "id": "qa-808-8baf13a",
+   "apk_sha256": "d81bd3b52f39001d6d4d3669c7c2e34129b5599d1a04729afc1df61c01b44e6c",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46847854728)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8baf13a",
+   "tree_hash": "claude/statusbar-2 8baf13a",
+   "note": "808 release-candidate QA build: 806 + fixes for the R0 findings D445-D450 (status bar tap targets 24 dp, no-art plate room, Green core header, Night / Storage windows, Arcade tilted-text grading); rollback builds qa-806-8e8b677, qa-804-5b5f4e2; pinned on claude/qa-apk-pins release-qa-8baf13a/"
   }
  ]
 }
