@@ -349,8 +349,8 @@ Decided on 30 Nov: the 2.0 direction, the v0.7.1 scope, D64, the visual points, 
 **R0 on 806 DONE 2 Dec (local PC) - docs/qa-evidence/hw-20261201-8e8b677/README.md:** prefs806, Fill 6 / 6 and the stills PASS on both; statuscheck only D410 / D411.
 FAILs to fix or decide before the release: D445 (owner decision or more room), D446 (Green core header, cause not found), D447 / D448 (long-name windows),
 D449 (Arcade cabinet screen), **D450 (new with 806: the status bar's controller touch target in windows)**. Thor (R3) NOT TESTED. Owner R1 open.
-**808 (2 Dec, cloud): D445-D450 fixed** (SUMMARY 808; defects.json `audit_808`) - a new QA build, pinned, and a short re-run packet in
-`docs/claude/hw_handoffs/` (KONKR: core / core2 / all1 homecut + long271; RP Classic: extra + pop13). D445's grader part (a plate name shown
+**808 (2 Dec, cloud): D445-D450 fixed** (SUMMARY 808; defects.json `audit_808`) - QA build qa-808-8baf13a (APK d81bd3b5..., pinned release-qa-8baf13a/), short re-run packet
+`docs/claude/hw_handoffs/20261202-8baf13a.md` (KONKR: core / core2 / all1 homecut + long271; RP Classic: extra + pop13). D445's grader part (a plate name shown
 whole elsewhere is reachable) was the owner-decision option - the app part (more room) is in too; say if the grader part should go.
 
 **State: final hardware validation and release preparation.** The QA build is frozen (the packet names it). Only fixes for

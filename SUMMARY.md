@@ -22,8 +22,9 @@ From the R0 re-run (`docs/qa-evidence/hw-20261201-8e8b677/README.md`). Each fix 
   `FitHelpers800Test` and `Batch478Test` pins; test_qa self-tests for D445 and D449.
 - **Files:** `ui/AccessoryStatus.kt`, `ui/HomeChrome.kt`, `ui/StyleHomes.kt`, `ui/StyleGreenCore.kt`, `ui/WinScenes.kt`, `ui/ArcadeCabinets.kt`,
   `ui/QaClip.kt`; tools/qa/tools/homecut.py, readcheck.py; tools/qa/selftest/test_qa.py; tools/qa/defects.json; plan, checklist, handover.
+- **Build:** **808 QA build:** `voltcap-qa-8baf13a.apk`, SHA-256 `d81bd3b52f39001d6d4d3669c7c2e34129b5599d1a04729afc1df61c01b44e6c`, 0.7.1-qa (82), commit 8baf13a (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8baf13a/`, ledger `qa-808-8baf13a`; packet **`docs/claude/hw_handoffs/20261202-8baf13a.md`** (R0b re-run + owner checks).
 - **Checked (cloud):** full unit suite 5 323 tests, 186 skipped, 1 failure (Batch478Test's source pin of the search icon, which D450 wrapped in its 24 dp box) - pin updated, Batch478Test 11 / 11; CI runs the full suite again; static strict PASS; QA self-tests 306 OK; targeted 1 281 tests 0 failures. **Not done:** the 808
-  hardware re-run (packet in `docs/claude/hw_handoffs/`), owner checks R1, Thor R3; nothing merged or released.
+  hardware re-run (packet `docs/claude/hw_handoffs/20261202-8baf13a.md`), owner checks R1, Thor R3; nothing merged or released.
 
 # Update 807 (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0 re-run on the 806 build (8e8b677)
 - **Build:** qa-806-8e8b677 (0.7.1-qa / 82, APK dc147014...) from `release-qa-8e8b677/`. Guarded install on KONKR + RP Classic (LEVEL 1).
