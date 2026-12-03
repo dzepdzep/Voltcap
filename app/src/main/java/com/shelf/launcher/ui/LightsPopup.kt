@@ -148,6 +148,7 @@ fun LightsPopup(
                     onLightsChange(true, color, (brightness + 10).coerceIn(0, 100))
                 }
             }
+            if (followsTheme) ThemeLightShares(shown)
         }
 
         ChipFlow {
@@ -155,7 +156,7 @@ fun LightsPopup(
             // Blinks the lights in the current colour, then restores them.
             Chip("Test", accent = false, enabled = enabled) {
                 scope.launch(Dispatchers.IO) {
-                    runCatching { ControllerLights.flash(context, solid, 2, shown, brightness) }
+                    runCatching { ControllerLights.flash(context, solid, 2, shown, com.shelf.launcher.data.LightsTheme.level(color, brightness)) }
                 }
             }
         }
@@ -187,4 +188,22 @@ fun LightsPopup(
             }
         }
     }
+}
+
+/**
+ * 816: "Theme colour" only - how bright and how saturated the theme's accent is on the sticks (same hue; the launcher's own
+ * colours are not changed). The dot previews the colour live; the lights themselves are written once a value settles.
+ */
+@Composable
+private fun ThemeLightShares(shown: Int) {
+    val f = com.shelf.launcher.data.Features
+    Spacer(Modifier.height(12.dp))
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        SectionLabel("Theme colour on the lights")
+        Spacer(Modifier.width(8.dp))
+        Box(Modifier.size(20.dp).clip(CircleShape).background(Color(shown or 0xFF000000.toInt())).border(1.dp, Color.White.copy(alpha = 0.25f), CircleShape))
+    }
+    PercentSlider("Theme colour brightness", f.lightsThemeBrightness.state.value, { f.lightsThemeBrightness.value = it }, min = 5, live = true)
+    PercentSlider("Theme colour saturation", f.lightsThemeSaturation.state.value, { f.lightsThemeSaturation.value = it }, live = true)
+    MutedNote("Only for Theme colour; colours you pick stay as they are. Lights with a single colour use the brightness only.")
 }

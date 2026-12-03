@@ -1,3 +1,13 @@
+# NOW (3 Dec, owner: release 0.7.1 today if the required checks pass) - local session, LEVEL 1, QA app only
+Build: `claude/release-0.7.1` [qa-apk] (this commit; pin it as usual). Plan: `docs/claude/RELEASE_0.7.1_INTEGRATION_PLAN.md`. Only these:
+- I1 Missing wide artwork = Automatic default: one walk Tiles / Hero tiles / Hub - RP Classic x1.3 + KONKR band (no flicker, focus = art).
+- I2 Install over the 816b QA app with a stored "As designed" -> still As designed after the upgrade.
+- I3 HW-42 Joey64 + Peanuts planned-launch log (owner-present `am start` replay only if the emulator is installed; else NOT TESTED).
+- I4 D494 Pocket x1.3 crowded clashcheck + D503 Hero tiles QA Case PS3 shot.
+- I7 Controller lights popup (Quick settings > Lights > Theme colour): popclip gate; the two sliders step with the D-pad; the sticks
+  change once a value settles (no flicker while dragging); a picked colour unchanged.
+- G5 physical controller (owner, ~10 min). AutoTDP: `claude/autotdp-071` merged last only if HW-36/38/39/40 PASS (HW-40 owner GO).
+
 **Current task (2 Dec 2026, update 812):** v0.7.1 = PR #24 + PR #26 (`claude/statusbar-2`, draft) with **Status Bar 2.0 as the permanent and
 only status bar** (no preview toggle, no legacy bar - never restore them). PR #25 AutoTDP stays separate (HW-40 not approved).
 **LOCAL SESSION (owner's PC) - next step, no need to ask the owner again:** run the newest packet `docs/claude/hw_handoffs/20261202-529913e.md`

@@ -1,3 +1,18 @@
+
+## 817 - 0.7.1 consolidated integration (`claude/release-0.7.1`, owner 3 Dec; nothing merged into main / published)
+- Branch `claude/release-0.7.1` = `claude/statusbar-2` (f7a8860d) + `claude/smart-art-fallback` (43cd004f) + `claude/native-runtimes` (133bf1fc,
+  incl. Joey64). Code merged clean; doc conflicts unioned (defects.json per id, the release line's newer D503 kept). AutoTDP
+  (`claude/autotdp-071`, local session) is the last, conditional step - not in this build.
+- Smart Artwork: "Missing wide artwork" defaults to Automatic (`Features.missingArt`); a stored As designed / Crop to fill is read back
+  unchanged (EnumPref default only for an absent key). Test: MissingArtDefault816Test.
+- Controller lights, Theme colour (owner): softer by default - saturation share 60 % (was 68 %), brightness share 35 % (unchanged), the same
+  hue; both are sliders in Controller lights (Theme colour only, live dot preview); picked colours, their brightness and the launcher's own
+  theme colours untouched; writes settle 150 ms (no hardware write per slider step / hue-bar step); single-colour lights use the
+  brightness only (ControllerLights as before). Files: data/AppearanceStore.kt (LightsTheme.level / soft), data/Features.kt (2 prefs,
+  backed up with voltcap_features), ui/LightsPopup.kt (ThemeLightShares), ui/LauncherScreen.kt (level, settle). Test: ThemeLights816Test.
+- Checked (cloud): targeted suites 32 / 32, static checks strict; full suite in CI. NOT TESTED on hardware: Automatic default walk
+  (I1), upgrade keeps choices (I2), HW-42 / Peanuts replay (I3), D494 / D503 (I4), lights sliders on the sticks + popup gate (popclip)
+  for the Controller lights popup (new I7).
 # Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
 - **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
   `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.

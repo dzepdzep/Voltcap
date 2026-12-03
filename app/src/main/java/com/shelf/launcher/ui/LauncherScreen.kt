@@ -1927,7 +1927,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     LaunchedEffect(
         state.appearance.lightsEnabled, state.appearance.lightsColor, state.appearance.lightsBrightness, lightsHeldOff,
         lightsDark, lightsResumes, lightsActive, state.appearance.lightsMusic && state.nowPlaying?.isPlaying == true,
-        if (state.appearance.lightsColor == com.shelf.launcher.data.LIGHTS_THEME_COLOR) lightsAccent else 0
+        if (state.appearance.lightsColor == com.shelf.launcher.data.LIGHTS_THEME_COLOR) lightsAccent else 0,
+        com.shelf.launcher.data.Features.lightsThemeBrightness.state.value, com.shelf.launcher.data.Features.lightsThemeSaturation.state.value
     ) {
         val a = state.appearance
         if (com.shelf.launcher.CrashGuard.safeMode) return@LaunchedEffect // safe mode: no controller lights
@@ -1937,7 +1938,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         if (!lightsActive) return@LaunchedEffect
         // Light writes (sysfs / HID) are blocking I/O: off the main thread.
         // Theme colours are bright, saturated accents: on the sticks they glared, so they're dimmed.
-        val lightLevel = if (a.lightsColor == com.shelf.launcher.data.LIGHTS_THEME_COLOR) (a.lightsBrightness * 35 / 100).coerceAtLeast(3) else a.lightsBrightness
+        val lightLevel = com.shelf.launcher.data.LightsTheme.level(a.lightsColor, a.lightsBrightness)
+        // (816: a short settle - dragging a slider or the hue bar restarts this effect, so only the colour you stop on is written)
+        kotlinx.coroutines.delay(LIGHTS_SETTLE_MS)
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             // "Off": the handheld's own light setting goes off too (it kept putting its colour back);
             // anything else puts it back the way it was.
@@ -1975,7 +1978,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     val lightsNow by androidx.compose.runtime.rememberUpdatedState(
         Triple(state.appearance.lightsEnabled && !com.shelf.launcher.CrashGuard.safeMode, !lightsDark && !lightsHeldOff,
             com.shelf.launcher.data.LightsTheme.resolve(state.appearance.lightsColor) to
-                (if (state.appearance.lightsColor == com.shelf.launcher.data.LIGHTS_THEME_COLOR) (state.appearance.lightsBrightness * 35 / 100).coerceAtLeast(3) else state.appearance.lightsBrightness))
+                com.shelf.launcher.data.LightsTheme.level(state.appearance.lightsColor, state.appearance.lightsBrightness))
     )
     DisposableEffect(Unit) {
         val app = lightsContext.applicationContext
@@ -7981,3 +7984,6 @@ internal fun continueAppNote(state: com.shelf.launcher.LauncherUiState, game: co
 
 /** 812 (D477, pure): a home part is drawn unless it is the Category name part on a layout that shows its own category label. */
 internal fun categoryPartDrawn(isCategoryPart: Boolean, layoutNamesCategory: Boolean): Boolean = !(isCategoryPart && layoutNamesCategory)
+
+/** 816: controller lights are written once the colour / level has been still this long (no hardware write per slider step). */
+internal const val LIGHTS_SETTLE_MS = 150L

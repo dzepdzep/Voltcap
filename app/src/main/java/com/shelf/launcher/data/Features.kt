@@ -319,8 +319,10 @@ object Features {
      */
     // (777, owner: "Automatic currently changes existing users' screens" - As designed is the default now: every card exactly as
     // before 776; Automatic and Crop to fill are explicit choices. A new key, so a QA app that tried 776's Automatic starts As designed.)
+    // (816, owner 3 Dec, 0.7.1: Automatic is the default for everyone who never chose - a stored As designed / Crop to fill is read
+    // back as it is (EnumPref only falls back to the default when the key is absent), so no explicit choice changes.)
     enum class MissingArt(val label: String) { AS_DESIGNED("As designed"), AUTOMATIC("Automatic"), CROP("Crop to fill") }
-    val missingArt = EnumPref("missing_art_777", MissingArt.AS_DESIGNED, MissingArt.values())
+    val missingArt = EnumPref("missing_art_777", MissingArt.AUTOMATIC, MissingArt.values())
 
     // ---- Transitions (background art between games: HeroMotion; this is their speed) ----
     enum class Speed(val label: String, val ms: Int) { FAST("Fast", 160), NORMAL("Normal", 240), CINEMATIC("Cinematic", 520) }
@@ -1053,6 +1055,10 @@ object Features {
      * leaves them to the handheld's own setting: on the AYN Thor that one comes back on its own.
      */
     val lightsHeldOff = BoolPref("lights_held_off", false)
+    /** 816: "Theme colour" on the controller lights - its brightness and saturation shares (Controller lights popup). Colours
+     * you pick are never changed by these. */
+    val lightsThemeBrightness = IntPref("lights_theme_brightness_816", 35, 5..100)
+    val lightsThemeSaturation = IntPref("lights_theme_saturation_816", 60, 0..100)
 
     // ---- Where "follow the art" colours come from ----
     /**
