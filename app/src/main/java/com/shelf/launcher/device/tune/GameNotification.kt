@@ -1,5 +1,7 @@
 package com.shelf.launcher.device.tune
 
+import kotlin.math.roundToInt
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -91,7 +93,7 @@ object GameNotification {
         val p = if (!tuner) null else if (st.source != "Device") st.profile else TuneStore(context).global()
         // (682bd, owner 25 Nov 20:58: "AutoTDP Balanced · Underclock Light" read as if it were a choice - now whose profile
         // runs and whether the underclock is your own pick or follows the power - powerLine.)
-        val powerLabel = p?.let { powerLine(it, st.autoUnderclock, st.heatCut, if (st.source != "Device") st.sourceKind else TuneSource.DEVICE, st.source, st.vendorThrottle) }
+        val powerLabel = p?.let { powerLine(it, st.autoUnderclock, st.heatCut, if (st.source != "Device") st.sourceKind else TuneSource.DEVICE, st.source, st.vendorThrottle, st.level) }
         val overlays = listOfNotNull(
             "Stats".takeIf { cfg.showDuringGames }, "Music".takeIf { cfg.musicDuringGames }, "Trophies".takeIf { cfg.raDuringGames }
         ).joinToString("+").ifEmpty { "off" }
@@ -104,7 +106,7 @@ object GameNotification {
             st.targetFps?.let { "Target $it fps" },
             st.powerW?.let { "%.1f W".format(it) },
             st.tempC?.let { "${it.toInt()} °C" },
-            st.fanPercent?.let { "Fan $it %" }
+            st.fanPercent?.let { if (st.fanFailSafe) "Fan $it % (safe: no temperature)" else "Fan $it %" }
         ) else emptyList()
         val overlayLine = if (overlayPart) "Overlay $overlays · size ${cfg.overlayScale}% · opacity ${cfg.overlayOpacity}%" else null
         val text = (live + listOfNotNull(overlayLine)).joinToString(" · ")
@@ -125,6 +127,7 @@ object GameNotification {
             .setStyle(NotificationCompat.BigTextStyle().bigText(
                 listOfNotNull(
                     if (powerPart) "Power: $powerLabel" + (if (live.isNotEmpty()) " · " + live.joinToString(" · ") else "") else null,
+                    if (powerPart) st.let { tdpHint(it) } else null,
                     overlayLine
                 ).joinToString("\n").ifEmpty { text }
             ))
@@ -199,7 +202,8 @@ object GameNotification {
             "opacity" -> PerfSettings.update(context) { c ->
                 c.copy(overlayOpacity = when { c.overlayOpacity > 75 -> 75; c.overlayOpacity > 50 -> 50; c.overlayOpacity > 30 -> 30; else -> 100 })
             }
-            "power" -> if (Tuner.supported) runCatching { Tuner.cycleTile(context) }
+            // (782: the active game's profile / this session / device-wide - Tuner.perfAction, with its feedback.)
+            "power" -> if (Tuner.supported) perfPress(context, Tuner.PerfControl.POWER_CYCLE)
         }
         // The Quick Settings tiles show the new state next time the shade opens.
         if (Build.VERSION.SDK_INT >= 24) runCatching {
@@ -229,11 +233,64 @@ class GameNotificationReceiver : BroadcastReceiver() {
  * own thermal limit - and whose profile runs ("Game profile", "App profile", "PS2 profile", "Device-wide"). A temporary
  * restriction never reads as a change to the profile.
  */
-internal fun powerLine(p: TuneProfile, liveUc: Underclock?, heatCut: Int, kind: TuneSource, sourceName: String, vendorThrottle: Boolean = false): String =
+internal fun powerLine(
+    p: TuneProfile, liveUc: Underclock?, heatCut: Int, kind: TuneSource, sourceName: String, vendorThrottle: Boolean = false,
+    /** (780) AutoTDP's live level (1 = the profile's own caps). */
+    level: Float = 1f
+): String =
     listOfNotNull(
-        if (p.autoTdp) "AutoTDP ${p.autoMode.label}" else p.tier.label,
+        // (780, AutoTDP practical audit: with AutoTDP on, a tier below Max still caps everything AutoTDP does - it was hidden, and
+        // "AutoTDP Balanced" read like the Balanced tier. Max / Stock add no cap of their own, so they stay unnamed.)
+        if (p.autoTdp) (if (p.tier != PowerTier.OFF && p.tier != PowerTier.MAX) "${p.tier.label} tier + " else "") + "AutoTDP ${p.autoMode.label}"
+        else p.tier.label,
+        // (780: the power target and AutoTDP's own live reduction, both caps in force, were never shown.)
+        "Power ${p.powerTarget.coerceIn(30, 100)} %".takeIf { p.powerTarget < 100 },
+        "AutoTDP −${((1f - level) * 100f).roundToInt()} % now".takeIf { p.autoTdp && level < 0.995f },
         p.underclockPart(liveUc),
         "Heat guard −$heatCut % for now".takeIf { heatCut > 0 },
         "Handheld's own thermal limit".takeIf { vendorThrottle },
         if (kind == TuneSource.CONSOLE) sourceName else kind.label
     ).joinToString(" · ")
+
+/**
+ * 781 (owner: "Display a clear hint when Efficient mode or an explicit power target is preventing a game from reaching its FPS
+ * target ... do not automatically change the user's chosen mode"): the hint for [st], or null. Only what the player chose and can
+ * change: the style's power budget holding the clocks down right now, or AutoTDP at the ceiling of a power target under 100 %.
+ * Never a hint for the heat guard (it is temporary, said apart) or for a game simply holding its target.
+ */
+internal fun tdpHint(st: TunerStatus): String? {
+    val p = st.profile
+    if (!p.autoTdp || st.sleeping || st.fps == null) return null
+    val w = p.autoMode.ceilingW.toInt()
+    return when {
+        st.budgetOver && p.autoMode == AutoTdpMode.EFFICIENT ->
+            "Efficient's $w W budget is holding this game below its full speed - Balanced suits demanding games (PS2, GameCube, Switch)."
+        st.budgetOver && p.autoMode == AutoTdpMode.BALANCED -> "Balanced's $w W budget is holding this game below its full speed - Smooth allows more."
+        st.budgetOver -> "Smooth's $w W budget is holding this game below its full speed (on battery)."
+        p.powerTarget < 100 && st.level >= 0.97f ->
+            "AutoTDP is at the ceiling of the ${p.powerTarget} % power target - raise the power target if this game needs more."
+        else -> null
+    }
+}
+
+/**
+ * 782: a performance control's press from outside Voltcap's own screens (Quick Settings tiles, the notification, the overlay) -
+ * Tuner.perfAction, then a toast naming the profile it changed and whether saved or for this session only. Any thread.
+ */
+internal fun perfPress(context: Context, c: Tuner.PerfControl): Tuner.PerfChange? {
+    val change = runCatching { Tuner.perfAction(context, c) }.getOrNull() ?: return null
+    android.os.Handler(android.os.Looper.getMainLooper()).post {
+        runCatching { android.widget.Toast.makeText(context.applicationContext, change.message, android.widget.Toast.LENGTH_LONG).show() }
+    }
+    return change
+}
+
+/** 782: the profile every performance control shows - the one Tuner applied (the device-wide one before it has applied any). */
+internal fun perfShown(context: Context): TuneProfile = Tuner.status.value.let { if (it.supported) it.profile else TuneStore(context).global() }
+
+/** 782: whose profile a press would change, short, for tiles and chips ("Doom", "this session", "device-wide"). */
+internal fun perfScopeShort(): String = when {
+    !Tuner.gameRunning -> "device-wide"
+    Tuner.status.value.sessionOnly || Tuner.perfTarget().startsWith("this session") -> "this session"
+    else -> "this game"
+}

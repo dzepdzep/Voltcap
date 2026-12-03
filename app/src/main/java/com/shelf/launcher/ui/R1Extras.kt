@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.automirrored.filled.Undo
+import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.Speed
 import android.content.Context
 import android.content.Intent
 import android.provider.Settings
@@ -16,7 +19,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BatteryChargingFull
-import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -439,6 +441,8 @@ internal fun HeatGuardPopup(onDismiss: () -> Unit) {
         MutedNote(
             when {
                 !on -> "Off: only the handheld's own thermal protection acts."
+                st.heatBlind -> "Now: no chip temperature can be read, so the heat guard can't act" +
+                    (if (st.heatCut > 0) " (it keeps its −${st.heatCut} % until it reads one)" else "") + ". The handheld's own thermal protection still applies."
                 st.heatCut > 0 -> "Now: −${st.heatCut} % on the speed caps" + (st.heatC?.let { " (about ${it.toInt()} °C)" } ?: "") + " - comes back once it cools."
                 st.source == "Device" -> "Now: waiting for a game (it acts only while one runs)."
                 else -> "Now: not restricting" + (st.heatC?.let { " (about ${it.toInt()} °C)" } ?: "") + "."
@@ -448,5 +452,56 @@ internal fun HeatGuardPopup(onDismiss: () -> Unit) {
         SwitchRow(androidx.compose.material.icons.Icons.Filled.Thermostat, "Heat guard", if (on) "On" else "Off", on,
             onChange = { on = it; store.heatGuard = it; changed() })
         if (on) HeatGuardChoices(preset, limit, { preset = it; store.heatGuardPreset = it; changed() }, { limit = it; store.heatGuardC = it; changed() })
+    }
+}
+
+/** (782) The R1 device tiles that are performance controls - they go through Tuner.perfAction. */
+internal fun perfControlOf(c: com.shelf.launcher.device.DeviceControl): com.shelf.launcher.device.tune.Tuner.PerfControl? = when (c) {
+    com.shelf.launcher.device.DeviceControl.CPU_CAP -> com.shelf.launcher.device.tune.Tuner.PerfControl.TIER
+    com.shelf.launcher.device.DeviceControl.AUTO_TDP -> com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP
+    com.shelf.launcher.device.DeviceControl.UNDERCLOCK -> com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK
+    else -> null
+}
+
+/**
+ * 781 / 782 (owner: "Provide 'Save for this game', Undo, and clear feedback identifying the affected profile and whether changes
+ * are temporary or saved"): holding an R1 performance tile (Power, Underclock, AutoTDP) - which profile a press changes right now
+ * (Tuner.perfTarget), what [control] is set to, the power hint, the last change, then Next / Undo / Save for this game. Everything
+ * here reads Tuner.status - the profile in charge - so what is shown and what a press changes always agree.
+ */
+@Composable
+internal fun PerfScopePopup(control: com.shelf.launcher.device.tune.Tuner.PerfControl, onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val st by com.shelf.launcher.device.tune.Tuner.status.collectAsState()
+    var tick by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val T = com.shelf.launcher.device.tune.Tuner
+    val title = when (control) {
+        com.shelf.launcher.device.tune.Tuner.PerfControl.TIER -> "Power"
+        com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK -> "Underclock"
+        else -> "AutoTDP"
+    }
+    ShelfDialog(
+        icon = androidx.compose.material.icons.Icons.Filled.Speed, title = title,
+        subtitle = androidx.compose.runtime.key(tick) { "A press changes " + T.perfTarget() + "." },
+        onDismiss = onDismiss, maxContentHeightFraction = 0.75f
+    ) {
+        androidx.compose.runtime.key(tick) {
+            val p = st.profile
+            MutedNote("Now: " + T.perfState(control, p) +
+                (if (control == com.shelf.launcher.device.tune.Tuner.PerfControl.AUTO_TDP && p.autoTdp && st.level < 0.995f) ", −${((1f - st.level) * 100f).toInt()} % right now" else "") +
+                (T.lastPerfChange?.let { " · last change: ${it.message.substringBefore(" · save or undo")}" } ?: ""))
+            com.shelf.launcher.device.tune.tdpHint(st)?.let { Spacer(Modifier.height(6.dp)); MutedNote(it) }
+            Spacer(Modifier.height(8.dp))
+            MenuRow(androidx.compose.material.icons.Icons.Filled.Speed, "Next", when (control) {
+                com.shelf.launcher.device.tune.Tuner.PerfControl.TIER -> "Stock, Max, Balanced, Power saving, Eco"
+                com.shelf.launcher.device.tune.Tuner.PerfControl.UNDERCLOCK -> "With power, Off, Light, Medium, Heavy"
+                else -> "Off, Efficient, Balanced, Smooth"
+            }, focusFirst = true) { T.perfAction(context, control); tick++ }
+            if (T.canUndoPerf) MenuRow(androidx.compose.material.icons.Icons.AutoMirrored.Filled.Undo, "Undo the last change", null) {
+                T.undoPerf(context); tick++
+            }
+            if (T.canSaveSessionPerf) MenuRow(androidx.compose.material.icons.Icons.Filled.Save, "Save for this game",
+                "Keeps what runs now as the game's own profile - later changes to the profile it inherits won't reach it") { T.saveSessionPerfForGame(context); tick++ }
+        }
     }
 }
