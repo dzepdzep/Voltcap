@@ -1,21 +1,19 @@
-# Update 815 (3 Dec 2026, local PC session, `claude/statusbar-2`) - the remaining stabilization defects: D485, D486, D456, D491, D496, D498
+# Update 815b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D486 root cause, D496 Hub / Bar / Hero tiles, D498 shared strip; merged with the cloud 815
 Owner, 3 Dec: the Classic alignment approved; the same principle for Hub, Bar and Hero tiles (Channel's centred grid stays); D498 the selected
 chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D498. No new features, no redesign.
+This session and the cloud session both fixed D485 / D456 / D491 / D498 in parallel. The merge keeps the cloud's D485 (the heading hands the
+focus DOWN), D456 and D491 code, and adds what only this session had:
 
-- **D485 Settings search focus** (`SettingsJump.kt`, `DialogChrome.kt` SectionLabel, `SettingsDialog.kt` RowChoice, `StyleHomeSettings.kt`
-  StyleChoice): headings and choice labels anchored the jump but had no focus target, so `requestFocus` failed silently and the focus stayed
-  on the off-screen back arrow. A heading hit now parks a one-shot focus target on the heading (accent ring while there; it clears once the
-  focus leaves), so the next DOWN reaches the setting's first choice. RowChoice / StyleChoice wrap label + choices in the anchor.
-- **D486 Settings DOWN jumps to the top** (`AccessoryStatus.kt`, `StatusBar2Settings.kt`): diagnosed on the KONKR - the Status Bar 2.0
-  preview draws the real accessory chip (a USB pad) as a focusable, clickable target between 'Hidden' and 'Bring in a notification'; the 2D
-  search failed past it and Compose's View-interop fallback wrapped to the window's top. `LocalStatusPreview` makes the preview's chips
-  neither focusable nor clickable.
-- **D456 Arcade reveal drops the %** (`HomeChrome.kt`): `statusPercentShown(showPercent, level, voltGauge)` - the % stays whenever the user
-  shows it, at every reveal level, with the points after it.
-- **D491 name twice on a failed picture** (`StyleHomes.kt`): `nameOnPicture` counts a failed picture (`StyleArtFailed`) as none, so the
-  name sits on the plate only.
-- **D498 Pocket Quest chip cut at x1.3** (`WholeChipRow.kt`, shared strip): the selected chip may take the whole strip width (others keep
-  the fade cap) and the fades narrow to what it leaves (`StripScroll.keptFade`), so the name wraps / fits whole at every scale.
+- **D486 Settings DOWN jumps to the top - root cause** (`AccessoryStatus.kt`, `StatusBar2Settings.kt`; the cloud could not reproduce it):
+  diagnosed on the KONKR (QA, INJECTED) - the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad) as a focusable, clickable
+  target between 'Hidden' and 'Bring in a notification'; the 2D search failed past it and Compose's View-interop fallback
+  (`moveFocusInChildren`) wrapped the focus to the window's top. `LocalStatusPreview` makes the preview's chips neither focusable nor
+  clickable. SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.
+- **D485 setting rows** (`SettingsDialog.kt` RowChoice, `StyleHomeSettings.kt` StyleChoice): label + choices sit inside the jump anchor, so a
+  hit on a row's label finds its first choice directly (the cloud's heading hand-off covers SectionLabel headings).
+- **D498 shared strip** (`WholeChipRow.kt`): the selected chip may take the whole strip width (others keep the fade cap) and the fades
+  narrow to what it leaves (`StripScroll.keptFade`). Without it the cloud's Pocket Quest rule measured the name against room the strip then
+  took away again; together the full name stands whole where it fits, the console's short name only where it cannot.
 - **D496 alignment, Hub / Bar / Hero tiles** (`HomeEdit.kt` MovableWidget `defaultLeftRootPx`, `HomeInset.kt` `categoryTitleEdgePx`,
   `LauncherScreen.kt`, `StyleConsoleHomes.kt`, `StyleIconBar.kt`, `StyleHeroTiles.kt`):
   - Hub: the category title's default place moves sideways onto the content's left edge (the layout's registered 'top' part); a title the
@@ -24,16 +22,29 @@ chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D49
   - Hero tiles: `ContinuousGrid(restEdge)` + `gridSpread()` spread the grid so the resting (0.84) frames meet the panel's edges; the gap
     never drops below the design gap. Channel's centred grid unchanged.
   - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
-- **Tests:** Fixes815Test (4), SettingsJump815RoboTest (2), test_qa TestAligncheckEdges815; pins updated in Fixes810Test, Fixes812Test,
-  TileRowsTest (MovableWidget's `f` became `fBase`, same order). Local (Windows) run: those plus Fixes810/812, SettingsFocus812Robo,
-  SettingsExtras486Robo, HomeInset814, CategoryStable394, CubeFacet676i, Batch480, ChipGlide529, ChipStrip810Robo, Labels460,
-  Strips812Robo, Batch491, CategoryLooks527, HeaderReachDirection715a, HubCategoryClear679c, StatusTouch809Robo, TileRows PASS.
-  HomeEditFullText703aTest / HomeEditLegendFullText707aTest fail on this Windows checkout only (autocrlf CRLF vs the tests' `
-` regex; files
-  untouched; CI on Linux decides). static_checks PASS. test_qa: 322 run, 1 error = TestCiWatchdog673 (the known Windows failure, investigated separately).
-- **Copy:** cloud workflow - edits are in `app/` directly. Files: the ui/*.kt above, QaClip.kt, StatusQa.kt, tests above,
-  tools/qa/tools/aligncheck.py, tools/qa/selftest/test_qa.py, tools/qa/defects.json.
-- **NOT TESTED yet:** hardware (KONKR / RP Classic) for all six - the pinned 815 QA build follows.
+- **Tests:** Align815Test (D491 pure, D498 strip, D496 grid), SettingsJump815RoboTest (D485 with the cloud behaviour, D486), test_qa
+  TestAligncheckEdges815; TileRowsTest pin (MovableWidget's `f` became `fBase`, same order).
+- **Copy:** cloud workflow - edits are in `app/` directly.
+- **NOT TESTED yet:** hardware (KONKR / RP Classic) - the pinned QA build of this merge follows.
+
+# Update 815 (3 Dec 2026, cloud session, `claude/statusbar-2`) - the app findings of the 812 hardware re-run
+On top of 814 (the local session's Classic content inset, D495). The local session logged the 812 re-run (D490-D494, hw_812 notes) and
+keeps D495 / D496 (alignment) and the QA-infra items (D492 grader, D493 sb2run). This update takes the app defects:
+- **D491 a failed picture's name twice (Live / Channel / Hub):** `nameOnPicture` asks what StyleArt asks - no link, or a link that failed
+  (`pictureMissing`). Render test `DeadArt810RoboTest.aFailedPictureNeverShowsItsNameTwice`.
+- **D485 search pick leaves the focus on the back arrow:** reproduced on the REAL Settings window in the cloud - the entry's anchor was a
+  heading ('Alignment') with nothing to focus. A heading becomes a focus stop for that moment only and hands the focus DOWN ('As designed').
+- **D456 % lost in the KONKR x1.3 reveal:** under 520 dp the Volt gauge hid it at once; now it stays until the search icon and pads go.
+- **D498 (814-HW) Pocket Quest selected chip cut at x1.3:** a console name that can't stand whole in its tab at the strip's real height
+  takes the console's short name (shared FullTextOrShort rule).
+- **D490 Timeline 'Never played' slid:** the shared short-label rule (FitText). **D494 Pocket tab slid at x1.3 crowded:** tabs take their
+  own width in the scrolling strip (`pqTabTextMax`), not update 456's cap.
+- **D486** still not reproduced: the real window, the search-pick path, four sizes - DOWN from 'Hidden' always goes to the control below.
+- Tests: Fixes815Test, SettingsExtras486RoboTest (real window: D485 + D486 at four sizes), DeadArt810 (+D491 - fails on the old rule);
+  pins PqTabs456Test. Full suite 5 478 / 5 478 (before the D498 change; its tests + the strip / plate suites re-run: 52 / 52), static strict PASS.
+  NOT TESTED on hardware (needs a QA build with 814 + 815).
+- Files: `app/src/main/java/com/shelf/launcher/ui/` StyleHomes, HomeChrome, SettingsJump, StyleTimelineHistory, StylePocketQuest; tests
+  above; `tools/qa/defects.json`.
 
 # Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
 Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one

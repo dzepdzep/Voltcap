@@ -1028,7 +1028,7 @@ internal fun SectionLabel(text: String) {
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = headingFont(),
-        modifier = jumpAnchor(text, heading = true).padding(bottom = 4.dp) // (815, D485: a heading takes the jump's focus itself)
+        modifier = jumpAnchor(text).padding(bottom = 4.dp)
     )
 }
 

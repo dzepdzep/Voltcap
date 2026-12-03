@@ -3,10 +3,10 @@ package com.shelf.launcher.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -80,16 +80,7 @@ internal object SettingsJump {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun jumpAnchor(
-    label: String,
-    onHit: (() -> Unit)? = null,
-    /**
-     * 815 (D485 - KONKR on 812, 'Alignment' -> Name & logo: the page scrolled to the heading but the D-pad stayed on the off-screen
-     * back arrow - a heading has nothing focusable inside, so the jump's focus request found no target). A heading's anchor takes
-     * the focus itself for that one landing (a stop of its own, with a ring, until the focus moves on; DOWN goes to the control under it).
-     */
-    heading: Boolean = false
-): Modifier {
+internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
     val pending = SettingsJump.pending
     androidx.compose.runtime.DisposableEffect(label) {
         SettingsJump.seen(label)
@@ -112,10 +103,12 @@ internal fun jumpAnchor(
     val flashScope = androidx.compose.runtime.rememberCoroutineScope()
     val focusReq = remember { androidx.compose.ui.focus.FocusRequester() }
     val inside = remember { androidx.compose.runtime.mutableStateOf(false) }
-    val parked = remember { androidx.compose.runtime.mutableStateOf(false) }
+    // (815, D485: a heading has nothing to focus inside it - for a moment it is a focus stop of its own, the jump lands on it and goes
+    // on DOWN to the first control under it)
+    val stop = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     LaunchedEffect(hit) {
         if (hit) {
-            if (heading) parked.value = true
             // Its groups stay open once the jump is over (and a group that is itself the result opens too).
             folds.forEach { openFold(it) }
             onHit?.invoke()
@@ -139,6 +132,16 @@ internal fun jumpAnchor(
                     if (!inside.value) runCatching { focusReq.requestFocus() }
                     kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
                 }
+                // (815, D485 - KONKR on 812, 'Alignment': the found place was the section's heading (a text), the request found nothing
+                // to focus and the D-pad stayed on the back arrow. Nothing inside: the heading takes the focus itself and hands it DOWN.)
+                if (!inside.value) {
+                    stop.value = true
+                    kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
+                    runCatching { focusReq.requestFocus() }
+                    kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
+                    if (inside.value) runCatching { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+                    stop.value = false
+                }
                 kotlinx.coroutines.delay((JUMP_SETTLE_MS - JUMP_FOCUS_TRIES * JUMP_FOCUS_STEP_MS).coerceAtLeast(0L))
                 runCatching { req.bringIntoView() }
                 flash.snapTo(1f)
@@ -148,16 +151,13 @@ internal fun jumpAnchor(
     }
     return Modifier
         .bringIntoViewRequester(req)
-        .onFocusChanged {
-            // (815, D485: a heading stops being a focus stop once the focus has left it)
-            if (parked.value && inside.value && !it.hasFocus) parked.value = false
-            inside.value = it.hasFocus
-        }
+        .onFocusChanged { inside.value = it.hasFocus }
         .focusRequester(focusReq)
-        .then(if (parked.value) Modifier.focusable() else Modifier)
+        // (815: a focus stop only for the moment a jump lands on a heading - otherwise no focus target here at all, so the D-pad's
+        // search never meets it; a switched-off stop still caught DOWN in the real Settings window and lost the focus)
+        .then(if (stop.value) Modifier.focusable() else Modifier)
         .drawBehind {
             val a = flash.value
             if (a > 0f) drawRoundRect(accent.copy(alpha = 0.28f * a), cornerRadius = CornerRadius(12.dp.toPx()))
-            if (parked.value && inside.value) drawRoundRect(accent, cornerRadius = CornerRadius(8.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
         }
 }

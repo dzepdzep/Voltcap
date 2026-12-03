@@ -85,4 +85,55 @@ internal class DeadArt810RoboTest {
             assertTrue("$layout: the failed links are remembered", StyleArtFailed.has("file:///nowhere/810/${games[0].stableKey}.png"))
         }
     }
+
+    /** Every text node with its bounds, and whether it sits in a no-art name plate. */
+    private fun SemanticsNode.texts(inPlate: Boolean = false, out: MutableList<Triple<String, androidx.compose.ui.geometry.Rect, Boolean>> = ArrayList()):
+        MutableList<Triple<String, androidx.compose.ui.geometry.Rect, Boolean>> {
+        val p = inPlate || config.getOrNull(QaClip.Plate) == true
+        config.getOrNull(SemanticsProperties.Text)?.forEach { out += Triple(it.text, boundsInRoot, p) }
+        children.forEach { it.texts(p, out) }
+        return out
+    }
+
+    @Test fun aFailedPictureNeverShowsItsNameTwice() { // 815, D491 - RP Classic Live / Channel / Hub on 812
+        val names = listOf("Pokemon Silver", "QA Case PS3", "QA Case Xbox360", "Lumines", "Pikmin")
+        val games = names.mapIndexed { i, n -> Game(n, listOf("GBC", "PS3", "Xbox360", "PSP", "GC")[i], 1, SourceType.ROM, romPath = "/r/d$i.rom") }
+        // links that exist but fail to load: square and wide
+        val art = games.associate { it.stableKey to GameArt(gridUrl = "file:///nowhere/815/${it.stableKey}.png", heroUrl = null,
+            wideGridUrl = "file:///nowhere/815/${it.stableKey}_w.png") }
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        var current by androidx.compose.runtime.mutableStateOf(HomeLayout.LIVE)
+        compose.setContent {
+            Box(Modifier.size(620.dp, 540.dp)) {
+                com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+                    androidx.compose.runtime.key(current) {
+                        val layout = current
+                        StyleHome(layout, LauncherUiState(games = games, focusedIndex = 0, appearance = AppearanceSettings(homeLayout = layout)),
+                            art, emptyList(), actions, modifier = Modifier.fillMaxSize().padding(top = 46.dp))
+                    }
+                }
+            }
+        }
+        val fails = ArrayList<String>()
+        for (layout in listOf(HomeLayout.LIVE, HomeLayout.CHAN, HomeLayout.HUB)) {
+            StyleArtFailed.clear()
+            current = layout
+            repeat(60) {
+                Thread.sleep(20)
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+                androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+            }
+            compose.waitForIdle()
+            val all = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().flatMap { it.texts() }
+                .filter { it.second.width > 1f && it.second.height > 1f }
+            val plates = all.filter { it.third && it.first in names }
+            for ((t, r, _) in plates) {
+                val twin = all.firstOrNull { (o, b, inPlate) -> !inPlate && o == t &&
+                    maxOf(0f, maxOf(r.left, b.left) - minOf(r.right, b.right)) <= 24f && maxOf(0f, maxOf(r.top, b.top) - minOf(r.bottom, b.bottom)) <= 24f }
+                if (twin != null) fails += "$layout: '$t' plate $r and caption ${twin.second}"
+            }
+            if (plates.isEmpty()) fails += "$layout: no plate drawn for the failed pictures (texts: ${all.map { it.first }.distinct().take(12)})"
+        }
+        assertTrue("a failed picture's name shown twice (D491):\n" + fails.joinToString("\n"), fails.isEmpty())
+    }
 }

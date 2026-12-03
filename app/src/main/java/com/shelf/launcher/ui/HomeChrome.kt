@@ -356,9 +356,7 @@ internal fun StatusBar(
                     // (812, D456 - RP Classic Arcade / Bar on 810, the whole-bar reveal: the Volt gauge's compact rule took the % away at
                     // level 1, one level BEFORE the points - '3508' and no %. One rule now (statusPercentShown): the points never show
                     // without the percentage, compact or expanded.)
-                    // (815, D456 - RP Classic / KONKR Arcade on 814: the reveal still lost the % - the Volt gauge gave it up from level 2
-                    // and on a narrow bar. The percentage now stays to level 3 with the gauge too, on any width.)
-                    if (statusPercentShown(bar.showPercent, level, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
+                    if (statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
                 }
             }
             if (!minimal) Sep()
@@ -503,11 +501,13 @@ internal val LowBatteryColor = Color(0xFFFF6B6B)
 internal fun statusPointsShown(widthDp: Int, level: Int): Boolean = widthDp >= 600 && level < 2
 
 /**
- * 812 / 815 (pure, D456; owner: "battery % takes priority over RA points"): the battery percentage outlasts the points (levels 0-1)
- * and the search / Wi-Fi (3 / 4): plain gauges keep it to level 4, the Volt gauge (whose bars read as the charge) to level 3 - on
- * every width. 812 let the gauge drop it from level 2 and on a narrow bar, so Arcade's whole-bar reveal showed no %.
+ * 812 / 815 (pure, D456): the battery percentage - outlasts the points at every level, and is among the last things a crowded cluster gives
+ * up: plain gauges keep it to level 4; the Volt gauge (whose bars read as the charge) keeps it until the search icon and the pads have
+ * gone (level 4). (815 - KONKR x1.3 on 812: under 520 dp the Volt gauge dropped the % at once, the whole-bar reveal showed no % with
+ * nothing else crowding it.) [narrow] is kept for the callers; it no longer hides the percentage by itself.
  */
-internal fun statusPercentShown(showPercent: Boolean, level: Int, voltGauge: Boolean): Boolean =
+@Suppress("UNUSED_PARAMETER")
+internal fun statusPercentShown(showPercent: Boolean, level: Int, narrow: Boolean, voltGauge: Boolean): Boolean =
     showPercent && level < (if (voltGauge) 4 else 5)
 
 /**

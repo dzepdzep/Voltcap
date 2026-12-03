@@ -110,12 +110,12 @@ class Fixes812Test {
     @Test fun batteryPercentOutlastsThePointsAtEveryLevel() { // D456 (compact and the whole-bar reveal)
         for (w in listOf(400, 560, 640, 1240)) for (volt in listOf(false, true)) for (level in 0 until STATUS_LEVELS) {
             if (statusPointsShown(w, level)) assertTrue("w $w volt $volt level $level: points without the %",
-                statusPercentShown(true, level, volt))
+                statusPercentShown(true, level, w < 520, volt))
         }
-        assertTrue(statusPercentShown(true, 1, voltGauge = true)) // 810 dropped it here
-        assertFalse(statusPercentShown(false, 0, voltGauge = false)) // the user's switch
+        assertTrue(statusPercentShown(true, 1, narrow = false, voltGauge = true)) // 810 dropped it here
+        assertFalse(statusPercentShown(false, 0, narrow = false, voltGauge = false)) // the user's switch
         val hc = src("HomeChrome.kt")
-        assertTrue(hc.contains("statusPercentShown(bar.showPercent, level, voltGauge)"))
+        assertTrue(hc.contains("statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)"))
         assertTrue(hc.contains("statusPointsShown(widthDp, level)"))
     }
 

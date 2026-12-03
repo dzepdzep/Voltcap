@@ -5179,8 +5179,7 @@
    "title": "Status Bar 2.0 'Show the whole status bar' (hotkey) on the RP Classic's Arcade: the full cluster replaces the battery percentage ('78%') with the score ('3508'); the short form shows the percentage. On the KONKR (no score) the full form keeps '100%'",
    "rule": "HW-41",
    "severity": "low",
-   "status": "fixed in code (815) - hardware re-run pending",
-   "fix815": "815: the % was dropped by the Volt gauge rule (level >= 2 and narrow bars); statusPercentShown(showPercent, level, voltGauge) keeps it whenever the user shows it, at every reveal level (the points come after it). Fixes815Test.",
+   "status": "fixed in code (815) - the re-run decides",
    "found": "2026-12-02 hotkey automation, RP Classic, QA build qa-808-8baf13a",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/frames/hotkey_arcade_before.jpg",
@@ -5192,7 +5191,8 @@
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812, root cause of the reveal case: with the Volt gauge the cluster's 'compact' rule took the % away at level 1, one level BEFORE the points (level 2). One rule (statusPercentShown / statusPointsShown): the points never show without the percentage, compact or expanded - tested at every level, width and gauge.",
    "hw_812": "812 hardware (KONKR, INJECTED): Arcade x1.0 / Bar x1.0 keep the battery % after the reveal; Arcade x1.3 reveal drops the % (KONKR has no RA points - points vs % untestable there); Bar x1.3 INFRA (display slept).",
-   "hw_814": "814 hardware (RP Classic, HOOKS pads=1): Bar keeps '68%' and adds the points at x1.0 / x1.3 - PASS; Arcade drops the % (and the points) when revealed at x1.0 and x1.3 - FAIL (KONKR x1.3 the same). Also seen: crowded x1.3 Live (fake 14 %) shows the battery without % while trophy / bell counts stay."
+   "hw_814": "814 hardware (RP Classic, HOOKS pads=1): Bar keeps '68%' and adds the points at x1.0 / x1.3 - PASS; Arcade drops the % (and the points) when revealed at x1.0 and x1.3 - FAIL (KONKR x1.3 the same). Also seen: crowded x1.3 Live (fake 14 %) shows the battery without % while trophy / bell counts stay.",
+   "audit_815": "815: KONKR x1.3 is under 520 dp, where the Volt gauge's 'narrow' rule hid the % at once - the reveal showed none with nothing crowding it. The % now stays until the search icon and pads have gone (level 4 with the Volt gauge, 5 otherwise); points still never without it."
   },
   {
    "id": "D457",
@@ -5589,30 +5589,32 @@
    "title": "Settings search: picking a hit opens the right page scrolled to the setting, but the D-pad focus sits on the page's back arrow (off screen, shown 0 px); the first DOWN jumps to the top of the page ('Under the row'), so the found setting is 6+ presses away (KONKR, 'Alignment' -> Name & logo)",
    "rule": "R23",
    "severity": "medium",
-   "status": "fixed in code (815) - hardware re-run pending",
-   "fix815": "815: a heading hit (SectionLabel, RowChoice / StyleChoice label) parks a one-shot focus target on the heading itself (jumpAnchor(heading = true)), so requestFocus lands on screen and DOWN reaches its first choice; RowChoice / StyleChoice now wrap their label + choices so the anchor belongs to the setting. SettingsJump815RoboTest.",
+   "status": "fixed in code (815) - reproduced and fixed on the real Settings window in the cloud; the re-run decides",
+   "fix815b": "815b: RowChoice / StyleChoice keep label + choices inside the jump anchor, so a row-label hit lands on its first choice directly; SettingsJump815RoboTest pins the cloud's hand-off DOWN.",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/s_pick.png",
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/"
    ],
    "audit_812": "812: the jump asked for the focus once; the page's back row / the closing search took it after. It asks again (5 x 120 ms) until the focus is really inside the found setting (onFocusChanged), then brings it into view.",
-   "hw_812": "812 hardware (KONKR, INJECTED keys): FAIL - after picking a search hit the focus is still on the page's back arrow (off screen); RIGHT goes to the Achievements tab. Also: DOWN from the search box lands on the 'Theme' tab, not the selected tab; with keyboard BACK the text field keeps the focus."
+   "hw_812": "812 hardware (KONKR, INJECTED keys): FAIL - after picking a search hit the focus is still on the page's back arrow (off screen); RIGHT goes to the Achievements tab. Also: DOWN from the search box lands on the 'Theme' tab, not the selected tab; with keyboard BACK the text field keeps the focus.",
+   "audit_815": "815, root cause found on the real window (SettingsExtras486RoboTest.aSearchPickPutsTheFocusOnTheSettingItFound - failed: focus on 'Home'): the search entry's anchor was the section's heading 'Alignment', a text with nothing focusable inside, so every request failed. Now a heading becomes a focus stop for that moment only, takes the focus and hands it DOWN to the first control under it ('As designed'). A stop kept in place (switched off) still caught the D-pad on the same window - so it exists only during the jump."
   },
   {
    "id": "D486",
    "title": "Settings > Home > Extras on the home screen: DOWN on 'Hidden' (last chip of the status bar style card, left column) jumps up to the search box, the next DOWN to the 'Theme' tab, the next back down to 'Bring in a notification' - 3 presses for one step, focus leaves the screen",
    "rule": "R23",
    "severity": "medium",
-   "status": "fixed in code (815) - hardware re-run pending",
-   "fix815": "815 root cause (diagnosed on the KONKR, qa-out/d486diag): the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad), a focusable target between 'Hidden' and 'Bring in a notification'; Compose's 2D search failed past it and the View-interop fallback (moveFocusInChildren) wrapped to the top. The preview's chips are now not focusable / clickable (LocalStatusPreview). SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.",
+   "status": "fixed in code (815b, local) - root cause found on the KONKR; hardware re-run pending",
+   "fix815b": "815b: diagnosed on the KONKR (QA, INJECTED, qa-out/d486diag): the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad) as a focusable target between 'Hidden' and 'Bring in a notification'; the 2D search failed past it and the View-interop fallback (moveFocusInChildren) wrapped to the top - the cloud had no controller connected. The preview's chips are neither focusable nor clickable now (LocalStatusPreview). SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/"
    ],
    "audit_812": "812: SettingsFocus812RoboTest builds the Extras page from the same shared pieces (two-column SettingsGrid, ShelfCard, ChipFlow, the pane's dpadScroll) with the next card on and below the fold: DOWN from 'Hidden' goes to the card below on 810 and 812 alike. The real page differs somewhere the harness doesn't copy - needs the hardware re-run (812's ChipFlow change may or may not affect it; not claimed).",
    "audit_813": "813: the REAL Settings window rendered in the cloud (SettingsExtras486RoboTest - Home > Extras, the keys through its own dialog, keyboard input mode as on the handheld): DOWN from 'Hidden' goes to 'Bring in a notification', then on down the page - on the 810 code and the 812 code alike. The 810 run was all D-pad (no taps). Not reproducible in the cloud; the test stays as a guard. The 812 re-run records what DOWN does on the device.",
-   "hw_812": "812 hardware (KONKR, INJECTED keys, recorded not graded): DOWN from 'Hidden' goes UP to the 'Buttons on the wide capsule' card, further DOWN cycles Always -> Hidden. The focus leaves the column upwards - still a defect."
+   "hw_812": "812 hardware (KONKR, INJECTED keys, recorded not graded): DOWN from 'Hidden' goes UP to the 'Buttons on the wide capsule' card, further DOWN cycles Always -> Hidden. The focus leaves the column upwards - still a defect.",
+   "audit_815": "815: the real Settings window reached by a search pick ('Status bar'), at 640 x 427 hdpi, 800 x 480 hdpi, 960 x 600 mdpi and 492 x 328 xhdpi: DOWN from 'Hidden' goes to the next control below every time (two-column: 'Bring in a notification'; one-column: 'Status bar matches the layout'). The device's jump UP is not reproduced; tests kept as guards."
   },
   {
    "id": "D487",
@@ -5663,27 +5665,28 @@
    "title": "Timeline x1.3 / x1.3 crowded (KONKR): the 'Never played' captions under the side tiles get 118 px for 129 - a short label that slides (clashcheck 'tiny slide'), 4 per frame, all1 + core2. Same on 810 (D471 accepted them as marquees); 812's short-label rule does not reach Timeline's captions",
    "rule": "R18",
    "severity": "low",
-   "status": "open",
+   "status": "fixed in code (815) - the re-run decides",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/s1konkr13c/"
-   ]
+   ],
+   "audit_815": "815: the side tiles' date was a one-line FullText that slid; it uses FitText now - the shared short-label rule from 812 (a little smaller, then condensed >= 0.85, whole and still)."
   },
   {
    "id": "D491",
    "title": "No-art name shown twice when the tile's picture FAILED to load (RP Classic, category All): Live tiles (Pokemon Silver, QA Case PS3, QA Case Xbox360 - plate name under the caption, over each other at x1.3), Channel and Hub (focused 'QA Case PS3' plate + caption). Root cause: StyleArt counts a failed link as no art (810, D451: StyleArtFailed -> the name plate), but StyleCtx.nameOnPicture (810, D463) only asks whether a link EXISTS, so the caller adds its caption too. Not in the 810 -> 812 diff (pre-existing since 810); the 810 RP run sat on Game Boy (Tetris only), so it did not show. Fix: nameOnPicture takes the same `?.takeUnless { StyleArtFailed.has(it) }` as StyleArt (StyleArtFailed is snapshot state, so the caption goes when the failure is noted)",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (815) - hardware re-run pending",
-   "fix815": "815: StyleCtx.nameOnPicture counts a failed picture (StyleArtFailed) as no picture, so the name sits on the plate only and the caption hides. Fixes815Test.",
+   "status": "fixed in code (815) - cloud render test; the re-run decides",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/s2rpc13b/s2rpc13b_all1_LIVE_on_x13.png",
     "docs/qa-evidence/hw-20261203-529913e/s2rpc13b/s2rpc13b_all1_CHAN_on_x10.png",
     "docs/qa-evidence/hw-20261203-529913e/s2rpc13b/s2rpc13b_all1_HUB_on_x13.png"
-   ]
+   ],
+   "audit_815": "815: the local session's root cause - nameOnPicture only asked whether a link existed. It now asks the same as StyleArt: no link, or a link that failed (pictureMissing / StyleArtFailed) - the caption gives way to the plate. DeadArt810RoboTest.aFailedPictureNeverShowsItsNameTwice (Live, Channel, Hub, every picture failing)."
   },
   {
    "id": "D492",
@@ -5712,11 +5715,12 @@
    "title": "Pocket x1.3 crowded (RP Classic): the category tab 'Continue playing' slides in 82 px of 243 (a box under 40 % of its text) - core2 and all2. Same class on 810 ('Sega Dreamcast' 82 of 238, 'Game Boy' 82 of 147)",
    "rule": "R18",
    "severity": "low",
-   "status": "open",
+   "status": "fixed in code (815) - the re-run decides",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md"
-   ]
+   ],
+   "audit_815": "815: every Pocket tab was held to the old textMax (update 456, from before the strip scrolled) - 41 dp at x1.3 crowded. In the scrolling strip a tab is as wide as its name up to the strip's width (pqTabTextMax), never under the old cap."
   },
   {
    "id": "D495",
@@ -5737,8 +5741,8 @@
    "title": "Alignment audit (aligncheck.py on the 812 dumps, both devices, x1.0 / x1.3 / crowded, checked by eye): the same near-miss outside Classic - Hub: avatar, first tile and Play panel share an edge, the 'All games' category pill sits ~18 dp left of it (KONKR x1.0); Hero tiles: header panel + pill at one edge, the tile grid ~8 dp in, the title ~4 dp further; Bar: the title column and Play button ~3 dp right of the first card. Live, Resume, Library line up (0 dp). Channel (centred grid) and Pocket (pixel frame) are different structures, not this defect",
    "rule": "R12",
    "severity": "low",
-   "status": "fixed in code (815) - hardware aligncheck pending",
-   "fix815": "815 (owner approved the principle, 3 Dec): Hub - the category title is placed on the content's left edge (HomeInset.categoryTitleEdgePx / MovableWidget defaultLeftRootPx; a moved widget keeps its place), tiles startPad 0; Bar - one BAR_EDGE (2 dp) for tab, tiles and title column; Hero tiles - the grid is spread so the resting (0.84) frames meet the panel's edges (gridSpread). Channel's centred grid kept as designed. aligncheck grades tagged edges (alignEdgeTag 'category' / 'tile'). Fixes815Test, test_qa TestAligncheckEdges815.",
+   "status": "fixed in code (815b, local) - hardware aligncheck pending",
+   "fix815b": "815b (owner approved the principle, 3 Dec): Hub - the category title's default place moves onto the content's left edge (HomeInset.categoryTitleEdgePx / MovableWidget defaultLeftRootPx; a moved title keeps its place), tiles startPad 0; Bar - one BAR_EDGE (2 dp) for tab, tiles and title column; Hero tiles - the grid spread so the resting (0.84) frames meet the panel's edges (gridSpread). Channel's centred grid kept as designed. aligncheck grades tagged edges (alignEdgeTag). Align815Test, test_qa TestAligncheckEdges815.",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
@@ -5762,14 +5766,15 @@
    "title": "Pocket Quest at x1.3 (RP Classic): the selected category chip is cut - after R2 x8 'Sega Mega Drive / Genesis' needs 393 px, the strip's room is 316 px (302-618) and the chip shows 253 px ('Sega Mega Dr', a fragment of the previous tab beside it). At x1.0 the same chip wraps to two lines and is whole. R18 / rule 11: the selected name must be whole (wrap, fit or a marquee)",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code (815) - hardware re-run pending",
-   "fix815": "815: WholeChipRow lets the SELECTED chip take the whole strip width (others keep the fade cap) and the fades narrow to what the kept chip leaves (StripScroll.keptFade), so a long name wraps / fits whole at every scale. Fixes815Test.",
+   "status": "fixed in code (815) - the re-run decides",
+   "fix815b": "815b: the shared WholeChipRow let the selected chip take the whole strip width and narrows the fades to what it leaves (StripScroll.keptFade) - without it the cloud's Pocket Quest rule measured against room the strip took away again. Align815Test.",
    "found": "2026-12-03 814 hardware (QA build fb4376f, APK 3f1f63e4, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/rp814/strip812_x13/pq_x13_R2_8.json",
     "docs/qa-evidence/hw-20261203-529913e/frames/d466_rpc.jpg"
-   ]
+   ],
+   "audit_815": "815: the selected tab may wrap to two lines, but at x1.3 the strip holds one - the full name could only slide. Where a console's name doesn't stand whole in its tab at the strip's real height (pqNameWhole), the tab shows the console's short name (the shared FullTextOrShort rule); collections and QA-hook names stay as they are."
   }
  ]
 }

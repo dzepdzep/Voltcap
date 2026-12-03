@@ -424,10 +424,12 @@ private fun HistoryTile(
                 }
             } else {
                 Box(Modifier.height(if (compact) 32.dp else 38.dp).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
-                    if (date != null) FullText(
-                        date, color = Color.White.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        modifier = Modifier.padding(top = 4.dp), style = nameTextStyle(NameBackdrop.SHADOW)
+                    // (815, D490 - KONKR x1.3 on 812: 'Never played' slid in 118 px of 129 under every side tile. The shared short-label
+                    // rule (812, FitText): a little smaller, then a little condensed - still, whole; a long date still slides.)
+                    if (date != null) FitText(
+                        date, Color.White.copy(alpha = 0.72f), maxSize = 10.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Medium,
+                        slideWhenCut = true, extraLine = false, textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(top = 4.dp).fillMaxWidth(), style = nameTextStyle(NameBackdrop.SHADOW)
                     )
                 }
             }

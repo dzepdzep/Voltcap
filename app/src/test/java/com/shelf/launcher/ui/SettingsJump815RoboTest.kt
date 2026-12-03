@@ -60,7 +60,7 @@ class SettingsJump815RoboTest {
     }
     private fun focused(): String = compose.onAllNodes(isFocused(), useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false).joinToString { label(it) }
 
-    @Test fun aHeadingHitTakesTheFocusOnScreenThenDownReachesItsChoices() {
+    @Test fun aHeadingHitLeavesTheFocusOnItsFirstChoice() {
         SettingsJump.pending = null
         compose.mainClock.autoAdvance = false
         compose.setContent {
@@ -84,11 +84,9 @@ class SettingsJump815RoboTest {
         assertTrue("start: ${focused()}", "Name & logo" in focused())
         SettingsJump.pending = "Alignment"
         frames(120) // ~2 s: the settle, the focus tries, the second scroll
+        // (cloud 815: the heading is a focus stop for that moment only and hands the focus DOWN to its first choice)
         val f = focused()
-        assertTrue("after the jump the focus is on '$f' (812 hardware: the back arrow, off screen)", f == "Alignment")
-        key(KeyEvent.KEYCODE_DPAD_DOWN)
-        val d = focused()
-        assertTrue("DOWN from the heading went to '$d'", d == "As designed")
+        assertTrue("after the jump the focus is on '$f' (812 hardware: the back arrow, off screen)", f == "As designed")
         // The heading is no stop any more: UP from the choices does not land on it again.
         key(KeyEvent.KEYCODE_DPAD_UP)
         assertTrue("UP went back to the heading: '${focused()}'", focused() != "Alignment")
