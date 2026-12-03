@@ -1,0 +1,1 @@
+final 21:44:43 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=37 qaPid=9866 tuneSvc=0

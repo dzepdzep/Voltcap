@@ -1,0 +1,18 @@
+A-crash 21:35:12 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=43 qaPid=30463 tuneSvc=1
+A-crash 21:35:24 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=30463 tuneSvc=0
+A-crash 21:35:36 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=0
+A-crash 21:35:49 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=34 qaPid=30463 tuneSvc=0
+A-crash 21:36:01 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=30463 tuneSvc=0
+A-crash 21:36:13 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=30463 tuneSvc=0
+A-crash 21:36:25 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=0
+A-crash 21:36:37 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=0
+A-crash 21:36:50 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=34 qaPid=30463 tuneSvc=0
+A-crash 21:37:02 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=30463 tuneSvc=0
+A-crash 21:37:14 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=30463 tuneSvc=0
+A-crash 21:37:26 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=0
+A-crash 21:37:38 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=0
+29079 29079 E AndroidRuntime: FATAL EXCEPTION: main
+30463 30527 E TdpHwTest: TdpHwTest write: echo 1958400 > /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ; echo 499200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+30463 30527 E TdpHwTest: TdpHwTest write: echo 1958400 > /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ; echo 2400000 > /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
+30463 30527 E TdpHwTest: TdpHwTest write: echo 691200 > /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq ; echo 2400000 > /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq ; echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel ; echo 0 > /sys/class/kg
+30463 30527 E TdpHwTest: TdpHwTest write: echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
