@@ -1,3 +1,21 @@
+# Update 816-art (3 Dec 2026, local PC session, `claude/smart-art-fallback` - NOT the release line) - landscape covers in small tiles; HW-34 performance tools
+Owner, 3 Dec: "preserve landscape covers whole inside small square tiles rather than aggressively cropping them. Ensure the composition looks
+intentional and does not make the artwork unnecessarily small." Complete HW-34 on the RP Classic (scrolling, memory, background smoothing,
+real app icons); verify D497. Smart Artwork stays isolated; Automatic becomes the default only after the owner approves the galleries.
+
+- **The tile band** (`SmartArt.kt` `SmartFill.tileBand`, `SmartArt(tile = true)`; callers: SmartTileArt's cover tile, StyleHomes' square
+  cover-only tile, TileHome's cover-only tile): a cover that would lose more than 16 % to a fill now sits in a band that spends that same
+  16 % budget (a landscape cover loses only its sides, a portrait one only its foot) and grows towards the tile, edge to edge on its long
+  side, with a faint hairline on each long edge over the soft copy. A 16:9 cover in a square tile: a full-width band 67 % of the tile's
+  height (bare fit: 56 %; As designed's crop: 56 % of its width cut away). Popups and every other SmartArt caller unchanged (tile = false).
+- Merged `claude/statusbar-2` 8abbcbcb (cloud 815 + local 815b + D499) - builds.json / SUMMARY append conflicts kept both sides.
+- **QA tools:** `tools/qa/device/hw34perf.sh` + `tools/qa/tools/hw34perfrun.sh` - As designed vs Automatic per layout: rapid selection
+  (N x RIGHT then N x LEFT, INJECTED gamepad keys only while the QA app has the focus), `dumpsys gfxinfo` (frames, janky, 50 / 90 / 95 /
+  99th percentile) and `dumpsys meminfo` PSS before / after, an end frame + QaClip; the same restore as hw34.sh; production read-only check.
+- **Tests:** SmartTileBand816Test (4); with the smart-art suites (SmartArt776 / 779 / 811Robo / 812Robo / Gallery777Robo / Hero780Robo,
+  WideCapsules373, DeadArt810Robo, Align815, Fixes815, SettingsJump815Robo) PASS locally.
+- **NOT TESTED yet:** hardware - the pinned 816-art QA build follows (RP Classic HW-34 + performance, KONKR band check).
+
 # Update 815-art (3 Dec 2026, local PC session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
 HW-34 on the KONKR (QA build fd70684, LEVEL 1, QA app only, injected intents / hooks - no physical input) and the fix for what it found.
 - **HW-34 results (KONKR x1.0, 19 layouts x 4 games - Dolphin and Obtainium (installed apps), Mario Kart 64, Okami - As designed vs
