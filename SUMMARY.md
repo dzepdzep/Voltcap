@@ -1,3 +1,11 @@
+# Update 816c (3 Dec 2026, local PC session, `claude/statusbar-2`) - KONKR: tuner page names the unsupported Mali GPU (information only)
+- Owner: "Prepare the KONKR information-only patch regardless of the remaining AutoTDP results". `TuneHardware.unsupportedGpu()` returns
+  "Mali" when `/sys/class/misc/mali0` or `/proc/gpufreq` exists and the tuner has no GPU (never in the simulator; only checks that the paths
+  exist - no root command, no write). `TunerContent` shows "GPU tuning off: this handheld's Mali graphics chip isn't supported." in the
+  'no root service' card (the KONKR's case), before the GPU rows of the tuner editor and the underclock card. No setting, choice or write
+  changes (the CPU / GPU chips stay). The rest of AutoTDP stays on `claude/autotdp-071` (HW-40 / HW-39 / HW-36 open).
+- Files: `device/tune/TuneHardware.kt`, `ui/TunerContent.kt`; test `KonkrGpuNote816Test` (3) - passes locally. KONKR hardware view: NOT TESTED.
+
 # Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
 - **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
   `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.
