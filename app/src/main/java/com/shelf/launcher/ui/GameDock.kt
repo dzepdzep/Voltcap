@@ -179,10 +179,12 @@ internal fun GameDock(
         // Left end: right at the screen's edge, with only the same small gap
         // as between the cards — no empty strip before the first one.
         // With no frame or effect around it, the card sits flush with the edge.
-        val framed = look.focusBorder || look.focusEffect != com.shelf.launcher.data.FocusEffect.NONE
+        // (814, owner 3 Dec: the left end is the home's shared content inset - the card's edge lines up with the header's title,
+        // its Play button and the first category pill, framed or not (it was max(gap, 6 dp) framed / 0 dp unframed). The row
+        // still scrolls edge to edge: the game before peeks into the inset as it slides along - HomeInset.kt.)
         val focusX = if (!pinnedFirst && (carousel || look.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER)) {
             (screenWidth - bannerWidth) / 2
-        } else if (framed) maxOf(baseSpacing, 6.dp) else 0.dp
+        } else homeContentInset()
         // Enough covers to fill the screen on both sides of the focus, plus two
         // spare so cards enter and leave the window while fully off-screen.
         val bigCoverWidth = coverWidth * grow
@@ -751,14 +753,10 @@ internal val LocalPinnedFirstWide = androidx.compose.runtime.staticCompositionLo
  * (LauncherScreen), so the two always sit exactly on top of each other.
  */
 @Composable
-internal fun dockTextStart(): Dp {
-    val look = LocalCardLook.current
-    val spacing = maxOf(DockSpacing * 0.36f, cardSizes().cover.width / 27.5f)
-    val framed = look.focusBorder || look.focusEffect != com.shelf.launcher.data.FocusEffect.NONE
-    val cardEdge = if (framed) maxOf(spacing, 6.dp) else 0.dp
-    // Never glued to the screen edge.
-    return maxOf(cardEdge, 8.dp)
-}
+internal fun dockTextStart(): Dp =
+    // (814, owner 3 Dec: the home's one content inset - the game header, the category strip and the row's first card start
+    // here too. It was the card's own gap (~6 dp framed, 8 dp minimum) while the header sat at 16 / 24 dp - HomeInset.kt.)
+    homeContentInset()
 
 /**
  * The style behind the focused name and the category label (Appearance ›

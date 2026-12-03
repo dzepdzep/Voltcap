@@ -22,5 +22,10 @@ private var SemanticsPropertyReceiver.statusClusterTag by StatusClusterTag
 private var SemanticsPropertyReceiver.avatarTag by AvatarTag
 
 internal fun Modifier.statusClusterTag(): Modifier = this.semantics { statusClusterTag = true }
+
+/** 815 (D496): a box whose visible edge belongs to the home's text column (the category title's pill) - QaClip "edges", aligncheck. */
+internal val AlignEdgeTag = SemanticsPropertyKey<String>("VoltcapAlignEdge")
+private var SemanticsPropertyReceiver.alignEdgeTag by AlignEdgeTag
+internal fun Modifier.alignEdgeTag(what: String): Modifier = this.semantics { alignEdgeTag = what }
 /** [where]: which part draws it ("bar", "hub", "channel") - the report names the duplicate's owners. */
 internal fun Modifier.avatarTag(where: String): Modifier = this.semantics { avatarTag = where }

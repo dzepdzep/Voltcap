@@ -2923,7 +2923,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSync = { saveSyncForGame = g },
                 // (523w, KONKR klab523u: with Row reveal / Row opens / Shared the game header stayed at full strength under the
                 // window - "Super Mario World" twice, its chips and Play under the window's own. It fades with the row now.)
-                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = if (compactHeader) 16.dp else 24.dp)
+                // (814, owner 3 Dec: the home's one content inset - the strip's first pill and the row's first card line up with it)
+                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = homeContentInset())
                     else Modifier.widthIn(max = 520.dp)).then(if (HomeEditState.active) Modifier else Modifier.rowRevealFade())
                     // The next game's header rises into place (update 108).
                     .riseOnChange(g.stableKey),
@@ -4117,7 +4118,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 com.shelf.launcher.data.CategoryStops.keys(state)
                             }
                         },
-                        bottomGap = state.appearance.infoSpacing.dp.dp,
+                        // (814, owner 3 Dec: the strip had ~6 dp above it and 0 dp (Tight) down to the row's focus frame - the same
+                        // gap above and below now, the user's Game row > Spacing added under it as before)
+                        bottomGap = HomeInset.stripGap + state.appearance.infoSpacing.dp.dp,
                         platforms = state.availablePlatforms,
                         order = state.categoryOrder,
                         selected = state.platformFilter,
@@ -4764,7 +4767,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 val headerHere = HomeEditState.active || HomeWidgets.position(HomeWidgets.HEADER) == null
                 if (homeHeaderOn && headerAbove && headerHere) {
                     homeHeader()
-                    Spacer(Modifier.height(6.dp))
+                    // (814: the same breathing room above the category strip as below it - HomeInset.stripGap; was 6 dp)
+                    Spacer(Modifier.height(HomeInset.stripGap))
                 }
                 // Game info / news (Appearance › Next to the row): above the row
                 // when it sits at the bottom, over the background art…
@@ -5097,7 +5101,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             // (679c, H7 / D347: and of the layout's own rows - the Console hub's profile / score row at density 1.4.)
                             keepClearOf = if (part == HomeWidgets.CATEGORY) partsHere.filter { it != part }.map { HomeWidgets.overlayId(overlayLayout, it) } + PartRects.layoutIds(overlayLayout) else emptyList(),
                             // (Update 359, D67: a big logo you placed never covers the row's name line.)
-                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA
+                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA,
+                            // (815, D496 - KONKR / RP Classic: Console hub's category title sat 9-12 dp left of the profile, the tiles and the
+                            // cards, which share one edge. Not moved, it starts on that edge - the profile row's left.)
+                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null
                         ) {
                             // Update 204: the category's name on its own (all the categories with "All categories").
                             // (Update 212: the category title — the category or filter you're in, with or without a
@@ -5117,7 +5124,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     if (pr == null || tr == null || cl == null) null
                                     else categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
                                 }
-                                Box(Modifier.categoryTitleFade(key).then(
+                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category").then(
                                     if (HomeEditState.active) Modifier
                                     else Modifier.pointerInput(Unit) { detectTapGestures { openCategoryScreen() } }
                                 ).onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }) {

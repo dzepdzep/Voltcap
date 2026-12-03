@@ -66,6 +66,90 @@ entries - isolated from the release branch, reusing what exists, performance fir
   details overlay / screen saver. Nothing merged into the release line.
 Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
 test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.
+# Update 815b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D486 root cause, D496 Hub / Bar / Hero tiles, D498 shared strip; merged with the cloud 815
+Owner, 3 Dec: the Classic alignment approved; the same principle for Hub, Bar and Hero tiles (Channel's centred grid stays); D498 the selected
+chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D498. No new features, no redesign.
+This session and the cloud session both fixed D485 / D456 / D491 / D498 in parallel. The merge keeps the cloud's D485 (the heading hands the
+focus DOWN), D456 and D491 code, and adds what only this session had:
+
+- **D486 Settings DOWN jumps to the top - root cause** (`AccessoryStatus.kt`, `StatusBar2Settings.kt`; the cloud could not reproduce it):
+  diagnosed on the KONKR (QA, INJECTED) - the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad) as a focusable, clickable
+  target between 'Hidden' and 'Bring in a notification'; the 2D search failed past it and Compose's View-interop fallback
+  (`moveFocusInChildren`) wrapped the focus to the window's top. `LocalStatusPreview` makes the preview's chips neither focusable nor
+  clickable. SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.
+- **D485 setting rows** (`SettingsDialog.kt` RowChoice, `StyleHomeSettings.kt` StyleChoice): label + choices sit inside the jump anchor, so a
+  hit on a row's label finds its first choice directly (the cloud's heading hand-off covers SectionLabel headings).
+- **D498 shared strip** (`WholeChipRow.kt`): the selected chip may take the whole strip width (others keep the fade cap) and the fades
+  narrow to what it leaves (`StripScroll.keptFade`). Without it the cloud's Pocket Quest rule measured the name against room the strip then
+  took away again; together the full name stands whole where it fits, the console's short name only where it cannot.
+- **D496 alignment, Hub / Bar / Hero tiles** (`HomeEdit.kt` MovableWidget `defaultLeftRootPx`, `HomeInset.kt` `categoryTitleEdgePx`,
+  `LauncherScreen.kt`, `StyleConsoleHomes.kt`, `StyleIconBar.kt`, `StyleHeroTiles.kt`):
+  - Hub: the category title's default place moves sideways onto the content's left edge (the layout's registered 'top' part); a title the
+    user moved keeps its place. The tile strip's 2 dp start pad is gone.
+  - Bar: one `BAR_EDGE` (2 dp) for the tab, the tiles and the title column (was 6 dp on the title).
+  - Hero tiles: `ContinuousGrid(restEdge)` + `gridSpread()` spread the grid so the resting (0.84) frames meet the panel's edges; the gap
+    never drops below the design gap. Channel's centred grid unchanged.
+  - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
+- **Tests:** Align815Test (D491 pure, D498 strip, D496 grid), SettingsJump815RoboTest (D485 with the cloud behaviour, D486), test_qa
+  TestAligncheckEdges815; TileRowsTest pin (MovableWidget's `f` became `fBase`, same order).
+- **Copy:** cloud workflow - edits are in `app/` directly.
+- **NOT TESTED yet:** hardware (KONKR / RP Classic) - the pinned QA build of this merge follows.
+
+# Update 815 (3 Dec 2026, cloud session, `claude/statusbar-2`) - the app findings of the 812 hardware re-run
+On top of 814 (the local session's Classic content inset, D495). The local session logged the 812 re-run (D490-D494, hw_812 notes) and
+keeps D495 / D496 (alignment) and the QA-infra items (D492 grader, D493 sb2run). This update takes the app defects:
+- **D491 a failed picture's name twice (Live / Channel / Hub):** `nameOnPicture` asks what StyleArt asks - no link, or a link that failed
+  (`pictureMissing`). Render test `DeadArt810RoboTest.aFailedPictureNeverShowsItsNameTwice`.
+- **D485 search pick leaves the focus on the back arrow:** reproduced on the REAL Settings window in the cloud - the entry's anchor was a
+  heading ('Alignment') with nothing to focus. A heading becomes a focus stop for that moment only and hands the focus DOWN ('As designed').
+- **D456 % lost in the KONKR x1.3 reveal:** under 520 dp the Volt gauge hid it at once; now it stays until the search icon and pads go.
+- **D498 (814-HW) Pocket Quest selected chip cut at x1.3:** a console name that can't stand whole in its tab at the strip's real height
+  takes the console's short name (shared FullTextOrShort rule).
+- **D490 Timeline 'Never played' slid:** the shared short-label rule (FitText). **D494 Pocket tab slid at x1.3 crowded:** tabs take their
+  own width in the scrolling strip (`pqTabTextMax`), not update 456's cap.
+- **D486** still not reproduced: the real window, the search-pick path, four sizes - DOWN from 'Hidden' always goes to the control below.
+- Tests: Fixes815Test, SettingsExtras486RoboTest (real window: D485 + D486 at four sizes), DeadArt810 (+D491 - fails on the old rule);
+  pins PqTabs456Test. Full suite 5 478 / 5 478 (before the D498 change; its tests + the strip / plate suites re-run: 52 / 52), static strict PASS.
+  NOT TESTED on hardware (needs a QA build with 814 + 815).
+- Files: `app/src/main/java/com/shelf/launcher/ui/` StyleHomes, HomeChrome, SettingsJump, StyleTimelineHistory, StylePocketQuest; tests
+  above; `tools/qa/defects.json`.
+
+# Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
+Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one
+horizontal alignment - fix it with a shared content inset, not independent paddings; same right margin for controls / platform labels;
+the same breathing room round the strip; focus frames and scaling accounted for; natural scrolling kept; audit the other layouts (x1.0 / x1.3).
+Not a redesign.
+
+- **Measured first (812 QaClip, KONKR x1.0, density 1.5):** title 24 px, 'All' pill 12 px, focused first card 9 px; x1.3 28 / ~14 / 10 px;
+  RP Classic 32 / ~18 / 12 px. The strip sat on the card's focus frame (0 dp below, ~6 dp above). Three paddings: the game header
+  16 / 24 dp (LauncherScreen HomeHeaderBlock), `dockTextStart()` = max(card gap, 8 dp), GameDock's left end max(gap, 6 dp) / 0 dp unframed.
+- **Fix - `ui/HomeInset.kt` (new):** `HomeInset.inset(screenWidthDp)` = 16 dp under 700 dp, else 24 dp (the header's own values, so the text
+  column keeps its place) and `HomeInset.stripGap` = 8 dp. Read by the header's side padding, `dockTextStart()` (strip start, category label,
+  name line, info panel - every caller is the Classic family), GameDock's left-end `focusX` (framed or not) and the strip's right margin
+  (`PlatformFilterRow` endPadding). The strip: 8 dp above (was 6) and 8 dp + the user's Game row > Spacing below (was the spacing alone,
+  0 dp at Tight). The card's focus frame is drawn inside the card (Modifier.border) and no card or pill scales on focus, so the card's edge
+  is the visible edge; the glow reaches outward into the inset. The row and the strip still scroll edge to edge (the game before peeks
+  into the inset as the row slides). Carousel / centred focus unchanged.
+- **Audit (D496) - new grader `tools/qa/tools/aligncheck.py`** (text column vs first card; 3-14 dp = near miss FAIL, more = deliberate
+  SKIP), run on all 812 dumps and checked by eye: the same issue in Hub (category pill ~18 dp left of the content), Hero tiles (panel +
+  pill / grid / title on three edges) and Bar (~3 dp); Live, Resume, Library aligned; Channel (centred grid) and Pocket (pixel frame) are
+  other structures. Left for a per-layout follow-up on HomeInset (not in this change).
+- **812 hardware re-run (R0d) logged:** D490-D494 new (Timeline 'Never played' short marquee; D491 no-art name twice when the picture
+  FAILED to load - nameOnPicture ignores StyleArtFailed; D492 grader false positives on stacked / edge tiles; D493 sb2run's py launcher
+  crashed Git Bash; D494 Pocket crowded tab), `hw_812` notes on D445 / D452 / D455 / D456 / D459 / D464 / D465 / D467 / D477 / D485 (FAIL) /
+  D486. Evidence README follows with the RP Classic interaction checks.
+- **Checked:** `:app:compileDebugKotlin` (local, Windows, VOLTCAP_CLOUD=1, no Discord SDK) BUILD SUCCESSFUL; `HomeInset814Test` 2/2 (its
+  source checks fail on the 812 code), `CategoryStable394Test` 6/6; QA self-tests incl. the new `TestAligncheck814`.
+  **Hardware (same day, QA APK fb4376f = this commit, 3f1f63e4, pinned `release-qa-fb4376f/`; KONKR + RP Classic, LEVEL 1, HOOKS stills):**
+  aligncheck Classic KONKR 10.0 / 12.0 / 12.0 dp -> **0.0 / 0.0 / 0.0** (x1.0 / x1.3 / crowded), RP Classic 10.0 / 11.5 / 11.5 -> **0.0**;
+  clashcheck / homecut / statuscheck as on 812 (only the known D490 / D491 / D492). RP Classic interaction checks on this build (INJECTED):
+  D488 wrap PASS (longest frame 37-91 ms, was 433), D489 PASS, D475 Library / Settings strips PASS; **D498 new** (Pocket Quest x1.3: the
+  selected 'Sega Mega Drive / Genesis' chip cut, 253 of 393 px); D456 Arcade still drops the % on the reveal (Bar keeps it). D473 / D487
+  PASS by eye. Evidence `docs/qa-evidence/hw-20261203-529913e/README.md`. NOT TESTED: Thor, physical controller, CI Verify's full suite.
+- Files: `app/src/main/java/com/shelf/launcher/ui/HomeInset.kt` (new), `GameDock.kt`, `LauncherScreen.kt`, `HomeChrome.kt`,
+  `app/src/test/java/com/shelf/launcher/ui/HomeInset814Test.kt` (new), `tools/qa/tools/aligncheck.py` (new), `tools/qa/selftest/test_qa.py`,
+  `tools/qa/defects.json`, `SUMMARY.md`.
+
 # Update 812 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the 810 hardware findings: shared layout rules, not patches
 Owner, 2 Dec, after the 810 re-run (evidence `docs/qa-evidence/hw-20261202-14897f7/`, D476-D489): too many repeated text / position / focus
 regressions - fix the shared constraints. Selected categories always whole; selection and games in sync while scrolling / wrapping; room for

@@ -1,0 +1,59 @@
+key gamepad BUTTON_B
+shot LIVE_x10_0
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+shot LIVE_x10_R2end
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot LIVE_x10_L2end
+shot STACKS_x10_0
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+shot STACKS_x10_R2end
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot STACKS_x10_L2end
+shot SPOT_x10_0
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+key gamepad BUTTON_R2
+shot SPOT_x10_R2end
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot SPOT_x10_L2end
+strip812c done MC94516AQF091001112

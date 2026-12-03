@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.focus.focusProperties
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -139,6 +140,15 @@ internal fun Modifier.statusTouchArea(min: androidx.compose.ui.unit.Dp = STATUS_
 /** 809 (pure): the tap box for a piece of [w] x [h] px - each side at least [minPx]. */
 internal fun statusTouchBox(w: Int, h: Int, minPx: Int): Pair<Int, Int> = maxOf(w, minPx) to maxOf(h, minPx)
 
+/**
+ * 815 (D486 - KONKR, Settings > Home > Extras on 810 / 812: DOWN from 'Hidden' went UP to the top of the page). The page's live
+ * status-bar preview drew the KONKR's real controller chip ('Microsoft X-box 360 pad', a focus stop) between 'Hidden' and the next
+ * card: the D-pad's search picked it, could not land in the picture, and Compose handed the key to the window, which wrapped to the
+ * top. A preview's chips are pictures: no focus stop (touch on a preview did nothing useful either). Only on the handheld - the
+ * cloud has no controller connected, so the chip never showed there.
+ */
+internal val LocalStatusPreview = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** Up to [maxChips] compact chips; the rest collapse into "+N". Whole group opens the popup. */
 @Composable
 internal fun AccessoryChips(accessories: List<Accessory>, maxChips: Int, tint: Color = Color.White, onClick: () -> Unit) {
@@ -151,8 +161,11 @@ internal fun AccessoryChips(accessories: List<Accessory>, maxChips: Int, tint: C
     val focused by source.collectIsFocusedAsState()
     val sounds = LocalUiSounds.current
     LaunchedEffect(focused) { if (focused) sounds?.play(UiSound.MOVE) }
+    val preview = LocalStatusPreview.current
     Row(
-        Modifier.statusTouchArea().clickable(interactionSource = source, indication = null) { sounds?.play(UiSound.SELECT); onClick() }
+        Modifier.statusTouchArea()
+            .then(if (preview) Modifier.focusProperties { canFocus = false } else Modifier) // (815, D486)
+            .clickable(enabled = !preview, interactionSource = source, indication = null) { sounds?.play(UiSound.SELECT); onClick() }
             .wrapContentSize().clip(shape).focusRing(focused, shape).indication(source, androidx.compose.foundation.LocalIndication.current)
             .padding(horizontal = 3.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically

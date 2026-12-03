@@ -293,10 +293,16 @@ private fun HeroTileRows(c: StyleCtx, rows: Int, lightUi: Boolean, modifier: Mod
             count = c.games.size, focus = c.focus, rows = rows, cols = cols, gap = gap,
             modifier = Modifier.fillMaxSize().categorySlide(), square = true,
             // Endless on: the strip carries on with the first columns again after the last.
-            loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games
+            loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games,
+            // (815, D496 - KONKR / RP Classic: the centred grid's resting tiles stood 3-8 dp inside the picture panel's edges;
+            // they meet them now - HeroTile draws a tile at rest HERO_TILE_REST of its size)
+            restEdge = (1f - HERO_TILE_REST) / 2f
         ) { i, m -> HeroTile(c, i, lightUi, m, tap) }
     }
 }
+
+/** 815 (D496): a Hero tile at rest is drawn this much of its box (the one you're on full size). */
+internal const val HERO_TILE_REST = 0.84f
 
 /** One square tile in its rounded frame; the one you're on full size with the glowing ring, the others a little smaller. */
 @Composable
@@ -320,7 +326,8 @@ private fun HeroTile(c: StyleCtx, i: Int, lightUi: Boolean, modifier: Modifier, 
         ) {
             Box(
                 Modifier.fillMaxSize()
-                    .graphicsLayer { val s = 0.84f + 0.16f * lift; scaleX = s; scaleY = s }
+                    .graphicsLayer { val s = HERO_TILE_REST + (1f - HERO_TILE_REST) * lift; scaleX = s; scaleY = s }
+                    .alignEdgeTag("tile") // (815, D496: aligncheck grades the frame as drawn, inside the layer's scale)
                     .then(if (sel) Modifier.styleFocus(true, corner, pulse, ShelfTheme.accent, 3.dp) else Modifier)
                     .then(if (!lite) Modifier.shadow(if (on) 8.dp else 3.dp, shape, clip = false) else Modifier)
                     .clip(shape)

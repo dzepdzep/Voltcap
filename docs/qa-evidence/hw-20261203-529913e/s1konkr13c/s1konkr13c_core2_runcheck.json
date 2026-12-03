@@ -1,0 +1,228 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 36
+ },
+ "results": [
+  {
+   "name": "LIBRARY_on_x10",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_on_x13",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "LIBRARY_on_x13c",
+   "status": "PASS",
+   "reason": "LIBRARY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x10",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x13",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CIRCUIT_on_x13c",
+   "status": "PASS",
+   "reason": "CIRCUIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x10",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13c",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x10",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13c",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x10",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x13",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "TIMELINE_on_x13c",
+   "status": "PASS",
+   "reason": "TIMELINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x10",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x13",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "LIVE_on_x13c",
+   "status": "PASS",
+   "reason": "LIVE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x10",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x13",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "DASH_on_x13c",
+   "status": "PASS",
+   "reason": "DASH",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13c",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x10",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13c",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x10",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x13",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_on_x13c",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x10",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13c",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_bar_on_x10",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_bar_on_x13",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  },
+  {
+   "name": "CHAN_bar_on_x13c",
+   "status": "PASS",
+   "reason": "CHAN",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_core2_manifest.txt"
+  }
+ ]
+}

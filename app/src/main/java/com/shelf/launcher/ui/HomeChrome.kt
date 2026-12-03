@@ -501,12 +501,14 @@ internal val LowBatteryColor = Color(0xFFFF6B6B)
 internal fun statusPointsShown(widthDp: Int, level: Int): Boolean = widthDp >= 600 && level < 2
 
 /**
- * 812 (pure, D456): the battery percentage - outlasts the points at every level: plain gauges keep it to level 4; the Volt gauge
- * (whose bars read as the charge) leaves it to the gauge on a narrow screen (< 520 dp, where there are no points) and from level 2,
- * where the points have already gone - never the points without it.
+ * 812 / 815 (pure, D456): the battery percentage - outlasts the points at every level, and is among the last things a crowded cluster gives
+ * up: plain gauges keep it to level 4; the Volt gauge (whose bars read as the charge) keeps it until the search icon and the pads have
+ * gone (level 4). (815 - KONKR x1.3 on 812: under 520 dp the Volt gauge dropped the % at once, the whole-bar reveal showed no % with
+ * nothing else crowding it.) [narrow] is kept for the callers; it no longer hides the percentage by itself.
  */
+@Suppress("UNUSED_PARAMETER")
 internal fun statusPercentShown(showPercent: Boolean, level: Int, narrow: Boolean, voltGauge: Boolean): Boolean =
-    showPercent && level < 5 && !(voltGauge && (narrow || level >= 2))
+    showPercent && level < (if (voltGauge) 4 else 5)
 
 /**
  * 791 (owner: "Avoid sudden layout shifts when battery percentages, controller connections or notifications change. Use subtle, smooth,
@@ -944,7 +946,9 @@ internal fun PlatformFilterRow(
     Row(Modifier.padding(bottom = bottomGap), verticalAlignment = Alignment.CenterVertically) {
     GlidingChipRow(
         count = itemKeys.size, focused = itemKeys.indexOf(selectedKey), modifier = Modifier.weight(1f),
-        spacing = 6.dp, align = align, startPadding = e, endPadding = if (align == Alignment.Start) 24.dp else e, memory = "home"
+        spacing = 6.dp, align = align, startPadding = e,
+        // (814: the right margin is the home's content inset too - the header's platform label / controls end there; was 24 dp)
+        endPadding = if (align == Alignment.Start && edge == null) homeContentInset() else if (align == Alignment.Start) 24.dp else e, memory = "home"
     ) { i ->
         val key = itemKeys[i]
         when {

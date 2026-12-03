@@ -1,0 +1,1 @@
+sweep s2rpc13b_core: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=38, total=38)

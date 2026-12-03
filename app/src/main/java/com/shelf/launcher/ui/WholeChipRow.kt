@@ -82,6 +82,13 @@ internal object StripScroll {
     /** The fade at each end: GlidingChips' 56 dp, never more than a sixth of a narrow strip. */
     fun fadePx(fadeDp56Px: Float, viewW: Int): Float = minOf(fadeDp56Px, viewW / 6f).coerceAtLeast(0f)
     /**
+     * 815 (D498 - Pocket Quest x1.3 on the RP Classic: the selected 'Sega Mega Drive / Genesis' was capped at the strip less both
+     * fades, 212 of 316 px, could not wrap and slid, cut at the strip's end). The chip you're on may take the whole strip; the
+     * fades then narrow to the room it leaves ([keptW] its width, 0 = not measured), so it stands whole and clear of them. Pure.
+     */
+    fun keptFade(fade: Float, viewW: Int, keptW: Int): Float =
+        if (keptW <= 0 || viewW <= 0) fade else minOf(fade, ((viewW - keptW) / 2f).coerceAtLeast(0f))
+    /**
      * The scroll for the chip at [left] (width [width]) in a strip [viewW] wide scrolled to [cur]: unchanged when it already
      * stands whole between the fades ([margin] each side); else the least move that brings it there; a chip wider than the room
      * between the fades shows its start. Pure.
@@ -131,16 +138,17 @@ internal fun WholeChipRow(
     val viewW = remember { mutableIntStateOf(0) }
     // The chip kept whole: the one that changed last - the row's own ([focused]) or the one holding real D-pad focus.
     val keep = remember { mutableIntStateOf(focused) }
+    val keptW = remember { mutableIntStateOf(0) } // (815, D498: the kept chip's width - it re-aims the strip when the chip grows)
     if (focused >= 0 && keep.intValue != focused) keep.intValue = focused // (812, D488: the same frame, not one effect later)
     val density = LocalDensity.current
     val fade56 = with(density) { GlidingChips.FADE_DP.dp.toPx() }
     val ring = with(density) { StripScroll.RING.roundToPx() }
     val first = remember { booleanArrayOf(true) }
-    androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count) {
+    androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count, keptW.intValue) {
         val f = keep.intValue
         if (f !in 0 until count || viewW.intValue <= 0) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow { laidOut.intValue }.first { f < widths.size && widths[f] > 0 }
-        val margin = StripScroll.fadePx(fade56, viewW.intValue).toInt()
+        val margin = StripScroll.keptFade(StripScroll.fadePx(fade56, viewW.intValue), viewW.intValue, widths[f]).toInt()
         val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
         if (target != scroll.value) {
             // (812, D488 - RP Classic Library wrap on 810: R2 from the last tab to 'All' glided ~5400 px for ~720 ms with no tab
@@ -169,7 +177,7 @@ internal fun WholeChipRow(
                 drawContent()
                 if (scroll.maxValue <= 0) return@drawWithContent
                 // (the ends fade in as the strip moves away from them and out as it arrives - GlidingChips.fadeStrength)
-                val fade = StripScroll.fadePx(fade56, size.width.toInt())
+                val fade = StripScroll.keptFade(StripScroll.fadePx(fade56, size.width.toInt()), size.width.toInt(), keptW.intValue)
                 val fl = GlidingChips.fadeStrength(scroll.value, fade)
                 val fr = GlidingChips.fadeStrength(scroll.maxValue - scroll.value, fade)
                 if (fl > 0f) drawRect(
@@ -185,7 +193,9 @@ internal fun WholeChipRow(
             .padding(vertical = StripScroll.RING)
     ) {
         // A chip never wider than the strip less its two fades (a name longer than that slides inside its own chip - FullText).
+        // (815, D498: the chip you're on may take the whole strip - its name wraps / fits whole there; the fades give way, keptFade.)
         val maxChip = with(density) { (constraints.maxWidth - 2 * StripScroll.fadePx(fade56, constraints.maxWidth)).toInt().coerceAtLeast(1).toDp() }
+        val maxKept = with(density) { constraints.maxWidth.coerceAtLeast(1).toDp() }
         androidx.compose.foundation.layout.Row(
             Modifier.horizontalScroll(scroll).padding(start = startPadding, end = endPadding),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing, align),
@@ -193,10 +203,11 @@ internal fun WholeChipRow(
         ) {
             for (i in 0 until count) {
                 Box(
-                    Modifier.widthIn(max = maxChip)
+                    Modifier.widthIn(max = if (i == keep.intValue) maxKept else maxChip)
                         .onGloballyPositioned { c ->
                             val x = c.positionInParent().x.toInt()
                             if (i < lefts.size && (lefts[i] != x || widths[i] != c.size.width)) { lefts[i] = x; widths[i] = c.size.width; laidOut.intValue++ }
+                            if (i == keep.intValue && keptW.intValue != c.size.width) keptW.intValue = c.size.width
                         }
                         .onFocusChanged { if (it.hasFocus) keep.intValue = i }
                 ) { if (i < liveCount.value) chip(i) }

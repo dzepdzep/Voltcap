@@ -1958,6 +1958,17 @@
    "base_commit": "claude/smart-art-fallback 5c74711",
    "tree_hash": "claude/smart-art-fallback 5c74711",
    "note": "815-art: fd70684 + D497 (a cover that already fills a wide slot is drawn filling it); HW-34 re-check on the KONKR 3 Dec; rollback qa-812art-fd70684; pinned on claude/qa-apk-pins release-qa-5c74711/ (commit 9d9d20b2, by the local PC session)"
+  },
+  {
+   "id": "qa-814-fb4376f",
+   "apk_sha256": "3f1f63e484a880cf78b37e32b626018a37e7f2b96832580731aa969ebf2641b7",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47113147409)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 fb4376f",
+   "tree_hash": "claude/statusbar-2 fb4376f",
+   "note": "814 QA build: 812 + the Classic shared content inset (HomeInset.kt, D495); verified on the KONKR + RP Classic 3 Dec (aligncheck 0.0 dp); rollback qa-812-529913e; pinned on claude/qa-apk-pins release-qa-fb4376f/ (commit 7dec0af5, by the local PC session)"
   }
  ]
 }

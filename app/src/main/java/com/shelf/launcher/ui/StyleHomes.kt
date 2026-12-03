@@ -1433,7 +1433,14 @@ internal fun namePlateFitsUnderBand(
  * focused caption, Live tiles' names, Twin showcase's top panel showed it twice); callers leave theirs out then.
  */
 internal fun StyleCtx.nameOnPicture(g: Game, wide: Boolean): Boolean =
-    g.sourceType != com.shelf.launcher.data.SourceType.APP && (if (wide) wide(g) else (cover(g) ?: wide(g))) == null
+    g.sourceType != com.shelf.launcher.data.SourceType.APP && pictureMissing(if (wide) wide(g) else (cover(g) ?: wide(g)))
+
+/**
+ * 815 (pure, D491 - RP Classic on 812: Live / Channel / Hub showed a no-art name twice where the picture's link FAILED to load - StyleArt
+ * draws the name plate for a failed link (810, StyleArtFailed) but this rule only asked whether a link existed, so the caption stayed
+ * too): the tile shows no picture when there is no link or its link failed - the same test StyleArt uses.
+ */
+internal fun pictureMissing(url: String?, failed: (String) -> Boolean = { StyleArtFailed.has(it) }): Boolean = url == null || failed(url)
 
 /** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */
 internal fun namePlateTiny(tileW: androidx.compose.ui.unit.Dp): Boolean = tileW < 56.dp

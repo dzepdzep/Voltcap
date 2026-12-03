@@ -4063,5 +4063,46 @@ class TestTools801(unittest.TestCase):
         self.assertIn('*[!A-Z_]*) echo "STOP', body)  # a layout name only - nothing else reaches the shell
 
 
+class TestAligncheck814(unittest.TestCase):
+    """814 (owner 3 Dec): the home's text column and the row's first card share one left edge - the KONKR x1.0 Classic numbers
+    on 812 (title 24 px, card 9 px at density 1.5 = 10 dp apart) FAIL, the same edge PASSES, a deliberate indent is SKIP."""
+    def _run(self, text_x, card_x, tile=""):
+        import tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_CLASSIC_on_x10.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [960, 640], "density": 1.5, "windows": [{"focus": True, "nodes": [],
+                     "statusBars": [{"full": [586, 9, 356, 39], "shown": [586, 9, 356, 39]}],
+                     "texts": [{"text": "Shadow Of The Colossus", "full": [text_x, 242, 337, 35], "shown": [text_x, 242, 337, 35], "tile": tile, "scroll": False},
+                               {"text": "All", "full": [30, 404, 26, 21], "shown": [30, 404, 26, 21], "tile": "", "scroll": True}],
+                     "badgeTiles": [{"lane": "a", "full": [card_x, 433, 437, 204], "shown": [card_x, 433, 437, 204]}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+
+    def test_near_miss_fails_shared_edge_passes(self):
+        r = self._run(24, 9); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("10.0 dp apart", r.stdout)
+        self.assertEqual(self._run(24, 24).returncode, 0)
+        self.assertEqual(self._run(24, 26).returncode, 0)          # 1.3 dp: the same edge
+        self.assertEqual(self._run(24, 120).returncode, 3)         # 64 dp: a deliberate indent - SKIP, nothing graded
+        self.assertIn("SKIP", self._run(24, 120).stdout)
+        self.assertEqual(self._run(24, 9, tile="a").returncode, 3)  # only a tile's own words: nothing graded
+
+
+class TestAligncheckEdges815(unittest.TestCase):
+    """815 (D496): the dump's "edges" - the Console hub's category pill counts at its own edge (not its text, a pill's padding in),
+    a Hero tile at its frame (not the picture inside it). KONKR x1.0 on 814: pill 17 px, text 28 px, tile picture 35 px."""
+    def _run(self, pill_x, frame_x, art_x):
+        import tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_HERO_TILES_on_x10.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [960, 640], "density": 1.5, "windows": [{"focus": True, "nodes": [], "statusBars": [],
+                     "texts": [{"text": "All games", "full": [pill_x + 11, 24, 116, 32], "shown": [pill_x + 11, 24, 116, 32], "tile": "", "scroll": False}],
+                     "edges": [{"what": "category", "shown": [pill_x, 16, 138, 48]}, {"what": "tile", "shown": [frame_x, 318, 94, 94]}],
+                     "badgeTiles": [{"lane": "a", "full": [art_x, 323, 84, 84], "shown": [art_x, 323, 84, 84]}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+
+    def test_edges_are_graded_not_the_words_or_pictures_inside(self):
+        self.assertEqual(self._run(17, 18, 23).returncode, 0, self._run(17, 18, 23).stdout)   # 815: pill and frame on one edge
+        r = self._run(17, 31, 35); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("9.3 dp apart", r.stdout)  # 814
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

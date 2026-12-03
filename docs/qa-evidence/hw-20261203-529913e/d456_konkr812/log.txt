@@ -1,0 +1,19 @@
+key gamepad BUTTON_B
+shot ARCADE_x10_short
+shot ARCADE_x10_reveal1
+shot ARCADE_x10_after8
+shot ARCADE_x13_short
+shot ARCADE_x13_reveal1
+shot ARCADE_x13_after8
+shot BAR_x10_short
+shot BAR_x10_reveal1
+shot BAR_x10_after8
+STOP: display asleep - nothing pressed
+STOP: display asleep - nothing pressed
+shot BAR_x13_short
+STOP: display asleep - nothing pressed
+shot BAR_x13_reveal1
+STOP: display asleep - nothing pressed
+STOP: display asleep - nothing pressed
+shot BAR_x13_after8
+d456reveal done BW0306N230000845
