@@ -4793,12 +4793,15 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
 /** One labelled row of choices, as wrapping chips. */
 @Composable
 private fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = jumpAnchor(label))
+    // (815, D485: the anchor holds the label AND its choices - a search jump lands the D-pad on the choices, not nowhere)
+    Column(jumpAnchor(label)) {
+    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))
     // Visual choices (layouts, artwork, …) get a little drawing per option (OptionIcons.kt).
     if (values.all { pictogramFor(it) != null }) PictoChoice(values, current, name, onPick)
     else ChipFlow {
         values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } }
+    }
     }
     Spacer(Modifier.height(14.dp))
 }

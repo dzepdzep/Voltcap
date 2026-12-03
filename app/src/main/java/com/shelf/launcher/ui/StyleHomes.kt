@@ -1403,7 +1403,10 @@ internal fun namePlateFitsUnderBand(
  * focused caption, Live tiles' names, Twin showcase's top panel showed it twice); callers leave theirs out then.
  */
 internal fun StyleCtx.nameOnPicture(g: Game, wide: Boolean): Boolean =
-    g.sourceType != com.shelf.launcher.data.SourceType.APP && (if (wide) wide(g) else (cover(g) ?: wide(g))) == null
+    g.sourceType != com.shelf.launcher.data.SourceType.APP &&
+        // (815, D491: the same link StyleArt draws - a picture that FAILED is no art there (StyleArtFailed, D451), so the plate
+        //  carries the name and the caller's caption is the duplicate. Snapshot state: the caption goes when the failure is noted.)
+        (if (wide) wide(g) else (cover(g) ?: wide(g)))?.takeUnless { StyleArtFailed.has(it) } == null
 
 /** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */
 internal fun namePlateTiny(tileW: androidx.compose.ui.unit.Dp): Boolean = tileW < 56.dp

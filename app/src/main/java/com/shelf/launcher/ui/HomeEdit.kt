@@ -569,6 +569,11 @@ internal fun BoxScope.MovableWidget(
      * been moved - Tile home's round buttons in their row of the stack (the room they keep there), not the screen's bottom.
      */
     defaultCentre: androidx.compose.ui.geometry.Offset? = null,
+    /**
+     * 815 (D496, owner 3 Dec: "one shared content inset"): while it hasn't been moved, its left edge sits at this root x (px) - the
+     * layout's own content edge (Console hub's profile row), not the safe zone's edge ~17 dp further out. Its height is [defaultFrac]'s.
+     */
+    defaultLeftRootPx: Float? = null,
     content: @Composable () -> Unit
 ) {
     val editing = HomeEditState.active
@@ -606,7 +611,12 @@ internal fun BoxScope.MovableWidget(
         val o = origin ?: androidx.compose.ui.geometry.Offset.Zero
         zone.fractionOf((defaultCentre.x - o.x).toDp() - w / 2, (defaultCentre.y - o.y).toDp() - h / 2, w, h)
     } else null
-    val f = stored ?: clearOf ?: centreFrac ?: defaultFrac ?: defaultFractions(defaultAlign)
+    val fBase = stored ?: clearOf ?: centreFrac ?: defaultFrac ?: defaultFractions(defaultAlign)
+    // (815, D496: not moved - its left edge on the layout's content edge)
+    val leftAt = origin
+    val f = if (stored == null && nestedAt == null && defaultLeftRootPx != null && leftAt != null && size != IntSize.Zero) with(density) {
+        zone.fractionOf((defaultLeftRootPx - leftAt.x).toDp(), zone.place(fBase.first, fBase.second, w, h).y, w, h)
+    } else fBase
     val placed = zone.place(f.first, f.second, w, h)
     val pos = if (nestedAt != null) with(density) {
         val o = origin ?: androidx.compose.ui.geometry.Offset.Zero

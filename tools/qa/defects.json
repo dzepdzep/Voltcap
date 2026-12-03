@@ -5179,7 +5179,8 @@
    "title": "Status Bar 2.0 'Show the whole status bar' (hotkey) on the RP Classic's Arcade: the full cluster replaces the battery percentage ('78%') with the score ('3508'); the short form shows the percentage. On the KONKR (no score) the full form keeps '100%'",
    "rule": "HW-41",
    "severity": "low",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "fixed in code (815) - hardware re-run pending",
+   "fix815": "815: the % was dropped by the Volt gauge rule (level >= 2 and narrow bars); statusPercentShown(showPercent, level, voltGauge) keeps it whenever the user shows it, at every reveal level (the points come after it). Fixes815Test.",
    "found": "2026-12-02 hotkey automation, RP Classic, QA build qa-808-8baf13a",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/frames/hotkey_arcade_before.jpg",
@@ -5588,7 +5589,8 @@
    "title": "Settings search: picking a hit opens the right page scrolled to the setting, but the D-pad focus sits on the page's back arrow (off screen, shown 0 px); the first DOWN jumps to the top of the page ('Under the row'), so the found setting is 6+ presses away (KONKR, 'Alignment' -> Name & logo)",
    "rule": "R23",
    "severity": "medium",
-   "status": "fixed in code (812) - the re-run decides",
+   "status": "fixed in code (815) - hardware re-run pending",
+   "fix815": "815: a heading hit (SectionLabel, RowChoice / StyleChoice label) parks a one-shot focus target on the heading itself (jumpAnchor(heading = true)), so requestFocus lands on screen and DOWN reaches its first choice; RowChoice / StyleChoice now wrap their label + choices so the anchor belongs to the setting. SettingsJump815RoboTest.",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/s_pick.png",
@@ -5602,7 +5604,8 @@
    "title": "Settings > Home > Extras on the home screen: DOWN on 'Hidden' (last chip of the status bar style card, left column) jumps up to the search box, the next DOWN to the 'Theme' tab, the next back down to 'Bring in a notification' - 3 presses for one step, focus leaves the screen",
    "rule": "R23",
    "severity": "medium",
-   "status": "open - not reproduced in the cloud (812)",
+   "status": "fixed in code (815) - hardware re-run pending",
+   "fix815": "815 root cause (diagnosed on the KONKR, qa-out/d486diag): the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad), a focusable target between 'Hidden' and 'Bring in a notification'; Compose's 2D search failed past it and the View-interop fallback (moveFocusInChildren) wrapped to the top. The preview's chips are now not focusable / clickable (LocalStatusPreview). SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/"
@@ -5672,7 +5675,8 @@
    "title": "No-art name shown twice when the tile's picture FAILED to load (RP Classic, category All): Live tiles (Pokemon Silver, QA Case PS3, QA Case Xbox360 - plate name under the caption, over each other at x1.3), Channel and Hub (focused 'QA Case PS3' plate + caption). Root cause: StyleArt counts a failed link as no art (810, D451: StyleArtFailed -> the name plate), but StyleCtx.nameOnPicture (810, D463) only asks whether a link EXISTS, so the caller adds its caption too. Not in the 810 -> 812 diff (pre-existing since 810); the 810 RP run sat on Game Boy (Tetris only), so it did not show. Fix: nameOnPicture takes the same `?.takeUnless { StyleArtFailed.has(it) }` as StyleArt (StyleArtFailed is snapshot state, so the caption goes when the failure is noted)",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "open",
+   "status": "fixed in code (815) - hardware re-run pending",
+   "fix815": "815: StyleCtx.nameOnPicture counts a failed picture (StyleArtFailed) as no picture, so the name sits on the plate only and the caption hides. Fixes815Test.",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
@@ -5733,7 +5737,8 @@
    "title": "Alignment audit (aligncheck.py on the 812 dumps, both devices, x1.0 / x1.3 / crowded, checked by eye): the same near-miss outside Classic - Hub: avatar, first tile and Play panel share an edge, the 'All games' category pill sits ~18 dp left of it (KONKR x1.0); Hero tiles: header panel + pill at one edge, the tile grid ~8 dp in, the title ~4 dp further; Bar: the title column and Play button ~3 dp right of the first card. Live, Resume, Library line up (0 dp). Channel (centred grid) and Pocket (pixel frame) are different structures, not this defect",
    "rule": "R12",
    "severity": "low",
-   "status": "open - per-layout follow-up on HomeInset",
+   "status": "fixed in code (815) - hardware aligncheck pending",
+   "fix815": "815 (owner approved the principle, 3 Dec): Hub - the category title is placed on the content's left edge (HomeInset.categoryTitleEdgePx / MovableWidget defaultLeftRootPx; a moved widget keeps its place), tiles startPad 0; Bar - one BAR_EDGE (2 dp) for tab, tiles and title column; Hero tiles - the grid is spread so the resting (0.84) frames meet the panel's edges (gridSpread). Channel's centred grid kept as designed. aligncheck grades tagged edges (alignEdgeTag 'category' / 'tile'). Fixes815Test, test_qa TestAligncheckEdges815.",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
@@ -5757,7 +5762,8 @@
    "title": "Pocket Quest at x1.3 (RP Classic): the selected category chip is cut - after R2 x8 'Sega Mega Drive / Genesis' needs 393 px, the strip's room is 316 px (302-618) and the chip shows 253 px ('Sega Mega Dr', a fragment of the previous tab beside it). At x1.0 the same chip wraps to two lines and is whole. R18 / rule 11: the selected name must be whole (wrap, fit or a marquee)",
    "rule": "R18",
    "severity": "medium",
-   "status": "open",
+   "status": "fixed in code (815) - hardware re-run pending",
+   "fix815": "815: WholeChipRow lets the SELECTED chip take the whole strip width (others keep the fade cap) and the fades narrow to what the kept chip leaves (StripScroll.keptFade), so a long name wraps / fits whole at every scale. Fixes815Test.",
    "found": "2026-12-03 814 hardware (QA build fb4376f, APK 3f1f63e4, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",

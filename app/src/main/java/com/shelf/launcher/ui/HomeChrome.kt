@@ -356,7 +356,9 @@ internal fun StatusBar(
                     // (812, D456 - RP Classic Arcade / Bar on 810, the whole-bar reveal: the Volt gauge's compact rule took the % away at
                     // level 1, one level BEFORE the points - '3508' and no %. One rule now (statusPercentShown): the points never show
                     // without the percentage, compact or expanded.)
-                    if (statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
+                    // (815, D456 - RP Classic / KONKR Arcade on 814: the reveal still lost the % - the Volt gauge gave it up from level 2
+                    // and on a narrow bar. The percentage now stays to level 3 with the gauge too, on any width.)
+                    if (statusPercentShown(bar.showPercent, level, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
                 }
             }
             if (!minimal) Sep()
@@ -501,12 +503,12 @@ internal val LowBatteryColor = Color(0xFFFF6B6B)
 internal fun statusPointsShown(widthDp: Int, level: Int): Boolean = widthDp >= 600 && level < 2
 
 /**
- * 812 (pure, D456): the battery percentage - outlasts the points at every level: plain gauges keep it to level 4; the Volt gauge
- * (whose bars read as the charge) leaves it to the gauge on a narrow screen (< 520 dp, where there are no points) and from level 2,
- * where the points have already gone - never the points without it.
+ * 812 / 815 (pure, D456; owner: "battery % takes priority over RA points"): the battery percentage outlasts the points (levels 0-1)
+ * and the search / Wi-Fi (3 / 4): plain gauges keep it to level 4, the Volt gauge (whose bars read as the charge) to level 3 - on
+ * every width. 812 let the gauge drop it from level 2 and on a narrow bar, so Arcade's whole-bar reveal showed no %.
  */
-internal fun statusPercentShown(showPercent: Boolean, level: Int, narrow: Boolean, voltGauge: Boolean): Boolean =
-    showPercent && level < 5 && !(voltGauge && (narrow || level >= 2))
+internal fun statusPercentShown(showPercent: Boolean, level: Int, voltGauge: Boolean): Boolean =
+    showPercent && level < (if (voltGauge) 4 else 5)
 
 /**
  * 791 (owner: "Avoid sudden layout shifts when battery percentages, controller connections or notifications change. Use subtle, smooth,

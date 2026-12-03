@@ -32,3 +32,12 @@ internal object HomeInset {
 /** The home column's shared left / right inset for the current screen ([HomeInset]). */
 @Composable
 internal fun homeContentInset(): Dp = HomeInset.inset(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+
+/**
+ * 815 (D496): the root x (px) where a layout's category title starts while it hasn't been moved - the layout's own content edge,
+ * read from the part it registered (keepPartsClear); null = the safe zone's edge as before. Console hub: its profile row.
+ */
+internal fun categoryTitleEdgePx(layout: com.shelf.launcher.data.HomeLayout): Float? = when (layout) {
+    com.shelf.launcher.data.HomeLayout.HUB -> PartRects.rootPx[PartRects.layoutId(layout, "top")]?.left
+    else -> null
+}

@@ -96,12 +96,13 @@ private fun StatusBar2Preview(layout: HomeLayout, place: StatusPlacement, notes:
             Text("All", color = Color.White, fontSize = 18.sp, style = nameTextStyle(NameBackdrop.SHADOW))
             Text("12 games", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, style = nameTextStyle(NameBackdrop.SHADOW))
         }
-        StatusBar(
+        // (815, D486: the preview's chips - a connected controller - are pictures, not focus stops)
+        androidx.compose.runtime.CompositionLocalProvider(LocalStatusPreview provides true) { StatusBar(
             scrapeDone = 0, scrapeTotal = 0, raMatchDone = 0, raMatchTotal = 0, artSaveDone = 0, artSaveTotal = 0,
             raProfile = null, onSearchButtonClick = {}, lookLayout = layout, placement = place,
             demo = mapOf("notes" to notes, "pads" to pads),
             modifier = Modifier.fillMaxWidth().align(Alignment.TopCenter)
-        )
+        ) }
     }
 }
 

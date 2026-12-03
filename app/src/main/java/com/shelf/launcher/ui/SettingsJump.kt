@@ -3,6 +3,7 @@ package com.shelf.launcher.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -79,7 +80,16 @@ internal object SettingsJump {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
+internal fun jumpAnchor(
+    label: String,
+    onHit: (() -> Unit)? = null,
+    /**
+     * 815 (D485 - KONKR on 812, 'Alignment' -> Name & logo: the page scrolled to the heading but the D-pad stayed on the off-screen
+     * back arrow - a heading has nothing focusable inside, so the jump's focus request found no target). A heading's anchor takes
+     * the focus itself for that one landing (a stop of its own, with a ring, until the focus moves on; DOWN goes to the control under it).
+     */
+    heading: Boolean = false
+): Modifier {
     val pending = SettingsJump.pending
     androidx.compose.runtime.DisposableEffect(label) {
         SettingsJump.seen(label)
@@ -102,8 +112,10 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
     val flashScope = androidx.compose.runtime.rememberCoroutineScope()
     val focusReq = remember { androidx.compose.ui.focus.FocusRequester() }
     val inside = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val parked = remember { androidx.compose.runtime.mutableStateOf(false) }
     LaunchedEffect(hit) {
         if (hit) {
+            if (heading) parked.value = true
             // Its groups stay open once the jump is over (and a group that is itself the result opens too).
             folds.forEach { openFold(it) }
             onHit?.invoke()
@@ -136,10 +148,16 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
     }
     return Modifier
         .bringIntoViewRequester(req)
-        .onFocusChanged { inside.value = it.hasFocus }
+        .onFocusChanged {
+            // (815, D485: a heading stops being a focus stop once the focus has left it)
+            if (parked.value && inside.value && !it.hasFocus) parked.value = false
+            inside.value = it.hasFocus
+        }
         .focusRequester(focusReq)
+        .then(if (parked.value) Modifier.focusable() else Modifier)
         .drawBehind {
             val a = flash.value
             if (a > 0f) drawRoundRect(accent.copy(alpha = 0.28f * a), cornerRadius = CornerRadius(12.dp.toPx()))
+            if (parked.value && inside.value) drawRoundRect(accent, cornerRadius = CornerRadius(8.dp.toPx()), style = androidx.compose.ui.graphics.drawscope.Stroke(2.dp.toPx()))
         }
 }

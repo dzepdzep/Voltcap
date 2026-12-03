@@ -4086,5 +4086,23 @@ class TestAligncheck814(unittest.TestCase):
         self.assertEqual(self._run(24, 9, tile="a").returncode, 3)  # only a tile's own words: nothing graded
 
 
+class TestAligncheckEdges815(unittest.TestCase):
+    """815 (D496): the dump's "edges" - the Console hub's category pill counts at its own edge (not its text, a pill's padding in),
+    a Hero tile at its frame (not the picture inside it). KONKR x1.0 on 814: pill 17 px, text 28 px, tile picture 35 px."""
+    def _run(self, pill_x, frame_x, art_x):
+        import tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_HERO_TILES_on_x10.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [960, 640], "density": 1.5, "windows": [{"focus": True, "nodes": [], "statusBars": [],
+                     "texts": [{"text": "All games", "full": [pill_x + 11, 24, 116, 32], "shown": [pill_x + 11, 24, 116, 32], "tile": "", "scroll": False}],
+                     "edges": [{"what": "category", "shown": [pill_x, 16, 138, 48]}, {"what": "tile", "shown": [frame_x, 318, 94, 94]}],
+                     "badgeTiles": [{"lane": "a", "full": [art_x, 323, 84, 84], "shown": [art_x, 323, 84, 84]}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+
+    def test_edges_are_graded_not_the_words_or_pictures_inside(self):
+        self.assertEqual(self._run(17, 18, 23).returncode, 0, self._run(17, 18, 23).stdout)   # 815: pill and frame on one edge
+        r = self._run(17, 31, 35); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("9.3 dp apart", r.stdout)  # 814
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

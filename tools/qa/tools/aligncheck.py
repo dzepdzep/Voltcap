@@ -8,6 +8,9 @@ scrolling strip and below the status bar, in the left third of the screen; the r
 tiles (badgeTiles) that start in the left third. A difference of 3 - 14 dp is a NEAR MISS (two independent paddings that almost
 agree) -> FAIL; 0 - 2 dp PASS; more than 14 dp is a deliberate offset (an indented row, a side panel) -> SKIP, as are dumps without
 both. Texts inside pills / buttons sit a pill's padding in: they are left out on purpose (the pill's edge isn't in the dump).
+815 (D496): the dump's "edges" (QaClip, AlignEdgeTag) are boxes whose visible edge is what the eye lines up - the category
+title's pill ("category": a text inside it counts at the pill's edge) and a tile's frame ("tile": the row's edge is the frame's,
+not the picture's inside it).
 Exit 0 all PASS / SKIP, 1 a FAIL, 3 nothing graded.
 """
 import json, os, sys
@@ -18,16 +21,22 @@ def edges(d):
     bars = [b for w in d.get('windows', []) for b in w.get('statusBars', []) if b.get('shown') and b['shown'][2] > 0]
     top = max((b['shown'][1] + b['shown'][3] for b in bars), default=0)
     tx, cards = [], []
+    def inside(s, e):
+        return e[0] - 1 <= s[0] and s[0] + s[2] <= e[0] + e[2] + 1 and e[1] - 1 <= s[1] and s[1] + s[3] <= e[1] + e[3] + 1
     for w in d.get('windows', []):
         if not w.get('focus', True): continue
+        boxes = [(e.get('what', ''), e.get('shown') or [0, 0, 0, 0]) for e in w.get('edges', [])]
+        boxes = [(k, s) for k, s in boxes if s[2] > 0]
         for t in w.get('texts', []):
             s = t.get('shown') or [0, 0, 0, 0]
             if s[2] <= 0 or t.get('tile') or t.get('scroll') or s[1] < top or s[0] > sw / 3: continue
-            tx.append((s[0], t.get('text', '')))
+            box = next((e for k, e in boxes if k != 'tile' and inside(s, e)), None)
+            tx.append((box[0], t.get('text', '')) if box else (s[0], t.get('text', '')))
         for b in w.get('badgeTiles', []):
             s = b.get('shown') or [0, 0, 0, 0]
             if s[2] <= 0 or s[0] > sw / 3: continue
-            cards.append(s[0])
+            frame = next((e for k, e in boxes if k == 'tile' and inside(s, e)), None)
+            cards.append(frame[0] if frame else s[0])
     return dens, (min(tx) if tx else None), (min(cards) if cards else None)
 
 

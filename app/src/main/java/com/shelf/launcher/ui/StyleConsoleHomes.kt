@@ -349,7 +349,8 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
     Box(Modifier.fillMaxWidth().height(big + 6.dp)) {
         AnchoredStrip(
             count = c.games.size, focus = rememberLoopFocus(c), keyOf = { keys[it] }, small = small, big = big,
-            widthFor = { it }, gap = 8.dp, startPad = 2.dp, loop = loopRowOn(c),
+            // (815, D496: the first tile on the profile's / cards' edge - it sat 2 dp in; its frame is drawn inside the tile)
+            widthFor = { it }, gap = 8.dp, startPad = 0.dp, loop = loopRowOn(c),
             modifier = Modifier.fillMaxSize().categorySlide()
         ) { i, grow, w, h, here ->
             val g = c.games[i]
@@ -677,6 +678,12 @@ internal fun ContinuousGrid(
     loopTick: Int = 0,
     loopStep: Int = 0,
     loopList: Any? = null,
+    /**
+     * 815 (D496, Hero tiles): square cells whose picture at rest is drawn this fraction of the side in from the cell (a tile scaled
+     * 0.84: 0.08) - the columns spread so those resting edges meet the grid's own left and right edges (the panel above shares
+     * them), the gap growing by the few dp the old centring left over. Null: centred, as before (Channel's grid).
+     */
+    restEdge: Float? = null,
     cell: @Composable (Int, Modifier) -> Unit
 ) {
     val focusCol = focus / rows.coerceAtLeast(1)
@@ -689,15 +696,16 @@ internal fun ContinuousGrid(
     // Update 125: cut off at the grid's own edges (a hair outside, for the lifted tile's frame): the games scrolling out
     // used to show in the margin at the screen's left and right edges.
     BoxWithConstraints(modifier.drawWithContent {
-        val e = 5.dp.toPx()
+        val e = 5.dp.toPx() + (restEdge ?: 0f) * size.height / rows.coerceAtLeast(1) // (815: a focused tile at the edge keeps its frame)
         clipRect(-e, -e, size.width + e, size.height + e) { this@drawWithContent.drawContent() }
     }) {
         val cellW = (maxWidth - gap * (cols - 1)) / cols
         val cellH = (maxHeight - gap * (rows - 1)) / rows
         val w = if (square) minOf(cellW, cellH) else cellW
         val h = if (square) w else cellH
-        val stepX = w + gap
-        val viewCols = if (fill && square) (((maxWidth + gap) / stepX).toInt()).coerceAtLeast(cols) else cols
+        val viewCols = if (fill && square) (((maxWidth + gap) / (w + gap)).toInt()).coerceAtLeast(cols) else cols
+        val spread = if (square && restEdge != null && viewCols > 1) gridSpread(maxWidth.value, w.value, gap.value, viewCols, restEdge) else null
+        val stepX = w + (spread?.second?.dp ?: gap)
         // Update 156: going round (Endless, more columns than fit): the column you're on counted on round.
         val looping = loop && !fill && totalCols > viewCols
         // (Update 156, review: a key's word that it went round is taken only once the column itself has changed.)
@@ -714,7 +722,7 @@ internal fun ContinuousGrid(
             else scroll.animateTo(start.toFloat(), androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         }
         // Square cells: the block of columns in the middle (like the paged grid).
-        val left = if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
+        val left = if (spread != null) spread.first.dp else if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
         val top = if (square) (maxHeight - (h * rows + gap * (rows - 1))) / 2 else 0.dp
         val shownCols = if (fill) maxOf(totalCols, viewCols) else totalCols
         // (Update 156: going round, the columns before the first / after the last are the games again, [col] counted
@@ -996,3 +1004,15 @@ private fun ResumeSpot(
 
 /** 810: the room Resume's top row (profile + the category's name) needs beside the status cluster; less, and it goes under it. */
 internal val RESUME_TOP_MIN = 260.dp
+
+/**
+ * 815 (D496, pure): [n] square tiles [w] wide in a grid [width] wide, each drawn [rest] x w in from its box at rest: where the first
+ * box starts (dp, <= 0) and the gap between boxes so the first and last resting pictures meet the grid's edges - never a smaller
+ * gap than [gap] (when they don't fit that way the row is centred on its resting edges instead).
+ */
+internal fun gridSpread(width: Float, w: Float, gap: Float, n: Int, rest: Float): Pair<Float, Float> {
+    val inset = rest * w
+    val g = ((width + 2 * inset - n * w) / (n - 1)).coerceAtLeast(gap)
+    val span = n * w + (n - 1) * g - 2 * inset
+    return ((width - span) / 2f - inset) to g
+}

@@ -5105,7 +5105,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             // (679c, H7 / D347: and of the layout's own rows - the Console hub's profile / score row at density 1.4.)
                             keepClearOf = if (part == HomeWidgets.CATEGORY) partsHere.filter { it != part }.map { HomeWidgets.overlayId(overlayLayout, it) } + PartRects.layoutIds(overlayLayout) else emptyList(),
                             // (Update 359, D67: a big logo you placed never covers the row's name line.)
-                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA
+                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA,
+                            // (815, D496 - KONKR / RP Classic: Console hub's category title sat 9-12 dp left of the profile, the tiles and the
+                            // cards, which share one edge. Not moved, it starts on that edge - the profile row's left.)
+                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null
                         ) {
                             // Update 204: the category's name on its own (all the categories with "All categories").
                             // (Update 212: the category title — the category or filter you're in, with or without a
@@ -5125,7 +5128,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     if (pr == null || tr == null || cl == null) null
                                     else categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
                                 }
-                                Box(Modifier.categoryTitleFade(key).then(
+                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category").then(
                                     if (HomeEditState.active) Modifier
                                     else Modifier.pointerInput(Unit) { detectTapGestures { openCategoryScreen() } }
                                 ).onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }) {

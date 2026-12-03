@@ -1,3 +1,40 @@
+# Update 815 (3 Dec 2026, local PC session, `claude/statusbar-2`) - the remaining stabilization defects: D485, D486, D456, D491, D496, D498
+Owner, 3 Dec: the Classic alignment approved; the same principle for Hub, Bar and Hero tiles (Channel's centred grid stays); D498 the selected
+chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D498. No new features, no redesign.
+
+- **D485 Settings search focus** (`SettingsJump.kt`, `DialogChrome.kt` SectionLabel, `SettingsDialog.kt` RowChoice, `StyleHomeSettings.kt`
+  StyleChoice): headings and choice labels anchored the jump but had no focus target, so `requestFocus` failed silently and the focus stayed
+  on the off-screen back arrow. A heading hit now parks a one-shot focus target on the heading (accent ring while there; it clears once the
+  focus leaves), so the next DOWN reaches the setting's first choice. RowChoice / StyleChoice wrap label + choices in the anchor.
+- **D486 Settings DOWN jumps to the top** (`AccessoryStatus.kt`, `StatusBar2Settings.kt`): diagnosed on the KONKR - the Status Bar 2.0
+  preview draws the real accessory chip (a USB pad) as a focusable, clickable target between 'Hidden' and 'Bring in a notification'; the 2D
+  search failed past it and Compose's View-interop fallback wrapped to the window's top. `LocalStatusPreview` makes the preview's chips
+  neither focusable nor clickable.
+- **D456 Arcade reveal drops the %** (`HomeChrome.kt`): `statusPercentShown(showPercent, level, voltGauge)` - the % stays whenever the user
+  shows it, at every reveal level, with the points after it.
+- **D491 name twice on a failed picture** (`StyleHomes.kt`): `nameOnPicture` counts a failed picture (`StyleArtFailed`) as none, so the
+  name sits on the plate only.
+- **D498 Pocket Quest chip cut at x1.3** (`WholeChipRow.kt`, shared strip): the selected chip may take the whole strip width (others keep
+  the fade cap) and the fades narrow to what it leaves (`StripScroll.keptFade`), so the name wraps / fits whole at every scale.
+- **D496 alignment, Hub / Bar / Hero tiles** (`HomeEdit.kt` MovableWidget `defaultLeftRootPx`, `HomeInset.kt` `categoryTitleEdgePx`,
+  `LauncherScreen.kt`, `StyleConsoleHomes.kt`, `StyleIconBar.kt`, `StyleHeroTiles.kt`):
+  - Hub: the category title's default place moves sideways onto the content's left edge (the layout's registered 'top' part); a title the
+    user moved keeps its place. The tile strip's 2 dp start pad is gone.
+  - Bar: one `BAR_EDGE` (2 dp) for the tab, the tiles and the title column (was 6 dp on the title).
+  - Hero tiles: `ContinuousGrid(restEdge)` + `gridSpread()` spread the grid so the resting (0.84) frames meet the panel's edges; the gap
+    never drops below the design gap. Channel's centred grid unchanged.
+  - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
+- **Tests:** Fixes815Test (4), SettingsJump815RoboTest (2), test_qa TestAligncheckEdges815; pins updated in Fixes810Test, Fixes812Test,
+  TileRowsTest (MovableWidget's `f` became `fBase`, same order). Local (Windows) run: those plus Fixes810/812, SettingsFocus812Robo,
+  SettingsExtras486Robo, HomeInset814, CategoryStable394, CubeFacet676i, Batch480, ChipGlide529, ChipStrip810Robo, Labels460,
+  Strips812Robo, Batch491, CategoryLooks527, HeaderReachDirection715a, HubCategoryClear679c, StatusTouch809Robo, TileRows PASS.
+  HomeEditFullText703aTest / HomeEditLegendFullText707aTest fail on this Windows checkout only (autocrlf CRLF vs the tests' `
+` regex; files
+  untouched; CI on Linux decides). static_checks PASS. test_qa: 322 run, 1 error = TestCiWatchdog673 (the known Windows failure, investigated separately).
+- **Copy:** cloud workflow - edits are in `app/` directly. Files: the ui/*.kt above, QaClip.kt, StatusQa.kt, tests above,
+  tools/qa/tools/aligncheck.py, tools/qa/selftest/test_qa.py, tools/qa/defects.json.
+- **NOT TESTED yet:** hardware (KONKR / RP Classic) for all six - the pinned 815 QA build follows.
+
 # Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
 Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one
 horizontal alignment - fix it with a shared content inset, not independent paddings; same right margin for controls / platform labels;

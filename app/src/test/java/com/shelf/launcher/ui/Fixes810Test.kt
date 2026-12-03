@@ -93,7 +93,7 @@ class Fixes810Test {
     @Test fun batteryPercentOutlastsThePoints_D456() {
         val h = src("HomeChrome.kt")
         // (812: one rule for compact and the whole-bar reveal - statusPercentShown / statusPointsShown, Fixes812Test)
-        assertTrue(h.contains("statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText(\"\${battery.percent}%\""))
+        assertTrue(h.contains("statusPercentShown(bar.showPercent, level, voltGauge)) FullText(\"\${battery.percent}%\""))
         assertTrue(h.contains("statusPointsShown(widthDp, level) && OwnProfile.count == 0"))
     }
 
