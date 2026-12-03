@@ -14,6 +14,11 @@ real app icons); verify D497. Smart Artwork stays isolated; Automatic becomes th
   99th percentile) and `dumpsys meminfo` PSS before / after, an end frame + QaClip; the same restore as hw34.sh; production read-only check.
 - **Tests:** SmartTileBand816Test (4); with the smart-art suites (SmartArt776 / 779 / 811Robo / 812Robo / Gallery777Robo / Hero780Robo,
   WideCapsules373, DeadArt810Robo, Align815, Fixes815, SettingsJump815Robo) PASS locally.
+- **Failed pictures (RP Classic HW-34 on 7e13c9d, art=real):** two cover-only Tiles under Automatic stayed black - their cover link
+  failed and SmartArt kept its well up. SmartArt now shows its caller's noArt once its picture fails (every caller); Tiles notes the
+  failure (StyleArtFailed) and draws the console's plate + the name, as for a game without art. As designed unchanged.
+  SmartArtFailed816RoboTest (fails on 7e13c9d).
+- Merged `claude/statusbar-2` 6650000e (Hero tiles title edge, the cloud's Fixes809Test pin).
 - **NOT TESTED yet:** hardware - the pinned 816-art QA build follows (RP Classic HW-34 + performance, KONKR band check).
 
 # Update 815-art (3 Dec 2026, local PC session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
