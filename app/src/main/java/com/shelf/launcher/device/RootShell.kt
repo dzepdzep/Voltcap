@@ -38,7 +38,7 @@ object RootShell {
     @Volatile private var cached: IBinder? = null
     @Volatile private var lastLookup = 0L
 
-    private fun lookup(): IBinder? = if (com.shelf.launcher.data.QaVariant.isolatedNow) null else runCatching {
+    private fun lookup(): IBinder? = if (com.shelf.launcher.data.QaVariant.isolatedNow && !TdpHwTest.active) null else runCatching {
         // (Update 500: the isolated QA app never runs root commands — clocks, fans, charging stay the owner's Voltcap's.)
         val sm = Class.forName("android.os.ServiceManager")
         sm.getDeclaredMethod("getService", String::class.java).invoke(null, "PServerBinder") as? IBinder
@@ -74,6 +74,8 @@ object RootShell {
 
     private fun run1(cmd: String): Any? {
         val b = pserver ?: return null
+        // (HW-40 test build: in the isolated QA app only the limit files PRestore restores - TdpHwTest)
+        val cmd = if (com.shelf.launcher.data.QaVariant.isolatedNow) TdpHwTest.filter(cmd) ?: return null else cmd
         // Update 201: the service would cut it (see the class comment); said in the log so it doesn't go unnoticed again.
         if (cmd.length > MAX_COMMAND) Log.w(TAG, "Command of ${cmd.length} chars is cut by the root service: ${cmd.take(60)}…")
         val data = Parcel.obtain()
