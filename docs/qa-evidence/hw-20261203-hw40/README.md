@@ -30,3 +30,6 @@ VoltCap (vc81) observed only (LEVEL 2): never started, stopped or touched.
   stable stock after. Two tuners on one handheld fight - a test-setup conflict (QA + production), not a single-app case.
 - End state: helper restore + readback = originals; ordinary QA build 99ffbdd reinstalled (supported=false, no root);
   QA app in front; /data/local/tmp/tdphw removed; the three temporary permission rules removed. No fan, governor or setting changed.
+
+## Fourth attempt (22:21-22:38): T1 PASS, T2 FAIL (D512)
+See fourth-attempt-t1-t2.txt (and t1-attempt-2221.txt for the inconclusive first try).

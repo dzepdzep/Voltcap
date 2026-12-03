@@ -1,0 +1,32 @@
+HW-40 fourth attempt - 3 Dec 2026 22:21-22:38 CET, RP Classic MC94516AQF091001112 (USB) only. Eco, no fan.
+LEVEL 1: QA test build d781a911 (sha256 7764b408..., vc82, signer 4d133dde), PC helper run.sh 406fbb98 / prestore.dex f3d2142c.
+LEVEL 3 (owner-authorized, this step only): production "Measure each game" switched off via UI and back on afterwards.
+
+Owner-authorized reboot (adb reboot, RP Classic only) cleared the D511 cap. Post-boot baseline, stable >10 min (helper snap):
+  max 1958400 / 2400000, gpu max 0 / min 6, min 921600 / 1497600 (pre-reboot record: 499200 / 691200). orig.txt replaced by this
+  baseline (357f52c4...); validated: maxes = top steps, mins = supported steps <= max, gpu 0/6.
+
+Production switches before the test (screenshot prod_orig_states.png): Heat guard OFF, Measure each game ON.
+  Measure set OFF (prod_measure_off.png); restored ON at the end (prod_restored_states.png). Heat guard never touched.
+
+Finding (not a test result): production 0.7.0 restores its own stock snapshot whenever its home screen resumes
+  (LauncherViewModel onGameEnded, independent of the two switches). Every force-stop that returned to production's home was
+  restored by production within 5 s (22:22 attempt with Measure ON; 22:28 attempt with Measure OFF) - NOT COUNTED.
+  Isolation used afterwards: Android Settings (com.android.settings/.Settings, view only, no input) in front before the force-stop,
+  so production's home never resumed.
+
+T1 independent restore from actual Eco values: PASS
+  22:28:5x Eco applied by the QA app (snap: 672000 / 960000, gpu 6/6, min 499200 / 691200); Settings in front.
+  22:29:36 am force-stop QA. 22:29:41-22:30:21 (45 s): QA dead, Settings in front, Eco still on the chip.
+  22:30:3x helper restore: all six OK want=got, RESTORED. 22:30:42-22:31:02: maxes stock, cur0 1958400; snap identical to orig.txt.
+T2 force-stop recovery by the QA app: FAIL
+  22:31:2x Eco applied; Settings in front. 22:31:46 am force-stop QA. 22:32:01-22:33:47 (2 min): Eco held, nothing restored it.
+  22:33:51 QA app reopened, no hooks. 22:33:57 its own log: "write: echo 672000 > policy0 max ; echo 960000 > policy6 max ;
+  ... 6 > kgsl min/max" with the STOCK governor (walt) and stock devfreq top (1010000000) - it treated the leftover Eco caps as
+  stock. Still Eco 30 s later (GPU-bound frames ~35 ms). Restored by the helper (OK x6) after stopping the QA app.
+  Cause (code, D512): Tuner.write -> `if (ok) markDirty(t.limit)`; RootShell.execAll is false when ANY batch fails. The test build
+  refuses governor / msm / boost / devfreq batches, so "dirty" was never saved; the reopened process re-read the chip as stock.
+  The same happens in the real app whenever one tuner write fails. The earlier crash PASS does not cover this path.
+HW-39: NOT TESTED (15-minute device limit for the task reached; not release-blocking once AutoTDP is excluded).
+Cleanup: ordinary QA build 99ffbdd (e831450d) reinstalled 22:36 and in front; /data/local/tmp/tdphw and test scripts deleted;
+  the three run.sh permission rules removed from the PC settings; final snap = baseline; msm cpu_max_freq no low cap.
