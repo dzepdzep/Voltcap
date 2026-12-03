@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-43 D511 real-clock round trip (817c, `claude/release-0.7.1` 540f16f8) - DONE 3 Dec (local session, RP Classic root test build: Stock -> Eco -> Stock, msm back to no cap, no cpu:0 write; evidence `claude/autotdp-071` 5f4d0e6d hw-20261203-hw40/fifth-session-d511-d512-hw39.txt)
+Needs either a root-enabled RP Classic test build containing 540f16f8's Tuner change (cherry-pick onto `claude/autotdp-hwtest`) or the
+owner-approved production 0.7.1 install (LEVEL 3). Steps: Stock -> Eco -> Stock (Restore stock); after each, read
+`/sys/module/msm_performance/parameters/cpu_max_freq` and the policy max freqs: after Restore stock it must never read `cpu:0`, and the
+CPUs must reach their cluster top speed (not 499 / 691 MHz). PASS only on real clocks. Unit test: VendorCapRestore817Test.
+
 ### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - AUTOMATED PASS 3 Dec (815 / 815b / 815c); physical-controller items open
 - **Result 3 Dec (KONKR + RP Classic, qa-815-8abbcbc / qa-815b-6650000 / qa-815c-fb5b600, LEVEL 1, HOOKS + INJECTED; docs/qa-evidence/hw-20261203-815b/README.md):**
   D485, D486 (KONKR), D456, D491, D498 (RP Classic) and D496 (aligncheck, both; Channel DELIBERATE by the owner) **verified**; Status Bar 2.0
