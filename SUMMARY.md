@@ -96,6 +96,22 @@ entries - isolated from the release branch, reusing what exists, performance fir
   details overlay / screen saver. Nothing merged into the release line.
 Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
 test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.
+# Update 815c (3 Dec 2026, local PC session, `claude/statusbar-2`) - D501 (strip glide held back by a growing tab), aligncheck knows Channel
+- **D501 (regression from 815b's D498 fix):** `WholeChipRow.kt` - the scroll effect was keyed on the kept chip's width; a selected tab
+  that grows over several frames (Library 'All' gaining its game count) restarted it every frame and cancelled the glide, so 'All' stayed
+  off screen ~0.5-1 s after L2 on the RP Classic (814 had it whole at 0.5 s). Now the width is followed inside one run: aim, then re-aim
+  after each new width (sequential - never cancels the glide). D498's whole-strip kept chip unchanged. **StripGrow815bRoboTest** fails on
+  6650000 and passes; Align815Test pin updated; strip / chip suites (13, 90 tests) and static checks PASS.
+- **aligncheck.py:** a Channel home (dump homeLayout CHAN) is reported DELIBERATE - the owner's kept centred grid (3 Dec) - never PASS,
+  never graded; every other layout as before. test_qa TestAligncheckEdges815 + 1 (323 OK).
+- **Hardware on 6650000 (QA, LEVEL 1; docs/qa-evidence/hw-20261203-815b/README.md):** KONKR + RP Classic aligncheck PASS (Hero tiles
+  0-1.5 dp, Hub / Bar / Classic / Live / Resume 0-1 dp); RP clashcheck 14 -> 1 and homecut 8 -> 1 FAIL vs 812 (the rest D492 grader cases).
+- **Hardware on fb5b600 (QA build qa-815c-fb5b600):** D501 verified - RP Classic strip812 Library L2 x22 PASS (6650000 FAIL), the settle
+  check identical to the 814 baseline, KONKR whole at 0.5 s. D485 / D486 (KONKR, 8abbcbc), D456 / D491 / D498 (RP Classic) verified.
+  Pinned release-qa-fb5b600/; builds.json qa-815-8abbcbc, qa-815b-6650000, qa-815c-fb5b600. NOT TESTED: Thor, physical controller, all2.
+- Files: `app/src/main/java/com/shelf/launcher/ui/WholeChipRow.kt`, tests `StripGrow815bRoboTest.kt`, `Align815Test.kt`;
+  `tools/qa/tools/aligncheck.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
+
 # Update 815b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D486 root cause, D496 Hub / Bar / Hero tiles, D498 shared strip; merged with the cloud 815
 Owner, 3 Dec: the Classic alignment approved; the same principle for Hub, Bar and Hero tiles (Channel's centred grid stays); D498 the selected
 chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D498. No new features, no redesign.

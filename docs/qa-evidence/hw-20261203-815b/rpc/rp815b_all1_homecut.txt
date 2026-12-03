@@ -1,0 +1,9 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=8, NOT TESTED=0, SKIP=0, PASS=47, total=55)
+  [FAIL] all1_DASH_o: 'Golden Sun (no-art name not whole)' shows 151 of 161 px at rest; 'Mario Kart 64 (no-art name not whole)' shows 151 of 161 px at rest; 'Mario Kart DS (no-art name not whole)' shows 69 of 161 px at rest
+  [FAIL] all1_DASH_on: 'Golden Sun (no-art name not whole)' shows 151 of 161 px at rest; 'Mario Kart 64 (no-art name not whole)' shows 151 of 161 px at rest; 'Mario Kart DS (no-art name not whole)' shows 69 of 161 px at rest
+  [FAIL] all1_RESUME_o: 'Metroid Fusion (no-art name not whole)' shows 50 of 236 px at rest
+  [FAIL] all1_RESUME_on: 'Metroid Fusion (no-art name not whole)' shows 50 of 236 px at rest
+  [FAIL] all1_SIDE_o: 'Golden Sun (no-art name not whole)' shows 179 of 195 px at rest; 'Mario Kart 64 (no-art name not whole)' shows 146 of 213 px at rest
+  [FAIL] all1_SIDE_on: 'Golden Sun (no-art name not whole)' shows 179 of 195 px at rest; 'Mario Kart 64 (no-art name not whole)' shows 146 of 213 px at rest
+  [FAIL] all1_TIMELINE_o: 'Final Fantasy VII (Disc 1) (no-art name not whole)' shows 125 of 179 px at rest; 'Mario Kart DS (no-art name not whole)' shows 166 of 179 px at rest
+  [FAIL] all1_TIMELINE_on: 'Final Fantasy VII (Disc 1) (no-art name not whole)' shows 125 of 179 px at rest; 'Mario Kart DS (no-art name not whole)' shows 166 of 179 px at rest

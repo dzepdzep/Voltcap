@@ -4103,6 +4103,19 @@ class TestAligncheckEdges815(unittest.TestCase):
         self.assertEqual(self._run(17, 18, 23).returncode, 0, self._run(17, 18, 23).stdout)   # 815: pill and frame on one edge
         r = self._run(17, 31, 35); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("9.3 dp apart", r.stdout)  # 814
 
+    def test_only_channels_centred_grid_is_deliberate_815b(self):
+        # owner 3 Dec: Channel's centred grid stays - DELIBERATE, never PASS; the same offset on any other layout still FAILs
+        import tempfile, json as _j
+        def run(layout):
+            d = tempfile.mkdtemp(); f = os.path.join(d, "x_%s_on_x13.json" % layout)
+            with open(f, "w") as fh:
+                _j.dump({"screen": [960, 640], "density": 1.5, "homeLayout": layout, "windows": [{"focus": True, "nodes": [], "statusBars": [],
+                         "texts": [{"text": "All games", "full": [16, 24, 116, 32], "shown": [16, 24, 116, 32], "tile": "", "scroll": False}],
+                         "badgeTiles": [{"lane": "a", "full": [21, 323, 84, 84], "shown": [21, 323, 84, 84]}]}]}, fh)
+            return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+        r = run("CHAN"); self.assertIn("[DELIBERATE]", r.stdout); self.assertNotIn("[PASS]", r.stdout); self.assertEqual(r.returncode, 3, r.stdout)
+        r = run("HUB"); self.assertIn("[FAIL]", r.stdout); self.assertEqual(r.returncode, 1, r.stdout)
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

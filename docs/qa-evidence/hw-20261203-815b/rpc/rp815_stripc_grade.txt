@@ -1,0 +1,25 @@
+PASS LIVE x10 R2 x8: no +N counters 
+PASS LIVE x10 R2: a whole tab in the strip after every press 
+PASS LIVE x10 R2: no strip tab under the status cluster 
+PASS LIVE x10 R2: the focused game changed on every press 
+INFO LIVE x10 R2: focused games ['Super Mario 3D Land (USA', 'cyou.joiplay.joiplay', 'Crazy Taxi (USA).gdi', 'Tetris (World).gb', 'Golden Sun (USA).gba', 'Pokemon Silver (USA).gbc', 'Donkey Konga (USA).iso', 'Sonic the Hedgehog (USA,']
+PASS LIVE x10 L2 x8: no +N counters 
+PASS LIVE x10 L2: a whole tab in the strip after every press 
+PASS LIVE x10 L2: no strip tab under the status cluster 
+PASS LIVE x10 L2: the focused game changed on every press 
+INFO LIVE x10 L2: focused games ['Donkey Konga (USA).iso', 'Pokemon Silver (USA).gbc', 'Golden Sun (USA).gba', 'Tetris (World).gb', 'Crazy Taxi (USA).gdi', 'cyou.joiplay.joiplay', 'Super Mario 3D Land (USA', 'cyou.joiplay.joiplay']
+PASS LIVE x13 R2 x8: no +N counters 
+PASS LIVE x13 R2: a whole tab in the strip after every press 
+PASS LIVE x13 R2: no strip tab under the status cluster 
+PASS LIVE x13 R2: the focused game changed on every press 
+INFO LIVE x13 R2: focused games ['Super Mario 3D Land (USA', 'cyou.joiplay.joiplay', 'Crazy Taxi (USA).gdi', 'Tetris (World).gb', 'Golden Sun (USA).gba', 'Pokemon Silver (USA).gbc', 'Donkey Konga (USA).iso', 'Sonic the Hedgehog (USA,']
+PASS LIVE x13 L2 x8: no +N counters 
+PASS LIVE x13 L2: a whole tab in the strip after every press 
+PASS LIVE x13 L2: no strip tab under the status cluster 
+PASS LIVE x13 L2: the focused game changed on every press 
+INFO LIVE x13 L2: focused games ['Donkey Konga (USA).iso', 'Pokemon Silver (USA).gbc', 'Golden Sun (USA).gba', 'Tetris (World).gb', 'Crazy Taxi (USA).gdi', 'cyou.joiplay.joiplay', 'Super Mario 3D Land (USA', 'cyou.joiplay.joiplay']
+INFO STACKS x10: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO STACKS x13: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO SPOT x10: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO SPOT x13: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+stripgrade2: 16 PASS, 0 FAIL
