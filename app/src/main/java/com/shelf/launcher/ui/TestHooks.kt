@@ -531,7 +531,10 @@ internal object TestHooks {
                                 com.shelf.launcher.device.tune.TuneSim.set(t == "on", iso)
                                 T.resetSupported(); T.start(app); if (t == "on") T.applyGlobal(app)
                             }
-                            t.startsWith("temp:") -> com.shelf.launcher.device.tune.TuneSim.tempC = t.removePrefix("temp:").toFloat()
+                            // (816: temp:none = no reading (HW-36 blind); table:RPC|KONKR = the handhelds' real tables (HW-38); fan = a PWM fan)
+                            t.startsWith("temp:") -> com.shelf.launcher.device.tune.TuneSim.tempC = t.removePrefix("temp:").toFloatOrNull()
+                            t.startsWith("table:") -> com.shelf.launcher.device.tune.TuneSim.realTables(t.removePrefix("table:"))
+                            t == "fan" -> com.shelf.launcher.device.tune.TuneSim.addFan()
                             t.startsWith("launch:") && com.shelf.launcher.device.tune.TuneSim.on -> {
                                 val a = t.removePrefix("launch:").split('|')
                                 T.onGameLaunch(app, a[0], a.getOrElse(1) { a[0] }, a.getOrNull(2)?.ifBlank { null }, a.getOrNull(3)?.ifBlank { null }, a.getOrNull(4)?.ifBlank { null })
@@ -551,9 +554,11 @@ internal object TestHooks {
                             t.startsWith("clear:") -> { com.shelf.launcher.device.tune.TuneStore(app).setForKey(t.removePrefix("clear:"), null); T.profileChanged(app, t.removePrefix("clear:")) }
                             t.startsWith("global:") -> t.removePrefix("global:").split('|').let { a ->
                                 val auto = a.getOrNull(1)?.takeIf { it != "none" }?.let { com.shelf.launcher.device.tune.AutoTdpMode.valueOf(it) }
+                                // (816, HW-36: global:<UNDERCLOCK>|<AutoTDP mode or none>[|<FanMode>] - CURVE drives the SIMULATED fan only)
                                 com.shelf.launcher.device.tune.TuneStore(app).setGlobal(com.shelf.launcher.device.tune.TuneProfile(
                                     underclock = com.shelf.launcher.device.tune.Underclock.valueOf(a[0]), autoTdp = auto != null,
-                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED))
+                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED,
+                                    fan = a.getOrNull(2)?.let { com.shelf.launcher.device.tune.FanMode.valueOf(it) } ?: com.shelf.launcher.device.tune.FanMode.SYSTEM))
                                 T.profileChanged(app, null)
                             }
                             t.startsWith("heat:") -> t.removePrefix("heat:").split('|').let { a ->
@@ -577,7 +582,11 @@ internal object TestHooks {
                         val st = T.status.value
                         val line = "tunesim $t -> on=${com.shelf.launcher.device.tune.TuneSim.on} supported=${st.supported} source=${st.source} kind=${st.sourceKind} " +
                             "uc=${st.profile.underclock} auto=${st.profile.autoTdp}:${st.profile.autoMode} heatStep=${st.heatStep} heatCut=${st.heatCut} heatC=${st.heatC} " +
-                            "line='" + com.shelf.launcher.device.tune.powerLine(st.profile, st.autoUnderclock, st.heatCut, st.sourceKind, st.source, st.vendorThrottle) + "' writes=${com.shelf.launcher.device.tune.TuneSim.writes.size}"
+                            "line='" + com.shelf.launcher.device.tune.powerLine(st.profile, st.autoUnderclock, st.heatCut, st.sourceKind, st.source, st.vendorThrottle) + "' writes=${com.shelf.launcher.device.tune.TuneSim.writes.size}" +
+                            // (816, HW-36 on a device: the blind state and the simulated fan - mode and PWM duty - in the same line)
+                            " blind=${st.heatBlind} temp=${com.shelf.launcher.device.tune.TuneSim.tempC} fanMode=${com.shelf.launcher.device.tune.TuneSim.fanMode}" +
+                            " duty=${com.shelf.launcher.device.tune.TuneSim.read("/sys/class/gpio5_pwm2/duty")} gpu=${com.shelf.launcher.device.tune.TuneHardware.gpu()?.levelMhz?.size}" +
+                            " badGpu=${com.shelf.launcher.device.tune.TuneHardware.unsupportedGpu()} clusters=${com.shelf.launcher.device.tune.TuneHardware.clusters().size}"
                         // (Error level: some handhelds keep only errors in the log - and a file the script copies.)
                         android.util.Log.e("VoltcapTdp", line)
                         runCatching { java.io.File(app.getExternalFilesDir(null), "qa_tunesim.log").appendText(java.time.LocalTime.now().toString().take(8) + " " + line + "\n") }

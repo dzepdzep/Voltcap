@@ -10,7 +10,13 @@ S="${1:-}"
 [ -n "$S" ] || { echo "usage: $0 <usb-serial>"; exit 2; }
 # USB only (CLAUDE.md, device authorization): a wireless / network serial is refused.
 case "$S" in *:*|*_adb-tls-connect*|*._tcp*) echo "REFUSED: $S is a wireless / network ADB serial - USB only"; exit 3;; esac
-adb devices -l | grep -E "^$S[[:space:]]+device" | grep -q "usb:" || { echo "REFUSED: $S is not an authorised USB device in 'adb devices -l'"; exit 3; }
+# (816, D504) Windows adb prints no "usb:" field in 'adb devices -l' (and get-devpath says "unknown"): there the project's guard decides
+# (tools/adb_mcp/guard.js check-target - a ready device, no network serial, ro.serialno matches, not a TV, its model in qa_devices.json).
+# Stricter than the usb: check, never looser: both need the serial ready, and the network serials above stay refused.
+adb devices -l | grep -qE "^$S[[:space:]]+device" || { echo "REFUSED: $S is not a ready device in 'adb devices -l'"; exit 3; }
+if ! adb devices -l | grep -E "^$S[[:space:]]+device" | grep -q "usb:"; then
+  node "$(dirname "$0")/../../adb_mcp/guard.js" check-target "$S" 2>/dev/null | grep -q '"qaInstallAllowed":true'     || { echo "REFUSED: $S is not an authorised USB handheld (no usb: field and guard.js check-target refused it)"; exit 3; }
+fi
 OUT="docs/qa-evidence/hw-$(date +%Y%m%d)-freqtables"; mkdir -p "$OUT"; F="$OUT/$S.txt"
 sh_() { adb -s "$S" shell "$1" 2>/dev/null | tr -d '\r' || true; }
 {

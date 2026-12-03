@@ -1,3 +1,15 @@
+# Update 816-tdp (3 Dec 2026, local PC session, `claude/autotdp-071` = PR #25 rebased on the 0.7.1 candidate) - real tables, Mali, D504, HW-36 / HW-39 sim
+- PR #25's 10 commits rebased on `claude/statusbar-2` (new branch, no force-push to the PR); only docs logs conflicted (kept both).
+- **TuneSim real tables** (HW-38, read-only 3 Dec): `realTables("RPC" | "KONKR")`, hook `voltcap_test_tunesim table:RPC|KONKR`.
+- **Mali:** `TuneHardware.unsupportedGpu()`; the tuner page says "GPU tuning off: this handheld's Mali graphics chip isn't supported. Only the CPU
+  is limited." where the GPU rows would be, and drops the CPU and GPU / CPU only choice. No GPU write path exists for it (none added).
+- **HW-36 on a device:** `temp:none` (no reading), `fan` (simulated PWM fan), `global:<UC>|<auto>|<FanMode>`; the sim log line adds blind / temp /
+  fan / duty / gpu / badGpu / clusters. Script `tools/qa/device/tunesim816.sh` (hooks only, nothing real).
+- **D504:** freqtables781.sh identifies USB handhelds on Windows through guard.js check-target (stricter); network / unknown serials refused.
+- **HW-40 ABORTED** before any write: the isolated QA app can't reach the root service (update 500) and no app-independent recovery could be verified.
+- Checks (Windows): TuneReal816Test 4 / 4 (new), AutoTDP / Heat Guard / fail-safe suites (779-782, 682bd) all PASS, QA selftests 323 OK.
+  PqRealShots779RoboTest fails on Windows only (also on statusbar-2; CI Verify green) - environmental, not this change.
+
 # Update 782 (30 Nov 2026, cloud session, PR #25) - every performance control on the active game (owner decision)
 - One action system (Tuner.perfAction / perfStep / PerfPatch) for the R1 Power, AutoTDP and Underclock tiles, the Quick Settings Power
   and Underclock tiles, the notification's power action and the overlay chips: the recognised game's own profile -> saved; inherited

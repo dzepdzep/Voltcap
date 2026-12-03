@@ -309,6 +309,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ## Requests
 
 ### HW-40 Tuner crash recovery on real clocks (782, PR #25) - BLOCKED: NEEDS THE OWNER'S SEPARATE GO - RELEASE-BLOCKING
+- **3 Dec 2026 (owner approved the RP Classic only, Eco, conditionally): ABORTED before any write.** The isolated QA app never reaches the vendor root service (RootShell.lookup = null, update 500), so it cannot change a real clock at all; the only other route - adb shell calling PServerBinder directly - was refused by the session's permission policy, so no recovery path independent of the app could be verified (owner's rule: abort). The KONKR has no PServerBinder (the tuner can't write there). Read-only: RP Classic clock files are system:system 664 / kgsl root 644, no su; originals recorded in docs/qa-evidence/hw-20261203-freqtables/. To proceed needs an owner decision: a QA build allowed to use the root service on the RP Classic, and an approved PC-side restore through it.
 - NOT part of any packet until the owner approves it: it writes real clocks and kills the process (LEVEL 1 QA app, but real
   hardware writes). Listed so it is not forgotten.
 - Per handheld (Thor, KONKR, RP Classic): QA app with a game session holding a low cap (e.g. Eco) -> `adb shell am kill` /

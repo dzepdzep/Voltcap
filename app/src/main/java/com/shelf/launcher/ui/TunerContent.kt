@@ -43,13 +43,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What the hardware offers, read once (root reads are slow-ish). */
-private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean)
+private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean, val badGpu: String? = null)
+
+/** (816) Said where the GPU's rows would be, when the handheld's GPU can't be tuned (a Mali): GPU tuning off, CPU only. */
+@Composable
+private fun UnsupportedGpuNote(h: TuneHw?) {
+    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported. Only the CPU is limited.") }
+}
 
 @Composable
 private fun rememberTuneHw(): TuneHw? {
     val hw by produceState<TuneHw?>(null) {
         value = withContext(Dispatchers.IO) {
-            runCatching { TuneHw(TuneHardware.clusters(), TuneHardware.gpu(), TuneHardware.hasCustomFan()) }.getOrNull()
+            runCatching { TuneHw(TuneHardware.clusters(), TuneHardware.gpu(), TuneHardware.hasCustomFan(), TuneHardware.unsupportedGpu()) }.getOrNull()
         }
     }
     return hw
@@ -237,10 +243,10 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
             Spacer(Modifier.height(10.dp))
             PercentSlider("Power target", p.powerTarget, { v -> onChange(p.copy(powerTarget = v.coerceIn(30, 100))) })
             Spacer(Modifier.height(6.dp))
-            ChipFlow {
+            if (h?.badGpu == null || h.gpu != null) ChipFlow {
                 Chip("CPU and GPU", accent = !p.cpuOnly) { onChange(p.copy(cpuOnly = false)) }
                 Chip("CPU only", accent = p.cpuOnly) { onChange(p.copy(cpuOnly = true)) }
-            }
+            } else UnsupportedGpuNote(h) // (816: no GPU choice on a Mali - nothing to scale there)
             MutedNote("Scales every limit below together. CPU only leaves the graphics chip at its tier speed.")
         }
     }
@@ -261,6 +267,7 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
                 })
                 Spacer(Modifier.height(6.dp))
             }
+            UnsupportedGpuNote(h)
             h?.gpu?.let { g ->
                 val lvl = TuneHardware.gpuLevelFor(g, p.gpuCap)
                 PercentSlider("GPU · ${g.levelMhz.getOrNull(lvl) ?: 0} MHz", p.gpuCap, { v ->
@@ -409,6 +416,7 @@ private fun UnderclockCard(p: TuneProfile, h: TuneHw?, onChange: (TuneProfile) -
                 }
                 Spacer(Modifier.height(4.dp))
             }
+            UnsupportedGpuNote(h)
             h?.gpu?.let { g ->
                 val lvl = Tuner.underclockGpuLevel(p, g)
                 val topMhz = lvl?.let { g.levelMhz.getOrNull(it) } ?: (g.levelMhz.firstOrNull() ?: 0)
