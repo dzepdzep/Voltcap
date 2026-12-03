@@ -36,7 +36,7 @@ class KonkrGpuNote816Test {
 
     @Test fun theNoteIsShownAndNothingElseChanges() {
         assertTrue(ui.contains("MutedNote(\"GPU tuning off: this handheld's \$it graphics chip isn't supported.\")"))
-        assertEquals("the 'no root service' card, the tuner editor and the underclock card", 4, Regex("UnsupportedGpuNote\\(").findAll(ui).count())
+        assertEquals("the 'no root service' card, the power target's CPU / GPU choice (AutoTDP, 0.7.1), the tuner editor and the underclock card", 5, Regex("UnsupportedGpuNote\\(").findAll(ui).count())
         assertTrue("the CPU / GPU choice stays", ui.contains("Chip(\"CPU and GPU\", accent = !p.cpuOnly)") && ui.contains("Chip(\"CPU only\", accent = p.cpuOnly)"))
     }
 }
