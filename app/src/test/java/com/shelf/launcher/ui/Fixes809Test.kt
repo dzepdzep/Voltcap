@@ -46,7 +46,9 @@ class Fixes809Test {
         assertEquals(48 to 48, statusTouchBox(40, 30, 48)); assertEquals(60 to 48, statusTouchBox(60, 20, 48)); assertEquals(60 to 50, statusTouchBox(60, 50, 48))
         val a = src("AccessoryStatus.kt")
         assertTrue(a.contains("layout(natW, natH) { p.place((natW - w) / 2, (natH - h) / 2) }")) // the bar sees the piece's own size
-        assertTrue(a.contains("Modifier.statusTouchArea().clickable(interactionSource = source, indication = null)"))
+        // (815b, D486: in Settings' preview the chip is a picture - no focus stop, no tap; the touch area still comes first)
+        assertTrue(a.contains("Modifier.statusTouchArea()\n            .then(if (preview) Modifier.focusProperties { canFocus = false } else Modifier)"))
+        assertTrue(a.contains(".clickable(enabled = !preview, interactionSource = source, indication = null)"))
         assertTrue(a.contains(".wrapContentSize().clip(shape).focusRing(focused, shape).indication(source")) // the look stays its size
         val hc = src("HomeChrome.kt")
         assertTrue(hc.contains("modifier = Modifier.statusTouchArea().tapOnly(onSearchButtonClick).wrapContentSize().size(look.iconSize))"))
