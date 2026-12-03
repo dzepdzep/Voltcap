@@ -5872,16 +5872,16 @@
   },
   {
    "id": "D512",
-   "title": "Tuner: after the app is killed under a limit, a restart reads the leftover caps as stock when any earlier tuner write batch failed (the dirty marker was saved only if every batch succeeded)",
+   "title": "Tuner: after the app is killed under a limit, a restart reads the leftover caps as stock when any earlier tuner write batch failed (the dirty marker is saved only if every batch succeeds)",
    "rule": "R12",
    "severity": "high",
    "release_blocking": true,
-   "status": "fixed in code (817d, DirtyMark817dTest fails on the old gate); hardware NOT TESTED",
-   "found": "2026-12-03 HW-40 fourth attempt T2 (RP Classic MC94516AQF091001112, QA test build d781a911)",
+   "status": "fixed (817d, release-0.7.1 1ae00664) and verified on hardware 3 Dec (HW-40 T2 rerun on test build 5a7eda41: the reopened app restored stock itself)",
+   "found": "2026-12-03 HW-40 fourth attempt (RP Classic MC94516AQF091001112)",
    "evidence": [
-    "docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt (claude/autotdp-071)"
+    "docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt"
    ],
-   "fix": "Tuner.write: markDirty(true) committed before a limit is written; cleared only after a fully successful stock write"
+   "fix": "proposed: mark dirty BEFORE writing a limit (write-ahead) and clear it only after a fully successful stock write; unit test with one refused batch. Present in the 0.7.0 / 0.7.1 Tuner.write too (same gate); affects a real install only when one of its writes fails."
   },
   {
    "id": "D504",
@@ -5894,6 +5894,33 @@
     "docs/qa-evidence/hw-20261203-freqtables/README.md"
    ],
    "fix": "freqtables781.sh: a ready device is required; without a usb: field, guard.js check-target decides (no network serial, ro.serialno matches, not a TV, model in qa_devices.json) - stricter, never looser"
+  },
+  {
+   "id": "D513",
+   "title": "Tuner: a stock snapshot taken during the vendor's app-launch boost keeps the raised CPU floor as 'stock' (RP Classic policy0 min 1478400 instead of 921600 after Stock)",
+   "rule": "R12",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open - pre-existing (0.7.0 captures the same way); a higher floor only, never a lower cap",
+   "found": "2026-12-03 D511 round trip, RP Classic",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
+   ],
+   "fix": "proposed (0.7.2): take the floor from cpuinfo_min_freq / the vendor's settled value, or re-read the floor after the boost window"
+  },
+  {
+   "id": "D514",
+   "title": "R1 performance tiles: values clip / overlap ('AutoTD', 'Stock \u00b7 sessiSmooth \u221214'); the session toast is cut by Android after two lines; first touch on a tile right after the panel opens ignored",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-03 HW-39 on the RP Classic (test build 5a7eda41, simulator)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-hw40/h39_inherit_toast.png",
+    "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
+   ],
+   "fix": "FitText / two-line values on the tiles; a shorter toast (the hold hint in the sheet only)"
   }
  ]
 }
