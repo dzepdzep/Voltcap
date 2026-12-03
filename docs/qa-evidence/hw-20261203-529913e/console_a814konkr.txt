@@ -1,0 +1,304 @@
+pushqa: 250 scripts pushed to BW0306N230000845, no CR
+Failed to write while dumping service package: Broken pipe
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CLASSIC done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TILES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GRID done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TV done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DASH done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIVE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SIDE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+CROSS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SPOT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BAR done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+SHELF done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HUB done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+RESUME done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CHAN done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+CIRCUIT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIBRARY done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+STACKS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+TIMELINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+ARCADE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CONSOLES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DISCS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+HERO_TILES done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_DESK done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_ICONS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_SHOWCASE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session a814konkr_all1 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> a814konkr_all1 --stills
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x10.json: 1 file pulled, 0 skipped. 9.1 MB/s (11322 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x10.png: 1 file pulled, 0 skipped. 36.5 MB/s (374304 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x13.json: 1 file pulled, 0 skipped. 8.2 MB/s (8876 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x13.png: 1 file pulled, 0 skipped. 36.8 MB/s (385991 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x13c.json: 1 file pulled, 0 skipped. 8.9 MB/s (9625 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_ARCADE_on_x13c.png: 1 file pulled, 0 skipped. 36.5 MB/s (388674 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x10.json: 1 file pulled, 0 skipped. 10.1 MB/s (11891 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x10.png: 1 file pulled, 0 skipped. 34.4 MB/s (264156 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x13.json: 1 file pulled, 0 skipped. 9.2 MB/s (9688 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x13.png: 1 file pulled, 0 skipped. 37.4 MB/s (266164 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x13c.json: 1 file pulled, 0 skipped. 10.2 MB/s (10443 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_BAR_on_x13c.png: 1 file pulled, 0 skipped. 35.1 MB/s (266971 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x10.json: 1 file pulled, 0 skipped. 9.5 MB/s (11982 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x10.png: 1 file pulled, 0 skipped. 33.2 MB/s (188448 bytes in 0.005s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x13.json: 1 file pulled, 0 skipped. 9.4 MB/s (11357 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x13.png: 1 file pulled, 0 skipped. 33.4 MB/s (192601 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x13c.json: 1 file pulled, 0 skipped. 11.3 MB/s (12323 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_bar_on_x13c.png: 1 file pulled, 0 skipped. 32.8 MB/s (194826 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x10.json: 1 file pulled, 0 skipped. 14.0 MB/s (16551 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x10.png: 1 file pulled, 0 skipped. 33.5 MB/s (198695 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x13.json: 1 file pulled, 0 skipped. 13.1 MB/s (16608 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x13.png: 1 file pulled, 0 skipped. 33.8 MB/s (205590 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x13c.json: 1 file pulled, 0 skipped. 10.3 MB/s (16981 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_CHAN_on_x13c.png: 1 file pulled, 0 skipped. 33.3 MB/s (205814 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x10.json: 1 file pulled, 0 skipped. 15.9 MB/s (21853 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x10.png: 1 file pulled, 0 skipped. 28.3 MB/s (237079 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x13.json: 1 file pulled, 0 skipped. 16.3 MB/s (23310 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x13.png: 1 file pulled, 0 skipped. 34.8 MB/s (240551 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x13c.json: 1 file pulled, 0 skipped. 10.6 MB/s (23931 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_CIRCUIT_on_x13c.png: 1 file pulled, 0 skipped. 31.5 MB/s (241143 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x10.json: 1 file pulled, 0 skipped. 8.7 MB/s (19087 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x10.png: 1 file pulled, 0 skipped. 32.7 MB/s (371575 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x13.json: 1 file pulled, 0 skipped. 7.3 MB/s (17624 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x13.png: 1 file pulled, 0 skipped. 32.0 MB/s (362873 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x13c.json: 1 file pulled, 0 skipped. 8.1 MB/s (18236 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_CLASSIC_on_x13c.png: 1 file pulled, 0 skipped. 32.3 MB/s (363159 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x10.json: 1 file pulled, 0 skipped. 8.5 MB/s (9638 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x10.png: 1 file pulled, 0 skipped. 36.0 MB/s (275825 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x13.json: 1 file pulled, 0 skipped. 9.5 MB/s (9667 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x13.png: 1 file pulled, 0 skipped. 36.4 MB/s (285048 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x13c.json: 1 file pulled, 0 skipped. 9.4 MB/s (10282 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CONSOLES_on_x13c.png: 1 file pulled, 0 skipped. 34.9 MB/s (285149 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x10.json: 1 file pulled, 0 skipped. 8.3 MB/s (7775 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x10.png: 1 file pulled, 0 skipped. 29.2 MB/s (206349 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x13.json: 1 file pulled, 0 skipped. 6.9 MB/s (7807 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x13.png: 1 file pulled, 0 skipped. 34.7 MB/s (235893 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x13c.json: 1 file pulled, 0 skipped. 8.0 MB/s (8014 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_CROSS_on_x13c.png: 1 file pulled, 0 skipped. 35.3 MB/s (234776 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x10.json: 1 file pulled, 0 skipped. 6.5 MB/s (13627 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x10.png: 1 file pulled, 0 skipped. 30.5 MB/s (289310 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x13.json: 1 file pulled, 0 skipped. 6.6 MB/s (14047 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x13.png: 1 file pulled, 0 skipped. 30.5 MB/s (309540 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x13c.json: 1 file pulled, 0 skipped. 5.8 MB/s (12766 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_DASH_on_x13c.png: 1 file pulled, 0 skipped. 30.4 MB/s (308372 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x10.json: 1 file pulled, 0 skipped. 5.0 MB/s (5683 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x10.png: 1 file pulled, 0 skipped. 37.7 MB/s (386383 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x13.json: 1 file pulled, 0 skipped. 6.3 MB/s (6092 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x13.png: 1 file pulled, 0 skipped. 37.4 MB/s (418096 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x13c.json: 1 file pulled, 0 skipped. 5.8 MB/s (6706 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_DISCS_on_x13c.png: 1 file pulled, 0 skipped. 38.0 MB/s (416425 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x10.json: 1 file pulled, 0 skipped. 11.3 MB/s (28058 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x10.png: 1 file pulled, 0 skipped. 33.1 MB/s (362269 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x13.json: 1 file pulled, 0 skipped. 12.1 MB/s (29246 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x13.png: 1 file pulled, 0 skipped. 31.7 MB/s (333404 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x13c.json: 1 file pulled, 0 skipped. 11.6 MB/s (29862 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_GRID_on_x13c.png: 1 file pulled, 0 skipped. 14.1 MB/s (333401 bytes in 0.023s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_BOX.json: 1 file pulled, 0 skipped. 4.4 MB/s (4649 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_BOX.png: 1 file pulled, 0 skipped. 40.4 MB/s (916886 bytes in 0.022s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_SHELF.json: 1 file pulled, 0 skipped. 14.1 MB/s (20508 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_SHELF.png: 1 file pulled, 0 skipped. 35.9 MB/s (276575 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_SHOP.json: 1 file pulled, 0 skipped. 5.6 MB/s (5410 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_G_SHOP.png: 1 file pulled, 0 skipped. 36.2 MB/s (344143 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x10.json: 1 file pulled, 0 skipped. 12.9 MB/s (15687 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x10.png: 1 file pulled, 0 skipped. 33.1 MB/s (199000 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x13.json: 1 file pulled, 0 skipped. 12.2 MB/s (15653 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x13.png: 1 file pulled, 0 skipped. 33.2 MB/s (217368 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x13c.json: 1 file pulled, 0 skipped. 12.3 MB/s (15654 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_TILES_on_x13c.png: 1 file pulled, 0 skipped. 34.8 MB/s (217368 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x10.json: 1 file pulled, 0 skipped. 7.8 MB/s (16139 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x10.png: 1 file pulled, 0 skipped. 32.0 MB/s (359268 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x13.json: 1 file pulled, 0 skipped. 7.6 MB/s (16276 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x13.png: 1 file pulled, 0 skipped. 29.7 MB/s (367274 bytes in 0.012s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x13c.json: 1 file pulled, 0 skipped. 7.2 MB/s (15412 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_HERO_on_x13c.png: 1 file pulled, 0 skipped. 30.1 MB/s (366785 bytes in 0.012s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x10.json: 1 file pulled, 0 skipped. 9.8 MB/s (11467 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x10.png: 1 file pulled, 0 skipped. 30.1 MB/s (309925 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x13.json: 1 file pulled, 0 skipped. 9.5 MB/s (11889 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x13.png: 1 file pulled, 0 skipped. 36.0 MB/s (324952 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x13c.json: 1 file pulled, 0 skipped. 6.0 MB/s (12500 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_HUB_on_x13c.png: 1 file pulled, 0 skipped. 35.8 MB/s (324484 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x10.json: 1 file pulled, 0 skipped. 20.5 MB/s (39381 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x10.png: 1 file pulled, 0 skipped. 35.9 MB/s (315371 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x13.json: 1 file pulled, 0 skipped. 21.3 MB/s (38407 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x13.png: 1 file pulled, 0 skipped. 36.3 MB/s (312848 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x13c.json: 1 file pulled, 0 skipped. 20.8 MB/s (37536 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIBRARY_on_x13c.png: 1 file pulled, 0 skipped. 36.9 MB/s (313214 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x10.json: 1 file pulled, 0 skipped. 5.4 MB/s (10863 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x10.png: 1 file pulled, 0 skipped. 27.2 MB/s (197042 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x13.json: 1 file pulled, 0 skipped. 5.3 MB/s (10512 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x13.png: 1 file pulled, 0 skipped. 27.5 MB/s (199445 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x13c.json: 1 file pulled, 0 skipped. 9.9 MB/s (11127 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_LIVE_on_x13c.png: 1 file pulled, 0 skipped. 27.4 MB/s (200862 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x10.json: 1 file pulled, 0 skipped. 8.4 MB/s (9349 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x10.png: 1 file pulled, 0 skipped. 35.3 MB/s (264197 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x13.json: 1 file pulled, 0 skipped. 8.1 MB/s (9275 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x13.png: 1 file pulled, 0 skipped. 36.6 MB/s (294061 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x13c.json: 1 file pulled, 0 skipped. 8.2 MB/s (9890 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_RESUME_on_x13c.png: 1 file pulled, 0 skipped. 36.3 MB/s (294434 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x10.json: 1 file pulled, 0 skipped. 15.3 MB/s (20317 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x10.png: 1 file pulled, 0 skipped. 35.0 MB/s (276524 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x13.json: 1 file pulled, 0 skipped. 14.8 MB/s (20369 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x13.png: 1 file pulled, 0 skipped. 37.0 MB/s (285969 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x13c.json: 1 file pulled, 0 skipped. 11.0 MB/s (20984 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_SHELF_on_x13c.png: 1 file pulled, 0 skipped. 33.5 MB/s (286587 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x10.json: 1 file pulled, 0 skipped. 7.5 MB/s (11531 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x10.png: 1 file pulled, 0 skipped. 34.5 MB/s (376770 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x13.json: 1 file pulled, 0 skipped. 8.0 MB/s (11557 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x13.png: 1 file pulled, 0 skipped. 33.7 MB/s (377903 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x13c.json: 1 file pulled, 0 skipped. 8.4 MB/s (12172 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SIDE_on_x13c.png: 1 file pulled, 0 skipped. 32.6 MB/s (378535 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x10.json: 1 file pulled, 0 skipped. 5.3 MB/s (9053 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x10.png: 1 file pulled, 0 skipped. 34.6 MB/s (329728 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x13.json: 1 file pulled, 0 skipped. 7.2 MB/s (10060 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x13.png: 1 file pulled, 0 skipped. 35.6 MB/s (344658 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x13c.json: 1 file pulled, 0 skipped. 6.9 MB/s (10061 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_SPOT_on_x13c.png: 1 file pulled, 0 skipped. 35.2 MB/s (344658 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x10.json: 1 file pulled, 0 skipped. 13.2 MB/s (24869 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x10.png: 1 file pulled, 0 skipped. 33.5 MB/s (293634 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x13.json: 1 file pulled, 0 skipped. 12.4 MB/s (24027 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x13.png: 1 file pulled, 0 skipped. 35.8 MB/s (318830 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x13c.json: 1 file pulled, 0 skipped. 12.7 MB/s (24636 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_STACKS_on_x13c.png: 1 file pulled, 0 skipped. 34.4 MB/s (320334 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x10.json: 1 file pulled, 0 skipped. 7.2 MB/s (18705 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x10.png: 1 file pulled, 0 skipped. 18.1 MB/s (128649 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x13.json: 1 file pulled, 0 skipped. 7.1 MB/s (19382 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x13.png: 1 file pulled, 0 skipped. 20.5 MB/s (127881 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x13c.json: 1 file pulled, 0 skipped. 7.2 MB/s (20005 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814konkr_all1_TILES_on_x13c.png: 1 file pulled, 0 skipped. 20.9 MB/s (128314 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x10.json: 1 file pulled, 0 skipped. 10.0 MB/s (13991 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x10.png: 1 file pulled, 0 skipped. 33.9 MB/s (296129 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x13.json: 1 file pulled, 0 skipped. 8.5 MB/s (13895 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x13.png: 1 file pulled, 0 skipped. 35.0 MB/s (307394 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x13c.json: 1 file pulled, 0 skipped. 7.8 MB/s (12998 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TIMELINE_on_x13c.png: 1 file pulled, 0 skipped. 34.3 MB/s (306996 bytes in 0.009s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x10.json: 1 file pulled, 0 skipped. 3.1 MB/s (7463 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x10.png: 1 file pulled, 0 skipped. 35.6 MB/s (733566 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x13.json: 1 file pulled, 0 skipped. 2.5 MB/s (5852 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x13.png: 1 file pulled, 0 skipped. 34.9 MB/s (742226 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x13c.json: 1 file pulled, 0 skipped. 2.5 MB/s (6062 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TV_on_x13c.png: 1 file pulled, 0 skipped. 34.5 MB/s (740365 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x10.json: 1 file pulled, 0 skipped. 15.1 MB/s (29256 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x10.png: 1 file pulled, 0 skipped. 20.4 MB/s (159187 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x13.json: 1 file pulled, 0 skipped. 15.2 MB/s (29162 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x13.png: 1 file pulled, 0 skipped. 30.4 MB/s (170346 bytes in 0.005s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x13c.json: 1 file pulled, 0 skipped. 14.0 MB/s (28265 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_DESK_on_x13c.png: 1 file pulled, 0 skipped. 28.7 MB/s (170819 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 10.8 MB/s (18598 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 33.2 MB/s (285136 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 9.6 MB/s (18640 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 34.1 MB/s (295947 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x10.json: 1 file pulled, 0 skipped. 8.6 MB/s (16002 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x10.png: 1 file pulled, 0 skipped. 34.3 MB/s (285198 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x13.json: 1 file pulled, 0 skipped. 7.4 MB/s (16044 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x13.png: 1 file pulled, 0 skipped. 33.8 MB/s (296020 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x13c.json: 1 file pulled, 0 skipped. 10.7 MB/s (16659 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_ICONS_on_x13c.png: 1 file pulled, 0 skipped. 34.3 MB/s (297349 bytes in 0.008s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x10.json: 1 file pulled, 0 skipped. 11.6 MB/s (22223 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x10.png: 1 file pulled, 0 skipped. 31.6 MB/s (216323 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x13.json: 1 file pulled, 0 skipped. 12.6 MB/s (22706 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x13.png: 1 file pulled, 0 skipped. 30.3 MB/s (216418 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x13c.json: 1 file pulled, 0 skipped. 11.6 MB/s (22710 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814konkr_all1_TWIN_SHOWCASE_on_x13c.png: 1 file pulled, 0 skipped. 32.1 MB/s (216418 bytes in 0.006s)
+/data/local/tmp/vqa/out/a814konkr_all1_manifest.txt: 1 file pulled, 0 skipped. 4.4 MB/s (5765 bytes in 0.001s)
+PASS  all1: screenshots complete and fresh (runcheck --stills)
+PASS  all1: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  all1: layout clashes (clashcheck)
+PASS  all1: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  all1: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/a814konkr/a814konkr_all1_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.1-qa     lastUpdateTime=2026-12-03 14:46:13 ) serial BW0306N230000845

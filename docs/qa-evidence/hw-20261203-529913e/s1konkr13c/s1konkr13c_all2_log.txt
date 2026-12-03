@@ -1,0 +1,29 @@
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.1-qa
+CRATE done
+CARDS done
+CUSTOM done
+POCKET_CLASSIC done
+POCKET_RIBBON done
+GREENCORE done
+POCKET done
+CUBE done
+MEMCARD done
+CASEFLOW done
+BOX done
+STORAGE done
+FILESELECT done
+ORBIT done
+AIRY done
+NIGHT done
+BLADES done
+BUBBLES done
+CAMERA done
+PANELS done
+MAGAZINE done
+SHOP done
+TERMINAL done
+CINEMA done
+ARCTIC done
+COVERDETAILS done
+ARTLIB done
+sb2session s1konkr13c_all2 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s1konkr13c_all2 --stills

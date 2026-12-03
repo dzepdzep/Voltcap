@@ -5191,6 +5191,7 @@
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812, root cause of the reveal case: with the Volt gauge the cluster's 'compact' rule took the % away at level 1, one level BEFORE the points (level 2). One rule (statusPercentShown / statusPointsShown): the points never show without the percentage, compact or expanded - tested at every level, width and gauge.",
    "hw_812": "812 hardware (KONKR, INJECTED): Arcade x1.0 / Bar x1.0 keep the battery % after the reveal; Arcade x1.3 reveal drops the % (KONKR has no RA points - points vs % untestable there); Bar x1.3 INFRA (display slept).",
+   "hw_814": "814 hardware (RP Classic, HOOKS pads=1): Bar keeps '68%' and adds the points at x1.0 / x1.3 - PASS; Arcade drops the % (and the points) when revealed at x1.0 and x1.3 - FAIL (KONKR x1.3 the same). Also seen: crowded x1.3 Live (fake 14 %) shows the battery without % while trophy / bell counts stay.",
    "audit_815": "815: KONKR x1.3 is under 520 dp, where the Volt gauge's 'narrow' rule hid the % at once - the reveal showed none with nothing crowding it. The % now stays until the search icon and pads have gone (level 4 with the Volt gauge, 5 otherwise); points still never without it."
   },
   {
@@ -5341,7 +5342,8 @@
    ],
    "audit_810": "810: Pocket Quest's tabs are the shared scrolling strip (no '+N'); a tab's name has the bar less a small margin (textMax).",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
-   "audit_812": "812: Pocket Quest's selected tab - where its name is wider than the tab's text room it drops the stop icon and tightens its padding, up to the strip's width (pqSelectedTight), instead of sliding."
+   "audit_812": "812: Pocket Quest's selected tab - where its name is wider than the tab's text room it drops the stop icon and tightens its padding, up to the strip's width (pqSelectedTight), instead of sliding.",
+   "hw_814": "814 hardware (RP Classic, INJECTED R2 / L2 x8): x1.0 PASS (selected chip wraps, whole); x1.3 FAIL - see D498."
   },
   {
    "id": "D467",
@@ -5442,7 +5444,8 @@
    ],
    "audit_810": "810: statusGround / statusReadable - the points' colour (4.5:1) and the trophy's gold (3:1) move in lightness only against what the bar's type is read on; the trophy count takes the bar's ink. Looks that already read are unchanged. Fixes810Test.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
-   "audit_812": "812: Memory card's 2.0 header has light ink over a pale grey, so the rule's 'light ink = dark ground' let the orange stay. The points take the header's white and its shadow there (StatusLook.pointsInInk), as the clock does."
+   "audit_812": "812: Memory card's 2.0 header has light ink over a pale grey, so the rule's 'light ink = dark ground' let the orange stay. The points take the header's white and its shadow there (StatusLook.pointsInInk), as the clock does.",
+   "hw_814": "812 hardware (RP Classic crowded x1.3 frames, by eye): PASS - dark count on a pale pill (Airy, Magazine, Box, Twin Desk), white on grey (Memory Card)."
   },
   {
    "id": "D474",
@@ -5622,7 +5625,8 @@
     "docs/qa-evidence/hw-20261202-14897f7/inspect/CAM_header_rpc_x13.png",
     "docs/qa-evidence/hw-20261202-14897f7/s2rpc12/s2rpc12_all2_CAMERA_on_x13.json"
    ],
-   "audit_812": "812: not an overhang - the header slid (463 px in 365) and rested cut against the number. FullTextOrShort: 'CAMERA' where 'POCKET CAMERA' doesn't fit (Night's tag rule), a gap before the number."
+   "audit_812": "812: not an overhang - the header slid (463 px in 365) and rested cut against the number. FullTextOrShort: 'CAMERA' where 'POCKET CAMERA' doesn't fit (Night's tag rule), a gap before the number.",
+   "hw_814": "812 hardware (RP Classic crowded x1.3, by eye): PASS - 'CAMERA No.018' whole."
   },
   {
    "id": "D488",
@@ -5636,7 +5640,8 @@
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/wrap_rpc/"
    ],
    "audit_812": "812: the strip glided ~5400 px to the wrapped tab while the grid had already changed. A long way (more than half the strip) snaps in the same frame, a near one still glides (StripScroll.glides); the kept tab updates in the same frame as the selection. Strips812RoboTest: wrap + rapid R2 / L2 keep the selected tab whole within 2 frames. The 433 ms hitch beside the old panel is not explained by the strip - a hardware frame profile is needed (not claimed fixed).",
-   "audit_813": "813: trace sections for the next build - VC:catChange (mark) and VC:catLook (the view model's category step), VC:libTabs / VC:libPanel / VC:libGrid (Library's strip, panel and grid) - so ltrace.sh + systrace.py split the 433 ms frame by part. Not in the pinned 812 build."
+   "audit_813": "813: trace sections for the next build - VC:catChange (mark) and VC:catLook (the view model's category step), VC:libTabs / VC:libPanel / VC:libGrid (Library's strip, panel and grid) - so ltrace.sh + systrace.py split the 433 ms frame by part. Not in the pinned 812 build.",
+   "hw_814": "814 hardware (RP Classic x1.0, INJECTED, 3 tries): PASS - 'All' whole in the first dump (~0.2 s) after the R2 wrap; longest frame 37 / 91 / 58 ms (812: 433 ms)."
   },
   {
    "id": "D489",
@@ -5650,7 +5655,8 @@
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/strip_rpc_c/LIVE_x13_R2_8.json",
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/strip_rpc_c/sheet_LIVE.jpg"
    ],
-   "audit_812": "812: the previous word stood whole at the left edge and pushed the selected one off. The word before gets only the room the selected word leaves (LivePivot.livePrevRoom) - the selected word is always whole; tested with the hardware widths (979 / 300 / 1240 px)."
+   "audit_812": "812: the previous word stood whole at the left edge and pushed the selected one off. The word before gets only the room the selected word leaves (LivePivot.livePrevRoom) - the selected word is always whole; tested with the hardware widths (979 / 300 / 1240 px).",
+   "hw_814": "814 hardware (RP Classic x1.0 / x1.3 / crowded, INJECTED R2 / L2 x8): PASS - the selected 'Sega Mega Drive / Genesis' whole; L2 back to 'All'."
   },
   {
    "id": "D490",
@@ -5719,13 +5725,14 @@
    "title": "Classic (Voltcap row) home: the title / metadata / Play column, the category strip and the game row each had their own left edge - KONKR x1.0 (QaClip, density 1.5): title 24 px, the 'All' pill 12 px, the focused first card 9 px (x1.3: 28 / ~14 / 10 px; RP Classic 32 / ~18 / 12 px); the strip sat on the card's focus frame (0 dp below it, ~6 dp above). Three independent paddings: the game header 16 / 24 dp, dockTextStart's max(card gap, 8 dp), GameDock's left end max(gap, 6 dp) framed / 0 dp unframed",
    "rule": "R12",
    "severity": "medium",
-   "status": "fixed in code (814) - local compile + HomeInset814Test; the hardware run decides",
+   "status": "fixed (814) - verified on hardware (KONKR + RP Classic, aligncheck 0.0 dp)",
    "found": "2026-12-03 owner screenshot (Classic); measured by Claude on the 812 KONKR / RP Classic dumps (aligncheck.py)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/align814/"
    ],
-   "audit_814": "814: one shared content inset, HomeInset.kt (16 dp under 700 dp wide, else 24 dp - the header's own values): the header's side padding, dockTextStart (strip start, category label, name line, info panel), the row's left end (GameDock focusX, framed or not) and the strip's right margin read it; the strip has HomeInset.stripGap (8 dp) above and below (the user's Game row > Spacing added below as before). The focus frame is drawn inside the card and nothing scales on focus, so the card's edge is the visible edge. The row still scrolls edge to edge. New grader tools/qa/tools/aligncheck.py (text column vs first card, near miss 3-14 dp = FAIL)."
+   "audit_814": "814: one shared content inset, HomeInset.kt (16 dp under 700 dp wide, else 24 dp - the header's own values): the header's side padding, dockTextStart (strip start, category label, name line, info panel), the row's left end (GameDock focusX, framed or not) and the strip's right margin read it; the strip has HomeInset.stripGap (8 dp) above and below (the user's Game row > Spacing added below as before). The focus frame is drawn inside the card and nothing scales on focus, so the card's edge is the visible edge. The row still scrolls edge to edge. New grader tools/qa/tools/aligncheck.py (text column vs first card, near miss 3-14 dp = FAIL).",
+   "hw_814": "814 hardware (QA fb4376f, HOOKS stills, aligncheck): PASS - KONKR 10.0 / 12.0 / 12.0 dp -> 0.0 / 0.0 / 0.0 (x1.0 / x1.3 / crowded), RP Classic 10.0 / 11.5 / 11.5 -> 0.0 / 0.0 / 0.0; clashcheck / homecut / statuscheck unchanged from 812."
   },
   {
    "id": "D496",
@@ -5737,7 +5744,33 @@
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/align814/"
+   ],
+   "hw_814": "814 hardware (aligncheck on every all1 dump, both devices): Hub 6.5-12 dp, Bar 4-4.7 dp, Hero tiles 2.7-5.5 dp; Live / Resume / Library 0-1 dp; Channel's centred grid 10.7-13.5 dp off its pill."
+  },
+  {
+   "id": "D497",
+   "title": "Smart Artwork (branch claude/smart-art-fallback only), Missing wide artwork > Automatic: a cover that already has the slot's shape was shrunk into a framed 'presented' box on a soft copy - HW-34 KONKR with the wide-art fixture (every game a 16:9 picture): Arctic, Cinema (backdrop), Hero tiles, Hub, Resume, Spot, Twin showcase changed 6-24 % of the screen; real art must look the same. Cause: CoverInWideSlot / WideCoverRules.mode never looked at the cover's own measured shape",
+   "rule": "HW-34",
+   "severity": "medium",
+   "status": "fixed in code (815-art, 5c74711) - SmartArtRules779Test; the KONKR re-run decides",
+   "found": "2026-12-03 HW-34 on the KONKR BW0306N230000845 (QA build fd70684, LEVEL 1, HOOKS)",
+   "evidence": [
+    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-fd70684/README.md"
    ]
+  },
+  {
+   "id": "D498",
+   "title": "Pocket Quest at x1.3 (RP Classic): the selected category chip is cut - after R2 x8 'Sega Mega Drive / Genesis' needs 393 px, the strip's room is 316 px (302-618) and the chip shows 253 px ('Sega Mega Dr', a fragment of the previous tab beside it). At x1.0 the same chip wraps to two lines and is whole. R18 / rule 11: the selected name must be whole (wrap, fit or a marquee)",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "fixed in code (815) - the re-run decides",
+   "found": "2026-12-03 814 hardware (QA build fb4376f, APK 3f1f63e4, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-529913e/README.md",
+    "docs/qa-evidence/hw-20261203-529913e/rp814/strip812_x13/pq_x13_R2_8.json",
+    "docs/qa-evidence/hw-20261203-529913e/frames/d466_rpc.jpg"
+   ],
+   "audit_815": "815: the selected tab may wrap to two lines, but at x1.3 the strip holds one - the full name could only slide. Where a console's name doesn't stand whole in its tab at the strip's real height (pqNameWhole), the tab shows the console's short name (the shared FullTextOrShort rule); collections and QA-hook names stay as they are."
   }
  ]
 }

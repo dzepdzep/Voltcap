@@ -43,8 +43,12 @@ Not a redesign.
   D486. Evidence README follows with the RP Classic interaction checks.
 - **Checked:** `:app:compileDebugKotlin` (local, Windows, VOLTCAP_CLOUD=1, no Discord SDK) BUILD SUCCESSFUL; `HomeInset814Test` 2/2 (its
   source checks fail on the 812 code), `CategoryStable394Test` 6/6; QA self-tests incl. the new `TestAligncheck814`.
-  **NOT TESTED yet:** on hardware (needs the CI QA APK of this commit) - the aligncheck / Classic stills at x1.0 / x1.3 on the KONKR and
-  RP Classic; the full unit-test suite (CI Verify).
+  **Hardware (same day, QA APK fb4376f = this commit, 3f1f63e4, pinned `release-qa-fb4376f/`; KONKR + RP Classic, LEVEL 1, HOOKS stills):**
+  aligncheck Classic KONKR 10.0 / 12.0 / 12.0 dp -> **0.0 / 0.0 / 0.0** (x1.0 / x1.3 / crowded), RP Classic 10.0 / 11.5 / 11.5 -> **0.0**;
+  clashcheck / homecut / statuscheck as on 812 (only the known D490 / D491 / D492). RP Classic interaction checks on this build (INJECTED):
+  D488 wrap PASS (longest frame 37-91 ms, was 433), D489 PASS, D475 Library / Settings strips PASS; **D498 new** (Pocket Quest x1.3: the
+  selected 'Sega Mega Drive / Genesis' chip cut, 253 of 393 px); D456 Arcade still drops the % on the reveal (Bar keeps it). D473 / D487
+  PASS by eye. Evidence `docs/qa-evidence/hw-20261203-529913e/README.md`. NOT TESTED: Thor, physical controller, CI Verify's full suite.
 - Files: `app/src/main/java/com/shelf/launcher/ui/HomeInset.kt` (new), `GameDock.kt`, `LauncherScreen.kt`, `HomeChrome.kt`,
   `app/src/test/java/com/shelf/launcher/ui/HomeInset814Test.kt` (new), `tools/qa/tools/aligncheck.py` (new), `tools/qa/selftest/test_qa.py`,
   `tools/qa/defects.json`, `SUMMARY.md`.

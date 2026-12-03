@@ -9,6 +9,9 @@ as a physical-controller one. Nothing is merged or released without the owner's 
 **Everything still to finish, also past 0.7.1 (native runtimes, PXPlay, AutoTDP, fallback artwork): `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`.**
 Full state: `docs/claude/DEV_HANDOVER.md`, `docs/claude/RELEASE_0.7.1_PLAN.md`.
 (810's packet `20261202-14897f7.md` is done - its evidence is `docs/qa-evidence/hw-20261202-14897f7/`.)
+**3 Dec (local PC session): 812's packet is DONE on the KONKR + RP Classic and 814 (Classic shared content inset, D495) is verified on both -
+`docs/qa-evidence/hw-20261203-529913e/README.md`.** Open for 0.7.1: D485 (search hit focus), D486 (Settings card column), D456 (Arcade reveal
+drops the %), D498 (Pocket Quest x1.3 chip cut), D491 (no-art name twice when the picture failed), D496 (Hub / Bar / Hero tiles alignment).
 
 **IN PROGRESS (update 514, staging only, checkpoint 38, FEATURE FREEZE — STOP for the owner's approvals):** focused stabilization done: "Who's playing?" fills the RP Classic (edge to edge), wide covers on 3D cases fixed (stand-in check + wrap bound), Case Flow title ghost, Side drawer and art-pack sheet fixed on 4:3, Classic Shelf pacing measured (even, GPU-bound, no change); patch 75e70fc1, release APK b6c72313. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 513, staging only, checkpoint 37, FEATURE FREEZE — STOP for the owner's approvals):** Ken Burns kept smooth (511, measured); Game shelf flash fixed (Nova 8→0, Classic 7→0); Camera / Night / Panels narrow-screen words fixed; "Who's playing?" settles when idle; Retroid Classic + Nova QA done; backup plan DATA_BACKUP_513.md; patch b0d1b0d8, release APK 50eb3b30. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
