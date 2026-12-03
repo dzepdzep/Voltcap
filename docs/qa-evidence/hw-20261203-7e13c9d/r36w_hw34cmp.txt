@@ -1,0 +1,81 @@
+PASS     ARCTIC         wide   x10  #1 Dolphin                  0.1 % changed
+PASS     ARCTIC         wide   x10  #2 Obtainium                0.1 % changed
+PASS     ARCTIC         wide   x10  #3 Mario Kart 64            0.1 % changed
+PASS     ARCTIC         wide   x10  #4 QA Case PS3              0.1 % changed
+PASS     CHAN           wide   x10  #1 Dolphin                  0.1 % changed
+PASS     CHAN           wide   x10  #2 Obtainium                0.1 % changed
+PASS     CHAN           wide   x10  #3 Mario Kart 64            0.1 % changed
+PASS     CHAN           wide   x10  #4 QA Case PS3              0.1 % changed
+FAIL     CINEMA         wide   x10  #1 Dolphin                  2.8 % changed
+FAIL     CINEMA         wide   x10  #2 Obtainium                3.1 % changed
+FAIL     CINEMA         wide   x10  #3 Mario Kart 64            3.0 % changed
+FAIL     CINEMA         wide   x10  #4 QA Case PS3              3.0 % changed
+PASS     CLASSIC        wide   x10  #1 Dolphin                  0.0 % changed
+PASS     CLASSIC        wide   x10  #2 Obtainium                0.0 % changed
+PASS     CLASSIC        wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     CLASSIC        wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     DASH           wide   x10  #1 Dolphin                  1.4 % changed
+FAIL     DASH           wide   x10  #2 Obtainium                1.5 % changed
+FAIL     DASH           wide   x10  #3 Mario Kart 64            1.5 % changed
+PASS     DASH           wide   x10  #4 QA Case PS3              1.4 % changed
+PASS     GRID           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     GRID           wide   x10  #2 Obtainium                0.0 % changed
+FAIL     GRID           wide   x10  #3 Mario Kart 64           46.1 % changed
+PASS     GRID           wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     HERO           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     HERO           wide   x10  #2 Obtainium                0.1 % changed
+PASS     HERO           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     HERO           wide   x10  #4 QA Case PS3              0.0 % changed
+FAIL     HERO_TILES     wide   x10  #1 Dolphin                  9.0 % changed
+FAIL     HERO_TILES     wide   x10  #2 Obtainium                9.3 % changed
+FAIL     HERO_TILES     wide   x10  #3 Mario Kart 64            9.2 % changed
+FAIL     HERO_TILES     wide   x10  #4 QA Case PS3              9.3 % changed
+FAIL     HUB            wide   x10  #1 Dolphin                  6.6 % changed
+FAIL     HUB            wide   x10  #2 Obtainium                6.5 % changed
+FAIL     HUB            wide   x10  #3 Mario Kart 64            6.1 % changed
+FAIL     HUB            wide   x10  #4 QA Case PS3              6.2 % changed
+PASS     LIBRARY        wide   x10  #1 Dolphin                  0.0 % changed
+PASS     LIBRARY        wide   x10  #2 Obtainium                0.0 % changed
+PASS     LIBRARY        wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     LIBRARY        wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     LIVE           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     LIVE           wide   x10  #2 Obtainium                0.0 % changed
+PASS     LIVE           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     LIVE           wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     MAGAZINE       wide   x10  #1 Dolphin                  0.0 % changed
+PASS     MAGAZINE       wide   x10  #2 Obtainium                0.0 % changed
+PASS     MAGAZINE       wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     MAGAZINE       wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     PANELS         wide   x10  #1 Dolphin                  0.2 % changed
+PASS     PANELS         wide   x10  #2 Obtainium                0.3 % changed
+PASS     PANELS         wide   x10  #3 Mario Kart 64            0.3 % changed
+PASS     PANELS         wide   x10  #4 QA Case PS3              0.3 % changed
+FAIL     RESUME         wide   x10  #1 Dolphin                 12.1 % changed
+FAIL     RESUME         wide   x10  #2 Obtainium               11.9 % changed
+FAIL     RESUME         wide   x10  #3 Mario Kart 64           11.8 % changed
+FAIL     RESUME         wide   x10  #4 QA Case PS3             12.0 % changed
+PASS     SIDE           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     SIDE           wide   x10  #2 Obtainium                0.0 % changed
+PASS     SIDE           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     SIDE           wide   x10  #4 QA Case PS3              0.0 % changed
+FAIL     SPOT           wide   x10  #1 Dolphin                  5.9 % changed
+FAIL     SPOT           wide   x10  #2 Obtainium                6.2 % changed
+FAIL     SPOT           wide   x10  #3 Mario Kart 64            6.1 % changed
+FAIL     SPOT           wide   x10  #4 QA Case PS3              5.9 % changed
+PASS     TILES          wide   x10  #1 Dolphin                  0.0 % changed
+PASS     TILES          wide   x10  #2 Obtainium                0.0 % changed
+PASS     TILES          wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     TILES          wide   x10  #4 QA Case PS3              0.0 % changed
+PASS     TIMELINE       wide   x10  #1 Dolphin                  0.0 % changed
+PASS     TIMELINE       wide   x10  #2 Obtainium                0.0 % changed
+PASS     TIMELINE       wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     TIMELINE       wide   x10  #4 QA Case PS3              0.0 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #1 Dolphin                 10.2 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #2 Obtainium               10.0 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #3 Mario Kart 64            9.9 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #4 QA Case PS3              9.9 % changed
+FAIL  real art unchanged by Automatic: 49 / 76
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 76 dumps)
+log: 16:16:33 start TAG=r36w modes=[AS_DESIGNED AUTOMATIC] art=wide scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|QA Case PS3] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 16:28:43 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3094
+gallery docs/qa-evidence/hw-20261203-7e13c9d/gallery\HW34_RP_Classic_qa_7e13c9d_r36w_part1.html (8.3 MB)

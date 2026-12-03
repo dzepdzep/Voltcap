@@ -371,7 +371,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
 - **Result 1 Dec (qa-794-93473b9):** Pocket Quest / Voltcap row stills captured on both devices (contact sheets docs/qa-evidence/hw-20261201-93473b9/contact/), homecut PASS on Pocket; the 10 s 'captions never move' watch and the Pixel-UI font check NOT TESTED (owner away).
 
-### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - IN PROGRESS (KONKR 3 Dec; RP Classic, perf NOT TESTED)
+### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - AUTOMATED PASS on KONKR + RP Classic 3 Dec; owner gallery approval pending
+- **Result 3 Dec (RP Classic, qa-816art-7e13c9d then qa-816art-f8a54d2, LEVEL 1, HOOKS + INJECTED keys, docs/qa-evidence/hw-20261203-7e13c9d/README.md):**
+  D497 verified on the RP (wide covers that fill their slot unchanged); the 816 square-tile band shows landscape covers whole over the soft copy
+  (Hero tiles / Hub / Resume / Spot / Twin showcase - owner gallery approval pending); real app icons sharp; **D500 found and fixed** (black
+  cover-only Tiles when a cover fails to load; f8a54d2 shows the console plate); performance 7 layouts x 80 injected presses: Automatic within noise
+  of As designed (janky 1-14 % in both), PSS flat within the Automatic pass, no growth trend. clashcheck PASS on every run.
+  NOT TESTED: second screen, physical controller, RP x1.3. As designed stays the default until the owner approves.
 - **Result 3 Dec (KONKR, qa-812art-fd70684 then qa-815art-5c74711, LEVEL 1, HOOKS, docs/qa-evidence/hw-20261203-fd70684/README.md):** 19 layouts
   x 4 games, As designed vs Automatic, covers / real / wide fixtures, x1.0 + covers x1.3. Automatic changes only art-less / cover-only tiles;
   clashcheck PASS (only D490 at x1.3). **D497 found and fixed** (5c74711: a cover that already fills a wide slot fills it - Arctic / Cinema now

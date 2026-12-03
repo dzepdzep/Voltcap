@@ -5755,10 +5755,23 @@
    "title": "Smart Artwork (branch claude/smart-art-fallback only), Missing wide artwork > Automatic: a cover that already has the slot's shape was shrunk into a framed 'presented' box on a soft copy - HW-34 KONKR with the wide-art fixture (every game a 16:9 picture): Arctic, Cinema (backdrop), Hero tiles, Hub, Resume, Spot, Twin showcase changed 6-24 % of the screen; real art must look the same. Cause: CoverInWideSlot / WideCoverRules.mode never looked at the cover's own measured shape",
    "rule": "HW-34",
    "severity": "medium",
-   "status": "fixed in code (815-art, 5c74711) - SmartArtRules779Test; the KONKR re-run decides",
+   "status": "verified 3 Dec - KONKR k35w (5c74711) and RP Classic r36w (7e13c9d): a cover that already fills a wide slot is unchanged (Arctic and the rest 0 %); the remaining changes are the owner-approved square-tile band (816-art) and Cinema's backdrop ring",
    "found": "2026-12-03 HW-34 on the KONKR BW0306N230000845 (QA build fd70684, LEVEL 1, HOOKS)",
    "evidence": [
-    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-fd70684/README.md"
+    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-fd70684/README.md",
+    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-7e13c9d/README.md"
+   ]
+  },
+  {
+   "id": "D500",
+   "title": "Smart Artwork (branch claude/smart-art-fallback only), Tiles under Missing wide artwork > Automatic: a cover-only game whose cover fails to load (a dead link in the real library) stayed a black square - SmartArt kept its dark well up for good and Tiles never heard of the failure",
+   "rule": "HW-34",
+   "severity": "medium",
+   "status": "verified 3 Dec - fixed in 816-art (2fe5d222, QA build f8a54d2): a picture that fails is no picture (SmartArt shows its caller's noArt and calls onError), Tiles sends the failed cover to its console plate + name; SmartArtFailed816RoboTest; RP Classic r37r: Crazy Taxi, Daxter, Final Fantasy VII, Golden Sun show plates, Hub / Hero tiles no black tile",
+   "found": "2026-12-03 HW-34 on the RP Classic MC94516AQF091001112 (QA build 7e13c9d, LEVEL 1, HOOKS, real library)",
+   "evidence": [
+    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-7e13c9d/README.md",
+    "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-7e13c9d/tiles_fix_r36r_vs_r37r.jpg"
    ]
   },
   {

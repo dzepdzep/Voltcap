@@ -51,7 +51,7 @@ done
 A --es voltcap_test_pref "missing_art_777=${old:-AS_DESIGNED}"; sleep 1
 for ap in $APPS; do A --es voltcap_test_libapp "remove:$ap"; sleep 1.5; done
 A --es voltcap_test_fixture off; A --es voltcap_test_scale off; sleep 1
-A --ez voltcap_test_preview false; sleep 1; A --es voltcap_test_snapshot restore; sleep 3; rm -f $F/qa_nolaunch
+A --ez voltcap_test_preview false; sleep 1; A --es voltcap_test_snapshot restore; sleep 3  # the launch block stays (489c: only the final clean-up lifts it)
 cp $F/voltcap_test_snapshot.json $O/snapshot_saved.json 2>/dev/null
 echo "$(date +%T) restore: missing_art put back to ${old:-AS_DESIGNED}; snapshot $(cut -c1-40 $F/voltcap_test_snapshot_verify.txt 2>/dev/null); real=$(pidof com.shelf.launcher)" >> $L
 echo DONE >> $L

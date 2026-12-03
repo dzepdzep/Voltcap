@@ -19,7 +19,14 @@ real app icons); verify D497. Smart Artwork stays isolated; Automatic becomes th
   failure (StyleArtFailed) and draws the console's plate + the name, as for a game without art. As designed unchanged.
   SmartArtFailed816RoboTest (fails on 7e13c9d).
 - Merged `claude/statusbar-2` 6650000e (Hero tiles title edge, the cloud's Fixes809Test pin).
-- **NOT TESTED yet:** hardware - the pinned 816-art QA build follows (RP Classic HW-34 + performance, KONKR band check).
+- **Hardware (RP Classic, QA builds 7e13c9d then f8a54d2, LEVEL 1, HOOKS + INJECTED keys; docs/qa-evidence/hw-20261203-7e13c9d/README.md):**
+  D497 verified (wide covers that fill their slot unchanged); the band shows landscape covers whole over the soft copy in Hero tiles / Hub /
+  Resume / Spot / Twin showcase (gallery for the owner's approval - the grader's "real art unchanged" rule counts it, exit 1, by design);
+  real app icons sharp; the black cover-only Tiles found here = **D500**, fixed in f8a54d2 and verified (r37r); performance 7 layouts x 80
+  injected presses: Automatic within noise of As designed, PSS flat within the pass. clashcheck PASS on every run. Production vc81 unchanged.
+  NOT TESTED: second screen, physical controller, RP x1.3, KONKR band re-check (the KONKR ran the stabilization build).
+- QA tools: hw34.sh / hw34perf.sh no longer lift the launch block at the end (test_qa TestLaunchGuard caught it; 489c rule). Self-tests 322 OK.
+- Pins: release-qa-7e13c9d/, release-qa-f8a54d2/ (claude/qa-apk-pins); builds.json qa-816art-7e13c9d / qa-816art-f8a54d2.
 
 # Update 815-art (3 Dec 2026, local PC session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
 HW-34 on the KONKR (QA build fd70684, LEVEL 1, QA app only, injected intents / hooks - no physical input) and the fix for what it found.
