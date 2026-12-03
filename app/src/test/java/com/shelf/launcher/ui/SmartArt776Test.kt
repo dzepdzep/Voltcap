@@ -60,9 +60,10 @@ class ArtFallback776Test {
     }
 
     /** 777 (owner: "Do not silently change existing artwork presentation"): As designed is the default and draws exactly as before 776. */
-    @Test fun asDesignedIsTheDefaultAndChangesNothing() {
+    @Test fun asDesignedChangesNothing() {
         val asIs = Features.MissingArt.AS_DESIGNED
-        assertEquals(asIs, Features.missingArt.default)
+        // (817, owner 3 Dec: Automatic is the default for 0.7.1; As designed stays an explicit choice - MissingArtDefault816Test)
+        assertEquals(Features.MissingArt.AUTOMATIC, Features.missingArt.default)
         // the Cover look's wide card crops as before; the Capsule look keeps update 373's whole cover
         assertFalse(ArtFallback.wholeInWide(asIs, banner = true, capsuleLook = false, coverOnly = true, art = null, room = 2.1f))
         assertTrue(ArtFallback.wholeInWide(asIs, banner = false, capsuleLook = true, coverOnly = true, art = null, room = 2.1f))

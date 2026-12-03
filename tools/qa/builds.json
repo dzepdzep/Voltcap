@@ -197,7 +197,7 @@
    "base_commit": "f0dfe14",
    "patch_sha256": "d0f57ae8477ddc7326203aeba41ad3a5ec845a62af26b17effaa751b29b8eae8",
    "tree_hash": "0aa0811b78338338a433c411c0ce1279d04d265e610419bdef64e1d156d57ea2",
-   "note": "update 478: 478c + Blades guide name on one line (shrink, then slide), Cinema's story column a focus stop only when it has text; never published; the committed patch adds one more source-check test (Batch478Test) after the APK was built \u2014 app sources identical"
+   "note": "update 478: 478c + Blades guide name on one line (shrink, then slide), Cinema's story column a focus stop only when it has text; never published; the committed patch adds one more source-check test (Batch478Test) after the APK was built — app sources identical"
   },
   {
    "id": "qa-0.6.68-479a",
@@ -802,7 +802,7 @@
    "id": "qa-0.6.71-pnat-fd7bcc52",
    "apk_sha256": "c4f1be8761518575a42ac0b1b383272e92ff27196a88e85e01355081fedf1031",
    "base_commit": "fd7bcc52",
-   "note": "Update 529b: \u2022\u2022\u2022 after the save line in sceneKeys. assembleQa in worktree pnat 13 Nov 12:41Z; testDebugUnitTest BUILD SUCCESSFUL 12:39Z. sha256 = installed base.apk on the Flip 2 (manifest of mlast529c)."
+   "note": "Update 529b: ••• after the save line in sceneKeys. assembleQa in worktree pnat 13 Nov 12:41Z; testDebugUnitTest BUILD SUCCESSFUL 12:39Z. sha256 = installed base.apk on the Flip 2 (manifest of mlast529c)."
   },
   {
    "version_name": "0.6.71-qa",
@@ -912,7 +912,7 @@
    "id": "qa-0.6.72-repair-529p",
    "apk_sha256": "4116b9c83983fd411757798ec2fcec7dcc4cb89d72f0544e67ed24e7115a9933",
    "base_commit": "26949935",
-   "note": "529p: shelf-family page keys as bars spanning the card (PageBars: fewest whole-word rows, round \u2022\u2022\u2022 kept), scroll cue on native pages, Coverflow pages without the second name and at the panel's full height, Achievements counter one line, Details line heights, Order row wraps; the same bars on Twin (both screens) and Resume & discover; ShelfTextRoboTest click diagnostics (WinClickProbe). assembleQa 14 Nov 12:22 (BUILD SUCCESSFUL, verifyNoEmbeddedSecrets). testDebugUnitTest BUILD SUCCESSFUL."
+   "note": "529p: shelf-family page keys as bars spanning the card (PageBars: fewest whole-word rows, round ••• kept), scroll cue on native pages, Coverflow pages without the second name and at the panel's full height, Achievements counter one line, Details line heights, Order row wraps; the same bars on Twin (both screens) and Resume & discover; ShelfTextRoboTest click diagnostics (WinClickProbe). assembleQa 14 Nov 12:22 (BUILD SUCCESSFUL, verifyNoEmbeddedSecrets). testDebugUnitTest BUILD SUCCESSFUL."
   },
   {
    "version_name": "0.6.71-qa",
@@ -2035,6 +2035,17 @@
    "base_commit": "claude/statusbar-2 fb5b600",
    "tree_hash": "claude/statusbar-2 fb5b600",
    "note": "6650000 + D501 (WholeChipRow); RP Classic strip812 + libl2settle, KONKR libl2settle 3 Dec; rollback qa-815b-6650000; pinned on claude/qa-apk-pins release-qa-fb5b600/ (commit 638d47f2, by the local PC session)"
+  },
+  {
+   "id": "qa-817-e5caa69",
+   "apk_sha256": "961eabe8979efc4f6be5cd68ad971c815cb5d428ef058c15d7c718b429ecbcd1",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47182652493)",
+   "patch_sha256": null,
+   "base_commit": "claude/release-0.7.1 e5caa69",
+   "tree_hash": "claude/release-0.7.1 e5caa69",
+   "note": "consolidated 0.7.1 candidate: statusbar-2 f7a8860 + smart-art-fallback 43cd004 (Automatic default) + native-runtimes 133bf1f (Joey64) + theme-colour lights sliders; no AutoTDP; rollback qa-815c-fb5b600; pinned on claude/qa-apk-pins release-qa-e5caa69/ (commit c97fc1c7, cloud session)"
   }
  ]
 }

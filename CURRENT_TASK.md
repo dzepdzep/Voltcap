@@ -1,5 +1,12 @@
 # NOW (3 Dec, owner: release 0.7.1 today if the required checks pass) - local session, LEVEL 1, QA app only
-Build: `claude/release-0.7.1` [qa-apk] (this commit; pin it as usual). Plan: `docs/claude/RELEASE_0.7.1_INTEGRATION_PLAN.md`. Only these:
+Scope APPROVED by the owner (3 Dec): stabilization + Smart Artwork (Automatic) + native runtimes / Joey64 + theme-colour lights. AutoTDP's
+remaining changes EXCLUDED (not in 0.7.1). **QA build: `qa-817-e5caa69`, APK SHA-256 `961eabe8...`, pinned `claude/qa-apk-pins`
+`release-qa-e5caa69/`** (packet `docs/claude/hw_handoffs/20261203-e5caa69.md`). Plan: `docs/claude/RELEASE_0.7.1_INTEGRATION_PLAN.md`.
+**KONKR information-only patch (owner: coordinate with Local):** Local writes it (KONKR: no PServerBinder, Mali GPU - the tuner shows the
+facts and offers no clock / GPU control there; no AutoTDP code). Push it as ONE commit on top of `claude/release-0.7.1` (fetch + merge,
+never force) with `[qa-apk]` and its unit test; the cloud then pins that APK and the checks below that it touches are re-run on it
+(the tuner screen on the KONKR); everything else stays valid on e5caa69. If it isn't ready, 0.7.1 ships without it.
+Final hardware checks - only these:
 - I1 Missing wide artwork = Automatic default: one walk Tiles / Hero tiles / Hub - RP Classic x1.3 + KONKR band (no flicker, focus = art).
 - I2 Install over the 816b QA app with a stored "As designed" -> still As designed after the upgrade.
 - I3 HW-42 Joey64 + Peanuts planned-launch log (owner-present `am start` replay only if the emulator is installed; else NOT TESTED).
