@@ -94,12 +94,46 @@ object GameLauncher {
         extras: List<LaunchExtra> = emptyList()
     ): LaunchOutcome {
         val options = ScreenPlacement.optionsFor(displayId)
-        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("launcher.game", game.stableKey)) return LaunchOutcome.Error("QA build: launching is blocked.")
+        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("launcher.game", game.stableKey)) {
+            // (native runtimes, hardware launch validation: the isolated QA app never starts a game - it logs the exact intent it would
+            // have sent, so a person can replay that intent with `am start` and prove the chain without the QA app launching anything)
+            if (game.sourceType == SourceType.ROM) runCatching {
+                plannedRomIntents(context, game, config, romRoot).forEachIndexed { i, it -> android.util.Log.e("VoltcapQA", "LAUNCH planned[$i] ${describeIntent(it)}") }
+            }
+            return LaunchOutcome.Error("QA build: launching is blocked.")
+        }
         return when (game.sourceType) {
             SourceType.APP -> launchApp(context, game, options)
             SourceType.ROM -> launchRom(context, game, config, romRoot, options, extras)
             SourceType.STEAM -> launchSteamGame(context, game, gameNativeConfig, options)
         }
+    }
+
+    /**
+     * The intents [launchRom] would try for [game], in order, without starting anything (QA: the planned-launch log). The same routing
+     * as a real launch: a `.nutshell` goes to the app that wrote it, the console's / game's emulator otherwise. Empty when nothing is
+     * set up (or the game is a DroidDeck file / a pinned shortcut, which start their own way).
+     */
+    internal fun plannedRomIntents(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?): List<Intent> {
+        val romPath = game.romPath ?: return emptyList()
+        if (romPath.endsWith(".droiddeck", ignoreCase = true) || PinnedShortcuts.isShortcut(game)) return emptyList()
+        val cfg = if (NativeRuntimes.isNutshell(romPath)) {
+            val app = runCatching { java.io.File(romPath).bufferedReader().use { it.readLine() } }.getOrNull().let(NativeRuntimes::nutshellApp)
+            NativeRuntimes.nutshellConfig(game.platform, app).let { n -> if (config != null && config.packageName == n.packageName) config else n }
+        } else config ?: return emptyList()
+        return when (cfg.mode) {
+            LaunchMode.SYSTEM_CHOOSER -> listOf(viewIntent(context, romPath, null, RomFormat.SHARED_URI, romRoot))
+            LaunchMode.EXPLICIT_INTENT -> explicitAttempts(context, romPath, cfg, romRoot)
+        }
+    }
+
+    /** One line for the QA log: component, action, data, type and every extra - what `am start` needs to replay it. */
+    internal fun describeIntent(i: Intent): String = buildString {
+        append("cmp=").append(i.component?.flattenToShortString() ?: "-")
+        append(" act=").append(i.action ?: "-")
+        i.dataString?.let { append(" dat=").append(it) }
+        i.type?.let { append(" typ=").append(it) }
+        i.extras?.let { b -> b.keySet().sorted().forEach { k -> append(" extra:").append(k).append('=').append(b.get(k)) } }
     }
 
     /** GameNative's `game_source` extra (its IntentLaunchManager.EXTRA_GAME_SOURCE). */
