@@ -29,6 +29,8 @@ object BiosCheck {
         "NDS" to listOf(Need("DS BIOS and firmware (some cores)", listOf("bios7.bin", "bios9.bin", "firmware.bin"), required = false)),
         "GBA" to listOf(Need("GBA BIOS (optional, better accuracy)", listOf("gba_bios.bin"), required = false)),
         "NES" to listOf(Need("Famicom Disk System BIOS (FDS games only)", listOf("disksys.rom"), required = false)),
+        // 816: only 64DD disks need it; Joey64 takes it from its own Settings > Library > BIOS (any name, found by MD5)
+        "N64" to listOf(Need("64DD IPL BIOS (64DD disks only)", listOf("64DD_IPL.bin", "IPL.n64", "64ddipl.bin"), required = false)),
         "NeoGeo" to listOf(Need("Neo Geo BIOS", listOf("neogeo.zip"), required = true)),
         "Arcade" to listOf(Need("Neo Geo BIOS (Neo Geo arcade games)", listOf("neogeo.zip"), required = false))
     )

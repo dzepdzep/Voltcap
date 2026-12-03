@@ -33,7 +33,7 @@ object RomScanner {
         "sfc" to "SNES", "smc" to "SNES",
         "gba" to "GBA",
         "gb" to "GB", "gbc" to "GBC",
-        "z64" to "N64", "n64" to "N64", "v64" to "N64",
+        "z64" to "N64", "n64" to "N64", "v64" to "N64", "ndd" to "N64", // (816: 64DD disks; a .d64 only in an N64 / 64DD folder - it is also a C64 disk)
         "nds" to "NDS",
         "3ds" to "3DS", "cia" to "3DS", "cci" to "3DS", "cxi" to "3DS", "3dsx" to "3DS", // (Update 207: .cci / .cxi / .3dsx too)
         "gcm" to "GameCube", "rvz" to "GameCube",
@@ -89,7 +89,7 @@ object RomScanner {
         "neogeo" to "NeoGeo",
         "nes" to "NES", "famicom" to "NES",
         "snes" to "SNES", "superfamicom" to "SNES", "sfc" to "SNES",
-        "n64" to "N64", "nintendo64" to "N64",
+        "n64" to "N64", "nintendo64" to "N64", "n64dd" to "N64", "64dd" to "N64",
         "gba" to "GBA", "gameboyadvance" to "GBA",
         "gb" to "GB", "gameboy" to "GB",
         "gbc" to "GBC", "gameboycolor" to "GBC",
@@ -100,6 +100,7 @@ object RomScanner {
         "ps3" to "PS3", "playstation3" to "PS3", "playstation 3" to "PS3",
         "ps4" to "PS4", "playstation4" to "PS4", "playstation 4" to "PS4",
         "switch" to "Switch", "nintendoswitch" to "Switch", "nintendo switch" to "Switch",
+        "peanutsnative" to "Switch", // (813: ES-DE's folder for Peanuts Native's entries - its LAUNCHERS.md example)
         "wiiu" to "WiiU", "wii u" to "WiiU",
         "xbox" to "Xbox", "xbox360" to "Xbox360", "xbox 360" to "Xbox360",
         "gamegear" to "GameGear", "gg" to "GameGear", "game gear" to "GameGear",
@@ -168,13 +169,20 @@ object RomScanner {
             // collection layout still groups correctly instead of collapsing
             // into "Disc".
             if (known != null) return known
+            // (813: a .nutshell in a folder named otherwise - its own first line says whose entry it is: Switch / Switch 2)
+            if (ext == NativeRuntimes.NUTSHELL) nutshellPlatformOf(file)?.let { return it }
             if (isLikelyRom(ext)) return topFolder
         }
+        if (ext == NativeRuntimes.NUTSHELL) return nutshellPlatformOf(file)
 
         extensionToPlatform[ext]?.let { return it }
         if (ext in ambiguousExtensions) return "Disc"
         return null
     }
+
+    /** 813: a `.nutshell`'s text (two short lines) - only read where it is needed. */
+    private fun nutshellText(file: File): String? = runCatching { file.bufferedReader().use { r -> r.readLine()?.let { a -> a + "\n" + (r.readLine() ?: "") } } }.getOrNull()
+    private fun nutshellPlatformOf(file: File): String? = NativeRuntimes.nutshellPlatform(nutshellText(file))
 
     /** Name of the first folder below [root] on this file's path, or null if
      * the file sits directly in the root. */
@@ -193,7 +201,7 @@ object RomScanner {
      * that look like ROMs adopt their folder's name as a platform. */
     private fun isLikelyRom(ext: String): Boolean =
         ext.isNotBlank() && (ext in ambiguousExtensions || extensionToPlatform.containsKey(ext) ||
-            ext in setOf("rom", "col", "int", "a78", "lnx", "32x", "sg", "pc2", "min", "vec"))
+            ext in setOf("rom", "col", "int", "a78", "lnx", "32x", "sg", "pc2", "min", "vec", "d64", NativeRuntimes.NUP, NativeRuntimes.NUTSHELL))
 
     private val discPattern = Regex("""(?i)[\(\[]\s*(?:disc|disk|cd)\s*(\d+)(?:\s*(?:of|/)\s*\d+)?\s*[\)\]]""")
 
@@ -236,6 +244,11 @@ object RomScanner {
         "cso", "zso", "pbp", "gcz" -> 5
         "zip" -> 80
         "7z" -> 81
+        // (native runtimes: a .nup beside the same game's dump never takes over the dump's record - Peanuts / Banana
+        // Native get the .nup through NativeRuntimes.romFor; any other format stays ahead of it)
+        NativeRuntimes.NUP -> 45
+        // (813: Peanuts' .nutshell entry points at a game; the game's own file always keeps the record)
+        NativeRuntimes.NUTSHELL -> 46
         else -> 40
     }
 
@@ -553,6 +566,18 @@ object RomScanner {
         // game: the best format is kept (CHD, then the console's own image, then cue / iso, archives last), the other
         // reported as a duplicate.
         val duplicates = mutableListOf<Duplicate>()
+        // (813, owner: "NUP scanning and duplicate prevention" - Peanuts Native's .nutshell entries: one beside or apart from the
+        // same game's dump / .nup (the same title ID, an update's counting as its game's) is that game again, not a second record.)
+        if (knownFiles.any { it.extension.equals(NativeRuntimes.NUTSHELL, true) }) {
+            NativeRuntimes.nutshellDuplicates(knownFiles.filterNot { it.absolutePath in consumedPaths }.map { f ->
+                f.absolutePath to (if (f.extension.equals(NativeRuntimes.NUTSHELL, true)) NativeRuntimes.nutshellTitleId(f.name, nutshellText(f))
+                    else NativeRuntimes.titleIdIn(f.name))
+            }).forEach { (entry, twin) ->
+                consumedPaths += entry
+                duplicates += Duplicate(prettifyName(File(twin).nameWithoutExtension), platformFor(File(twin), rootPath, deep) ?: "", twin, entry,
+                    sameFolder = File(twin).parent == File(entry).parent)
+            }
+        }
         val remaining = knownFiles.filterNot { it.absolutePath in consumedPaths }
             .groupBy { "${it.parent}|${it.nameWithoutExtension.lowercase()}" }.values.map { same ->
                 if (same.size == 1) same[0] else {
