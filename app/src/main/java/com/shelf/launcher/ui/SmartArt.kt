@@ -180,7 +180,10 @@ internal fun SmartArt(
  *    a little whole cover there was "cramped".
  * Pure.
  */
-internal enum class WideCover { PRESENTED, CROP_TOP }
+internal enum class WideCover { PRESENTED, CROP_TOP,
+    /** 815 (D497): the cover already has the slot's shape (a landscape grid / capsule) - it fills the slot like the layout's own
+     *  picture; presenting it would only shrink a picture that fits. */
+    FILL }
 
 internal object WideCoverRules {
     /** The smallest slot height (dp) that presents a whole cover (inset 84 %: a ~74 dp cover) ... */
@@ -190,6 +193,17 @@ internal object WideCoverRules {
 
     fun mode(wDp: Float, hDp: Float): WideCover =
         if (hDp >= MIN_H_DP && hDp > 0f && wDp / hDp >= MIN_ASPECT) WideCover.PRESENTED else WideCover.CROP_TOP
+
+    /**
+     * 815 (D497, HW-34 on the KONKR: with the wide-art fixture Automatic shrank every 16:9 "cover" into a framed box on Arctic,
+     * Resume, Hub, Spot, Hero tiles, Twin showcase and Cinema's backdrop): a cover whose own measured shape ([aspect], w / h; null =
+     * not measured yet) fills the slot is drawn filling it, as As designed does - real art keeps its look. A landscape picture
+     * (w >= h) is not box art: it may lose up to 45 % like any scenery (SmartFill.maxCropFor), a portrait / square cover up to
+     * [SmartFill.MAX_CROP]. Only a cover that a fill would cut more (a portrait box in a wide slot) is presented / top-cropped. Pure.
+     */
+    fun mode(wDp: Float, hDp: Float, aspect: Float?): WideCover =
+        if (aspect != null && wDp > 0f && hDp > 0f &&
+            SmartFill.fills(aspect, wDp / hDp, if (aspect >= 1f) 0.45f else SmartFill.MAX_CROP)) WideCover.FILL else mode(wDp, hDp)
 
     /**
      * The presented cover's box in a [wDp] x [hDp] slot: (x, y, w, h) dp, at [bias] (-1 left .. 1 right), clear of the slot's
@@ -260,9 +274,13 @@ internal fun CoverGround(url: String, bias: Float) {
 @Composable
 internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f, reserveBottom: Float = 0f) {
     BoxWithConstraints(modifier) {
-        when (WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
+        // (815, D497: the cover's own shape, once any surface has decoded it - CoverAspects is snapshot state, PresentedCover notes it.
+        // A landscape cover fills the whole slot - its shape is judged against the slot, not the room left over the card's buttons.)
+        val aspect = CoverAspects.rawOf(url)
+        when (WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
+            ?: WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
             WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom)
-            WideCover.CROP_TOP -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
+            WideCover.CROP_TOP, WideCover.FILL -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
     }

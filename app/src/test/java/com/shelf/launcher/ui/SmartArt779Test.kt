@@ -41,6 +41,17 @@ class SmartArtRules779Test {
         assertEquals(WideCover.CROP_TOP, WideCoverRules.mode(140f, 80f))      // a Channel tile: too low to present a cover
         assertEquals(WideCover.CROP_TOP, WideCoverRules.mode(120f, 110f))     // nearly square
     }
+    /** 815 (D497, HW-34 KONKR wide fixture): a cover that already has the slot's shape fills it (real art unchanged); fails on 812-art. */
+    @Test fun aLandscapeCoverFillsAWideSlotAPortraitOneIsStillPresented() {
+        assertEquals(WideCover.FILL, WideCoverRules.mode(290f, 135f, 16f / 9f))   // 16:9 grid in the Voltcap row's wide card
+        assertEquals(WideCover.FILL, WideCoverRules.mode(160f, 90f, 1.9f))        // a Steam-style capsule in a 16:9 tile
+        assertEquals(WideCover.FILL, WideCoverRules.mode(140f, 80f, 16f / 9f))    // a low Channel tile: fills, not top-cropped
+        assertEquals(WideCover.PRESENTED, WideCoverRules.mode(290f, 135f, 2f / 3f)) // a box cover: presented as before
+        assertEquals(WideCover.PRESENTED, WideCoverRules.mode(290f, 135f, null))    // not measured yet: as before
+        assertEquals(WideCover.CROP_TOP, WideCoverRules.mode(120f, 110f, 2f / 3f))  // nearly square, portrait cover: as before
+        assertEquals(WideCover.PRESENTED, WideCoverRules.mode(290f, 135f, 1f))      // a square cover would lose 53 %: presented
+        assertEquals(WideCover.FILL, WideCoverRules.mode(290f, 135f, 1.37f))        // a wide SNES box scan: within the 45 %
+    }
     @Test fun thePresentedCoverKeepsItsOwnShapeAndStaysInside() {
         for (a in listOf(2f / 3f, 1f, 1.37f, 0.5f)) {
             val b = WideCoverRules.place(300f, 140f, a, 0.8f)

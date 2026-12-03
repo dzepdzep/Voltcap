@@ -1,3 +1,26 @@
+# Update 815-art (3 Dec 2026, local PC session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
+HW-34 on the KONKR (QA build fd70684, LEVEL 1, QA app only, injected intents / hooks - no physical input) and the fix for what it found.
+- **HW-34 results (KONKR x1.0, 19 layouts x 4 games - Dolphin and Obtainium (installed apps), Mario Kart 64, Okami - As designed vs
+  Automatic, hw34cmp.py):** `art=covers` - Automatic changes the art-less / cover-only tiles on every layout that has them (as designed),
+  Grid and Classic's apps unchanged; clashcheck PASS on all 76 Automatic dumps. `art=real` (the QA library as it is) - same picture: only
+  art-less and cover-only tiles change; clashcheck PASS 76. `art=wide` (every game a 16:9 picture) - **12 layouts unchanged (48 PASS), 7 FAIL
+  (D497):** Arctic, Cinema, Hero tiles, Hub, Resume, Spot, Twin showcase shrank every 16:9 "cover" into a framed box on a soft copy.
+  The Hero carousel's ground: under the fixture its backdrop reads the fixture's art (no picture for Dolphin / Obtainium) while the home's
+  background layer reads the library's - Automatic's app colour field then covers a picture As designed shows through; a fixture artefact,
+  not a real-art change (same model in both modes, HeroCarousel.kt).
+- **D497 fix:** `WideCoverRules.mode(w, h, aspect)` + `CoverInWideSlot` (ui/SmartArt.kt): a cover whose measured shape (CoverAspects, noted by
+  every presented cover) already fills the slot is drawn filling it, exactly as As designed; landscape pictures may lose up to 45 % (scenery,
+  SmartFill.maxCropFor), portrait / square covers 16 % as before. A portrait box in a wide slot is still presented. Until a picture has been
+  measured once it is presented as before (one switch per picture per run).
+- **QA tools:** `tools/qa/device/hw34.sh` (on-device As designed / Automatic capture: wakes the display, QA app in front or STOP, preview mode +
+  Features snapshot, restores the setting, apps, fixture, scale and snapshot), `tools/qa/tools/hw34run.sh` (PC side: guard check, production
+  read-only before / after, pull, grade), `tools/qa/tools/hw34cmp.py` (pixel comparison below the status band; `art=wide` must be unchanged,
+  covers / none / real reported; clashcheck on the Automatic dumps; `--gallery` in parts under 24 MB).
+- **Checked:** local compile + SmartArtRules779Test (new D497 case) and all SmartArt*RoboTest (15 tests) PASS. **NOT TESTED:** the fix on
+  hardware (needs this commit's QA APK - re-run `hw34run.sh ... wide`), RP Classic HW-34, x1.3, perf on rapid selection.
+- Files: app/src/main/java/com/shelf/launcher/ui/SmartArt.kt, app/src/test/java/com/shelf/launcher/ui/SmartArt779Test.kt, tools/qa/device/hw34.sh,
+  tools/qa/tools/hw34run.sh, tools/qa/tools/hw34cmp.py, SUMMARY.md.
+
 # Update 812-art (2 Dec 2026, local session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
 Owner, 2 Dec: finish the Smart Artwork surfaces (Hub big tile, Dashboard Now playing, Panels, details overlay, screen saver, Tile home,
 cover-only hero grounds); attractive icon-based art for Android apps / emulators / utilities in every shape; cover-only games whole on a
