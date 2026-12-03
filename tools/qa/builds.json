@@ -2046,6 +2046,17 @@
    "base_commit": "claude/release-0.7.1 e5caa69",
    "tree_hash": "claude/release-0.7.1 e5caa69",
    "note": "consolidated 0.7.1 candidate: statusbar-2 f7a8860 + smart-art-fallback 43cd004 (Automatic default) + native-runtimes 133bf1f (Joey64) + theme-colour lights sliders; no AutoTDP; rollback qa-815c-fb5b600; pinned on claude/qa-apk-pins release-qa-e5caa69/ (commit c97fc1c7, cloud session)"
+  },
+  {
+   "id": "qa-817e-6ac96e6",
+   "apk_sha256": "60a1a8881d23e0087cfffc05b59f5a5d62dc9967a7928c8ee7edf03b5d824434",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47216955894)",
+   "patch_sha256": null,
+   "base_commit": "claude/release-0.7.1-autotdp 6ac96e6",
+   "tree_hash": "claude/release-0.7.1-autotdp 6ac96e6",
+   "note": "FINAL 0.7.1 candidate: qa-817-e5caa69 + KONKR note + D511 + D512 + AutoTDP (autotdp-071) with the fan unchanged; rollback qa-817-e5caa69; pinned release-qa-6ac96e6/ (commit 098f7365, cloud session)"
   }
  ]
 }

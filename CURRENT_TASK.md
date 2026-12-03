@@ -1,3 +1,17 @@
+# FINAL (3 Dec late, owner: feature FREEZE; release 0.7.1 incl. validated AutoTDP, fan unchanged) - local session
+**Final QA build: `qa-817e-6ac96e6`, APK SHA-256 `60a1a8881d23e0087cfffc05b59f5a5d62dc9967a7928c8ee7edf03b5d824434`, pinned
+`claude/qa-apk-pins` `release-qa-6ac96e6/`; branch `claude/release-0.7.1-autotdp` (CI verify 47216955892 + QA 47216955894 green).**
+Reuse evidence (owner): app code since qa-817-e5caa69 changed ONLY the tuner / performance files (device/tune/*, DeviceControls,
+TunerContent, R1Extras, QuickSettings, PerfOverlayService, OverlayControlActivity, TestHooks). So I1 / I2 / I3 / I4 / I7 results on
+e5caa69 or 1ae00664 stay valid - do not repeat them. Mandatory only:
+1. Any of I1 I2 I3 I4 I7 not yet run on e5caa69 / 1ae00664: run it once on 6ac96e6 (no others).
+2. M1 (6ac96e6, KONKR + RP Classic, LEVEL 1): guarded install over the previous QA app, start, home, Settings > Performance (tuner page:
+   KONKR shows the Mali note, no GPU controls; RP Classic shows its controls), close. No clock writes (QA app is root-blocked).
+3. HW-38 / HW-39 core / HW-40 / D511 / D512 hardware evidence (claude/autotdp-071 5f4d0e6d) is reused; the 779 fan changes are OFF in
+   this build (TuneFailSafe.FAN_CHANGES_ENABLED = false), HW-36 not needed.
+4. Owner: G5 physical controller (~10 min, QA app).
+Then the owner's release gates (RC checklist "FINAL PATH"): merge -> signed build on the PC -> LEVEL 3 upgrade over 0.7.0 -> publish.
+
 # NOW (3 Dec, owner: release 0.7.1 today if the required checks pass) - local session, LEVEL 1, QA app only
 Scope APPROVED by the owner (3 Dec): stabilization + Smart Artwork (Automatic) + native runtimes / Joey64 + theme-colour lights. AutoTDP's
 remaining changes EXCLUDED (not in 0.7.1). **QA build: `qa-817-e5caa69`, APK SHA-256 `961eabe8...`, pinned `claude/qa-apk-pins`

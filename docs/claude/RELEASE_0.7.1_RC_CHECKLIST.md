@@ -44,7 +44,7 @@ prefs806 migration, Fill 6 / 6, HW-30 pages, popup gate 53 / 53, D439 cold start
 Release line: **`claude/release-0.7.1-autotdp`** = `claude/release-0.7.1` (1ae00664: stabilization + Smart Artwork + native runtimes /
 Joey64 + lights + KONKR note + D511 + D512) + `claude/autotdp-071` (never `claude/autotdp-hwtest`) + the 779 fan changes switched OFF
 (`TuneFailSafe.FAN_CHANGES_ENABLED = false`, FanUnchanged071Test). Deferred: D444 D492 D493 D510 D513 D514, HW-36 (real fan), PXPlay.
-1. Cloud: CI green + `[qa-apk]` on the release line, pin (`claude/qa-apk-pins`), ledger row. Done when the pin is named in CURRENT_TASK.
+1. Cloud: **DONE** - CI green on `6ac96e6d` (verify 47216955892, QA 47216955894); pin `release-qa-6ac96e6/` APK `60a1a888...`; ledger `qa-817e-6ac96e6`.
 2. Local (LEVEL 1, QA app, that pin): I1 I2 I3 I4 I7 (CURRENT_TASK) + a short AutoTDP smoke (R1 Power tile on the RP Classic root test
    build only if the QA app cannot show it). Owner: G5 controller (~10 min).
 3. Owner approval -> one PR `claude/release-0.7.1-autotdp` -> `main`, merge commit (PRs #24 / #25 / #26 are contained; close them as merged-through).
