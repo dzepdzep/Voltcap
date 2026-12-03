@@ -43,13 +43,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /** What the hardware offers, read once (root reads are slow-ish). */
-private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean)
+private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean, val badGpu: String? = null)
+
+/** (816, KONKR - information only) Said where the GPU rows would be when the handheld's GPU can't be tuned (a Mali). Nothing is written. */
+@Composable
+private fun UnsupportedGpuNote(h: TuneHw?) {
+    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported.") }
+}
 
 @Composable
 private fun rememberTuneHw(): TuneHw? {
     val hw by produceState<TuneHw?>(null) {
         value = withContext(Dispatchers.IO) {
-            runCatching { TuneHw(TuneHardware.clusters(), TuneHardware.gpu(), TuneHardware.hasCustomFan()) }.getOrNull()
+            runCatching { TuneHw(TuneHardware.clusters(), TuneHardware.gpu(), TuneHardware.hasCustomFan(), TuneHardware.unsupportedGpu()) }.getOrNull()
         }
     }
     return hw
@@ -96,6 +102,7 @@ fun TunerSettingsContent() {
                 "This device doesn't let Voltcap change clock speeds: it needs the handheld's own root service " +
                     "(AYN and Retroid firmware have one). Nothing here will take effect."
             )
+            UnsupportedGpuNote(hw)
         }
         return
     }
@@ -259,6 +266,7 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
                 })
                 Spacer(Modifier.height(6.dp))
             }
+            UnsupportedGpuNote(h)
             h?.gpu?.let { g ->
                 val lvl = TuneHardware.gpuLevelFor(g, p.gpuCap)
                 PercentSlider("GPU · ${g.levelMhz.getOrNull(lvl) ?: 0} MHz", p.gpuCap, { v ->
@@ -407,6 +415,7 @@ private fun UnderclockCard(p: TuneProfile, h: TuneHw?, onChange: (TuneProfile) -
                 }
                 Spacer(Modifier.height(4.dp))
             }
+            UnsupportedGpuNote(h)
             h?.gpu?.let { g ->
                 val lvl = Tuner.underclockGpuLevel(p, g)
                 val topMhz = lvl?.let { g.levelMhz.getOrNull(it) } ?: (g.levelMhz.firstOrNull() ?: 0)
