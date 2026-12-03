@@ -9,8 +9,9 @@ import android.util.Log
  * the two clusters' scaling_max_freq / scaling_min_freq and the Adreno's max_pwrlevel / min_pwrlevel.
  * CPU values must be one of the handheld's recorded supported steps (never above its own top: no overclock); GPU levels 0..6.
  * Combinations are checked against the state written so far, starting from the recorded originals: a CPU min never above that
- * cluster's max, a GPU max level never slower than its min level. Reads pass; every other root write (governor,
- * msm_performance, boosts, fan, thermal, settings, charging, lights...) is dropped and logged "TdpHwTest refused".
+ * cluster's max, a GPU max level never slower than its min level. Since the D511 / D512 session also msm_performance's
+ * cpu_max_freq (each CPU a recorded step or "no cap", never 0), which PRestore v2 resets to "no cap". Reads pass; every other
+ * root write (governor, msm cpu_min_freq, boosts, fan, thermal, settings, charging, lights...) is dropped and logged "TdpHwTest refused".
  */
 object TdpHwTest {
     const val ENABLED = true
@@ -35,6 +36,22 @@ object TdpHwTest {
     @Synchronized fun resetState() {
         STEPS.forEach { (p, s) -> cpuMax[p] = s.last(); cpuMin[p] = s.first() }
         gpuMax = 0; gpuMin = GPU_LEVELS - 1
+    }
+
+    /** (D511 / D512 session) msm_performance's per-CPU caps - restored independently by PRestore v2 ("no cap" for CPUs 0-7). */
+    private const val NO_CAP = 2147483647
+    private val MSM_W = Regex("echo '([0-9: ]+)' > /sys/kernel/msm_performance/parameters/cpu_max_freq")
+    private fun clusterOf(cpu: Int) = if (cpu <= 5) "0" else "6"
+
+    /** One entry per CPU 0-7 at most, each a recorded step of its cluster or "no cap" - never 0 (a 0 IS a cap at the lowest step, D511). */
+    private fun msmOk(list: String): Boolean {
+        val seen = HashSet<Int>()
+        val entries = list.trim().split(Regex(" +")).filter { it.isNotEmpty() }
+        if (entries.isEmpty()) return false
+        return entries.all { e ->
+            val cpu = e.substringBefore(':').toIntOrNull(); val khz = e.substringAfter(':', "").toIntOrNull()
+            cpu != null && khz != null && cpu in 0..7 && seen.add(cpu) && (khz == NO_CAP || khz in STEPS.getValue(clusterOf(cpu)))
+        }
     }
 
     private val CPU_W = Regex("echo ([0-9]{1,8}) > ${CPU}([06])/scaling_(max|min)_freq")
@@ -69,6 +86,7 @@ object TdpHwTest {
             if (ok && commit) { if (isMax) gpuMax = v else gpuMin = v }
             return ok
         }
+        MSM_W.matchEntire(c)?.let { return msmOk(it.groupValues[1]) }
         val inner = JOINED.matchEntire(c)?.groupValues?.get(1) ?: c
         return READS.any { it.matches(inner) }
     }

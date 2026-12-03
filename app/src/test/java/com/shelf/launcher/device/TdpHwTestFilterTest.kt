@@ -49,7 +49,7 @@ class TdpHwTestFilterTest {
     }
 
     @Test fun everythingElseIsDropped() {
-        listOf("echo powersave > $c/policy0/scaling_governor", "echo '0:806400' > /sys/kernel/msm_performance/parameters/cpu_max_freq",
+        listOf("echo powersave > $c/policy0/scaling_governor", "echo '0:806400' > /sys/kernel/msm_performance/parameters/cpu_min_freq",
             "echo 0 > /proc/sys/walt/sched_boost", "settings put system fan_mode 6", "echo 100 > /sys/class/gpio5_pwm2/duty",
             "echo 95000 > /sys/class/thermal/thermal_zone1/trip_point_0_temp", "echo disabled > /sys/class/thermal/thermal_zone1/mode",
             "rm -rf /data", "cat /sys/x ; reboot", "echo 1 > /sys/class/power_supply/battery/input_suspend")
@@ -67,5 +67,17 @@ class TdpHwTestFilterTest {
         assertTrue(TdpHwTest.allowedPart("{ for n in 1 2 3; do cat /sys/class/thermal/thermal_zone\$n/temp; done ; } 2>/dev/null | tr '\\n' ' '"))
         assertTrue(TdpHwTest.allowedPart("settings get system fan_mode"))
         assertFalse(TdpHwTest.allowedPart("{ settings put system fan_mode 6 ; } 2>/dev/null | tr '\\n' ' '"))
+    }
+
+    /** (D511 / D512 session) msm cpu_max_freq: recorded steps or "no cap" per CPU 0-7; never 0 - a 0 IS a cap (D511). */
+    @Test fun msmMaxListsOnlyStepsOrNoCap() {
+        val m = "/sys/kernel/msm_performance/parameters/cpu_max_freq"
+        listOf("0:672000 1:672000 2:672000 3:672000 4:672000 5:672000 6:960000 7:960000",
+            "0:1958400 1:1958400 2:1958400 3:1958400 4:1958400 5:1958400 6:2400000 7:2400000",
+            "0:2147483647 1:2147483647 2:2147483647 3:2147483647 4:2147483647 5:2147483647 6:2147483647 7:2147483647")
+            .forEach { assertTrue(it, TdpHwTest.allowedPart("echo '$it' > $m")) }
+        listOf("0:0 1:0 2:0 3:0 4:0 5:0 6:0 7:0", "0:672000 6:0", "6:1958400", "0:2400000", "8:672000", "0:672000 0:806400", "0:900000", "")
+            .forEach { assertFalse("refused: $it", TdpHwTest.allowedPart("echo '$it' > $m")) }
+        assertFalse("unquoted / other forms refused", TdpHwTest.allowedPart("echo 0:672000 > $m"))
     }
 }
