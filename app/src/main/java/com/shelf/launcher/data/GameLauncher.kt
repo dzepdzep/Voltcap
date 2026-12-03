@@ -237,7 +237,7 @@ object GameLauncher {
         val profile = LaunchProfiles.find(pkg)
         // (Update 326: Eden's family — rooted at the game's own folder unless a folder is set for the emulator.)
         if (config.accessFolder == null && profile?.treeAtGameFolder == true) File(romPath).parent?.let { romRoot = it }
-        val chosen = config.romFormat?.takeIf { it != RomFormat.AUTO }
+        val chosen = config.romFormat?.takeIf { it != RomFormat.AUTO && !(it == RomFormat.FILE_PATH && pkg in NativeRuntimes.CONTENT_URI_ONLY) }
         val attempts = mutableListOf<Intent>()
 
         if (config.activityClassName != null) {
@@ -278,6 +278,8 @@ object GameLauncher {
 
         // Generic fallback: "open this file" addressed to the emulator.
         attempts += viewIntent(context, romPath, pkg, chosen ?: RomFormat.SHARED_URI, romRoot)
+        // (816: an emulator that can't open file:// - Joey64 - never gets one, whatever the format setting or a failed share)
+        if (pkg in NativeRuntimes.CONTENT_URI_ONLY) return attempts.filter { it.data?.scheme != "file" }
         return attempts
     }
 

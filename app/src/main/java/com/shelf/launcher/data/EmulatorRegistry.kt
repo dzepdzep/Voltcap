@@ -37,6 +37,7 @@ object EmulatorRegistry {
         KnownEmulator("org.dolphinemu.dolphinemu", "Dolphin", setOf("GameCube", "Wii")),
         KnownEmulator("org.mupen64plusae.v3.fzurita", "Mupen64Plus FZ", setOf("N64")),
         KnownEmulator("org.mupen64plusae.v3.fzurita.pro", "M64Plus FZ Pro", setOf("N64")),
+        KnownEmulator(NativeRuntimes.JOEY64_PACKAGE, "Joey64", setOf("N64")),
         KnownEmulator("com.dsemu.drastic", "DraStic", setOf("NDS")),
         KnownEmulator("me.magnum.melonds", "melonDS", setOf("NDS")),
         KnownEmulator("org.citra.citra_emu", "Citra", setOf("3DS")),

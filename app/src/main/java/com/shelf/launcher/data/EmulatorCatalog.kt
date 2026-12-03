@@ -121,6 +121,7 @@ internal object EmulatorCatalog {
             Entry("Pizza Boy SC Pro", "it.dbtecno.pizzaboyscpro", "it.dbtecno.pizzaboyscpro.MainActivity", "android.intent.action.MAIN", "rom_uri", RomFormat.SHARED_URI, false, mapOf()),
         ),
         "N64" to listOf(
+            Entry("Joey64", NativeRuntimes.JOEY64_PACKAGE, NativeRuntimes.JOEY64_ACTIVITY, "android.intent.action.VIEW", null, RomFormat.SHARED_URI, true, mapOf()),
             Entry("org.mupen64plusae.v3.fzurita", "org.mupen64plusae.v3.fzurita", "paulscode.android.mupen64plusae.SplashActivity", "android.intent.action.VIEW", null, RomFormat.SHARED_URI, true, mapOf()),
             Entry("org.mupen64plusae.v3.alpha", "org.mupen64plusae.v3.alpha", "paulscode.android.mupen64plusae.SplashActivity", "android.intent.action.VIEW", null, RomFormat.SHARED_URI, true, mapOf()),
             Entry("org.mupen64plusae.v3.fzurita.pro", "org.mupen64plusae.v3.fzurita.pro", "paulscode.android.mupen64plusae.SplashActivity", "android.intent.action.VIEW", null, RomFormat.SHARED_URI, true, mapOf()),

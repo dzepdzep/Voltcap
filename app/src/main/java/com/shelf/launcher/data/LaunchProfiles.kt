@@ -133,6 +133,12 @@ object LaunchProfiles {
             listOf("paulscode.android.mupen64plusae.SplashActivity"),
             action = Intent.ACTION_VIEW, romExtra = null, format = RomFormat.SHARED_URI
         ),
+        // 816: Joey64 (its README, "Frontends"): VIEW to MainActivity, the game as a content:// link with a read grant, no extras
+        // (it ignores them), never file://. ROMs (.z64 / .n64 / .v64, plain or in .zip / .7z) and 64DD disks (.ndd / .d64).
+        LaunchProfile(
+            listOf(NativeRuntimes.JOEY64_PACKAGE), listOf(NativeRuntimes.JOEY64_ACTIVITY),
+            action = Intent.ACTION_VIEW, romExtra = null, format = RomFormat.SHARED_URI
+        ),
     )
 
     fun find(packageName: String?): LaunchProfile? =

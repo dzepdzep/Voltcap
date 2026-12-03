@@ -20,6 +20,11 @@ object NativeRuntimes {
     const val BANANA_PACKAGE = "dev.bananative.android"
     const val BANANA_ACTIVITY = "dev.bananative.android.Launch"
     const val PEANUTS_PACKAGE = "dev.nxnative.android.peanuts"
+    /** 816: Joey64 (N64 + 64DD), github.com/JoeysRetroHandhelds/joey64 "Frontends": VIEW, content:// + read grant, no extras. */
+    const val JOEY64_PACKAGE = "com.joeysretro.joey64"
+    const val JOEY64_ACTIVITY = "com.joeysretro.joey64.MainActivity"
+    /** Emulators that can't open a file:// link: they only ever get the shared content:// one. */
+    val CONTENT_URI_ONLY = setOf(JOEY64_PACKAGE)
     const val PEANUTS_ACTIVITY = "dev.peanuts.launch.LaunchActivity"
     /** The extra both take with the game's path. */
     const val GAME_EXTRA = "game"

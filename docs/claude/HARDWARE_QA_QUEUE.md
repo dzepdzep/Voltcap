@@ -264,6 +264,19 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-42 Joey64 launch (816, `claude/native-runtimes`) - OPEN (Level 1 + an owner-present replay; needs Joey64 installed on a QA handheld)
+Code: Joey64 (`com.joeysretro.joey64`) in the N64 catalog, profile = its README "Frontends" contract: VIEW to `.MainActivity`, the game as
+VoltCap's FileProvider `content://` link + FLAG_GRANT_READ_URI_PERMISSION, no extras, never `file://` (even with the format set to file path).
+Scan: `.ndd` anywhere, `.d64` only in an N64 / `n64dd` / `64dd` folder (otherwise C64); BIOS check lists the optional 64DD IPL.
+Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardware).
+1. Owner: install Joey64 on the handheld; for 64DD, set the IPL BIOS in Joey64 (Settings > Library > BIOS).
+2. QA app (Level 1): a branch `[qa-apk]` build; scan an N64 folder with a .z64, a .zip, a .7z and (if owned) a .ndd; Joey64 is offered in
+   Settings > Emulators > N64 and in one game's Game settings > Emulator, Mupen64Plus FZ / RetroArch still there and the console's choice kept.
+3. Play in the QA app (launch blocked): logcat `VoltcapQA LAUNCH planned[0] cmp=com.joeysretro.joey64/com.joeysretro.joey64.MainActivity
+   act=android.intent.action.VIEW dat=content://com.shelf.launcher.qa.fileprovider/...` with no `extra:` and no `file://`.
+4. Owner present: replay it, `adb -s <serial> shell am start -a android.intent.action.VIEW -n com.joeysretro.joey64/.MainActivity -d "<dat>"
+   --grant-read-uri-permission` - the game boots (64DD: the disk boots with the BIOS). PASS only on a booted game.
+
 ### HW-28 P2 726a + 727a + 728a + 729a + 730a + 731a + 732a + 733a + 734b + 735a + 736a + 737a + 738a + 739a + 740a + 741a + 742a + 743a + 744a + 745a Circuit board's datasheet sections + Channel grid's own screens + Timeline's own pages + Hero banner's pages + Memory card's browser screens + Cardboard box's insert sheets + File select's own screens + Case flow's own pages + Orbit deck's console screens + Airy home's panel pages + Bubble home's card pages + Pocket camera's menu pages + Panel dashboard's panel pages + Rental shop's tag pages + Green core's console pages + Art library's gallery pages + Cross menu's pages + Live tiles' pages + Layout Studio's pages + the Pocket family's pages (v0674-native-pages df0f0c3) - OPEN (batch with the next KONKR + RP Classic P2 session)
 - 738a adds Panel dashboard (same session, build fb72ff4 or later): p2review walk Info -> Overview -> Achievements -> Manage (R1 x3,
   L1 back); the page name + flat segments change after the old page has gone; the next page slides in from its side (none with

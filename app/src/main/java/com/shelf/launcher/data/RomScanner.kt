@@ -33,7 +33,7 @@ object RomScanner {
         "sfc" to "SNES", "smc" to "SNES",
         "gba" to "GBA",
         "gb" to "GB", "gbc" to "GBC",
-        "z64" to "N64", "n64" to "N64", "v64" to "N64",
+        "z64" to "N64", "n64" to "N64", "v64" to "N64", "ndd" to "N64", // (816: 64DD disks; a .d64 only in an N64 / 64DD folder - it is also a C64 disk)
         "nds" to "NDS",
         "3ds" to "3DS", "cia" to "3DS", "cci" to "3DS", "cxi" to "3DS", "3dsx" to "3DS", // (Update 207: .cci / .cxi / .3dsx too)
         "gcm" to "GameCube", "rvz" to "GameCube",
@@ -89,7 +89,7 @@ object RomScanner {
         "neogeo" to "NeoGeo",
         "nes" to "NES", "famicom" to "NES",
         "snes" to "SNES", "superfamicom" to "SNES", "sfc" to "SNES",
-        "n64" to "N64", "nintendo64" to "N64",
+        "n64" to "N64", "nintendo64" to "N64", "n64dd" to "N64", "64dd" to "N64",
         "gba" to "GBA", "gameboyadvance" to "GBA",
         "gb" to "GB", "gameboy" to "GB",
         "gbc" to "GBC", "gameboycolor" to "GBC",
@@ -201,7 +201,7 @@ object RomScanner {
      * that look like ROMs adopt their folder's name as a platform. */
     private fun isLikelyRom(ext: String): Boolean =
         ext.isNotBlank() && (ext in ambiguousExtensions || extensionToPlatform.containsKey(ext) ||
-            ext in setOf("rom", "col", "int", "a78", "lnx", "32x", "sg", "pc2", "min", "vec", NativeRuntimes.NUP, NativeRuntimes.NUTSHELL))
+            ext in setOf("rom", "col", "int", "a78", "lnx", "32x", "sg", "pc2", "min", "vec", "d64", NativeRuntimes.NUP, NativeRuntimes.NUTSHELL))
 
     private val discPattern = Regex("""(?i)[\(\[]\s*(?:disc|disk|cd)\s*(\d+)(?:\s*(?:of|/)\s*\d+)?\s*[\)\]]""")
 
