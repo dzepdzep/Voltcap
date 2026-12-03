@@ -69,4 +69,16 @@ class Align815Test {
             ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/StyleHeroTiles.kt")).readText()
         assertTrue(src.contains("restEdge = (1f - HERO_TILE_REST) / 2f") && src.contains(".alignEdgeTag(\"tile\")"))
     }
+
+    /** 815b (D496, KONKR x1.3): Hero tiles' title starts at the panel's edge, which is never a region it steps out of. */
+    @Test fun theHeroTilesTitleTakesThePanelsEdgeWithoutAvoidingIt_D496() {
+        val hero = com.shelf.launcher.data.HomeLayout.HERO_TILES
+        val id = contentEdgeId(hero)
+        try {
+            PartRects.rootPx[id] = androidx.compose.ui.geometry.Rect(20f, 16f, 940f, 270f)
+            assertTrue(categoryTitleEdgePx(hero) == 20f)
+            assertFalse("the panel must not push the title out of it", id in PartRects.layoutIds(hero))
+            assertTrue(categoryTitleEdgePx(com.shelf.launcher.data.HomeLayout.CHAN) == null) // Channel's centred grid as designed
+        } finally { PartRects.rootPx.remove(id) }
+    }
 }

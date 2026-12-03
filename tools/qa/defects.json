@@ -5775,6 +5775,15 @@
     "docs/qa-evidence/hw-20261203-529913e/frames/d466_rpc.jpg"
    ],
    "audit_815": "815: the selected tab may wrap to two lines, but at x1.3 the strip holds one - the full name could only slide. Where a console's name doesn't stand whole in its tab at the strip's real height (pqNameWhole), the tab shows the console's short name (the shared FullTextOrShort rule); collections and QA-hook names stay as they are."
+  },
+  {
+   "id": "D499",
+   "title": "TestCiWatchdog673 fails on Windows every run (TimeoutExpired after 40 s): tools/ci/watchdog.py crashed on its first poll - os.getloadavg is missing on Windows and the AttributeError slipped past 'except OSError' - leaving the watched command running with the inherited pipes, so subprocess.run waited 60 s for it. The stop path (os.getpgid / os.killpg) was Linux-only too.",
+   "rule": "R12",
+   "severity": "low",
+   "status": "fixed (815b) - TestCiWatchdog673 4/4 PASS on Windows; nothing suppressed, the test still requires the command to be stopped and named",
+   "found": "2026-12-03 local Windows selftest (test_qa.py, reproducible every run)",
+   "fix": "getloadavg's AttributeError counts as no load (as meminfo / biggest already return nothing off Linux); stop() without process groups ends the command's tree with taskkill /T /F, else child.kill(). Linux CI path unchanged."
   }
  ]
 }

@@ -132,7 +132,7 @@ internal fun StyleHeroTiles(c: StyleCtx, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxSize()) {
             HeroPicture(
                 c, g, compact, showStatus = !c.state.appearance.statusOn,
-                modifier = Modifier.fillMaxWidth().height(heroH).editablePart(LayoutParts.id(HomeLayout.HERO_TILES, "hero"), "Big picture")
+                modifier = Modifier.fillMaxWidth().height(heroH).editablePart(LayoutParts.id(HomeLayout.HERO_TILES, "hero"), "Big picture").contentEdge(HomeLayout.HERO_TILES)
             )
             Spacer(Modifier.height(gap))
             // Plain if / else, never an early return out of an inline composable lambda.

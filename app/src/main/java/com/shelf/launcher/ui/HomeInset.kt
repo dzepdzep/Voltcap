@@ -1,6 +1,8 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
@@ -39,5 +41,21 @@ internal fun homeContentInset(): Dp = HomeInset.inset(androidx.compose.ui.platfo
  */
 internal fun categoryTitleEdgePx(layout: com.shelf.launcher.data.HomeLayout): Float? = when (layout) {
     com.shelf.launcher.data.HomeLayout.HUB -> PartRects.rootPx[PartRects.layoutId(layout, "top")]?.left
+    // (815b, D496 - KONKR x1.3: the 'All games' pill at the safe zone's 16 px, the panel and the tile frames at 20 px (2.7 dp))
+    com.shelf.launcher.data.HomeLayout.HERO_TILES -> PartRects.rootPx[contentEdgeId(layout)]?.left
     else -> null
+}
+
+/** 815b: the key a layout's content edge is kept under - NOT a "layout:" region, so the title never steps out of it (PartRects.layoutIds). */
+internal fun contentEdgeId(layout: com.shelf.launcher.data.HomeLayout): String = "edge:${layout.name}"
+
+/** 815b (D496): records where a layout's content starts (root px) for its category title ([categoryTitleEdgePx]); gone with the layout. */
+@androidx.compose.runtime.Composable
+internal fun androidx.compose.ui.Modifier.contentEdge(layout: com.shelf.launcher.data.HomeLayout): androidx.compose.ui.Modifier {
+    val id = contentEdgeId(layout)
+    androidx.compose.runtime.DisposableEffect(id) { onDispose { PartRects.rootPx.remove(id) } }
+    return this.onGloballyPositioned { c ->
+        val r = c.boundsInRoot()
+        if (PartRects.rootPx[id] != r) PartRects.rootPx[id] = r
+    }
 }

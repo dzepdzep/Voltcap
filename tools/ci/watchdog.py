@@ -103,6 +103,15 @@ def decide(avail_mb, elapsed_s, min_avail_mb, limit_s):
 
 
 def stop(child, grace=15):
+    if not hasattr(os, "killpg"):
+        # (Windows - D499: no process groups; the command's whole tree goes (taskkill /T), else at least the command itself)
+        try:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(child.pid)], capture_output=True, timeout=30)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        if child.poll() is None:
+            child.kill()
+        return
     try:
         pg = os.getpgid(child.pid)
     except OSError:
@@ -140,7 +149,7 @@ def main(argv=None):
         avail = m.get("MemAvailable")
         try:
             load = os.getloadavg()[0]
-        except OSError:
+        except (OSError, AttributeError):  # (D499: Windows has no load average - the watchdog crashed here and left the command running)
             load = 0.0
         high_load = max(high_load, load)
         if avail is not None and (low is None or avail < low):
