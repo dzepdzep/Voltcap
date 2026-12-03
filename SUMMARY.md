@@ -22,6 +22,9 @@ focus DOWN), D456 and D491 code, and adds what only this session had:
   - Hero tiles: `ContinuousGrid(restEdge)` + `gridSpread()` spread the grid so the resting (0.84) frames meet the panel's edges; the gap
     never drops below the design gap. Channel's centred grid unchanged.
   - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
+  - **Hero tiles title (KONKR 815b hardware, aligncheck x1.3: pill 16 px, panel + tiles 20 px = 2.7 dp):** the title's default place takes the
+    panel's edge too (`contentEdge()` / `contentEdgeId()` in HomeInset.kt - an `edge:` key, so the title never steps out of the panel it sits on).
+    Align815Test.theHeroTilesTitleTakesThePanelsEdgeWithoutAvoidingIt_D496.
 - **Tests:** Align815Test (D491 pure, D498 strip, D496 grid), SettingsJump815RoboTest (D485 with the cloud behaviour, D486), test_qa
   TestAligncheckEdges815; TileRowsTest pin (MovableWidget's `f` became `fBase`, same order).
 - **D499 TestCiWatchdog673 on Windows (investigated separately, nothing suppressed):** `tools/ci/watchdog.py` crashed on its first poll
