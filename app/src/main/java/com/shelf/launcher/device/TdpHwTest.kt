@@ -15,7 +15,8 @@ import android.util.Log
 object TdpHwTest {
     const val ENABLED = true
     private const val TAG = "TdpHwTest"
-    val active: Boolean get() = ENABLED && android.os.Build.MODEL == "Retroid_Pocket_Classic"
+    // (Build.MODEL has spaces - adb's "Retroid_Pocket_Classic" listing replaces them; the first build failed closed on that)
+    val active: Boolean get() = ENABLED && android.os.Build.MODEL == "Retroid Pocket Classic" && android.os.Build.DEVICE == "parrot"
 
     private const val CPU = "/sys/devices/system/cpu/cpufreq/policy"
     /** The RP Classic's supported steps (docs/qa-evidence/hw-20261203-freqtables/MC94516AQF091001112.txt, hw40/ranges.txt). */
