@@ -1,3 +1,11 @@
+# Update 817c (3 Dec 2026, local PC session, `claude/release-0.7.1`) - D511: Restore stock no longer pins the CPU at its lowest step
+- **Cause:** before its first limit the tuner saves msm_performance's `cpu_max_freq` and writes it back when the limit goes. On the RP Classic it
+  reads `0:0 1:0 ... 7:0` (no cap); written back, 0 is a cap and the kernel raises it to the lowest step - after Restore stock on 0.7.0 the CPUs
+  sat at 499 / 691 MHz until a reboot (observed read-only on the owner's handheld; cleared by an owner-authorized reboot).
+- **Fix:** `Tuner.msmNoCap` - each `cpu:0` in a cpu_max_freq list is written back as that CPU's cluster top speed; min lists and boosts as saved;
+  a CPU without a known top -> nothing written. Files: `device/tune/Tuner.kt`; test `VendorCapRestore817Test` (2; fails on the old write-back).
+  Hardware Stock -> Eco -> Stock on the fixed QA build: NOT TESTED yet. Defect D511 (release-blocking).
+
 # Update 817b (3 Dec 2026, local PC session, `claude/release-0.7.1`) - KONKR: tuner page names the unsupported Mali GPU (information only)
 - Owner: "Prepare the KONKR information-only patch regardless of the remaining AutoTDP results". `TuneHardware.unsupportedGpu()` returns
   "Mali" when `/sys/class/misc/mali0` or `/proc/gpufreq` exists and the tuner has no GPU (never in the simulator; only checks that the paths

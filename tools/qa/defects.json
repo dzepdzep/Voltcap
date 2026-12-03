@@ -5862,6 +5862,13 @@
    "status": "open",
    "title": "HomeCut342RoboTest intermittent on CI: TIMELINE KONKR x0.85 'Castlevania: Symphony of the Night' measured at 9 % of its height",
    "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run."
+  },
+  {
+   "id": "D511",
+   "status": "fixed in code",
+   "title": "Restore stock (or any return to an unlimited tuner profile after a limit) pins the CPU at its lowest step on the RP Classic: msm_performance's 'cpu:0' (no cap) was saved and written back as a 0 kHz cap",
+   "notes": "3 Dec, PRODUCTION 0.7.0 observed read-only (LEVEL 2) on RP Classic MC94516AQF091001112 after the owner pressed Restore stock: scaling_max 499200 / 691200, msm cpu_max_freq '0:0 ... 7:0', the PC helper's scaling_max writes held down by it; cleared by an owner-authorized reboot (stock 1958400 / 2400000 after). Tuner.kt identical in 0.7.0 and the 0.7.1 RC. Fix 817c: Tuner.msmNoCap - each 'cpu:0' in a cpu_max_freq list is written back as that CPU's cluster top speed (no cap); min lists / boosts unchanged; unknown top -> nothing written. VendorCapRestore817Test fails on the old write-back ('0:0 1:0 ... 7:0'), passes with the fix. Hardware Stock -> Eco -> Stock round trip on the fixed QA build: NOT TESTED yet.",
+   "release_blocking": true
   }
  ]
 }

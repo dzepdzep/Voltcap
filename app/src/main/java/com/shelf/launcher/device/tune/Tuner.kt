@@ -832,6 +832,24 @@ object Tuner {
      * takes the highest floor / lowest cap of them, so a floor the perf HAL left on CPUs 1 and 2 (1.46 GHz on the Odin 2
      * Portal) kept holding the whole little cluster up when only CPU 0's was lowered.
      */
+    /** (817c) Every CPU's cluster top speed, for [msmNoCap]. */
+    private fun cpuTops(): Map<Int, Int> = TuneHardware.clusters().flatMap { c -> TuneHardware.cpusOf(c).map { it to c.maxKhz } }.toMap()
+
+    /**
+     * (817c) The vendor value to put back. msm_performance reads "cpu:0" when nothing caps a CPU, but a 0 written to
+     * cpu_max_freq caps it at 0 kHz - the kernel raises that to the lowest step (seen on the RP Classic: 499 / 691 MHz until a
+     * reboot). In a max list each "cpu:0" becomes that CPU's cluster top speed (no cap); null (nothing written) when a top
+     * is unknown. Every other path and value is returned unchanged.
+     */
+    internal fun msmNoCap(path: String, value: String, tops: Map<Int, Int>): String? {
+        if (!path.endsWith("cpu_max_freq")) return value
+        val parts = value.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        return parts.map { e ->
+            val cpu = e.substringBefore(':').toIntOrNull(); val khz = e.substringAfter(':', "").toIntOrNull()
+            if (cpu != null && khz == 0) "$cpu:${tops[cpu] ?: return null}" else e
+        }.joinToString(" ")
+    }
+
     private fun msmList(perPolicy: Map<String, Int>): String = TuneHardware.clusters().flatMap { c ->
         val khz = perPolicy[c.policy] ?: return@flatMap emptyList<String>()
         TuneHardware.cpusOf(c).map { cpu -> "$cpu:$khz" }
@@ -889,7 +907,9 @@ object Tuner {
                 o.msmMax?.let { writes += it to msmList(t.max) }
                 o.boosts.keys.forEach { writes += it to "0" }
             } else {
-                vendorSaved?.forEach { (path, value) -> writes += path to value }
+                // (817c: msm_performance shows "cpu:0" for "no cap" - written back, 0 IS a cap and the kernel raises it to the
+                // lowest step: the RP Classic held at 499 / 691 MHz after Restore stock on 0.7.0. See [msmNoCap].)
+                vendorSaved?.forEach { (path, value) -> msmNoCap(path, value, cpuTops())?.let { writes += path to it } }
                 vendorSaved = null
             }
         }
