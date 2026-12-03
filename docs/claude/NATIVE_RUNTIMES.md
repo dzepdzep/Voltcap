@@ -39,6 +39,9 @@ once, else its Home with the game). The extra `title_id` (a game already in the 
   one game: the first kept.
 - **Launch:** an entry opens in the app that wrote it (its first line), whatever emulator the console uses: Banana Native by its component,
   any other build by Peanuts' fixed alias `<applicationId>/dev.peanuts.launch.LaunchActivity`; path in the extra `game`.
-- **Tests:** `NutshellEntries813Test` (4) + `NativeRuntimesTest` (6); data-package suite 248 / 248.
+- **Compatibility (the checklist's filter, from the files only):** Game settings › Emulator shows what the runtime will do - nothing to
+  say when it opens the game (a `.nup`, a game folder, a dump with its `.nup` beside it); "opens its own Home with this game first, to
+  prepare it" for a plain dump (the documented behaviour); "always opens in <app>" for an entry. Nothing is hidden or guessed from the title.
+- **Tests:** `NutshellEntries813Test` (5) + `NativeRuntimesTest` (6); data-package suite 248 / 248 before the note.
 - **Not verified:** hardware launch (no runtime installed on the QA handhelds; needs a game the owner owns, prepared in the app). Peanuts'
   own pinned title-ID shortcuts landing in VoltCap (PinShortcutActivity) - a QA-handheld check.

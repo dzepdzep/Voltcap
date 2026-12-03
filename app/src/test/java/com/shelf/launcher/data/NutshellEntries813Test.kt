@@ -101,4 +101,17 @@ class NutshellEntries813Test {
             .map { File(it) }.first { it.exists() }.readText()
         assertTrue(gl.contains("if (!nutshellRouted && NativeRuntimes.isNutshell(game.romPath))"))
     }
+
+    @Test fun readinessComesFromTheFilesOnly() {
+        val dir = File(tmp.root, "switch").apply { mkdirs() }
+        val nsp = File(dir, "Game.nsp").apply { writeText("d") }
+        assertEquals(NativeRuntimes.Readiness.PREPARE, NativeRuntimes.readiness(nsp.path))
+        File(dir, "Game.nup").writeText("u")
+        assertEquals(NativeRuntimes.Readiness.OPENS, NativeRuntimes.readiness(nsp.path))
+        assertEquals(NativeRuntimes.Readiness.OPENS, NativeRuntimes.readiness(File(dir, "Game.nup").path))
+        assertEquals(NativeRuntimes.Readiness.OWN_ENTRY, NativeRuntimes.readiness(entry(dir, "G [0100F43008C44000].nutshell").path))
+        assertNull(NativeRuntimes.readinessNote(NativeRuntimes.Readiness.OPENS, "Peanuts Native"))
+        assertTrue(NativeRuntimes.readinessNote(NativeRuntimes.Readiness.PREPARE, "Peanuts Native")!!.contains("prepare"))
+        assertTrue(NativeRuntimes.readinessNote(NativeRuntimes.Readiness.OWN_ENTRY, "Banana Native")!!.contains("always opens in Banana Native"))
+    }
 }

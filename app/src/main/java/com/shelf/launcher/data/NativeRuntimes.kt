@@ -127,4 +127,25 @@ object NativeRuntimes {
 
     /** 813: a game recorded by its `.nutshell` entry is launched by the entry's own app, whatever emulator its console uses. */
     fun isNutshell(romPath: String?): Boolean = romPath?.endsWith(".$NUTSHELL", ignoreCase = true) == true
+
+    /** 813: what a native runtime does with a game, from the documented facts only (never guessed from the title). */
+    enum class Readiness { OWN_ENTRY, OPENS, PREPARE }
+
+    /**
+     * 813 (checklist "compatibility filtering"): [romPath] given to a native runtime - its own `.nutshell` entry ([Readiness.OWN_ENTRY]),
+     * a `.nup`, a game folder or a dump with its `.nup` beside it (opens it: [Readiness.OPENS]), else a dump the runtime has to prepare
+     * first ([Readiness.PREPARE] - per LAUNCHERS.md it then "opens Home with that game instead of failing silently").
+     */
+    fun readiness(romPath: String, exists: (File) -> Boolean = { it.isFile }): Readiness = when {
+        isNutshell(romPath) -> Readiness.OWN_ENTRY
+        compatible(romPath, exists) -> Readiness.OPENS
+        else -> Readiness.PREPARE
+    }
+
+    /** 813: the note the game's Emulator section shows for [runtimeName] (null where nothing needs saying). */
+    fun readinessNote(r: Readiness, runtimeName: String): String? = when (r) {
+        Readiness.OWN_ENTRY -> "This game is $runtimeName's own entry: it always opens in $runtimeName, whatever emulator is picked."
+        Readiness.OPENS -> null
+        Readiness.PREPARE -> "$runtimeName opens its own Home with this game first, to prepare it (it plays .nup files and the games it has prepared)."
+    }
 }
