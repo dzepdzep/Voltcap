@@ -1936,6 +1936,28 @@
    "base_commit": "claude/statusbar-2 529913e",
    "tree_hash": "claude/statusbar-2 529913e",
    "note": "812 QA build: 810 + 812 (the 810 hardware findings at the shared layout rules - one label per thing, whole no-art names, Pocket one-line labels, strips snap / selected whole, battery % before RA points, ChipFlow D-pad, search focus, Alignment preview = the row; clashcheck D478 / D479); rollback qa-810-14897f7, qa-808-8baf13a; pinned on claude/qa-apk-pins release-qa-529913e/ (commit 803c5116, by the local PC session)"
+  },
+  {
+   "id": "qa-812art-fd70684",
+   "apk_sha256": "7fecd147de33adea8aef834ce92d5589e33b7bd64356e5a73543437bfd845a93",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47107269374)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback fd70684",
+   "tree_hash": "claude/smart-art-fallback fd70684",
+   "note": "Smart Artwork 812-art + the 812 / 813 stabilization code merged in (NOT the release line); HW-34 on the KONKR 3 Dec; pinned on claude/qa-apk-pins release-qa-fd70684/ (commit 36164567, by the local PC session)"
+  },
+  {
+   "id": "qa-815art-5c74711",
+   "apk_sha256": "49f7909a6d9fd1188b1ff6f5c49ea0269c8c6113cd4dd2e77e18e41839984f96",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47119866954)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback 5c74711",
+   "tree_hash": "claude/smart-art-fallback 5c74711",
+   "note": "815-art: fd70684 + D497 (a cover that already fills a wide slot is drawn filling it); HW-34 re-check on the KONKR 3 Dec; rollback qa-812art-fd70684; pinned on claude/qa-apk-pins release-qa-5c74711/ (commit 9d9d20b2, by the local PC session)"
   }
  ]
 }

@@ -1,0 +1,79 @@
+CHANGED  ARCTIC         real   x10  #1 Dolphin                 31.1 % changed
+CHANGED  ARCTIC         real   x10  #2 Obtainium               26.3 % changed
+CHANGED  ARCTIC         real   x10  #3 Mario Kart 64           30.0 % changed
+CHANGED  ARCTIC         real   x10  #4 Okami                   16.3 % changed
+CHANGED  CHAN           real   x10  #1 Dolphin                  9.6 % changed
+CHANGED  CHAN           real   x10  #2 Obtainium                9.8 % changed
+CHANGED  CHAN           real   x10  #3 Mario Kart 64            9.7 % changed
+CHANGED  CHAN           real   x10  #4 Okami                    9.9 % changed
+CHANGED  CINEMA         real   x10  #1 Dolphin                 31.4 % changed
+CHANGED  CINEMA         real   x10  #2 Obtainium               25.1 % changed
+CHANGED  CINEMA         real   x10  #3 Mario Kart 64           33.9 % changed
+CHANGED  CINEMA         real   x10  #4 Okami                    7.8 % changed
+same     CLASSIC        real   x10  #1 Dolphin                  0.0 % changed
+same     CLASSIC        real   x10  #2 Obtainium                0.0 % changed
+CHANGED  CLASSIC        real   x10  #3 Mario Kart 64            5.5 % changed
+CHANGED  CLASSIC        real   x10  #4 Okami                    1.8 % changed
+CHANGED  DASH           real   x10  #1 Dolphin                  9.9 % changed
+CHANGED  DASH           real   x10  #2 Obtainium                6.0 % changed
+CHANGED  DASH           real   x10  #3 Mario Kart 64            9.9 % changed
+CHANGED  DASH           real   x10  #4 Okami                    2.3 % changed
+same     GRID           real   x10  #1 Dolphin                  0.8 % changed
+same     GRID           real   x10  #2 Obtainium                0.9 % changed
+same     GRID           real   x10  #3 Mario Kart 64            0.7 % changed
+same     GRID           real   x10  #4 Okami                    0.8 % changed
+CHANGED  HERO           real   x10  #1 Dolphin                 55.5 % changed
+CHANGED  HERO           real   x10  #2 Obtainium               58.9 % changed
+CHANGED  HERO           real   x10  #3 Mario Kart 64           38.7 % changed
+same     HERO           real   x10  #4 Okami                    0.0 % changed
+CHANGED  HERO_TILES     real   x10  #1 Dolphin                  7.2 % changed
+CHANGED  HERO_TILES     real   x10  #2 Obtainium                6.8 % changed
+CHANGED  HERO_TILES     real   x10  #3 Mario Kart 64            7.3 % changed
+CHANGED  HERO_TILES     real   x10  #4 Okami                    6.8 % changed
+CHANGED  HUB            real   x10  #1 Dolphin                  4.8 % changed
+CHANGED  HUB            real   x10  #2 Obtainium                3.8 % changed
+CHANGED  HUB            real   x10  #3 Mario Kart 64            5.8 % changed
+CHANGED  HUB            real   x10  #4 Okami                    4.4 % changed
+CHANGED  LIBRARY        real   x10  #1 Dolphin                  6.6 % changed
+CHANGED  LIBRARY        real   x10  #2 Obtainium                6.1 % changed
+CHANGED  LIBRARY        real   x10  #3 Mario Kart 64           32.5 % changed
+CHANGED  LIBRARY        real   x10  #4 Okami                    5.5 % changed
+CHANGED  LIVE           real   x10  #1 Dolphin                  1.7 % changed
+CHANGED  LIVE           real   x10  #2 Obtainium                1.6 % changed
+CHANGED  LIVE           real   x10  #3 Mario Kart 64            7.5 % changed
+CHANGED  LIVE           real   x10  #4 Okami                    1.6 % changed
+CHANGED  MAGAZINE       real   x10  #1 Dolphin                 20.8 % changed
+CHANGED  MAGAZINE       real   x10  #2 Obtainium                4.4 % changed
+CHANGED  MAGAZINE       real   x10  #3 Mario Kart 64           18.2 % changed
+same     MAGAZINE       real   x10  #4 Okami                    0.0 % changed
+CHANGED  PANELS         real   x10  #1 Dolphin                  7.1 % changed
+CHANGED  PANELS         real   x10  #2 Obtainium                7.4 % changed
+CHANGED  PANELS         real   x10  #3 Mario Kart 64           12.8 % changed
+CHANGED  PANELS         real   x10  #4 Okami                    3.1 % changed
+CHANGED  RESUME         real   x10  #1 Dolphin                  6.4 % changed
+CHANGED  RESUME         real   x10  #2 Obtainium                5.6 % changed
+CHANGED  RESUME         real   x10  #3 Mario Kart 64           10.9 % changed
+CHANGED  RESUME         real   x10  #4 Okami                    8.4 % changed
+CHANGED  SIDE           real   x10  #1 Dolphin                  1.8 % changed
+CHANGED  SIDE           real   x10  #2 Obtainium                1.8 % changed
+CHANGED  SIDE           real   x10  #3 Mario Kart 64            5.6 % changed
+CHANGED  SIDE           real   x10  #4 Okami                    2.0 % changed
+CHANGED  SPOT           real   x10  #1 Dolphin                  6.0 % changed
+CHANGED  SPOT           real   x10  #2 Obtainium                5.4 % changed
+CHANGED  SPOT           real   x10  #3 Mario Kart 64            7.5 % changed
+CHANGED  SPOT           real   x10  #4 Okami                    5.5 % changed
+CHANGED  TILES          real   x10  #1 Dolphin                 10.3 % changed
+CHANGED  TILES          real   x10  #2 Obtainium               12.3 % changed
+CHANGED  TILES          real   x10  #3 Mario Kart 64           13.0 % changed
+CHANGED  TILES          real   x10  #4 Okami                    8.1 % changed
+CHANGED  TIMELINE       real   x10  #1 Dolphin                  2.8 % changed
+CHANGED  TIMELINE       real   x10  #2 Obtainium                2.1 % changed
+CHANGED  TIMELINE       real   x10  #3 Mario Kart 64            5.7 % changed
+CHANGED  TIMELINE       real   x10  #4 Okami                    1.9 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #1 Dolphin                 29.0 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #2 Obtainium               24.6 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #3 Mario Kart 64           28.9 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #4 Okami                    6.2 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 76 dumps)
+log: 14:19:46 start TAG=k34r modes=[AS_DESIGNED AUTOMATIC] art=real scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|Okami] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 14:31:32 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=32505

@@ -16,8 +16,10 @@ HW-34 on the KONKR (QA build fd70684, LEVEL 1, QA app only, injected intents / h
   Features snapshot, restores the setting, apps, fixture, scale and snapshot), `tools/qa/tools/hw34run.sh` (PC side: guard check, production
   read-only before / after, pull, grade), `tools/qa/tools/hw34cmp.py` (pixel comparison below the status band; `art=wide` must be unchanged,
   covers / none / real reported; clashcheck on the Automatic dumps; `--gallery` in parts under 24 MB).
-- **Checked:** local compile + SmartArtRules779Test (new D497 case) and all SmartArt*RoboTest (15 tests) PASS. **NOT TESTED:** the fix on
-  hardware (needs this commit's QA APK - re-run `hw34run.sh ... wide`), RP Classic HW-34, x1.3, perf on rapid selection.
+- **Checked:** local compile + SmartArtRules779Test (new D497 case) and all SmartArt*RoboTest (15 tests) PASS. **Hardware (QA 5c74711 = this
+  commit, KONKR):** wide fixture - Arctic / Cinema now unchanged; small square tiles (Resume, Hub, Hero tiles, Spot, Twin showcase) still show a
+  landscape cover whole (812-art's 16 % rule - owner decision); covers x1.3 clashcheck only D490. Evidence docs/qa-evidence/hw-20261203-fd70684/
+  (galleries ~5 MB each). **NOT TESTED:** RP Classic HW-34, perf on rapid selection, second screen.
 - Files: app/src/main/java/com/shelf/launcher/ui/SmartArt.kt, app/src/test/java/com/shelf/launcher/ui/SmartArt779Test.kt, tools/qa/device/hw34.sh,
   tools/qa/tools/hw34run.sh, tools/qa/tools/hw34cmp.py, SUMMARY.md.
 

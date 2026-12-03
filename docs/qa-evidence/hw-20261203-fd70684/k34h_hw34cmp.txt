@@ -1,0 +1,7 @@
+same     GRID           covers x10  #1 Dolphin                  0.8 % changed
+same     GRID           covers x10  #2 Obtainium                0.9 % changed
+CHANGED  HERO           covers x10  #1 Dolphin                 55.6 % changed
+CHANGED  HERO           covers x10  #2 Obtainium               58.9 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 4 dumps)
+log: 14:17:08 start TAG=k34h modes=[AS_DESIGNED AUTOMATIC AS_DESIGNED] art=covers scales=[x10] games=[Dolphin|Obtainium] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 14:18:27 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=32505

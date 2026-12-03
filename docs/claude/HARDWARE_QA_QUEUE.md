@@ -366,7 +366,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
 - **Result 1 Dec (qa-794-93473b9):** Pocket Quest / Voltcap row stills captured on both devices (contact sheets docs/qa-evidence/hw-20261201-93473b9/contact/), homecut PASS on Pocket; the 10 s 'captions never move' watch and the Pixel-UI font check NOT TESTED (owner away).
 
-### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - OPEN
+### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - IN PROGRESS (KONKR 3 Dec; RP Classic, perf NOT TESTED)
+- **Result 3 Dec (KONKR, qa-812art-fd70684 then qa-815art-5c74711, LEVEL 1, HOOKS, docs/qa-evidence/hw-20261203-fd70684/README.md):** 19 layouts
+  x 4 games, As designed vs Automatic, covers / real / wide fixtures, x1.0 + covers x1.3. Automatic changes only art-less / cover-only tiles;
+  clashcheck PASS (only D490 at x1.3). **D497 found and fixed** (5c74711: a cover that already fills a wide slot fills it - Arctic / Cinema now
+  unchanged). Owner decision: landscape covers in small square tiles (Resume, Hub, Hero tiles, Spot, Twin showcase) shown whole vs cropped.
+  NOT TESTED: RP Classic, rapid selection / memory, second screen. As designed stays the default until the owner approves the galleries.
 - Device(s): Thor (3140972f) and KONKR (BW0306N230000845) if connected. LEVEL 1, QA app only (its own fixture library).
 - Build: the CI QA APK of 4c326ad (779; run 46366082227, voltcap-qa-4c326ad.apk, SHA-256 eb808d133f5f3415..., signer 4d133dde) -
   a separate packet (this branch is not in PR #24). 779 adds: the cover stands framed above the card's Play / star / more row; narrow
