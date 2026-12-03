@@ -144,20 +144,29 @@ internal fun WholeChipRow(
     val fade56 = with(density) { GlidingChips.FADE_DP.dp.toPx() }
     val ring = with(density) { StripScroll.RING.roundToPx() }
     val first = remember { booleanArrayOf(true) }
-    androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count, keptW.intValue) {
+    // 815b (RP Classic Library x1.0 on 6650000: L2 back to 'All' left it off screen for ~0.6 s - the effect was keyed on the kept
+    // chip's width, and a selected tab that grows (its game count comes in) restarted it every frame, cancelling each glide before
+    // it moved). The width is followed INSIDE one run: the strip aims once, then re-aims after each new width is laid out (D498:
+    // the kept chip may take the whole strip), one move after another - a growing chip never cancels the glide.
+    androidx.compose.runtime.LaunchedEffect(keep.intValue, viewW.intValue, count) {
         val f = keep.intValue
         if (f !in 0 until count || viewW.intValue <= 0) return@LaunchedEffect
         androidx.compose.runtime.snapshotFlow { laidOut.intValue }.first { f < widths.size && widths[f] > 0 }
-        val margin = StripScroll.keptFade(StripScroll.fadePx(fade56, viewW.intValue), viewW.intValue, widths[f]).toInt()
-        val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
-        if (target != scroll.value) {
-            // (812, D488 - RP Classic Library wrap on 810: R2 from the last tab to 'All' glided ~5400 px for ~720 ms with no tab
-            // selected in view while the grid already showed All. A long way (a wrap, a jump, a long neighbour) snaps: the selected
-            // tab and the collection agree at once; a step to a neighbour still glides.)
-            if (first[0] || ChipGlide.legacy || !StripScroll.glides(scroll.value, target, viewW.intValue)) scroll.scrollTo(target)
-            else scroll.animateScrollTo(target, androidx.compose.animation.core.tween(ChipGlide.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        suspend fun aim() {
+            if (f >= widths.size || widths[f] <= 0) return
+            val margin = StripScroll.keptFade(StripScroll.fadePx(fade56, viewW.intValue), viewW.intValue, widths[f]).toInt()
+            val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
+            if (target != scroll.value) {
+                // (812, D488 - RP Classic Library wrap on 810: R2 from the last tab to 'All' glided ~5400 px for ~720 ms with no tab
+                // selected in view while the grid already showed All. A long way (a wrap, a jump, a long neighbour) snaps: the selected
+                // tab and the collection agree at once; a step to a neighbour still glides.)
+                if (first[0] || ChipGlide.legacy || !StripScroll.glides(scroll.value, target, viewW.intValue)) scroll.scrollTo(target)
+                else scroll.animateScrollTo(target, androidx.compose.animation.core.tween(ChipGlide.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            }
         }
+        aim()
         first[0] = false
+        androidx.compose.runtime.snapshotFlow { keptW.intValue }.collect { aim() } // (sequential: waits for the glide above)
     }
     androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(400); first[0] = false }
     androidx.compose.foundation.layout.BoxWithConstraints(

@@ -5784,6 +5784,18 @@
    "status": "fixed (815b) - TestCiWatchdog673 4/4 PASS on Windows; nothing suppressed, the test still requires the command to be stopped and named",
    "found": "2026-12-03 local Windows selftest (test_qa.py, reproducible every run)",
    "fix": "getloadavg's AttributeError counts as no load (as meminfo / biggest already return nothing off Linux); stop() without process groups ends the command's tree with taskkill /T /F, else child.kill(). Linux CI path unchanged."
+  },
+  {
+   "id": "D501",
+   "title": "Shared category strip (WholeChipRow) regression from 815b (D498): L2 back to a tab whose chip grows when selected (Library 'All' gains its game count) left the selected tab OFF SCREEN for ~0.5-1 s - the scroll effect was keyed on the kept chip's width, so each frame of the growth restarted it and cancelled the glide before it moved. RP Classic Library x1.0, QA build 6650000: 'All' at x -153 (unchanged) 0.5 s after the press in 3 / 3 tries, whole at 1.0 s; on 814 (fb4376f) whole at 0.5 s",
+   "rule": "R23",
+   "severity": "medium",
+   "status": "fixed in code (815c) - StripGrow815bRoboTest fails on 6650000 and passes with the fix; the RP Classic re-run decides",
+   "found": "2026-12-03 RP Classic MC94516AQF091001112 strip812 + libl2settle (QA build 6650000, LEVEL 1, INJECTED gamepad keys)",
+   "fix": "the kept chip's width is followed inside one run of the effect (snapshotFlow { keptW }.collect { aim() } after the first aim): re-aims after each glide, never cancels it; D498's whole-strip kept chip unchanged",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-815b/README.md"
+   ]
   }
  ]
 }

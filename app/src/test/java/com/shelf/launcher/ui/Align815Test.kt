@@ -53,7 +53,11 @@ class Align815Test {
             ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/WholeChipRow.kt")
         val t = src.readText()
         assertTrue(t.contains("widthIn(max = if (i == keep.intValue) maxKept else maxChip)"))
-        assertTrue(t.contains("LaunchedEffect(keep.intValue, viewW.intValue, count, keptW.intValue)"))
+        // 815b: the kept chip's width is followed inside one run (re-aim after each glide), never as a restart key - a growing
+        // selected tab restarted the effect every frame and held 'All' off screen (RP Classic Library, 6650000)
+        assertTrue(t.contains("LaunchedEffect(keep.intValue, viewW.intValue, count) {"))
+        assertTrue(t.contains("snapshotFlow { keptW.intValue }.collect { aim() }"))
+        assertTrue(!t.contains("count, keptW.intValue)"))
     }
 
     /** D496: Hero tiles rest at HERO_TILE_REST of their slot, so the grid is spread until the first and last resting frames meet the panel's edges. */

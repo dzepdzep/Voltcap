@@ -11,9 +11,14 @@ both. Texts inside pills / buttons sit a pill's padding in: they are left out on
 815 (D496): the dump's "edges" (QaClip, AlignEdgeTag) are boxes whose visible edge is what the eye lines up - the category
 title's pill ("category": a text inside it counts at the pill's edge) and a tile's frame ("tile": the row's edge is the frame's,
 not the picture's inside it).
-Exit 0 all PASS / SKIP, 1 a FAIL, 3 nothing graded.
+815b (owner, 3 Dec 2026: "Preserve Channel's intentionally centered grid"): a Channel home (the dump's homeLayout CHAN) centres its grid
+on purpose, so its offset is reported as DELIBERATE (shown, never graded, never PASS). Every other layout is graded as before.
+Exit 0 all PASS / SKIP / DELIBERATE, 1 a FAIL, 3 nothing graded.
 """
 import json, os, sys
+
+# owner decisions: a layout whose offset is designed, not a near miss (never PASS, never graded)
+DELIBERATE = {"CHAN": "Channel's centred grid, kept by the owner (3 Dec 2026)"}
 
 
 def edges(d):
@@ -55,7 +60,9 @@ def main():
             dx = abs(t[0] - c) / dens
             msg = 'text %r at %d px, first card at %d px: %.1f dp apart' % (t[1][:24], t[0], c, dx)
             v = 'PASS' if dx <= 2 else ('FAIL' if dx <= 14 else 'SKIP')
-            if v != 'SKIP': graded += 1
+            if d.get('homeLayout') in DELIBERATE and v != 'SKIP':
+                v = 'DELIBERATE'; msg += ' - ' + DELIBERATE[d['homeLayout']]
+            if v not in ('SKIP', 'DELIBERATE'): graded += 1
             if v == 'FAIL': fails += 1
         res.append({'dump': name, 'verdict': v, 'detail': msg})
         print('[%s] %s %s' % (v, name, msg))
