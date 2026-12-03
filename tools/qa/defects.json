@@ -5025,7 +5025,7 @@
    "title": "KONKR x1.3: no-art name plates not whole (homecut's 800 plate rule) - mostly the FOCUSED game's tile, 'Shadow Of The Colossus' on Bar (90 of 270 px), Hero tiles (85 of 270) and Channel with its own bar (184 of 270), whose full name is shown whole beside it; also Channel's unfocused 'Pokemon Emerald' (177 of 196). RP Classic passes the same layouts",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code (812) - cloud plate rule 0 cut (KONKR / RP Classic x1.0, x1.3, x1.3 display-only)",
+   "status": "verified (812 / 815b hardware): KONKR homecut 0 at x1.3; RP Classic homecut flags only peeking / edge tiles (D492 grader cases, checked by eye)",
    "found": "2026-12-02 (R0 re-run, QA build qa-806-8e8b677 (APK dc147014, com.shelf.launcher.qa)) - KONKR core / core2 / all1 homecut",
    "evidence": "docs/qa-evidence/hw-20261201-8e8b677/frames/*BAR_on_x13*, *HERO_TILES_on_x13*, *CHAN_bar_on_x13*; s1konkr10/*_homecut.txt",
    "audit_808": "808: (a) app - a no-art tile whose name would not fit under the console badge's band at the readable minimum (namePlateFitsUnderBand: 6 dp margins, the band's height, up to 4 lines, words whole) takes the roomy plate (no badge, no corner chips), as the small tiles do since 801; (b) homecut - a plate text shown whole elsewhere on the same screen (the focused game's name beside it) is reachable (whole_elsewhere), not a cut. Replay of the 807 dumps after (b): only Channel's 'Pokemon Emerald' left, which (a) covers. Tests: TwinTileNames418RoboTest (aNameThatWontFitUnderTheBandTakesTheRoomyPlate808), test_qa test_plate_name_shown_whole_elsewhere_is_reachable_d445.",
@@ -5033,7 +5033,8 @@
    "audit_809": "809 (owner 2 Dec: approve a selected tile's faded name only when the full name is clearly visible in an adjacent dedicated title area; otherwise room for the whole name; consistently; no global relaxation). Grader (homecut title_beside): a faded plate passes only when it is in the SELECTED tile (QaClip lit marks, now on in QA runs) AND the same name stands whole (placed, not sliding, not cut) in a text the app marks as a dedicated title area (QaClip.Title) within 24 dp of that tile; 808's broader 'shown whole anywhere' is withdrawn. App: Bar's name pill is that title area (marked for QA runs; unchanged on screen - a name it can't show whole is no excuse); 808's room rule now also covers StyleArt's card path (it never reached cards - Library's 'Castlevania' faded under the badge band) and tiles without a band; a picture too small for any readable name whose game has its own whole title beside it (Twin desk rows, Library's panel) shows no name text instead of a faded slice. Cloud: PlateRule809RoboTest - every style home, KONKR + RP Classic, x1.0 + x1.3, the long name selected: 543 plates, 0 cut (the same rule as homecut); self-test test_selected_plate_needs_an_adjacent_title_area_d445.",
    "audit_810": "810: the last cases the cloud plate rule found (PlateRule809RoboTest with 'WWE SmackDown', 'Kirby Superstar', 'Ico', 'Spyro: Enter the Dragonfly' added): Bar KONKR x1.0 / x1.3, RP Classic Bar x1.3, Circuit KONKR x1.3 - long single words on 40-50 dp no-art tiles faded at the 7.5 sp floor (0.78 condensing). Shared fix in StyleNamePlate: the tiny plate's still text may condense to 0.66 (NAME_PLATE_TINY_CONDENSE) and at x1.3 its floor steps under 7.5 sp to no less than 115 % of x1.0's on-screen size (tinyPlateMin). Cloud: 653 plates, 0 cut. Fixes810Test pins.",
    "audit_812": "812, two shared causes: FullText's still form condensed only for the longest WORD, so a name whose words fit but whose lines didn't took the faded line ('The Legend Of Zelda Ocarina Of Time' on RP Classic Bar); and the plate counted lines from one line's height (one too many - overflow). Now the condensing goes on until the whole text fits its lines (stillLinesK), lines are counted by measuring them, tiny plates 2 / 1 dp margins, 1.1 em leading, up to 5 lines, condense floor 0.6. PlateRule809RoboTest with the Zelda name and a display-only x1.3: 29 cut -> 0.",
-   "hw_812": "812 hardware: KONKR homecut 0 at x1.3; RP Classic homecut flags only peeking / edge-cut tiles (D492, checked by eye)."
+   "hw_812": "812 hardware: KONKR homecut 0 at x1.3; RP Classic homecut flags only peeking / edge-cut tiles (D492, checked by eye).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D446",
@@ -5109,14 +5110,15 @@
     "frames/dash_fill_806_noname_pair.jpg",
     "frames/dash_fill_806_noname_trio.jpg"
    ],
-   "audit_810": "810, root cause: the blank tiles were tiles whose picture link FAILED to load - StyleArt drew the AsyncImage and nothing else (no name, badge only), focused or not; with Fill every tile sliding in asked again. Shared fix: StyleArtFailed (StyleArtRequests.kt) - a failed link is remembered for 5 minutes (observable) and StyleArt (square / wide and card paths) treats it as no art: the name plate. Also Night's preview + rows, Hero's logo, Spotlight's logo, the RA logo part (FadeInImage notes every failure). DeadArt810RoboTest (Dashboard + Bar, every cover a missing file) FAILS on 809 (no plate names at all) and passes now."
+   "audit_810": "810, root cause: the blank tiles were tiles whose picture link FAILED to load - StyleArt drew the AsyncImage and nothing else (no name, badge only), focused or not; with Fill every tile sliding in asked again. Shared fix: StyleArtFailed (StyleArtRequests.kt) - a failed link is remembered for 5 minutes (observable) and StyleArt (square / wide and card paths) treats it as no art: the name plate. Also Night's preview + rows, Hero's logo, Spotlight's logo, the RA logo part (FadeInImage notes every failure). DeadArt810RoboTest (Dashboard + Bar, every cover a missing file) FAILS on 809 (no plate names at all) and passes now.",
+   "recon_816": "810 hardware: PASS on both devices apart from D484 (README 810); not re-checked since"
   },
   {
    "id": "D452",
    "title": "Settings > Home > Name & logo > Alignment: the live preview shows 'Right' on Classic, the home keeps the names at the start (Classic's 'first game wide' forces START in TextAlignPrefs.classicNameNow) - preview and home disagree",
    "rule": "R23",
    "severity": "low",
-   "status": "fixed in code (812) - the re-run decides",
+   "status": "verified (812 hardware, KONKR, HOOKS): the preview and the home agree",
    "found": "2026-12-02 HW-32 automation, KONKR, QA build qa-808-8baf13a",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/frames/HW32_classic_before_after.jpg",
@@ -5127,7 +5129,8 @@
    "audit_810": "810: the preview followed the name LINE's rule while Classic drew no line (names inside a wide focused card - the banner names the game, at the left). TextAlignPrefs.classicLineShown (GameDock's nameOnLine for the usual case): no line -> the preview shows the left and says why; the category preview follows the home's rule. Fixes810Test.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: the 810 preview worked Classic's rule out again from the settings and missed what only the row knows (no cards, the wide card, a free banner, the game you're on). One source now: the Voltcap row publishes what it draws (TextAlignPrefs.classicDrawn - name line or not, where) and the preview shows exactly that.",
-   "hw_812": "812 hardware (KONKR, HOOKS): PASS - the preview and the home agree (Right)."
+   "hw_812": "812 hardware (KONKR, HOOKS): PASS - the preview and the home agree (Right).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D453",
@@ -5163,7 +5166,7 @@
    "title": "Settings card 'Status bar 2.0 on <layout>': RIGHT on the last chip of a row leaves the card into the Settings tab row instead of staying (the two-column Settings grid also jumps columns on RIGHT)",
    "rule": "R23",
    "severity": "low",
-   "status": "fixed in code (812) - reproduced and fixed in the cloud (INJECTED keys, Robolectric); physical controller NOT TESTED",
+   "status": "verified (812 hardware, KONKR, INJECTED keys) - physical controller NOT TESTED (owner check)",
    "found": "2026-12-02 settings-card automation, KONKR, QA build qa-808-8baf13a",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/oc808_konkr/card/",
@@ -5172,7 +5175,8 @@
    "audit_810": "810: ChipFlow (shared, always full width): RIGHT on a row's last chip stays (focusProperties onExit cancels Right); LEFT / UP / DOWN unchanged (LEFT still reaches the side tabs). Physical controller check NOT TESTED in the cloud.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812, root cause found by reproducing it: the 810 cancel sat after focusGroup(), so it applied to the chips (which never 'exit') - SettingsFocus812RoboTest failed on 810 exactly as on hardware (RIGHT -> 'Date next to the clock'). The rule is the group's own now; and in a wrapped row LEFT / RIGHT keep to the chip's own line (ChipLines) - RIGHT on the second line's last chip no longer jumps up into the first.",
-   "hw_812": "812 hardware (KONKR, INJECTED keys): PASS - RIGHT on the last chip stays in the card. Physical controller NOT TESTED."
+   "hw_812": "812 hardware (KONKR, INJECTED keys): PASS - RIGHT on the last chip stays in the card. Physical controller NOT TESTED.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D456",
@@ -5227,7 +5231,7 @@
    "title": "Cover Details: the 'All games' chip [30,30,166,44] is drawn over the selected title [45,40,404,99] at every scale",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "verified (812 hardware, RP Classic): no clash on Cover details at any scale",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/COVERDETAILS.jpg",
@@ -5236,7 +5240,8 @@
    "audit_810": "810: Cover details' head and title keep clear of the layout's own parts (keepPartsClear) - the 'All games' chip no longer over the title.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: two parts moving clear of each other's rectangle settled on top of each other. Cover details names the category itself on its own line ABOVE its title - the room reserved before the title is placed - and the floating title stays away (coverNamesCategory, nativeOnThisLayout). Outside the case flight (rule 14).",
-   "hw_812": "812 hardware (RP Classic): PASS - no clash on Cover details at any scale."
+   "hw_812": "812 hardware (RP Classic): PASS - no clash on Cover details at any scale.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D460",
@@ -5302,7 +5307,7 @@
    "title": "Pocket Classic x1.3: real overflow (needW > boxW): Achievements 159>121, clock 97>77, date 245>219, title 443>250, 'All Categories', '21 to choose from', 'No music playing'; calendar 2-digit cells 38>36; the panel is also drawn at 0.71 scale; header clipped",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "verified (812 hardware, RP Classic): Pocket Classic 'Achievements' no longer flagged",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET_CLASSIC.jpg",
@@ -5311,14 +5316,15 @@
    "audit_810": "810, root cause: Pocket's sp(dots) converted at text scale 1 - x1.3 drew every Pocket label 1.3 x bigger in boxes measured in dots. PocketScope.sp now cancels the text scale: the pocket screen's text grows with the screen like its boxes, pixel font and icons. One fix for Pocket classic and Pocket ribbon (D465).",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: the pixel font ran a few % past its box on ONE line ('Achievements' 145 in 140, footer 173 in 159). PocketText steps a single line down too, measured in the drawn style, to >= 80 % (pocketLineMin) before it would slide; the dot typography stays.",
-   "hw_812": "812 hardware (RP Classic): PASS - Pocket Classic 'Achievements' no longer flagged."
+   "hw_812": "812 hardware (RP Classic): PASS - Pocket Classic 'Achievements' no longer flagged.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D465",
    "title": "Pocket Ribbon x1.3: title (554 in 421), clock '11:31' (97 in 77, reads '11'), 'START' (87 in 73) and the date are marquees in boxes too small and also cut vertically (ovH)",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "verified (812 hardware, RP Classic): Pocket Ribbon date no longer flagged",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET_RIBBON.jpg",
@@ -5327,14 +5333,15 @@
    "audit_810": "810: the same shared fix as D464 (PocketScope.sp).",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: the 'cut clock' on RP Classic x1.3 is the date + time line '12/02  17:53' (259 in 252) sliding - the same PocketText rule as D464.",
-   "hw_812": "812 hardware (RP Classic): PASS - Pocket Ribbon date no longer flagged."
+   "hw_812": "812 hardware (RP Classic): PASS - Pocket Ribbon date no longer flagged.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D466",
    "title": "Pocket Quest: the category chips are 22 px wide ('Game Boy' needs 147): RP Classic x1.3 shows only 'G', crowded collapses to a bar (RPC) / icon only (KONKR); x1.0 'Game Boy' wraps onto 2 lines. Also uses '+6' / '+15' counters",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - the re-run decides",
+   "status": "superseded by D498 (814 hardware: x1.0 PASS, x1.3 FAIL -> D498, verified on 815c)",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/POCKET.jpg",
@@ -5343,14 +5350,15 @@
    "audit_810": "810: Pocket Quest's tabs are the shared scrolling strip (no '+N'); a tab's name has the bar less a small margin (textMax).",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: Pocket Quest's selected tab - where its name is wider than the tab's text room it drops the stop icon and tightens its padding, up to the strip's width (pqSelectedTight), instead of sliding.",
-   "hw_814": "814 hardware (RP Classic, INJECTED R2 / L2 x8): x1.0 PASS (selected chip wraps, whole); x1.3 FAIL - see D498."
+   "hw_814": "814 hardware (RP Classic, INJECTED R2 / L2 x8): x1.0 PASS (selected chip wraps, whole); x1.3 FAIL - see D498.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D467",
    "title": "Resume x1.3: 'Achievements' (127 in 98, cut vertically too) reads 'Achieveme'; the 'All games' title floats over the tile row",
    "rule": "HW-SB2",
    "severity": "low",
-   "status": "partly fixed (810): RP Classic x1.3 'Achievement' still cut (152 of 168). The floating title was replaced, but the old chip stayed: new regression D477",
+   "status": "verified (812 hardware, RP Classic x1.3): Resume 'Achievements' whole",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/RESUME.jpg",
@@ -5358,7 +5366,8 @@
    ],
    "audit_810": "810: Resume's console card leaves its icon out when the title's longest word can't fit beside it (wideCardKeepsIcon); the 'All games' title is the layout's own category part, clear of the status.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
-   "hw_812": "812 hardware (RP Classic x1.3): PASS - Resume 'Achievements' whole (not flagged)."
+   "hw_812": "812 hardware (RP Classic x1.3): PASS - Resume 'Achievements' whole (not flagged).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D468",
@@ -5387,7 +5396,8 @@
    ],
    "audit_810": "810: ScrollingName never ends in '\u2026' (rule 11): lines that don't hold an unfocused name take FullText's still form; Hero's console line uses the console's short name when the official one doesn't fit (FullTextOrShort); a logo that fails gives way to the title (StyleArtFailed). The RP Classic missing title was a failing logo link.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
-   "audit_812": "812: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, rested after its runs as 'Super Mar'. The big title shows it whole, so the side list keeps every name still - whole lines, condensed to fit (FullText still form, now condensing for the lines - D445)."
+   "audit_812": "812: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, rested after its runs as 'Super Mar'. The big title shows it whole, so the side list keeps every name still - whole lines, condensed to fit (FullText still form, now condensing for the lines - D445).",
+   "recon_816": "815b hardware: KONKR homecut / clashcheck PASS (a clipped side-list name would fail homecut); not checked by eye"
   },
   {
    "id": "D470",
@@ -5436,7 +5446,7 @@
    "title": "Contrast: on light bars the crowded trophy count is pale yellow on cream (Airy, Twin Desk, Magazine, Cardboard Box) and the score is dark orange on grey (Memory Card); Live Tiles / Crate readable. Theme-aware colours, no big containers",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - owner glance on the re-run",
+   "status": "verified (814 hardware, RP Classic crowded x1.3 frames, by eye)",
    "found": "2026-12-02 owner visual review of the 808 gallery, reproduced by Claude from the 808 frames + QaClip dumps (QA build qa-808-8baf13a)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-8baf13a/triage809/CONTRAST_crowded.jpg",
@@ -5445,7 +5455,8 @@
    "audit_810": "810: statusGround / statusReadable - the points' colour (4.5:1) and the trophy's gold (3:1) move in lightness only against what the bar's type is read on; the trophy count takes the bar's ink. Looks that already read are unchanged. Fixes810Test.",
    "hw_810": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "audit_812": "812: Memory card's 2.0 header has light ink over a pale grey, so the rule's 'light ink = dark ground' let the orange stay. The points take the header's white and its shadow there (StatusLook.pointsInInk), as the clock does.",
-   "hw_814": "812 hardware (RP Classic crowded x1.3 frames, by eye): PASS - dark count on a pale pill (Airy, Magazine, Box, Twin Desk), white on grey (Memory Card)."
+   "hw_814": "812 hardware (RP Classic crowded x1.3 frames, by eye): PASS - dark count on a pale pill (Airy, Magazine, Box, Twin Desk), white on grey (Memory Card).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D474",
@@ -5489,14 +5500,15 @@
    "title": "Resume: the category name is drawn twice - the new title beside the player plus the old floating chip; at x1.3 they touch / overlap ('All gamesAll games', 'Game Boy' over 'Game Boy')",
    "rule": "HW-SB2",
    "severity": "medium",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "verified (812 hardware, RP Classic x1.3): the category name once",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/README.md",
     "docs/qa-evidence/hw-20261202-14897f7/gallery/"
    ],
    "audit_812": "812, root cause: update 204 put the Category name part on Resume; 810 added Resume's own label - two labels. One shared rule at the parts layer: a layout that names the category itself never also draws the part (categoryPartDrawn); Resume counts from the first frame (nativeOnThisLayout). clashcheck now catches it (D478).",
-   "hw_812": "812 hardware (RP Classic x1.3): PASS - Resume shows the category name once."
+   "hw_812": "812 hardware (RP Classic x1.3): PASS - Resume shows the category name once.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D478",
@@ -5545,7 +5557,8 @@
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/README.md"
    ],
-   "audit_812": "812: 'No music playing' 173 px in 159 slid against the clock - PocketText's one-line step-down (D464)."
+   "audit_812": "812: 'No music playing' 173 px in 159 slid against the clock - PocketText's one-line step-down (D464).",
+   "recon_816": "no failure on the 812 / 815b runs; not checked explicitly (the footer is in POCKET_CLASSIC / RIBBON frames - owner glance)"
   },
   {
    "id": "D482",
@@ -5582,7 +5595,8 @@
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/README.md"
    ],
-   "audit_812": "812: under 96 dp the Now playing card dropped the name (if (!tiny)). It stays at every height - 13 sp there (dashHeroNameSize)."
+   "audit_812": "812: under 96 dp the Now playing card dropped the name (if (!tiny)). It stays at every height - 13 sp there (dashHeroNameSize).",
+   "recon_816": "not checked explicitly since 812 (DASH x1.3 KONKR frame - owner glance)"
   },
   {
    "id": "D485",
@@ -5621,21 +5635,22 @@
    "title": "Pocket camera album on the RP Classic at x1.3 (and crowded): the header reads 'POCKET CAMNo.001' - 'ERA' hidden under the No.001 counter. The QaClip dump says the text is whole (365 px box, full = shown), so homecut / clashcheck cannot see it (the pixel font draws wider than the measured box, cf. D403). KONKR x1.3 and RP Classic x1.0 are fine.",
    "rule": "R18",
    "severity": "medium",
-   "status": "fixed in code (812) - the re-run decides",
+   "status": "verified (814 hardware, RP Classic crowded x1.3, by eye): 'CAMERA No.018' whole",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/inspect/CAM_header_rpc_x13.png",
     "docs/qa-evidence/hw-20261202-14897f7/s2rpc12/s2rpc12_all2_CAMERA_on_x13.json"
    ],
    "audit_812": "812: not an overhang - the header slid (463 px in 365) and rested cut against the number. FullTextOrShort: 'CAMERA' where 'POCKET CAMERA' doesn't fit (Night's tag rule), a gap before the number.",
-   "hw_814": "812 hardware (RP Classic crowded x1.3, by eye): PASS - 'CAMERA No.018' whole."
+   "hw_814": "812 hardware (RP Classic crowded x1.3, by eye): PASS - 'CAMERA No.018' whole.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D488",
    "title": "Library category strip, D-pad wrap (R2 from the last tab 'Xbox 360' to 'All', and L2 back), RP Classic x1.0: the game grid changes at once but the strip shows NO selected tab until it has scrolled across (~5400 px) - R2: the grid shows All's 34 games beside the old Xbox 360 panel for 433 ms (a frame hitch, no new frame), then ~290 ms of strip scroll before 'All' is selected (~720 ms in all); L2: ~300 ms with no tab selected and one frame with the old panel. Rule 14: name, list, selection and art must agree in the same frame. Seen in 3 / 3 QaClip dumps (wrapcheck) and a 6 s screenrecord (frames 92-112, 181-199). Adjacent-tab steps not measured; KONKR not recorded (its 0.5 s dumps passed).",
    "rule": "R24",
    "severity": "medium",
-   "status": "partly fixed in code (812): selection in view at once - the 433 ms frame needs a hardware profile",
+   "status": "verified (814 hardware, RP Classic, INJECTED x3): 'All' whole ~0.2 s after the wrap; longest frame 37-91 ms (812: 433 ms)",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/wrap_rpc2/",
@@ -5643,14 +5658,15 @@
    ],
    "audit_812": "812: the strip glided ~5400 px to the wrapped tab while the grid had already changed. A long way (more than half the strip) snaps in the same frame, a near one still glides (StripScroll.glides); the kept tab updates in the same frame as the selection. Strips812RoboTest: wrap + rapid R2 / L2 keep the selected tab whole within 2 frames. The 433 ms hitch beside the old panel is not explained by the strip - a hardware frame profile is needed (not claimed fixed).",
    "audit_813": "813: trace sections for the next build - VC:catChange (mark) and VC:catLook (the view model's category step), VC:libTabs / VC:libPanel / VC:libGrid (Library's strip, panel and grid) - so ltrace.sh + systrace.py split the 433 ms frame by part. Not in the pinned 812 build.",
-   "hw_814": "814 hardware (RP Classic x1.0, INJECTED, 3 tries): PASS - 'All' whole in the first dump (~0.2 s) after the R2 wrap; longest frame 37 / 91 / 58 ms (812: 433 ms)."
+   "hw_814": "814 hardware (RP Classic x1.0, INJECTED, 3 tries): PASS - 'All' whole in the first dump (~0.2 s) after the R2 wrap; longest frame 37 / 91 / 58 ms (812: 433 ms).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D489",
    "title": "Live tiles category strip (D462 / D475 residual): the strip parks the PREVIOUS tab at the left edge, so a long previous name pushes the selected tab off the screen. RP Classic after R2 x8 (Game Boy -> PlayStation): 'Nintendo Entertainment System' fills 979 px (x1.0) / 1039 px (x1.3, crowded) and the selected 'PlayStation' starts at x 1091 / 1168 - 89 px / 3 px of it shown, while the tiles below are PlayStation games (the screen reads as NES). 3 / 3 scales. KONKR's path ended on Nintendo 64 after 'Sega Mega Drive / Genesis' and fitted, so it did not show there. The packet rule: the focused / selected tab scrolls fully into view. stripgrade2 only checks that SOME tab is whole (it cannot see Live's selected tab) - a grader gap.",
    "rule": "R24",
    "severity": "high",
-   "status": "fixed in code (812) - cloud tests pass; the re-run decides",
+   "status": "verified (814 hardware, RP Classic x1.0 / x1.3 / crowded, INJECTED R2 / L2 x8)",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/strip_rpc_c/LIVE_x10_R2end.png",
@@ -5658,20 +5674,22 @@
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/strip_rpc_c/sheet_LIVE.jpg"
    ],
    "audit_812": "812: the previous word stood whole at the left edge and pushed the selected one off. The word before gets only the room the selected word leaves (LivePivot.livePrevRoom) - the selected word is always whole; tested with the hardware widths (979 / 300 / 1240 px).",
-   "hw_814": "814 hardware (RP Classic x1.0 / x1.3 / crowded, INJECTED R2 / L2 x8): PASS - the selected 'Sega Mega Drive / Genesis' whole; L2 back to 'All'."
+   "hw_814": "814 hardware (RP Classic x1.0 / x1.3 / crowded, INJECTED R2 / L2 x8): PASS - the selected 'Sega Mega Drive / Genesis' whole; L2 back to 'All'.",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D490",
    "title": "Timeline x1.3 / x1.3 crowded (KONKR): the 'Never played' captions under the side tiles get 118 px for 129 - a short label that slides (clashcheck 'tiny slide'), 4 per frame, all1 + core2. Same on 810 (D471 accepted them as marquees); 812's short-label rule does not reach Timeline's captions",
    "rule": "R18",
    "severity": "low",
-   "status": "fixed in code (815) - the re-run decides",
+   "status": "verified by the grader (815b hardware, KONKR all1 x1.3: clashcheck PASS - no 'tiny slide' on Timeline)",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-529913e/s1konkr13c/"
    ],
-   "audit_815": "815: the side tiles' date was a one-line FullText that slid; it uses FitText now - the shared short-label rule from 812 (a little smaller, then condensed >= 0.85, whole and still)."
+   "audit_815": "815: the side tiles' date was a one-line FullText that slid; it uses FitText now - the shared short-label rule from 812 (a little smaller, then condensed >= 0.85, whole and still).",
+   "recon_816": "reconciled 3 Dec from its own hw_* notes (cloud session)"
   },
   {
    "id": "D491",

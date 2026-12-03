@@ -26,8 +26,8 @@ Rules for all post-0.7.1 work:
 | Item | State | Next |
 |---|---|---|
 | Status Bar 2.0 as the only status bar (53 layouts) | IMPL + AUTO + HW (806 / 808 runs) | stays; never the legacy bar or a preview toggle |
-| 809 / 810 / 812 stabilisation: D445-D489 (shared strip, top rows vs status, one label per thing, whole names, x1.3 text, Pocket lines, chip-row D-pad, contrast, Settings) | IMPL + AUTO (812); 810 HW run done | KONKR + RP Classic re-run of the 812 QA build (packet R0d); only PASS counts |
-| Owner checks R1 (`OWNER_CHECKS.md`), D452 / D456 / Pocket text-scale decisions | open | owner |
+| 808-815c stabilisation: D445-D501 (shared strip, top rows vs status, one label per thing, whole names, x1.3 text, Pocket lines, chip-row D-pad, search focus, alignment on Classic / Hub / Bar / Hero tiles, contrast) | IMPL + AUTO + HW (KONKR + RP Classic, 812 / 814 / 815b / 815c runs; reconciled 3 Dec, `recon_816`) | final gate: `RELEASE_0.7.1_RC_CHECKLIST.md` (D494 all2 run, owner glances, physical controller, Thor + D483 decisions) |
+| Owner checks R1 (physical controller incl. D455 / D485 / D486), glances D480 / D481 / D484 / D498, Thor and D483 decisions | open | owner - `RELEASE_0.7.1_RC_CHECKLIST.md` G4-G7 |
 | Release steps: PR #24 + PR #26 merge, version 0.7.1, RC build, notes, `PRE_RELEASE_CHECKLIST.md` | prepared (`RELEASE_0.7.1_PLAN.md`) | owner's explicit approval for every merge / release step |
 
 ## 2. Native runtimes for Switch / Switch 2 - branch `claude/native-runtimes` (1 commit, 502bb65, based before v0.7.0)
@@ -71,7 +71,7 @@ Facts, re-checked 2 Dec 2026:
 |---|---|---|
 | A picture that fails to load shows the name / title, never a blank tile (StyleArtFailed) | IMPL + AUTO - **in 0.7.1 (810)** | `claude/statusbar-2` |
 | No-art plates: whole names on tiny tiles, one name per tile (nameOnPicture, showPlate), Twin showcase / Magazine | IMPL + AUTO - in 0.7.1 (809 / 810) | same |
-| Smart Artwork 776-780 (setting "Missing wide artwork"; cover-only games whole on wide cards; sharp app icons at real resolution; console-coloured plates >= 4.5:1; icon-only wide cards; hero carousel backdrop for no-art games) | IMPL + AUTO + cloud gallery; HW-34 OPEN; "As designed" default | `claude/smart-art-fallback` (47 commits ahead of main: needs a rebase on 0.7.1) |
+| Smart Artwork 776-816 (setting "Missing wide artwork"; landscape covers whole in a tile band; cover-only games on wide cards; sharp app icons; console-coloured plates; failed pictures fall back to the name - D500) | IMPL + AUTO + HW (HW-34: KONKR 815-art, RP Classic 816-art - D497 / D500 verified, performance within noise); branch carries the release line merged (`71b94e44`) | owner approval of the galleries before Automatic becomes the default; KONKR band re-check, RP x1.3, second screen NOT TESTED; stays off 0.7.1 |
 | Remaining scope | NOT STARTED | ROADMAP_POST_070 section G: wide capsule fallback, hero / featured cards, banners, consistent tiles / cards / lists, icon-based art for Android apps / emulators / utilities / native runtimes / PXPlay entries, backgrounds / spacing / title placement, no stretched icons / empty placeholders / generic blocks |
 
 ## 6. Other requested work still open (detail: ROADMAP_POST_070 E / F)

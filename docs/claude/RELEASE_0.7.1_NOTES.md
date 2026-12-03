@@ -1,7 +1,7 @@
 # Voltcap 0.7.1 - release notes (FINAL TEXT, not published - waits for the owner's release approval)
 
-Release candidate: QA build 806 (Status Bar 2.0 as the only status bar, owner 1 Dec) + version 0.7.1 / 82. Plan, open checks and build steps:
-`docs/claude/RELEASE_0.7.1_PLAN.md`. Nothing is merged, tagged or published.
+Release candidate: QA build **815c** (`qa-815c-fb5b600`, the stabilization rounds 808-815c on top of 806's Status Bar 2.0) + version 0.7.1 / 82.
+Final gate: `docs/claude/RELEASE_0.7.1_RC_CHECKLIST.md`; build steps: `docs/claude/RELEASE_0.7.1_PLAN.md` sections 4-6. Nothing is merged, tagged or published.
 
 ## Scope
 - **In:** PR #24 (layout polish and fixes after 0.7.0) and PR #26 (**Status Bar 2.0 - replaces the original status bar**).
@@ -39,8 +39,20 @@ Release candidate: QA build 806 (Status Bar 2.0 as the only status bar, owner 1 
 - **Readability and accessibility:** stronger contrast for white text over cover art and on the status bar, larger touch areas
   for thin controls, and screen-reader names for icon-only buttons.
 - **Popups and game windows** stay whole on small screens at large font sizes (every layout checked on a Retroid Pocket Classic).
+- **Category strips scroll.** Settings, Library, Pocket Quest, Live tiles and the other strips show every category as a whole tab and
+  scroll smoothly - no more "+3" counters. The category you're in is always fully visible, also right after a wrap from the last to
+  the first, and the games shown always match it.
+- **One clean left edge.** On Classic, Hub, Bar and Hero tiles the title, its details, the Play button, the category strip and the
+  game row now line up on the same left edge.
+- **The battery percentage stays.** When the status bar gets crowded, RetroAchievements points give way before the battery percentage.
+- **Names on games without cover art** are shown whole on small tiles (long names wrap and condense instead of fading), and once -
+  never a second caption over the name, also when a cover link fails to load.
+- **Settings with a controller:** searching a setting puts the focus right on it; ▶ stays inside a row of choices; ▼ moves to the
+  next setting instead of jumping to the top of the page.
 
 ### Fixed
+- The category name was shown twice on Resume, and Cover details' category label could sit over the game's title.
+- The Alignment preview in Settings now shows exactly what the Classic home draws.
 - Game windows on small screens at large font sizes (Side menu, Cube, Cardboard box, Panel dashboard, Cinema) show their page
   text whole - checked on every layout on a Retroid Pocket Classic (popup gate 53 / 53 at x1.0 and x1.3).
 
@@ -68,7 +80,14 @@ Improved
 - Pocket camera and Pocket classic pages: tidier, always readable keys.
 - Low-power handhelds (and the Retroid Pocket Classic): the background gameplay clip pauses after 30 s idle unless you chose otherwise.
 - Stronger contrast, larger touch areas for thin controls, screen-reader names for icon-only buttons.
+- Category strips scroll smoothly with every category whole - no "+3" counters; the category you're in is always fully visible.
+- Classic, Hub, Bar and Hero tiles line their title, details, Play button, category strip and games up on one left edge.
+- A crowded status bar keeps the battery percentage before RetroAchievements points.
+- Games without cover art show their name whole and only once, also when a cover fails to load.
+- Settings with a controller: search lands on the setting, a row of choices keeps the focus, down goes to the next setting.
 
 Fixed
 - Game windows on small screens at large font sizes show their text whole.
+- Resume showed the category name twice; Cover details' category label could cover the game's title.
+- The Alignment preview now matches the Classic home.
 ```
