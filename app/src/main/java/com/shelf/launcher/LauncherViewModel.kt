@@ -2302,8 +2302,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         preferencesStore.setLastSpecialFilter(null)
         rememberCategoryFocus()
         com.shelf.launcher.ui.CategorySlide.markChange()
+        com.shelf.launcher.ui.vcMark("VC:catChange") // (813, D488: a category change's start in a trace)
         val next = _uiState.value.copy(platformFilter = platform, specialFilter = null)
-        val look = withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance))
+        val look = com.shelf.launcher.ui.vcTrace("VC:catLook") { withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance)) }
         _uiState.update { it.copy(platformFilter = platform, specialFilter = null, focusedIndex = 0, appearance = look).let { n -> n.copy(focusedIndex = rememberedFocus(n)) } }
     }
 
@@ -2313,8 +2314,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         preferencesStore.setLastPlatformFilter(null)
         rememberCategoryFocus()
         com.shelf.launcher.ui.CategorySlide.markChange()
+        com.shelf.launcher.ui.vcMark("VC:catChange") // (813, D488: a category change's start in a trace)
         val next = _uiState.value.copy(specialFilter = filter, platformFilter = null)
-        val look = withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance))
+        val look = com.shelf.launcher.ui.vcTrace("VC:catLook") { withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance)) }
         _uiState.update { it.copy(specialFilter = filter, platformFilter = null, focusedIndex = 0, appearance = look).let { n -> n.copy(focusedIndex = rememberedFocus(n)) } }
     }
 

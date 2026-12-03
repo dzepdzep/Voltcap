@@ -5556,7 +5556,8 @@
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/README.md"
    ],
-   "audit_812": "812: needs an original replacement for res/drawable-nodpi/tv_room.webp (CLAUDE.md: theme art must be original). Not changed in this build - a new look needs the owner's side-by-side approval; Claude can prepare original candidates on request."
+   "audit_812": "812: needs an original replacement for res/drawable-nodpi/tv_room.webp (CLAUDE.md: theme art must be original). Not changed in this build - a new look needs the owner's side-by-side approval; Claude can prepare original candidates on request.",
+   "audit_813": "813: tv_room.webp is the owner's own painting (TvRoomHome.kt) - a Sonic-like plush, a red cap with an 'M', a Poke Ball and a championship belt. The layout is tied to its exact geometry (TvRoomArt: screen 574,242-1044,562, set edge x 1335, the plush cut out again in tv_room_front.png at 552,430-634,586), so a replacement = the same painting with only those objects repainted as original ones (and the matching front cut-out). Not done: an AI edit would upload the owner's painting to outside services - the owner's decision. Options: owner repaints / approves an upload for edit candidates / keeps it."
   },
   {
    "id": "D484",
@@ -5593,7 +5594,8 @@
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/oc810_konkr/"
    ],
-   "audit_812": "812: SettingsFocus812RoboTest builds the Extras page from the same shared pieces (two-column SettingsGrid, ShelfCard, ChipFlow, the pane's dpadScroll) with the next card on and below the fold: DOWN from 'Hidden' goes to the card below on 810 and 812 alike. The real page differs somewhere the harness doesn't copy - needs the hardware re-run (812's ChipFlow change may or may not affect it; not claimed)."
+   "audit_812": "812: SettingsFocus812RoboTest builds the Extras page from the same shared pieces (two-column SettingsGrid, ShelfCard, ChipFlow, the pane's dpadScroll) with the next card on and below the fold: DOWN from 'Hidden' goes to the card below on 810 and 812 alike. The real page differs somewhere the harness doesn't copy - needs the hardware re-run (812's ChipFlow change may or may not affect it; not claimed).",
+   "audit_813": "813: the REAL Settings window rendered in the cloud (SettingsExtras486RoboTest - Home > Extras, the keys through its own dialog, keyboard input mode as on the handheld): DOWN from 'Hidden' goes to 'Bring in a notification', then on down the page - on the 810 code and the 812 code alike. The 810 run was all D-pad (no taps). Not reproducible in the cloud; the test stays as a guard. The 812 re-run records what DOWN does on the device."
   },
   {
    "id": "D487",
@@ -5619,7 +5621,8 @@
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/wrap_rpc2/",
     "docs/qa-evidence/hw-20261202-14897f7/interact_rpc/wrap_rpc/"
    ],
-   "audit_812": "812: the strip glided ~5400 px to the wrapped tab while the grid had already changed. A long way (more than half the strip) snaps in the same frame, a near one still glides (StripScroll.glides); the kept tab updates in the same frame as the selection. Strips812RoboTest: wrap + rapid R2 / L2 keep the selected tab whole within 2 frames. The 433 ms hitch beside the old panel is not explained by the strip - a hardware frame profile is needed (not claimed fixed)."
+   "audit_812": "812: the strip glided ~5400 px to the wrapped tab while the grid had already changed. A long way (more than half the strip) snaps in the same frame, a near one still glides (StripScroll.glides); the kept tab updates in the same frame as the selection. Strips812RoboTest: wrap + rapid R2 / L2 keep the selected tab whole within 2 frames. The 433 ms hitch beside the old panel is not explained by the strip - a hardware frame profile is needed (not claimed fixed).",
+   "audit_813": "813: trace sections for the next build - VC:catChange (mark) and VC:catLook (the view model's category step), VC:libTabs / VC:libPanel / VC:libGrid (Library's strip, panel and grid) - so ltrace.sh + systrace.py split the 433 ms frame by part. Not in the pinned 812 build."
   },
   {
    "id": "D489",

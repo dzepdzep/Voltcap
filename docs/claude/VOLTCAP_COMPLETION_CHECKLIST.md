@@ -26,7 +26,7 @@ Rules for all post-0.7.1 work:
 | Item | State | Next |
 |---|---|---|
 | Status Bar 2.0 as the only status bar (53 layouts) | IMPL + AUTO + HW (806 / 808 runs) | stays; never the legacy bar or a preview toggle |
-| 809 / 810 stabilisation: D445-D475 (shared strip, top rows vs status, duplicates, coverless names, x1.3 boxes, contrast, Settings) | IMPL + AUTO (810) | KONKR + RP Classic re-run of the 810 QA build (packet R0c); only PASS counts |
+| 809 / 810 / 812 stabilisation: D445-D489 (shared strip, top rows vs status, one label per thing, whole names, x1.3 text, Pocket lines, chip-row D-pad, contrast, Settings) | IMPL + AUTO (812); 810 HW run done | KONKR + RP Classic re-run of the 812 QA build (packet R0d); only PASS counts |
 | Owner checks R1 (`OWNER_CHECKS.md`), D452 / D456 / Pocket text-scale decisions | open | owner |
 | Release steps: PR #24 + PR #26 merge, version 0.7.1, RC build, notes, `PRE_RELEASE_CHECKLIST.md` | prepared (`RELEASE_0.7.1_PLAN.md`) | owner's explicit approval for every merge / release step |
 
@@ -37,13 +37,13 @@ Launch contract re-checked against the projects' own docs on 2 Dec 2026:
 
 | Feature | State | Evidence | Next (in order) |
 |---|---|---|---|
-| **Peanuts Native** (Switch): `dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity`, extra `game` = path | IMPL + AUTO (NativeRuntimesTest 6/6) | contract still valid 2 Dec (the fixed alias; upstream's `<appId>.Launch` works too) | rebase on main after 0.7.1; add `.nutshell` entries (new since 25 Nov: per-game files Peanuts writes for frontends) and the `title_id` extra; HW launch with an owned, prepared game |
+| **Peanuts Native** (Switch): `dev.nxnative.android.peanuts/dev.peanuts.launch.LaunchActivity`, extra `game` = path | IMPL + AUTO (NativeRuntimesTest 6/6, NutshellEntries813Test 5/5) | contract re-read 3 Dec (LAUNCHERS.md / FRONTENDS.md); `.nutshell` entries scanned, deduped by title ID and opened by their own app (813, e7365d5a) | rebase on main after 0.7.1; HW launch with an owned, prepared game |
 | **Banana Native** (Switch 2): `dev.bananative.android/dev.bananative.android.Launch`, extra `game` | IMPL + AUTO | contract unchanged 2 Dec; test package `dev.nxnative.android` stays out (ambiguous) | same as Peanuts; HW on a device that runs it (needs 12-16 GB RAM per press reports) |
 | **Alternative Switch runtimes** (Eden + its builds, Eden Duo) | REL (update 326) + HW (Thor) | EmulatorCatalog | keep unchanged; native runtimes are added next to them, never replacing |
 | **Alternative Switch 2 runtimes** | Banana IMPL; others NOT STARTED | press: a Switch 2 emulator (Hokkaido) now builds Banana Native ports | research each runtime's documented frontend entry before adding; one catalog entry each |
 | **Per-game runtime selection** | IMPL (existing Game settings › Emulator, per console or per game) | update 326 + branch | HW: pick Peanuts for one game, Eden for another, both launch |
-| **Compatibility filtering** (offer a native runtime only where it can run) | NOT STARTED | - | rule from documented facts only: a `.nup` / `.nutshell` / game folder present; never guess from the title; the picker shows the runtime's own message for unprepared games |
-| **NUP scanning + duplicate prevention** (a `.nup` beside a dump never makes a second record) | IMPL + AUTO on the branch | rank 45 in RomScanner | add `.nutshell` to the same rule; HW: a folder with .nsp + .nup + .nutshell shows one record |
+| **Compatibility filtering** (offer a native runtime only where it can run) | IMPL + AUTO on the branch (813) | NutshellEntries813Test | from the files only: opens (.nup / folder / .nup beside), prepares first (a plain dump: the runtime opens its Home with it - documented), or an entry that always opens in its own app; shown in Game settings › Emulator. HW: owner look |
+| **NUP scanning + duplicate prevention** (a `.nup` beside a dump never makes a second record) | IMPL + AUTO on the branch (`.nutshell` too, 813: by title ID, in any folder) | rank 45 / 46 in RomScanner; NutshellEntries813Test | HW: a folder with .nsp + .nup + .nutshell shows one record |
 | Peanuts' own pinned shortcuts ("Add to home screen", title-ID based) | not handled specially | VoltCap already accepts pinned shortcuts (PinShortcutActivity) | check one lands as a Switch game entry, not an app tile; no duplicate with the scanned record |
 
 ## 3. PXPlay - individual PS5 games (`psplay.grill.com`, already in GameClients / Continue playing)
