@@ -913,8 +913,12 @@ object Tuner {
                 vendorSaved = null
             }
         }
+        // (817d, D512: "limits on the chip" is recorded BEFORE they are written and cleared only after stock went back
+        // completely. Recorded after a fully successful write, one refused file (a governor, a vendor list) left it unsaved:
+        // killed under Eco, the restarted app read the leftover caps as stock and kept them - RP Classic, HW-40 T2.)
+        if (t.limit) markDirty(true)
         val ok = TuneHardware.writeAll(writes)
-        if (ok) markDirty(t.limit)
+        if (ok && !t.limit) markDirty(false)
         if (remember) lastTarget = t
         // Update 200: "the command ran" isn't "the caps hold". On the Thor the notification said "Underclock Medium"
         // while every core could still reach its full speed, so with a limit the top speeds are read back and a cap
@@ -1011,7 +1015,9 @@ object Tuner {
         if (dirtyWritten == on) return
         val c = appCtx ?: return
         runCatching {
-            c.getSharedPreferences(stockPrefs(), Context.MODE_PRIVATE).edit().putBoolean("dirty", on).putLong("boot", bootStamp()).apply()
+            val e = c.getSharedPreferences(stockPrefs(), Context.MODE_PRIVATE).edit().putBoolean("dirty", on).putLong("boot", bootStamp())
+            // (817d: "on" goes to disk before the limit is written - a kill right after must still find it.)
+            if (on) e.commit() else e.apply()
             dirtyWritten = on
         }
     }

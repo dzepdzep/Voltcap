@@ -71,7 +71,7 @@ object TuneHardware {
         val parts = writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }
             .map { (p, v) -> if (v.contains(' ') || v.contains(':')) "echo '$v' > $p" else "echo $v > $p" }
         if (parts.isEmpty()) return true
-        if (TuneSim.on) { writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> TuneSim.write(p, v) }; return true }
+        if (TuneSim.on) { var ok = true; writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> if (TuneSim.refuse?.invoke(p) == true) ok = false else TuneSim.write(p, v) }; return ok }
         return RootShell.execAll(parts)
     }
 

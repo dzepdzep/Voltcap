@@ -1,3 +1,12 @@
+# Update 817d (3 Dec 2026, local PC session, `claude/release-0.7.1`) - D512: a killed tuner no longer leaves its caps behind as "stock"
+- **Cause (found on hardware, HW-40 T2, RP Classic):** `Tuner.write` recorded "limits on the chip" (`dirty`) only after a write where every root
+  batch succeeded. One refused file (a governor, a vendor list) and nothing was recorded; killed under Eco, the reopened app read the leftover
+  caps as stock and wrote them back. Same gate in 0.7.0.
+- **Fix:** the mark is committed BEFORE a limit is written (`commit()`, so a kill right after still finds it) and cleared only after a fully
+  successful stock write. Test hook `TuneSim.refuse` (simulated refused file; tests only). Files: `device/tune/Tuner.kt`, `TuneHardware.kt`,
+  `TuneSim.kt`; test `DirtyMark817dTest` (2; the recovery case fails on the old gate). All 62 tuner tests pass. Hardware: NOT TESTED yet
+  (combined D511 + D512 RP Classic session). Defect D512 (release-blocking).
+
 # Update 817c (3 Dec 2026, local PC session, `claude/release-0.7.1`) - D511: Restore stock no longer pins the CPU at its lowest step
 - **Cause:** before its first limit the tuner saves msm_performance's `cpu_max_freq` and writes it back when the limit goes. On the RP Classic it
   reads `0:0 1:0 ... 7:0` (no cap); written back, 0 is a cap and the kernel raises it to the lowest step - after Restore stock on 0.7.0 the CPUs
