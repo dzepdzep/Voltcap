@@ -26,3 +26,19 @@ Note: both projects' test builds use `dev.nxnative.android` (ambiguous) — not 
 - Hardware launch: NOT VERIFIED — neither runtime is installed on the KONKR or RP Classic (read-only `pm list`, 25 Nov), and
   no prepared test game exists. Needs an installed runtime + a prepared (packed) game the owner owns.
 - No compatibility filter in the picker yet (an .nsp without a `.nup` beside it is sent as-is; the runtime shows its own message).
+
+## 813 (3 Dec 2026): Peanuts' `.nutshell` frontend entries + title IDs
+Source: `peanuts/docs/LAUNCHERS.md` "Frontend folder" and "The launch contract", `android/FRONTENDS.md` (github.com/igawa6/peanuts-native,
+read 3 Dec 2026). An entry is `<game name> [<title ID>].nutshell`, two lines `Peanuts Native <application ID>` / the title ID; a frontend
+lists `nutshell` beside `nup` and starts it with the extra `game` = its path (the app then starts the game by its title ID: a ready game at
+once, else its Home with the game). The extra `title_id` (a game already in the app's library) is documented; not used here.
+- **Scan:** `.nutshell` is a game in a console folder; a folder named `peanutsnative` (the doc's ES-DE example) is Switch; in a folder that
+  names no console, the entry's first line decides (Banana Native's application ID: Switch 2, else Switch) - no new console.
+- **No second record:** an entry whose title ID (an update's counting as its base game's) matches another file of the scan - in its folder
+  or any other - is left out and reported as a duplicate; the dump / `.nup` keeps the record (rank 46, behind `.nup`'s 45). Two entries of
+  one game: the first kept.
+- **Launch:** an entry opens in the app that wrote it (its first line), whatever emulator the console uses: Banana Native by its component,
+  any other build by Peanuts' fixed alias `<applicationId>/dev.peanuts.launch.LaunchActivity`; path in the extra `game`.
+- **Tests:** `NutshellEntries813Test` (4) + `NativeRuntimesTest` (6); data-package suite 248 / 248.
+- **Not verified:** hardware launch (no runtime installed on the QA handhelds; needs a game the owner owns, prepared in the app). Peanuts'
+  own pinned title-ID shortcuts landing in VoltCap (PinShortcutActivity) - a QA-handheld check.

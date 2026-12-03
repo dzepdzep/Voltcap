@@ -146,10 +146,16 @@ object GameLauncher {
         }
     }
 
-    private fun launchRom(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?, options: android.os.Bundle?, extras: List<LaunchExtra> = emptyList()): LaunchOutcome {
+    private fun launchRom(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?, options: android.os.Bundle?, extras: List<LaunchExtra> = emptyList(), nutshellRouted: Boolean = false): LaunchOutcome {
         if (game.romPath?.endsWith(".droiddeck", ignoreCase = true) == true) return GameClients.launchDroidDeck(context, game.romPath, options)
         // A home-screen shortcut another app added (DroidDeck's "Add to home screen"): PinnedShortcuts.
         if (PinnedShortcuts.isShortcut(game)) return PinnedShortcuts.launch(context, game, options)
+        // (813: Peanuts / Banana Native's .nutshell entry - only the app that wrote it opens it, whatever the console's emulator is)
+        if (!nutshellRouted && NativeRuntimes.isNutshell(game.romPath)) {
+            val app = runCatching { java.io.File(game.romPath!!).bufferedReader().use { it.readLine() } }.getOrNull().let(NativeRuntimes::nutshellApp)
+            return launchRom(context, game, NativeRuntimes.nutshellConfig(game.platform, app).let { n ->
+                if (config != null && NativeRuntimes.isNative(config.packageName) && config.packageName == n.packageName) config else n }, romRoot, options, extras, nutshellRouted = true)
+        }
         if (config == null) return LaunchOutcome.NotConfigured
         val romPath = game.romPath ?: return LaunchOutcome.Error("ROM entry has no file path")
 
