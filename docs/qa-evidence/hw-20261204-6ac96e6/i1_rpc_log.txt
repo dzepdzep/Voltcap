@@ -1,0 +1,9 @@
+00:24:13 start TAG=i1rpc modes=[AUTOMATIC] art=real scales=[x13] games=[Mario Kart 64|QA Case PS3] apps=[] missing_art_before=AS_DESIGNED
+TILES_AUTOMATIC_real_x13_1 Mario Kart 64
+TILES_AUTOMATIC_real_x13_2 QA Case PS3
+HERO_TILES_AUTOMATIC_real_x13_1 Mario Kart 64
+HERO_TILES_AUTOMATIC_real_x13_2 QA Case PS3
+HUB_AUTOMATIC_real_x13_1 Mario Kart 64
+HUB_AUTOMATIC_real_x13_2 QA Case PS3
+00:24:58 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3013
+DONE
