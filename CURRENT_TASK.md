@@ -1,3 +1,20 @@
+# RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
+Owner's words: "I authorize all four release gates, conditional on the mandatory safety and hardware checks passing ... Do not publish
+if a mandatory check fails. Leave the existing fan behavior unchanged ... Only interrupt me for an essential manual action or a
+release-blocking failure." Candidate: `claude/release-0.7.1-autotdp` (app code 6ac96e6d; later commits are docs), QA pin
+`release-qa-6ac96e6/` (APK 60a1a888...). No new development.
+Sequence (stop at the first FAIL, publish nothing, tell the owner the one failing item):
+1. Local: the mandatory checks in "FINAL" below (items 1-2; G5 = the owner's ~10 min on the pad - the one manual action to ask for).
+2. Local -> Cloud message "mandatory checks PASS" -> Cloud opens the PR `claude/release-0.7.1-autotdp` -> `main` and merges it
+   (merge commit; main is an ancestor, no conflicts). If Cloud is unavailable, Local may do the same with `gh api` (REST).
+3. Local (PC, keys stay there): RELEASE_0.7.1_PLAN.md section 5 steps 1-6 on main - assembleRelease + assembleCompat, apkinfo =
+   com.shelf.launcher / 82 / 0.7.1 / signer 88ce4b67... (v0.7.0's), secret scan exit 0, freeze_rc.py 0.7.1 rc1 + --verify.
+4. Local, LEVEL 3 (authorized): `adb install -r` the frozen release APK over 0.7.0 on ONE handheld (never uninstall); before / after:
+   layouts, profiles, categories, games, artwork choice, lights colour unchanged; app starts, a game launches, Settings opens.
+   Rollback: reinstall v0.7.0's APK with `-r -d`.
+5. Local: publish per PLAN section 6 - tag v0.7.1 on main's merge commit, release "Voltcap 0.7.1", text = the GitHub block in
+   RELEASE_0.7.1_NOTES.md, assets compat APK, APK, .dm profiles (frozen copies, hashes checked), mapping.txt archived.
+
 # FINAL (3 Dec late, owner: feature FREEZE; release 0.7.1 incl. validated AutoTDP, fan unchanged) - local session
 **Final QA build: `qa-817e-6ac96e6`, APK SHA-256 `60a1a8881d23e0087cfffc05b59f5a5d62dc9967a7928c8ee7edf03b5d824434`, pinned
 `claude/qa-apk-pins` `release-qa-6ac96e6/`; branch `claude/release-0.7.1-autotdp` (CI verify 47216955892 + QA 47216955894 green).**
