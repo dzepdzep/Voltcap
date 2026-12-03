@@ -1,0 +1,540 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 88
+ },
+ "results": [
+  {
+   "name": "CRATE_on_x10",
+   "status": "PASS",
+   "reason": "CRATE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CRATE_on_x13",
+   "status": "PASS",
+   "reason": "CRATE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CRATE_on_x13c",
+   "status": "PASS",
+   "reason": "CRATE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CARDS_on_x10",
+   "status": "PASS",
+   "reason": "CARDS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CARDS_on_x13",
+   "status": "PASS",
+   "reason": "CARDS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CARDS_on_x13c",
+   "status": "PASS",
+   "reason": "CARDS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x10",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUSTOM_on_x13c",
+   "status": "PASS",
+   "reason": "CUSTOM",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_CLASSIC_on_x10",
+   "status": "PASS",
+   "reason": "POCKET_CLASSIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_CLASSIC_on_x13",
+   "status": "PASS",
+   "reason": "POCKET_CLASSIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_CLASSIC_on_x13c",
+   "status": "PASS",
+   "reason": "POCKET_CLASSIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_RIBBON_on_x10",
+   "status": "PASS",
+   "reason": "POCKET_RIBBON",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_RIBBON_on_x13",
+   "status": "PASS",
+   "reason": "POCKET_RIBBON",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_RIBBON_on_x13c",
+   "status": "PASS",
+   "reason": "POCKET_RIBBON",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x10",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x13",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x13c",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x10",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "POCKET_on_x13c",
+   "status": "PASS",
+   "reason": "POCKET",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x10",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x13",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CUBE_on_x13c",
+   "status": "PASS",
+   "reason": "CUBE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x10",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x13",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MEMCARD_on_x13c",
+   "status": "PASS",
+   "reason": "MEMCARD",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x10",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x13",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CASEFLOW_on_x13c",
+   "status": "PASS",
+   "reason": "CASEFLOW",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x10",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x13",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BOX_on_x13c",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x10",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x13",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "STORAGE_on_x13c",
+   "status": "PASS",
+   "reason": "STORAGE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x10",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "FILESELECT_on_x13c",
+   "status": "PASS",
+   "reason": "FILESELECT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ORBIT_on_x10",
+   "status": "PASS",
+   "reason": "ORBIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ORBIT_on_x13",
+   "status": "PASS",
+   "reason": "ORBIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ORBIT_on_x13c",
+   "status": "PASS",
+   "reason": "ORBIT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "AIRY_on_x10",
+   "status": "PASS",
+   "reason": "AIRY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "AIRY_on_x13",
+   "status": "PASS",
+   "reason": "AIRY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "AIRY_on_x13c",
+   "status": "PASS",
+   "reason": "AIRY",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x10",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x13",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "NIGHT_on_x13c",
+   "status": "PASS",
+   "reason": "NIGHT",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BLADES_on_x10",
+   "status": "PASS",
+   "reason": "BLADES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BLADES_on_x13",
+   "status": "PASS",
+   "reason": "BLADES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BLADES_on_x13c",
+   "status": "PASS",
+   "reason": "BLADES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BUBBLES_on_x10",
+   "status": "PASS",
+   "reason": "BUBBLES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BUBBLES_on_x13",
+   "status": "PASS",
+   "reason": "BUBBLES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "BUBBLES_on_x13c",
+   "status": "PASS",
+   "reason": "BUBBLES",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CAMERA_on_x10",
+   "status": "PASS",
+   "reason": "CAMERA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CAMERA_on_x13",
+   "status": "PASS",
+   "reason": "CAMERA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CAMERA_on_x13c",
+   "status": "PASS",
+   "reason": "CAMERA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "PANELS_on_x10",
+   "status": "PASS",
+   "reason": "PANELS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "PANELS_on_x13",
+   "status": "PASS",
+   "reason": "PANELS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "PANELS_on_x13c",
+   "status": "PASS",
+   "reason": "PANELS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x10",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x13",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x13c",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13c",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x10",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "TERMINAL_on_x13c",
+   "status": "PASS",
+   "reason": "TERMINAL",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x10",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x13",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "CINEMA_on_x13c",
+   "status": "PASS",
+   "reason": "CINEMA",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARCTIC_on_x10",
+   "status": "PASS",
+   "reason": "ARCTIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARCTIC_on_x13",
+   "status": "PASS",
+   "reason": "ARCTIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARCTIC_on_x13c",
+   "status": "PASS",
+   "reason": "ARCTIC",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "COVERDETAILS_on_x10",
+   "status": "PASS",
+   "reason": "COVERDETAILS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "COVERDETAILS_on_x13",
+   "status": "PASS",
+   "reason": "COVERDETAILS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "COVERDETAILS_on_x13c",
+   "status": "PASS",
+   "reason": "COVERDETAILS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARTLIB_on_x10",
+   "status": "PASS",
+   "reason": "ARTLIB",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARTLIB_on_x13",
+   "status": "PASS",
+   "reason": "ARTLIB",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "ARTLIB_on_x13c",
+   "status": "PASS",
+   "reason": "ARTLIB",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_menu_on_x10",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_menu_on_x13",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "G_SHOP",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "G_BOX",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "G_SHELF",
+   "status": "PASS",
+   "reason": "SHELF",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x10",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x13",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s1konkr13c\\s1konkr13c_all2_manifest.txt"
+  }
+ ]
+}

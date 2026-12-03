@@ -1,0 +1,9 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=8, NOT TESTED=0, SKIP=0, PASS=47, total=55)
+  [FAIL] all1_DASH_o: 'Pokemon Silver (no-art name not whole)' shows 151 of 161 px at rest; 'QA Case Xbox360 (no-art name not whole)' shows 151 of 161 px at rest
+  [FAIL] all1_DASH_on: 'Pokemon Silver (no-art name not whole)' shows 151 of 161 px at rest; 'QA Case Xbox360 (no-art name not whole)' shows 151 of 161 px at rest
+  [FAIL] all1_RESUME_o: 'Shadow Of The Colossus (no-art name not whole)' shows 53 of 241 px at rest
+  [FAIL] all1_RESUME_on: 'Shadow Of The Colossus (no-art name not whole)' shows 53 of 241 px at rest
+  [FAIL] all1_SIDE_o: 'Pokemon Silver (no-art name not whole)' shows 199 of 217 px at rest; 'QA Case Xbox360 (no-art name not whole)' shows 148 of 217 px at rest
+  [FAIL] all1_SIDE_on: 'Pokemon Silver (no-art name not whole)' shows 199 of 217 px at rest; 'QA Case Xbox360 (no-art name not whole)' shows 148 of 217 px at rest
+  [FAIL] all1_TIMELINE_o: 'Pokemon Emerald (no-art name not whole)' shows 125 of 179 px at rest
+  [FAIL] all1_TIMELINE_on: 'Pokemon Emerald (no-art name not whole)' shows 125 of 179 px at rest
