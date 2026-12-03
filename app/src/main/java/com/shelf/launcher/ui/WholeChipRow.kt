@@ -98,6 +98,9 @@ internal object StripScroll {
     }
     /** The drawn strip reaches this far above and below its laid-out box, for the chips' focus rings. */
     val RING = 8.dp
+    /** 812 (D488, pure): a strip glides to [target] only over a short way (at most half its width [viewW]); further - a wrap, a jump
+     *  across the list - it snaps, so the selected tab is whole in the same frames as the collection it names. */
+    fun glides(cur: Int, target: Int, viewW: Int): Boolean = viewW > 0 && kotlin.math.abs(target - cur) <= viewW / 2
 }
 
 
@@ -128,7 +131,7 @@ internal fun WholeChipRow(
     val viewW = remember { mutableIntStateOf(0) }
     // The chip kept whole: the one that changed last - the row's own ([focused]) or the one holding real D-pad focus.
     val keep = remember { mutableIntStateOf(focused) }
-    androidx.compose.runtime.LaunchedEffect(focused) { if (focused >= 0) keep.intValue = focused }
+    if (focused >= 0 && keep.intValue != focused) keep.intValue = focused // (812, D488: the same frame, not one effect later)
     val density = LocalDensity.current
     val fade56 = with(density) { GlidingChips.FADE_DP.dp.toPx() }
     val ring = with(density) { StripScroll.RING.roundToPx() }
@@ -140,7 +143,10 @@ internal fun WholeChipRow(
         val margin = StripScroll.fadePx(fade56, viewW.intValue).toInt()
         val target = StripScroll.target(lefts[f], widths[f], viewW.intValue, scroll.value, margin).coerceIn(0, scroll.maxValue)
         if (target != scroll.value) {
-            if (first[0] || ChipGlide.legacy) scroll.scrollTo(target)
+            // (812, D488 - RP Classic Library wrap on 810: R2 from the last tab to 'All' glided ~5400 px for ~720 ms with no tab
+            // selected in view while the grid already showed All. A long way (a wrap, a jump, a long neighbour) snaps: the selected
+            // tab and the collection agree at once; a step to a neighbour still glides.)
+            if (first[0] || ChipGlide.legacy || !StripScroll.glides(scroll.value, target, viewW.intValue)) scroll.scrollTo(target)
             else scroll.animateScrollTo(target, androidx.compose.animation.core.tween(ChipGlide.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         }
         first[0] = false

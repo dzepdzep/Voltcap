@@ -5044,6 +5044,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             com.shelf.launcher.data.HomeLayout.ARCTIC -> true
             // Update 374: Artwork library's panel names the category.
             com.shelf.launcher.data.HomeLayout.ARTLIB -> true
+            // (812, D477: Resume names the category in its top row (810) - from the first frame, not one effect later.)
+            com.shelf.launcher.data.HomeLayout.RESUME -> true
+            // (812, D459: Cover details names the category above its title.)
+            com.shelf.launcher.data.HomeLayout.COVERDETAILS -> true
             else -> CategoryTitle.nativeShown()
         }
         val catFallback = overlayLayout != null && catSettled && HomeWidgets.CATEGORY !in overlayParts &&
@@ -5052,7 +5056,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             HomeWidgets.overlayId(overlayLayout, HomeWidgets.CATEGORY) !in com.shelf.launcher.data.Features.hiddenParts.state.value &&
             state.appearance.categoryBarFor(overlayLayout) != com.shelf.launcher.data.CategoryBar.OFF
         // (Update 212: the category title shows with no game too — an empty category; the other parts need the game.)
+        // (812, D477 - KONKR / RP Classic Resume on 810: the category name twice - the layout's own label (810) and the Category name
+        // part in its parts list. One label only: a layout that names the category itself never also draws the part.)
         val partsHere = (if (catFallback) overlayParts + HomeWidgets.CATEGORY else overlayParts)
+            .filter { categoryPartDrawn(it == HomeWidgets.CATEGORY, nativeOnThisLayout) }
             .filter { focusedGame != null || it == HomeWidgets.CATEGORY }
         if (overlayLayout != null && partsHere.isNotEmpty()) {
             // (Update 125: over the games, always.)
@@ -7964,3 +7971,6 @@ internal fun continueAppNote(state: com.shelf.launcher.LauncherUiState, game: co
     val fg = androidx.compose.runtime.remember(game.stableKey, state.lastPlayedAt[game.stableKey]) { viewModel.continueForeground()[game.packageName] }
     return com.shelf.launcher.data.ContinueApps.note(state.lastPlayedAt[game.stableKey], fg, usage, System.currentTimeMillis())
 }
+
+/** 812 (D477, pure): a home part is drawn unless it is the Category name part on a layout that shows its own category label. */
+internal fun categoryPartDrawn(isCategoryPart: Boolean, layoutNamesCategory: Boolean): Boolean = !(isCategoryPart && layoutNamesCategory)

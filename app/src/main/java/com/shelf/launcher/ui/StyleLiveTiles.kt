@@ -324,7 +324,11 @@ internal object LivePivot {
     fun rest(ws: IntArray, first: Int, v: Int, ds: List<Int>, width: Int, hintRoom: Int): Rest {
         val xs = FloatArray(ws.size)
         val vi = v - first
-        val anchor = if (-1 in ds && vi - 1 in ws.indices) ws[vi - 1] else 0
+        // (812, D489 - RP Classic Live on 810: the word before stood whole at the left edge, so 'Nintendo Entertainment System' (979 px)
+        // pushed the selected 'PlayStation' off the strip over PlayStation tiles. The word before gets only the room the selected word
+        // leaves - shown in part (faded at the edge) or not at all; the selected word is always whole.)
+        val selW = if (vi in ws.indices) ws[vi] else 0
+        val anchor = if (-1 in ds && vi - 1 in ws.indices) livePrevRoom(ws[vi - 1], selW, width) else 0
         var x = anchor.toFloat() - (0 until vi.coerceIn(0, ws.size)).sumOf { ws[it] }.toFloat()
         for (k in ws.indices) { xs[k] = x; x += ws[k] }
         val shown = ds.sorted().map { v + it - first }.filter { it in ws.indices }
@@ -336,6 +340,10 @@ internal object LivePivot {
         val r = fit.maxOfOrNull { xs[it] + ws[it] } ?: 0f
         return Rest(xs, l, r, shown.size - fit.size)
     }
+
+    /** 812 (D489, pure): the room the word before the selected one ([prevW]) takes at the strip's left - never more than the selected
+     *  word ([selW]) leaves of [width]. */
+    fun livePrevRoom(prevW: Int, selW: Int, width: Int): Int = minOf(prevW, (width - selW).coerceAtLeast(0))
 
     fun restAll(ws: IntArray, first: Int, lo: Int, hi: Int, ds: List<Int>, width: Int, hintRoom: Int): Map<Int, Rest> =
         (lo..hi).associateWith { rest(ws, first, it, ds, width, hintRoom) }

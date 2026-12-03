@@ -1,0 +1,7 @@
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service power: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+qafresh: QA app fresh on its home (versionName=0.7.1-qa)
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ownerprep: restore ready on MC94516AQF091001112 - the QA app in front

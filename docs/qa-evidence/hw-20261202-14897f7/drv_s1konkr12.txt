@@ -1,0 +1,6 @@
+[s1konkr12] 17:23:58 start: core extra all1 all2 long271 owner
+[s1konkr12] 18:07:29 end exit=1 :: 21 PASS / 15 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-26 08:21:41
+Failed to write while dumping service package: Broken pipe
+[s1konkr12] ALL DONE

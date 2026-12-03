@@ -91,7 +91,8 @@ internal fun FitText(
         val w = constraints.maxWidth
         val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
         val h = if (maxHeight > 0) minOf(maxHeight, parentH) else parentH
-        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut, roomLines) {
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut, roomLines, fontScale) {
             fun styled(s: Float) = style.copy(fontSize = s.sp, lineHeight = (s * lineHeightRatio).sp, fontWeight = fontWeight ?: style.fontWeight)
             val longest = if (wholeWords) text.split(' ', '\n').maxByOrNull { it.length }.orEmpty() else ""
             fun fits(s: Float, lines: Int): Boolean {
@@ -112,6 +113,13 @@ internal fun FitText(
             // change. The same steps, searched by halves: the first step that fits, in ~4 measurements instead of up to ~20.
             // FitSearch.legacy: the old walk, QA A/B only.)
             s = fitStepSize(top, bottom, FitSearch.legacy.value) { fits(it, lines) }
+            // (812, the shared rule behind D467 / D464 / D445 - RP Classic x1.3: 'Achievements' slid in 152 of 168 px. With larger
+            // text (x1.3) a text that would slide may step under its floor, never under 115 % of what x1.0 draws at that floor
+            // (largeTextFloor): larger than at x1.0, and whole.)
+            if (slideWhenCut && !fits(s, lines)) {
+                val floor = largeTextFloor(bottom, fontScale)
+                if (floor < bottom) { val s2 = fitStepSize(bottom, floor, FitSearch.legacy.value) { fits(it, lines) }; if (fits(s2, lines)) s = s2 }
+            }
             if (extraLine && !fits(s, lines)) lines = maxLines + 1
             // (795, D412: no more lines than the box holds; none at all = nothing drawn)
             var none = false
@@ -124,17 +132,24 @@ internal fun FitText(
             // (682as: a still text that fits nowhere at its smallest size is laid out wider and drawn condensed - the least squeeze,
             // never under half, that holds the whole text in its lines and the longest word on one line.)
             var layoutW = 0
-            if (stillWhenCut && !slideWhenCut && w > 0 && w != Constraints.Infinity && !fits(s, lines)) {
+            // (812: a short label (a word or two, <= 12 letters - 'Achievements', 'START', a clock) that still misses by a little is drawn
+            // a little condensed (>= 0.85) instead of sliding: a label that slides reads as broken (clashcheck 'tiny slide').)
+            val shortLabel = slideWhenCut && shortLabelCondenses(text)
+            val minK = if (stillWhenCut && !slideWhenCut) 0.5f else SHORT_LABEL_CONDENSE
+            if ((stillWhenCut && !slideWhenCut || shortLabel) && w > 0 && w != Constraints.Infinity && !fits(s, lines)) {
                 fun fitsAt(lw: Int): Boolean {
                     if (longest.isNotEmpty() && measurer.measure(longest, styled(s), softWrap = false, maxLines = 1).size.width > lw) return false
                     return !measurer.measure(text, styled(s), overflow = TextOverflow.Clip, maxLines = lines,
                         constraints = Constraints(maxWidth = lw, maxHeight = h)).hasVisualOverflow
                 }
                 var k = 0.95f
-                while (k >= 0.5f && !fitsAt((w / k).toInt())) k -= 0.05f
-                layoutW = (w / k.coerceAtLeast(0.5f)).toInt()
+                while (k >= minK - 0.001f && !fitsAt((w / k).toInt())) k -= 0.05f
+                layoutW = (w / k.coerceAtLeast(minK)).toInt()
                 // (795, roomLines: even half as wide it doesn't fit the lines the box holds - nothing drawn, never a cut text)
                 if (roomLines && !fitsAt(layoutW)) return@remember FitPick(s, 0, false, true, 0)
+                // (812: a short label that doesn't fit even condensed slides as before)
+                if (shortLabel && !fitsAt(layoutW)) layoutW = 0
+                else if (shortLabel) return@remember FitPick(s, lines, false, false, layoutW)
             }
             FitPick(s, lines, slideWhenCut && !fits(s, lines), layoutW == 0, layoutW)
         }
@@ -157,6 +172,23 @@ internal fun FitText(
                 if (!fit.fourth) Modifier.condensedTo(fit.wordW) else Modifier)
         )
     }
+}
+
+/**
+ * 812 (pure, shared): the floor a text that would otherwise slide may step down to with larger text ([fontScale] > 1.05): never
+ * under 115 % of what x1.0 draws at [floorSp] (so x1.3 still reads larger than x1.0), never under 72 % of [floorSp]. At x1.0 the
+ * floor itself.
+ */
+internal fun largeTextFloor(floorSp: Float, fontScale: Float): Float =
+    if (fontScale <= 1.05f) floorSp else maxOf(floorSp * 0.72f, minOf(floorSp, floorSp / fontScale * 1.15f))
+
+/** 812: the least a short label is condensed to instead of sliding. */
+internal const val SHORT_LABEL_CONDENSE = 0.85f
+
+/** 812 (pure): a label short enough to be condensed a little rather than slide - one or two words, at most 12 letters. */
+internal fun shortLabelCondenses(text: String): Boolean {
+    val t = text.trim()
+    return t.isNotEmpty() && t.length <= 12 && '\n' !in t && t.split(' ').size <= 2
 }
 
 /**
@@ -354,6 +386,19 @@ internal fun stillCondense(room: Int, wordW: Int, min: Float = STILL_CONDENSE_MI
     else -> null
 }
 
+/**
+ * 812 (pure): the condensing a still text takes - [start] (what its longest word needs) when the whole text fits its lines there, else
+ * the first step (4 % at a time) down to [min] at which it does; null when not even [min] holds it (one faded line).
+ */
+internal fun stillLinesK(start: Float, min: Float, fits: (Float) -> Boolean): Float? {
+    var k = start
+    while (true) {
+        if (fits(k)) return k
+        if (k <= min + 0.001f) return null
+        k = maxOf(min, k - 0.04f)
+    }
+}
+
 /** 775a: [FullText]'s still form - see its `still` parameter. [shown] the text as laid out, [longest] its longest unbreakable part. */
 @Composable
 private fun FullTextStill(
@@ -368,14 +413,21 @@ private fun FullTextStill(
         val w = constraints.maxWidth
         // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing keeps every word whole within
         // [maxLines] - one still line, faded at its end.
-        val plan = remember(shown, longest, w, st, maxLines, stillMin) {
+        val plan = remember(shown, longest, w, st, maxLines, stillMin, constraints.maxHeight) {
             if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0) to false
-            val k = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width, stillMin) ?: return@remember 0 to false
-            val lw = (w / k).toInt()
-            val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = lw))
+            val k0 = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width, stillMin) ?: return@remember 0 to false
+            // (812, D445 - RP Classic Bar on 810: 'The Legend Of Zelda Ocarina Of Time' faded on one line (101 of 388 px) on a 50 dp tile:
+            // the condensing was worked out for the longest word only, and a name whose WORDS fit but whose lines didn't took the one
+            // faded line. The condensing now goes on, down to [stillMin], until the whole text fits its lines (stillLinesK).)
+            val hMax = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
+            fun whole(k: Float): Boolean {
+                val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = (w / k).toInt()))
+                return !brokenWord(r) && !r.hasVisualOverflow && r.size.height <= hMax
+            }
             // (778: lines left out are a cut by rule 11's gate (ShelfTextRoboTest) even with a fade - more lines than room: the one
             // still line instead, whose whole wording the focused name shows)
-            if (brokenWord(r) || r.hasVisualOverflow) 0 to false else lw to false
+            val k = stillLinesK(k0, stillMin, ::whole) ?: return@remember 0 to false
+            (w / k).toInt() to false
         }
         val inner = plan.first
         if (inner > 0) Text(shown, style = st, maxLines = maxLines, overflow = TextOverflow.Clip,

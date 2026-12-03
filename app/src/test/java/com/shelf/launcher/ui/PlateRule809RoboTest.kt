@@ -99,9 +99,9 @@ internal class PlateRule809RoboTest {
         // (809-HW, RP Classic Bar x1.3 on 808: 'WWE SmackDown' - a short first word, a long second one - cut to "WWE Sm"; with the 806 / 808
         // fixture's other one-long-word names)
         val names = listOf("Donkey Konga 2", "Mario Kart 64", "Pokemon Emerald", "Mario Kart DS", "Super Metroid", "Tetris", "Golden Sun",
-            "Super Mario Bros.", "Shadow Of The Colossus", "Castlevania: Symphony of the Night", "Chrono Trigger", "Metroid Fusion",
+            "Super Mario Bros.", "Shadow Of The Colossus", "The Legend Of Zelda Ocarina Of Time", "Castlevania: Symphony of the Night", "Chrono Trigger", "Metroid Fusion",
             "WWE SmackDown", "Kirby Superstar", "Ico", "Spyro: Enter the Dragonfly")
-        val plats = listOf("GC", "N64", "GBA", "NDS", "SNES", "GB", "GBA", "NES", "PS2", "PS1", "SNES", "GBA", "PS1", "SNES", "PS2", "PS2")
+        val plats = listOf("GC", "N64", "GBA", "NDS", "SNES", "GB", "GBA", "NES", "PS2", "N64", "PS1", "SNES", "GBA", "PS1", "SNES", "PS2", "PS2")
         val games = names.mapIndexed { i, n -> Game(n, plats[i], 1, SourceType.ROM, romPath = "/r/$i.rom") }
         val sel = names.indexOf("Shadow Of The Colossus")
         val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
@@ -133,7 +133,9 @@ internal class PlateRule809RoboTest {
         val fails = ArrayList<String>()
         var plates = 0
         val screens = listOf("KONKR" to (640.dp to 427.dp), "RPClassic" to (620.dp to 540.dp))
-        val scales = listOf("1.0" to (1f to 1f), "1.3" to (1.15f to 1.3f))
+        // (812, D445 - RP Classic Bar on 810: 'The Legend Of Zelda Ocarina Of Time' 101 of 388 px with the display size at x1.3 and the
+        // text at x1.0 (the dump: density 2.0, fontScale 1.0) - a case the two scales above never drew.)
+        val scales = listOf("1.0" to (1f to 1f), "1.3" to (1.15f to 1.3f), "1.3d" to (1.3f to 1f))
         for (l in HomeLayout.entries.filter { it.styleHome }) for ((sn, wh) in screens) for ((scale, df) in scales) {
             case = Case(l, wh.first, wh.second, df.first, df.second); frames(45)
             val scene = Rect(0f, 0f, wh.first.value, wh.second.value)

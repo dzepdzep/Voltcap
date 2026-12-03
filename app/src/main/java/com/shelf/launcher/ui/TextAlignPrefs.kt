@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.text.style.TextAlign
 import com.shelf.launcher.data.Features
@@ -70,6 +72,20 @@ internal object TextAlignPrefs {
     fun classicLineShown(placement: com.shelf.launcher.data.TitlePlacement, focusedWide: Boolean, pinnedFirst: Boolean): Boolean =
         placement != com.shelf.launcher.data.TitlePlacement.HIDDEN &&
             (placement != com.shelf.launcher.data.TitlePlacement.INSIDE || !focusedWide || pinnedFirst)
+
+    /**
+     * 812 (D452 - KONKR on 810: the preview still said 'Right' while Classic drew no name line at all - the 810 preview worked the
+     * home's rule out again from the settings and missed the inputs only the row has: no cards, the wide card, a free banner, the
+     * game you're on). The Voltcap row publishes what it really draws - whether the name has its own line, and where - and the
+     * Settings preview shows exactly that (one source). Null until the row has been drawn (the preview then works it out).
+     */
+    class ClassicDrawn(val nameLine: Boolean, val align: HAlign)
+    var classicDrawn by androidx.compose.runtime.mutableStateOf<ClassicDrawn?>(null)
+
+    /** 812 (pure, D452): what the preview shows for the name on Classic - what the row drew when it has drawn, else [computed]. */
+    fun classicPreview(drawn: ClassicDrawn?, computedLine: Boolean, computedAlign: HAlign): Pair<Boolean, HAlign> =
+        if (drawn != null) drawn.nameLine to (if (drawn.nameLine) drawn.align else HAlign.START)
+        else computedLine to (if (computedLine) computedAlign else HAlign.START)
 
     fun classicNameNow(carousel: Boolean, pinnedFirst: Boolean, focusCenter: Boolean): HAlign =
         if (carousel || pinnedFirst) HAlign.START else nameNow(HomeLayout.CLASSIC, if (focusCenter) HAlign.CENTER else HAlign.START)

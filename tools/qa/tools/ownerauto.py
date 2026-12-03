@@ -78,6 +78,8 @@ def main(argv):
                     if isinstance(v, dict) and "name_align_774" in v: got = v["name_align_774"]
             if got is None:
                 print("INFRA  HW-32: name_align_774 not in the settings dump"); return 3
+            # (D476: the settings dump writes typed values, "s:CENTER" - compare the value, not its type prefix)
+            got = str(got)[2:] if len(str(got)) > 2 and str(got)[1] == ":" and str(got)[0] in "sibflS" else got
             ok = str(got).upper() == want.upper()
             print(f"{'PASS' if ok else 'FAIL'}  HW-32 (HOOKS): name alignment after the QA app's restart = {got} (set {want})")
             return 0 if ok else 1

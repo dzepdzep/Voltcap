@@ -1,0 +1,18 @@
+19:07:55
+== strip810.sh
+strip810.sh exit 0
+19:15:20
+== setswipe2.sh
+setswipe2.sh exit 0
+19:16:14
+== selfirst.sh
+selfirst.sh exit 0
+19:17:22
+== strip810c.sh
+strip810c.sh exit 0
+19:22:35
+== d456reveal.sh
+d456reveal.sh exit 0
+restore 0
+19:25:12
+RPC810 ALL DONE

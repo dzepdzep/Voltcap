@@ -1,0 +1,110 @@
+start 1796228912
+expect LIBRARY_on_x10
+expect LIBRARY_on_x13
+expect LIBRARY_on_x13c
+expect CIRCUIT_on_x10
+expect CIRCUIT_on_x13
+expect CIRCUIT_on_x13c
+expect FILESELECT_on_x10
+expect FILESELECT_on_x13
+expect FILESELECT_on_x13c
+expect TERMINAL_on_x10
+expect TERMINAL_on_x13
+expect TERMINAL_on_x13c
+expect TIMELINE_on_x10
+expect TIMELINE_on_x13
+expect TIMELINE_on_x13c
+expect LIVE_on_x10
+expect LIVE_on_x13
+expect LIVE_on_x13c
+expect DASH_on_x10
+expect DASH_on_x13
+expect DASH_on_x13c
+expect SHOP_on_x10
+expect SHOP_on_x13
+expect SHOP_on_x13c
+expect CUSTOM_on_x10
+expect CUSTOM_on_x13
+expect CUSTOM_on_x13c
+expect CHAN_on_x10
+expect CHAN_on_x13
+expect CHAN_on_x13c
+expect POCKET_on_x10
+expect POCKET_on_x13
+expect POCKET_on_x13c
+expect CHAN_bar_on_x10
+expect CHAN_bar_on_x13
+expect CHAN_bar_on_x13c
+screen LIBRARY_on_x10 HOME
+done LIBRARY_on_x10
+screen LIBRARY_on_x13 HOME
+done LIBRARY_on_x13
+screen LIBRARY_on_x13c HOME
+done LIBRARY_on_x13c
+screen CIRCUIT_on_x10 HOME
+done CIRCUIT_on_x10
+screen CIRCUIT_on_x13 HOME
+done CIRCUIT_on_x13
+screen CIRCUIT_on_x13c HOME
+done CIRCUIT_on_x13c
+screen FILESELECT_on_x10 HOME
+done FILESELECT_on_x10
+screen FILESELECT_on_x13 HOME
+done FILESELECT_on_x13
+screen FILESELECT_on_x13c HOME
+done FILESELECT_on_x13c
+screen TERMINAL_on_x10 HOME
+done TERMINAL_on_x10
+screen TERMINAL_on_x13 HOME
+done TERMINAL_on_x13
+screen TERMINAL_on_x13c HOME
+done TERMINAL_on_x13c
+screen TIMELINE_on_x10 HOME
+done TIMELINE_on_x10
+screen TIMELINE_on_x13 HOME
+done TIMELINE_on_x13
+screen TIMELINE_on_x13c HOME
+done TIMELINE_on_x13c
+screen LIVE_on_x10 HOME
+done LIVE_on_x10
+screen LIVE_on_x13 HOME
+done LIVE_on_x13
+screen LIVE_on_x13c HOME
+done LIVE_on_x13c
+screen DASH_on_x10 HOME
+done DASH_on_x10
+screen DASH_on_x13 HOME
+done DASH_on_x13
+screen DASH_on_x13c HOME
+done DASH_on_x13c
+screen SHOP_on_x10 HOME
+done SHOP_on_x10
+screen SHOP_on_x13 HOME
+done SHOP_on_x13
+screen SHOP_on_x13c HOME
+done SHOP_on_x13c
+screen CUSTOM_on_x10 HOME
+done CUSTOM_on_x10
+screen CUSTOM_on_x13 HOME
+done CUSTOM_on_x13
+screen CUSTOM_on_x13c HOME
+done CUSTOM_on_x13c
+screen CHAN_on_x10 HOME
+done CHAN_on_x10
+screen CHAN_on_x13 HOME
+done CHAN_on_x13
+screen CHAN_on_x13c HOME
+done CHAN_on_x13c
+screen CHAN_bar_on_x10 HOME
+done CHAN_bar_on_x10
+screen CHAN_bar_on_x13 HOME
+done CHAN_bar_on_x13
+screen CHAN_bar_on_x13c HOME
+done CHAN_bar_on_x13c
+screen POCKET_on_x10 HOME
+done POCKET_on_x10
+screen POCKET_on_x13 HOME
+done POCKET_on_x13
+screen POCKET_on_x13c HOME
+done POCKET_on_x13c
+end 1796229138

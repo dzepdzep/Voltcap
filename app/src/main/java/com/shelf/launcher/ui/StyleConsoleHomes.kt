@@ -247,7 +247,8 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp)) {
         val word = remember(spec.title, baseStyle, dens) {
             val longest = spec.title.split(' ').maxByOrNull { it.length }.orEmpty()
-            with(dens) { measurer.measure(longest, baseStyle.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width.toDp() }
+            // (812: at the floor FitText really reaches - largeTextFloor at x1.3)
+            with(dens) { measurer.measure(longest, baseStyle.copy(fontSize = largeTextFloor(9f, dens.fontScale).sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width.toDp() }
         }
         val iconOn = wideCardKeepsIcon(word, maxWidth)
         Row(verticalAlignment = Alignment.CenterVertically) {

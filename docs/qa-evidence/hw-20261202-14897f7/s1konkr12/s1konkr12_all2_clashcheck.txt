@@ -1,0 +1,9 @@
+Clash gate (status / duplicate / collapsed / tiny slide): FAIL  (INFRA=0, FAIL=8, NOT TESTED=0, SKIP=0, PASS=407, total=415)
+  [FAIL] s1konkr12_all2_CARDS_on_x10.json texts apart: 'No. 19 / 32' over 'PlayStation 2' (13x13 px)
+  [FAIL] s1konkr12_all2_CARDS_on_x13.json texts apart: 'No. 19 / 32' over 'PlayStation 2' (16x13 px)
+  [FAIL] s1konkr12_all2_CARDS_on_x13c.json texts apart: 'No. 19 / 32' over 'PlayStation 2' (16x13 px)
+  [FAIL] s1konkr12_all2_COVERDETAILS_on_x10.json texts apart: 'Shadow Of The Colossus' over 'All games' (87x11 px)
+  [FAIL] s1konkr12_all2_COVERDETAILS_on_x13.json texts apart: 'Shadow Of The Colossus' over 'All games' (151x34 px)
+  [FAIL] s1konkr12_all2_COVERDETAILS_on_x13c.json texts apart: 'Shadow Of The Colossus' over 'All games' (151x34 px)
+  [FAIL] s1konkr12_all2_POCKET_RIBBON_on_x13.json no tiny slide: '12/02  17:46' slides in 189 px (needs 195) - a short label stays whole
+  [FAIL] s1konkr12_all2_POCKET_RIBBON_on_x13c.json no tiny slide: '12/02  17:46' slides in 189 px (needs 195) - a short label stays whole

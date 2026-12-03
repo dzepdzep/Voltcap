@@ -286,10 +286,18 @@ internal fun PocketText(
         // until the longest word fits on its line.)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val boxPx = with(androidx.compose.ui.unit.Density(density)) { (u * w).toPx() }
-        val fitSize = if (maxLines <= 1) size else androidx.compose.runtime.remember(text, size, boxPx, font) {
-            val longest = text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()
+        // (812, D464 / D465 / D481 - 810 hardware, both devices: the pixel font ran a few % past its box on ONE line - 'No music
+        // playing' 173 in 159 px (it slid and read 'No music playin' against the clock), 'Achievements' 145 in 140, the ribbon's date
+        // 259 in 252. One line steps down too, measured in the style it is drawn in, until the whole line fits - never under 80 %
+        // (pocketLineMin); the dot typography (sizes in the screen's dots) stays.)
+        val drawStyle = androidx.compose.material3.LocalTextStyle.current
+        val fitSize = androidx.compose.runtime.remember(text, size, boxPx, font, maxLines, drawStyle) {
+            val single = maxLines <= 1
+            val probe = if (single) text else text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()
             var z = size
-            while (z > size * 0.55f && measurer.measure(longest, TextStyle(fontSize = sp(z), fontFamily = font), softWrap = false).size.width > boxPx) z -= 0.25f
+            val floor = if (single) pocketLineMin(size) else size * 0.55f
+            fun wide(at: Float) = measurer.measure(probe, drawStyle.merge(TextStyle(fontSize = sp(at * 0.98f), fontFamily = font)), softWrap = false).size.width
+            while (z > floor && wide(z) > boxPx) z = maxOf(floor, z - 0.25f)
             z
         }
         Box(if (screenX) Modifier.atScreen(x, y, w, h) else Modifier.at(x, y, w, h), contentAlignment = when (align) {
@@ -302,6 +310,9 @@ internal fun PocketText(
         }
     }
 }
+
+/** 812 (pure, D481): the least a one-line pocket label steps down to before it slides - 80 % of its size. */
+internal fun pocketLineMin(size: Float): Float = size * 0.8f
 
 internal data class PocketDay(val year: Int, val month: Int, val dayOfMonth: Int, val hour: Int, val minute: Int, val second: Int)
 

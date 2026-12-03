@@ -349,6 +349,13 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     // for 'Game Boy' ('G'), 'Game / Boy' on two lines at x1.0. Now the strip less the tab's own icon and padding.)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
     val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 40.dp else 48.dp).coerceAtLeast(56.dp)
+    // (812, D466 - RP Classic x1.3 / crowded on 810: the selected 'Game Boy' still slid in 58 dp - the header's tools and status leave
+    // the strip ~110 dp. The selected tab's name is measured; when it doesn't fit beside its console icon the tab drops the icon and
+    // tightens its sides (pqSelectedTight) - its name whole; the other tabs as before.)
+    val stripW = maxWidth
+    val tabMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    val tabDens = androidx.compose.ui.platform.LocalDensity.current
+    val tabStyle = androidx.compose.material3.LocalTextStyle.current
     WholeChipRow(
         tabs, lit,
         Modifier.fillMaxSize().onPlaced { rowX[0] = it.positionInRoot().x }
@@ -377,6 +384,11 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                 val st = if (single) null else c.stops.getOrNull(t)
                 val isHere = t == current
                 val dpad = inTop && PqNav.index == t
+                val name = if (st == null) c.categoryLabel else pqShortName(st)
+                val tight = isHere && remember(name, compact, textMax, tabDens, tabStyle) {
+                    val w = with(tabDens) { tabMeasurer.measure(name, tabStyle.copy(fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold)).size.width.toDp() } // (unconstrained: one line)
+                    pqSelectedTight(w, textMax)
+                }
                 Row(
                     Modifier.fillMaxHeight()
                         .onPlaced { co ->
@@ -390,19 +402,21 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                             val cc = live
                             if (single) cc.actions.category(1) else if (t != cc.stop && cc.stop >= 0) cc.actions.category(pocketStepsTo(cc, t))
                         }
-                        .padding(horizontal = if (compact) 7.dp else 10.dp),
+                        .padding(horizontal = if (tight) 4.dp else if (compact) 7.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val ink = if (isHere) pal.onAccent else pal.ink.copy(alpha = if (dpad) 1f else 0.78f)
-                    PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
-                    Spacer(Modifier.width(5.dp))
+                    if (!tight) {
+                        PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
+                        Spacer(Modifier.width(5.dp))
+                    }
                     // Update 456 (owner: long category names "disappear"): a name is at most [PQ_TAB_MAX] wide — it was measured
                     // as wide as the whole bar, cut off at the bar's end, and the gold plate (drawn only when the tab fits) vanished
                     // with it. Now a long name wraps onto a second line inside its tab, then steps down to a readable minimum, and
                     // only then slides (FullText) — whole, inside its tab, never over the icons or the tools.
                     StableFullText(
-                        if (st == null) c.categoryLabel else pqShortName(st), color = ink, fontSize = if (compact) 11.sp else 13.sp,
-                        modifier = Modifier.widthIn(max = textMax),
+                        name, color = ink, fontSize = if (compact) 11.sp else 13.sp,
+                        modifier = Modifier.widthIn(max = if (tight) (stripW - 16.dp).coerceAtLeast(textMax) else textMax),
                         fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold, maxLines = 2,
                         lineHeight = if (compact) 11.sp else 13.5.sp
                     )
@@ -414,6 +428,10 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     }
 }
+
+/** 812 (D466, pure): the selected tab drops its console icon when its name ([nameW], at the tab's size) is wider than the room
+ *  beside the icon ([textMax]). */
+internal fun pqSelectedTight(nameW: androidx.compose.ui.unit.Dp, textMax: androidx.compose.ui.unit.Dp): Boolean = nameW > textMax
 
 /** Update 456: the widest a console tab's name may be (wider names wrap / step down / slide inside it). */
 internal val PQ_TAB_MAX = 168.dp

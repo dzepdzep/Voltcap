@@ -1,0 +1,116 @@
+start 1796228683
+expect CLASSIC_on_x10
+expect CLASSIC_on_x13
+expect CLASSIC_on_x13c
+expect HERO_on_x10
+expect HERO_on_x13
+expect HERO_on_x13c
+expect CINEMA_on_x10
+expect CINEMA_on_x13
+expect CINEMA_on_x13c
+expect ARCADE_on_x10
+expect ARCADE_on_x13
+expect ARCADE_on_x13c
+expect CASEFLOW_on_x10
+expect CASEFLOW_on_x13
+expect CASEFLOW_on_x13c
+expect NIGHT_on_x10
+expect NIGHT_on_x13
+expect NIGHT_on_x13c
+expect BAR_on_x10
+expect BAR_on_x13
+expect BAR_on_x13c
+expect CUBE_on_x10
+expect CUBE_on_x13
+expect CUBE_on_x13c
+expect BOX_on_x10
+expect BOX_on_x13
+expect BOX_on_x13c
+expect STORAGE_on_x10
+expect STORAGE_on_x13
+expect STORAGE_on_x13c
+expect MEMCARD_on_x10
+expect MEMCARD_on_x13
+expect MEMCARD_on_x13c
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen CLASSIC_on_x10 HOME
+done CLASSIC_on_x10
+screen CLASSIC_on_x13 HOME
+done CLASSIC_on_x13
+screen CLASSIC_on_x13c HOME
+done CLASSIC_on_x13c
+screen HERO_on_x10 HOME
+done HERO_on_x10
+screen HERO_on_x13 HOME
+done HERO_on_x13
+screen HERO_on_x13c HOME
+done HERO_on_x13c
+screen CINEMA_on_x10 HOME
+done CINEMA_on_x10
+screen CINEMA_on_x13 HOME
+done CINEMA_on_x13
+screen CINEMA_on_x13c HOME
+done CINEMA_on_x13c
+screen ARCADE_on_x10 HOME
+done ARCADE_on_x10
+screen ARCADE_on_x13 HOME
+done ARCADE_on_x13
+screen ARCADE_on_x13c HOME
+done ARCADE_on_x13c
+screen CASEFLOW_on_x10 HOME
+done CASEFLOW_on_x10
+screen CASEFLOW_on_x13 HOME
+done CASEFLOW_on_x13
+screen CASEFLOW_on_x13c HOME
+done CASEFLOW_on_x13c
+screen NIGHT_on_x10 HOME
+done NIGHT_on_x10
+screen NIGHT_on_x13 HOME
+done NIGHT_on_x13
+screen NIGHT_on_x13c HOME
+done NIGHT_on_x13c
+screen BAR_on_x10 HOME
+done BAR_on_x10
+screen BAR_on_x13 HOME
+done BAR_on_x13
+screen BAR_on_x13c HOME
+done BAR_on_x13c
+screen CUBE_on_x10 HOME
+done CUBE_on_x10
+screen CUBE_on_x13 HOME
+done CUBE_on_x13
+screen CUBE_on_x13c HOME
+done CUBE_on_x13c
+screen BOX_on_x10 HOME
+done BOX_on_x10
+screen BOX_on_x13 HOME
+done BOX_on_x13
+screen BOX_on_x13c HOME
+done BOX_on_x13c
+screen STORAGE_on_x10 HOME
+done STORAGE_on_x10
+screen STORAGE_on_x13 HOME
+done STORAGE_on_x13
+screen STORAGE_on_x13c HOME
+done STORAGE_on_x13c
+screen MEMCARD_on_x10 HOME
+done MEMCARD_on_x10
+screen MEMCARD_on_x13 HOME
+done MEMCARD_on_x13
+screen MEMCARD_on_x13c HOME
+done MEMCARD_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796229005

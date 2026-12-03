@@ -1,0 +1,4 @@
+key gamepad BUTTON_B
+shot lib_x10_0
+swipe lib x10 480->120 y44
+shot lib_x10_swipe

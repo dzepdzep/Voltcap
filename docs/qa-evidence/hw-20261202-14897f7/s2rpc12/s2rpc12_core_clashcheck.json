@@ -1,0 +1,1002 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 165
+ },
+ "results": [
+  {
+   "name": "s2rpc12_core_ARCADE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_ARCADE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BAR_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_BOX_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CASEFLOW_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CINEMA_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CLASSIC_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_CUBE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_HERO_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_MEMCARD_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_NIGHT_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x10.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x10.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x10.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x10.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x10.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13c.json status clear",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13c.json no duplicate",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13c.json controls whole",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13c.json no tiny slide",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc12_core_STORAGE_on_x13c.json texts apart",
+   "status": "PASS",
+   "reason": "clear",
+   "evidence": null
+  }
+ ]
+}

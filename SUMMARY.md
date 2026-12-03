@@ -41,6 +41,76 @@ entries - isolated from the release branch, reusing what exists, performance fir
   details overlay / screen saver. Nothing merged into the release line.
 Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
 test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.
+# Update 812 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the 810 hardware findings: shared layout rules, not patches
+Owner, 2 Dec, after the 810 re-run (evidence `docs/qa-evidence/hw-20261202-14897f7/`, D476-D489): too many repeated text / position / focus
+regressions - fix the shared constraints. Selected categories always whole; selection and games in sync while scrolling / wrapping; room for
+the status bar and the layout's own controls before titles; never one label drawn twice; readable text and whole controls at both scales;
+Settings previews = the home; predictable D-pad in chip rows / cards / search; battery % before RA points everywhere; D480 approved;
+Pocket's typography kept; QA-only defects separate; reproduce in the cloud and look at the frames before an APK; one pinned QA build;
+no merge, no release. Details per defect: `tools/qa/defects.json` `audit_812`.
+
+**Shared rules (one cause, many places)**
+- **One label per thing (D477, D459):** the parts layer draws the Category name part only where the layout doesn't name the category itself
+  (`categoryPartDrawn`) - Resume had both since update 204's part + 810's own title. Cover details now reserves its own category line ABOVE
+  its title (the floating title stays away) instead of two parts dodging each other's rectangles.
+- **Text that would slide (Resume / Pocket 'Achievements', short labels):** with larger text FitText may step under its floor, never under
+  115 % of x1.0's size (`largeTextFloor`); a short label (<= 12 letters) a few % too wide is condensed a little (>= 0.85) instead of sliding.
+- **Whole names on no-art tiles (D445, RP Classic 'The Legend Of Zelda Ocarina Of Time'):** FullText's still form condenses until the WHOLE
+  text fits its lines, not only its longest word (`stillLinesK`); plates count lines by measuring them; tiny plates 2 / 1 dp margins, 1.1 em,
+  up to 5 lines, condense floor 0.6. Cloud plate rule (every style layout x KONKR / RP Classic x 1.0 / 1.3 / display-only 1.3): 29 -> 0 cut.
+- **Pocket screens (D464 / D465 / D481):** one pocket line steps down (>= 80 %) in its dots until it fits instead of sliding - footer
+  'No music playing', the ribbon's date + time, 'Achievements'. The dot typography stays.
+- **Category strips (D488, D489, D466):** a long way (a wrap, a jump) snaps the strip in the same frame, a near step glides; the kept tab
+  follows the selection in the same frame. Live tiles: the previous word only gets the room the selected word leaves. Pocket Quest: a
+  selected tab too wide drops its stop icon and tightens.
+- **Status cluster (D456):** one rule for both forms - the RA points never show without the battery % (the Volt gauge's compact rule had
+  dropped the % one level before the points in the whole-bar reveal).
+- **Chip rows and search (D455, D485):** ChipFlow's exit rule is the group's own (it sat after `focusGroup()` and applied to nothing - found
+  by reproducing it); LEFT / RIGHT keep to a chip's own line in a wrapped row. A search jump asks for the focus until it is inside the result.
+- **Previews = the home (D452):** the Voltcap row publishes what it draws (name line or not, where); the Alignment preview shows that.
+
+**Per layout:** D469 Hero side list still (the big title shows the name); D484 Dashboard Now playing keeps the name at every height; D487
+Pocket camera 'CAMERA' where 'POCKET CAMERA' doesn't fit; D473 Memory card's points in the header's ink.
+
+**Graders (QA-only, separate):** D478 clashcheck - the same words twice on one line (fails exactly the 810 Resume frames); D479 - a fanned
+card's cut text under the lit card is not a clash; D482 deliberate (hook artefact). Self-tests 320 OK.
+
+**Cloud reproduction before the APK (CLOUD RENDER / INJECTED - not hardware)**
+- PlateRule809RoboTest + the Zelda name + display-only x1.3 (failed: 29 cut; passes). Strips812RoboTest: wrap and rapid R2 / L2, the selected
+  tab whole within 2 frames. SettingsFocus812RoboTest: the Extras chips with injected D-pad keys - RIGHT left the card on 810 exactly as on the
+  KONKR (fails on 810, passes on 812). Fixes812Test: every rule above (pure + where it is used).
+- Gallery `docs/qa-evidence/cloud-812-gallery/` (x1.0 / x1.3 / crowded) reviewed by Claude - notes there. Found in that review and fixed
+  before the build: Pocket camera's console line ended in '...' at x1.3 (FitText's last resort) - now the short name ('SNES') where the
+  official one doesn't fit two lines.
+
+**Not fixed / not claimed**
+- D486 (Extras DOWN to the search box) NOT reproduced in the cloud - the shared pieces behave; hardware re-run decides.
+- D488's 433 ms frame beside the old panel - not the strip; needs a hardware frame profile.
+- D483 TV room art - an owner decision (an original image; side-by-side first).
+- Physical controller checks: NOT TESTED (cloud keys are INJECTED).
+
+Files: `app/src/main/java/com/shelf/launcher/ui/` LauncherScreen, StyleCoverDetails, StyleConsoleHomes, FitText, StyleHomes, PocketClassic,
+StyleDashboard, StylePocketCamera, HeroCarousel, WholeChipRow, StyleLiveTiles, StylePocketQuest, HomeChrome, StatusLooks, DialogChrome,
+SettingsJump, TextAlignPrefs, GameDock, SettingsDialog; tests Fixes812Test, Strips812RoboTest, SettingsFocus812RoboTest, PlateRule809RoboTest
+(+ Zelda, display-only x1.3), ChanPlateOneLine678rTest (pin); `tools/qa/tools/clashcheck.py`, `tools/qa/selftest/test_qa.py`,
+`tools/qa/defects.json`.
+
+# Update 811-HW (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0c hardware re-run of the 810 build (14897f7), galleries
+Owner: install the pinned 810 QA APK on the KONKR and RP Classic only, test D457-D475 and the open defects, the Settings / Library strips
+(D-pad, touch, focus), every affected layout at x1.0 / x1.3 / crowded, Pocket text readable, owner checks by automation, full-resolution
+galleries, Claude's own look at the frames; no merge, no release.
+- **Build:** APK SHA-256 23125c6d... = ledger qa-810-14897f7; QA app only; production vc81 unchanged on both (read-only check).
+- **Results** (details: `docs/qa-evidence/hw-20261202-14897f7/README.md`; HW-41 R0c in docs/claude/HARDWARE_QA_QUEUE.md): fixed on hardware
+  D457 D458 D460 D461 D463 D468 D470 D471 D472 D475 D448 D453 D454, '+N' counters gone everywhere; still failing D459, D467 (-> regression
+  D477), D473 Memory card, D452, D455, D445 (RP Classic Bar), D456 reveal; partly D464 / D465 / D466 / D469. New defects D476-D489.
+- **Tools:** `tools/qa/tools/ownerauto.py` hw32 compares the value, not the dump's type prefix ("s:CENTER", D476) + selftest case (fails on
+  the old code). Working scripts (strips, swipes, first press, wrap recording, galleries) copied to the evidence `scripts/`.
+- **Galleries:** five self-contained HTML files (affected / indirect per device, interactions), every frame embedded at full pixel size,
+  808 before / 810 after, grader lines + Claude notes - branch `claude/qa-gallery-14897f7` (`galleries/`), hashes in the evidence folder.
+- **Not tested:** physical controller (all input INJECTED / HOOKS), badges (no two-badge tile), Thor / Flip 2 / Odin, KONKR popup gate
+  (unchanged since 808). Selftest: the hw32 case passes; the full suite has 2 Windows-only errors in untouched tools (badgecheck stdout,
+  watchdog timeout).
+- **Copy:** nothing for the app (QA tooling + docs only): `tools/qa/tools/ownerauto.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
 
 # Update 810 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the D457-D475 batch and the open defects, shared fixes first
 Owner, 2 Dec: the complete D457-D475 list and the remaining defects; fix the shared component where several layouts share a cause; natural

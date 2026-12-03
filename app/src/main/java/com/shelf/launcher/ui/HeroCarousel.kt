@@ -471,7 +471,10 @@ private fun CoverWheel(
             val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
             if (nameRoom >= 36.dp) ScrollingName(
                 // (797, D436 - KONKR / RP Classic x1.3: 'Pokemo / n Silver', 'EarthBound' broke inside a word in the narrow room)
-                gameDisplayName(g.name), scrolling = sel > 0.5f, lines = nameLines, wholeWords = true,
+                // (812, D469 - KONKR x1.3 on 810: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, came to rest
+                // after its runs as 'Super Mar'. The big title on the right shows that name whole, so the side list keeps every name still:
+                // whole lines, condensed to fit them (FullText's still form), never a slide that stops cut.)
+                gameDisplayName(g.name), scrolling = false, lines = nameLines, wholeWords = true,
                 color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.72f)),
                 fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,

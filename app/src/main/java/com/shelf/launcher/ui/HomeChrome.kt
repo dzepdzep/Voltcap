@@ -190,7 +190,7 @@ internal fun StatusBar(
     // ink was chosen for) decides: the points' colour and the trophy's gold only move in lightness (legibleOn, hue kept), the count
     // takes the bar's ink. Looks that already read are unchanged.)
     val ground = statusGround(look)
-    val pointsInk = statusReadable(barAccent, ground, 4.5f)
+    val pointsInk = if (look.pointsInInk) ink else statusReadable(barAccent, ground, 4.5f)
     val trophyGold = statusReadable(com.shelf.launcher.ui.theme.Ds.gold, ground, 3f)
     // (791, QA only: TestHooks.statusFake "batt" / "chg" / "wifi" - a battery level, charging, Wi-Fi on / off for renders.)
     val battery = rememberBatteryInfo().let { real -> fake?.get("batt")?.let { BatteryInfo(it, fake["chg"] == 1) } ?: real }
@@ -353,7 +353,10 @@ internal fun StatusBar(
                     else PlainBattery(battery.percent, battery.charging, ink, look.iconSize)
                     // (810, D456 - RP Classic Arcade, the whole bar on 806: the percentage went at level 2 and the points stayed to 5 - the
                     // score took the battery's place. The percentage outlasts the points now: the points go at 2, it at 5.)
-                    if (bar.showPercent && !(compact && voltGauge) && level < 5) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
+                    // (812, D456 - RP Classic Arcade / Bar on 810, the whole-bar reveal: the Volt gauge's compact rule took the % away at
+                    // level 1, one level BEFORE the points - '3508' and no %. One rule now (statusPercentShown): the points never show
+                    // without the percentage, compact or expanded.)
+                    if (statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
                 }
             }
             if (!minimal) Sep()
@@ -362,7 +365,7 @@ internal fun StatusBar(
             val avatarUrl = profilePictureUrl(RaBadges.mediaUrl(raProfile?.UserPic))
             if (!minimal) Group {
                 // (677g: not when the layout shows the profile itself - its points are there, OwnProfile.)
-                if (raProfile != null && widthDp >= 600 && level < 2 && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
+                if (raProfile != null && statusPointsShown(widthDp, level) && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
                     Text(
                         "$points", color = pointsInk, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                         // (0.6.17: a dark edge — in the theme's colour over a picture of the same colour it disappeared.
@@ -494,6 +497,17 @@ internal fun StatusBar(
 
 internal val LowBatteryColor = Color(0xFFFF6B6B)
 
+/** 812 (pure, D456): the RA points in the status cluster - wide screens (>= 600 dp) and levels 0-1 only. */
+internal fun statusPointsShown(widthDp: Int, level: Int): Boolean = widthDp >= 600 && level < 2
+
+/**
+ * 812 (pure, D456): the battery percentage - outlasts the points at every level: plain gauges keep it to level 4; the Volt gauge
+ * (whose bars read as the charge) leaves it to the gauge on a narrow screen (< 520 dp, where there are no points) and from level 2,
+ * where the points have already gone - never the points without it.
+ */
+internal fun statusPercentShown(showPercent: Boolean, level: Int, narrow: Boolean, voltGauge: Boolean): Boolean =
+    showPercent && level < 5 && !(voltGauge && (narrow || level >= 2))
+
 /**
  * 791 (owner: "Avoid sudden layout shifts when battery percentages, controller connections or notifications change. Use subtle, smooth,
  * performant transitions"): under Status Bar 2.0 the cluster grows / shrinks over 240 ms from its fixed edge (the screen side) - new
@@ -526,7 +540,7 @@ internal fun statusFitScale(w: Int, room: Int): Float =
     if (w <= 0 || room == androidx.compose.ui.unit.Constraints.Infinity || w <= room) 1f else (room.toFloat() / w).coerceIn(0.6f, 1f)
 
 /** 677f: the most compact [StatusBar] cluster level (see the cluster's head). */
-private const val STATUS_LEVELS = 7
+internal const val STATUS_LEVELS = 7
 
 /**
  * 677f: the status cluster at its own full size - never squeezed. Each level is first measured as a silent probe (never placed,

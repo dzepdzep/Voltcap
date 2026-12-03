@@ -114,11 +114,41 @@ def twice(texts, density, sw, sh):
     return out
 
 
+def same_line_twice(texts, sw, sh):
+    """812 (D478 - Resume on 810: 'All gamesAll games', 'Game Boy' over 'Game Boy'): the same words twice on one line, touching or
+    over each other (a gap of at most 8 px) - one label drawn by two parts. Lines apart (a caption under a picture's name) are not."""
+    out, seen = [], set()
+    # (a fanned card's labels repeat the next card's - 'Rarity', 'Never played' on Cards - the card under is cut by the one on top:
+    # cut or turned texts are not one label drawn twice)
+    vis = [t for t in texts if shown_ok(t, sw, sh) and not t.get("decor") and len(norm(t.get("text"))) >= 3 and not clipped(t) and not turned(t)]
+    for i in range(len(vis)):
+        for j in range(i + 1, len(vis)):
+            a, b = vis[i], vis[j]
+            k = norm(a.get("text"))
+            if k != norm(b.get("text")) or k in seen:
+                continue
+            sa, sb = a["shown"], b["shown"]
+            ca, cb = sa[1] + sa[3] / 2, sb[1] + sb[3] / 2
+            if abs(ca - cb) > 0.5 * min(sa[3], sb[3]):
+                continue
+            gx = max(sa[0], sb[0]) - min(sa[0] + sa[2], sb[0] + sb[2])  # < 0: over each other
+            if gx <= 8:
+                seen.add(k)
+                out.append(f"{a.get('text', '')!r} drawn twice on one line ({'over each other' if gx < 0 else f'{gx} px apart'}: {sa} / {sb})")
+    return out
+
+
 def turned(t):
     """A text drawn turned (a fanned card): its shown box is taller or wider than the one it was laid out in - the box of a
     rotation, not its words' outline."""
     f, s = t.get("full") or [0, 0, 0, 0], t.get("shown") or [0, 0, 0, 0]
     return s[2] > f[2] + 1 or s[3] > f[3] + 1  # (a clip only ever makes it smaller)
+
+
+def clipped(t):
+    """Shown narrower than laid out by more than 2 px without sliding: cut by what it sits in (a card under another)."""
+    f, s = t.get("full") or [0, 0, 0, 0], t.get("shown") or [0, 0, 0, 0]
+    return not t.get("slides") and s[2] < f[2] - 2
 
 
 def over_text(texts, sw, sh):
@@ -132,6 +162,10 @@ def over_text(texts, sw, sh):
         for j in range(i + 1, len(vis)):
             a, b = vis[i], vis[j]
             if norm(a.get("text")) == norm(b.get("text")):
+                continue
+            # (812, D479 - Cards on 810: a fanned card's label cut by its own card (shown narrower than laid out) under the lit card's
+            # label - the card on top hides it; only that pair, a cut text against the lit one, is left out)
+            if (clipped(a) and b.get("lit")) or (clipped(b) and a.get("lit")):
                 continue
             ox, oy = overlap(a["shown"], b["shown"])
             # (over each other: more than 6 px across and more than a quarter of the lower line's height - line boxes that touch by a
@@ -216,7 +250,7 @@ def check_dump(path):
         if not texts and not nodes:
             out.append(qalib.Result(name, qalib.NOT_TESTED, "nothing on screen to grade"))
             continue
-        for label, bad in (("status clear", under_status(nodes, bars, sw, sh)), ("no duplicate", twice(texts, density, sw, sh)),
+        for label, bad in (("status clear", under_status(nodes, bars, sw, sh)), ("no duplicate", twice(texts, density, sw, sh) + same_line_twice(texts, sw, sh)),
                            ("controls whole", collapsed(nodes, texts, sw, sh)), ("no tiny slide", sliding(texts, sw, sh, d.get("homeLayout"))),
                            ("texts apart", over_text(texts, sw, sh))):
             out.append(qalib.Result(f"{name} {label}", qalib.FAIL if bad else qalib.PASS, "; ".join(bad) or "clear"))

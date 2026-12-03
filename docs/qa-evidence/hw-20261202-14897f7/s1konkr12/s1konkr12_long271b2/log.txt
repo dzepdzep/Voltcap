@@ -1,0 +1,17 @@
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.1-qa
+game 'Shadow of the Colossus' -> Abd · Ünïcödé Ädventure: Reise durch die Überflüssig Langen Titelzeilen (Special Edition) 完全版
+PANELS_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+PANELS_OWN done
+SHOP_OWN Details reached with 1 D-pad presses (the row scrolled)
+SHOP_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+SHOP_OWN done
+STORAGE_OWN More: none read in the main dump (16 controls read; plain More keys 0)
+STORAGE_OWN done
+TERMINAL_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+TERMINAL_OWN done
+TV_OWN More: none read in the main dump (7 controls read; plain More keys 0)
+TV_OWN done
+ORBIT_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+ORBIT_OWN done
+launch blocked: 0
+DONE

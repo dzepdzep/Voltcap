@@ -255,8 +255,27 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
  * case arrives (read from the flight's own progress while drawing). A category change or no animation: at once, as before.
  */
 @Composable
-private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Color, modifier: Modifier) =
-    CoverWithFlight(g, modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }
+private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Color, modifier: Modifier) {
+    // (812, D459 - 810 hardware, KONKR x1.0 / x1.3 / crowded and RP Classic x1.0: the floating category title ('All games', 'Game
+    // Boy') still lay over this title - two parts each moving clear of the other's rectangle settled on top of each other. Cover
+    // details names the category itself now, on its own line ABOVE the title, the room reserved before the title is placed; the
+    // floating one stays away (CategoryTitle.Native, LauncherScreen's nativeOnThisLayout). Not part of the case flight: a category
+    // change shows the new name at once (rule 14).)
+    val catOn = coverNamesCategory(com.shelf.launcher.data.Features.categoryTitle.state.value != com.shelf.launcher.data.Features.CategoryTitleMode.OFF,
+        HomeWidgets.overlayId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, HomeWidgets.CATEGORY) in com.shelf.launcher.data.Features.hiddenParts.state.value)
+    androidx.compose.foundation.layout.Column(modifier) {
+        if (catOn) {
+            CategoryTitle.Native()
+            CategoryNamePart(CategoryTitle.text(c.state.sortCategoryKey, c.state.searchQuery), c.state.appearance.nameBackdrop,
+                modifier = Modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN))
+            Spacer(Modifier.height(4.dp))
+        }
+        CoverWithFlight(g, Modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }
+    }
+}
+
+/** 812 (pure, D459): Cover details shows its own category line unless the category title is Off or that part was taken off. */
+internal fun coverNamesCategory(titleOn: Boolean, partHidden: Boolean): Boolean = titleOn && !partHidden
 
 /**
  * 523t: [content] for the game you're on, changing WITH the case flight: the one you left fades out while its case starts

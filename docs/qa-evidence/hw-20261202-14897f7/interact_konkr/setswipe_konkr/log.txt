@@ -1,0 +1,11 @@
+key gamepad BUTTON_B
+shot set_x10_open
+key gamepad DPAD_RIGHT
+no strip y for x10
+key gamepad BUTTON_B
+shot set_x13_open
+key gamepad DPAD_RIGHT
+swipe x13 y240
+shot set_x13_swipe
+shot set_x13_swipeback
+key gamepad BUTTON_B
