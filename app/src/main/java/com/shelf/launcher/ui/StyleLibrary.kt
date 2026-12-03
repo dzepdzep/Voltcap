@@ -125,24 +125,26 @@ internal fun StyleLibrary(c: StyleCtx, modifier: Modifier = Modifier) {
                 // (791, Status Bar 2.0: the tab strip shares its line with the status pieces while it keeps room for its tabs; a crowded /
                 // x1.3 bar puts the strip just under it - squeezed, it showed one icon and "+5".)
                 androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                    LibraryTabs(c, compact, Modifier.besideStatus(maxWidth, 300.dp, 10.dp).fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs"))
+                    // (813, D488 - RP Classic on 810: a 433 ms frame on the wrap with the old panel beside the new grid. Named sections, so
+                    // a hardware trace (ltrace.sh + systrace.py) says which part the time goes to: strip, panel or grid.)
+                    vcTraceC("VC:libTabs") { LibraryTabs(c, compact, Modifier.besideStatus(maxWidth, 300.dp, 10.dp).fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs")) }
                 }
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (panelOn && g0 != null) {
-                    LibraryPanel(
+                    vcTraceC("VC:libPanel") { LibraryPanel(
                         c, g0, compact, roomy,
                         Modifier.width(panelW).fillMaxHeight().padding(bottom = 4.dp)
                             .editablePart(LayoutParts.id(HomeLayout.LIBRARY, "panel"), "Game panel")
-                    )
+                    ) }
                     Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
                 }
                 // Plain if / else (never an early return out of the Row).
                 if (c.games.isEmpty()) {
                     StyleEmpty(Modifier.weight(1f))
                 } else {
-                    LibraryGrid(c, Modifier.weight(1f).fillMaxHeight())
+                    vcTraceC("VC:libGrid") { LibraryGrid(c, Modifier.weight(1f).fillMaxHeight()) }
                 }
             }
         }
