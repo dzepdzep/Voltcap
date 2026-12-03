@@ -275,6 +275,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   (tools/release/PRE_RELEASE_CHECKLIST.md).
 
 ### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OPEN
+- **3 Dec 2026: NOT TESTED.** The pinned QA APK 89c0750 is versionCode 81; the QA app on the KONKR / RP Classic is 82 - Android refuses the downgrade without uninstalling the QA app (its test data), not done without the owner's OK. Needs a PR #25 QA build at versionCode >= 82 (rebase on 0.7.1). The 782 tile / chip / toast steps have no script yet (manual).
 - Device(s): KONKR (BW0306N230000845) and / or Thor (3140972f), USB. LEVEL 1 - QA APP ONLY, on its SIMULATED tuner
   (`--es voltcap_test_tunesim on`, then `launch:<key>|<name>|<package>`): nothing real is written - no clock, fan or thermal file.
 - Build: the CI QA APK of the PR #25 head named in the packet.
@@ -291,6 +292,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Pass: toasts, tiles, chips and sheets agree with what changed; nothing written outside the QA app; popclip all-PASS on the sheets.
 
 ### HW-38 Real clock / GPU tables, read-only (780, branch claude/autotdp-audit) - OPEN
+- **3 Dec 2026 (local PC, LEVEL 2 read-only):** RP Classic tables recorded (PASS); KONKR CPU tables recorded, its GPU is Mali (no kgsl) - the tuner has no Mali path, so AutoTDP's GPU caps can't act there (PASS recorded, finding). Thor NOT TESTED (not connected); the cloud audit rerun on these tables NOT TESTED. `docs/qa-evidence/hw-20261203-freqtables/README.md`.
 - Device(s): Thor (3140972f), KONKR (BW0306N230000845), RP Classic if connected. LEVEL 2 - PRODUCTION READ-ONLY / no app at all:
   `adb -s <serial> shell cat` of /sys/devices/system/cpu/cpufreq/policy*/scaling_available_frequencies, cpuinfo_max_freq,
   related_cpus and /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies, num_pwrlevels. Nothing written, nothing installed.
@@ -302,6 +304,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
   verification) - the remaining hardware-only questions are in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (781).
 
 ### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OPEN, NEEDS THE OWNER'S APPROVAL FOR REAL CLOCKS / FAN
+- **3 Dec 2026: NOT TESTED.** Simulated part: same build blocker as HW-39, and TuneSim has no hook for a missing temperature reading or its fan (addFan) - the blind sheet / fan-safe-speed / fan-release steps can't be driven on a device. Real fan / clocks: waits for the owner's approval.
 - First, without approval: the QA app's tuner simulator (TuneSim, `voltcap_test_tunesim`) on the RP Classic / Thor - Level 1, nothing
   real is written: Heat guard sheet says it is blind when no reading; fan curve held at its safe speed; fan released on service stop.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service

@@ -1,0 +1,16 @@
+# READ-ONLY frequency tables (LEVEL 2, cat / getprop / ls only via adb shell) - serial MC94516AQF091001112 - 2026-12-03T17:54:02Z
+model: Retroid Pocket Classic soc: SG4250P android: 14
+[policy0] cpus: 0 1 2 3 4 5
+  available: 499200 672000 806400 921600 1094400 1286400 1478400 1632000 1804800 1958400 
+  cpuinfo_min/max:  / 1958400
+  scaling_min/max now:  / 1958400 governor: walt
+[policy6] cpus: 6 7
+  available: 691200 960000 1190400 1344000 1497600 1651200 1900800 2054400 2131200 2208000 2304000 2400000 
+  cpuinfo_min/max:  / 2400000
+  scaling_min/max now:  / 2400000 governor: walt
+[gpu kgsl] available: 1010000000 955000000 850000000 765000000 605000000 500000000 340000000 
+  num_pwrlevels: 7
+ls: /sys/class/misc/mali0: No such file or directory
+ls: /proc/gpufreq: No such file or directory
+ls: /proc/gpufreqv2: No such file or directory
+ls: /sys/kernel/ged: No such file or directory
