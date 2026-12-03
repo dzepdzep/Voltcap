@@ -5869,6 +5869,19 @@
    "title": "Restore stock (or any return to an unlimited tuner profile after a limit) pins the CPU at its lowest step on the RP Classic: msm_performance's 'cpu:0' (no cap) was saved and written back as a 0 kHz cap",
    "notes": "3 Dec, PRODUCTION 0.7.0 observed read-only (LEVEL 2) on RP Classic MC94516AQF091001112 after the owner pressed Restore stock: scaling_max 499200 / 691200, msm cpu_max_freq '0:0 ... 7:0', the PC helper's scaling_max writes held down by it; cleared by an owner-authorized reboot (stock 1958400 / 2400000 after). Tuner.kt identical in 0.7.0 and the 0.7.1 RC. Fix 817c: Tuner.msmNoCap - each 'cpu:0' in a cpu_max_freq list is written back as that CPU's cluster top speed (no cap); min lists / boosts unchanged; unknown top -> nothing written. VendorCapRestore817Test fails on the old write-back ('0:0 1:0 ... 7:0'), passes with the fix. Hardware Stock -> Eco -> Stock round trip on the fixed QA build: NOT TESTED yet.",
    "release_blocking": true
+  },
+  {
+   "id": "D512",
+   "title": "Tuner: after the app is killed under a limit, a restart reads the leftover caps as stock when any earlier tuner write batch failed (the dirty marker was saved only if every batch succeeded)",
+   "rule": "R12",
+   "severity": "high",
+   "release_blocking": true,
+   "status": "fixed in code (817d, DirtyMark817dTest fails on the old gate); hardware NOT TESTED",
+   "found": "2026-12-03 HW-40 fourth attempt T2 (RP Classic MC94516AQF091001112, QA test build d781a911)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt (claude/autotdp-071)"
+   ],
+   "fix": "Tuner.write: markDirty(true) committed before a limit is written; cleared only after a fully successful stock write"
   }
  ]
 }

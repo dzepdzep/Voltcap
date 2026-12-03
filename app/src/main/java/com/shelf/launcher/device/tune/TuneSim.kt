@@ -60,5 +60,8 @@ object TuneSim {
 
     fun write(path: String, value: String) { files[path] = value; writes += "$path=$value" }
 
+    /** (817d, tests only: a file the simulated kernel refuses - a write to it fails like a refused root command.) */
+    @Volatile internal var refuse: ((String) -> Boolean)? = null
+
     fun policies(): String = files.keys.filter { it.endsWith("/cpuinfo_max_freq") }.map { it.substringBeforeLast('/') }.sorted().joinToString(" ")
 }
