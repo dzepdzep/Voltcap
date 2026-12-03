@@ -52,7 +52,7 @@ class Align815Test {
         val src = java.io.File("src/main/java/com/shelf/launcher/ui/WholeChipRow.kt").takeIf { it.exists() }
             ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/WholeChipRow.kt")
         val t = src.readText()
-        assertTrue(t.contains("widthIn(max = if (i == keep.intValue) maxKept else maxChip)"))
+        assertTrue(t.contains("widthIn(max = if (wideChips || i == keep.intValue) maxKept else maxChip)")) // (816, D494: wideChips is opt-in, default false)
         // 815b: the kept chip's width is followed inside one run (re-aim after each glide), never as a restart key - a growing
         // selected tab restarted the effect every frame and held 'All' off screen (RP Classic Library, 6650000)
         assertTrue(t.contains("LaunchedEffect(keep.intValue, viewW.intValue, count) {"))

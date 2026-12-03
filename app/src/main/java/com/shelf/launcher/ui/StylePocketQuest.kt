@@ -380,7 +380,10 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                     drawRect(bg, Offset(x, size.height - inset - notch), Size(notch, notch)); drawRect(bg, Offset(x + w - notch, size.height - inset - notch), Size(notch, notch))
                 }
             },
-        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp
+        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp,
+        // (816, D494 - RP Classic x1.3 crowded on fb5b600: an unselected 'Continue playing' still slid in 82 px of 243 - the shared strip
+        // held every tab but the kept one to the strip less both fades. Pocket's tabs may take the strip's width; the kept one as before.)
+        wideChips = true
     ) { t ->
                 val st = if (single) null else c.stops.getOrNull(t)
                 val isHere = t == current

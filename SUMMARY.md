@@ -1,3 +1,15 @@
+# Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
+- **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
+  `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.
+  Every other strip keeps the fade cap; the kept chip and D501's glide are unchanged. **StripWide816RoboTest** (3: wide with the opt-in,
+  capped without, a growing selected tab still brought clear of the fade one glide after each L2); Align815Test pin updated.
+- **D503:** Hero tiles' hero title: a logo address that fails to load gave an empty logo and no name (RP Classic, reproduced settled).
+  A failed logo now gives way to the name (`logoFailed` / `onError`, as `GameWindowBanner`). **HeroTitle816Test**.
+- Checks (Windows): StripWide816 3 / 3, StripGrow815b, Align815 4 / 4, HeroTitle816, Strips812, ChipStrip810, GlidingChips, ChipGlide529,
+  Pocket* (5 suites), CategoryStable394 - all PASS; static_checks PASS. Hardware for D494 / D503: NOT TESTED (needs this push's QA APK).
+- `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`: the owner's physical-controller checks and the Smart Artwork approvals (galleries, then
+  Automatic as default) recorded. Files: WholeChipRow.kt, StylePocketQuest.kt, StyleHeroTiles.kt, 2 new tests, Align815Test, defects.json.
+
 # Update 816 (3 Dec 2026, local PC session, `claude/statusbar-2`) - D502 (Windows CRLF test portability), D494 re-run, short-name approval
 - **D502:** `HomeEditFullText703aTest`, `HomeEditLegendFullText707aTest` and `Fixes809Test` read the source as-is and compare pins that span
   lines with `

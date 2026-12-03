@@ -228,10 +228,13 @@ private fun HeroTitle(c: StyleCtx, g: Game, compact: Boolean) {
     // Update 159: the big logo (SteamGridDB's when there is one), never the RetroAchievements game icon — a small square
     // picture showed there instead of the logo; without a logo, the name.
     val logo = if (titles.showLogos) bigLogo(g, c.state)?.takeIf { !it.contains("retroachievements", ignoreCase = true) } else null
+    // (816, D503 - RP Classic Hero tiles: a game whose logo address fails to load showed no title at all, only the console line - the
+    // logo drew nothing and the name never came. A logo that fails gives way to the name, as GameWindowBanner does.)
+    var logoFailed by androidx.compose.runtime.remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Column {
-        if (logo != null) AsyncImage(
+        if (logo != null && !logoFailed) AsyncImage(
             logo, titles.display(g.name), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-            modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth()
+            modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth(), onError = { logoFailed = true }
         ) else FitText(
             titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
             maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
