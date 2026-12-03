@@ -8,6 +8,9 @@
   never graded; every other layout as before. test_qa TestAligncheckEdges815 + 1 (323 OK).
 - **Hardware on 6650000 (QA, LEVEL 1; docs/qa-evidence/hw-20261203-815b/README.md):** KONKR + RP Classic aligncheck PASS (Hero tiles
   0-1.5 dp, Hub / Bar / Classic / Live / Resume 0-1 dp); RP clashcheck 14 -> 1 and homecut 8 -> 1 FAIL vs 812 (the rest D492 grader cases).
+- **Hardware on fb5b600 (QA build qa-815c-fb5b600):** D501 verified - RP Classic strip812 Library L2 x22 PASS (6650000 FAIL), the settle
+  check identical to the 814 baseline, KONKR whole at 0.5 s. D485 / D486 (KONKR, 8abbcbc), D456 / D491 / D498 (RP Classic) verified.
+  Pinned release-qa-fb5b600/; builds.json qa-815-8abbcbc, qa-815b-6650000, qa-815c-fb5b600. NOT TESTED: Thor, physical controller, all2.
 - Files: `app/src/main/java/com/shelf/launcher/ui/WholeChipRow.kt`, tests `StripGrow815bRoboTest.kt`, `Align815Test.kt`;
   `tools/qa/tools/aligncheck.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
 

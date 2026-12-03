@@ -308,7 +308,11 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
-### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - IN PROGRESS (R0d 3 Dec on 812 / 814: D485, D456 Arcade, D498 open)
+### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - AUTOMATED PASS 3 Dec (815 / 815b / 815c); physical-controller items open
+- **Result 3 Dec (KONKR + RP Classic, qa-815-8abbcbc / qa-815b-6650000 / qa-815c-fb5b600, LEVEL 1, HOOKS + INJECTED; docs/qa-evidence/hw-20261203-815b/README.md):**
+  D485, D486 (KONKR), D456, D491, D498 (RP Classic) and D496 (aligncheck, both; Channel DELIBERATE by the owner) **verified**; Status Bar 2.0
+  statuscheck PASS on both. **D501** (815b strip regression: a growing selected tab held the glide) found on the RP, fixed in fb5b600 and
+  verified (back to the 814 baseline). NOT TESTED: Thor / second screen, physical controller, all2 on 6650000 / fb5b600.
 - **R0d re-run 3 Dec (qa-812-529913e + 814 fb4376f, KONKR + RP Classic, LEVEL 1, docs/qa-evidence/hw-20261203-529913e/README.md):** stills /
   statuscheck PASS on every suite, both devices; pop13 6 / 6 PASS (RP Classic); D459 / D464 / D465 / D467 / D477 / D452 / D455 / D252 / HW-32 /
   D473 / D487 / D488 / D489 PASS; **D485 FAIL**, D486 still a defect, **D456 Arcade drops the % on the reveal** (Bar keeps it), **D498 new**

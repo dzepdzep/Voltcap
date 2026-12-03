@@ -1947,6 +1947,39 @@
    "base_commit": "claude/statusbar-2 fb4376f",
    "tree_hash": "claude/statusbar-2 fb4376f",
    "note": "814 QA build: 812 + the Classic shared content inset (HomeInset.kt, D495); verified on the KONKR + RP Classic 3 Dec (aligncheck 0.0 dp); rollback qa-812-529913e; pinned on claude/qa-apk-pins release-qa-fb4376f/ (commit 7dec0af5, by the local PC session)"
+  },
+  {
+   "id": "qa-815-8abbcbc",
+   "apk_sha256": "e8153c33c3968e89d8fe8595daf5fbdf7596a3f790cb262ac0bc508f46760ef6",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47134081541)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 8abbcbc",
+   "tree_hash": "claude/statusbar-2 8abbcbc",
+   "note": "815 (cloud) + 815b (local) merged + D499; KONKR D485 / D486 PASS, all1 / all2 3 Dec; pinned on claude/qa-apk-pins release-qa-8abbcbc/ (by the local PC session)"
+  },
+  {
+   "id": "qa-815b-6650000",
+   "apk_sha256": "6b0d0a5319dd3c8cc7737406eb74974d9001f5e4cf11abd1d308da9ec3ac8701",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47141820466)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 6650000",
+   "tree_hash": "claude/statusbar-2 6650000",
+   "note": "8abbcbc + the Hero tiles title edge (D496); KONKR + RP Classic all1, aligncheck, D456, D491, D498 3 Dec; D501 found; pinned on claude/qa-apk-pins release-qa-6650000/ (commit 77901832, by the local PC session)"
+  },
+  {
+   "id": "qa-815c-fb5b600",
+   "apk_sha256": "f5bce9537032d50a8fc786ab8bf9b4f752426cb149de1715482185d8b3848801",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47152632742)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 fb5b600",
+   "tree_hash": "claude/statusbar-2 fb5b600",
+   "note": "6650000 + D501 (WholeChipRow); RP Classic strip812 + libl2settle, KONKR libl2settle 3 Dec; rollback qa-815b-6650000; pinned on claude/qa-apk-pins release-qa-fb5b600/ (commit 638d47f2, by the local PC session)"
   }
  ]
 }

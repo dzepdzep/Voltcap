@@ -1,0 +1,14 @@
+woke the display
+shot s0
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_UP
+key gamepad BUTTON_A
+shot j1
+key gamepad DPAD_RIGHT
+shot j2
+key gamepad DPAD_DOWN
+shot j3b
+key gamepad DPAD_DOWN
+shot j4
+key gamepad DPAD_DOWN

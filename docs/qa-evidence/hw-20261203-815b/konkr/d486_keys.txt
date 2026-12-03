@@ -1,0 +1,19 @@
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+shot t0
+shot t1
+key gamepad BUTTON_B
+shot t2
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot u0
+key gamepad DPAD_DOWN
+key gamepad DPAD_RIGHT
+shot u2
+key gamepad DPAD_DOWN
+shot u3
+key gamepad DPAD_DOWN
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad BUTTON_B
