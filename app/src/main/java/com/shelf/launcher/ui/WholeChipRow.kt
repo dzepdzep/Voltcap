@@ -125,6 +125,8 @@ internal fun WholeChipRow(
     /** (810: no "+N" hints any more - kept so callers need no change) */
     @Suppress("UNUSED_PARAMETER") hintColor: Color = Color.White.copy(alpha = 0.72f),
     @Suppress("UNUSED_PARAMETER") hintSize: TextUnit = 12.sp,
+    /** (816, D494) every chip may take the whole strip, not only the kept one - Pocket's crowded tabs. Off: the fade-capped chips as before. */
+    wideChips: Boolean = false,
     chip: @Composable (Int) -> Unit
 ) {
     // Update 460 (KONKR Pocket crash in 0.6.66: IndexOutOfBounds 6 / 6 in the Cube hub's tabs): when the list gets
@@ -212,7 +214,7 @@ internal fun WholeChipRow(
         ) {
             for (i in 0 until count) {
                 Box(
-                    Modifier.widthIn(max = if (i == keep.intValue) maxKept else maxChip)
+                    Modifier.widthIn(max = if (wideChips || i == keep.intValue) maxKept else maxChip)
                         .onGloballyPositioned { c ->
                             val x = c.positionInParent().x.toInt()
                             if (i < lefts.size && (lefts[i] != x || widths[i] != c.size.width)) { lefts[i] = x; widths[i] = c.size.width; laidOut.intValue++ }

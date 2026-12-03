@@ -1,5 +1,7 @@
 # D483 - TV room artwork: what a replacement must keep (for the owner's own ChatGPT repaint)
 
+**Decision (owner, 3 Dec 2026): keep the TV room as it was. No replacement art; this folder is kept only as reference.**
+
 `app/src/main/res/drawable-nodpi/tv_room.webp` (1672 x 925) is the owner's painting; the TV room layout reads fixed places in it
 (`ui/TvRoomHome.kt`, `TvRoomArt`). A replacement drops in with NO code change if it keeps these, in the picture's own pixels:
 

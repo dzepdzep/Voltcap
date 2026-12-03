@@ -5,8 +5,8 @@ Supersedes the open-items table in `RELEASE_0.7.1_PLAN.md` section 1 (its build 
 ## The candidate
 | | |
 |---|---|
-| Code | `claude/statusbar-2` (PR #26, draft, on top of PR #24) at the 815c stabilization: app code of `fb5b6006`; `bac9d0ac` / `6bcb8760` add only evidence and test-file CRLF tolerance (D502) |
-| QA build | `qa-815c-fb5b600` - APK SHA-256 `f5bce953...`, pinned `claude/qa-apk-pins` / `release-qa-fb5b600/` (rollback: `release-qa-6650000/` 815b, `release-qa-fb4376f/` 814) |
+| Code | `claude/statusbar-2` (PR #26, draft, on top of PR #24) at the 816b stabilization: app code of `07d85c08` (815c + D494 Pocket tabs + D503 Hero tiles title) |
+| QA build | 816b: the `[qa-apk]` run of `07d85c08` (47162512491), to be pinned; previous `qa-815c-fb5b600` (`release-qa-fb5b600/`, APK `f5bce953...`) stays as rollback with `release-qa-6650000/` and `release-qa-fb4376f/` |
 | Version | `0.7.1` / versionCode 82 (`app/build.gradle.kts`) |
 | Scope | PR #24 (polish since 0.7.0) + PR #26 (Status Bar 2.0 as the only status bar + stabilization 808-815c). **Not in:** PR #25 AutoTDP, Smart Artwork (`claude/smart-art-fallback`), native runtimes, PXPlay, pixel font, GB geometry |
 | Notes | `docs/claude/RELEASE_0.7.1_NOTES.md` (updated for 808-815c) |
@@ -14,13 +14,13 @@ Supersedes the open-items table in `RELEASE_0.7.1_PLAN.md` section 1 (its build 
 ## Gate (each must be DONE or have an owner decision before the merge)
 | # | Item | State (3 Dec) | Evidence / next |
 |---|---|---|---|
-| G1 | CI verify (full unit suite on 2 Linux images) on the candidate commit | **see the last line of this file** | `6bcb8760` run 47160413961 (`bac9d0ac`'s run 47156961252 was cancelled by that push); `6650000e` (all fixes but D501) green |
+| G1 | CI verify (full unit suite on 2 Linux images) on the candidate commit | **see the last line of this file** | `07d85c08` run 47162512413 (the runs on `bac9d0ac` / `6bcb8760` were cancelled by the next pushes); `6650000e` (all fixes but D501) green |
 | G2 | Stabilization defects D445-D501 | **DONE on hardware** apart from the rows below - reconciled in `tools/qa/defects.json` (`recon_816`) | 808-815c evidence: `docs/qa-evidence/hw-20261202-*`, `hw-20261203-529913e`, `hw-20261203-815b` |
-| G3 | D494 Pocket 'Continue playing' at x1.3 crowded | **OPEN - OWNER DECISION** (re-run on fb5b600: text slides, 82 px of 243; nothing cut, rule 11 met by the slide) | proposed Pocket-only opt-in for whole-width chips is not implemented. Recommendation for a fast release: ship 0.7.1 with the slide (only x1.3 + crowded bar), fix in 0.7.2 |
+| G3 | D494 Pocket tab at x1.3 crowded + D503 Hero tiles title | **FIXED IN CODE (816b), hardware NOT TESTED** | local session: Pocket x1.3 crowded `clashcheck` + a Hero tiles shot of QA Case PS3 on the RP Classic with the 816b QA APK |
 | G4 | Owner glances (look, not grading) | **OWNER** | D498 short name 'Genesis' at x1.3 (`hw-20261203-815b/frames/d498_rpc_pq_x10_x13.jpg`); D480 crowded bar drops points before % (approved behaviour - confirm the look); D481 Pocket footer, D484 Dashboard Now playing x1.3 (frames in the 815b run) |
 | G5 | Physical controller (R1) | **OWNER** | D252 first press after touch; Settings: search pick (D485), ▼ from 'Hidden' (D486), ▶ at a chip row's end (D455); status bar reveal hotkey (HW-41) - all PASS with INJECTED keys only |
 | G6 | Thor (R3: cold start + top screen) | **OWNER DECISION** | the Thor has not been with the owner since 17 Nov; second-screen / start-up / manifest code unchanged since 0.7.0 - release without it only by an explicit owner decision |
-| G7 | D483 TV room art (shipped since update 144 / 0.7.0) | **OWNER DECISION** | owner repaints in ChatGPT (`docs/qa-evidence/d483/README.md` - geometry to keep); options: ship 0.7.1 as 0.7.0 did and replace in 0.7.2, or block on the new art |
+| G7 | D483 TV room art | **DECIDED (owner, 3 Dec): keep the TV room as it was** - no replacement art | none |
 | G8 | Open, not release-blocking | documented | D444 slide-at-rest triage, D492 grader false positives, D493 Windows py launcher (workaround), D497 (Smart Artwork only) |
 | G9 | Release build on the owner's PC (R4) | after the merges | PLAN section 5: R8 + Discord SDK, release signer = v0.7.0's (88ce4b67...), secret scan with real values, `freeze_rc.py 0.7.1 rc1` |
 | G10 | Install over 0.7.0 + smoke test (R5, LEVEL 3) | owner's explicit approval of that step | PLAN section 5 step 7 |
@@ -31,9 +31,9 @@ prefs806 migration, Fill 6 / 6, HW-30 pages, popup gate 53 / 53, D439 cold start
 814 Classic alignment, 815b Hub / Bar / Hero tiles alignment, 815c D501.
 
 ## CI on the candidate
-(updated by the cloud session when run 47160413961 on `6bcb8760` finishes)
+(updated by the cloud session when run 47162512413 on `07d85c08` finishes)
 
 ## Fastest path to the release (owner)
-1. Decide G3 (ship with the slide), G6 (release without the Thor), G7 (ship the 0.7.0 TV room art, replace in 0.7.2).
+1. Local session: pin the 816b QA build, re-run G3 (two shots on the RP Classic). Owner: decide G6 (release without the Thor). G7 is decided.
 2. Glance G4 and press the G5 keys once on a pad (about 10 minutes).
 3. Approve the merges (G11), build the release on the PC (G9), approve the install over 0.7.0 (G10), then publish.

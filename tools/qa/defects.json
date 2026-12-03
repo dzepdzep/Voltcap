@@ -5577,13 +5577,14 @@
    "title": "TV layout background res/drawable-nodpi/tv_room.webp (bundled since update 144, 12 Oct) shows third-party characters: a plush resembling Sonic, a red cap with an 'M' (Mario) and a Poke Ball - against CLAUDE.md 'Theme names/art must be original (no trademarks, characters, logos)'",
    "rule": "ART",
    "severity": "medium",
-   "status": "open - owner decision (812)",
+   "status": "wontfix",
    "found": "2026-12-02 810 hardware re-run (QA build qa-810-14897f7, APK 23125c6d, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261202-14897f7/README.md"
    ],
    "audit_812": "812: needs an original replacement for res/drawable-nodpi/tv_room.webp (CLAUDE.md: theme art must be original). Not changed in this build - a new look needs the owner's side-by-side approval; Claude can prepare original candidates on request.",
-   "audit_813": "813: tv_room.webp is the owner's own painting (TvRoomHome.kt) - a Sonic-like plush, a red cap with an 'M', a Poke Ball and a championship belt. The layout is tied to its exact geometry (TvRoomArt: screen 574,242-1044,562, set edge x 1335, the plush cut out again in tv_room_front.png at 552,430-634,586), so a replacement = the same painting with only those objects repainted as original ones (and the matching front cut-out). Not done: an AI edit would upload the owner's painting to outside services - the owner's decision. Options: owner repaints / approves an upload for edit candidates / keeps it."
+   "audit_813": "813: tv_room.webp is the owner's own painting (TvRoomHome.kt) - a Sonic-like plush, a red cap with an 'M', a Poke Ball and a championship belt. The layout is tied to its exact geometry (TvRoomArt: screen 574,242-1044,562, set edge x 1335, the plush cut out again in tv_room_front.png at 552,430-634,586), so a replacement = the same painting with only those objects repainted as original ones (and the matching front cut-out). Not done: an AI edit would upload the owner's painting to outside services - the owner's decision. Options: owner repaints / approves an upload for edit candidates / keeps it.",
+   "notes": "3 Dec: owner decision - keep the TV room as it was (no replacement art)."
   },
   {
    "id": "D484",
@@ -5733,14 +5734,15 @@
    "title": "Pocket x1.3 crowded (RP Classic): the category tab 'Continue playing' slides in 82 px of 243 (a box under 40 % of its text) - core2 and all2. Same class on 810 ('Sega Dreamcast' 82 of 238, 'Game Boy' 82 of 147)",
    "rule": "R18",
    "severity": "low",
-   "status": "open - still FAIL on QA build fb5b600 (3 Dec, RP Classic x1.3 crowded, INJECTED): Pocket 'Continue playing' slides in 82 px of 243. 815 removed the old textMax cap, but the shared WholeChipRow still caps every UNSELECTED chip at maxChip = strip width - 2 x fade (only the kept chip gets the whole strip, D498). Proposed fix (not implemented, owner's call): a Pocket-only opt-in that lets its chips use the strip width as the kept chip does",
+   "status": "fixed in code (816b) - hardware re-run pending: WholeChipRow wideChips (opt-in, Pocket only) lets every Pocket tab take the strip's width; other strips keep the fade cap; the kept chip and D501's glide unchanged (StripWide816RoboTest 3 / 3, StripGrow815bRoboTest, Align815Test)",
    "found": "2026-12-03 812 hardware re-run (QA build qa-812-529913e, APK 72db42b6, com.shelf.launcher.qa; KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-529913e/README.md",
     "docs/qa-evidence/hw-20261203-815b/README.md"
    ],
    "audit_815": "815: every Pocket tab was held to the old textMax (update 456, from before the strip scrolled) - 41 dp at x1.3 crowded. In the scrolling strip a tab is as wide as its name up to the strip's width (pqTabTextMax), never under the old cap.",
-   "retest_816": "fb5b600 RP Classic MC94516AQF091001112 Pocket x1.3 crowded: clashcheck FAIL on 'Continue playing' (82 / 243 px); Pocket classic and ribbon otherwise runcheck / homecut / statuscheck PASS (docs/qa-evidence/hw-20261203-815b/rpc/d494_*)"
+   "retest_816": "fb5b600 RP Classic MC94516AQF091001112 Pocket x1.3 crowded: clashcheck FAIL on 'Continue playing' (82 / 243 px); Pocket classic and ribbon otherwise runcheck / homecut / statuscheck PASS (docs/qa-evidence/hw-20261203-815b/rpc/d494_*)",
+   "fix816b": "WholeChipRow(wideChips = true) in StylePocketQuest only; default false everywhere else"
   },
   {
    "id": "D495",
@@ -5828,6 +5830,18 @@
    "fix": "the test's source read normalises line endings (.readText().replace(\"\r\n\", \"\n\")); every pin and assertion is unchanged",
    "evidence": [
     "SUMMARY.md (Update 816)"
+   ]
+  },
+  {
+   "id": "D503",
+   "title": "Hero tiles (RP Classic x1.0, QA build 71b94e4): with 'QA Case PS3' focused the hero banner showed 'PlayStation 3 - Never played' but no title, in As designed AND Automatic; reproduced settled (two shots seconds apart, r38s). The game has a logo address that fails to load: HeroTitle drew the empty logo and never the name",
+   "rule": "R18",
+   "severity": "medium",
+   "status": "fixed in code (816b) - hardware re-run pending: a failed logo gives way to the name (logoFailed / onError, as GameWindowBanner); HeroTitle816Test",
+   "found": "2026-12-03 hw34 r38r / r38s (HOOKS, LEVEL 1, RP Classic MC94516AQF091001112)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-71b94e4/README.md (smart-art branch)",
+    "docs/qa-evidence/hw-20261203-815b/frames/d503_rpc_hero_tiles_settled.jpg"
    ]
   }
  ]
