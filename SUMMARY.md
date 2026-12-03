@@ -38,6 +38,77 @@
 - Checked (cloud): targeted suites 32 / 32, static checks strict; full suite in CI. NOT TESTED on hardware: Automatic default walk
   (I1), upgrade keeps choices (I2), HW-42 / Peanuts replay (I3), D494 / D503 (I4), lights sliders on the sticks + popup gate (popclip)
   for the Controller lights popup (new I7).
+# Update 816-tdp (3 Dec 2026, local PC session, `claude/autotdp-071` = PR #25 rebased on the 0.7.1 candidate) - real tables, Mali, D504, HW-36 / HW-39 sim
+- PR #25's 10 commits rebased on `claude/statusbar-2` (new branch, no force-push to the PR); only docs logs conflicted (kept both).
+- **TuneSim real tables** (HW-38, read-only 3 Dec): `realTables("RPC" | "KONKR")`, hook `voltcap_test_tunesim table:RPC|KONKR`.
+- **Mali:** `TuneHardware.unsupportedGpu()`; the tuner page says "GPU tuning off: this handheld's Mali graphics chip isn't supported. Only the CPU
+  is limited." where the GPU rows would be, and drops the CPU and GPU / CPU only choice. No GPU write path exists for it (none added).
+- **HW-36 on a device:** `temp:none` (no reading), `fan` (simulated PWM fan), `global:<UC>|<auto>|<FanMode>`; the sim log line adds blind / temp /
+  fan / duty / gpu / badGpu / clusters. Script `tools/qa/device/tunesim816.sh` (hooks only, nothing real).
+- **D504:** freqtables781.sh identifies USB handhelds on Windows through guard.js check-target (stricter); network / unknown serials refused.
+- **HW-40 ABORTED** before any write: the isolated QA app can't reach the root service (update 500) and no app-independent recovery could be verified.
+- Checks (Windows): TuneReal816Test 4 / 4 (new), AutoTDP / Heat Guard / fail-safe suites (779-782, 682bd) all PASS, QA selftests 323 OK.
+  PqRealShots779RoboTest fails on Windows only (also on statusbar-2; CI Verify green) - environmental, not this change.
+
+# Update 782 (30 Nov 2026, cloud session, PR #25) - every performance control on the active game (owner decision)
+- One action system (Tuner.perfAction / perfStep / PerfPatch) for the R1 Power, AutoTDP and Underclock tiles, the Quick Settings Power
+  and Underclock tiles, the notification's power action and the overlay chips: the recognised game's own profile -> saved; inherited
+  (console / emulator / device-wide) or QA test -> this session only (patch, never written); no recognised game -> device-wide as before.
+  Steps touch only their own fields (governor, power target, floors, Underclock Off kept). Displays read the applied profile and say
+  the scope; toasts after each press; Save for this game / Undo (session-bound) in the R1 sheets and the overlay panel.
+- Tests: PerfControls782Test (controls x entry points x profile sources, switching, persistence). Files: device/tune/Tuner.kt,
+  GameNotification.kt, TunerTileService.kt, UnderclockTileService.kt; device/DeviceControls.kt; ui/QuickSettings.kt, R1Extras.kt
+  (PerfScopePopup), OverlayControlActivity.kt, PerfOverlayService.kt. Not on hardware (HW-39).
+
+# Update 781 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - R1 AutoTDP on the active game; target fix verified; hint
+- Owner approved the target fix for the development PR / QA (not merge / release). Verified on 13 simulated cases + game switching
+  (docs/qa-evidence/cloud-781-autotdp/verify781.md): 0 false targets; budget limits reported as intentional. 781 additions: straight
+  raise to the profile's caps while the target is unknown; a target found under the budget / a heat or thermal restriction is found
+  again once it lifts; panel-counter readings may raise too.
+- R1 AutoTDP tile (approved design): own game / app profile -> saved there; inherited console / emulator / device-wide or QA test ->
+  this session only (Save for this game on hold; never for QA); no game -> device-wide as before. Toast + tile + hold sheet say which
+  profile and whether saved or temporary; Undo. The tile reads the profile Tuner applied (fix: a device-wide game showed the stored
+  profile). Hint on the tuner page / notification when Efficient's budget or a power target holds the game back - the mode is never
+  changed.
+- HW-38 read-only script: tools/qa/device/freqtables781.sh (USB only, cat / getprop only).
+- Files: device/tune/Tuner.kt, AutoTdpController.kt, TuneService.kt, GameNotification.kt; device/DeviceControls.kt; ui/QuickSettings.kt,
+  R1Extras.kt (AutoTdpPopup), TunerContent.kt; tests AutoTdpR1781Test.kt (new), AutoTdpPractical780Test.kt; tools/qa/device/
+  freqtables781.sh (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md, HARDWARE_QA_QUEUE.md. Not on hardware.
+
+# Update 780 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - AutoTDP practical audit (owner: real-world behaviour)
+- SIMULATED (TuneSim dense SD8G2-class tables, ESTIMATED; the real Tuner.compute, AutoTdpController and AutoUnderclock driven as
+  TuneService drives them; MODELLED games and power). 144-row cap matrix + Heat guard table; 75 game sessions. Evidence
+  docs/qa-evidence/cloud-780-autotdp; findings P1-P6, L1-L3, R1 in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (780).
+- FIXED on this branch (awaiting approval, not merged): P1 the first target was found at the session's start level and locked a
+  60-fps-capable game at 45 (6 / 70 sessions starved) - now found at the profile's own caps; P2 Efficient's starting underclock
+  blocked detection (2 more) - its underclock aims for the screen's rate until the target is known. After: 0 / 70 starved; light
+  games still drop to the floor (2D 0.35, PS1 0.50). Cost: ~3 s at the profile's caps at the start of a session.
+- Labels: the power line names a tier below Max under AutoTDP ("Eco tier + AutoTDP Balanced"), the power target ("Power 70 %") and
+  AutoTDP's live cut ("AutoTDP −40 % now"); the R1 AutoTDP tile shows the profile in charge (a game's own while it runs) and its
+  live cut. Open (owner): should the R1 tile's cycle edit the game's profile while one is in charge?
+- No clamp added (P3: the floor is only reached by light games). Recommended, not done: Balanced as the suggested AutoTDP style
+  for PS2+ consoles (P5); a tuner-page hint when a power target caps AutoTDP (P4). HW-38: read the real clock tables (read-only).
+- Files: device/tune/AutoTdpController.kt, TuneService.kt, TuneSim.kt, GameNotification.kt; device/DeviceControls.kt; test
+  AutoTdpPractical780Test.kt (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md, HARDWARE_QA_QUEUE.md (HW-38).
+
+# Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit) - O1 compounded limits checked on simulated hardware
+- TuneCaps779Test: all 64 tier x power target x AutoTDP level combinations through Tuner.compute on TuneSim - 0 problems (caps real
+  and in range, floors under caps, lower level / target never faster, profile floors hold). Effective-cap table written to
+  docs/qa-evidence/cloud-779-autotdp. Finding: at the AutoTDP floor the caps reach the chip's lowest speeds (Max 100 %: Big 499 /
+  Prime 595 MHz) - O4's starvation risk quantified; no tuning change (owner decision, HW-36). No real clocks, fan or thermal files.
+- Files: test device/tune/TuneCaps779Test.kt (new); docs AUTOTDP_HEATGUARD_AUDIT_779.md.
+
+# Update 779 (30 Nov 2026, cloud session, branch claude/autotdp-audit from main) - AutoTDP / Heat Guard safety audit
+- Owner: comprehensive AutoTDP and Heat Guard audit as an independent, high-priority workstream; tuning changes separate, evidence,
+  no invasive real-clock testing without approval. Audit: docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (14 safety properties).
+- Fixed (cloud-tested on the QA simulator, NOT hardware): F1 a Curve / Hold-temp fan stayed at its last (possibly quiet) speed while
+  the temperature couldn't be read - now held at >= 80 % after 6 s (TuneFailSafe); F2 a manual fan was left without its driver when
+  the tuner service stopped - released to the handheld's own mode (Tuner.releaseManualFan); F3 a Heat Guard without readings said
+  "not restricting" - now says it can't read the temperature (and keeps any step it holds).
+- Tests: TuneFailSafe779Test.kt (TuneFailSafeRules779Test 2, HeatGuardBlind779Test 1, ManualFanRelease779Test 2); full unit suite
+  0 failed. Static PASS. HW-36 queued (simulator first; real fan / clocks only with the owner's approval).
+- Files: device/tune/TuneFailSafe.kt (new), Tuner.kt, TuneService.kt, TuneSim.kt (opt-in fan), GameNotification.kt; ui/R1Extras.kt,
+  ui/TunerContent.kt.
 # Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
 - **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
   `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.

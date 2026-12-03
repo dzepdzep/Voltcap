@@ -1,0 +1,28 @@
+19:53:53 S on
+19:53:55 S table:KONKR
+19:53:56 S fan
+19:53:58 S reset
+19:54:01 S on
+19:54:03 S table:KONKR
+19:54:05 S fan
+19:54:07 S global:OFF|none|CURVE
+19:54:08 S heat:on|BALANCED|85
+19:54:13 S launch:com.qa.tunegame|Tune Game|com.qa.tunegame
+19:54:19 S temp:60
+19:54:21 S temp:60
+19:54:24 S temp:none
+19:54:29 S temp:none
+19:54:35 S temp:none
+19:54:41 S temp:55
+19:54:45 S global:OFF|none|SYSTEM
+19:54:48 S end
+19:54:50 S global:OFF|BALANCED
+19:54:52 S own:com.qa.owngame|OFF|EFFICIENT
+19:54:57 S launch:com.qa.owngame|Own Game|com.qa.owngame
+19:55:00 S end
+19:55:05 S launch:com.qa.inherit|Inherit Game|com.qa.inherit
+19:55:08 S end
+19:55:10 S reset
+19:55:12 S off
+19:55:12 fatal=0
+DONE

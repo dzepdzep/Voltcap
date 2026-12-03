@@ -308,6 +308,59 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-40 Tuner crash recovery on real clocks (782, PR #25) - BLOCKED: NEEDS THE OWNER'S SEPARATE GO - RELEASE-BLOCKING
+- **3 Dec 2026, fourth attempt (RP Classic only, Eco, no fan; after the owner-approved reboot; d781a911 + PC helper): T1 independent helper restore from real Eco values PASS; T2 force-stop recovery by the QA app FAIL** - the reopened app wrote the leftover Eco caps back as "stock" (D512: the dirty marker is saved only when every write batch succeeds). Production's home resume restores its own snapshot (not counted); isolated with Android Settings in front. Production "Measure each game" off for the test, restored on. HW-39 NOT TESTED (device-time limit). docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt.
+- **3 Dec 2026, third attempt (RP Classic only, Eco, no fan; test build d781a911 + PC helper): crash recovery PASS** (the restarted QA process restored stock itself ~2 s after `am crash`). Force-stop: restored by something outside the QA app (production VoltCap in front) - not counted. Helper restore from CHANGED values NOT demonstrated (all its runs found stock). Finding: production and QA tuners fought (oscillation) once production's TuneService ran. Thor / KONKR NOT TESTED (not approved / no root path). docs/qa-evidence/hw-20261203-hw40/README.md.
+- **3 Dec 2026, second attempt: STOPPED before any write.** Originals and thermal readings recorded; the PC-side restore helper (tools/qa/device/hw40/PRestore.java) was refused by the session permission policy on its first read-only call - restore not verified. Needs: the owner to allow that helper (a permission rule), then a restricted RP-Classic-only clock-writing test build. docs/qa-evidence/hw-20261203-hw40/.
+- **3 Dec 2026 (owner approved the RP Classic only, Eco, conditionally): ABORTED before any write.** The isolated QA app never reaches the vendor root service (RootShell.lookup = null, update 500), so it cannot change a real clock at all; the only other route - adb shell calling PServerBinder directly - was refused by the session's permission policy, so no recovery path independent of the app could be verified (owner's rule: abort). The KONKR has no PServerBinder (the tuner can't write there). Read-only: RP Classic clock files are system:system 664 / kgsl root 644, no su; originals recorded in docs/qa-evidence/hw-20261203-freqtables/. To proceed needs an owner decision: a QA build allowed to use the root service on the RP Classic, and an approved PC-side restore through it.
+- NOT part of any packet until the owner approves it: it writes real clocks and kills the process (LEVEL 1 QA app, but real
+  hardware writes). Listed so it is not forgotten.
+- Per handheld (Thor, KONKR, RP Classic): QA app with a game session holding a low cap (e.g. Eco) -> `adb shell am kill` /
+  force-stop of the QA app with the game in front, the tuner service NOT restarted -> read the caps (read-only `cat` of
+  scaling_max_freq / max_pwrlevel) every 10 s for 2 min, then press Home and read again; reboot case separately.
+- Pass: the evidence per handheld (how long the caps stay, whether the vendor software resets them, that Home / the service
+  restores the device-wide profile) recorded, or a mitigation the owner accepts. Until then: release-blocking
+  (tools/release/PRE_RELEASE_CHECKLIST.md).
+
+### HW-39 Performance controls on the active game - R1 Power / AutoTDP / Underclock, Quick Settings tiles, notification, overlay (781 / 782, PR #25) - OPEN
+- **3 Dec 2026, rerun (QA build autotdp-99ffbdd vc82, RP Classic + Odin 2 b92036fb, LEVEL 1, HOOKS, simulated tuner): profile scope PASS** - own profile: source="Own Game" kind=GAME auto=EFFICIENT; inherited: source=Device kind=DEVICE auto=BALANCED; end: back to Device; fatal=0. The R1 / Quick Settings tiles, toasts, notification button, overlay chips and the hold-sheet popclip: NOT TESTED (no script; manual). docs/qa-evidence/hw-20261203-tdp816/.
+- **3 Dec 2026: NOT TESTED.** The pinned QA APK 89c0750 is versionCode 81; the QA app on the KONKR / RP Classic is 82 - Android refuses the downgrade without uninstalling the QA app (its test data), not done without the owner's OK. Needs a PR #25 QA build at versionCode >= 82 (rebase on 0.7.1). The 782 tile / chip / toast steps have no script yet (manual).
+- Device(s): KONKR (BW0306N230000845) and / or Thor (3140972f), USB. LEVEL 1 - QA APP ONLY, on its SIMULATED tuner
+  (`--es voltcap_test_tunesim on`, then `launch:<key>|<name>|<package>`): nothing real is written - no clock, fan or thermal file.
+- Build: the CI QA APK of the PR #25 head named in the packet.
+- Tests (~8 min): with tunesim on, launch a simulated game that has its OWN profile -> R1 AutoTDP tap: toast "… saved in <game>'s
+  profile", tile shows the new style; hold -> Undo puts it back. Launch one that inherits the device-wide profile -> tap: toast "…
+  this session only (the device-wide profile unchanged) · hold to save or undo", tile "… · session"; hold -> Save for this game, then
+  Undo. End the game (`end`) -> the session change is gone. No game -> the tile changes the device-wide profile. QA test profile
+  (`--es voltcap_test_tune auto:EFFICIENT`) -> session only, no Save row. Tuner page "Now" card: the hint with Efficient on battery
+  can't be produced in the simulator without a battery reading - NOT TESTED there (cloud tests cover it). Controller: D-pad reaches
+  every row of the hold sheet, first row focused (popclip.sh on the sheet). Restore: tunesim off, test profile off.
+- 782 adds: repeat the own-profile / inherited / no-game steps with the R1 Power and Underclock tiles, the Quick Settings Power and
+  Underclock tiles (subtitle: this game / this session / device-wide), the notification's Power button and the overlay panel's chips
+  (its "Changes:" line, Undo / Save chips). Each press: the toast names the profile and saved / this session / device-wide.
+- Pass: toasts, tiles, chips and sheets agree with what changed; nothing written outside the QA app; popclip all-PASS on the sheets.
+
+### HW-38 Real clock / GPU tables, read-only (780, branch claude/autotdp-audit) - OPEN
+- **3 Dec 2026, Odin 2 (b92036fb, USB, LEVEL 2 read-only): tables recorded (PASS)** - QCS8550, 3 clusters (16 / 19 / 20 steps), Adreno 9 levels. Found already in force, not set by us: policy3 max 2457600, policy7 max 2841600, GPU max_pwrlevel 1 (performance_mode=1). Finding: /sys/class/gpio5_pwm2/duty is world-writable (rw-rw-rw-) - recorded only. TuneSim now carries the RP Classic / KONKR tables (table:RPC / table:KONKR, TuneReal816Test). hw-20261203-freqtables/b92036fb.txt.
+- **3 Dec 2026 (local PC, LEVEL 2 read-only):** RP Classic tables recorded (PASS); KONKR CPU tables recorded, its GPU is Mali (no kgsl) - the tuner has no Mali path, so AutoTDP's GPU caps can't act there (PASS recorded, finding). Thor NOT TESTED (not connected); the cloud audit rerun on these tables NOT TESTED. `docs/qa-evidence/hw-20261203-freqtables/README.md`.
+- Device(s): Thor (3140972f), KONKR (BW0306N230000845), RP Classic if connected. LEVEL 2 - PRODUCTION READ-ONLY / no app at all:
+  `adb -s <serial> shell cat` of /sys/devices/system/cpu/cpufreq/policy*/scaling_available_frequencies, cpuinfo_max_freq,
+  related_cpus and /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies, num_pwrlevels. Nothing written, nothing installed.
+- Why: the 780 practical audit ran on ESTIMATED tables (TuneSim.denseTables); caps snap down to a real step, so the real step
+  density decides how far a cap really lands. Pass: the tables recorded in docs/qa-evidence/hw-<date>/ and the audit rerun on them.
+- Script (781): `bash tools/qa/device/freqtables781.sh <serial>` on the PC - refuses wireless serials and non-USB devices, only
+  `cat` / `getprop`, writes docs/qa-evidence/hw-<date>-freqtables/<serial>.txt. ~1 min per handheld.
+- Then (cloud): give TuneSim each handheld's real table and rerun AutoTdpPractical780Test (matrix, closed loop, the 781
+  verification) - the remaining hardware-only questions are in docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (781).
+
+### HW-36 779 AutoTDP / Heat Guard fail-safes (branch claude/autotdp-audit) - OPEN, NEEDS THE OWNER'S APPROVAL FOR REAL CLOCKS / FAN
+- **3 Dec 2026, rerun (autotdp-99ffbdd, RP Classic with table:RPC + Odin 2 with table:KONKR, LEVEL 1, HOOKS, simulated tuner only): simulated fail-safes PASS** - Curve: duty 25 -> 50 at 60 C; reading lost (temp:none): duty 50 at ~3 s / ~8 s, duty=80 at ~14 s (safe speed after the 6 s grace); blind=true reported, blind=false once readings return; profile back to System: fanMode=4 (fan handed back); fatal=0 both. Real clocks / fan before and after read unchanged (read-only). The real-fan part: NOT TESTED (no approval for fan changes). docs/qa-evidence/hw-20261203-tdp816/.
+- **3 Dec 2026: NOT TESTED.** Simulated part: same build blocker as HW-39, and TuneSim has no hook for a missing temperature reading or its fan (addFan) - the blind sheet / fan-safe-speed / fan-release steps can't be driven on a device. Real fan / clocks: waits for the owner's approval.
+- First, without approval: the QA app's tuner simulator (TuneSim, `voltcap_test_tunesim`) on the RP Classic / Thor - Level 1, nothing
+  real is written: Heat guard sheet says it is blind when no reading; fan curve held at its safe speed; fan released on service stop.
+- Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
+  stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
+- See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
 ### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - AUTOMATED PASS 3 Dec (815 / 815b / 815c); physical-controller items open
 - **Result 3 Dec (KONKR + RP Classic, qa-815-8abbcbc / qa-815b-6650000 / qa-815c-fb5b600, LEVEL 1, HOOKS + INJECTED; docs/qa-evidence/hw-20261203-815b/README.md):**
   D485, D486 (KONKR), D456, D491, D498 (RP Classic) and D496 (aligncheck, both; Channel DELIBERATE by the owner) **verified**; Status Bar 2.0

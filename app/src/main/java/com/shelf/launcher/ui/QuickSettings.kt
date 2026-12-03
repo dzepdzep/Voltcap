@@ -284,6 +284,8 @@ fun QuickSettingsCard(
     var showBatteryWatch by remember { mutableStateOf(false) }
     var showSaver by remember { mutableStateOf(false) } // (Update 187)
     var showHeat by remember { mutableStateOf(false) } // (682bd: the heat guard tile's hold)
+    // (781 / 782: holding a performance tile - Power, Underclock, AutoTDP - shows which profile it changes, Undo and Save.)
+    var showPerf by remember { mutableStateOf<com.shelf.launcher.device.tune.Tuner.PerfControl?>(null) }
     var showProfile by remember { mutableStateOf(false) }
     // The game's power profile, short ("Own · Balanced"): a prefs read, off the main thread.
     val profileLabel by produceState<String?>(null, home?.gameKey, refresh, sync, showProfile) {
@@ -1086,7 +1088,8 @@ fun QuickSettingsCard(
             // 0.6.18: hold Controller style: the handheld's own settings (Input › Controller style), else Voltcap's Controls.
             val hold: (() -> Unit)? = if (control == com.shelf.launcher.device.DeviceControl.CONTROLLER_STYLE || control == com.shelf.launcher.device.DeviceControl.TRIGGER_MODE) {
                 com.shelf.launcher.device.DeviceControls.handheldSettingsIntent(context)?.let { i -> { runCatching { context.startActivity(i) }; Unit } }
-            } else if (control == com.shelf.launcher.device.DeviceControl.HEAT_GUARD) { { showHeat = true } } else null
+            } else if (control == com.shelf.launcher.device.DeviceControl.HEAT_GUARD) { { showHeat = true } }
+            else perfControlOf(control)?.let { pc -> { showPerf = pc } }
             add(R1Tile("dev_" + control.name, deviceIcon(control), deviceLabel(control, st.value), st.on, longAction = hold) {
                 scope.launch {
                     if (!st.supported) {
@@ -1094,6 +1097,9 @@ fun QuickSettingsCard(
                         return@launch
                     }
                     val done = withContext(Dispatchers.IO) { runCatching { com.shelf.launcher.device.DeviceControls.next(context, control) }.getOrDefault(false) }
+                    // (781: what the AutoTDP press changed, and where - saved in the game's profile, this session only, device-wide.)
+                    if (done && perfControlOf(control) != null)
+                        com.shelf.launcher.device.tune.Tuner.lastPerfChange?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show() }
                     if (!done) {
                         val fallback = com.shelf.launcher.device.DeviceControls.fallbackIntent(control)
                         if (fallback != null) runCatching { context.startActivity(fallback) }
@@ -1452,6 +1458,7 @@ fun QuickSettingsCard(
     if (showBatteryWatch) BatteryWatchPopup(onDismiss = { showBatteryWatch = false })
     if (showSaver) BatterySaverPopup(onDismiss = { showSaver = false })
     if (showHeat) HeatGuardPopup(onDismiss = { showHeat = false; deviceRefresh++ })
+    showPerf?.let { pc -> PerfScopePopup(pc, onDismiss = { showPerf = null; deviceRefresh++ }) }
     if (showBattery) BatteryChargePopup(onDismiss = { showBattery = false; refresh++ })
     if (showProfile && home != null) GameProfilePopup(home, onDismiss = { showProfile = false })
     if (showLights) {

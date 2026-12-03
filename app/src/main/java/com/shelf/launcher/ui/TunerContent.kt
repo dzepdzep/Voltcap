@@ -45,10 +45,10 @@ import kotlinx.coroutines.withContext
 /** What the hardware offers, read once (root reads are slow-ish). */
 private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean, val badGpu: String? = null)
 
-/** (816, KONKR - information only) Said where the GPU rows would be when the handheld's GPU can't be tuned (a Mali). Nothing is written. */
+/** (816) Said where the GPU's rows would be, when the handheld's GPU can't be tuned (a Mali): GPU tuning off, CPU only. */
 @Composable
 private fun UnsupportedGpuNote(h: TuneHw?) {
-    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported.") }
+    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported. Only the CPU is limited.") }
 }
 
 @Composable
@@ -102,7 +102,6 @@ fun TunerSettingsContent() {
                 "This device doesn't let Voltcap change clock speeds: it needs the handheld's own root service " +
                     "(AYN and Retroid firmware have one). Nothing here will take effect."
             )
-            UnsupportedGpuNote(hw)
         }
         return
     }
@@ -180,7 +179,7 @@ private fun TunerLiveCard(s: com.shelf.launcher.device.tune.TunerStatus) {
         val p = s.profile
         val parts = buildList {
             // (682bd: whose profile - "Game profile: Doom", "PS2 profile", "Device-wide".)
-            add(if (s.sleeping) "Screen-off profile" else "${p.tier.label} · " + s.sourceKind.text(s.source))
+            add(if (s.sleeping) "Screen-off profile" else "${p.tier.label} · " + s.sourceKind.text(s.source) + (if (s.sessionOnly) " · AutoTDP set for this session only" else ""))
             if (p.autoTdp) add("AutoTDP ${p.autoMode.label}, level ${(s.level * 100).toInt()} %")
             // (Update 237, #85: with AutoTDP moving the underclock, the preset it is on right now.)
             val auc = s.autoUnderclock
@@ -198,11 +197,13 @@ private fun TunerLiveCard(s: com.shelf.launcher.device.tune.TunerStatus) {
             s.fps?.let { if (s.fpsVerified) "${it.toInt()} fps" else "${it.toInt()} fps (display counter, unverified)" },
             s.powerW?.let { "%.1f W".format(it) },
             s.tempC?.let { "${it.toInt()} °C" },
-            s.fanPercent?.let { "fan $it %" }
+            s.fanPercent?.let { if (s.fanFailSafe) "fan $it % (no temperature reading: held at a safe speed)" else "fan $it %" }
         )
         // Update 144: the note starts with a capital even when the fan reading is the only one.
         if (live.isNotEmpty()) MutedNote(live.joinToString(" · ").replaceFirstChar { it.uppercase() })
         s.note?.let { MutedNote(it) }
+        // (781: what is holding the game back, when it is a choice the player can change - Efficient's budget, a power target.)
+        com.shelf.launcher.device.tune.tdpHint(s)?.let { MutedNote(it) }
         // Update 201: before this update the chip temperature was never found on AYN handhelds, so Curve / Hold temp switched
         // the fan to manual and then never set a speed (it ran at AYN's fixed 50 %). Say so if a reading is still missing.
         if ((p.fan == FanMode.CURVE || p.fan == FanMode.HOLD_TEMP) && s.tempC == null && !s.sleeping) MutedNote(
@@ -242,10 +243,10 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
             Spacer(Modifier.height(10.dp))
             PercentSlider("Power target", p.powerTarget, { v -> onChange(p.copy(powerTarget = v.coerceIn(30, 100))) })
             Spacer(Modifier.height(6.dp))
-            ChipFlow {
+            if (h?.badGpu == null || h.gpu != null) ChipFlow {
                 Chip("CPU and GPU", accent = !p.cpuOnly) { onChange(p.copy(cpuOnly = false)) }
                 Chip("CPU only", accent = p.cpuOnly) { onChange(p.copy(cpuOnly = true)) }
-            }
+            } else UnsupportedGpuNote(h) // (816: no GPU choice on a Mali - nothing to scale there)
             MutedNote("Scales every limit below together. CPU only leaves the graphics chip at its tier speed.")
         }
     }

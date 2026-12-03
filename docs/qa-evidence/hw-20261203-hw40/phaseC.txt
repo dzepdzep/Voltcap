@@ -1,0 +1,6 @@
+C-eco-before-helper 21:42:18 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=42 qaPid=5984 tuneSvc=1
+C-after-helper 21:42:22 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=39 qaPid=5984 tuneSvc=1
+C-after-helper 21:42:35 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=38 qaPid=5984 tuneSvc=1
+C-after-helper 21:42:46 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=34 qaPid=5984 tuneSvc=1
+C-after-helper 21:42:59 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=34 qaPid=5984 tuneSvc=1
+C2-eco 21:43:17 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid=5984 tuneSvc=1

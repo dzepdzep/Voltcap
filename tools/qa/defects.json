@@ -5882,6 +5882,18 @@
     "docs/qa-evidence/hw-20261203-hw40/fourth-attempt-t1-t2.txt (claude/autotdp-071)"
    ],
    "fix": "Tuner.write: markDirty(true) committed before a limit is written; cleared only after a fully successful stock write"
+  },
+  {
+   "id": "D504",
+   "title": "tools/qa/device/freqtables781.sh refuses every handheld on Windows: its USB check greps 'usb:' in 'adb devices -l', which Windows adb doesn't print (also 'adb get-devpath' = unknown)",
+   "rule": "R12",
+   "severity": "low",
+   "status": "verified 3 Dec - Windows: KONKR and RP Classic accepted through guard.js check-target (no usb: field there); a network serial and an unknown serial still refused; the usb: path unchanged elsewhere",
+   "found": "2026-12-03 HW-38 local PC run (KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-freqtables/README.md"
+   ],
+   "fix": "freqtables781.sh: a ready device is required; without a usb: field, guard.js check-target decides (no network serial, ro.serialno matches, not a TV, model in qa_devices.json) - stricter, never looser"
   }
  ]
 }

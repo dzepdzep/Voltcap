@@ -71,7 +71,7 @@ object TuneHardware {
         val parts = writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }
             .map { (p, v) -> if (v.contains(' ') || v.contains(':')) "echo '$v' > $p" else "echo $v > $p" }
         if (parts.isEmpty()) return true
-        if (TuneSim.on) { var ok = true; writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> if (TuneSim.refuse?.invoke(p) == true) ok = false else TuneSim.write(p, v) }; return ok }
+        if (TuneSim.on) { writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> TuneSim.write(p, v) }; return true }
         return RootShell.execAll(parts)
     }
 
@@ -256,13 +256,13 @@ object TuneHardware {
     // ---- GPU ----
 
     /**
-     * (816, KONKR - information only) A GPU the tuner can't drive, named for the tuner page: a Mali (MediaTek handhelds such as
-     * the KONKR - no kgsl power levels). Null when the tuner has a GPU ([gpu]), in the simulator, or when none is recognised.
-     * Only checks whether two paths exist; nothing is written and no root command runs.
+     * (816) A GPU the tuner can't drive, named for the UI: a Mali (MediaTek handhelds such as the KONKR - no kgsl power levels, and
+     * no write path for its gpufreq). Null when the tuner has a GPU ([gpu]) or none is recognised. GPU tuning stays off on it.
      */
     fun unsupportedGpu(): String? {
-        if (TuneSim.on || gpu() != null) return null
-        val mali = runCatching { java.io.File("/sys/class/misc/mali0").exists() || java.io.File("/proc/gpufreq").exists() }.getOrDefault(false)
+        if (gpu() != null) return null
+        val mali = if (TuneSim.on) TuneSim.read(TuneSim.MALI) != null
+            else runCatching { java.io.File(TuneSim.MALI).exists() || java.io.File("/proc/gpufreq").exists() }.getOrDefault(false)
         return if (mali) "Mali" else null
     }
 
