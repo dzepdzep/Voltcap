@@ -4,34 +4,59 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** HW-40 test build: only the limit files PRestore restores, never above the RP Classic's top speed; reads pass; the rest is dropped. */
+/**
+ * HW-40 test build: only the limit files PRestore restores; CPU values only the RP Classic's recorded steps (no overclock);
+ * valid min / max combinations only; reads pass; everything else - governor, boosts, fan, thermal, settings - is dropped.
+ */
 @RunWith(RobolectricTestRunner::class)
 class TdpHwTestFilterTest {
     private val c = "/sys/devices/system/cpu/cpufreq"
+    private val g = "/sys/class/kgsl/kgsl-3d0"
 
-    @Test fun limitWritesPassWithinTheCeiling() {
-        assertTrue(TdpHwTest.allowedPart("echo 902400 > $c/policy0/scaling_max_freq"))
-        assertTrue(TdpHwTest.allowedPart("echo 2400000 > $c/policy6/scaling_max_freq"))
-        assertTrue(TdpHwTest.allowedPart("echo 4 > /sys/class/kgsl/kgsl-3d0/max_pwrlevel"))
+    @Before fun fresh() = TdpHwTest.resetState()
+
+    @Test fun cpuWritesOnlyTheRecordedSteps() {
+        TdpHwTest.STEPS.getValue("0").forEach { assertTrue("$it", TdpHwTest.allowedPart("echo $it > $c/policy0/scaling_max_freq")) }
+        TdpHwTest.STEPS.getValue("6").forEach { assertTrue("$it", TdpHwTest.allowedPart("echo $it > $c/policy6/scaling_max_freq")) }
+        listOf(902400, 900000, 1958399, 2000000, 0, 1).forEach { assertFalse("not a step: $it", TdpHwTest.allowedPart("echo $it > $c/policy0/scaling_max_freq")) }
         assertFalse("no overclock", TdpHwTest.allowedPart("echo 2500000 > $c/policy6/scaling_max_freq"))
-        assertFalse("no other cluster", TdpHwTest.allowedPart("echo 900000 > $c/policy3/scaling_max_freq"))
+        assertFalse("policy0's top is not a policy6 step", TdpHwTest.allowedPart("echo 1958400 > $c/policy6/scaling_max_freq"))
+        assertFalse("no other cluster", TdpHwTest.allowedPart("echo 806400 > $c/policy3/scaling_max_freq"))
+        assertFalse("levels 0..6 only", TdpHwTest.allowedPart("echo 7 > $g/max_pwrlevel"))
+    }
+
+    @Test fun minMaxCombinationsStayValid() {
+        // Eco-like caps from the originals: max down to a step above the min - fine
+        assertEquals("echo 806400 > $c/policy0/scaling_max_freq", TdpHwTest.filter("echo 806400 > $c/policy0/scaling_max_freq"))
+        assertNull("a min above the (new) max is refused", TdpHwTest.filter("echo 921600 > $c/policy0/scaling_min_freq"))
+        assertEquals("echo 672000 > $c/policy0/scaling_min_freq", TdpHwTest.filter("echo 672000 > $c/policy0/scaling_min_freq"))
+        assertNull("a max below the (new) min is refused", TdpHwTest.filter("echo 499200 > $c/policy0/scaling_max_freq"))
+        // GPU: the max level (speed cap) may not be slower than the min level; widen the min first, then the max
+        assertEquals("a min level faster than the new max level is dropped from the batch", "echo 6 > $g/min_pwrlevel ; echo 4 > $g/max_pwrlevel",
+            TdpHwTest.filter("echo 6 > $g/min_pwrlevel ; echo 4 > $g/max_pwrlevel ; echo 2 > $g/min_pwrlevel"))
+        TdpHwTest.resetState()
+        assertEquals("echo 4 > $g/max_pwrlevel", TdpHwTest.filter("echo 4 > $g/max_pwrlevel ; echo 2 > $g/min_pwrlevel"))
+        // restoring the originals in PRestore's order (max before min) always passes
+        TdpHwTest.resetState(); TdpHwTest.filter("echo 806400 > $c/policy0/scaling_max_freq ; echo 4 > $g/max_pwrlevel")
+        val restore = "echo 1958400 > $c/policy0/scaling_max_freq ; echo 2400000 > $c/policy6/scaling_max_freq ; echo 0 > $g/max_pwrlevel ; " +
+            "echo 499200 > $c/policy0/scaling_min_freq ; echo 691200 > $c/policy6/scaling_min_freq ; echo 6 > $g/min_pwrlevel"
+        assertEquals(restore, TdpHwTest.filter(restore))
     }
 
     @Test fun everythingElseIsDropped() {
-        listOf("echo powersave > $c/policy0/scaling_governor", "echo '0:902400' > /sys/kernel/msm_performance/parameters/cpu_max_freq",
+        listOf("echo powersave > $c/policy0/scaling_governor", "echo '0:806400' > /sys/kernel/msm_performance/parameters/cpu_max_freq",
             "echo 0 > /proc/sys/walt/sched_boost", "settings put system fan_mode 6", "echo 100 > /sys/class/gpio5_pwm2/duty",
+            "echo 95000 > /sys/class/thermal/thermal_zone1/trip_point_0_temp", "echo disabled > /sys/class/thermal/thermal_zone1/mode",
             "rm -rf /data", "cat /sys/x ; reboot", "echo 1 > /sys/class/power_supply/battery/input_suspend")
             .forEach { assertFalse(it, TdpHwTest.allowedPart(it)) }
         assertNull(TdpHwTest.filter("settings put system fan_mode 6"))
-    }
-
-    @Test fun mixedBatchesKeepOnlyThePermittedParts() {
-        val out = TdpHwTest.filter("echo powersave > $c/policy0/scaling_governor ; echo 902400 > $c/policy0/scaling_max_freq ; echo 0 > /proc/sys/walt/sched_boost")
-        assertEquals("echo 902400 > $c/policy0/scaling_max_freq", out)
+        assertEquals("echo 806400 > $c/policy0/scaling_max_freq",
+            TdpHwTest.filter("echo powersave > $c/policy0/scaling_governor ; echo 806400 > $c/policy0/scaling_max_freq ; echo 0 > /proc/sys/walt/sched_boost"))
     }
 
     @Test fun theTunersReadsPass() {
