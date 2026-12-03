@@ -1096,7 +1096,7 @@ internal fun StyleArt(
                 // (812, Automatic: a cover-only game's square tile - the Hub's big tile, Resume, Twin icons - shows the cover whole over its own
                 // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
                 url != null && !wide && url == cover && c.wide(g) == cover && ArtFallback.automatic() -> // (c.wide falls back to the cover: no wide / hero art)
-                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
+                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())

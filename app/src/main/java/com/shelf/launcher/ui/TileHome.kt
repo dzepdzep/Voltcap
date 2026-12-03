@@ -831,7 +831,7 @@ private fun HomeTile(
         } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic()) {
             // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
             // its printed title. Games with wide / hero art and every other look: as before.)
-            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request)
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true)
         } else if (request != null) {
             AsyncImage(
                 model = request,

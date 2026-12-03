@@ -4,6 +4,10 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -63,6 +67,19 @@ internal object SmartFill {
 
     /** Where the crop is anchored: a picture taller than its room keeps its upper part (vertical bias -0.4). Pure. */
     fun cropBias(art: Float, room: Float): Float = if (art < room) -0.4f else 0f
+
+    /**
+     * 816 (owner 3 Dec: "preserve landscape covers whole inside small square tiles rather than aggressively cropping them; the
+     * composition looks intentional and does not make the artwork unnecessarily small"): the shape (w / h) of the band a home
+     * tile shows a picture in when a fill would cut more than [maxCrop]. The band spends the same crop budget a fill may (at most
+     * [maxCrop] of the picture, its sides for a landscape picture, its foot for a portrait one) to grow towards the room, never
+     * past it: a 16:9 cover in a square tile is a full-width band 67 % of the tile's height (whole: 56 %). Pure.
+     */
+    fun tileBand(art: Float, room: Float, maxCrop: Float = MAX_CROP): Float = when {
+        art <= 0f || room <= 0f || !art.isFinite() || !room.isFinite() -> room
+        art > room -> maxOf(room, art * (1f - maxCrop))
+        else -> minOf(room, art / (1f - maxCrop))
+    }
 }
 
 /**
@@ -138,7 +155,9 @@ internal fun SmartArt(
     maxCrop: Float = SmartFill.MAX_CROP,
     noArt: @Composable (Modifier) -> Unit = { m -> Box(m.background(well)) },
     /** 812: the picture failed to load (a tile then counts it as none - StyleArtFailed). */
-    onError: () -> Unit = {}
+    onError: () -> Unit = {},
+    /** 816: a home tile - a picture that can't fill sits in a band ([SmartFill.tileBand]) across its soft copy, not at its bare fit. */
+    tile: Boolean = false
 ) {
     if (url == null) { noArt(modifier); return }
     BoxWithConstraints(modifier) {
@@ -163,7 +182,24 @@ internal fun SmartArt(
             // Dimmed toward the well, a little more at the edges, so the whole picture reads as the subject.
             Box(Modifier.fillMaxSize().background(well.copy(alpha = 0.28f)))
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f)))))
-            AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
+            if (tile && a != null) {
+                // (816: the band - as large as the crop budget lets it be, edge to edge on its long side; a hairline on each long edge
+                // so it reads as set into the tile, not floating. A landscape picture loses only its sides, a portrait one its foot.)
+                val band = SmartFill.tileBand(a, room, maxCrop)
+                val across = band >= room
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                    Box((if (across) Modifier.fillMaxWidth() else Modifier.fillMaxHeight()).aspectRatio(band, matchHeightConstraintsFirst = !across)
+                        .drawWithContent {
+                            drawContent()
+                            val rim = Color.White.copy(alpha = 0.14f); val k = 1.dp.toPx()
+                            if (across) { drawRect(rim, size = androidx.compose.ui.geometry.Size(size.width, k)); drawRect(rim, androidx.compose.ui.geometry.Offset(0f, size.height - k), androidx.compose.ui.geometry.Size(size.width, k)) }
+                            else { drawRect(rim, size = androidx.compose.ui.geometry.Size(k, size.height)); drawRect(rim, androidx.compose.ui.geometry.Offset(size.width - k, 0f), androidx.compose.ui.geometry.Size(k, size.height)) }
+                        }) {
+                        AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                            alignment = BiasAlignment(0f, if (across) 0f else -0.4f), onSuccess = onSuccess, onError = { onError() })
+                    }
+                }
+            } else AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
                 onSuccess = onSuccess, onError = { onError() })
         }
     }
@@ -310,7 +346,7 @@ internal fun SmartTileArt(
             SmartTile.COVER_PRESENTED -> CoverInWideSlot(cov!!, title, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cov, trim = true))
             // (812: a tile whose shape would cut the cover by more than 16 % (a square) shows it whole over its soft copy - SmartArt)
             SmartTile.COVER_CROPPED -> SmartArt(cov!!, title, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(cov, trim = true),
-                onError = { StyleArtFailed.note(cov) })
+                onError = { StyleArtFailed.note(cov) }, tile = true)
             SmartTile.APP -> if (wide) StyledAppCapsule(g.packageName, Modifier.fillMaxSize(), title = title)
                 else AppArtScene(g.packageName, Modifier.fillMaxSize(), title = title)
             SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = title == null)
