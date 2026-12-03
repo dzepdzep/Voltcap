@@ -1,4 +1,8 @@
-# QA APK 815 - the 812 re-run's app findings + 814's Classic alignment (v0.7.1 / 82): re-run R0e
+# QA APK 815 - the 812 re-run's app findings + 814's Classic alignment (v0.7.1 / 82) - SUPERSEDED, do not test
+
+> **Superseded (3 Dec 2026):** the local PC session merged this cloud 815 with its own 815b (D486 root cause - the Status Bar 2.0
+> preview's real controller chip; D496; D498 shared strip) at `2a7a7180`; that build is the one to test and record. No packet,
+> ledger row or CURRENT_TASK was written for this pin. Kept only as a record.
 
 | | |
 |---|---|
@@ -9,5 +13,5 @@
 | Tests on this code | 815 full unit suite 5 478 / 5 478 before its last change (D498; those tests + strips / plates re-run 52 / 52); the merged tree's 814 + 815 + 812 + Settings-window tests 37 / 37; QA self-tests OK; static strict PASS |
 | Contains | 814 (Classic: one shared content inset, D495) + 815 (D491 failed-art name once, D485 search jump onto a heading, D456 % kept, D490 Timeline dates, D494 / D498 Pocket tabs) - SUMMARY 815 / 814 |
 | Rollback | `release-qa-fb4376f/` (814), `release-qa-529913e/` (812), `release-qa-14897f7/` (810) - kept |
-| Packet | `docs/claude/hw_handoffs/` on `claude/statusbar-2` (R0e) |
+| Packet | none - superseded by `2a7a7180` |
 | Artifact expiry | about 17 Dec 2026 (this pin keeps it) |
