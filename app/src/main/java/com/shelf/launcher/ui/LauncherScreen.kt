@@ -2928,7 +2928,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSync = { saveSyncForGame = g },
                 // (523w, KONKR klab523u: with Row reveal / Row opens / Shared the game header stayed at full strength under the
                 // window - "Super Mario World" twice, its chips and Play under the window's own. It fades with the row now.)
-                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = if (compactHeader) 16.dp else 24.dp)
+                // (814, owner 3 Dec: the home's one content inset - the strip's first pill and the row's first card line up with it)
+                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = homeContentInset())
                     else Modifier.widthIn(max = 520.dp)).then(if (HomeEditState.active) Modifier else Modifier.rowRevealFade())
                     // The next game's header rises into place (update 108).
                     .riseOnChange(g.stableKey),
@@ -4121,7 +4122,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 com.shelf.launcher.data.CategoryStops.keys(state)
                             }
                         },
-                        bottomGap = state.appearance.infoSpacing.dp.dp,
+                        // (814, owner 3 Dec: the strip had ~6 dp above it and 0 dp (Tight) down to the row's focus frame - the same
+                        // gap above and below now, the user's Game row > Spacing added under it as before)
+                        bottomGap = HomeInset.stripGap + state.appearance.infoSpacing.dp.dp,
                         platforms = state.availablePlatforms,
                         order = state.categoryOrder,
                         selected = state.platformFilter,
@@ -4768,7 +4771,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 val headerHere = HomeEditState.active || HomeWidgets.position(HomeWidgets.HEADER) == null
                 if (homeHeaderOn && headerAbove && headerHere) {
                     homeHeader()
-                    Spacer(Modifier.height(6.dp))
+                    // (814: the same breathing room above the category strip as below it - HomeInset.stripGap; was 6 dp)
+                    Spacer(Modifier.height(HomeInset.stripGap))
                 }
                 // Game info / news (Appearance › Next to the row): above the row
                 // when it sits at the bottom, over the background art…

@@ -944,7 +944,9 @@ internal fun PlatformFilterRow(
     Row(Modifier.padding(bottom = bottomGap), verticalAlignment = Alignment.CenterVertically) {
     GlidingChipRow(
         count = itemKeys.size, focused = itemKeys.indexOf(selectedKey), modifier = Modifier.weight(1f),
-        spacing = 6.dp, align = align, startPadding = e, endPadding = if (align == Alignment.Start) 24.dp else e, memory = "home"
+        spacing = 6.dp, align = align, startPadding = e,
+        // (814: the right margin is the home's content inset too - the header's platform label / controls end there; was 24 dp)
+        endPadding = if (align == Alignment.Start && edge == null) homeContentInset() else if (align == Alignment.Start) 24.dp else e, memory = "home"
     ) { i ->
         val key = itemKeys[i]
         when {

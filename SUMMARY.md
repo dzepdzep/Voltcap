@@ -1,3 +1,35 @@
+# Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
+Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one
+horizontal alignment - fix it with a shared content inset, not independent paddings; same right margin for controls / platform labels;
+the same breathing room round the strip; focus frames and scaling accounted for; natural scrolling kept; audit the other layouts (x1.0 / x1.3).
+Not a redesign.
+
+- **Measured first (812 QaClip, KONKR x1.0, density 1.5):** title 24 px, 'All' pill 12 px, focused first card 9 px; x1.3 28 / ~14 / 10 px;
+  RP Classic 32 / ~18 / 12 px. The strip sat on the card's focus frame (0 dp below, ~6 dp above). Three paddings: the game header
+  16 / 24 dp (LauncherScreen HomeHeaderBlock), `dockTextStart()` = max(card gap, 8 dp), GameDock's left end max(gap, 6 dp) / 0 dp unframed.
+- **Fix - `ui/HomeInset.kt` (new):** `HomeInset.inset(screenWidthDp)` = 16 dp under 700 dp, else 24 dp (the header's own values, so the text
+  column keeps its place) and `HomeInset.stripGap` = 8 dp. Read by the header's side padding, `dockTextStart()` (strip start, category label,
+  name line, info panel - every caller is the Classic family), GameDock's left-end `focusX` (framed or not) and the strip's right margin
+  (`PlatformFilterRow` endPadding). The strip: 8 dp above (was 6) and 8 dp + the user's Game row > Spacing below (was the spacing alone,
+  0 dp at Tight). The card's focus frame is drawn inside the card (Modifier.border) and no card or pill scales on focus, so the card's edge
+  is the visible edge; the glow reaches outward into the inset. The row and the strip still scroll edge to edge (the game before peeks
+  into the inset as the row slides). Carousel / centred focus unchanged.
+- **Audit (D496) - new grader `tools/qa/tools/aligncheck.py`** (text column vs first card; 3-14 dp = near miss FAIL, more = deliberate
+  SKIP), run on all 812 dumps and checked by eye: the same issue in Hub (category pill ~18 dp left of the content), Hero tiles (panel +
+  pill / grid / title on three edges) and Bar (~3 dp); Live, Resume, Library aligned; Channel (centred grid) and Pocket (pixel frame) are
+  other structures. Left for a per-layout follow-up on HomeInset (not in this change).
+- **812 hardware re-run (R0d) logged:** D490-D494 new (Timeline 'Never played' short marquee; D491 no-art name twice when the picture
+  FAILED to load - nameOnPicture ignores StyleArtFailed; D492 grader false positives on stacked / edge tiles; D493 sb2run's py launcher
+  crashed Git Bash; D494 Pocket crowded tab), `hw_812` notes on D445 / D452 / D455 / D456 / D459 / D464 / D465 / D467 / D477 / D485 (FAIL) /
+  D486. Evidence README follows with the RP Classic interaction checks.
+- **Checked:** `:app:compileDebugKotlin` (local, Windows, VOLTCAP_CLOUD=1, no Discord SDK) BUILD SUCCESSFUL; `HomeInset814Test` 2/2 (its
+  source checks fail on the 812 code), `CategoryStable394Test` 6/6; QA self-tests incl. the new `TestAligncheck814`.
+  **NOT TESTED yet:** on hardware (needs the CI QA APK of this commit) - the aligncheck / Classic stills at x1.0 / x1.3 on the KONKR and
+  RP Classic; the full unit-test suite (CI Verify).
+- Files: `app/src/main/java/com/shelf/launcher/ui/HomeInset.kt` (new), `GameDock.kt`, `LauncherScreen.kt`, `HomeChrome.kt`,
+  `app/src/test/java/com/shelf/launcher/ui/HomeInset814Test.kt` (new), `tools/qa/tools/aligncheck.py` (new), `tools/qa/selftest/test_qa.py`,
+  `tools/qa/defects.json`, `SUMMARY.md`.
+
 # Update 812 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the 810 hardware findings: shared layout rules, not patches
 Owner, 2 Dec, after the 810 re-run (evidence `docs/qa-evidence/hw-20261202-14897f7/`, D476-D489): too many repeated text / position / focus
 regressions - fix the shared constraints. Selected categories always whole; selection and games in sync while scrolling / wrapping; room for
