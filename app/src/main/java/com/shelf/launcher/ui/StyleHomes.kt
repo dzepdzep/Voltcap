@@ -1090,15 +1090,36 @@ internal fun StyleArt(
             val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
+                // (777, Missing wide artwork › Automatic: a wide slot with only the portrait cover shows it whole over its soft copy.)
+                url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, if (wide) 2f else 1f) ->
+                    CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+                // (812, Automatic: a cover-only game's square tile - the Hub's big tile, Resume, Twin icons - shows the cover whole over its own
+                // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
+                url != null && !wide && url == cover && c.wide(g) == cover && ArtFallback.automatic() -> // (c.wide falls back to the cover: no wide / hero art)
+                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true)
                 url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
                 // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
                 nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                     !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
-                } -> Unit
+                } -> {
+                    // (811, Smart Artwork - Automatic: the tile too small for a name, whose title stands beside it (Twin desk's list,
+                    // Library rows), shows the console's plate with its logo instead of an empty hue square)
+                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = true)
+                }
+                // (777, Automatic: a wide slot with no picture at all gets the calm plate in the game's hue under its name.)
+                wide && ArtFallback.automatic() -> {
+                    MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                    if (showPlate) StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                }
                 !showPlate -> Unit
-                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                else -> {
+                    // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
+                    // one look across tiles, cards and lists; As designed: the hue placeholder as before)
+                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                    StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                }
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1155,6 +1176,11 @@ internal fun StyleArt(
             val none = nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                 !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
             }
+            // (777 / merge with 809-810: a landscape card with no picture at all, Missing wide artwork › Automatic - the calm console plate
+            // under the name; the no-art cards are handled here since 809, so the plate moved here from the card path below)
+            // (811: also a card too small for a name whose title stands beside it - the plate with the console's logo, not an empty square)
+            // (811: every coverless card under Automatic - the logo only where no name is printed over it)
+            if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = none)
             if (!none && showPlate) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
@@ -1178,9 +1204,13 @@ internal fun StyleArt(
                 RealMediaPicture(typed!!, mediaRound(g.platform), Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = g.platform, gameKey = k)
             }
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the card.)
+            // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
+            url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
+                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
             url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
+            styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
             else -> StyleNamePlate(titles.display(g.name), lane = lane)
         }
         // Update 115: the console's badge (update 141: on every look, cartridges, discs and cases too).

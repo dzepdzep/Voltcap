@@ -1,0 +1,80 @@
+FAIL     ARCTIC         wide   x10  #1 Dolphin                 23.2 % changed
+FAIL     ARCTIC         wide   x10  #2 Obtainium               23.0 % changed
+FAIL     ARCTIC         wide   x10  #3 Mario Kart 64           23.9 % changed
+FAIL     ARCTIC         wide   x10  #4 Okami                   23.1 % changed
+PASS     CHAN           wide   x10  #1 Dolphin                  0.2 % changed
+PASS     CHAN           wide   x10  #2 Obtainium                0.2 % changed
+PASS     CHAN           wide   x10  #3 Mario Kart 64            0.2 % changed
+PASS     CHAN           wide   x10  #4 Okami                    0.2 % changed
+FAIL     CINEMA         wide   x10  #1 Dolphin                  8.3 % changed
+FAIL     CINEMA         wide   x10  #2 Obtainium                8.7 % changed
+FAIL     CINEMA         wide   x10  #3 Mario Kart 64           13.4 % changed
+FAIL     CINEMA         wide   x10  #4 Okami                    8.2 % changed
+PASS     CLASSIC        wide   x10  #1 Dolphin                  0.0 % changed
+PASS     CLASSIC        wide   x10  #2 Obtainium                0.0 % changed
+PASS     CLASSIC        wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     CLASSIC        wide   x10  #4 Okami                    0.0 % changed
+PASS     DASH           wide   x10  #1 Dolphin                  1.2 % changed
+PASS     DASH           wide   x10  #2 Obtainium                1.1 % changed
+PASS     DASH           wide   x10  #3 Mario Kart 64            0.9 % changed
+PASS     DASH           wide   x10  #4 Okami                    1.1 % changed
+PASS     GRID           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     GRID           wide   x10  #2 Obtainium                0.0 % changed
+PASS     GRID           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     GRID           wide   x10  #4 Okami                    0.0 % changed
+PASS     HERO           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     HERO           wide   x10  #2 Obtainium                0.0 % changed
+PASS     HERO           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     HERO           wide   x10  #4 Okami                    0.0 % changed
+FAIL     HERO_TILES     wide   x10  #1 Dolphin                  9.1 % changed
+FAIL     HERO_TILES     wide   x10  #2 Obtainium                9.4 % changed
+FAIL     HERO_TILES     wide   x10  #3 Mario Kart 64            9.0 % changed
+FAIL     HERO_TILES     wide   x10  #4 Okami                    9.3 % changed
+FAIL     HUB            wide   x10  #1 Dolphin                  6.6 % changed
+FAIL     HUB            wide   x10  #2 Obtainium                6.6 % changed
+FAIL     HUB            wide   x10  #3 Mario Kart 64            7.3 % changed
+FAIL     HUB            wide   x10  #4 Okami                    6.4 % changed
+PASS     LIBRARY        wide   x10  #1 Dolphin                  0.1 % changed
+PASS     LIBRARY        wide   x10  #2 Obtainium                0.0 % changed
+PASS     LIBRARY        wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     LIBRARY        wide   x10  #4 Okami                    0.0 % changed
+PASS     LIVE           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     LIVE           wide   x10  #2 Obtainium                0.0 % changed
+PASS     LIVE           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     LIVE           wide   x10  #4 Okami                    0.0 % changed
+PASS     MAGAZINE       wide   x10  #1 Dolphin                  0.0 % changed
+PASS     MAGAZINE       wide   x10  #2 Obtainium                0.0 % changed
+PASS     MAGAZINE       wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     MAGAZINE       wide   x10  #4 Okami                    0.0 % changed
+PASS     PANELS         wide   x10  #1 Dolphin                  0.3 % changed
+PASS     PANELS         wide   x10  #2 Obtainium                0.3 % changed
+PASS     PANELS         wide   x10  #3 Mario Kart 64            0.1 % changed
+PASS     PANELS         wide   x10  #4 Okami                    0.3 % changed
+FAIL     RESUME         wide   x10  #1 Dolphin                 12.9 % changed
+FAIL     RESUME         wide   x10  #2 Obtainium               13.1 % changed
+FAIL     RESUME         wide   x10  #3 Mario Kart 64           13.3 % changed
+FAIL     RESUME         wide   x10  #4 Okami                   12.6 % changed
+PASS     SIDE           wide   x10  #1 Dolphin                  0.0 % changed
+PASS     SIDE           wide   x10  #2 Obtainium                0.0 % changed
+PASS     SIDE           wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     SIDE           wide   x10  #4 Okami                    0.0 % changed
+FAIL     SPOT           wide   x10  #1 Dolphin                  9.1 % changed
+FAIL     SPOT           wide   x10  #2 Obtainium                9.2 % changed
+FAIL     SPOT           wide   x10  #3 Mario Kart 64            9.3 % changed
+FAIL     SPOT           wide   x10  #4 Okami                    8.9 % changed
+PASS     TILES          wide   x10  #1 Dolphin                  0.0 % changed
+PASS     TILES          wide   x10  #2 Obtainium                0.0 % changed
+PASS     TILES          wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     TILES          wide   x10  #4 Okami                    0.0 % changed
+PASS     TIMELINE       wide   x10  #1 Dolphin                  0.2 % changed
+PASS     TIMELINE       wide   x10  #2 Obtainium                0.0 % changed
+PASS     TIMELINE       wide   x10  #3 Mario Kart 64            0.0 % changed
+PASS     TIMELINE       wide   x10  #4 Okami                    0.0 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #1 Dolphin                  9.2 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #2 Obtainium                9.5 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #3 Mario Kart 64            9.2 % changed
+FAIL     TWIN_SHOWCASE  wide   x10  #4 Okami                    8.9 % changed
+FAIL  real art unchanged by Automatic: 48 / 76
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 76 dumps)
+log: 14:32:09 start TAG=k34w modes=[AS_DESIGNED AUTOMATIC] art=wide scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|Okami] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 14:43:56 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=32505

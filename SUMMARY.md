@@ -9,6 +9,14 @@
   Pocket* (5 suites), CategoryStable394 - all PASS; static_checks PASS. Hardware for D494 / D503: NOT TESTED (needs this push's QA APK).
 - `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`: the owner's physical-controller checks and the Smart Artwork approvals (galleries, then
   Automatic as default) recorded. Files: WholeChipRow.kt, StylePocketQuest.kt, StyleHeroTiles.kt, 2 new tests, Align815Test, defects.json.
+# Update 816b-art (3 Dec 2026, local PC session, `claude/smart-art-fallback` - NOT the release line) - consolidated Smart Artwork smoke
+- Merged `claude/statusbar-2` 6bcb8760 (D502 Windows CRLF tests; Fixes809Test now 6 / 6 in this checkout on Windows, 703a / 707a 2 / 2).
+- QA build `qa-816art-71b94e4` (71b94e44, APK 96fe28b3, pinned `release-qa-71b94e4/`) on the RP Classic, hw34 r38r (HOOKS, LEVEL 1): As designed vs
+  Automatic on Tiles / Hero tiles / Hub at x1.0 with real art + two library apps: clashcheck PASS (12 dumps), D500 holds, production unchanged,
+  setting restored. Final comparison gallery `docs/qa-evidence/hw-20261203-71b94e4/gallery/` (1.0 MB). D503 suspect (Hero tiles title, both modes).
+- Missing artwork default still As designed (`Features.missingArt`); Automatic as the default waits for the owner's gallery approval.
+- Files: `tools/qa/builds.json`, `tools/qa/defects.json` (D503), `docs/claude/HARDWARE_QA_QUEUE.md`, the evidence folder. No app code changed.
+
 
 # Update 816 (3 Dec 2026, local PC session, `claude/statusbar-2`) - D502 (Windows CRLF test portability), D494 re-run, short-name approval
 - **D502:** `HomeEditFullText703aTest`, `HomeEditLegendFullText707aTest` and `Fixes809Test` read the source as-is and compare pins that span
@@ -25,6 +33,104 @@
   elsewhere. Checked: `ConsoleNames.short` gives each key its own region's name; the game panel keeps the full name. Recorded on D498.
 - Files: the three tests above, `tools/qa/defects.json`, the 815b evidence README. Nothing in `app/src/main` changed.
 
+# Update 816-art (3 Dec 2026, local PC session, `claude/smart-art-fallback` - NOT the release line) - landscape covers in small tiles; HW-34 performance tools
+Owner, 3 Dec: "preserve landscape covers whole inside small square tiles rather than aggressively cropping them. Ensure the composition looks
+intentional and does not make the artwork unnecessarily small." Complete HW-34 on the RP Classic (scrolling, memory, background smoothing,
+real app icons); verify D497. Smart Artwork stays isolated; Automatic becomes the default only after the owner approves the galleries.
+
+- **The tile band** (`SmartArt.kt` `SmartFill.tileBand`, `SmartArt(tile = true)`; callers: SmartTileArt's cover tile, StyleHomes' square
+  cover-only tile, TileHome's cover-only tile): a cover that would lose more than 16 % to a fill now sits in a band that spends that same
+  16 % budget (a landscape cover loses only its sides, a portrait one only its foot) and grows towards the tile, edge to edge on its long
+  side, with a faint hairline on each long edge over the soft copy. A 16:9 cover in a square tile: a full-width band 67 % of the tile's
+  height (bare fit: 56 %; As designed's crop: 56 % of its width cut away). Popups and every other SmartArt caller unchanged (tile = false).
+- Merged `claude/statusbar-2` 8abbcbcb (cloud 815 + local 815b + D499) - builds.json / SUMMARY append conflicts kept both sides.
+- **QA tools:** `tools/qa/device/hw34perf.sh` + `tools/qa/tools/hw34perfrun.sh` - As designed vs Automatic per layout: rapid selection
+  (N x RIGHT then N x LEFT, INJECTED gamepad keys only while the QA app has the focus), `dumpsys gfxinfo` (frames, janky, 50 / 90 / 95 /
+  99th percentile) and `dumpsys meminfo` PSS before / after, an end frame + QaClip; the same restore as hw34.sh; production read-only check.
+- **Tests:** SmartTileBand816Test (4); with the smart-art suites (SmartArt776 / 779 / 811Robo / 812Robo / Gallery777Robo / Hero780Robo,
+  WideCapsules373, DeadArt810Robo, Align815, Fixes815, SettingsJump815Robo) PASS locally.
+- **Failed pictures (RP Classic HW-34 on 7e13c9d, art=real):** two cover-only Tiles under Automatic stayed black - their cover link
+  failed and SmartArt kept its well up. SmartArt now shows its caller's noArt once its picture fails (every caller); Tiles notes the
+  failure (StyleArtFailed) and draws the console's plate + the name, as for a game without art. As designed unchanged.
+  SmartArtFailed816RoboTest (fails on 7e13c9d).
+- Merged `claude/statusbar-2` 6650000e (Hero tiles title edge, the cloud's Fixes809Test pin).
+- **Hardware (RP Classic, QA builds 7e13c9d then f8a54d2, LEVEL 1, HOOKS + INJECTED keys; docs/qa-evidence/hw-20261203-7e13c9d/README.md):**
+  D497 verified (wide covers that fill their slot unchanged); the band shows landscape covers whole over the soft copy in Hero tiles / Hub /
+  Resume / Spot / Twin showcase (gallery for the owner's approval - the grader's "real art unchanged" rule counts it, exit 1, by design);
+  real app icons sharp; the black cover-only Tiles found here = **D500**, fixed in f8a54d2 and verified (r37r); performance 7 layouts x 80
+  injected presses: Automatic within noise of As designed, PSS flat within the pass. clashcheck PASS on every run. Production vc81 unchanged.
+  NOT TESTED: second screen, physical controller, RP x1.3, KONKR band re-check (the KONKR ran the stabilization build).
+- QA tools: hw34.sh / hw34perf.sh no longer lift the launch block at the end (test_qa TestLaunchGuard caught it; 489c rule). Self-tests 322 OK.
+- Pins: release-qa-7e13c9d/, release-qa-f8a54d2/ (claude/qa-apk-pins); builds.json qa-816art-7e13c9d / qa-816art-f8a54d2.
+
+# Update 815-art (3 Dec 2026, local PC session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
+HW-34 on the KONKR (QA build fd70684, LEVEL 1, QA app only, injected intents / hooks - no physical input) and the fix for what it found.
+- **HW-34 results (KONKR x1.0, 19 layouts x 4 games - Dolphin and Obtainium (installed apps), Mario Kart 64, Okami - As designed vs
+  Automatic, hw34cmp.py):** `art=covers` - Automatic changes the art-less / cover-only tiles on every layout that has them (as designed),
+  Grid and Classic's apps unchanged; clashcheck PASS on all 76 Automatic dumps. `art=real` (the QA library as it is) - same picture: only
+  art-less and cover-only tiles change; clashcheck PASS 76. `art=wide` (every game a 16:9 picture) - **12 layouts unchanged (48 PASS), 7 FAIL
+  (D497):** Arctic, Cinema, Hero tiles, Hub, Resume, Spot, Twin showcase shrank every 16:9 "cover" into a framed box on a soft copy.
+  The Hero carousel's ground: under the fixture its backdrop reads the fixture's art (no picture for Dolphin / Obtainium) while the home's
+  background layer reads the library's - Automatic's app colour field then covers a picture As designed shows through; a fixture artefact,
+  not a real-art change (same model in both modes, HeroCarousel.kt).
+- **D497 fix:** `WideCoverRules.mode(w, h, aspect)` + `CoverInWideSlot` (ui/SmartArt.kt): a cover whose measured shape (CoverAspects, noted by
+  every presented cover) already fills the slot is drawn filling it, exactly as As designed; landscape pictures may lose up to 45 % (scenery,
+  SmartFill.maxCropFor), portrait / square covers 16 % as before. A portrait box in a wide slot is still presented. Until a picture has been
+  measured once it is presented as before (one switch per picture per run).
+- **QA tools:** `tools/qa/device/hw34.sh` (on-device As designed / Automatic capture: wakes the display, QA app in front or STOP, preview mode +
+  Features snapshot, restores the setting, apps, fixture, scale and snapshot), `tools/qa/tools/hw34run.sh` (PC side: guard check, production
+  read-only before / after, pull, grade), `tools/qa/tools/hw34cmp.py` (pixel comparison below the status band; `art=wide` must be unchanged,
+  covers / none / real reported; clashcheck on the Automatic dumps; `--gallery` in parts under 24 MB).
+- **Checked:** local compile + SmartArtRules779Test (new D497 case) and all SmartArt*RoboTest (15 tests) PASS. **Hardware (QA 5c74711 = this
+  commit, KONKR):** wide fixture - Arctic / Cinema now unchanged; small square tiles (Resume, Hub, Hero tiles, Spot, Twin showcase) still show a
+  landscape cover whole (812-art's 16 % rule - owner decision); covers x1.3 clashcheck only D490. Evidence docs/qa-evidence/hw-20261203-fd70684/
+  (galleries ~5 MB each). **NOT TESTED:** RP Classic HW-34, perf on rapid selection, second screen.
+- Files: app/src/main/java/com/shelf/launcher/ui/SmartArt.kt, app/src/test/java/com/shelf/launcher/ui/SmartArt779Test.kt, tools/qa/device/hw34.sh,
+  tools/qa/tools/hw34run.sh, tools/qa/tools/hw34cmp.py, SUMMARY.md.
+
+# Update 812-art (2 Dec 2026, local session, branch `claude/smart-art-fallback` ONLY - not merged, not the release line)
+Owner, 2 Dec: finish the Smart Artwork surfaces (Hub big tile, Dashboard Now playing, Panels, details overlay, screen saver, Tile home,
+cover-only hero grounds); attractive icon-based art for Android apps / emulators / utilities in every shape; cover-only games whole on a
+matching ground; real art and per-game overrides untouched; a full comparison gallery; As designed stays the default.
+- **App artwork:** `AppArtScene` (ui/AppIcons.kt) - one composition per slot shape (wide card, hero, banner, square, portrait, tiny; pure
+  `appSceneOf` / `appScenePlace`): the icon's own colour field, light, glow, two faint rings, contact shadow, the sharp icon, the name
+  whole where the layout doesn't print it. `AppIconArt` uses it for every shape under Automatic; `StyledAppCapsule` = TV banner or scene.
+  Reserved bands (`reserveTop` / `reserveBottom`) keep the icon clear of a clock or a caption; a tile's icon never outgrows the room left.
+- **Covers:** `SmartHeroGround` (Cinema, Arctic Fanart, Dashboard Now playing) presents a cover-only game's cover whole beside the words;
+  square tiles (StyleArt square path = Hub big tile / Resume / Twin icons, Tile home, SmartTileArt) show it whole over its soft copy
+  instead of a 33 % crop; Panels faces (soft ground + SmartTileArt); details banner (`DetailsBannerArt`); screen saver (`saverSlides`:
+  cover-only games and apps fill a slideshow with fewer than 24 heroes).
+- **No art:** the console plate (Tile home, Dashboard, details banner with the console's logo); apps get their icon scene.
+- **Tests:** SmartArt812RoboTest (pure rules; real art 0 px changed on Cinema, Arctic, Dashboard, Hub, Panels, Resume, Magazine, Twin
+  showcase, Live, Channel, Spotlight, Tile home, details; saver slides unchanged); SmartArt811 / 776 pass locally now (their test pictures'
+  `C:` paths never loaded on Windows - JvmImageDecoding, test only); the other SmartArt tests, RealScans464, CategoryStable394 pass;
+  static checks PASS.
+- **Gallery:** `docs/qa-evidence/cloud-812-smartart/` (CLOUD RENDER, Robolectric, labelled; synthetic art).
+- **Not done:** hardware (HW-34 + these surfaces), the owner's approval, launch animation. Nothing merged.
+Files: ui/AppIcons.kt, SmartArt.kt, HeroCarousel.kt, StyleCinema.kt, StyleArctic.kt, StyleDashboard.kt, StylePanels.kt, StyleHomes.kt,
+TileHome.kt, GameDetailsOverlay.kt, ScreenSaver.kt, LauncherScreen.kt; tests SmartArt812RoboTest, JvmImageDecoding (+ path fix in
+SmartArt776Test, SmartArt811RoboTest, SmartArtGallery777RoboTest); tools/qa/tools/smartart_gallery812.py; docs SMART_ART_776.md, checklist.
+
+# Update 811-art (2 Dec 2026, cloud session, branch `claude/smart-art-fallback` ONLY - not v0.7.1, not the 810 QA build)
+Owner, 2 Dec: while build 810 is on hardware, recover and audit `claude/smart-art-fallback` (47 commits, galleries, approved designs,
+unfinished requirements) and continue the fallback artwork for wide capsules, hero cards, banners, Android app icons and coverless
+entries - isolated from the release branch, reusing what exists, performance first, real retail covers preserved.
+- **Audit:** 39 of the 47 commits are PR #24's own line, 8 are Smart Artwork (776-780 + HW-34 packet); owner decisions kept (As designed
+  default, Automatic opt-in, real art / scans / overrides untouched). Details and a coverage table: `docs/claude/SMART_ART_776.md` "811".
+- **Merged the 810 release line into the branch:** StyleArt combines 777-779 with 810 (failed-picture memo, name-beside, showPlate); the
+  card path's plate moved into 809's no-art branch.
+- **New shared pieces (ui/SmartArt.kt):** `SmartTileArt` and `SmartBackdrop` (+ pure `smartTileChoice`) - the layout's own drawing under
+  As designed and for any real picture; presented covers, styled app cards and console plates for the rest under Automatic.
+- **Applied (Automatic):** Cinema and Arctic tiles + hero ground, the game window banner, Magazine's cover page, Twin showcase's top screen;
+  811b: every coverless tile / card / list thumbnail in the style homes (StyleArt) and Night's rows + preview stand on the console plate under
+  their name - one look across tiles, cards and lists (TwinTileNames418 pin follows the moved line).
+- **Tests:** SmartArt811RoboTest (real art pixel-identical in all four layouts, artless improved; animations off, stable captures);
+  the existing SmartArt tests, BadgeLane676, RealScans464, CategoryStable394 and the 810 set pass on the branch; static strict PASS.
+- **Gallery:** `docs/qa-evidence/cloud-811-smartart/` (CLOUD RENDER).
+- **Not done:** HW-34 (hardware), the owner's side-by-side approval, cover-only hero grounds, Hub / Dashboard / Panels /
+  details overlay / screen saver. Nothing merged into the release line.
+Files: ui/SmartArt.kt, StyleCinema.kt, StyleArctic.kt, GameWindowBanner.kt, StyleMagazine.kt, TwinShowcase.kt, StyleHomes.kt (merge);
+test SmartArt811RoboTest; docs SMART_ART_776.md, VOLTCAP_COMPLETION_CHECKLIST.md, cloud-811-smartart.
 # Update 815c (3 Dec 2026, local PC session, `claude/statusbar-2`) - D501 (strip glide held back by a growing tab), aligncheck knows Channel
 - **D501 (regression from 815b's D498 fix):** `WholeChipRow.kt` - the scroll effect was keyed on the kept chip's width; a selected tab
   that grows over several frames (Library 'All' gaining its game count) restarted it every frame and cancelled the glide, so 'All' stayed
@@ -932,6 +1038,51 @@ The device dumps committed there were the reference for every fix below (exact t
   Polish775 / 774bc, WholeWords677h, PqShotStrip775b, Align774 - see the commit for the full-suite result. Not tested on hardware
   (HW-35). Files: ui/QaClip.kt, FitText.kt, StyleHomes.kt, StyleNightMenu.kt, StyleIconBar.kt, ShelfHome.kt, StyleCaseStacks.kt +
   12 layouts' marks; tests FillWalk772aRoboTest.kt, NightBar778RoboTest.kt (new).
+
+# Update 780 (30 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork: the hero carousel's backdrop
+- Automatic only (As designed default, pixel-identical): a game with no hero and no cover gets a backdrop - an app its icon's colour
+  field (AppAmbient, cached), a console game its console plate. Files: ui/HeroCarousel.kt (HeroArtlessBackdrop), ui/LauncherScreen.kt
+  (passes the game); test SmartArtHero780RoboTest.kt (new). Evidence docs/qa-evidence/cloud-780-smartart. Not on hardware (HW-34).
+
+# Update 779 (30 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork refinements (owner review of Batch 778)
+- As designed stays the default (existing and new installs); everything below is Automatic only. Artwork overrides untouched.
+- Cover in a wide slot presented, not pasted (`PresentedCover` / `CoverInWideSlot`): inset at its own shape with a rounded edge, a
+  fine rim and a soft shadow over its own soft copy; on the Voltcap row's wide card above the Play / star / more row. Responsive
+  (`WideCoverRules`): a narrow / short slot (Channel) fills with the cover's middle instead of a stamp-sized cover.
+- Missing-art plates in the console's colour with grain, light and its logo; white title >= 4.5 : 1 on every console's plate.
+- Icons never drawn above 1.5x their decoded size (48 px legacy icons stay crisp).
+- Tests: SmartArtRules779Test, SmartArtGallery779RoboTest (CLOUD RENDER, real resolutions), SmartArt776RoboTest threshold for
+  the smaller cover. Full unit suite: 5257 tests, 1 failure (that threshold, fixed and rerun green with the Smart Art tests).
+  Gallery docs/qa-evidence/cloud-779-smartart. Not tested on hardware (HW-34). Doc: docs/claude/SMART_ART_776.md (779).
+- Files: ui/SmartArt.kt, GameCard.kt, StyleHomes.kt, GridHome.kt, SecondScreenHome.kt, AppIcons.kt; tests SmartArt779Test.kt
+  (new), SmartArt776Test.kt.
+
+# Update 777 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork: As designed default; attractive icon-only wide cards; every wide slot
+- Owner: "Automatic currently changes existing users' screens" - Missing wide artwork is now As designed (default, exactly as before
+  776) / Automatic / Crop to fill; new pref key missing_art_777. Every 776 / 777 look is behind Automatic.
+- Automatic: icon-only apps / Android games get a wide card made from the icon (its colours as a soft field, calm reading side,
+  icon whole on the right with light and shadow, sharp at its size, optional title); cover-only games show the whole cover on wide
+  slots of every layout (Voltcap row right-aligned clear of the name; style homes, Channel, Live tiles, Grid wide tiles, second
+  screen via SmartArt); no-art games a calm plate in their hue with the console logo faint. Cached per app (AppAmbient).
+- Tests: ArtFallback776Test 6 (As designed default + pure rules + ambient sampling), SmartArt776RoboTest 1, SharpAppIcon776RoboTest 2,
+  SmartArtGallery777RoboTest 1 (tier A pixel-identical under both settings; the icon-only card changes); regressions - see the
+  commit. Gallery docs/qa-evidence/cloud-777-smartart. Not tested on hardware (HW-34); not owner-approved.
+- Files: data/Features.kt, ui/SmartArt.kt, ui/AppIcons.kt, ui/GameCard.kt, ui/StyleHomes.kt, ui/GridHome.kt, ui/SecondScreenHome.kt,
+  ui/SettingsDialog.kt; tests SmartArt776Test.kt, SmartArtGallery777RoboTest.kt.
+
+# Update 776 (29 Nov 2026, cloud session, branch claude/smart-art-fallback) - Smart Artwork Fallback, first slice
+- Owner request: tiers A-D for games / apps without landscape art. Inspected the existing pieces first (SmartFill, update 373, Batch
+  523 Smart App Artwork, the artwork picker / app-icon override) - design note docs/claude/SMART_ART_776.md.
+- Settings › Home › Game look (Wide): "Missing wide artwork" Automatic (default) / Crop to fill (Features.missingArt).
+- Tier B: the Voltcap row's Cover look keeps a cover-only game's cover whole over its soft copy on the focused wide card (it cropped
+  ~2/3 away); Crop to fill = the old look. Tier C: app icons drawn big load at 288 / 384 px (were 192 blown up); TV banners at their
+  own size up to 640 x 360. Fix: the styled capsule's rings ran past the card's edges (clipped). One resolver: ArtFallback (SmartArt.kt).
+- Visible change for existing users (Cover look, cover-only games; sharper big app icons) - owner approval needed before merge.
+- Tests: ArtFallback776Test 4, SmartArt776RoboTest 1 (top band of the cover visible on the wide card: fails on the old crop),
+  SharpAppIcon776RoboTest 1 (hero-size card loads the 384 px icon); regressions IconCells372, WideCapsules373, ThemedIcons371,
+  Batch523*, GameCard*, Dock*, Settings*, PixelCardWords774c, NoArtCaption684 - 96 run, 0 failed. Static PASS.
+- Evidence (CLOUD RENDER): docs/qa-evidence/cloud-776-smartart. Not tested: hardware (HW-34). Not owner-approved.
+- Files: data/Features.kt, ui/SmartArt.kt, ui/GameCard.kt, ui/AppIcons.kt, ui/SettingsDialog.kt; test SmartArt776Test.kt.
 
 # Update 775a-c + 776 audit (29 Nov 2026, cloud session) - D405 still captions; D404 screenshot strip; walk covers all 47 walked layouts; Game Boy family audit
 - 775a (owner, D405: "a polished, controlled scrolling-title treatment ... Do not constantly animate titles or shrink them until

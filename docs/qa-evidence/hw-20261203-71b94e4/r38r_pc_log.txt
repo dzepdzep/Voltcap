@@ -1,0 +1,20 @@
+Failed to write while dumping service power: Broken pipe
+qa-out/hw34rpc/.push_hw34.sh: 1 file pushed, 0 skipped. 29.3 MB/s (4869 bytes in 0.000s)
+qa-out/hw34rpc/.push_qaguard.sh: 1 file pushed, 0 skipped. 14.4 MB/s (2181 bytes in 0.000s)
+PASS  production app unchanged (read-only check)
+18:19:36 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3094
+CHANGED  HERO_TILES     real   x10  #1 Dolphin                  9.1 % changed
+CHANGED  HERO_TILES     real   x10  #2 Obtainium                9.9 % changed
+CHANGED  HERO_TILES     real   x10  #3 Mario Kart 64           11.0 % changed
+CHANGED  HERO_TILES     real   x10  #4 QA Case PS3             12.1 % changed
+CHANGED  HUB            real   x10  #1 Dolphin                  3.8 % changed
+CHANGED  HUB            real   x10  #2 Obtainium               14.0 % changed
+CHANGED  HUB            real   x10  #3 Mario Kart 64            6.5 % changed
+CHANGED  HUB            real   x10  #4 QA Case PS3             13.0 % changed
+CHANGED  TILES          real   x10  #1 Dolphin                 13.7 % changed
+CHANGED  TILES          real   x10  #2 Obtainium               11.7 % changed
+CHANGED  TILES          real   x10  #3 Mario Kart 64           13.7 % changed
+CHANGED  TILES          real   x10  #4 QA Case PS3             15.5 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 12 dumps)
+log: 18:17:19 start TAG=r38r modes=[AS_DESIGNED AUTOMATIC] art=real scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|QA Case PS3] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 18:19:36 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3094

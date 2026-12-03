@@ -1,0 +1,80 @@
+CHANGED  ARCTIC         real   x10  #1 Dolphin                 47.6 % changed
+CHANGED  ARCTIC         real   x10  #2 Obtainium               30.6 % changed
+CHANGED  ARCTIC         real   x10  #3 Mario Kart 64           39.7 % changed
+CHANGED  ARCTIC         real   x10  #4 QA Case PS3             48.1 % changed
+CHANGED  CHAN           real   x10  #1 Dolphin                 25.2 % changed
+CHANGED  CHAN           real   x10  #2 Obtainium               25.5 % changed
+CHANGED  CHAN           real   x10  #3 Mario Kart 64           27.5 % changed
+CHANGED  CHAN           real   x10  #4 QA Case PS3             28.9 % changed
+CHANGED  CINEMA         real   x10  #1 Dolphin                 44.3 % changed
+CHANGED  CINEMA         real   x10  #2 Obtainium               29.7 % changed
+CHANGED  CINEMA         real   x10  #3 Mario Kart 64           43.9 % changed
+CHANGED  CINEMA         real   x10  #4 QA Case PS3             53.9 % changed
+same     CLASSIC        real   x10  #1 Dolphin                  0.0 % changed
+CHANGED  CLASSIC        real   x10  #2 Obtainium               17.1 % changed
+CHANGED  CLASSIC        real   x10  #3 Mario Kart 64            7.2 % changed
+CHANGED  CLASSIC        real   x10  #4 QA Case PS3              2.8 % changed
+CHANGED  DASH           real   x10  #1 Dolphin                 13.2 % changed
+CHANGED  DASH           real   x10  #2 Obtainium               13.5 % changed
+CHANGED  DASH           real   x10  #3 Mario Kart 64           17.2 % changed
+CHANGED  DASH           real   x10  #4 QA Case PS3             24.5 % changed
+same     GRID           real   x10  #1 Dolphin                  0.9 % changed
+CHANGED  GRID           real   x10  #2 Obtainium                5.3 % changed
+CHANGED  GRID           real   x10  #3 Mario Kart 64            6.3 % changed
+CHANGED  GRID           real   x10  #4 QA Case PS3              4.6 % changed
+CHANGED  HERO           real   x10  #1 Dolphin                 56.3 % changed
+CHANGED  HERO           real   x10  #2 Obtainium                9.0 % changed
+CHANGED  HERO           real   x10  #3 Mario Kart 64           38.3 % changed
+same     HERO           real   x10  #4 QA Case PS3              0.0 % changed
+CHANGED  HERO_TILES     real   x10  #1 Dolphin                  9.1 % changed
+CHANGED  HERO_TILES     real   x10  #2 Obtainium                9.9 % changed
+CHANGED  HERO_TILES     real   x10  #3 Mario Kart 64           11.0 % changed
+CHANGED  HERO_TILES     real   x10  #4 QA Case PS3             12.1 % changed
+CHANGED  HUB            real   x10  #1 Dolphin                  3.8 % changed
+CHANGED  HUB            real   x10  #2 Obtainium               14.0 % changed
+CHANGED  HUB            real   x10  #3 Mario Kart 64            6.5 % changed
+CHANGED  HUB            real   x10  #4 QA Case PS3             13.0 % changed
+CHANGED  LIBRARY        real   x10  #1 Dolphin                 16.9 % changed
+CHANGED  LIBRARY        real   x10  #2 Obtainium               29.5 % changed
+CHANGED  LIBRARY        real   x10  #3 Mario Kart 64           23.1 % changed
+CHANGED  LIBRARY        real   x10  #4 QA Case PS3             31.2 % changed
+CHANGED  LIVE           real   x10  #1 Dolphin                  7.1 % changed
+CHANGED  LIVE           real   x10  #2 Obtainium               21.7 % changed
+CHANGED  LIVE           real   x10  #3 Mario Kart 64           24.8 % changed
+CHANGED  LIVE           real   x10  #4 QA Case PS3             36.8 % changed
+CHANGED  MAGAZINE       real   x10  #1 Dolphin                 18.5 % changed
+CHANGED  MAGAZINE       real   x10  #2 Obtainium                4.0 % changed
+CHANGED  MAGAZINE       real   x10  #3 Mario Kart 64           16.0 % changed
+CHANGED  MAGAZINE       real   x10  #4 QA Case PS3             35.2 % changed
+CHANGED  PANELS         real   x10  #1 Dolphin                 12.1 % changed
+CHANGED  PANELS         real   x10  #2 Obtainium               13.2 % changed
+CHANGED  PANELS         real   x10  #3 Mario Kart 64           19.0 % changed
+CHANGED  PANELS         real   x10  #4 QA Case PS3             17.0 % changed
+CHANGED  RESUME         real   x10  #1 Dolphin                  4.7 % changed
+CHANGED  RESUME         real   x10  #2 Obtainium               10.7 % changed
+CHANGED  RESUME         real   x10  #3 Mario Kart 64           13.5 % changed
+CHANGED  RESUME         real   x10  #4 QA Case PS3             22.5 % changed
+CHANGED  SIDE           real   x10  #1 Dolphin                  8.3 % changed
+CHANGED  SIDE           real   x10  #2 Obtainium               18.8 % changed
+CHANGED  SIDE           real   x10  #3 Mario Kart 64           12.1 % changed
+CHANGED  SIDE           real   x10  #4 QA Case PS3             14.3 % changed
+CHANGED  SPOT           real   x10  #1 Dolphin                  4.9 % changed
+CHANGED  SPOT           real   x10  #2 Obtainium               17.8 % changed
+CHANGED  SPOT           real   x10  #3 Mario Kart 64            6.7 % changed
+CHANGED  SPOT           real   x10  #4 QA Case PS3             10.0 % changed
+CHANGED  TILES          real   x10  #1 Dolphin                 11.5 % changed
+CHANGED  TILES          real   x10  #2 Obtainium               13.9 % changed
+CHANGED  TILES          real   x10  #3 Mario Kart 64           13.7 % changed
+CHANGED  TILES          real   x10  #4 QA Case PS3             11.3 % changed
+CHANGED  TIMELINE       real   x10  #1 Dolphin                 11.0 % changed
+CHANGED  TIMELINE       real   x10  #2 Obtainium               16.2 % changed
+CHANGED  TIMELINE       real   x10  #3 Mario Kart 64           14.7 % changed
+CHANGED  TIMELINE       real   x10  #4 QA Case PS3             16.9 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #1 Dolphin                 38.4 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #2 Obtainium               37.5 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #3 Mario Kart 64           44.7 % changed
+CHANGED  TWIN_SHOWCASE  real   x10  #4 QA Case PS3             11.9 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 76 dumps)
+log: 16:29:40 start TAG=r36r modes=[AS_DESIGNED AUTOMATIC] art=real scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|QA Case PS3] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 16:42:08 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3094
+gallery docs/qa-evidence/hw-20261203-7e13c9d/gallery\HW34_RP_Classic_qa_7e13c9d_r36r_part1.html (6.8 MB)

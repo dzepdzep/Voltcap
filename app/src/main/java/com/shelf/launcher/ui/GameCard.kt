@@ -436,9 +436,18 @@ fun GameCard(
         } else (baseUrl ?: artUrl)?.let { url ->
             // Update 373: a wide capsule look with only a portrait cover: the whole cover, never stretched or cut, centred over a soft
             // blurred copy of itself (the corners and sides of the landscape card stay filled).
-            val portraitInWide = cardArtType == CardArtType.CAPSULE && coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null
+            // (776, owner - Smart Artwork Fallback, tier B: the Cover look's wide card did crop a portrait cover to a band (about two
+            // thirds of it cut); with Missing artwork Automatic it shows it whole over its soft copy too, as the Capsule look does.)
+            val portraitInWide = ArtFallback.wholeInWide(
+                com.shelf.launcher.data.Features.missingArt.state.value, banner, capsuleLook = cardArtType == CardArtType.CAPSULE,
+                coverOnly = coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null,
+                art = CoverAspects.rawOf(coverUrl), room = sizes.focused.width / sizes.focused.height)
             // (Batch 523, motion pass: the soft copy decoded tiny instead of a 24 dp RenderEffect blur - that blur was redrawn on
             // every frame of a scroll, per card, the KONKR's GPU cost while the row moved. Looks the same at rest.)
+            // (779, owner: "looks pasted" - Automatic: the cover presented on the card's right side, PresentedCover.)
+            if (portraitInWide && banner && ArtFallback.automatic()) PresentedCover(url, game.name, Modifier.matchParentSize(), bias = 0.86f,
+                request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f)
+            else {
             if (portraitInWide) AsyncImage(
                 model = rememberSoftArt(url),
                 contentDescription = null,
@@ -452,6 +461,9 @@ fun GameCard(
                 contentDescription = game.name,
                 onSuccess = { baseLoaded = true },
                 contentScale = if (portraitInWide) ContentScale.Fit else ContentScale.Crop,
+                // (777, Automatic: the whole cover on the wide card's right side - centred, its own printed title ran into the
+                // card's name line at the top left. As designed: centred, as before.)
+                alignment = if (portraitInWide && banner && ArtFallback.automatic()) androidx.compose.ui.BiasAlignment(0.8f, 0f) else Alignment.Center,
                 colorFilter = if (greyOut) GreyFilter else null,
                 modifier = Modifier.matchParentSize().pixelArtwork()
                     // Update 202: Art position for the covers (moved and sized in the card, which cuts it off), not the wide capsule.
@@ -468,6 +480,7 @@ fun GameCard(
                         translationX = -size.width * reveal.value
                     } else Modifier)
             )
+            }
         }
         (wideLayer ?: artUrl?.takeIf { reveal.value > 0f && it != baseUrl })?.let { url ->
             AsyncImage(
@@ -547,6 +560,11 @@ fun GameCard(
         // (or its TV banner on the wide card) rather than an empty gradient.
         if (artUrl == null && game.sourceType == SourceType.APP && pick == null && box3d == null) {
             AppIconArt(game.packageName, wide = banner, modifier = Modifier.matchParentSize())
+        }
+        // (777, tier D - no picture at all, Missing wide artwork › Automatic: the wide card's plate in the game's hue with its
+        // console's logo faint on the right; the banner prints the name on the left as before.)
+        if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
+            MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
         }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
         if (!focused && !freeMedia && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {

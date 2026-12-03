@@ -264,7 +264,11 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                 .pointerInput(g.stableKey) { detectTapGestures { open() } }
         ) {
             // Held (update 104): the next game's picture fades in over the last one, no black gap.
-            HeldImage(c.backdrop(g) ?: c.wide(g), Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true, shared = true)
+            // (812, Automatic: only a cover - presented whole in the upper right, clear of the name, Play and Last played along the
+            // foot; an app - its icon scene there; nothing - the console's plate. As designed: the held picture as before)
+            SmartHeroGround(g, c.backdrop(g) ?: c.wide(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.78f, reserveBottom = 0.34f) {
+                HeldImage(c.backdrop(g) ?: c.wide(g), Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true, shared = true)
+            }
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.78f), 0.6f to Color.Transparent)))
             // Update 136: and a shade along the bottom, so the name's end, the button and "Last played" on the right
             // still read over a bright picture.

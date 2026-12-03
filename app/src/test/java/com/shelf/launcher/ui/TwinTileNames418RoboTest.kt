@@ -45,7 +45,7 @@ internal class TwinTileNames418RoboTest {
         val src = java.io.File("src/main/java/com/shelf/launcher/ui/StyleHomes.kt").takeIf { it.exists() }
             ?: java.io.File("app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt")
         val s = src.readText()
-        assertTrue(s.contains("else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)"))
+        assertTrue(s.contains("StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)")) // (811: inside the else branch, after the Automatic plate)
         assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
         // (804: nor its corner chips - the progress chip sat on the roomy plate's name on the device)
         assertTrue(s.contains("if (!roomy) StyleProgressChip(c, g)")); assertTrue(s.contains("if (!roomy) StyleMetacriticChip(c, g)"))

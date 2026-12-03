@@ -1938,6 +1938,61 @@
    "note": "812 QA build: 810 + 812 (the 810 hardware findings at the shared layout rules - one label per thing, whole no-art names, Pocket one-line labels, strips snap / selected whole, battery % before RA points, ChipFlow D-pad, search focus, Alignment preview = the row; clashcheck D478 / D479); rollback qa-810-14897f7, qa-808-8baf13a; pinned on claude/qa-apk-pins release-qa-529913e/ (commit 803c5116, by the local PC session)"
   },
   {
+   "id": "qa-812art-fd70684",
+   "apk_sha256": "7fecd147de33adea8aef834ce92d5589e33b7bd64356e5a73543437bfd845a93",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47107269374)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback fd70684",
+   "tree_hash": "claude/smart-art-fallback fd70684",
+   "note": "Smart Artwork 812-art + the 812 / 813 stabilization code merged in (NOT the release line); HW-34 on the KONKR 3 Dec; pinned on claude/qa-apk-pins release-qa-fd70684/ (commit 36164567, by the local PC session)"
+  },
+  {
+   "id": "qa-815art-5c74711",
+   "apk_sha256": "49f7909a6d9fd1188b1ff6f5c49ea0269c8c6113cd4dd2e77e18e41839984f96",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47119866954)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback 5c74711",
+   "tree_hash": "claude/smart-art-fallback 5c74711",
+   "note": "815-art: fd70684 + D497 (a cover that already fills a wide slot is drawn filling it); HW-34 re-check on the KONKR 3 Dec; rollback qa-812art-fd70684; pinned on claude/qa-apk-pins release-qa-5c74711/ (commit 9d9d20b2, by the local PC session)"
+  },
+  {
+   "id": "qa-816art-7e13c9d",
+   "apk_sha256": "e223fd13cf080641c1cd8428d89560ba3156e4581d3a98e80b4f379af7996ad4",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47134287201)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback 7e13c9d",
+   "tree_hash": "claude/smart-art-fallback 7e13c9d",
+   "note": "816-art: 5c74711 + the square-tile band (SmartFill.tileBand) + HW-34 perf tools, on the stabilization head 8abbcbcb; HW-34 on the RP Classic 3 Dec (r36w / r36r / r36p); D500 found; rollback qa-815art-5c74711; pinned on claude/qa-apk-pins release-qa-7e13c9d/ (by the local PC session)"
+  },
+  {
+   "id": "qa-816art-71b94e4",
+   "apk_sha256": "96fe28b3d3a700e200cd49f36360271e0deba052d5ee7ed8256d4c2fc7df3b1e",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47157660549)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback 71b94e4",
+   "tree_hash": "claude/smart-art-fallback 71b94e4",
+   "note": "Smart Artwork f8a54d2 merged with the stabilization fb5b600 / bac9d0ac (815c); RP Classic r38r 3 Dec: consolidated smoke (clashcheck PASS, D500 holds, production unchanged); rollback qa-816art-f8a54d2; pinned on claude/qa-apk-pins release-qa-71b94e4/ (commit 906d8e29, by the local PC session)"
+  },
+  {
+   "id": "qa-816art-f8a54d2",
+   "apk_sha256": "50ee5fcedd507590f3b9306d3617108298e955558f93aff1bad053bf8fc2b9a2",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47142856001)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback f8a54d2",
+   "tree_hash": "claude/smart-art-fallback f8a54d2",
+   "note": "816-art + D500 (a failed picture shows its caller's noArt; Tiles: console plate) + the stabilization head 6650000e; RP Classic r37r 3 Dec: D500 verified; rollback qa-816art-7e13c9d; pinned on claude/qa-apk-pins release-qa-f8a54d2/ (commit 956eb545, by the local PC session)"
+  },
+  {
    "id": "qa-814-fb4376f",
    "apk_sha256": "3f1f63e484a880cf78b37e32b626018a37e7f2b96832580731aa969ebf2641b7",
    "version_name": "0.7.1-qa",

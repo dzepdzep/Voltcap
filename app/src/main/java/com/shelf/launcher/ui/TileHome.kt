@@ -804,6 +804,9 @@ private fun HomeTile(
         val box3d = if (cardArtType == CardArtType.CASE) caseMarker(game.platform) else null
         // (Update 173: an app without art: its icon on the label / in the case.)
         val artOrIcon = if (pick != null || box3d != null) coverOrAppIcon(game, coverUrl) else null
+        // (816-art, RP Classic HW-34: a cover-only game whose cover fails to load is a game without art under Automatic - its
+        // console's plate and its name, not a black square; As designed unchanged)
+        val coverFailed = ArtFallback.automatic() && coverUrl != null && url == coverUrl && StyleArtFailed.has(coverUrl)
         val shineOn = titles.masteredShimmer && (award == com.shelf.launcher.data.RaAward.MASTERED || award == com.shelf.launcher.data.RaAward.COMPLETED)
         if (pick != null) {
             // Cartridge / disc art, drawn (PhysicalMedia), the label being the scraped label or the cover.
@@ -828,7 +831,11 @@ private fun HomeTile(
             Box(Modifier.fillMaxSize().then(if (shineOn) Modifier.masteredShineOverShape(if (focused) 0.55f else 0.32f) else Modifier)) {
                 MediaFocus(focused) { RealMediaPicture(typedArtUrl!!, mediaRound(game.platform), Modifier.fillMaxSize().padding(8.dp), platform = game.platform, gameKey = game.stableKey) }
             }
-        } else if (request != null) {
+        } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic() && !coverFailed) {
+            // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
+            // its printed title. Games with wide / hero art and every other look: as before.)
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true, onError = { StyleArtFailed.note(coverUrl) })
+        } else if (request != null && !coverFailed) {
             AsyncImage(
                 model = request,
                 contentDescription = game.name,
@@ -841,6 +848,8 @@ private fun HomeTile(
             AppIconArt(game.packageName, wide = false, modifier = Modifier.fillMaxSize())
         } else {
             // No art yet: the name, so the tile still says which game it is.
+            // (812, Automatic: on the console's plate - its colour, a soft light - instead of the bare hue square)
+            if (ArtFallback.automatic()) MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
             // (676z, Nova x1.3 badge review: the console badge Auto puts in the bottom right covered the name's last line
             // ("Co[PlayStation 2]ssus"). With the badge at the bottom the name stands above its pill - same corner sums as
             // ConsoleBadge: (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6).)

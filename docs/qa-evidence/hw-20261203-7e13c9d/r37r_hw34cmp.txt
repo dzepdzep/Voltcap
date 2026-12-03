@@ -1,0 +1,16 @@
+CHANGED  HERO_TILES     real   x10  #1 Dolphin                 18.4 % changed
+CHANGED  HERO_TILES     real   x10  #2 Obtainium                9.9 % changed
+CHANGED  HERO_TILES     real   x10  #3 Mario Kart 64           11.0 % changed
+CHANGED  HERO_TILES     real   x10  #4 QA Case PS3             12.1 % changed
+CHANGED  HUB            real   x10  #1 Dolphin                  3.8 % changed
+CHANGED  HUB            real   x10  #2 Obtainium               14.0 % changed
+CHANGED  HUB            real   x10  #3 Mario Kart 64            6.5 % changed
+CHANGED  HUB            real   x10  #4 QA Case PS3             13.0 % changed
+CHANGED  TILES          real   x10  #1 Dolphin                 12.5 % changed
+CHANGED  TILES          real   x10  #2 Obtainium               10.7 % changed
+CHANGED  TILES          real   x10  #3 Mario Kart 64           12.6 % changed
+CHANGED  TILES          real   x10  #4 QA Case PS3             14.3 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 12 dumps)
+log: 16:58:43 start TAG=r37r modes=[AS_DESIGNED AUTOMATIC] art=real scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|QA Case PS3] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 17:01:01 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=3094
+gallery docs/qa-evidence/hw-20261203-7e13c9d/gallery\HW34_RP_Classic_qa_f8a54d2_r37r_part1.html (1.0 MB)

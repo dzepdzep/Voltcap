@@ -374,6 +374,32 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - IN PROGRESS (stills 1 Dec)
 - **Result 1 Dec (qa-794-93473b9):** Pocket Quest / Voltcap row stills captured on both devices (contact sheets docs/qa-evidence/hw-20261201-93473b9/contact/), homecut PASS on Pocket; the 10 s 'captions never move' watch and the Pixel-UI font check NOT TESTED (owner away).
+
+### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - AUTOMATED PASS on KONKR + RP Classic 3 Dec; owner gallery approval pending
+- **Consolidated smoke 3 Dec (QA build 71b94e4 = Smart Artwork + 815c, RP Classic, HOOKS):** clashcheck PASS on 12 Automatic dumps, D500 holds, real icons sharp, production unchanged; gallery `docs/qa-evidence/hw-20261203-71b94e4/gallery/`. D503 (Hero tiles title missing in one shot, both modes) suspect.
+- **Result 3 Dec (RP Classic, qa-816art-7e13c9d then qa-816art-f8a54d2, LEVEL 1, HOOKS + INJECTED keys, docs/qa-evidence/hw-20261203-7e13c9d/README.md):**
+  D497 verified on the RP (wide covers that fill their slot unchanged); the 816 square-tile band shows landscape covers whole over the soft copy
+  (Hero tiles / Hub / Resume / Spot / Twin showcase - owner gallery approval pending); real app icons sharp; **D500 found and fixed** (black
+  cover-only Tiles when a cover fails to load; f8a54d2 shows the console plate); performance 7 layouts x 80 injected presses: Automatic within noise
+  of As designed (janky 1-14 % in both), PSS flat within the Automatic pass, no growth trend. clashcheck PASS on every run.
+  NOT TESTED: second screen, physical controller, RP x1.3. As designed stays the default until the owner approves.
+- **Result 3 Dec (KONKR, qa-812art-fd70684 then qa-815art-5c74711, LEVEL 1, HOOKS, docs/qa-evidence/hw-20261203-fd70684/README.md):** 19 layouts
+  x 4 games, As designed vs Automatic, covers / real / wide fixtures, x1.0 + covers x1.3. Automatic changes only art-less / cover-only tiles;
+  clashcheck PASS (only D490 at x1.3). **D497 found and fixed** (5c74711: a cover that already fills a wide slot fills it - Arctic / Cinema now
+  unchanged). Owner decision: landscape covers in small square tiles (Resume, Hub, Hero tiles, Spot, Twin showcase) shown whole vs cropped.
+  NOT TESTED: RP Classic, rapid selection / memory, second screen. As designed stays the default until the owner approves the galleries.
+- Device(s): Thor (3140972f) and KONKR (BW0306N230000845) if connected. LEVEL 1, QA app only (its own fixture library).
+- Build: the CI QA APK of 4c326ad (779; run 46366082227, voltcap-qa-4c326ad.apk, SHA-256 eb808d133f5f3415..., signer 4d133dde) -
+  a separate packet (this branch is not in PR #24). 779 adds: the cover stands framed above the card's Play / star / more row; narrow
+  Channel tiles fill with the cover's middle; console-coloured missing-art plates; small app icons not enlarged past 1.5x.
+- Tests (~6 min): first, with the default (As designed) - nothing looks different from the 775 build. Then Settings › Home › Game
+  look › Missing wide artwork › Automatic: Voltcap row (Cover look, Wide) - a cover-only game's focused card shows the whole cover
+  on the right, an app without art its icon card, a game without art the hue plate with its console logo; Channel / Live tiles /
+  Grid wide tiles / the second screen with the same games; browsing stays smooth (vqa.sh onepress on the row). Crop to fill: the
+  cover cropped. Also (779): at x1.0 and x1.3 - the title on a missing-art plate reads clearly, the focus ring shows round a
+  presented cover's card, a 48 px app icon looks sharp (not blurred). Restore As designed.
+
+### HW-33 775a-b D405 still captions, D404 screenshot strip (branch claude/beautiful-edison-au83l0) - OPEN
 - Device(s): KONKR (BW0306N230000845) x1.0 + x1.3; RP Classic (MC94516AQF091001112) if connected. LEVEL 1, QA app only.
 - Build: the CI QA APK of the 775 commit or later (consolidated packet with HW-30 / HW-31 / HW-32).
 - Tests (~4 min): Pocket Quest home with a game that has screenshots (QA fixture): at KONKR x1.0 / x1.3 and RP Classic the

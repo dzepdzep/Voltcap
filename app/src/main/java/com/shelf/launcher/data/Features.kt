@@ -310,6 +310,18 @@ object Features {
     }
     val artPriority = EnumPref("art_priority", ArtPriority.SMART, ArtPriority.values())
 
+    /**
+     * 776 (owner 29 Nov, Smart Artwork Fallback): how a wide capsule shows a game or app that has no landscape picture of its own.
+     * As designed (default): each layout exactly as before 776. Automatic: the tiers in ui/SmartArt.kt (ArtFallback) - its own wide / hero art; else its cover or screenshot whole over a
+     * soft copy of itself where cropping would cut too much (never stretched); else an app's styled capsule (its icon, sharp, on
+     * a ground in its own colours); else a clean plate. Crop to fill: the cover cropped to the capsule, as the Cover look did
+     * before 776. Per game: the artwork picker's wide / hero choice, or an app's "Use the app's icon as art".
+     */
+    // (777, owner: "Automatic currently changes existing users' screens" - As designed is the default now: every card exactly as
+    // before 776; Automatic and Crop to fill are explicit choices. A new key, so a QA app that tried 776's Automatic starts As designed.)
+    enum class MissingArt(val label: String) { AS_DESIGNED("As designed"), AUTOMATIC("Automatic"), CROP("Crop to fill") }
+    val missingArt = EnumPref("missing_art_777", MissingArt.AS_DESIGNED, MissingArt.values())
+
     // ---- Transitions (background art between games: HeroMotion; this is their speed) ----
     enum class Speed(val label: String, val ms: Int) { FAST("Fast", 160), NORMAL("Normal", 240), CINEMATIC("Cinematic", 520) }
     val transitionSpeed = EnumPref("transition_speed", Speed.NORMAL, Speed.values())

@@ -292,6 +292,9 @@ internal fun HomeGameGrid(
                             // cartridge / disc scan stands free and whole — media, not a cover; no card behind it.)
                             // Update 202: the cover in the shared style shape with its file's flat strips trimmed
                             // (TrimMargins.kt); other pictures as before.
+                            // (777, Missing wide artwork › Automatic: a wide tile with only the portrait cover shows it whole.)
+                            url != null && !realScan && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, gridAspect(cardArtType, tiles)) ->
+                                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
                             url != null -> AsyncImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())
                             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = gridAspect(cardArtType, tiles) > 1f, modifier = Modifier.fillMaxSize())
                             // (795, D419 - RP Classic x1.3: the progress chip, stacked under a wide console pill, lay over this name's first

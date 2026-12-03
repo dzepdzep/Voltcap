@@ -795,7 +795,11 @@ private fun ArtPage(
                         // (Update 202: a cover or case scan with its file's flat strips trimmed, coverModel /
                         // TrimMargins.kt; the other pictures — heroes, screenshots, disc scans — as they are.)
                         val trimIt = (options.artType == SecondArtType.CASE || options.artType == SecondArtType.COVER) && (url == info.coverUrl || url == info.caseUrl)
-                        AsyncImage(
+                        // (777, Missing wide artwork › Automatic: the cover standing in for a missing hero / background is shown whole
+                        // over its soft copy - SmartArt crops instead where the screen's shape loses little.)
+                        if (!fit && ArtFallback.coverInWide(ArtFallback.automatic(), url, info.coverUrl, 2f) && (options.artType == SecondArtType.HERO || options.artType == SecondArtType.BACKGROUND || options.artType == SecondArtType.SHOWCASE))
+                            CoverInWideSlot(url, game.name, Modifier.fillMaxSize()) // (779)
+                        else AsyncImage(
                             model = if (trimIt && model is String) coverModel(model) ?: model else model, contentDescription = game.name,
                             contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().pixelArtwork().padding(if (fit) 12.dp else 0.dp)
