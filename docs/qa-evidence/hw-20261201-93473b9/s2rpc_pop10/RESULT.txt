@@ -1,0 +1,20 @@
+INFO  batch 1: CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT
+PASS  popup gate x10 batch 1 (popclip)
+PASS  popup gate x10 batch 1: badges
+INFO  batch 2: BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE
+FAIL/INFRA (exit 1)  popup gate x10 batch 2 (popclip)
+FAIL/INFRA (exit 1)  popup gate x10 batch 2: badges
+INFO  batch 3: CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE CRATE CARDS CUSTOM POCKET_CLASSIC
+PASS  popup gate x10 batch 3 (popclip)
+FAIL/INFRA (exit 1)  popup gate x10 batch 3: badges
+INFO  batch 4: POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT
+PASS  popup gate x10 batch 4 (popclip)
+PASS  popup gate x10 batch 4: badges
+INFO  batch 5: AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA
+FAIL/INFRA (exit 1)  popup gate x10 batch 5 (popclip)
+PASS  popup gate x10 batch 5: badges
+INFO  batch 6: ARCTIC COVERDETAILS ARTLIB
+PASS  popup gate x10 batch 6 (popclip)
+FAIL/INFRA (exit 3)  popup gate x10 batch 6: badges
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:55 ) serial MC94516AQF091001112

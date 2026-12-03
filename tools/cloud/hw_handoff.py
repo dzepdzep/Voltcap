@@ -75,9 +75,12 @@ def sha256_file(p):
     return h.hexdigest()
 
 
-def packet(*, branch, sha, subject, hw_text, missing, devs, unknown, apk_sha, ci_run, draft, now):
-    short = sha[:7]
-    artifact = f"qa-device-apk-{sha}"
+def packet(*, branch, sha, subject, hw_text, missing, devs, unknown, apk_sha, ci_run, draft, now, build=None):
+    # (800, D443: [build] = the commit the APK was built from; [sha] = the commit the PC checks out - the build plus its pin /
+    # ledger / packet commit, so builds.json has the APK's row and popclip grades it instead of INFRA "unknown build")
+    build = build or sha
+    short = build[:7]
+    artifact = f"qa-device-apk-{build}"
     run_line = (f"https://github.com/{REPO}/actions/runs/{ci_run}" if ci_run and ci_run.isdigit() else ci_run) or \
         f"https://github.com/{REPO}/actions/workflows/qa-device-apk.yml?query=branch%3A{branch}"
     dev_lines = "\n".join(f"| {d['name']} | `{d.get('serial', '(model ' + d.get('model', '?') + ')')}` |" for d in devs) or "| (none named) | |"
@@ -88,7 +91,12 @@ def packet(*, branch, sha, subject, hw_text, missing, devs, unknown, apk_sha, ci
     L.append("guarded tools in `tools/adb_mcp`). The cloud built and tested everything it could; only the steps below need a handheld.")
     L.append("")
     L.append("## Exact build")
-    L.append(f"- Branch `{branch}`, commit **`{sha}`** ({subject})")
+    if build != sha:
+        L.append(f"- APK built from commit **`{build}`** on `{branch}`; the PC checks out **`{sha}`** ({subject}) - the same app code plus")
+        L.append("  the APK's ledger row in tools/qa/builds.json (D443: at the build commit every popclip grade was INFRA 'unknown build').")
+    else:
+        L.append(f"- Branch `{branch}`, commit **`{sha}`** ({subject})")
+    L.append(f"- The same APK is kept on branch `claude/qa-apk-pins`, folder `release-qa-{short}/` (the CI artifact expires after 14 days).")
     L.append(f"- QA APK = CI artifact **`{artifact}`** (workflow \"QA app for handhelds\", pinned QA key; package `{QA_PKG}`): {run_line}")
     L.append(f"- APK SHA-256: **`{apk_sha}`**" if apk_sha else
              "- APK SHA-256: read it from the artifact's `SHA256SUMS` (the CI job writes it) and compare before installing")
@@ -146,6 +154,7 @@ def main(argv=None):
     ap.add_argument("--ci-run", help="the 'QA app for handhelds' run id or URL")
     ap.add_argument("--out", default=os.path.join(ROOT, "docs", "claude", "hw_handoffs"))
     ap.add_argument("--allow-unpushed", action="store_true")
+    ap.add_argument("--build", help="the commit the APK was built from, when HEAD is its later pin / ledger commit (D443)")
     ap.add_argument("--stdout", action="store_true", help="print instead of writing a file")
     a = ap.parse_args(argv)
 
@@ -164,6 +173,19 @@ def main(argv=None):
         print(f"HANDOFF REFUSED: on {branch} - hardware QA runs on a development branch", file=sys.stderr)
         return 2
 
+    build = git("rev-parse", a.build) if a.build else sha
+    if build != sha and subprocess.run(["git", "-C", ROOT, "merge-base", "--is-ancestor", build, sha]).returncode != 0:
+        print(f"HANDOFF REFUSED: build {build[:7]} is not an ancestor of HEAD {sha[:7]}", file=sys.stderr)
+        return 2
+    apk_sha_known = a.apk_sha or (sha256_file(a.apk) if a.apk else None)
+    if apk_sha_known and not draft:
+        with open(os.path.join(ROOT, "tools", "qa", "builds.json"), encoding="utf-8") as f:
+            ledger = json.load(f)
+        if not any(b.get("apk_sha256") == apk_sha_known for b in ledger.get("builds", [])):
+            print("HANDOFF REFUSED: the APK's SHA-256 has no row in tools/qa/builds.json at HEAD - add the ledger row, commit, push, "
+                  "then run this from that commit with --build <build commit> (D443)", file=sys.stderr)
+            return 2
+
     ids = [x.strip().upper() for x in a.hw.split(",") if x.strip()]
     with open(QUEUE, encoding="utf-8") as f:
         hw_text, missing = hw_sections(f.read(), ids)
@@ -174,12 +196,12 @@ def main(argv=None):
 
     now = dt.datetime.now(dt.timezone.utc)
     text = packet(branch=branch, sha=sha, subject=subject, hw_text=hw_text, missing=missing, devs=devs, unknown=unknown,
-                  apk_sha=apk_sha, ci_run=a.ci_run, draft=draft, now=now)
+                  apk_sha=apk_sha, ci_run=a.ci_run, draft=draft, now=now, build=build)
     if a.stdout:
         sys.stdout.write(text)
         return 0
     os.makedirs(a.out, exist_ok=True)
-    path = os.path.join(a.out, f"{now:%Y%m%d}-{sha[:7]}.md")
+    path = os.path.join(a.out, f"{now:%Y%m%d}-{build[:7]}.md")
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     print(path)

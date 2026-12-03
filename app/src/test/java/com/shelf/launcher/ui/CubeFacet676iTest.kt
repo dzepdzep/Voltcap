@@ -68,8 +68,10 @@ class HomeCuts676rTest {
         assertTrue(src("StyleArcade.kt").contains("slideWhenCut = legacy || live, wholeWords = !legacy"))
         assertTrue(src("StyleArcade.kt").contains("slideWhenCut = ArcadeTubeText.legacy.value || live,"))
         assertTrue(src("StyleCircuit.kt").contains("FullText(label, if (on) ink"))
-        assertTrue(src("StyleGreenCore.kt").contains("FullText(text, accent.copy(alpha = 0.7f), 9.sp"))
-        assertTrue(src("StylePocketCamera.kt").contains("FullText(\"POCKET CAMERA\""))
+        // (800, D408 x1.3: the label tightens its spacing, then shrinks to 8 sp - TrackedFitText - and only then slides (its FullText))
+        assertTrue(src("StyleGreenCore.kt").contains("TrackedFitText(text, accent.copy(alpha = 0.7f), 9.sp, letterSpacing = 2.sp, minSize = 8.sp"))
+        assertTrue(src("FitText.kt").contains("else FullText(shortest?.takeIf { it.isNotEmpty() } ?: short?.takeIf { it.isNotEmpty() } ?: text"))
+        assertTrue(src("StylePocketCamera.kt").contains("FullTextOrShort(\"POCKET CAMERA\", \"CAMERA\"")) // (812, D487: its short form, never a cut slide)
         assertTrue(src("StyleOrbitDeck.kt").contains("FullText(bits.joinToString(\"   ·   \")"))
         assertTrue(src("StyleRecordCrate.kt").contains("horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment"))
         val card = src("GameCard.kt"); val i = card.indexOf("remainingNote(earned, possible)?.let { \"  ·  \$it\" }")
@@ -96,7 +98,9 @@ class HeightCuts676yTest {
         assertTrue(src("StyleCube.kt").contains("\"◀\" -> Icons.Filled.ArrowLeft"))
         assertTrue(src("StyleMemoryCard.kt").contains("maxLines = nameLines"))
         assertTrue(src("FitText.kt").contains("text, color, fit.first.sp,"))
-        assertTrue(src("StyleArcade.kt").contains("stillWhenCut = !legacy && !live, modifier = Modifier.weight(1f, fill = false))"))
+        // (795, D412: the tube's name also keeps to the lines its box holds - roomLines; still never a slide on far machines)
+        assertTrue(src("StyleArcade.kt").contains("slideWhenCut = legacy || live, wholeWords = !legacy, stillWhenCut = !legacy && !live,"))
+        assertTrue(src("StyleArcade.kt").contains("roomLines = !legacy && !live && !detail, modifier = Modifier.weight(1f, fill = false))"))
         assertTrue(src("StyleBubbles.kt").contains("maxSize = 11.sp, minSize = 7.sp, maxLines = 3"))
         assertTrue(src("StyleConsoleHomes.kt").contains("wrapContentHeight(align = Alignment.Top, unbounded = true)"))
         assertTrue(src("PlatformLogos.kt").contains("name.contains(\"app\", ignoreCase = true)"))
@@ -108,7 +112,10 @@ class NameUnderBadge676zTest {
     private fun src(n: String) = listOf("src/main/java/com/shelf/launcher/ui/$n", "app/src/main/java/com/shelf/launcher/ui/$n").map { File(it) }.first { it.exists() }.readText()
     @Test fun plateAndTileLeaveTheBand() {
         val h = src("StyleHomes.kt"); val plate = h.substring(h.indexOf("internal fun StyleNamePlate"), h.indexOf("/** A smooth 0 → 1 while"))
-        assertTrue(plate.contains("(BadgeLogos.ART_PILL + 0.6f)") && plate.contains("laneContent(lane, 6.dp, shiftY ="))
+        // (800, D418: the plate's inset is its own padding - 3 dp on a tile under 56 dp, 6 dp otherwise - in the lane and the box alike)
+        assertTrue(plate.contains("(BadgeLogos.ART_PILL + 0.6f)") && plate.contains("laneContent(lane, if (tiny) 2.dp else 6.dp, shiftY ="))
+        // (812, D445: a tiny plate 2 dp at the sides, 1 dp top and bottom - lane and box alike)
+        assertTrue(plate.contains(".padding(horizontal = if (tiny) 2.dp else 6.dp, vertical = if (tiny) 1.dp else 6.dp), contentAlignment = Alignment.Center"))
         assertTrue(plate.contains("measurer.measure(longest"))
         assertTrue(src("TileHome.kt").contains("bottom = 10.dp + consoleRoom"))
         assertTrue(src("BadgeLane.kt").contains("insetPx + shiftY.roundToPx()"))
@@ -129,10 +136,16 @@ class StatusFit677Test {
     private fun src(n: String) = listOf("src/main/java/com/shelf/launcher/ui/$n", "app/src/main/java/com/shelf/launcher/ui/$n").map { File(it) }.first { it.exists() }.readText()
     @Test fun wired() {
         val h = src("HomeChrome.kt")
-        assertTrue(h.contains("if (!look.left) StatusFit(cluster)") && h.contains("if (look.left) { StatusFit(cluster);"))
+        // (790: beside a header that keeps its width the cluster gets the room right of it - still StatusFit, never squeezed.)
+        // (791: every path still measures with StatusFit - unsqueezed probes, levels - now inside the smooth resize (SmoothCluster,
+        // which only animates under 2.0; BAND calls StatusFit directly through it). Both sides and the reserved-room path are pinned.)
+        assertTrue(h.contains("SmoothCluster(place != StatusPlacement.BAND, left = false) { StatusFit(cluster) }") &&
+            h.contains("Box(Modifier.widthIn(max = room.coerceAtLeast(60.dp))) { SmoothCluster(true, left = false) { StatusFit(cluster) } }") &&
+            h.contains("SmoothCluster(place != StatusPlacement.BAND, left = true) { StatusFit(cluster) }") &&
+            h.contains("if (!on || !rememberAnimationsEnabled()) { content(); return }"))
         assertTrue(h.contains("maxWidth = androidx.compose.ui.unit.Constraints.Infinity")) // measured unsqueezed
         assertTrue(h.contains("TileSwitch.hideBarAvatar || OwnProfile.count > 0"))
-        assertTrue(h.contains("level < 5 && OwnProfile.count == 0"))
+        assertTrue(h.contains("statusPointsShown(widthDp, level) && OwnProfile.count == 0")) // (810 / 812, D456: the points go before the battery percentage - statusPercentShown)
         val hub = src("StyleConsoleHomes.kt")
         assertTrue(hub.contains("OwnProfile.Mark()\n    val open by rememberUpdatedState(c.actions.profile)"))
         assertTrue(src("StyleStorageBoxes.kt").contains("StorageFact(\"Achievements\""))

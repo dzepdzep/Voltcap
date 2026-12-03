@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.asAndroidBitmap
 
 import androidx.compose.animation.core.animateFloatAsState
@@ -1040,7 +1041,16 @@ internal fun StyleArt(
     ring: Color = ShelfTheme.accent,
     outline: Dp = 2.dp,
     /** Update 389: the highlight's strength 0..1, read while drawing (a followed row: it fades with the row's glide). Null: full. */
-    focusAlpha: (() -> Float)? = null
+    focusAlpha: (() -> Float)? = null,
+    /** 802 (D418): the caller knows the tile is drawn small (Twin icons' tray is laid out large and drawn scaled to fit, so the
+     *  tile's own size can't tell) - a square tile without art then always takes the roomy name plate. */
+    smallTile: Boolean = false,
+    /** 809 (D445): the caller shows this game's whole name in its own title right beside the picture (Twin desk's rows, Library's
+     *  panel). A no-art picture whose name can't be shown whole inside it then shows no name text - never a faded slice of it. */
+    nameBeside: Boolean = false,
+    /** 810 (D463): false = a no-art tile shows no name plate - the caller names the game right over it (Magazine's headline over its
+     *  product shot). The ground, the badge and drawn media as usual. */
+    showPlate: Boolean = true
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1053,21 +1063,51 @@ internal fun StyleArt(
     val shape = uiRounded(corner)
     val lit = focused && fx != null
     if (square || wide) {
-        val url = if (wide) c.wide(g) else cover ?: c.wide(g)
+        // (810, D451: a picture that failed to load counts as none - StyleArtFailed)
+        val url = (if (wide) c.wide(g) else cover ?: c.wide(g))?.takeUnless { StyleArtFailed.has(it) }
         // (Update 113: the game you're on reports where it is, so the game window grows out of it.)
         val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
-        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+            // (801, D418 - the owner's choice 1 Dec, "More room": the 800 small plate (3 dp, 7.5 sp) still left the name only the room
+            // under the console badge's band - two lines at x1.3 on the KONKR's ~48 dp Twin tile. A small square tile WITHOUT art
+            // drops the console badge, so its name has the whole tile (no band); the Open bar and the game window name the game and
+            // its console. Tiles with art, apps and bigger tiles exactly as before.)
+            // (802, D418 - the 801 re-run, KONKR x1.3: no change on the device - the Twin tray lays its tiles out at ~56-65 dp and
+            // draws the whole tray scaled to fit (TwinScreens), so the size test never fired. The tray says so: smallTile.)
+            val noArt = url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP
+            // (808, D445 - KONKR x1.3 on 806: Channel with its bar, Bar and Hero tiles - the plate under the console badge's band had one
+            // line left, 'Pokemon Emerald' / 'Shadow Of The Colossus' faded at the edge. The owner's "More room" (801) for every no-art
+            // tile whose name can't be shown whole under the band at the readable minimum: it drops the badge and corner chips too.
+            // Decided while the tile is measured - never a frame with the badge first.)
+            val plateMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val plateStyle = androidx.compose.material3.LocalTextStyle.current
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val plateName = titles.display(g.name)
+            val needRoom = noArt && !smallTile && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens,
+                    com.shelf.launcher.data.Features.consoleBadges.value)
+            }
+            val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
-                url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
+                url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                    onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
-                else -> StyleNamePlate(titles.display(g.name), lane = lane)
+                // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
+                nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                    !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
+                } -> Unit
+                !showPlate -> Unit
+                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
-                ConsoleBadge(g.platform, packageName = g.packageName)
-                StyleProgressChip(c, g)
-                StyleMetacriticChip(c, g)
+                if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)
+                // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
+                // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
+                // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
+                if (!roomy) StyleProgressChip(c, g)
+                if (!roomy) StyleMetacriticChip(c, g)
             }
         }
         return
@@ -1084,7 +1124,7 @@ internal fun StyleArt(
     val typed = typedArtFor(gArt, c.state.physicalMedia[k], c.state.screenshots[k], g.platform, k)
     // (Update 205: the drawn piece wears its real label scan when it has one.)
     val labelScan = if (typed == null) drawnLabelScan(c.state.physicalMedia[k], g.platform) else null
-    val url = cardArtUrl(gArt, false, cover, o?.wide ?: a?.wideGridUrl, o?.hero ?: a?.heroUrl, typed)
+    val url = cardArtUrl(gArt, false, cover, o?.wide ?: a?.wideGridUrl, o?.hero ?: a?.heroUrl, typed)?.takeUnless { StyleArtFailed.has(it) } // (810, D451)
     val free = isFreeMedia(gArt, g.platform) || (drawnMediaWanted(gArt, typed, g.platform) && MediaShell.of(g.platform) != null)
     val pick = if (drawnMediaWanted(gArt, typed, g.platform)) mediaFor(g.platform, c.mixed, c.type == CardArtType.DISC, gameKey = g.stableKey) else null
     val box3d = if (gArt == CardArtType.CASE) caseMarker(g.platform) else null
@@ -1096,7 +1136,35 @@ internal fun StyleArt(
     val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring, fx ?: 0f) else Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha)
     val here = modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
-    Box((if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+    val tileMod = (if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)
+    // (809, D445 - the cloud plate check (PlateRule809RoboTest) on Library RP Classic x1.3: 808's room for a no-art name reached only
+    // the square / wide tiles; a card (cover-shaped) with only its name kept the console badge's band and faded 'Castlevania: Symph'
+    // in one line of a 65 x 85 dp card. The same rule here: a plain no-art card whose name can't be shown whole under the band at the
+    // readable minimum drops the badge and corner chips and gives the name the whole card; one too small even for that, with the
+    // name whole beside it (nameBeside), shows no name text. Media, cases, scans, covers and apps exactly as before.)
+    if (pick == null && box3d == null && realScanOf(gArt, typed, g.platform) == null && url == null && g.sourceType != com.shelf.launcher.data.SourceType.APP) {
+        androidx.compose.foundation.layout.BoxWithConstraints(tileMod) {
+            val plateMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val plateStyle = androidx.compose.material3.LocalTextStyle.current
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val plateName = titles.display(g.name)
+            val badges = com.shelf.launcher.data.Features.consoleBadges.value
+            val roomy = androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens, badges) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges)
+            }
+            val none = nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+                !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
+            }
+            if (!none && showPlate) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
+            if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
+                ConsoleBadge(g.platform, packageName = g.packageName)
+                StyleProgressChip(c, g)
+                StyleMetacriticChip(c, g)
+            }
+        }
+        return
+    }
+    Box(tileMod) {
         when {
             pick != null -> MediaFocus(g.stableKey == c.game?.stableKey) { PhysicalMedia(pick.shell, labelScan ?: url ?: appIcon, Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = pick.platform, labelIsScan = labelScan != null || (typed != null && url == typed), caseCover = cover ?: appIcon, title = g.name) }
             box3d != null -> MediaFocus(g.stableKey == c.game?.stableKey) { CaseArt(
@@ -1110,7 +1178,8 @@ internal fun StyleArt(
                 RealMediaPicture(typed!!, mediaRound(g.platform), Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = g.platform, gameKey = k)
             }
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the card.)
-            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork()) // (Update 156: StyleArtRequests.kt)
+            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
             else -> StyleNamePlate(titles.display(g.name), lane = lane)
         }
@@ -1234,41 +1303,142 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
 
 /** The game's name in the middle of a card that has no picture yet. */
 @Composable
-internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha = 0.92f), lane: BadgeLane? = LocalBadgeLane.current) {
-    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(6.dp), contentAlignment = Alignment.Center) {
+internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha = 0.92f), lane: BadgeLane? = LocalBadgeLane.current,
+    /** 802 (D418): the caller knows the tile is drawn small - the tiny plate's margin and floor whatever its laid-out size. */
+    small: Boolean = false) {
+    // (800, D418 - KONKR Twin icons x1.3: a 49 dp tile left the name 56 x 26 px inside its 6 dp padding and the console band - one
+    // line at the 10 sp minimum, 'Mario K' / 'Pokem' faded at the edge. A tile under 56 dp keeps 3 dp and may go to 7.5 sp (9.75 sp
+    // at x1.3) - two whole lines; bigger tiles exactly as before.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().semantics { this[QaClip.Plate] = true }) { // (800, D442: QA dumps only)
+    val tiny = small || namePlateTiny(maxWidth)
+    // (812, D445: a tiny plate's margin 2 dp at the sides, 1 dp top and bottom, its lines 1.1 em apart - a 35-letter name holds 4 whole
+    // lines on a 40 dp tile)
+    val plateLh = androidx.compose.ui.unit.TextUnit(if (tiny) NAME_PLATE_TINY_LH else 1.167f, androidx.compose.ui.unit.TextUnitType.Em)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = if (tiny) 2.dp else 6.dp, vertical = if (tiny) 1.dp else 6.dp), contentAlignment = Alignment.Center) {
         // (676z, Nova x1.3 badge review: a narrow coverless card broke its name inside a word - "Coloss / us". The size steps
         // down until the longest word fits on a line (to the readable minimum; past it the name slides - FullText).)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val style = androidx.compose.material3.LocalTextStyle.current
         val avail = constraints.maxWidth
-        val size = remember(name, avail, style) {
-            val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
-            var sp = 12f
-            while (sp > fitMin(12.sp).value && avail > 0 &&
-                measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
-            sp.sp
-        }
         // (676z, Nova badge review + badgecheck "covers text": the console badge sat over the plate's first line on ~20 layouts
         // (Bar, Chan, Cross, Hero tiles, Library, Cube, Twin...). On a card with a badge lane the plate leaves the console's
         // band free - the same sums as ConsoleBadge (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6), at its corner.)
-        val tileW = maxWidth + 12.dp
+        val tileW = maxWidth + if (tiny) 4.dp else 12.dp
         val consoleCorner = badgeCornerOr(Alignment.TopStart)
         val band = if (lane != null && com.shelf.launcher.data.Features.consoleBadges.state.value && tileW >= 44.dp)
             (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp else 0.dp
         val atTop = consoleCorner == Alignment.TopStart || consoleCorner == Alignment.TopEnd || consoleCorner == Alignment.TopCenter
+        // (795, D418 - KONKR Twin icons x1.0: 'Shadow Of The Colossus' took 3 lines (54 px) in the 45 px under the console band - its
+        // last line cut at the tile's edge. The size also steps down until the whole name fits the height left, to the readable minimum.)
+        val availH = if (constraints.hasBoundedHeight) constraints.maxHeight - with(androidx.compose.ui.platform.LocalDensity.current) { band.coerceAtLeast(0.dp).roundToPx() } else Int.MAX_VALUE
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val size = remember(name, avail, availH, style, fontScale) {
+            val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
+            val min = if (tiny) tinyPlateMin(fontScale) else fitMin(12.sp).value
+            var sp = 12f
+            while (sp > min && avail > 0 &&
+                measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
+            fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = plateLh)
+            while (sp > min && avail > 0 && availH > 0 && availH != Int.MAX_VALUE &&
+                measurer.measure(name, lh(sp), maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).size.height > availH) sp -= 0.5f
+            // (797, D414 / D418 - RP Classic Bar x1.3 / KONKR Twin icons: even at the readable minimum the name needed 3 lines (105 px)
+            // where the tile left 57 - the last lines were cut. Only the lines the height holds: the still text then condenses / fades
+            // its end inside them, never a line cut through.)
+            // (812, D445: up to NAME_PLATE_LINES where the tile's height holds them; counted by measuring that many real lines - one
+            // line's height times n came out a line more than FullText then reserved (RP Classic x1.3: 4 lines in a 34 dp plate))
+            val lines = if (availH == Int.MAX_VALUE || availH <= 0) 4 else
+                (NAME_PLATE_LINES downTo 1).firstOrNull { n -> measurer.measure(List(n) { "Ag" }.joinToString("\n"), lh(sp), maxLines = n, softWrap = false).size.height <= availH } ?: 1
+            sp.sp to lines
+        }
         FullText(
-            name, color = color, fontSize = size, lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em),
-            textAlign = TextAlign.Center, maxLines = 4,
+            name, color = color, fontSize = size.first, lineHeight = plateLh,
+            textAlign = TextAlign.Center, maxLines = size.second,
+            // (810, D445 - KONKR Bar x1.0 / x1.3, RP Bar x1.3, Circuit x1.3: on a 40-50 dp tile 'SmackDown', 'Colossus', 'Dragonfly',
+            // 'Superstar' needed more than the 0.78 condensing at the tiny floor and faded - an unselected tile with no title beside
+            // it. The tiny plate's still text condenses further, and at x1.3 its floor steps a little lower - tinyPlateMin.)
+            stillMin = if (tiny) NAME_PLATE_TINY_CONDENSE else STILL_CONDENSE_MIN,
             // (778, owner - unusual names on Night / Bar: "Supercalifragilistic…", "NieR:Automata™" broke inside the word on a
             // coverless card. Words whole, as D405's card captions: a word that can't fit at the readable size is drawn still and
             // a little condensed, else on one line with a soft fade - the layout's own name line shows the whole title.)
             wholeWords = true, still = true,
             // (676e: in the band the card's badges leave free - BadgeLane.kt laneContent)
             modifier = Modifier.padding(top = if (atTop) band.coerceAtLeast(0.dp) else 0.dp, bottom = if (!atTop) band.coerceAtLeast(0.dp) else 0.dp)
-                .laneContent(lane, 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
+                .laneContent(lane, if (tiny) 2.dp else 6.dp, shiftY = if (atTop) band.coerceAtLeast(0.dp) else 0.dp)
         )
     }
+    }
 }
+
+/**
+ * 808 (D445): whether [name] fits a no-art tile of [tileW] x [tileH] under the console badge's band - the plate's own sums (6 dp margin,
+ * the band from StyleNamePlate, the readable minimum fitMin(12 sp), up to 4 lines, words whole). False = the name would fade at the edge:
+ * the tile takes the roomy plate (no badge, no corner chips). 809: also cards (StyleArt's cover-shaped path); without a band (badges
+ * off, a tile under 44 dp) the name is measured with no band; [tiny] measures the roomy plate itself (no band, 3 dp, 7.5 sp).
+ */
+internal fun namePlateFitsUnderBand(
+    name: String, tileW: androidx.compose.ui.unit.Dp, tileH: androidx.compose.ui.unit.Dp,
+    measurer: androidx.compose.ui.text.TextMeasurer, style: androidx.compose.ui.text.TextStyle,
+    density: androidx.compose.ui.unit.Density, badges: Boolean,
+    /** 809: the roomy plate's sums instead - no band, 3 dp margin, the tiny floor ([NAME_PLATE_TINY_MIN]); with [badges] false. */
+    tiny: Boolean = false
+): Boolean {
+    if (tileW.value <= 0f || tileH.value <= 0f || name.isBlank()) return true // (not measured yet)
+    // (809: with no band - console badges off, or a tile under 44 dp, as StyleNamePlate - the name is still measured: one that can't
+    // be shown whole at the floor takes the roomy plate too)
+    val band = if (tiny || !badges || tileW < 44.dp) 0.dp else (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
+    val margin = if (tiny) 4.dp else 12.dp
+    val availW = with(density) { (tileW - margin).roundToPx() }
+    val availH = with(density) { (tileH - (if (tiny) 2.dp else margin) - band.coerceAtLeast(0.dp)).roundToPx() }
+    if (availW <= 0 || availH <= 0) return false
+    val st = style.copy(fontSize = if (tiny) NAME_PLATE_TINY_MIN.sp else fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(if (tiny) NAME_PLATE_TINY_LH else 1.167f, androidx.compose.ui.unit.TextUnitType.Em))
+    val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()
+    if (measurer.measure(longest, st, maxLines = 1, softWrap = false).size.width > availW) return false
+    val r = measurer.measure(name, st, maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = availW))
+    return !r.hasVisualOverflow && r.size.height <= availH
+}
+
+/**
+ * 810 (D463, one shared rule): whether StyleArt draws [g]'s name on the tile's own picture - a square / wide tile with no art (not an
+ * app): the name plate. A caption that repeats the name over or under such a tile is a duplicate (Channel's focused plate, the Hub's
+ * focused caption, Live tiles' names, Twin showcase's top panel showed it twice); callers leave theirs out then.
+ */
+internal fun StyleCtx.nameOnPicture(g: Game, wide: Boolean): Boolean =
+    g.sourceType != com.shelf.launcher.data.SourceType.APP && pictureMissing(if (wide) wide(g) else (cover(g) ?: wide(g)))
+
+/**
+ * 815 (pure, D491 - RP Classic on 812: Live / Channel / Hub showed a no-art name twice where the picture's link FAILED to load - StyleArt
+ * draws the name plate for a failed link (810, StyleArtFailed) but this rule only asked whether a link existed, so the caption stayed
+ * too): the tile shows no picture when there is no link or its link failed - the same test StyleArt uses.
+ */
+internal fun pictureMissing(url: String?, failed: (String) -> Boolean = { StyleArtFailed.has(it) }): Boolean = url == null || failed(url)
+
+/** 800 (D418): a name plate on a tile under 56 dp is "tiny" - less padding, a smaller floor ([NAME_PLATE_TINY_MIN]). Pure. */
+internal fun namePlateTiny(tileW: androidx.compose.ui.unit.Dp): Boolean = tileW < 56.dp
+
+/** 801 (D418, owner "More room", pure): a square tile without art under 56 dp - its console badge stays out and its name plate
+ *  takes the whole tile (no band); 0 = not measured yet. */
+internal fun namePlateRoomy(noArt: Boolean, tile: androidx.compose.ui.unit.Dp): Boolean = noArt && tile.value > 0f && namePlateTiny(tile)
+
+/** 800 (D418): the tiny plate's smallest size (sp) - 9.75 sp at x1.3, where these tiles get this small. */
+internal const val NAME_PLATE_TINY_MIN = 7.5f
+
+/** 812 (D445): a tiny plate's line spacing (em) - tighter than a roomy plate's 1.167. */
+internal const val NAME_PLATE_TINY_LH = 1.1f
+
+/** 812 (D445): the most lines a no-art name plate takes, where the tile's height holds them. */
+internal const val NAME_PLATE_LINES = 5
+
+/** 810 (D445): how far the tiny plate's still text may condense - a long single word on a 40 dp tile stays whole, still legible. */
+internal const val NAME_PLATE_TINY_CONDENSE = 0.6f // (812: 0.66 -> 0.6, D445 - a 31 dp tile's "SmackDown")
+
+/**
+ * 810 (D445, pure): the tiny plate's floor (sp) at [fontScale]. At x1.0 [NAME_PLATE_TINY_MIN]; with larger text (x1.3) it may step
+ * a little under 7.5 sp - never under 115 % of what x1.0 draws (8.6 dp at x1.3 against 7.5 dp), so a 40 dp tile's long word
+ * ('SmackDown') stays whole instead of fading. Never under 6.5 sp.
+ */
+internal fun tinyPlateMin(fontScale: Float): Float =
+    if (fontScale <= 1.05f) NAME_PLATE_TINY_MIN else maxOf(6.5f, minOf(NAME_PLATE_TINY_MIN, NAME_PLATE_TINY_MIN / fontScale * 1.15f))
+
 
 /** A smooth 0 → 1 while [on] (the focus lift of a card). */
 @Composable

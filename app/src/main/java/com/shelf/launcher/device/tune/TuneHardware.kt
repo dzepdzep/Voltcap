@@ -255,6 +255,17 @@ object TuneHardware {
 
     // ---- GPU ----
 
+    /**
+     * (816, KONKR - information only) A GPU the tuner can't drive, named for the tuner page: a Mali (MediaTek handhelds such as
+     * the KONKR - no kgsl power levels). Null when the tuner has a GPU ([gpu]), in the simulator, or when none is recognised.
+     * Only checks whether two paths exist; nothing is written and no root command runs.
+     */
+    fun unsupportedGpu(): String? {
+        if (TuneSim.on || gpu() != null) return null
+        val mali = runCatching { java.io.File("/sys/class/misc/mali0").exists() || java.io.File("/proc/gpufreq").exists() }.getOrDefault(false)
+        return if (mali) "Mali" else null
+    }
+
     fun gpu(): Gpu? {
         if (gpuProbed) return gpuCache
         gpuProbed = true

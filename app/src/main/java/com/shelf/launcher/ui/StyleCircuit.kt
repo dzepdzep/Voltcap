@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -50,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.statusOn
 import com.shelf.launcher.data.HomeLayout
 import com.shelf.launcher.ui.theme.ShelfTheme
 
@@ -104,10 +106,13 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
     BoxWithConstraints(modifier.padding(horizontal = 14.dp, vertical = 4.dp)) {
         val compact = maxHeight < 380.dp
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // (791, Status Bar 2.0: one clock - the status bar's chip readout takes the board's own clock LCD's place on this line;
+            // the board's LCD clock shows when the status bar is hidden. 806: always, 2.0 is the status bar.)
+            val barReadout = c.state.appearance.statusOn
+            Row(Modifier.fillMaxWidth().then(if (barReadout) Modifier.statusHeaderLine() else Modifier), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "category"), "Category LCD")) { CircuitCategory(c, ink) }
                 Spacer(Modifier.weight(1f))
-                Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "clock"), "Clock LCD")) { CircuitClock(ink) }
+                if (!barReadout) Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "clock"), "Clock LCD")) { CircuitClock(ink) }
             }
             if (g == null) {
                 StyleEmpty(Modifier.weight(1f))
@@ -327,6 +332,8 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                 if (labels) Text(
                     "U${real + 1}", color = (if (on) ink else Color.White.copy(alpha = 0.45f)), fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((xNow() + chipW + 3.dp).roundToPx(), (if (up) busY - lead - 14.dp else busY + lead + 2.dp).roundToPx()) }
+                        // (810, D474: the board's printing - the next chip may stand over it, as on a real board; graders leave it out)
+                        .semantics { this[QaClip.Decor] = true }
                 )
             }
         }
@@ -343,9 +350,12 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
             .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 9.dp)
     ) {
         FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold)
-        Text(
-            titles.console(g.platform).uppercase() + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase(),
-            color = ink.copy(alpha = 0.85f), fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false
+        // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
+        // name where the official one doesn't fit; sliding only if even that doesn't.)
+        val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()
+        FullTextOrShort(
+            titles.console(g.platform).uppercase() + "  ·  " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase() + "  ·  " + played,
+            color = ink.copy(alpha = 0.85f), fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace)
         )
         val p = c.progress(g)
         if (p != null) {
@@ -402,7 +412,18 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
         }
         Spacer(Modifier.height(6.dp))
         val shape = RoundedCornerShape(6.dp)
-        Row(Modifier.width(w), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        // (810, D468 - KONKR x1.3 on 806: the two buttons kept half of Play's width each, 'SETTINGS' 114 px in 95 slid as 'SETTINC'.
+        // The pair is as wide as its longer word needs (both halves alike), never narrower than Play.)
+        val lcdMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+        val lcdDens = androidx.compose.ui.platform.LocalDensity.current
+        val rowW = remember(lcdDens, w) {
+            val word = listOf("SETTINGS", "DETAILS").maxOf {
+                lcdMeasurer.measure(it, androidx.compose.ui.text.TextStyle(fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
+                    softWrap = false, maxLines = 1).size.width
+            }
+            circuitButtonsWidth(w, with(lcdDens) { word.toDp() })
+        }
+        Row(Modifier.width(rowW), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             @Composable
             fun Lcdb(label: String, on: Boolean, index: Int, m: Modifier, action: () -> Unit) {
                 Box(
@@ -421,6 +442,10 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
         }
     }
 }
+
+/** 810 (D468, pure): the Settings / Details pair's width - Play's [playW], or two halves that each hold [word] with 8 dp a side. */
+internal fun circuitButtonsWidth(playW: androidx.compose.ui.unit.Dp, word: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    maxOf(playW, (word + 16.dp) * 2 + 6.dp)
 
 /** The circuit board behind the layout (whole screen): faint traces, vias and pads, in the board's colour. */
 @Composable

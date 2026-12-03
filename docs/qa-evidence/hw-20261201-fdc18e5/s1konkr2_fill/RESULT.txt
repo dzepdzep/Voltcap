@@ -1,0 +1,9 @@
+PASS  HW-31 s1konkr2_fill_fill_CLASSIC_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_CLASSIC_fillon: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_DASH_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_DASH_fillon: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_SIDE_filloff: one game per press, round the ends (focuscheck, 32 games)
+PASS  HW-31 s1konkr2_fill_fill_SIDE_fillon: one game per press, round the ends (focuscheck, 32 games)
+      owner: watch qa-out/s1konkr2_fill/s1konkr2_fill_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:46 ) serial BW0306N230000845

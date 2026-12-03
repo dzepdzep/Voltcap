@@ -1,0 +1,78 @@
+{
+ "verdict": "FAIL",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 3,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 8
+ },
+ "results": [
+  {
+   "name": "recheck_GREENCORE_menu_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_menu_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_of",
+   "status": "FAIL",
+   "reason": "'GAME BOY (label slides)' shows 86 of 172 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_o",
+   "status": "FAIL",
+   "reason": "'GAME BOY (label slides)' shows 86 of 172 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "recheck_GREENCORE_on",
+   "status": "FAIL",
+   "reason": "'GAME BOY (label slides)' shows 86 of 172 px at rest",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_HERO_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_of",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_o",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  },
+  {
+   "name": "recheck_TWIN_ICONS_on",
+   "status": "PASS",
+   "reason": "every home text whole",
+   "evidence": null
+  }
+ ]
+}

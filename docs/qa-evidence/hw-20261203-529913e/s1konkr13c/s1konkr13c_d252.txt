@@ -1,0 +1,1 @@
+PASS  D252 (INJECTED touch + one D-pad press, not a physical controller): selection moved on the first press (Shadow of the Colossus (USA).iso -> Sonic the Hedgehog (USA, Europe).md)

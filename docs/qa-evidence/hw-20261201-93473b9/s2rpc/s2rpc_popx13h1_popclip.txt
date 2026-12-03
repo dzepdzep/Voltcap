@@ -1,0 +1,17 @@
+Evidence: INFRA: interrupted run (no finished=)
+Popup gate (applicable, n/a rows left out): INFRA
+Popup gate: INFRA  (INFRA=14, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=14)
+  [INFRA] BAR_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CLASSIC_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CROSS_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] DASH_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] GRID_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] HERO_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] HUB_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] LIVE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] RESUME_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] SHELF_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] SIDE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] SPOT_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] TILES_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] TV_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA

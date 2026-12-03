@@ -1,0 +1,20 @@
+start 1796079417
+expect DASH_fillon
+expect DASH_filloff
+expect SIDE_fillon
+expect SIDE_filloff
+expect CLASSIC_fillon
+expect CLASSIC_filloff
+screen DASH_fillon PICKER
+skip DASH_fillon not on the home screen (PICKER)
+screen SIDE_fillon PICKER
+skip SIDE_fillon not on the home screen (PICKER)
+screen CLASSIC_fillon PICKER
+skip CLASSIC_fillon not on the home screen (PICKER)
+screen DASH_filloff PICKER
+skip DASH_filloff not on the home screen (PICKER)
+screen SIDE_filloff PICKER
+skip SIDE_filloff not on the home screen (PICKER)
+screen CLASSIC_filloff PICKER
+skip CLASSIC_filloff not on the home screen (PICKER)
+end 1796079456

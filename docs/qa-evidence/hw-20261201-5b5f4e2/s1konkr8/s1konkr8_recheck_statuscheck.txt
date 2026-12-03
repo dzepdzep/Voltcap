@@ -1,0 +1,1 @@
+Status bar + avatar gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=30, total=30)

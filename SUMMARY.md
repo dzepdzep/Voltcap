@@ -1,3 +1,901 @@
+# Update 816c (3 Dec 2026, local PC session, `claude/statusbar-2`) - KONKR: tuner page names the unsupported Mali GPU (information only)
+- Owner: "Prepare the KONKR information-only patch regardless of the remaining AutoTDP results". `TuneHardware.unsupportedGpu()` returns
+  "Mali" when `/sys/class/misc/mali0` or `/proc/gpufreq` exists and the tuner has no GPU (never in the simulator; only checks that the paths
+  exist - no root command, no write). `TunerContent` shows "GPU tuning off: this handheld's Mali graphics chip isn't supported." in the
+  'no root service' card (the KONKR's case), before the GPU rows of the tuner editor and the underclock card. No setting, choice or write
+  changes (the CPU / GPU chips stay). The rest of AutoTDP stays on `claude/autotdp-071` (HW-40 / HW-39 / HW-36 open).
+- Files: `device/tune/TuneHardware.kt`, `ui/TunerContent.kt`; test `KonkrGpuNote816Test` (3) - passes locally. KONKR hardware view: NOT TESTED.
+
+# Update 816b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D494 Pocket tabs, D503 Hero tiles title, master checklist
+- **D494:** `WholeChipRow` gets `wideChips` (default false): every chip may take the strip's width, not only the kept one. Only
+  `StylePocketQuest` turns it on - its crowded unselected tabs ('Continue playing', 82 px of 243 on fb5b600) no longer slide in a sliver.
+  Every other strip keeps the fade cap; the kept chip and D501's glide are unchanged. **StripWide816RoboTest** (3: wide with the opt-in,
+  capped without, a growing selected tab still brought clear of the fade one glide after each L2); Align815Test pin updated.
+- **D503:** Hero tiles' hero title: a logo address that fails to load gave an empty logo and no name (RP Classic, reproduced settled).
+  A failed logo now gives way to the name (`logoFailed` / `onError`, as `GameWindowBanner`). **HeroTitle816Test**.
+- Checks (Windows): StripWide816 3 / 3, StripGrow815b, Align815 4 / 4, HeroTitle816, Strips812, ChipStrip810, GlidingChips, ChipGlide529,
+  Pocket* (5 suites), CategoryStable394 - all PASS; static_checks PASS. Hardware for D494 / D503: NOT TESTED (needs this push's QA APK).
+- `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`: the owner's physical-controller checks and the Smart Artwork approvals (galleries, then
+  Automatic as default) recorded. Files: WholeChipRow.kt, StylePocketQuest.kt, StyleHeroTiles.kt, 2 new tests, Align815Test, defects.json.
+
+# Update 816 (3 Dec 2026, local PC session, `claude/statusbar-2`) - D502 (Windows CRLF test portability), D494 re-run, short-name approval
+- **D502:** `HomeEditFullText703aTest`, `HomeEditLegendFullText707aTest` and `Fixes809Test` read the source as-is and compare pins that span
+  lines with `
+`; a Windows checkout (`core.autocrlf=true`) has CRLF, so they failed on Windows only (CI on Linux passed). The read now
+  normalises line endings (`.readText().replace("
+", "
+")`); every pin and assertion is unchanged. Windows: 2 / 2 / 6 PASS (before: 703a and
+  707a 1 failure each; Fixes809 failed in the smart-art checkout).
+- **D494 (targeted re-run, QA build fb5b600, RP Classic, INJECTED):** still FAIL - Pocket x1.3 crowded 'Continue playing' slides in 82 px of
+  243. Cause: the shared WholeChipRow caps every unselected chip at the strip width minus both fades (only the kept chip gets the whole
+  strip). Proposed fix (not implemented): a Pocket-only opt-in. Evidence `docs/qa-evidence/hw-20261203-815b/rpc/d494_*`.
+- **Owner approval (3 Dec):** a short console name where space is limited, if it respects regional naming and the full name stays available
+  elsewhere. Checked: `ConsoleNames.short` gives each key its own region's name; the game panel keeps the full name. Recorded on D498.
+- Files: the three tests above, `tools/qa/defects.json`, the 815b evidence README. Nothing in `app/src/main` changed.
+
+# Update 815c (3 Dec 2026, local PC session, `claude/statusbar-2`) - D501 (strip glide held back by a growing tab), aligncheck knows Channel
+- **D501 (regression from 815b's D498 fix):** `WholeChipRow.kt` - the scroll effect was keyed on the kept chip's width; a selected tab
+  that grows over several frames (Library 'All' gaining its game count) restarted it every frame and cancelled the glide, so 'All' stayed
+  off screen ~0.5-1 s after L2 on the RP Classic (814 had it whole at 0.5 s). Now the width is followed inside one run: aim, then re-aim
+  after each new width (sequential - never cancels the glide). D498's whole-strip kept chip unchanged. **StripGrow815bRoboTest** fails on
+  6650000 and passes; Align815Test pin updated; strip / chip suites (13, 90 tests) and static checks PASS.
+- **aligncheck.py:** a Channel home (dump homeLayout CHAN) is reported DELIBERATE - the owner's kept centred grid (3 Dec) - never PASS,
+  never graded; every other layout as before. test_qa TestAligncheckEdges815 + 1 (323 OK).
+- **Hardware on 6650000 (QA, LEVEL 1; docs/qa-evidence/hw-20261203-815b/README.md):** KONKR + RP Classic aligncheck PASS (Hero tiles
+  0-1.5 dp, Hub / Bar / Classic / Live / Resume 0-1 dp); RP clashcheck 14 -> 1 and homecut 8 -> 1 FAIL vs 812 (the rest D492 grader cases).
+- **Hardware on fb5b600 (QA build qa-815c-fb5b600):** D501 verified - RP Classic strip812 Library L2 x22 PASS (6650000 FAIL), the settle
+  check identical to the 814 baseline, KONKR whole at 0.5 s. D485 / D486 (KONKR, 8abbcbc), D456 / D491 / D498 (RP Classic) verified.
+  Pinned release-qa-fb5b600/; builds.json qa-815-8abbcbc, qa-815b-6650000, qa-815c-fb5b600. NOT TESTED: Thor, physical controller, all2.
+- Files: `app/src/main/java/com/shelf/launcher/ui/WholeChipRow.kt`, tests `StripGrow815bRoboTest.kt`, `Align815Test.kt`;
+  `tools/qa/tools/aligncheck.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
+
+# Update 815b (3 Dec 2026, local PC session, `claude/statusbar-2`) - D486 root cause, D496 Hub / Bar / Hero tiles, D498 shared strip; merged with the cloud 815
+Owner, 3 Dec: the Classic alignment approved; the same principle for Hub, Bar and Hero tiles (Channel's centred grid stays); D498 the selected
+chip readable at every scale; consolidate D485 / D486 / D456 / D491 / D496 / D498. No new features, no redesign.
+This session and the cloud session both fixed D485 / D456 / D491 / D498 in parallel. The merge keeps the cloud's D485 (the heading hands the
+focus DOWN), D456 and D491 code, and adds what only this session had:
+
+- **D486 Settings DOWN jumps to the top - root cause** (`AccessoryStatus.kt`, `StatusBar2Settings.kt`; the cloud could not reproduce it):
+  diagnosed on the KONKR (QA, INJECTED) - the Status Bar 2.0 preview draws the REAL accessory chip (a USB pad) as a focusable, clickable
+  target between 'Hidden' and 'Bring in a notification'; the 2D search failed past it and Compose's View-interop fallback
+  (`moveFocusInChildren`) wrapped the focus to the window's top. `LocalStatusPreview` makes the preview's chips neither focusable nor
+  clickable. SettingsJump815RoboTest.downPassesOverAPreviewsControllerChip_D486.
+- **D485 setting rows** (`SettingsDialog.kt` RowChoice, `StyleHomeSettings.kt` StyleChoice): label + choices sit inside the jump anchor, so a
+  hit on a row's label finds its first choice directly (the cloud's heading hand-off covers SectionLabel headings).
+- **D498 shared strip** (`WholeChipRow.kt`): the selected chip may take the whole strip width (others keep the fade cap) and the fades
+  narrow to what it leaves (`StripScroll.keptFade`). Without it the cloud's Pocket Quest rule measured the name against room the strip then
+  took away again; together the full name stands whole where it fits, the console's short name only where it cannot.
+- **D496 alignment, Hub / Bar / Hero tiles** (`HomeEdit.kt` MovableWidget `defaultLeftRootPx`, `HomeInset.kt` `categoryTitleEdgePx`,
+  `LauncherScreen.kt`, `StyleConsoleHomes.kt`, `StyleIconBar.kt`, `StyleHeroTiles.kt`):
+  - Hub: the category title's default place moves sideways onto the content's left edge (the layout's registered 'top' part); a title the
+    user moved keeps its place. The tile strip's 2 dp start pad is gone.
+  - Bar: one `BAR_EDGE` (2 dp) for the tab, the tiles and the title column (was 6 dp on the title).
+  - Hero tiles: `ContinuousGrid(restEdge)` + `gridSpread()` spread the grid so the resting (0.84) frames meet the panel's edges; the gap
+    never drops below the design gap. Channel's centred grid unchanged.
+  - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
+  - **Hero tiles title (KONKR 815b hardware, aligncheck x1.3: pill 16 px, panel + tiles 20 px = 2.7 dp):** the title's default place takes the
+    panel's edge too (`contentEdge()` / `contentEdgeId()` in HomeInset.kt - an `edge:` key, so the title never steps out of the panel it sits on).
+    Align815Test.theHeroTilesTitleTakesThePanelsEdgeWithoutAvoidingIt_D496.
+- **Tests:** Align815Test (D491 pure, D498 strip, D496 grid), SettingsJump815RoboTest (D485 with the cloud behaviour, D486), test_qa
+  TestAligncheckEdges815; TileRowsTest pin (MovableWidget's `f` became `fBase`, same order).
+- **D499 TestCiWatchdog673 on Windows (investigated separately, nothing suppressed):** `tools/ci/watchdog.py` crashed on its first poll
+  (`os.getloadavg` does not exist on Windows; the AttributeError passed `except OSError`) and left the watched command running with
+  the inherited pipes, so the test timed out. No load average now counts as 0 (as meminfo / biggest already do off Linux); `stop()` without
+  process groups ends the tree with `taskkill /T /F`. TestCiWatchdog673 4 / 4 PASS on Windows; the Linux path is unchanged.
+- **Copy:** cloud workflow - edits are in `app/` directly.
+- **NOT TESTED yet:** hardware (KONKR / RP Classic) - the pinned QA build of this merge follows.
+
+# Update 815 (3 Dec 2026, cloud session, `claude/statusbar-2`) - the app findings of the 812 hardware re-run
+On top of 814 (the local session's Classic content inset, D495). The local session logged the 812 re-run (D490-D494, hw_812 notes) and
+keeps D495 / D496 (alignment) and the QA-infra items (D492 grader, D493 sb2run). This update takes the app defects:
+- **D491 a failed picture's name twice (Live / Channel / Hub):** `nameOnPicture` asks what StyleArt asks - no link, or a link that failed
+  (`pictureMissing`). Render test `DeadArt810RoboTest.aFailedPictureNeverShowsItsNameTwice`.
+- **D485 search pick leaves the focus on the back arrow:** reproduced on the REAL Settings window in the cloud - the entry's anchor was a
+  heading ('Alignment') with nothing to focus. A heading becomes a focus stop for that moment only and hands the focus DOWN ('As designed').
+- **D456 % lost in the KONKR x1.3 reveal:** under 520 dp the Volt gauge hid it at once; now it stays until the search icon and pads go.
+- **D498 (814-HW) Pocket Quest selected chip cut at x1.3:** a console name that can't stand whole in its tab at the strip's real height
+  takes the console's short name (shared FullTextOrShort rule).
+- **D490 Timeline 'Never played' slid:** the shared short-label rule (FitText). **D494 Pocket tab slid at x1.3 crowded:** tabs take their
+  own width in the scrolling strip (`pqTabTextMax`), not update 456's cap.
+- **D486** still not reproduced: the real window, the search-pick path, four sizes - DOWN from 'Hidden' always goes to the control below.
+- Tests: Fixes815Test, SettingsExtras486RoboTest (real window: D485 + D486 at four sizes), DeadArt810 (+D491 - fails on the old rule);
+  pins PqTabs456Test. Full suite 5 478 / 5 478 (before the D498 change; its tests + the strip / plate suites re-run: 52 / 52), static strict PASS.
+  NOT TESTED on hardware (needs a QA build with 814 + 815).
+- Files: `app/src/main/java/com/shelf/launcher/ui/` StyleHomes, HomeChrome, SettingsJump, StyleTimelineHistory, StylePocketQuest; tests
+  above; `tools/qa/defects.json`.
+
+# Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
+Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one
+horizontal alignment - fix it with a shared content inset, not independent paddings; same right margin for controls / platform labels;
+the same breathing room round the strip; focus frames and scaling accounted for; natural scrolling kept; audit the other layouts (x1.0 / x1.3).
+Not a redesign.
+
+- **Measured first (812 QaClip, KONKR x1.0, density 1.5):** title 24 px, 'All' pill 12 px, focused first card 9 px; x1.3 28 / ~14 / 10 px;
+  RP Classic 32 / ~18 / 12 px. The strip sat on the card's focus frame (0 dp below, ~6 dp above). Three paddings: the game header
+  16 / 24 dp (LauncherScreen HomeHeaderBlock), `dockTextStart()` = max(card gap, 8 dp), GameDock's left end max(gap, 6 dp) / 0 dp unframed.
+- **Fix - `ui/HomeInset.kt` (new):** `HomeInset.inset(screenWidthDp)` = 16 dp under 700 dp, else 24 dp (the header's own values, so the text
+  column keeps its place) and `HomeInset.stripGap` = 8 dp. Read by the header's side padding, `dockTextStart()` (strip start, category label,
+  name line, info panel - every caller is the Classic family), GameDock's left-end `focusX` (framed or not) and the strip's right margin
+  (`PlatformFilterRow` endPadding). The strip: 8 dp above (was 6) and 8 dp + the user's Game row > Spacing below (was the spacing alone,
+  0 dp at Tight). The card's focus frame is drawn inside the card (Modifier.border) and no card or pill scales on focus, so the card's edge
+  is the visible edge; the glow reaches outward into the inset. The row and the strip still scroll edge to edge (the game before peeks
+  into the inset as the row slides). Carousel / centred focus unchanged.
+- **Audit (D496) - new grader `tools/qa/tools/aligncheck.py`** (text column vs first card; 3-14 dp = near miss FAIL, more = deliberate
+  SKIP), run on all 812 dumps and checked by eye: the same issue in Hub (category pill ~18 dp left of the content), Hero tiles (panel +
+  pill / grid / title on three edges) and Bar (~3 dp); Live, Resume, Library aligned; Channel (centred grid) and Pocket (pixel frame) are
+  other structures. Left for a per-layout follow-up on HomeInset (not in this change).
+- **812 hardware re-run (R0d) logged:** D490-D494 new (Timeline 'Never played' short marquee; D491 no-art name twice when the picture
+  FAILED to load - nameOnPicture ignores StyleArtFailed; D492 grader false positives on stacked / edge tiles; D493 sb2run's py launcher
+  crashed Git Bash; D494 Pocket crowded tab), `hw_812` notes on D445 / D452 / D455 / D456 / D459 / D464 / D465 / D467 / D477 / D485 (FAIL) /
+  D486. Evidence README follows with the RP Classic interaction checks.
+- **Checked:** `:app:compileDebugKotlin` (local, Windows, VOLTCAP_CLOUD=1, no Discord SDK) BUILD SUCCESSFUL; `HomeInset814Test` 2/2 (its
+  source checks fail on the 812 code), `CategoryStable394Test` 6/6; QA self-tests incl. the new `TestAligncheck814`.
+  **Hardware (same day, QA APK fb4376f = this commit, 3f1f63e4, pinned `release-qa-fb4376f/`; KONKR + RP Classic, LEVEL 1, HOOKS stills):**
+  aligncheck Classic KONKR 10.0 / 12.0 / 12.0 dp -> **0.0 / 0.0 / 0.0** (x1.0 / x1.3 / crowded), RP Classic 10.0 / 11.5 / 11.5 -> **0.0**;
+  clashcheck / homecut / statuscheck as on 812 (only the known D490 / D491 / D492). RP Classic interaction checks on this build (INJECTED):
+  D488 wrap PASS (longest frame 37-91 ms, was 433), D489 PASS, D475 Library / Settings strips PASS; **D498 new** (Pocket Quest x1.3: the
+  selected 'Sega Mega Drive / Genesis' chip cut, 253 of 393 px); D456 Arcade still drops the % on the reveal (Bar keeps it). D473 / D487
+  PASS by eye. Evidence `docs/qa-evidence/hw-20261203-529913e/README.md`. NOT TESTED: Thor, physical controller, CI Verify's full suite.
+- Files: `app/src/main/java/com/shelf/launcher/ui/HomeInset.kt` (new), `GameDock.kt`, `LauncherScreen.kt`, `HomeChrome.kt`,
+  `app/src/test/java/com/shelf/launcher/ui/HomeInset814Test.kt` (new), `tools/qa/tools/aligncheck.py` (new), `tools/qa/selftest/test_qa.py`,
+  `tools/qa/defects.json`, `SUMMARY.md`.
+
+# Update 812 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the 810 hardware findings: shared layout rules, not patches
+Owner, 2 Dec, after the 810 re-run (evidence `docs/qa-evidence/hw-20261202-14897f7/`, D476-D489): too many repeated text / position / focus
+regressions - fix the shared constraints. Selected categories always whole; selection and games in sync while scrolling / wrapping; room for
+the status bar and the layout's own controls before titles; never one label drawn twice; readable text and whole controls at both scales;
+Settings previews = the home; predictable D-pad in chip rows / cards / search; battery % before RA points everywhere; D480 approved;
+Pocket's typography kept; QA-only defects separate; reproduce in the cloud and look at the frames before an APK; one pinned QA build;
+no merge, no release. Details per defect: `tools/qa/defects.json` `audit_812`.
+
+**Shared rules (one cause, many places)**
+- **One label per thing (D477, D459):** the parts layer draws the Category name part only where the layout doesn't name the category itself
+  (`categoryPartDrawn`) - Resume had both since update 204's part + 810's own title. Cover details now reserves its own category line ABOVE
+  its title (the floating title stays away) instead of two parts dodging each other's rectangles.
+- **Text that would slide (Resume / Pocket 'Achievements', short labels):** with larger text FitText may step under its floor, never under
+  115 % of x1.0's size (`largeTextFloor`); a short label (<= 12 letters) a few % too wide is condensed a little (>= 0.85) instead of sliding.
+- **Whole names on no-art tiles (D445, RP Classic 'The Legend Of Zelda Ocarina Of Time'):** FullText's still form condenses until the WHOLE
+  text fits its lines, not only its longest word (`stillLinesK`); plates count lines by measuring them; tiny plates 2 / 1 dp margins, 1.1 em,
+  up to 5 lines, condense floor 0.6. Cloud plate rule (every style layout x KONKR / RP Classic x 1.0 / 1.3 / display-only 1.3): 29 -> 0 cut.
+- **Pocket screens (D464 / D465 / D481):** one pocket line steps down (>= 80 %) in its dots until it fits instead of sliding - footer
+  'No music playing', the ribbon's date + time, 'Achievements'. The dot typography stays.
+- **Category strips (D488, D489, D466):** a long way (a wrap, a jump) snaps the strip in the same frame, a near step glides; the kept tab
+  follows the selection in the same frame. Live tiles: the previous word only gets the room the selected word leaves. Pocket Quest: a
+  selected tab too wide drops its stop icon and tightens.
+- **Status cluster (D456):** one rule for both forms - the RA points never show without the battery % (the Volt gauge's compact rule had
+  dropped the % one level before the points in the whole-bar reveal).
+- **Chip rows and search (D455, D485):** ChipFlow's exit rule is the group's own (it sat after `focusGroup()` and applied to nothing - found
+  by reproducing it); LEFT / RIGHT keep to a chip's own line in a wrapped row. A search jump asks for the focus until it is inside the result.
+- **Previews = the home (D452):** the Voltcap row publishes what it draws (name line or not, where); the Alignment preview shows that.
+
+**Per layout:** D469 Hero side list still (the big title shows the name); D484 Dashboard Now playing keeps the name at every height; D487
+Pocket camera 'CAMERA' where 'POCKET CAMERA' doesn't fit; D473 Memory card's points in the header's ink.
+
+**Graders (QA-only, separate):** D478 clashcheck - the same words twice on one line (fails exactly the 810 Resume frames); D479 - a fanned
+card's cut text under the lit card is not a clash; D482 deliberate (hook artefact). Self-tests 320 OK.
+
+**Cloud reproduction before the APK (CLOUD RENDER / INJECTED - not hardware)**
+- PlateRule809RoboTest + the Zelda name + display-only x1.3 (failed: 29 cut; passes). Strips812RoboTest: wrap and rapid R2 / L2, the selected
+  tab whole within 2 frames. SettingsFocus812RoboTest: the Extras chips with injected D-pad keys - RIGHT left the card on 810 exactly as on the
+  KONKR (fails on 810, passes on 812). Fixes812Test: every rule above (pure + where it is used).
+- Gallery `docs/qa-evidence/cloud-812-gallery/` (x1.0 / x1.3 / crowded) reviewed by Claude - notes there. Found in that review and fixed
+  before the build: Pocket camera's console line ended in '...' at x1.3 (FitText's last resort) - now the short name ('SNES') where the
+  official one doesn't fit two lines.
+
+**Not fixed / not claimed**
+- D486 (Extras DOWN to the search box) NOT reproduced in the cloud - the shared pieces behave; hardware re-run decides.
+- D488's 433 ms frame beside the old panel - not the strip; needs a hardware frame profile.
+- D483 TV room art - an owner decision (an original image; side-by-side first).
+- Physical controller checks: NOT TESTED (cloud keys are INJECTED).
+
+Files: `app/src/main/java/com/shelf/launcher/ui/` LauncherScreen, StyleCoverDetails, StyleConsoleHomes, FitText, StyleHomes, PocketClassic,
+StyleDashboard, StylePocketCamera, HeroCarousel, WholeChipRow, StyleLiveTiles, StylePocketQuest, HomeChrome, StatusLooks, DialogChrome,
+SettingsJump, TextAlignPrefs, GameDock, SettingsDialog; tests Fixes812Test, Strips812RoboTest, SettingsFocus812RoboTest, PlateRule809RoboTest
+(+ Zelda, display-only x1.3), ChanPlateOneLine678rTest (pin); `tools/qa/tools/clashcheck.py`, `tools/qa/selftest/test_qa.py`,
+`tools/qa/defects.json`.
+
+# Update 811-HW (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0c hardware re-run of the 810 build (14897f7), galleries
+Owner: install the pinned 810 QA APK on the KONKR and RP Classic only, test D457-D475 and the open defects, the Settings / Library strips
+(D-pad, touch, focus), every affected layout at x1.0 / x1.3 / crowded, Pocket text readable, owner checks by automation, full-resolution
+galleries, Claude's own look at the frames; no merge, no release.
+- **Build:** APK SHA-256 23125c6d... = ledger qa-810-14897f7; QA app only; production vc81 unchanged on both (read-only check).
+- **Results** (details: `docs/qa-evidence/hw-20261202-14897f7/README.md`; HW-41 R0c in docs/claude/HARDWARE_QA_QUEUE.md): fixed on hardware
+  D457 D458 D460 D461 D463 D468 D470 D471 D472 D475 D448 D453 D454, '+N' counters gone everywhere; still failing D459, D467 (-> regression
+  D477), D473 Memory card, D452, D455, D445 (RP Classic Bar), D456 reveal; partly D464 / D465 / D466 / D469. New defects D476-D489.
+- **Tools:** `tools/qa/tools/ownerauto.py` hw32 compares the value, not the dump's type prefix ("s:CENTER", D476) + selftest case (fails on
+  the old code). Working scripts (strips, swipes, first press, wrap recording, galleries) copied to the evidence `scripts/`.
+- **Galleries:** five self-contained HTML files (affected / indirect per device, interactions), every frame embedded at full pixel size,
+  808 before / 810 after, grader lines + Claude notes - branch `claude/qa-gallery-14897f7` (`galleries/`), hashes in the evidence folder.
+- **Not tested:** physical controller (all input INJECTED / HOOKS), badges (no two-badge tile), Thor / Flip 2 / Odin, KONKR popup gate
+  (unchanged since 808). Selftest: the hw32 case passes; the full suite has 2 Windows-only errors in untouched tools (badgecheck stdout,
+  watchdog timeout).
+- **Copy:** nothing for the app (QA tooling + docs only): `tools/qa/tools/ownerauto.py`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`.
+
+# Update 810 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the D457-D475 batch and the open defects, shared fixes first
+Owner, 2 Dec: the complete D457-D475 list and the remaining defects; fix the shared component where several layouts share a cause; natural
+horizontal scrolling for category strips (Settings, Library ...) instead of '+N' counters; coverless vs art, long vs short names, selected vs
+not, small screens / x1.3, crowded bars, controller + touch, each layout's identity; tests that fail before and pass after; one consolidated QA
+APK and a gallery (x1.0, x1.3, crowded); no merge, no release; Status Bar 2.0 stays the only bar; AutoTDP separate.
+Details per defect: `tools/qa/defects.json` `audit_810`.
+
+**Shared fixes (one cause, many layouts)**
+- **Category strips (D475, D472, D462, D466):** `WholeChipRow` rewritten as the one scrolling strip - every tab laid out at its own width,
+  the D-pad keeps the focused tab whole (`StripScroll.target`), touch swipes it, soft edge fades, no '+N' counters, no hidden tabs. Settings,
+  Library, Pocket Quest, Stacks' tools, Spotlight's icons, Live tiles (right-edge fade, counter gone) and the rest of its callers.
+- **Top rows vs the status cluster (D457 Hub, D458 Stacks, D459 Cover details, D462 Spotlight, D467 Resume):** `clearOfStatus()` /
+  `keepPartsClear()` on each layout's own top row; new `clearOfStatusOrBelow(minRoom)` (D471 Timeline): a header stays beside the cluster only
+  while the room left holds its readable minimum, else it starts under the cluster at full width.
+- **Pictures that fail to load (D451 Dashboard Fill, D469 Hero RP Classic, Night previews):** `StyleArtFailed` - a failed link is remembered
+  (5 min, observable); StyleArt's square / wide and card paths, Night's preview + rows, Hero's / Spotlight's logos and the RA logo part show the
+  name / title instead of a blank tile. Root cause of D451 (badge only, no name, focused or not) and D469 (the 54 dp gap with no title).
+- **Duplicate names (D463):** `StyleCtx.nameOnPicture` - a caption repeating a no-art tile's own plate is left out (Channel, Hub, Live tiles);
+  Twin showcase's no-art background draws no second plate.
+- **Tiny no-art tiles (D445 rest):** the tiny plate condenses to 0.66 and at x1.3 its floor steps under 7.5 sp to no less than 115 % of x1.0's
+  on-screen size (`NAME_PLATE_TINY_CONDENSE`, `tinyPlateMin`). Cloud plate rule: 653 plates, 0 cut (was 8: 'WWE SmackDown', 'Kirby
+  Superstar', 'Pokemon Emerald', 'Shadow Of The Colossus', 'Spyro: Enter the Dragonfly' on Bar / Circuit at 40-50 dp).
+- **Pocket text at x1.3 (D464 Pocket classic, D465 Pocket ribbon):** root cause `PocketScope.sp(dots)` converted at text scale 1 - every label
+  was drawn 1.3x in boxes measured in dots. The pocket screen's text now grows with the screen like its boxes, pixel font and icons.
+- **No '…' in names (D469):** `ScrollingName` (Hero's side list and its other callers) never ends in an ellipsis: lines that don't hold an
+  unfocused name take FullText's still form; the focused one slides whole as before.
+- **Contrast on light bars (D473):** `statusGround` / `statusReadable` - the RA points (4.5:1) and the trophy's gold (3:1) move in lightness only
+  against what the bar's type is read on; the trophy count takes the bar's ink. Looks that already read are unchanged.
+- **Accent chips (D454, D455):** shared `Chip` / `focusRing(filled)` - the Volt focus on an accent chip is the two-tone ring; `ChipFlow` keeps
+  RIGHT on a row's last chip (LEFT / UP / DOWN unchanged).
+
+**Layout-specific (no shared cause found)**
+- D460 Airy: the name keeps clear of the preview panel (`airyNameWidth`). D461 Disc Station: controls size to the row, Play pill >= 34 dp.
+- D467 Resume: the console card leaves its icon out when the title's word can't fit beside it (`wideCardKeepsIcon`); the category title is the
+  layout's own part. D468 Circuit: Settings / Details as wide as 'SETTINGS' needs (`circuitButtonsWidth`).
+- D469 Hero: the console line uses the short name when the official one doesn't fit (`FullTextOrShort`).
+- D470 Night: the tags take 10 dp sides when needed (`nightTagPad`); the preview's no-art name stays inside the 12 % slant.
+- D452 Alignment preview: shows what Classic draws (no name line with names inside a wide focused card - the banner, left) and says why.
+- D453 Settings search: 'Alignment: game & app names' and 'Alignment: category row'.
+- D456 status levels: the RA points go before the battery percentage (points at level 2, percentage at 5).
+
+**Graders (D474) - would have caught this round**
+- `statuscheck.py`: texts count by where they are SHOWN (hidden / paged / off-screen words are not the cluster's - D472 / D410 false FAIL);
+  decorative texts (`QaClip.Decor`, Night's approved watermark - D411) are never a collision.
+- New `clashcheck.py` (run by `sb2run.sh`): a layout control under the status cluster; the same words shown twice within 24 dp; a control
+  narrower than its label; a short label (<= 12 chars) or a box under 40 % of its text sliding.
+- Dump fields: texts carry `decor` and `slides`. The Hub's icons and Case stacks' tools are buttons to accessibility and the dump
+  (their tap as a semantics click) - clashcheck can see them beside the cluster; Circuit's silkscreen 'U20' labels are decoration.
+- **Proven on the real 808 hardware dumps** (336 of `docs/qa-evidence/hw-20261202-8baf13a/`): clashcheck FAILs exactly where the owner saw
+  D459, D462, D463 (Channel, Hub, Live, Twin showcase - and Magazine, which the review missed), D465, D466, D468, D470, D471; self-test
+  `test_the_808_dumps_fail_where_the_owner_saw_it`. Tuned on those dumps so by-design cases stay out: a caption under a tile and a layout's
+  title area (not duplicates), names in a scrolling grid (faded at rest, D405), turned cards, line boxes touching by a few px, the owner's
+  by-design marquees (Terminal path / 'Directory of', Hero / Cinema console names). D457 / D458 / D461 were invisible to the dumps (no
+  click semantics / no text) - D457 / D458 now visible; D461 stays with the cloud audit.
+- Found by the new grader and fixed: Magazine's product shot repeated the headline's name (`StyleArt(showPlate = false)`); Arcade's
+  console line slid 'SUPER NINTENDO ENTERTAINMENT SYSTEM' in 220 px of 700 (short name where it doesn't fit, Night's rule); Library's stat
+  value 'Never played' slid at x1.3 (two whole-word lines); Card binder's console line ran into the card number (a gap).
+
+**Gallery round (the cloud gallery of every affected layout, x1.0 / x1.3 / x1.3 crowded, reviewed before the build)**
+- Found and fixed before any hardware time:
+  - Cover details: the 810 head clearing crushed it - `clearOfStatus` assumes a row that spans the screen. New shared
+    `clearOfStatusWhereItMeets(minRoom)`: clears only what really meets the cluster, from where the block sits.
+  - Hub: icons ran into the profile and were cut - now the shared strip.
+  - Spotlight menu icons shrank to dots at x1.3 crowded - spread while each share holds an icon (`spotIconsSpread`), else the strip.
+  - Resume's title 'All g' at x1.3 crowded - `clearOfStatusOrBelow`.
+  - Night 'SNES' still lost a letter to the tag's slant - 18 dp sides kept, both tags step down to >= 10 sp, measured in the drawn style
+    (`nightTagSize`).
+  - Twin desk: a gap before '2 / 6'.
+  - Focused console lines that slid 'Super Nintendo Entertainment System' at x1.3 now use the short name where the official one doesn't
+    fit (`FullTextOrShort`): Library panel, Magazine page, Disc Station, Circuit readout (a plain `Text` that CUT the name - rule 11),
+    Twin desk, Hero.
+  - Library narrow stat line: the value takes its own line when it doesn't fit beside the label.
+- Pocket classic / ribbon at x1.3: whole labels, clock, calendar (the D464 / D465 root-cause fix) - confirmed in the renders.
+- Known harness limits: Hero and Cards render incomplete in this Robolectric harness (not style homes) - they need the hardware run.
+
+**Gallery:** `docs/qa-evidence/cloud-810-gallery/` (6 sheets, CLOUD RENDER).
+
+**Tests (fail before, pass after)**
+- `DeadArt810RoboTest` (D451: Dashboard + Bar, every cover a missing file - FAILED on 809 with no plate names, passes now).
+- `PlateRule809RoboTest` with the 806 / 808 names: 8 cut -> 0. `ChipStrip810RoboTest` (no '+', chips unsqueezed, focused chip whole, swipe).
+- `StatusAudit790RoboTest` now finds layout controls under the cluster (failed on Hub / Spotlight before the fixes).
+- `Fixes810Test` (pure + source pins for every item above). Pins updated: CubeFacet676iTest (status levels).
+- QA self-tests: `TestStatusCheck810`, `TestClashCheck810` (with the real 808 dumps) - 317 OK. Full unit suite: 5447 tests; its 4 failures were stale pins of replaced code (TwinDeskFullText695a, Batch480 roomMax) and the frame-step rule in two new tests (RoboFramesApply529) - updated, those classes pass; static checks strict PASS; guard 101 OK.
+
+**Not tested / owner decisions**
+- Physical controller checks (D455 RIGHT, strip D-pad scrolling): NOT TESTED - hardware re-run (injected keys are labelled INJECTED).
+- Pocket's text no longer grows with the text-size setting inside the pocket screen (it grows with the screen) - owner may prefer otherwise.
+- Night KONKR: MAKER stays one scroll away (809 note) - unchanged.
+- clashcheck is new: its first hardware run may report pre-existing cases outside this batch - triage them, don't read them as regressions.
+
+Files: `app/src/main/java/com/shelf/launcher/ui/` WholeChipRow, StyleLiveTiles, StylePocketQuest, StyleConsoleHomes, StyleMagazine, StyleArcade, StyleLibrary, StyleCardBinder, StyleCaseStacks,
+StacksArch, StyleSpotlight, StyleCoverDetails, StyleDiscStation, StyleAiryHome, StyleHomes, TwinShowcase, FitText, StyleArtRequests,
+Motion, HeroCarousel, HomeParts, ScrollingName, PocketShared, StyleCircuit, StyleNightMenu, StyleTimeline, StatusLooks, HomeChrome, TwinDesk, StyleDiscStation,
+SettingsDialog, SettingsIndex, TextAlignPrefs, DialogChrome, QaClip; tests above; `tools/qa/tools/` statuscheck.py, clashcheck.py (new),
+sb2run.sh; `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json`.
+
+# Update 809 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - the R0 findings resolved to the owner's rules; D410 / D411 sheets; owner checks automated
+Owner, 2 Dec: Status Bar 2.0 stays the permanent replacement (no legacy bar, no preview toggle); resolve D445-D450 to the stated rules;
+D410 / D411 comparison screenshots before any design change; investigate related layouts; one pinned QA APK for a short KONKR + RP Classic
+re-run; automate the owner checks where possible (never claim a physical-controller PASS); coordinate with the local session via GitHub.
+Built on the 808 code; the local session's 808 hardware run (809-HW below) came in while this was being written - its D448 FAIL (cut 18 px) and the RP Classic Bar 'WWE SmackDown' case are handled in the follow-up below. 808's D445 grader rule and D448 give-way are withdrawn. Details: defects.json `audit_809`.
+- **D450 (status bar tap target):** `statusTouchArea` - the controller chip's (and search's / the bell's) tap and focus node is >= 24 x 24 dp,
+  centred, while the bar lays the piece out at its own size: the bar's height, the pieces' places, the chip, its focus ring and ripple don't
+  change (808's `heightIn` grew them). Every 807 dump swept: the accessory chip was the only control under 24 dp.
+- **D446 (Green core header) - root cause:** not a regression of 806. The 803 dump marks the same header text as sliding too; homecut read the
+  moving text's unclipped 172 px box there and the 159 px clip on 806. Fix: 10 sp floor + spacing to 0 (808), then the category alone, then
+  the console's short name ("GBA") before any slide (`TrackedFitText` `shortest`).
+- **D445 (no-art names) - the owner's rule, consistently:** homecut accepts a faded plate only on the SELECTED tile with the same name whole
+  in a dedicated title area (QaClip.Title) within 24 dp (Bar's name pill, marked - unchanged on screen); 808's "whole anywhere" is gone.
+  Everything else gets room: 808's rule now also reaches StyleArt's card path (Library's cards faded under the badge band) and tiles without a
+  band; a picture too small for any readable name whose own whole title is beside it (Twin desk rows, Library's panel) shows no name text.
+  `PlateRule809RoboTest`: every style home, KONKR + RP Classic, x1.0 + x1.3, the long name selected - 543 plates, 0 cut.
+- **D449 (Arcade tube) - reproduced, not an app overlap:** `ArcadeTube809RoboTest` reproduces readcheck's straight-box overlap at RP Classic
+  x1.3 (and x1.0, KONKR x1.0), but in the screen face's own coordinates the two lines never cross; the render agrees. No app change; 808's
+  tilted marking stays (readcheck WARN) and the test fails if the drawn lines ever cross.
+- **D448 (Storage save line) - preserved:** it stays under the menu where it fits, else moves under the name plate (the picture gives way);
+  never left out. `WinFacts809RoboTest` incl. two stress screens: in view on every one.
+- **D447 (Night MAKER):** facts stack per row only where they must (`nightRowStacks`), so short values sit beside their label; 808's whole-row
+  end of the panel stays. Cloud: RP Classic x1.3 - MAKER with its value in view; KONKR x1.3 - one scroll away in the panel's scroll list,
+  never split from its value. **Owner decision:** must MAKER be in view at rest on the KONKR (that needs a different panel layout)?
+- **D410 / D411:** comparison sheets sent (HARDWARE frames of build 794 + the 806 statuscheck boxes): Library x1.0's "covered" words are
+  folded tabs (not drawn); Night's picture sits on the faint "ALL" watermark. No design change. New `cmpsheet.py` (+ `--run`, sb2run `cmp410`)
+  makes the same sheets from any run's stills - the x1.3 one from the 806 PNGs on the PC.
+- **Owner checks automated (sb2run `owner`):** D252 - INJECTED touch on an empty spot + one D-pad press, graded from the dumps
+  (`ownerauto.py d252`); HW-32 - alignment kept across a restart (HOOKS). Reported as INJECTED / HOOKS, never physical. Still the owner's
+  (physical): HW-41 reveal on a controller connect, the hotkey on a pad, the Settings card with a pad; D67 big logo.
+- **Tests:** new `PlateRule809RoboTest`, `ArcadeTube809RoboTest`, `WinFacts809RoboTest` (every layout's window, long name, x1.3, the device
+  graders' facts rules + stress screens), `StatusTouch809RoboTest`, `Fixes809Test` (replaces Fixes808Test); pins updated (Batch478Test,
+  FitHelpers800Test, TwinTileNames418RoboTest); QA self-tests for title_beside, ownerauto, cmpsheet.
+- **Files:** ui/AccessoryStatus.kt, HomeChrome.kt, StyleHomes.kt, StyleIconBar.kt, StyleGreenCore.kt, FitText.kt, WinScenes.kt, TwinDesk.kt,
+  StyleLibrary.kt, ArcadeCabinets.kt, QaClip.kt, QaTrace.kt; tools/qa/tools/homecut.py, readcheck.py, ownerauto.py (new), cmpsheet.py (new),
+  sb2run.sh; tools/qa/selftest/test_qa.py; tools/qa/defects.json; CURRENT_TASK.md, plan, checklist, handover.
+- **Checked (cloud):** full unit suite 5 429 tests, 186 skipped, 2 failures - a source pin of FitText's slide fallback (D446 changed the line)
+  and NightBar778RoboTest Bar: a two-line version of Bar's name pill tried here broke its CJK check -> the pill stays one line as before;
+  both re-run green (13 / 13), CI runs the full suite again. Targeted 809 tests 136 / 136; static strict PASS; QA self-tests 308 OK.
+  **Not done:** the 809 hardware re-run (packet in `docs/claude/hw_handoffs/`), the physical owner checks, the owner's D410 / D411 / D447
+  decisions, Thor R3; nothing merged or released.
+# Update 809-HW (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0b re-run on the 808 build, owner checks automated, Status Bar 2.0 gallery
+Hardware QA only (no app code changed). LEVEL 1, QA app `com.shelf.launcher.qa`, build `qa-808-8baf13a`; KONKR `BW0306N230000845` + RP Classic
+`MC94516AQF091001112` over USB; production vc81 unchanged on both. Evidence and the full table: `docs/qa-evidence/hw-20261202-8baf13a/README.md`.
+- **808 fixes on hardware:** D446, D447, D449, D450 **PASS**; D445 **PASS on the KONKR** (every suite), **FAIL on the RP Classic** - a new
+  instance on Bar x1.3 (the unfocused no-art tile 'WWE SmackDown', one line 202 px clipped to 101; new coverage: the category was All, not
+  Game Boy as on 806). **D448 still FAIL** (Storage window, 'Save sync is not set up' cut by 18 px at x1.3 with a very long name).
+- **Unchanged:** statuscheck only D410 Library / D411 Night - Claude's look: grader false alarms; owner design approval asked with a
+  gallery of all 53 layouts (KONKR) + the core / extra layouts (RP Classic) at x1.0 / x1.3 / crowded.
+- **Owner checks automated (all PASS):** D252 (6 / 6, KONKR), reveal x4 (fake controller hook, KONKR), hotkey Select + B -> Show the whole
+  status bar (RP Classic Arcade, 446 -> 628 px for ~4 s), Status bar 2.0 settings card (D-pad only), HW-32 alignment, D67 big logo
+  (lifted clear of the row out of Edit Home), Dashboard Fill video (806) by frame review.
+- **New findings:** D451 Dashboard no-art names late (suspect), D452 Alignment preview vs Classic first-wide, D453 Settings search has no
+  Alignment, D454 accent-chip focus hard to see, D455 RIGHT leaves the card into the tab row, D456 the whole status bar drops the battery %
+  for the score on the RP Classic (suspect).
+- **NOT TESTED:** Thor R3 (not connected); a physical controller plug (the hook covers the reveal logic, not input-device detection);
+  Twin icons badgecheck (no tile with two badges, as every run).
+- **Files:** `docs/qa-evidence/hw-20261202-8baf13a/` (README, run folders, frames, gallery sheets, scripts); `tools/qa/defects.json`;
+  `docs/claude/HARDWARE_QA_QUEUE.md` (HW-41, HW-32 DONE, HW-31, HW-18); `docs/claude/DEV_HANDOVER.md`;
+  `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A3, A6). Nothing to copy into `app/`.
+
+# Update 808 (2 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the 806 re-run's findings D445-D450
+From the R0 re-run (`docs/qa-evidence/hw-20261201-8e8b677/README.md`). Each fix from the device evidence; details in defects.json `audit_808`.
+- **D450 (regression of 806) - status bar tap targets:** the accessory chips (controller / headset), the search button and the bell are at
+  least 24 dp (`STATUS_TOUCH_MIN`); the look is unchanged (transparent room, content centred).
+- **D445 - no-art name plates on mid-size tiles (KONKR x1.3):**
+  - app: a tile whose name would not fit under the console badge's band at the readable minimum takes the roomy plate (no badge, no corner
+    chips), as tiles under 56 dp have since 801 (`namePlateFitsUnderBand`);
+  - homecut: a plate name shown whole elsewhere on the screen (the focused game's name beside it) counts as reachable (`whole_elsewhere`).
+    **This grader part was one of the two owner-decision options - say if it should go; the app part stands on its own.**
+- **D446 - Green core header 'GAME BOY' sliding (RP Classic x1.3):** the header's TrackedFitText may close its letter spacing to 0 sp before
+  it slides (`minSpacing = 0.sp`).
+- **D447 - Night window, MAKER's value off view (KONKR x1.3, long names; pre-existing since 0.7.0):** at rest the facts panel ends at a
+  whole fact row (`nightSnapViewport`) - a label always comes with its value; the scroll cue shows the rest. The 471 rule is unchanged.
+- **D448 - Storage window, 'Save sync is not set up' 0 x 0 (KONKR x1.3, long names; pre-existing since 0.7.0):** a plain status line gives
+  way whole (WholeRows / GivesWay) when the menu takes the column - the status is one press away on SAVE SYNC; an urgent save problem keeps
+  its place.
+- **D449 - Arcade tube lines "over each other" (RP Classic x1.3): a grading artefact.** The tube's words are drawn on a turned / skewed face
+  (AffineBox); their straight boxes cross, the words don't. JVM sweep `ArcadeAttract808RoboTest` (tube 24x16 - 170x120 dp, x1.0 / x1.3):
+  the lines are always stacked. AffineBox now marks its content `QaClip.Tilted` (QA builds only), the dump carries `tilt` on texts and
+  readcheck grades an overlap of turned texts as a WARN (as sliding / auto-sized ones); not turned, the same boxes still FAIL.
+- **Tests:** new `Fixes808Test`, `ArcadeAttract808RoboTest`; `TwinTileNames418RoboTest` (+ a namePlateFitsUnderBand test, pin updated),
+  `FitHelpers800Test` and `Batch478Test` pins; test_qa self-tests for D445 and D449.
+- **Files:** `ui/AccessoryStatus.kt`, `ui/HomeChrome.kt`, `ui/StyleHomes.kt`, `ui/StyleGreenCore.kt`, `ui/WinScenes.kt`, `ui/ArcadeCabinets.kt`,
+  `ui/QaClip.kt`; tools/qa/tools/homecut.py, readcheck.py; tools/qa/selftest/test_qa.py; tools/qa/defects.json; plan, checklist, handover.
+- **Build:** **808 QA build:** `voltcap-qa-8baf13a.apk`, SHA-256 `d81bd3b52f39001d6d4d3669c7c2e34129b5599d1a04729afc1df61c01b44e6c`, 0.7.1-qa (82), commit 8baf13a (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8baf13a/`, ledger `qa-808-8baf13a`; packet **`docs/claude/hw_handoffs/20261202-8baf13a.md`** (R0b re-run + owner checks).
+- **Checked (cloud):** full unit suite 5 323 tests, 186 skipped, 1 failure (Batch478Test's source pin of the search icon, which D450 wrapped in its 24 dp box) - pin updated, Batch478Test 11 / 11; CI runs the full suite again; static strict PASS; QA self-tests 306 OK; targeted 1 281 tests 0 failures. **Not done:** the 808
+  hardware re-run (packet `docs/claude/hw_handoffs/20261202-8baf13a.md`), owner checks R1, Thor R3; nothing merged or released.
+
+# Update 807 (2 Dec 2026, local PC session, `claude/statusbar-2`) - R0 re-run on the 806 build (8e8b677)
+- **Build:** qa-806-8e8b677 (0.7.1-qa / 82, APK dc147014...) from `release-qa-8e8b677/`. Guarded install on KONKR + RP Classic (LEVEL 1).
+  - Production vc81 unchanged on both. The Thor was not connected (R3 NOT TESTED); the Flip 2 was not touched.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-8e8b677/README.md`.
+- **The RP Classic's first attempt was blocked** by the "Use USB for" dialog (D423); every suite INFRA, nothing pressed.
+  - Claude tapped CANCEL under the owner's standing OK; no setting changed. The run was then restarted.
+- **PASS:**
+  - `prefs806` on both (no `status_v2_preview`, status settings kept);
+  - stills on every suite;
+  - Fill 6 / 6 on both;
+  - KONKR extra + all2 homecut; RP Classic core / core2 homecut and core2 / extra statuscheck;
+  - Channel's own-bar placement on the RP Classic;
+  - pop13 51 / 53 on the RP Classic, badges PASS b1-b5.
+- **statuscheck:** only the known suspects D410 (Library) and D411 (Night watermark).
+- **New FAIL:**
+  - D445 - KONKR x1.3: focused no-art plates on Bar / Hero tiles / Channel; Channel's 'Pokemon Emerald'.
+  - D446 - RP Classic x1.3 Green core header 'GAME BOY' slides; same geometry as 803, which passed.
+  - D447 - long271 Night window: MAKER's value off view.
+  - D448 - long271 Storage window: the save line gets no room.
+  - D449 - RP Classic Arcade cabinet screen lines overlap.
+  - **D450 - new with 806:** the status bar's controller item is a 41 px touch target in the Bubbles window.
+- **Files:** tools/qa/defects.json (D445-D450, D410 / D411 / D423 notes), the queue, the checklist, the handover, the evidence folder. Nothing compiled.
+
+# Update 806 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - Status Bar 2.0 REPLACES the original status bar (owner correction)
+Owner: "Status Bar 2.0 is intended to completely replace the original status bar in v0.7.1, not coexist as an optional preview ... Do not
+maintain two competing status bar systems permanently. Keep Git history and previous APKs available for rollback."
+- **One status bar:** every `Features.statusV2` branch is gone (placement gate, lane glide guard, native-header alerts, Circuit's readout,
+  Channel's native battery, Memory card's shade, the Settings switch). The old band is drawn on no layout; `BAND` remains only for the
+  own-header layouts (Channel, Pocket x3) and a hidden bar. **Channel with its own "Status bar" option on** (the only layout that still took
+  the band) now floats the cluster and starts under it (`statusPlacementOf`, `statusStartsBelow`).
+- **Migration:** `Features.migrateStatusBar2` removes the obsolete `status_v2_preview` key at start (once, idempotent); show / hide,
+  Follow layout / Always / Minimal, layout look / plain, per-layout overrides, the reveal time and the per-layout "Status bar" options keep
+  their values. The "Status bar on <layout>" card is always in Settings › Home › Extras.
+- **Nothing lost:** both were the same composable; parity table, kept settings and rollback (804 / `release-qa-5b5f4e2/`, commits 5b5f4e2 /
+  e90389b) in `docs/claude/STATUS_BAR_2_REPLACEMENT_806.md`.
+- **Tests:** new `StatusBar2Replace806Test` (migration on real SharedPreferences, every layout's placement without a switch, no switch /
+  second bar left in the sources); `StatusAudit790RoboTest` reworked (no old-bar parameter; runs on every build at x1.0 / x1.3; the
+  layout's own controls checked against the bar HIDDEN, focus stops against the layout's design; Channel's floating bar now graded);
+  `StatusBar2Preview790Test` (off-by-default test retired - replaced by the above), `StatusMotion791RoboTest`, `StatusGallery791RoboTest`
+  (no "before" shots).
+- **QA tools:** `sb2session.sh` takes only the 2.0 stills (`on_x10 / on_x13 / on_x13c`), Green core MENU at x1.0 / x1.3, and Channel with its
+  bar on (`CHAN_bar_on_*`); no preview pref anywhere (`ownerprep.sh` too); runcheck knows the `_bar_on_` names; self-tests.
+- **Docs:** release notes (the new status bar is the headline), plan (candidate = 806; R0 = its re-run), checklist (scope, A3, C),
+  handover, runbook, `STATUS_BAR_2_790.md` note.
+- **Build:** **806 QA build (release-candidate code):** `voltcap-qa-8e8b677.apk`, SHA-256 `dc147014f8214d242933b9349f544799aafbd1840dba5f2a46ac02a2e3dd11ee`, 0.7.1-qa (82), commit 8e8b677 (all CI green), pinned `claude/qa-apk-pins` / `release-qa-8e8b677/`, ledger `qa-806-8e8b677`; packet **`docs/claude/hw_handoffs/20261201-8e8b677.md`** (R0 re-run + owner checks). Rollback: 804 / `release-qa-5b5f4e2/`. CI: ubuntu-24.04 source check re-run once (attempt 1 lost its NDK download before any code ran).
+- **Checked (cloud):** full unit suite 5 316 tests, 0 failures, 0 errors (186 skipped - StatusAudit790RoboTest now runs on every build); static strict PASS;
+  QA self-tests 304 OK; guard 101 OK; hw_handoff tests OK; StatusBar2Replace806Test, StatusAudit790RoboTest x1.0 / x1.3 PASS. **Not done:** the R0 hardware re-run (packet above); owner checks; nothing merged or released.
+
+# Update 805 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - v0.7.1 release preparation (nothing merged or published)
+Owner: "Build 804 is accepted as the final QA candidate, subject to the remaining owner checks. Prepare the final v0.7.1 release."
+- **Version 0.7.1 / 82** in `app/build.gradle.kts` (the 0.7.x = 81 + patch rule, `Batch512Test`). No behaviour change on top of 804.
+- **Plan:** `docs/claude/RELEASE_0.7.1_PLAN.md` - what is genuinely open (R1-R6), what is verified / outdated / deferred, the merge
+  sequence (PR #26 -> PR #24 -> main, merge commits, PR #25 stays separate), the PC build (R8 with Discord, release signer, secret scan
+  with the real values, `freeze_rc.py`), install over 0.7.0 (owner-approved production step) and publishing from the frozen files.
+- **Checklist reconciled:** `RELEASE_COMPLETION_CHECKLIST.md` A-C rewritten from the evidence: A4 done, A9 N/A, A7 done in the cloud;
+  open: A1 / A2 / A3 / A5 (owner checks + approval), **A6**, A8 (PC build), **A10 (new: Thor)**.
+- **A6 / D271 - still outstanding, as hardware evidence:** the code fix is complete and test-guarded (`Batch478Test`, static TRUNCATE),
+  but the long-name fixture ran only on the Odin (0.6.68); the 13 KONKR window scenes never did, and the popup gate 53 / 53 used real
+  names. New QA suite `long271` (`pop529.sh` `QA_FIXTURE`, x1.3, 2 batches, popclip) closes it in ~15 min unattended.
+- **Device compatibility:** Thor never ran a 79x-80x build while this round changed the Twin layouts and the home status bar ->
+  R3 `core cold` (HW-26 optional: its fix was already in 0.7.0; HW-19 deferred - LEVEL 2, unchanged code); if the Thor is unavailable, an explicit
+  owner decision with the risk stated. Odin 2 Portal `core` recommended. Nothing changed in second-screen, start-up,
+  manifest, sync, launching, scanning or device code since v0.7.0 (git diff). New settings live in `voltcap_features` (backed up, GLOBAL).
+- **Release notes final:** `docs/claude/RELEASE_0.7.1_NOTES.md` (was the draft): exact Settings paths, the D64 idle-clip default for weak
+  handhelds added (owner-approved behaviour change), a paste-ready GitHub text.
+- **Deferred to the next release (documented):** performance track (D24, D61, D109, D12 / D13, D165 / D172), D207, D332 (Flip 2), HW-13..16,
+  Save Sync two-device, D444, GB track, Smart Artwork, pixel font, Status Bar 2.0 default-on, AutoTDP (PR #25).
+- **Files:** `app/build.gradle.kts`, `tools/qa/device/pop529.sh`, `tools/qa/tools/sb2run.sh`, `tools/qa/selftest/test_qa.py`, `tools/qa/defects.json`
+  (D271 `audit_805`), docs (plan, notes, checklist, handover, packet).
+- **Checked (cloud):** Batch512Test, UpdateVariantTest, StatusBar2Preview790Test, DataIntegrity682bdTest PASS on 0.7.1 / 82; superseded by 806 (the same release commit carries the status bar replacement; its numbers are in 806).
+  **Not done:** R1-R5 (owner / PC / devices); no merge, no tag, no release.
+
+# Update 804 (1 Dec 2026, local PC session, `claude/statusbar-2`) - pop10 on 803 (owner: "do 2"), the Twin chip fix, 804 verified and pinned
+- **pop10 on qa-803-b586656, RP Classic, all 53 layouts x1.0** (`docs/qa-evidence/hw-20261201-b586656/s2rpc7/`):
+  - popclip 52 / 53;
+  - **D434 fixed** - Consoles no longer flagged;
+  - **new FAIL**: on Twin icons / Twin desk the focused tile without art drew its progress chip ('40%') over the name that 802's roomy plate spreads
+    over the whole tile.
+- **804 (5b5f4e2):** a roomy tile keeps no corner chips (console, progress, Metacritic); the game window shows the progress. TwinTileNames418RoboTest checks it.
+- **Verified on 804 (`docs/qa-evidence/hw-20261201-5b5f4e2/`):**
+  - RP Classic popup gate + badges on Consoles, Twin desk / icons / showcase at x1.0 and x1.3: **all PASS**. Driver `popsome.sh`, sb2run's popgate for chosen layouts.
+  - KONKR `recheck` **all PASS**.
+  - Production unchanged.
+- **The build:** CI green on 5b5f4e2c (6 032 tests ended, 0 failed); APK aaec37ce... pinned `release-qa-5b5f4e2/`; ledger qa-804-5b5f4e2; packet `docs/claude/hw_handoffs/20261201-5b5f4e2.md`.
+- **Left:** the owner's checks only (OWNER_CHECKS.md).
+- **Files:** StyleHomes.kt, TwinTileNames418RoboTest.kt, builds.json, defects.json (D434, D418), handover, checklist, two evidence folders.
+
+# Update 803 (1 Dec 2026, local PC session, `claude/statusbar-2`) - short re-runs on 801 / 802 / 803; 803 verified on hardware and pinned
+- **801 (qa-801-5dd805b), `recheck pages` on KONKR + RP Classic** (`docs/qa-evidence/hw-20261201-5dd805b/`):
+  - **D441 fixed on hardware:** pages PASS x1.0 / x1.3 on both, no crash. The ORDER key reads "ORDER / SET", each word whole.
+  - Hero, Green core GAMES / MENU PASS on both.
+  - **D418 still FAIL on the KONKR.** The Twin tray lays its tiles out at ~56-65 dp and draws the whole tray scaled to fit, so the < 56 dp test never fired.
+- **802 (8393a55):** the Twin tray says its tiles are small (`smallTile`). KONKR **PASS** (D418 fixed on hardware). The RP Classic FAILED on Green core's header:
+  - the category 'GAME BOY' slid, 86 of 172 px;
+  - the path shared the free room 50 / 50 with the spacer before the keys;
+  - 'ALL' fitted in its half, so 801 had passed.
+- **803 (6db2103e, merged with the cloud's 802 docs = b586656):**
+  - back key, path and count share one row that takes everything the keys leave;
+  - GreenCoreGames408RoboTest.aLongerCategoryHeaderIsWhole fails on 802 exactly as the device.
+  - **`recheck` all PASS on both**, plus a Game Boy-category capture on the RP Classic x1.3: 'GAME BOY' 172 / 172 px, homecut PASS.
+- **The build:**
+  - CI green on b586656e: 6 032 tests ended, 0 failed.
+  - APK f45ca69b... pinned on `claude/qa-apk-pins` / `release-qa-b586656/`; ledger rows qa-802-8393a55 and qa-803-b586656.
+  - Packet `docs/claude/hw_handoffs/20261201-b586656.md`.
+- **Hardware-verified now:** D441, D436, D418, D408, D422, and D421's key.
+- **Still open:**
+  - the owner's checks (OWNER_CHECKS.md: D252, HW-41 controller parts, HW-32, D67, one video);
+  - D434 needs pop10 (optional);
+  - known, unchanged: D421's closed-entry line and blank cover, D410, D411.
+- **Production vc81 unchanged on both throughout; LEVEL 1 only.** The cloud session was kept informed, and it paused pushes while 803 was verified.
+- **Files:**
+  - App: StyleHomes.kt, TwinIcons.kt, StyleGreenCore.kt + TwinTileNames418RoboTest, GreenCoreGames408RoboTest.
+  - Records: tools/qa/builds.json, tools/qa/defects.json (`hw_20261201_shortrerun`), the queue, the checklist, the handover, three evidence folders.
+
+# Update 802b (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft; docs only) - while the owner is away (the local session's 802 = commit 8393a55, a new D418 build; the checks below are of 801 / 5dd805b)
+- **801 verified in the cloud:** full unit suite on 5dd805b (Linux) 5 312 tests, 0 failures, 0 errors; static strict, QA self-tests, guard PASS;
+  CI green on 5dd805b and on the freeze e4a3351 (the red check on 99da989 is its cancelled runs); the pinned APK re-hashed (224e324b...).
+- **Pre-release dry run** of what the cloud can check, and a **v0.7.1 release-notes draft**: `docs/claude/RELEASE_0.7.1_NOTES_DRAFT.md`
+  (nothing tagged or bumped; version is still 0.7.0 (81) - the bump is an owner step).
+- **D444 triage proposal:** `docs/claude/D444_TRIAGE_PROPOSAL.md` (one small change after the release, re-using TrackedFitText).
+- **CLOUD RENDERS** (not hardware evidence) of the 801 code: Twin icons x1.3 - **misleading for the device**: the renderer sizes the tile directly, while the device's tray lays tiles out at ~56-65 dp and scales the tray (the 801 re-run still showed 'Mario K'; fixed by the local session's 802, 8393a55) - and Green core MENU x1.3
+  with 2.0 (D422 subtitles whole) sent to the owner; Hero's wheel does not draw in the cloud renderer (HeroNameWholeWords436RoboTest covers it).
+- **Not done:** the short hardware re-run and the owner checks (owner away; the cloud never reaches the devices).
+
+# Update 801 (1 Dec 2026, local PC session, `claude/statusbar-2`) - on the cloud's 800: owner review recorded, D418 "More room", D436 / D441 / D434, one QA build
+- **Why on 800:** this session and the cloud fixed the same findings in parallel. The owner chose to build on the cloud's 800 (its full suite was green).
+  This entry adds only what 800 lacked; the cloud session was asked not to pin 800.
+- **Owner review of the re-run 2 files** (`docs/qa-evidence/hw-20261201-ca32d9a/README.md`, "Owner review"):
+  - today's bar x1.0 visual PASS on both, with baseline equivalence 50 / 52 stills identical to fdc18e5 (Green core differs only by its page);
+  - G1 / G2 PASS;
+  - G4: PS2 / Android confirmed by the owner, Game Boy cartridge "Disc View" and PS1 "CD-ROM" read from the QA app's dump (KONKR, LEVEL 1);
+  - Fill: 5 / 6 videos PASS by eye; RP Classic Dashboard keeps its automated PASS.
+  - Not marked passed: D252, the HW-41 controller parts, HW-32, D67 - prepared in `OWNER_CHECKS.md` + `tools/qa/tools/ownerprep.sh`.
+- **App (all awaiting hardware):**
+  - **D418** (owner: "More room"): a small square tile without art drops the console badge and its band (`namePlateRoomy`), on top of 800's 3 dp / 7.5 sp plate.
+  - **D436:** a word too wide even at 800's 78 % condense limit is the still faded line (unfocused) or a slide (focused) - never 'Earth / Bound'.
+  - **D441:** `nativeMeterLit` is one never-throwing rule for all eight achievement meters (800 fixed Camera only).
+  - **D408:** no change. GreenCoreGames408RoboTest passes on 800's TrackedFitText and fails on ca32d9a.
+- **QA tooling:** D434 - QaClip records `tile`, and badgecheck's own-tile rule uses it; new `ownerprep.sh`.
+- **Tests:** MeterNeverThrows441Test, HeroNameWholeWords436RoboTest, TwinTileNames418RoboTest, GreenCoreGames408RoboTest, TestTools801.
+- **The build:** CI green on 5dd805bf (6 028 tests ended, 0 failed; QA APK signed with the pinned key).
+  - APK SHA-256 224e324b... pinned on `claude/qa-apk-pins` / `release-qa-5dd805b/`; ledger `qa-801-5dd805b`.
+  - Packet `docs/claude/hw_handoffs/20261201-5dd805b.md`: `recheck pages` on both devices, pop10 optional for D434.
+  - Full QA self-tests on Windows: 300 / 301; the one error is TestCiWatchdog673's Windows-only timing, in untouched code.
+- **Run locally:**
+  - 1 395 unit tests: 9 failures, all the known Windows-only CRLF source-slicing failures (NativePages*, files untouched). CI on Linux is the authority.
+  - static strict PASS; QA self-tests (affected classes) OK; hw_handoff tests OK.
+- **Files:**
+  - App: NativePageKit.kt, WinPagesCamera / Core / Disc / Gallery / Panels / Shop / Pocket / MemCard.kt, ScrollingName.kt, StyleHomes.kt, QaClip.kt + the 4 tests.
+  - Tools: badgecheck.py, ownerprep.sh, test_qa.py.
+  - Records: defects.json (`audit_801`), the queue, the checklist, the handover, the evidence folder (README owner review, OWNER_CHECKS.md, check6_baseline_equivalence.md, g4disc/).
+
+# Update 800 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 re-run 2 findings (799), one new QA build
+Input: the owner's local session 799 (re-run 2 on ca32d9a; `docs/qa-evidence/hw-20261201-ca32d9a/`). Its dumps and frames were the reference.
+- **D441 first (high, QA app crash on the Pocket camera pages, RP Classic):** `cameraMeterCells` threw on a one-cell meter (`coerceIn(1, 0)`) - the 797 ORDER-key fix had left the meter one cell wide. A single cell now lights only when everything is earned; the cell count is a pure helper that gives 0 cells when not even one fits (it was forced to 1 and drawn past its box). `CameraMeterD441Test` throws on ca32d9a's code.
+- **D436 (Hero side names, both devices):** the 798 fix never engaged - the names are 10 sp and `fitMin(10 sp)` is 10 sp, so nothing could step down. Now 80 % (8 sp, 10.4 sp at x1.3, never under 7 sp), every word measured in px, and a word still too wide drawn condensed (FitText's still treatment, >= 78 %). 'Hedgehog' under the 3DS chip: the name's room also ends at the cover one row down.
+- **D418 (Twin icons no-art tile names, KONKR x1.3):** a name plate on a tile under 56 dp keeps 3 dp padding and may go to 7.5 sp - 'Mario / Kart 64', 'Pokemon / Emerald' whole on two lines (from the device dump's 65 x 35 px). 'Shadow Of The Colossus' needs three lines and stays a still faded line on a 49 dp tile: owner decision.
+- **D408 x1.3 (Green core GAMES page):** a new shared `TrackedFitText` (FitText.kt) for spaced-out labels - spacing tightens first, then the size steps down to a readable floor, then a standard short name (console line: `ConsoleNames.short`), and only then a slide; a 1.15 em line keeps 'ALL' inside the 30 dp header. Used for the panel label, PLAY / DETAILS, the console line and the header path.
+- **D422:** the suites take Green core's MENU page again (x1.0 today's bar for the owner's glance, x1.3 off / on) beside the GAMES stills.
+- **D442 (QA tooling):** homecut FAILs a no-art plate name or an app-marked label that slides at rest (QaClip `plate` / `label`). A broad upper-case rule was replayed on the 799 dumps and flagged 15 more layouts - recorded as **D444** (owner triage), not graded.
+- **D443 (QA tooling):** `hw_handoff.py --build` (the PC checks out the commit with the APK's ledger row; refuses without it); coldsample reports the real compile state (the `error` entry no longer hides it); the pages walk asks once more for a lost dump.
+- **New suite `recheck`** in sb2run (Hero, Twin icons, Green core GAMES + MENU) for the short re-run.
+- **Files:** app `ui/WinPagesCamera.kt`, `ui/HeroCarousel.kt`, `ui/ScrollingName.kt`, `ui/FitText.kt`, `ui/StyleHomes.kt`, `ui/StyleGreenCore.kt`, `ui/QaClip.kt`; tests `CameraMeterD441Test`, `FitHelpers800Test` (new), `CubeFacet676iTest` (pin updated, stronger);
+  tools `tools/qa/tools/homecut.py`, `runcheck.py`, `sb2run.sh`, `tools/qa/device/sb2session.sh`, `coldsample.sh`, `p2review.sh`, `tools/cloud/hw_handoff.py` (+ its test), `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json` (`audit_800`, D444); docs.
+- **Checked (cloud):** full unit suite 5 299 tests, 0 failures, 0 errors (188 skipped; one source-pin test, NameUnderBadge676zTest, updated to the plate's own 3 / 6 dp inset - it checks the box padding too); static strict PASS; QA self-tests 299 OK; guard 101 OK; hw_handoff tests OK. **Not tested:** everything on hardware (the packet's short re-run).
+
+# Update 799 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run 2 on the frozen 798 QA build ca32d9a
+- **Build:** qa-798-ca32d9a (APK SHA-256 3aecdf46..., from `claude/qa-apk-pins` / `release-qa-ca32d9a/`). Guarded install on KONKR `BW0306N230000845` + RP Classic `MC94516AQF091001112` (LEVEL 1).
+  Production vc81 unchanged on both (sb2run PASS every run); QA settings restored; Flip 2 connected but not touched; RP Nova not connected.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-ca32d9a/README.md`.
+- **Fixed on hardware:**
+  - D414 Bar x1.3 (RP Classic), D437 Terminal x1.3, D433 Hub x1.0;
+  - D408 at x1.0 (the GAMES page is captured now; header clear of the 2.0 cluster);
+  - QA tooling D438 (scaled cluster), D440b (core in two halves: 60 + 55 stills, no cap), D435 (every suite started on HOME);
+  - popup gate x1.3 and x1.0 **53 / 53** on the RP Classic; HW-31 6/6 on both; HW-30 KONKR PASS x1.0 + x1.3.
+- **D439 closed:** RP Classic cold 1819-1879 ms fresh (ART run-from-apk); after `cmd package compile` of the QA package only (owner-approved), 1273-1315 ms = the 93473b9 baseline. Not an app regression.
+- **New:**
+  - **D441 (high): the QA app crashes on the Pocket camera pages on the RP Classic** (x1.0 and x1.3): `cameraMeterCells` ends with `coerceIn(1, cells - 1)`, which throws when the meter has one cell. A regression from the D421 fix.
+    The home app (the owner's Voltcap) came to the front after the crash; the guard stopped with nothing pressed, and the QA app was brought back with `am start` of the QA package only.
+  - D442 (QA tooling): homecut misses the Green core GAMES x1.3 panel cuts and the Twin icons tile names.
+  - D443 (QA tooling): the packet's build commit has no ledger row for its own APK, so popclip grades INFRA until it is added; coldsample's art reader shows `error`; one lost pages dump.
+- **Still FAIL:** D436 Hero x1.3 (both), D418 Twin icons tile names (by eye), D408 x1.3 panel / header (both). D410 / Night avatar unchanged.
+- **NOT TESTED:** D421 on the RP Classic (blocked by D441); D422 (the MENU page is no longer captured); D418 badges; D64 (no clip); the owner-only checks.
+- **Files:** `tools/qa/defects.json` (D441-D443 + `hw_20261201_rerun2` fields), `docs/claude/HARDWARE_QA_QUEUE.md`, `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`, `docs/claude/DEV_HANDOVER.md`, the evidence folder.
+- **Compiled:** nothing (hardware session). No source or tool changes.
+
+# Update 798 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 re-run findings (797), one new QA build
+Input: the owner's local session 797 (re-run on fdc18e5; `docs/qa-evidence/hw-20261201-fdc18e5/`). Its device dumps were the reference.
+- **App fixes (all awaiting the hardware re-run):**
+  - **D414 / D418 (Bar small tiles, Twin icons tile name, x1.3):** `StyleNamePlate` picks the size and the line count together from the plate's height (lines = height / line height, 1-4). The 796 `roomLines` only capped FitText while the plate passed its own maxLines.
+  - **D421 (Camera ORDER key 'ORDE / R / SET'):** the key measures its word's own minimum width; a word wider than its cap takes the meter row's whole width.
+  - **D422 (Green core menu 'SETTING' cut, RP Classic x1.3):** the panel label is FitText (15 / 18 sp down to 10 sp, one line, slides when still cut); the sub line may step down to 6 sp, letter spacing 0.8 sp. **Visible at x1.0 too** (the sub's spacing is slightly tighter) - owner glance in the packet.
+  - **D436 (Hero side list breaks inside words):** `ScrollingName(wholeWords = true)` with a new `WholeWordsFitAutoSize` (steps down 0.5 sp until the longest word fits without overflow); used by the Hero CoverWheel.
+  - **D437 (Terminal x1.3 row cut):** the character-width cache is keyed on density and font scale.
+  - **D408 (not reached on the re-run):** QA-only `--es voltcap_test_gcpage GAMES` (hooks only) - the suites take the GREENCORE stills on the GAMES page the 2.0 cluster had covered.
+- **QA tooling:**
+  - **D438:** statuscheck treats a uniformly scaled cluster / avatar (the D409 fit) as whole; a one-sided trim still FAILs.
+  - **D440a:** the device-script self-test classes are skipped on Windows (need a POSIX sh). **D440b:** `core` runs as two halves (`core` + `core2`), each fresh with its own 15-minute cap; the second skips the G / Twin shots. **D440c:** explained (the idle-clip pause leaves only the glide's own frames; not comparable).
+  - **D439 (RP Classic cold start +45 %):** nothing in 796 is on the Classic start path; likely the fresh install's compile state. `coldsample.sh` now records the QA app's ART compile state per sample, the cold suite pulls its stall stacks (it never did), and the runbook has an A/B protocol (QA package only; `cmd package compile` on the QA app approved by the owner 1 Dec).
+  - **D435:** the owner's `qafresh.sh` fix kept; cloud self-test added.
+- **Files:** app `ui/FitText.kt`, `ui/ScrollingName.kt`, `ui/HeroCarousel.kt`, `ui/StyleHomes.kt`, `ui/WinPagesCamera.kt`, `ui/StyleGreenCore.kt`, `ui/StyleTerminal.kt`, `ui/TestHooks.kt`; test `GcPageD408Test` (new);
+  tools `tools/qa/tools/sb2run.sh`, `tools/qa/tools/statuscheck.py`, `tools/qa/device/sb2session.sh`, `tools/qa/device/coldsample.sh`, `tools/qa/selftest/test_qa.py`; `tools/qa/defects.json` (`audit_797`);
+  docs `docs/claude/HW_VALIDATION_RUNBOOK.md`, `DEV_HANDOVER.md`, `RELEASE_COMPLETION_CHECKLIST.md`, the new packet.
+- **Build (frozen for hardware validation):** ca32d9a, CI run 46625298530 (all 4 checks green), APK `voltcap-qa-ca32d9a.apk` SHA-256 `3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d` (signer 4d133dde), pinned `claude/qa-apk-pins` / `release-qa-ca32d9a/` (re-hashed after push), ledger `qa-798-ca32d9a`, packet `docs/claude/hw_handoffs/20261201-ca32d9a.md`.
+- **Checked (cloud):** static checks strict PASS; `test_qa.py` OK; guard tests OK; targeted 93 / 93; full unit suite 5 291 tests, 0 failures, 0 errors (188 skipped); self-tests 295 OK; guard 101 OK. **Not tested:** everything on hardware (re-run checklist in the packet).
+
+# Update 797 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 / S2 re-run on the 796 QA build fdc18e5
+- **Build:** qa-796-fdc18e5 (APK SHA-256 fc86cc9b..., from `claude/qa-apk-pins`). Guarded install on KONKR `BW0306N230000845` + RP Classic `MC94516AQF091001112` (LEVEL 1).
+  Production vc81 unchanged on both; QA settings restored; Flip 2 connected but not touched; RP Nova not connected.
+- **Canonical results:** `docs/qa-evidence/hw-20261201-fdc18e5/README.md`.
+- **Fixed on hardware:**
+  - D409, D412, D413, D415, D416, D417 (KONKR homecut all2 82/82);
+  - D419, D420, D430, D431 (RP Classic popup gate x1.3 **53 / 53**);
+  - D424, D426, D427 (QA tooling); HW-31 6/6 on both.
+- **Still FAIL:** D414 (Bar x1.3, RP Classic), D418 (Twin icons tile name), D421 (ORDER key 'ORDE / R / SET'), D422 (Green core menu 'SETTING' cut, RP Classic x1.3).
+- **New:**
+  - D436 Hero x1.3 words broken;
+  - D437 Terminal x1.3 row cut;
+  - **D439 RP Classic cold start +45 %** (1.81-1.86 s vs 1.27-1.29 s; KONKR flat);
+  - D438 statuscheck false FAIL on a scaled cluster;
+  - D440 the selftest hangs on Windows, the RP Classic core is over the 15-min cap, the glide sample is not like-for-like.
+- **NOT TESTED:** D408 (Green core opened on MENU in the fresh process - the GAMES page was never captured), D433 (fix after this build), D64 (no clip), and the owner-only checks.
+- **QA tooling fix (D435) - `tools/qa/device/qafresh.sh`:**
+  - Wait for the QA window's focus. HOME must hold 6 s before the one guarded B, because the app writes HOME at ~1 s and opens the picker at ~3 s.
+  - The first two attempts were INFRA: 'asleep' aborts, then a whole core suite on the picker. Both are kept in `aborted_attempts/`.
+  - `test_qa.py` could not complete on Windows (D440): **the cloud must run it.**
+- **Files:** `tools/qa/device/qafresh.sh`, `tools/qa/defects.json` (D435-D440 + `hw_20261201_rerun` fields), `docs/claude/HARDWARE_QA_QUEUE.md`, `docs/claude/RELEASE_COMPLETION_CHECKLIST.md`, `docs/claude/DEV_HANDOVER.md`, the evidence folder.
+- **Compiled:** nothing (hardware session).
+
+# Update 796 (1 Dec 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - fixes for the S1 / S2 hardware findings (795), one new QA build
+Input: the owner's local session 795 (S1 KONKR + S2 RP Classic on the frozen build 93473b9; `docs/qa-evidence/hw-20261201-93473b9/`).
+The device dumps committed there were the reference for every fix below (exact texts, boxes, line counts, badge rects).
+- **QA tooling first (D424 was a false-PASS risk):**
+  - **D424:**
+    - Root cause in the QA app: `WithTestScale` switched between two composition trees. The first scale change rebuilt the launcher screen, whose "preview ended" effect ran again and put the saved layout (Classic) back mid-preview. Now one tree, and each preview end is handled once (`TestHooks.takePreviewEnd`, `PreviewEndD424Test`).
+    - `runcheck --stills` now FAILs a still whose dump names another layout. The first-pass `extra` runs on both devices regrade FAIL (21 wrong stills each); the valid re-runs PASS.
+    - `sb2run` starts every suite in a fresh QA process (new `qafresh.sh`).
+  - **D425:** "Who's playing?" is passed with one guarded B (`qafresh.sh`, also inside `fill31.sh` / `sb2session.sh`).
+  - **D426:** pages graded by the walk's own grader (new `p2grade.py` over `grade_trial.grade_p2_run`).
+  - **D427:** popup gate in batches of <= 10.
+  - **D428:** `picker.sh` samples an 8 x 8 grid (a dark Terminal frame read UNKNOWN).
+  - **D429:** `sb2run` finds a working Python itself.
+  - badgecheck: a uniformly scaled badge within 1.5 px of rounding is not "cut" (the D418 console-badge half).
+- **App fixes (all awaiting hardware re-check):**
+  - **D412 Arcade x1.3:** far tubes / signs use only the lines their box holds (new `FitText(roomLines)`: condensed to fit; no name where not even one line fits - it is whole on the machine you move onto). The Play / Details keys step down to fit.
+  - **D413 / D415 / D416:** Cardboard box note, Resume cards and Bubbles names keep words whole.
+  - **D414 Bar:** small tile names use only the lines the tile holds.
+  - **D417:**
+    - Art library (mixed category): the console line is measured first and fitted.
+    - Card binder: the name bar and type line are fitted to their heights.
+  - **D418:** the coverless name plate also fits its height.
+  - **D419:** the Grid's coverless name is the shared plate, which joins the badge lane, so the progress chip keeps clear of it.
+  - **D420:** Side menu banner initials are sized to the banner.
+  - **D421 (part):** the Pocket camera ORDER key wraps its whole words.
+  - **D422:** Green core menu subtitles and the Magazine score line are fitted.
+  - **D408:** Green core GAMES headers go beside the 2.0 cluster, else under it.
+  - **D409:** a status cluster that doesn't fit even at its most compact level is drawn smaller (<= 40 % less), never off the screen.
+  - **From 795b (the finished RP Classic x1.3 popup gate, 48 / 53, merged here):**
+    - D420 Cube: the no-art plate's initials are one fitted line.
+    - D430: the Cardboard box / Panel dashboard status chips wrap ('Save sync is not set up' was cut).
+    - D431: Cinema's no-art band leaves the console's name its line and makes it readable.
+  - **From 795c (RP Classic x1.0 gate 51 / 53):**
+    - D433: the Hub's focused caption band is kept clear by the tile's badges (the Channel fix). HubCaption433RoboTest guards the Hub but can't reproduce the device case in the cloud.
+    - D434: suspect only (category tiles of the chooser vs game-card badges).
+    - D432: owner decision (the uniform key row).
+  - Not changed (suspects, owner glance): D410 Library, D411 Night watermark, and the rest of D421.
+- **Test strengthened (A4 / D342, owner's 795 note "make the robo test match the device"):** `HomeCut342RoboTest` now also FAILs a
+  word broken across lines (the device's homecut check the cloud lacked) and uses the hardware fixture's names. **On the old code
+  (93473b9) it now fails with 29 cut texts** - Resume 'Achievements', Arcade tubes, Cardboard box, Bubbles (the device's class) and
+  a new one beyond the hardware scales, Cinema 'More info' at x1.5 (fixed: the button label fits on its line). **On this code: 0 cut texts
+  ** (all style homes x KONKR / RP Classic x 0.85 / 1.0 / 1.3 / 1.5). Cut-in-height by a parent stays a device check (Robolectric's
+  fonts differ), so the re-run's homecut is still the final word.
+- **Files:**
+  - Kotlin: ui/{TestHooks, LauncherScreen, FitText, StyleArcade, StyleCardboardBox, StyleConsoleHomes, StyleBubbles, StyleArtLibrary, StyleCardBinder, StyleIconBar, StyleHomes, GridHome, WinScenesHomes2, WinPagesCamera, StyleGreenCore, StyleMagazine, HomeChrome, StyleCinema, WinSceneFamilies, WinScenes, WinScenesConsole, WinPagesCinema}.kt.
+  - Tests: PreviewEndD424Test, StatusFitScaleD409Test (new), HomeCut342RoboTest.
+  - Tools: tools/qa/device/{qafresh (new), fill31, sb2session, picker}.sh, tools/qa/tools/{sb2run.sh, runcheck.py, badgecheck.py, p2grade.py (new)}, selftests.
+  - defects.json `audit_795`.
+- **Source pins updated (same guarantees, plus the new ones):** CubeFacet676iTest (Arcade tube: still + whole words + roomLines),
+  ConsoleHubFullText678kTest (Resume sub: + whole words), ChanPlateOneLine678rTest (FitText's remember keys: + roomLines).
+- **Checked:** full unit suite 5 289 tests (with the 795c fix), **0 failures** (188 skipped: on-request gallery / diagnostic tests); static strict PASS;
+  QA self-tests OK; guard tests OK.
+- **NOT TESTED:** hardware (the re-run of S1 / S2 on the new build).
+
+# Update 795 (1 Dec 2026, local PC hardware session, `claude/statusbar-2`) - S1 KONKR + S2 RP Classic on the frozen QA build 93473b9
+- **No app code changed.** Hardware validation only: LEVEL 1, isolated QA app `com.shelf.launcher.qa`, APK `voltcap-qa-93473b9.apk`
+  (SHA-256 2a01932d... verified, `claude/qa-apk-pins/release-qa-93473b9/`), guarded `install_apk`, USB serials BW0306N230000845 (KONKR) and
+  MC94516AQF091001112 (RP Classic). Flip 2 connected but not touched. Production `com.shelf.launcher` install unchanged in every run;
+  QA-app settings restored on both (snapshot verify OK, owner snapshot diff=0).
+- **Results:** `docs/qa-evidence/hw-20261201-93473b9/README.md` (graded RESULT files, QaClip dumps, contact sheets of every layout,
+  full-size frames behind each finding, re-encoded videos; original PNG / MP4 hashes in ORIGINALS.sha256, originals on the owner's PC).
+  - PASS: HW-31 Fill 6/6 on both devices; RP Classic popup gate x1.3 **48 / 53** (FAIL Side, Cube D420, Box, Panels D430, Cinema D431) and x1.0 **51 / 53** (FAIL Hub D433, Cinema; Consoles badges D434); HW-41 touch PASS on the KONKR; D432 Pocket classic Start key size; G1 / G2 cases drawn on
+    hardware; G3 console names whole; G4 real formats kept + 'Disc View' for an app; D399 header (KONKR); KONKR cold start ~0.4 s.
+  - FAIL: D408 (2.0 over Green core's GAMES header), D409 (Bubbles crowded x1.3 off the edge), D342 reopened as D412-D417 (x1.3 home
+    texts), D418 (Twin icons badge / name), D419 (Grid badge over title), D420 (Side menu window 'PS2'), D421 (HW-30 RP Classic x1.3).
+    Suspect: D410, D411, D422. D24 still ~1.27 s on the RP Classic; D64 not measurable with the fixture.
+  - QA tooling defects D423-D429 (D424: a second preview session in the same QA process falls back to Classic - sb2run's extra / d64
+    stills after core were Classic and still graded PASS; re-run in fresh processes for valid results).
+  - NOT TESTED (owner away): D252 physical controller, HW-41 controller / hotkey / settings card, HW-32, D67, the off_x10 glance; RP
+    Classic x1.0 popup gate. Android's 'Use USB for' dialog (D423) was CANCELled by Claude at the owner's request, then the x1.3 gate finished.
+- **Files:** `tools/qa/defects.json` (D408-D434 added; D24, D64, D67, D252, D342, D352, D399 updated), `docs/claude/HARDWARE_QA_QUEUE.md`
+  (HW-41, 35, 33, 32, 31, 30, 18 results), `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (A2-A5, progress), `docs/claude/DEV_HANDOVER.md`,
+  `docs/qa-evidence/hw-20261201-93473b9/`. Nothing to copy into `app/`. Nothing merged or released.
+
+# Update 794 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft) - final cloud fixes before the QA build freeze
+- **Owner decisions applied:**
+  - Consolidated hardware QA approach approved.
+  - **Disc station: "Disc View"** for games that never came on a disc (cartridges, cards, apps). The window's plate reads DISC VIEW (it said COMPACT DISC). Real disc games keep their real format (CD-ROM, DVD-ROM, Blu-ray, Mini disc, UMD); Switch keeps "Game card". `discKind` / `discKindPlate`; Batch506Test now fails on any "CD" for a cartridge console.
+- **The three remaining low-priority defects:**
+  - **D352 fixed.** Cause found: Twin layouts on one screen draw each half scaled (`TwinScaled`, 0.73 on the KONKR), so the badge lane's 6 dp was drawn as 4.4 dp. The lane now keeps 6 dp as drawn (`LocalBadgeDrawScale`, `laneGapPx`). `BadgeGap352RoboTest` (new, real laid-out badge bounds, KONKR / RP Classic, x1.0 / x1.3) reproduced 4.4 dp on the old code; 0 pairs under 6 dp now.
+  - **D67 fixed.** The 359 rule shrank a placed logo to half its size at most, so a logo whose half still reached the games row covered the name line. It is now also lifted (never above the screen): `dockFit`, `DockFitD67Test`.
+  - **D399 partly fixed.**
+    - The Green core header shows "GAMES · <category>" whole, or the category alone where that doesn't fit (`FullTextOrShort`); no slide.
+    - The RP Classic Details key slide is a rule-11 slide; its exact key isn't in the record, so S2's popup gate (pop13) locates it.
+- **Release-validation fast path extended** (`tools/qa/tools/sb2run.sh SERIAL RUN "SUITES"`), covering every release-blocking hardware check that can be automated:
+  - `core`, `extra`, `all1`, `all2`: 2.0 stills, plus homecut (A4), statuscheck, badgecheck (D352) and the gallery layouts G1-G4 / Disc View / D399.
+  - `pages`: HW-30, via `p2review.sh`.
+  - `fill`: HW-31, via the new `fill31.sh`; focuscheck with the row's game count, plus a recording for the owner.
+  - `pop13` / `pop10`: the HW-18 / D332 popup gate, via `pop529.sh`.
+  - `d64` and `cold` (D24).
+  - QA-only additions in the app: the view state / QaClip dump carry the row's game count (`count` / `gameCount`).
+- **Files:**
+  - Kotlin: `ui/StyleDiscStation.kt`, `ui/WinScenesStyled.kt`, `ui/BadgeLane.kt`, `ui/TwinScreens.kt`, `ui/HomeEdit.kt`, `ui/StyleGreenCore.kt`, `ui/QaClip.kt`, `LauncherViewModel.kt`.
+  - Tests: `BadgeGap352RoboTest.kt` (new), `DockFitD67Test.kt` (new), `Batch506Test.kt`.
+  - Tools: tools/qa/tools/sb2run.sh, tools/qa/device/fill31.sh (new).
+  - Docs: defects.json, DEFECT_AUDIT_792.md, RELEASE_COMPLETION_CHECKLIST.md, DEV_HANDOVER.md, the packet.
+- **Checked:**
+  - CI green on 4e0b05ec, the head before 794.
+  - Targeted tests: BadgeGap352, DockFitD67, Batch506, BadgeLane676, BadgeOverlay680a, HomeCut342 (0 cuts).
+  - Static strict PASS; QA self-tests and guard tests OK.
+  - Full suite on this code: 5 282 tests, 0 failures (188 skipped: on-request gallery / diagnostic tests).
+- **NOT TESTED:** hardware (S1-S4).
+
+# Update 792 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft; stabilisation after the owner's gallery review)
+- **Owner's evening decisions applied:**
+  - Cardboard box marking: a thinner, fainter printed rule.
+  - Live tiles: category tabs at 60 % (was 38 %) for contrast.
+- **Gallery findings G1-G4:**
+  - G1 / G2 (Rental shop / Box / Shelf without cases): a Robolectric renderer artefact, no app change. `Case3DIsolation792RoboTest` (VOLTCAP_CASEDIAG): offset-placed cases 12/12 draw, layer-translated 1/12. Confirmed on hardware by S1's `G_*` screenshots.
+  - G3 (TV room / Magazine console name cut): the whole name, or the short one where it doesn't fit (`FullTextOrShort`), never a slice.
+  - G4 (Disc station "Super Nintendo CD"): a deliberate abstraction; the "On CD" wording is proposed to the owner, not changed.
+- **D64:** pause the idle gameplay clip by default on weak handhelds (`WeakClips`: MemoryBudget.small or a Retroid Pocket Classic).
+  - Only while no choice is saved; the same MediaPlayer is paused / resumed.
+  - Stronger devices are unchanged. `WeakClipsD64Test`.
+- **Defect audit:** all 85 not-closed defects classified (`docs/claude/DEFECT_AUDIT_792.md`, `audit_792` in defects.json). None closed on cloud checks alone.
+  - D24: now hardware-dependent (needs a device cold-start sample).
+  - D138: fixed in QA tooling. Arctic / Cinema focus lines carry ` row=KEY:COL` (`QaTrace.rowSuffix`, set by `RowCursor`); `focuscheck.py` checks ◀ ▶ against the column inside one row. Self-test `test_row_order_d138`.
+- **Hardware sessions S1 / S2 / S4 automated:**
+  - New device script `tools/qa/device/sb2session.sh` (QA app only):
+    - 2.0 OFF / ON at x1.0 / x1.3, plus x1.3 crowded, per layout;
+    - G1 / G2 shots and the D352 Twin icons badge dumps;
+    - the D64 on / off samples;
+    - a QaClip dump per shot;
+    - aborts with nothing pressed if the QA app loses the front; `--restore`.
+  - New PC runner `tools/qa/tools/sb2run.sh SERIAL RUN [core|all1|all2]`:
+    - guard.js check-target, push, run, pull;
+    - grading: `runcheck.py --stills` (new mode), statuscheck, badgecheck;
+    - the production app's install state read before / after (FAIL if changed).
+- **QA safety fixes found while preparing the sessions:**
+  - `coldsample.sh` cold-started the REAL Voltcap. Now the QA app, with qaguard + the launch-block file.
+  - `picker.sh` looked for the production package, so every QA screen read UNKNOWN. Now `com.shelf.launcher.qa` (read-only either way).
+  - `vqa.sh`:
+    - `hooks` restarted `$PKG/.MainActivity`, a class the QA package doesn't have, so the QA app stayed stopped and a following `seq B` reached the home app. Now the full class name.
+    - `seq` / `hold` / `onepress` press nothing unless the QA app is resumed.
+  - `tools/adb_mcp/legacy_production_scripts.json`: the 106 pre-521 device scripts that still name the production app. guard.js already refuses them; guard.test.js now fails on any NEW one, and the list may only shrink.
+- **Test fix:** `Case3DIsolation792RoboTest` frames now send apply notifications (RoboFramesApply529Test rule).
+- **Files** (cloud: edited in `app/` directly):
+  - Kotlin: `ui/QaTrace.kt`, `ui/HomeCollections.kt`, `ui/LauncherScreen.kt`, `ui/TvRoomHome.kt`, `ui/StyleMagazine.kt`, `ui/StyleLiveTiles.kt`, `ui/StatusLooks.kt`, `data/Features.kt`.
+  - Tests: `Case3DIsolation792RoboTest.kt`, `WeakClipsD64Test.kt`.
+  - Tools: tools/qa/device/{sb2session,coldsample,picker,vqa}.sh, tools/qa/tools/{sb2run.sh,runcheck.py,focuscheck.py}, tools/qa/selftest/test_qa.py, tools/adb_mcp/{legacy_production_scripts.json,test/guard.test.js}.
+  - Docs: DEFECT_AUDIT_792.md, RELEASE_COMPLETION_CHECKLIST.md, DEV_HANDOVER.md, defects.json.
+- **Checked:**
+  - QA self-tests 286 OK; adb_mcp tests OK;
+  - sb2session dry run with stubbed Android tools: 10/10 PASS, and production in front gives ABORT with nothing pressed;
+  - full unit suite: 5 276 tests, 1 failure (Case3DIsolation792RoboTest broke the RoboFramesApply529 rule) - fixed, rerun green with the new edits (RoboFramesApply529Test, CategoryStable394Test, StatusAudit790RoboTest + 7 more); static checks strict PASS.
+- **NOT TESTED:** everything on hardware (S1-S4).
+
+# Update 791 (30 Nov 2026, cloud session, PR #26 `claude/statusbar-2` - draft, PREVIEW off by default) - Status Bar 2.0 for all 53 layouts, customisation, populated real-art gallery
+- **Owner review of 790:**
+  - The three directions are approved, with individual attention per layout.
+  - Done per the notes:
+    - Arcade: themed LED kept.
+    - Bar: pills unified into one capsule.
+    - Cardboard box: a marking printed on the carton, no paper label or tape.
+    - Case flow: validated with real art.
+    - Cinema, Night (left), Cube, Storage: kept.
+    - Memory card: a soft top shade behind its header and the status in the header's outlined white, for contrast.
+    - Classic / Hero: re-rendered populated.
+    - Spotlight: previews with its own top and with Voltcap's bar.
+- **Every layout designed individually** (`statusPlacement2`, reasons per layout in docs/claude/STATUS_BAR_2_790.md "791"):
+  - 20 Floating, 4 Contextual, 25 Integrated.
+  - 4 keep their own header (Channel, Pocket x3), which now shows battery + alerts while the preview is on.
+  - Header hooks (shared tools: `clearOfStatus`, `besideStatus`, `belowStatus`, `statusHeaderLine(keepWidth, align)`, `statusStartsBelow`): Library, Timeline, File select, Terminal, Pocket camera, Bubbles, Storage, Memory card, Arcade, Bar.
+  - Live tiles, Dashboard, Disc station, Magazine and Rental shop start under the cluster.
+  - Grid / TV room start under the measured cluster.
+  - Circuit board shows ONE clock (the bar's chip readout replaces its own clock LCD; today, with the bar on, both showed).
+- **Look refinements (`refined2`):**
+  - SEGMENTS become one capsule / one screen status line (Bar, Live tiles, Terminal, Pocket camera).
+  - Box: a printed marking on a kraft ground (no tape).
+  - Twin desk: a paper slip (its dark ink was invisible over art above its panels today).
+  - Memory card: outlined white with the header shade.
+- **Graceful crowding:**
+  - the cluster never exceeds 58 % of the bar;
+  - beside a header that keeps its width, it compacts with its existing StatusFit levels.
+- **Smooth, no layout shifts:**
+  - SmoothCluster: 240 ms resize from the screen-side edge, the lane measured once;
+  - `clearOfStatus` eases in the layout phase (no recomposition per frame), and the first measurement snaps;
+  - static SNAP-ANIMATE reviewed.
+- **Customisation (preview on):**
+  - `StatusBar2Settings` (Appearance > Status bar): per-layout placement override (`Features.statusV2Over`, only placements the layout allows), contextual reveal time (`Features.statusV2Reveal`, default 4 s, Never / 2 / 4 / 6 / 10), interactive live preview of the real bar with "Bring in a notification" / "Connect a controller".
+  - New hotkey action "Show the whole status bar" (`HotkeyAction.SHOW_STATUS`, unbound by default - every home button already has a job; investigated, documented).
+  - Follow layout / Always / Minimal unchanged.
+- **Gallery harness `StatusGallery791RoboTest`** (on request, `VOLTCAP_SBGALLERY=main|variants|all`):
+  - REAL RETAIL ARTWORK (12 games, libretro-thumbnails, `tools/qa/tools/fetch_realart.py` -> app/build/realart, never committed), populated library, the style homes' own back layer;
+  - all 53 layouts before / after;
+  - variants on 12 layouts: themes, x0.85 / x1.5, RP Classic / Flip 2 / Odin / Thor-bottom sizes, charging / low / Wi-Fi off, dark / bright art, Always / Minimal, every override;
+  - QA-only TestHooks.statusFake "batt" / "chg" / "wifi".
+- **Tests:**
+  - StatusAudit790RoboTest v2 pass (CI) now covers all 49 designed layouts and reads VISIBLE bounds (clipped by every ancestor), so a tab scrolled out of sight is not an "overlap": 0 overlaps / 0 off screen.
+  - StatusBar2Preview790Test: every layout has a design, the owner's notes pinned, override rules, reveal default.
+  - Batch478Test / StatusFit677Test (CubeFacet676iTest.kt) pins updated to the restructured source (StatusFit still on every path; equal coverage, both sides + reserved path pinned).
+- **Critical review of the full gallery fixed:**
+  - File select / Library squeezed at x1.3 crowded (now besideStatus fallbacks);
+  - Live tiles' strip cutting a word;
+  - the Box marking off the carton;
+  - empty cluster boxes on header-line layouts (offset first in the chain, resize margin).
+- **Motion / overrides (owner follow-up):**
+  - StatusMotion791RoboTest (CI): monotonic glide, settles < 0.3 s, no overlap, home recomposes 1-2x per change.
+  - Fixed on the way: clipped-bounds lane (~7 relayouts per change -> 1), the clock jumping behind the resize clip, per-frame lane during the glide.
+  - Override sweep in StatusAudit790RoboTest (CI): every allowed placement x x1.0 / x1.3 / crowded; no overlap, none off screen, controls unchanged, no added focus stop; found Layout Studio's title (now starts under).
+- **D342 (release blocker A4, high) - FIXED in code, cloud-verified:**
+  - New CI check HomeCut342RoboTest: every style home x KONKR / RP Classic x0.85 / x1.0 / x1.3 / x1.5, long real names, 720 cases. A text is cut when its visible part is < 60 % of its own laid-out height (the device rule).
+  - Found and fixed:
+    - File select at x1.5 ("Never played" cut at the card foot): the text column is drawn smaller, >= 75 %, when even the one-line block is too tall.
+    - Arcade far marquees ("CASTLEVANIA: SYMPHONY OF" with "THE NIGHT" lost): the whole name where it fits, else the title's main part shown whole (the 779 FullTextOrShort pattern); the full name stays the accessible name and is whole on the machine you move onto.
+  - Now 0 cut texts. The other layouts listed in D342 (16 Nov) were already fixed by later updates; the measurement confirms it.
+  - RP-family hardware homecut recheck: session S2.
+- **53 / 53 validated:**
+  - 49 designed layouts: overlap + override + navigation sweep.
+  - Spotlight / Channel / Hero tiles / Twin showcase also with their own "Status bar" option on; before this they passed trivially for showing no bar.
+  - Channel + 3 Pocket native headers with the preview on: no overlapping words, the same controls.
+  - Probe nodes: StatusFit's measuring probes are composed, never placed. They can't take focus or be drawn; today's bar has them too.
+  - The home's D-pad never routes into the bar (zones: header, shortcuts, music).
+- **Pinned AutoTDP QA APK preserved** on `claude/qa-apk-pins` @ a9425f13 (exact bytes, SHA-256 1178d545…, provenance) before the artifact expires 14 Dec.
+- **Release phase:** `docs/claude/RELEASE_COMPLETION_CHECKLIST.md` (new): scope proposal for v0.7.1, blockers A1-A9, functional, polish, future, measurable progress.
+- **Robustness:** the bar's crowded-room maths and Storage's header width read their own bounds (a second screen / split window), not the window.
+- **Files:**
+  - data/Features.kt, data/Hotkeys.kt;
+  - ui/StatusLooks.kt, ui/HomeChrome.kt, ui/LauncherScreen.kt, ui/SettingsDialog.kt, ui/StatusBar2Settings.kt (new);
+  - layouts: ui/StyleArcade.kt, ui/StyleIconBar.kt, ui/StyleMemoryCard.kt, ui/StyleStorageBoxes.kt, ui/StyleLiveTiles.kt, ui/StyleLibrary.kt, ui/StyleTimeline.kt, ui/StyleFileSelect.kt, ui/StyleCircuit.kt, ui/StyleTerminal.kt, ui/StylePocketCamera.kt, ui/StyleBubbles.kt, ui/StyleConsoleHomes.kt, ui/PocketShared.kt, ui/PocketClassic.kt, ui/PocketRibbon.kt, ui/StylePocketQuest.kt;
+  - ui/StyleFileSelect.kt, ui/StyleArcade.kt (D342);
+  - tests HomeCut342RoboTest (new), StatusGallery791RoboTest (new), StatusMotion791RoboTest (new), StatusAudit790RoboTest, StatusBar2Preview790Test, Batch478Test, CubeFacet676iTest;
+  - tools/qa/tools/fetch_realart.py (new);
+  - docs/claude/STATUS_BAR_2_790.md, DEV_HANDOVER.md (new, canonical), RELEASE_COMPLETION_CHECKLIST.md (new), HARDWARE_QA_QUEUE.md (HW-41), HANDOFF.md / COWORK_HANDOFF.md / CURRENT_TASK.md pointers.
+- **NOT TESTED:**
+  - hardware (HW-41: KONKR, RP Classic, Flip 2, Odin 2 Portal / 3 / 3 Ultra, Thor incl. dual screen);
+  - transitions in motion and frame pacing;
+  - the full LauncherScreen for Classic / Tiles / Hero / Grid / TV (rebuilt from parts in the renders).
+- **Awaiting the owner:**
+  - visual approval of the 53 per-layout designs (gallery);
+  - whether HW-41 joins the next hardware session.
+
+# Update 790 (30 Nov 2026, cloud session, branch claude/statusbar-2 - draft, PREVIEW) - Status Bar 2.0: audit, architecture, first prototypes
+- Audit (StatusAudit790RoboTest, all 53 layouts, x1.0 / x1.3, plain / crowded; CLOUD RENDERS):
+  - one shared row on 46 layouts (7 draw their own header);
+  - every style home loses a full-width 46 dp band, while the bar needs 28 - 40 dp and its cluster 30 - 45 % of the width (crowded x1.3: 60 - 75 %);
+  - 0 overlaps today (the band is what keeps them apart);
+  - repeated outlined pills (SEGMENTS / CAPSULE on 11 layouts);
+  - hardcoded `max(46 / 48 / 44 / 30 dp, bar + n)` insets listed in docs/claude/STATUS_BAR_2_790.md.
+- Architecture: three placements chosen per layout (`statusPlacement2`), BAND = today's bar (StatusLooks.kt).
+  - INTEGRATED: in the layout's own header line (`statusHeaderLine`, `clearOfStatus`, `besideStatus` - beside the header while it keeps a readable width, else under the cluster, rule 11).
+  - FLOATING: a corner cluster with a soft local shade (`statusFloatShade`), no band.
+  - CONTEXTUAL: time / battery / picture / what's waiting; the rest in R1; a 4 s peek when something changes.
+  - The room is MEASURED (`LocalStatusLane` from the cluster's bounds, `contentTop`, `reach`), replacing `max(46 dp, ...)` for 2.0 layouts.
+  - A header that keeps its width (`keepWidth`) makes a crowded cluster compact with its own levels instead of lying over it.
+  - Follow layout / Always / Minimal reused unchanged.
+- Prototypes (one set per family):
+  - Floating: Classic, Hero, Spotlight, Cinema.
+  - Contextual: Arcade (readout over the room, sign whole), Case flow, Night, Bar (on its tab line).
+  - Integrated: Cube (facet over the library panel), Cardboard box, Storage boxes (tabs on the box-name line), Memory card (status over the game's name).
+  - The rest stay BAND until approved.
+  - Measured: Bar / Cube / Memory card / Box words start 34 dp higher, Night 21, Arcade 14, Storage 10 (its grid 34), Cinema 10.
+- **Off by default**: `Features.statusV2` ("Status bar 2.0 (preview)", Appearance > Status bar; voltcap_features = backed up). Nothing changes for anyone who doesn't switch it on.
+- Checks:
+  - StatusAudit790RoboTest v2 pass, always in CI: no status piece over the layout's words, none off screen; 12 designed layouts, x1.0 / x1.3, plain / crowded; 0 / 0.
+  - StatusBar2Preview790Test: off by default, BAND unchanged, the designed-layout map, no band outside BAND.
+  - static_checks --strict PASS.
+- Files:
+  - data/Features.kt
+  - ui/StatusLooks.kt
+  - ui/HomeChrome.kt
+  - ui/LauncherScreen.kt
+  - ui/SettingsDialog.kt
+  - ui/StyleArcade.kt
+  - ui/StyleIconBar.kt
+  - ui/StyleMemoryCard.kt
+  - ui/StyleStorageBoxes.kt
+  - tests StatusAudit790RoboTest, StatusBar2Preview790Test
+  - docs/claude/STATUS_BAR_2_790.md
+- NOT TESTED: hardware (KONKR, RP Classic, Flip 2, Odin, Thor, dual screen); themes other than the default; the other 41 layouts.
+
 # Update 779 (30 Nov 2026, cloud session, PR #24) - owner review of Batch 778: Night's console tag, D404 real screenshots, D407 timing, behaviour tests
 - Night at x1.3 (owner: "the category / console label is cut awkwardly at the left edge ... instead of exposing an arbitrary
   substring"): the console tag shows the whole official name when it fits on one line, else the console's short name ("SNES") -

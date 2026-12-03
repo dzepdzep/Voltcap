@@ -1,0 +1,509 @@
+--------- beginning of main
+12-02 07:46:00.730 15612 15690 E VoltcapQA: 116869903 slow 29.7 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.3 cmd=7.2 gpu=19.4
+12-02 07:46:00.746 15612 15690 E VoltcapQA: 116869920 slow 29.7 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.3 cmd=5.9 gpu=20.7
+12-02 07:46:00.751 19416 19416 E VoltcapQA: MARK layout SIDE_filloff
+12-02 07:46:00.763 15612 15690 E VoltcapQA: 116869936 slow 29.6 budget=16.7 in=0.0 anim=1.1 layout=0.5 draw=0.1 sync=0.4 cmd=5.2 gpu=21.4
+12-02 07:46:00.780 15612 15690 E VoltcapQA: 116869953 slow 29.7 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=5.4 gpu=21.4
+12-02 07:46:00.796 15612 15690 E VoltcapQA: 116869970 slow 29.8 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.8 cmd=5.1 gpu=21.2
+12-02 07:46:00.813 15612 15690 E VoltcapQA: 116869986 slow 29.5 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.4 cmd=5.6 gpu=20.9
+12-02 07:46:00.832 15612 15690 E VoltcapQA: 116870003 slow 29.6 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=5.5 gpu=21.2
+12-02 07:46:00.847 15612 15690 E VoltcapQA: 116870020 slow 29.7 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.3 cmd=5.6 gpu=21.6
+12-02 07:46:00.864 15612 15690 E VoltcapQA: 116870036 slow 29.7 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.4 cmd=7.5 gpu=19.0
+12-02 07:46:00.881 15612 15690 E VoltcapQA: 116870053 slow 29.7 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.3 cmd=6.1 gpu=20.6
+12-02 07:46:00.955 15612 15690 E VoltcapQA: 116870070 slow 30.0 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.3 cmd=6.0 gpu=20.8
+12-02 07:46:00.967 15612 15690 E VoltcapQA: 116870086 slow 29.5 budget=16.7 in=0.0 anim=1.5 layout=0.3 draw=0.1 sync=0.3 cmd=6.0 gpu=20.3
+12-02 07:46:00.979 15612 15690 E VoltcapQA: 116870103 slow 77.4 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.3 cmd=58.1 gpu=16.6
+12-02 07:46:00.987 15612 15690 E VoltcapQA: 116870120 slow 76.6 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.3 cmd=9.4 gpu=20.6
+12-02 07:46:01.003 15612 15690 E VoltcapQA: 116870136 slow 75.8 budget=16.7 in=0.0 anim=1.4 layout=0.7 draw=0.1 sync=0.4 cmd=6.2 gpu=24.4
+12-02 07:46:01.026 15612 15690 E VoltcapQA: 116870186 slow 41.7 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=5.0 gpu=26.0
+12-02 07:46:01.044 15612 15690 E VoltcapQA: 116870203 slow 37.3 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=5.1 gpu=22.1
+12-02 07:46:01.056 15612 15690 E VoltcapQA: 116870220 slow 32.6 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=5.8 gpu=17.7
+12-02 07:46:01.083 15612 15690 E VoltcapQA: 116870236 slow 25.3 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=10.4 gpu=10.1
+12-02 07:46:01.094 15612 15690 E VoltcapQA: 116870253 slow 32.1 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.3 cmd=17.5 gpu=11.7
+12-02 07:46:01.108 15612 15690 E VoltcapQA: 116870270 slow 33.0 budget=16.7 in=0.0 anim=1.6 layout=0.3 draw=0.1 sync=0.4 cmd=14.6 gpu=11.2
+12-02 07:46:01.122 15612 15690 E VoltcapQA: 116870286 slow 27.2 budget=16.7 in=0.0 anim=1.4 layout=0.5 draw=0.2 sync=0.3 cmd=8.6 gpu=11.3
+12-02 07:46:01.141 15612 15690 E VoltcapQA: 116870303 slow 25.8 budget=16.7 in=0.0 anim=3.4 layout=0.2 draw=0.1 sync=0.2 cmd=8.6 gpu=11.9
+12-02 07:46:01.153 15612 15690 E VoltcapQA: 116870320 slow 25.8 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.2 cmd=10.1 gpu=13.5
+12-02 07:46:01.170 15612 15690 E VoltcapQA: 116870336 slow 25.9 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=11.6 gpu=12.2
+12-02 07:46:01.193 15612 15690 E VoltcapQA: cadence n=59 missed=2 maxgap=49
+12-02 07:46:01.195 15612 15690 E VoltcapQA: 116870353 slow 26.0 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=12.8 gpu=10.8
+12-02 07:46:01.208 15612 15690 E VoltcapQA: 116870370 slow 28.0 budget=16.7 in=0.0 anim=1.0 layout=0.3 draw=0.1 sync=0.3 cmd=14.7 gpu=10.7
+12-02 07:46:01.219 15612 15690 E VoltcapQA: 116870386 slow 28.1 budget=16.7 in=0.0 anim=1.5 layout=0.3 draw=0.1 sync=0.3 cmd=11.4 gpu=10.5
+12-02 07:46:01.235 15612 15690 E VoltcapQA: 116870403 slow 25.8 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.2 cmd=11.2 gpu=12.1
+12-02 07:46:01.253 15612 15690 E VoltcapQA: 116870420 slow 25.9 budget=16.7 in=0.0 anim=0.8 layout=0.2 draw=0.1 sync=0.2 cmd=12.1 gpu=11.8
+12-02 07:46:01.276 15612 15690 E VoltcapQA: 116870436 slow 25.8 budget=16.7 in=0.0 anim=0.9 layout=0.4 draw=0.1 sync=0.2 cmd=11.2 gpu=12.3
+12-02 07:46:01.286 15612 15690 E VoltcapQA: 116870453 slow 26.4 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=12.4 gpu=11.4
+12-02 07:46:01.301 15612 15690 E VoltcapQA: 116870470 slow 26.4 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=12.5 gpu=11.3
+12-02 07:46:01.320 15612 15690 E VoltcapQA: 116870486 slow 26.4 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=12.4 gpu=11.7
+12-02 07:46:01.339 15612 15690 E VoltcapQA: 116870503 slow 26.4 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.2 cmd=11.2 gpu=13.0
+12-02 07:46:01.353 15612 15690 E VoltcapQA: 116870520 slow 26.7 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=11.9 gpu=12.7
+12-02 07:46:01.370 15612 15690 E VoltcapQA: 116870536 slow 27.9 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=10.7 gpu=15.2
+12-02 07:46:01.387 15612 15690 E VoltcapQA: 116870553 slow 28.5 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=13.6 gpu=12.6
+12-02 07:46:01.404 15612 15690 E VoltcapQA: 116870570 slow 28.0 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.3 cmd=12.1 gpu=13.0
+12-02 07:46:01.426 15612 15690 E VoltcapQA: 116870586 slow 29.7 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.3 cmd=13.8 gpu=13.2
+12-02 07:46:01.437 15612 15690 E VoltcapQA: 116870603 slow 29.6 budget=16.7 in=0.0 anim=1.3 layout=0.2 draw=0.1 sync=0.3 cmd=12.9 gpu=13.8
+12-02 07:46:01.457 15612 15690 E VoltcapQA: 116870620 slow 29.2 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=12.7 gpu=13.9
+12-02 07:46:01.472 15612 15690 E VoltcapQA: 116870637 slow 31.8 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=15.6 gpu=13.9
+12-02 07:46:01.501 15612 15690 E VoltcapQA: 116870653 slow 33.0 budget=16.7 in=0.0 anim=1.5 layout=0.4 draw=0.1 sync=0.4 cmd=15.8 gpu=13.4
+12-02 07:46:01.508 15612 15690 E VoltcapQA: 116870670 slow 31.4 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.3 cmd=12.6 gpu=13.8
+12-02 07:46:01.524 15612 15690 E VoltcapQA: 116870687 slow 34.2 budget=16.7 in=0.0 anim=1.5 layout=0.3 draw=0.1 sync=0.3 cmd=16.7 gpu=14.2
+12-02 07:46:01.541 15612 15690 E VoltcapQA: 116870703 slow 34.4 budget=16.7 in=0.0 anim=1.8 layout=0.3 draw=0.1 sync=0.3 cmd=13.2 gpu=13.2
+12-02 07:46:01.553 15612 15690 E VoltcapQA: 116870720 slow 31.6 budget=16.7 in=0.0 anim=1.8 layout=0.3 draw=0.1 sync=0.2 cmd=7.8 gpu=17.6
+12-02 07:46:01.574 15612 15690 E VoltcapQA: 116870736 slow 28.7 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.2 cmd=11.4 gpu=14.9
+12-02 07:46:01.585 15612 15690 E VoltcapQA: 116870753 slow 28.6 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.4 cmd=12.0 gpu=14.0
+12-02 07:46:01.602 15612 15690 E VoltcapQA: 116870770 slow 28.7 budget=16.7 in=0.0 anim=1.1 layout=0.4 draw=0.1 sync=0.2 cmd=10.5 gpu=15.4
+12-02 07:46:01.618 15612 15690 E VoltcapQA: 116870786 slow 28.7 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.2 cmd=9.9 gpu=16.3
+12-02 07:46:01.635 15612 15690 E VoltcapQA: 116870803 slow 28.6 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=11.2 gpu=15.1
+12-02 07:46:01.651 15612 15690 E VoltcapQA: 116870820 slow 28.7 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=10.3 gpu=16.3
+12-02 07:46:01.668 15612 15690 E VoltcapQA: 116870836 slow 28.6 budget=16.7 in=0.0 anim=0.9 layout=0.3 draw=0.1 sync=0.2 cmd=10.7 gpu=15.7
+12-02 07:46:01.685 15612 15690 E VoltcapQA: 116870853 slow 28.7 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=10.9 gpu=15.6
+12-02 07:46:01.702 15612 15690 E VoltcapQA: 116870870 slow 28.6 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=10.6 gpu=15.8
+12-02 07:46:01.719 15612 15690 E VoltcapQA: 116870886 slow 28.7 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=10.5 gpu=16.1
+12-02 07:46:01.735 15612 15690 E VoltcapQA: 116870903 slow 28.7 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.2 cmd=10.5 gpu=15.5
+12-02 07:46:01.752 15612 15690 E VoltcapQA: 116870920 slow 28.7 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=11.2 gpu=14.9
+12-02 07:46:01.769 15612 15690 E VoltcapQA: 116870936 slow 28.6 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=11.6 gpu=14.8
+12-02 07:46:01.786 15612 15690 E VoltcapQA: 116870953 slow 28.7 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=12.0 gpu=14.5
+12-02 07:46:01.802 15612 15690 E VoltcapQA: 116870970 slow 28.9 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.3 cmd=11.9 gpu=14.2
+12-02 07:46:01.824 15612 15690 E VoltcapQA: 116870986 slow 28.8 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.7 cmd=11.8 gpu=14.0
+12-02 07:46:01.836 15612 15690 E VoltcapQA: 116871003 slow 28.9 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.2 cmd=10.6 gpu=15.9
+12-02 07:46:01.851 15612 15690 E VoltcapQA: 116871020 slow 28.8 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.2 cmd=10.1 gpu=15.6
+12-02 07:46:01.876 15612 15690 E VoltcapQA: 116871036 slow 29.0 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=11.0 gpu=15.2
+12-02 07:46:01.886 15612 15690 E VoltcapQA: 116871053 slow 28.9 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.3 cmd=11.0 gpu=15.7
+12-02 07:46:01.906 15612 15690 E VoltcapQA: 116871070 slow 29.0 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.2 sync=0.2 cmd=13.1 gpu=13.6
+12-02 07:46:01.929 15612 15690 E VoltcapQA: 116871086 slow 31.3 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=15.2 gpu=13.8
+12-02 07:46:01.940 15612 15690 E VoltcapQA: 116871103 slow 31.2 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=1.0 cmd=13.5 gpu=13.5
+12-02 07:46:01.955 15612 15690 E VoltcapQA: 116871120 slow 36.1 budget=16.7 in=0.0 anim=1.6 layout=0.2 draw=0.1 sync=0.3 cmd=17.7 gpu=13.8
+12-02 07:46:01.971 15612 15690 E VoltcapQA: 116871136 slow 33.5 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=12.3 gpu=13.7
+12-02 07:46:01.971 19460 19460 E VoltcapQA: MARK seq L
+12-02 07:46:01.985 15612 15690 E VoltcapQA: 116871153 slow 30.9 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=6.5 gpu=19.1
+12-02 07:46:02.002 15612 15690 E VoltcapQA: 116871170 slow 28.8 budget=16.7 in=0.0 anim=0.6 layout=0.1 draw=0.0 sync=0.4 cmd=9.4 gpu=17.5
+12-02 07:46:02.019 15612 15690 E VoltcapQA: 116871187 slow 28.5 budget=16.7 in=0.0 anim=0.5 layout=0.1 draw=0.0 sync=0.1 cmd=9.2 gpu=18.1
+12-02 07:46:02.035 15612 15690 E VoltcapQA: 116871203 slow 27.5 budget=16.7 in=0.0 anim=0.7 layout=0.2 draw=0.0 sync=0.2 cmd=9.7 gpu=16.0
+12-02 07:46:02.038 15612 15612 E VoltcapQA: 116871249 key DPAD_LEFT touchMode=false focus=ic
+12-02 07:46:02.039 15612 15612 E VoltcapQA: 116871250 keydone DPAD_LEFT handled=true
+12-02 07:46:02.057 15612 15690 E VoltcapQA: 116871220 slow 27.7 budget=16.7 in=0.0 anim=0.6 layout=0.1 draw=0.0 sync=0.1 cmd=10.3 gpu=15.6
+12-02 07:46:02.058 15612 15612 E VoltcapQA: 116871270 recomp 2038ms Screen=1
+12-02 07:46:02.059 15612 15612 E VoltcapQA: 116871270 focus 33 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psx/WWE SmackDown (USA).bin
+12-02 07:46:02.071 15612 15690 E VoltcapQA: 116871237 slow 27.8 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=8.2 gpu=17.6
+12-02 07:46:02.090 15612 15690 E VoltcapQA: 116871253 slow 35.4 budget=16.7 in=0.0 anim=18.7 layout=0.1 draw=2.1 sync=0.1 cmd=1.6 gpu=12.3
+12-02 07:46:02.107 15612 15690 E VoltcapQA: 116871270 slow 32.3 budget=16.7 in=0.0 anim=2.5 layout=0.1 draw=0.8 sync=0.1 cmd=5.0 gpu=13.8
+12-02 07:46:02.119 15612 15690 E VoltcapQA: 116871286 slow 30.5 budget=16.7 in=0.0 anim=8.1 layout=0.2 draw=0.7 sync=0.2 cmd=1.8 gpu=12.2
+12-02 07:46:02.139 15612 15690 E VoltcapQA: 116871303 slow 27.9 budget=16.7 in=0.0 anim=2.1 layout=0.1 draw=0.7 sync=0.1 cmd=4.7 gpu=13.6
+12-02 07:46:02.156 15612 15690 E VoltcapQA: 116871320 slow 30.2 budget=16.7 in=0.0 anim=1.7 layout=0.1 draw=0.6 sync=0.1 cmd=8.5 gpu=18.3
+12-02 07:46:02.174 15612 15690 E VoltcapQA: 116871337 slow 28.4 budget=16.7 in=0.0 anim=2.0 layout=0.2 draw=0.8 sync=0.1 cmd=9.1 gpu=15.6
+12-02 07:46:02.191 15612 15690 E VoltcapQA: cadence n=60 missed=0 maxgap=0
+12-02 07:46:02.195 15612 15690 E VoltcapQA: 116871353 slow 28.4 budget=16.7 in=0.0 anim=3.1 layout=0.1 draw=0.5 sync=0.1 cmd=8.1 gpu=15.4
+12-02 07:46:02.207 15612 15690 E VoltcapQA: 116871370 slow 28.6 budget=16.7 in=0.0 anim=5.5 layout=0.2 draw=0.7 sync=0.2 cmd=6.2 gpu=14.9
+12-02 07:46:02.221 15612 15690 E VoltcapQA: 116871387 slow 28.8 budget=16.7 in=0.0 anim=6.6 layout=0.2 draw=1.5 sync=0.3 cmd=4.7 gpu=14.9
+12-02 07:46:02.236 15612 15690 E VoltcapQA: 116871403 slow 28.5 budget=16.7 in=0.0 anim=4.3 layout=0.2 draw=1.4 sync=0.2 cmd=5.2 gpu=16.0
+12-02 07:46:02.253 15612 15690 E VoltcapQA: 116871420 slow 28.7 budget=16.7 in=0.0 anim=3.6 layout=0.2 draw=0.9 sync=0.1 cmd=4.6 gpu=17.6
+12-02 07:46:02.271 15612 15690 E VoltcapQA: 116871436 slow 28.3 budget=16.7 in=0.0 anim=2.1 layout=0.1 draw=0.6 sync=0.1 cmd=1.9 gpu=14.0
+12-02 07:46:02.291 15612 15690 E VoltcapQA: 116871453 slow 28.3 budget=16.7 in=0.0 anim=1.8 layout=0.2 draw=0.6 sync=0.1 cmd=9.1 gpu=16.0
+12-02 07:46:02.311 15612 15690 E VoltcapQA: 116871470 slow 27.0 budget=16.7 in=0.0 anim=2.7 layout=0.2 draw=0.8 sync=0.1 cmd=9.5 gpu=12.5
+12-02 07:46:02.343 15612 15690 E VoltcapQA: 116871520 slow 26.7 budget=16.7 in=0.0 anim=6.5 layout=0.2 draw=1.2 sync=0.2 cmd=3.3 gpu=13.7
+12-02 07:46:02.516 15612 15690 E VoltcapQA: 116871653 slow 51.1 budget=16.7 in=0.0 anim=32.1 layout=0.2 draw=2.7 sync=0.2 cmd=2.7 gpu=11.6
+12-02 07:46:03.382 19490 19490 E VoltcapQA: MARK seq L
+12-02 07:46:03.462 15612 15612 E VoltcapQA: 116872673 key DPAD_LEFT touchMode=false focus=ic
+12-02 07:46:03.465 15612 15612 E VoltcapQA: 116872676 keydone DPAD_LEFT handled=true
+12-02 07:46:03.504 15612 15612 E VoltcapQA: 116872715 recomp 1445ms Screen=2 StatusBar=2
+12-02 07:46:03.504 15612 15612 E VoltcapQA: 116872715 focus 32 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/wii/Wii Sports (USA).iso
+12-02 07:46:03.540 15612 15690 E VoltcapQA: cadence n=12 missed=7 maxgap=99
+12-02 07:46:03.542 15612 15690 E VoltcapQA: 116872687 slow 64.6 budget=16.7 in=0.0 anim=30.0 layout=0.1 draw=1.7 sync=0.5 cmd=5.4 gpu=25.6
+12-02 07:46:03.558 15612 15690 E VoltcapQA: 116872703 slow 64.7 budget=16.7 in=0.0 anim=6.1 layout=0.1 draw=2.3 sync=0.1 cmd=1.7 gpu=31.9
+12-02 07:46:03.573 15612 15690 E VoltcapQA: 116872737 slow 45.8 budget=16.7 in=0.0 anim=4.1 layout=0.1 draw=0.5 sync=0.2 cmd=2.0 gpu=28.3
+12-02 07:46:03.594 15612 15690 E VoltcapQA: 116872753 slow 43.1 budget=16.7 in=0.0 anim=3.0 layout=0.1 draw=1.0 sync=0.2 cmd=2.5 gpu=24.6
+12-02 07:46:03.616 15612 15690 E VoltcapQA: 116872770 slow 38.0 budget=16.7 in=0.0 anim=2.9 layout=0.3 draw=1.0 sync=0.1 cmd=3.2 gpu=21.4
+12-02 07:46:03.634 15612 15690 E VoltcapQA: 116872787 slow 31.6 budget=16.7 in=0.0 anim=4.4 layout=0.3 draw=1.2 sync=0.2 cmd=5.7 gpu=15.1
+12-02 07:46:03.648 15612 15690 E VoltcapQA: 116872803 slow 35.3 budget=16.7 in=0.0 anim=6.0 layout=0.3 draw=1.1 sync=0.2 cmd=13.9 gpu=12.5
+12-02 07:46:03.663 15612 15690 E VoltcapQA: 116872820 slow 34.6 budget=16.7 in=0.0 anim=5.2 layout=0.2 draw=1.0 sync=0.2 cmd=15.3 gpu=11.7
+12-02 07:46:03.678 15612 15690 E VoltcapQA: 116872837 slow 31.7 budget=16.7 in=0.0 anim=7.5 layout=0.2 draw=1.5 sync=0.2 cmd=9.3 gpu=11.4
+12-02 07:46:03.688 15612 15690 E VoltcapQA: 116872853 slow 29.9 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.6 sync=0.2 cmd=12.4 gpu=10.0
+12-02 07:46:03.708 15612 15690 E VoltcapQA: 116872870 slow 28.9 budget=16.7 in=0.0 anim=2.7 layout=0.2 draw=0.9 sync=0.1 cmd=6.4 gpu=11.4
+12-02 07:46:03.723 15612 15690 E VoltcapQA: 116872887 slow 27.2 budget=16.7 in=0.0 anim=2.5 layout=0.1 draw=0.7 sync=0.1 cmd=9.8 gpu=13.3
+12-02 07:46:03.741 15612 15690 E VoltcapQA: 116872903 slow 27.4 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.1 sync=0.2 cmd=7.3 gpu=13.6
+12-02 07:46:03.755 15612 15690 E VoltcapQA: 116872920 slow 25.3 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.2 sync=0.2 cmd=6.6 gpu=12.0
+12-02 07:46:03.773 15612 15690 E VoltcapQA: 116872937 slow 25.1 budget=16.7 in=0.0 anim=5.3 layout=0.2 draw=1.2 sync=0.2 cmd=6.4 gpu=11.2
+12-02 07:46:03.914 15612 15690 E VoltcapQA: 116873070 slow 53.2 budget=16.7 in=0.0 anim=3.6 layout=0.6 draw=1.4 sync=0.6 cmd=17.7 gpu=27.7
+12-02 07:46:03.976 15612 15690 E VoltcapQA: 116873086 slow 91.3 budget=16.7 in=0.0 anim=57.6 layout=0.2 draw=2.3 sync=0.8 cmd=9.4 gpu=16.4
+12-02 07:46:04.819 15612 15690 E VoltcapQA: cadence n=17 missed=8 maxgap=133
+12-02 07:46:04.821 15612 15690 E VoltcapQA: 116873986 slow 43.3 budget=16.7 in=0.0 anim=2.6 layout=0.4 draw=0.1 sync=0.4 cmd=8.1 gpu=30.4
+12-02 07:46:04.824 19504 19504 E VoltcapQA: MARK seq L
+12-02 07:46:04.843 15612 15690 E VoltcapQA: 116874003 slow 48.5 budget=16.7 in=0.0 anim=1.5 layout=0.5 draw=0.1 sync=0.3 cmd=6.9 gpu=38.3
+12-02 07:46:04.861 15612 15690 E VoltcapQA: 116874020 slow 49.2 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=7.2 gpu=31.4
+12-02 07:46:04.885 15612 15690 E VoltcapQA: 116874036 slow 46.9 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.5 cmd=6.5 gpu=24.4
+12-02 07:46:04.902 15612 15690 E VoltcapQA: 116874053 slow 44.4 budget=16.7 in=0.0 anim=2.7 layout=0.3 draw=0.1 sync=0.3 cmd=6.4 gpu=20.8
+12-02 07:46:04.908 15612 15612 E VoltcapQA: 116874120 key DPAD_LEFT touchMode=false focus=ic
+12-02 07:46:04.911 15612 15612 E VoltcapQA: 116874122 keydone DPAD_LEFT handled=true
+12-02 07:46:04.924 15612 15690 E VoltcapQA: 116874070 slow 44.3 budget=16.7 in=0.0 anim=1.7 layout=0.3 draw=0.1 sync=0.2 cmd=15.5 gpu=14.3
+12-02 07:46:04.935 15612 15690 E VoltcapQA: 116874087 slow 44.6 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.2 cmd=14.8 gpu=15.0
+12-02 07:46:04.944 15612 15612 E VoltcapQA: 116874155 recomp 1440ms Screen=2 StatusBar=2
+12-02 07:46:04.944 15612 15612 E VoltcapQA: 116874155 focus 31 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psx/Vagrant Story (USA).bin
+12-02 07:46:04.953 15612 15690 E VoltcapQA: 116874103 slow 46.2 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.3 cmd=19.2 gpu=12.4
+12-02 07:46:04.971 15612 15690 E VoltcapQA: 116874120 slow 55.7 budget=16.7 in=0.0 anim=33.9 layout=0.2 draw=2.9 sync=0.1 cmd=2.2 gpu=12.0
+12-02 07:46:05.003 15612 15690 E VoltcapQA: 116874137 slow 65.5 budget=16.7 in=0.0 anim=19.5 layout=0.1 draw=3.1 sync=0.1 cmd=1.6 gpu=10.1
+12-02 07:46:05.021 15612 15690 E VoltcapQA: 116874170 slow 41.0 budget=16.7 in=0.0 anim=4.5 layout=0.1 draw=0.9 sync=0.1 cmd=1.8 gpu=9.7
+12-02 07:46:05.037 15612 15690 E VoltcapQA: 116874203 slow 26.8 budget=16.7 in=0.0 anim=2.8 layout=0.1 draw=1.0 sync=0.1 cmd=7.8 gpu=14.3
+12-02 07:46:05.055 15612 15690 E VoltcapQA: 116874220 slow 26.4 budget=16.7 in=0.0 anim=3.2 layout=0.2 draw=1.4 sync=0.1 cmd=5.3 gpu=15.3
+12-02 07:46:05.089 15612 15690 E VoltcapQA: 116874253 slow 26.5 budget=16.7 in=0.0 anim=2.7 layout=0.1 draw=0.4 sync=0.1 cmd=9.8 gpu=12.9
+12-02 07:46:05.149 15612 15690 E VoltcapQA: 116874303 slow 26.1 budget=16.7 in=0.0 anim=2.1 layout=0.1 draw=0.8 sync=0.7 cmd=6.6 gpu=13.3
+12-02 07:46:05.163 15612 15690 E VoltcapQA: 116874320 slow 26.1 budget=16.7 in=0.0 anim=1.9 layout=0.1 draw=0.6 sync=0.1 cmd=1.3 gpu=11.0
+12-02 07:46:05.175 15612 15690 E VoltcapQA: 116874337 slow 27.3 budget=16.7 in=0.0 anim=1.6 layout=0.1 draw=0.5 sync=0.1 cmd=14.0 gpu=10.5
+12-02 07:46:05.191 15612 15690 E VoltcapQA: 116874353 slow 32.8 budget=16.7 in=0.0 anim=2.0 layout=0.1 draw=0.6 sync=0.1 cmd=14.8 gpu=14.4
+12-02 07:46:05.274 15612 15690 E VoltcapQA: 116874437 slow 30.1 budget=16.7 in=0.0 anim=5.5 layout=0.2 draw=1.4 sync=0.7 cmd=9.2 gpu=12.1
+12-02 07:46:05.388 15612 15690 E VoltcapQA: 116874537 slow 60.0 budget=16.7 in=0.0 anim=35.0 layout=0.2 draw=1.9 sync=0.4 cmd=7.0 gpu=14.6
+12-02 07:46:06.274 15612 15690 E VoltcapQA: cadence n=24 missed=10 maxgap=83
+12-02 07:46:06.282 15612 15690 E VoltcapQA: 116875436 slow 47.9 budget=16.7 in=0.0 anim=3.9 layout=0.7 draw=0.2 sync=0.6 cmd=13.4 gpu=25.7
+12-02 07:46:06.290 15612 15690 E VoltcapQA: 116875452 slow 46.3 budget=16.7 in=0.0 anim=1.6 layout=0.3 draw=0.1 sync=0.4 cmd=2.9 gpu=32.9
+12-02 07:46:06.294 19527 19527 E VoltcapQA: MARK seq L
+12-02 07:46:06.303 15612 15690 E VoltcapQA: 116875469 slow 43.4 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=10.9 gpu=16.7
+12-02 07:46:06.324 15612 15690 E VoltcapQA: 116875487 slow 37.4 budget=16.7 in=0.0 anim=1.9 layout=0.3 draw=0.1 sync=0.4 cmd=4.6 gpu=19.3
+12-02 07:46:06.336 15612 15690 E VoltcapQA: 116875503 slow 31.5 budget=16.7 in=0.0 anim=1.3 layout=0.3 draw=0.1 sync=0.4 cmd=3.6 gpu=18.0
+12-02 07:46:06.353 15612 15690 E VoltcapQA: 116875520 slow 26.4 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=8.8 gpu=12.8
+12-02 07:46:06.358 15612 15612 E VoltcapQA: 116875570 key DPAD_LEFT touchMode=false focus=ic
+12-02 07:46:06.359 15612 15612 E VoltcapQA: 116875571 keydone DPAD_LEFT handled=true
+12-02 07:46:06.369 15612 15690 E VoltcapQA: 116875537 slow 26.3 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.3 cmd=9.5 gpu=14.1
+12-02 07:46:06.374 15612 15612 E VoltcapQA: 116875585 recomp 1430ms Screen=3 StatusBar=2
+12-02 07:46:06.374 15612 15612 E VoltcapQA: 116875586 focus 30 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/n64/The Legend of Zelda - Ocarina of Time (USA).z64
+12-02 07:46:06.386 15612 15690 E VoltcapQA: 116875553 slow 26.5 budget=16.7 in=0.0 anim=0.8 layout=0.2 draw=0.1 sync=0.2 cmd=10.3 gpu=14.3
+12-02 07:46:06.406 15612 15690 E VoltcapQA: 116875570 slow 32.5 budget=16.7 in=0.0 anim=16.3 layout=0.1 draw=1.9 sync=0.1 cmd=1.4 gpu=11.1
+12-02 07:46:06.422 15612 15690 E VoltcapQA: 116875587 slow 38.4 budget=16.7 in=0.0 anim=16.1 layout=0.1 draw=3.6 sync=0.1 cmd=1.6 gpu=8.9
+12-02 07:46:06.436 15612 15690 E VoltcapQA: 116875603 slow 33.5 budget=16.7 in=0.0 anim=4.6 layout=0.1 draw=0.5 sync=0.1 cmd=1.4 gpu=13.8
+12-02 07:46:06.451 15612 15690 E VoltcapQA: 116875620 slow 27.9 budget=16.7 in=0.0 anim=3.7 layout=0.1 draw=1.1 sync=0.1 cmd=3.2 gpu=15.0
+12-02 07:46:06.473 15612 15690 E VoltcapQA: 116875637 slow 26.0 budget=16.7 in=0.0 anim=2.9 layout=0.1 draw=1.0 sync=0.1 cmd=6.9 gpu=14.3
+12-02 07:46:06.503 15612 15690 E VoltcapQA: 116875670 slow 26.2 budget=16.7 in=0.0 anim=5.3 layout=0.2 draw=0.8 sync=0.2 cmd=4.3 gpu=13.6
+12-02 07:46:06.523 15612 15690 E VoltcapQA: 116875687 slow 26.1 budget=16.7 in=0.0 anim=5.0 layout=0.2 draw=0.7 sync=0.1 cmd=5.3 gpu=14.1
+12-02 07:46:06.539 15612 15690 E VoltcapQA: 116875703 slow 26.2 budget=16.7 in=0.0 anim=6.5 layout=0.2 draw=2.1 sync=0.2 cmd=3.4 gpu=13.1
+12-02 07:46:06.554 15612 15690 E VoltcapQA: 116875720 slow 26.3 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.0 sync=0.1 cmd=4.4 gpu=14.1
+12-02 07:46:06.572 15612 15690 E VoltcapQA: 116875737 slow 26.4 budget=16.7 in=0.0 anim=3.3 layout=0.2 draw=1.0 sync=0.1 cmd=5.8 gpu=14.8
+12-02 07:46:06.591 15612 15690 E VoltcapQA: 116875753 slow 26.3 budget=16.7 in=0.0 anim=3.2 layout=0.2 draw=1.0 sync=0.1 cmd=6.0 gpu=15.2
+12-02 07:46:06.785 15612 15690 E VoltcapQA: 116875937 slow 32.2 budget=16.7 in=0.0 anim=3.8 layout=0.7 draw=1.6 sync=0.6 cmd=12.4 gpu=11.5
+12-02 07:46:06.873 15612 15690 E VoltcapQA: 116875986 slow 78.6 budget=16.7 in=0.0 anim=56.5 layout=0.2 draw=2.2 sync=0.8 cmd=5.4 gpu=11.6
+12-02 07:46:07.700 15612 15690 E VoltcapQA: cadence n=25 missed=9 maxgap=116
+12-02 07:46:07.702 15612 15690 E VoltcapQA: 116876871 slow 40.5 budget=16.7 in=0.0 anim=2.0 layout=0.4 draw=0.1 sync=0.5 cmd=8.0 gpu=28.3
+12-02 07:46:07.710 19557 19557 E VoltcapQA: MARK seq L
+12-02 07:46:07.729 15612 15690 E VoltcapQA: 116876887 slow 49.9 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.5 cmd=7.4 gpu=39.1
+12-02 07:46:07.756 15612 15690 E VoltcapQA: 116876903 slow 53.0 budget=16.7 in=0.0 anim=1.5 layout=0.3 draw=0.1 sync=0.4 cmd=6.1 gpu=38.0
+12-02 07:46:07.772 15612 15690 E VoltcapQA: 116876920 slow 50.4 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.5 cmd=6.3 gpu=25.3
+12-02 07:46:07.798 15612 15690 E VoltcapQA: 116876937 slow 46.4 budget=16.7 in=0.0 anim=1.4 layout=0.4 draw=0.1 sync=0.2 cmd=10.7 gpu=14.7
+12-02 07:46:07.803 15612 15690 E VoltcapQA: 116876953 slow 43.5 budget=16.7 in=0.0 anim=0.5 layout=0.1 draw=0.0 sync=0.2 cmd=13.8 gpu=12.1
+12-02 07:46:07.809 15612 15612 E VoltcapQA: 116877020 key DPAD_LEFT touchMode=false focus=ic
+12-02 07:46:07.811 15612 15612 E VoltcapQA: 116877022 keydone DPAD_LEFT handled=true
+12-02 07:46:07.826 15612 15690 E VoltcapQA: 116876970 slow 46.5 budget=16.7 in=0.0 anim=0.6 layout=0.1 draw=0.0 sync=0.3 cmd=19.2 gpu=11.4
+12-02 07:46:07.835 15612 15690 E VoltcapQA: 116876987 slow 43.6 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=10.5 gpu=12.8
+12-02 07:46:07.844 15612 15612 E VoltcapQA: 116877055 recomp 1470ms Screen=3 StatusBar=2
+12-02 07:46:07.844 15612 15612 E VoltcapQA: 116877055 focus 29 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/gb/Tetris (World).gb
+12-02 07:46:07.854 15612 15690 E VoltcapQA: 116877003 slow 43.5 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.6 cmd=15.1 gpu=12.4
+12-02 07:46:07.871 15612 15690 E VoltcapQA: 116877020 slow 53.2 budget=16.7 in=0.0 anim=32.4 layout=0.2 draw=3.0 sync=0.2 cmd=2.2 gpu=9.3
+12-02 07:46:07.904 15612 15690 E VoltcapQA: 116877037 slow 58.6 budget=16.7 in=0.0 anim=14.9 layout=0.1 draw=2.2 sync=0.1 cmd=1.6 gpu=9.1
+12-02 07:46:07.924 15612 15690 E VoltcapQA: 116877070 slow 35.8 budget=16.7 in=0.0 anim=5.1 layout=0.1 draw=1.0 sync=0.1 cmd=1.8 gpu=9.3
+12-02 07:46:07.941 15612 15690 E VoltcapQA: 116877103 slow 26.5 budget=16.7 in=0.0 anim=2.5 layout=0.1 draw=0.8 sync=0.1 cmd=8.3 gpu=13.5
+12-02 07:46:07.958 15612 15690 E VoltcapQA: 116877120 slow 28.8 budget=16.7 in=0.0 anim=2.4 layout=0.2 draw=1.2 sync=0.2 cmd=8.1 gpu=15.6
+12-02 07:46:07.980 15612 15690 E VoltcapQA: 116877137 slow 25.8 budget=16.7 in=0.0 anim=6.4 layout=0.2 draw=0.9 sync=0.2 cmd=5.7 gpu=11.6
+12-02 07:46:07.991 15612 15690 E VoltcapQA: 116877153 slow 27.1 budget=16.7 in=0.0 anim=5.3 layout=0.4 draw=0.8 sync=0.2 cmd=8.8 gpu=10.3
+12-02 07:46:08.012 15612 15690 E VoltcapQA: 116877170 slow 32.1 budget=16.7 in=0.0 anim=6.8 layout=0.2 draw=1.4 sync=0.2 cmd=9.1 gpu=13.0
+12-02 07:46:08.023 15612 15690 E VoltcapQA: 116877187 slow 31.1 budget=16.7 in=0.0 anim=4.5 layout=0.2 draw=1.4 sync=0.2 cmd=10.4 gpu=13.1
+12-02 07:46:08.037 15612 15690 E VoltcapQA: 116877203 slow 29.5 budget=16.7 in=0.0 anim=3.8 layout=0.2 draw=1.1 sync=0.1 cmd=10.3 gpu=13.1
+12-02 07:46:08.057 15612 15690 E VoltcapQA: 116877220 slow 35.9 budget=16.7 in=0.0 anim=2.6 layout=0.2 draw=0.9 sync=0.1 cmd=1.9 gpu=13.0
+12-02 07:46:08.093 15612 15690 E VoltcapQA: 116877270 slow 26.7 budget=16.7 in=0.0 anim=6.3 layout=0.2 draw=1.1 sync=0.2 cmd=3.2 gpu=14.8
+12-02 07:46:08.281 15612 15690 E VoltcapQA: 116877437 slow 38.4 budget=16.7 in=0.0 anim=18.2 layout=0.2 draw=2.4 sync=0.2 cmd=2.5 gpu=12.9
+12-02 07:46:09.194 19576 19576 E VoltcapQA: MARK seq R
+12-02 07:46:09.293 15612 15612 E VoltcapQA: 116878504 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:09.298 15612 15612 E VoltcapQA: 116878509 keydone DPAD_RIGHT handled=true
+12-02 07:46:09.340 15612 15612 E VoltcapQA: 116878551 recomp 1496ms Screen=3 StatusBar=2
+12-02 07:46:09.340 15612 15612 E VoltcapQA: 116878551 focus 30 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/n64/The Legend of Zelda - Ocarina of Time (USA).z64
+12-02 07:46:09.390 15612 15690 E VoltcapQA: cadence n=25 missed=10 maxgap=99
+12-02 07:46:09.391 15612 15690 E VoltcapQA: 116878503 slow 95.2 budget=16.7 in=0.0 anim=41.2 layout=0.2 draw=3.0 sync=0.6 cmd=11.1 gpu=29.3
+12-02 07:46:09.420 15612 15690 E VoltcapQA: 116878520 slow 108.3 budget=16.7 in=0.0 anim=20.5 layout=0.2 draw=3.3 sync=0.1 cmd=1.8 gpu=37.5
+12-02 07:46:09.443 15612 15690 E VoltcapQA: 116878570 slow 81.9 budget=16.7 in=0.0 anim=10.4 layout=0.1 draw=1.1 sync=0.1 cmd=1.9 gpu=46.0
+12-02 07:46:09.460 15612 15690 E VoltcapQA: 116878603 slow 64.6 budget=16.7 in=0.0 anim=2.4 layout=0.1 draw=0.7 sync=0.3 cmd=3.6 gpu=34.4
+12-02 07:46:09.474 15612 15690 E VoltcapQA: 116878620 slow 61.8 budget=16.7 in=0.0 anim=5.2 layout=0.2 draw=1.8 sync=0.2 cmd=3.1 gpu=25.4
+12-02 07:46:09.490 15612 15690 E VoltcapQA: 116878637 slow 57.4 budget=16.7 in=0.0 anim=7.7 layout=0.2 draw=1.3 sync=0.2 cmd=3.4 gpu=12.4
+12-02 07:46:09.553 15612 15690 E VoltcapQA: 116878720 slow 37.0 budget=16.7 in=0.0 anim=2.6 layout=0.1 draw=0.7 sync=0.1 cmd=1.6 gpu=9.7
+12-02 07:46:09.737 15612 15690 E VoltcapQA: 116878903 slow 31.9 budget=16.7 in=0.0 anim=3.4 layout=0.6 draw=1.2 sync=0.6 cmd=13.9 gpu=9.9
+12-02 07:46:09.792 15612 15690 E VoltcapQA: 116878920 slow 60.0 budget=16.7 in=0.0 anim=42.5 layout=0.1 draw=1.8 sync=0.1 cmd=1.9 gpu=9.6
+12-02 07:46:10.674 15612 15690 E VoltcapQA: cadence n=13 missed=13 maxgap=83
+12-02 07:46:10.678 15612 15690 E VoltcapQA: 116879837 slow 47.9 budget=16.7 in=0.0 anim=3.7 layout=0.5 draw=0.1 sync=0.5 cmd=8.8 gpu=32.7
+12-02 07:46:10.688 19595 19595 E VoltcapQA: MARK seq R
+12-02 07:46:10.692 15612 15690 E VoltcapQA: 116879853 slow 47.2 budget=16.7 in=0.0 anim=1.2 layout=0.1 draw=0.0 sync=0.2 cmd=2.2 gpu=32.4
+12-02 07:46:10.705 15612 15690 E VoltcapQA: 116879870 slow 44.6 budget=16.7 in=0.0 anim=0.4 layout=0.1 draw=0.0 sync=0.3 cmd=5.9 gpu=23.2
+12-02 07:46:10.720 15612 15690 E VoltcapQA: 116879887 slow 40.5 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=5.3 gpu=20.3
+12-02 07:46:10.737 15612 15690 E VoltcapQA: 116879903 slow 36.1 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=5.1 gpu=19.1
+12-02 07:46:10.752 15612 15690 E VoltcapQA: 116879920 slow 31.8 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.2 cmd=2.9 gpu=21.1
+12-02 07:46:10.755 15612 15612 E VoltcapQA: 116879966 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:10.757 15612 15612 E VoltcapQA: 116879968 keydone DPAD_RIGHT handled=true
+12-02 07:46:10.772 15612 15690 E VoltcapQA: 116879937 slow 27.3 budget=16.7 in=0.0 anim=0.5 layout=0.1 draw=0.0 sync=0.1 cmd=8.9 gpu=14.7
+12-02 07:46:10.774 15612 15612 E VoltcapQA: 116879986 recomp 1435ms Screen=3 StatusBar=2
+12-02 07:46:10.775 15612 15612 E VoltcapQA: 116879986 focus 31 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psx/Vagrant Story (USA).bin
+12-02 07:46:10.787 15612 15690 E VoltcapQA: 116879953 slow 25.6 budget=16.7 in=0.0 anim=0.8 layout=0.2 draw=0.1 sync=0.2 cmd=10.4 gpu=13.3
+12-02 07:46:10.808 15612 15690 E VoltcapQA: 116879970 slow 34.1 budget=16.7 in=0.0 anim=17.4 layout=0.1 draw=2.0 sync=0.1 cmd=1.6 gpu=12.0
+12-02 07:46:10.822 15612 15690 E VoltcapQA: 116879987 slow 30.0 budget=16.7 in=0.0 anim=6.2 layout=0.1 draw=2.2 sync=0.1 cmd=1.9 gpu=11.5
+12-02 07:46:10.837 15612 15690 E VoltcapQA: 116880003 slow 27.8 budget=16.7 in=0.0 anim=4.4 layout=0.1 draw=0.7 sync=0.1 cmd=6.5 gpu=12.7
+12-02 07:46:10.873 15612 15690 E VoltcapQA: 116880037 slow 25.9 budget=16.7 in=0.0 anim=1.9 layout=0.1 draw=0.7 sync=0.1 cmd=4.6 gpu=14.7
+12-02 07:46:10.892 15612 15690 E VoltcapQA: 116880053 slow 26.1 budget=16.7 in=0.0 anim=1.8 layout=0.1 draw=0.6 sync=0.1 cmd=6.2 gpu=16.0
+12-02 07:46:10.957 15612 15690 E VoltcapQA: 116880120 slow 26.2 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.1 sync=0.2 cmd=6.1 gpu=13.6
+12-02 07:46:10.980 15612 15690 E VoltcapQA: 116880137 slow 25.8 budget=16.7 in=0.0 anim=5.1 layout=0.2 draw=1.3 sync=0.2 cmd=4.9 gpu=13.5
+12-02 07:46:11.002 15612 15690 E VoltcapQA: 116880170 slow 28.5 budget=16.7 in=0.0 anim=4.1 layout=0.3 draw=1.2 sync=0.2 cmd=10.8 gpu=10.8
+12-02 07:46:11.020 15612 15690 E VoltcapQA: 116880187 slow 29.2 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.2 sync=0.4 cmd=11.0 gpu=10.9
+12-02 07:46:11.092 15612 15690 E VoltcapQA: 116880253 slow 28.0 budget=16.7 in=0.0 anim=10.1 layout=0.3 draw=1.0 sync=0.3 cmd=5.9 gpu=9.3
+12-02 07:46:11.181 15612 15690 E VoltcapQA: 116880337 slow 30.0 budget=16.7 in=0.0 anim=2.8 layout=0.5 draw=1.0 sync=0.5 cmd=12.3 gpu=11.4
+12-02 07:46:11.255 15612 15690 E VoltcapQA: 116880370 slow 79.5 budget=16.7 in=0.0 anim=55.9 layout=0.3 draw=3.8 sync=0.2 cmd=1.9 gpu=10.4
+12-02 07:46:12.087 15612 15690 E VoltcapQA: cadence n=25 missed=8 maxgap=83
+12-02 07:46:12.089 15612 15690 E VoltcapQA: 116881253 slow 45.1 budget=16.7 in=0.0 anim=2.0 layout=0.4 draw=0.1 sync=0.5 cmd=14.5 gpu=25.4
+12-02 07:46:12.098 19629 19629 E VoltcapQA: MARK seq R
+12-02 07:46:12.104 15612 15690 E VoltcapQA: 116881269 slow 43.5 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=6.2 gpu=31.4
+12-02 07:46:12.137 15612 15690 E VoltcapQA: 116881286 slow 39.7 budget=16.7 in=0.0 anim=1.7 layout=0.3 draw=0.1 sync=0.4 cmd=2.5 gpu=24.3
+12-02 07:46:12.152 15612 15690 E VoltcapQA: 116881304 slow 34.1 budget=16.7 in=0.0 anim=1.2 layout=0.2 draw=0.1 sync=0.3 cmd=5.0 gpu=18.6
+12-02 07:46:12.170 15612 15690 E VoltcapQA: 116881320 slow 42.8 budget=16.7 in=0.0 anim=0.8 layout=0.2 draw=0.1 sync=0.3 cmd=25.0 gpu=11.1
+12-02 07:46:12.176 15612 15612 E VoltcapQA: 116881387 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:12.179 15612 15612 E VoltcapQA: 116881390 keydone DPAD_RIGHT handled=true
+12-02 07:46:12.193 15612 15690 E VoltcapQA: 116881337 slow 42.8 budget=16.7 in=0.0 anim=1.4 layout=0.2 draw=0.1 sync=0.2 cmd=13.7 gpu=12.6
+12-02 07:46:12.202 15612 15690 E VoltcapQA: 116881354 slow 42.9 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=15.6 gpu=12.1
+12-02 07:46:12.207 15612 15612 E VoltcapQA: 116881418 recomp 1432ms Screen=2 StatusBar=2
+12-02 07:46:12.207 15612 15612 E VoltcapQA: 116881418 focus 32 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/wii/Wii Sports (USA).iso
+12-02 07:46:12.221 15612 15690 E VoltcapQA: 116881370 slow 43.0 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.2 cmd=15.4 gpu=12.0
+12-02 07:46:12.241 15612 15690 E VoltcapQA: 116881387 slow 50.4 budget=16.7 in=0.0 anim=30.5 layout=0.2 draw=2.9 sync=0.1 cmd=1.9 gpu=10.9
+12-02 07:46:12.271 15612 15690 E VoltcapQA: 116881403 slow 59.4 budget=16.7 in=0.0 anim=18.5 layout=0.2 draw=3.1 sync=0.2 cmd=1.7 gpu=8.7
+12-02 07:46:12.287 15612 15690 E VoltcapQA: 116881437 slow 37.6 budget=16.7 in=0.0 anim=6.1 layout=0.1 draw=1.5 sync=0.1 cmd=1.5 gpu=8.7
+12-02 07:46:12.306 15612 15690 E VoltcapQA: 116881470 slow 25.9 budget=16.7 in=0.0 anim=2.3 layout=0.1 draw=0.7 sync=0.1 cmd=6.0 gpu=14.7
+12-02 07:46:12.381 15612 15690 E VoltcapQA: 116881537 slow 25.1 budget=16.7 in=0.0 anim=4.0 layout=0.2 draw=1.1 sync=0.2 cmd=9.8 gpu=8.9
+12-02 07:46:12.394 15612 15690 E VoltcapQA: 116881553 slow 25.0 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.3 sync=0.2 cmd=8.8 gpu=9.6
+12-02 07:46:12.408 15612 15690 E VoltcapQA: 116881570 slow 25.8 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.3 sync=0.2 cmd=9.5 gpu=9.5
+12-02 07:46:12.424 15612 15690 E VoltcapQA: 116881587 slow 32.0 budget=16.7 in=0.0 anim=3.4 layout=0.2 draw=0.9 sync=0.1 cmd=2.4 gpu=11.3
+12-02 07:46:12.438 15612 15690 E VoltcapQA: 116881603 slow 25.3 budget=16.7 in=0.0 anim=3.0 layout=0.2 draw=0.8 sync=0.1 cmd=7.4 gpu=10.9
+12-02 07:46:12.457 15612 15690 E VoltcapQA: 116881620 slow 27.7 budget=16.7 in=0.0 anim=2.4 layout=0.2 draw=1.0 sync=0.1 cmd=9.3 gpu=13.9
+12-02 07:46:12.619 15612 15690 E VoltcapQA: 116881770 slow 35.2 budget=16.7 in=0.0 anim=3.5 layout=0.8 draw=1.1 sync=0.7 cmd=14.9 gpu=12.4
+12-02 07:46:12.695 15612 15690 E VoltcapQA: 116881803 slow 77.2 budget=16.7 in=0.0 anim=57.3 layout=0.3 draw=2.8 sync=0.1 cmd=2.1 gpu=11.6
+12-02 07:46:13.543 15612 15690 E VoltcapQA: cadence n=24 missed=10 maxgap=83
+12-02 07:46:13.545 15612 15690 E VoltcapQA: 116882704 slow 50.0 budget=16.7 in=0.0 anim=3.6 layout=0.8 draw=0.2 sync=0.8 cmd=18.5 gpu=24.2
+12-02 07:46:13.563 19644 19644 E VoltcapQA: MARK seq R
+12-02 07:46:13.570 15612 15690 E VoltcapQA: 116882720 slow 48.6 budget=16.7 in=0.0 anim=3.1 layout=0.6 draw=0.1 sync=0.4 cmd=6.5 gpu=29.9
+12-02 07:46:13.585 15612 15690 E VoltcapQA: 116882737 slow 45.1 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.1 cmd=2.0 gpu=25.4
+12-02 07:46:13.602 15612 15690 E VoltcapQA: 116882753 slow 43.5 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.4 cmd=13.8 gpu=12.7
+12-02 07:46:13.618 15612 15690 E VoltcapQA: 116882770 slow 43.5 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.2 cmd=14.4 gpu=13.6
+12-02 07:46:13.635 15612 15690 E VoltcapQA: 116882787 slow 43.4 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=15.2 gpu=13.5
+12-02 07:46:13.643 15612 15612 E VoltcapQA: 116882854 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:13.645 15612 15612 E VoltcapQA: 116882857 keydone DPAD_RIGHT handled=true
+12-02 07:46:13.653 15612 15690 E VoltcapQA: 116882804 slow 43.4 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.2 cmd=15.1 gpu=13.5
+12-02 07:46:13.669 15612 15690 E VoltcapQA: 116882820 slow 43.6 budget=16.7 in=0.0 anim=0.8 layout=0.2 draw=0.1 sync=0.2 cmd=15.1 gpu=13.7
+12-02 07:46:13.678 15612 15612 E VoltcapQA: 116882889 recomp 1471ms Screen=3 StatusBar=2
+12-02 07:46:13.678 15612 15612 E VoltcapQA: 116882890 focus 33 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psx/WWE SmackDown (USA).bin
+12-02 07:46:13.688 15612 15690 E VoltcapQA: 116882837 slow 43.5 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.4 cmd=16.1 gpu=12.3
+12-02 07:46:13.706 15612 15690 E VoltcapQA: 116882854 slow 53.4 budget=16.7 in=0.0 anim=35.1 layout=0.1 draw=2.7 sync=0.2 cmd=2.2 gpu=9.4
+12-02 07:46:13.738 15612 15690 E VoltcapQA: 116882870 slow 59.9 budget=16.7 in=0.0 anim=15.3 layout=0.1 draw=1.8 sync=0.2 cmd=2.0 gpu=9.2
+12-02 07:46:13.755 15612 15690 E VoltcapQA: 116882903 slow 41.1 budget=16.7 in=0.0 anim=7.1 layout=0.1 draw=1.7 sync=0.1 cmd=1.7 gpu=9.3
+12-02 07:46:13.768 15612 15690 E VoltcapQA: 116882937 slow 29.4 budget=16.7 in=0.0 anim=3.0 layout=0.1 draw=0.9 sync=0.3 cmd=8.1 gpu=11.5
+12-02 07:46:13.789 15612 15690 E VoltcapQA: 116882954 slow 29.5 budget=16.7 in=0.0 anim=1.9 layout=0.1 draw=0.6 sync=0.1 cmd=8.2 gpu=17.7
+12-02 07:46:13.805 15612 15690 E VoltcapQA: 116882970 slow 28.3 budget=16.7 in=0.0 anim=1.8 layout=0.1 draw=0.6 sync=0.1 cmd=7.0 gpu=18.2
+12-02 07:46:13.822 15612 15690 E VoltcapQA: 116882987 slow 26.6 budget=16.7 in=0.0 anim=3.3 layout=0.2 draw=0.9 sync=0.1 cmd=6.6 gpu=14.5
+12-02 07:46:13.839 15612 15690 E VoltcapQA: 116883004 slow 28.4 budget=16.7 in=0.0 anim=3.3 layout=0.3 draw=1.1 sync=0.2 cmd=9.2 gpu=13.6
+12-02 07:46:13.859 15612 15690 E VoltcapQA: 116883020 slow 28.2 budget=16.7 in=0.0 anim=3.6 layout=0.2 draw=1.2 sync=0.2 cmd=9.3 gpu=13.0
+12-02 07:46:13.880 15612 15690 E VoltcapQA: 116883037 slow 27.3 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.2 sync=0.3 cmd=9.0 gpu=11.4
+12-02 07:46:13.902 15612 15690 E VoltcapQA: 116883054 slow 31.1 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.2 sync=0.2 cmd=11.3 gpu=12.9
+12-02 07:46:13.907 15612 15690 E VoltcapQA: 116883070 slow 31.5 budget=16.7 in=0.0 anim=4.6 layout=0.3 draw=1.2 sync=0.2 cmd=10.7 gpu=13.1
+12-02 07:46:13.922 15612 15690 E VoltcapQA: 116883087 slow 37.0 budget=16.7 in=0.0 anim=4.6 layout=0.2 draw=1.2 sync=0.2 cmd=16.2 gpu=13.2
+12-02 07:46:13.943 15612 15690 E VoltcapQA: 116883104 slow 34.5 budget=16.7 in=0.0 anim=1.6 layout=0.3 draw=0.1 sync=0.3 cmd=9.2 gpu=16.2
+12-02 07:46:13.973 15612 15690 E VoltcapQA: 116883137 slow 26.9 budget=16.7 in=0.0 anim=5.4 layout=0.3 draw=1.8 sync=0.3 cmd=6.6 gpu=11.7
+12-02 07:46:13.992 15612 15690 E VoltcapQA: 116883154 slow 25.5 budget=16.7 in=0.0 anim=9.2 layout=1.0 draw=0.5 sync=0.1 cmd=2.1 gpu=11.4
+12-02 07:46:14.132 15612 15690 E VoltcapQA: 116883270 slow 50.2 budget=16.7 in=0.0 anim=30.0 layout=0.3 draw=3.5 sync=0.2 cmd=2.9 gpu=11.6
+12-02 07:46:15.021 19670 19670 E VoltcapQA: MARK seq R
+12-02 07:46:15.094 15612 15612 E VoltcapQA: 116884306 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:15.097 15612 15612 E VoltcapQA: 116884309 keydone DPAD_RIGHT handled=true
+12-02 07:46:15.145 15612 15612 E VoltcapQA: 116884356 recomp 1467ms Screen=3 StatusBar=2
+12-02 07:46:15.145 15612 15612 E VoltcapQA: 116884357 focus 0 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/snes/ActRaiser (USA).sfc
+12-02 07:46:15.186 15612 15690 E VoltcapQA: cadence n=27 missed=8 maxgap=83
+12-02 07:46:15.187 15612 15690 E VoltcapQA: 116884320 slow 76.5 budget=16.7 in=0.0 anim=38.4 layout=0.2 draw=2.7 sync=0.4 cmd=6.3 gpu=26.8
+12-02 07:46:15.205 15612 15690 E VoltcapQA: 116884337 slow 77.7 budget=16.7 in=0.0 anim=6.5 layout=0.1 draw=2.1 sync=0.1 cmd=1.7 gpu=36.3
+12-02 07:46:15.222 15612 15690 E VoltcapQA: 116884370 slow 60.5 budget=16.7 in=0.0 anim=3.3 layout=0.1 draw=0.5 sync=0.1 cmd=1.8 gpu=31.2
+12-02 07:46:15.241 15612 15690 E VoltcapQA: 116884387 slow 56.5 budget=16.7 in=0.0 anim=4.7 layout=0.2 draw=1.3 sync=0.1 cmd=2.6 gpu=24.8
+12-02 07:46:15.255 15612 15690 E VoltcapQA: 116884403 slow 52.3 budget=16.7 in=0.0 anim=4.3 layout=0.2 draw=1.6 sync=0.2 cmd=3.1 gpu=21.3
+12-02 07:46:15.271 15612 15690 E VoltcapQA: 116884420 slow 47.5 budget=16.7 in=0.0 anim=3.2 layout=0.2 draw=0.9 sync=0.3 cmd=6.1 gpu=18.0
+12-02 07:46:15.286 15612 15690 E VoltcapQA: 116884437 slow 43.5 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.1 sync=0.2 cmd=10.7 gpu=13.3
+12-02 07:46:15.302 15612 15690 E VoltcapQA: 116884454 slow 43.6 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.1 sync=0.2 cmd=15.4 gpu=13.2
+12-02 07:46:15.325 15612 15690 E VoltcapQA: 116884470 slow 43.5 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.2 sync=0.2 cmd=14.1 gpu=14.4
+12-02 07:46:15.338 15612 15690 E VoltcapQA: 116884487 slow 43.6 budget=16.7 in=0.0 anim=3.9 layout=0.2 draw=1.2 sync=0.2 cmd=15.3 gpu=14.6
+12-02 07:46:15.355 15612 15690 E VoltcapQA: 116884504 slow 42.0 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.1 sync=0.2 cmd=16.6 gpu=11.9
+12-02 07:46:15.373 15612 15690 E VoltcapQA: 116884520 slow 53.1 budget=16.7 in=0.0 anim=3.4 layout=0.2 draw=1.0 sync=0.1 cmd=2.1 gpu=11.3
+12-02 07:46:15.538 15612 15690 E VoltcapQA: 116884703 slow 28.3 budget=16.7 in=0.0 anim=3.3 layout=0.5 draw=1.0 sync=0.5 cmd=11.1 gpu=10.1
+12-02 07:46:15.585 15612 15690 E VoltcapQA: 116884720 slow 68.1 budget=16.7 in=0.0 anim=43.4 layout=0.2 draw=2.0 sync=0.5 cmd=10.4 gpu=10.4
+12-02 07:46:16.440 19712 19712 E VoltcapQA: MARK seq R
+12-02 07:46:16.443 15612 15690 E VoltcapQA: cadence n=15 missed=10 maxgap=100
+12-02 07:46:16.446 15612 15690 E VoltcapQA: 116885620 slow 34.2 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=7.2 gpu=24.2
+12-02 07:46:16.472 15612 15690 E VoltcapQA: 116885637 slow 32.9 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.6 cmd=6.9 gpu=22.9
+12-02 07:46:16.494 15612 15690 E VoltcapQA: 116885654 slow 30.5 budget=16.7 in=0.0 anim=1.5 layout=0.4 draw=0.1 sync=0.3 cmd=6.1 gpu=21.5
+12-02 07:46:16.505 15612 15690 E VoltcapQA: 116885670 slow 29.5 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.3 cmd=13.8 gpu=12.7
+12-02 07:46:16.515 15612 15612 E VoltcapQA: 116885726 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:16.518 15612 15612 E VoltcapQA: 116885729 keydone DPAD_RIGHT handled=true
+12-02 07:46:16.521 15612 15690 E VoltcapQA: 116885687 slow 28.1 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=12.3 gpu=12.9
+12-02 07:46:16.538 15612 15690 E VoltcapQA: 116885704 slow 29.5 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=14.2 gpu=12.7
+12-02 07:46:16.542 15612 15612 E VoltcapQA: 116885753 recomp 1397ms Screen=2 StatusBar=2
+12-02 07:46:16.542 15612 15612 E VoltcapQA: 116885753 focus 1 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/snes/Chrono Trigger (USA).sfc
+12-02 07:46:16.554 15612 15690 E VoltcapQA: 116885720 slow 30.0 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=14.8 gpu=12.7
+12-02 07:46:16.574 15612 15690 E VoltcapQA: 116885737 slow 35.2 budget=16.7 in=0.0 anim=17.7 layout=0.1 draw=2.2 sync=0.1 cmd=1.7 gpu=12.7
+12-02 07:46:16.596 15612 15690 E VoltcapQA: 116885754 slow 34.8 budget=16.7 in=0.0 anim=3.0 layout=0.1 draw=1.0 sync=0.3 cmd=7.1 gpu=13.1
+12-02 07:46:16.607 15612 15690 E VoltcapQA: 116885770 slow 31.3 budget=16.7 in=0.0 anim=4.4 layout=0.1 draw=0.7 sync=0.3 cmd=6.9 gpu=17.4
+12-02 07:46:16.623 15612 15690 E VoltcapQA: 116885787 slow 32.8 budget=16.7 in=0.0 anim=4.0 layout=0.2 draw=1.2 sync=0.3 cmd=13.7 gpu=12.6
+12-02 07:46:16.639 15612 15690 E VoltcapQA: 116885804 slow 29.8 budget=16.7 in=0.0 anim=3.0 layout=0.5 draw=1.3 sync=0.1 cmd=8.2 gpu=16.1
+12-02 07:46:16.658 15612 15690 E VoltcapQA: 116885820 slow 25.9 budget=16.7 in=0.0 anim=2.3 layout=0.1 draw=0.8 sync=0.1 cmd=9.2 gpu=12.6
+12-02 07:46:16.679 15612 15690 E VoltcapQA: 116885837 slow 25.7 budget=16.7 in=0.0 anim=1.9 layout=0.2 draw=0.7 sync=0.1 cmd=11.1 gpu=11.1
+12-02 07:46:16.701 15612 15690 E VoltcapQA: 116885854 slow 26.9 budget=16.7 in=0.0 anim=1.9 layout=0.1 draw=0.6 sync=0.1 cmd=13.5 gpu=10.1
+12-02 07:46:16.714 15612 15690 E VoltcapQA: 116885870 slow 28.1 budget=16.7 in=0.0 anim=3.1 layout=0.2 draw=1.0 sync=0.2 cmd=12.5 gpu=10.1
+12-02 07:46:16.725 15612 15690 E VoltcapQA: 116885887 slow 34.7 budget=16.7 in=0.0 anim=3.6 layout=0.3 draw=1.1 sync=0.1 cmd=16.9 gpu=11.8
+12-02 07:46:16.739 15612 15690 E VoltcapQA: 116885904 slow 30.7 budget=16.7 in=0.0 anim=5.0 layout=0.3 draw=1.2 sync=0.2 cmd=11.2 gpu=11.7
+12-02 07:46:16.762 15612 15690 E VoltcapQA: 116885920 slow 25.9 budget=16.7 in=0.0 anim=5.6 layout=0.2 draw=1.2 sync=0.2 cmd=6.8 gpu=10.9
+12-02 07:46:16.772 15612 15690 E VoltcapQA: 116885937 slow 25.7 budget=16.7 in=0.0 anim=3.3 layout=0.2 draw=1.0 sync=0.1 cmd=10.4 gpu=10.1
+12-02 07:46:16.789 15612 15690 E VoltcapQA: 116885954 slow 28.6 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.2 sync=0.2 cmd=10.1 gpu=11.9
+12-02 07:46:16.954 15612 15690 E VoltcapQA: 116886104 slow 37.2 budget=16.7 in=0.0 anim=5.6 layout=0.9 draw=1.2 sync=0.5 cmd=15.2 gpu=11.1
+12-02 07:46:17.028 15612 15690 E VoltcapQA: 116886137 slow 79.1 budget=16.7 in=0.0 anim=60.4 layout=0.3 draw=4.1 sync=0.2 cmd=1.9 gpu=10.2
+12-02 07:46:17.855 19734 19734 E VoltcapQA: MARK seq R
+12-02 07:46:17.936 15612 15612 E VoltcapQA: 116887147 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:17.939 15612 15612 E VoltcapQA: 116887151 keydone DPAD_RIGHT handled=true
+12-02 07:46:17.981 15612 15612 E VoltcapQA: 116887192 recomp 1439ms Screen=2 StatusBar=2
+12-02 07:46:17.981 15612 15612 E VoltcapQA: 116887193 focus 2 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psx/Crash Bandicoot (USA).bin
+12-02 07:46:18.019 15612 15690 E VoltcapQA: cadence n=25 missed=7 maxgap=83
+12-02 07:46:18.023 15612 15690 E VoltcapQA: 116887154 slow 75.6 budget=16.7 in=0.0 anim=40.9 layout=0.2 draw=3.4 sync=0.1 cmd=1.5 gpu=28.0
+12-02 07:46:18.042 15612 15690 E VoltcapQA: 116887171 slow 80.5 budget=16.7 in=0.0 anim=1.4 layout=0.1 draw=0.9 sync=0.1 cmd=1.4 gpu=41.6
+12-02 07:46:18.066 15612 15690 E VoltcapQA: 116887220 slow 49.5 budget=16.7 in=0.0 anim=3.7 layout=0.2 draw=0.6 sync=0.2 cmd=3.4 gpu=35.3
+12-02 07:46:18.096 15612 15690 E VoltcapQA: 116887237 slow 48.7 budget=16.7 in=0.0 anim=4.7 layout=0.2 draw=1.0 sync=0.2 cmd=3.3 gpu=29.6
+12-02 07:46:18.113 15612 15690 E VoltcapQA: 116887254 slow 46.5 budget=16.7 in=0.0 anim=3.1 layout=0.2 draw=0.9 sync=0.2 cmd=4.2 gpu=24.9
+12-02 07:46:18.129 15612 15690 E VoltcapQA: 116887270 slow 46.1 budget=16.7 in=0.0 anim=4.7 layout=0.2 draw=1.2 sync=0.1 cmd=18.6 gpu=11.2
+12-02 07:46:18.141 15612 15690 E VoltcapQA: 116887287 slow 52.0 budget=16.7 in=0.0 anim=2.8 layout=0.2 draw=0.9 sync=0.1 cmd=18.7 gpu=13.2
+12-02 07:46:18.162 15612 15690 E VoltcapQA: 116887304 slow 50.4 budget=16.7 in=0.0 anim=2.4 layout=0.2 draw=0.7 sync=0.2 cmd=14.5 gpu=12.6
+12-02 07:46:18.173 15612 15690 E VoltcapQA: 116887320 slow 47.1 budget=16.7 in=0.0 anim=3.4 layout=0.2 draw=1.0 sync=0.1 cmd=12.2 gpu=12.9
+12-02 07:46:18.189 15612 15690 E VoltcapQA: 116887337 slow 46.0 budget=16.7 in=0.0 anim=3.3 layout=0.2 draw=0.9 sync=0.2 cmd=14.6 gpu=12.8
+12-02 07:46:18.205 15612 15690 E VoltcapQA: 116887354 slow 47.2 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.0 sync=0.1 cmd=2.5 gpu=12.5
+12-02 07:46:18.222 15612 15690 E VoltcapQA: 116887387 slow 25.9 budget=16.7 in=0.0 anim=2.9 layout=0.2 draw=0.9 sync=0.1 cmd=7.8 gpu=11.3
+12-02 07:46:18.242 15612 15690 E VoltcapQA: 116887404 slow 26.0 budget=16.7 in=0.0 anim=3.4 layout=0.2 draw=1.1 sync=0.2 cmd=8.3 gpu=12.1
+12-02 07:46:18.413 15612 15690 E VoltcapQA: 116887554 slow 54.4 budget=16.7 in=0.0 anim=29.4 layout=0.2 draw=2.5 sync=0.5 cmd=10.3 gpu=10.3
+12-02 07:46:19.289 19748 19748 E VoltcapQA: MARK seq R
+12-02 07:46:19.368 15612 15612 E VoltcapQA: 116888579 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:19.371 15612 15612 E VoltcapQA: 116888582 keydone DPAD_RIGHT handled=true
+12-02 07:46:19.412 15612 15612 E VoltcapQA: 116888623 recomp 1431ms Screen=2 StatusBar=2
+12-02 07:46:19.412 15612 15612 E VoltcapQA: 116888623 focus 3 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/dreamcast/Crazy Taxi (USA).gdi
+12-02 07:46:19.450 15612 15690 E VoltcapQA: cadence n=16 missed=9 maxgap=83
+12-02 07:46:19.452 15612 15690 E VoltcapQA: 116888587 slow 73.5 budget=16.7 in=0.0 anim=37.1 layout=0.2 draw=3.2 sync=0.2 cmd=2.6 gpu=27.9
+12-02 07:46:19.473 15612 15690 E VoltcapQA: 116888604 slow 78.2 budget=16.7 in=0.0 anim=7.8 layout=0.1 draw=2.4 sync=0.1 cmd=1.8 gpu=33.5
+12-02 07:46:19.493 15612 15690 E VoltcapQA: 116888637 slow 65.0 budget=16.7 in=0.0 anim=3.7 layout=0.1 draw=0.5 sync=0.2 cmd=2.6 gpu=37.6
+12-02 07:46:19.515 15612 15690 E VoltcapQA: 116888654 slow 66.4 budget=16.7 in=0.0 anim=5.1 layout=0.2 draw=1.0 sync=0.2 cmd=3.5 gpu=33.3
+12-02 07:46:19.541 15612 15690 E VoltcapQA: 116888670 slow 68.8 budget=16.7 in=0.0 anim=5.4 layout=0.3 draw=1.8 sync=0.2 cmd=3.6 gpu=32.2
+12-02 07:46:19.556 15612 15690 E VoltcapQA: 116888687 slow 67.3 budget=16.7 in=0.0 anim=4.3 layout=0.3 draw=1.2 sync=0.1 cmd=2.4 gpu=30.5
+12-02 07:46:19.571 15612 15690 E VoltcapQA: 116888720 slow 47.1 budget=16.7 in=0.0 anim=4.1 layout=0.2 draw=1.1 sync=0.2 cmd=11.5 gpu=15.6
+12-02 07:46:19.587 15612 15690 E VoltcapQA: 116888737 slow 44.1 budget=16.7 in=0.0 anim=1.8 layout=0.1 draw=0.7 sync=0.1 cmd=14.1 gpu=12.4
+12-02 07:46:19.607 15612 15690 E VoltcapQA: 116888754 slow 44.3 budget=16.7 in=0.0 anim=1.6 layout=0.1 draw=0.5 sync=0.1 cmd=13.7 gpu=14.7
+12-02 07:46:19.620 15612 15690 E VoltcapQA: 116888770 slow 44.2 budget=16.7 in=0.0 anim=2.8 layout=0.2 draw=0.8 sync=0.2 cmd=15.7 gpu=14.3
+12-02 07:46:19.637 15612 15690 E VoltcapQA: 116888787 slow 44.2 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.1 sync=0.2 cmd=15.1 gpu=14.6
+12-02 07:46:19.654 15612 15690 E VoltcapQA: 116888804 slow 44.0 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.2 sync=0.2 cmd=14.4 gpu=15.5
+12-02 07:46:19.668 15612 15690 E VoltcapQA: 116888820 slow 44.3 budget=16.7 in=0.0 anim=3.6 layout=0.1 draw=0.6 sync=0.1 cmd=16.5 gpu=15.0
+12-02 07:46:19.690 15612 15690 E VoltcapQA: 116888837 slow 44.0 budget=16.7 in=0.0 anim=0.4 layout=0.1 draw=0.2 sync=0.2 cmd=14.6 gpu=15.5
+12-02 07:46:19.707 15612 15690 E VoltcapQA: 116888870 slow 27.4 budget=16.7 in=0.0 anim=0.4 layout=0.1 draw=0.1 sync=0.1 cmd=8.9 gpu=17.3
+12-02 07:46:19.724 15612 15690 E VoltcapQA: 116888887 slow 25.7 budget=16.7 in=0.0 anim=4.9 layout=0.2 draw=0.5 sync=0.1 cmd=6.6 gpu=12.7
+12-02 07:46:19.864 15612 15690 E VoltcapQA: 116888987 slow 63.4 budget=16.7 in=0.0 anim=44.1 layout=0.2 draw=3.8 sync=0.2 cmd=2.3 gpu=10.1
+12-02 07:46:20.713 19787 19787 E VoltcapQA: MARK seq R
+12-02 07:46:20.719 15612 15690 E VoltcapQA: cadence n=18 missed=7 maxgap=83
+12-02 07:46:20.721 15612 15690 E VoltcapQA: 116889887 slow 42.2 budget=16.7 in=0.0 anim=1.8 layout=0.3 draw=0.1 sync=0.5 cmd=7.8 gpu=30.5
+12-02 07:46:20.741 15612 15690 E VoltcapQA: 116889904 slow 46.5 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.4 cmd=6.6 gpu=36.8
+12-02 07:46:20.758 15612 15690 E VoltcapQA: 116889920 slow 47.1 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=6.5 gpu=30.3
+12-02 07:46:20.773 15612 15690 E VoltcapQA: 116889937 slow 44.7 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.4 cmd=5.4 gpu=24.5
+12-02 07:46:20.785 15612 15690 E VoltcapQA: 116889954 slow 40.8 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=6.0 gpu=20.0
+12-02 07:46:20.786 15612 15612 E VoltcapQA: 116889997 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:20.789 15612 15612 E VoltcapQA: 116890000 keydone DPAD_RIGHT handled=true
+12-02 07:46:20.804 15612 15690 E VoltcapQA: 116889970 slow 36.5 budget=16.7 in=0.0 anim=1.8 layout=0.2 draw=0.1 sync=0.3 cmd=5.1 gpu=19.0
+12-02 07:46:20.819 15612 15612 E VoltcapQA: 116890030 recomp 1407ms Screen=2 StatusBar=2
+12-02 07:46:20.819 15612 15612 E VoltcapQA: 116890031 focus 4 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/psp/Daxter (USA).iso
+12-02 07:46:20.820 15612 15690 E VoltcapQA: 116889987 slow 32.1 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=5.2 gpu=18.5
+12-02 07:46:20.855 15612 15690 E VoltcapQA: 116890004 slow 43.0 budget=16.7 in=0.0 anim=28.3 layout=0.1 draw=2.3 sync=0.1 cmd=1.5 gpu=9.9
+12-02 07:46:20.873 15612 15690 E VoltcapQA: 116890020 slow 35.4 budget=16.7 in=0.0 anim=3.6 layout=0.1 draw=0.9 sync=0.1 cmd=1.5 gpu=11.0
+12-02 07:46:20.890 15612 15690 E VoltcapQA: 116890054 slow 25.1 budget=16.7 in=0.0 anim=3.6 layout=0.1 draw=0.5 sync=0.1 cmd=6.5 gpu=13.3
+12-02 07:46:20.927 15612 15690 E VoltcapQA: 116890087 slow 25.5 budget=16.7 in=0.0 anim=2.9 layout=0.2 draw=1.1 sync=0.1 cmd=11.7 gpu=8.8
+12-02 07:46:20.963 15612 15690 E VoltcapQA: 116890120 slow 25.9 budget=16.7 in=0.0 anim=2.9 layout=0.2 draw=1.0 sync=0.2 cmd=11.4 gpu=9.0
+12-02 07:46:20.975 15612 15690 E VoltcapQA: 116890137 slow 27.1 budget=16.7 in=0.0 anim=6.2 layout=0.3 draw=1.7 sync=0.3 cmd=7.1 gpu=9.8
+12-02 07:46:20.996 15612 15690 E VoltcapQA: 116890154 slow 27.3 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.2 sync=0.2 cmd=10.7 gpu=9.8
+12-02 07:46:21.005 15612 15690 E VoltcapQA: 116890170 slow 26.8 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.2 sync=0.2 cmd=9.8 gpu=9.5
+12-02 07:46:21.022 15612 15690 E VoltcapQA: 116890187 slow 36.9 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.0 sync=0.1 cmd=2.4 gpu=10.6
+12-02 07:46:21.261 15612 15690 E VoltcapQA: 116890404 slow 47.1 budget=16.7 in=0.0 anim=29.3 layout=0.2 draw=2.4 sync=0.1 cmd=2.1 gpu=11.7
+12-02 07:46:22.116 15612 15690 E VoltcapQA: cadence n=23 missed=9 maxgap=83
+12-02 07:46:22.118 15612 15690 E VoltcapQA: 116891286 slow 40.0 budget=16.7 in=0.0 anim=1.8 layout=0.4 draw=0.1 sync=0.5 cmd=7.9 gpu=27.8
+12-02 07:46:22.128 19802 19802 E VoltcapQA: MARK seq R
+12-02 07:46:22.146 15612 15690 E VoltcapQA: 116891303 slow 44.3 budget=16.7 in=0.0 anim=1.5 layout=0.3 draw=0.1 sync=0.3 cmd=6.6 gpu=34.4
+12-02 07:46:22.157 15612 15690 E VoltcapQA: 116891320 slow 45.3 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.6 cmd=6.5 gpu=31.2
+12-02 07:46:22.171 15612 15690 E VoltcapQA: 116891337 slow 43.6 budget=16.7 in=0.0 anim=1.3 layout=0.4 draw=0.1 sync=0.4 cmd=6.4 gpu=25.6
+12-02 07:46:22.191 15612 15690 E VoltcapQA: 116891354 slow 40.0 budget=16.7 in=0.0 anim=1.6 layout=0.3 draw=0.1 sync=0.4 cmd=6.0 gpu=20.8
+12-02 07:46:22.199 15612 15612 E VoltcapQA: 116891410 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:22.201 15612 15612 E VoltcapQA: 116891413 keydone DPAD_RIGHT handled=true
+12-02 07:46:22.211 15612 15690 E VoltcapQA: 116891370 slow 35.3 budget=16.7 in=0.0 anim=1.4 layout=0.2 draw=0.1 sync=0.4 cmd=5.8 gpu=18.2
+12-02 07:46:22.223 15612 15690 E VoltcapQA: 116891387 slow 30.3 budget=16.7 in=0.0 anim=1.0 layout=0.2 draw=0.1 sync=0.3 cmd=5.6 gpu=17.0
+12-02 07:46:22.228 15612 15612 E VoltcapQA: 116891439 recomp 1409ms Screen=2 StatusBar=2
+12-02 07:46:22.228 15612 15612 E VoltcapQA: 116891440 focus 5 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/gc/Donkey Konga (USA).iso
+12-02 07:46:22.256 15612 15690 E VoltcapQA: 116891420 slow 36.5 budget=16.7 in=0.0 anim=21.8 layout=0.2 draw=2.6 sync=0.1 cmd=1.9 gpu=9.2
+12-02 07:46:22.269 15612 15690 E VoltcapQA: 116891437 slow 31.2 budget=16.7 in=0.0 anim=4.2 layout=0.1 draw=1.1 sync=0.1 cmd=1.9 gpu=10.9
+12-02 07:46:22.286 15612 15690 E VoltcapQA: 116891454 slow 26.2 budget=16.7 in=0.0 anim=4.5 layout=0.1 draw=0.8 sync=0.1 cmd=4.5 gpu=11.4
+12-02 07:46:22.346 15612 15690 E VoltcapQA: 116891504 slow 25.7 budget=16.7 in=0.0 anim=3.5 layout=0.2 draw=1.1 sync=0.2 cmd=10.3 gpu=9.6
+12-02 07:46:22.369 15612 15690 E VoltcapQA: 116891520 slow 26.4 budget=16.7 in=0.0 anim=3.1 layout=0.3 draw=1.2 sync=0.2 cmd=11.8 gpu=9.0
+12-02 07:46:22.383 15612 15690 E VoltcapQA: 116891537 slow 27.7 budget=16.7 in=0.0 anim=4.3 layout=0.3 draw=1.4 sync=0.2 cmd=11.6 gpu=9.0
+12-02 07:46:22.401 15612 15690 E VoltcapQA: 116891554 slow 30.4 budget=16.7 in=0.0 anim=4.4 layout=0.2 draw=1.4 sync=0.2 cmd=14.2 gpu=9.0
+12-02 07:46:22.406 15612 15690 E VoltcapQA: 116891571 slow 31.7 budget=16.7 in=0.0 anim=5.6 layout=0.2 draw=1.2 sync=0.2 cmd=12.9 gpu=10.8
+12-02 07:46:22.420 15612 15690 E VoltcapQA: 116891587 slow 33.0 budget=16.7 in=0.0 anim=4.3 layout=0.2 draw=1.2 sync=0.2 cmd=13.3 gpu=11.9
+12-02 07:46:22.437 15612 15690 E VoltcapQA: 116891604 slow 30.3 budget=16.7 in=0.0 anim=8.0 layout=0.4 draw=2.0 sync=0.3 cmd=7.2 gpu=11.2
+12-02 07:46:22.453 15612 15690 E VoltcapQA: 116891621 slow 27.6 budget=16.7 in=0.0 anim=7.5 layout=0.3 draw=1.4 sync=0.4 cmd=5.0 gpu=11.4
+12-02 07:46:22.468 15612 15690 E VoltcapQA: 116891637 slow 26.5 budget=16.7 in=0.0 anim=6.6 layout=0.2 draw=1.1 sync=0.4 cmd=5.4 gpu=12.0
+12-02 07:46:22.672 15612 15690 E VoltcapQA: 116891820 slow 51.2 budget=16.7 in=0.0 anim=27.3 layout=0.2 draw=2.3 sync=0.8 cmd=6.8 gpu=11.7
+12-02 07:46:23.534 15612 15690 E VoltcapQA: cadence n=25 missed=8 maxgap=83
+12-02 07:46:23.535 15612 15690 E VoltcapQA: 116892704 slow 40.6 budget=16.7 in=0.0 anim=2.1 layout=0.7 draw=0.3 sync=0.5 cmd=7.8 gpu=27.8
+12-02 07:46:23.548 19816 19816 E VoltcapQA: MARK seq R
+12-02 07:46:23.556 15612 15690 E VoltcapQA: 116892720 slow 44.6 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.3 cmd=6.3 gpu=35.4
+12-02 07:46:23.573 15612 15690 E VoltcapQA: 116892737 slow 44.8 budget=16.7 in=0.0 anim=1.2 layout=0.3 draw=0.1 sync=0.4 cmd=6.4 gpu=30.0
+12-02 07:46:23.587 15612 15690 E VoltcapQA: 116892754 slow 41.9 budget=16.7 in=0.0 anim=1.6 layout=0.3 draw=0.1 sync=0.5 cmd=6.5 gpu=22.9
+12-02 07:46:23.609 15612 15690 E VoltcapQA: 116892770 slow 37.0 budget=16.7 in=0.0 anim=1.4 layout=0.3 draw=0.1 sync=0.3 cmd=6.0 gpu=18.5
+12-02 07:46:23.618 15612 15612 E VoltcapQA: 116892829 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:23.620 15612 15690 E VoltcapQA: 116892787 slow 31.7 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.3 cmd=5.6 gpu=16.5
+12-02 07:46:23.621 15612 15612 E VoltcapQA: 116892832 keydone DPAD_RIGHT handled=true
+12-02 07:46:23.638 15612 15690 E VoltcapQA: 116892804 slow 26.5 budget=16.7 in=0.0 anim=0.9 layout=0.2 draw=0.1 sync=0.4 cmd=9.5 gpu=12.2
+12-02 07:46:23.651 15612 15612 E VoltcapQA: 116892862 recomp 1423ms Screen=2 StatusBar=2
+12-02 07:46:23.651 15612 15612 E VoltcapQA: 116892862 focus 6 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/gc/Donkey Konga 2 (USA).iso
+12-02 07:46:23.653 15612 15690 E VoltcapQA: 116892820 slow 27.0 budget=16.7 in=0.0 anim=1.1 layout=0.2 draw=0.1 sync=0.2 cmd=13.4 gpu=11.3
+12-02 07:46:23.689 15612 15690 E VoltcapQA: 116892837 slow 42.7 budget=16.7 in=0.0 anim=27.7 layout=0.2 draw=2.8 sync=0.1 cmd=2.0 gpu=9.1
+12-02 07:46:23.708 15612 15690 E VoltcapQA: 116892854 slow 35.3 budget=16.7 in=0.0 anim=3.2 layout=0.2 draw=1.2 sync=0.1 cmd=1.9 gpu=8.6
+12-02 07:46:23.722 15612 15690 E VoltcapQA: 116892887 slow 26.3 budget=16.7 in=0.0 anim=5.8 layout=0.2 draw=1.2 sync=0.2 cmd=2.7 gpu=15.1
+12-02 07:46:23.739 15612 15690 E VoltcapQA: 116892904 slow 26.2 budget=16.7 in=0.0 anim=4.8 layout=0.2 draw=1.0 sync=0.1 cmd=5.0 gpu=14.3
+12-02 07:46:23.756 15612 15690 E VoltcapQA: 116892921 slow 28.0 budget=16.7 in=0.0 anim=3.2 layout=0.2 draw=1.0 sync=0.1 cmd=6.6 gpu=16.2
+12-02 07:46:23.775 15612 15690 E VoltcapQA: 116892937 slow 26.8 budget=16.7 in=0.0 anim=2.9 layout=0.2 draw=0.8 sync=0.1 cmd=7.2 gpu=14.9
+12-02 07:46:23.787 15612 15690 E VoltcapQA: 116892954 slow 25.4 budget=16.7 in=0.0 anim=2.8 layout=0.2 draw=0.8 sync=0.1 cmd=7.3 gpu=13.7
+12-02 07:46:23.804 15612 15690 E VoltcapQA: 116892970 slow 27.0 budget=16.7 in=0.0 anim=5.5 layout=0.2 draw=1.2 sync=0.2 cmd=6.3 gpu=12.9
+12-02 07:46:23.823 15612 15690 E VoltcapQA: 116892987 slow 25.1 budget=16.7 in=0.0 anim=2.0 layout=0.1 draw=0.7 sync=0.1 cmd=8.2 gpu=13.3
+12-02 07:46:23.839 15612 15690 E VoltcapQA: 116893004 slow 27.1 budget=16.7 in=0.0 anim=1.9 layout=0.1 draw=0.7 sync=0.1 cmd=8.1 gpu=14.7
+12-02 07:46:23.855 15612 15690 E VoltcapQA: 116893021 slow 30.5 budget=16.7 in=0.0 anim=3.5 layout=0.2 draw=0.8 sync=0.1 cmd=1.9 gpu=11.7
+12-02 07:46:23.871 15612 15690 E VoltcapQA: 116893037 slow 27.4 budget=16.7 in=0.0 anim=2.2 layout=0.1 draw=0.9 sync=0.1 cmd=4.8 gpu=15.5
+12-02 07:46:23.887 15612 15690 E VoltcapQA: 116893054 slow 27.3 budget=16.7 in=0.0 anim=2.0 layout=0.1 draw=0.7 sync=0.1 cmd=7.7 gpu=16.1
+12-02 07:46:23.903 15612 15690 E VoltcapQA: 116893071 slow 27.9 budget=16.7 in=0.0 anim=2.0 layout=0.1 draw=0.8 sync=0.1 cmd=8.8 gpu=15.5
+12-02 07:46:24.147 15612 15690 E VoltcapQA: 116893237 slow 96.5 budget=16.7 in=0.0 anim=76.4 layout=0.3 draw=2.0 sync=0.1 cmd=2.1 gpu=13.0
+12-02 07:46:24.962 19854 19854 E VoltcapQA: MARK seq R
+12-02 07:46:25.036 15612 15612 E VoltcapQA: 116894247 key DPAD_RIGHT touchMode=false focus=ic
+12-02 07:46:25.040 15612 15612 E VoltcapQA: 116894251 keydone DPAD_RIGHT handled=true
+12-02 07:46:25.080 15612 15612 E VoltcapQA: 116894291 recomp 1429ms Screen=2 StatusBar=2
+12-02 07:46:25.080 15612 15612 E VoltcapQA: 116894292 focus 7 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/snes/EarthBound (USA).sfc
+12-02 07:46:25.110 15612 15690 E VoltcapQA: cadence n=26 missed=7 maxgap=83
+12-02 07:46:25.114 15612 15690 E VoltcapQA: 116894255 slow 66.2 budget=16.7 in=0.0 anim=37.9 layout=0.2 draw=2.3 sync=0.1 cmd=1.4 gpu=22.9
+12-02 07:46:25.141 15612 15690 E VoltcapQA: 116894272 slow 64.8 budget=16.7 in=0.0 anim=5.1 layout=0.1 draw=1.9 sync=0.1 cmd=1.4 gpu=27.8
+12-02 07:46:25.158 15612 15690 E VoltcapQA: 116894305 slow 44.9 budget=16.7 in=0.0 anim=3.2 layout=0.1 draw=0.5 sync=0.1 cmd=2.2 gpu=26.0
+12-02 07:46:25.179 15612 15690 E VoltcapQA: 116894321 slow 42.7 budget=16.7 in=0.0 anim=4.0 layout=0.2 draw=0.9 sync=0.1 cmd=13.9 gpu=11.7
+12-02 07:46:25.191 15612 15690 E VoltcapQA: 116894337 slow 44.5 budget=16.7 in=0.0 anim=3.5 layout=0.2 draw=1.4 sync=0.2 cmd=18.4 gpu=10.7
+12-02 07:46:25.204 15612 15690 E VoltcapQA: 116894354 slow 47.4 budget=16.7 in=0.0 anim=2.4 layout=0.2 draw=0.8 sync=0.2 cmd=16.9 gpu=12.0
+12-02 07:46:25.223 15612 15690 E VoltcapQA: 116894370 slow 44.6 budget=16.7 in=0.0 anim=4.2 layout=0.2 draw=1.2 sync=0.2 cmd=12.6 gpu=12.1
+12-02 07:46:25.241 15612 15690 E VoltcapQA: 116894387 slow 42.7 budget=16.7 in=0.0 anim=4.0 layout=0.2 draw=1.1 sync=0.2 cmd=13.4 gpu=12.2
+12-02 07:46:25.255 15612 15690 E VoltcapQA: 116894404 slow 43.1 budget=16.7 in=0.0 anim=3.9 layout=0.3 draw=1.2 sync=0.2 cmd=17.7 gpu=10.3
+12-02 07:46:25.279 15612 15690 E VoltcapQA: 116894421 slow 46.0 budget=16.7 in=0.0 anim=4.0 layout=0.2 draw=1.2 sync=0.2 cmd=16.6 gpu=12.1
+12-02 07:46:25.292 15612 15690 E VoltcapQA: 116894437 slow 45.2 budget=16.7 in=0.0 anim=3.9 layout=0.2 draw=1.2 sync=0.2 cmd=14.4 gpu=12.1
+12-02 07:46:25.307 15612 15690 E VoltcapQA: 116894454 slow 44.3 budget=16.7 in=0.0 anim=5.8 layout=0.3 draw=1.7 sync=0.3 cmd=13.9 gpu=12.3
+12-02 07:46:25.320 15612 15690 E VoltcapQA: 116894471 slow 44.0 budget=16.7 in=0.0 anim=6.7 layout=0.3 draw=1.6 sync=0.5 cmd=13.4 gpu=13.2
+12-02 07:46:25.336 15612 15690 E VoltcapQA: 116894487 slow 44.1 budget=16.7 in=0.0 anim=5.8 layout=0.4 draw=1.9 sync=0.5 cmd=13.7 gpu=14.5
+12-02 07:46:25.517 15612 15690 E VoltcapQA: 116894654 slow 49.6 budget=16.7 in=0.0 anim=29.5 layout=0.2 draw=2.8 sync=0.2 cmd=2.2 gpu=12.9
+12-02 07:46:26.405 15612 15690 E VoltcapQA: cadence n=19 missed=6 maxgap=66
+12-02 07:46:26.409 15612 15690 E VoltcapQA: 116895554 slow 60.8 budget=16.7 in=0.0 anim=3.7 layout=0.8 draw=0.2 sync=0.9 cmd=20.2 gpu=32.3
+12-02 07:46:26.428 15612 15690 E VoltcapQA: 116895571 slow 65.4 budget=16.7 in=0.0 anim=3.9 layout=0.7 draw=0.2 sync=0.7 cmd=10.0 gpu=38.7
+12-02 07:46:26.456 15612 15690 E VoltcapQA: 116895587 slow 66.0 budget=16.7 in=0.0 anim=2.9 layout=0.4 draw=0.2 sync=0.6 cmd=10.4 gpu=26.2
+12-02 07:46:26.474 15612 15690 E VoltcapQA: 116895604 slow 63.1 budget=16.7 in=0.0 anim=2.3 layout=0.4 draw=0.1 sync=0.4 cmd=7.9 gpu=21.6
+12-02 07:46:26.491 15612 15690 E VoltcapQA: 116895637 slow 49.2 budget=16.7 in=0.0 anim=1.9 layout=0.4 draw=0.1 sync=0.3 cmd=19.6 gpu=12.6
+12-02 07:46:26.511 15612 15690 E VoltcapQA: 116895654 slow 50.6 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.3 cmd=15.4 gpu=12.5
+12-02 07:46:26.519 15612 15690 E VoltcapQA: 116895671 slow 48.0 budget=16.7 in=0.0 anim=1.5 layout=0.5 draw=0.1 sync=0.3 cmd=12.0 gpu=12.4
+12-02 07:46:26.536 15612 15690 E VoltcapQA: 116895687 slow 44.5 budget=16.7 in=0.0 anim=1.1 layout=0.3 draw=0.1 sync=0.3 cmd=10.7 gpu=13.0
+12-02 07:46:26.552 15612 15690 E VoltcapQA: 116895704 slow 44.1 budget=16.7 in=0.0 anim=1.4 layout=0.7 draw=0.1 sync=0.3 cmd=12.2 gpu=14.9
+12-02 07:46:26.570 15612 15690 E VoltcapQA: 116895737 slow 26.5 budget=16.7 in=0.0 anim=2.4 layout=0.3 draw=1.6 sync=0.2 cmd=7.7 gpu=13.6

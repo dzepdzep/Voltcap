@@ -132,7 +132,7 @@ internal fun StyleHeroTiles(c: StyleCtx, modifier: Modifier = Modifier) {
         Column(Modifier.fillMaxSize()) {
             HeroPicture(
                 c, g, compact, showStatus = !c.state.appearance.statusOn,
-                modifier = Modifier.fillMaxWidth().height(heroH).editablePart(LayoutParts.id(HomeLayout.HERO_TILES, "hero"), "Big picture")
+                modifier = Modifier.fillMaxWidth().height(heroH).editablePart(LayoutParts.id(HomeLayout.HERO_TILES, "hero"), "Big picture").contentEdge(HomeLayout.HERO_TILES)
             )
             Spacer(Modifier.height(gap))
             // Plain if / else, never an early return out of an inline composable lambda.
@@ -228,10 +228,13 @@ private fun HeroTitle(c: StyleCtx, g: Game, compact: Boolean) {
     // Update 159: the big logo (SteamGridDB's when there is one), never the RetroAchievements game icon — a small square
     // picture showed there instead of the logo; without a logo, the name.
     val logo = if (titles.showLogos) bigLogo(g, c.state)?.takeIf { !it.contains("retroachievements", ignoreCase = true) } else null
+    // (816, D503 - RP Classic Hero tiles: a game whose logo address fails to load showed no title at all, only the console line - the
+    // logo drew nothing and the name never came. A logo that fails gives way to the name, as GameWindowBanner does.)
+    var logoFailed by androidx.compose.runtime.remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Column {
-        if (logo != null) AsyncImage(
+        if (logo != null && !logoFailed) AsyncImage(
             logo, titles.display(g.name), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-            modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth()
+            modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth(), onError = { logoFailed = true }
         ) else FitText(
             titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
             maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
@@ -293,10 +296,16 @@ private fun HeroTileRows(c: StyleCtx, rows: Int, lightUi: Boolean, modifier: Mod
             count = c.games.size, focus = c.focus, rows = rows, cols = cols, gap = gap,
             modifier = Modifier.fillMaxSize().categorySlide(), square = true,
             // Endless on: the strip carries on with the first columns again after the last.
-            loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games
+            loop = loopRowOn(c), loopTick = StyleLoop.tick, loopStep = StyleLoop.step, loopList = c.games,
+            // (815, D496 - KONKR / RP Classic: the centred grid's resting tiles stood 3-8 dp inside the picture panel's edges;
+            // they meet them now - HeroTile draws a tile at rest HERO_TILE_REST of its size)
+            restEdge = (1f - HERO_TILE_REST) / 2f
         ) { i, m -> HeroTile(c, i, lightUi, m, tap) }
     }
 }
+
+/** 815 (D496): a Hero tile at rest is drawn this much of its box (the one you're on full size). */
+internal const val HERO_TILE_REST = 0.84f
 
 /** One square tile in its rounded frame; the one you're on full size with the glowing ring, the others a little smaller. */
 @Composable
@@ -320,7 +329,8 @@ private fun HeroTile(c: StyleCtx, i: Int, lightUi: Boolean, modifier: Modifier, 
         ) {
             Box(
                 Modifier.fillMaxSize()
-                    .graphicsLayer { val s = 0.84f + 0.16f * lift; scaleX = s; scaleY = s }
+                    .graphicsLayer { val s = HERO_TILE_REST + (1f - HERO_TILE_REST) * lift; scaleX = s; scaleY = s }
+                    .alignEdgeTag("tile") // (815, D496: aligncheck grades the frame as drawn, inside the layer's scale)
                     .then(if (sel) Modifier.styleFocus(true, corner, pulse, ShelfTheme.accent, 3.dp) else Modifier)
                     .then(if (!lite) Modifier.shadow(if (on) 8.dp else 3.dp, shape, clip = false) else Modifier)
                     .clip(shape)

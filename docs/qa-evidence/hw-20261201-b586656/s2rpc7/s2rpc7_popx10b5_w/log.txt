@@ -1,0 +1,7 @@
+20:25:10 owner snapshot files kept
+20:25:11 standins=32 via=shell
+20:25:26 setup done scale=off game=Shadow of the Colossus layouts=10 styles=OWN pref=none
+20:25:26 popclip started
+20:35:01 restore verify: OK {"platform":"GB","special":"","focus":"\/storage\/emulate
+20:35:01 owner snapshot files back: diff=0
+20:35:01 fatal=0

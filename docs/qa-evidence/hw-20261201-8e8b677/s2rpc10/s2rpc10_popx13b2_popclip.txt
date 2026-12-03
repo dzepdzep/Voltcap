@@ -1,0 +1,4 @@
+Evidence: qa-806-8e8b677 apk dc147014f821 base claude/ patch - tree claude/statu | Retroid Pocket Classic MC94516AQF091001112 1080x1240 320dpi font 1.0 | run s2rpc10_popx13b2 1796194761–1796195414
+Popup gate (applicable, n/a rows left out): FAIL
+Popup gate: FAIL  (INFRA=0, FAIL=1, NOT TESTED=0, SKIP=0, PASS=9, total=10)
+  [FAIL] ARCADE_OWN: readability=FAIL

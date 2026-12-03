@@ -63,6 +63,8 @@ import com.shelf.launcher.data.FocusEffect
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.NameBackdrop
+import com.shelf.launcher.data.spotOwnTop
+import com.shelf.launcher.data.statusOn
 import com.shelf.launcher.ui.theme.ShelfTheme
 
 /**
@@ -255,7 +257,9 @@ private fun SpotTiles(c: StyleCtx, pulse: Float, compact: Boolean) {
 /** The game's logo, else its name, big. */
 @Composable
 private fun SpotTitle(c: StyleCtx, g: Game, tier: Int, align: Alignment = Alignment.TopStart) {
-    val logo = if (Features.spotLogo.state.value && LocalTitleOptions.current.showLogos) bigLogo(g, c.state) else null
+    // (810, D469: a logo that failed to load gives way to the name - StyleArtFailed)
+    val logo = (if (Features.spotLogo.state.value && LocalTitleOptions.current.showLogos) bigLogo(g, c.state) else null)
+        ?.takeUnless { StyleArtFailed.has(it) }
     if (logo != null) {
         FadeInImage(
             logo, g.name, contentScale = ContentScale.Fit,
@@ -454,8 +458,15 @@ private fun SpotRowMenu(c: StyleCtx, modifier: Modifier) {
 /** The bar on top: your round shortcuts as round buttons (▲), then your profile, points and the time. */
 @Composable
 private fun SpotTopBar(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        icons.forEachIndexed { i, s ->
+    // (810 - the cloud status audit with your round shortcuts in place (D457 / D458's class), Spotlight x1.3 with its "Status bar"
+    // option on: Voltcap's cluster lay over the Music / Achievements / Quick buttons, and the row's own clock and profile stood
+    // beside Voltcap's. With Voltcap's bar on, the row keeps clear of its cluster (clearOfStatus) and leaves the clock / profile to
+    // it, as the Hub does; the buttons ride the shared strip, so eight of them never run under anything.)
+    val voltBar = c.state.appearance.statusOn && !c.state.appearance.spotOwnTop
+    val lit = if (StyleNav.zone == StyleNav.Zone.TOP) StyleNav.index else -1
+    Row(Modifier.fillMaxWidth().then(if (voltBar) Modifier.clearOfStatus() else Modifier), verticalAlignment = Alignment.CenterVertically) {
+        WholeChipRow(icons.size, lit, Modifier.weight(1f, fill = false), spacing = 0.dp) { i ->
+            val s = icons[i]
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             val click by rememberUpdatedState(s.onClick)
             Box(
@@ -470,12 +481,14 @@ private fun SpotTopBar(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean)
         }
         // The name of the button you're on, beside them.
         val onIcon = if (StyleNav.zone == StyleNav.Zone.TOP) icons.getOrNull(StyleNav.index) else null
-        if (onIcon != null) Text(onIcon.label, color = Color.White, fontSize = 12.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.padding(start = 4.dp))
+        if (onIcon != null) Text(onIcon.label, color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.padding(start = 4.dp))
         Spacer(Modifier.weight(1f))
-        ConsoleProfile(c)
-        Spacer(Modifier.width(16.dp))
-        val (time, _) = rememberConsoleClock()
-        Text(time, color = Color.White, fontSize = if (compact) 13.sp else 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW))
+        if (!voltBar) {
+            ConsoleProfile(c)
+            Spacer(Modifier.width(16.dp))
+            val (time, _) = rememberConsoleClock()
+            Text(time, color = Color.White, fontSize = if (compact) 13.sp else 15.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW))
+        }
     }
 }
 
@@ -646,13 +659,17 @@ private fun SpotMenuTop(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean
                 if (cut.second + pad < size.width) drawLine(lineInk, androidx.compose.ui.geometry.Offset(cut.second + pad, y), androidx.compose.ui.geometry.Offset(size.width, y), w)
             }
         }
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+        // (810 - the status audit with your shortcuts in place: with Spotlight's "Status bar" option on, Voltcap's cluster lay over the
+        // Music / Achievements / Quick icons spread across this row. The row keeps clear of the cluster; the icons share what is left.)
+        Row(Modifier.fillMaxWidth().then(if (!ownStatus) Modifier.clearOfStatus() else Modifier), verticalAlignment = Alignment.Top) {
             Box(Modifier.height(rowH).widthIn(max = 240.dp), contentAlignment = Alignment.CenterStart) { ConsoleProfile(c) }
             Spacer(Modifier.width(12.dp))
-            icons.forEachIndexed { i, s ->
+            @Composable
+            fun Cell(i: Int, cellMod: Modifier) {
+                val s = icons[i]
                 val on = i == onIndex
                 val click by rememberUpdatedState(s.onClick)
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(cellMod, horizontalAlignment = Alignment.CenterHorizontally) {
                     Box(
                         Modifier.height(rowH).fillMaxWidth().pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } },
                         contentAlignment = Alignment.Center
@@ -676,6 +693,15 @@ private fun SpotMenuTop(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean
                                 .onGloballyPositioned { val x = it.positionInWindow().x; gap = (x - barX) to (x + it.size.width - barX) }
                         )
                     }
+                }
+            }
+            // (810, gallery x1.3 crowded: each icon took an equal share of what the cluster left - under the icon's own size, so the
+            // icons shrank to dots. Spread while every share holds an icon; else the shared strip: icons whole, the row scrolls.)
+            if (icons.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
+                if (spotIconsSpread(maxWidth, icons.size, iconSize)) Row(Modifier.fillMaxWidth()) {
+                    for (i in icons.indices) Cell(i, Modifier.weight(1f))
+                } else WholeChipRow(icons.size, onIndex, Modifier.fillMaxWidth(), spacing = 0.dp) { i ->
+                    Cell(i, Modifier.width(iconSize + SPOT_ICON_ROOM))
                 }
             }
             if (icons.isEmpty()) Spacer(Modifier.weight(1f))
@@ -805,3 +831,10 @@ private fun SpotHints(hints: List<SpotHint>, compact: Boolean) {
         }
     }
 }
+
+/** 810: the room an icon takes beside its own size in Spotlight's menu row (a cell of the strip). */
+internal val SPOT_ICON_ROOM = 24.dp
+
+/** 810 (pure): Spotlight's menu icons share the row evenly while every share holds an icon and its room; else the strip. */
+internal fun spotIconsSpread(room: androidx.compose.ui.unit.Dp, count: Int, icon: androidx.compose.ui.unit.Dp): Boolean =
+    count <= 0 || room / count >= icon + SPOT_ICON_ROOM

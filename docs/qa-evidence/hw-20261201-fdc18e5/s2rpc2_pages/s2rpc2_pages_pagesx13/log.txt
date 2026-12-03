@@ -1,0 +1,12 @@
+08:41:45 owner snapshot files kept
+08:41:50 home: HOME
+08:42:01 setup scale=font=1.3,density=1.15 layouts=CAMERA POCKET_CLASSIC mixed='Tetris (World)' long='Crazy Taxi (USA)'
+08:44:28 CAMERA: destructive row armed (confirmation shown) and left (cancelled; never confirmed)
+08:45:01 CAMERA done (launches: 0)
+08:47:43 POCKET_CLASSIC: destructive row armed (confirmation shown) and left (cancelled; never confirmed)
+08:48:27 POCKET_CLASSIC done (launches: 0)
+08:48:27 run done fatal=0
+DONE
+08:48:35 restore verify: OK {"platform":"","special":"","focus":"cyou.joiplay.joiplay
+08:48:35 owner snapshot files back: diff=0
+08:48:35 QA app stopped

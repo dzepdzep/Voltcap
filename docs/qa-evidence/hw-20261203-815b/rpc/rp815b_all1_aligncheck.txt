@@ -1,0 +1,82 @@
+[SKIP] rp815b_all1_ARCADE_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_ARCADE_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_ARCADE_on_x13c.json no text column and row edge both
+[PASS] rp815b_all1_BAR_on_x10.json text 'JOIPLAY' at 52 px, first card at 52 px: 0.0 dp apart
+[PASS] rp815b_all1_BAR_on_x13.json text 'JOIPLAY' at 61 px, first card at 61 px: 0.0 dp apart
+[PASS] rp815b_all1_BAR_on_x13c.json text 'JOIPLAY' at 61 px, first card at 61 px: 0.0 dp apart
+[SKIP] rp815b_all1_CHAN_bar_on_x10.json text 'All' at 64 px, first card at 24 px: 20.0 dp apart
+[SKIP] rp815b_all1_CHAN_bar_on_x13.json text 'All' at 74 px, first card at 28 px: 23.0 dp apart
+[SKIP] rp815b_all1_CHAN_bar_on_x13c.json text 'All' at 74 px, first card at 28 px: 23.0 dp apart
+[DELIBERATE] rp815b_all1_CHAN_on_x10.json text 'All games' at 27 px, first card at 24 px: 1.5 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[DELIBERATE] rp815b_all1_CHAN_on_x13.json text 'All games' at 27 px, first card at 28 px: 0.5 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[DELIBERATE] rp815b_all1_CHAN_on_x13c.json text 'All games' at 27 px, first card at 28 px: 0.5 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[SKIP] rp815b_all1_CIRCUIT_on_x10.json text 'JoiPlay' at 76 px, first card at 0 px: 38.0 dp apart
+[SKIP] rp815b_all1_CIRCUIT_on_x13.json text 'U7' at 46 px, first card at 0 px: 23.0 dp apart
+[SKIP] rp815b_all1_CIRCUIT_on_x13c.json text 'U7' at 46 px, first card at 0 px: 23.0 dp apart
+[PASS] rp815b_all1_CLASSIC_on_x10.json text 'ALL GAMES' at 32 px, first card at 32 px: 0.0 dp apart
+[PASS] rp815b_all1_CLASSIC_on_x13.json text 'ALL GAMES' at 37 px, first card at 37 px: 0.0 dp apart
+[PASS] rp815b_all1_CLASSIC_on_x13c.json text 'ALL GAMES' at 37 px, first card at 37 px: 0.0 dp apart
+[SKIP] rp815b_all1_CONSOLES_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_CONSOLES_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_CONSOLES_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_CROSS_on_x10.json text 'All' at 122 px, first card at 200 px: 39.0 dp apart
+[SKIP] rp815b_all1_CROSS_on_x13.json text 'All' at 104 px, first card at 194 px: 45.0 dp apart
+[SKIP] rp815b_all1_CROSS_on_x13c.json text 'All' at 104 px, first card at 194 px: 45.0 dp apart
+[SKIP] rp815b_all1_DASH_on_x10.json text 'Ready to play' at 32 px, first card at 386 px: 177.0 dp apart
+[SKIP] rp815b_all1_DASH_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_DASH_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_DISCS_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_DISCS_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_DISCS_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_GRID_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_GRID_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_GRID_on_x13c.json no text column and row edge both
+[PASS] rp815b_all1_HERO_TILES_on_x10.json text 'All games' at 27 px, first card at 24 px: 1.5 dp apart
+[PASS] rp815b_all1_HERO_TILES_on_x13.json text 'All games' at 28 px, first card at 28 px: 0.0 dp apart
+[PASS] rp815b_all1_HERO_TILES_on_x13c.json text 'All games' at 28 px, first card at 28 px: 0.0 dp apart
+[SKIP] rp815b_all1_HERO_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_HERO_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_HERO_on_x13c.json no text column and row edge both
+[PASS] rp815b_all1_HUB_on_x10.json text 'All games' at 52 px, first card at 52 px: 0.0 dp apart
+[PASS] rp815b_all1_HUB_on_x13.json text 'All games' at 60 px, first card at 60 px: 0.0 dp apart
+[PASS] rp815b_all1_HUB_on_x13c.json text 'All games' at 60 px, first card at 60 px: 0.0 dp apart
+[PASS] rp815b_all1_LIBRARY_on_x10.json text 'JoiPlay' at 72 px, first card at 72 px: 0.0 dp apart
+[SKIP] rp815b_all1_LIBRARY_on_x13.json text 'JoiPlay' at 84 px, first card at 152 px: 34.0 dp apart
+[SKIP] rp815b_all1_LIBRARY_on_x13c.json text 'JoiPlay' at 84 px, first card at 152 px: 34.0 dp apart
+[PASS] rp815b_all1_LIVE_on_x10.json text 'JoiPlay' at 60 px, first card at 60 px: 0.0 dp apart
+[PASS] rp815b_all1_LIVE_on_x13.json text 'JoiPlay' at 69 px, first card at 71 px: 1.0 dp apart
+[PASS] rp815b_all1_LIVE_on_x13c.json text 'JoiPlay' at 69 px, first card at 71 px: 1.0 dp apart
+[PASS] rp815b_all1_RESUME_on_x10.json text 'Resume' at 56 px, first card at 56 px: 0.0 dp apart
+[PASS] rp815b_all1_RESUME_on_x13.json text 'Resume' at 65 px, first card at 65 px: 0.0 dp apart
+[PASS] rp815b_all1_RESUME_on_x13c.json text 'Resume' at 65 px, first card at 65 px: 0.0 dp apart
+[SKIP] rp815b_all1_SHELF_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_SHELF_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_SHELF_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_SIDE_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_SIDE_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_SIDE_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_SPOT_on_x10.json text 'All games' at 27 px, first card at 72 px: 22.5 dp apart
+[SKIP] rp815b_all1_SPOT_on_x13.json text 'All games' at 27 px, first card at 83 px: 28.0 dp apart
+[SKIP] rp815b_all1_SPOT_on_x13c.json text 'All games' at 27 px, first card at 83 px: 28.0 dp apart
+[SKIP] rp815b_all1_STACKS_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_STACKS_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_STACKS_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_TILES_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_TILES_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_TILES_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_TIMELINE_on_x10.json text 'JoiPlay  ·  Never played' at 48 px, first card at 100 px: 26.0 dp apart
+[SKIP] rp815b_all1_TIMELINE_on_x13.json text 'All' at 56 px, first card at 116 px: 30.0 dp apart
+[SKIP] rp815b_all1_TIMELINE_on_x13c.json text 'All' at 56 px, first card at 116 px: 30.0 dp apart
+[SKIP] rp815b_all1_TV_on_x10.json no text column and row edge both
+[SKIP] rp815b_all1_TV_on_x13.json no text column and row edge both
+[SKIP] rp815b_all1_TV_on_x13c.json no text column and row edge both
+[SKIP] rp815b_all1_TWIN_DESK_on_x10.json text 'JoiPlay' at 178 px, first card at 125 px: 26.5 dp apart
+[SKIP] rp815b_all1_TWIN_DESK_on_x13.json text 'JoiPlay' at 180 px, first card at 127 px: 26.5 dp apart
+[SKIP] rp815b_all1_TWIN_DESK_on_x13c.json text 'JoiPlay' at 180 px, first card at 127 px: 26.5 dp apart
+[SKIP] rp815b_all1_TWIN_ICONS_on_x10.json text 'JoiPlay' at 185 px, first card at 126 px: 29.5 dp apart
+[SKIP] rp815b_all1_TWIN_ICONS_on_x13.json text 'JoiPlay' at 188 px, first card at 128 px: 30.0 dp apart
+[SKIP] rp815b_all1_TWIN_ICONS_on_x13c.json text 'JoiPlay' at 188 px, first card at 128 px: 30.0 dp apart
+[SKIP] rp815b_all1_TWIN_SHOWCASE_on_x10.json text 'JoiPlay' at 303 px, first card at 91 px: 106.0 dp apart
+[SKIP] rp815b_all1_TWIN_SHOWCASE_on_x13.json text 'JoiPlay' at 305 px, first card at 94 px: 105.5 dp apart
+[SKIP] rp815b_all1_TWIN_SHOWCASE_on_x13c.json text 'JoiPlay' at 305 px, first card at 94 px: 105.5 dp apart
+Alignment gate (text column vs first card): PASS  (FAIL=0, graded=19, total=81)

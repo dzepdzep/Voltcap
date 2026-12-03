@@ -312,6 +312,22 @@ class TestFocuscheck(Base):
         self.write("b.txt", bad)
         self.assertEqual(run("focuscheck.py", self.p("b.txt"))[0], 1)
 
+    def test_row_order_d138(self):
+        # 792 (D138): Arctic's recents row - global indices 1, 0, 164, 26 but one column each press: PASS with the row logged
+        good = ("I VoltcapQA: 1 focus 1 ALL A row=recent:0\nI VoltcapQA: 2 MARK seq R R R\n"
+                "I VoltcapQA: 3 focus 0 ALL B row=recent:1\nI VoltcapQA: 4 focus 164 ALL C row=recent:2\nI VoltcapQA: 5 focus 26 ALL D row=recent:3\n")
+        self.write("r.txt", good)
+        code, out = run("focuscheck.py", self.p("r.txt"))
+        self.assertEqual(code, 0, out)
+        # the same moves without the row (an older build): still read as wrong-direction moves - nothing is waved through
+        self.write("r0.txt", good.replace(" row=recent:0", "").replace(" row=recent:1", "").replace(" row=recent:2", "").replace(" row=recent:3", ""))
+        self.assertEqual(run("focuscheck.py", self.p("r0.txt"))[0], 1)
+        # a real skip inside the row still fails (column 1 -> 3 on one press)
+        self.write("r2.txt", good.replace("row=recent:2", "row=recent:3").replace("row=recent:3\n", "row=recent:4\n", 1))
+        code, out = run("focuscheck.py", self.p("r2.txt"))
+        self.assertEqual(code, 1, out)
+        self.assertIn("column", out)
+
     # R23 ONE-PRESS: one key per MARK, logcat times in front of each line.
     def one(self, name, lines):
         self.write(name, "\n".join(lines) + "\n"); return self.p(name)
@@ -464,6 +480,48 @@ class TestRuncheck(Base):
         self.assertEqual(qalib.verdict(res), PASS, qalib.report_text(res))
         self.assertEqual(run("runcheck.py", self.p("out"), self.RUN)[0], 0)
 
+    def dump(self, out, name, layout):
+        with open(os.path.join(out, f"{self.RUN}_{name}.json"), "w") as f:
+            json.dump({"homeLayout": layout, "windows": []}, f)
+
+    def test_stills_mode(self):
+        # 792 (device/sb2session.sh): a still-only sweep passes on screen + fresh png + the layout dump, and still catches the rest
+        import runcheck
+        out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), INFRA)   # 795: no layout dump = unconfirmed
+        self.dump(out, "CLASSIC_on_x10", "CLASSIC")
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS)
+        self.assertEqual(run("runcheck.py", out, self.RUN, "--stills")[0], 0)
+        self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN)), PASS)   # without --stills the recording is still required
+        for kw in ({"png": False}, {"end": False}, {"screen": "PICKER"}, {"done": False}):
+            shutil.rmtree(self.p("out"), True)
+            out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False, **kw)
+            self.dump(out, "CLASSIC_on_x10", "CLASSIC")
+            self.assertNotEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS, kw)
+        shutil.rmtree(self.p("out"), True)
+        out = self.build(("CLASSIC_on_x10",), video=False, summary=False, qa=False)
+        self.dump(out, "CLASSIC_on_x10", "CLASSIC")
+        old = time.time() - 7200
+        os.utime(os.path.join(out, "T_CLASSIC_on_x10.png"), (old, old))
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), INFRA)   # stale screenshot
+
+    def test_stills_wrong_layout_fails_d424(self):
+        # 795 (D424, S1 + S2 1 Dec): 'extra' after 'core' in one QA process captured Classic for Disc station / Twin icons / G_SHOP
+        # and the sweep said PASS. A still whose dump names another layout FAILs.
+        import runcheck
+        names = ("DISCS_on_x10", "G_SHOP", "TWIN_ICONS_badges_x13", "DASH_fillon")
+        out = self.build(names, video=False, summary=False, qa=False)
+        for n in names:
+            self.dump(out, n, runcheck.expected_layout(n))
+        self.assertEqual(qalib.verdict(runcheck.run_checks(out, self.RUN, stills=True)), PASS)
+        self.assertEqual([runcheck.expected_layout(n) for n in names], ["DISCS", "SHOP", "TWIN_ICONS", "DASH"])
+        for n in names:
+            self.dump(out, n, "CLASSIC")
+            res = runcheck.run_checks(out, self.RUN, stills=True)
+            self.assertEqual(qalib.verdict(res), FAIL, n)
+            self.assertIn("wrong layout", qalib.report_text(res))
+            self.dump(out, n, runcheck.expected_layout(n))
+
     def test_missing_manifest_and_dir(self):
         self.assertEqual(run("runcheck.py", self.d, "T")[0], 2)
         self.assertEqual(run("runcheck.py", self.p("nodir"), "T")[0], 2)
@@ -526,6 +584,7 @@ class TestRuncheck(Base):
         self.assertEqual(qalib.verdict(res), NOT_TESTED)
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestDeviceScreenScripts(unittest.TestCase):
     """picker.sh / guard.sh screen_state / pop.sh on synthetic raw screencaps (header w,h,fmt,cs + RGBA): wrong screens are rejected."""
     DEV = os.path.join(os.path.dirname(HERE), "device")
@@ -606,6 +665,14 @@ class TestDeviceScreenScripts(unittest.TestCase):
         self.assertEqual(self.marked("HOME 4242\n", blue), "HOME")
         self.assertEqual(self.marked("HOME 4242\n", grey), "HOME")
 
+    def test_dark_layout_with_a_little_text_is_home_d428(self):
+        # 795 (D428, KONKR Terminal 2.0 x1.0): black with a thin band of dim green text missed every one of the old 5 points
+        h = self.H
+        term = self.raw("term.raw", lambda x, y: (0, 46, 12) if int(h * 0.05) <= y <= int(h * 0.12) else (0, 0, 0))
+        self.assertEqual(self.marked("HOME 4242\n", term), "HOME")
+        self.assertEqual(self.marked("HOME 4242\n", self.raw("blk.raw", lambda x, y: (0, 0, 0))), "UNKNOWN")   # still never black
+        self.assertEqual(self.marked("HOME 4242\n", self.raw("dim.raw", lambda x, y: (4, 5, 6))), "UNKNOWN")   # a dimmed-off panel
+
     def test_mark_never_passes_a_bad_screen(self):
         black = self.raw("black.raw", lambda x, y: (0, 0, 0))
         grey = self.raw("grey.raw", lambda x, y: (90, 90, 90))
@@ -631,6 +698,7 @@ class TestDeviceScreenScripts(unittest.TestCase):
         self.assertNotIn("picker.sh)\" = PICKER", src)
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestRepoIntegrity(unittest.TestCase):
     """Fixtures and scripts the CI relies on exist and parse."""
 
@@ -1123,6 +1191,7 @@ class TestPopupGate(unittest.TestCase):
         self.assertEqual(g["geometry"][0], "FAIL")
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestPopclipScript(unittest.TestCase):
     """Update 467 (R26): the sweep never sends an intent while a popup is up (it closes the popups in the home screen) and
     never lets a tap start a game."""
@@ -1905,6 +1974,63 @@ class TestReadcheck476(unittest.TestCase):
         self.assertEqual(ov.status, PASS)
         self.assertTrue(ov.reason.startswith("WARN"))
 
+    def test_ownerauto_d252_hw32_and_tap_809(self):
+        # 809: the owner-check graders - INJECTED / HOOKS verdicts; a missing dump value is INFRA, never a PASS
+        import importlib, json, tempfile
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        oa = importlib.import_module("ownerauto")
+        dump = {"screen": [400, 300], "windows": [{"focus": True, "nodes": [{"kind": "control", "full": [0, 0, 400, 300]},
+                {"kind": "control", "full": [0, 100, 400, 100]}], "texts": [{"text": "x", "full": [10, 10, 60, 20]}]}]}
+        x, y = oa.tap_point(dump)
+        self.assertFalse(100 - 24 <= y <= 200 + 24, (x, y))  # never on the row of controls (with a cell's margin)
+        d = tempfile.mkdtemp()
+        def w(name, obj):
+            p = os.path.join(d, name); json.dump(obj, open(p, "w")); return p
+        a = w("a.json", {"focusedGame": "/r/a.gb"}); b = w("b.json", {"focusedGame": "/r/b.gb"}); n = w("n.json", {})
+        self.assertEqual(oa.main(["x", "d252", a, b]), 0)
+        self.assertEqual(oa.main(["x", "d252", a, a]), 1)
+        self.assertEqual(oa.main(["x", "d252", a, n]), 3)
+        pr = w("p.json", {"voltcap_features": {"name_align_774": "CENTER"}})
+        self.assertEqual(oa.main(["x", "hw32", pr, "CENTER"]), 0)
+        self.assertEqual(oa.main(["x", "hw32", pr, "LEFT"]), 1)
+        self.assertEqual(oa.main(["x", "hw32", w("q.json", {"voltcap_features": {}}), "CENTER"]), 3)
+        # D476 (810 hardware): the device's settings dump writes typed values ("s:CENTER") - the old compare FAILed a right value
+        typed = w("t.json", {"voltcap_features": {"name_align_774": "s:CENTER"}})
+        self.assertEqual(oa.main(["x", "hw32", typed, "CENTER"]), 0)
+        self.assertEqual(oa.main(["x", "hw32", typed, "RIGHT"]), 1)
+
+    def test_cmpsheet_refuses_a_wrong_pair_and_draws_a_right_one_809(self):
+        import importlib, json, tempfile
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest("PIL")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        cs = importlib.import_module("cmpsheet")
+        d = tempfile.mkdtemp(); png = os.path.join(d, "r_NIGHT_on_x10.png"); Image.new("RGB", (300, 200), (10, 20, 40)).save(png)
+        dump = {"windows": [{"texts": [{"text": "ALL", "shown": [0, 10, 120, 90]}], "statusBars": [{"shown": [10, 5, 100, 20]}],
+                             "avatars": [{"shown": [90, 5, 20, 20]}]}]}
+        js = os.path.join(d, "r_NIGHT_on_x10.json"); json.dump(dump, open(js, "w"))
+        out = os.path.join(d, "s.png")
+        self.assertEqual(cs.main([png, js, "--names", "ALL,Nope", "--title", "t", "--out", out]), 2)  # 'Nope' not in the dump
+        self.assertFalse(os.path.exists(out))
+        self.assertEqual(cs.main([png, js, "--names", "ALL", "--title", "t", "--out", out]), 0)
+        self.assertTrue(os.path.exists(out))
+        self.assertEqual(cs.main(["--run", d]), 0)  # the run-folder mode finds the Night still with its dump
+        self.assertTrue(os.path.exists(os.path.join(d, "r_NIGHT_on_x10_cmp.png")))
+
+    def test_turned_text_overlap_is_only_a_warning_d449(self):
+        # 808 (D449, RP Classic x1.3 Arcade): the tube's name and console lines on the skewed screen face - straight boxes cross
+        import readcheck
+        name = self.t("SHADOW OF THE COLOSSUS", [270, 370, 230, 60], tilt=True)
+        cons = self.t("PLAYSTATION 2", [270, 400, 230, 50], tilt=True)
+        ov = [r for r in readcheck.evaluate(self.dump(name, cons)) if r.name.endswith("overlap")][0]
+        self.assertEqual(ov.status, PASS); self.assertTrue(ov.reason.startswith("WARN"), ov.reason)
+        # the same boxes, not turned: still a FAIL
+        name.pop("tilt"); cons.pop("tilt")
+        ov = [r for r in readcheck.evaluate(self.dump(name, cons)) if r.name.endswith("overlap")][0]
+        self.assertEqual(ov.status, FAIL)
+
     def test_a_fact_with_no_room_fails(self):
         import readcheck
         d = self.dump(self.t("2000", [266, 201, 44, 30]), self.t("★ 0 / 109", [0, 0, 0, 0], full=[248, 195, 0, 0]))
@@ -2398,6 +2524,19 @@ class TestBadgeCheck676a(unittest.TestCase):
             {"kind": "PROGRESS", "lane": "a", "full": [216, 160, 101, 86], "shown": [216, 160, 82, 70], "placed": True}]))
         self.assertEqual(r.returncode, 0, r.stdout)
 
+    def test_a_lifted_scaled_tile_rounding_is_not_a_cut_d418(self):
+        # 795 (D418, KONKR Twin icons): 34x19 drawn at 0.894 showed as 30x16 (each side rounded down) - not a cut; a real one-side
+        # trim still is
+        tiles = [{"lane": "a", "full": [848, 268, 83, 83], "shown": [848, 268, 74, 74]}]
+        ok = self._run(self._win([
+            {"kind": "CONSOLE", "lane": "a", "full": [853, 273, 34, 19], "shown": [853, 273, 30, 16], "placed": True},
+            {"kind": "PROGRESS", "lane": "a", "full": [853, 300, 60, 14], "shown": [853, 300, 53, 12], "placed": True}], tiles), density=1.5)
+        self.assertNotIn("cut", ok.stdout)
+        cut = self._run(self._win([
+            {"kind": "CONSOLE", "lane": "a", "full": [853, 273, 34, 19], "shown": [853, 273, 30, 9], "placed": True},
+            {"kind": "PROGRESS", "lane": "a", "full": [853, 300, 60, 14], "shown": [853, 300, 53, 12], "placed": True}], tiles), density=1.5)
+        self.assertIn("CONSOLE cut", cut.stdout)
+
     def test_a_badge_over_the_name_fails(self):
         # 676z, Nova x1.3 Tiles: the console pill (bottom right) over the end of a coverless tile's name
         name = {"text": "Colossus", "full": [110, 300, 150, 40], "shown": [110, 300, 150, 40], "placed": True}
@@ -2568,6 +2707,14 @@ class TestStatusCheck677d(unittest.TestCase):
         ok = dict(pts, full=[1100, 20, 70, 30], shown=[1100, 20, 70, 30], boxW=70)
         self.assertEqual(self._run({"statusBars": [bar], "avatars": [], "texts": [ok]}).returncode, 0)
 
+    def test_uniformly_scaled_cluster_is_not_cut_d438(self):
+        # 797 (D438, KONKR Bubbles crowded x1.3): the D409 last-resort scale drew the cluster 0.87x both ways - whole, not "cut";
+        # a cluster trimmed on one side still is
+        ok = self._run({"statusBars": [{"full": [693, 10, 282, 38], "shown": [693, 10, 246, 33]}], "avatars": [], "texts": []})
+        self.assertNotIn("cluster cut", ok.stdout)
+        cut = self._run({"statusBars": [{"full": [693, 10, 282, 38], "shown": [693, 10, 246, 38]}], "avatars": [], "texts": []})
+        self.assertIn("cluster cut", cut.stdout)
+
     def test_points_on_two_lines_and_initial_squeezed_away_fail(self):
         bar = {"full": [41, 17, 1204, 141], "shown": [41, 17, 1204, 141]}
         pts = {"text": "12345678", "full": [1095, 26, 138, 120], "shown": [1095, 26, 138, 120], "lines": 2, "textH": 120, "boxH": 120, "placed": True}
@@ -2596,6 +2743,156 @@ class TestStatusCheck677d(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         r = self._run({"statusBars": [bar, dict(probe, placed=True)], "avatars": [a1, dict(a2, placed=True)], "texts": []})
         self.assertEqual(r.returncode, 1, r.stdout)
+
+
+class TestStatusCheck810(unittest.TestCase):
+    """810 (D472 / D411 / D474): texts count by where they are SHOWN - a hidden tab word laid out under the clock is not the
+    cluster's; Night's decorative watermark under the picture is never a collision. Both FAILed on 808."""
+    def _run(self, win):
+        import tempfile, subprocess, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        _j.dump({"screen": [1280, 960], "density": 2.0, "windows": [dict(win, focus=True)]}, open(f, "w"))
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "statuscheck.py")
+        return subprocess.run([sys.executable, "-I", tool, f], capture_output=True, text=True)
+
+    bar = {"full": [900, 10, 370, 50], "shown": [900, 10, 370, 50]}
+    clock = {"text": "11:26 AM", "full": [920, 20, 120, 30], "shown": [920, 20, 120, 30], "needW": 118, "boxW": 120, "textH": 30, "boxH": 30, "placed": True}
+
+    def test_hidden_tab_word_under_the_clock_is_not_counted_d472(self):
+        hidden = {"text": "Continue playing", "full": [930, 22, 200, 30], "shown": [0, 0, 0, 0], "needW": 200, "boxW": 200,
+                  "textH": 30, "boxH": 30, "placed": True, "lines": 1}
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [self.clock, hidden]})
+        self.assertEqual(r.returncode, 0, r.stdout)
+        # the same word really drawn there is still over the clock
+        drawn = dict(hidden, shown=[930, 22, 200, 30])
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [self.clock, drawn]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("over", r.stdout)
+
+    def test_squeezed_to_nothing_still_fails(self):
+        ini = {"text": "P", "full": [1233, 20, 0, 30], "shown": [0, 0, 0, 0], "needW": 26, "boxW": 0, "lines": 1, "placed": True}
+        r = self._run({"statusBars": [self.bar], "avatars": [], "texts": [ini]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("squeezed to nothing", r.stdout)
+
+    def test_night_watermark_under_the_picture_d411(self):
+        mark = {"text": "ALL", "full": [0, 0, 1100, 260], "shown": [0, 0, 1100, 260], "placed": True}
+        pic = {"where": "bar", "full": [1210, 15, 50, 50], "shown": [1210, 15, 50, 50]}
+        big = {"full": [700, 10, 570, 60], "shown": [700, 10, 570, 60]}
+        r = self._run({"statusBars": [big], "avatars": [dict(pic, full=[1040, 15, 50, 50], shown=[1040, 15, 50, 50])], "texts": [mark]})
+        self.assertEqual(r.returncode, 1, r.stdout)  # an ordinary text there is a collision
+        r = self._run({"statusBars": [big], "avatars": [dict(pic, full=[1040, 15, 50, 50], shown=[1040, 15, 50, 50])], "texts": [dict(mark, decor=True)]})
+        self.assertEqual(r.returncode, 0, r.stdout)
+
+
+class TestClashCheck810(unittest.TestCase):
+    """810 (D474): clashcheck.py - a control under the status cluster (D457 / D458 / D459 / D462), the same words shown twice side by
+    side (D463), a control narrower than its label (D461 / D466), a short label or a tiny box sliding (D465 / D466 / D470 / D471)."""
+    def _run(self, win, density=2.0):
+        import tempfile, subprocess, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        _j.dump({"screen": [1280, 960], "density": density, "windows": [dict(win, focus=True)]}, open(f, "w"))
+        tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "clashcheck.py")
+        return subprocess.run([sys.executable, "-I", tool, f], capture_output=True, text=True)
+
+    bar = {"full": [900, 10, 370, 50], "shown": [900, 10, 370, 50]}
+
+    def test_control_under_the_status_fails_d457(self):
+        icon = {"label": "Settings", "kind": "control", "full": [860, 15, 48, 48], "shown": [860, 15, 48, 48], "paged": False}
+        r = self._run({"statusBars": [self.bar], "nodes": [icon], "texts": []})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("under the status", r.stdout)
+        clear = dict(icon, full=[800, 15, 48, 48], shown=[800, 15, 48, 48])
+        self.assertEqual(self._run({"statusBars": [self.bar], "nodes": [clear], "texts": []}).returncode, 0)
+        # the cluster's own search / bell are inside it - not a clash
+        own = dict(icon, label="Search", full=[1100, 20, 40, 40], shown=[1100, 20, 40, 40])
+        self.assertEqual(self._run({"statusBars": [self.bar], "nodes": [own], "texts": []}).returncode, 0)
+
+    def test_same_name_twice_side_by_side_fails_d463(self):
+        # (the 808 Hub dump: the no-art tile's plate and the caption over it)
+        plate = {"text": "Shadow Of The Colossus", "full": [51, 387, 158, 87], "shown": [51, 387, 158, 87], "placed": True, "plate": True}
+        caption = {"text": "Shadow Of The Colossus", "full": [54, 445, 152, 49], "shown": [54, 445, 152, 49], "placed": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [plate, caption]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("twice", r.stdout)
+        # a caption under the tile, the layout's title area, two names without a plate: by design
+        under = dict(caption, full=[54, 490, 152, 30], shown=[54, 490, 152, 30])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [plate, under]}).returncode, 0)
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [plate, dict(caption, title=True)]}).returncode, 0)
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [dict(plate, plate=False), caption]}).returncode, 0)
+
+    def test_same_label_twice_on_one_line_fails_d478(self):
+        # (the 810 RP Classic Resume x1.3 dump: the layout's own title and the floating part, 'Game Boy' over 'Game Boy')
+        a = {"text": "Game Boy", "full": [361, 96, 223, 58], "shown": [361, 96, 223, 58], "placed": True}
+        b = {"text": "Game Boy", "full": [508, 107, 223, 58], "shown": [508, 107, 223, 58], "placed": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [a, b]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("twice on one line", r.stdout)
+        # touching ('All gamesAll games')
+        c = dict(a, text="All games", full=[182, 28, 116, 32], shown=[182, 28, 116, 32])
+        d = dict(c, full=[300, 28, 116, 32], shown=[300, 28, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, d]}).returncode, 1)
+        # far apart on the line, or on different lines: not this rule
+        far = dict(c, full=[600, 28, 116, 32], shown=[600, 28, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, far]}).returncode, 0)
+        below = dict(c, full=[182, 90, 116, 32], shown=[182, 90, 116, 32])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [c, below]}).returncode, 0)
+
+    def test_fanned_card_under_the_lit_one_passes_d479(self):
+        # (the 810 KONKR Cards dump: 'No. 19 / 32' cut by its own card, under the lit card's 'PlayStation 2')
+        under = {"text": "No. 19 / 32", "full": [322, 376, 71, 15], "shown": [322, 372, 44, 13], "placed": True}
+        lit = {"text": "PlayStation 2", "full": [353, 368, 89, 18], "shown": [353, 368, 88, 17], "placed": True, "lit": True}
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [under, lit]}).returncode, 0)
+        # the same overlap with neither cut nor lit is still a clash
+        whole = dict(under, shown=[322, 372, 71, 15])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [whole, dict(lit, lit=False)]}).returncode, 1)
+
+    def test_the_810_resume_dump_fails_d478(self):
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "qa-evidence", "hw-20261202-14897f7")
+        if not os.path.isdir(base):
+            self.skipTest("810 evidence not in this checkout")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import clashcheck
+        rs = clashcheck.check_dump(os.path.join(base, "s2rpc12/s2rpc12_all1_RESUME_on_x13.json"))
+        self.assertTrue([r for r in rs if r.status == "FAIL" and "no duplicate" in r.name], [(r.name, r.reason) for r in rs])
+
+    def test_the_808_dumps_fail_where_the_owner_saw_it(self):
+        """The real 808 hardware dumps (QA build qa-808-8baf13a): D459 / D462 / D463 / D465 / D466 / D468 / D470 / D471 FAIL."""
+        base = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "docs", "qa-evidence", "hw-20261202-8baf13a")
+        if not os.path.isdir(base):
+            self.skipTest("808 evidence not in this checkout")
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import clashcheck
+        def fails(name, part):
+            rs = clashcheck.check_dump(os.path.join(base, name))
+            return [r.reason for r in rs if r.status == "FAIL" and part in r.name]
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_COVERDETAILS_on_x13.json", "texts apart"))  # D459
+        self.assertTrue(fails("s2rpc11/s2rpc11_core2_LIVE_on_x13c.json", "texts apart"))  # D462 '+3' over 'Game Boy'
+        for f in ("s1konkr11/s1konkr11_all1_HUB_on_x10.json", "s1konkr11/s1konkr11_all1_LIVE_on_x10.json",
+                  "s1konkr11/s1konkr11_all1_TWIN_SHOWCASE_on_x13.json", "s1konkr11/s1konkr11_all1_CHAN_on_x13c.json"):
+            self.assertTrue(fails(f, "duplicate"), f)  # D463
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_POCKET_RIBBON_on_x13.json", "tiny slide"))  # D465
+        self.assertTrue(fails("s1konkr11/s1konkr11_all2_POCKET_on_x13.json", "tiny slide"))  # D466
+        self.assertTrue(fails("s1konkr11/s1konkr11_core2_CIRCUIT_on_x13c.json", "tiny slide"))  # D468
+        self.assertTrue(fails("s2rpc11/s2rpc11_core_NIGHT_on_x13c.json", "tiny slide"))  # D470
+        self.assertTrue(fails("s1konkr11/s1konkr11_all1_TIMELINE_on_x13c.json", "tiny slide"))  # D471
+
+    def test_collapsed_control_fails_d461(self):
+        pill = {"label": "Play", "kind": "control", "full": [500, 500, 20, 40], "shown": [500, 500, 20, 40]}
+        word = {"text": "PLAY", "full": [502, 510, 16, 20], "shown": [502, 510, 16, 20], "needW": 60, "boxW": 16, "placed": True, "slides": True}
+        r = self._run({"statusBars": [], "nodes": [pill], "texts": [word]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("collapsed", r.stdout)
+        ok = (dict(pill, full=[500, 500, 90, 40], shown=[500, 500, 90, 40]), dict(word, boxW=60, full=[515, 510, 60, 20], shown=[515, 510, 60, 20], slides=False))
+        self.assertEqual(self._run({"statusBars": [], "nodes": [ok[0]], "texts": [ok[1]]}).returncode, 0)
+
+    def test_short_label_or_tiny_box_sliding_fails_d465(self):
+        clock = {"text": "11:31", "full": [10, 10, 77, 30], "shown": [10, 10, 77, 30], "needW": 97, "boxW": 77, "placed": True, "slides": True}
+        r = self._run({"statusBars": [], "nodes": [], "texts": [clock]})
+        self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("slides", r.stdout)
+        long_ok = {"text": "Castlevania: Symphony of the Night", "full": [10, 10, 300, 30], "shown": [10, 10, 300, 30], "needW": 420, "boxW": 300, "placed": True, "slides": True}
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [long_ok]}).returncode, 0)
+        tiny = dict(long_ok, text="Shadow Of The Colossus  ·  Never played", boxW=73, needW=396, full=[10, 10, 73, 30], shown=[10, 10, 73, 30])
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [tiny]}).returncode, 1)
+        # a no-art plate is homecut's (D445 rule), decoration never counts
+        self.assertEqual(self._run({"statusBars": [], "nodes": [], "texts": [dict(clock, plate=True)]}).returncode, 0)
+
+    def test_no_dump_keys_is_infra(self):
+        self.assertEqual(self._run({"texts": []}).returncode, 2)
 
 
 class TestAvatarPlace681e(unittest.TestCase):
@@ -2664,6 +2961,48 @@ class TestHomecut676o(unittest.TestCase):
         r = homecut.check([f], {})
         self.assertEqual(r[0].status, "FAIL")
         self.assertEqual(homecut.check([f], {"SPOT_OWN": {"OPTIONS": "owner-approved decoration"}})[0].status, "PASS")
+
+    def test_plate_names_and_marked_labels_must_not_slide_d442(self):
+        # 800 (D442 - 799 dumps): Twin icons 'Mario Kart 64' on a no-art plate showed 56 of 146 px as a "slide", Green core x1.3
+        # 'SELECTED TITLE' 295 of 306 px - homecut passed both. Now a plate name or an app-marked label that slides at rest FAILs;
+        # a long name that slides (not a plate) and an unmarked upper-case slide still pass (D444 is the owner's triage).
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import homecut
+        plate = {"text": "Mario Kart 64", "needW": 146, "boxW": 146, "shown": [515, 211, 56, 18], "ovW": True, "scroll": True,
+                 "plate": True, "placed": True}
+        label = {"text": "SELECTED TITLE", "needW": 306, "boxW": 306, "shown": [917, 190, 295, 32], "ovH": True, "scroll": True,
+                 "label": True, "placed": True}
+        name = dict(plate, plate=False, text="Final Fantasy VII (Disc 1)")
+        upper = dict(label, label=False, text="SONIC THE HEDGEHOG")
+        whole_plate = dict(plate, shown=[515, 211, 146, 18])
+        cut = homecut.cut_texts(self._dump([plate, label, name, upper, whole_plate]))
+        self.assertEqual([c[0] for c in cut], ["Mario Kart 64 (no-art name not whole)", "SELECTED TITLE (label slides)"])
+        # gave way by design: not graded
+        self.assertEqual(homecut.cut_texts(self._dump([dict(plate, giveway=True)])), [])
+
+    def test_selected_plate_needs_an_adjacent_title_area_d445(self):
+        # 809 (D445, owner 2 Dec): a SELECTED tile's faded plate passes only when the same name stands whole in a dedicated title area
+        # (QaClip "title") within 24 dp of that tile. Unselected plates, titles elsewhere on the screen, plain lines and sliding / cut
+        # titles never excuse a faded plate (808's "shown whole anywhere" rule is withdrawn).
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
+        import homecut
+        plate = {"text": "Shadow Of The Colossus", "needW": 270, "boxW": 270, "full": [55, 107, 270, 26], "shown": [55, 107, 90, 26],
+                 "scroll": True, "plate": True, "placed": True, "lit": True, "tile": "t1"}
+        title = {"text": "Shadow Of The Colossus", "needW": 288, "boxW": 288, "full": [186, 151, 288, 32], "shown": [186, 151, 288, 32],
+                 "scroll": False, "placed": True, "title": True}
+        tiles = [{"lane": "t1", "full": [45, 67, 110, 110], "shown": [45, 67, 110, 110]}]
+        def run(*texts, dens=1.5):
+            d = self._dump(list(texts)); d["density"] = dens
+            for w in d["windows"]: w["badgeTiles"] = tiles
+            return homecut.cut_texts(d)
+        self.assertEqual(run(plate, title), [])  # Bar: the pill right beside the selected tile
+        self.assertEqual(len(run(dict(plate, lit=False), title)), 1)  # not the selected tile
+        self.assertEqual(len(run(plate, dict(title, title=False))), 1)  # a plain line (Hero tiles' banner): not a title area
+        self.assertEqual(len(run(plate, dict(title, full=[600, 400, 288, 32], shown=[600, 400, 288, 32]))), 1)  # far from the tile
+        self.assertEqual(len(run(plate, dict(title, scroll=True, shown=[186, 151, 120, 32]))), 1)  # the title slides
+        self.assertEqual(len(run(plate, dict(title, needW=300))), 1)  # the title is cut
+        self.assertEqual(len(run(plate, dict(title, text="Shadow Of The"))), 1)  # not the same name
+        self.assertEqual(len(run(plate)), 1)  # nothing beside it: the tile must give the name room
 
     def test_height_cuts_fail_even_when_sliding(self):
         sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools"))
@@ -2772,6 +3111,7 @@ class TestCrateChecklist678o(unittest.TestCase):
 
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestP2ReviewPlayFocused681x(unittest.TestCase):
     """681x (P2 emulator review 44233448467): p2review.sh playfocused() did not match on the device (toybox grep, the old ERE's
     [^]] bracket) - the TV dump had Play focused and A was pressed. The check uses fixed strings only, one node per line."""
@@ -2882,6 +3222,7 @@ class TestGradeTrialReview681z(unittest.TestCase):
         self.assertEqual("VERDICT: NOT TESTED", open(os.path.join(d, "verdict.txt")).readline().strip())
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestP2ReviewRestore681z(unittest.TestCase):
     """681z: p2review.sh restore with an EMPTY keep folder (fresh emulator: no snapshot files before the run) logged diff=1 from
     the literal glob; it now says nothing existed. A real difference still logs diff=1."""
@@ -2908,6 +3249,7 @@ class TestP2ReviewRestore681z(unittest.TestCase):
 
 
 
+@unittest.skipIf(os.name == "nt", "device shell scripts need a POSIX sh - run in the cloud / CI (797, D440: they hung on Windows)")
 class TestWinGuard682jc(unittest.TestCase):
     """682j-c (owner 18 Nov 14:54): navigation keys only while the QA app's expected window has the focus; the picker,
     Android quick settings, the production app or another window = ABORT with nothing pressed. Host run with shims for
@@ -3583,6 +3925,196 @@ class TestPlay720Grader720a(unittest.TestCase):
         self.assertLess(sh.index("voltcap_test_snapshot save"), sh.index('voltcap_test_pref "home_header=false"'))
         self.assertLess(sh.index("E open; E select:$ID"), sh.index("ek DPAD_DOWN"))
         self.assertLess(sh.rindex(" ek "), sh.index("voltcap_test_snapshot restore"))
+
+
+class TestSb2Run797(unittest.TestCase):
+    """797 (D439 / D440b): the cold suite pulls each sample's stall stacks ('<run>_cold1_...'), and core runs as two halves,
+    each in a fresh QA-app process, every layout exactly once, the second half without the G / Twin shots the first took."""
+    def setUp(self):
+        self.run_sh = open(os.path.join(TOOLS, "sb2run.sh"), encoding="utf-8").read()
+        self.sess = open(os.path.join(os.path.dirname(HERE), "device", "sb2session.sh"), encoding="utf-8").read()
+
+    def _list(self, name):
+        import re
+        return re.search(r'^%s="([^"]*)"' % name, self.run_sh, re.M).group(1).split()
+
+    def test_core_halves_cover_every_layout_once(self):
+        a, b, core = self._list("CORE_A"), self._list("CORE_B"), self._list("CORE")
+        self.assertEqual(sorted(a + b), sorted(core))
+        self.assertFalse(set(a) & set(b))
+        self.assertIn('stills core "$CORE_A"; fresh core2 && stills core2 "$CORE_B" 0 1', self.run_sh)
+
+    def test_second_half_skips_extra_shots(self):
+        self.assertIn("NOEXTRA=${4:-0}", self.run_sh)
+        for exp in ("man_expect $run G_$g", "man_expect $run TWIN_ICONS_badges_$s"):
+            line = [l for l in self.sess.splitlines() if exp in l][0]
+            self.assertIn('[ "$NOEXTRA" = 1 ] ||', line)
+        self.assertLess(self.sess.index('if [ "$NOEXTRA" != 1 ]; then'), self.sess.index("shot G_$g"))
+
+    def test_green_core_stills_on_games_page_d408(self):
+        # 797 (D408): the GREENCORE stills are taken on the GAMES page (a fresh process opens MENU), set before the first shot
+        loop = self.sess[self.sess.index("for L in $LAYOUTS; do\n  $A --es voltcap_test_layout"):]
+        self.assertLess(loop.index('[ "$L" = GREENCORE ] && { $A --es voltcap_test_gcpage GAMES'), loop.index("shot ${L}_on_x10"))
+
+    def test_green_core_menu_stills_d422(self):
+        # 800 (D422): the MENU page is captured again beside the GAMES stills, expected in the manifest, graded as GREENCORE
+        import sys; sys.path.insert(0, TOOLS); import runcheck
+        self.assertEqual(runcheck.expected_layout("GREENCORE_menu_on_x13"), "GREENCORE")
+        self.assertEqual(runcheck.expected_layout("GREENCORE_menu_off_x10"), "GREENCORE")
+        self.assertEqual(runcheck.expected_layout("GREENCORE_on_x13"), "GREENCORE")
+        for m in ("menu_on_x10", "menu_on_x13"):
+            self.assertIn("shot GREENCORE_" + m, self.sess)
+        self.assertIn('for m in menu_on_x10 menu_on_x13; do man_expect $run GREENCORE_$m', self.sess)
+        menu = self.sess.index("voltcap_test_gcpage MENU")
+        self.assertLess(menu, self.sess.index("shot GREENCORE_menu_on_x10"))
+
+    def test_pages_walk_asks_twice_for_a_dump_d443(self):
+        # 800 (D443): a lost QaClip request is asked for once more before "dump missing" (one per shot, after the first wait)
+        p2 = open(os.path.join(os.path.dirname(HERE), "device", "p2review.sh"), encoding="utf-8").read()
+        shot = p2[p2.index("shot() {"):p2.index('log "dump missing: $1"; }')]
+        self.assertEqual(shot.count('echo "${TAG}_$1" > $F/qa_clip_req'), 2)
+        self.assertLess(shot.index("-lt 40"), shot.index("-lt 25"))
+
+    def test_recheck_suite_800(self):
+        # 800: the short re-run - the three layouts the 799 FAILs were on, stills graded as every stills suite
+        self.assertIn('recheck) stills recheck "HERO TWIN_ICONS GREENCORE" 0 1 ;;', self.run_sh)
+        self.assertIn("recheck all1", self.run_sh)
+
+    def test_long271_suite_805(self):
+        # 805 (A6 / D271): the very-long-name window check - the 13 scenes D271 fixed, x1.3, names=long, graded by popclip
+        self.assertIn('L271="ARCADE BOX CAMERA CUSTOM FILESELECT MAGAZINE NIGHT PANELS SHOP STORAGE TERMINAL TV ORBIT"', self.run_sh)
+        self.assertIn("QA_FIXTURE='names=long,art=covers,meta=real' sh pop529.sh run", self.run_sh)
+        self.assertIn("long271) long271 ;;", self.run_sh)
+        pop = open(os.path.join(os.path.dirname(HERE), "device", "pop529.sh"), encoding="utf-8").read()
+        self.assertIn('voltcap_test_fixture "${QA_FIXTURE:-names=real,art=covers,meta=real}"', pop)
+
+    def test_status_bar_2_only_806(self):
+        # 806: Status Bar 2.0 is the only status bar - the stills never switch a preview and never take "off" (today's band) shots
+        self.assertNotIn("status_v2_preview", self.sess)
+        self.assertNotIn("off_x10", self.sess)
+        self.assertIn("for m in on_x10 on_x13 on_x13c; do man_expect", self.sess)
+        prep = open(os.path.join(TOOLS, "ownerprep.sh"), encoding="utf-8").read()
+        self.assertNotIn("status_v2_preview", prep)
+        # Channel with its own "Status bar" option on is captured (the floating cluster that replaced its band), and graded as CHAN
+        self.assertIn("for m in bar_on_x10 bar_on_x13 bar_on_x13c; do man_expect $run CHAN_$m", self.sess)
+        self.assertLess(self.sess.index('"chan_status_bar=true"'), self.sess.index("shot CHAN_bar_on_x10"))
+        self.assertLess(self.sess.index("shot CHAN_bar_on_x13c"), self.sess.index('"chan_status_bar=false"'))
+        import sys; sys.path.insert(0, TOOLS); import runcheck
+        self.assertEqual(runcheck.expected_layout("CHAN_bar_on_x13"), "CHAN")
+
+    def test_prefs806_grades_the_migration(self):
+        # 806: the device check of Features.migrateStatusBar2 - the QA app's own settings dump
+        import sys, tempfile, json as _j; sys.path.insert(0, TOOLS); import prefs806
+        d = tempfile.mkdtemp()
+        def run(obj):
+            p = os.path.join(d, "p.json"); _j.dump(obj, open(p, "w")); return [r.status for r in prefs806.check(p)]
+        self.assertEqual(run({"voltcap_features": {"status_mode": "s:ALWAYS", "status_v2_reveal": "i:6"}}), ["PASS", "PASS", "PASS"])
+        self.assertIn("FAIL", run({"voltcap_features": {"status_mode": "s:ALWAYS", "status_v2_preview": "b:true"}}))
+        self.assertEqual(run({"appearance": {}}), ["INFRA"])
+        self.assertEqual([r.status for r in prefs806.check(os.path.join(d, "missing.json"))], ["INFRA"])
+        self.assertIn('prefs806) adb -s "$S" shell "am start -n com.shelf.launcher.qa/', self.run_sh)
+
+    def test_cold_pulls_each_sample(self):
+        self.assertIn('for i in 1 2 3; do pullrun "${RUN}_cold$i"; done', self.run_sh)
+        self.assertNotIn('pullrun "${RUN}_cold"\n', self.run_sh + "\n")
+
+    def test_qafresh_waits_out_the_early_home_d435(self):
+        # 797 (D435, the owner's fix kept): HOME written ~1 s after a fresh start, the picker ~3 s - qafresh waits for the QA
+        # window's focus and for HOME to hold before wg_pass_picker, which presses at most one B on PICKER
+        q = open(os.path.join(os.path.dirname(HERE), "device", "qafresh.sh"), encoding="utf-8").read()
+        hold = q.index('while [ $i -lt 12 ] && [ "$(wg_mark)" = HOME ]')
+        self.assertLess(q.index("wg_focus"), hold)
+        self.assertLess(hold, q.index("\nwg_pass_picker"))
+        self.assertNotIn("com.shelf.launcher/", q.replace("com.shelf.launcher/com.shelf", ""))
+
+
+class TestTools801(unittest.TestCase):
+    """801: D434 - a badge covers only its own tile's words (the RP Classic Consoles picker over a dimmed card was read as covered);
+    ownerprep.sh - the owner's hands-on checks prepared by intents to the QA app only."""
+    def _badge_run(self, texts):
+        import subprocess, tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_home.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [1240, 1080], "density": 2.0, "windows": [{"nodes": [], "texts": texts,
+                     "badgeTiles": [{"lane": "a", "full": [632, 354, 242, 336], "shown": [632, 354, 242, 336]}],
+                     "badges": [{"kind": "CONSOLE", "lane": "a", "full": [641, 363, 182, 36], "shown": [641, 363, 182, 36], "placed": True},
+                                {"kind": "PROGRESS", "lane": "a", "full": [766, 411, 98, 36], "shown": [766, 411, 98, 36], "placed": True}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "badgecheck.py"), f], capture_output=True, text=True)
+
+    def test_a_badge_covers_only_its_own_tiles_words_d434(self):
+        # the device's numbers (pop10 batch 3 CONSOLES_OWN_after): the picker's 'Android games' over a dimmed card's PROGRESS badge
+        over = {"text": "Android games", "full": [633, 410, 165, 76], "shown": [633, 410, 165, 76], "placed": True}
+        self.assertEqual(self._badge_run([dict(over, tile="")]).returncode, 0)   # in no tile: another layer
+        self.assertEqual(self._badge_run([dict(over, tile="b")]).returncode, 0)  # another tile's words
+        mine = self._badge_run([dict(over, tile="a")])                            # the tile's own words: still FAIL
+        self.assertEqual(mine.returncode, 1, mine.stdout); self.assertIn("covers text", mine.stdout)
+        self.assertEqual(self._badge_run([over]).returncode, 1)                   # a dump from before 801: as before
+
+    def test_ownerprep_is_level1_only(self):
+        s = open(os.path.join(TOOLS, "ownerprep.sh"), encoding="utf-8").read()
+        body = s[s.index("export MSYS_NO_PATHCONV"):]
+        self.assertLess(body.index("guard.js check-target"), body.index("adb -s"))
+        self.assertIn("P=com.shelf.launcher.qa", body)
+        self.assertNotIn("com.shelf.launcher/", body.replace("$P/com.shelf.launcher.MainActivity", ""))
+        keys = [l for l in body.splitlines() if "input keyevent" in l or "input tap" in l or "input swipe" in l]
+        self.assertEqual(len(keys), 1); self.assertIn("mWakefulness=Awake || input keyevent KEYCODE_WAKEUP", keys[0])
+        self.assertIn("[ -f $F/ownerprep_snapshot ] || { $A --es voltcap_test_snapshot save", body)
+        self.assertIn("voltcap_test_snapshot restore", body[body.index('if [ "$C" = restore ]'):])
+        self.assertIn('*[!A-Z_]*) echo "STOP', body)  # a layout name only - nothing else reaches the shell
+
+
+class TestAligncheck814(unittest.TestCase):
+    """814 (owner 3 Dec): the home's text column and the row's first card share one left edge - the KONKR x1.0 Classic numbers
+    on 812 (title 24 px, card 9 px at density 1.5 = 10 dp apart) FAIL, the same edge PASSES, a deliberate indent is SKIP."""
+    def _run(self, text_x, card_x, tile=""):
+        import tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_CLASSIC_on_x10.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [960, 640], "density": 1.5, "windows": [{"focus": True, "nodes": [],
+                     "statusBars": [{"full": [586, 9, 356, 39], "shown": [586, 9, 356, 39]}],
+                     "texts": [{"text": "Shadow Of The Colossus", "full": [text_x, 242, 337, 35], "shown": [text_x, 242, 337, 35], "tile": tile, "scroll": False},
+                               {"text": "All", "full": [30, 404, 26, 21], "shown": [30, 404, 26, 21], "tile": "", "scroll": True}],
+                     "badgeTiles": [{"lane": "a", "full": [card_x, 433, 437, 204], "shown": [card_x, 433, 437, 204]}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+
+    def test_near_miss_fails_shared_edge_passes(self):
+        r = self._run(24, 9); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("10.0 dp apart", r.stdout)
+        self.assertEqual(self._run(24, 24).returncode, 0)
+        self.assertEqual(self._run(24, 26).returncode, 0)          # 1.3 dp: the same edge
+        self.assertEqual(self._run(24, 120).returncode, 3)         # 64 dp: a deliberate indent - SKIP, nothing graded
+        self.assertIn("SKIP", self._run(24, 120).stdout)
+        self.assertEqual(self._run(24, 9, tile="a").returncode, 3)  # only a tile's own words: nothing graded
+
+
+class TestAligncheckEdges815(unittest.TestCase):
+    """815 (D496): the dump's "edges" - the Console hub's category pill counts at its own edge (not its text, a pill's padding in),
+    a Hero tile at its frame (not the picture inside it). KONKR x1.0 on 814: pill 17 px, text 28 px, tile picture 35 px."""
+    def _run(self, pill_x, frame_x, art_x):
+        import tempfile, json as _j
+        d = tempfile.mkdtemp(); f = os.path.join(d, "x_HERO_TILES_on_x10.json")
+        with open(f, "w") as fh:
+            _j.dump({"screen": [960, 640], "density": 1.5, "windows": [{"focus": True, "nodes": [], "statusBars": [],
+                     "texts": [{"text": "All games", "full": [pill_x + 11, 24, 116, 32], "shown": [pill_x + 11, 24, 116, 32], "tile": "", "scroll": False}],
+                     "edges": [{"what": "category", "shown": [pill_x, 16, 138, 48]}, {"what": "tile", "shown": [frame_x, 318, 94, 94]}],
+                     "badgeTiles": [{"lane": "a", "full": [art_x, 323, 84, 84], "shown": [art_x, 323, 84, 84]}]}]}, fh)
+        return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+
+    def test_edges_are_graded_not_the_words_or_pictures_inside(self):
+        self.assertEqual(self._run(17, 18, 23).returncode, 0, self._run(17, 18, 23).stdout)   # 815: pill and frame on one edge
+        r = self._run(17, 31, 35); self.assertEqual(r.returncode, 1, r.stdout); self.assertIn("9.3 dp apart", r.stdout)  # 814
+
+    def test_only_channels_centred_grid_is_deliberate_815b(self):
+        # owner 3 Dec: Channel's centred grid stays - DELIBERATE, never PASS; the same offset on any other layout still FAILs
+        import tempfile, json as _j
+        def run(layout):
+            d = tempfile.mkdtemp(); f = os.path.join(d, "x_%s_on_x13.json" % layout)
+            with open(f, "w") as fh:
+                _j.dump({"screen": [960, 640], "density": 1.5, "homeLayout": layout, "windows": [{"focus": True, "nodes": [], "statusBars": [],
+                         "texts": [{"text": "All games", "full": [16, 24, 116, 32], "shown": [16, 24, 116, 32], "tile": "", "scroll": False}],
+                         "badgeTiles": [{"lane": "a", "full": [21, 323, 84, 84], "shown": [21, 323, 84, 84]}]}]}, fh)
+            return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
+        r = run("CHAN"); self.assertIn("[DELIBERATE]", r.stdout); self.assertNotIn("[PASS]", r.stdout); self.assertEqual(r.returncode, 3, r.stdout)
+        r = run("HUB"); self.assertIn("[FAIL]", r.stdout); self.assertEqual(r.returncode, 1, r.stdout)
 
 
 if __name__ == "__main__":

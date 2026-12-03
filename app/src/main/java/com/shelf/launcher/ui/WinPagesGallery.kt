@@ -82,13 +82,7 @@ internal fun galleryAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "Not yet acquired" else date?.takeIf { it.isNotBlank() }?.let { "Acquired ${it.trim()}" } ?: "Acquired"
 
 /** How many of the hang's [frames] are filled: one acquired always fills one, all only when every one is acquired. Pure. */
-internal fun galleryHung(earned: Int, total: Int, frames: Int): Int {
-    if (total <= 0 || frames <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return frames
-    return (e * frames / total).coerceIn(1, frames - 1)
-}
+internal fun galleryHung(earned: Int, total: Int, frames: Int): Int = nativeMeterLit(earned, total, frames) // (801, D441: never throws)
 
 internal const val GALLERY_FRAMES = 10
 

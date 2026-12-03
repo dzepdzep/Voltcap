@@ -1,0 +1,7 @@
+PASS  core: screenshots complete and fresh (runcheck --stills)
+FAIL/INFRA (exit 1)  core: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  core: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  core: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s1konkr2_core/s1konkr2_core_core_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:46 ) serial BW0306N230000845

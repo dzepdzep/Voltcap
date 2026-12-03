@@ -1,0 +1,12 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=11, NOT TESTED=0, SKIP=0, PASS=71, total=82)
+  [FAIL] all2_ARTLIB_of: 'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13
+  [FAIL] all2_ARTLIB_o: 'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13
+  [FAIL] all2_ARTLIB_on: 'PlayStation 2 (height)' needs 26 px, has 13; 'Sega Mega Drive / Genesis (height)' needs 53 px, has 13; 'Nintendo 3DS (height)' needs 26 px, has 13
+  [FAIL] all2_BOX_o: 'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines
+  [FAIL] all2_BOX_on: 'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines
+  [FAIL] all2_BUBBLES_of: 'Pokemon Emerald (word broken)' broken inside a word across 3 lines
+  [FAIL] all2_BUBBLES_o: 'Pokemon Emerald (word broken)' broken inside a word across 3 lines
+  [FAIL] all2_BUBBLES_on: 'Pokemon Emerald (word broken)' broken inside a word across 3 lines
+  [FAIL] all2_CARDS_of: 'Nintendo Entertainment System (height)' needs 35 px, has 16; 'Sega Mega Drive / Genesis (height)' needs 35 px, has 16; 'Shadow Of The Colossus (height)' needs 39 px, has 23
+  [FAIL] all2_CARDS_o: 'Nintendo Entertainment System (height)' needs 36 px, has 18; 'Sega Mega Drive / Genesis (height)' needs 36 px, has 18
+  [FAIL] all2_CARDS_on: 'Nintendo Entertainment System (height)' needs 36 px, has 18; 'Sega Mega Drive / Genesis (height)' needs 36 px, has 18

@@ -85,10 +85,10 @@ class Batch505Test {
     /** Thor repro (long-title fixtures): Hero wheel side names ended in "…" after two lines; the rows have room for three. */
     @Test fun heroWheelNamesTakeAThirdLineWhereTheRowsHaveRoom() {
         assertEquals(3, heroWheelNameLines(48f, 12f))     // a side name, 10 sp
-        assertEquals(2, heroWheelNameLines(48f, 15.6f))   // the one you're on, 13 sp (it slides when longer)
+        assertEquals(2, heroWheelNameLines(48f, 15.6f))   // the one you're on, 13 sp (812, D469: still, condensed - the big title shows it whole)
         assertEquals(2, heroWheelNameLines(34f, 12f))     // compact wide covers: no room, as before
         val t = src("ui/HeroCarousel.kt")
-        assertTrue(t.contains("gameDisplayName(g.name), scrolling = sel > 0.5f, lines = nameLines,"))
+        assertTrue(t.contains("gameDisplayName(g.name), scrolling = false, lines = nameLines,"))
     }
 
     /** Thor repro: template spines dropped the last word ("…A Link To The") — measured without the drawn style's letter spacing. */

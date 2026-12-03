@@ -1,0 +1,114 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 10
+ },
+ "results": [
+  {
+   "name": "BOX_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CASEFLOW_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CUBE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "FILESELECT_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "GREENCORE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "MEMCARD_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "ORBIT_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "POCKET_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "POCKET_RIBBON_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "STORAGE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  }
+ ],
+ "evidence": {
+  "status": "PASS",
+  "reason": "build qa-798-ca32d9a (0.7.0-qa / 81), Retroid Pocket Classic 1080x1240 320 dpi font 1.0",
+  "label": "qa-798-ca32d9a apk 3aecdf4669b6 base claude/ patch - tree claude/statu | Retroid Pocket Classic MC94516AQF091001112 1080x1240 320dpi font 1.0 | run s2rpc3_popx13b4 1796127471\u20131796128120",
+  "manifest": {
+   "manifest": "1",
+   "tag": "s2rpc3_popx13b4",
+   "started": "1796127471",
+   "serial": "MC94516AQF091001112",
+   "model": "Retroid Pocket Classic",
+   "android": "14",
+   "display": "1080x1240",
+   "display_override": "",
+   "density": "320",
+   "density_override": "",
+   "font_scale": "1.0",
+   "animator": "null",
+   "version_name": "0.7.0-qa",
+   "version_code": "81",
+   "apk_sha256": "3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d",
+   "apk_revision": "ca32d9a2362f38aa7e5f2b33e8b060a5956a45d2",
+   "pid": "9562",
+   "layouts": " POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT",
+   "styles": "OWN",
+   "game": "Shadow of the Colossus",
+   "content": "real-covers scale=font=1.3,density=1.15 pref=none",
+   "script_sha256": "1427a5e674bf01cff560319fcf81be66a310657555d52b2b5496ea24a000e1dc",
+   "game_match": "Shadow Of The Colossus (USA)",
+   "finished": "1796128120"
+  },
+  "build": {
+   "id": "qa-798-ca32d9a",
+   "apk_sha256": "3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46625298530)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 ca32d9a",
+   "tree_hash": "claude/statusbar-2 ca32d9a",
+   "note": "798 frozen hardware-validation build: a71d094 + the fixes for the 797 re-run findings (D414, D418, D421, D422, D436, D437, D408 reachability; QA tooling D435, D438, D439, D440); supersedes qa-796-a71d094; pinned on claude/qa-apk-pins release-qa-ca32d9a/"
+  }
+ }
+}

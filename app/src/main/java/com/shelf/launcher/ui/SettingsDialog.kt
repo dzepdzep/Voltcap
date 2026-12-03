@@ -4397,6 +4397,9 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
                 modifier = m
             )
         }
+        // 791 / 806: the status bar (Status Bar 2.0 - the only status bar since 0.7.1) on the layout you're on: its placement, the reveal
+        // time and the live preview. (The 790 preview switch is gone - Features.migrateStatusBar2.)
+        item { m -> StatusBar2Settings(appearance.homeLayout, m) }
     }
     StatusBarSettingsCard()
 }
@@ -4790,12 +4793,15 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
 /** One labelled row of choices, as wrapping chips. */
 @Composable
 private fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = jumpAnchor(label))
+    // (815, D485: the anchor holds the label AND its choices - a search jump lands the D-pad on the choices, not nowhere)
+    Column(jumpAnchor(label)) {
+    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))
     // Visual choices (layouts, artwork, …) get a little drawing per option (OptionIcons.kt).
     if (values.all { pictogramFor(it) != null }) PictoChoice(values, current, name, onPick)
     else ChipFlow {
         values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } }
+    }
     }
     Spacer(Modifier.height(14.dp))
 }
@@ -6514,14 +6520,26 @@ internal fun NameCategoryAlignment(appearance: AppearanceSettings) {
     // The preview: this layout's design values resolved the way the home resolves them (TextAlignPrefs).
     val carousel = com.shelf.launcher.data.HomeLayout.CLASSIC.name in F.carouselLayouts.state.value
     val focusCenter = appearance.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER
-    val nameAlign = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter)
-        else TextAlignPrefs.nameNow(layout, HAlign.START)
+    // (810, D452 - KONKR on 806: the preview said 'Right' while Classic showed the name only in its banner, at the left - with names
+    // inside a wide focused card there is no name line under the row for the choice to move. The preview shows what the home draws.)
+    val classicLine = layout != com.shelf.launcher.data.HomeLayout.CLASSIC || TextAlignPrefs.classicLineShown(appearance.titlePlacement,
+        (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE ||
+            (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY && pinnedFirstOn(appearance))) && !tileLookOn(appearance),
+        pinnedFirstOn(appearance))
+    // (812, D452: on Classic the preview shows what the row really drew (TextAlignPrefs.classicDrawn) - the rule worked out here only
+    // until the row has been drawn)
+    val classicShown = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) TextAlignPrefs.classicPreview(TextAlignPrefs.classicDrawn, classicLine,
+        TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter)) else null
+    val classicLineNow = classicShown?.first ?: classicLine
+    val nameAlign = classicShown?.second ?: TextAlignPrefs.nameNow(layout, HAlign.START)
     val catDesign = if (layout == com.shelf.launcher.data.HomeLayout.TILES) when (appearance.tileFocus) {
         com.shelf.launcher.data.TileFocus.CENTER -> HAlign.CENTER
         com.shelf.launcher.data.TileFocus.RIGHT -> HAlign.END
         else -> HAlign.START
     } else if (focusCenter && !pinnedFirstOn(appearance)) HAlign.CENTER else HAlign.START
-    val catAlign = TextAlignPrefs.categoryNow(layout, catDesign, if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) nameAlign else null)
+    // (the category row's "Like the names" follows the name line's rule as the home does - LauncherScreen categoryAlign)
+    val catAlign = TextAlignPrefs.categoryNow(layout, catDesign, if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC)
+        TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter) else null)
     Spacer(Modifier.height(8.dp))
     Column(
         Modifier.fillMaxWidth().clip(uiRounded(12.dp)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 10.dp)
@@ -6541,7 +6559,8 @@ internal fun NameCategoryAlignment(appearance: AppearanceSettings) {
     Spacer(Modifier.height(6.dp))
     MutedNote(
         (if (TextAlignPrefs.namesHonoured(layout)) "On ${layout.label} the game's name on its own line follows it (a name on the art keeps the card's design)" +
-            (if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && (carousel || pinnedFirstOn(appearance))) " (not with the carousel or \"first game wide\" - the name keeps the left there, clear of the big logo)" else "")
+            (if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && !classicLineNow) " - with names inside the card there is no such line: the name stands in the banner, at the left (Game names › Above / Below the row gives it its line)"
+            else if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && (carousel || pinnedFirstOn(appearance))) " (not with the carousel or \"first game wide\" - the name keeps the left there, clear of the big logo)" else "")
         else "${layout.label} keeps its own design for the game's name") + "; " +
             (if (TextAlignPrefs.categoryHonoured(layout)) "the category row follows it." else "its categories keep their own design.") +
             " As designed = the layout's own (nothing changes). Only text alignment - not where the game you're on stands (R1 Focus position)."

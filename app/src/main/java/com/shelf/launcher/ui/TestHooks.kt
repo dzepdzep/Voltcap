@@ -221,6 +221,10 @@ internal object TestHooks {
     val perf = mutableStateOf<String?>(null)
     /** Pass 5: counts previews ended (`--ez voltcap_test_preview false`); the launcher screen reloads your appearance. */
     val previewEnded = androidx.compose.runtime.mutableIntStateOf(0)
+    /** 795 (D424): the last preview end the launcher screen acted on - a screen built again never acts on an old one. */
+    @Volatile var previewEndHandled = 0
+    /** 795 (D424): true once for each new preview end ([ended] = [previewEnded]'s value). Pure apart from the counter. */
+    fun takePreviewEnd(ended: Int): Boolean = if (ended > previewEndHandled) { previewEndHandled = ended; true } else false
     /**
      * Update 274: `--es voltcap_test_inspect "Game_name|shellId|yaw|pitch"` — that game's window with its piece out on that
      * library shell (this time only, nothing saved), held at that angle: for checking the cartridge bottoms.
@@ -370,6 +374,9 @@ internal object TestHooks {
         if (intent?.getBooleanExtra("voltcap_test_libdump", false) == true && com.shelf.launcher.data.QaVariant.isolated(context)) libDump.intValue++
         intent?.getStringExtra("voltcap_test_winmore")?.let { v -> if (enabled(context)) winMore.value = v == "on" }
         intent?.getStringExtra("voltcap_test_winpage")?.let { v -> if (enabled(context)) winPage.value = qaWinPage(v) }
+        // (797, D408: every suite starts in a fresh QA process, where Green core opens on its MENU page - its GAMES-page header under
+        // the 2.0 cluster was never captured. `--es voltcap_test_gcpage GAMES|SYSTEMS|MENU` opens that page; QA hooks only.)
+        intent?.getStringExtra("voltcap_test_gcpage")?.let { v -> if (enabled(context)) qaGcPage(v)?.let { GreenCoreNav.gamesFromSystems = false; GreenCoreNav.page = it } }
         intent?.getStringExtra("voltcap_test_wininspect")?.let { v -> if (enabled(context)) winInspect.value = v == "on" }
         intent?.getStringExtra("voltcap_test_appinfo")?.let { v ->
             if (enabled(context)) appInfo(context, v.split(',').map { it.trim() }.filter { it.isNotEmpty() })
@@ -1040,13 +1047,17 @@ internal fun cloudHold(context: android.content.Context, mode: String) {
 @androidx.compose.runtime.Composable
 internal fun WithTestScale(content: @androidx.compose.runtime.Composable () -> Unit) {
     val s = TestHooks.scale.value
-    if (s == null) content() else {
-        val base = androidx.compose.ui.platform.LocalDensity.current
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first)
-        ) { content() }
-    }
+    // (795, D424 - S1 / S2 1 Dec: `content()` alone without a scale and inside a provider with one were two different trees, so the
+    // first scale change threw the whole launcher screen away and built it again - its "preview ended" effect ran once more and
+    // put the SAVED layout back in the middle of a second preview (every 'extra' still showed Classic). One tree either way.)
+    val base = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first))
+    ) { content() }
 }
+
+/** 797 (D408): the Green core page named by `voltcap_test_gcpage` (MENU / GAMES / SYSTEMS, any case); anything else is no request. Pure. */
+internal fun qaGcPage(v: String): GreenCoreNav.Page? = GreenCoreNav.Page.values().firstOrNull { it.name.equals(v.trim(), ignoreCase = true) }
 
 /** 682s: the page named by `voltcap_test_winpage` (details / options / trophies, or main); anything else is no request. Pure. */
 internal fun qaWinPage(v: String): WinPage? = when (v.trim().lowercase()) {

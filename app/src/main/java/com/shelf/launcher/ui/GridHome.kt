@@ -294,7 +294,10 @@ internal fun HomeGameGrid(
                             // (TrimMargins.kt); other pictures as before.
                             url != null -> AsyncImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())
                             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = gridAspect(cardArtType, tiles) > 1f, modifier = Modifier.fillMaxSize())
-                            else -> FullText(titles.display(g.name), color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false)
+                            // (795, D419 - RP Classic x1.3: the progress chip, stacked under a wide console pill, lay over this name's first
+                            // line - the plain text never joined the tile's badge lane. The shared name plate does (console band kept free,
+                            // the chip keeps clear of the name), with whole words and the height fitted.)
+                            else -> StyleNamePlate(titles.display(g.name), Color.White.copy(alpha = 0.9f), lane = lane)
                         }
                         // Update 115: the console's badge (update 141: on every look; too narrow a slot skips it).
                         ConsoleBadge(g.platform, packageName = g.packageName, lane = lane)

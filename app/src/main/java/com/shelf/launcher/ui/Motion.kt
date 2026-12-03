@@ -365,7 +365,8 @@ internal fun FadeInImage(
     AsyncImage(
         model, contentDescription, contentScale = contentScale, alignment = alignment,
         onSuccess = { loaded = true },
-        onError = { onError?.invoke() },
+        // (810, D469: every picture that fails is remembered - its callers show the title instead, StyleArtFailed)
+        onError = { (model as? String)?.let { StyleArtFailed.note(it) }; onError?.invoke() },
         modifier = modifier.graphicsLayer {
             alpha = a.value
             if (rise) translationY = (1f - a.value) * 14f * density

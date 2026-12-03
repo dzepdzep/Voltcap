@@ -1,0 +1,302 @@
+pushqa: 250 scripts pushed to MC94516AQF091001112, no CR
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CLASSIC done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TILES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GRID done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TV done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+DASH done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIVE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SIDE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CROSS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SPOT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+BAR done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SHELF done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HUB done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+RESUME done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+CHAN done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CIRCUIT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIBRARY done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+STACKS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TIMELINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ARCADE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+CONSOLES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DISCS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO_TILES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_DESK done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_ICONS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_SHOWCASE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session a814rpc_all1 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> a814rpc_all1 --stills
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x10.json: 1 file pulled, 0 skipped. 4.6 MB/s (11833 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x10.png: 1 file pulled, 0 skipped. 31.6 MB/s (661158 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (9814 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x13.png: 1 file pulled, 0 skipped. 33.1 MB/s (666494 bytes in 0.019s)
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x13c.json: 1 file pulled, 0 skipped. 3.4 MB/s (8962 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_ARCADE_on_x13c.png: 1 file pulled, 0 skipped. 32.7 MB/s (664876 bytes in 0.019s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x10.json: 1 file pulled, 0 skipped. 3.4 MB/s (11557 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x10.png: 1 file pulled, 0 skipped. 26.7 MB/s (361137 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x13.json: 1 file pulled, 0 skipped. 3.3 MB/s (10643 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x13.png: 1 file pulled, 0 skipped. 26.5 MB/s (403306 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x13c.json: 1 file pulled, 0 skipped. 2.5 MB/s (11179 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_BAR_on_x13c.png: 1 file pulled, 0 skipped. 26.3 MB/s (405033 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x10.json: 1 file pulled, 0 skipped. 4.7 MB/s (17098 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x10.png: 1 file pulled, 0 skipped. 32.4 MB/s (395614 bytes in 0.012s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (17010 bytes in 0.005s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x13.png: 1 file pulled, 0 skipped. 28.5 MB/s (404193 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x13c.json: 1 file pulled, 0 skipped. 3.2 MB/s (17597 bytes in 0.005s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_bar_on_x13c.png: 1 file pulled, 0 skipped. 26.1 MB/s (404515 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x10.json: 1 file pulled, 0 skipped. 5.0 MB/s (18022 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x10.png: 1 file pulled, 0 skipped. 28.0 MB/s (413065 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x13.json: 1 file pulled, 0 skipped. 4.2 MB/s (18028 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x13.png: 1 file pulled, 0 skipped. 27.5 MB/s (427921 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x13c.json: 1 file pulled, 0 skipped. 5.1 MB/s (16766 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CHAN_on_x13c.png: 1 file pulled, 0 skipped. 24.7 MB/s (428322 bytes in 0.017s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x10.json: 1 file pulled, 0 skipped. 8.1 MB/s (20150 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x10.png: 1 file pulled, 0 skipped. 30.5 MB/s (405985 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x13.json: 1 file pulled, 0 skipped. 5.4 MB/s (22364 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x13.png: 1 file pulled, 0 skipped. 28.9 MB/s (430442 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x13c.json: 1 file pulled, 0 skipped. 6.2 MB/s (21785 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CIRCUIT_on_x13c.png: 1 file pulled, 0 skipped. 25.8 MB/s (427946 bytes in 0.016s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x10.json: 1 file pulled, 0 skipped. 5.6 MB/s (19877 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x10.png: 1 file pulled, 0 skipped. 30.5 MB/s (675575 bytes in 0.021s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x13.json: 1 file pulled, 0 skipped. 8.4 MB/s (18462 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x13.png: 1 file pulled, 0 skipped. 28.2 MB/s (668878 bytes in 0.023s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x13c.json: 1 file pulled, 0 skipped. 9.6 MB/s (18694 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_CLASSIC_on_x13c.png: 1 file pulled, 0 skipped. 32.3 MB/s (665696 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x10.json: 1 file pulled, 0 skipped. 8.6 MB/s (12588 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x10.png: 1 file pulled, 0 skipped. 34.5 MB/s (385233 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x13.json: 1 file pulled, 0 skipped. 6.5 MB/s (12598 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x13.png: 1 file pulled, 0 skipped. 32.9 MB/s (414034 bytes in 0.012s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x13c.json: 1 file pulled, 0 skipped. 8.4 MB/s (11347 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_CONSOLES_on_x13c.png: 1 file pulled, 0 skipped. 35.2 MB/s (412050 bytes in 0.011s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x10.json: 1 file pulled, 0 skipped. 2.4 MB/s (8517 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x10.png: 1 file pulled, 0 skipped. 23.5 MB/s (318741 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x13.json: 1 file pulled, 0 skipped. 2.3 MB/s (6816 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x13.png: 1 file pulled, 0 skipped. 25.4 MB/s (357678 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (7405 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_CROSS_on_x13c.png: 1 file pulled, 0 skipped. 26.0 MB/s (359468 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x10.json: 1 file pulled, 0 skipped. 4.5 MB/s (14776 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x10.png: 1 file pulled, 0 skipped. 26.2 MB/s (424390 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x13.json: 1 file pulled, 0 skipped. 3.7 MB/s (13277 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x13.png: 1 file pulled, 0 skipped. 27.8 MB/s (441839 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x13c.json: 1 file pulled, 0 skipped. 5.9 MB/s (11844 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_DASH_on_x13c.png: 1 file pulled, 0 skipped. 29.2 MB/s (438317 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x10.json: 1 file pulled, 0 skipped. 2.2 MB/s (6586 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x10.png: 1 file pulled, 0 skipped. 29.5 MB/s (687128 bytes in 0.022s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (6594 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x13.png: 1 file pulled, 0 skipped. 36.3 MB/s (713968 bytes in 0.019s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x13c.json: 1 file pulled, 0 skipped. 2.0 MB/s (6162 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_DISCS_on_x13c.png: 1 file pulled, 0 skipped. 25.1 MB/s (705520 bytes in 0.027s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x10.json: 1 file pulled, 0 skipped. 6.7 MB/s (23842 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x10.png: 1 file pulled, 0 skipped. 27.6 MB/s (608947 bytes in 0.021s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x13.json: 1 file pulled, 0 skipped. 6.9 MB/s (23773 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x13.png: 1 file pulled, 0 skipped. 28.9 MB/s (610445 bytes in 0.020s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x13c.json: 1 file pulled, 0 skipped. 5.1 MB/s (20920 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_GRID_on_x13c.png: 1 file pulled, 0 skipped. 27.1 MB/s (606729 bytes in 0.021s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_BOX.json: 1 file pulled, 0 skipped. 1.7 MB/s (6013 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_BOX.png: 1 file pulled, 0 skipped. 33.8 MB/s (1678862 bytes in 0.047s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_SHELF.json: 1 file pulled, 0 skipped. 5.8 MB/s (20855 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_SHELF.png: 1 file pulled, 0 skipped. 26.9 MB/s (398690 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_SHOP.json: 1 file pulled, 0 skipped. 1.9 MB/s (6736 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_G_SHOP.png: 1 file pulled, 0 skipped. 26.0 MB/s (377860 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x10.json: 1 file pulled, 0 skipped. 4.4 MB/s (15453 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x10.png: 1 file pulled, 0 skipped. 25.1 MB/s (363861 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x13.json: 1 file pulled, 0 skipped. 4.9 MB/s (15476 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (383634 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x13c.json: 1 file pulled, 0 skipped. 3.6 MB/s (13058 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_TILES_on_x13c.png: 1 file pulled, 0 skipped. 27.4 MB/s (383634 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x10.json: 1 file pulled, 0 skipped. 9.3 MB/s (14615 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x10.png: 1 file pulled, 0 skipped. 24.6 MB/s (364258 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x13.json: 1 file pulled, 0 skipped. 4.3 MB/s (14260 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x13.png: 1 file pulled, 0 skipped. 26.8 MB/s (390374 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x13c.json: 1 file pulled, 0 skipped. 3.1 MB/s (10712 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HERO_on_x13c.png: 1 file pulled, 0 skipped. 26.1 MB/s (385983 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x10.json: 1 file pulled, 0 skipped. 3.5 MB/s (12185 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x10.png: 1 file pulled, 0 skipped. 25.5 MB/s (336323 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x13.json: 1 file pulled, 0 skipped. 3.1 MB/s (12282 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x13.png: 1 file pulled, 0 skipped. 26.4 MB/s (359852 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x13c.json: 1 file pulled, 0 skipped. 3.4 MB/s (12426 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_HUB_on_x13c.png: 1 file pulled, 0 skipped. 26.3 MB/s (359471 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x10.json: 1 file pulled, 0 skipped. 10.7 MB/s (47768 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x10.png: 1 file pulled, 0 skipped. 27.7 MB/s (604855 bytes in 0.021s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x13.json: 1 file pulled, 0 skipped. 10.8 MB/s (39731 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x13.png: 1 file pulled, 0 skipped. 28.7 MB/s (541120 bytes in 0.018s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x13c.json: 1 file pulled, 0 skipped. 9.5 MB/s (40320 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIBRARY_on_x13c.png: 1 file pulled, 0 skipped. 29.4 MB/s (537340 bytes in 0.017s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x10.json: 1 file pulled, 0 skipped. 3.8 MB/s (12236 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x10.png: 1 file pulled, 0 skipped. 25.2 MB/s (336043 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x13.json: 1 file pulled, 0 skipped. 3.4 MB/s (12242 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x13.png: 1 file pulled, 0 skipped. 23.5 MB/s (325890 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x13c.json: 1 file pulled, 0 skipped. 3.4 MB/s (11489 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_LIVE_on_x13c.png: 1 file pulled, 0 skipped. 23.8 MB/s (322833 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x10.json: 1 file pulled, 0 skipped. 2.3 MB/s (9393 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x10.png: 1 file pulled, 0 skipped. 24.8 MB/s (336100 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x13.json: 1 file pulled, 0 skipped. 2.4 MB/s (9397 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x13.png: 1 file pulled, 0 skipped. 23.1 MB/s (347535 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x13c.json: 1 file pulled, 0 skipped. 6.6 MB/s (9663 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_RESUME_on_x13c.png: 1 file pulled, 0 skipped. 24.6 MB/s (348395 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x10.json: 1 file pulled, 0 skipped. 5.6 MB/s (19893 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x10.png: 1 file pulled, 0 skipped. 25.2 MB/s (398916 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x13.json: 1 file pulled, 0 skipped. 5.5 MB/s (19919 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x13.png: 1 file pulled, 0 skipped. 27.4 MB/s (430734 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x13c.json: 1 file pulled, 0 skipped. 5.0 MB/s (17600 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SHELF_on_x13c.png: 1 file pulled, 0 skipped. 27.2 MB/s (427729 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x10.json: 1 file pulled, 0 skipped. 3.2 MB/s (11951 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x10.png: 1 file pulled, 0 skipped. 27.8 MB/s (459340 bytes in 0.016s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (12037 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x13.png: 1 file pulled, 0 skipped. 27.5 MB/s (493016 bytes in 0.017s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x13c.json: 1 file pulled, 0 skipped. 3.6 MB/s (11622 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SIDE_on_x13c.png: 1 file pulled, 0 skipped. 28.0 MB/s (489012 bytes in 0.017s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x10.json: 1 file pulled, 0 skipped. 3.0 MB/s (10140 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x10.png: 1 file pulled, 0 skipped. 23.3 MB/s (330891 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x13.json: 1 file pulled, 0 skipped. 2.7 MB/s (10151 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x13.png: 1 file pulled, 0 skipped. 26.6 MB/s (354235 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x13c.json: 1 file pulled, 0 skipped. 2.8 MB/s (9682 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_SPOT_on_x13c.png: 1 file pulled, 0 skipped. 25.6 MB/s (354235 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x10.json: 1 file pulled, 0 skipped. 5.7 MB/s (20584 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x10.png: 1 file pulled, 0 skipped. 25.5 MB/s (371318 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x13.json: 1 file pulled, 0 skipped. 5.8 MB/s (21580 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (421983 bytes in 0.016s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x13c.json: 1 file pulled, 0 skipped. 4.6 MB/s (16614 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_STACKS_on_x13c.png: 1 file pulled, 0 skipped. 24.8 MB/s (419982 bytes in 0.016s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x10.json: 1 file pulled, 0 skipped. 7.6 MB/s (19111 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x10.png: 1 file pulled, 0 skipped. 29.4 MB/s (226718 bytes in 0.007s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x13.json: 1 file pulled, 0 skipped. 5.4 MB/s (20114 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x13.png: 1 file pulled, 0 skipped. 22.5 MB/s (234839 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x13c.json: 1 file pulled, 0 skipped. 4.1 MB/s (17526 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TILES_on_x13c.png: 1 file pulled, 0 skipped. 22.5 MB/s (229758 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x10.json: 1 file pulled, 0 skipped. 3.6 MB/s (12769 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x10.png: 1 file pulled, 0 skipped. 27.2 MB/s (419617 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (11269 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x13.png: 1 file pulled, 0 skipped. 27.9 MB/s (443140 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x13c.json: 1 file pulled, 0 skipped. 2.4 MB/s (10503 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TIMELINE_on_x13c.png: 1 file pulled, 0 skipped. 31.1 MB/s (437531 bytes in 0.013s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x10.json: 1 file pulled, 0 skipped. 2.4 MB/s (5397 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x10.png: 1 file pulled, 0 skipped. 38.5 MB/s (1112473 bytes in 0.028s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x13.json: 1 file pulled, 0 skipped. 3.6 MB/s (5401 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x13.png: 1 file pulled, 0 skipped. 32.1 MB/s (1111602 bytes in 0.033s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x13c.json: 1 file pulled, 0 skipped. 3.0 MB/s (4429 bytes in 0.001s)
+/data/local/tmp/vqa/out/a814rpc_all1_TV_on_x13c.png: 1 file pulled, 0 skipped. 37.4 MB/s (1100817 bytes in 0.028s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x10.json: 1 file pulled, 0 skipped. 14.4 MB/s (28386 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x10.png: 1 file pulled, 0 skipped. 16.3 MB/s (209458 bytes in 0.012s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x13.json: 1 file pulled, 0 skipped. 11.4 MB/s (26034 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x13.png: 1 file pulled, 0 skipped. 22.1 MB/s (237632 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x13c.json: 1 file pulled, 0 skipped. 6.8 MB/s (25621 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_DESK_on_x13c.png: 1 file pulled, 0 skipped. 22.6 MB/s (233890 bytes in 0.010s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 5.2 MB/s (17188 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 28.6 MB/s (474216 bytes in 0.016s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 4.4 MB/s (14616 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 22.2 MB/s (496012 bytes in 0.021s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x10.json: 1 file pulled, 0 skipped. 8.5 MB/s (14582 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x10.png: 1 file pulled, 0 skipped. 29.9 MB/s (474161 bytes in 0.015s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x13.json: 1 file pulled, 0 skipped. 3.7 MB/s (14565 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x13.png: 1 file pulled, 0 skipped. 24.3 MB/s (495779 bytes in 0.019s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x13c.json: 1 file pulled, 0 skipped. 4.6 MB/s (14678 bytes in 0.003s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_ICONS_on_x13c.png: 1 file pulled, 0 skipped. 32.6 MB/s (493151 bytes in 0.014s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x10.json: 1 file pulled, 0 skipped. 10.8 MB/s (25643 bytes in 0.002s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x10.png: 1 file pulled, 0 skipped. 28.1 MB/s (497408 bytes in 0.017s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x13.json: 1 file pulled, 0 skipped. 6.4 MB/s (25855 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (514101 bytes in 0.019s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x13c.json: 1 file pulled, 0 skipped. 6.4 MB/s (24107 bytes in 0.004s)
+/data/local/tmp/vqa/out/a814rpc_all1_TWIN_SHOWCASE_on_x13c.png: 1 file pulled, 0 skipped. 26.9 MB/s (514101 bytes in 0.018s)
+/data/local/tmp/vqa/out/a814rpc_all1_manifest.txt: 1 file pulled, 0 skipped. 1.7 MB/s (5765 bytes in 0.003s)
+PASS  all1: screenshots complete and fresh (runcheck --stills)
+PASS  all1: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  all1: layout clashes (clashcheck)
+FAIL/INFRA (exit 1)  all1: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  all1: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/a814rpc/a814rpc_all1_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.1-qa     lastUpdateTime=2026-12-03 14:31:13 ) serial MC94516AQF091001112

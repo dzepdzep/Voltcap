@@ -1,0 +1,121 @@
+{
+ "HUB": {
+  "_": "D457 (cluster over the Hub's own top icons) - FIXED on both devices: the Hub's icons sit left of the cluster. D463 duplicate title gone.",
+  "KONKR|x13": "OK, but at x1.3 the Hub's top row leaves out the bell and music icons to make room (they are not cut, they are not drawn). Owner: is that acceptable or must they move?",
+  "RP Classic|x13": "OK; same as the KONKR - the top row drops icons at x1.3."
+ },
+ "STACKS": {
+  "_": "D458 - FIXED: the shortcut toolbar fades out before the cluster on both devices, every scale."
+ },
+ "COVERDETAILS": {
+  "_": "D459 - NOT FIXED.",
+  "KONKR|x10": "FAIL: the 'All games' chip is drawn over the title (clashcheck agrees).",
+  "KONKR|x13": "FAIL: 'All games' chip over the title.",
+  "KONKR|x13c": "FAIL: 'All games' chip over the title.",
+  "RP Classic|x10": "FAIL: the 'Game Boy' chip is drawn over 'Tetris' (clashcheck agrees).",
+  "RP Classic|x13": "OK here: the chip and the title do not touch at this scale."
+ },
+ "AIRY": {
+  "_": "D460 - FIXED: the title is whole at x1.3 on both devices. D473: the crowded trophy count is now dark on the light bar (readable)."
+ },
+ "DISCS": {
+  "_": "D461 - FIXED on the RP Classic: Play is a round button the size of its neighbours, not a narrow pill."
+ },
+ "LIVE": {
+  "_": "D462 - FIXED: no '+3' counter over the tabs. D463 duplicate gone on the KONKR.",
+  "KONKR|x13c": "Crowded bar now shows pads '+2' and search instead of the RA score (808 showed the score). Owner question, related to D456."
+ },
+ "RESUME": {
+  "_": "D467 - PARTLY FIXED, and a NEW REGRESSION (D477).",
+  "KONKR|x10": "FAIL (new): the category name is drawn twice - a new title beside the player AND the old floating chip.",
+  "KONKR|x13": "FAIL (new): the two 'All games' texts abut and read 'All gamesAll games'. clashcheck does not catch it (D478).",
+  "KONKR|x13c": "FAIL (new): the same doubled category name.",
+  "RP Classic|x10": "FAIL (new): 'Game Boy' beside the player and again as a chip below it.",
+  "RP Classic|x13": "FAIL: 'Game Boy' over 'Game Boy' (overlapping). Also 'Achievement' cut (152 of 168 px, D467 residual).",
+  "RP Classic|x13c": "FAIL: the same overlap; 'Achievement' cut (D467 residual)."
+ },
+ "CHAN": {
+  "_": "D463 - FIXED: one title only, on both devices."
+ },
+ "TWIN_SHOWCASE": {
+  "_": "D463 - FIXED: a single title on both devices."
+ },
+ "POCKET_CLASSIC": {
+  "_": "D464 - PARTLY FIXED. Text keeps the same size at x1.3 (810's design: the Pocket screens ignore font scale), so it stays readable.",
+  "KONKR|x10": "ISSUE: the footer's 'No music playing' is cut by the clock ('No music playin'). 'Achievements' cramped but readable.",
+  "KONKR|x13": "ISSUE: 'No music playin' cut by the clock.",
+  "RP Classic|x10": "ISSUE: 'No music playin' cut by the clock; 'Achievements' 140 of 145 px (clashcheck).",
+  "RP Classic|x13": "ISSUE: 'No music playin' cut by the clock."
+ },
+ "POCKET_RIBBON": {
+  "_": "D465 - PARTLY FIXED: clock, START and title whole on the KONKR; text readable.",
+  "KONKR|x13": "Minor: the date shows 189 of 195 px (clashcheck).",
+  "RP Classic|x13": "ISSUE: the top-right clock is cut ('17:5' + part of the last digit); date 252 of 259 px. Footer 'No music playin' cut as on Classic.",
+  "RP Classic|x13c": "ISSUE: the top-right clock is cut, as at x1.3."
+ },
+ "POCKET": {
+  "_": "D466 Pocket Quest - PARTLY FIXED: no +N counters, the selected chip is whole after every R2 / L2 on the KONKR (strip test). On the RP Classic the chips get narrow at x1.3.",
+  "KONKR|x10": "Minor: the 'Continue playing' chip wraps to 2 lines.",
+  "RP Classic|x13": "ISSUE: the selected 'Game Boy' chip is a 134 px marquee for 147 px of text ('Game Bo').",
+  "RP Classic|x13c": "ISSUE: the selected chip is 82 px for 147 px of text: a marquee that reads 'Game' (D466 residual)."
+ },
+ "CIRCUIT": {
+  "_": "D468 - FIXED: SETTINGS / DETAILS whole at x1.3 on both devices."
+ },
+ "HERO": {
+  "_": "D469 - PARTLY FIXED: the RP Classic's big title is back in the right panel; no ellipsis.",
+  "KONKR|x13": "ISSUE: a side-list name is laid out 158 px and shown 81 ('Super Mar'), clipped by its parent with no marquee (D469 residual)."
+ },
+ "NIGHT": {
+  "_": "D470 - FIXED: the badge reads 'GAME BOY' at x1.0 and 'GB' at x1.3 (no 'SNI'); the KONKR preview name sits inside its frame. D411 watermark approved by the owner; statuscheck PASS."
+ },
+ "TIMELINE": {
+  "_": "D471 - header whole on both devices.",
+  "KONKR|x13": "Marquee: the 'Never played' caption slides (118 of 129 px).",
+  "RP Classic|x13": "Marquee: the caption under the card reads 'Never played - Gar' until it scrolls."
+ },
+ "LIBRARY": {
+  "_": "D472 / D410 - FIXED: at x1.0 the tabs are laid out beside the cluster (no hidden tabs, no '+20'); at x1.3 the strip is whole. statuscheck PASS. Strip test: R2 / L2 x22 each way, the selected tab whole after every press, wraps All <-> last; swipe scrolls the strip.",
+  "KONKR|x13": "Grid captions clipped ('Mario Ka') - D405 says by design."
+ },
+ "MEMCARD": {
+  "_": "D473 - NOT FIXED for Memory Card.",
+  "KONKR|x13c": "ISSUE: the crowded score 12345 is still orange on grey (low contrast).",
+  "RP Classic|x10": "ISSUE: the score 3508 is orange on light grey (low contrast).",
+  "RP Classic|x13": "ISSUE: the score is orange on light grey (low contrast)."
+ },
+ "MAGAZINE": {
+  "_": "D473 - FIXED: the crowded trophy count is dark on the cream bar."
+ },
+ "TWIN_DESK": {
+  "_": "D473 - FIXED: the crowded trophy count is dark on the light bar. Crowded bar now shows pads / search instead of the score (owner question)."
+ },
+ "BOX": {
+  "_": "D473 - FIXED: the crowded trophy count is dark. Crowded bar now shows pads / search instead of the score (owner question)."
+ },
+ "BAR": {
+  "_": "D445 - KONKR PASS. RP Classic core homecut still FAILS on another frame: the no-art plate 'The Legend Of Zelda Ocarina Of Time' shows 101 of 388 px."
+ },
+ "CARDS": {
+  "_": "clashcheck flags 'No. 19 / 32' over 'PlayStation 2' on fanned, partly hidden cards: a grader false positive (D479). Plate name plus caption repeat the title (same class as D463, not in the owner's list)."
+ },
+ "DASH": {
+  "_": "Pre-existing (808 too): at x1.3 on the KONKR the 'Now playing' card shows no game title on a no-art game."
+ },
+ "ARCADE": {
+  "_": "OK. Minor: KONKR x1.3 cabinet screen reads 'SHADOW OF / PS2' (middle lines dropped). RP Classic x1.3 drops the '1/1' counter beside the category."
+ },
+ "CAMERA": {
+  "RP Classic|x13": "FAIL (new, D487): the album header reads 'POCKET CAMNo.001' - 'ERA' is hidden under the No.001 counter. The dump says the text is whole (full = shown), so no grader sees it. KONKR x1.3 is fine.",
+  "RP Classic|x13c": "FAIL (D487): the same 'POCKET CAMNo.001' header."
+ },
+ "TERMINAL": {
+  "_": "The title-bar path ('VOLTCAP OS C:\\GAM') and the 'Directory of' line slide at x1.3 by design (D353); 808 was the same."
+ },
+ "TV": {
+  "_": "D483: the TV room art shows a blue hedgehog, a red 'M' cap and a red-white ball - trademark-like characters (CLAUDE.md: theme art must be original). Category name shown twice (corner label + sign)."
+ },
+ "GREENCORE": {
+  "RP Classic|x13": "Minor: PLAY / DETAILS fill their slanted buttons edge to edge at x1.3 (whole, but tight)."
+ }
+}

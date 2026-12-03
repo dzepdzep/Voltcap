@@ -73,13 +73,7 @@ internal fun discAwardLine(earned: Boolean, date: String?): String =
 internal fun discDay(date: String): String = date.trim().let { d -> Regex("""^(\d{4}-\d{2}-\d{2})[ T].*""").find(d)?.groupValues?.get(1) ?: d }
 
 /** How many of the level meter's [bars] are lit: one earned always lights one, all only when every one is earned. Pure. */
-internal fun discLevel(earned: Int, total: Int, bars: Int): Int {
-    if (total <= 0 || bars <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return bars
-    return (e * bars / total).coerceIn(1, bars - 1)
-}
+internal fun discLevel(earned: Int, total: Int, bars: Int): Int = nativeMeterLit(earned, total, bars) // (801, D441: never throws)
 
 internal const val DISC_LEVEL_BARS = 16
 /** 682bb: the level meter's least / most width on the PROG line. */

@@ -20,6 +20,38 @@ TOL = 1
 VCUT = 0.6  # a box under 60 % of the text's own line height cuts its letters (676u)
 
 
+ADJ_DP = 24  # 809 (D445): "adjacent" - the title text within 24 dp (one touch target) of the selected tile (Bar: 10 dp gap + 8 dp pill padding)
+
+
+def _gap(a, b):
+    """The distance between two [x, y, w, h] boxes (0 when they touch or overlap)."""
+    dx = max(0, max(a[0], b[0]) - min(a[0] + a[2], b[0] + b[2]))
+    dy = max(0, max(a[1], b[1]) - min(a[1] + a[3], b[1] + b[3]))
+    return (dx * dx + dy * dy) ** 0.5
+
+
+def title_beside(w, t, dens):
+    """809 (D445, owner 2 Dec: "approve a selected tile's faded name only when the full game name is clearly visible in an adjacent
+    dedicated title area"): True only when the plate [t] is in the SELECTED tile ("lit") and a text the app marks as a dedicated title
+    area ("title") shows the same name whole - placed, not sliding, shown at its full size, its one-line need within its box - within
+    ADJ_DP of that tile. Every other faded plate is cut (no relaxation for unselected tiles or titles elsewhere on the screen)."""
+    if not t.get("lit"):
+        return False
+    tile = next((b for b in w.get("badgeTiles") or [] if t.get("tile") and b.get("lane") == t.get("tile")), None)
+    tb = (tile or {}).get("full") or t.get("full") or [0, 0, 0, 0]
+    for o in w.get("texts", []):
+        if o is t or not o.get("title") or o.get("text") != t.get("text") or o.get("scroll") or not o.get("placed", True):
+            continue
+        f, sh = o.get("full") or [0, 0, 0, 0], o.get("shown") or [0, 0, 0, 0]
+        if sh[2] <= 0 or sh[3] <= 0 or sh[2] + TOL < f[2] or sh[3] + TOL < f[3] or o.get("ovH") or o.get("ellipsis"):
+            continue
+        if o.get("needW") is not None and o.get("boxW") is not None and o["needW"] > o["boxW"] + TOL:
+            continue
+        if _gap(tb, f) <= ADJ_DP * dens:
+            return True
+    return False
+
+
 def cut_texts(dump):
     """(text, message) for every cut text of the focused window; None when the dump carries no texts."""
     out, seen = [], False
@@ -46,6 +78,24 @@ def cut_texts(dump):
             if t.get("brokenWord"):
                 out.append((t.get("text", "") + " (word broken)", f"broken inside a word across {t.get('lines')} lines"))
                 continue
+            # (800, D442 - S1 / S2 1 Dec on ca32d9a: two cuts passed as slides. A slide is whole only for a long name whose own
+            # line shows it; a no-art card's name (it stands in for the cover - Twin icons 'Mario K', D418) and a short upper-case
+            # label / key / header the app marks as one that must fit (TrackedFitText: 'SELECTED TITL', 'DETAI', 'ALL' on Green core
+            # x1.3, D408) - shown narrower than its one-line width at rest = cut. Other upper-case slides are not graded here (a broad
+            # rule flagged 15 more layouts on the 799 dumps, Night's upper-case game names among them - D444, owner triage).)
+            if t.get("scroll") and not t.get("giveway"):
+                need = nw if nw is not None else (t.get("full") or [0, 0, 0, 0])[2]
+                if need and sh[2] + TOL < need:
+                    if t.get("plate"):
+                        # (809, D445 - owner 2 Dec: a SELECTED tile's faded name passes only when its whole name stands in a dedicated
+                        # title area right beside that tile (Bar's name pill); any other faded plate is cut - the tile must give the name
+                        # room. 808's broader "shown whole anywhere on the screen" is withdrawn.)
+                        if not title_beside(w, t, dump.get("density") or 1.0):
+                            out.append((t.get("text", "") + " (no-art name not whole)", f"shows {sh[2]} of {need} px at rest"))
+                        continue
+                    if t.get("label"):
+                        out.append((t.get("text", "") + " (label slides)", f"shows {sh[2]} of {need} px at rest"))
+                        continue
             if t.get("scroll") or t.get("giveway") or not t.get("ovH"):
                 continue
             if nw is None or bw is None or nw <= bw + TOL:

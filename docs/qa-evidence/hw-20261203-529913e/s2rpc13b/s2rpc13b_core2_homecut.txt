@@ -1,0 +1,5 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=4, NOT TESTED=0, SKIP=0, PASS=20, total=24)
+  [FAIL] core2_DASH_o: 'Sonic The Hedgehog (no-art name not whole)' shows 151 of 161 px at rest; 'Super Mario 3D Land (no-art name not whole)' shows 69 of 161 px at rest
+  [FAIL] core2_DASH_on: 'Sonic The Hedgehog (no-art name not whole)' shows 151 of 161 px at rest; 'Super Mario 3D Land (no-art name not whole)' shows 69 of 161 px at rest
+  [FAIL] core2_TIMELINE_o: 'QA Case Xbox360 (no-art name not whole)' shows 166 of 179 px at rest; 'Super Mario 3D Land (no-art name not whole)' shows 125 of 179 px at rest
+  [FAIL] core2_TIMELINE_on: 'QA Case Xbox360 (no-art name not whole)' shows 166 of 179 px at rest; 'Super Mario 3D Land (no-art name not whole)' shows 125 of 179 px at rest

@@ -380,10 +380,11 @@ private fun ConsoleSticker(platform: String?, namesCategory: Boolean = false) {
                 AsyncImage(url, null, modifier = Modifier.size(24.dp))
                 Spacer(Modifier.width(8.dp))
             }
-            FullText(
-                platform?.let { ConsoleNames.label(it) } ?: "All games", color = Color.White, fontSize = 16.sp,
-                fontWeight = FontWeight.Bold, maxLines = 1
-            )
+            // (792, owner 30 Nov - "TV Room ... visibly clip the console name ... handled intentionally": a long name slid along the
+            // sticker. As Night's console tag (779): the whole name where it fits, else the console's short name - whole and still;
+            // the full name stays the sticker's accessible name.)
+            val full = platform?.let { ConsoleNames.label(it) } ?: "All games"
+            FullTextOrShort(full, platform?.let { ConsoleNames.short(it) } ?: full, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }

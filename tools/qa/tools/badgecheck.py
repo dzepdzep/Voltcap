@@ -129,7 +129,11 @@ def check_dump(path, gap_dp=6.0):
                 # unfocused tile drawn at 0.81 read as 44 "cut" badges. The same shrink both ways is the tile's scale: the badge
                 # is measured at that scale; only an uneven shrink - one side trimmed - is a cut.)
                 rw, rh = s[2] / max(1, f[2]), s[3] / max(1, f[3])
-                if abs(rw - rh) <= 0.03 or (f[2] - s[2] <= TOL and f[3] - s[3] <= TOL):
+                # (795, D418 - KONKR Twin icons: a badge on the lifted tile drawn at 0.894 showed 34x19 as 30x16 - each side its
+                # scaled size rounded down, ratios 0.88 / 0.84 - read as "cut". The same scale both ways within 1.5 px of rounding.)
+                rs = max(rw, rh)
+                uniform = abs(s[2] - f[2] * rs) <= 1.5 and abs(s[3] - f[3] * rs) <= 1.5
+                if abs(rw - rh) <= 0.03 or uniform or (f[2] - s[2] <= TOL and f[3] - s[3] <= TOL):
                     r = min(1.0, (rw + rh) / 2)
                     b["_t"] = [f[0], f[1], round(f[2] * r), round(f[3] * r)]
                 else:
@@ -173,6 +177,11 @@ def check_dump(path, gap_dp=6.0):
                 for tt in w.get("texts", []):
                     ts = tt.get("shown") or tt.get("full")
                     if tt.get("placed", True) is False or not ts or ts[2] <= 0 or ts[3] <= 0:
+                        continue
+                    # (801, D434 - RP Classic Consoles x1.0: the category picker's names, drawn over a dimmed game card, read as covered
+                    # by that card's badges. Dumps from 801 on say which badge tile a text belongs to ("tile"); a text of another tile,
+                    # or of none, is in another layer - a badge can't cover it. Older dumps: as before.)
+                    if "tile" in tt and tt["tile"] != lane:
                         continue
                     sx, sy, sw_, sh_ = ts
                     cx, cy = sx + sw_ / 2, sy + sh_ / 2

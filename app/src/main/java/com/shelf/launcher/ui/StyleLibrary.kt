@@ -122,23 +122,29 @@ internal fun StyleLibrary(c: StyleCtx, modifier: Modifier = Modifier) {
         val panelW = (maxWidth * 0.28f).coerceIn(168.dp, 380.dp)
         Column(Modifier.fillMaxSize()) {
             if (tabsOn) {
-                LibraryTabs(c, compact, Modifier.fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs"))
+                // (791, Status Bar 2.0: the tab strip shares its line with the status pieces while it keeps room for its tabs; a crowded /
+                // x1.3 bar puts the strip just under it - squeezed, it showed one icon and "+5".)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    // (813, D488 - RP Classic on 810: a 433 ms frame on the wrap with the old panel beside the new grid. Named sections, so
+                    // a hardware trace (ltrace.sh + systrace.py) says which part the time goes to: strip, panel or grid.)
+                    vcTraceC("VC:libTabs") { LibraryTabs(c, compact, Modifier.besideStatus(maxWidth, 300.dp, 10.dp).fillMaxWidth().editablePart(LayoutParts.id(HomeLayout.LIBRARY, "tabs"), "Category tabs")) }
+                }
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             }
             Row(Modifier.weight(1f).fillMaxWidth()) {
                 if (panelOn && g0 != null) {
-                    LibraryPanel(
+                    vcTraceC("VC:libPanel") { LibraryPanel(
                         c, g0, compact, roomy,
                         Modifier.width(panelW).fillMaxHeight().padding(bottom = 4.dp)
                             .editablePart(LayoutParts.id(HomeLayout.LIBRARY, "panel"), "Game panel")
-                    )
+                    ) }
                     Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
                 }
                 // Plain if / else (never an early return out of the Row).
                 if (c.games.isEmpty()) {
                     StyleEmpty(Modifier.weight(1f))
                 } else {
-                    LibraryGrid(c, Modifier.weight(1f).fillMaxHeight())
+                    vcTraceC("VC:libGrid") { LibraryGrid(c, Modifier.weight(1f).fillMaxHeight()) }
                 }
             }
         }
@@ -328,16 +334,17 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 val aspect = if (spinesOn(c.type)) 0.72f else styleAspect(c.type)
                 val w = minOf(maxWidth, maxHeight * aspect)
                 val h = w / aspect
-                StyleArt(c, g, Modifier.size(w, h), corner = 10.dp)
+                StyleArt(c, g, Modifier.size(w, h), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title under it)
             }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             FitText(
                 titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 19.sp, minSize = 11.sp,
                 maxLines = 2, fontWeight = FontWeight.Bold
             )
-            FullText(
-                titles.console(g.platform), color = ShelfTheme.accent, fontSize = if (compact) 10.sp else 12.sp,
-                fontWeight = FontWeight.SemiBold, maxLines = 1
+            // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
+            FullTextOrShort(
+                titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = ShelfTheme.accent,
+                fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold
             )
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             LibraryStats(c, g, compact)
@@ -392,7 +399,9 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
     ) {
         FullText(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Spacer(Modifier.height(2.dp))
-        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 1, fontWeight = FontWeight.SemiBold)
+        // (810, D474 - KONKR / RP Classic x1.3 on 808: 'Never played' slid in its stat box (127 px of 143). Two whole-word lines
+        // before any slide.)
+        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true)
         if (progress != null) {
             Spacer(Modifier.height(3.dp))
             LibraryBar(progress)
@@ -401,13 +410,15 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
 }
 
 @Composable
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun LibraryStatLine(label: String, value: String) {
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
-        Spacer(Modifier.width(6.dp))
-        FullText(
-            value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.weight(1f)
-        )
+    // (810 gallery, KONKR x1.3: 'Never played' slid beside its label in the narrow panel. Label left, value right while both fit;
+    // else the value takes the next line, whole.)
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+            modifier = Modifier.padding(end = 6.dp).align(Alignment.CenterVertically))
+        FullText(value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End)
     }
 }
 

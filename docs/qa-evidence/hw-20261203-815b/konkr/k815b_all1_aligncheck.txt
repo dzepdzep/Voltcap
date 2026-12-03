@@ -1,0 +1,82 @@
+[SKIP] k815b_all1_ARCADE_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_ARCADE_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_ARCADE_on_x13c.json no text column and row edge both
+[PASS] k815b_all1_BAR_on_x10.json text 'PlayStation 2' at 39 px, first card at 39 px: 0.0 dp apart
+[PASS] k815b_all1_BAR_on_x13.json text 'PlayStation 2' at 45 px, first card at 45 px: 0.0 dp apart
+[PASS] k815b_all1_BAR_on_x13c.json text 'PlayStation 2' at 45 px, first card at 45 px: 0.0 dp apart
+[SKIP] k815b_all1_CHAN_bar_on_x10.json text 'All' at 48 px, first card at 18 px: 20.0 dp apart
+[SKIP] k815b_all1_CHAN_bar_on_x13.json text 'All' at 55 px, first card at 21 px: 22.7 dp apart
+[SKIP] k815b_all1_CHAN_bar_on_x13c.json text 'All' at 55 px, first card at 21 px: 22.7 dp apart
+[DELIBERATE] k815b_all1_CHAN_on_x10.json text 'All games' at 16 px, first card at 18 px: 1.3 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[DELIBERATE] k815b_all1_CHAN_on_x13.json text 'All games' at 16 px, first card at 21 px: 3.3 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[DELIBERATE] k815b_all1_CHAN_on_x13c.json text 'All games' at 16 px, first card at 21 px: 3.3 dp apart - Channel's centred grid, kept by the owner (3 Dec 2026)
+[SKIP] k815b_all1_CIRCUIT_on_x10.json text 'U15' at 47 px, first card at 0 px: 31.3 dp apart
+[SKIP] k815b_all1_CIRCUIT_on_x13.json text 'PLAYSTATION 2  ·  NEVER ' at 66 px, first card at 0 px: 44.0 dp apart
+[SKIP] k815b_all1_CIRCUIT_on_x13c.json text 'PLAYSTATION 2  ·  NEVER ' at 66 px, first card at 0 px: 44.0 dp apart
+[PASS] k815b_all1_CLASSIC_on_x10.json text 'ALL GAMES' at 24 px, first card at 24 px: 0.0 dp apart
+[PASS] k815b_all1_CLASSIC_on_x13.json text 'ALL GAMES' at 28 px, first card at 28 px: 0.0 dp apart
+[PASS] k815b_all1_CLASSIC_on_x13c.json text 'ALL GAMES' at 28 px, first card at 28 px: 0.0 dp apart
+[SKIP] k815b_all1_CONSOLES_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_CONSOLES_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_CONSOLES_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_CROSS_on_x10.json text 'All' at 98 px, first card at 156 px: 38.7 dp apart
+[SKIP] k815b_all1_CROSS_on_x13.json text 'All' at 84 px, first card at 162 px: 52.0 dp apart
+[SKIP] k815b_all1_CROSS_on_x13c.json text 'All' at 84 px, first card at 162 px: 52.0 dp apart
+[SKIP] k815b_all1_DASH_on_x10.json text 'Ready to play' at 24 px, first card at 288 px: 176.0 dp apart
+[SKIP] k815b_all1_DASH_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_DASH_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_DISCS_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_DISCS_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_DISCS_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_GRID_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_GRID_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_GRID_on_x13c.json no text column and row edge both
+[PASS] k815b_all1_HERO_TILES_on_x10.json text 'All games' at 18 px, first card at 18 px: 0.0 dp apart
+[PASS] k815b_all1_HERO_TILES_on_x13.json text 'All games' at 21 px, first card at 20 px: 0.7 dp apart
+[PASS] k815b_all1_HERO_TILES_on_x13c.json text 'All games' at 21 px, first card at 20 px: 0.7 dp apart
+[SKIP] k815b_all1_HERO_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_HERO_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_HERO_on_x13c.json no text column and row edge both
+[PASS] k815b_all1_HUB_on_x10.json text 'All games' at 39 px, first card at 39 px: 0.0 dp apart
+[PASS] k815b_all1_HUB_on_x13.json text 'All games' at 45 px, first card at 45 px: 0.0 dp apart
+[PASS] k815b_all1_HUB_on_x13c.json text 'All games' at 45 px, first card at 45 px: 0.0 dp apart
+[SKIP] k815b_all1_LIBRARY_on_x10.json text 'PlayStation 2' at 54 px, first card at 106 px: 34.7 dp apart
+[SKIP] k815b_all1_LIBRARY_on_x13.json text 'PlayStation 2' at 56 px, first card at 156 px: 66.7 dp apart
+[SKIP] k815b_all1_LIBRARY_on_x13c.json text 'PlayStation 2' at 56 px, first card at 156 px: 66.7 dp apart
+[PASS] k815b_all1_LIVE_on_x10.json text 'Xbox 360' at 45 px, first card at 45 px: 0.0 dp apart
+[PASS] k815b_all1_LIVE_on_x13.json text 'Xbox 360' at 52 px, first card at 52 px: 0.0 dp apart
+[PASS] k815b_all1_LIVE_on_x13c.json text 'Xbox 360' at 52 px, first card at 52 px: 0.0 dp apart
+[PASS] k815b_all1_RESUME_on_x10.json text 'Resume' at 42 px, first card at 42 px: 0.0 dp apart
+[PASS] k815b_all1_RESUME_on_x13.json text 'Resume' at 49 px, first card at 49 px: 0.0 dp apart
+[PASS] k815b_all1_RESUME_on_x13c.json text 'Resume' at 49 px, first card at 49 px: 0.0 dp apart
+[SKIP] k815b_all1_SHELF_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_SHELF_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_SHELF_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_SIDE_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_SIDE_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_SIDE_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_SPOT_on_x10.json text 'All games' at 16 px, first card at 54 px: 25.3 dp apart
+[SKIP] k815b_all1_SPOT_on_x13.json text 'All games' at 16 px, first card at 63 px: 31.3 dp apart
+[SKIP] k815b_all1_SPOT_on_x13c.json text 'All games' at 16 px, first card at 63 px: 31.3 dp apart
+[SKIP] k815b_all1_STACKS_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_STACKS_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_STACKS_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_TILES_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_TILES_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_TILES_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_TIMELINE_on_x10.json text 'All' at 36 px, first card at 75 px: 26.0 dp apart
+[SKIP] k815b_all1_TIMELINE_on_x13.json text 'All' at 42 px, first card at 77 px: 23.3 dp apart
+[SKIP] k815b_all1_TIMELINE_on_x13c.json text 'All' at 42 px, first card at 77 px: 23.3 dp apart
+[SKIP] k815b_all1_TV_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_TV_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_TV_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_TWIN_DESK_on_x10.json no text column and row edge both
+[SKIP] k815b_all1_TWIN_DESK_on_x13.json no text column and row edge both
+[SKIP] k815b_all1_TWIN_DESK_on_x13c.json no text column and row edge both
+[SKIP] k815b_all1_TWIN_ICONS_on_x10.json text 'PlayStation 2 · Never pl' at 76 px, first card at 136 px: 40.0 dp apart
+[SKIP] k815b_all1_TWIN_ICONS_on_x13.json text 'PlayStation 2 · Never pl' at 78 px, first card at 139 px: 40.7 dp apart
+[SKIP] k815b_all1_TWIN_ICONS_on_x13c.json text 'PlayStation 2 · Never pl' at 78 px, first card at 139 px: 40.7 dp apart
+[SKIP] k815b_all1_TWIN_SHOWCASE_on_x10.json text 'Shadow Of The Colossus' at 294 px, first card at 170 px: 82.7 dp apart
+[SKIP] k815b_all1_TWIN_SHOWCASE_on_x13.json text 'Shadow Of The Colossus' at 295 px, first card at 171 px: 82.7 dp apart
+[SKIP] k815b_all1_TWIN_SHOWCASE_on_x13c.json text 'Shadow Of The Colossus' at 295 px, first card at 171 px: 82.7 dp apart
+Alignment gate (text column vs first card): PASS  (FAIL=0, graded=18, total=81)

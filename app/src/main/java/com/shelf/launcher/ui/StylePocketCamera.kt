@@ -258,7 +258,10 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
                         PixelIcon(PX_CAMERA, u * 0.9f, c3)
                         Spacer(Modifier.width(u * 2))
                         // (676r, D340 - RP Nova x1.3: "POCKET N" cut beside the photo's number: shrink, then slide - rule 11.)
-                        FullText("POCKET CAMERA", c3, fs(5.5f), Modifier.weight(1f), maxLines = 1, fontFamily = font)
+                        // (812, D487 - RP Classic x1.3 on 810: 'POCKET CAMNo.001' - the name slid (463 px in 365) and rested cut
+                        // against the number. Its short form where the whole one doesn't fit (FullTextOrShort, Night's tags).)
+                        FullTextOrShort("POCKET CAMERA", "CAMERA", c3, fs(5.5f), Modifier.weight(1f), style = androidx.compose.ui.text.TextStyle(fontFamily = font))
+                        Spacer(Modifier.width(u * 2))
                         Text("No." + (c.focus + 1).toString().padStart(3, '0'), color = c2, fontFamily = font, fontSize = fs(5.5f), maxLines = 1)
                     }
                     Spacer(Modifier.height(u * 2))
@@ -278,7 +281,8 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
         }
         // The album's name top left, the hints along the bottom.
         if (caption) Text(("ALBUM: " + c.categoryLabel).uppercase(), color = c2, fontFamily = font, fontSize = fs(5f), maxLines = 1,
-            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u))
+            // (791, Status Bar 2.0: the album's name keeps its room - a crowded status line compacts beside it.)
+            modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u).statusHeaderLine(keepWidth = true, align = false))
         Text(
             "< > SELECT   ^ v " + when (source) { 1 -> "SCREENSHOT"; 2 -> "ARTWORK"; else -> "COVER" } + "   A VIEW",
             color = c2, fontFamily = font, fontSize = fs(4.5f), maxLines = 1,
@@ -345,7 +349,18 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
         Box(Modifier.fillMaxWidth().height(u).background(c0))
         Spacer(Modifier.height(u * 3))
         // (Shrinks rather than breaking a long console name in the middle of a word.)
-        FitText(console, c1, maxSize = fs(4.5f), minSize = 7.sp, maxLines = 1, style = androidx.compose.ui.text.TextStyle(fontFamily = font))
+        // (812 gallery, KONKR x1.3: 'SUPER NINTENDO ENTERTAINMENT…' - FitText's last resort was an ellipsis (rule 11). Where the official
+        // name doesn't fit its two lines at the smallest size, the console's short name ('SNES'), as Night / Disc Station / Hero.)
+        val consoleShort = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) console else com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase()
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val m = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+            val st = androidx.compose.ui.text.TextStyle(fontFamily = font, fontSize = 7.sp)
+            val w = constraints.maxWidth
+            val full = remember(console, w, st) { m.measure(console, st, maxLines = 2,
+                constraints = androidx.compose.ui.unit.Constraints(maxWidth = w.coerceAtLeast(1))).let { !it.hasVisualOverflow && !brokenWord(it) } }
+            FitText(if (full) console else consoleShort, c1, maxSize = fs(4.5f), minSize = 7.sp, maxLines = 1, slideWhenCut = true,
+                style = androidx.compose.ui.text.TextStyle(fontFamily = font))
+        }
         year?.let { Text(it, color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 1) }
         Spacer(Modifier.height(u * 4))
         c.progress(g)?.let { (e, t) ->

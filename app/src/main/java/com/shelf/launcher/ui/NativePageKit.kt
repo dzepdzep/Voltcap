@@ -86,6 +86,33 @@ internal const val NATIVE_ROWS_STEP = 3
  *  the rows the D-pad may be on), never more than there are. */
 internal fun nativeRowsShown(had: Int, total: Int): Int = maxOf(had, minOf(NATIVE_ROWS_FIRST, total)).coerceAtMost(total)
 
+/** How a meter turns the earned share into whole cells (801, D441). */
+internal enum class MeterRound { DOWN, NEAREST, UP }
+
+/**
+ * 801 (D441 - S1 / S2 re-run 2, RP Classic: the Pocket camera page crashed the QA app - a one-cell meter and `coerceIn(1, cells - 1)`;
+ * 800 fixed Camera alone, seven sibling meters kept the same line). The one rule every achievement meter shares, pure and total -
+ * it never throws, whatever the numbers (negative, zero, more earned than there are, a one-cell meter, totals near Int.MAX_VALUE):
+ *  - nothing earned: no cell lit; everything earned: every cell lit;
+ *  - in between: at least one cell and never all of them - a full meter always means complete;
+ *  - a ONE-cell meter has no "in between": it lights only when everything is earned (the count beside it says the rest).
+ */
+internal fun nativeMeterLit(earned: Int, total: Int, cells: Int, round: MeterRound = MeterRound.DOWN): Int {
+    if (total <= 0 || cells <= 0) return 0
+    val e = earned.coerceIn(0, total)
+    if (e == 0) return 0
+    if (e == total) return cells
+    if (cells == 1) return 0
+    val share = e.toLong() * cells
+    val t = total.toLong()
+    val raw = when (round) {
+        MeterRound.DOWN -> share / t
+        MeterRound.NEAREST -> (share * 2 + t) / (t * 2)
+        MeterRound.UP -> (share + t - 1) / t
+    }
+    return raw.coerceIn(1L, (cells - 1).toLong()).toInt()
+}
+
 @Composable
 internal fun rememberNativeTrophies(ctx: WinSceneCtx): NativeTrophies {
     val order = Features.winTrophyOrder.state.value

@@ -1,0 +1,6 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=5, NOT TESTED=0, SKIP=0, PASS=62, total=67)
+  [FAIL] core_ARCADE_of: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 8
+  [FAIL] core_ARCADE_o: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10
+  [FAIL] core_ARCADE_on: 'SHADOW OF THE COLOSSUS (height)' needs 61 px, has 10
+  [FAIL] core_BOX_o: 'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines
+  [FAIL] core_BOX_on: 'Shadow Of The Colossus (word broken)' broken inside a word across 4 lines

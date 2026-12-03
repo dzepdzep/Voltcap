@@ -39,6 +39,32 @@ internal object QaClip {
      *  it slides (rule 11), like a scrolled one; geomcheck read it as cut (Airy's long name, k477i). */
     val Slides = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaSlides") { a, b -> a == true || b == true }
 
+    /** 800 (D442): inside a no-art card's name plate (StyleNamePlate) - its name stands in for the cover, so a plate name that
+     *  slides / fades at rest is graded as cut by homecut.py (the owner's D418 by eye; homecut passed it as a slide). */
+    val Plate = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaPlate") { a, b -> a == true || b == true }
+
+    /** 810 (D411 approved, D474): a decorative backdrop text - Night's huge faint category - that pictures and the status cluster may
+     *  lie over by design; graders leave it out of overlap checks. */
+    val Decor = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaDecor") { a, b -> a == true || b == true }
+
+    /** 800 (D442): a label / key / header that must fit its box (TrackedFitText) - if it still slides, homecut.py grades it cut. */
+    val Label = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaLabel") { a, b -> a == true || b == true }
+    /** 809 (D445, owner 2 Dec): a dedicated title area beside the selected tile - the selected game's whole name (Bar's name pill).
+     *  homecut accepts a selected tile's faded plate only when this shows the same name whole within 24 dp of the tile. */
+    val Title = androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>("QaTitle") { a, b -> a == true || b == true }
+    /** 809: under the selected game's element ([Lit] / [LitGame], set while [litMarks] is on - unit tests and QA runs). */
+    private fun underLit(n: SemanticsNode): Boolean {
+        var p: SemanticsNode? = n
+        while (p != null) { if (p.config.getOrNull(Lit) == true || p.config.getOrNull(LitGame) != null) return true; p = p.parent }
+        return false
+    }
+
+    private fun under(n: SemanticsNode, key: androidx.compose.ui.semantics.SemanticsPropertyKey<Boolean>): Boolean {
+        var p: SemanticsNode? = n
+        while (p != null) { if (p.config.getOrNull(key) == true) return true; p = p.parent }
+        return false
+    }
+
     /** Sprint 525: on the game that wears the layout's selection highlight (styleFocus, focusedCard, the lit Night /
      *  Airy / Art library row) - set only while [litMarks] is on (unit tests), so Endless › Fill the row can be checked
      *  for exactly one lit copy. Nothing changes on screen. */
@@ -231,6 +257,20 @@ internal object QaClip {
                 // (Update 477, D266: a text a full FlowRow / Column dropped is measured but never placed — its box is the last
                 // one it had, so 'full' and 'shown' look fine while nothing is drawn (Airy's chips with More open, k477e).)
                 sb.append("\"placed\":${placed(n)},")
+                if (under(n, Plate)) sb.append("\"plate\":true,")
+                // (809, D445: the selected tile's plate, and the dedicated title area that may show its whole name)
+                if (underLit(n)) sb.append("\"lit\":true,")
+                if (under(n, Title)) sb.append("\"title\":true,")
+                if (under(n, Label)) sb.append("\"label\":true,")
+                if (under(n, Decor)) sb.append("\"decor\":true,")
+                if (under(n, Slides)) sb.append("\"slides\":true,")
+                // (801, D434 - RP Classic Consoles x1.0: badgecheck read the category picker's names, drawn OVER a dimmed game card, as
+                // covered by that card's badges. The badge tile a text belongs to - its nearest tagged ancestor - so a badge only
+                // covers its own tile's words; "" = in no tile.)
+                val inTile = runCatching { generateSequence(n.parent) { it.parent }.firstNotNullOfOrNull { it.config.getOrNull(BadgeTileTag) } }.getOrNull()
+                sb.append("\"tile\":\"${esc(inTile?.toString().orEmpty())}\",")
+                // (808, D449: a text on a turned / skewed face - its straight box is not its words' outline.)
+                if (tilted(n)) sb.append("\"tilt\":true,")
                 sb.append("\"scroll\":${scrolls(n)},\"giveway\":${givesWay(n)},\"id\":${n.id}}")
             }
             sb.append("],")
@@ -270,7 +310,7 @@ internal object QaClip {
             }
             // (677d: the status bar's cluster and every profile picture, for statuscheck.py; 677h: with "placed" - StatusFit's
             // measured-only probes stay in this unmerged tree and are not on screen.)
-            val bars = ArrayList<String>(); val avatars = ArrayList<String>()
+            val bars = ArrayList<String>(); val avatars = ArrayList<String>(); val edges = ArrayList<String>()
             for (n in root.semanticsOwner.getAllSemanticsNodes(mergingEnabled = false)) {
                 if (inProbe(n)) continue // (677k: StatusFit probes are never on screen)
                 val c = n.config
@@ -278,9 +318,10 @@ internal object QaClip {
                     return "\"full\":[${p.x.toInt()},${p.y.toInt()},${n.size.width},${n.size.height}],\"shown\":[${b.left.toInt()},${b.top.toInt()},${(b.right - b.left).toInt()},${(b.bottom - b.top).toInt()}],\"placed\":${placed(n)}" }
                 if (c.getOrNull(StatusClusterTag) == true) bars += "{${box()}}"
                 c.getOrNull(AvatarTag)?.let { w -> avatars += "{\"where\":\"$w\",${box()}}" }
+                c.getOrNull(AlignEdgeTag)?.let { w -> edges += "{\"what\":\"$w\",${box()}}" } // (815, D496)
             }
             sb.append("],\"badgeTiles\":[").append(tiles.joinToString(",")).append("],\"statusBars\":[").append(bars.joinToString(","))
-                .append("],\"avatars\":[").append(avatars.joinToString(",")).append("]}")
+                .append("],\"avatars\":[").append(avatars.joinToString(",")).append("],\"edges\":[").append(edges.joinToString(",")).append("]}")
         }
         sb.append("],")
         // (Update 474: which game the home screen is on and which one the open window shows — the "wrong game" check.)
@@ -289,6 +330,8 @@ internal object QaClip {
         // (676d: the home layout on screen - popclip.sh checks a layout switch took before its first key.)
         val vmLayout = runCatching { TestHooks.viewState?.invoke()?.optString("layout") }.getOrNull()?.takeIf { it.isNotEmpty() }
         sb.append("\"homeLayout\":${vmLayout?.let { "\"" + esc(it) + "\"" } ?: "null"},")
+        // (794: the number of games in the row on screen - the Fill walk's focuscheck --size.)
+        sb.append("\"gameCount\":${runCatching { TestHooks.viewState?.invoke()?.optInt("count", -1) }.getOrNull() ?: -1},")
         sb.append("\"originKey\":${GameOrigin.key?.takeIf { it != GameOrigin.FOCUSED }?.let { "\"" + esc(it.takeLast(120)) + "\"" } ?: "null"},")
         sb.append("\"origin\":${GameOrigin.rect?.let { "[${it.left.toInt()},${it.top.toInt()},${it.width.toInt()},${it.height.toInt()}]" } ?: "null"},")
         sb.append("\"popupGame\":${GamePopup.game?.let { "\"" + esc(it.stableKey.takeLast(120)) + "\"" } ?: "null"},")

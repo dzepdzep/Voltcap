@@ -187,7 +187,11 @@ internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color
         BoxWithConstraints(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(studioInitials(ctx.console), color = ink, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+            // (795b, D420 - RP Classic Cube x1.3: in a 92 px plate the 22 sp initials wrapped 'PS / 2' and ran out of it - one line,
+            // fitted to the plate, never split.)
+            FitText(studioInitials(ctx.console), ink, maxSize = 22.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Black,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, style = androidx.compose.ui.text.TextStyle(letterSpacing = 1.sp),
+                lineHeightRatio = 1.1f, extraLine = false, stillWhenCut = true, modifier = Modifier.weight(1f, fill = false))
             // (Batch 523, Inspect test: "Super Nintendo Entertainme" - a word wider than the plate was cut; whole words now, the size
             // stepping down until the longest one fits.)
             // (684a, H16 survey: Timeline's compact plate is 52 dp inside - "PlayStation" at the readable minimum broke as

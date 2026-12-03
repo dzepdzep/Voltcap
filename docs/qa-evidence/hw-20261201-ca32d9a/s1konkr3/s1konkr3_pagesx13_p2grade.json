@@ -1,0 +1,18 @@
+{
+ "verdict": "NOT TESTED",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 1,
+  "SKIP": 0,
+  "PASS": 0
+ },
+ "results": [
+  {
+   "name": "page review walk CAMERA POCKET_CLASSIC",
+   "status": "NOT TESTED",
+   "reason": "dump missing: POCKET_CLASSIC_trophies",
+   "evidence": "qa-out/s1konkr3/s1konkr3_pagesx13"
+  }
+ ]
+}

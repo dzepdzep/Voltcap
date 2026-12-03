@@ -1,0 +1,24 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+POCKET_RIBBON_OWN up by the app's own popupAgeMs 25519 (Play key not read: probe 6: Play keys 0, home 0, popupAgeMs 25519, 11951 bytes)
+POCKET_RIBBON_OWN More reached with 4 D-pad presses (the row scrolled)
+POCKET_RIBBON_OWN done
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_launch_check: No such file or directory
+GREENCORE_OWN done
+POCKET: pq_a_plays=false for the sweep
+POCKET_OWN More reached with 3 D-pad presses (the row scrolled)
+POCKET_OWN done
+CUBE_OWN: A entered the category's games (Cube's category cube home, hint: A Open)
+CUBE_OWN done
+MEMCARD_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+MEMCARD_OWN done
+CASEFLOW_OWN done
+BOX_OWN More: none read in the main dump (11 controls read; plain More keys 0)
+BOX_OWN done
+STORAGE_OWN More: none read in the main dump (16 controls read; plain More keys 0)
+STORAGE_OWN done
+FILESELECT_OWN done
+ORBIT_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+ORBIT_OWN done
+launch blocked: 0
+DONE

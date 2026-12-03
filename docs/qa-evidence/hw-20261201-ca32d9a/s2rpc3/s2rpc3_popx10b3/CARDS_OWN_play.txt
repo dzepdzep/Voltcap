@@ -1,0 +1,2 @@
+blocked=1
+12-01 14:15:42.578  7447  7447 E VoltcapQA: LAUNCH blocked (isolated QA app) startGame /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/ps2/Shadow of the Colossus (USA).iso

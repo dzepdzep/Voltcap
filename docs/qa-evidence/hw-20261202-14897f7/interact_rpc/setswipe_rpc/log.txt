@@ -1,0 +1,14 @@
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot set_x10_open
+swipe x10 y294
+shot set_x10_swipe
+shot set_x10_swipeback
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot set_x13_open
+swipe x13 y362
+shot set_x13_swipe
+shot set_x13_swipeback
+key gamepad BUTTON_B
+setswipe2 done MC94516AQF091001112

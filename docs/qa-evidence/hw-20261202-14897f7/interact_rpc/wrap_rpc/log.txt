@@ -1,0 +1,68 @@
+key gamepad BUTTON_B
+shot w_start
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot w1_last
+key gamepad BUTTON_R2
+shot w1_back_a
+shot w1_back_b
+shot w1_back_c
+shot w1_back_d
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot w2_last
+key gamepad BUTTON_R2
+shot w2_back_a
+shot w2_back_b
+shot w2_back_c
+shot w2_back_d
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+shot w3_last
+key gamepad BUTTON_R2
+shot w3_back_a
+shot w3_back_b
+shot w3_back_c
+shot w3_back_d
+wrapcheck done MC94516AQF091001112

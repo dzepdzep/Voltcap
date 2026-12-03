@@ -1,0 +1,32 @@
+PASS  core: screenshots complete and fresh (runcheck --stills)
+FAIL/INFRA (exit 1)  core: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  core: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  core: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc/s2rpc_core_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  extra: screenshots complete and fresh (runcheck --stills)
+PASS  extra: Status Bar 2.0 cluster fit (statuscheck)
+PASS  extra: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  extra: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc/s2rpc_extra_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+FAIL/INFRA (exit 2)  HW-30 pages off (popclip on the page dumps)
+      owner: qa-out/s2rpc/s2rpc_pagesx10/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+FAIL/INFRA (exit 2)  HW-30 pages font=1.3,density=1.15 (popclip on the page dumps)
+      owner: qa-out/s2rpc/s2rpc_pagesx13/*.png - Pocket camera ALBUM 'ORDER SET' whole, entries on separate lines; Pocket classic MEDALS 'ORDER: SET'
+INFRA  HW-31: no focus logs pulled
+      owner: watch qa-out/s2rpc/s2rpc_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+INFRA  popup gate x13 half 1: no DONE within 16 min
+FAIL/INFRA (exit 2)  popup gate x13 half 1 (popclip, HW-18 / D332)
+FAIL/INFRA (exit 1)  popup gate x13 half 1: badges (badgecheck)
+INFRA  popup gate x13 half 2: no DONE within 16 min
+FAIL/INFRA (exit 2)  popup gate x13 half 2 (popclip, HW-18 / D332)
+PASS  popup gate x13 half 2: badges (badgecheck)
+PASS  d64: screenshots complete and fresh (runcheck --stills)
+PASS  d64: Status Bar 2.0 cluster fit (statuscheck)
+PASS  d64: home texts not cut at x1.3 (homecut, D342 / A4)
+PASS  d64: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc/s2rpc_d64_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+      D64 samples: qa-out/s2rpc/s2rpc_d64_D64_{on,off}_* (gfxinfo + battery current, on vs off)
+INFO  2.0 glide frame pacing (8 cluster changes on Bar): Total frames rendered: 538 Janky frames: 2 (0.37%) Janky frames (legacy): 226 (42.01%) 90th percentile: 34ms 90th gpu percentile: 19ms 
+INFO  D24 cold start: coldsample s2rpc_cold1: TotalTime: 1271 WaitTime: 1276 6 stalls, 0 decodes coldsample s2rpc_cold2: TotalTime: 1273 WaitTime: 1281 9 stalls, 0 decodes coldsample s2rpc_cold3: TotalTime: 1291 WaitTime: 1297 7 stalls, 0 decodes 
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:55 ) serial MC94516AQF091001112

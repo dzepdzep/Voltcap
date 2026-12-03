@@ -1,0 +1,2 @@
+Badge collision gate: FAIL  (INFRA=0, FAIL=1, NOT TESTED=0, SKIP=0, PASS=0, total=1)
+  [FAIL] s1konkr_core_TWIN_ICONS_badges_x10.json tile b3ed9e4: CONSOLE cut: laid out 34x19 px, shown 30x16 (CONSOLE@[853, 273, 34, 19])

@@ -1,0 +1,64 @@
+Applications Graphics Acceleration Info:
+Uptime: 1900611 Realtime: 1900611
+
+** Graphics info for pid 28117 [com.shelf.launcher.qa] **
+
+Stats since: 1701349504639ns
+Total frames rendered: 7796
+Janky frames: 570 (7.31%)
+Janky frames (legacy): 2120 (27.19%)
+50th percentile: 14ms
+90th percentile: 23ms
+95th percentile: 27ms
+99th percentile: 38ms
+Number Missed Vsync: 55
+Number High input latency: 12698
+Number Slow UI thread: 111
+Number Slow bitmap uploads: 0
+Number Slow issue draw commands: 501
+Number Frame deadline missed: 570
+Number Frame deadline missed (legacy): 112
+HISTOGRAM: 5ms=496 6ms=213 7ms=957 8ms=854 9ms=322 10ms=132 11ms=95 12ms=191 13ms=353 14ms=424 15ms=635 16ms=310 17ms=402 18ms=478 19ms=450 20ms=187 21ms=232 22ms=180 23ms=107 24ms=75 25ms=54 26ms=95 27ms=186 28ms=88 29ms=58 30ms=37 31ms=28 32ms=37 34ms=12 36ms=28 38ms=9 40ms=12 42ms=6 44ms=4 46ms=3 48ms=11 53ms=5 57ms=8 61ms=4 65ms=0 69ms=0 73ms=1 77ms=3 81ms=2 85ms=2 89ms=1 93ms=0 97ms=0 101ms=0 105ms=2 109ms=0 113ms=0 117ms=0 121ms=0 125ms=0 129ms=0 133ms=0 150ms=1 200ms=5 250ms=0 300ms=1 350ms=0 400ms=0 450ms=0 500ms=0 550ms=0 600ms=0 650ms=0 700ms=0 750ms=0 800ms=0 850ms=0 900ms=0 950ms=0 1000ms=0 1050ms=0 1100ms=0 1150ms=0 1200ms=0 1250ms=0 1300ms=0 1350ms=0 1400ms=0 1450ms=0 1500ms=0 1550ms=0 1600ms=0 1650ms=0 1700ms=0 1750ms=0 1800ms=0 1850ms=0 1900ms=0 1950ms=0 2000ms=0 2050ms=0 2100ms=0 2150ms=0 2200ms=0 2250ms=0 2300ms=0 2350ms=0 2400ms=0 2450ms=0 2500ms=0 2550ms=0 2600ms=0 2650ms=0 2700ms=0 2750ms=0 2800ms=0 2850ms=0 2900ms=0 2950ms=0 3000ms=0 3050ms=0 3100ms=0 3150ms=0 3200ms=0 3250ms=0 3300ms=0 3350ms=0 3400ms=0 3450ms=0 3500ms=0 3550ms=0 3600ms=0 3650ms=0 3700ms=0 3750ms=0 3800ms=0 3850ms=0 3900ms=0 3950ms=0 4000ms=0 4050ms=0 4100ms=0 4150ms=0 4200ms=0 4250ms=0 4300ms=0 4350ms=0 4400ms=0 4450ms=0 4500ms=0 4550ms=0 4600ms=0 4650ms=0 4700ms=0 4750ms=0 4800ms=0 4850ms=0 4900ms=0 4950ms=0
+50th gpu percentile: 3ms
+90th gpu percentile: 12ms
+95th gpu percentile: 12ms
+99th gpu percentile: 13ms
+GPU HISTOGRAM: 1ms=9 2ms=1638 3ms=3488 4ms=669 5ms=776 6ms=72 7ms=31 8ms=91 9ms=31 10ms=20 11ms=67 12ms=600 13ms=260 14ms=20 15ms=4 16ms=5 17ms=3 18ms=2 19ms=1 20ms=3 21ms=1 22ms=1 23ms=0 24ms=1 25ms=1 4950ms=2
+Pipeline=Skia (OpenGL)
+CPU Caches:
+  Glyph Cache: 1.88 MB (1 entry)
+  Glyph Count: 518 
+Total CPU memory usage:
+  1970228 bytes, 1.88 MB (0.00 bytes is purgeable)
+GPU Caches:
+  SW Path Mask:
+    Texture: 864.00 bytes (4 entries)
+  Other:
+    Other: 46.83 KB (1 entry)
+    Buffer Object: 38.05 KB (3 entries)
+  Image:
+    Texture: 4.72 MB (57 entries)
+  Scratch:
+    RenderTarget: 832.00 KB (1 entry)
+    Texture: 2.00 MB (1 entry)
+    Buffer Object: 78.00 KB (2 entries)
+Total GPU memory usage:
+  8064022 bytes, 7.69 MB (4.75 MB is purgeable)
+
+Profile data in ms:
+
+	com.shelf.launcher.qa/com.shelf.launcher.MainActivity/android.view.ViewRootImpl@f85e6ca (visibility=0)
+	com.shelf.launcher.qa/com.shelf.launcher.MainActivity/android.view.ViewRootImpl@1a1ba8 (visibility=0)
+View hierarchy:
+
+  com.shelf.launcher.qa/com.shelf.launcher.MainActivity/android.view.ViewRootImpl@f85e6ca
+  7 views, 11.77 kB of render nodes
+
+  com.shelf.launcher.qa/com.shelf.launcher.MainActivity/android.view.ViewRootImpl@1a1ba8
+  7 views, 11.67 kB of render nodes
+
+
+Total ViewRootImpl   : 2
+Total attached Views : 14
+Total RenderNode     : 23.44 kB (used) / 67.69 kB (capacity)
+

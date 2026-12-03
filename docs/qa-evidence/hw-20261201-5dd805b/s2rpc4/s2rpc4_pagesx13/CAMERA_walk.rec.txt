@@ -1,0 +1,3 @@
+rec /sdcard/pc/s2rpc4_pagesx13/CAMERA_walk limit=12s bitrate=12000000 start=1796144227.386
+seg 1 file=CAMERA_walk.mp4 start=1796144227.568 end=1796144235.569 exit=0 why=stop
+done

@@ -512,13 +512,17 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
             GcLight(accent, lit, Modifier.size(height * 0.28f))
             Spacer(Modifier.width(12.dp))
             Column {
-                Text(
-                    label, color = if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), fontSize = if (height < 46.dp) 15.sp else 18.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 3.sp, maxLines = 1, softWrap = false
+                // (797, D422 - RP Classic x1.3: the panel's name was clipped ('SETTING') - it steps down to fit, sliding only at its smallest.)
+                FitText(
+                    label, if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), maxSize = if (height < 46.dp) 15.sp else 18.sp, minSize = 10.sp, maxLines = 1,
+                    fontWeight = FontWeight.Bold, style = androidx.compose.ui.text.TextStyle(letterSpacing = 3.sp), extraLine = false, slideWhenCut = true
                 )
-                FullText(
-                    sub, color = accent.copy(alpha = if (on) 0.95f else 0.5f), fontSize = 9.sp, fontFamily = FontFamily.Monospace,
-                    letterSpacing = 1.5.sp, maxLines = 1
+                // (795, D422 - KONKR / RP Classic x1.3: 'SYSTEM CONFIGUR' - the 9 sp line slid and, resting, read as hard-clipped.
+                // It steps down to fit first, sliding only at its smallest size.)
+                FitText(
+                    sub, accent.copy(alpha = if (on) 0.95f else 0.5f), maxSize = 9.sp, minSize = 6.sp, maxLines = 1,
+                    // (797, D422: still 'SYSTEM CONFIGURAT' on the RP Classic x1.3 at 6.5 sp - a little smaller and tighter spaced)
+                    style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, letterSpacing = 0.8.sp), extraLine = false, slideWhenCut = true
                 )
             }
         }
@@ -553,9 +557,11 @@ private fun GcGameList(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         val g = c.game
         // The game you're on, in your game look, floating in front of the sphere's core.
         if (g != null) GcPreview(c, g, w * GC_GAMES_X, h * GC_GAMES_Y, w * 0.3f, h * 0.6f, accent)
-        Column(Modifier.align(Alignment.TopEnd).width(w * 0.64f).fillMaxHeight()) {
+        // (795, D408 - RP Classic: with Status Bar 2.0 the cluster lay over this header's 'ALL', '11 / 34' and its L2 / R2 / SORT /
+        // SEARCH keys. The header goes beside the cluster where the row has room, else the column starts under it.)
+        Column(Modifier.align(Alignment.TopEnd).width(w * 0.64f).fillMaxHeight().besideStatus(w * 0.64f, 300.dp)) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
-            GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true)
+            GcHeader(c, "GAMES · ${c.categoryLabel.uppercase()}", if (c.games.isEmpty()) null else "${c.focus + 1} / ${c.games.size}", accent, compact, tools = true, short = c.categoryLabel.uppercase())
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
             if (c.games.isEmpty()) {
                 GcNothing("NO TITLES IN THIS CATEGORY · L2 / R2 FOR ANOTHER", accent, Modifier.weight(1f).fillMaxWidth())
@@ -739,9 +745,11 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
                 PlatformLogo(g.platform, titles.console(g.platform), Modifier.fillMaxSize(), textSize = 9.sp)
             }
             Spacer(Modifier.width(8.dp))
-            FullText(
-                titles.console(g.platform).uppercase(), color = accent, fontSize = 9.sp, fontFamily = FontFamily.Monospace,
-                letterSpacing = 1.sp, maxLines = 1
+            // (800, D408 x1.3 - 'PLAYSTA' (KONKR) / 'OTHER A' (RP Classic): tighter spacing, 8 sp, then the console's standard
+            // short name (as TV room / Magazine / Night) beside its logo; the whole name is on the GAMES list row)
+            TrackedFitText(
+                titles.console(g.platform).uppercase(), color = accent, fontSize = 9.sp, letterSpacing = 1.sp, minSize = 8.sp, minSpacing = 0.sp,
+                short = com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase(), fontFamily = FontFamily.Monospace
             )
         }
         Spacer(Modifier.height(if (compact) 5.dp else 8.dp))
@@ -857,7 +865,8 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         // (Drawn last: over the drag area, so its chips take taps.)
         GcHeader(
             c, "GAMES · ${c.categoryLabel.uppercase()}", if (n == 0) null else "${c.focus + 1} / $n", accent, compact, tools = true,
-            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth()
+            // (795, D408: beside the 2.0 cluster where there's room, else under it - as the list page's header)
+            modifier = Modifier.align(Alignment.TopStart).fillMaxWidth().besideStatus(maxWidth, 300.dp), short = c.categoryLabel.uppercase()
         )
     }
 }
@@ -1043,21 +1052,37 @@ private fun GcStopLogo(st: StyleStop, accent: Color, modifier: Modifier, big: Bo
 
 /** The page's header: ◀ (back), where you are, the count; L2 / R2, Sort and Search for touch. */
 @Composable
-private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, compact: Boolean, tools: Boolean, modifier: Modifier = Modifier) {
+private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, compact: Boolean, tools: Boolean, modifier: Modifier = Modifier,
+    /** 794 (D399): what the path shows where the whole of it doesn't fit (x1.3: "GAMES · <console>" slid) - the category alone. */
+    short: String? = null,
+    /** 809 (D446): the console's short name ("GBA") when the category is a console - tried after [short] before anything slides. */
+    shortest: String? = c.state.platformFilter?.takeIf { c.state.specialFilter == null }?.let { com.shelf.launcher.data.ConsoleNames.short(it).uppercase() }) {
     val live by rememberUpdatedState(c)
     Row(modifier.fillMaxWidth().height(if (compact) 26.dp else 30.dp), verticalAlignment = Alignment.CenterVertically) {
-        GcChip("◀", accent) { gcBack(live) }
-        Spacer(Modifier.width(8.dp))
-        FullText(
-            path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp,
-            maxLines = 1, modifier = Modifier.weight(1f, fill = false)
-        )
-        if (right != null) {
+        // (802, D408 - RP Classic x1.3, 801 re-run: the category 'GAME BOY' slid in 86 of the 172 px it needs with room to spare - the
+        // path's weight(1f, fill = false) shared the free room half and half with the Spacer(weight(1f)) that pushed the keys right
+        // ('ALL' fitted in its half, a longer category did not). Back key, path and count now sit in one row that takes everything
+        // the keys leave; the keys stay at the right edge as before.)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            GcChip("◀", accent) { gcBack(live) }
             Spacer(Modifier.width(8.dp))
-            Text(right, color = accent, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
+            // (800, D408 x1.3 - RP Classic: 'ALL' slid and was clipped - the 30 dp row was shorter than the text's line at x1.3. The whole
+            // path, else its short form (794, D399), spacing tightened first; a 1.15 em line that fits the row.)
+            // (808 / 809, D446 - RP Classic x1.3: 'GAME BOY' had 159 px of the 172 it needs at the 11 sp floor and slid. Not a regression of
+            // 806: the 803 dump marks the same text as sliding too ("scroll": true) - homecut read the moving text's unclipped 172 px box
+            // there and the 159 px clip on 806. Now 10 sp and no extra spacing at the last step (13 sp at x1.3, still bold capitals),
+            // then the category alone, then the console's short name ("GBA") - a slide only if even that can't fit.)
+            TrackedFitText(
+                path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 9.sp else 10.sp,
+                minSpacing = 0.sp, short = short, shortest = shortest, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
+            )
+            if (right != null) {
+                Spacer(Modifier.width(8.dp))
+                Text(right, color = accent, fontSize = 10.sp, fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false)
+            }
         }
-        Spacer(Modifier.weight(1f))
         if (tools) {
+            Spacer(Modifier.width(6.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalAlignment = Alignment.CenterVertically) {
                 GcChip("L2", accent) { live.actions.category(-1) }
                 GcChip("R2", accent) { live.actions.category(1) }
@@ -1096,13 +1121,15 @@ private fun GcButton(text: String, primary: Boolean, accent: Color, modifier: Mo
         contentAlignment = Alignment.Center
     ) {
         // (676r, D340 - RP Nova x1.3: "DETAIL" cut in its fixed width: shrink, then slide - rule 11.)
-        FullText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+        // (800, D408 x1.3 - 'DETAI' on both devices: the spacing tightens, then 11 -> 9 sp, before any slide)
+        TrackedFitText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
 @Composable
 private fun GcLabel(text: String, accent: Color) {
-    FullText(text, accent.copy(alpha = 0.7f), 9.sp, maxLines = 1, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp) // (676r, D340: "SELECTED TITL")
+    // (676r, D340: "SELECTED TITL"; 800, D408 x1.3 - still 'SELECTED TITL' on both devices: the spacing tightens, then 9 -> 8 sp)
+    TrackedFitText(text, accent.copy(alpha = 0.7f), 9.sp, letterSpacing = 2.sp, minSize = 8.sp, fontFamily = FontFamily.Monospace)
 }
 
 @Composable

@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.focus.focusProperties
 import android.content.Intent
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -15,6 +16,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.collectIsFocusedAsState
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
@@ -114,13 +119,55 @@ private fun Accessory.chipLevel(): Int? {
     return if (kind == AccessoryKind.EARBUDS && buds.isNotEmpty()) buds.min() else b.headline
 }
 
+/** 808 / 809 (D450, rule R26): the smallest tap box of a status bar piece - 24 dp, whatever the look's icon size. */
+internal val STATUS_TOUCH_MIN = 24.dp
+
+/**
+ * 809 (D450): the piece's tap / focus node is at least [min] square, centred on it, while the bar lays the piece out at its own
+ * size - the bar's height and the pieces' places don't change, and nothing drawn grows (the look, focus ring and ripple go on a
+ * node inside, after `wrapContentSize()`). The extra room is transparent and reaches past the piece by at most a few dp.
+ */
+internal fun Modifier.statusTouchArea(min: androidx.compose.ui.unit.Dp = STATUS_TOUCH_MIN): Modifier = this.layout { m, c ->
+    val minPx = min.roundToPx()
+    val natW = m.maxIntrinsicWidth(if (c.hasBoundedHeight) c.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+        .coerceIn(c.minWidth, c.maxWidth)
+    val natH = m.maxIntrinsicHeight(natW).coerceIn(c.minHeight, if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)
+    val (w, h) = statusTouchBox(natW, natH, minPx)
+    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(w, h))
+    layout(natW, natH) { p.place((natW - w) / 2, (natH - h) / 2) }
+}
+
+/** 809 (pure): the tap box for a piece of [w] x [h] px - each side at least [minPx]. */
+internal fun statusTouchBox(w: Int, h: Int, minPx: Int): Pair<Int, Int> = maxOf(w, minPx) to maxOf(h, minPx)
+
+/**
+ * 815 (D486 - KONKR, Settings > Home > Extras on 810 / 812: DOWN from 'Hidden' went UP to the top of the page). The page's live
+ * status-bar preview drew the KONKR's real controller chip ('Microsoft X-box 360 pad', a focus stop) between 'Hidden' and the next
+ * card: the D-pad's search picked it, could not land in the picture, and Compose handed the key to the window, which wrapped to the
+ * top. A preview's chips are pictures: no focus stop (touch on a preview did nothing useful either). Only on the handheld - the
+ * cloud has no controller connected, so the chip never showed there.
+ */
+internal val LocalStatusPreview = androidx.compose.runtime.staticCompositionLocalOf { false }
+
 /** Up to [maxChips] compact chips; the rest collapse into "+N". Whole group opens the popup. */
 @Composable
 internal fun AccessoryChips(accessories: List<Accessory>, maxChips: Int, tint: Color = Color.White, onClick: () -> Unit) {
     if (accessories.isEmpty() || maxChips <= 0) return
     val shape = RoundedCornerShape(8.dp)
+    // (808 / 809, D450 - RP Classic x1.3 popup gate: with Status Bar 2.0 always on, its controller item showed over a window as a
+    // 51 x 41 px touch target - under 24 dp. Its tap / focus node is at least 24 x 24 dp now (statusTouchArea); the chip itself,
+    // its focus ring and its ripple keep their size, and the bar's height doesn't change. Same sound and D-pad stop as before.)
+    val source = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val focused by source.collectIsFocusedAsState()
+    val sounds = LocalUiSounds.current
+    LaunchedEffect(focused) { if (focused) sounds?.play(UiSound.MOVE) }
+    val preview = LocalStatusPreview.current
     Row(
-        Modifier.clip(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 3.dp, vertical = 1.dp),
+        Modifier.statusTouchArea()
+            .then(if (preview) Modifier.focusProperties { canFocus = false } else Modifier) // (815, D486)
+            .clickable(enabled = !preview, interactionSource = source, indication = null) { sounds?.play(UiSound.SELECT); onClick() }
+            .wrapContentSize().clip(shape).focusRing(focused, shape).indication(source, androidx.compose.foundation.LocalIndication.current)
+            .padding(horizontal = 3.dp, vertical = 1.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         val shown = if (accessories.size <= maxChips) accessories else accessories.take(1)

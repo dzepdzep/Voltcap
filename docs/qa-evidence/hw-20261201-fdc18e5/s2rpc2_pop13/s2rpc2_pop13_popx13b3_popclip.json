@@ -1,0 +1,114 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 10
+ },
+ "results": [
+  {
+   "name": "CARDS_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CONSOLES_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CRATE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "CUSTOM_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "DISCS_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "HERO_TILES_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "POCKET_CLASSIC_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "TWIN_DESK_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "TWIN_ICONS_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  },
+  {
+   "name": "TWIN_SHOWCASE_OWN",
+   "status": "PASS",
+   "reason": "all categories PASS",
+   "evidence": null
+  }
+ ],
+ "evidence": {
+  "status": "PASS",
+  "reason": "build qa-796-fdc18e5 (0.7.0-qa / 81), Retroid Pocket Classic 1080x1240 320 dpi font 1.0",
+  "label": "qa-796-fdc18e5 apk fc86cc9b6791 base claude/ patch - tree claude/statu | Retroid Pocket Classic MC94516AQF091001112 1080x1240 320dpi font 1.0 | run s2rpc2_pop13_popx13b3 1796113045\u20131796113734",
+  "manifest": {
+   "manifest": "1",
+   "tag": "s2rpc2_pop13_popx13b3",
+   "started": "1796113045",
+   "serial": "MC94516AQF091001112",
+   "model": "Retroid Pocket Classic",
+   "android": "14",
+   "display": "1080x1240",
+   "display_override": "",
+   "density": "320",
+   "density_override": "",
+   "font_scale": "1.0",
+   "animator": "null",
+   "version_name": "0.7.0-qa",
+   "version_code": "81",
+   "apk_sha256": "fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4",
+   "apk_revision": "fdc18e5b017558b15427c1f9c6da12db9455ffea",
+   "pid": "4165",
+   "layouts": " CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE CRATE CARDS CUSTOM POCKET_CLASSIC",
+   "styles": "OWN",
+   "game": "Shadow of the Colossus",
+   "content": "real-covers scale=font=1.3,density=1.15 pref=none",
+   "script_sha256": "1427a5e674bf01cff560319fcf81be66a310657555d52b2b5496ea24a000e1dc",
+   "game_match": "Shadow Of The Colossus (USA)",
+   "finished": "1796113734"
+  },
+  "build": {
+   "id": "qa-796-fdc18e5",
+   "apk_sha256": "fc86cc9b6791342be4e5797ddaddc6e316825efa8345b59ddfa418cd01c4b1e4",
+   "version_name": "0.7.0-qa",
+   "version_code": 81,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 46573522265)",
+   "patch_sha256": null,
+   "base_commit": "claude/statusbar-2 fdc18e5",
+   "tree_hash": "claude/statusbar-2 fdc18e5",
+   "note": "796: the frozen 93473b9 build + fixes for the S1 / S2 hardware findings (D408-D431, QA tooling D424-D429) - the S1 / S2 re-run build; pinned on claude/qa-apk-pins release-qa-fdc18e5/"
+  }
+ }
+}

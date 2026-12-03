@@ -1,0 +1,4 @@
+Home text cut gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=31, total=34)
+  [FAIL] core_HERO_of: 'EarthBound (word broken)' broken inside a word across 2 lines; 'Metroid Fusion (word broken)' broken inside a word across 2 lines
+  [FAIL] core_HERO_o: 'EarthBound (word broken)' broken inside a word across 2 lines; 'Metroid Fusion (word broken)' broken inside a word across 2 lines
+  [FAIL] core_HERO_on: 'EarthBound (word broken)' broken inside a word across 2 lines; 'Metroid Fusion (word broken)' broken inside a word across 2 lines

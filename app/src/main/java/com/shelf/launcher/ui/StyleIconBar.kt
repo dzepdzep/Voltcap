@@ -51,6 +51,9 @@ import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.NameBackdrop
 import com.shelf.launcher.ui.theme.ShelfTheme
 
+/** 815 (D496): Icon bar's one content edge inside its 12 dp side padding - the category tab / tabs, the first tile, the title column. */
+internal val BAR_EDGE = 2.dp
+
 /**
  * Home layout › Icon bar, in the PS5 home's manner: your shortcuts as plain text tabs along the very top; a row of small
  * square tiles under them, the game you're on always at the left and popped out bigger (the others stay small, close
@@ -125,7 +128,7 @@ private fun BarCategoryTab(c: StyleCtx, compact: Boolean) {
     val step by rememberUpdatedState(c.actions.category)
     val on = StyleNav.on(StyleNav.Zone.TOP, 0)
     Row(
-        Modifier.padding(start = 2.dp)
+        Modifier.padding(start = BAR_EDGE).statusHeaderLine(keepWidth = true) // (790: the status pieces on the tab's line; a crowded bar compacts, the tab keeps its width)
             .then(if (on) Modifier.clip(CircleShape).background(Color.White.copy(alpha = 0.14f)).border(1.5.dp, Color.White, CircleShape).padding(horizontal = 12.dp, vertical = 3.dp) else Modifier),
         horizontalArrangement = Arrangement.spacedBy(if (compact) 10.dp else 14.dp), verticalAlignment = Alignment.CenterVertically
     ) {
@@ -169,7 +172,7 @@ private fun BarTabs(icons: List<HomeShortcut>, compact: Boolean) {
     // (Update 294: whole tabs only, "+N ›" for the rest, the one you're on always whole — WholeChipRow.)
     val lit = if (StyleNav.zone == StyleNav.Zone.TOP) StyleNav.index else -1
     WholeChipRow(
-        icons.size, lit, Modifier.fillMaxWidth(), spacing = if (compact) 12.dp else 18.dp, startPadding = 2.dp,
+        icons.size, lit, Modifier.fillMaxWidth(), spacing = if (compact) 12.dp else 18.dp, startPadding = BAR_EDGE,
         hintSize = if (compact) 13.sp else 15.sp
     ) { i ->
             val s = icons[i]
@@ -212,7 +215,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
     Box(Modifier.fillMaxWidth().height(big + 6.dp + nameRoom)) {
         AnchoredStrip(
             count = c.games.size, focus = rememberLoopFocus(c), keyOf = { keys[it] }, small = small, big = big,
-            widthFor = { it * aspect }, gap = gap, startPad = 2.dp, loop = loopRowOn(c),
+            widthFor = { it * aspect }, gap = gap, startPad = BAR_EDGE, loop = loopRowOn(c),
             modifier = Modifier.fillMaxWidth().height(big + 6.dp).categorySlide()
         ) { i, grow, w, h, here ->
             val g = c.games[i]
@@ -234,7 +237,9 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                     // (778, owner: unusual names on Bar - "NieR:Automata™", "Supercalifragilistic…" broke inside the word on the small
                     // tiles: words whole; where none fits, still and a little condensed - the big name beside shows it whole.)
                     FitText(LocalTitleOptions.current.display(g.name), color = Color.White, maxSize = 8.sp, minSize = 6.sp, maxLines = 2, fontWeight = FontWeight.Bold,
-                        wholeWords = true, stillWhenCut = true)
+                        // (795, D414 - RP Classic x1.3: 'Mario / Kart / 64' laid out in 3 lines in a 57 px tile - cut in height.
+                        // Only the lines the tile holds, condensed to fit; the focused tile's big name shows it whole.)
+                        wholeWords = true, stillWhenCut = true, roomLines = true)
                 }
             }
         }
@@ -249,10 +254,13 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
             ) { name ->
                 // Update 112: on a busy picture the small name sits on a dark pill (Dock › Names over pictures).
                 val pill = Features.nameContrast.state.value == Features.NameContrast.PILL
+                // (809, D445 - owner: a selected tile's faded name is fine only where its whole name stands in a dedicated title area beside
+                // it. This line is that area - marked for the QA gate (QaClip.Title, QA runs only); the gate checks it is shown whole.)
                 Text(
                     LocalTitleOptions.current.display(name), color = Color.White, fontSize = 12.sp, maxLines = 1, softWrap = false,
                     style = nameTextStyle(NameBackdrop.SHADOW),
-                    modifier = if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier
+                    modifier = (if (pill) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.58f)).padding(horizontal = 8.dp, vertical = 2.dp) else Modifier)
+                        .then(if (QaClip.litMarks) Modifier.semantics { this[QaClip.Title] = true } else Modifier)
                 )
             }
         }
@@ -265,7 +273,9 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
     val titles = LocalTitleOptions.current
     val logo = if (titles.showLogos) c.logo(g) else null
     Box(Modifier.fillMaxWidth().padding(bottom = if (compact) 8.dp else 18.dp).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.BAR, "title"), "Title & Start")) {
-        Column(Modifier.fillMaxWidth(0.62f).padding(start = 6.dp)) {
+        // (815, D496 - KONKR / RP Classic: the title, the platform and Play stood 4 dp right of the first tile and the category tab;
+        // one Bar edge now, BAR_EDGE - the tab, the tiles and this column)
+        Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE)) {
             if (logo != null) {
                 // The scraped logo (SteamGridDB), then the game's name under it.
                 coil.compose.AsyncImage(

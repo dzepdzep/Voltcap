@@ -1,0 +1,8 @@
+sweep s2rpc2_core_core: SKIP  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=7, PASS=108, total=115)
+  [SKIP] POCKET_on_x13: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] POCKET_on_x13c: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] G_SHOP: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] G_BOX: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] G_SHELF: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] TWIN_ICONS_badges_x10: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)
+  [SKIP] TWIN_ICONS_badges_x13: 15-minute cap reached (qa-out/s2rpc2_core\s2rpc2_core_core_manifest.txt)

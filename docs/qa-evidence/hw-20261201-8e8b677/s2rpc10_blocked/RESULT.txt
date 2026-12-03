@@ -1,0 +1,7 @@
+INFRA  prefs806: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+INFRA  core: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+INFRA  extra: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+INFRA  fill: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+INFRA  pop13: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.1-qa     lastUpdateTime=2026-12-02 07:25:02 ) serial MC94516AQF091001112

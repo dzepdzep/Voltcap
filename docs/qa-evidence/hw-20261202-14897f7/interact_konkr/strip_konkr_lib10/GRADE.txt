@@ -1,0 +1,8 @@
+INFO Library x10: 18 tabs, whole on screen at the start: ['All', 'Continue playing']
+PASS Library x10: no +N counter at the start 
+PASS Library x10: no tab under the status cluster at the start 
+PASS Library x10: no tab hidden while inside the strip room (a part-shown tab at a faded edge is fine) 
+FAIL Library x10 R2: no dumps (INFRA)
+FAIL Library x10 L2: no dumps (INFRA)
+PASS Library x10 swipe: the touch swipe moved the strip (max 489 px)
+stripgrade: 4 PASS, 2 FAIL

@@ -1,0 +1,9 @@
+key gamepad BUTTON_B
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_L2
+key gamepad BUTTON_R2
+key gamepad BUTTON_L2
+wraprec done MC94516AQF091001112

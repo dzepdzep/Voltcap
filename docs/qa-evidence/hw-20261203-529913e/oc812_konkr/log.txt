@@ -1,0 +1,67 @@
+== prep 13:20:59
+key gamepad BUTTON_SELECT
+shot o1
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot o2
+key gamepad DPAD_UP
+key gamepad BUTTON_A
+text Alignment
+shot o3
+key keyboard BACK
+shot o4
+key gamepad DPAD_DOWN
+shot o5
+key gamepad DPAD_DOWN
+shot o6
+key gamepad BUTTON_B
+shot o7
+key gamepad DPAD_DOWN
+shot o8
+key gamepad DPAD_DOWN
+key gamepad BUTTON_A
+shot o10
+key gamepad DPAD_RIGHT
+shot o12
+tap 495 576
+shot o13
+swipe up 480,560->480,300
+shot o14
+shot o15
+key gamepad BUTTON_B
+shot o16
+tap 480 276
+shot o17
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_UP
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+key gamepad DPAD_DOWN
+shot D486_before
+key gamepad DPAD_DOWN
+shot D486_down1
+key gamepad DPAD_DOWN
+shot D486_down2
+key gamepad DPAD_DOWN
+shot D486_down3
+key gamepad DPAD_RIGHT
+shot D455_after
+key gamepad DPAD_UP
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+key gamepad BUTTON_B
+shot D452_home
+key gamepad BUTTON_B
+shot D452_home

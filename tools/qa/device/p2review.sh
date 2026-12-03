@@ -82,6 +82,10 @@ armed() { confirmtext $O/${TAG}_$1.json && return 0
 dr() { [ -s "$1" ] && [ "$(tail -c 1 "$1" 2>/dev/null)" = "}" ]; }
 shot() { rm -f $F/qa_clip/${TAG}_$1.json; screencap -p $O/$1.png; echo "${TAG}_$1" > $F/qa_clip_req; chmod 666 $F/qa_clip_req; sleep 1.1
   i=0; while ! dr $F/qa_clip/${TAG}_$1.json && [ $i -lt 40 ]; do sleep 0.2; i=$((i + 1)); done
+  # (800, D443 - KONKR x1.3 1 Dec: one request was lost (POCKET_CLASSIC_trophies) and the walk was NOT TESTED; nothing has moved
+  # since the screenshot, so it is asked for once more before it counts as missing)
+  dr $F/qa_clip/${TAG}_$1.json || { echo "${TAG}_$1" > $F/qa_clip_req; chmod 666 $F/qa_clip_req
+    i=0; while ! dr $F/qa_clip/${TAG}_$1.json && [ $i -lt 25 ]; do sleep 0.2; i=$((i + 1)); done; }
   dr $F/qa_clip/${TAG}_$1.json && cp $F/qa_clip/${TAG}_$1.json $O/ || log "dump missing: $1"; }
 qawins() { dumpsys window windows | grep -E "Window #|isVisible=" | grep -A1 "Window #.*$P" | grep -c "isVisible=true"; }
 # 0 when the dump [1] has the window's Play control focused (a focused node labelled Play), i.e. A would start the game.

@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,6 +92,8 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
             val fullH = maxHeight
             Column(Modifier.fillMaxSize()) {
                 if (Features.liveTabs.state.value) {
+                    // (791, Status Bar 2.0: the strip keeps its whole width - narrowed, its gliding words were cut at the left edge
+                    // (rule 11); Live tiles starts just under the status capsule instead - statusStartsBelow.)
                     LiveTabs(c, ink, compact)
                     Spacer(Modifier.height(if (compact) 4.dp else 10.dp))
                 }
@@ -189,7 +192,7 @@ private fun LiveTabs(c: StyleCtx, ink: Color, compact: Boolean) {
 private fun LiveTabsWindow(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<Pair<Int, String>>, lit: Int, move: (Int) -> Unit) {
     WholeChipRow(
         tabs.size, lit, Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.LIVE, "tabs"), "Category tabs"),
-        spacing = 0.dp, hintColor = ink.copy(alpha = 0.38f), hintSize = if (compact) 16.sp else 22.sp
+        spacing = 0.dp, hintColor = ink.copy(alpha = LIVE_TAB_DIM), hintSize = if (compact) 16.sp else 22.sp
     ) { i -> LiveWord(tabs[i].first, tabs[i].second, StyleNav.on(StyleNav.Zone.TOP, i), ink, compact, move) }
 }
 
@@ -200,7 +203,7 @@ private fun LiveWord(d: Int, label: String, on: Boolean, ink: Color, compact: Bo
     StableFullText(
         // (Update 136: as written — no all-lower-case labels.)
         label,
-        color = if (d == 0 || on) ink else ink.copy(alpha = 0.38f),
+        color = if (d == 0 || on) ink else ink.copy(alpha = LIVE_TAB_DIM),
         fontSize = if (compact) 22.sp else 34.sp, fontWeight = if (on) FontWeight.Normal else FontWeight.Light, maxLines = 1,
         style = androidx.compose.material3.LocalTextStyle.current.copy(textDecoration = if (on) androidx.compose.ui.text.style.TextDecoration.Underline else null),
         reserve = false,
@@ -232,8 +235,10 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
         track.settle(target)
     }
     val js = (track.lo + dMin..track.hi + dMax).toList()
-    val hidden = androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    val hintSize = if (compact) 16.sp else 22.sp
+    // (810, D462 / D475 - RP Classic x1.3: the "+3 ›" counter stood over the 'Game Boy' word. No counter any more: the next word
+    // carries on past the right edge and fades out there, as every chip strip's ends do (WholeChipRow / GlidingChips).)
+    val runsOn = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+    val fadePx = with(androidx.compose.ui.platform.LocalDensity.current) { (if (compact) 28.dp else 40.dp).toPx() }
     androidx.compose.ui.layout.Layout(
         content = {
             js.forEach { j ->
@@ -243,21 +248,23 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
                     LiveWord(d, if (d == 0) c.categoryLabel else c.stopAt(d)?.label.orEmpty(), i >= 0 && StyleNav.on(StyleNav.Zone.TOP, i), ink, compact, move)
                 }
             }
-            Text("+${hidden.intValue} ›", color = ink.copy(alpha = 0.38f), fontSize = hintSize, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
-                modifier = Modifier.padding(horizontal = 4.dp, vertical = 2.dp))
         },
         modifier = Modifier.fillMaxWidth().clipToBounds()
+            .graphicsLayer { compositingStrategy = if (runsOn.value) androidx.compose.ui.graphics.CompositingStrategy.Offscreen else androidx.compose.ui.graphics.CompositingStrategy.Auto }
+            .drawWithContent {
+                drawContent()
+                if (runsOn.value) drawRect(
+                    androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(Color.Black, Color.Transparent), startX = size.width - fadePx, endX = size.width),
+                    topLeft = androidx.compose.ui.geometry.Offset(size.width - fadePx, 0f), size = androidx.compose.ui.geometry.Size(fadePx, size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }
             .editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.LIVE, "tabs"), "Category tabs")
     ) { ms, cs ->
-        val hint = ms.last().measure(androidx.compose.ui.unit.Constraints())
         val width = if (cs.hasBoundedWidth) cs.maxWidth else 4000
-        val gap = 4.dp.roundToPx()
-        val room = (width - hint.width - gap).coerceAtLeast(0)
-        val ps = ms.dropLast(1).map { it.measure(androidx.compose.ui.unit.Constraints(0, room, 0, cs.maxHeight)) }
+        val ps = ms.map { it.measure(androidx.compose.ui.unit.Constraints(0, width, 0, cs.maxHeight)) }
         val ws = IntArray(ps.size) { ps[it].width }
         val first = js.firstOrNull() ?: 0
-        val atRest = LivePivot.restAll(ws, first, track.lo, track.hi, ds, width, hint.width + gap)
-        hidden.intValue = atRest[target]?.hidden ?: 0
+        val atRest = LivePivot.restAll(ws, first, track.lo, track.hi, ds, width, 0)
         val height = (ps.maxOfOrNull { it.height } ?: 0).coerceIn(cs.minHeight, cs.maxHeight)
         layout(width, height) {
             val p = pv.value.coerceIn(track.lo.toFloat(), track.hi.toFloat())
@@ -265,10 +272,13 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
             val frac = p - base
             val a = atRest[base]; val b = atRest[(base + 1).coerceAtMost(track.hi)] ?: a
             if (a == null || b == null) return@layout
-            val l = ChipGlide.lerp(a.left, b.left, frac); val r = ChipGlide.lerp(a.right, b.right, frac)
+            val l = ChipGlide.lerp(a.left, b.left, frac)
+            // (810: the right end is the strip's own edge - a word past it shows the part inside, under the fade)
+            val r = width.toFloat()
+            runsOn.value = ps.indices.any { val x = ChipGlide.lerp(a.xs[it], b.xs[it], frac); x < r && x + ws[it] > r + 0.5f }
             for (k in ps.indices) {
                 val x = ChipGlide.lerp(a.xs[k], b.xs[k], frac)
-                val al = ChipGlide.inside(x, ws[k].toFloat(), l, r)
+                val al = if (x + ws[k] > r) (if (x < r) 1f else 0f) else ChipGlide.inside(x, ws[k].toFloat(), l, r)
                 val y = (height - ps[k].height) / 2
                 if (al > 0.001f) ps[k].placeWithLayer(kotlin.math.round(x).toInt(), y) { alpha = al } else ps[k].place(width * 2, y)
             }
@@ -276,8 +286,6 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
                 if (track.hi > track.lo) (p - track.lo) / (track.hi - track.lo) else 1f,
                 FloatArray(ps.size) { ChipGlide.lerp(a.xs[it], b.xs[it], frac) },
                 FloatArray(ps.size) { ChipGlide.inside(ChipGlide.lerp(a.xs[it], b.xs[it], frac), ws[it].toFloat(), l, r) })
-            val ha = ChipGlide.lerp(if (a.hidden > 0) 1f else 0f, if (b.hidden > 0) 1f else 0f, frac)
-            if (ha > 0.001f) hint.placeWithLayer(width - hint.width, (height - hint.height) / 2) { alpha = ha } else hint.place(width * 2, 0)
         }
     }
 }
@@ -316,7 +324,11 @@ internal object LivePivot {
     fun rest(ws: IntArray, first: Int, v: Int, ds: List<Int>, width: Int, hintRoom: Int): Rest {
         val xs = FloatArray(ws.size)
         val vi = v - first
-        val anchor = if (-1 in ds && vi - 1 in ws.indices) ws[vi - 1] else 0
+        // (812, D489 - RP Classic Live on 810: the word before stood whole at the left edge, so 'Nintendo Entertainment System' (979 px)
+        // pushed the selected 'PlayStation' off the strip over PlayStation tiles. The word before gets only the room the selected word
+        // leaves - shown in part (faded at the edge) or not at all; the selected word is always whole.)
+        val selW = if (vi in ws.indices) ws[vi] else 0
+        val anchor = if (-1 in ds && vi - 1 in ws.indices) livePrevRoom(ws[vi - 1], selW, width) else 0
         var x = anchor.toFloat() - (0 until vi.coerceIn(0, ws.size)).sumOf { ws[it] }.toFloat()
         for (k in ws.indices) { xs[k] = x; x += ws[k] }
         val shown = ds.sorted().map { v + it - first }.filter { it in ws.indices }
@@ -328,6 +340,10 @@ internal object LivePivot {
         val r = fit.maxOfOrNull { xs[it] + ws[it] } ?: 0f
         return Rest(xs, l, r, shown.size - fit.size)
     }
+
+    /** 812 (D489, pure): the room the word before the selected one ([prevW]) takes at the strip's left - never more than the selected
+     *  word ([selW]) leaves of [width]. */
+    fun livePrevRoom(prevW: Int, selW: Int, width: Int): Int = minOf(prevW, (width - selW).coerceAtLeast(0))
 
     fun restAll(ws: IntArray, first: Int, lo: Int, hi: Int, ds: List<Int>, width: Int, hintRoom: Int): Map<Int, Rest> =
         (lo..hi).associateWith { rest(ws, first, it, ds, width, hintRoom) }
@@ -391,7 +407,8 @@ private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint
             .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
     ) {
         StyleArt(c, g, Modifier.fillMaxSize(), wide = true, corner = 0.dp)
-        if (Features.liveNames.state.value) {
+        // (810, D463: a tile with no art shows its name on its picture already - no caption repeating it)
+        if (Features.liveNames.state.value && !c.nameOnPicture(g, wide = true)) {
             Box(
                 Modifier.fillMaxWidth().align(Alignment.BottomStart)
                     .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
@@ -437,3 +454,10 @@ internal fun LiveSlateBackdrop(modifier: Modifier = Modifier) {
         drawCircle(Color.White.copy(alpha = 0.03f), r * 0.9f, Offset(size.width * 0.95f, size.height * 1.05f), style = Stroke(width = r * 0.14f))
     }
 }
+
+
+/**
+ * 792 (owner 30 Nov - Live tiles: "improve category text contrast"): the neighbouring category words and the "+N" hint. At 38 % of the
+ * ink they were ~2:1 on the pale backdrop; 60 % is ~4:1 there and still clearly under the current category's full ink.
+ */
+internal const val LIVE_TAB_DIM = 0.6f

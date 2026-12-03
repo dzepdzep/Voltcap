@@ -416,12 +416,16 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                             // (Batch 524: one lit row - going round with Fill the row on, only the copy at the endless place.)
                             val sel = if (loop && com.shelf.launcher.data.Features.endlessFill.value) i == vFocus else real == c.focus
                             // Selected: the whole name, fitted (R18), on the highlight; the others stay readable.
+                            // (795, D417 - KONKR x1.3: in a mixed category the console line had 13 px of its 26 left under a two-line
+                            // name - cut in height. Its line is measured first and fitted; the name fits in what the row leaves.)
                             Column(Modifier.qaLit(sel), verticalArrangement = Arrangement.Center) {
                                 FitText(
                                     titles.display(gm.name), if (sel) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
-                                    minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium
+                                    minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
+                                    modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier
                                 )
-                                if (c.mixed) Text(titles.console(gm.platform), color = (if (sel) onAccent else Color.White).copy(alpha = 0.6f), fontSize = 10.sp, lineHeight = 12.sp)
+                                if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = 0.6f), maxSize = 10.sp, minSize = 8.sp,
+                                    maxLines = 1, lineHeightRatio = 1.2f, extraLine = false, slideWhenCut = true)
                             }
                         }
                     }

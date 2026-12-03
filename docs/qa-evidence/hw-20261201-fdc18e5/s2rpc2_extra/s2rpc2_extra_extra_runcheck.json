@@ -1,0 +1,192 @@
+{
+ "verdict": "PASS",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 0,
+  "SKIP": 0,
+  "PASS": 30
+ },
+ "results": [
+  {
+   "name": "TV_off_x10",
+   "status": "PASS",
+   "reason": "TV",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TV_off_x13",
+   "status": "PASS",
+   "reason": "TV",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TV_on_x10",
+   "status": "PASS",
+   "reason": "TV",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TV_on_x13",
+   "status": "PASS",
+   "reason": "TV",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TV_on_x13c",
+   "status": "PASS",
+   "reason": "TV",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_off_x10",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_off_x13",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x10",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x13",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "MAGAZINE_on_x13c",
+   "status": "PASS",
+   "reason": "MAGAZINE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "DISCS_off_x10",
+   "status": "PASS",
+   "reason": "DISCS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "DISCS_off_x13",
+   "status": "PASS",
+   "reason": "DISCS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "DISCS_on_x10",
+   "status": "PASS",
+   "reason": "DISCS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "DISCS_on_x13",
+   "status": "PASS",
+   "reason": "DISCS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "DISCS_on_x13c",
+   "status": "PASS",
+   "reason": "DISCS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_off_x10",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_off_x13",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x10",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x13",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "GREENCORE_on_x13c",
+   "status": "PASS",
+   "reason": "GREENCORE",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "SHOP_off_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "SHOP_off_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x10",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "SHOP_on_x13c",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "G_SHOP",
+   "status": "PASS",
+   "reason": "SHOP",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "G_BOX",
+   "status": "PASS",
+   "reason": "BOX",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "G_SHELF",
+   "status": "PASS",
+   "reason": "SHELF",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x10",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  },
+  {
+   "name": "TWIN_ICONS_badges_x13",
+   "status": "PASS",
+   "reason": "TWIN_ICONS",
+   "evidence": "qa-out/s2rpc2_extra\\s2rpc2_extra_extra_manifest.txt"
+  }
+ ]
+}

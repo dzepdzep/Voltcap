@@ -1,0 +1,5 @@
+Status bar + avatar gate: FAIL  (INFRA=0, FAIL=4, NOT TESTED=0, SKIP=0, PASS=216, total=220)
+  [FAIL] s1konkr2_all2_all2_BUBBLES_on_x13c.json avatars: bar picture cut: laid out 38x38, shown 33x33
+  [FAIL] s1konkr2_all2_all2_BUBBLES_on_x13c.json status: cluster cut: laid out 282x38 px, shown 246x33 (cluster@[693, 12, 282, 38])
+  [FAIL] s1konkr2_all2_all2_NIGHT_on_x10.json avatar place: bar picture 'ALL' over it (33x28 px) (bar@[222, 9, 33, 33])
+  [FAIL] s1konkr2_all2_all2_NIGHT_on_x13.json avatar place: bar picture 'ALL' over it (38x33 px) (bar@[291, 10, 38, 38])

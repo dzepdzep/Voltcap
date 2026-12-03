@@ -481,7 +481,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // (Update 503: the badges of the game you're on and its neighbours read into memory ahead of the move, BadgeWarm.kt.)
     BadgeWarmEffect(visibleGames, state.focusedIndex, state.raAchievementDetails)
     // (QA: what the home screen shows from this frame on, for the frame checks — test builds with the hook file only.)
-    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}") }
+    SideEffect { if (QaTrace.on) QaTrace.focus("${state.focusedIndex} ${state.platformFilter}|${state.specialFilter} ${focusedGame?.stableKey}" +
+        (if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.ARCTIC || state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CINEMA) QaTrace.rowSuffix(state.focusedIndex) else "")) }
     // Update 181: only the game you're on moves (Settings › Artwork › Only the game you're on moves; on by default).
     val animFocusOnly = com.shelf.launcher.data.Features.animatedFocusOnly.state.value
     SideEffect { com.shelf.launcher.data.AnimatedArt.focusOnly = animFocusOnly }
@@ -1408,7 +1409,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     QaCardSheetHost()
     val previewEnds = TestHooks.previewEnded.intValue
     LaunchedEffect(previewEnds) {
-        if (previewEnds > 0) {
+        // (795, D424: once per preview end - a screen composed again later must not reload your layout over a newer preview.)
+        if (previewEnds > 0 && TestHooks.takePreviewEnd(previewEnds)) {
             android.util.Log.e("VoltcapQA", "preview ended"); viewModel.reloadAppearance()
             // (Update 496, D293: your layout coming back is not a layout switch — its standard look is not applied again.)
             LayoutLookGate.restored(viewModel.uiState.value.appearance.homeLayout)
@@ -1801,6 +1803,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 viewModel.setFocus(pick)
                 openDetails()
             }
+            com.shelf.launcher.data.HotkeyAction.SHOW_STATUS -> StatusReveal.request()
             com.shelf.launcher.data.HotkeyAction.TOGGLE_LEGEND ->
                 viewModel.setAppearance(state.appearance.copy(showLegend = !state.appearance.showLegend))
             com.shelf.launcher.data.HotkeyAction.SORT -> showSortDialog = true
@@ -2925,7 +2928,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSync = { saveSyncForGame = g },
                 // (523w, KONKR klab523u: with Row reveal / Row opens / Shared the game header stayed at full strength under the
                 // window - "Super Mario World" twice, its chips and Play under the window's own. It fades with the row now.)
-                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = if (compactHeader) 16.dp else 24.dp)
+                // (814, owner 3 Dec: the home's one content inset - the strip's first pill and the row's first card line up with it)
+                modifier = (if (only != null) Modifier else if (fill) Modifier.fillMaxWidth().padding(horizontal = homeContentInset())
                     else Modifier.widthIn(max = 520.dp)).then(if (HomeEditState.active) Modifier else Modifier.rowRevealFade())
                     // The next game's header rises into place (update 108).
                     .riseOnChange(g.stableKey),
@@ -3677,6 +3681,21 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 ShortcutCorner.resolve(sp, state.appearance.dockHere, fullScreenLayout).top
         }
         val styleTopFree = if (menuTopBand) 56.dp else 12.dp
+        // 790 (Status Bar 2.0 preview): the layout's placement, and the room the status pieces really take (the cluster's
+        // measured bounds) instead of the fixed max(46 dp, bar + 4 dp) band. BAND (preview off / not yet designed): as before.
+        val place2 = if (barHere) statusPlacementNow(state.appearance.homeLayout) else StatusPlacement.BAND
+        val rootW = androidx.compose.ui.platform.LocalView.current.rootView.width.toFloat()
+        val dens2 = androidx.compose.ui.platform.LocalDensity.current
+        val statusLane = if (place2 == StatusPlacement.BAND) StatusLane() else barClusterRect?.let { r ->
+            val left = r.center.x < rootW / 2
+            with(dens2) { StatusLane(place2, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(),
+                if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree) }
+        } ?: StatusLane(place2, height = statusBarDp, contentTop = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else styleTopFree)
+        val styleBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp)
+            else if (state.appearance.homeLayout.statusStartsBelow()) maxOf(styleTopFree, statusLane.height + 4.dp) else styleTopFree
+        val styleBandUnder = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
+        // (791: Grid and TV room - their covers fill the top; under 2.0 they start just under the measured cluster, not a 46 dp band)
+        val gridTvBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
         SideEffect { if (HomeMenuSlot.want != menuInOwnSlot) { HomeMenuSlot.want = menuInOwnSlot; if (!menuInOwnSlot) HomeMenuSlot.rect = null } }
         if (barHere) vcTraceC("VC:statusBar") { HomeStatusBar(
             menuSlot = menuInBarSlot,
@@ -4103,7 +4122,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 com.shelf.launcher.data.CategoryStops.keys(state)
                             }
                         },
-                        bottomGap = state.appearance.infoSpacing.dp.dp,
+                        // (814, owner 3 Dec: the strip had ~6 dp above it and 0 dp (Tight) down to the row's focus frame - the same
+                        // gap above and below now, the user's Game row > Spacing added under it as before)
+                        bottomGap = HomeInset.stripGap + state.appearance.infoSpacing.dp.dp,
                         platforms = state.availablePlatforms,
                         order = state.categoryOrder,
                         selected = state.platformFilter,
@@ -4267,7 +4288,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         fun BoxScope.GameRows() {
         if (styleLayout) {
             // The style homes (StyleHomes.kt): their own menus, cards and panels over the whole screen.
-            vcTraceC("VC:styleHome") { StyleHome(
+            vcTraceC("VC:styleHome") { androidx.compose.runtime.CompositionLocalProvider(LocalStatusLane provides statusLane) { StyleHome(
                 layout = state.appearance.homeLayout, state = state, art = displayArt, shortcuts = tileShortcuts,
                 actions = run {
                     val freshActions = StyleActions(
@@ -4354,10 +4375,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         )
                     }
                 },
-                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree) else 0.dp,
+                statusInset = if (state.appearance.homeLayout.drawsUnderStatusBar()) (if (state.appearance.statusOn) styleBandUnder else styleTopFree) else 0.dp,
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
                     .padding(
-                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else styleTopFree,
+                        top = if (state.appearance.homeLayout.drawsUnderStatusBar()) 0.dp else if (state.appearance.statusOn) styleBand else styleTopFree,
                         // (Update 479, B1: the full-bleed homes — Cinema, Arctic — run to all four edges; they keep their own
                         // gutters for words and rows. Only the legend's strip stays reserved.)
                         bottom = if (legendShown) 28.dp else if (state.appearance.homeLayout.fullBleed()) 0.dp else 8.dp,
@@ -4365,7 +4386,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         start = if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.SIDE || state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp,
                         end = if (state.appearance.homeLayout.fullBleed()) 0.dp else 12.dp
                     )
-            ) }
+            ) } }
         } else if (tvLayout) {
             // TV room (TvRoomHome.kt): the game on an old TV, the games beside it, its story under it.
             if (visibleGames.isEmpty()) Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
@@ -4378,7 +4399,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSelect = viewModel::setFocus, onOpen = { openGame() },
                 onNeedMedia = { g -> viewModel.loadMedia(g); viewModel.loadVideoUrl(g, force = true); viewModel.loadMetadata(g) },
                 modifier = Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp),
                 cardArtType = state.appearance.cardArtFor(), physicalMedia = state.physicalMedia,
                 onNeedPhysical = { viewModel.loadPhysicalMedia(it) },
                 // Update 135: Endless goes round in the TV room's carousel.
@@ -4386,7 +4407,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 consoleCategory = state.specialFilter == null && state.platformFilter != null && !com.shelf.launcher.data.isCollectionKey(state.platformFilter),
                 // The room fills the whole screen, past the padding above.
                 roomBleed = androidx.compose.foundation.layout.PaddingValues(
-                    top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
+                    top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 28.dp else 8.dp, start = 14.dp, end = 14.dp
                 ),
                 // Recently unlocked badges (update 107), newest first.
                 recentBadges = emptyList(),
@@ -4409,7 +4430,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Grid home (GridHome.kt): categories on top, the games filling the rest of the screen.
             Column(
                 Modifier.align(Alignment.TopCenter).fillMaxSize()
-                    .padding(top = if (state.appearance.statusOn) maxOf(46.dp, statusBarDp + 4.dp) else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
+                    .padding(top = if (state.appearance.statusOn) gridTvBand else 12.dp, bottom = if (legendShown) 26.dp else 6.dp, start = 12.dp, end = 12.dp)
             ) {
                 // (Update 202: the category bar and the games are moved / resized / taken off in Edit Home.)
                 if (state.appearance.categoryBarHere != com.shelf.launcher.data.CategoryBar.OFF) {
@@ -4750,7 +4771,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 val headerHere = HomeEditState.active || HomeWidgets.position(HomeWidgets.HEADER) == null
                 if (homeHeaderOn && headerAbove && headerHere) {
                     homeHeader()
-                    Spacer(Modifier.height(6.dp))
+                    // (814: the same breathing room above the category strip as below it - HomeInset.stripGap; was 6 dp)
+                    Spacer(Modifier.height(HomeInset.stripGap))
                 }
                 // Game info / news (Appearance › Next to the row): above the row
                 // when it sits at the bottom, over the background art…
@@ -5030,6 +5052,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             com.shelf.launcher.data.HomeLayout.ARCTIC -> true
             // Update 374: Artwork library's panel names the category.
             com.shelf.launcher.data.HomeLayout.ARTLIB -> true
+            // (812, D477: Resume names the category in its top row (810) - from the first frame, not one effect later.)
+            com.shelf.launcher.data.HomeLayout.RESUME -> true
+            // (812, D459: Cover details names the category above its title.)
+            com.shelf.launcher.data.HomeLayout.COVERDETAILS -> true
             else -> CategoryTitle.nativeShown()
         }
         val catFallback = overlayLayout != null && catSettled && HomeWidgets.CATEGORY !in overlayParts &&
@@ -5038,7 +5064,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             HomeWidgets.overlayId(overlayLayout, HomeWidgets.CATEGORY) !in com.shelf.launcher.data.Features.hiddenParts.state.value &&
             state.appearance.categoryBarFor(overlayLayout) != com.shelf.launcher.data.CategoryBar.OFF
         // (Update 212: the category title shows with no game too — an empty category; the other parts need the game.)
+        // (812, D477 - KONKR / RP Classic Resume on 810: the category name twice - the layout's own label (810) and the Category name
+        // part in its parts list. One label only: a layout that names the category itself never also draws the part.)
         val partsHere = (if (catFallback) overlayParts + HomeWidgets.CATEGORY else overlayParts)
+            .filter { categoryPartDrawn(it == HomeWidgets.CATEGORY, nativeOnThisLayout) }
             .filter { focusedGame != null || it == HomeWidgets.CATEGORY }
         if (overlayLayout != null && partsHere.isNotEmpty()) {
             // (Update 125: over the games, always.)
@@ -5076,7 +5105,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             // (679c, H7 / D347: and of the layout's own rows - the Console hub's profile / score row at density 1.4.)
                             keepClearOf = if (part == HomeWidgets.CATEGORY) partsHere.filter { it != part }.map { HomeWidgets.overlayId(overlayLayout, it) } + PartRects.layoutIds(overlayLayout) else emptyList(),
                             // (Update 359, D67: a big logo you placed never covers the row's name line.)
-                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA
+                            clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA,
+                            // (815, D496 - KONKR / RP Classic: Console hub's category title sat 9-12 dp left of the profile, the tiles and the
+                            // cards, which share one edge. Not moved, it starts on that edge - the profile row's left.)
+                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null
                         ) {
                             // Update 204: the category's name on its own (all the categories with "All categories").
                             // (Update 212: the category title — the category or filter you're in, with or without a
@@ -5096,7 +5128,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     if (pr == null || tr == null || cl == null) null
                                     else categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
                                 }
-                                Box(Modifier.categoryTitleFade(key).then(
+                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category").then(
                                     if (HomeEditState.active) Modifier
                                     else Modifier.pointerInput(Unit) { detectTapGestures { openCategoryScreen() } }
                                 ).onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }) {
@@ -7955,3 +7987,6 @@ internal fun continueAppNote(state: com.shelf.launcher.LauncherUiState, game: co
     val fg = androidx.compose.runtime.remember(game.stableKey, state.lastPlayedAt[game.stableKey]) { viewModel.continueForeground()[game.packageName] }
     return com.shelf.launcher.data.ContinueApps.note(state.lastPlayedAt[game.stableKey], fg, usage, System.currentTimeMillis())
 }
+
+/** 812 (D477, pure): a home part is drawn unless it is the Category name part on a layout that shows its own category label. */
+internal fun categoryPartDrawn(isCategoryPart: Boolean, layoutNamesCategory: Boolean): Boolean = !(isCategoryPart && layoutNamesCategory)

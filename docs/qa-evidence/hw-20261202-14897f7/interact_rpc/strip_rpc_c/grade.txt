@@ -1,0 +1,10 @@
+INFO LIVE x10: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO LIVE x13: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO LIVE x13c: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO STACKS x10: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO STACKS x13: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO STACKS x13c: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO SPOT x10: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO SPOT x13: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+INFO SPOT x13c: no category strip with "All" in the top of the screen - not graded by dump (frames only)
+stripgrade2: 0 PASS, 0 FAIL

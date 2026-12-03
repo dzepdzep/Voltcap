@@ -20,6 +20,14 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import qalib
 
 FOCUS = re.compile(r" focus (-?\d+) (\S+) (.*)$")
+# 792 (D138): Arctic / Cinema rows carry their own order - " row=KEY:COL" on the focus line (QaTrace.rowSuffix); while both
+# ends of a move are in the same row, ◀ ▶ are checked against the column, not the global index (recents: 1, 0, 164, 26).
+ROW = re.compile(r" row=(\S+):(\d+)$")
+
+
+def row_of(game):
+    m = ROW.search(" " + game)
+    return (m.group(1), int(m.group(2))) if m else None
 STAMP = re.compile(r"^(\d\d)-(\d\d) (\d\d):(\d\d):(\d\d)\.(\d\d\d)")
 
 
@@ -51,7 +59,7 @@ def main():
         j = i + 1
         while j < len(lines) and "MARK " not in lines[j]:
             f = FOCUS.search(lines[j])
-            if f: evs.append(("focus", int(f.group(1)), f.group(2), f.group(3), ms(lines[j])))
+            if f: evs.append(("focus", int(f.group(1)), f.group(2), f.group(3), ms(lines[j]), row_of(f.group(3))))
             elif " category step" in lines[j]: evs.append(("cat",))
             j += 1
         # collapse repeated identical focus lines
@@ -64,7 +72,7 @@ def main():
         prev = None
         for k in range(i - 1, -1, -1):
             f = FOCUS.search(lines[k])
-            if f: prev = (int(f.group(1)), f.group(2)); break
+            if f: prev = (int(f.group(1)), f.group(2), row_of(f.group(3))); break
         it = iter(foc)
         cur = prev
         for key in keys:
@@ -76,7 +84,7 @@ def main():
                 e2 = next(it, None)
                 if e2 is None or e2[0] != "focus":
                     problems.append(f"{key}: no focus after the category change"); continue
-                cur = (e2[1], e2[2]); continue
+                cur = (e2[1], e2[2], e2[5]); continue
             e = next(it, None)
             if e is None:
                 if edge_ok and size and cur is not None and ((key == "L" and cur[0] == 0) or (key == "R" and cur[0] == size - 1)):
@@ -85,14 +93,16 @@ def main():
             if e[0] != "focus":
                 problems.append(f"{key}: a category change instead of a move"); continue
             if cur is not None and e[2] == cur[1]:
-                d = e[1] - cur[0]
+                same_row = cur[2] is not None and e[5] is not None and cur[2][0] == e[5][0]
+                d = (e[5][1] - cur[2][1]) if same_row else e[1] - cur[0]
                 want = 1 if key == "R" else -1
-                wrap = size is not None and abs(d) == size - 1
+                wrap = size is not None and abs(d) == size - 1 and not same_row
                 if d != want and not wrap:
-                    problems.append(f"{key}: focus {cur[0]} -> {e[1]} (moved {d:+d}, expected {want:+d}) in {e[2]}")
+                    where = f" (row {e[5][0]} column {cur[2][1]} -> {e[5][1]})" if same_row else ""
+                    problems.append(f"{key}: focus {cur[0]} -> {e[1]} (moved {d:+d}, expected {want:+d}) in {e[2]}{where}")
             if len(keys) == 1 and mark_ms is not None and e[4] is not None and e[4] - mark_ms > max_lat:
                 problems.append(f"{key}: focus landed {e[4] - mark_ms} ms after the press (> {max_lat} ms): delayed selection")
-            cur = (e[1], e[2])
+            cur = (e[1], e[2], e[5])
         rest = list(it)
         if rest:
             problems.append(f"{len(rest)} focus change(s) with no key: {[(r[1], r[2]) for r in rest if r[0]=='focus'][:5]}")

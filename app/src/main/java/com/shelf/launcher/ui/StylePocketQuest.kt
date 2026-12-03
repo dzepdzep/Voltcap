@@ -342,13 +342,21 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     val plate = remember(pal) { Brush.verticalGradient(listOf(pal.accentLight, pal.accent, pal.accentDeep)) }
     CategoryTitle.Native() // (Update 212: the layout's own category title.)
-    // (Update 294, Toni: "never show a partly hidden chip": whole tabs only, "+N ›" for the rest, the lit one always
-    // whole — WholeChipRow. The plate is placed from each tab's place read against the row's own.)
+    // (810, D466 / D475: the tabs scroll - WholeChipRow is the shared scrolling strip now; no "+N" counters. The plate is placed
+    // from each tab's place read against the row's own, so it follows the scroll.)
     val rowX = remember { floatArrayOf(0f) }
-    // (Update 456: the room a tab's name may take — the bar less the "‹ +N" / "+N ›" hints and the tab's icon and padding —
-    // so even the narrowest bar (RP Classic) shows the tab you're in whole, with its plate, between the two hints.)
+    // (Update 456: the room a tab's name may take. 810, D466 - RP Classic x1.3: it was the bar less the two "+N" hints, 22 px
+    // for 'Game Boy' ('G'), 'Game / Boy' on two lines at x1.0. Now the strip less the tab's own icon and padding.)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
-    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 104.dp else 120.dp).coerceAtLeast(56.dp)
+    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 40.dp else 48.dp).coerceAtLeast(56.dp)
+    // (812, D466 - RP Classic x1.3 / crowded on 810: the selected 'Game Boy' still slid in 58 dp - the header's tools and status leave
+    // the strip ~110 dp. The selected tab's name is measured; when it doesn't fit beside its console icon the tab drops the icon and
+    // tightens its sides (pqSelectedTight) - its name whole; the other tabs as before.)
+    val stripW = maxWidth
+    val stripH = maxHeight
+    val tabMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    val tabDens = androidx.compose.ui.platform.LocalDensity.current
+    val tabStyle = androidx.compose.material3.LocalTextStyle.current
     WholeChipRow(
         tabs, lit,
         Modifier.fillMaxSize().onPlaced { rowX[0] = it.positionInRoot().x }
@@ -372,11 +380,35 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                     drawRect(bg, Offset(x, size.height - inset - notch), Size(notch, notch)); drawRect(bg, Offset(x + w - notch, size.height - inset - notch), Size(notch, notch))
                 }
             },
-        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp
+        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp,
+        // (816, D494 - RP Classic x1.3 crowded on fb5b600: an unselected 'Continue playing' still slid in 82 px of 243 - the shared strip
+        // held every tab but the kept one to the strip less both fades. Pocket's tabs may take the strip's width; the kept one as before.)
+        wideChips = true
     ) { t ->
                 val st = if (single) null else c.stops.getOrNull(t)
                 val isHere = t == current
                 val dpad = inTop && PqNav.index == t
+                val full = if (st == null) c.categoryLabel else pqShortName(st)
+                val tight = isHere && remember(full, compact, textMax, tabDens, tabStyle) {
+                    val w = with(tabDens) { tabMeasurer.measure(full, tabStyle.copy(fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold)).size.width.toDp() } // (unconstrained: one line)
+                    pqSelectedTight(w, textMax)
+                }
+                // (815, D498 - RP Classic x1.3 on 812 / 814: the selected 'Sega Mega Drive / Genesis' needed 393 px, its tab could only
+                // slide it - the strip holds one line there, not the two it may wrap to. Where a name doesn't fit its tab whole at the
+                // height the strip has, the console's short name (the shared FullTextOrShort rule - Night, Disc Station, Hero, camera).)
+                val cap = pqTabTextMax(stripW, textMax, tight, if (compact) 14.dp else 17.dp)
+                val name = remember(full, st?.platform, cap, stripH, compact, isHere, tabDens, tabStyle) {
+                    // (only a console's own name has a short form - a collection, or a tab renamed by the QA hook, stays as it is)
+                    val short = st?.platform?.takeUnless { com.shelf.launcher.data.isCollectionKey(it) }
+                        ?.takeIf { full == com.shelf.launcher.data.ConsoleNames.label(it) }?.let { com.shelf.launcher.data.ConsoleNames.short(it) }
+                    if (short == null || short == full) full else {
+                        val r = tabMeasurer.measure(full, tabStyle.copy(fontSize = if (compact) 11.sp else 13.sp, lineHeight = if (compact) 11.sp else 13.5.sp,
+                            fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold), maxLines = 2,
+                            constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(tabDens) { cap.roundToPx() }))
+                        val roomH = with(tabDens) { (stripH - 10.dp).roundToPx() }
+                        if (pqNameWhole(r.hasVisualOverflow || brokenWord(r), r.size.height, roomH)) full else short
+                    }
+                }
                 Row(
                     Modifier.fillMaxHeight()
                         .onPlaced { co ->
@@ -390,19 +422,24 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                             val cc = live
                             if (single) cc.actions.category(1) else if (t != cc.stop && cc.stop >= 0) cc.actions.category(pocketStepsTo(cc, t))
                         }
-                        .padding(horizontal = if (compact) 7.dp else 10.dp),
+                        .padding(horizontal = if (tight) 4.dp else if (compact) 7.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val ink = if (isHere) pal.onAccent else pal.ink.copy(alpha = if (dpad) 1f else 0.78f)
-                    PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
-                    Spacer(Modifier.width(5.dp))
+                    if (!tight) {
+                        PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
+                        Spacer(Modifier.width(5.dp))
+                    }
                     // Update 456 (owner: long category names "disappear"): a name is at most [PQ_TAB_MAX] wide — it was measured
                     // as wide as the whole bar, cut off at the bar's end, and the gold plate (drawn only when the tab fits) vanished
                     // with it. Now a long name wraps onto a second line inside its tab, then steps down to a readable minimum, and
                     // only then slides (FullText) — whole, inside its tab, never over the icons or the tools.
+                    // (815, D494 - RP Classic x1.3 crowded on 812: 'Continue playing' slid in 41 dp - every tab was held to [textMax], a
+                    // limit from before the strip scrolled (update 456). The strip scrolls (WholeChipRow, 810): a tab is as wide as its
+                    // name up to the strip's own width (pqTabTextMax), the rest of the strip scrolls; the selected one as before.)
                     StableFullText(
-                        if (st == null) c.categoryLabel else pqShortName(st), color = ink, fontSize = if (compact) 11.sp else 13.sp,
-                        modifier = Modifier.widthIn(max = textMax),
+                        name, color = ink, fontSize = if (compact) 11.sp else 13.sp,
+                        modifier = Modifier.widthIn(max = cap),
                         fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold, maxLines = 2,
                         lineHeight = if (compact) 11.sp else 13.5.sp
                     )
@@ -414,6 +451,20 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     }
 }
+
+/** 812 (D466, pure): the selected tab drops its console icon when its name ([nameW], at the tab's size) is wider than the room
+ *  beside the icon ([textMax]). */
+internal fun pqSelectedTight(nameW: androidx.compose.ui.unit.Dp, textMax: androidx.compose.ui.unit.Dp): Boolean = nameW > textMax
+
+/** 815 (pure, D498): a tab's full name stands whole - laid out in its room without overflow or a split word, its lines within the strip's height. */
+internal fun pqNameWhole(overflowsOrSplits: Boolean, textH: Int, roomH: Int): Boolean = !overflowsOrSplits && textH <= roomH
+
+/**
+ * 815 (pure, D494): the room a tab's name gets in the scrolling strip - up to the strip's width ([stripW]) less the tab's sides and, when
+ * it shows one, its icon ([iconW] + 5 dp); never less than the old cap [textMax].
+ */
+internal fun pqTabTextMax(stripW: Dp, textMax: Dp, tight: Boolean, iconW: Dp): Dp =
+    (stripW - 16.dp - (if (tight) 0.dp else iconW + 5.dp)).coerceAtLeast(textMax)
 
 /** Update 456: the widest a console tab's name may be (wider names wrap / step down / slide inside it). */
 internal val PQ_TAB_MAX = 168.dp
@@ -462,7 +513,15 @@ private fun PqStatus(pal: PqPalette, compact: Boolean) {
     val clock = remember(time.longValue) {
         runCatching { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(time.longValue)) }.getOrDefault("")
     }
+    val alerts = rememberNativeAlerts()
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // (791, Status Bar 2.0 preview: waiting notifications - the pixel envelope and how many, before the battery.)
+        if (alerts > 0) {
+            Canvas(Modifier.size(if (compact) 12.dp else 14.dp)) { pocketIcon(PocketIcons.MAIL, pal.ink, pal.accent) }
+            Spacer(Modifier.width(3.dp))
+            Text(if (alerts > 99) "99+" else "$alerts", color = pal.ink, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(9.dp))
+        }
         Canvas(Modifier.size(if (compact) 16.dp else 19.dp, if (compact) 8.dp else 9.dp)) {
             pocketBattery(1.dp.toPx().coerceAtLeast(1f), battery.percent, if (battery.charging) pal.accent else pal.ink)
         }

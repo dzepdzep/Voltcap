@@ -1,0 +1,107 @@
+layout	scale	crowded	bar_on	minimal	look	placement	bar_h_dp	band_dp	unused_band_dp	pieces_w_dp	first_word_dp	collisions
+CLASSIC	1.3	false	true	false	SHADE	BAND	37	46	9	257	-	
+CLASSIC	1.3	true	true	false	SHADE	BAND	37	46	9	396	-	
+TILES	1.3	false	true	false	SHADE	BAND	37	46	9	283	-	
+TILES	1.3	true	true	false	SHADE	BAND	37	46	9	432	-	
+HERO	1.3	false	true	false	NONE	BAND	38	46	8	279	-	
+HERO	1.3	true	true	false	NONE	BAND	38	46	8	422	-	
+GRID	1.3	false	true	false	SHADE	BAND	32	46	14	234	-	
+GRID	1.3	true	true	false	SHADE	BAND	32	46	14	365	-	
+TV	1.3	false	true	false	NONE	BAND	32	46	14	290	-	
+TV	1.3	true	true	false	NONE	BAND	32	46	14	439	-	
+DASH	1.3	false	true	false	CAPSULE	BAND	38	46	8	279	46	
+DASH	1.3	true	true	false	CAPSULE	BAND	38	46	8	420	46	
+LIVE	1.3	false	true	false	SEGMENTS	BAND	40	46	6	263	52	
+LIVE	1.3	true	true	false	SEGMENTS	BAND	40	46	6	396	52	
+SIDE	1.3	false	true	false	TOOLBAR	BAND	32	46	14	284	62	
+SIDE	1.3	true	true	false	TOOLBAR	BAND	32	46	14	437	62	
+CROSS	1.3	false	true	false	NONE	BAND	37	46	9	289	103	
+CROSS	1.3	true	true	false	NONE	BAND	37	46	9	442	103	
+SPOT	1.3	false	false	false	own header	BAND	37	12	0	0	24	
+SPOT	1.3	true	false	false	own header	BAND	37	12	0	0	24	
+BAR	1.3	false	true	false	SEGMENTS	BAND	40	46	6	284	46	
+BAR	1.3	true	true	false	SEGMENTS	BAND	40	46	6	430	46	
+SHELF	1.3	false	true	false	LABEL	BAND	34	46	12	254	50	
+SHELF	1.3	true	true	false	LABEL	BAND	34	46	12	390	50	
+HUB	1.3	false	true	false	NONE	BAND	37	46	9	206	53	
+HUB	1.3	true	true	false	NONE	BAND	37	46	9	345	53	
+RESUME	1.3	false	true	false	NONE	BAND	37	46	9	206	53	
+RESUME	1.3	true	true	false	NONE	BAND	37	46	9	345	53	
+CHAN	1.3	false	false	false	own header	BAND	37	12	0	0	25	
+CHAN	1.3	true	false	false	own header	BAND	37	12	0	0	25	
+CIRCUIT	1.3	false	true	false	LCD	BAND	34	46	12	245	56	
+CIRCUIT	1.3	true	true	false	LCD	BAND	34	46	12	380	56	
+LIBRARY	1.3	false	true	false	TOOLBAR	BAND	30	46	16	251	53	
+LIBRARY	1.3	true	true	false	TOOLBAR	BAND	30	46	16	392	53	
+STACKS	1.3	false	true	false	LABEL	BAND	34	46	12	115	287	
+STACKS	1.3	true	true	false	LABEL	BAND	34	46	12	321	287	
+TIMELINE	1.3	false	true	false	UNDERLINE	BAND	38	46	8	308	52	
+TIMELINE	1.3	true	true	false	UNDERLINE	BAND	38	46	8	465	52	
+ARCADE	1.3	false	true	false	LCD	BAND	36	46	10	364	51	
+ARCADE	1.3	true	true	false	LCD	BAND	36	46	10	437	51	
+CONSOLES	1.3	false	true	false	LABEL	BAND	34	46	12	263	83	
+CONSOLES	1.3	true	true	false	LABEL	BAND	34	46	12	403	83	
+DISCS	1.3	false	true	false	LCD	BAND	36	46	10	263	62	
+DISCS	1.3	true	true	false	LCD	BAND	36	46	10	398	62	
+HERO_TILES	1.3	false	false	false	own header	BAND	36	12	0	0	29	
+HERO_TILES	1.3	true	false	false	own header	BAND	36	12	0	0	29	
+TWIN_DESK	1.3	false	true	false	NONE	BAND	32	46	14	277	99	
+TWIN_DESK	1.3	true	true	false	NONE	BAND	32	46	14	425	99	
+TWIN_ICONS	1.3	false	true	false	TOOLBAR	BAND	32	46	14	257	126	
+TWIN_ICONS	1.3	true	true	false	TOOLBAR	BAND	32	46	14	397	126	
+TWIN_SHOWCASE	1.3	false	false	false	own header	BAND	32	12	0	0	19	
+TWIN_SHOWCASE	1.3	true	false	false	own header	BAND	32	12	0	0	19	
+CRATE	1.3	false	true	false	LABEL	BAND	36	46	10	263	64	
+CRATE	1.3	true	true	false	LABEL	BAND	36	46	10	401	64	
+CARDS	1.3	false	true	false	LABEL	BAND	36	46	10	265	73	
+CARDS	1.3	true	true	false	LABEL	BAND	36	46	10	404	73	
+CUSTOM	1.3	false	true	false	CAPSULE	BAND	38	46	8	256	64	
+CUSTOM	1.3	true	true	false	CAPSULE	BAND	38	46	8	395	65	
+POCKET_CLASSIC	1.3	false	false	false	own header	BAND	38	12	0	0	17	
+POCKET_CLASSIC	1.3	true	false	false	own header	BAND	38	12	0	0	17	
+POCKET_RIBBON	1.3	false	false	false	own header	BAND	38	12	0	0	15	
+POCKET_RIBBON	1.3	true	false	false	own header	BAND	38	12	0	0	15	
+GREENCORE	1.3	false	true	false	CAPSULE	BAND	36	46	10	272	48	
+GREENCORE	1.3	true	true	false	CAPSULE	BAND	36	46	10	415	48	
+POCKET	1.3	false	false	false	own header	BAND	36	12	0	0	17	
+POCKET	1.3	true	false	false	own header	BAND	36	12	0	0	17	
+CUBE	1.3	false	true	false	FACET	BAND	39	46	7	258	99	
+CUBE	1.3	true	true	false	FACET	BAND	39	46	7	400	99	
+MEMCARD	1.3	false	true	false	NONE	BAND	35	46	11	272	52	
+MEMCARD	1.3	true	true	false	NONE	BAND	35	46	11	418	52	
+CASEFLOW	1.3	false	true	false	NONE	BAND	32	46	14	297	302	
+CASEFLOW	1.3	true	true	false	NONE	BAND	32	46	14	450	302	
+BOX	1.3	false	true	false	LABEL	BAND	34	46	12	245	57	
+BOX	1.3	true	true	false	LABEL	BAND	34	46	12	380	57	
+STORAGE	1.3	false	true	false	SEGMENTS	BAND	37	46	9	268	61	
+STORAGE	1.3	true	true	false	SEGMENTS	BAND	37	46	9	408	61	
+FILESELECT	1.3	false	true	false	CAPSULE	BAND	36	46	10	262	52	
+FILESELECT	1.3	true	true	false	CAPSULE	BAND	36	46	10	401	52	
+ORBIT	1.3	false	true	false	NONE	BAND	35	46	11	313	63	
+ORBIT	1.3	true	true	false	NONE	BAND	35	46	11	468	63	
+AIRY	1.3	false	true	false	NONE	BAND	32	46	14	358	58	
+AIRY	1.3	true	true	false	NONE	BAND	32	46	14	513	58	
+NIGHT	1.3	false	true	false	NONE/left	BAND	32	46	14	274	135	
+NIGHT	1.3	true	true	false	NONE/left	BAND	32	46	14	422	135	
+BLADES	1.3	false	true	false	NONE	BAND	35	46	11	283	69	
+BLADES	1.3	true	true	false	NONE	BAND	35	46	11	431	69	
+BUBBLES	1.3	false	true	false	NONE	BAND	32	46	14	264	53	
+BUBBLES	1.3	true	true	false	NONE	BAND	32	46	14	406	53	
+CAMERA	1.3	false	true	false	SEGMENTS	BAND	36	46	10	369	48	
+CAMERA	1.3	true	true	false	SEGMENTS	BAND	36	46	10	440	48	
+PANELS	1.3	false	true	false	NONE	BAND	35	46	11	278	62	
+PANELS	1.3	true	true	false	NONE	BAND	35	46	11	424	62	
+MAGAZINE	1.3	false	true	false	CAPSULE	BAND	36	46	10	280	62	
+MAGAZINE	1.3	true	true	false	CAPSULE	BAND	36	46	10	422	62	
+SHOP	1.3	false	true	false	CAPSULE	BAND	36	46	10	285	48	
+SHOP	1.3	true	true	false	CAPSULE	BAND	36	46	10	428	48	
+TERMINAL	1.3	false	true	false	SEGMENTS	BAND	36	46	10	277	62	
+TERMINAL	1.3	true	true	false	SEGMENTS	BAND	36	46	10	419	62	
+CINEMA	1.3	false	true	true	SHADE	BAND	37	46	0	132	52	
+CINEMA	1.3	true	true	true	SHADE	BAND	37	46	0	132	52	
+ARCTIC	1.3	false	true	true	SHADE	BAND	37	46	0	132	56	
+ARCTIC	1.3	true	true	true	SHADE	BAND	37	46	0	132	56	
+COVERDETAILS	1.3	false	true	false	SHADE	BAND	37	46	9	257	57	
+COVERDETAILS	1.3	true	true	false	SHADE	BAND	37	46	9	396	57	
+ARTLIB	1.3	false	true	false	SHADE	BAND	37	46	9	257	60	
+ARTLIB	1.3	true	true	false	SHADE	BAND	37	46	9	396	60	

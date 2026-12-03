@@ -1,0 +1,2 @@
+sweep s1konkr_core: SKIP  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=1, PASS=114, total=115)
+  [SKIP] TERMINAL_on_x10: not on the home screen (UNKNOWN) (qa-out/s1konkr\s1konkr_core_manifest.txt)

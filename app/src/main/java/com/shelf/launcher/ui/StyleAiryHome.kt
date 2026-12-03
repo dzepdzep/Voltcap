@@ -197,9 +197,13 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         }
         // The name above the row, the pills under it.
         val g = c.games[focus]
+        // (810, D460 - KONKR x1.3: the preview screen at the top right lay over the end of the centred name ('Colossu'). With the preview
+        // on, the name is no wider than the room between two preview-wide margins (centred as before) - it shrinks to fit there.)
+        val lcdOn = Features.ahLcd.state.value
+        val nameW = airyNameWidth(maxWidth, lcdOn)
         FullText(
             titles.display(g.name), color = Color(0xFF2D3440), fontSize = 30.sp, fontWeight = FontWeight.Light, maxLines = 1,
-            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy - tileH / 2f - hPx * 0.15f).coerceAtLeast(8f).toDp() }).fillMaxWidth(0.7f)
+            textAlign = TextAlign.Center, modifier = Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy - tileH / 2f - hPx * 0.15f).coerceAtLeast(8f).toDp() }).width(nameW)
         )
         Row(
             Modifier.align(Alignment.TopCenter).padding(top = with(density) { (cy + tileH / 2f + hPx * 0.04f).toDp() }),
@@ -218,11 +222,18 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             Spacer(Modifier.width(10.dp))
             Text(c.categoryLabel, color = Color(0xFF3B4452), fontSize = 20.sp, fontWeight = FontWeight.Light, maxLines = 1)
         }
-        if (Features.ahLcd.state.value) Box(Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 52.dp)) {
-            AiryLcd(c.cover(g), Modifier.size(92.dp, 70.dp))
+        if (lcdOn) Box(Modifier.align(Alignment.TopEnd).padding(end = AIRY_LCD_END, top = 52.dp)) {
+            AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp))
         }
     }
 }
+
+internal val AIRY_LCD_W = 92.dp
+internal val AIRY_LCD_END = 20.dp
+
+/** 810 (pure, D460): the centred name's width - 70 % of the row; with the preview screen on, clear of it on both sides (12 dp gap). */
+internal fun airyNameWidth(row: androidx.compose.ui.unit.Dp, lcd: Boolean): androidx.compose.ui.unit.Dp =
+    if (!lcd) row * 0.7f else minOf(row * 0.7f, row - (AIRY_LCD_END + AIRY_LCD_W + 12.dp) * 2).coerceAtLeast(120.dp)
 
 /** One tile: the cover, rounded, on a white mount with a soft shadow; ringed in the accent colour when it's the one you're on. */
 @Composable

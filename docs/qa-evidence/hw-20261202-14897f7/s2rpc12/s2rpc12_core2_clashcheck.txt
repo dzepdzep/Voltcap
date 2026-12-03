@@ -1,0 +1,3 @@
+Clash gate (status / duplicate / collapsed / tiny slide): FAIL  (INFRA=0, FAIL=2, NOT TESTED=0, SKIP=0, PASS=178, total=180)
+  [FAIL] s2rpc12_core2_POCKET_on_x13.json no tiny slide: 'Game Boy' slides in 134 px (needs 147) - a short label stays whole
+  [FAIL] s2rpc12_core2_POCKET_on_x13c.json no tiny slide: 'Sega Dreamcast' slides in 82 px of 238 - a box under 40 % of its text; 'Game Boy' slides in 82 px (needs 147) - a short label stays whole

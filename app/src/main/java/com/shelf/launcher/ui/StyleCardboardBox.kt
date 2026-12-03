@@ -835,7 +835,8 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                 .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(3.dp))
                 .padding(horizontal = if (roomy) 10.dp else 6.dp, vertical = 6.dp)
         ) {
-            FullText(titles.display(g.name), color = Color(0xFF2B2620), fontSize = if (roomy) 16.sp else 13.sp, lineHeight = if (roomy) 18.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = if (roomy) 3 else 5)
+            FullText(titles.display(g.name), color = Color(0xFF2B2620), fontSize = if (roomy) 16.sp else 13.sp, lineHeight = if (roomy) 18.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = if (roomy) 3 else 5,
+                wholeWords = true) // (795, D413 - KONKR x1.3: 'Colossu / s' - words stay whole, the size steps down first)
             if (roomy) {
                 Spacer(Modifier.height(3.dp))
                 listOfNotNull(titles.console(g.platform).takeIf { it.isNotBlank() }, stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),

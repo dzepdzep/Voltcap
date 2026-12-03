@@ -1,0 +1,4 @@
+pushqa: 250 scripts pushed to BW0306N230000845, no CR
+INFRA  core: the QA app could not be started fresh on its home - suite not run (STOP: display asleep - not woken (owner rule))
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:46 ) serial BW0306N230000845

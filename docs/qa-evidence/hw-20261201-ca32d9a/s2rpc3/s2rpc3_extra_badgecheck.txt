@@ -1,0 +1,3 @@
+Badge collision gate: NOT TESTED  (INFRA=0, FAIL=0, NOT TESTED=2, SKIP=0, PASS=0, total=2)
+  [NOT TESTED] s2rpc3_extra_TWIN_ICONS_badges_x10.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_extra_TWIN_ICONS_badges_x13.json: no tile here carries two badges

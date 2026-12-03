@@ -274,11 +274,13 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                 val small = maxHeight < 150.dp
                 val tiny = maxHeight < 96.dp
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().riseOnChange(g.stableKey).padding(if (small) 8.dp else 14.dp)) {
-                    if (!tiny) FullText(
-                        titles.display(g.name), color = Color.White, fontSize = if (small) 16.sp else 22.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.18f, androidx.compose.ui.unit.TextUnitType.Em),
+                    // (812, D484 - KONKR x1.3 on 808 and 810: under 96 dp the card dropped the game's name - only Play and TIME PLAYED
+                    // were left, a 'Now playing' card that doesn't say what. The name stays at every height: one 13 sp line there.)
+                    FullText(
+                        titles.display(g.name), color = Color.White, fontSize = dashHeroNameSize(small, tiny).sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.18f, androidx.compose.ui.unit.TextUnitType.Em),
                         fontWeight = FontWeight.Bold, maxLines = if (small) 1 else 2, style = nameTextStyle(NameBackdrop.SHADOW)
                     )
-                    Spacer(Modifier.height(if (small) 6.dp else 10.dp))
+                    Spacer(Modifier.height(if (tiny) 3.dp else if (small) 6.dp else 10.dp))
                     // Play on the left, last played on the right, on one line (they never overlap).
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         val playOn = StyleNav.on(StyleNav.Zone.TOP, 0)
@@ -559,3 +561,6 @@ private fun DashSongText(playing: com.shelf.launcher.data.NowPlaying, ink: Color
         playing.artist?.let { FullText(it, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1) }
     }
 }
+
+/** 812 (pure, D484): the Now playing card's name size - never left out: 22 sp, 16 sp on a short card, 13 sp on a tiny one. */
+internal fun dashHeroNameSize(small: Boolean, tiny: Boolean): Float = if (tiny) 13f else if (small) 16f else 22f

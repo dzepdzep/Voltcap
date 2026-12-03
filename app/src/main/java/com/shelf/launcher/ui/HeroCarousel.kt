@@ -441,18 +441,39 @@ private fun CoverWheel(
             // Its name, to the left of the cover (right when mirrored) — only as wide as the room between the cover
             // and the column's edge, so it wraps onto two lines / slides instead of running off the screen (small
             // screens like the Retroid Pocket Classic cut the start off). No room at all: no name.
-            val nameRoom = if (mirrored) maxWidth - (x + w / 2 + 12.dp) - 8.dp else x - w / 2 - 12.dp - 8.dp
+            // (800, D436 - KONKR x1.3: 'Sonic The / Hedgehog' ran under the 3DS chip of the cover one row down - that cover sits
+            // further out on the arc than this row's. Where the name's lines reach down beside it, the room ends at that cover too.)
+            val nameLineDp = ((10 + 3 * sel) * 1.2f * nameFontScale).dp
+            val nameBottom = y - 9.dp + nameLineDp * heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
+            val below = v + 1
+            val belowShown = sideCovers == Features.HeroSideCovers.ALL && below <= last && (looping || below <= games.lastIndex)
+            val (edge, nextEdge) = run {
+                val dn = below - pos; val adn = abs(dn); val seln = (1f - adn).coerceIn(0f, 1f)
+                val scalen = if (flat) 1f + 0.25f * seln else 1f + pop * seln - 0.05f * adn.coerceAtMost(6f)
+                val yn = centerY + spacing * dn + if (flat) 0.dp else spacing * ((if (dn > 0) 1f else -1f) * 0.55f * adn.coerceAtMost(1f))
+                val bendn = if (flat) 0.dp else 14.dp * adn * adn.coerceAtMost(3f) * 0.6f
+                val xn = if (mirrored) centerX + bendn else centerX - bendn
+                val own = if (mirrored) x + w / 2 else x - w / 2
+                val next = if (mirrored) xn + baseW * scalen / 2 else xn - baseW * scalen / 2
+                own to (if (belowShown && yn - baseH * scalen / 2 < nameBottom) next else own)
+            }
+            val nameEdge = if (mirrored) maxOf(edge, nextEdge) else minOf(edge, nextEdge)
+            val nameRoom = if (mirrored) maxWidth - (nameEdge + 12.dp) - 8.dp else nameEdge - 12.dp - 8.dp
             // (Update 505, rule 11: the names beside the wheel ended in "…" after two lines ("Super Mario World 2 Yoshi'…", "The
             // Legend …" on the GT78 / Thor). A third line where the rows leave room for it — the step between rows is far more than
             // three lines at this size — so a long name is whole; the one you're on still slides when even that isn't enough.)
             val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
             if (nameRoom >= 36.dp) ScrollingName(
-                gameDisplayName(g.name), scrolling = sel > 0.5f, lines = nameLines,
+                // (797, D436 - KONKR / RP Classic x1.3: 'Pokemo / n Silver', 'EarthBound' broke inside a word in the narrow room)
+                // (812, D469 - KONKR x1.3 on 810: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, came to rest
+                // after its runs as 'Super Mar'. The big title on the right shows that name whole, so the side list keeps every name still:
+                // whole lines, condensed to fit them (FullText's still form), never a slide that stops cut.)
+                gameDisplayName(g.name), scrolling = false, lines = nameLines, wholeWords = true,
                 color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.72f)),
                 fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,
                 modifier = Modifier
-                    .offset(x = if (mirrored) x + w / 2 + 12.dp else 8.dp, y = y - 9.dp)
+                    .offset(x = if (mirrored) nameEdge + 12.dp else 8.dp, y = y - 9.dp)
                     .width(nameRoom)
                     .graphicsLayer { this.alpha = if (ad > 6f) 0f else 1f }
             )
@@ -588,11 +609,15 @@ private fun InfoRegion(
         }
         Spacer(Modifier.height(14.dp))
         // The small caps line + achievements line, like a console's own home.
-        val line = buildList {
-            add(info.console.uppercase())
+        fun line(console: String) = buildList {
+            add(console.uppercase())
             if (info.playtimeMs >= 60_000L) add("PLAYTIME " + PlaytimeStore.format(info.playtimeMs).uppercase())
         }.joinToString(" · ")
-        FullText(line, color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1)
+        // (810, D469 - RP Classic x1.3: 'SUPER NINTENDO ENTERTAINM' slid in the panel. The console's standard short name when the
+        // official one doesn't fit, as Night / Magazine / TV room (FullTextOrShort, 779).)
+        val shortConsole = com.shelf.launcher.data.ConsoleNames.short(info.game.platform)
+        FullTextOrShort(line(info.console), line(shortConsole), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+            style = androidx.compose.ui.text.TextStyle(letterSpacing = 1.sp))
         if (info.total > 0) {
             Spacer(Modifier.height(3.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -609,9 +634,12 @@ private fun InfoRegion(
         }
         Spacer(Modifier.height(6.dp))
         // The title (its logo when there is one), right-aligned like the reference.
-        if (info.logo != null && Features.detailLayerLogo.state.value) {
+        // (810, D469 - RP Classic on 806, every scale: a logo that couldn't load left the 54 dp gap and no title at all. A logo
+        // that failed (StyleArtFailed, D451's memo) gives way to the title text.)
+        val logo = info.logo?.takeUnless { StyleArtFailed.has(it) }
+        if (logo != null && Features.detailLayerLogo.state.value) {
             FadeInImage(
-                model = info.logo, contentDescription = info.title, contentScale = ContentScale.Fit,
+                model = logo, contentDescription = info.title, contentScale = ContentScale.Fit,
                 alignment = if (right) Alignment.CenterStart else Alignment.CenterEnd,
                 modifier = Modifier.height(54.dp).widthIn(max = 320.dp)
             )

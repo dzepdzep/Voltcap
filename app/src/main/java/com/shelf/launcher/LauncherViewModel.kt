@@ -2302,8 +2302,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         preferencesStore.setLastSpecialFilter(null)
         rememberCategoryFocus()
         com.shelf.launcher.ui.CategorySlide.markChange()
+        com.shelf.launcher.ui.vcMark("VC:catChange") // (813, D488: a category change's start in a trace)
         val next = _uiState.value.copy(platformFilter = platform, specialFilter = null)
-        val look = withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance))
+        val look = com.shelf.launcher.ui.vcTrace("VC:catLook") { withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance)) }
         _uiState.update { it.copy(platformFilter = platform, specialFilter = null, focusedIndex = 0, appearance = look).let { n -> n.copy(focusedIndex = rememberedFocus(n)) } }
     }
 
@@ -2313,8 +2314,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         preferencesStore.setLastPlatformFilter(null)
         rememberCategoryFocus()
         com.shelf.launcher.ui.CategorySlide.markChange()
+        com.shelf.launcher.ui.vcMark("VC:catChange") // (813, D488: a category change's start in a trace)
         val next = _uiState.value.copy(specialFilter = filter, platformFilter = null)
-        val look = withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance))
+        val look = com.shelf.launcher.ui.vcTrace("VC:catLook") { withCategoryArt(next, categoryLayoutFor(next) ?: savedOf(_uiState.value.appearance)) }
         _uiState.update { it.copy(specialFilter = filter, platformFilter = null, focusedIndex = 0, appearance = look).let { n -> n.copy(focusedIndex = rememberedFocus(n)) } }
     }
 
@@ -4214,6 +4216,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             .put("profile", com.shelf.launcher.data.Profiles.activeId.value)
             // (676d, D334b: the layout on screen, so a QA script checks its layout switch took before pressing anything.)
             .put("layout", s.appearance.homeLayout.name)
+            // (794: how many games the row has - the Fill walk's grader (fill31.sh / focuscheck --size) reads it from QaClip.)
+            .put("count", s.visibleGames.size)
     }
 
     /**

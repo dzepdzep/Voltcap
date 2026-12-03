@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.shelf.launcher.qa/com.shelf.launcher.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.shelf.launcher.qa/com.shelf.launcher.MainActivity
+TotalTime: 1273
+WaitTime: 1277
+Complete

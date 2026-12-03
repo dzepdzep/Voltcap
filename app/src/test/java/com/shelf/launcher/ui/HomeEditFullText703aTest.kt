@@ -11,9 +11,10 @@ import org.junit.Test
  * slide), no reserved height so the panel keeps its spacing. Fails on the 702a sources (4 Ellipsis uses).
  */
 class HomeEditFullText703aTest {
+    // (816, D502: line endings normalised - a Windows autocrlf checkout has CRLF; the pins below span lines and stay exact)
     private fun source(): String {
         val rel = "src/main/java/com/shelf/launcher/ui/HomeEditSession.kt"
-        return listOf(File(rel), File("app/$rel")).first { it.exists() }.readText()
+        return listOf(File(rel), File("app/$rel")).first { it.exists() }.readText().replace("\r\n", "\n")
     }
 
     @Test fun homeEditorShowsTextWhole() {

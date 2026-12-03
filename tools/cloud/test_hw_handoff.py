@@ -61,6 +61,16 @@ class Packet(unittest.TestCase):
             if "`com.shelf.launcher`" in line:
                 self.assertIn("Never", line)
 
+    def test_build_commit_and_checkout_commit_d443(self):
+        # 800 (D443): the APK's artifact is the build commit's; the PC checks out the later commit that has its ledger row
+        t = self.text(sha="c" * 40, build="a" * 40, apk_sha="b" * 64)
+        self.assertIn("qa-device-apk-" + "a" * 40, t)
+        self.assertIn("git checkout --detach " + "c" * 40, t)
+        self.assertNotIn("git checkout --detach " + "a" * 40, t)
+        self.assertIn("ledger row", t)
+        self.assertIn("release-qa-aaaaaaa/", t)
+        self.assertIn("qa-apk/aaaaaaa", t)
+
     def test_draft_is_marked(self):
         self.assertIn("DRAFT - NOT TESTABLE", self.text(draft=True).splitlines()[0])
 

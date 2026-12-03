@@ -1,0 +1,7 @@
+Clash gate (status / duplicate / collapsed / tiny slide): FAIL  (INFRA=0, FAIL=6, NOT TESTED=0, SKIP=0, PASS=409, total=415)
+  [FAIL] s2rpc12_all2_COVERDETAILS_on_x10.json texts apart: 'Tetris' over 'Game Boy' (128x19 px)
+  [FAIL] s2rpc12_all2_POCKET_CLASSIC_on_x10.json no tiny slide: 'Achievements' slides in 140 px (needs 145) - a short label stays whole
+  [FAIL] s2rpc12_all2_POCKET_RIBBON_on_x13.json no tiny slide: '12/02  17:53' slides in 252 px (needs 259) - a short label stays whole
+  [FAIL] s2rpc12_all2_POCKET_RIBBON_on_x13c.json no tiny slide: '12/02  17:53' slides in 252 px (needs 259) - a short label stays whole
+  [FAIL] s2rpc12_all2_POCKET_on_x13.json no tiny slide: 'Game Boy' slides in 134 px (needs 147) - a short label stays whole
+  [FAIL] s2rpc12_all2_POCKET_on_x13c.json no tiny slide: 'Sega Dreamcast' slides in 82 px of 238 - a box under 40 % of its text; 'Game Boy' slides in 82 px (needs 147) - a short label stays whole
