@@ -9,8 +9,9 @@ import java.io.File
 
 /** 808 / 809: the R0 findings of the 806 hardware re-run (D446 - D450), pure parts and source pins. */
 class Fixes809Test {
+    // (816, D502: line endings normalised - a Windows autocrlf checkout has CRLF; the pins below span lines and stay exact)
     private fun src(name: String): String = (File("src/main/java/com/shelf/launcher/ui/$name").takeIf { it.exists() }
-        ?: File("app/src/main/java/com/shelf/launcher/ui/$name")).readText()
+        ?: File("app/src/main/java/com/shelf/launcher/ui/$name")).readText().replace("\r\n", "\n")
 
     @Test fun nightPanelEndsAtAWholeFactRow_D447() {
         assertEquals(300, nightSnapViewport(300, listOf(60, 120, 180, 240))) // everything fits: the room as it is

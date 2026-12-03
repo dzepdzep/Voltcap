@@ -1,3 +1,19 @@
+
+# Update 816 (3 Dec 2026, local PC session, `claude/statusbar-2`) - D502 (Windows CRLF test portability), D494 re-run, short-name approval
+- **D502:** `HomeEditFullText703aTest`, `HomeEditLegendFullText707aTest` and `Fixes809Test` read the source as-is and compare pins that span
+  lines with `
+`; a Windows checkout (`core.autocrlf=true`) has CRLF, so they failed on Windows only (CI on Linux passed). The read now
+  normalises line endings (`.readText().replace("
+", "
+")`); every pin and assertion is unchanged. Windows: 2 / 2 / 6 PASS (before: 703a and
+  707a 1 failure each; Fixes809 failed in the smart-art checkout).
+- **D494 (targeted re-run, QA build fb5b600, RP Classic, INJECTED):** still FAIL - Pocket x1.3 crowded 'Continue playing' slides in 82 px of
+  243. Cause: the shared WholeChipRow caps every unselected chip at the strip width minus both fades (only the kept chip gets the whole
+  strip). Proposed fix (not implemented): a Pocket-only opt-in. Evidence `docs/qa-evidence/hw-20261203-815b/rpc/d494_*`.
+- **Owner approval (3 Dec):** a short console name where space is limited, if it respects regional naming and the full name stays available
+  elsewhere. Checked: `ConsoleNames.short` gives each key its own region's name; the game panel keeps the full name. Recorded on D498.
+- Files: the three tests above, `tools/qa/defects.json`, the 815b evidence README. Nothing in `app/src/main` changed.
+
 # Update 816-art (3 Dec 2026, local PC session, `claude/smart-art-fallback` - NOT the release line) - landscape covers in small tiles; HW-34 performance tools
 Owner, 3 Dec: "preserve landscape covers whole inside small square tiles rather than aggressively cropping them. Ensure the composition looks
 intentional and does not make the artwork unnecessarily small." Complete HW-34 on the RP Classic (scrolling, memory, background smoothing,
