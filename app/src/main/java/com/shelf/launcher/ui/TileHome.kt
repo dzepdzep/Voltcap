@@ -804,6 +804,9 @@ private fun HomeTile(
         val box3d = if (cardArtType == CardArtType.CASE) caseMarker(game.platform) else null
         // (Update 173: an app without art: its icon on the label / in the case.)
         val artOrIcon = if (pick != null || box3d != null) coverOrAppIcon(game, coverUrl) else null
+        // (816-art, RP Classic HW-34: a cover-only game whose cover fails to load is a game without art under Automatic - its
+        // console's plate and its name, not a black square; As designed unchanged)
+        val coverFailed = ArtFallback.automatic() && coverUrl != null && url == coverUrl && StyleArtFailed.has(coverUrl)
         val shineOn = titles.masteredShimmer && (award == com.shelf.launcher.data.RaAward.MASTERED || award == com.shelf.launcher.data.RaAward.COMPLETED)
         if (pick != null) {
             // Cartridge / disc art, drawn (PhysicalMedia), the label being the scraped label or the cover.
@@ -828,11 +831,11 @@ private fun HomeTile(
             Box(Modifier.fillMaxSize().then(if (shineOn) Modifier.masteredShineOverShape(if (focused) 0.55f else 0.32f) else Modifier)) {
                 MediaFocus(focused) { RealMediaPicture(typedArtUrl!!, mediaRound(game.platform), Modifier.fillMaxSize().padding(8.dp), platform = game.platform, gameKey = game.stableKey) }
             }
-        } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic()) {
+        } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic() && !coverFailed) {
             // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
             // its printed title. Games with wide / hero art and every other look: as before.)
-            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true)
-        } else if (request != null) {
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true, onError = { StyleArtFailed.note(coverUrl) })
+        } else if (request != null && !coverFailed) {
             AsyncImage(
                 model = request,
                 contentDescription = game.name,

@@ -159,7 +159,11 @@ internal fun SmartArt(
     /** 816: a home tile - a picture that can't fill sits in a band ([SmartFill.tileBand]) across its soft copy, not at its bare fit. */
     tile: Boolean = false
 ) {
-    if (url == null) { noArt(modifier); return }
+    // (816-art, RP Classic HW-34: a picture that failed to load left the black well on screen for good - Tiles' cover-only games.
+    // A failed picture is no picture: the caller's own no-art look.)
+    var failed by remember(url) { mutableStateOf(false) }
+    if (url == null || failed) { noArt(modifier); return }
+    val fail: () -> Unit = { failed = true; onError() }
     BoxWithConstraints(modifier) {
         val room = if (maxHeight.value > 0f && maxHeight.value.isFinite() && maxWidth.value.isFinite()) maxWidth / maxHeight else 0.72f
         var art by remember(url) { mutableStateOf(CoverAspects.rawOf(url)) }
@@ -173,7 +177,7 @@ internal fun SmartArt(
         }
         if (a != null && SmartFill.fills(a, room, maxCrop)) {
             AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess, onError = { onError() })
+                alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess, onError = { fail() })
         } else {
             val soft = rememberSoftArt(url)
             Box(Modifier.fillMaxSize().background(well))
@@ -196,11 +200,11 @@ internal fun SmartArt(
                             else { drawRect(rim, size = androidx.compose.ui.geometry.Size(k, size.height)); drawRect(rim, androidx.compose.ui.geometry.Offset(size.width - k, 0f), androidx.compose.ui.geometry.Size(k, size.height)) }
                         }) {
                         AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                            alignment = BiasAlignment(0f, if (across) 0f else -0.4f), onSuccess = onSuccess, onError = { onError() })
+                            alignment = BiasAlignment(0f, if (across) 0f else -0.4f), onSuccess = onSuccess, onError = { fail() })
                     }
                 }
             } else AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
-                onSuccess = onSuccess, onError = { onError() })
+                onSuccess = onSuccess, onError = { fail() })
         }
     }
 }

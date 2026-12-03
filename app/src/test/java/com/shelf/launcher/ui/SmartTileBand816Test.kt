@@ -37,7 +37,7 @@ class SmartTileBand816Test {
     @Test fun onlyTheHomeTilesUseTheBand_popupsKeepTheirWholePicture() {
         assertTrue(src("SmartArt.kt").contains("onError = { StyleArtFailed.note(cov) }, tile = true)"))
         assertTrue(src("StyleHomes.kt").contains("onError = { StyleArtFailed.note(url) }, tile = true)"))
-        assertTrue(src("TileHome.kt").contains("request = request, tile = true)"))
+        assertTrue(src("TileHome.kt").contains("request = request, tile = true, onError = { StyleArtFailed.note(coverUrl) })"))
         assertTrue(src("SmartArt.kt").contains("tile: Boolean = false"))
     }
 }
