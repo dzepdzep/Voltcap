@@ -308,6 +308,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 
 ## Requests
 
+### HW-43 D511 real-clock round trip (817c, `claude/release-0.7.1` 540f16f8) - OPEN (fixed in code, hardware NOT TESTED; needs root - the QA app is root-blocked)
+Needs either a root-enabled RP Classic test build containing 540f16f8's Tuner change (cherry-pick onto `claude/autotdp-hwtest`) or the
+owner-approved production 0.7.1 install (LEVEL 3). Steps: Stock -> Eco -> Stock (Restore stock); after each, read
+`/sys/module/msm_performance/parameters/cpu_max_freq` and the policy max freqs: after Restore stock it must never read `cpu:0`, and the
+CPUs must reach their cluster top speed (not 499 / 691 MHz). PASS only on real clocks. Unit test: VendorCapRestore817Test.
+
 ### HW-41 790 Status Bar 2.0 preview: placement, measured lane, x1.0 / x1.3 (branch claude/statusbar-2) - AUTOMATED PASS 3 Dec (815 / 815b / 815c); physical-controller items open
 - **Result 3 Dec (KONKR + RP Classic, qa-815-8abbcbc / qa-815b-6650000 / qa-815c-fb5b600, LEVEL 1, HOOKS + INJECTED; docs/qa-evidence/hw-20261203-815b/README.md):**
   D485, D486 (KONKR), D456, D491, D498 (RP Classic) and D496 (aligncheck, both; Channel DELIBERATE by the owner) **verified**; Status Bar 2.0
