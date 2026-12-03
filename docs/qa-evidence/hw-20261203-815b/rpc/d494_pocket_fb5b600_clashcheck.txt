@@ -1,0 +1,2 @@
+Clash gate (status / duplicate / collapsed / tiny slide): FAIL  (INFRA=0, FAIL=1, NOT TESTED=0, SKIP=0, PASS=44, total=45)
+  [FAIL] rp815d_pocket_POCKET_on_x13c.json no tiny slide: 'Continue playing' slides in 82 px of 243 - a box under 40 % of its text
