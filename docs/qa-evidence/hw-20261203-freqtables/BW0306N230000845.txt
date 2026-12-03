@@ -1,0 +1,16 @@
+# READ-ONLY frequency tables (LEVEL 2, cat / getprop / ls only via adb shell) - serial BW0306N230000845 - 2026-12-03T17:54:02Z
+model: GT78-VN soc: MT6785V/CC android: 12
+[policy0] cpus: 0 1 2 3 4 5
+  available: 2000000 1933000 1866000 1800000 1733000 1666000 1618000 1500000 1375000 1275000 1175000 1075000 975000 875000 774000 500000 
+  cpuinfo_min/max: 500000 / 2000000
+  scaling_min/max now: 2000000 / 2000000 governor: 
+[policy6] cpus: 6 7
+  available: 2050000 1986000 1923000 1860000 1796000 1733000 1670000 1530000 1419000 1308000 1169000 1085000 1002000 919000 835000 774000 
+  cpuinfo_min/max: 774000 / 2050000
+  scaling_min/max now: 2050000 / 2050000 governor: 
+[gpu kgsl] available: cat: /sys/class/kgsl/kgsl-3d0/gpu_available_frequencies: No such file or directory
+  num_pwrlevels: cat: /sys/class/kgsl/kgsl-3d0/num_pwrlevels: No such file or directory
+ls: /proc/gpufreqv2: No such file or directory
+/proc/gpufreq
+/sys/class/misc/mali0
+/sys/kernel/ged

@@ -5843,6 +5843,17 @@
     "docs/qa-evidence/hw-20261203-71b94e4/README.md (smart-art branch)",
     "docs/qa-evidence/hw-20261203-815b/frames/d503_rpc_hero_tiles_settled.jpg"
    ]
+  },
+  {
+   "id": "D504",
+   "title": "tools/qa/device/freqtables781.sh refuses every handheld on Windows: its USB check greps 'usb:' in 'adb devices -l', which Windows adb doesn't print (also 'adb get-devpath' = unknown)",
+   "rule": "R12",
+   "severity": "low",
+   "status": "open - the read-only reads were done through the guarded voltcap-adb shell tool instead; a fix must keep refusing network / unlisted serials (e.g. ask guard.js check-target), owner to approve a change to the check",
+   "found": "2026-12-03 HW-38 local PC run (KONKR BW0306N230000845, RP Classic MC94516AQF091001112)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-freqtables/README.md"
+   ]
   }
  ]
 }
