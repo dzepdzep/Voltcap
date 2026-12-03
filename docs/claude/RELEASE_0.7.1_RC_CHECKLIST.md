@@ -8,7 +8,7 @@ Supersedes the open-items table in `RELEASE_0.7.1_PLAN.md` section 1 (its build 
 | Code | `claude/statusbar-2` (PR #26, draft, on top of PR #24) at the 816b stabilization: app code of `07d85c08` (815c + D494 Pocket tabs + D503 Hero tiles title) |
 | QA build | 816b: the `[qa-apk]` run of `07d85c08` (47162512491), to be pinned; previous `qa-815c-fb5b600` (`release-qa-fb5b600/`, APK `f5bce953...`) stays as rollback with `release-qa-6650000/` and `release-qa-fb4376f/` |
 | Version | `0.7.1` / versionCode 82 (`app/build.gradle.kts`) |
-| Scope | PR #24 (polish since 0.7.0) + PR #26 (Status Bar 2.0 as the only status bar + stabilization 808-815c). **Not in:** PR #25 AutoTDP, Smart Artwork (`claude/smart-art-fallback`), native runtimes, PXPlay, pixel font, GB geometry |
+| Scope | **Changed 3 Dec (owner): one consolidated 0.7.1** - PR #24 + PR #26 + Smart Artwork (Automatic default) + native runtimes + Joey64, AutoTDP only if its safety gate passes; see `RELEASE_0.7.1_INTEGRATION_PLAN.md` (rows I1-I6). **Not in:** PXPlay, pixel font, GB geometry |
 | Notes | `docs/claude/RELEASE_0.7.1_NOTES.md` (updated for 808-815c) |
 
 ## Gate (each must be DONE or have an owner decision before the merge)
@@ -31,7 +31,7 @@ prefs806 migration, Fill 6 / 6, HW-30 pages, popup gate 53 / 53, D439 cold start
 814 Classic alignment, 815b Hub / Bar / Hero tiles alignment, 815c D501.
 
 ## CI on the candidate
-(updated by the cloud session when run 47162512413 on `07d85c08` finishes)
+**GREEN** - run 47162512413 on `07d85c08` (both Linux images, full unit suite), 3 Dec; the `[qa-apk]` run 47162512491 succeeded (QA build to pin).
 
 ## Fastest path to the release (owner)
 1. Local session: pin the 816b QA build, re-run G3 (two shots on the RP Classic). Owner: decide G6 (release without the Thor). G7 is decided.
