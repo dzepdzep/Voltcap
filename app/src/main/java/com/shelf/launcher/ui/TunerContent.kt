@@ -45,10 +45,10 @@ import kotlinx.coroutines.withContext
 /** What the hardware offers, read once (root reads are slow-ish). */
 private data class TuneHw(val clusters: List<TuneHardware.Cluster>, val gpu: TuneHardware.Gpu?, val fan: Boolean, val badGpu: String? = null)
 
-/** (816) Said where the GPU's rows would be, when the handheld's GPU can't be tuned (a Mali): GPU tuning off, CPU only. */
+/** (816, KONKR - information only) Said where the GPU rows would be when the handheld's GPU can't be tuned (a Mali). Nothing is written. */
 @Composable
 private fun UnsupportedGpuNote(h: TuneHw?) {
-    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported. Only the CPU is limited.") }
+    h?.badGpu?.takeIf { h.gpu == null }?.let { MutedNote("GPU tuning off: this handheld's $it graphics chip isn't supported.") }
 }
 
 @Composable
@@ -102,6 +102,7 @@ fun TunerSettingsContent() {
                 "This device doesn't let Voltcap change clock speeds: it needs the handheld's own root service " +
                     "(AYN and Retroid firmware have one). Nothing here will take effect."
             )
+            UnsupportedGpuNote(hw)
         }
         return
     }

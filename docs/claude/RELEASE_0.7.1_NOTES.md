@@ -1,11 +1,13 @@
 # Voltcap 0.7.1 - release notes (FINAL TEXT, not published - waits for the owner's release approval)
 
-Release candidate: QA build **815c** (`qa-815c-fb5b600`, the stabilization rounds 808-815c on top of 806's Status Bar 2.0) + version 0.7.1 / 82.
+Release candidate (consolidated, owner-approved scope 3 Dec): `claude/release-0.7.1-autotdp` - see `RELEASE_0.7.1_RC_CHECKLIST.md` for the pinned QA build. Version 0.7.1 / 82.
 Final gate: `docs/claude/RELEASE_0.7.1_RC_CHECKLIST.md`; build steps: `docs/claude/RELEASE_0.7.1_PLAN.md` sections 4-6. Nothing is merged, tagged or published.
 
 ## Scope
-- **In:** PR #24 (layout polish and fixes after 0.7.0) and PR #26 (**Status Bar 2.0 - replaces the original status bar**).
-- **Not in:** AutoTDP / Heat guard changes (PR #25), Smart Artwork fallback, pixel font, Game Boy family geometry, new integrations.
+- **In:** PR #24 + PR #26 (Status Bar 2.0 and the stabilization rounds), Smart Artwork (Automatic default), native runtimes (Peanuts /
+  Banana Native, NUP / Nutshell entries, Joey64), theme-colour controller lights, AutoTDP / performance controls (PR #25, hardware-validated
+  HW-38 / HW-39 core / HW-40 on the RP Classic) with the **fan unchanged from 0.7.0** (779 fan changes off until HW-36), D511 / D512 tuner fixes.
+- **Not in:** PXPlay, pixel font, Game Boy family geometry; deferred defects D444, D492, D493, D510, D513, D514.
 
 ## Release notes (user-facing)
 
@@ -19,6 +21,16 @@ Final gate: `docs/claude/RELEASE_0.7.1_RC_CHECKLIST.md`; build steps: `docs/clau
   placement for the layout you're on, how long the whole bar shows, and a live preview.
 - **Name and logo alignment.** Settings › Home › Name & logo › Alignment: left, centre, right or as the layout is designed, for
   every layout or only the one you're on.
+
+- **Missing artwork filled in automatically.** Games without wide art show their cover whole on wide cards, apps get a sharp icon
+  capsule, and anything else a clean console-coloured plate - never a blank tile. Settings › Home › "Missing wide artwork" (Automatic,
+  As designed, Crop to fill); if you already picked one, it stays.
+- **Native Switch runtimes.** Peanuts Native and Banana Native entries (`.nutshell`) are found by the scan, listed once per game,
+  and launch in their runtime; a game's update (`.nup`) beside its dump is handed over with it. Game settings › Emulator says what the
+  runtime will do with the game.
+- **Joey64 for Nintendo 64 and 64DD.** Detected when installed, offered per console and per game; `.ndd` / `.d64` disks are recognised.
+- **Performance controls for the game you're playing.** The R1 panel's Power / AutoTDP / Underclock act on the active game (saved to
+  its own profile, or for this session only), with Undo; the tuner recovers stock clocks after a crash or force-stop.
 
 ### Improved
 - **Text is never cut off.** Game names, buttons, labels and menu titles across the home layouts and game windows now show in
@@ -51,6 +63,9 @@ Final gate: `docs/claude/RELEASE_0.7.1_RC_CHECKLIST.md`; build steps: `docs/clau
   next setting instead of jumping to the top of the page.
 
 ### Fixed
+- Restore stock could leave the CPU at its lowest speed until a reboot on some Snapdragon handhelds (RP Classic).
+- After the app was closed by force with a power limit active, the limit could stay on.
+- Theme-colour controller lights are softer (less saturated, same hue), with brightness and saturation sliders.
 - The category name was shown twice on Resume, and Cover details' category label could sit over the game's title.
 - The Alignment preview in Settings now shows exactly what the Classic home draws.
 - Game windows on small screens at large font sizes (Side menu, Cube, Cardboard box, Panel dashboard, Cinema) show their page
@@ -86,7 +101,16 @@ Improved
 - Games without cover art show their name whole and only once, also when a cover fails to load.
 - Settings with a controller: search lands on the setting, a row of choices keeps the focus, down goes to the next setting.
 
+- Missing artwork is filled in automatically (cover whole on wide cards, sharp app icons, console-coloured plates); your own choice stays.
+- Native Switch runtimes: Peanuts Native / Banana Native entries (.nutshell) found once per game and launched in their runtime.
+- Joey64 (Nintendo 64 + 64DD) detected and offered per console and per game.
+- Performance controls (R1 Power / AutoTDP / Underclock) act on the game you're playing, with Undo; stock clocks come back after a
+  crash. Fan behaviour is unchanged.
+- Theme-colour controller lights are softer, with brightness and saturation sliders.
+
 Fixed
+- Restore stock could hold the CPU at its lowest speed until a reboot (Snapdragon handhelds such as the RP Classic).
+- A power limit could stay on after the app was force-closed.
 - Game windows on small screens at large font sizes show their text whole.
 - Resume showed the category name twice; Cover details' category label could cover the game's title.
 - The Alignment preview now matches the Classic home.

@@ -65,7 +65,7 @@ class TuneService : Service() {
         loop?.cancel(); loop = null
         if (sampling) { PerfSampler.release(); sampling = false }
         // (779: a Curve / Hold-temp fan has nobody setting its speed now - back to the handheld's own fan mode.)
-        runCatching { Tuner.releaseManualFan() }
+        if (TuneFailSafe.FAN_CHANGES_ENABLED) runCatching { Tuner.releaseManualFan() }
         super.onDestroy()
     }
 
@@ -143,7 +143,7 @@ class TuneService : Service() {
             // (779, safety audit: Voltcap owns the fan in Curve / Hold temp - without readings it no longer stays at its last,
             // possibly quiet, speed: after TuneFailSafe.FAN_GRACE_MS it is held at the safe speed until readings return.)
             val ownsFan = (p.fan == FanMode.CURVE || p.fan == FanMode.HOLD_TEMP) && TuneHardware.hasCustomFan()
-            if (ownsFan && temp == null) {
+            if (TuneFailSafe.FAN_CHANGES_ENABLED && ownsFan && temp == null) {
                 fanMissingMs += dt
                 TuneFailSafe.fanPercent(lastFanPercent, fanMissingMs)?.let { safe ->
                     if (safe != lastFanPercent) { TuneHardware.setFanPercent(safe); lastFanPercent = safe }

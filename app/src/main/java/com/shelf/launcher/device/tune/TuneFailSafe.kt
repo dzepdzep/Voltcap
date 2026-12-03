@@ -12,6 +12,11 @@ object TuneFailSafe {
      * curve's 25 % from a cool menu) for as long as the readings were gone, with the vendor's own fan curve switched off.
      * After [FAN_GRACE_MS] without a reading the fan is held at [FAN_SAFE_PERCENT] or more until readings return.
      */
+    /**
+     * 0.7.1 (owner, 3 Dec): the fan behaves exactly as in 0.7.0 - the 779 fan fail-safe and the manual-fan release on service stop
+     * are OFF until HW-36 (real fan, owner's separate approval) passes. Flip to true only with that evidence.
+     */
+    const val FAN_CHANGES_ENABLED = false
     const val FAN_GRACE_MS = 6_000L
     const val FAN_SAFE_PERCENT = 80
 

@@ -71,7 +71,7 @@ object TuneHardware {
         val parts = writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }
             .map { (p, v) -> if (v.contains(' ') || v.contains(':')) "echo '$v' > $p" else "echo $v > $p" }
         if (parts.isEmpty()) return true
-        if (TuneSim.on) { writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> TuneSim.write(p, v) }; return true }
+        if (TuneSim.on) { var ok = true; writes.filter { (p, v) -> safe(p) && v.matches(Regex("[A-Za-z0-9_.:\\- ]+")) }.forEach { (p, v) -> if (TuneSim.refuse?.invoke(p) == true) ok = false else TuneSim.write(p, v) }; return ok }
         return RootShell.execAll(parts)
     }
 
@@ -262,7 +262,7 @@ object TuneHardware {
     fun unsupportedGpu(): String? {
         if (gpu() != null) return null
         val mali = if (TuneSim.on) TuneSim.read(TuneSim.MALI) != null
-            else runCatching { java.io.File(TuneSim.MALI).exists() || java.io.File("/proc/gpufreq").exists() }.getOrDefault(false)
+            else runCatching { java.io.File("/sys/class/misc/mali0").exists() || java.io.File("/proc/gpufreq").exists() }.getOrDefault(false)
         return if (mali) "Mali" else null
     }
 

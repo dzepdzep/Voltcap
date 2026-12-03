@@ -39,3 +39,20 @@ prefs806 migration, Fill 6 / 6, HW-30 pages, popup gate 53 / 53, D439 cold start
 3. Approve the merges (G11), build the release on the PC (G9), approve the install over 0.7.0 (G10), then publish.
 
 **Consolidated candidate (`claude/release-0.7.1`): GREEN** - verify run 47187934163 on `016e7337` (attempt 2; attempt 1 hit the D510 intermittent HomeCut test on one image), QA build `qa-817-e5caa69` (APK `961eabe8...`, pinned `release-qa-e5caa69/`, app code identical to 016e7337).
+
+## FINAL PATH (owner, 3 Dec late: release 0.7.1 now incl. the validated AutoTDP, fan behaviour unchanged)
+Release line: **`claude/release-0.7.1-autotdp`** = `claude/release-0.7.1` (1ae00664: stabilization + Smart Artwork + native runtimes /
+Joey64 + lights + KONKR note + D511 + D512) + `claude/autotdp-071` (never `claude/autotdp-hwtest`) + the 779 fan changes switched OFF
+(`TuneFailSafe.FAN_CHANGES_ENABLED = false`, FanUnchanged071Test). Deferred: D444 D492 D493 D510 D513 D514, HW-36 (real fan), PXPlay.
+1. Cloud: CI green + `[qa-apk]` on the release line, pin (`claude/qa-apk-pins`), ledger row. Done when the pin is named in CURRENT_TASK.
+2. Local (LEVEL 1, QA app, that pin): I1 I2 I3 I4 I7 (CURRENT_TASK) + a short AutoTDP smoke (R1 Power tile on the RP Classic root test
+   build only if the QA app cannot show it). Owner: G5 controller (~10 min).
+3. Owner approval -> one PR `claude/release-0.7.1-autotdp` -> `main`, merge commit (PRs #24 / #25 / #26 are contained; close them as merged-through).
+4. PC (keys stay there): PLAN section 5 steps 1-6 on main (assembleRelease + assembleCompat, apkinfo signer = v0.7.0's 88ce4b67..., secret
+   scan, `freeze_rc.py 0.7.1 rc1`).
+5. Upgrade check, LEVEL 3, owner-approved: `adb install -r` the frozen release APK over 0.7.0 on one handheld (never uninstall);
+   before: note layouts / profiles / categories / a stored "Missing wide artwork" choice / lights colour; after: all the same, the app starts,
+   a game launches, Settings opens. Rollback = reinstall v0.7.0's APK over it (same key, `-r -d`), data kept.
+6. Owner's explicit "publish" -> tag `v0.7.1` on main's merge commit, GitHub release "Voltcap 0.7.1" with the GitHub text from
+   `RELEASE_0.7.1_NOTES.md`; assets: `Voltcap-0.7.1-compat.apk`, `Voltcap-0.7.1.apk`, the `.dm` profiles (frozen RC copies, hashes vs
+   `release_candidates/SHA256SUMS.txt`); archive `mapping.txt`.
