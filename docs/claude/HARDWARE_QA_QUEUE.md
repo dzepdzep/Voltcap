@@ -376,6 +376,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - **Result 1 Dec (qa-794-93473b9):** Pocket Quest / Voltcap row stills captured on both devices (contact sheets docs/qa-evidence/hw-20261201-93473b9/contact/), homecut PASS on Pocket; the 10 s 'captions never move' watch and the Pixel-UI font check NOT TESTED (owner away).
 
 ### HW-34 776 Smart Artwork Fallback (branch claude/smart-art-fallback, NOT in PR #24) - AUTOMATED PASS on KONKR + RP Classic 3 Dec; owner gallery approval pending
+- **Consolidated smoke 3 Dec (QA build 71b94e4 = Smart Artwork + 815c, RP Classic, HOOKS):** clashcheck PASS on 12 Automatic dumps, D500 holds, real icons sharp, production unchanged; gallery `docs/qa-evidence/hw-20261203-71b94e4/gallery/`. D503 (Hero tiles title missing in one shot, both modes) suspect.
 - **Result 3 Dec (RP Classic, qa-816art-7e13c9d then qa-816art-f8a54d2, LEVEL 1, HOOKS + INJECTED keys, docs/qa-evidence/hw-20261203-7e13c9d/README.md):**
   D497 verified on the RP (wide covers that fill their slot unchanged); the 816 square-tile band shows landscape covers whole over the soft copy
   (Hero tiles / Hub / Resume / Spot / Twin showcase - owner gallery approval pending); real app icons sharp; **D500 found and fixed** (black

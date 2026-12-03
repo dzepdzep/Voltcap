@@ -5824,6 +5824,18 @@
    "evidence": [
     "SUMMARY.md (Update 816)"
    ]
+  },
+  {
+   "id": "D503",
+   "title": "Hero tiles (RP Classic x1.0, QA build 71b94e4): with 'QA Case PS3' focused the hero banner shows 'PlayStation 3 - Never played' but no title, in As designed AND Automatic; the QaClip dump has no title node. Mario Kart 64 / Dolphin show theirs",
+   "rule": "R18",
+   "severity": "low",
+   "status": "suspect - likely the title's rise-in at capture time (one frame per mode); needs a settled re-shot. Not caused by Smart Artwork",
+   "found": "2026-12-03 hw34 r38r (HOOKS, LEVEL 1, RP Classic MC94516AQF091001112)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261203-71b94e4/README.md",
+    "docs/qa-evidence/hw-20261203-71b94e4/cmp_r38r_tiles_hero_hub.jpg"
+   ]
   }
  ]
 }

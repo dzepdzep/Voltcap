@@ -1,3 +1,11 @@
+# Update 816b-art (3 Dec 2026, local PC session, `claude/smart-art-fallback` - NOT the release line) - consolidated Smart Artwork smoke
+- Merged `claude/statusbar-2` 6bcb8760 (D502 Windows CRLF tests; Fixes809Test now 6 / 6 in this checkout on Windows, 703a / 707a 2 / 2).
+- QA build `qa-816art-71b94e4` (71b94e44, APK 96fe28b3, pinned `release-qa-71b94e4/`) on the RP Classic, hw34 r38r (HOOKS, LEVEL 1): As designed vs
+  Automatic on Tiles / Hero tiles / Hub at x1.0 with real art + two library apps: clashcheck PASS (12 dumps), D500 holds, production unchanged,
+  setting restored. Final comparison gallery `docs/qa-evidence/hw-20261203-71b94e4/gallery/` (1.0 MB). D503 suspect (Hero tiles title, both modes).
+- Missing artwork default still As designed (`Features.missingArt`); Automatic as the default waits for the owner's gallery approval.
+- Files: `tools/qa/builds.json`, `tools/qa/defects.json` (D503), `docs/claude/HARDWARE_QA_QUEUE.md`, the evidence folder. No app code changed.
+
 
 # Update 816 (3 Dec 2026, local PC session, `claude/statusbar-2`) - D502 (Windows CRLF test portability), D494 re-run, short-name approval
 - **D502:** `HomeEditFullText703aTest`, `HomeEditLegendFullText707aTest` and `Fixes809Test` read the source as-is and compare pins that span

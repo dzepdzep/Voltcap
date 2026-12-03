@@ -1971,6 +1971,17 @@
    "note": "816-art: 5c74711 + the square-tile band (SmartFill.tileBand) + HW-34 perf tools, on the stabilization head 8abbcbcb; HW-34 on the RP Classic 3 Dec (r36w / r36r / r36p); D500 found; rollback qa-815art-5c74711; pinned on claude/qa-apk-pins release-qa-7e13c9d/ (by the local PC session)"
   },
   {
+   "id": "qa-816art-71b94e4",
+   "apk_sha256": "96fe28b3d3a700e200cd49f36360271e0deba052d5ee7ed8256d4c2fc7df3b1e",
+   "version_name": "0.7.1-qa",
+   "version_code": 82,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 47157660549)",
+   "patch_sha256": null,
+   "base_commit": "claude/smart-art-fallback 71b94e4",
+   "tree_hash": "claude/smart-art-fallback 71b94e4",
+   "note": "Smart Artwork f8a54d2 merged with the stabilization fb5b600 / bac9d0ac (815c); RP Classic r38r 3 Dec: consolidated smoke (clashcheck PASS, D500 holds, production unchanged); rollback qa-816art-f8a54d2; pinned on claude/qa-apk-pins release-qa-71b94e4/ (commit 906d8e29, by the local PC session)"
+  },
+  {
    "id": "qa-816art-f8a54d2",
    "apk_sha256": "50ee5fcedd507590f3b9306d3617108298e955558f93aff1bad053bf8fc2b9a2",
    "version_name": "0.7.1-qa",
