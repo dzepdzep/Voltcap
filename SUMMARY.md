@@ -1,3 +1,22 @@
+# Update 815 (3 Dec 2026, cloud session, `claude/statusbar-2`) - the app findings of the 812 hardware re-run
+On top of 814 (the local session's Classic content inset, D495). The local session logged the 812 re-run (D490-D494, hw_812 notes) and
+keeps D495 / D496 (alignment) and the QA-infra items (D492 grader, D493 sb2run). This update takes the app defects:
+- **D491 a failed picture's name twice (Live / Channel / Hub):** `nameOnPicture` asks what StyleArt asks - no link, or a link that failed
+  (`pictureMissing`). Render test `DeadArt810RoboTest.aFailedPictureNeverShowsItsNameTwice`.
+- **D485 search pick leaves the focus on the back arrow:** reproduced on the REAL Settings window in the cloud - the entry's anchor was a
+  heading ('Alignment') with nothing to focus. A heading becomes a focus stop for that moment only and hands the focus DOWN ('As designed').
+- **D456 % lost in the KONKR x1.3 reveal:** under 520 dp the Volt gauge hid it at once; now it stays until the search icon and pads go.
+- **D498 (814-HW) Pocket Quest selected chip cut at x1.3:** a console name that can't stand whole in its tab at the strip's real height
+  takes the console's short name (shared FullTextOrShort rule).
+- **D490 Timeline 'Never played' slid:** the shared short-label rule (FitText). **D494 Pocket tab slid at x1.3 crowded:** tabs take their
+  own width in the scrolling strip (`pqTabTextMax`), not update 456's cap.
+- **D486** still not reproduced: the real window, the search-pick path, four sizes - DOWN from 'Hidden' always goes to the control below.
+- Tests: Fixes815Test, SettingsExtras486RoboTest (real window: D485 + D486 at four sizes), DeadArt810 (+D491 - fails on the old rule);
+  pins PqTabs456Test. Full suite 5 478 / 5 478 (before the D498 change; its tests + the strip / plate suites re-run: 52 / 52), static strict PASS.
+  NOT TESTED on hardware (needs a QA build with 814 + 815).
+- Files: `app/src/main/java/com/shelf/launcher/ui/` StyleHomes, HomeChrome, SettingsJump, StyleTimelineHistory, StylePocketQuest; tests
+  above; `tools/qa/defects.json`.
+
 # Update 814 (3 Dec 2026, local PC session, `claude/statusbar-2`) - Classic: one shared content inset (D495) + the 812 hardware findings logged
 Owner, 3 Dec (screenshot of the Classic / Voltcap row): the title, metadata, Play button, category strip and game row don't share one
 horizontal alignment - fix it with a shared content inset, not independent paddings; same right margin for controls / platform labels;
