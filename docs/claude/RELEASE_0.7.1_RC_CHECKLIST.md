@@ -37,3 +37,5 @@ prefs806 migration, Fill 6 / 6, HW-30 pages, popup gate 53 / 53, D439 cold start
 1. Local session: pin the 816b QA build, re-run G3 (two shots on the RP Classic). Owner: decide G6 (release without the Thor). G7 is decided.
 2. Glance G4 and press the G5 keys once on a pad (about 10 minutes).
 3. Approve the merges (G11), build the release on the PC (G9), approve the install over 0.7.0 (G10), then publish.
+
+**Consolidated candidate (`claude/release-0.7.1`): GREEN** - verify run 47187934163 on `016e7337` (attempt 2; attempt 1 hit the D510 intermittent HomeCut test on one image), QA build `qa-817-e5caa69` (APK `961eabe8...`, pinned `release-qa-e5caa69/`, app code identical to 016e7337).

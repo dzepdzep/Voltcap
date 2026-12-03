@@ -5856,6 +5856,12 @@
     "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-7e13c9d/README.md",
     "claude/smart-art-fallback: docs/qa-evidence/hw-20261203-7e13c9d/tiles_fix_r36r_vs_r37r.jpg"
    ]
+  },
+  {
+   "id": "D510",
+   "status": "open",
+   "title": "HomeCut342RoboTest intermittent on CI: TIMELINE KONKR x0.85 'Castlevania: Symphony of the Night' measured at 9 % of its height",
+   "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run."
   }
  ]
 }
