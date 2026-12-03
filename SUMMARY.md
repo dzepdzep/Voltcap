@@ -24,6 +24,10 @@ focus DOWN), D456 and D491 code, and adds what only this session had:
   - QA: `alignEdgeTag()` semantics + QaClip "edges"; `aligncheck.py` grades a tagged pill / tile frame at its own edge.
 - **Tests:** Align815Test (D491 pure, D498 strip, D496 grid), SettingsJump815RoboTest (D485 with the cloud behaviour, D486), test_qa
   TestAligncheckEdges815; TileRowsTest pin (MovableWidget's `f` became `fBase`, same order).
+- **D499 TestCiWatchdog673 on Windows (investigated separately, nothing suppressed):** `tools/ci/watchdog.py` crashed on its first poll
+  (`os.getloadavg` does not exist on Windows; the AttributeError passed `except OSError`) and left the watched command running with
+  the inherited pipes, so the test timed out. No load average now counts as 0 (as meminfo / biggest already do off Linux); `stop()` without
+  process groups ends the tree with `taskkill /T /F`. TestCiWatchdog673 4 / 4 PASS on Windows; the Linux path is unchanged.
 - **Copy:** cloud workflow - edits are in `app/` directly.
 - **NOT TESTED yet:** hardware (KONKR / RP Classic) - the pinned QA build of this merge follows.
 
