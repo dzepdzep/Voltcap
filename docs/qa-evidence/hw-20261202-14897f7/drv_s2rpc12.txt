@@ -1,0 +1,7 @@
+Failed to write while dumping service power: Broken pipe
+[s2rpc12] 17:24:18 start: core extra all1 all2 pop13
+[s2rpc12] 19:06:49 end exit=1 :: 27 PASS / 16 other
+    versionCode=81 minSdk=24 targetSdk=36
+    lastUpdateTime=2026-11-27 10:53:40
+Failed to write while dumping service package: Broken pipe
+[s2rpc12] ALL DONE

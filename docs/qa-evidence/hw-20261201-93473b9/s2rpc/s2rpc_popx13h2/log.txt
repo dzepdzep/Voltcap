@@ -1,0 +1,38 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+CRATE_OWN up by the app's own popupAgeMs 23573 (Play key not read: probe 5: Play keys 0, home 0, popupAgeMs 23573, 11536 bytes)
+CRATE_OWN up by the app's own popupAgeMs 27144 (Play key not read: probe 6: Play keys 0, home 0, popupAgeMs 27144, 11535 bytes)
+CRATE_OWN More reached with 4 D-pad presses (the row scrolled)
+CRATE_OWN done
+CARDS: cards_a_plays=false for the sweep
+CARDS_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+CARDS_OWN done
+CUSTOM_OWN done
+POCKET_CLASSIC_OWN up by the app's own popupAgeMs 22907 (Play key not read: probe 35: Play keys 0, home 0, popupAgeMs 22907, 25183 bytes)
+POCKET_CLASSIC_OWN up by the app's own popupAgeMs 26207 (Play key not read: probe 36: Play keys 0, home 0, popupAgeMs 26207, 25183 bytes)
+POCKET_CLASSIC_OWN More reached with 4 D-pad presses (the row scrolled)
+POCKET_CLASSIC_OWN done
+POCKET_RIBBON_OWN Details reached with 1 D-pad presses (the row scrolled)
+POCKET_RIBBON_OWN up by the app's own popupAgeMs 28932 (Play key not read: probe 50: Play keys 0, home 0, popupAgeMs 28932, 12043 bytes)
+POCKET_RIBBON_OWN up by the app's own popupAgeMs 32257 (Play key not read: probe 51: Play keys 0, home 0, popupAgeMs 32257, 12043 bytes)
+POCKET_RIBBON_OWN More reached with 4 D-pad presses (the row scrolled)
+POCKET_RIBBON_OWN done
+GREENCORE: A entered GAMES (its home menu)
+GREENCORE_OWN done
+POCKET: pq_a_plays=false for the sweep
+POCKET_OWN More reached with 3 D-pad presses (the row scrolled)
+POCKET_OWN done
+CUBE_OWN: A entered the category's games (Cube's category cube home, hint: A Open)
+CUBE_OWN up by the app's own popupAgeMs 26754 (Play key not read: probe 85: Play keys 0, home 0, popupAgeMs 26754, 14554 bytes)
+CUBE_OWN More reached with 4 D-pad presses (the row scrolled)
+CUBE_OWN done
+MEMCARD_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+MEMCARD_OWN done
+CASEFLOW_OWN done
+BOX_OWN Details reached with 1 D-pad presses (the row scrolled)
+BOX_OWN More: none read in the main dump (11 controls read; plain More keys 0)
+BOX_OWN done
+STORAGE_OWN More: none read in the main dump (16 controls read; plain More keys 0)
+STORAGE_OWN done
+FILESELECT_OWN done
+ORBIT_OWN More: none read in the main dump (12 controls read; plain More keys 0)

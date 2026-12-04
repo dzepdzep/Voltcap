@@ -1,5 +1,12 @@
 # VoltCap cloud development (owner request 15 Nov 2026)
 
+> **29 Nov 2026 - after v0.7.0 (newest; wins over the branch table below):** `main` = v0.7.0 (tag `v0.7.0`, db44e5c), protected.
+> Work happens on focused branches from `main` + PRs the owner merges after his GO. Cloud-first workflow, the local-ADB
+> handoff packet (`tools/cloud/hw_handoff.py`) and the cloud environment settings: **`docs/claude/LOCAL_ADB_HANDOFF.md`**.
+> Verified 29 Nov on a 4-core / 15 GB cloud container with JDK 21 (Gradle runs on 21, compiles to Java 17 like CI): SDK via
+> `setup_android.sh`, app + tests compile, targeted Robolectric tests, static checks, assembleDebug. The table below
+> (`claude/qa-0672-repair`, v0.6.72 baseline) describes the hourly task's dev line, which predates v0.7.0.
+
 The cloud (Claude Code cloud sessions + a cloud scheduled task) is VoltCap's primary development environment. The owner's
 Windows PC is used for physical handheld QA and occasional local work only. Nothing here needs the PC to be on.
 

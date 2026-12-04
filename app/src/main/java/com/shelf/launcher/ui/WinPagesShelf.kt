@@ -134,7 +134,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} / ${t.total} EARNED", color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace,
                         modifier = Modifier.weight(1f))
-                    Text("ORDER: " + t.order.label.uppercase(), color = if (on) label else ink, fontSize = 11.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
+                    Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) label else ink, fontSize = 11.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
                 }
             }
         }

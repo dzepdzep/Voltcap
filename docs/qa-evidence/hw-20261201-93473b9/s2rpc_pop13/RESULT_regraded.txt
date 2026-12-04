@@ -1,0 +1,11 @@
+RE-GRADED on the PC with C:\Python 3\python.exe (the run's own lines say exit 49 = Git Bash python3 was the Microsoft Store stub, T6; device data unchanged)
+batch 1 popclip: Popup gate: FAIL  (INFRA=0, FAIL=1, NOT TESTED=0, SKIP=0, PASS=9, total=10)
+batch 1 badges : Badge collision gate: FAIL  (INFRA=0, FAIL=8, NOT TESTED=0, SKIP=0, PASS=8, total=16)
+batch 2 popclip: Popup gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=10, total=10)
+batch 2 badges : Badge collision gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=8, total=8)
+batch 3 popclip: Popup gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=10, total=10)
+batch 3 badges : Badge collision gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=8, total=8)
+batch 4 popclip: 
+batch 4 badges : 
+batch 4: aborted at POCKET (Android 'Use USB for' dialog took the focus) - INFRA, nothing pressed after
+production app unchanged (read before the run and after the restore, read-only): vc81 2026-11-27 10:53:40

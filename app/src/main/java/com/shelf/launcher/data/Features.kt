@@ -151,6 +151,12 @@ object Features {
         if (!p.contains("picker_look")) pickerLook.value = firstPickerLook(FirstRun.isDone(context.applicationContext))
         // Update 479 (B3): an install that already had the status bar keeps the full one; a new one follows the layout.
         if (!p.contains("status_mode")) statusMode.value = if (FirstRun.isDone(context.applicationContext)) StatusMode.ALWAYS else StatusMode.FOLLOW
+        // 806: Status Bar 2.0 is the status bar - the old preview switch goes (its value no longer changes anything).
+        migrateStatusBar2(p)
+        // D64 (owner 30 Nov 2026, approved): on a weak handheld the background gameplay clip holds its frame after 30 s without input
+        // (and plays on at the first press) by default - only while no choice is saved, so an explicit on / off is never overwritten.
+        // Stronger devices keep looping as before. (WeakClips: MemoryBudget.small, or a Retroid Pocket Classic.)
+        if (!p.contains("clip_idle_pause") && WeakClips.isWeak(context.applicationContext)) clipIdlePause.value = true
         // "Category tiles show" moved here from the appearance settings (update 81). The console photo was the old
         // default; it now starts on the games' own art (still pickable).
         if (!p.contains("category_art")) {
@@ -161,6 +167,17 @@ object Features {
                 else -> CategoryTileArt.SLIDESHOW
             }
         }
+    }
+
+    /**
+     * 806: removes the obsolete Status Bar 2.0 preview switch ([OBSOLETE_STATUS_V2_PREVIEW]) - on or off, the status bar is now 2.0 for
+     * everyone. Nothing else is touched: status_mode, status_matches_layout, status_v2_over, status_v2_reveal, show_status_bar and the
+     * per-layout "status bar" switches keep their values. True when it removed the key. Safe to run on every start.
+     */
+    internal fun migrateStatusBar2(p: android.content.SharedPreferences): Boolean {
+        if (!p.contains(OBSOLETE_STATUS_V2_PREVIEW)) return false
+        p.edit().remove(OBSOLETE_STATUS_V2_PREVIEW).apply()
+        return true
     }
 
     /**
@@ -292,6 +309,20 @@ object Features {
         COVER("Cover first", "Cover → Hero → Screenshot")
     }
     val artPriority = EnumPref("art_priority", ArtPriority.SMART, ArtPriority.values())
+
+    /**
+     * 776 (owner 29 Nov, Smart Artwork Fallback): how a wide capsule shows a game or app that has no landscape picture of its own.
+     * As designed (default): each layout exactly as before 776. Automatic: the tiers in ui/SmartArt.kt (ArtFallback) - its own wide / hero art; else its cover or screenshot whole over a
+     * soft copy of itself where cropping would cut too much (never stretched); else an app's styled capsule (its icon, sharp, on
+     * a ground in its own colours); else a clean plate. Crop to fill: the cover cropped to the capsule, as the Cover look did
+     * before 776. Per game: the artwork picker's wide / hero choice, or an app's "Use the app's icon as art".
+     */
+    // (777, owner: "Automatic currently changes existing users' screens" - As designed is the default now: every card exactly as
+    // before 776; Automatic and Crop to fill are explicit choices. A new key, so a QA app that tried 776's Automatic starts As designed.)
+    // (816, owner 3 Dec, 0.7.1: Automatic is the default for everyone who never chose - a stored As designed / Crop to fill is read
+    // back as it is (EnumPref only falls back to the default when the key is absent), so no explicit choice changes.)
+    enum class MissingArt(val label: String) { AS_DESIGNED("As designed"), AUTOMATIC("Automatic"), CROP("Crop to fill") }
+    val missingArt = EnumPref("missing_art_777", MissingArt.AUTOMATIC, MissingArt.values())
 
     // ---- Transitions (background art between games: HeroMotion; this is their speed) ----
     enum class Speed(val label: String, val ms: Int) { FAST("Fast", 160), NORMAL("Normal", 240), CINEMATIC("Cinematic", 520) }
@@ -775,6 +806,16 @@ object Features {
     }
     /** Only console / platform categories use this; other categories always keep the normal behaviour. */
     val consoleNamePin = EnumPref("console_name_pin", ConsoleNamePin.FLOW, ConsoleNamePin.values())
+    /**
+     * 774a (owner 29 Nov): how a game's / Android app's name lines up in its own area (Settings › Home › Name & logo ›
+     * Alignment). AS_DESIGNED keeps each layout's own design - the default, so nobody's look changes until they pick one.
+     * Kept per layout with "Save changes for: Only this layout" (LayoutOnly). Where a layout honours it: [TextAlignPrefs].
+     */
+    enum class NameAlign(val label: String) { AS_DESIGNED("As designed"), LEFT("Left"), CENTER("Centre"), RIGHT("Right") }
+    val nameAlign = EnumPref("name_align_774", NameAlign.AS_DESIGNED, NameAlign.values())
+    /** 774a: the category row / label - its own alignment, or the names' ([MATCH_NAMES]); AS_DESIGNED = the layout's own. */
+    enum class CategoryAlign(val label: String) { AS_DESIGNED("As designed"), LEFT("Left"), CENTER("Centre"), RIGHT("Right"), MATCH_NAMES("Like the names") }
+    val categoryAlign = EnumPref("category_align_774", CategoryAlign.AS_DESIGNED, CategoryAlign.values())
 
     // ---- Edit Home: moved widgets ----
     /**
@@ -1014,6 +1055,10 @@ object Features {
      * leaves them to the handheld's own setting: on the AYN Thor that one comes back on its own.
      */
     val lightsHeldOff = BoolPref("lights_held_off", false)
+    /** 816: "Theme colour" on the controller lights - its brightness and saturation shares (Controller lights popup). Colours
+     * you pick are never changed by these. */
+    val lightsThemeBrightness = IntPref("lights_theme_brightness_816", 35, 5..100)
+    val lightsThemeSaturation = IntPref("lights_theme_saturation_816", 60, 0..100)
 
     // ---- Where "follow the art" colours come from ----
     /**
@@ -1541,6 +1586,15 @@ object Features {
      * input (HomeIdle.calm) and plays on at the first press. Off by default: clips loop continuously as since update 307.
      */
     val clipIdlePause = BoolPref("clip_idle_pause", false)
+
+    /** D64: the handhelds where an idle, looping gameplay clip costs the most (GPU at ~30 fps for good on the RP Classic). */
+    object WeakClips {
+        fun isWeak(context: android.content.Context): Boolean =
+            com.shelf.launcher.device.MemoryBudget.small(context) || isPocketClassic()
+        /** The Retroid Pocket Classic (D64's measured device), by its own model name. */
+        fun isPocketClassic(model: String = android.os.Build.MODEL.orEmpty()): Boolean =
+            model.contains("Pocket Classic", ignoreCase = true) || model.contains("RP Classic", ignoreCase = true)
+    }
     /** Update 358 (Toni): Tile home › Switch style — on by default; off is Tile home as before. Each part its own switch (TileSwitch.kt). */
     val tileSwitch = BoolPref("tile_switch", true)
     val tileSwitchPlain = BoolPref("tile_switch_plain", true)
@@ -1591,6 +1645,19 @@ object Features {
      */
     enum class StatusMode(val label: String) { FOLLOW("Follow layout"), ALWAYS("Always"), MINIMAL("Minimal") }
     val statusMode = EnumPref("status_mode", StatusMode.FOLLOW, StatusMode.values())
+    /**
+     * 806 (owner 1 Dec 2026: "Status Bar 2.0 is intended to completely replace the original status bar in v0.7.1"): the status
+     * information is always placed the layout's way (StatusLooks.statusPlacement2 - in the layout's own header, floating in a corner,
+     * or just the essentials); the 790 preview switch "status_v2_preview" is gone ([migrateStatusBar2] removes it once). Follow
+     * layout / Always / Minimal, the layout look / plain look, the per-layout overrides and the reveal time are kept as they were.
+     */
+    const val OBSOLETE_STATUS_V2_PREVIEW = "status_v2_preview"
+    /** 791 (owner: "Add per-layout placement overrides"): your own placement per layout, "LAYOUT=PLACEMENT;..." (StatusV2Prefs); empty = each
+     *  layout's design. */
+    val statusV2Over = StringPref("status_v2_over", "")
+    /** 791 (owner: "Make contextual reveal duration configurable ... four seconds as the default"): seconds the whole bar shows on a
+     *  contextual layout when something changes (0: never - the essentials only). */
+    val statusV2Reveal = IntPref("status_v2_reveal", 4, 0..15)
     val dashStatus = BoolPref("dash_status", true)
     /** Dashboard: panel look, opacity (%), and cut (angled) corners instead of round ones. */
     val dashPanel = EnumPref("dash_panel", PanelLook.LIGHT, PanelLook.values())
@@ -1818,7 +1885,9 @@ object Features {
      */
     enum class TrophyOrder(val label: String) {
         SET("Set order"), TO_GET("Still to get first"), EARNED("Earned first"), LATEST("Latest earned first"),
-        POINTS("Most points first"), RARE("Rarest first")
+        POINTS("Most points first"), RARE("Rarest first");
+        /** 770a: the words after an "Order:" / "Sort:" prefix on a page's order key - "Order: Set order" said order twice. */
+        val afterOrder: String get() = if (this == SET) "Set" else label
     }
     val winTrophyOrder = EnumPref("win_trophy_order", TrophyOrder.SET, TrophyOrder.values())
     /** Update 119: the game window's colours — the game's own (from its cover), the theme's, or the layout's own look. */

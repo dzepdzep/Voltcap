@@ -181,7 +181,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                 lineHeight = 16.sp, modifier = Modifier.weight(1f))
             // (the order stamp gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("ORDER: " + t.order.label.uppercase(), color = if (on) BoxPaper else BoxInk, fontSize = 11.sp, fontFamily = BoxMono,
+                Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) BoxPaper else BoxInk, fontSize = 11.sp, fontFamily = BoxMono,
                     fontWeight = FontWeight.Black, modifier = Modifier.boxStamp(on, accent).border(2.dp, if (on) accent else BoxInk)
                         .padding(horizontal = 8.dp, vertical = 3.dp))
             }

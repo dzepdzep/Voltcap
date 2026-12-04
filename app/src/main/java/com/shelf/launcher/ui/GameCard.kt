@@ -436,9 +436,18 @@ fun GameCard(
         } else (baseUrl ?: artUrl)?.let { url ->
             // Update 373: a wide capsule look with only a portrait cover: the whole cover, never stretched or cut, centred over a soft
             // blurred copy of itself (the corners and sides of the landscape card stay filled).
-            val portraitInWide = cardArtType == CardArtType.CAPSULE && coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null
+            // (776, owner - Smart Artwork Fallback, tier B: the Cover look's wide card did crop a portrait cover to a band (about two
+            // thirds of it cut); with Missing artwork Automatic it shows it whole over its soft copy too, as the Capsule look does.)
+            val portraitInWide = ArtFallback.wholeInWide(
+                com.shelf.launcher.data.Features.missingArt.state.value, banner, capsuleLook = cardArtType == CardArtType.CAPSULE,
+                coverOnly = coverUrl != null && url == coverUrl && wideUrl == null && heroUrl == null,
+                art = CoverAspects.rawOf(coverUrl), room = sizes.focused.width / sizes.focused.height)
             // (Batch 523, motion pass: the soft copy decoded tiny instead of a 24 dp RenderEffect blur - that blur was redrawn on
             // every frame of a scroll, per card, the KONKR's GPU cost while the row moved. Looks the same at rest.)
+            // (779, owner: "looks pasted" - Automatic: the cover presented on the card's right side, PresentedCover.)
+            if (portraitInWide && banner && ArtFallback.automatic()) PresentedCover(url, game.name, Modifier.matchParentSize(), bias = 0.86f,
+                request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f)
+            else {
             if (portraitInWide) AsyncImage(
                 model = rememberSoftArt(url),
                 contentDescription = null,
@@ -452,6 +461,9 @@ fun GameCard(
                 contentDescription = game.name,
                 onSuccess = { baseLoaded = true },
                 contentScale = if (portraitInWide) ContentScale.Fit else ContentScale.Crop,
+                // (777, Automatic: the whole cover on the wide card's right side - centred, its own printed title ran into the
+                // card's name line at the top left. As designed: centred, as before.)
+                alignment = if (portraitInWide && banner && ArtFallback.automatic()) androidx.compose.ui.BiasAlignment(0.8f, 0f) else Alignment.Center,
                 colorFilter = if (greyOut) GreyFilter else null,
                 modifier = Modifier.matchParentSize().pixelArtwork()
                     // Update 202: Art position for the covers (moved and sized in the card, which cuts it off), not the wide capsule.
@@ -468,6 +480,7 @@ fun GameCard(
                         translationX = -size.width * reveal.value
                     } else Modifier)
             )
+            }
         }
         (wideLayer ?: artUrl?.takeIf { reveal.value > 0f && it != baseUrl })?.let { url ->
             AsyncImage(
@@ -547,6 +560,11 @@ fun GameCard(
         // (or its TV banner on the wide card) rather than an empty gradient.
         if (artUrl == null && game.sourceType == SourceType.APP && pick == null && box3d == null) {
             AppIconArt(game.packageName, wide = banner, modifier = Modifier.matchParentSize())
+        }
+        // (777, tier D - no picture at all, Missing wide artwork › Automatic: the wide card's plate in the game's hue with its
+        // console's logo faint on the right; the banner prints the name on the left as before.)
+        if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
+            MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
         }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
         if (!focused && !freeMedia && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {
@@ -813,7 +831,11 @@ fun GameCard(
                     // name shrinks to a readable size, then slides; centred over the blank card, so nothing reserves room.)
                     maxLines = NO_ART_NAME_LINES,
                     lineHeight = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Em),
-                    reserve = false
+                    reserve = false,
+                    // (774c, D405: the global Pixel UI style broke "Banjo-Kaz / ooie", "Ape Escap / e" - words whole now)
+                    wholeWords = true,
+                    // (775a, D405: an unfocused card's caption never slides - its name is whole on the focused line / in the window)
+                    still = true
                 )
             }
         }
@@ -982,6 +1004,7 @@ fun GameCard(
                         if (onToggleFavorite != null) {
                             MiniIcon(
                                 if (isFavorite) Icons.Filled.Star else Icons.Filled.StarBorder,
+                                label = if (isFavorite) "Remove from favourites" else "Add to favourites",
                                 onClick = onToggleFavorite,
                                 tint = if (isFavorite) ShelfTheme.accent else Color.White
                             )
@@ -989,7 +1012,7 @@ fun GameCard(
                         // Everything else — artwork, details, emulator,
                         // achievements — lives behind this one control now.
                         if (onOpenOptions != null) {
-                            MiniIcon(Icons.Filled.MoreHoriz, onClick = onOpenOptions)
+                            MiniIcon(Icons.Filled.MoreHoriz, label = "More options", onClick = onOpenOptions)
                         }
                     }
                 }
@@ -1105,6 +1128,8 @@ internal fun LogoAndName(
     logoMaxWidth: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     centered: Boolean = false,
+    /** 774a: the logo and name against the right edge (name alignment Right). */
+    endAligned: Boolean = false,
     nameContent: @Composable (Modifier) -> Unit
 ) {
     // (Update 503: the name's and the logo's rectangles per frame for the title-jump check — only with the QA geometry trace on.)
@@ -1141,7 +1166,7 @@ internal fun LogoAndName(
                 model = logoRequest,
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
-                alignment = if (centered) Alignment.Center else Alignment.CenterStart,
+                alignment = if (centered) Alignment.Center else if (endAligned) Alignment.CenterEnd else Alignment.CenterStart,
                 onSuccess = { s -> LogoAspects.note(logoUrl, s.result.drawable, context) },
                 onError = { LogoAspects.noteFailed(logoUrl); failed = true },
                 modifier = Modifier.width(slotWidth).height(logoHeight).qaGeom("logo")
@@ -1156,10 +1181,10 @@ internal fun LogoAndName(
             name(Modifier.weight(1f, fill = false)); Spacer(Modifier.width(8.dp)); logo()
         }
         com.shelf.launcher.data.LogoPlacement.ABOVE -> Column(
-            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
+            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else if (endAligned) Alignment.End else Alignment.Start
         ) { logo(); Spacer(Modifier.height(4.dp)); name(Modifier) }
         com.shelf.launcher.data.LogoPlacement.BELOW -> Column(
-            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else Alignment.Start
+            modifier, horizontalAlignment = if (centered) Alignment.CenterHorizontally else if (endAligned) Alignment.End else Alignment.Start
         ) { name(Modifier); Spacer(Modifier.height(4.dp)); logo() }
         com.shelf.launcher.data.LogoPlacement.INSTEAD -> Box(modifier) { logo() }
     }
@@ -1196,6 +1221,7 @@ internal fun AccentIcon(imageVector: androidx.compose.ui.graphics.vector.ImageVe
 @Composable
 private fun MiniIcon(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
     onClick: (() -> Unit)? = null,
     tint: Color = Color.White
 ) {
@@ -1212,6 +1238,7 @@ private fun MiniIcon(
                     // recomposition (a new lambda each time), swallowing taps — the "press twice" bug.
                     val latest = androidx.compose.runtime.rememberUpdatedState(onClick)
                     Modifier.pointerInput(Unit) { detectTapGestures { latest.value() } }
+                        .tapButtonSemantics(label) { latest.value() } // 767a: TalkBack name + press (was unnamed)
                 } else Modifier
             ),
         contentAlignment = Alignment.Center

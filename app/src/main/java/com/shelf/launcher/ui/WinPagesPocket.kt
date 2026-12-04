@@ -100,17 +100,30 @@ internal fun pocketPageName(face: PocketFace, p: WinPage): String = when (face) 
 
 /** The blocks of a ten-block bar that are filled: none when none is earned, all only when every one is; one earned always
  *  shows one block. Pure. */
-internal fun pocketBlocks(earned: Int, total: Int, n: Int = 10): Int {
-    if (total <= 0 || earned <= 0 || n <= 0) return 0
-    if (earned >= total) return n
-    return Math.round(earned.toFloat() * n / total).coerceIn(1, n - 1)
-}
+internal fun pocketBlocks(earned: Int, total: Int, n: Int = 10): Int = nativeMeterLit(earned, total, n, MeterRound.NEAREST) // (801, D441)
 
 /** "N/M" (Pocket classic) or "N / M" (Pocket Quest) - earned never above the total, nothing below 0. Pure. */
 internal fun pocketCount(earned: Int, total: Int, spaced: Boolean): String {
     val t = maxOf(total, 0)
     val e = earned.coerceIn(0, t)
     return if (spaced) "$e / $t" else "$e/$t"
+}
+
+/** 773b: how the Achievements head stands - one line as before, the Ribbon's count in its short form, or the order key under it. */
+internal enum class PocketHead { LINE, SHORT, STACKED }
+
+/**
+ * 773b (pure): the head's form in [room] px for an order key [keyW] wide at its own size ([keyMinW] at its readable minimum,
+ * which its word shrinks to before it would slide), [gap] after the count; the Ribbon's count is [full] ("8 of 12 earned 66%")
+ * or [short] ("8/12 66%") wide. The other faces' counts are short already: LINE (their key keeps its share, as before).
+ * Ribbon: LINE where the full count and the whole key fit; SHORT where the short count and the key at its readable minimum fit;
+ * else STACKED (the key under the count).
+ */
+internal fun pocketHeadForm(ribbon: Boolean, room: Int, keyW: Int, keyMinW: Int, gap: Int, full: Int, short: Int): PocketHead = when {
+    !ribbon -> PocketHead.LINE
+    full + gap + keyW <= room -> PocketHead.LINE
+    short + gap + keyMinW <= room -> PocketHead.SHORT
+    else -> PocketHead.STACKED
 }
 
 /** The Pocket ribbon's record line: "3 of 12 earned". Pure. */
@@ -420,30 +433,59 @@ private fun PocketAwards(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier
     var openId by rememberOpenTrophy(ctx)
     Column(modifier) {
         // The head: the count, the face's bar, the order.
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            when (k.face) {
+        // (773b, cloud render x1.3: beside "8 of 12 earned 66%" the order key had a sliver - "Order: Se" slid in it. The key keeps
+        // its whole words on the count's line: where "8 of 12 earned" and the whole key don't both fit, the Ribbon's count says
+        // "8/12" (the percentage and the line under it say the rest); only where even that can't fit does the key go under the
+        // count. A second line was tried first and cost the first achievement its room (AchFirstRow, Ribbon x1.3 KONKR) -
+        // PocketOrderKey773bRoboTest + AchFirstRowRoboTest.)
+        val orderWord = (if (k.face == PocketFace.CLASSIC) "ORDER: " + t.order.afterOrder.uppercase() else "Order: " + t.order.afterOrder) +
+            if (k.face == PocketFace.RIBBON) "  ›" else ""
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val baseStyle = androidx.compose.material3.LocalTextStyle.current
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val room = constraints.maxWidth
+            fun w(text: String, size: androidx.compose.ui.unit.TextUnit, bold: Boolean = false, font: androidx.compose.ui.text.font.FontFamily? = null) =
+                measurer.measure(text, baseStyle.merge(androidx.compose.ui.text.TextStyle(fontSize = size, fontWeight = if (bold) FontWeight.Bold else null, fontFamily = font)),
+                    softWrap = false, maxLines = 1).size.width
+            val keyPad = with(density) { (16.dp + 4.dp).roundToPx() }
+            val keyW = w(orderWord, 12.sp, font = if (k.face == PocketFace.QUEST) null else k.font) + keyPad
+            // (the key's word shrinks itself to its readable minimum before it would slide - WinFullText / fitMin)
+            val keyMinW = w(orderWord, fitMin(12.sp), font = if (k.face == PocketFace.QUEST) null else k.font) + keyPad
+            val gap = with(density) { 10.dp.roundToPx() }
+            val countSize = if (short) 14.sp else 16.sp
+            val pct = "${livePercent(t.earned, t.total)}%"
+            val ribbonFull = w(ribbonRecordLine(t.earned, t.total), countSize, bold = true) + with(density) { 8.dp.roundToPx() } + w(pct, 12.sp)
+            val ribbonShort = w(pocketCount(t.earned, t.total, spaced = false), countSize, bold = true) + with(density) { 8.dp.roundToPx() } + w(pct, 12.sp)
+            val head = pocketHeadForm(k.face == PocketFace.RIBBON, room, keyW, keyMinW, gap, ribbonFull, ribbonShort)
+            @Composable fun count() = Row(verticalAlignment = Alignment.CenterVertically) { when (k.face) {
                 PocketFace.CLASSIC -> Text("MEDALS " + pocketCount(t.earned, t.total, spaced = false), color = k.ink, fontSize = if (short) 13.sp else 15.sp,
                     fontFamily = k.font, maxLines = 1, softWrap = false)
                 PocketFace.RIBBON -> {
-                    Text(ribbonRecordLine(t.earned, t.total), color = k.ink, fontSize = if (short) 14.sp else 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(if (head == PocketHead.SHORT) pocketCount(t.earned, t.total, spaced = false) else ribbonRecordLine(t.earned, t.total),
+                        color = k.ink, fontSize = countSize, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                     Spacer(Modifier.width(8.dp))
-                    Text("${livePercent(t.earned, t.total)}%", color = k.muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    Text(pct, color = k.muted, fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
                 PocketFace.QUEST -> Column {
                     if (!short) Text("QUESTS CLEARED", color = k.muted, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                     Text(pocketCount(t.earned, t.total, spaced = true), color = k.ink, fontSize = if (short) 16.sp else 20.sp, lineHeight = if (short) 19.sp else 24.sp,
                         fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
-            }
-            Spacer(Modifier.width(10.dp))
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            } }
+            @Composable fun key(m: Modifier) = NativeItem(onClick = t.nextOrder, m, focus = focus, live = live) { on ->
                 val shape: Shape = when (k.face) { PocketFace.QUEST -> CutCornerShape(5.dp); else -> RectangleShape }
                 Box(Modifier.background(if (on) k.accent else if (k.face == PocketFace.QUEST) k.well else Color.Transparent, shape)
                     .border(if (k.face == PocketFace.CLASSIC) 2.dp else 1.dp, if (on) k.accent else k.rule, shape).padding(horizontal = 8.dp, vertical = 4.dp)) {
-                    val word = if (k.face == PocketFace.CLASSIC) "ORDER: " + t.order.label.uppercase() else "Order: " + t.order.label
-                    WinFullText(word + if (k.face == PocketFace.RIBBON) "  ›" else "", color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1,
+                    WinFullText(orderWord, color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1,
                         lineHeight = 15.sp, fontFamily = if (k.face == PocketFace.QUEST) null else k.font)
                 }
+            }
+            if (head == PocketHead.STACKED) Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { count(); key(Modifier) }
+            else Row(verticalAlignment = Alignment.CenterVertically) {
+                count()
+                Spacer(Modifier.width(10.dp))
+                key(Modifier.weight(1f, fill = false))
             }
         }
         val filled = pocketBlocks(t.earned, t.total)
@@ -515,6 +557,9 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
             Column(Modifier.weight(1f)) {
                 WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = if (pixel != null) 13.sp else 14.sp, fontWeight = if (pixel != null) null else FontWeight.Bold,
                     lineHeight = 18.sp, fontFamily = pixel)
+                // (770a, cloud render KONKR x1.0 / x1.3: the pixel title's descenders ran into "GOT <date>" under it - the font
+                // has no descent; its room is given here.)
+                if (pixel != null) Spacer(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { (13.sp * PIXEL_DESCENT_EM).toDp() }))
                 Text(pocketAwardLine(k.face, earned, ach.dateEarned), color = sub, fontSize = 11.sp, lineHeight = 14.sp, fontFamily = pixel,
                     fontWeight = if (k.face == PocketFace.QUEST) FontWeight.Bold else null, letterSpacing = if (k.face == PocketFace.QUEST) 1.sp else androidx.compose.ui.unit.TextUnit.Unspecified)
             }

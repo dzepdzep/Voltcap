@@ -1,0 +1,4 @@
+Status bar + avatar gate: FAIL  (INFRA=0, FAIL=3, NOT TESTED=0, SKIP=0, PASS=93, total=96)
+  [FAIL] s2rpc10_core_NIGHT_on_x10.json avatar place: bar picture 'GAME BOY' over it (44x44 px) (bar@[279, 12, 44, 44])
+  [FAIL] s2rpc10_core_NIGHT_on_x13.json avatar place: bar picture 'GAME BOY' over it (51x51 px) (bar@[368, 14, 51, 51])
+  [FAIL] s2rpc10_core_NIGHT_on_x13c.json avatar place: bar picture 'GAME BOY' over it (51x51 px) (bar@[567, 14, 51, 51])

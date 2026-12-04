@@ -1,0 +1,1 @@
+FAIL  HW-32 (HOOKS): name alignment after the QA app's restart = s:CENTER (set CENTER)

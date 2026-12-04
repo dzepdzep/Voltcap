@@ -94,12 +94,46 @@ object GameLauncher {
         extras: List<LaunchExtra> = emptyList()
     ): LaunchOutcome {
         val options = ScreenPlacement.optionsFor(displayId)
-        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("launcher.game", game.stableKey)) return LaunchOutcome.Error("QA build: launching is blocked.")
+        if (com.shelf.launcher.ui.TestHooks.interceptLaunch("launcher.game", game.stableKey)) {
+            // (native runtimes, hardware launch validation: the isolated QA app never starts a game - it logs the exact intent it would
+            // have sent, so a person can replay that intent with `am start` and prove the chain without the QA app launching anything)
+            if (game.sourceType == SourceType.ROM) runCatching {
+                plannedRomIntents(context, game, config, romRoot).forEachIndexed { i, it -> android.util.Log.e("VoltcapQA", "LAUNCH planned[$i] ${describeIntent(it)}") }
+            }
+            return LaunchOutcome.Error("QA build: launching is blocked.")
+        }
         return when (game.sourceType) {
             SourceType.APP -> launchApp(context, game, options)
             SourceType.ROM -> launchRom(context, game, config, romRoot, options, extras)
             SourceType.STEAM -> launchSteamGame(context, game, gameNativeConfig, options)
         }
+    }
+
+    /**
+     * The intents [launchRom] would try for [game], in order, without starting anything (QA: the planned-launch log). The same routing
+     * as a real launch: a `.nutshell` goes to the app that wrote it, the console's / game's emulator otherwise. Empty when nothing is
+     * set up (or the game is a DroidDeck file / a pinned shortcut, which start their own way).
+     */
+    internal fun plannedRomIntents(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?): List<Intent> {
+        val romPath = game.romPath ?: return emptyList()
+        if (romPath.endsWith(".droiddeck", ignoreCase = true) || PinnedShortcuts.isShortcut(game)) return emptyList()
+        val cfg = if (NativeRuntimes.isNutshell(romPath)) {
+            val app = runCatching { java.io.File(romPath).bufferedReader().use { it.readLine() } }.getOrNull().let(NativeRuntimes::nutshellApp)
+            NativeRuntimes.nutshellConfig(game.platform, app).let { n -> if (config != null && config.packageName == n.packageName) config else n }
+        } else config ?: return emptyList()
+        return when (cfg.mode) {
+            LaunchMode.SYSTEM_CHOOSER -> listOf(viewIntent(context, romPath, null, RomFormat.SHARED_URI, romRoot))
+            LaunchMode.EXPLICIT_INTENT -> explicitAttempts(context, romPath, cfg, romRoot)
+        }
+    }
+
+    /** One line for the QA log: component, action, data, type and every extra - what `am start` needs to replay it. */
+    internal fun describeIntent(i: Intent): String = buildString {
+        append("cmp=").append(i.component?.flattenToShortString() ?: "-")
+        append(" act=").append(i.action ?: "-")
+        i.dataString?.let { append(" dat=").append(it) }
+        i.type?.let { append(" typ=").append(it) }
+        i.extras?.let { b -> b.keySet().sorted().forEach { k -> append(" extra:").append(k).append('=').append(b.get(k)) } }
     }
 
     /** GameNative's `game_source` extra (its IntentLaunchManager.EXTRA_GAME_SOURCE). */
@@ -146,10 +180,16 @@ object GameLauncher {
         }
     }
 
-    private fun launchRom(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?, options: android.os.Bundle?, extras: List<LaunchExtra> = emptyList()): LaunchOutcome {
+    private fun launchRom(context: Context, game: Game, config: EmulatorConfig?, romRoot: String?, options: android.os.Bundle?, extras: List<LaunchExtra> = emptyList(), nutshellRouted: Boolean = false): LaunchOutcome {
         if (game.romPath?.endsWith(".droiddeck", ignoreCase = true) == true) return GameClients.launchDroidDeck(context, game.romPath, options)
         // A home-screen shortcut another app added (DroidDeck's "Add to home screen"): PinnedShortcuts.
         if (PinnedShortcuts.isShortcut(game)) return PinnedShortcuts.launch(context, game, options)
+        // (813: Peanuts / Banana Native's .nutshell entry - only the app that wrote it opens it, whatever the console's emulator is)
+        if (!nutshellRouted && NativeRuntimes.isNutshell(game.romPath)) {
+            val app = runCatching { java.io.File(game.romPath!!).bufferedReader().use { it.readLine() } }.getOrNull().let(NativeRuntimes::nutshellApp)
+            return launchRom(context, game, NativeRuntimes.nutshellConfig(game.platform, app).let { n ->
+                if (config != null && NativeRuntimes.isNative(config.packageName) && config.packageName == n.packageName) config else n }, romRoot, options, extras, nutshellRouted = true)
+        }
         if (config == null) return LaunchOutcome.NotConfigured
         val romPath = game.romPath ?: return LaunchOutcome.Error("ROM entry has no file path")
 
@@ -185,7 +225,9 @@ object GameLauncher {
         }
     }
 
-    private fun explicitAttempts(context: Context, romPath: String, config: EmulatorConfig, shelfRomRoot: String?): List<Intent> {
+    private fun explicitAttempts(context: Context, romPath0: String, config: EmulatorConfig, shelfRomRoot: String?): List<Intent> {
+        // (native runtimes: a game listed by its .nsp / .xci goes to Peanuts / Banana Native as the .nup beside it)
+        val romPath = NativeRuntimes.romFor(config.packageName, romPath0)
         // Storage links must be rooted at the folder the emulator was given.
         var romRoot = config.accessFolder ?: shelfRomRoot
         val pkg = config.packageName ?: return listOf(viewIntent(context, romPath, null, RomFormat.SHARED_URI, romRoot))
@@ -195,7 +237,7 @@ object GameLauncher {
         val profile = LaunchProfiles.find(pkg)
         // (Update 326: Eden's family — rooted at the game's own folder unless a folder is set for the emulator.)
         if (config.accessFolder == null && profile?.treeAtGameFolder == true) File(romPath).parent?.let { romRoot = it }
-        val chosen = config.romFormat?.takeIf { it != RomFormat.AUTO }
+        val chosen = config.romFormat?.takeIf { it != RomFormat.AUTO && !(it == RomFormat.FILE_PATH && pkg in NativeRuntimes.CONTENT_URI_ONLY) }
         val attempts = mutableListOf<Intent>()
 
         if (config.activityClassName != null) {
@@ -236,6 +278,8 @@ object GameLauncher {
 
         // Generic fallback: "open this file" addressed to the emulator.
         attempts += viewIntent(context, romPath, pkg, chosen ?: RomFormat.SHARED_URI, romRoot)
+        // (816: an emulator that can't open file:// - Joey64 - never gets one, whatever the format setting or a failed share)
+        if (pkg in NativeRuntimes.CONTENT_URI_ONLY) return attempts.filter { it.data?.scheme != "file" }
         return attempts
     }
 

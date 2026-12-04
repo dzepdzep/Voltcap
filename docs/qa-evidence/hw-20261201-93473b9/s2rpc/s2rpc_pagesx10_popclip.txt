@@ -1,0 +1,5 @@
+Evidence: INFRA: no manifest.txt (run not bound to a build: evidence.sh missing or an older script)
+Popup gate (applicable, n/a rows left out): INFRA
+Popup gate: INFRA  (INFRA=2, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=2)
+  [INFRA] CAMERA_back: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] POCKET_CLASSIC_back: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA

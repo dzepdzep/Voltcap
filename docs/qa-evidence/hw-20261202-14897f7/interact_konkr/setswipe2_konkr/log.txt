@@ -1,0 +1,8 @@
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot set_x10_open
+swipe x10 y188
+shot set_x10_swipe
+shot set_x10_swipeback
+key gamepad BUTTON_B
+setswipe2 done BW0306N230000845

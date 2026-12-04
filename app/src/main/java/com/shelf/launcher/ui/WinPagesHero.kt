@@ -168,7 +168,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                 lineHeight = 14.sp, modifier = Modifier.weight(1f))
             // (the order pill gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) Color.Black else HERO_INK, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                Text("Order: " + t.order.afterOrder, color = if (on) Color.Black else HERO_INK, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) HERO_INK else HERO_INK.copy(alpha = 0.16f))
                         .padding(horizontal = 12.dp, vertical = 4.dp))
             }

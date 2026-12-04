@@ -1,0 +1,5 @@
+INFO  batch 1: POCKET
+PASS  popup gate x13 batch 1 (popclip)
+PASS  popup gate x13 batch 1: badges
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:55 ) serial MC94516AQF091001112

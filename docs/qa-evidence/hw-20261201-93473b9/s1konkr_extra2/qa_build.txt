@@ -1,0 +1,2 @@
+    versionName=0.7.0-qa
+    lastUpdateTime=2026-11-30 23:26:49

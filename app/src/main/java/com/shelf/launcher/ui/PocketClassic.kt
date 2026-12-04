@@ -180,6 +180,7 @@ private fun PocketClassicTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
     val calendarOn = Features.classicCalendar.state.value
     val analogue = Features.classicAnalogue.state.value
     val battery = rememberBatteryInfo()
+    val alerts = rememberNativeAlerts()
     val user = pocketUser(c.state)
     PocketFrame(modifier, framed) {
         PocketScreen(Modifier.fillMaxSize(), responsive = !Features.pocketPixel.state.value, outside = PaperC) {
@@ -198,6 +199,11 @@ private fun PocketClassicTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
             // (Update 261, #120 Thor: 104 wide — at 90 the pixel font's "10/19  17:33" lost its minutes: "17:…".)
             PocketText(this, clock, width - 24f - 104f, 2.5f, 104f, 10f, 8f, Color.White, font, TextAlign.End, screenX = true)
             Canvas(Modifier.atScreen(width - 18f, 3f, 14f, 7f)) { pocketBattery(uPx, battery.percent, Color.White) }
+            // (791, Status Bar 2.0 preview: waiting notifications in the bar - a pixel envelope and how many, before the date.)
+            if (alerts > 0) {
+                Canvas(Modifier.atScreen(width - 24f - 104f - 24f, 1.5f, 10f, 10f)) { pocketIcon(PocketIcons.MAIL, Color.White, accent) }
+                PocketText(this, if (alerts > 99) "99+" else "$alerts", width - 24f - 104f - 13f, 2.5f, 16f, 10f, 8f, Color.White, font, TextAlign.Start, screenX = true)
+            }
             // Update 187: browsing a page of games or categories, the top screen shows the one you're on instead.
             if (Features.classicTopArt.state.value && PocketNav.page != PocketNav.Page.HOME) PocketTopBrowse(this, c, font)
             else {
@@ -280,10 +286,18 @@ internal fun PocketText(
         // until the longest word fits on its line.)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val boxPx = with(androidx.compose.ui.unit.Density(density)) { (u * w).toPx() }
-        val fitSize = if (maxLines <= 1) size else androidx.compose.runtime.remember(text, size, boxPx, font) {
-            val longest = text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()
+        // (812, D464 / D465 / D481 - 810 hardware, both devices: the pixel font ran a few % past its box on ONE line - 'No music
+        // playing' 173 in 159 px (it slid and read 'No music playin' against the clock), 'Achievements' 145 in 140, the ribbon's date
+        // 259 in 252. One line steps down too, measured in the style it is drawn in, until the whole line fits - never under 80 %
+        // (pocketLineMin); the dot typography (sizes in the screen's dots) stays.)
+        val drawStyle = androidx.compose.material3.LocalTextStyle.current
+        val fitSize = androidx.compose.runtime.remember(text, size, boxPx, font, maxLines, drawStyle) {
+            val single = maxLines <= 1
+            val probe = if (single) text else text.split(' ', '\n').maxByOrNull { it.length }.orEmpty()
             var z = size
-            while (z > size * 0.55f && measurer.measure(longest, TextStyle(fontSize = sp(z), fontFamily = font), softWrap = false).size.width > boxPx) z -= 0.25f
+            val floor = if (single) pocketLineMin(size) else size * 0.55f
+            fun wide(at: Float) = measurer.measure(probe, drawStyle.merge(TextStyle(fontSize = sp(at * 0.98f), fontFamily = font)), softWrap = false).size.width
+            while (z > floor && wide(z) > boxPx) z = maxOf(floor, z - 0.25f)
             z
         }
         Box(if (screenX) Modifier.atScreen(x, y, w, h) else Modifier.at(x, y, w, h), contentAlignment = when (align) {
@@ -296,6 +310,9 @@ internal fun PocketText(
         }
     }
 }
+
+/** 812 (pure, D481): the least a one-line pocket label steps down to before it slides - 80 % of its size. */
+internal fun pocketLineMin(size: Float): Float = size * 0.8f
 
 internal data class PocketDay(val year: Int, val month: Int, val dayOfMonth: Int, val hour: Int, val minute: Int, val second: Int)
 
@@ -412,6 +429,9 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
     val spot = PocketNav.spot
     val toolbar = Features.classicToolbar.state.value
     with(s) {
+        // (775c: the walk's mark - the game panel is the game you're on; it stays put, its game changes. QA tests only: nothing
+        // composed otherwise.)
+        if (QaClip.litMarks) Box(Modifier.at(42f, 22f, 180f, 36f).qaLit(true))
         // The game panel.
         PocketPanel(s, CARD, 42f, 22f, 180f, 36f, accent, spot, onTap = { pocketActivate(c, CARD) },
             onSwipe = { d -> pocketStepGame(c, d) }) {

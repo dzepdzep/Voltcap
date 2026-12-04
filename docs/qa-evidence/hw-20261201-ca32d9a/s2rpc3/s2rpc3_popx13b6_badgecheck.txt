@@ -1,0 +1,26 @@
+Badge collision gate: NOT TESTED  (INFRA=0, FAIL=0, NOT TESTED=25, SKIP=0, PASS=0, total=25)
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_after.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_closed.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_home.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_l1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_main.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_page.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARCTIC_OWN_r1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_after.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_closed.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_home.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_l1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_main.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_more.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_page.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_ARTLIB_OWN_r1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_after.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_closed.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_home.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_l1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_main.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_more.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_page.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_COVERDETAILS_OWN_r1.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_lay.json: no tile here carries two badges
+  [NOT TESTED] s2rpc3_popx13b6_probe.json: no tile here carries two badges

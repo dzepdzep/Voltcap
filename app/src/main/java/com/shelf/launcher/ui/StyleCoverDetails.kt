@@ -231,7 +231,8 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
         val headNeed = reservedLinesHeight(if (compact) 22.sp else 28.sp, fontWeight = FontWeight.Bold, lines = 2) + 2.dp +
             reservedLinesHeight(if (compact) 12.sp else 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
         val headH = if (large) maxOf(if (compact) 46.dp else 54.dp, headNeed) else if (compact) 46.dp else 54.dp
-        Column(Modifier.zIndex(2f).padding(start = pad, top = pad * 0.8f, bottom = pad * 0.2f).width(leftW).fillMaxHeight()) {
+        // (775c: the walk's mark - the big place, the title over it included; it stays put, the games fly through it. QA tests only.)
+        Column(Modifier.zIndex(2f).padding(start = pad, top = pad * 0.8f, bottom = pad * 0.2f).width(leftW).fillMaxHeight().qaLit(true)) {
             Spacer(Modifier.height(headH + 2.dp))
             BoxWithConstraints(
                 Modifier.fillMaxWidth().weight(1f).onGloballyPositioned {
@@ -254,8 +255,27 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
  * case arrives (read from the flight's own progress while drawing). A category change or no animation: at once, as before.
  */
 @Composable
-private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Color, modifier: Modifier) =
-    CoverWithFlight(g, modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }
+private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Color, modifier: Modifier) {
+    // (812, D459 - 810 hardware, KONKR x1.0 / x1.3 / crowded and RP Classic x1.0: the floating category title ('All games', 'Game
+    // Boy') still lay over this title - two parts each moving clear of the other's rectangle settled on top of each other. Cover
+    // details names the category itself now, on its own line ABOVE the title, the room reserved before the title is placed; the
+    // floating one stays away (CategoryTitle.Native, LauncherScreen's nativeOnThisLayout). Not part of the case flight: a category
+    // change shows the new name at once (rule 14).)
+    val catOn = coverNamesCategory(com.shelf.launcher.data.Features.categoryTitle.state.value != com.shelf.launcher.data.Features.CategoryTitleMode.OFF,
+        HomeWidgets.overlayId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, HomeWidgets.CATEGORY) in com.shelf.launcher.data.Features.hiddenParts.state.value)
+    androidx.compose.foundation.layout.Column(modifier) {
+        if (catOn) {
+            CategoryTitle.Native()
+            CategoryNamePart(CategoryTitle.text(c.state.sortCategoryKey, c.state.searchQuery), c.state.appearance.nameBackdrop,
+                modifier = Modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN))
+            Spacer(Modifier.height(4.dp))
+        }
+        CoverWithFlight(g, Modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }
+    }
+}
+
+/** 812 (pure, D459): Cover details shows its own category line unless the category title is Off or that part was taken off. */
+internal fun coverNamesCategory(titleOn: Boolean, partHidden: Boolean): Boolean = titleOn && !partHidden
 
 /**
  * 523t: [content] for the game you're on, changing WITH the case flight: the one you left fades out while its case starts
@@ -299,7 +319,11 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
     // (529t: where the name's words really end on screen - the game window's panel opens right of them, never over the name.)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
     val nameSize = if (compact) 22.sp else 28.sp
-    Column(modifier.onGloballyPositioned { lc ->
+    // (810, D459 - every scale: the fallback category title ('All games') was drawn over this title. The block is registered as the
+    // layout's own region (keepPartsClear), so the category title sits clear of it, as on the Hub.)
+    // (810, StatusAudit790 x1.3 crowded: the name's box ran on under the status cluster - a longer name would have met it. Beside the
+    // cluster, narrower by what meets it, while the room left holds a readable head, else under it (clearOfStatusWhereItMeets).)
+    Column(modifier.clearOfStatusWhereItMeets(COVER_HEAD_MIN).keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "head")).onGloballyPositioned { lc ->
         val r = lc.boundsInWindow(); val w = lc.size.width
         if (w > 0) {
             val t = measurer.measure(titles.display(g.name), TextStyle(fontSize = nameSize, fontWeight = FontWeight.Bold),
@@ -337,7 +361,7 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
             if (head) {
             StableFullText(
                 titles.display(g.name), color = Color.White, fontSize = if (compact) 24.sp else if (tight) 30.sp else 36.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, modifier = Modifier.fillMaxWidth()
+                maxLines = 2, modifier = Modifier.fillMaxWidth().keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, "title"))
             )
             Spacer(Modifier.height(4.dp))
             Text(
@@ -664,3 +688,6 @@ private fun CoverBigCases(c: StyleCtx, g: Game, depth: com.shelf.launcher.data.F
         }
     }
 }
+
+/** 810: the narrowest the Cover details head may be beside the status cluster - else it goes under it. */
+internal val COVER_HEAD_MIN = 200.dp

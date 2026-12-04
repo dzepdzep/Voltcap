@@ -1,0 +1,107 @@
+pushqa: 249 scripts pushed to BW0306N230000845, no CR
+target: serial=BW0306N230000845 model=GT78-VN package=com.shelf.launcher.qa versionName=0.7.0-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TV done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+MAGAZINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DISCS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GREENCORE done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SHOP done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session s1konkr_extra2_extra finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s1konkr_extra2_extra --stills
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_off_x10.json: 1 file pulled, 0 skipped. 6.7 MB/s (6644 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_off_x10.png: 1 file pulled, 0 skipped. 34.9 MB/s (380618 bytes in 0.010s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_off_x13.json: 1 file pulled, 0 skipped. 5.6 MB/s (6912 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_off_x13.png: 1 file pulled, 0 skipped. 38.2 MB/s (417171 bytes in 0.010s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x10.json: 1 file pulled, 0 skipped. 5.9 MB/s (6399 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x10.png: 1 file pulled, 0 skipped. 37.7 MB/s (396851 bytes in 0.010s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x13.json: 1 file pulled, 0 skipped. 7.6 MB/s (7141 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x13.png: 1 file pulled, 0 skipped. 38.3 MB/s (427235 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x13c.json: 1 file pulled, 0 skipped. 6.3 MB/s (7244 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_DISCS_on_x13c.png: 1 file pulled, 0 skipped. 37.0 MB/s (426260 bytes in 0.011s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_off_x10.json: 1 file pulled, 0 skipped. 2.8 MB/s (9908 bytes in 0.003s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_off_x10.png: 1 file pulled, 0 skipped. 40.1 MB/s (667954 bytes in 0.016s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_off_x13.json: 1 file pulled, 0 skipped. 8.7 MB/s (9923 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_off_x13.png: 1 file pulled, 0 skipped. 39.6 MB/s (692141 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x10.json: 1 file pulled, 0 skipped. 8.6 MB/s (9913 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x10.png: 1 file pulled, 0 skipped. 39.4 MB/s (678677 bytes in 0.016s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x13.json: 1 file pulled, 0 skipped. 10.0 MB/s (9912 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x13.png: 1 file pulled, 0 skipped. 39.6 MB/s (695450 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x13c.json: 1 file pulled, 0 skipped. 9.9 MB/s (10486 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_GREENCORE_on_x13c.png: 1 file pulled, 0 skipped. 39.4 MB/s (686432 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_BOX.json: 1 file pulled, 0 skipped. 4.4 MB/s (4761 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_BOX.png: 1 file pulled, 0 skipped. 39.9 MB/s (917854 bytes in 0.022s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_SHELF.json: 1 file pulled, 0 skipped. 15.8 MB/s (20369 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_SHELF.png: 1 file pulled, 0 skipped. 35.5 MB/s (276480 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_SHOP.json: 1 file pulled, 0 skipped. 6.5 MB/s (5757 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_G_SHOP.png: 1 file pulled, 0 skipped. 37.1 MB/s (344422 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_off_x10.json: 1 file pulled, 0 skipped. 10.4 MB/s (12268 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_off_x10.png: 1 file pulled, 0 skipped. 35.1 MB/s (239840 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_off_x13.json: 1 file pulled, 0 skipped. 8.5 MB/s (10423 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_off_x13.png: 1 file pulled, 0 skipped. 34.8 MB/s (246100 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x10.json: 1 file pulled, 0 skipped. 9.7 MB/s (11200 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x10.png: 1 file pulled, 0 skipped. 34.5 MB/s (235792 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x13.json: 1 file pulled, 0 skipped. 9.7 MB/s (10523 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x13.png: 1 file pulled, 0 skipped. 35.4 MB/s (241362 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x13c.json: 1 file pulled, 0 skipped. 9.2 MB/s (9350 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_MAGAZINE_on_x13c.png: 1 file pulled, 0 skipped. 35.4 MB/s (241569 bytes in 0.007s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_off_x10.json: 1 file pulled, 0 skipped. 7.8 MB/s (7833 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_off_x10.png: 1 file pulled, 0 skipped. 36.3 MB/s (335723 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_off_x13.json: 1 file pulled, 0 skipped. 7.4 MB/s (7863 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_off_x13.png: 1 file pulled, 0 skipped. 37.0 MB/s (352166 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x10.json: 1 file pulled, 0 skipped. 7.4 MB/s (7851 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x10.png: 1 file pulled, 0 skipped. 37.4 MB/s (343004 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x13.json: 1 file pulled, 0 skipped. 7.8 MB/s (8214 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x13.png: 1 file pulled, 0 skipped. 37.0 MB/s (363509 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x13c.json: 1 file pulled, 0 skipped. 6.0 MB/s (5980 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_SHOP_on_x13c.png: 1 file pulled, 0 skipped. 37.0 MB/s (365500 bytes in 0.009s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_off_x10.json: 1 file pulled, 0 skipped. 5.7 MB/s (5140 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_off_x10.png: 1 file pulled, 0 skipped. 39.8 MB/s (742163 bytes in 0.018s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_off_x13.json: 1 file pulled, 0 skipped. 6.3 MB/s (5980 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_off_x13.png: 1 file pulled, 0 skipped. 39.5 MB/s (747846 bytes in 0.018s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x10.json: 1 file pulled, 0 skipped. 7.2 MB/s (7146 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x10.png: 1 file pulled, 0 skipped. 40.2 MB/s (734516 bytes in 0.017s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x13.json: 1 file pulled, 0 skipped. 7.7 MB/s (7983 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x13.png: 1 file pulled, 0 skipped. 39.4 MB/s (741452 bytes in 0.018s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x13c.json: 1 file pulled, 0 skipped. 7.5 MB/s (7640 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TV_on_x13c.png: 1 file pulled, 0 skipped. 39.4 MB/s (742783 bytes in 0.018s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 14.1 MB/s (21162 bytes in 0.001s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 36.2 MB/s (285066 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 15.9 MB/s (25056 bytes in 0.002s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 36.1 MB/s (292415 bytes in 0.008s)
+/data/local/tmp/vqa/out/s1konkr_extra2_extra_manifest.txt: 1 file pulled, 0 skipped. 2.1 MB/s (2012 bytes in 0.001s)
+PASS  extra: screenshots complete and fresh (runcheck --stills)
+PASS  extra: Status Bar 2.0 cluster fit (statuscheck)
+PASS  extra: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 1)  extra: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s1konkr_extra2/s1konkr_extra2_extra_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:49 ) serial BW0306N230000845

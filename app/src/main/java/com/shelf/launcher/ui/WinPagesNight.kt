@@ -89,7 +89,7 @@ private fun NightAchievements(ctx: WinSceneCtx, live: Boolean, hi: Color, modifi
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} / ${t.total}", color = ink, fontSize = 15.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
                     Text("  EARNED", color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
-                    Text("ORDER: " + t.order.label.uppercase(), color = ink, fontSize = 11.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
+                    Text("ORDER: " + t.order.afterOrder.uppercase(), color = ink, fontSize = 11.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
                 }
             }
         }

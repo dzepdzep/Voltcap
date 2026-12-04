@@ -1,0 +1,44 @@
+fresh QA process on MC94516AQF091001112, HOME
+pushqa: 249 scripts pushed to MC94516AQF091001112, no CR
+Failed to write while dumping service power: Broken pipe
+fill31 s2rpc_fill2_fill finished
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_filloff.json: 1 file pulled, 0 skipped. 9.4 MB/s (26467 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_filloff.mp4: 1 file pulled, 0 skipped. 42.0 MB/s (28397819 bytes in 0.645s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_filloff.png: 1 file pulled, 0 skipped. 24.5 MB/s (406110 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_filloff_qa.txt: 1 file pulled, 0 skipped. 16.2 MB/s (127057 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_fillon.json: 1 file pulled, 0 skipped. 11.4 MB/s (27192 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_fillon.mp4: 1 file pulled, 0 skipped. 42.6 MB/s (28865563 bytes in 0.646s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_fillon.png: 1 file pulled, 0 skipped. 31.7 MB/s (405785 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_CLASSIC_fillon_qa.txt: 1 file pulled, 0 skipped. 21.3 MB/s (126879 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_filloff.json: 1 file pulled, 0 skipped. 12.0 MB/s (22961 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_filloff.mp4: 1 file pulled, 0 skipped. 42.3 MB/s (7858271 bytes in 0.177s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_filloff.png: 1 file pulled, 0 skipped. 31.7 MB/s (283152 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_filloff_qa.txt: 1 file pulled, 0 skipped. 15.4 MB/s (53229 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_fillon.json: 1 file pulled, 0 skipped. 7.6 MB/s (15301 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_fillon.mp4: 1 file pulled, 0 skipped. 42.5 MB/s (8004955 bytes in 0.180s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_fillon.png: 1 file pulled, 0 skipped. 32.0 MB/s (283687 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_DASH_fillon_qa.txt: 1 file pulled, 0 skipped. 20.1 MB/s (56723 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_filloff.json: 1 file pulled, 0 skipped. 10.8 MB/s (19102 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_filloff.mp4: 1 file pulled, 0 skipped. 41.9 MB/s (7722983 bytes in 0.176s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_filloff.png: 1 file pulled, 0 skipped. 29.2 MB/s (271945 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_filloff_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_filloff_qa.txt: 1 file pulled, 0 skipped. 22.3 MB/s (66828 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_fillon.json: 1 file pulled, 0 skipped. 11.9 MB/s (19062 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_fillon.mp4: 1 file pulled, 0 skipped. 41.6 MB/s (7765455 bytes in 0.178s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_fillon.png: 1 file pulled, 0 skipped. 30.2 MB/s (272341 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_fillon_op.txt: 1 file pulled, 0 skipped.
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_SIDE_fillon_qa.txt: 1 file pulled, 0 skipped. 20.0 MB/s (62579 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc_fill2_fill_manifest.txt: 1 file pulled, 0 skipped. 0.2 MB/s (419 bytes in 0.002s)
+PASS  HW-31 s2rpc_fill2_fill_CLASSIC_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_CLASSIC_fillon: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_DASH_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_DASH_fillon: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_SIDE_filloff: one game per press, round the ends (focuscheck, 34 games)
+PASS  HW-31 s2rpc_fill2_fill_SIDE_fillon: one game per press, round the ends (focuscheck, 34 games)
+      owner: watch qa-out/s2rpc_fill2/s2rpc_fill2_fill_*_fillon.mp4 (the highlight stays, the games slide round - never a jump back to the first card)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-11-30 23:26:55 ) serial MC94516AQF091001112

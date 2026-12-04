@@ -1,0 +1,25 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+CLASSIC_OWN done
+TILES_OWN up by the app's own popupAgeMs 27024 (Play key not read: probe 15: Play keys 0, home 0, popupAgeMs 27024, 19365 bytes)
+TILES_OWN More reached with 4 D-pad presses (the row scrolled)
+TILES_OWN done
+HERO_OWN up by the app's own popupAgeMs 23162 (Play key not read: probe 27: Play keys 0, home 0, popupAgeMs 23162, 11795 bytes)
+HERO_OWN up by the app's own popupAgeMs 26397 (Play key not read: probe 28: Play keys 0, home 0, popupAgeMs 26397, 11796 bytes)
+HERO_OWN More reached with 4 D-pad presses (the row scrolled)
+HERO_OWN done
+GRID_OWN up by the app's own popupAgeMs 27085 (Play key not read: probe 41: Play keys 0, home 0, popupAgeMs 27085, 19364 bytes)
+GRID_OWN More reached with 4 D-pad presses (the row scrolled)
+GRID_OWN done
+TV_OWN More: none read in the main dump (7 controls read; plain More keys 0)
+TV_OWN done
+DASH_OWN done
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_launch_check: No such file or directory
+LIVE_OWN done
+SIDE_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+SIDE_OWN done
+CROSS_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+CROSS_OWN done
+SPOT_OWN done
+launch blocked: 0
+DONE

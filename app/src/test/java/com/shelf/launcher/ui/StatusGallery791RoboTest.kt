@@ -1,0 +1,315 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.GameArt
+import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.SourceType
+import com.shelf.launcher.data.cardArtFor
+import com.shelf.launcher.data.statusMinimal
+import com.shelf.launcher.data.statusOn
+import com.shelf.launcher.ui.theme.AppTheme
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+
+/**
+ * 791 STATUS BAR 2.0 - the visual-approval gallery (owner 30 Nov: "Generate a complete updated before/after gallery for all 53
+ * layouts. Use representative real retail game artwork and populated game libraries ... Empty layouts are not sufficient").
+ *
+ * Every layout with a populated 12-game library whose box art and in-game snaps are REAL RETAIL ARTWORK (libretro-thumbnails, fetched
+ * into app/build/realart by tools/qa/tools/fetch_realart.py; never committed), the focused game's art behind the layout as the home's
+ * Art background draws it. Style homes are the real StyleHome under LauncherScreen's padding rules; Classic, Tiles, Hero, Grid and TV
+ * room are REBUILT FROM THEIR REAL PARTS (the art backdrop + GameDock / TileHomeRow / HeroCarouselBackdrop + HeroCarouselLayer /
+ * HomeGameGrid / TvRoomHome), not the whole LauncherScreen (it needs the app's view model).
+ *
+ * VOLTCAP_SBGALLERY=main     every layout: today x1.0, 2.0 x1.0, today x1.3 crowded, 2.0 x1.3 crowded (+ settled for contextual)
+ * VOLTCAP_SBGALLERY=variants representative layouts: themes, scale extremes, screen sizes, battery / charging, transitions, overrides
+ * VOLTCAP_SBLAYOUTS=A,B      only these layouts.        Output: app/build/sbgallery791/. CLOUD RENDER - not hardware evidence.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w960dp-h600dp-land-mdpi")
+internal class StatusGallery791RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    private val mode = System.getenv("VOLTCAP_SBGALLERY")
+    private val only = System.getenv("VOLTCAP_SBLAYOUTS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+    private val artDir = File("build/realart")
+
+    @org.junit.Before fun warm() {
+        org.junit.Assume.assumeTrue("gallery: VOLTCAP_SBGALLERY=main|variants", mode != null)
+        org.junit.Assume.assumeTrue("real artwork missing: run tools/qa/tools/fetch_realart.py", File(artDir, "box_Chrono_Trigger.png").exists())
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        // (VOLTCAP_SBBIGCACHE: Coil's memory cache at a handheld's size - Robolectric's memory class makes it tiny; diagnosis of the
+        // cases that stayed blank on Rental shop / Cardboard box / Game shelf)
+        if (System.getenv("VOLTCAP_SBBIGCACHE") != null) {
+            val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
+            coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(384 * 1024 * 1024).build() }.build())
+        }
+    }
+    @org.junit.After fun reset() {
+        TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
+        for (l in OWN_HEADER_WITH_BAR) setOwnBar(l, false)
+    }
+
+    private var host: android.view.View? = null
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+    /** Coil decodes off the main thread: real time, as a handheld would. */
+    private fun settleLoads() { frames(40); repeat(14) { Thread.sleep(40); frames(3) }; frames(30) }
+
+    // ---- the library: 12 real games ----
+    private val lib = listOf(
+        Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
+        Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),
+        Triple("Golden Sun", "GBA", "Golden_Sun"), Triple("Advance Wars", "GBA", "Advance_Wars"),
+        Triple("The Legend of Zelda: The Minish Cap", "GBA", "Legend_of_Zelda_The_-_The_Minish_Cap"),
+        Triple("Castlevania: Symphony of the Night", "PS1", "Castlevania_-_Symphony_of_the_Night"),
+        Triple("Final Fantasy VII", "PS1", "Final_Fantasy_VII"), Triple("Metal Gear Solid", "PS1", "Metal_Gear_Solid"),
+        Triple("Super Mario 64", "N64", "Super_Mario_64"), Triple("Sonic the Hedgehog 2", "Genesis", "Sonic_The_Hedgehog_2")
+    )
+    private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
+    private fun f(kind: String, stem: String) = File(artDir, "${kind}_$stem.png").absolutePath
+    private val art = games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) }
+    private val shots = games.indices.associate { i -> games[i].stableKey to listOf(f("sna", lib[i].third)) }
+
+    /** One picture: what's drawn, how, and its name. */
+    private data class Shot(
+        val layout: HomeLayout, val v2: Boolean, val name: String,
+        val big: Boolean = false, val fake: Map<String, Int> = PLAIN,
+        val theme: AppTheme = AppTheme.EMBER, val w: Dp = 640.dp, val h: Dp = 427.dp,
+        val density: Float = 1f, val font: Float = 1f, val focus: String = "Chrono Trigger",
+        val settleMs: Long = 0, val placementOverride: StatusPlacement? = null, val mode: Features.StatusMode = Features.StatusMode.FOLLOW,
+        /** The layouts that draw their own header with Voltcap's bar switched on in their options (Spotlight, Channel, Hero tiles, Twin showcase). */
+        val ownBar: Boolean = false
+    )
+    companion object {
+        val PLAIN = mapOf("batt" to 76, "wifi" to 1)
+        val CROWDED = mapOf("notes" to 3, "pads" to 2, "points" to 12345, "trophy" to 2, "batt" to 14, "wifi" to 1)
+    }
+
+    private var shot by mutableStateOf<Shot?>(null)
+    private var cluster by mutableStateOf<Rect?>(null)
+
+    @Test fun gallery() {
+        val dir = File("build/sbgallery791").apply { mkdirs() }
+        val list = ArrayList<Shot>()
+        val layouts = HomeLayout.entries.filter { only == null || it.name in only }
+        // (VOLTCAP_SBAFTERONLY=1: only the 2.0 pictures - "today" doesn't change while 2.0 is worked on)
+        val afterOnly = System.getenv("VOLTCAP_SBAFTERONLY") != null
+        if (mode == "main" || mode == "all") for (l in layouts) {
+            list += Shot(l, true, "${l}_a10")
+            list += Shot(l, true, "${l}_a13c", big = true, fake = CROWDED)
+            // (owner: "Spotlight: include the missing previews" - the own-header layouts also with Voltcap's bar switched on)
+            if (l in OWN_HEADER_WITH_BAR) {
+                list += Shot(l, true, "${l}_bar_a10", ownBar = true)
+                list += Shot(l, true, "${l}_bar_a13c", big = true, fake = CROWDED, ownBar = true)
+            }
+        }
+        if (mode == "variants" || mode == "all") for (l in layouts.filter { only != null || it in VARIANT_LAYOUTS }) {
+            for (t in listOf(AppTheme.COBALT, AppTheme.MATCHA, AppTheme.MONO)) list += Shot(l, true, "${l}_theme_${t}", theme = t)
+            list += Shot(l, true, "${l}_x085", density = 0.9f, font = 0.85f)
+            list += Shot(l, true, "${l}_x15", density = 1.25f, font = 1.5f, fake = CROWDED)
+            list += Shot(l, true, "${l}_rpclassic", w = 620.dp, h = 540.dp)
+            list += Shot(l, true, "${l}_flip2", w = 698.dp, h = 393.dp)
+            list += Shot(l, true, "${l}_odin", w = 960.dp, h = 540.dp, fake = CROWDED)
+            list += Shot(l, true, "${l}_thorbottom", w = 553.dp, h = 482.dp)
+            list += Shot(l, true, "${l}_charging", fake = mapOf("batt" to 42, "chg" to 1, "wifi" to 1))
+            list += Shot(l, true, "${l}_low", fake = mapOf("batt" to 9, "wifi" to 0))
+            list += Shot(l, true, "${l}_dark", focus = "Castlevania: Symphony of the Night")
+            list += Shot(l, true, "${l}_bright", focus = "Super Mario World")
+            list += Shot(l, true, "${l}_always", mode = Features.StatusMode.ALWAYS, fake = CROWDED)
+            list += Shot(l, true, "${l}_minimal", mode = Features.StatusMode.MINIMAL)
+            for (p in listOf(StatusPlacement.INTEGRATED, StatusPlacement.FLOATING, StatusPlacement.CONTEXTUAL))
+                list += Shot(l, true, "${l}_over_${p}", placementOverride = p, fake = CROWDED)
+        }
+        compose.mainClock.autoAdvance = false
+        compose.setContent { shot?.let { Scene(it) } }
+        val metrics = File(dir, "metrics_$mode.tsv")
+        metrics.writeText("name\tlayout\tv2\tplacement\tcluster_l\tcluster_t\tcluster_r\tcluster_b\n")
+        for (s in list) {
+            // (806: no "before" shots any more - Status Bar 2.0 is the only status bar; the 791 before / after pairs are in git history)
+            Features.statusMode.value = s.mode
+            StatusV2Prefs.resetForTest()
+            s.placementOverride?.let { StatusV2Prefs.setOverride(s.layout, it) }
+            TestHooks.statusFake.value = s.fake
+            setOwnBar(s.layout, s.ownBar)
+            if (shot?.layout != s.layout || shot?.w != s.w) cluster = null
+            // (the first picture of a layout: a throwaway render first, so every cover is decoded and cached when the real one draws)
+            // (VOLTCAP_SBNOWARM: no throwaway render first - diagnosing loads a re-keyed composition may leave unfinished)
+            val noWarm = System.getenv("VOLTCAP_SBNOWARM") != null
+            if (shot?.layout != s.layout && !noWarm) { shot = s.copy(name = "_warm"); settleLoads(); settleLoads(); if (s.layout == HomeLayout.CLASSIC) repeat(4) { settleLoads() } }
+            if (noWarm && shot?.layout != s.layout) { shot = s; repeat(6) { settleLoads() } }
+            shot = s
+            settleLoads()
+            if (s.settleMs > 0) { compose.mainClock.advanceTimeBy(s.settleMs); frames(20) }
+            save(dir, s.name, s)
+            // CONTEXTUAL: the 4 s reveal for what just changed, then the essentials again
+            if (s.v2 && s.fake == CROWDED && statusPlacementFor(s.layout) == StatusPlacement.CONTEXTUAL && s.name.endsWith("_a13c")) {
+                compose.mainClock.advanceTimeBy(StatusV2Prefs.revealMs() + 500L); frames(20)
+                save(dir, s.name.replace("_a13c", "_a13s"), s)
+            }
+            val c = cluster
+            metrics.appendText("${s.name}\t${s.layout}\t${s.v2}\t${if (s.v2) statusPlacementFor(s.layout) else StatusPlacement.BAND}\t" +
+                (c?.let { "${it.left.toInt()}\t${it.top.toInt()}\t${it.right.toInt()}\t${it.bottom.toInt()}" } ?: "-\t-\t-\t-") + "\n")
+        }
+    }
+
+    private fun save(dir: File, name: String, s: Shot) {
+        val v = host!!
+        val full = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }
+        val d = v.resources.displayMetrics.density
+        val w = (s.w.value * d).toInt().coerceAtMost(full.width); val h = (s.h.value * d).toInt().coerceAtMost(full.height)
+        val b = android.graphics.Bitmap.createBitmap(full, 0, 0, w, h)
+        java.io.FileOutputStream(File(dir, "$name.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Scene(s: Shot) {
+        host = androidx.compose.ui.platform.LocalView.current.rootView
+        val d0 = androidx.compose.ui.platform.LocalDensity.current
+        val dens = if (s.big) androidx.compose.ui.unit.Density(d0.density * 1.15f, d0.fontScale * 1.3f)
+            else androidx.compose.ui.unit.Density(d0.density * s.density, d0.fontScale * s.font)
+        // (the screen this picture is of: its size in the scaled world, for the bar's width rules)
+        val cfg0 = androidx.compose.ui.platform.LocalConfiguration.current
+        val cfg = android.content.res.Configuration(cfg0).apply {
+            screenWidthDp = (s.w.value * d0.density / dens.density).toInt(); screenHeightDp = (s.h.value * d0.density / dens.density).toInt()
+        }
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopStart) { Box(Modifier.size(s.w, s.h)) {
+            CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides dens, androidx.compose.ui.platform.LocalConfiguration provides cfg) {
+                com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = s.theme) {
+                    androidx.compose.runtime.key(s.layout, s.name) { Home(s) }
+                }
+            }
+        } }
+    }
+
+    @androidx.compose.runtime.Composable
+    private fun Home(s: Shot) {
+        val l = s.layout
+        val focus = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == s.focus }.coerceAtLeast(0)
+        val a = AppearanceSettings(homeLayout = l, loopRow = false)
+        val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots)
+        val vis = st.visibleGames
+        val fg = vis.getOrNull(st.focusedIndex)
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        val place = if (a.statusOn) statusPlacementNow(l) else StatusPlacement.BAND
+        // (the scene's right edge in root px: the scene sits at the window's top left)
+        val rootW = s.w.value * androidx.compose.ui.platform.LocalView.current.resources.displayMetrics.density
+        var barH by androidx.compose.runtime.remember { mutableStateOf(0) }
+        val barDp = with(dens) { barH.toDp() }
+        val topFree = 12.dp
+        val lane = if (place == StatusPlacement.BAND) StatusLane() else cluster?.let { r ->
+            val left = r.center.x < rootW / 2
+            with(dens) { StatusLane(place, left, (if (left) r.right else rootW - r.left).coerceAtLeast(0f).toDp(), r.bottom.toDp(), if (l.drawsUnderStatusBar()) 0.dp else topFree) }
+        } ?: StatusLane(place, height = barDp, contentTop = if (l.drawsUnderStatusBar()) 0.dp else topFree)
+        val band = if (!a.statusOn) topFree else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp)
+            else if (l.statusStartsBelow()) maxOf(topFree, lane.height + 4.dp) else topFree
+        val under = if (!a.statusOn) topFree else if (place == StatusPlacement.BAND) maxOf(46.dp, barDp + 4.dp) else lane.height + 4.dp
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background)) {
+            // The home's Art background: the focused game's art, dimmed (LauncherScreen's backdrop).
+            if (l != HomeLayout.HERO) fg?.let { g ->
+                coil.compose.AsyncImage(model = shots[g.stableKey]?.firstOrNull(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
+            }
+            // The style homes' own full-screen layer (Twin desk's paper, Live tiles' pale backdrop, Cross menu's wash...), as LauncherScreen draws it.
+            if (l.styleHome) StyleBackLayer(l, fg?.stableKey, fg?.let { shots[it.stableKey]?.firstOrNull() }, if (a.statusOn) 46.dp else 0.dp, 0.dp, themeShowsArt = true)
+            CompositionLocalProvider(LocalStatusLane provides lane) {
+                when {
+                    l.styleHome -> StyleHome(l, st, art, emptyList(), actions,
+                        modifier = Modifier.fillMaxSize().padding(top = if (l.drawsUnderStatusBar()) 0.dp else band,
+                            start = if (l == HomeLayout.SIDE || l.fullBleed()) 0.dp else 12.dp, end = if (l.fullBleed()) 0.dp else 12.dp, bottom = 8.dp),
+                        statusInset = if (l.drawsUnderStatusBar()) under else 0.dp)
+                    l == HomeLayout.CLASSIC -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
+                        CompositionLocalProvider(LocalCardLook provides CardLook(loopRow = false)) {
+                            GameDock(games = vis, art = art, focusedIndex = st.focusedIndex, lastPlayedAt = emptyMap(), raProgress = emptyMap(),
+                                onFocus = {}, onLaunch = {}, onOpenOptions = {}, onViewAchievements = {}, favorites = emptySet(),
+                                onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS, badgeNextToTitle = false,
+                                recentUnlocks = emptyList(), onCycleBadgeMode = {}, loopTick = 0, loopStep = 0)
+                        }
+                    }
+                    l == HomeLayout.TILES -> Box(Modifier.fillMaxSize().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
+                        TileHomeRow(games = vis, art = art, artOverrides = emptyMap(), focusedIndex = st.focusedIndex,
+                            raProgress = emptyMap(), favorites = emptySet(), cardArtType = a.cardArtFor(), cardSize = a.cardSize,
+                            dimmed = false, onFocus = {}, onOpen = {}, loop = false, loopTick = 0, loopStep = 0)
+                    }
+                    l == HomeLayout.HERO -> Box(Modifier.fillMaxSize()) {
+                        HeroCarouselBackdrop(heroUrl = fg?.let { shots[it.stableKey]?.firstOrNull() }, fallbackUrl = fg?.let { art[it.stableKey]?.gridUrl }, gameKey = fg?.stableKey)
+                        HeroCarouselLayer(games = vis, focused = st.focusedIndex, page = 0, coverFor = { g -> art[g.stableKey]?.gridUrl },
+                            info = fg?.let { g -> HeroInfo(g, g.name, null, com.shelf.launcher.data.ConsoleNames.label(g.platform), 0L, null,
+                                null, listOfNotNull(YEARS[g.name]?.toString()), emptyList(), 0, 0, emptySet(), shots[g.stableKey].orEmpty(), null, 0, null) },
+                            categoryLabel = "All", onSelect = {}, onOpen = {}, onPage = {}, onOpenAchievements = {}, onOpenScreenshot = { _, _ -> },
+                            onOpenGuide = {}, onLoadMedia = {})
+                    }
+                    l == HomeLayout.GRID -> HomeGameGrid(games = vis, focus = st.focusedIndex, art = art, overrides = emptyMap(), physicalMedia = emptyMap(),
+                        screenshots = shots, cardArtType = a.cardArtFor(), onSelect = {}, onOpen = {}, onNeedPhysical = {}, onNeedScreenshots = {},
+                        modifier = Modifier.fillMaxSize().padding(top = gridTop(place, band, lane), start = 12.dp, end = 12.dp, bottom = 6.dp))
+                    l == HomeLayout.TV -> TvRoomHome(games = vis, focus = st.focusedIndex, art = art, overrides = emptyMap(), screenshots = shots,
+                        videoUrls = emptyMap(), metadata = emptyMap(), playtime = emptyMap(), lastPlayed = emptyMap(), nowPlaying = null, videoSound = false,
+                        onSelect = {}, onOpen = {}, onNeedMedia = {},
+                        modifier = Modifier.fillMaxSize().padding(top = gridTop(place, band, lane), bottom = 8.dp, start = 14.dp, end = 14.dp))
+                }
+            }
+            if (a.statusOn) Box(Modifier.fillMaxWidth().align(Alignment.TopCenter).testTag("sbgallery_bar")
+                .onSizeChanged { barH = it.height }) {
+                StatusBar(scrapeDone = 0, scrapeTotal = 0, raMatchDone = 0, raMatchTotal = 0, artSaveDone = 0, artSaveTotal = 0,
+                    raProfile = com.shelf.launcher.data.RaUserProfile(User = "Toni", TotalPoints = 1234),
+                    onSearchButtonClick = {}, lookLayout = l, minimal = a.statusMinimal,
+                    notificationCount = 0, modifier = Modifier.fillMaxWidth(), onCluster = { if (cluster != it) cluster = it })
+            }
+        }
+    }
+
+    /** Grid and TV room: today's band, or (2.0) under the measured cluster. */
+    private fun gridTop(place: StatusPlacement, band: Dp, lane: StatusLane): Dp = if (place == StatusPlacement.BAND) band else maxOf(12.dp, lane.reach + 12.dp + 4.dp)
+
+    /** The games' first release years (a fact Hero carousel shows). */
+    private val YEARS = mapOf("Chrono Trigger" to 1995, "Super Metroid" to 1994, "Super Mario World" to 1990, "Metroid Fusion" to 2002,
+        "Golden Sun" to 2001, "Advance Wars" to 2001, "The Legend of Zelda: The Minish Cap" to 2004, "Castlevania: Symphony of the Night" to 1997,
+        "Final Fantasy VII" to 1997, "Metal Gear Solid" to 1998, "Super Mario 64" to 1996, "Sonic the Hedgehog 2" to 1992)
+
+    private val OWN_HEADER_WITH_BAR = setOf(HomeLayout.SPOT, HomeLayout.CHAN, HomeLayout.HERO_TILES, HomeLayout.TWIN_SHOWCASE)
+    private fun setOwnBar(l: HomeLayout, on: Boolean) {
+        Features.spotStatusBar.value = on && l == HomeLayout.SPOT
+        Features.chanStatusBar.value = on && l == HomeLayout.CHAN
+        Features.heroTilesStatusBar.value = on && l == HomeLayout.HERO_TILES
+        Features.twinShowStatusBar.value = on && l == HomeLayout.TWIN_SHOWCASE
+    }
+
+    private val VARIANT_LAYOUTS = setOf(HomeLayout.CLASSIC, HomeLayout.HERO, HomeLayout.SPOT, HomeLayout.CUBE, HomeLayout.BOX, HomeLayout.BAR,
+        HomeLayout.ARCADE, HomeLayout.MEMCARD, HomeLayout.NIGHT, HomeLayout.STORAGE, HomeLayout.CINEMA, HomeLayout.CHAN)
+}

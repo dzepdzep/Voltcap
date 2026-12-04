@@ -162,7 +162,7 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                         .tapPick(i, selected, onFocus, onPick)
                 ) {
                     CategoryArt(t, CardShape.TALL, Modifier.fillMaxSize())
-                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.85f)))).padding(4.dp)) {
+                    Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().nameScrim(end = 0.85f, fade = 8.dp).padding(4.dp)) {
                         FullText(t.label, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
                     }
                 }

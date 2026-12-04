@@ -79,13 +79,7 @@ internal fun shopAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "EARNED ${it.trim()}" } ?: "EARNED"
 
 /** How many of the card's [holes] are punched: one earned always punches one, all only when every one is earned. Pure. */
-internal fun shopPunched(earned: Int, total: Int, holes: Int): Int {
-    if (total <= 0 || holes <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return holes
-    return (e * holes / total).coerceIn(1, holes - 1)
-}
+internal fun shopPunched(earned: Int, total: Int, holes: Int): Int = nativeMeterLit(earned, total, holes) // (801, D441: never throws)
 
 internal const val SHOP_HOLES = 10
 
@@ -193,7 +187,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
             }
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.neon else k.ink).padding(horizontal = 8.dp, vertical = 3.dp)) {
-                    WinFullText("ORDER: " + t.order.label.uppercase(), color = if (on) k.onNeon else k.paper, fontSize = 10.sp,
+                    WinFullText("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) k.onNeon else k.paper, fontSize = 10.sp,
                         fontWeight = FontWeight.Black, maxLines = 1, lineHeight = 13.sp)
                 }
             }

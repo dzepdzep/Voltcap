@@ -1,0 +1,8 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+CONSOLES_OWN done
+TWIN_DESK_OWN done
+TWIN_ICONS_OWN done
+TWIN_SHOWCASE_OWN done
+launch blocked: 0
+DONE

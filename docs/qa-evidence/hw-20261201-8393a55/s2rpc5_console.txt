@@ -1,0 +1,69 @@
+pushqa: 250 scripts pushed to MC94516AQF091001112, no CR
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_ICONS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+GREENCORE done
+sb2session s2rpc5_recheck finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc5_recheck --stills
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_off_x10.json: 1 file pulled, 0 skipped. 3.2 MB/s (9445 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_off_x10.png: 1 file pulled, 0 skipped. 34.7 MB/s (1188983 bytes in 0.033s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_off_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (9464 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_off_x13.png: 1 file pulled, 0 skipped. 25.9 MB/s (1226570 bytes in 0.045s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_on_x13.json: 1 file pulled, 0 skipped. 4.4 MB/s (9456 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_menu_on_x13.png: 1 file pulled, 0 skipped. 39.6 MB/s (1239625 bytes in 0.030s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_off_x10.json: 1 file pulled, 0 skipped. 3.2 MB/s (10596 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_off_x10.png: 1 file pulled, 0 skipped. 30.3 MB/s (828646 bytes in 0.026s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_off_x13.json: 1 file pulled, 0 skipped. 2.5 MB/s (10866 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_off_x13.png: 1 file pulled, 0 skipped. 28.2 MB/s (867765 bytes in 0.029s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (10726 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x10.png: 1 file pulled, 0 skipped. 27.7 MB/s (820065 bytes in 0.028s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (10742 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x13.png: 1 file pulled, 0 skipped. 36.4 MB/s (841358 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x13c.json: 1 file pulled, 0 skipped. 3.4 MB/s (10950 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_GREENCORE_on_x13c.png: 1 file pulled, 0 skipped. 37.0 MB/s (839206 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_off_x10.json: 1 file pulled, 0 skipped. 3.4 MB/s (7994 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_off_x10.png: 1 file pulled, 0 skipped. 25.0 MB/s (314427 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_off_x13.json: 1 file pulled, 0 skipped. 2.5 MB/s (7650 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_off_x13.png: 1 file pulled, 0 skipped. 23.8 MB/s (318275 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x10.json: 1 file pulled, 0 skipped. 3.8 MB/s (7433 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x10.png: 1 file pulled, 0 skipped. 25.6 MB/s (314478 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x13.json: 1 file pulled, 0 skipped. 1.6 MB/s (5550 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x13.png: 1 file pulled, 0 skipped. 24.4 MB/s (312764 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x13c.json: 1 file pulled, 0 skipped. 1.5 MB/s (6143 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_HERO_on_x13c.png: 1 file pulled, 0 skipped. 28.9 MB/s (313456 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_off_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (5951 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_off_x10.png: 1 file pulled, 0 skipped. 20.8 MB/s (233680 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_off_x13.json: 1 file pulled, 0 skipped. 2.0 MB/s (5953 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_off_x13.png: 1 file pulled, 0 skipped. 20.7 MB/s (247932 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (5824 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x10.png: 1 file pulled, 0 skipped. 30.3 MB/s (229250 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x13.json: 1 file pulled, 0 skipped. 2.3 MB/s (5834 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x13.png: 1 file pulled, 0 skipped. 25.3 MB/s (242240 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x13c.json: 1 file pulled, 0 skipped. 2.5 MB/s (6047 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_TWIN_ICONS_on_x13c.png: 1 file pulled, 0 skipped. 29.1 MB/s (241550 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc5_recheck_manifest.txt: 1 file pulled, 0 skipped. 0.3 MB/s (1400 bytes in 0.004s)
+PASS  recheck: screenshots complete and fresh (runcheck --stills)
+PASS  recheck: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  recheck: home texts not cut at x1.3 (homecut, D342 / A4)
+      owner: qa-out/s2rpc5/s2rpc5_recheck_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 18:27:22 ) serial MC94516AQF091001112

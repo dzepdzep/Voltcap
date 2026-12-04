@@ -1,0 +1,1 @@
+sweep s1konkr2_all2_all2: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=140, total=140)

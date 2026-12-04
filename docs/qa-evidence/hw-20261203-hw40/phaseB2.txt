@@ -1,0 +1,14 @@
+B2-eco 21:41:29 p0max=672000 p6max=960000 gpuMax=6 gpuMin=6 cpuC=34 qaPid=4036 tuneSvc=1
+B2-stopped 21:41:32 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=46 qaPid= tuneSvc=0
+B2-stopped 21:41:44 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+force-stop 21:41:30; production pid=3094; focus:   mCurrentFocus=Window{fa70399 u0 com.shelf.launcher/com.shelf.launcher.HomeAlias}
+18:09:11.517  3094  3094 I auditd  : type=1400 audit(0.0:281830): avc:  denied  { read } for  comm="DefaultDispatch" name="gpuclk" dev="sysfs" ino=73705 scontext=u:r:untrusted_app:s0:c128,c256,c512,c768 tcontext=u:object_r:vendor_
+18:09:11.517  3094  3094 I auditd  : type=1400 audit(0.0:281831): avc:  denied  { open } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r:un
+18:09:11.517  3094  3094 I auditd  : type=1400 audit(0.0:281832): avc:  denied  { getattr } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r
+18:09:20.225  3094  3094 I auditd  : type=1400 audit(0.0:281911): avc:  denied  { read } for  comm="DefaultDispatch" name="gpuclk" dev="sysfs" ino=73705 scontext=u:r:untrusted_app:s0:c128,c256,c512,c768 tcontext=u:object_r:vendor_
+18:09:20.225  3094  3094 I auditd  : type=1400 audit(0.0:281912): avc:  denied  { open } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r:un
+18:09:20.225  3094  3094 I auditd  : type=1400 audit(0.0:281913): avc:  denied  { getattr } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r
+18:09:21.317  3094  3094 I auditd  : type=1400 audit(0.0:281920): avc:  denied  { read } for  comm="DefaultDispatch" name="gpuclk" dev="sysfs" ino=73705 scontext=u:r:untrusted_app:s0:c128,c256,c512,c768 tcontext=u:object_r:vendor_
+18:09:21.317  3094  3094 I auditd  : type=1400 audit(0.0:281921): avc:  denied  { open } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r:un
+18:09:21.317  3094  3094 I auditd  : type=1400 audit(0.0:281922): avc:  denied  { getattr } for  comm="DefaultDispatch" path="/sys/devices/platform/soc/3d00000.qcom,kgsl-3d0/kgsl/kgsl-3d0/gpuclk" dev="sysfs" ino=73705 scontext=u:r
+18:09:37.481  3094  3094 I auditd  : type=1400 audit(0.0:281932): avc:  denied  { read } for  comm="DefaultDispatch" name="gpuclk" dev="sysfs" ino=73705 scontext=u:r:untrusted_app:s0:c128,c256,c512,c768 tcontext=u:object_r:vendor_

@@ -162,7 +162,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                 // (682ag, owner review 23 Nov, KONKR x1.3: "ORDER · SET / ORDER" - the key is the order itself behind the order
                 // mark, in whole words; its name stays its spoken label)
                 Box(Modifier.clip(RoundedCornerShape(3.dp)).background(if (on) a else Color.Transparent).border(1.dp, a, RoundedCornerShape(3.dp))
-                    .padding(horizontal = 6.dp, vertical = 3.dp).semantics(mergeDescendants = true) { contentDescription = "Order: " + t.order.label }) {
+                    .padding(horizontal = 6.dp, vertical = 3.dp).semantics(mergeDescendants = true) { contentDescription = "Order: " + t.order.afterOrder }) {
                     WholeWordsText("⇅ " + t.order.label.uppercase(), color = if (on) cubeInkOn(a) else a, fontSize = 10.sp, fontWeight = FontWeight.Black, lineHeight = 13.sp)
                 }
             }

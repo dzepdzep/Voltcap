@@ -148,7 +148,7 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
               if (slot < 0) {
                 NativeItem(onClick = t.nextOrder, Modifier, focus = focus, live = live) { on ->
                     androidx.compose.runtime.LaunchedEffect(on) { if (on) shownId = null }
-                    DockIcon(on, "Order: " + t.order.label, "${t.earned}/${t.total}", dim = false) {
+                    DockIcon(on, "Order: " + t.order.afterOrder, "${t.earned}/${t.total}", dim = false) {
                         Text("⇅", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     }
                 }
@@ -180,7 +180,7 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
             verticalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             if (shown == null) {
-                WholeWordsText("Order: " + t.order.label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                WholeWordsText("Order: " + t.order.afterOrder, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                 Text("${t.earned} of ${t.total} earned · A changes the order", color = DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp)
             } else {
                 val (name, line, desc) = dockDetail(shown.title, shown.points, shown.isUnlocked, shown.description)

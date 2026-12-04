@@ -319,7 +319,7 @@ private fun TtxAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier,
             Text("${t.earned}/${t.total}", color = TTX_WHITE, fontSize = 11.sp, fontFamily = TTX, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Spacer(Modifier.weight(1f).width(6.dp))
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live, minTouch = if (tight) 24.dp else NATIVE_ROW_MIN.dp) { on ->
-                WinFullText("ORDER " + t.order.label.uppercase(), color = if (on) TTX_BLACK else TTX_MAGENTA, fontSize = 10.sp, fontFamily = TTX, fontWeight = FontWeight.Bold,
+                WinFullText("ORDER " + t.order.afterOrder.uppercase(), color = if (on) TTX_BLACK else TTX_MAGENTA, fontSize = 10.sp, fontFamily = TTX, fontWeight = FontWeight.Bold,
                     maxLines = 1, modifier = Modifier.background(if (on) TTX_MAGENTA else Color.Transparent).border(1.dp, TTX_MAGENTA).padding(horizontal = 3.dp))
             }
         }

@@ -224,8 +224,13 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
         if (previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight())
         Column(Modifier.weight(0.7f).fillMaxHeight()) {
             // The box's name between its arrows.
+            // (790, Status Bar 2.0: the status tabs sit on this line beside the box's name while it keeps a readable width; else
+            // the name's frame starts just under them.)
+            // (With the preview on the right, the preview is what sits under the status pieces - it starts below them.)
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val headW = maxWidth
             Row(
-                Modifier.fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
+                (if (previewLeft) Modifier.besideStatus(headW, 220.dp) else Modifier).fillMaxWidth().height(44.dp).pixelFrame(Color(0xFFF2F5FA), 8.dp).padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text("◀", color = Color(0xFF4C6A8E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
@@ -235,6 +240,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
                     textAlign = TextAlign.Center, modifier = Modifier.weight(1f)
                 )
                 Text("▶", color = Color(0xFF4C6A8E), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            }
             }
             Spacer(Modifier.height(8.dp))
             // The box: its wallpaper and its slots; the next box slides in from the side you went.
@@ -274,7 +280,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
                 }
             }
         }
-        if (!previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight())
+        if (!previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight().belowStatus(2.dp))
     }
 }
 
@@ -311,7 +317,7 @@ private fun StorageGrid(c: StyleCtx, page: Int, box: Features.StSize, focus: Int
             Box(
                 Modifier.size(cellW, cellH).graphicsLayer {
                     translationX = col * cellW.toPx(); translationY = r * cellH.toPx()
-                }.zIndex(if (on) 2f else 0f)
+                }.zIndex(if (on) 2f else 0f).qaLit(on, g) // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                     .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } },
                 contentAlignment = Alignment.Center
             ) {

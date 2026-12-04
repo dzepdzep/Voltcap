@@ -172,7 +172,7 @@ private fun OrbitTracks(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier: 
                 maxLines = 1, softWrap = false, modifier = Modifier.weight(1f))
             // (the order key gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("ORDER ▸ " + t.order.label.uppercase(), color = if (on) Color(0xFF07132A) else OdInk, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
+                Text("ORDER ▸ " + t.order.afterOrder.uppercase(), color = if (on) Color(0xFF07132A) else OdInk, fontSize = 11.sp, fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold, modifier = Modifier
                         .background(if (on) Brush.verticalGradient(listOf(Color.White, glow)) else OdCell, OdCut)
                         .border(1.dp, if (on) Color.White.copy(alpha = 0.8f) else glow.copy(alpha = 0.35f), OdCut)

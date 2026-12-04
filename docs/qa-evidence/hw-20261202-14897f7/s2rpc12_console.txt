@@ -1,0 +1,1382 @@
+pushqa: 250 scripts pushed to MC94516AQF091001112, no CR
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CLASSIC done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CINEMA done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ARCADE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CASEFLOW done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+NIGHT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BAR done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CUBE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BOX done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+STORAGE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+MEMCARD done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+sb2session s2rpc12_core finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc12_core --stills
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x10.json: 1 file pulled, 0 skipped. 3.3 MB/s (13932 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x10.png: 1 file pulled, 0 skipped. 32.6 MB/s (690329 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x13.json: 1 file pulled, 0 skipped. 3.9 MB/s (11872 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x13.png: 1 file pulled, 0 skipped. 29.9 MB/s (687507 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x13c.json: 1 file pulled, 0 skipped. 5.4 MB/s (10463 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_ARCADE_on_x13c.png: 1 file pulled, 0 skipped. 38.6 MB/s (685544 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x10.json: 1 file pulled, 0 skipped. 4.6 MB/s (11812 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x10.png: 1 file pulled, 0 skipped. 18.7 MB/s (151722 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x13.json: 1 file pulled, 0 skipped. 2.5 MB/s (10951 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x13.png: 1 file pulled, 0 skipped. 19.5 MB/s (188658 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x13c.json: 1 file pulled, 0 skipped. 3.2 MB/s (11480 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_BAR_on_x13c.png: 1 file pulled, 0 skipped. 20.9 MB/s (190820 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x10.json: 1 file pulled, 0 skipped. 1.6 MB/s (4287 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x10.png: 1 file pulled, 0 skipped. 29.9 MB/s (1679136 bytes in 0.054s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x13.json: 1 file pulled, 0 skipped. 2.2 MB/s (4960 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x13.png: 1 file pulled, 0 skipped. 37.1 MB/s (1658141 bytes in 0.043s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (4088 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_BOX_on_x13c.png: 1 file pulled, 0 skipped. 35.6 MB/s (1656113 bytes in 0.044s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x10.json: 1 file pulled, 0 skipped. 2.0 MB/s (5660 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x10.png: 1 file pulled, 0 skipped. 25.3 MB/s (338233 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x13.json: 1 file pulled, 0 skipped. 2.1 MB/s (5679 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x13.png: 1 file pulled, 0 skipped. 27.8 MB/s (365275 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x13c.json: 1 file pulled, 0 skipped. 1.5 MB/s (4328 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CASEFLOW_on_x13c.png: 1 file pulled, 0 skipped. 29.0 MB/s (367321 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x10.json: 1 file pulled, 0 skipped. 3.1 MB/s (9660 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x10.png: 1 file pulled, 0 skipped. 24.5 MB/s (264320 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x13.json: 1 file pulled, 0 skipped. 3.0 MB/s (9680 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (282238 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (6223 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CINEMA_on_x13c.png: 1 file pulled, 0 skipped. 21.3 MB/s (281070 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x10.json: 1 file pulled, 0 skipped. 8.5 MB/s (19732 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x10.png: 1 file pulled, 0 skipped. 34.3 MB/s (419113 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x13.json: 1 file pulled, 0 skipped. 5.6 MB/s (17794 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x13.png: 1 file pulled, 0 skipped. 29.3 MB/s (432204 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x13c.json: 1 file pulled, 0 skipped. 6.7 MB/s (18027 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CLASSIC_on_x13c.png: 1 file pulled, 0 skipped. 28.7 MB/s (428342 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (4490 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x10.png: 1 file pulled, 0 skipped. 32.2 MB/s (625544 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (4122 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x13.png: 1 file pulled, 0 skipped. 32.4 MB/s (649852 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x13c.json: 1 file pulled, 0 skipped. 1.6 MB/s (4324 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_CUBE_on_x13c.png: 1 file pulled, 0 skipped. 31.8 MB/s (649320 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_BOX.json: 1 file pulled, 0 skipped. 6.0 MB/s (8723 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_BOX.png: 1 file pulled, 0 skipped. 39.7 MB/s (1679318 bytes in 0.040s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_SHELF.json: 1 file pulled, 0 skipped. 8.1 MB/s (21095 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_SHELF.png: 1 file pulled, 0 skipped. 34.2 MB/s (407473 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_SHOP.json: 1 file pulled, 0 skipped. 4.8 MB/s (9229 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_G_SHOP.png: 1 file pulled, 0 skipped. 29.5 MB/s (335664 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x10.json: 1 file pulled, 0 skipped. 7.7 MB/s (14031 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x10.png: 1 file pulled, 0 skipped. 24.7 MB/s (240977 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x13.json: 1 file pulled, 0 skipped. 8.0 MB/s (13229 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x13.png: 1 file pulled, 0 skipped. 26.1 MB/s (279673 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x13c.json: 1 file pulled, 0 skipped. 3.5 MB/s (10515 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_HERO_on_x13c.png: 1 file pulled, 0 skipped. 23.3 MB/s (277584 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x10.json: 1 file pulled, 0 skipped. 4.1 MB/s (13568 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x10.png: 1 file pulled, 0 skipped. 30.5 MB/s (663643 bytes in 0.021s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x13.json: 1 file pulled, 0 skipped. 5.2 MB/s (19588 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x13.png: 1 file pulled, 0 skipped. 30.6 MB/s (690375 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x13c.json: 1 file pulled, 0 skipped. 6.5 MB/s (14416 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core_MEMCARD_on_x13c.png: 1 file pulled, 0 skipped. 30.0 MB/s (685576 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x10.json: 1 file pulled, 0 skipped. 2.6 MB/s (9283 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x10.png: 1 file pulled, 0 skipped. 30.0 MB/s (610126 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x13.json: 1 file pulled, 0 skipped. 3.1 MB/s (9324 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x13.png: 1 file pulled, 0 skipped. 32.6 MB/s (631389 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x13c.json: 1 file pulled, 0 skipped. 2.9 MB/s (9568 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_NIGHT_on_x13c.png: 1 file pulled, 0 skipped. 29.2 MB/s (631947 bytes in 0.021s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x10.json: 1 file pulled, 0 skipped. 2.3 MB/s (8631 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x10.png: 1 file pulled, 0 skipped. 23.1 MB/s (272218 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x13.json: 1 file pulled, 0 skipped. 2.8 MB/s (8290 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x13.png: 1 file pulled, 0 skipped. 24.8 MB/s (310378 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (6310 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_STORAGE_on_x13c.png: 1 file pulled, 0 skipped. 25.0 MB/s (307337 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_core_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 4.2 MB/s (16683 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 27.4 MB/s (424363 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 4.2 MB/s (14126 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 24.2 MB/s (444484 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_core_manifest.txt: 1 file pulled, 0 skipped. 0.8 MB/s (2504 bytes in 0.003s)
+PASS  core: screenshots complete and fresh (runcheck --stills)
+PASS  core: Status Bar 2.0 cluster fit (statuscheck)
+PASS  core: layout clashes (clashcheck)
+FAIL/INFRA (exit 1)  core: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  core: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc12/s2rpc12_core_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIBRARY done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CIRCUIT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+FILESELECT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TERMINAL done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TIMELINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIVE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DASH done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SHOP done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CUSTOM done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CHAN done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+POCKET done
+sb2session s2rpc12_core2 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc12_core2 --stills
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (4154 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x10.png: 1 file pulled, 0 skipped. 18.6 MB/s (103721 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (4147 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x13.png: 1 file pulled, 0 skipped. 27.9 MB/s (110772 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x13c.json: 1 file pulled, 0 skipped. 1.9 MB/s (5143 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_bar_on_x13c.png: 1 file pulled, 0 skipped. 15.3 MB/s (115051 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x10.json: 1 file pulled, 0 skipped. 1.2 MB/s (3578 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x10.png: 1 file pulled, 0 skipped. 17.7 MB/s (103896 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x13.json: 1 file pulled, 0 skipped. 1.4 MB/s (3581 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x13.png: 1 file pulled, 0 skipped. 18.6 MB/s (109866 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (3846 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CHAN_on_x13c.png: 1 file pulled, 0 skipped. 15.9 MB/s (110698 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x10.json: 1 file pulled, 0 skipped. 3.9 MB/s (7017 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x10.png: 1 file pulled, 0 skipped. 28.3 MB/s (171767 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x13.json: 1 file pulled, 0 skipped. 5.1 MB/s (7016 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x13.png: 1 file pulled, 0 skipped. 26.3 MB/s (196051 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (7132 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CIRCUIT_on_x13c.png: 1 file pulled, 0 skipped. 22.8 MB/s (193160 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x10.json: 1 file pulled, 0 skipped. 4.2 MB/s (6010 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x10.png: 1 file pulled, 0 skipped. 27.0 MB/s (191904 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x13.json: 1 file pulled, 0 skipped. 3.3 MB/s (6014 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x13.png: 1 file pulled, 0 skipped. 31.0 MB/s (207312 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (6017 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_CUSTOM_on_x13c.png: 1 file pulled, 0 skipped. 8.6 MB/s (209329 bytes in 0.023s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x10.json: 1 file pulled, 0 skipped. 3.3 MB/s (11023 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x10.png: 1 file pulled, 0 skipped. 26.0 MB/s (409930 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x13.json: 1 file pulled, 0 skipped. 3.0 MB/s (9142 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x13.png: 1 file pulled, 0 skipped. 28.1 MB/s (439541 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x13c.json: 1 file pulled, 0 skipped. 2.7 MB/s (9228 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_DASH_on_x13c.png: 1 file pulled, 0 skipped. 28.5 MB/s (437627 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x10.json: 1 file pulled, 0 skipped. 1.6 MB/s (5199 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x10.png: 1 file pulled, 0 skipped. 15.2 MB/s (116456 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x13.json: 1 file pulled, 0 skipped. 1.8 MB/s (5208 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x13.png: 1 file pulled, 0 skipped. 29.0 MB/s (209622 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (5437 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_FILESELECT_on_x13c.png: 1 file pulled, 0 skipped. 21.1 MB/s (207554 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x10.json: 1 file pulled, 0 skipped. 6.1 MB/s (19768 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x10.png: 1 file pulled, 0 skipped. 28.3 MB/s (431981 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x13.json: 1 file pulled, 0 skipped. 4.9 MB/s (19246 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x13.png: 1 file pulled, 0 skipped. 28.5 MB/s (441232 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x13c.json: 1 file pulled, 0 skipped. 4.7 MB/s (17757 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIBRARY_on_x13c.png: 1 file pulled, 0 skipped. 28.4 MB/s (437847 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x10.json: 1 file pulled, 0 skipped. 1.6 MB/s (7926 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x10.png: 1 file pulled, 0 skipped. 21.6 MB/s (241950 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x13.json: 1 file pulled, 0 skipped. 2.3 MB/s (7932 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x13.png: 1 file pulled, 0 skipped. 22.1 MB/s (227966 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x13c.json: 1 file pulled, 0 skipped. 2.1 MB/s (7636 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_LIVE_on_x13c.png: 1 file pulled, 0 skipped. 19.1 MB/s (224124 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x10.json: 1 file pulled, 0 skipped. 3.4 MB/s (12710 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x10.png: 1 file pulled, 0 skipped. 19.4 MB/s (184025 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x13.json: 1 file pulled, 0 skipped. 3.6 MB/s (12986 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x13.png: 1 file pulled, 0 skipped. 20.7 MB/s (190186 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x13c.json: 1 file pulled, 0 skipped. 3.7 MB/s (13074 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_POCKET_on_x13c.png: 1 file pulled, 0 skipped. 18.3 MB/s (188644 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (4380 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x10.png: 1 file pulled, 0 skipped. 23.2 MB/s (263020 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x13.json: 1 file pulled, 0 skipped. 1.2 MB/s (3992 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x13.png: 1 file pulled, 0 skipped. 22.6 MB/s (276090 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (4188 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_SHOP_on_x13c.png: 1 file pulled, 0 skipped. 22.9 MB/s (270293 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x10.json: 1 file pulled, 0 skipped. 6.2 MB/s (11657 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x10.png: 1 file pulled, 0 skipped. 26.7 MB/s (179264 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x13.json: 1 file pulled, 0 skipped. 5.0 MB/s (11323 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x13.png: 1 file pulled, 0 skipped. 23.5 MB/s (262882 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x13c.json: 1 file pulled, 0 skipped. 3.1 MB/s (11526 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TERMINAL_on_x13c.png: 1 file pulled, 0 skipped. 22.2 MB/s (262048 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x10.json: 1 file pulled, 0 skipped. 2.4 MB/s (7845 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x10.png: 1 file pulled, 0 skipped. 27.6 MB/s (409340 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x13.json: 1 file pulled, 0 skipped. 2.0 MB/s (5986 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x13.png: 1 file pulled, 0 skipped. 26.2 MB/s (436983 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (6066 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_core2_TIMELINE_on_x13c.png: 1 file pulled, 0 skipped. 27.9 MB/s (433528 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_core2_manifest.txt: 1 file pulled, 0 skipped. 0.9 MB/s (2480 bytes in 0.003s)
+PASS  core2: screenshots complete and fresh (runcheck --stills)
+PASS  core2: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  core2: layout clashes (clashcheck)
+PASS  core2: home texts not cut at x1.3 (homecut, D342 / A4)
+      owner: qa-out/s2rpc12/s2rpc12_core2_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TV done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+MAGAZINE done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+DISCS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GREENCORE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+SHOP done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session s2rpc12_extra finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc12_extra --stills
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x10.json: 1 file pulled, 0 skipped. 1.9 MB/s (5953 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x10.png: 1 file pulled, 0 skipped. 33.8 MB/s (707680 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x13.json: 1 file pulled, 0 skipped. 2.8 MB/s (5937 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x13.png: 1 file pulled, 0 skipped. 33.7 MB/s (710760 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x13c.json: 1 file pulled, 0 skipped. 2.4 MB/s (5831 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_extra_DISCS_on_x13c.png: 1 file pulled, 0 skipped. 33.5 MB/s (707690 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_menu_on_x10.json: 1 file pulled, 0 skipped. 2.9 MB/s (9436 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_menu_on_x10.png: 1 file pulled, 0 skipped. 23.7 MB/s (1186052 bytes in 0.048s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_menu_on_x13.json: 1 file pulled, 0 skipped. 2.5 MB/s (9451 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_menu_on_x13.png: 1 file pulled, 0 skipped. 32.9 MB/s (1218837 bytes in 0.035s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x10.json: 1 file pulled, 0 skipped. 3.1 MB/s (10611 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x10.png: 1 file pulled, 0 skipped. 27.1 MB/s (820756 bytes in 0.029s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x13.json: 1 file pulled, 0 skipped. 4.6 MB/s (10873 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x13.png: 1 file pulled, 0 skipped. 33.7 MB/s (850063 bytes in 0.024s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x13c.json: 1 file pulled, 0 skipped. 7.4 MB/s (10980 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_extra_GREENCORE_on_x13c.png: 1 file pulled, 0 skipped. 33.8 MB/s (849829 bytes in 0.024s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_BOX.json: 1 file pulled, 0 skipped. 1.0 MB/s (3174 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_BOX.png: 1 file pulled, 0 skipped. 36.3 MB/s (2037275 bytes in 0.054s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_SHELF.json: 1 file pulled, 0 skipped. 1.4 MB/s (4639 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_SHELF.png: 1 file pulled, 0 skipped. 24.3 MB/s (299682 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_SHOP.json: 1 file pulled, 0 skipped. 1.4 MB/s (4380 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_G_SHOP.png: 1 file pulled, 0 skipped. 22.0 MB/s (262815 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x10.json: 1 file pulled, 0 skipped. 2.5 MB/s (8874 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x10.png: 1 file pulled, 0 skipped. 24.9 MB/s (344967 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x13.json: 1 file pulled, 0 skipped. 2.2 MB/s (7662 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (358974 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x13c.json: 1 file pulled, 0 skipped. 2.4 MB/s (7747 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_MAGAZINE_on_x13c.png: 1 file pulled, 0 skipped. 25.0 MB/s (357398 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x10.json: 1 file pulled, 0 skipped. 1.4 MB/s (4379 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x10.png: 1 file pulled, 0 skipped. 22.4 MB/s (262555 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x13.json: 1 file pulled, 0 skipped. 1.1 MB/s (3991 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x13.png: 1 file pulled, 0 skipped. 22.5 MB/s (275713 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (4188 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_SHOP_on_x13c.png: 1 file pulled, 0 skipped. 23.9 MB/s (270542 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x10.json: 1 file pulled, 0 skipped. 2.0 MB/s (5190 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x10.png: 1 file pulled, 0 skipped. 34.5 MB/s (1357864 bytes in 0.038s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x13.json: 1 file pulled, 0 skipped. 3.0 MB/s (4376 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x13.png: 1 file pulled, 0 skipped. 38.2 MB/s (1339977 bytes in 0.033s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x13c.json: 1 file pulled, 0 skipped. 1.4 MB/s (4466 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TV_on_x13c.png: 1 file pulled, 0 skipped. 38.9 MB/s (1335669 bytes in 0.033s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 4.8 MB/s (5969 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 29.9 MB/s (228930 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 2.3 MB/s (5980 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_extra_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 30.6 MB/s (241644 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_extra_manifest.txt: 1 file pulled, 0 skipped. 0.7 MB/s (1514 bytes in 0.002s)
+PASS  extra: screenshots complete and fresh (runcheck --stills)
+PASS  extra: Status Bar 2.0 cluster fit (statuscheck)
+PASS  extra: layout clashes (clashcheck)
+PASS  extra: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  extra: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc12/s2rpc12_extra_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CLASSIC done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TILES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HERO done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GRID done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TV done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DASH done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIVE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SIDE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CROSS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SPOT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BAR done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SHELF done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+HUB done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+RESUME done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CHAN done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CIRCUIT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+LIBRARY done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+STACKS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TIMELINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ARCADE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+CONSOLES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+DISCS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+HERO_TILES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_DESK done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_ICONS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TWIN_SHOWCASE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session s2rpc12_all1 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc12_all1 --stills
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (7671 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x10.png: 1 file pulled, 0 skipped. 27.1 MB/s (627227 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x13.json: 1 file pulled, 0 skipped. 4.2 MB/s (7701 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x13.png: 1 file pulled, 0 skipped. 32.0 MB/s (631280 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x13c.json: 1 file pulled, 0 skipped. 2.5 MB/s (7850 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_ARCADE_on_x13c.png: 1 file pulled, 0 skipped. 32.0 MB/s (630219 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x10.json: 1 file pulled, 0 skipped. 2.3 MB/s (6261 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x10.png: 1 file pulled, 0 skipped. 32.1 MB/s (316491 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x13.json: 1 file pulled, 0 skipped. 4.5 MB/s (6282 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x13.png: 1 file pulled, 0 skipped. 27.5 MB/s (346646 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x13c.json: 1 file pulled, 0 skipped. 2.6 MB/s (6812 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_BAR_on_x13c.png: 1 file pulled, 0 skipped. 30.1 MB/s (347976 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (4154 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x10.png: 1 file pulled, 0 skipped. 19.0 MB/s (102764 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x13.json: 1 file pulled, 0 skipped. 1.4 MB/s (4147 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x13.png: 1 file pulled, 0 skipped. 20.0 MB/s (109539 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x13c.json: 1 file pulled, 0 skipped. 1.1 MB/s (5143 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_bar_on_x13c.png: 1 file pulled, 0 skipped. 18.0 MB/s (113742 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x10.json: 1 file pulled, 0 skipped. 1.3 MB/s (3579 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x10.png: 1 file pulled, 0 skipped. 17.4 MB/s (101988 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x13.json: 1 file pulled, 0 skipped. 1.3 MB/s (3581 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x13.png: 1 file pulled, 0 skipped. 20.7 MB/s (108562 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x13c.json: 1 file pulled, 0 skipped. 1.2 MB/s (3846 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CHAN_on_x13c.png: 1 file pulled, 0 skipped. 23.9 MB/s (109085 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x10.json: 1 file pulled, 0 skipped. 5.1 MB/s (7046 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x10.png: 1 file pulled, 0 skipped. 26.2 MB/s (171258 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x13.json: 1 file pulled, 0 skipped. 3.9 MB/s (7045 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x13.png: 1 file pulled, 0 skipped. 18.3 MB/s (195482 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x13c.json: 1 file pulled, 0 skipped. 4.8 MB/s (7162 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CIRCUIT_on_x13c.png: 1 file pulled, 0 skipped. 24.4 MB/s (193515 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x10.json: 1 file pulled, 0 skipped. 7.6 MB/s (15947 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x10.png: 1 file pulled, 0 skipped. 29.9 MB/s (513622 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x13.json: 1 file pulled, 0 skipped. 5.7 MB/s (15613 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x13.png: 1 file pulled, 0 skipped. 32.7 MB/s (498960 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x13c.json: 1 file pulled, 0 skipped. 9.6 MB/s (15842 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CLASSIC_on_x13c.png: 1 file pulled, 0 skipped. 31.4 MB/s (495938 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (7339 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x10.png: 1 file pulled, 0 skipped. 24.5 MB/s (521297 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x13.json: 1 file pulled, 0 skipped. 2.1 MB/s (7355 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x13.png: 1 file pulled, 0 skipped. 29.7 MB/s (533223 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (6015 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CONSOLES_on_x13c.png: 1 file pulled, 0 skipped. 29.4 MB/s (531543 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x10.json: 1 file pulled, 0 skipped. 1.4 MB/s (4687 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x10.png: 1 file pulled, 0 skipped. 19.3 MB/s (200667 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x13.json: 1 file pulled, 0 skipped. 1.3 MB/s (4307 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x13.png: 1 file pulled, 0 skipped. 21.6 MB/s (225573 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x13c.json: 1 file pulled, 0 skipped. 1.5 MB/s (4393 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_CROSS_on_x13c.png: 1 file pulled, 0 skipped. 20.0 MB/s (222597 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x10.json: 1 file pulled, 0 skipped. 3.1 MB/s (11023 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x10.png: 1 file pulled, 0 skipped. 27.5 MB/s (409090 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x13.json: 1 file pulled, 0 skipped. 2.8 MB/s (9142 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x13.png: 1 file pulled, 0 skipped. 27.4 MB/s (439751 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x13c.json: 1 file pulled, 0 skipped. 2.9 MB/s (9228 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DASH_on_x13c.png: 1 file pulled, 0 skipped. 27.2 MB/s (437677 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x10.json: 1 file pulled, 0 skipped. 1.9 MB/s (5859 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x10.png: 1 file pulled, 0 skipped. 29.7 MB/s (693758 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x13.json: 1 file pulled, 0 skipped. 2.9 MB/s (5843 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x13.png: 1 file pulled, 0 skipped. 34.8 MB/s (704119 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x13c.json: 1 file pulled, 0 skipped. 1.9 MB/s (5855 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_DISCS_on_x13c.png: 1 file pulled, 0 skipped. 30.2 MB/s (696415 bytes in 0.022s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x10.json: 1 file pulled, 0 skipped. 3.6 MB/s (12549 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x10.png: 1 file pulled, 0 skipped. 29.7 MB/s (516501 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x13.json: 1 file pulled, 0 skipped. 3.4 MB/s (12545 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x13.png: 1 file pulled, 0 skipped. 29.0 MB/s (538785 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x13c.json: 1 file pulled, 0 skipped. 3.3 MB/s (12661 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_GRID_on_x13c.png: 1 file pulled, 0 skipped. 28.8 MB/s (536728 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_BOX.json: 1 file pulled, 0 skipped. 2.4 MB/s (3178 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_BOX.png: 1 file pulled, 0 skipped. 40.2 MB/s (2036951 bytes in 0.048s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_SHELF.json: 1 file pulled, 0 skipped. 2.3 MB/s (4643 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_SHELF.png: 1 file pulled, 0 skipped. 32.5 MB/s (299143 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_SHOP.json: 1 file pulled, 0 skipped. 2.6 MB/s (4384 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_G_SHOP.png: 1 file pulled, 0 skipped. 27.3 MB/s (262487 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (3338 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x10.png: 1 file pulled, 0 skipped. 26.0 MB/s (191792 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x13.json: 1 file pulled, 0 skipped. 2.7 MB/s (3334 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x13.png: 1 file pulled, 0 skipped. 28.4 MB/s (206846 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x13c.json: 1 file pulled, 0 skipped. 1.1 MB/s (3107 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_TILES_on_x13c.png: 1 file pulled, 0 skipped. 22.3 MB/s (206756 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x10.json: 1 file pulled, 0 skipped. 2.4 MB/s (7979 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x10.png: 1 file pulled, 0 skipped. 24.8 MB/s (317142 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (6094 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x13.png: 1 file pulled, 0 skipped. 24.9 MB/s (315939 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x13c.json: 1 file pulled, 0 skipped. 1.9 MB/s (6068 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HERO_on_x13c.png: 1 file pulled, 0 skipped. 28.9 MB/s (313760 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x10.json: 1 file pulled, 0 skipped. 4.9 MB/s (7202 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x10.png: 1 file pulled, 0 skipped. 31.8 MB/s (302594 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x13.json: 1 file pulled, 0 skipped. 4.2 MB/s (7200 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x13.png: 1 file pulled, 0 skipped. 23.9 MB/s (318541 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x13c.json: 1 file pulled, 0 skipped. 2.7 MB/s (7696 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_HUB_on_x13c.png: 1 file pulled, 0 skipped. 21.0 MB/s (318960 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x10.json: 1 file pulled, 0 skipped. 9.9 MB/s (19302 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x10.png: 1 file pulled, 0 skipped. 31.1 MB/s (431200 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x13.json: 1 file pulled, 0 skipped. 5.5 MB/s (19335 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x13.png: 1 file pulled, 0 skipped. 31.1 MB/s (440066 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x13c.json: 1 file pulled, 0 skipped. 5.1 MB/s (17839 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIBRARY_on_x13c.png: 1 file pulled, 0 skipped. 28.8 MB/s (437627 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x10.json: 1 file pulled, 0 skipped. 3.0 MB/s (7922 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x10.png: 1 file pulled, 0 skipped. 24.3 MB/s (241399 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x13.json: 1 file pulled, 0 skipped. 3.0 MB/s (7929 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x13.png: 1 file pulled, 0 skipped. 24.1 MB/s (226184 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x13c.json: 1 file pulled, 0 skipped. 2.4 MB/s (7633 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_LIVE_on_x13c.png: 1 file pulled, 0 skipped. 22.3 MB/s (223737 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (7494 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x10.png: 1 file pulled, 0 skipped. 23.8 MB/s (309192 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x13.json: 1 file pulled, 0 skipped. 2.6 MB/s (7520 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x13.png: 1 file pulled, 0 skipped. 25.2 MB/s (345020 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x13c.json: 1 file pulled, 0 skipped. 2.3 MB/s (8021 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_RESUME_on_x13c.png: 1 file pulled, 0 skipped. 25.3 MB/s (346300 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (4643 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x10.png: 1 file pulled, 0 skipped. 23.8 MB/s (299498 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x13.json: 1 file pulled, 0 skipped. 1.2 MB/s (4651 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x13.png: 1 file pulled, 0 skipped. 29.3 MB/s (358430 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (4885 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SHELF_on_x13c.png: 1 file pulled, 0 skipped. 31.8 MB/s (357047 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x10.json: 1 file pulled, 0 skipped. 4.0 MB/s (9836 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x10.png: 1 file pulled, 0 skipped. 28.6 MB/s (483118 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x13.json: 1 file pulled, 0 skipped. 3.2 MB/s (9526 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x13.png: 1 file pulled, 0 skipped. 29.2 MB/s (515029 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x13c.json: 1 file pulled, 0 skipped. 2.8 MB/s (9612 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SIDE_on_x13c.png: 1 file pulled, 0 skipped. 29.0 MB/s (511971 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (6035 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x10.png: 1 file pulled, 0 skipped. 24.1 MB/s (320513 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x13.json: 1 file pulled, 0 skipped. 2.0 MB/s (6049 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x13.png: 1 file pulled, 0 skipped. 25.8 MB/s (356476 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x13c.json: 1 file pulled, 0 skipped. 1.6 MB/s (5933 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_SPOT_on_x13c.png: 1 file pulled, 0 skipped. 26.3 MB/s (356476 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (6434 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x10.png: 1 file pulled, 0 skipped. 26.1 MB/s (391807 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x13.json: 1 file pulled, 0 skipped. 2.0 MB/s (6417 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x13.png: 1 file pulled, 0 skipped. 25.4 MB/s (395849 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x13c.json: 1 file pulled, 0 skipped. 2.0 MB/s (7032 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_STACKS_on_x13c.png: 1 file pulled, 0 skipped. 28.5 MB/s (396792 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x10.json: 1 file pulled, 0 skipped. 3.7 MB/s (12524 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x10.png: 1 file pulled, 0 skipped. 18.2 MB/s (122195 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x13.json: 1 file pulled, 0 skipped. 4.0 MB/s (12526 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x13.png: 1 file pulled, 0 skipped. 23.0 MB/s (138575 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x13c.json: 1 file pulled, 0 skipped. 4.8 MB/s (12639 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TILES_on_x13c.png: 1 file pulled, 0 skipped. 17.2 MB/s (135974 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (7849 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x10.png: 1 file pulled, 0 skipped. 27.3 MB/s (408512 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x13.json: 1 file pulled, 0 skipped. 3.0 MB/s (5990 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x13.png: 1 file pulled, 0 skipped. 34.6 MB/s (436311 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x13c.json: 1 file pulled, 0 skipped. 3.5 MB/s (6070 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TIMELINE_on_x13c.png: 1 file pulled, 0 skipped. 34.4 MB/s (433284 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (4751 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x10.png: 1 file pulled, 0 skipped. 36.6 MB/s (1357872 bytes in 0.035s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x13.json: 1 file pulled, 0 skipped. 3.2 MB/s (4381 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x13.png: 1 file pulled, 0 skipped. 36.6 MB/s (1339333 bytes in 0.035s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (4476 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TV_on_x13c.png: 1 file pulled, 0 skipped. 30.2 MB/s (1334626 bytes in 0.042s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x10.json: 1 file pulled, 0 skipped. 6.0 MB/s (22182 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x10.png: 1 file pulled, 0 skipped. 15.7 MB/s (119162 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x13.json: 1 file pulled, 0 skipped. 5.9 MB/s (20296 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x13.png: 1 file pulled, 0 skipped. 15.4 MB/s (135545 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x13c.json: 1 file pulled, 0 skipped. 5.9 MB/s (20498 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_DESK_on_x13c.png: 1 file pulled, 0 skipped. 16.3 MB/s (133379 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 1.9 MB/s (5973 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 22.1 MB/s (228666 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (5984 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 23.2 MB/s (240931 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x10.json: 1 file pulled, 0 skipped. 2.0 MB/s (5974 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x10.png: 1 file pulled, 0 skipped. 21.2 MB/s (228716 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (5984 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x13.png: 1 file pulled, 0 skipped. 21.0 MB/s (241344 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x13c.json: 1 file pulled, 0 skipped. 2.4 MB/s (6098 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_ICONS_on_x13c.png: 1 file pulled, 0 skipped. 25.1 MB/s (238571 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x10.json: 1 file pulled, 0 skipped. 3.3 MB/s (12545 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x10.png: 1 file pulled, 0 skipped. 21.7 MB/s (234056 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x13.json: 1 file pulled, 0 skipped. 3.3 MB/s (12549 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x13.png: 1 file pulled, 0 skipped. 21.7 MB/s (235799 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x13c.json: 1 file pulled, 0 skipped. 3.6 MB/s (12322 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all1_TWIN_SHOWCASE_on_x13c.png: 1 file pulled, 0 skipped. 18.7 MB/s (235799 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all1_manifest.txt: 1 file pulled, 0 skipped. 3.9 MB/s (5765 bytes in 0.001s)
+PASS  all1: screenshots complete and fresh (runcheck --stills)
+PASS  all1: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  all1: layout clashes (clashcheck)
+PASS  all1: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  all1: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc12/s2rpc12_all1_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.1-qa
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CRATE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CARDS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CUSTOM done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+POCKET_CLASSIC done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+POCKET_RIBBON done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+GREENCORE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+POCKET done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CUBE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+MEMCARD done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CASEFLOW done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BOX done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+STORAGE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+FILESELECT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ORBIT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+AIRY done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+NIGHT done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BLADES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+BUBBLES done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CAMERA done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+PANELS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+MAGAZINE done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+SHOP done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+TERMINAL done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+CINEMA done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ARCTIC done
+Failed to write while dumping service activity: Broken pipe
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip_req: No such file or directory
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+COVERDETAILS done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+ARTLIB done
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+Failed to write while dumping service activity: Broken pipe
+sb2session s2rpc12_all2 finished - pull out/ and run: python3 tools/qa/tools/runcheck.py <dir> s2rpc12_all2 --stills
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x10.json: 1 file pulled, 0 skipped. 1.0 MB/s (4795 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x10.png: 1 file pulled, 0 skipped. 23.4 MB/s (214750 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x13.json: 1 file pulled, 0 skipped. 1.4 MB/s (4022 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x13.png: 1 file pulled, 0 skipped. 23.1 MB/s (219387 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x13c.json: 1 file pulled, 0 skipped. 2.1 MB/s (4611 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_AIRY_on_x13c.png: 1 file pulled, 0 skipped. 24.6 MB/s (220318 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x10.json: 1 file pulled, 0 skipped. 2.0 MB/s (5330 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x10.png: 1 file pulled, 0 skipped. 29.7 MB/s (490438 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x13.json: 1 file pulled, 0 skipped. 2.2 MB/s (5318 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x13.png: 1 file pulled, 0 skipped. 35.4 MB/s (507838 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x13c.json: 1 file pulled, 0 skipped. 1.2 MB/s (4447 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARCTIC_on_x13c.png: 1 file pulled, 0 skipped. 27.7 MB/s (507487 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (8037 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x10.png: 1 file pulled, 0 skipped. 26.3 MB/s (490299 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x13.json: 1 file pulled, 0 skipped. 3.6 MB/s (8062 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x13.png: 1 file pulled, 0 skipped. 28.1 MB/s (485586 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x13c.json: 1 file pulled, 0 skipped. 2.0 MB/s (8184 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ARTLIB_on_x13c.png: 1 file pulled, 0 skipped. 28.1 MB/s (481303 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x10.json: 1 file pulled, 0 skipped. 2.1 MB/s (9034 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x10.png: 1 file pulled, 0 skipped. 26.0 MB/s (544324 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x13.json: 1 file pulled, 0 skipped. 2.0 MB/s (7153 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x13.png: 1 file pulled, 0 skipped. 27.1 MB/s (572709 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (7239 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BLADES_on_x13c.png: 1 file pulled, 0 skipped. 28.1 MB/s (570418 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x10.json: 1 file pulled, 0 skipped. 0.6 MB/s (3178 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x10.png: 1 file pulled, 0 skipped. 35.2 MB/s (2037032 bytes in 0.055s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x13.json: 1 file pulled, 0 skipped. 1.0 MB/s (3186 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x13.png: 1 file pulled, 0 skipped. 32.4 MB/s (2024270 bytes in 0.060s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x13c.json: 1 file pulled, 0 skipped. 1.0 MB/s (3419 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BOX_on_x13c.png: 1 file pulled, 0 skipped. 36.8 MB/s (2022460 bytes in 0.052s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x10.json: 1 file pulled, 0 skipped. 1.1 MB/s (3572 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x10.png: 1 file pulled, 0 skipped. 17.5 MB/s (157146 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x13.json: 1 file pulled, 0 skipped. 1.7 MB/s (3029 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x13.png: 1 file pulled, 0 skipped. 26.0 MB/s (159270 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x13c.json: 1 file pulled, 0 skipped. 1.1 MB/s (3412 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_BUBBLES_on_x13c.png: 1 file pulled, 0 skipped. 16.7 MB/s (159521 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x10.json: 1 file pulled, 0 skipped. 1.8 MB/s (5704 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x10.png: 1 file pulled, 0 skipped. 6.8 MB/s (26546 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (4940 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x13.png: 1 file pulled, 0 skipped. 7.4 MB/s (27181 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x13c.json: 1 file pulled, 0 skipped. 1.7 MB/s (5533 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CAMERA_on_x13c.png: 1 file pulled, 0 skipped. 6.7 MB/s (27098 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x10.json: 1 file pulled, 0 skipped. 2.4 MB/s (8539 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x10.png: 1 file pulled, 0 skipped. 30.6 MB/s (593965 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x13.json: 1 file pulled, 0 skipped. 2.7 MB/s (8552 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x13.png: 1 file pulled, 0 skipped. 29.8 MB/s (601050 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x13c.json: 1 file pulled, 0 skipped. 2.7 MB/s (8775 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CARDS_on_x13c.png: 1 file pulled, 0 skipped. 31.5 MB/s (599136 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (3448 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x10.png: 1 file pulled, 0 skipped. 28.0 MB/s (515413 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x13.json: 1 file pulled, 0 skipped. 1.2 MB/s (3448 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x13.png: 1 file pulled, 0 skipped. 27.3 MB/s (528941 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x13c.json: 1 file pulled, 0 skipped. 1.2 MB/s (4205 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CASEFLOW_on_x13c.png: 1 file pulled, 0 skipped. 30.1 MB/s (530779 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (4574 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x10.png: 1 file pulled, 0 skipped. 21.4 MB/s (254392 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (4585 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x13.png: 1 file pulled, 0 skipped. 21.8 MB/s (271376 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x13c.json: 1 file pulled, 0 skipped. 1.4 MB/s (4475 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CINEMA_on_x13c.png: 1 file pulled, 0 skipped. 24.9 MB/s (271041 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x10.json: 1 file pulled, 0 skipped. 2.9 MB/s (3949 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x10.png: 1 file pulled, 0 skipped. 30.1 MB/s (383323 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x13.json: 1 file pulled, 0 skipped. 1.2 MB/s (3955 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x13.png: 1 file pulled, 0 skipped. 26.2 MB/s (394121 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x13c.json: 1 file pulled, 0 skipped. 0.6 MB/s (4185 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all2_COVERDETAILS_on_x13c.png: 1 file pulled, 0 skipped. 26.1 MB/s (389192 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x10.json: 1 file pulled, 0 skipped. 2.8 MB/s (5613 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x10.png: 1 file pulled, 0 skipped. 36.2 MB/s (611537 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x13.json: 1 file pulled, 0 skipped. 3.4 MB/s (5170 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x13.png: 1 file pulled, 0 skipped. 37.0 MB/s (607785 bytes in 0.016s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x13c.json: 1 file pulled, 0 skipped. 1.6 MB/s (5283 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CRATE_on_x13c.png: 1 file pulled, 0 skipped. 29.3 MB/s (605857 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x10.json: 1 file pulled, 0 skipped. 1.1 MB/s (4487 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x10.png: 1 file pulled, 0 skipped. 30.8 MB/s (642267 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x13.json: 1 file pulled, 0 skipped. 1.3 MB/s (4119 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x13.png: 1 file pulled, 0 skipped. 31.9 MB/s (665304 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (4321 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUBE_on_x13c.png: 1 file pulled, 0 skipped. 31.2 MB/s (664409 bytes in 0.020s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x10.json: 1 file pulled, 0 skipped. 1.9 MB/s (5991 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x10.png: 1 file pulled, 0 skipped. 18.7 MB/s (191558 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (5995 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x13.png: 1 file pulled, 0 skipped. 19.5 MB/s (200422 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x13c.json: 1 file pulled, 0 skipped. 1.9 MB/s (5997 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_CUSTOM_on_x13c.png: 1 file pulled, 0 skipped. 20.5 MB/s (205033 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x10.json: 1 file pulled, 0 skipped. 1.5 MB/s (5220 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x10.png: 1 file pulled, 0 skipped. 26.4 MB/s (116117 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (5229 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x13.png: 1 file pulled, 0 skipped. 28.2 MB/s (208640 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x13c.json: 1 file pulled, 0 skipped. 2.8 MB/s (5459 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_FILESELECT_on_x13c.png: 1 file pulled, 0 skipped. 27.6 MB/s (207123 bytes in 0.007s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_menu_on_x10.json: 1 file pulled, 0 skipped. 3.6 MB/s (9441 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_menu_on_x10.png: 1 file pulled, 0 skipped. 38.0 MB/s (1177713 bytes in 0.030s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_menu_on_x13.json: 1 file pulled, 0 skipped. 6.3 MB/s (9456 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_menu_on_x13.png: 1 file pulled, 0 skipped. 37.7 MB/s (1218934 bytes in 0.031s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x10.json: 1 file pulled, 0 skipped. 3.1 MB/s (10658 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x10.png: 1 file pulled, 0 skipped. 31.0 MB/s (821082 bytes in 0.025s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x13.json: 1 file pulled, 0 skipped. 3.2 MB/s (10920 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x13.png: 1 file pulled, 0 skipped. 30.7 MB/s (850287 bytes in 0.026s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x13c.json: 1 file pulled, 0 skipped. 3.5 MB/s (11028 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_GREENCORE_on_x13c.png: 1 file pulled, 0 skipped. 32.1 MB/s (849305 bytes in 0.025s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_BOX.json: 1 file pulled, 0 skipped. 1.0 MB/s (3178 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_BOX.png: 1 file pulled, 0 skipped. 35.7 MB/s (2037671 bytes in 0.054s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_SHELF.json: 1 file pulled, 0 skipped. 1.4 MB/s (4643 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_SHELF.png: 1 file pulled, 0 skipped. 25.1 MB/s (300194 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_SHOP.json: 1 file pulled, 0 skipped. 1.4 MB/s (4384 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_G_SHOP.png: 1 file pulled, 0 skipped. 22.0 MB/s (263027 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x10.json: 1 file pulled, 0 skipped. 2.7 MB/s (8911 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x10.png: 1 file pulled, 0 skipped. 25.9 MB/s (344342 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x13.json: 1 file pulled, 0 skipped. 2.2 MB/s (7693 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x13.png: 1 file pulled, 0 skipped. 26.5 MB/s (358191 bytes in 0.013s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x13c.json: 1 file pulled, 0 skipped. 2.3 MB/s (7779 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MAGAZINE_on_x13c.png: 1 file pulled, 0 skipped. 24.9 MB/s (356795 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x10.json: 1 file pulled, 0 skipped. 1.9 MB/s (6286 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x10.png: 1 file pulled, 0 skipped. 26.7 MB/s (501067 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x13.json: 1 file pulled, 0 skipped. 3.8 MB/s (6310 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x13.png: 1 file pulled, 0 skipped. 36.7 MB/s (548048 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (6430 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_MEMCARD_on_x13c.png: 1 file pulled, 0 skipped. 29.6 MB/s (542234 bytes in 0.017s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x10.json: 1 file pulled, 0 skipped. 1.7 MB/s (4987 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x10.png: 1 file pulled, 0 skipped. 27.8 MB/s (419806 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x13.json: 1 file pulled, 0 skipped. 1.4 MB/s (4977 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x13.png: 1 file pulled, 0 skipped. 27.2 MB/s (430249 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x13c.json: 1 file pulled, 0 skipped. 1.9 MB/s (6108 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_NIGHT_on_x13c.png: 1 file pulled, 0 skipped. 28.2 MB/s (432869 bytes in 0.015s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x10.json: 1 file pulled, 0 skipped. 1.6 MB/s (5534 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x10.png: 1 file pulled, 0 skipped. 29.5 MB/s (582425 bytes in 0.019s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x13.json: 1 file pulled, 0 skipped. 1.1 MB/s (3624 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x13.png: 1 file pulled, 0 skipped. 31.1 MB/s (597221 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x13c.json: 1 file pulled, 0 skipped. 1.3 MB/s (3826 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_ORBIT_on_x13c.png: 1 file pulled, 0 skipped. 30.7 MB/s (592203 bytes in 0.018s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x10.json: 1 file pulled, 0 skipped. 2.2 MB/s (7755 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x10.png: 1 file pulled, 0 skipped. 19.6 MB/s (200134 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x13.json: 1 file pulled, 0 skipped. 2.3 MB/s (7751 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x13.png: 1 file pulled, 0 skipped. 21.7 MB/s (224358 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x13c.json: 1 file pulled, 0 skipped. 2.2 MB/s (6783 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_PANELS_on_x13c.png: 1 file pulled, 0 skipped. 20.2 MB/s (217581 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x10.json: 1 file pulled, 0 skipped. 5.5 MB/s (19851 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x10.png: 1 file pulled, 0 skipped. 16.4 MB/s (94153 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x13.json: 1 file pulled, 0 skipped. 5.4 MB/s (19848 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x13.png: 1 file pulled, 0 skipped. 15.7 MB/s (90992 bytes in 0.006s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x13c.json: 1 file pulled, 0 skipped. 5.9 MB/s (20224 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_CLASSIC_on_x13c.png: 1 file pulled, 0 skipped. 18.4 MB/s (92020 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x10.json: 1 file pulled, 0 skipped. 2.6 MB/s (5589 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x10.png: 1 file pulled, 0 skipped. 26.2 MB/s (104993 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x13.json: 1 file pulled, 0 skipped. 1.5 MB/s (5604 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x13.png: 1 file pulled, 0 skipped. 24.3 MB/s (102637 bytes in 0.004s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x13c.json: 1 file pulled, 0 skipped. 3.8 MB/s (5864 bytes in 0.001s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_RIBBON_on_x13c.png: 1 file pulled, 0 skipped. 20.0 MB/s (104007 bytes in 0.005s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x10.json: 1 file pulled, 0 skipped. 4.3 MB/s (12710 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x10.png: 1 file pulled, 0 skipped. 19.7 MB/s (183618 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x13.json: 1 file pulled, 0 skipped. 3.9 MB/s (12986 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x13.png: 1 file pulled, 0 skipped. 21.4 MB/s (190019 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x13c.json: 1 file pulled, 0 skipped. 6.6 MB/s (13074 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_POCKET_on_x13c.png: 1 file pulled, 0 skipped. 20.0 MB/s (189062 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x10.json: 1 file pulled, 0 skipped. 1.3 MB/s (4500 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x10.png: 1 file pulled, 0 skipped. 23.2 MB/s (262495 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x13.json: 1 file pulled, 0 skipped. 1.3 MB/s (4112 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x13.png: 1 file pulled, 0 skipped. 18.9 MB/s (275914 bytes in 0.014s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x13c.json: 1 file pulled, 0 skipped. 2.1 MB/s (4192 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_SHOP_on_x13c.png: 1 file pulled, 0 skipped. 28.6 MB/s (269795 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x10.json: 1 file pulled, 0 skipped. 3.6 MB/s (6733 bytes in 0.002s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x10.png: 1 file pulled, 0 skipped. 18.8 MB/s (181463 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x13.json: 1 file pulled, 0 skipped. 1.9 MB/s (6362 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x13.png: 1 file pulled, 0 skipped. 23.8 MB/s (261918 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x13c.json: 1 file pulled, 0 skipped. 1.8 MB/s (6564 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_STORAGE_on_x13c.png: 1 file pulled, 0 skipped. 21.3 MB/s (259330 bytes in 0.012s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x10.json: 1 file pulled, 0 skipped. 3.7 MB/s (11710 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x10.png: 1 file pulled, 0 skipped. 18.9 MB/s (178957 bytes in 0.009s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x13.json: 1 file pulled, 0 skipped. 3.5 MB/s (11374 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x13.png: 1 file pulled, 0 skipped. 24.3 MB/s (263091 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x13c.json: 1 file pulled, 0 skipped. 3.4 MB/s (11576 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TERMINAL_on_x13c.png: 1 file pulled, 0 skipped. 22.8 MB/s (261941 bytes in 0.011s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TWIN_ICONS_badges_x10.json: 1 file pulled, 0 skipped. 2.0 MB/s (5973 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TWIN_ICONS_badges_x10.png: 1 file pulled, 0 skipped. 28.1 MB/s (229345 bytes in 0.008s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TWIN_ICONS_badges_x13.json: 1 file pulled, 0 skipped. 2.1 MB/s (5984 bytes in 0.003s)
+/data/local/tmp/vqa/out/s2rpc12_all2_TWIN_ICONS_badges_x13.png: 1 file pulled, 0 skipped. 22.6 MB/s (242319 bytes in 0.010s)
+/data/local/tmp/vqa/out/s2rpc12_all2_manifest.txt: 1 file pulled, 0 skipped. 1.7 MB/s (6170 bytes in 0.003s)
+PASS  all2: screenshots complete and fresh (runcheck --stills)
+PASS  all2: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  all2: layout clashes (clashcheck)
+PASS  all2: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  all2: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc12/s2rpc12_all2_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_after.json: 1 file pulled, 0 skipped. 4.1 MB/s (18019 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_closed.json: 1 file pulled, 0 skipped. 3.2 MB/s (18081 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_home.json: 1 file pulled, 0 skipped. 5.1 MB/s (18355 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_l1.json: 1 file pulled, 0 skipped. 5.9 MB/s (24639 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_main.json: 1 file pulled, 0 skipped. 6.0 MB/s (24693 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_more.json: 1 file pulled, 0 skipped. 8.3 MB/s (26153 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_page.json: 1 file pulled, 0 skipped. 5.0 MB/s (22646 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CLASSIC_OWN_r1.json: 1 file pulled, 0 skipped. 5.7 MB/s (22708 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_after.json: 1 file pulled, 0 skipped. 0.8 MB/s (5822 bytes in 0.007s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_closed.json: 1 file pulled, 0 skipped. 3.6 MB/s (5760 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_home.json: 1 file pulled, 0 skipped. 2.2 MB/s (5875 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_l1.json: 1 file pulled, 0 skipped. 3.4 MB/s (12408 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_main.json: 1 file pulled, 0 skipped. 6.4 MB/s (12524 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_page.json: 1 file pulled, 0 skipped. 2.8 MB/s (11401 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_CROSS_OWN_r1.json: 1 file pulled, 0 skipped. 3.2 MB/s (11462 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_after.json: 1 file pulled, 0 skipped. 3.0 MB/s (10431 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_closed.json: 1 file pulled, 0 skipped. 2.9 MB/s (10307 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_home.json: 1 file pulled, 0 skipped. 3.0 MB/s (10476 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_l1.json: 1 file pulled, 0 skipped. 3.7 MB/s (16065 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_main.json: 1 file pulled, 0 skipped. 3.4 MB/s (16236 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_more.json: 1 file pulled, 0 skipped. 4.3 MB/s (17587 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_page.json: 1 file pulled, 0 skipped. 4.3 MB/s (15379 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_DASH_OWN_r1.json: 1 file pulled, 0 skipped. 3.8 MB/s (15208 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_after.json: 1 file pulled, 0 skipped. 3.7 MB/s (14265 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_closed.json: 1 file pulled, 0 skipped. 3.8 MB/s (14142 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_home.json: 1 file pulled, 0 skipped. 4.1 MB/s (14435 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_l1.json: 1 file pulled, 0 skipped. 4.9 MB/s (19822 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_main.json: 1 file pulled, 0 skipped. 4.9 MB/s (20179 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_more.json: 1 file pulled, 0 skipped. 11.4 MB/s (21423 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_page.json: 1 file pulled, 0 skipped. 4.8 MB/s (19351 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_GRID_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (19118 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_after.json: 1 file pulled, 0 skipped. 2.2 MB/s (7010 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_closed.json: 1 file pulled, 0 skipped. 2.1 MB/s (6887 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_home.json: 1 file pulled, 0 skipped. 1.9 MB/s (7050 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_l1.json: 1 file pulled, 0 skipped. 3.0 MB/s (10169 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_main.json: 1 file pulled, 0 skipped. 2.4 MB/s (10396 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_more.json: 1 file pulled, 0 skipped. 3.3 MB/s (11772 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_page.json: 1 file pulled, 0 skipped. 3.0 MB/s (13144 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_HERO_OWN_r1.json: 1 file pulled, 0 skipped. 3.9 MB/s (12917 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_after.json: 1 file pulled, 0 skipped. 2.6 MB/s (9133 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_closed.json: 1 file pulled, 0 skipped. 2.4 MB/s (9134 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_home.json: 1 file pulled, 0 skipped. 2.0 MB/s (9303 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_l1.json: 1 file pulled, 0 skipped. 3.6 MB/s (14901 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_main.json: 1 file pulled, 0 skipped. 2.8 MB/s (15072 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_more.json: 1 file pulled, 0 skipped. 9.3 MB/s (16425 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_page.json: 1 file pulled, 0 skipped. 4.9 MB/s (16564 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_LIVE_OWN_r1.json: 1 file pulled, 0 skipped. 8.7 MB/s (16393 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_after.json: 1 file pulled, 0 skipped. 5.4 MB/s (10684 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_closed.json: 1 file pulled, 0 skipped. 6.6 MB/s (10684 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_home.json: 1 file pulled, 0 skipped. 5.7 MB/s (10853 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_l1.json: 1 file pulled, 0 skipped. 6.5 MB/s (15565 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_main.json: 1 file pulled, 0 skipped. 9.1 MB/s (15736 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_page.json: 1 file pulled, 0 skipped. 6.3 MB/s (16117 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SIDE_OWN_r1.json: 1 file pulled, 0 skipped. 4.4 MB/s (15946 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_after.json: 1 file pulled, 0 skipped. 2.0 MB/s (7342 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_closed.json: 1 file pulled, 0 skipped. 2.1 MB/s (7218 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_home.json: 1 file pulled, 0 skipped. 1.9 MB/s (7450 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_l1.json: 1 file pulled, 0 skipped. 2.9 MB/s (10915 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_main.json: 1 file pulled, 0 skipped. 3.1 MB/s (11146 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_more.json: 1 file pulled, 0 skipped. 3.2 MB/s (12499 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_page.json: 1 file pulled, 0 skipped. 2.5 MB/s (10885 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_SPOT_OWN_r1.json: 1 file pulled, 0 skipped. 2.6 MB/s (10654 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_after.json: 1 file pulled, 0 skipped. 4.1 MB/s (14290 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_closed.json: 1 file pulled, 0 skipped. 4.2 MB/s (14166 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_home.json: 1 file pulled, 0 skipped. 4.7 MB/s (14397 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_l1.json: 1 file pulled, 0 skipped. 5.9 MB/s (19908 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_main.json: 1 file pulled, 0 skipped. 5.9 MB/s (20141 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_more.json: 1 file pulled, 0 skipped. 6.4 MB/s (21509 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_page.json: 1 file pulled, 0 skipped. 6.7 MB/s (19437 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TILES_OWN_r1.json: 1 file pulled, 0 skipped. 5.5 MB/s (19204 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_after.json: 1 file pulled, 0 skipped. 1.6 MB/s (4484 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_closed.json: 1 file pulled, 0 skipped. 1.7 MB/s (4422 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_home.json: 1 file pulled, 0 skipped. 1.7 MB/s (5223 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_l1.json: 1 file pulled, 0 skipped. 2.0 MB/s (6436 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_main.json: 1 file pulled, 0 skipped. 2.5 MB/s (7307 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_page.json: 1 file pulled, 0 skipped. 4.8 MB/s (11776 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_TV_OWN_r1.json: 1 file pulled, 0 skipped. 3.8 MB/s (10905 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_lay.json: 1 file pulled, 0 skipped. 2.1 MB/s (7450 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b1_probe.json: 1 file pulled, 0 skipped. 1.3 MB/s (7342 bytes in 0.006s)
+PASS  popup gate x13 batch 1 ( CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 1: badges (badgecheck)
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_after.json: 1 file pulled, 0 skipped. 1.9 MB/s (8602 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_closed.json: 1 file pulled, 0 skipped. 2.4 MB/s (8541 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_home.json: 1 file pulled, 0 skipped. 2.1 MB/s (8479 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_l1.json: 1 file pulled, 0 skipped. 3.8 MB/s (14487 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_main.json: 1 file pulled, 0 skipped. 4.0 MB/s (14425 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_page.json: 1 file pulled, 0 skipped. 3.6 MB/s (14874 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_ARCADE_OWN_r1.json: 1 file pulled, 0 skipped. 3.8 MB/s (14935 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_after.json: 1 file pulled, 0 skipped. 2.0 MB/s (7803 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_closed.json: 1 file pulled, 0 skipped. 2.2 MB/s (7679 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_home.json: 1 file pulled, 0 skipped. 2.4 MB/s (8071 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_l1.json: 1 file pulled, 0 skipped. 3.3 MB/s (12618 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_main.json: 1 file pulled, 0 skipped. 2.0 MB/s (12851 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_page.json: 1 file pulled, 0 skipped. 6.5 MB/s (12787 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_BAR_OWN_r1.json: 1 file pulled, 0 skipped. 2.9 MB/s (12671 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_after.json: 1 file pulled, 0 skipped. 1.4 MB/s (4850 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_closed.json: 1 file pulled, 0 skipped. 1.3 MB/s (4726 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_home.json: 1 file pulled, 0 skipped. 1.5 MB/s (4895 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_l1.json: 1 file pulled, 0 skipped. 2.0 MB/s (6872 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_main.json: 1 file pulled, 0 skipped. 1.9 MB/s (7043 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_more.json: 1 file pulled, 0 skipped. 2.7 MB/s (8788 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CHAN_OWN_r1.json: 1 file pulled, 0 skipped. 2.0 MB/s (9235 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_after.json: 1 file pulled, 0 skipped. 2.4 MB/s (8917 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_closed.json: 1 file pulled, 0 skipped. 1.8 MB/s (8855 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_home.json: 1 file pulled, 0 skipped. 2.4 MB/s (9086 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_l1.json: 1 file pulled, 0 skipped. 5.3 MB/s (15767 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_main.json: 1 file pulled, 0 skipped. 5.5 MB/s (16062 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_more.json: 1 file pulled, 0 skipped. 4.7 MB/s (17351 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_page.json: 1 file pulled, 0 skipped. 5.0 MB/s (15389 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_CIRCUIT_OWN_r1.json: 1 file pulled, 0 skipped. 4.6 MB/s (15156 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_after.json: 1 file pulled, 0 skipped. 5.9 MB/s (19354 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_closed.json: 1 file pulled, 0 skipped. 4.5 MB/s (19354 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_home.json: 1 file pulled, 0 skipped. 5.2 MB/s (22139 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_l1.json: 1 file pulled, 0 skipped. 8.8 MB/s (24226 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_main.json: 1 file pulled, 0 skipped. 4.1 MB/s (27099 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_more.json: 1 file pulled, 0 skipped. 5.4 MB/s (25830 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_page.json: 1 file pulled, 0 skipped. 6.4 MB/s (26565 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_HUB_OWN_r1.json: 1 file pulled, 0 skipped. 5.7 MB/s (23692 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_after.json: 1 file pulled, 0 skipped. 4.9 MB/s (20239 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_closed.json: 1 file pulled, 0 skipped. 4.8 MB/s (20115 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_home.json: 1 file pulled, 0 skipped. 5.3 MB/s (20230 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_l1.json: 1 file pulled, 0 skipped. 7.0 MB/s (25722 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_main.json: 1 file pulled, 0 skipped. 4.7 MB/s (25838 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_more.json: 1 file pulled, 0 skipped. 6.8 MB/s (27306 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_page.json: 1 file pulled, 0 skipped. 5.7 MB/s (25930 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_LIBRARY_OWN_r1.json: 1 file pulled, 0 skipped. 6.2 MB/s (25814 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_after.json: 1 file pulled, 0 skipped. 4.3 MB/s (19671 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_closed.json: 1 file pulled, 0 skipped. 5.4 MB/s (19733 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_home.json: 1 file pulled, 0 skipped. 7.1 MB/s (22518 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_l1.json: 1 file pulled, 0 skipped. 7.9 MB/s (26653 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_main.json: 1 file pulled, 0 skipped. 12.7 MB/s (29526 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_more.json: 1 file pulled, 0 skipped. 14.5 MB/s (27825 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_page.json: 1 file pulled, 0 skipped. 13.2 MB/s (29129 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_RESUME_OWN_r1.json: 1 file pulled, 0 skipped. 4.9 MB/s (26256 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_after.json: 1 file pulled, 0 skipped. 3.5 MB/s (5221 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_closed.json: 1 file pulled, 0 skipped. 1.6 MB/s (5159 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_home.json: 1 file pulled, 0 skipped. 2.1 MB/s (5159 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_l1.json: 1 file pulled, 0 skipped. 3.2 MB/s (10098 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_main.json: 1 file pulled, 0 skipped. 2.8 MB/s (10098 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_more.json: 1 file pulled, 0 skipped. 5.8 MB/s (11703 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_page.json: 1 file pulled, 0 skipped. 2.9 MB/s (9659 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_SHELF_OWN_r1.json: 1 file pulled, 0 skipped. 2.6 MB/s (9659 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_after.json: 1 file pulled, 0 skipped. 2.3 MB/s (7639 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_closed.json: 1 file pulled, 0 skipped. 2.4 MB/s (7577 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_home.json: 1 file pulled, 0 skipped. 2.1 MB/s (7515 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_l1.json: 1 file pulled, 0 skipped. 3.1 MB/s (12449 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_main.json: 1 file pulled, 0 skipped. 3.2 MB/s (12450 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_more.json: 1 file pulled, 0 skipped. 3.4 MB/s (14055 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_page.json: 1 file pulled, 0 skipped. 2.4 MB/s (12012 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_STACKS_OWN_r1.json: 1 file pulled, 0 skipped. 3.1 MB/s (12009 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_after.json: 1 file pulled, 0 skipped. 2.1 MB/s (7342 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_closed.json: 1 file pulled, 0 skipped. 2.3 MB/s (7219 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_home.json: 1 file pulled, 0 skipped. 2.3 MB/s (7450 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_l1.json: 1 file pulled, 0 skipped. 3.8 MB/s (13324 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_main.json: 1 file pulled, 0 skipped. 3.6 MB/s (13559 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_more.json: 1 file pulled, 0 skipped. 4.0 MB/s (14910 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_page.json: 1 file pulled, 0 skipped. 3.5 MB/s (14048 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_TIMELINE_OWN_r1.json: 1 file pulled, 0 skipped. 2.6 MB/s (13875 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_lay.json: 1 file pulled, 0 skipped. 2.1 MB/s (8602 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b2_probe.json: 1 file pulled, 0 skipped. 2.4 MB/s (8602 bytes in 0.003s)
+PASS  popup gate x13 batch 2 ( BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 2: badges (badgecheck)
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_after.json: 1 file pulled, 0 skipped. 2.9 MB/s (13140 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_closed.json: 1 file pulled, 0 skipped. 4.7 MB/s (13202 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_home.json: 1 file pulled, 0 skipped. 3.8 MB/s (13140 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_l1.json: 1 file pulled, 0 skipped. 6.1 MB/s (20528 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_main.json: 1 file pulled, 0 skipped. 6.1 MB/s (20528 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_page.json: 1 file pulled, 0 skipped. 8.0 MB/s (18600 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CARDS_OWN_r1.json: 1 file pulled, 0 skipped. 6.3 MB/s (18600 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_after.json: 1 file pulled, 0 skipped. 2.2 MB/s (6301 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_closed.json: 1 file pulled, 0 skipped. 1.9 MB/s (6301 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_home.json: 1 file pulled, 0 skipped. 1.7 MB/s (8457 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_l1.json: 1 file pulled, 0 skipped. 3.5 MB/s (11224 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_main.json: 1 file pulled, 0 skipped. 4.9 MB/s (13396 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_more.json: 1 file pulled, 0 skipped. 4.7 MB/s (12769 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_page.json: 1 file pulled, 0 skipped. 3.9 MB/s (12627 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CONSOLES_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (10791 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_after.json: 1 file pulled, 0 skipped. 1.8 MB/s (5749 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_closed.json: 1 file pulled, 0 skipped. 1.9 MB/s (5687 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_home.json: 1 file pulled, 0 skipped. 2.0 MB/s (5740 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_l1.json: 1 file pulled, 0 skipped. 4.3 MB/s (11733 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_main.json: 1 file pulled, 0 skipped. 3.4 MB/s (11849 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_more.json: 1 file pulled, 0 skipped. 3.4 MB/s (13349 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_page.json: 1 file pulled, 0 skipped. 1.4 MB/s (9638 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CRATE_OWN_r1.json: 1 file pulled, 0 skipped. 2.5 MB/s (9522 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_after.json: 1 file pulled, 0 skipped. 1.7 MB/s (7383 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_closed.json: 1 file pulled, 0 skipped. 2.0 MB/s (7383 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_home.json: 1 file pulled, 0 skipped. 4.0 MB/s (7614 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_l1.json: 1 file pulled, 0 skipped. 3.6 MB/s (13551 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_main.json: 1 file pulled, 0 skipped. 3.3 MB/s (13784 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_more.json: 1 file pulled, 0 skipped. 3.6 MB/s (15135 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_page.json: 1 file pulled, 0 skipped. 3.8 MB/s (14516 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_CUSTOM_OWN_r1.json: 1 file pulled, 0 skipped. 3.5 MB/s (14283 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_after.json: 1 file pulled, 0 skipped. 1.7 MB/s (6342 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_closed.json: 1 file pulled, 0 skipped. 1.7 MB/s (6219 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_home.json: 1 file pulled, 0 skipped. 1.8 MB/s (6157 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_l1.json: 1 file pulled, 0 skipped. 3.4 MB/s (13127 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_main.json: 1 file pulled, 0 skipped. 3.8 MB/s (13129 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_more.json: 1 file pulled, 0 skipped. 3.9 MB/s (14735 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_page.json: 1 file pulled, 0 skipped. 3.0 MB/s (14371 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_DISCS_OWN_r1.json: 1 file pulled, 0 skipped. 4.7 MB/s (14369 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_after.json: 1 file pulled, 0 skipped. 1.4 MB/s (4882 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_closed.json: 1 file pulled, 0 skipped. 1.2 MB/s (4820 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_home.json: 1 file pulled, 0 skipped. 1.3 MB/s (4989 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_l1.json: 1 file pulled, 0 skipped. 2.1 MB/s (8102 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_main.json: 1 file pulled, 0 skipped. 2.9 MB/s (8335 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_more.json: 1 file pulled, 0 skipped. 6.1 MB/s (9705 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_page.json: 1 file pulled, 0 skipped. 7.0 MB/s (11083 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_HERO_TILES_OWN_r1.json: 1 file pulled, 0 skipped. 3.6 MB/s (10912 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_after.json: 1 file pulled, 0 skipped. 9.7 MB/s (20148 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_closed.json: 1 file pulled, 0 skipped. 10.1 MB/s (20086 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_home.json: 1 file pulled, 0 skipped. 5.8 MB/s (20024 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_l1.json: 1 file pulled, 0 skipped. 11.4 MB/s (25775 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_main.json: 1 file pulled, 0 skipped. 6.4 MB/s (25775 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_more.json: 1 file pulled, 0 skipped. 5.7 MB/s (27379 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_page.json: 1 file pulled, 0 skipped. 11.8 MB/s (26097 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_POCKET_CLASSIC_OWN_r1.json: 1 file pulled, 0 skipped. 7.3 MB/s (26097 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_after.json: 1 file pulled, 0 skipped. 5.4 MB/s (21412 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_closed.json: 1 file pulled, 0 skipped. 5.6 MB/s (21351 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_home.json: 1 file pulled, 0 skipped. 5.5 MB/s (21289 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_l1.json: 1 file pulled, 0 skipped. 6.9 MB/s (27473 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_main.json: 1 file pulled, 0 skipped. 5.7 MB/s (27473 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_more.json: 1 file pulled, 0 skipped. 6.1 MB/s (28626 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_page.json: 1 file pulled, 0 skipped. 7.5 MB/s (25905 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_DESK_OWN_r1.json: 1 file pulled, 0 skipped. 6.3 MB/s (25967 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_after.json: 1 file pulled, 0 skipped. 2.1 MB/s (7685 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_closed.json: 1 file pulled, 0 skipped. 1.9 MB/s (7685 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_home.json: 1 file pulled, 0 skipped. 2.3 MB/s (7977 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_l1.json: 1 file pulled, 0 skipped. 5.7 MB/s (13804 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_main.json: 1 file pulled, 0 skipped. 3.6 MB/s (14160 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_more.json: 1 file pulled, 0 skipped. 3.2 MB/s (14957 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_page.json: 1 file pulled, 0 skipped. 3.1 MB/s (12472 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_ICONS_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (12239 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_after.json: 1 file pulled, 0 skipped. 3.6 MB/s (13810 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_closed.json: 1 file pulled, 0 skipped. 3.7 MB/s (13686 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_home.json: 1 file pulled, 0 skipped. 3.7 MB/s (13917 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_l1.json: 1 file pulled, 0 skipped. 5.3 MB/s (19805 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_main.json: 1 file pulled, 0 skipped. 4.1 MB/s (20100 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_more.json: 1 file pulled, 0 skipped. 5.6 MB/s (20958 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_page.json: 1 file pulled, 0 skipped. 4.9 MB/s (18473 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_TWIN_SHOWCASE_OWN_r1.json: 1 file pulled, 0 skipped. 4.9 MB/s (18240 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_lay.json: 1 file pulled, 0 skipped. 4.9 MB/s (20024 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b3_probe.json: 1 file pulled, 0 skipped. 5.4 MB/s (20148 bytes in 0.004s)
+PASS  popup gate x13 batch 3 ( CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE CRATE CARDS CUSTOM POCKET_CLASSIC ) (popclip, HW-18 / D332)
+FAIL/INFRA (exit 3)  popup gate x13 batch 3: badges (badgecheck)
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_after.json: 1 file pulled, 0 skipped. 0.8 MB/s (3300 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_closed.json: 1 file pulled, 0 skipped. 1.8 MB/s (3300 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_home.json: 1 file pulled, 0 skipped. 1.0 MB/s (3238 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_l1.json: 1 file pulled, 0 skipped. 2.7 MB/s (8733 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_main.json: 1 file pulled, 0 skipped. 2.6 MB/s (8735 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_page.json: 1 file pulled, 0 skipped. 3.0 MB/s (11726 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_BOX_OWN_r1.json: 1 file pulled, 0 skipped. 2.8 MB/s (11787 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_after.json: 1 file pulled, 0 skipped. 0.9 MB/s (3618 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_closed.json: 1 file pulled, 0 skipped. 1.1 MB/s (3618 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_home.json: 1 file pulled, 0 skipped. 1.2 MB/s (3726 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_l1.json: 1 file pulled, 0 skipped. 2.6 MB/s (8239 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_main.json: 1 file pulled, 0 skipped. 2.4 MB/s (8348 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_more.json: 1 file pulled, 0 skipped. 3.0 MB/s (9915 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_page.json: 1 file pulled, 0 skipped. 2.5 MB/s (9417 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CASEFLOW_OWN_r1.json: 1 file pulled, 0 skipped. 2.8 MB/s (9308 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_after.json: 1 file pulled, 0 skipped. 1.2 MB/s (4248 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_closed.json: 1 file pulled, 0 skipped. 2.2 MB/s (8304 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_home.json: 1 file pulled, 0 skipped. 2.2 MB/s (8467 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_l1.json: 1 file pulled, 0 skipped. 3.6 MB/s (14491 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_main.json: 1 file pulled, 0 skipped. 3.6 MB/s (14716 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_more.json: 1 file pulled, 0 skipped. 4.6 MB/s (16095 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_page.json: 1 file pulled, 0 skipped. 6.6 MB/s (12912 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_CUBE_OWN_r1.json: 1 file pulled, 0 skipped. 6.3 MB/s (12747 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_after.json: 1 file pulled, 0 skipped. 3.1 MB/s (7114 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_closed.json: 1 file pulled, 0 skipped. 2.5 MB/s (6990 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_home.json: 1 file pulled, 0 skipped. 3.1 MB/s (6990 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_l1.json: 1 file pulled, 0 skipped. 5.0 MB/s (11011 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_main.json: 1 file pulled, 0 skipped. 2.5 MB/s (11011 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_more.json: 1 file pulled, 0 skipped. 6.7 MB/s (11893 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_page.json: 1 file pulled, 0 skipped. 2.3 MB/s (13441 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_FILESELECT_OWN_r1.json: 1 file pulled, 0 skipped. 2.7 MB/s (13441 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_after.json: 1 file pulled, 0 skipped. 4.3 MB/s (12267 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_closed.json: 1 file pulled, 0 skipped. 2.8 MB/s (12143 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_home.json: 1 file pulled, 0 skipped. 3.5 MB/s (12196 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_l1.json: 1 file pulled, 0 skipped. 3.0 MB/s (17866 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_main.json: 1 file pulled, 0 skipped. 5.6 MB/s (17982 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_more.json: 1 file pulled, 0 skipped. 8.3 MB/s (19447 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_page.json: 1 file pulled, 0 skipped. 5.2 MB/s (18320 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_GREENCORE_OWN_r1.json: 1 file pulled, 0 skipped. 4.6 MB/s (18204 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_after.json: 1 file pulled, 0 skipped. 1.9 MB/s (6511 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_closed.json: 1 file pulled, 0 skipped. 2.1 MB/s (6388 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_home.json: 1 file pulled, 0 skipped. 1.5 MB/s (6326 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_l1.json: 1 file pulled, 0 skipped. 3.3 MB/s (12622 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_main.json: 1 file pulled, 0 skipped. 3.1 MB/s (12560 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_page.json: 1 file pulled, 0 skipped. 3.2 MB/s (12467 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_MEMCARD_OWN_r1.json: 1 file pulled, 0 skipped. 3.8 MB/s (12529 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_after.json: 1 file pulled, 0 skipped. 1.3 MB/s (3880 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_closed.json: 1 file pulled, 0 skipped. 1.1 MB/s (3818 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_home.json: 1 file pulled, 0 skipped. 1.4 MB/s (3756 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_l1.json: 1 file pulled, 0 skipped. 9.8 MB/s (19991 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_main.json: 1 file pulled, 0 skipped. 5.5 MB/s (19991 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_page.json: 1 file pulled, 0 skipped. 2.6 MB/s (9399 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_ORBIT_OWN_r1.json: 1 file pulled, 0 skipped. 2.6 MB/s (9461 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_after.json: 1 file pulled, 0 skipped. 3.1 MB/s (14512 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_closed.json: 1 file pulled, 0 skipped. 3.9 MB/s (14512 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_home.json: 1 file pulled, 0 skipped. 3.5 MB/s (14797 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_l1.json: 1 file pulled, 0 skipped. 5.0 MB/s (19817 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_main.json: 1 file pulled, 0 skipped. 4.0 MB/s (20169 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_more.json: 1 file pulled, 0 skipped. 5.2 MB/s (21428 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_page.json: 1 file pulled, 0 skipped. 5.3 MB/s (21685 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_OWN_r1.json: 1 file pulled, 0 skipped. 5.6 MB/s (21333 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_after.json: 1 file pulled, 0 skipped. 1.5 MB/s (6244 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_closed.json: 1 file pulled, 0 skipped. 1.7 MB/s (6182 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_home.json: 1 file pulled, 0 skipped. 2.0 MB/s (6572 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_l1.json: 1 file pulled, 0 skipped. 3.3 MB/s (12232 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_main.json: 1 file pulled, 0 skipped. 3.5 MB/s (12687 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_more.json: 1 file pulled, 0 skipped. 3.5 MB/s (13845 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_page.json: 1 file pulled, 0 skipped. 3.0 MB/s (12974 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_POCKET_RIBBON_OWN_r1.json: 1 file pulled, 0 skipped. 3.5 MB/s (12973 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_after.json: 1 file pulled, 0 skipped. 1.5 MB/s (6525 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_closed.json: 1 file pulled, 0 skipped. 1.7 MB/s (6587 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_home.json: 1 file pulled, 0 skipped. 2.4 MB/s (6525 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_l1.json: 1 file pulled, 0 skipped. 5.3 MB/s (18509 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_main.json: 1 file pulled, 0 skipped. 3.4 MB/s (18503 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_page.json: 1 file pulled, 0 skipped. 3.4 MB/s (13009 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_STORAGE_OWN_r1.json: 1 file pulled, 0 skipped. 3.0 MB/s (13009 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_cube.json: 1 file pulled, 0 skipped. 1.1 MB/s (4174 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_gc.json: 1 file pulled, 0 skipped. 2.6 MB/s (9634 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_lay.json: 1 file pulled, 0 skipped. 1.0 MB/s (3756 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b4_probe.json: 1 file pulled, 0 skipped. 1.2 MB/s (3880 bytes in 0.003s)
+PASS  popup gate x13 batch 4 ( POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 4: badges (badgecheck)
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_after.json: 1 file pulled, 0 skipped. 2.4 MB/s (5101 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_closed.json: 1 file pulled, 0 skipped. 1.5 MB/s (5039 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_home.json: 1 file pulled, 0 skipped. 1.4 MB/s (5315 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_l1.json: 1 file pulled, 0 skipped. 2.2 MB/s (8785 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_main.json: 1 file pulled, 0 skipped. 2.5 MB/s (9123 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_more.json: 1 file pulled, 0 skipped. 2.7 MB/s (10445 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_page.json: 1 file pulled, 0 skipped. 6.3 MB/s (10646 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_AIRY_OWN_r1.json: 1 file pulled, 0 skipped. 7.7 MB/s (10646 bytes in 0.001s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_after.json: 1 file pulled, 0 skipped. 3.5 MB/s (8528 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_closed.json: 1 file pulled, 0 skipped. 2.4 MB/s (8590 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_home.json: 1 file pulled, 0 skipped. 3.5 MB/s (9303 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_l1.json: 1 file pulled, 0 skipped. 6.9 MB/s (14354 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_main.json: 1 file pulled, 0 skipped. 8.2 MB/s (15136 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_page.json: 1 file pulled, 0 skipped. 7.4 MB/s (14361 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BLADES_OWN_r1.json: 1 file pulled, 0 skipped. 3.7 MB/s (13641 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_after.json: 1 file pulled, 0 skipped. 1.6 MB/s (5070 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_closed.json: 1 file pulled, 0 skipped. 1.2 MB/s (3544 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_home.json: 1 file pulled, 0 skipped. 1.0 MB/s (3544 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_l1.json: 1 file pulled, 0 skipped. 5.7 MB/s (17467 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_main.json: 1 file pulled, 0 skipped. 3.3 MB/s (6978 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_page.json: 1 file pulled, 0 skipped. 2.9 MB/s (18023 bytes in 0.006s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_BUBBLES_OWN_r1.json: 1 file pulled, 0 skipped. 6.8 MB/s (24644 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_after.json: 1 file pulled, 0 skipped. 3.9 MB/s (7011 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_closed.json: 1 file pulled, 0 skipped. 2.5 MB/s (6825 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_home.json: 1 file pulled, 0 skipped. 3.5 MB/s (8365 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_l1.json: 1 file pulled, 0 skipped. 3.4 MB/s (11845 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_main.json: 1 file pulled, 0 skipped. 3.0 MB/s (11845 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_page.json: 1 file pulled, 0 skipped. 3.5 MB/s (13345 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CAMERA_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (13345 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_after.json: 1 file pulled, 0 skipped. 1.5 MB/s (5598 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_closed.json: 1 file pulled, 0 skipped. 1.7 MB/s (5412 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_home.json: 1 file pulled, 0 skipped. 2.0 MB/s (5517 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_l1.json: 1 file pulled, 0 skipped. 4.1 MB/s (10922 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_main.json: 1 file pulled, 0 skipped. 3.0 MB/s (11028 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_page.json: 1 file pulled, 0 skipped. 3.5 MB/s (11087 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_CINEMA_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (10981 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_after.json: 1 file pulled, 0 skipped. 2.8 MB/s (8216 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_closed.json: 1 file pulled, 0 skipped. 2.5 MB/s (8092 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_home.json: 1 file pulled, 0 skipped. 2.5 MB/s (8465 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_l1.json: 1 file pulled, 0 skipped. 4.5 MB/s (15756 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_main.json: 1 file pulled, 0 skipped. 4.8 MB/s (16195 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_page.json: 1 file pulled, 0 skipped. 4.7 MB/s (14526 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_MAGAZINE_OWN_r1.json: 1 file pulled, 0 skipped. 3.2 MB/s (14087 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_after.json: 1 file pulled, 0 skipped. 1.3 MB/s (5632 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_closed.json: 1 file pulled, 0 skipped. 1.9 MB/s (5570 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_home.json: 1 file pulled, 0 skipped. 1.6 MB/s (5508 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_l1.json: 1 file pulled, 0 skipped. 7.1 MB/s (16812 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_main.json: 1 file pulled, 0 skipped. 4.9 MB/s (16803 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_page.json: 1 file pulled, 0 skipped. 2.4 MB/s (10203 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_NIGHT_OWN_r1.json: 1 file pulled, 0 skipped. 2.8 MB/s (10204 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_after.json: 1 file pulled, 0 skipped. 2.7 MB/s (8688 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_closed.json: 1 file pulled, 0 skipped. 2.3 MB/s (8626 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_home.json: 1 file pulled, 0 skipped. 2.8 MB/s (9523 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_l1.json: 1 file pulled, 0 skipped. 4.2 MB/s (14383 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_main.json: 1 file pulled, 0 skipped. 4.3 MB/s (15288 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_page.json: 1 file pulled, 0 skipped. 4.2 MB/s (15568 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_PANELS_OWN_r1.json: 1 file pulled, 0 skipped. 4.0 MB/s (14725 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_after.json: 1 file pulled, 0 skipped. 1.4 MB/s (4523 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_closed.json: 1 file pulled, 0 skipped. 1.3 MB/s (4461 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_home.json: 1 file pulled, 0 skipped. 1.0 MB/s (4585 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_l1.json: 1 file pulled, 0 skipped. 2.9 MB/s (9619 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_main.json: 1 file pulled, 0 skipped. 2.7 MB/s (9621 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_page.json: 1 file pulled, 0 skipped. 3.0 MB/s (10744 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_SHOP_OWN_r1.json: 1 file pulled, 0 skipped. 2.5 MB/s (10743 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_after.json: 1 file pulled, 0 skipped. 2.8 MB/s (12447 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_closed.json: 1 file pulled, 0 skipped. 3.3 MB/s (12385 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_home.json: 1 file pulled, 0 skipped. 3.3 MB/s (12385 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_l1.json: 1 file pulled, 0 skipped. 4.8 MB/s (18703 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_main.json: 1 file pulled, 0 skipped. 5.3 MB/s (18703 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_page.json: 1 file pulled, 0 skipped. 8.5 MB/s (16225 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_TERMINAL_OWN_r1.json: 1 file pulled, 0 skipped. 4.1 MB/s (16225 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_lay.json: 1 file pulled, 0 skipped. 1.2 MB/s (5517 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b5_probe.json: 1 file pulled, 0 skipped. 1.5 MB/s (5598 bytes in 0.004s)
+PASS  popup gate x13 batch 5 ( AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 5: badges (badgecheck)
+Failed to write while dumping service power: Broken pipe
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_after.json: 1 file pulled, 0 skipped. 3.2 MB/s (5441 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_closed.json: 1 file pulled, 0 skipped. 2.9 MB/s (5441 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_home.json: 1 file pulled, 0 skipped. 1.8 MB/s (6687 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_l1.json: 1 file pulled, 0 skipped. 6.3 MB/s (12914 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_main.json: 1 file pulled, 0 skipped. 7.6 MB/s (14011 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_page.json: 1 file pulled, 0 skipped. 3.3 MB/s (12567 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARCTIC_OWN_r1.json: 1 file pulled, 0 skipped. 2.7 MB/s (11587 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_after.json: 1 file pulled, 0 skipped. 2.0 MB/s (8871 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_closed.json: 1 file pulled, 0 skipped. 2.6 MB/s (8933 bytes in 0.003s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_home.json: 1 file pulled, 0 skipped. 2.1 MB/s (9040 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_l1.json: 1 file pulled, 0 skipped. 3.0 MB/s (12681 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_main.json: 1 file pulled, 0 skipped. 2.7 MB/s (12789 bytes in 0.005s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_more.json: 1 file pulled, 0 skipped. 3.6 MB/s (14265 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_page.json: 1 file pulled, 0 skipped. 4.0 MB/s (15083 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_ARTLIB_OWN_r1.json: 1 file pulled, 0 skipped. 3.4 MB/s (14975 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_after.json: 1 file pulled, 0 skipped. 1.2 MB/s (5032 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_closed.json: 1 file pulled, 0 skipped. 1.2 MB/s (4908 bytes in 0.004s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_home.json: 1 file pulled, 0 skipped. 2.6 MB/s (4908 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_l1.json: 1 file pulled, 0 skipped. 1.4 MB/s (9884 bytes in 0.007s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_main.json: 1 file pulled, 0 skipped. 5.4 MB/s (9883 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_more.json: 1 file pulled, 0 skipped. 4.3 MB/s (10314 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_page.json: 1 file pulled, 0 skipped. 4.2 MB/s (8179 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_COVERDETAILS_OWN_r1.json: 1 file pulled, 0 skipped. 5.0 MB/s (8180 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_lay.json: 1 file pulled, 0 skipped. 5.2 MB/s (9040 bytes in 0.002s)
+/sdcard/Android/data/com.shelf.launcher.qa/files/qa_clip/s2rpc12_popx13b6_probe.json: 1 file pulled, 0 skipped. 6.2 MB/s (9056 bytes in 0.001s)
+PASS  popup gate x13 batch 6 ( ARCTIC COVERDETAILS ARTLIB ) (popclip, HW-18 / D332)
+FAIL/INFRA (exit 3)  popup gate x13 batch 6: badges (badgecheck)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.1-qa     lastUpdateTime=2026-12-02 17:23:42 ) serial MC94516AQF091001112

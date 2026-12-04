@@ -91,6 +91,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -3964,6 +3966,8 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             // (Update 141: "first one wide" is a fixed capsule that never rolls out — nothing to choose there.)
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE) CapsuleRevealChoice()
+            // (777: every layout's wide slots follow it, not only this row's wide card.)
+            MissingArtChoice()
             if (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY) {
                 MutedNote(
                     if (leftEnd) "The first game of the row (the one you played last, with the usual sort) is a fixed wide " +
@@ -4395,6 +4399,9 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
                 modifier = m
             )
         }
+        // 791 / 806: the status bar (Status Bar 2.0 - the only status bar since 0.7.1) on the layout you're on: its placement, the reveal
+        // time and the live preview. (The 790 preview switch is gone - Features.migrateStatusBar2.)
+        item { m -> StatusBar2Settings(appearance.homeLayout, m) }
     }
     StatusBarSettingsCard()
 }
@@ -4421,6 +4428,8 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
                 "Keeps both readable on bright backgrounds."
         )
         Spacer(Modifier.height(14.dp))
+        // 774a (owner 29 Nov): name / category alignment - As designed by default (nothing changes until picked).
+        NameCategoryAlignment(appearance)
     }
     Spacer(Modifier.height(10.dp))
         SettingsGrid {
@@ -4786,12 +4795,15 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
 /** One labelled row of choices, as wrapping chips. */
 @Composable
 private fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = jumpAnchor(label))
+    // (815, D485: the anchor holds the label AND its choices - a search jump lands the D-pad on the choices, not nowhere)
+    Column(jumpAnchor(label)) {
+    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
     Spacer(Modifier.height(6.dp))
     // Visual choices (layouts, artwork, …) get a little drawing per option (OptionIcons.kt).
     if (values.all { pictogramFor(it) != null }) PictoChoice(values, current, name, onPick)
     else ChipFlow {
         values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } }
+    }
     }
     Spacer(Modifier.height(14.dp))
 }
@@ -6267,6 +6279,22 @@ private fun MediaMotionChoice() {
 }
 
 
+/** 776 (owner, Smart Artwork Fallback): Missing artwork - how a wide card shows a game / app with no landscape picture. */
+@Composable
+internal fun MissingArtChoice() {
+    val f = com.shelf.launcher.data.Features
+    RowChoice("Missing wide artwork", com.shelf.launcher.data.Features.MissingArt.values(), f.missingArt.state.value, { it.label }) { f.missingArt.value = it }
+    MutedNote(
+        when (f.missingArt.state.value) {
+            com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED -> "Each layout shows games and apps without wide art the way it always has."
+            com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "Wide cards on every layout: a game with only a cover shows the whole cover over a soft copy of itself " +
+                "(never stretched, nothing cut off); an app without art gets a card made from its own icon and colours; a game with no " +
+                "picture at all, a calm card in its colour with its console's logo. Pick a wide picture for one game in its Artwork & details."
+            com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills a wide card, cropped to it (its top and bottom are cut off)."
+        }
+    )
+}
+
 /** Cover → wide capsule (Home › Animations, Home › Layout options, Game look › Cards): how the game you're on opens wide. */
 @Composable
 private fun CapsuleRevealChoice(firstOnly: Boolean = false) {
@@ -6494,3 +6522,66 @@ private fun <T : Any> SettingsPageSlide(current: T, order: List<T>, modifier: Mo
     }
 }
 
+/**
+ * 774a (owner 29 Nov): Settings › Home › Name & logo › Alignment - how the game's / app's name and the category row line up in
+ * their own area, with a live preview of the layout on screen. Both "As designed" by default. "Save changes for: Only this
+ * layout" at the top of Settings › Home keeps a choice for one layout (LayoutOnly), like every Home setting. Text alignment only:
+ * the R1 Focus position (where the game you're on stands) and the artwork are not touched.
+ */
+@Composable
+internal fun NameCategoryAlignment(appearance: AppearanceSettings) {
+    val F = com.shelf.launcher.data.Features
+    val layout = appearance.homeLayout
+    SectionLabel("Alignment")
+    RowChoice("Game & app names", com.shelf.launcher.data.Features.NameAlign.values(), F.nameAlign.state.value, { it.label }) { F.nameAlign.value = it }
+    RowChoice("Category row", com.shelf.launcher.data.Features.CategoryAlign.values(), F.categoryAlign.state.value, { it.label }) { F.categoryAlign.value = it }
+    // The preview: this layout's design values resolved the way the home resolves them (TextAlignPrefs).
+    val carousel = com.shelf.launcher.data.HomeLayout.CLASSIC.name in F.carouselLayouts.state.value
+    val focusCenter = appearance.focusPosition == com.shelf.launcher.data.FocusPosition.CENTER
+    // (810, D452 - KONKR on 806: the preview said 'Right' while Classic showed the name only in its banner, at the left - with names
+    // inside a wide focused card there is no name line under the row for the choice to move. The preview shows what the home draws.)
+    val classicLine = layout != com.shelf.launcher.data.HomeLayout.CLASSIC || TextAlignPrefs.classicLineShown(appearance.titlePlacement,
+        (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.WIDE ||
+            (appearance.focusedCardStyle == com.shelf.launcher.data.FocusedCardStyle.FIRST_ONLY && pinnedFirstOn(appearance))) && !tileLookOn(appearance),
+        pinnedFirstOn(appearance))
+    // (812, D452: on Classic the preview shows what the row really drew (TextAlignPrefs.classicDrawn) - the rule worked out here only
+    // until the row has been drawn)
+    val classicShown = if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC) TextAlignPrefs.classicPreview(TextAlignPrefs.classicDrawn, classicLine,
+        TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter)) else null
+    val classicLineNow = classicShown?.first ?: classicLine
+    val nameAlign = classicShown?.second ?: TextAlignPrefs.nameNow(layout, HAlign.START)
+    val catDesign = if (layout == com.shelf.launcher.data.HomeLayout.TILES) when (appearance.tileFocus) {
+        com.shelf.launcher.data.TileFocus.CENTER -> HAlign.CENTER
+        com.shelf.launcher.data.TileFocus.RIGHT -> HAlign.END
+        else -> HAlign.START
+    } else if (focusCenter && !pinnedFirstOn(appearance)) HAlign.CENTER else HAlign.START
+    // (the category row's "Like the names" follows the name line's rule as the home does - LauncherScreen categoryAlign)
+    val catAlign = TextAlignPrefs.categoryNow(layout, catDesign, if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC)
+        TextAlignPrefs.classicNameNow(carousel, pinnedFirstOn(appearance), focusCenter) else null)
+    Spacer(Modifier.height(8.dp))
+    Column(
+        Modifier.fillMaxWidth().clip(uiRounded(12.dp)).background(Color.Black.copy(alpha = 0.35f)).padding(horizontal = 12.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) { contentDescription = "Preview: category row ${catAlign.name.lowercase()}, names ${nameAlign.name.lowercase()}" }
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp, catAlign.horizontal())) {
+            listOf("All", "PlayStation 2", "SNES").forEachIndexed { i, c ->
+                Text(c, color = if (i == 1) Color.Black else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.clip(uiRounded(10.dp)).background(if (i == 1) ShelfTheme.accent else Color.White.copy(alpha = 0.14f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp))
+            }
+        }
+        Spacer(Modifier.height(8.dp))
+        Text("Shadow of the Colossus", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
+            textAlign = nameAlign.text(), modifier = Modifier.fillMaxWidth())
+    }
+    Spacer(Modifier.height(6.dp))
+    MutedNote(
+        (if (TextAlignPrefs.namesHonoured(layout)) "On ${layout.label} the game's name on its own line follows it (a name on the art keeps the card's design)" +
+            (if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && !classicLineNow) " - with names inside the card there is no such line: the name stands in the banner, at the left (Game names › Above / Below the row gives it its line)"
+            else if (layout == com.shelf.launcher.data.HomeLayout.CLASSIC && (carousel || pinnedFirstOn(appearance))) " (not with the carousel or \"first game wide\" - the name keeps the left there, clear of the big logo)" else "")
+        else "${layout.label} keeps its own design for the game's name") + "; " +
+            (if (TextAlignPrefs.categoryHonoured(layout)) "the category row follows it." else "its categories keep their own design.") +
+            " As designed = the layout's own (nothing changes). Only text alignment - not where the game you're on stands (R1 Focus position)."
+    )
+    Spacer(Modifier.height(10.dp))
+}

@@ -1,0 +1,34 @@
+manifest=1
+tag=s2rpc3_popx10b4
+started=1796131160
+serial=MC94516AQF091001112
+model=Retroid Pocket Classic
+android=14
+display=1080x1240
+display_override=
+density=320
+density_override=
+font_scale=1.0
+animator=null
+version_name=0.7.0-qa
+version_code=81
+apk_sha256=3aecdf4669b612715551cb7d42af403a3a3aaf72fcc6fcbf55aa8d26c879b54d
+apk_revision=ca32d9a2362f38aa7e5f2b33e8b060a5956a45d2
+pid=30062
+layouts= POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT
+styles=OWN
+game=Shadow of the Colossus
+content=real-covers scale=off pref=none
+script_sha256=1427a5e674bf01cff560319fcf81be66a310657555d52b2b5496ea24a000e1dc
+game_match=Shadow Of The Colossus (USA)
+style_set POCKET_RIBBON_OWN 1
+style_set GREENCORE_OWN 1
+style_set POCKET_OWN 1
+style_set CUBE_OWN 1
+style_set MEMCARD_OWN 1
+style_set CASEFLOW_OWN 1
+style_set BOX_OWN 1
+style_set STORAGE_OWN 1
+style_set FILESELECT_OWN 1
+style_set ORBIT_OWN 1
+finished=1796131781

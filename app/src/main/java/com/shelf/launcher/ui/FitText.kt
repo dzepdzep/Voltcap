@@ -23,7 +23,12 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 
 /**
  * Text that shrinks (from [maxSize] down to [minSize]) until it fits the room it's given in at most
@@ -69,7 +74,14 @@ internal fun FitText(
      * text stays still at the smallest size - whole lines only, no "…" - instead of the lyrics' ellipsis. For text whose whole
      * wording is reachable elsewhere (the machine you move onto shows it in full, and the game's name is beside it).
      */
-    stillWhenCut: Boolean = false
+    stillWhenCut: Boolean = false,
+    /**
+     * 795 (D412, S1 KONKR / S2 RP Classic x1.3: a far arcade machine's tube left 10 - 23 px for its name and the name was laid out in
+     * 2 - 4 lines anyway - cut in height): never more lines than the box's height holds at the size picked (condensed to fit them),
+     * and where not even one line fits, no text at all - for decoration whose whole wording is reachable elsewhere (the machine you
+     * move onto shows it in full). Needs a bounded height. Off = as before.
+     */
+    roomLines: Boolean = false
 ) {
     // Centred / end-aligned text fills the width, so it's placed the same way while it fades in and out
     // (it used to start at the left edge and then jump to the middle once the old line was gone).
@@ -79,7 +91,8 @@ internal fun FitText(
         val w = constraints.maxWidth
         val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
         val h = if (maxHeight > 0) minOf(maxHeight, parentH) else parentH
-        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut) {
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val fit = remember(text, w, h, maxSize, minSize, maxLines, fontWeight, style, lineHeightRatio, extraLine, wholeWords, stillWhenCut, roomLines, fontScale) {
             fun styled(s: Float) = style.copy(fontSize = s.sp, lineHeight = (s * lineHeightRatio).sp, fontWeight = fontWeight ?: style.fontWeight)
             val longest = if (wholeWords) text.split(' ', '\n').maxByOrNull { it.length }.orEmpty() else ""
             fun fits(s: Float, lines: Int): Boolean {
@@ -100,22 +113,47 @@ internal fun FitText(
             // change. The same steps, searched by halves: the first step that fits, in ~4 measurements instead of up to ~20.
             // FitSearch.legacy: the old walk, QA A/B only.)
             s = fitStepSize(top, bottom, FitSearch.legacy.value) { fits(it, lines) }
+            // (812, the shared rule behind D467 / D464 / D445 - RP Classic x1.3: 'Achievements' slid in 152 of 168 px. With larger
+            // text (x1.3) a text that would slide may step under its floor, never under 115 % of what x1.0 draws at that floor
+            // (largeTextFloor): larger than at x1.0, and whole.)
+            if (slideWhenCut && !fits(s, lines)) {
+                val floor = largeTextFloor(bottom, fontScale)
+                if (floor < bottom) { val s2 = fitStepSize(bottom, floor, FitSearch.legacy.value) { fits(it, lines) }; if (fits(s2, lines)) s = s2 }
+            }
             if (extraLine && !fits(s, lines)) lines = maxLines + 1
+            // (795, D412: no more lines than the box holds; none at all = nothing drawn)
+            var none = false
+            if (roomLines && h != Constraints.Infinity && h > 0) {
+                val lineH = measurer.measure("Ag", styled(s), softWrap = false, maxLines = 1).size.height.coerceAtLeast(1)
+                val room = h / lineH
+                if (room < 1) none = true else if (lines > room) lines = room
+            }
+            if (none) return@remember FitPick(s, 0, false, true, 0)
             // (682as: a still text that fits nowhere at its smallest size is laid out wider and drawn condensed - the least squeeze,
             // never under half, that holds the whole text in its lines and the longest word on one line.)
             var layoutW = 0
-            if (stillWhenCut && !slideWhenCut && w > 0 && w != Constraints.Infinity && !fits(s, lines)) {
+            // (812: a short label (a word or two, <= 12 letters - 'Achievements', 'START', a clock) that still misses by a little is drawn
+            // a little condensed (>= 0.85) instead of sliding: a label that slides reads as broken (clashcheck 'tiny slide').)
+            val shortLabel = slideWhenCut && shortLabelCondenses(text)
+            val minK = if (stillWhenCut && !slideWhenCut) 0.5f else SHORT_LABEL_CONDENSE
+            if ((stillWhenCut && !slideWhenCut || shortLabel) && w > 0 && w != Constraints.Infinity && !fits(s, lines)) {
                 fun fitsAt(lw: Int): Boolean {
                     if (longest.isNotEmpty() && measurer.measure(longest, styled(s), softWrap = false, maxLines = 1).size.width > lw) return false
                     return !measurer.measure(text, styled(s), overflow = TextOverflow.Clip, maxLines = lines,
                         constraints = Constraints(maxWidth = lw, maxHeight = h)).hasVisualOverflow
                 }
                 var k = 0.95f
-                while (k >= 0.5f && !fitsAt((w / k).toInt())) k -= 0.05f
-                layoutW = (w / k.coerceAtLeast(0.5f)).toInt()
+                while (k >= minK - 0.001f && !fitsAt((w / k).toInt())) k -= 0.05f
+                layoutW = (w / k.coerceAtLeast(minK)).toInt()
+                // (795, roomLines: even half as wide it doesn't fit the lines the box holds - nothing drawn, never a cut text)
+                if (roomLines && !fitsAt(layoutW)) return@remember FitPick(s, 0, false, true, 0)
+                // (812: a short label that doesn't fit even condensed slides as before)
+                if (shortLabel && !fitsAt(layoutW)) layoutW = 0
+                else if (shortLabel) return@remember FitPick(s, lines, false, false, layoutW)
             }
             FitPick(s, lines, slideWhenCut && !fits(s, lines), layoutW == 0, layoutW)
         }
+        if (fit.second == 0) return@BoxWithConstraints // (795, roomLines: not one line fits - nothing drawn)
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
         // (676y: it slides at the size it shrank to - a far arcade machine's sign is a few px tall; at the full size its letters
         // were cut in height.)
@@ -137,6 +175,23 @@ internal fun FitText(
 }
 
 /**
+ * 812 (pure, shared): the floor a text that would otherwise slide may step down to with larger text ([fontScale] > 1.05): never
+ * under 115 % of what x1.0 draws at [floorSp] (so x1.3 still reads larger than x1.0), never under 72 % of [floorSp]. At x1.0 the
+ * floor itself.
+ */
+internal fun largeTextFloor(floorSp: Float, fontScale: Float): Float =
+    if (fontScale <= 1.05f) floorSp else maxOf(floorSp * 0.72f, minOf(floorSp, floorSp / fontScale * 1.15f))
+
+/** 812: the least a short label is condensed to instead of sliding. */
+internal const val SHORT_LABEL_CONDENSE = 0.85f
+
+/** 812 (pure): a label short enough to be condensed a little rather than slide - one or two words, at most 12 letters. */
+internal fun shortLabelCondenses(text: String): Boolean {
+    val t = text.trim()
+    return t.isNotEmpty() && t.length <= 12 && '\n' !in t && t.split(' ').size <= 2
+}
+
+/**
  * Only the interface font (Normal / 32-bit, Appearance › Interface style) as a style to build on: texts that set a
  * style of their own (a shadow, centred lines) keep their sizes and spacing and just take the font.
  */
@@ -151,6 +206,78 @@ internal fun uiFontStyle(): TextStyle = TextStyle(fontFamily = androidx.compose.
 internal fun fitMin(size: TextUnit): TextUnit =
     if (size.isSp) kotlin.math.max(size.value * 0.6f, kotlin.math.min(size.value, 10f)).sp else size * 0.6f
 
+
+/**
+ * 779 (owner, Night at x1.3): a label with a standard shorter form - a console's short name ("SNES" for "Super Nintendo
+ * Entertainment System") - shows [full] when it fits on one line in the room it has, else [short], so the tag never shows an
+ * arbitrary slice of a sliding name. Only if even [short] doesn't fit does it slide ([FullText], start first). [full] stays the
+ * label's accessible name either way.
+ */
+@Composable
+internal fun FullTextOrShort(
+    full: String, short: String, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier,
+    fontWeight: FontWeight? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current
+) {
+    val measurer = rememberTextMeasurer()
+    val merged = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(fontSize = fontSize, fontWeight = fontWeight ?: style.fontWeight)
+    BoxWithConstraints(modifier.semantics { contentDescription = full }) {
+        val maxW = constraints.maxWidth
+        val fullW = remember(full, merged, maxW) {
+            measurer.measure(full, merged, maxLines = 1, softWrap = false).size.width
+        }
+        val shown = if (maxW == Constraints.Infinity || fullW <= maxW || short.isBlank() || short == full) full else short
+        FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = false)
+    }
+}
+
+/**
+ * 800 (D408 x1.3, RP Classic + KONKR: Green core's 'SELECTED TITL', 'DETAI', 'OTHER A' / 'PLAYSTA', 'ALL' - spaced-out lettering a
+ * few px too wide for its fixed box, so it fell back to a slide that rests cut): which of [labels] (the whole first, then a standard
+ * shorter form) shows on one line, and how - the spacing tightens first (0.5 sp steps from [spacing] to [minSpacing]), then the size
+ * steps down (0.5 sp from [size] to [minSize]) at the tightest spacing. [fits] says whether a label fits at a size and spacing.
+ * Null = nothing fits: the caller slides the last label. Pure.
+ */
+internal fun trackedFit(labels: List<String>, size: Float, minSize: Float, spacing: Float, minSpacing: Float,
+                        fits: (String, Float, Float) -> Boolean): Triple<String, Float, Float>? {
+    for (label in labels.filter { it.isNotEmpty() }.distinct()) {
+        var sp = spacing
+        while (true) { if (fits(label, size, sp)) return Triple(label, size, sp); if (sp <= minSpacing) break; sp = maxOf(minSpacing, sp - 0.5f) }
+        var sz = size
+        while (sz > minSize) { sz = maxOf(minSize, sz - 0.5f); if (fits(label, sz, minSpacing)) return Triple(label, sz, minSpacing) }
+    }
+    return null
+}
+
+/**
+ * 800 (D408): one line of spaced-out lettering in a fixed box ([trackedFit]); a line height of 1.15 em, so a fixed-height row never
+ * clips it in height (the 30 dp header at x1.3 did, and 'ALL' slid). Nothing fits: the shorter form (or the whole) slides (FullText).
+ */
+@Composable
+internal fun TrackedFitText(
+    text: String, color: Color, fontSize: TextUnit, letterSpacing: TextUnit, modifier: Modifier = Modifier,
+    minSize: TextUnit = fitMin(fontSize), minSpacing: TextUnit = 0.5.sp, short: String? = null,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, fontWeight: FontWeight? = null, textAlign: TextAlign? = null,
+    /** 809 (D446): a still shorter standard form tried after [short] (a console's short name, "GBA") before anything slides. */
+    shortest: String? = null
+) {
+    val measurer = rememberTextMeasurer(cacheSize = 16)
+    val base = androidx.compose.material3.LocalTextStyle.current.merge(TextStyle(fontFamily = fontFamily, fontWeight = fontWeight,
+        lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em)))
+    BoxWithConstraints(modifier.semantics { contentDescription = text; this[QaClip.Label] = true }) {
+        val w = constraints.maxWidth
+        val pick = remember(text, short, shortest, w, base, fontSize, minSize, letterSpacing, minSpacing) {
+            if (w == Constraints.Infinity) Triple(text, fontSize.value, letterSpacing.value)
+            else trackedFit(listOfNotNull(text, short, shortest), fontSize.value, minSize.value, letterSpacing.value, minSpacing.value) { l, sz, sp ->
+                measurer.measure(l, base.copy(fontSize = sz.sp, letterSpacing = sp.sp), maxLines = 1, softWrap = false).size.width <= w
+            }
+        }
+        if (pick != null) Text(pick.first, color = color, style = base.copy(fontSize = pick.second.sp, letterSpacing = pick.third.sp),
+            textAlign = textAlign, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        else FullText(shortest?.takeIf { it.isNotEmpty() } ?: short?.takeIf { it.isNotEmpty() } ?: text, color = color, fontSize = minSize, fontWeight = fontWeight, fontFamily = fontFamily,
+            letterSpacing = minSpacing, lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em),
+            textAlign = textAlign, maxLines = 1, autoFit = false, reserve = false)
+    }
+}
 
 /**
  * Permanent rule (CLAUDE.md #11, QA R18): a label shown whole, never cut with "…". It wraps onto up to [maxLines] lines,
@@ -196,7 +323,24 @@ internal fun FullText(
      * two, shrinks or slides — so whatever sits above or below it never moves with the name. Off only where the text is
      * centred over a picture by itself (a missing-cover placeholder), which nothing else is laid out around.
      */
-    reserve: Boolean = true
+    reserve: Boolean = true,
+    /**
+     * 774c (D405 - the global Pixel UI style: "Banjo-Kaz / ooie" on a no-art card): words stay whole. A hyphen is a place to
+     * break ("Banjo- / Kazooie"), the size steps down until the longest word fits (never under [fitMin]), and a word that still
+     * can't fit slides on one line instead of breaking inside itself. Off = as before.
+     */
+    wholeWords: Boolean = false,
+    /**
+     * 775a (owner 29 Nov, D405: "for exceptionally narrow cards use a polished, controlled scrolling-title treatment when
+     * appropriate. Do not constantly animate titles or shrink them until they're unreadable"): where the text can't fit even at
+     * [fitMin], it stays STILL instead of sliding - its lines laid out as wide as the longest word and drawn a little condensed
+     * (never under [STILL_CONDENSE_MIN]: the letters stay readable), else on one line from its start with a soft fade at the end
+     * (no "…"). For text whose whole wording is shown elsewhere the moment it matters (an unfocused card: the focused name line
+     * and the game window show it whole). Off = slides as before.
+     */
+    still: Boolean = false,
+    /** 810 (D445): the still form's narrowest condensing ([STILL_CONDENSE_MIN] by default; a tiny name plate goes further). */
+    stillMin: Float = STILL_CONDENSE_MIN
 ) {
     // (Update 470, long-name run: the slide was decided once and kept — a window's first layout pass, narrower while it opens
     // beside an inspected piece, made a name overflow and it then slid for good on one line although its full width had room
@@ -209,13 +353,18 @@ internal fun FullText(
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
-    if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
+    // (778: at the size the text had reached - the readable minimum where it shrinks first, its own size where it doesn't.)
+    if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color,
+        if (autoFit || wholeWords) fitMin(fontSize) else fontSize, maxLines,
+        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style, stillMin)
+    else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
-        text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+        if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = lineHeight, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
-        autoSize = if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
+        autoSize = if (wholeWords) androidx.compose.runtime.remember(fontSize, text) { WholeWordsAutoSize(fontSize.value, fitMin(fontSize).value, longestWholeUnit(text)) }
+            else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
         onTextLayout = {
-            if (it.hasVisualOverflow) {
+            if (it.hasVisualOverflow || (wholeWords && brokenWord(it))) {
                 slideAt = cw[0].coerceAtLeast(0)
                 if (QaTrace.on) android.util.Log.e("VoltcapQA", "slide '${text.take(24)}' w=${cw[0]} lines=${it.lineCount}/$maxLines size=${it.size} ow=${it.didOverflowWidth} oh=${it.didOverflowHeight} c=${it.layoutInput.constraints}")
             }
@@ -223,6 +372,83 @@ internal fun FullText(
         modifier = modifier.then(widthMod).then(reserveMod)
     )
 }
+
+/** 775a: the narrowest a still text is drawn ([FullText] `still`): 78 % of its width - condensed, every letter still readable. */
+internal const val STILL_CONDENSE_MIN = 0.78f
+
+/**
+ * 775a: how much a still text is condensed so its longest word ([wordW] px) fits a line of [room] px: 1 when it fits, the factor
+ * down to [STILL_CONDENSE_MIN], or null when even that is too little (the text then stays on one line, faded at its end). Pure.
+ */
+internal fun stillCondense(room: Int, wordW: Int, min: Float = STILL_CONDENSE_MIN): Float? = when {
+    room <= 0 || wordW <= room -> 1f
+    room.toFloat() / wordW >= min -> room.toFloat() / wordW
+    else -> null
+}
+
+/**
+ * 812 (pure): the condensing a still text takes - [start] (what its longest word needs) when the whole text fits its lines there, else
+ * the first step (4 % at a time) down to [min] at which it does; null when not even [min] holds it (one faded line).
+ */
+internal fun stillLinesK(start: Float, min: Float, fits: (Float) -> Boolean): Float? {
+    var k = start
+    while (true) {
+        if (fits(k)) return k
+        if (k <= min + 0.001f) return null
+        k = maxOf(min, k - 0.04f)
+    }
+}
+
+/** 775a: [FullText]'s still form - see its `still` parameter. [shown] the text as laid out, [longest] its longest unbreakable part. */
+@Composable
+private fun FullTextStill(
+    shown: String, longest: String, color: Color, fontSize: TextUnit, maxLines: Int, modifier: Modifier, fontWeight: FontWeight?,
+    fontFamily: androidx.compose.ui.text.font.FontFamily?, letterSpacing: TextUnit, lineHeight: TextUnit, textAlign: TextAlign?, style: TextStyle,
+    stillMin: Float = STILL_CONDENSE_MIN
+) {
+    val st = style.merge(TextStyle(color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily,
+        letterSpacing = letterSpacing, lineHeight = lineHeight, textAlign = textAlign ?: TextAlign.Unspecified))
+    val measurer = rememberTextMeasurer(cacheSize = 4)
+    BoxWithConstraints(modifier) {
+        val w = constraints.maxWidth
+        // The width the lines are laid out at (drawn condensed into [w]); 0 = no condensing keeps every word whole within
+        // [maxLines] - one still line, faded at its end.
+        val plan = remember(shown, longest, w, st, maxLines, stillMin, constraints.maxHeight) {
+            if (w <= 0 || w == Constraints.Infinity) return@remember w.coerceAtLeast(0) to false
+            val k0 = stillCondense(w, measurer.measure(longest, st, softWrap = false, maxLines = 1).size.width, stillMin) ?: return@remember 0 to false
+            // (812, D445 - RP Classic Bar on 810: 'The Legend Of Zelda Ocarina Of Time' faded on one line (101 of 388 px) on a 50 dp tile:
+            // the condensing was worked out for the longest word only, and a name whose WORDS fit but whose lines didn't took the one
+            // faded line. The condensing now goes on, down to [stillMin], until the whole text fits its lines (stillLinesK).)
+            val hMax = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
+            fun whole(k: Float): Boolean {
+                val r = measurer.measure(shown, st, overflow = TextOverflow.Clip, maxLines = maxLines, softWrap = maxLines > 1, constraints = Constraints(maxWidth = (w / k).toInt()))
+                return !brokenWord(r) && !r.hasVisualOverflow && r.size.height <= hMax
+            }
+            // (778: lines left out are a cut by rule 11's gate (ShelfTextRoboTest) even with a fade - more lines than room: the one
+            // still line instead, whose whole wording the focused name shows)
+            val k = stillLinesK(k0, stillMin, ::whole) ?: return@remember 0 to false
+            (w / k).toInt() to false
+        }
+        val inner = plan.first
+        if (inner > 0) Text(shown, style = st, maxLines = maxLines, overflow = TextOverflow.Clip,
+            modifier = Modifier.fillMaxWidth().then(if (inner > w) Modifier.condensedTo(inner) else Modifier))
+        // (Full text reachable: the focused card's name line and the game window; marked for the QA gate like a slide. Laid out as
+        // a slide's line is - its whole width, in a box that clips it - so the line itself is whole, only shown in part.)
+        else androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().clipToBounds().endFade()) {
+            Text(shown, style = st.copy(textAlign = TextAlign.Start), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+                modifier = Modifier.wrapContentWidth(androidx.compose.ui.Alignment.Start, unbounded = true).semantics { this[QaClip.Slides] = true })
+        }
+    }
+}
+
+/** 775a: the last 18 % of the content fades out - a still line that runs on, never a hard cut, never "…". */
+internal fun Modifier.endFade(): Modifier = this
+    .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    .drawWithContent {
+        drawContent()
+        drawRect(androidx.compose.ui.graphics.Brush.horizontalGradient(0.82f to Color.Black, 1f to Color.Transparent),
+            blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+    }
 
 /**
  * Update 460: the height [lines] lines of text take at [fontSize] (measured once per size and style, not per frame) — what
@@ -421,6 +647,38 @@ internal data class WholeWordsAutoSize(val max: Float, val min: Float, val longe
 }
 
 /**
+ * 797 (D436, Hero x1.3: 'Pokemo / n Silver', 'EarthBound' broken beside the cover wheel): the size steps down until the longest word
+ * fits a line AND the whole text fits the lines it may use - words stay whole; at [min] whatever is left is the caller's (an
+ * unfocused name's ellipsis there - the focused one slides whole).
+ */
+internal data class WholeWordsFitAutoSize(val max: Float, val min: Float, val words: List<String>) : androidx.compose.foundation.text.TextAutoSize {
+    override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints, text: androidx.compose.ui.text.AnnotatedString
+    ): TextUnit {
+        val w = constraints.maxWidth
+        var s = max
+        if (w > 0 && w != Constraints.Infinity) {
+            // (800, D436: every word measured - the most letters is not always the widest, 'Metroid' vs 'Fusion')
+            fun widest(sz: Float) = words.maxOfOrNull { performLayout(Constraints(), androidx.compose.ui.text.AnnotatedString(it), sz.sp).size.width } ?: 0
+            while (s > min && (widest(s) > w || performLayout(constraints, text, s.sp).hasVisualOverflow)) s = maxOf(min, s - 0.5f)
+        }
+        performLayout(constraints, text, s.sp)
+        return s.sp
+    }
+}
+
+/** 800 (D436): the words a name breaks between (spaces, line breaks; a hyphen stays with its word - the line may break after it). Pure. */
+internal fun nameWords(text: String): List<String> = text.split(' ', '\n').filter { it.isNotEmpty() }
+
+/**
+ * 800 (D436, Hero x1.3: the side names beside the wheel are 10 sp, and fitMin(10 sp) is 10 sp - the whole-words fitter could not
+ * step down at all, 'Pokemo / n' and 'EarthBound' broke): a small name may go to 80 % of its size (8 sp for 10 sp - still 10.4 sp at
+ * x1.3), never under 7 sp; a large one keeps [fitMin]. Pure.
+ */
+internal fun wholeWordsMin(size: TextUnit): TextUnit =
+    if (size.isSp) minOf(fitMin(size).value, maxOf(size.value * 0.8f, 7f)).sp else fitMin(size)
+
+/**
  * 677h (owner, RP Classic: Storage Boxes "6 / 1 0", "Neve / r play / ed"): a line break inside a word (677l: detection only on
  * the v0.6.73 line - QaClip "brokenWord"; the fitters keeping words whole moved to v0.6.74, branch claude/whole-words-v0674) - the two characters
  * either side of a line end are letters or digits of a script that separates its words with spaces. Chinese, Japanese,
@@ -448,7 +706,7 @@ private data class FitPick(val first: Float, val second: Int, val third: Boolean
 
 /** 682as: lay the content out [wide] px wide (its longest word's width) and draw it squeezed into the width it was given -
  *  horizontally only, never below half; centred in that width. */
-private fun Modifier.condensedTo(wide: Int): Modifier = layout { m, c ->
+internal fun Modifier.condensedTo(wide: Int): Modifier = layout { m, c ->
     val room = c.maxWidth
     val k = (room.toFloat() / wide).coerceIn(0.5f, 1f)
     val inner = (room / k).toInt()
@@ -485,3 +743,10 @@ internal fun fitStepSize(top: Float, bottom: Float, legacy: Boolean, fits: (Floa
     while (lo < hi) { val mid = (lo + hi) / 2; if (fits(steps[mid])) hi = mid else lo = mid + 1 }
     return steps[lo]
 }
+
+/** 774c: [FullText] wholeWords - a break place after each hyphen (a zero-width space), nothing else changed. Pure. */
+internal fun wholeWordsShown(text: String): String = if ('-' in text) text.replace("-", "-\u200B") else text
+
+/** 774c: the longest piece [FullText] wholeWords must keep on one line - words, and the parts of a hyphenated word ("Banjo-"). Pure. */
+internal fun longestWholeUnit(text: String): String =
+    wholeWordsShown(text).split(' ', '\n', '\u200B').maxByOrNull { it.length } ?: ""

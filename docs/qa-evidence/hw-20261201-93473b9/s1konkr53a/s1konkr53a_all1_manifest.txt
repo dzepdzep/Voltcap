@@ -1,0 +1,407 @@
+start 1796081882
+expect CLASSIC_off_x10
+expect CLASSIC_off_x13
+expect CLASSIC_on_x10
+expect CLASSIC_on_x13
+expect CLASSIC_on_x13c
+expect TILES_off_x10
+expect TILES_off_x13
+expect TILES_on_x10
+expect TILES_on_x13
+expect TILES_on_x13c
+expect HERO_off_x10
+expect HERO_off_x13
+expect HERO_on_x10
+expect HERO_on_x13
+expect HERO_on_x13c
+expect GRID_off_x10
+expect GRID_off_x13
+expect GRID_on_x10
+expect GRID_on_x13
+expect GRID_on_x13c
+expect TV_off_x10
+expect TV_off_x13
+expect TV_on_x10
+expect TV_on_x13
+expect TV_on_x13c
+expect DASH_off_x10
+expect DASH_off_x13
+expect DASH_on_x10
+expect DASH_on_x13
+expect DASH_on_x13c
+expect LIVE_off_x10
+expect LIVE_off_x13
+expect LIVE_on_x10
+expect LIVE_on_x13
+expect LIVE_on_x13c
+expect SIDE_off_x10
+expect SIDE_off_x13
+expect SIDE_on_x10
+expect SIDE_on_x13
+expect SIDE_on_x13c
+expect CROSS_off_x10
+expect CROSS_off_x13
+expect CROSS_on_x10
+expect CROSS_on_x13
+expect CROSS_on_x13c
+expect SPOT_off_x10
+expect SPOT_off_x13
+expect SPOT_on_x10
+expect SPOT_on_x13
+expect SPOT_on_x13c
+expect BAR_off_x10
+expect BAR_off_x13
+expect BAR_on_x10
+expect BAR_on_x13
+expect BAR_on_x13c
+expect SHELF_off_x10
+expect SHELF_off_x13
+expect SHELF_on_x10
+expect SHELF_on_x13
+expect SHELF_on_x13c
+expect HUB_off_x10
+expect HUB_off_x13
+expect HUB_on_x10
+expect HUB_on_x13
+expect HUB_on_x13c
+expect RESUME_off_x10
+expect RESUME_off_x13
+expect RESUME_on_x10
+expect RESUME_on_x13
+expect RESUME_on_x13c
+expect CHAN_off_x10
+expect CHAN_off_x13
+expect CHAN_on_x10
+expect CHAN_on_x13
+expect CHAN_on_x13c
+expect CIRCUIT_off_x10
+expect CIRCUIT_off_x13
+expect CIRCUIT_on_x10
+expect CIRCUIT_on_x13
+expect CIRCUIT_on_x13c
+expect LIBRARY_off_x10
+expect LIBRARY_off_x13
+expect LIBRARY_on_x10
+expect LIBRARY_on_x13
+expect LIBRARY_on_x13c
+expect STACKS_off_x10
+expect STACKS_off_x13
+expect STACKS_on_x10
+expect STACKS_on_x13
+expect STACKS_on_x13c
+expect TIMELINE_off_x10
+expect TIMELINE_off_x13
+expect TIMELINE_on_x10
+expect TIMELINE_on_x13
+expect TIMELINE_on_x13c
+expect ARCADE_off_x10
+expect ARCADE_off_x13
+expect ARCADE_on_x10
+expect ARCADE_on_x13
+expect ARCADE_on_x13c
+expect CONSOLES_off_x10
+expect CONSOLES_off_x13
+expect CONSOLES_on_x10
+expect CONSOLES_on_x13
+expect CONSOLES_on_x13c
+expect DISCS_off_x10
+expect DISCS_off_x13
+expect DISCS_on_x10
+expect DISCS_on_x13
+expect DISCS_on_x13c
+expect HERO_TILES_off_x10
+expect HERO_TILES_off_x13
+expect HERO_TILES_on_x10
+expect HERO_TILES_on_x13
+expect HERO_TILES_on_x13c
+expect TWIN_DESK_off_x10
+expect TWIN_DESK_off_x13
+expect TWIN_DESK_on_x10
+expect TWIN_DESK_on_x13
+expect TWIN_DESK_on_x13c
+expect TWIN_ICONS_off_x10
+expect TWIN_ICONS_off_x13
+expect TWIN_ICONS_on_x10
+expect TWIN_ICONS_on_x13
+expect TWIN_ICONS_on_x13c
+expect TWIN_SHOWCASE_off_x10
+expect TWIN_SHOWCASE_off_x13
+expect TWIN_SHOWCASE_on_x10
+expect TWIN_SHOWCASE_on_x13
+expect TWIN_SHOWCASE_on_x13c
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen CLASSIC_off_x10 HOME
+done CLASSIC_off_x10
+screen CLASSIC_off_x13 HOME
+done CLASSIC_off_x13
+screen CLASSIC_on_x10 HOME
+done CLASSIC_on_x10
+screen CLASSIC_on_x13 HOME
+done CLASSIC_on_x13
+screen CLASSIC_on_x13c HOME
+done CLASSIC_on_x13c
+screen TILES_off_x10 HOME
+done TILES_off_x10
+screen TILES_off_x13 HOME
+done TILES_off_x13
+screen TILES_on_x10 HOME
+done TILES_on_x10
+screen TILES_on_x13 HOME
+done TILES_on_x13
+screen TILES_on_x13c HOME
+done TILES_on_x13c
+screen HERO_off_x10 HOME
+done HERO_off_x10
+screen HERO_off_x13 HOME
+done HERO_off_x13
+screen HERO_on_x10 HOME
+done HERO_on_x10
+screen HERO_on_x13 HOME
+done HERO_on_x13
+screen HERO_on_x13c HOME
+done HERO_on_x13c
+screen GRID_off_x10 HOME
+done GRID_off_x10
+screen GRID_off_x13 HOME
+done GRID_off_x13
+screen GRID_on_x10 HOME
+done GRID_on_x10
+screen GRID_on_x13 HOME
+done GRID_on_x13
+screen GRID_on_x13c HOME
+done GRID_on_x13c
+screen TV_off_x10 HOME
+done TV_off_x10
+screen TV_off_x13 HOME
+done TV_off_x13
+screen TV_on_x10 HOME
+done TV_on_x10
+screen TV_on_x13 HOME
+done TV_on_x13
+screen TV_on_x13c HOME
+done TV_on_x13c
+screen DASH_off_x10 HOME
+done DASH_off_x10
+screen DASH_off_x13 HOME
+done DASH_off_x13
+screen DASH_on_x10 HOME
+done DASH_on_x10
+screen DASH_on_x13 HOME
+done DASH_on_x13
+screen DASH_on_x13c HOME
+done DASH_on_x13c
+screen LIVE_off_x10 HOME
+done LIVE_off_x10
+screen LIVE_off_x13 HOME
+done LIVE_off_x13
+screen LIVE_on_x10 HOME
+done LIVE_on_x10
+screen LIVE_on_x13 HOME
+done LIVE_on_x13
+screen LIVE_on_x13c HOME
+done LIVE_on_x13c
+screen SIDE_off_x10 HOME
+done SIDE_off_x10
+screen SIDE_off_x13 HOME
+done SIDE_off_x13
+screen SIDE_on_x10 HOME
+done SIDE_on_x10
+screen SIDE_on_x13 HOME
+done SIDE_on_x13
+screen SIDE_on_x13c HOME
+done SIDE_on_x13c
+screen CROSS_off_x10 HOME
+done CROSS_off_x10
+screen CROSS_off_x13 HOME
+done CROSS_off_x13
+screen CROSS_on_x10 HOME
+done CROSS_on_x10
+screen CROSS_on_x13 HOME
+done CROSS_on_x13
+screen CROSS_on_x13c HOME
+done CROSS_on_x13c
+screen SPOT_off_x10 HOME
+done SPOT_off_x10
+screen SPOT_off_x13 HOME
+done SPOT_off_x13
+screen SPOT_on_x10 HOME
+done SPOT_on_x10
+screen SPOT_on_x13 HOME
+done SPOT_on_x13
+screen SPOT_on_x13c HOME
+done SPOT_on_x13c
+screen BAR_off_x10 HOME
+done BAR_off_x10
+screen BAR_off_x13 HOME
+done BAR_off_x13
+screen BAR_on_x10 HOME
+done BAR_on_x10
+screen BAR_on_x13 HOME
+done BAR_on_x13
+screen BAR_on_x13c HOME
+done BAR_on_x13c
+screen SHELF_off_x10 HOME
+done SHELF_off_x10
+screen SHELF_off_x13 HOME
+done SHELF_off_x13
+screen SHELF_on_x10 HOME
+done SHELF_on_x10
+screen SHELF_on_x13 HOME
+done SHELF_on_x13
+screen SHELF_on_x13c HOME
+done SHELF_on_x13c
+screen HUB_off_x10 HOME
+done HUB_off_x10
+screen HUB_off_x13 HOME
+done HUB_off_x13
+screen HUB_on_x10 HOME
+done HUB_on_x10
+screen HUB_on_x13 HOME
+done HUB_on_x13
+screen HUB_on_x13c HOME
+done HUB_on_x13c
+screen RESUME_off_x10 HOME
+done RESUME_off_x10
+screen RESUME_off_x13 HOME
+done RESUME_off_x13
+screen RESUME_on_x10 HOME
+done RESUME_on_x10
+screen RESUME_on_x13 HOME
+done RESUME_on_x13
+screen RESUME_on_x13c HOME
+done RESUME_on_x13c
+screen CHAN_off_x10 HOME
+done CHAN_off_x10
+screen CHAN_off_x13 HOME
+done CHAN_off_x13
+screen CHAN_on_x10 HOME
+done CHAN_on_x10
+screen CHAN_on_x13 HOME
+done CHAN_on_x13
+screen CHAN_on_x13c HOME
+done CHAN_on_x13c
+screen CIRCUIT_off_x10 HOME
+done CIRCUIT_off_x10
+screen CIRCUIT_off_x13 HOME
+done CIRCUIT_off_x13
+screen CIRCUIT_on_x10 HOME
+done CIRCUIT_on_x10
+screen CIRCUIT_on_x13 HOME
+done CIRCUIT_on_x13
+screen CIRCUIT_on_x13c HOME
+done CIRCUIT_on_x13c
+screen LIBRARY_off_x10 HOME
+done LIBRARY_off_x10
+screen LIBRARY_off_x13 HOME
+done LIBRARY_off_x13
+screen LIBRARY_on_x10 HOME
+done LIBRARY_on_x10
+screen LIBRARY_on_x13 HOME
+done LIBRARY_on_x13
+screen LIBRARY_on_x13c HOME
+done LIBRARY_on_x13c
+screen STACKS_off_x10 HOME
+done STACKS_off_x10
+screen STACKS_off_x13 HOME
+done STACKS_off_x13
+screen STACKS_on_x10 HOME
+done STACKS_on_x10
+screen STACKS_on_x13 HOME
+done STACKS_on_x13
+screen STACKS_on_x13c HOME
+done STACKS_on_x13c
+screen TIMELINE_off_x10 HOME
+done TIMELINE_off_x10
+screen TIMELINE_off_x13 HOME
+done TIMELINE_off_x13
+screen TIMELINE_on_x10 HOME
+done TIMELINE_on_x10
+screen TIMELINE_on_x13 HOME
+done TIMELINE_on_x13
+screen TIMELINE_on_x13c HOME
+done TIMELINE_on_x13c
+screen ARCADE_off_x10 HOME
+done ARCADE_off_x10
+screen ARCADE_off_x13 HOME
+done ARCADE_off_x13
+screen ARCADE_on_x10 HOME
+done ARCADE_on_x10
+screen ARCADE_on_x13 HOME
+done ARCADE_on_x13
+screen ARCADE_on_x13c HOME
+done ARCADE_on_x13c
+screen CONSOLES_off_x10 HOME
+done CONSOLES_off_x10
+screen CONSOLES_off_x13 HOME
+done CONSOLES_off_x13
+screen CONSOLES_on_x10 HOME
+done CONSOLES_on_x10
+screen CONSOLES_on_x13 HOME
+done CONSOLES_on_x13
+screen CONSOLES_on_x13c HOME
+done CONSOLES_on_x13c
+screen DISCS_off_x10 HOME
+done DISCS_off_x10
+screen DISCS_off_x13 HOME
+done DISCS_off_x13
+screen DISCS_on_x10 HOME
+done DISCS_on_x10
+screen DISCS_on_x13 HOME
+done DISCS_on_x13
+screen DISCS_on_x13c HOME
+done DISCS_on_x13c
+screen HERO_TILES_off_x10 HOME
+done HERO_TILES_off_x10
+screen HERO_TILES_off_x13 HOME
+done HERO_TILES_off_x13
+screen HERO_TILES_on_x10 HOME
+done HERO_TILES_on_x10
+screen HERO_TILES_on_x13 HOME
+done HERO_TILES_on_x13
+screen HERO_TILES_on_x13c HOME
+done HERO_TILES_on_x13c
+screen TWIN_DESK_off_x10 HOME
+done TWIN_DESK_off_x10
+screen TWIN_DESK_off_x13 HOME
+done TWIN_DESK_off_x13
+screen TWIN_DESK_on_x10 HOME
+done TWIN_DESK_on_x10
+screen TWIN_DESK_on_x13 HOME
+done TWIN_DESK_on_x13
+screen TWIN_DESK_on_x13c HOME
+done TWIN_DESK_on_x13c
+screen TWIN_ICONS_off_x10 HOME
+done TWIN_ICONS_off_x10
+screen TWIN_ICONS_off_x13 HOME
+done TWIN_ICONS_off_x13
+screen TWIN_ICONS_on_x10 HOME
+done TWIN_ICONS_on_x10
+screen TWIN_ICONS_on_x13 HOME
+done TWIN_ICONS_on_x13
+screen TWIN_ICONS_on_x13c HOME
+done TWIN_ICONS_on_x13c
+screen TWIN_SHOWCASE_off_x10 HOME
+done TWIN_SHOWCASE_off_x10
+screen TWIN_SHOWCASE_off_x13 HOME
+done TWIN_SHOWCASE_off_x13
+screen TWIN_SHOWCASE_on_x10 HOME
+done TWIN_SHOWCASE_on_x10
+screen TWIN_SHOWCASE_on_x13 HOME
+done TWIN_SHOWCASE_on_x13
+screen TWIN_SHOWCASE_on_x13c HOME
+done TWIN_SHOWCASE_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796082497

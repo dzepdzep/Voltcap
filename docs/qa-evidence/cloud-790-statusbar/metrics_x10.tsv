@@ -1,0 +1,54 @@
+layout	scale	crowded	bar_on	minimal	look	placement	bar_h_dp	band_dp	unused_band_dp	pieces_w_dp	first_word_dp	collisions
+CLASSIC	1.0	false	true	false	SHADE	BAND	36	46	10	228	-	
+TILES	1.0	false	true	false	SHADE	BAND	36	46	10	249	-	
+HERO	1.0	false	true	false	NONE	BAND	38	46	8	252	-	
+GRID	1.0	false	true	false	SHADE	BAND	32	46	14	207	-	
+TV	1.0	false	true	false	NONE	BAND	32	46	14	253	-	
+DASH	1.0	false	true	false	CAPSULE	BAND	38	46	8	243	46	
+LIVE	1.0	false	true	false	SEGMENTS	BAND	40	46	6	232	52	
+SIDE	1.0	false	true	false	TOOLBAR	BAND	32	46	14	255	65	
+CROSS	1.0	false	true	false	NONE	BAND	36	46	10	258	113	
+SPOT	1.0	false	false	false	own header	BAND	36	12	0	0	30	
+BAR	1.0	false	true	false	SEGMENTS	BAND	40	46	6	257	46	
+SHELF	1.0	false	true	false	LABEL	BAND	34	46	12	225	53	
+HUB	1.0	false	true	false	NONE	BAND	36	46	10	186	56	
+RESUME	1.0	false	true	false	NONE	BAND	36	46	10	186	56	
+CHAN	1.0	false	false	false	own header	BAND	36	12	0	0	28	
+CIRCUIT	1.0	false	true	false	LCD	BAND	34	46	12	221	55	
+LIBRARY	1.0	false	true	false	TOOLBAR	BAND	30	46	16	227	53	
+STACKS	1.0	false	true	false	LABEL	BAND	34	46	12	97	348	
+TIMELINE	1.0	false	true	false	UNDERLINE	BAND	38	46	8	272	52	
+ARCADE	1.0	false	true	false	LCD	BAND	36	46	10	313	56	
+CONSOLES	1.0	false	true	false	LABEL	BAND	34	46	12	232	98	
+DISCS	1.0	false	true	false	LCD	BAND	34	46	12	228	74	
+HERO_TILES	1.0	false	false	false	own header	BAND	34	12	0	0	28	
+TWIN_DESK	1.0	false	true	false	NONE	BAND	32	46	14	252	112	
+TWIN_ICONS	1.0	false	true	false	TOOLBAR	BAND	32	46	14	229	142	
+TWIN_SHOWCASE	1.0	false	false	false	own header	BAND	32	12	0	0	21	
+CRATE	1.0	false	true	false	LABEL	BAND	36	46	10	228	64	
+CARDS	1.0	false	true	false	LABEL	BAND	36	46	10	236	77	
+CUSTOM	1.0	false	true	false	CAPSULE	BAND	38	46	8	227	68	
+POCKET_CLASSIC	1.0	false	false	false	own header	BAND	38	12	0	0	19	
+POCKET_RIBBON	1.0	false	false	false	own header	BAND	38	12	0	0	18	
+GREENCORE	1.0	false	true	false	CAPSULE	BAND	36	46	10	241	48	
+POCKET	1.0	false	false	false	own header	BAND	36	12	0	0	19	
+CUBE	1.0	false	true	false	FACET	BAND	39	46	7	231	79	
+MEMCARD	1.0	false	true	false	NONE	BAND	34	46	12	237	52	
+CASEFLOW	1.0	false	true	false	NONE	BAND	32	46	14	262	357	
+BOX	1.0	false	true	false	LABEL	BAND	34	46	12	221	57	
+STORAGE	1.0	false	true	false	SEGMENTS	BAND	38	46	8	239	63	
+FILESELECT	1.0	false	true	false	CAPSULE	BAND	36	46	10	230	52	
+ORBIT	1.0	false	true	false	NONE	BAND	34	46	12	271	63	
+AIRY	1.0	false	true	false	NONE	BAND	32	46	14	313	58	
+NIGHT	1.0	false	true	false	NONE/left	BAND	32	46	14	239	154	
+BLADES	1.0	false	true	false	NONE	BAND	34	46	12	247	72	
+BUBBLES	1.0	false	true	false	NONE	BAND	32	46	14	231	53	
+CAMERA	1.0	false	true	false	SEGMENTS	BAND	36	46	10	322	48	
+PANELS	1.0	false	true	false	NONE	BAND	34	46	12	244	71	
+MAGAZINE	1.0	false	true	false	CAPSULE	BAND	36	46	10	247	62	
+SHOP	1.0	false	true	false	CAPSULE	BAND	36	46	10	251	48	
+TERMINAL	1.0	false	true	false	SEGMENTS	BAND	36	46	10	252	62	
+CINEMA	1.0	false	true	true	SHADE	BAND	36	46	0	115	54	
+ARCTIC	1.0	false	true	true	SHADE	BAND	36	46	0	115	56	
+COVERDETAILS	1.0	false	true	false	SHADE	BAND	36	46	10	228	57	
+ARTLIB	1.0	false	true	false	SHADE	BAND	36	46	10	228	61	

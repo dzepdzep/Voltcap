@@ -77,13 +77,7 @@ internal fun coreAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${it.trim()}" } ?: "UNLOCKED"
 
 /** How many of the charge bar's [cells] are lit: one earned always charges one, all only when every one is earned. Pure. */
-internal fun coreCharge(earned: Int, total: Int, cells: Int): Int {
-    if (total <= 0 || cells <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return cells
-    return (e * cells / total).coerceIn(1, cells - 1)
-}
+internal fun coreCharge(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells) // (801, D441: never throws)
 
 internal const val CORE_CELLS = 12
 
@@ -188,7 +182,7 @@ private fun CoreUnlocks(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: M
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else Color.Transparent, CoreCutSmall).border(1.dp, if (on) k.lit else k.line, CoreCutSmall)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    WinFullText("ORDER: " + t.order.label.uppercase(), color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                    WinFullText("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
                         fontFamily = FontFamily.Monospace)
                 }
             }

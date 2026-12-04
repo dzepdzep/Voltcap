@@ -5,6 +5,8 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.foundation.focusable
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,6 +27,10 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  */
 /** Update 490: how long a search jump waits for the page's groups to fold / open before it scrolls (their animations ~300 ms). */
 internal const val JUMP_SETTLE_MS = 420L
+
+/** 812 (D485): how often, and how far apart, a search jump asks for the focus until it is inside the result (~0.6 s in all). */
+internal const val JUMP_FOCUS_TRIES = 5
+internal const val JUMP_FOCUS_STEP_MS = 120L
 
 internal object SettingsJump {
     /** The setting's name to scroll to (a search result's label); cleared once it's in view. */
@@ -96,6 +102,11 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
     val folds = LocalFoldKeys.current
     val flashScope = androidx.compose.runtime.rememberCoroutineScope()
     val focusReq = remember { androidx.compose.ui.focus.FocusRequester() }
+    val inside = remember { androidx.compose.runtime.mutableStateOf(false) }
+    // (815, D485: a heading has nothing to focus inside it - for a moment it is a focus stop of its own, the jump lands on it and goes
+    // on DOWN to the first control under it)
+    val stop = remember { androidx.compose.runtime.mutableStateOf(false) }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
     LaunchedEffect(hit) {
         if (hit) {
             // Its groups stay open once the jump is over (and a group that is itself the result opens too).
@@ -114,8 +125,24 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
                 kotlinx.coroutines.delay(JUMP_SETTLE_MS)
                 runCatching { req.bringIntoView() }
                 // The controller lands on the result itself (its first control), not on the search box.
-                runCatching { focusReq.requestFocus() }
-                kotlinx.coroutines.delay(JUMP_SETTLE_MS)
+                // (812, D485 - KONKR on 810: one request, and the page's own back row / the closing search took the focus after it -
+                // the D-pad sat on the off-screen back arrow, the setting 6+ presses away. It asks again until the focus really is
+                // inside the result (jumpFocusTries), then brings it into view.)
+                repeat(JUMP_FOCUS_TRIES) {
+                    if (!inside.value) runCatching { focusReq.requestFocus() }
+                    kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
+                }
+                // (815, D485 - KONKR on 812, 'Alignment': the found place was the section's heading (a text), the request found nothing
+                // to focus and the D-pad stayed on the back arrow. Nothing inside: the heading takes the focus itself and hands it DOWN.)
+                if (!inside.value) {
+                    stop.value = true
+                    kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
+                    runCatching { focusReq.requestFocus() }
+                    kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
+                    if (inside.value) runCatching { focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Down) }
+                    stop.value = false
+                }
+                kotlinx.coroutines.delay((JUMP_SETTLE_MS - JUMP_FOCUS_TRIES * JUMP_FOCUS_STEP_MS).coerceAtLeast(0L))
                 runCatching { req.bringIntoView() }
                 flash.snapTo(1f)
                 flash.animateTo(0f, tween(1800))
@@ -124,7 +151,11 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
     }
     return Modifier
         .bringIntoViewRequester(req)
+        .onFocusChanged { inside.value = it.hasFocus }
         .focusRequester(focusReq)
+        // (815: a focus stop only for the moment a jump lands on a heading - otherwise no focus target here at all, so the D-pad's
+        // search never meets it; a switched-off stop still caught DOWN in the real Settings window and lost the focus)
+        .then(if (stop.value) Modifier.focusable() else Modifier)
         .drawBehind {
             val a = flash.value
             if (a > 0f) drawRoundRect(accent.copy(alpha = 0.28f * a), cornerRadius = CornerRadius(12.dp.toPx()))

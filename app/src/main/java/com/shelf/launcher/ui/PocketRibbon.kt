@@ -117,6 +117,7 @@ private fun PocketRibbonTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
     val time = rememberTwinTime(seconds = false)
     val tz = remember { java.util.TimeZone.getDefault() }
     val battery = rememberBatteryInfo()
+    val alerts = rememberNativeAlerts()
     val user = pocketUser(c.state)
     val g = c.game
     val context = LocalContext.current
@@ -157,6 +158,11 @@ private fun PocketRibbonTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
                 val day = pocketDay(time.longValue, tz)
                 PocketText(this, "%02d/%02d  %d:%02d".format(day.month, day.dayOfMonth, day.hour, day.minute), width - 22f - 90f, 1f, 90f, 10f, 7.5f, RInk, font, TextAlign.End, screenX = true)
                 Canvas(Modifier.atScreen(width - 18f, 2.5f, 13f, 7f)) { pocketBattery(uPx, battery.percent, RInk) }
+                // (791, Status Bar 2.0 preview: waiting notifications - a pixel envelope and how many, before the date.)
+                if (alerts > 0) {
+                    Canvas(Modifier.atScreen(width - 22f - 90f - 24f, 1f, 10f, 10f)) { pocketIcon(PocketIcons.MAIL, RInk, accent) }
+                    PocketText(this, if (alerts > 99) "99+" else "$alerts", width - 22f - 90f - 13f, 1f, 16f, 10f, 7.5f, RInk, font, TextAlign.Start, screenX = true)
+                }
                 Canvas(Modifier.atScreen(0f, 12f, width, 1f)) { drawRect(REdge.copy(alpha = 0.6f)) }
             }
             // The framed picture.

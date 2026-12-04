@@ -274,6 +274,15 @@ private fun GameEmulatorSection(
         }
         Spacer(Modifier.height(6.dp))
         Chip("Change emulator for all $consoleName games…", accent = false, onClick = onOpenEmulator)
+        // (813, native runtimes: what Peanuts / Banana Native will do with this game - from the file, never the title)
+        val nativeHere = choices.mapNotNull { it.packageName }.firstOrNull { com.shelf.launcher.data.NativeRuntimes.isNative(it) }
+        val rom = game.romPath
+        if (rom != null && (nativeHere != null || com.shelf.launcher.data.NativeRuntimes.isNutshell(rom))) {
+            val r = remember(rom) { com.shelf.launcher.data.NativeRuntimes.readiness(rom) }
+            com.shelf.launcher.data.NativeRuntimes.readinessNote(r, nativeHere?.let { label(it) } ?: "Peanuts Native")?.let {
+                Spacer(Modifier.height(6.dp)); MutedNote(it)
+            }
+        }
         if (choices.any { it.packageName in com.shelf.launcher.data.ScreenLayouts.DUAL_SCREEN_EMULATORS }) {
             Spacer(Modifier.height(6.dp))
             MutedNote("Eden Duo shows its own companion on the second screen; Voltcap leaves that screen to it unless Screens has a layout set for this game.")

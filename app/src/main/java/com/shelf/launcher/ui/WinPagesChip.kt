@@ -141,7 +141,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                 letterSpacing = 1.sp, modifier = Modifier.weight(1f))
             // (the order key gets at most its share, as the Classic panel's - 682r: unbounded it took the row)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("ORDER " + t.order.label.uppercase(), color = if (on) pcb else trace, fontSize = 10.sp, fontFamily = CHIP_MONO, fontWeight = FontWeight.Bold,
+                Text("ORDER " + t.order.afterOrder.uppercase(), color = if (on) pcb else trace, fontSize = 10.sp, fontFamily = CHIP_MONO, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp, modifier = Modifier.clip(CutCornerShape(3.dp)).background(if (on) trace else Color.Transparent)
                         .border(1.dp, trace, CutCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
             }

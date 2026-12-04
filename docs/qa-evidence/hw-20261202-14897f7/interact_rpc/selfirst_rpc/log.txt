@@ -1,0 +1,21 @@
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot sel_x10_1_open
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot sel_x10_2_open
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot sel_x13_1_open
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_B
+key gamepad BUTTON_SELECT
+shot sel_x13_2_open
+key gamepad DPAD_RIGHT
+key gamepad DPAD_RIGHT
+key gamepad BUTTON_B

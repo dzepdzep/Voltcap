@@ -1,5 +1,36 @@
 # VoltCap handoff (read first, update last)
 
+**30 Nov 2026: the canonical, current handover is `docs/claude/DEV_HANDOVER.md`** - project state, PRs and branches, pinned builds, the owner's requirements and decisions, hardware queue, release blockers, next tasks. This file is history behind it.
+
+
+**29 Nov 2026 (night) - 774a-d (newest).** Name / category alignment setting (As designed default), D404 / D405 fixed in code,
+8 more layouts walked. HW-30 / 31 / 32 in one packet (docs/claude/hw_handoffs/, newest). Next: mark the last 10 layouts' highlight
+and walk them; Night / Bar polish with the render tools; owner questions in ROADMAP_POST_070.md (Fill in grids / shelves, D405
+minimum on KONKR x1.3 pixel, Pocket classic Info at x1.3 with the D403 font).
+
+**29 Nov 2026 (evening) - 773a-b (newest).** CI 2c110ba GREEN. Pocket page keys / Ribbon order key fixed (773a-b, HW-30). Fill
+investigation done (ROADMAP_POST_070.md); next batch: mark the 19 unmarked highlights (qaLit) and walk them; D404 / D405.
+Consolidated hardware packet for HW-30 + HW-31: docs/claude/hw_handoffs/ (newest). Font experiment gallery extended - owner review.
+
+**29 Nov 2026 (later) - OWNER DECISIONS + 772a (newest).** Hourly task PAUSED (owner). Draft PR
+https://github.com/dzepdzep/Voltcap/pull/24 (no merge / release without GO). Fill-mode bounce fixed for Dashboard / Side menu
+(772a, HW-31 OPEN). Pixel-font experiment on `claude/pixel-font-descent-exp` (owner review of docs/qa-evidence/pixel-font-exp/).
+Roadmap: docs/ROADMAP_POST_070.md - follow its priority table. Next: the visual sweep (Pocket ribbon, Night, Pocket, Bar, ...);
+open finding: the pixel faces' two-line "Full details" / "Full list" key is cut at its top at x1.3 (Pocket classic / ribbon) -
+check it against the font experiment first (D403 may be the cause).
+
+**29 Nov 2026 - CLOUD-FIRST AFTER v0.7.0 (newest; before everything below).** `main` = v0.7.0 (tag, db44e5c), protected. Owner:
+develop in Claude Code Cloud, the Windows PC only for real-handheld ADB + release signing; no merge / release without GO.
+- Workflow + exact commands: docs/claude/LOCAL_ADB_HANDOFF.md. Hardware handoff packets: tools/cloud/hw_handoff.py ->
+  docs/claude/hw_handoffs/. Cloud renders for design review: PageSheetRoboTest (VOLTCAP_SHEET="LAYOUTS"), CLOUD RENDER only.
+- Branch `claude/beautiful-edison-au83l0` = v0.7.0 + the dev line's 762a-769a + 770a polish (SUMMARY 770a). HW-30 OPEN.
+- The hourly scheduled task still targets `claude/qa-0672-repair` (v0.6.74 era prompt; its lock there is stale since 26 Nov
+  07:18; its last runs stopped on the usage limit). Owner decision: retarget it to the post-0.7.0 branch flow or pause it -
+  two writers on different branches would diverge.
+- Next (cloud, no hardware): D403 side-by-side (font with descent 374 vs now) for the owner; audit the other pixel layouts
+  (Pocket ribbon / quest, Terminal, Bar) in renders; continue the polish pass with PageSheetRoboTest (owner's H16 order: Pocket
+  ribbon, Night, Pocket, Bar, then Hero, Hero tiles, Live, Cross, Hub, Resume, Channel, Twin, Memory card, Bubbles, Panels, Cinema).
+
 **18 Nov ~10:45 Berlin - OWNER DECISIONS 08:11 + NEW RULE 09:44 (newest; before everything below).**
 - RESCAN FIX (`claude/v0674-rescan-fix`, 0c49f03, Verify 310 GREEN on 3ec7e45): stays on its branch until HW-25 passes. HW-25
   hardware: KONKR (GT78, Android 12, 36-game QA library) + RP Classic (Android 14) rescan681r.sh 18/18 PASS each (only game of a
@@ -72,6 +103,94 @@ never disturb apps running on connected devices; dashboard / matrix / handoff af
 hardware reruns without need; experiments on separate v0.6.74 branches; interrupt the owner only for design decisions,
 blocking hardware, data-integrity risks or release authorization; no merge to main / publish without GO.
 
+
+**29 Nov 13:40 UTC, 771a (cloud, matrix P12 - contrast part 3):** Verify 310 on 89cd136 GREEN. White names over cover art
+(Live tiles, Console hub, Icon bar, 462 category tiles) started their shade fully clear at the text's top (~1.2-2.5:1 on a
+white cover): shared Modifier.nameScrim fades in above the text and holds >= 0.6 black behind it (text unmoved).
+NameScrim771aTest 4/4 (plain JUnit - Gradle's test task hit Maven 429); HW-24 771a.
+NEXT: check Verify 310 on this push FIRST (red -> fix first). Then P12 contrast part 4: the other text-on-art spots that are
+not a bottom name label (GameWindow 2060 / 2410 controls-inside shades, PlatformBrowser 1014, SecondScreenHome 809 - check
+what is written on them and its worst case) or P8 performance bounds. P2: only on an owner push / review or a red CI.
+
+**29 Nov 12:40 UTC, 770a (cloud, matrix P12 - contrast part 2):** Verify 310 on 38dc3d1 / 330d7ac GREEN; the 26 Nov 07:18
+lock was stale (3 days) and taken. The Live tiles' own shortcut tiles wrote white on the Live colour (theme accent 1.3-2.5:1):
+liveTileBg deepens a tile only when white misses 4.5:1, hue kept (same tone as the 769a bar); green / slate unchanged.
+LiveTileContrast770aTest 4/4; HW-24 770a.
+NEXT: check Verify 310 on this push FIRST (red -> fix first). Then P12 contrast part 3: text over cover-art scrims (the
+names on Live tiles' / other layouts' art use a black gradient - check the white name's worst case at the gradient's top
+edge from source), or P8 performance bounds without hardware. P2: only on an owner push / review or a red CI.
+
+**26 Nov 06:50 UTC, 769a (cloud, matrix P12 - contrast):** Verify 310 on 1b08d00 GREEN. Every layout's status-bar type
+measured on its own box for every theme (4.5:1 ink, 3:1 accent): Live tiles' white on the theme accent failed on 200 of 203
+themes (1.3-2.5:1) - one guard legibleBar in statusLookFor: readable looks unchanged; white / black type keeps its colour and
+the box deepens (same hue); tinted inks move their lightness only. Pocket camera's 4-shade palette opted out (owner question
+in owner_actions). BarContrast769aTest 4/4; HW-24 769a.
+Found, not fixed (design question, logged): the Live tiles layout's own shortcut tiles (StyleLiveTiles.kt ~139-142) also write
+white on the bright theme accent.
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then P12 contrast part 2 without hardware: the Live tiles' own tiles / labels on a pale accent (deepen the tile like 769a,
+keep white type) or text over cover art scrims; or P8 performance bounds. P2: only on an owner push / review or a red CI.
+
+**26 Nov 05:50 UTC, 768a (cloud, matrix P12 - touch size, no app change):** Verify 310 on 035c194 GREEN. Source scan for
+tap targets drawn under 24 dp: the music players' seek bars (mini 10 dp, now-playing panel 18 dp, full player 20 dp) and the
+mini player's 18 dp keys. A 24 dp hit box was tried and dropped: Robolectric showed Compose already takes taps up to 24 dp
+round a pointerInput node's centre (ViewConfiguration.minimumTouchTargetSize 48 dp), even inside the player's own gesture
+handler, and a directly-hit neighbour still wins - the same finding as update 487. Locked in by SmallTapTargets768aTest 4/4
+(also fails on any app-wide ViewConfiguration override). Player designs untouched. HW-24 768a (1 min near-tap check).
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then P12 contrast (text-on-art legibility rules that can be checked from source / unit: e.g. a contrast helper for tinted
+labels) or P8 performance bounds that need no handheld. P2: only on an owner push / review or a red CI.
+
+**26 Nov 04:45 UTC, 767a (cloud, matrix P12 - TalkBack labels):** Verify 310 on b08dfd9 GREEN. Icon-only tap controls
+(Icon bar's Options / Save sync / Achievements next to Play, the classic card's favourite star + More dots) had no TalkBack
+name, role or click action - shared tapButtonSemantics (DialogChrome.kt) gives all three (TapButtonLabels767aTest 3/3;
+HW-24 767a). A scan found no other unnamed tap-only icon control.
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then P8 performance notes (matrix row OPEN, D10 / F16: what can be measured or bounded without a handheld), or P12's next
+part (touch-size >= 24 dp of small tap targets by source scan). P2: only on an owner push / review or a red CI.
+
+**26 Nov 03:45 UTC, 766a (cloud, P5 polish - Constellation):** Verify 310 on dd3f057 GREEN. The info column under the
+console in the light grew down unbounded into the legend (KONKR x1.3, two-line name + wrapped facts + favourites: ~55 dp
+behind it) - bounded (constellationInfoRoom), the name gives way first, facts / favourites through FullText; a tap on the
+console in the light (or its info) now opens it (ConstellationInfoRoom766aTest 3/3; HW-24 766a). With this every one of the
+17 category looks has had its third-priority polish look in code (760a-766a); hardware pass queued (HW-24).
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then the matrix rows open without hardware: P8 performance notes, P12 accessibility labels (grep the matrix rows, pick the
+first OPEN one that needs no handheld). P2: only on an owner push / review or a red CI.
+
+**26 Nov 02:40 UTC, 765a (cloud, P5 polish - Pocket Dashboard):** Verify 310 on b995c00 GREEN. The preview's text column
+(facts, name, counts, last played) overflowed the rounded panel on the KONKR (144 dp room; ~170 dp at x1.0 with a two-line
+name, more at x1.3) - now bounded (18 dp top / bottom padding, dashboardTextRoom), the name gives way first at a size the
+room allows (dashboardNameSp), facts one line (DashboardTextRoom765aTest 3/3; HW-24 765a).
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then P5 polish, next look: Constellation - cut or overlapping text at x1.3 by the same room arithmetic, ignored first
+presses / wrong steps (ONEPRESS), rule 14. After that the matrix rows open without hardware (P8 notes, P12 labels).
+P2: only on an owner push / review or a red CI.
+
+**26 Nov 01:30 UTC, 764a (cloud, P5 polish - Grid):** Verify 310 on 46666fc GREEN (D358 did not recur). Grid's two rows:
+▲ ▼ now stay in the column (stopped jumping to the neighbour column / wrapping from the last card to the first), ◀ ▶ keep the
+row (gridStep; GridSteps764aTest 5/5; HW-24 764a). Grid's text room fits at x1.3 (no change).
+NEXT: check Verify 310 on this push FIRST (red -> fix first; a D358 Case flow "concurrent change" row again -> fix it).
+Then P5 polish, next look: Pocket Dashboard (then Constellation) - cut or overlapping text at x1.3 by the same room
+arithmetic, ignored first presses / wrong steps (ONEPRESS), rule 14. P2: only on an owner push / review or a red CI.
+
+**26 Nov 00:30 UTC, 763a (cloud, CI flake triage + P5 polish - System Vault / Wall):** Verify 310 on 7c5bf06 RED on ONE runner:
+EndlessFillLitRoboTestShard3 [CASEFLOW n=5 fill=true] "Unsupported concurrent change during composition"; the twin runner
+passed the same suite on the same commit and 762a touched only Slides' text -> flaky, recorded as D358 (tools/qa/defects.json,
+candidates listed; nothing weakened). Vault's reader header + facts line wrap onto a reserved second line (VAULT_SCREEN_LINES);
+Wall's count through FullText (VaultWallText763aTest 3/3; HW-24 763a).
+NEXT: check Verify 310 on this push FIRST - if the same D358 row (or another "concurrent change" Case flow row) fails again,
+fix it first (post the off-main-thread version bumps to the main thread, D358 candidates). Then P5 polish, next look: Grid
+(then Pocket Dashboard / Constellation) - cut or overlapping text at x1.3 by the same room arithmetic, ignored first presses
+(ONEPRESS), rule 14. P2: only on an owner push / review or a red CI.
+
+**25 Nov 23:30 UTC, 762a (cloud, P5 polish - Slides):** Verify 310 on 776a3c1 GREEN. Slides' game count and maker / year line
+now go through FullText (were plain clipping one-line Texts; KONKR maker box 192 dp, "MICROSOFT 2005" at x1.3 ~179 dp, scraped
+makers / editor-shrunk boxes were cut) - boxes unchanged (SlidesFactsFullText762aTest 2/2; HW-24 762a).
+NEXT: check Verify 310 on this push FIRST. Then P5 polish, next look: System Vault (then Grid / Pocket Dashboard /
+Constellation) - cut or overlapping text at x1.3 by the same room arithmetic, ignored first presses (ONEPRESS), rule 14. Wall's
+count line (PlatformBrowser WallView, plain one-line Text) is a candidate for the same FullText treatment. P2: only on an owner
+push / review or a red CI.
 
 **25 Nov 22:40 UTC, 761a (cloud, P5 polish - Generations):** Verify 310 on 3beb14f GREEN. Generations' info block (generation
 line, name, facts) is capped at the handheld lane's foot (generationsInfoRoom; on the KONKR at x1.3 a two-line name reached

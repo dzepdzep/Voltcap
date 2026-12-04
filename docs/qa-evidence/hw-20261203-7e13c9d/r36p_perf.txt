@@ -1,0 +1,14 @@
+HUB AS_DESIGNED presses=80 frames=1348 janky=67 (4.97%) 50th=29ms 90th=42ms 95th=44ms 99th=53ms  pss_kB_before=176572 pss_kB_after=173472
+RESUME AS_DESIGNED presses=80 frames=917 janky=95 (10.36%) 50th=30ms 90th=53ms 95th=61ms 99th=77ms  pss_kB_before=177341 pss_kB_after=173244
+HERO_TILES AS_DESIGNED presses=80 frames=1400 janky=121 (8.64%) 50th=27ms 90th=42ms 95th=46ms 99th=61ms  pss_kB_before=181912 pss_kB_after=184861
+TILES AS_DESIGNED presses=80 frames=1595 janky=20 (1.25%) 50th=29ms 90th=38ms 95th=42ms 99th=48ms  pss_kB_before=185900 pss_kB_after=178409
+TWIN_SHOWCASE AS_DESIGNED presses=80 frames=685 janky=85 (12.41%) 50th=36ms 90th=53ms 95th=150ms 99th=150ms  pss_kB_before=183561 pss_kB_after=181264
+LIVE AS_DESIGNED presses=80 frames=1308 janky=165 (12.61%) 50th=26ms 90th=38ms 95th=48ms 99th=85ms  pss_kB_before=184516 pss_kB_after=186023
+LIBRARY AS_DESIGNED presses=80 frames=1648 janky=169 (10.25%) 50th=26ms 90th=48ms 95th=61ms 99th=77ms  pss_kB_before=185975 pss_kB_after=204331
+HUB AUTOMATIC presses=80 frames=1356 janky=54 (3.98%) 50th=29ms 90th=40ms 95th=42ms 99th=48ms  pss_kB_before=203536 pss_kB_after=200945
+RESUME AUTOMATIC presses=80 frames=914 janky=93 (10.18%) 50th=29ms 90th=57ms 95th=65ms 99th=77ms  pss_kB_before=199833 pss_kB_after=197589
+HERO_TILES AUTOMATIC presses=80 frames=1404 janky=116 (8.26%) 50th=29ms 90th=42ms 95th=46ms 99th=61ms  pss_kB_before=205509 pss_kB_after=208916
+TILES AUTOMATIC presses=80 frames=1609 janky=18 (1.12%) 50th=32ms 90th=44ms 95th=46ms 99th=46ms  pss_kB_before=207868 pss_kB_after=201888
+TWIN_SHOWCASE AUTOMATIC presses=80 frames=628 janky=87 (13.85%) 50th=32ms 90th=57ms 95th=150ms 99th=200ms  pss_kB_before=206356 pss_kB_after=202946
+LIVE AUTOMATIC presses=80 frames=1317 janky=155 (11.77%) 50th=28ms 90th=40ms 95th=48ms 99th=85ms  pss_kB_before=199513 pss_kB_after=201378
+LIBRARY AUTOMATIC presses=80 frames=1635 janky=144 (8.81%) 50th=29ms 90th=48ms 95th=61ms 99th=89ms  pss_kB_before=206043 pss_kB_after=225407

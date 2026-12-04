@@ -1,0 +1,28 @@
+PASS  core: screenshots complete and fresh (runcheck --stills)
+FAIL/INFRA (exit 1)  core: Status Bar 2.0 cluster fit (statuscheck)
+FAIL/INFRA (exit 1)  core: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  core: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc11/s2rpc11_core_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  core2: screenshots complete and fresh (runcheck --stills)
+PASS  core2: Status Bar 2.0 cluster fit (statuscheck)
+PASS  core2: home texts not cut at x1.3 (homecut, D342 / A4)
+      owner: qa-out/s2rpc11/s2rpc11_core2_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  extra: screenshots complete and fresh (runcheck --stills)
+PASS  extra: Status Bar 2.0 cluster fit (statuscheck)
+PASS  extra: home texts not cut at x1.3 (homecut, D342 / A4)
+FAIL/INFRA (exit 3)  extra: Twin icons badges 6 dp apart (badgecheck, D352)
+      owner: qa-out/s2rpc11/s2rpc11_extra_*.png - the status bar (2.0) at x1.0 / x1.3 / crowded; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  popup gate x13 batch 1 ( CLASSIC TILES HERO GRID TV DASH LIVE SIDE CROSS SPOT ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 1: badges (badgecheck)
+PASS  popup gate x13 batch 2 ( BAR SHELF HUB RESUME CHAN CIRCUIT LIBRARY STACKS TIMELINE ARCADE ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 2: badges (badgecheck)
+PASS  popup gate x13 batch 3 ( CONSOLES DISCS HERO_TILES TWIN_DESK TWIN_ICONS TWIN_SHOWCASE CRATE CARDS CUSTOM POCKET_CLASSIC ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 3: badges (badgecheck)
+PASS  popup gate x13 batch 4 ( POCKET_RIBBON GREENCORE POCKET CUBE MEMCARD CASEFLOW BOX STORAGE FILESELECT ORBIT ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 4: badges (badgecheck)
+PASS  popup gate x13 batch 5 ( AIRY NIGHT BLADES BUBBLES CAMERA PANELS MAGAZINE SHOP TERMINAL CINEMA ) (popclip, HW-18 / D332)
+PASS  popup gate x13 batch 5: badges (badgecheck)
+PASS  popup gate x13 batch 6 ( ARCTIC COVERDETAILS ARTLIB ) (popclip, HW-18 / D332)
+FAIL/INFRA (exit 3)  popup gate x13 batch 6: badges (badgecheck)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.1-qa     lastUpdateTime=2026-12-02 11:08:56 ) serial MC94516AQF091001112

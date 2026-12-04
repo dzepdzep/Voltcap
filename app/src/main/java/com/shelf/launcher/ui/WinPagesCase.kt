@@ -162,7 +162,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                 modifier = Modifier.weight(1f))
             // (the order pill gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) onAccent else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                Text("Order: " + t.order.afterOrder, color = if (on) onAccent else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.background(if (on) Brush.verticalGradient(listOf(caseMix(accent, Color.White, 0.3f), accent))
                         else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.05f))), RoundedCornerShape(50))
                         .border(1.dp, if (on) Color.White.copy(alpha = 0.6f) else CaseRim, RoundedCornerShape(50))

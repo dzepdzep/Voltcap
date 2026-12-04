@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.semantics
 import com.shelf.launcher.data.statusOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -19,6 +21,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -235,18 +238,38 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         if (spec.art != null) AsyncImage(spec.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f })
         if (spec.next.isNotEmpty()) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
-        Row(Modifier.align(Alignment.BottomStart).padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            Icon(spec.icon, null, tint = spec.tint, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(8.dp))
+        // (810, D467 - Resume x1.3: 'Achievements' slid as 'Achieveme' in a third of the width beside the 22 dp icon. A card too
+        // narrow for its title's longest word beside the icon at the readable minimum leaves the icon out - the title says what it
+        // does - and the words get the whole card; wider cards (the Hub, x1.0) exactly as before.)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        val baseStyle = androidx.compose.material3.LocalTextStyle.current
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(10.dp)) {
+        val word = remember(spec.title, baseStyle, dens) {
+            val longest = spec.title.split(' ').maxByOrNull { it.length }.orEmpty()
+            // (812: at the floor FitText really reaches - largeTextFloor at x1.3)
+            with(dens) { measurer.measure(longest, baseStyle.copy(fontSize = largeTextFloor(9f, dens.fontScale).sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width.toDp() }
+        }
+        val iconOn = wideCardKeepsIcon(word, maxWidth)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            if (iconOn) {
+                Icon(spec.icon, null, tint = spec.tint, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(8.dp))
+            }
             Column {
                 // (677i, RP Nova x1.3 narrow s677is: "Super Mario Sunshine" under Play was cut, 281 px in 224 - two lines, then a
                 // slide; never cut.)
-                FitText(spec.title, Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
-                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true)
+                // (795, D415 - KONKR x1.3: 'Achievements' broken across 2 lines inside the word - words stay whole, smaller first.)
+                FitText(spec.title, Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true, wholeWords = true)
+                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)
             }
+        }
         }
     }
 }
+
+/** 810 (pure, D467): a console card keeps its icon when its title's longest word ([wordAtMin], at the readable minimum) fits beside it. */
+internal fun wideCardKeepsIcon(wordAtMin: androidx.compose.ui.unit.Dp, room: androidx.compose.ui.unit.Dp): Boolean = wordAtMin + 30.dp <= room
 
 // ───────────────────────────── Console hub ─────────────────────────────
 
@@ -270,13 +293,15 @@ internal fun StyleConsoleHub(c: StyleCtx, modifier: Modifier) {
         val big = small * 1.7f
         val cardH = (maxHeight * 0.17f).coerceIn(50.dp, 92.dp)
         // (679c, H7 / D347: the category title keeps clear of this row - at density 1.4 it lay over the profile name / score.)
-        Row(Modifier.fillMaxWidth().align(Alignment.TopStart).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.HUB, "top"), "Profile, icons & clock").then(if (topOff) Modifier else Modifier.keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.HUB, "top"))), verticalAlignment = Alignment.CenterVertically) {
+        // (810, D457 - KONKR, every scale: the Status Bar 2.0 cluster lay over the Hub's own top icons. The row keeps clear of the
+        // measured cluster (clearOfStatus, as Terminal / Timeline): profile and icons share the room it leaves.)
+        Row(Modifier.fillMaxWidth().align(Alignment.TopStart).clearOfStatus().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.HUB, "top"), "Profile, icons & clock").then(if (topOff) Modifier else Modifier.keepPartsClear(PartRects.layoutId(com.shelf.launcher.data.HomeLayout.HUB, "top"))), verticalAlignment = Alignment.CenterVertically) {
             ConsoleProfile(c)
-            Spacer(Modifier.weight(1f))
-            if (icons.isNotEmpty()) {
-                HubIcons(icons)
-                Spacer(Modifier.weight(1f))
-            }
+            Spacer(Modifier.width(12.dp))
+            // (810: the icons in the room the profile and the cluster leave - the shared strip, whole icons that scroll; at x1.3 crowded
+            // they ran over the profile name and the last ones were cut)
+            if (icons.isNotEmpty()) HubIcons(icons, Modifier.weight(1f))
+            else Spacer(Modifier.weight(1f))
             // Update 136: not when the status bar is on as well (two clocks and two batteries, one above the other).
             if (!c.state.appearance.statusOn) ConsoleStatus()
         }
@@ -295,15 +320,19 @@ internal fun StyleConsoleHub(c: StyleCtx, modifier: Modifier) {
 }
 
 @Composable
-private fun HubIcons(icons: List<HomeShortcut>) {
-    Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        icons.forEachIndexed { i, s ->
+private fun HubIcons(icons: List<HomeShortcut>, modifier: Modifier = Modifier) {
+    val lit = icons.indices.firstOrNull { StyleNav.on(StyleNav.Zone.TOP, it) } ?: -1
+    WholeChipRow(icons.size, lit, modifier, spacing = 14.dp, align = Alignment.CenterHorizontally) { i ->
+        val s = icons[i]
+        run {
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             val click by rememberUpdatedState(s.onClick)
             Box(
                 Modifier.size(34.dp).clip(CircleShape)
                     .background(if (on) Color.White.copy(alpha = 0.9f) else Color.Black.copy(alpha = 0.25f))
-                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } },
+                    .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, i); click() } }
+                    // (810, D474: a button to accessibility and the QA dump - the tap it already had; clashcheck sees it beside the status)
+                    .semantics { onClick(label = s.label) { StyleNav.tapped(StyleNav.Zone.TOP, i); click(); true } },
                 contentAlignment = Alignment.Center
             ) { Icon(s.icon, s.label, tint = if (on) Color(0xFF222222) else Color.White, modifier = Modifier.size(18.dp)) }
         }
@@ -320,7 +349,8 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
     Box(Modifier.fillMaxWidth().height(big + 6.dp)) {
         AnchoredStrip(
             count = c.games.size, focus = rememberLoopFocus(c), keyOf = { keys[it] }, small = small, big = big,
-            widthFor = { it }, gap = 8.dp, startPad = 2.dp, loop = loopRowOn(c),
+            // (815, D496: the first tile on the profile's / cards' edge - it sat 2 dp in; its frame is drawn inside the tile)
+            widthFor = { it }, gap = 8.dp, startPad = 0.dp, loop = loopRowOn(c),
             modifier = Modifier.fillMaxSize().categorySlide()
         ) { i, grow, w, h, here ->
             val g = c.games[i]
@@ -331,12 +361,19 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                     .then(if (on) Modifier.focusedCard() else Modifier)
                     .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
             ) {
-                StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
+                // (795c, D433 - RP Classic x1.0 Console hub: the focused tile's progress pill lay over its name caption
+                // ('Colossus48/120 - 40%'). As Channel's plate (680a, D356): the caption's band - two lines at its largest size and its
+                // padding - is an overlay the tile's badge lane keeps clear of. A fixed band, no reporting back (Compose stays idle).)
+                val captionBand = if (grow < 0.5f) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) { (14.sp * 1.18f * 2f).toDp() } + 12.dp
+                androidx.compose.runtime.CompositionLocalProvider(LocalBadgeOverlayBottom provides captionBand) {
+                    StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
+                }
                 // (Update 151: the frame in the theme's accent, it was always green.)
                 if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
-                if (grow >= 0.5f) Box(
+                // (810, D463: not over a tile that already shows its name on its picture - the name plate)
+                if (grow >= 0.5f && !c.nameOnPicture(g, wide = false)) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
-                        .background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f))))
+                        .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                         .padding(horizontal = 8.dp, vertical = 6.dp)
                 ) {
                     // (678k, H8 / D348 - RP Classic Larger text: a long name on the focused Hub tile ended in "(No Glitc…"; FitText's last
@@ -373,8 +410,16 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
         val cell = (tile - 4.dp) / 2
         val cellH = (maxHeight * 0.11f).coerceIn(34.dp, 70.dp)
         Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "top"), "Profile & clock"), verticalAlignment = Alignment.CenterVertically) {
+            // (810, D467 - every scale: the fallback category title ('All games') floated over the row of next games - Resume has no
+            // free corner for it. Resume names the category itself now, in its top row beside the profile, kept clear of the status
+            // bar's cluster; the fallback then stays away (CategoryTitle.Native).)
+            // (810 gallery, x1.3 crowded: the cluster left the title 'All g' - beside it only while profile + title fit, else under it.)
+            Row(Modifier.fillMaxWidth().clearOfStatusOrBelow(RESUME_TOP_MIN).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "top"), "Profile & clock"), verticalAlignment = Alignment.CenterVertically) {
                 ConsoleProfile(c)
+                Spacer(Modifier.width(16.dp))
+                CategoryTitle.Native()
+                CategoryNamePart(CategoryTitle.text(c.state.sortCategoryKey, c.state.searchQuery), c.state.appearance.nameBackdrop,
+                    modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.weight(1f))
                 if (!c.state.appearance.statusOn) ConsoleStatus()
             }
@@ -388,7 +433,7 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                         Text("Resume", color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Light, maxLines = 1, softWrap = false, style = nameTextStyle(NameBackdrop.SHADOW))
                         Spacer(Modifier.height(4.dp))
                         Box(
-                            Modifier.size(tile)
+                            Modifier.size(tile).qaLit(true) // (775c: the walk's mark - the big spot is the game you're on. QA tests only.)
                                 .onGloballyPositioned { spotRect.value = it.boundsInRoot() }
                                 .pointerInput(g.stableKey) { detectTapGestures { open() } }
                         ) {
@@ -581,14 +626,15 @@ private fun ChanTile(c: StyleCtx, i: Int, light: Boolean, modifier: Modifier, se
     val lift = styleLift(sel)
     val shape = RoundedCornerShape(16.dp)
     Box(
-        modifier
+        modifier.qaLit(on)
             .graphicsLayer { val k = 1f + 0.04f * lift; scaleX = k; scaleY = k }
             .clip(shape)
             .background(if (light) chanColors().surface else chanShade(Color(0xFF1D222B))) // (update 151: themed; 421: the palette's)
             .border(if (sel) 4.dp else 2.dp, if (sel) ShelfTheme.accent else androidx.compose.ui.graphics.lerp(if (chanOled()) Color(0xFF3A414C) else if (light) chanColors().edge else Color(0xFFB9C3D0), ShelfTheme.accent, 0.3f), shape)
             .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
     ) {
-        val plate = Features.chanNames.state.value && on
+        // (810, D463: a tile with no art already shows its name on its picture - no second, sliding copy over it)
+        val plate = Features.chanNames.state.value && on && !c.nameOnPicture(g, wide = true)
         // (680a, D356, KONKR x1.3 k679p13: the progress pill reached 5 px into the name plate drawn over the art's bottom - the
         // plate's band (6 dp margin + 2 x 3 dp padding + one line at the drawn text size, less the art's own 3 dp inset) is an
         // overlay the tile's badge lane keeps clear of. No lane reporting from the plate (678o: Compose never idle).)
@@ -632,6 +678,12 @@ internal fun ContinuousGrid(
     loopTick: Int = 0,
     loopStep: Int = 0,
     loopList: Any? = null,
+    /**
+     * 815 (D496, Hero tiles): square cells whose picture at rest is drawn this fraction of the side in from the cell (a tile scaled
+     * 0.84: 0.08) - the columns spread so those resting edges meet the grid's own left and right edges (the panel above shares
+     * them), the gap growing by the few dp the old centring left over. Null: centred, as before (Channel's grid).
+     */
+    restEdge: Float? = null,
     cell: @Composable (Int, Modifier) -> Unit
 ) {
     val focusCol = focus / rows.coerceAtLeast(1)
@@ -644,15 +696,16 @@ internal fun ContinuousGrid(
     // Update 125: cut off at the grid's own edges (a hair outside, for the lifted tile's frame): the games scrolling out
     // used to show in the margin at the screen's left and right edges.
     BoxWithConstraints(modifier.drawWithContent {
-        val e = 5.dp.toPx()
+        val e = 5.dp.toPx() + (restEdge ?: 0f) * size.height / rows.coerceAtLeast(1) // (815: a focused tile at the edge keeps its frame)
         clipRect(-e, -e, size.width + e, size.height + e) { this@drawWithContent.drawContent() }
     }) {
         val cellW = (maxWidth - gap * (cols - 1)) / cols
         val cellH = (maxHeight - gap * (rows - 1)) / rows
         val w = if (square) minOf(cellW, cellH) else cellW
         val h = if (square) w else cellH
-        val stepX = w + gap
-        val viewCols = if (fill && square) (((maxWidth + gap) / stepX).toInt()).coerceAtLeast(cols) else cols
+        val viewCols = if (fill && square) (((maxWidth + gap) / (w + gap)).toInt()).coerceAtLeast(cols) else cols
+        val spread = if (square && restEdge != null && viewCols > 1) gridSpread(maxWidth.value, w.value, gap.value, viewCols, restEdge) else null
+        val stepX = w + (spread?.second?.dp ?: gap)
         // Update 156: going round (Endless, more columns than fit): the column you're on counted on round.
         val looping = loop && !fill && totalCols > viewCols
         // (Update 156, review: a key's word that it went round is taken only once the column itself has changed.)
@@ -669,7 +722,7 @@ internal fun ContinuousGrid(
             else scroll.animateTo(start.toFloat(), androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing))
         }
         // Square cells: the block of columns in the middle (like the paged grid).
-        val left = if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
+        val left = if (spread != null) spread.first.dp else if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
         val top = if (square) (maxHeight - (h * rows + gap * (rows - 1))) / 2 else 0.dp
         val shownCols = if (fill) maxOf(totalCols, viewCols) else totalCols
         // (Update 156: going round, the columns before the first / after the last are the games again, [col] counted
@@ -725,9 +778,12 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
         // lay under the category name or on the save sync button.)
         HomeMenuSlot.Room()
         if (!Features.chanStatusBar.state.value) {
+            // (791, Status Bar 2.0: the battery joins the clock - the layout's own grey type, no box. 806: always.)
+            NativeBattery(ink, 13.sp); Spacer(Modifier.width(10.dp))
             Text(time, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(12.dp))
         }
+        val alerts = rememberNativeAlerts()
         items.forEachIndexed { i, (icon, act) ->
             val on = StyleNav.on(StyleNav.Zone.TOP, i)
             Box(
@@ -742,6 +798,14 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
             ) {
                 if (i == 0 && avatar != null) AsyncImage(avatar, "Profile", contentScale = ContentScale.Crop, modifier = Modifier.avatarTag("channel").fillMaxSize().padding(2.dp).clip(CircleShape))
                 else Icon(icon, null, tint = if (on) ShelfTheme.accent else ink.copy(alpha = 0.85f), modifier = Modifier.size(19.dp))
+            }
+            // (791, Status Bar 2.0 preview: how many notifications wait - a small count on the bell button's rim.)
+            // (a zero-size anchor: the count overlaps the button's top-right rim and takes no room in the row)
+            if (i == 2 && alerts > 0) Box(Modifier.size(0.dp).wrapContentSize(Alignment.TopStart, unbounded = true)) {
+                Box(Modifier.offset(x = (-15).dp, y = (-19).dp).height(16.dp).clip(CircleShape).background(ShelfTheme.accent).padding(horizontal = 5.dp),
+                    contentAlignment = Alignment.Center) {
+                    Text(if (alerts > 99) "99+" else "$alerts", color = if (ShelfTheme.accent.luminance() > 0.55f) Color(0xFF14171C) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                }
             }
         }
     }
@@ -936,4 +1000,19 @@ private fun ResumeSpot(
             )
         }
     }
+}
+
+/** 810: the room Resume's top row (profile + the category's name) needs beside the status cluster; less, and it goes under it. */
+internal val RESUME_TOP_MIN = 260.dp
+
+/**
+ * 815 (D496, pure): [n] square tiles [w] wide in a grid [width] wide, each drawn [rest] x w in from its box at rest: where the first
+ * box starts (dp, <= 0) and the gap between boxes so the first and last resting pictures meet the grid's edges - never a smaller
+ * gap than [gap] (when they don't fit that way the row is centred on its resting edges instead).
+ */
+internal fun gridSpread(width: Float, w: Float, gap: Float, n: Int, rest: Float): Pair<Float, Float> {
+    val inset = rest * w
+    val g = ((width + 2 * inset - n * w) / (n - 1)).coerceAtLeast(gap)
+    val span = n * w + (n - 1) * g - 2 * inset
+    return ((width - span) / 2f - inset) to g
 }

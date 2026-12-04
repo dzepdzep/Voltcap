@@ -1,0 +1,22 @@
+target: serial=MC94516AQF091001112 model=Retroid Pocket Classic package=com.shelf.launcher.qa versionName=0.7.0-qa
+game 'Shadow of the Colossus' -> Shadow Of The Colossus (USA)
+BAR_OWN More: none read in the main dump (15 controls read; plain More keys 0)
+chmod: /sdcard/Android/data/com.shelf.launcher.qa/files/qa_launch_check: No such file or directory
+BAR_OWN done
+SHELF_OWN More reached with 4 D-pad presses (the row scrolled)
+SHELF_OWN done
+HUB_OWN done
+RESUME_OWN More reached with 4 D-pad presses (the row scrolled)
+RESUME_OWN done
+CHAN_OWN no Details action
+CHAN_OWN Details read: plain 0, pattern 0, home 0
+CHAN_OWN done
+CIRCUIT_OWN done
+LIBRARY_OWN done
+STACKS_OWN More reached with 4 D-pad presses (the row scrolled)
+STACKS_OWN done
+TIMELINE_OWN done
+ARCADE_OWN More: none read in the main dump (12 controls read; plain More keys 0)
+ARCADE_OWN done
+launch blocked: 0
+DONE

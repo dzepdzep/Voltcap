@@ -99,7 +99,7 @@ private fun ArcticAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifi
             ArcticBand(on, a) { ink ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("${t.earned} of ${t.total} earned", color = if (on) ink else ARC_MUTED, fontSize = 13.sp, modifier = Modifier.weight(1f))
-                    Text("Order: " + t.order.label, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                    Text("Order: " + t.order.afterOrder, color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 }
             }
         }

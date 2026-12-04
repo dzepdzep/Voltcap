@@ -1,0 +1,6 @@
+PASS  recheck: screenshots complete and fresh (runcheck --stills)
+PASS  recheck: Status Bar 2.0 cluster fit (statuscheck)
+PASS  recheck: home texts not cut at x1.3 (homecut, D342 / A4)
+      owner: qa-out/s2rpc6/s2rpc6_recheck_*.png - off = today's bar (must look as before), on / x13 / x13c = 2.0; G_SHOP 3 shelves with 12 cases; G_BOX / G_SHELF cases
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 19:05:54 ) serial MC94516AQF091001112

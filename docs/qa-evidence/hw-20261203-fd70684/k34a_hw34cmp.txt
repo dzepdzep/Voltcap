@@ -1,0 +1,80 @@
+CHANGED  ARCTIC         covers x10  #1 Dolphin                 29.4 % changed
+CHANGED  ARCTIC         covers x10  #2 Obtainium               24.8 % changed
+CHANGED  ARCTIC         covers x10  #3 Mario Kart 64           32.4 % changed
+CHANGED  ARCTIC         covers x10  #4 Okami                   24.3 % changed
+CHANGED  CHAN           covers x10  #1 Dolphin                 18.4 % changed
+CHANGED  CHAN           covers x10  #2 Obtainium               24.0 % changed
+CHANGED  CHAN           covers x10  #3 Mario Kart 64           18.4 % changed
+CHANGED  CHAN           covers x10  #4 Okami                   24.0 % changed
+CHANGED  CINEMA         covers x10  #1 Dolphin                 38.9 % changed
+CHANGED  CINEMA         covers x10  #2 Obtainium               28.7 % changed
+CHANGED  CINEMA         covers x10  #3 Mario Kart 64           30.7 % changed
+CHANGED  CINEMA         covers x10  #4 Okami                   33.1 % changed
+same     CLASSIC        covers x10  #1 Dolphin                  0.0 % changed
+same     CLASSIC        covers x10  #2 Obtainium                0.0 % changed
+CHANGED  CLASSIC        covers x10  #3 Mario Kart 64            7.1 % changed
+CHANGED  CLASSIC        covers x10  #4 Okami                    4.3 % changed
+CHANGED  DASH           covers x10  #1 Dolphin                 11.9 % changed
+CHANGED  DASH           covers x10  #2 Obtainium                8.7 % changed
+CHANGED  DASH           covers x10  #3 Mario Kart 64            7.3 % changed
+CHANGED  DASH           covers x10  #4 Okami                   11.2 % changed
+same     GRID           covers x10  #1 Dolphin                  0.8 % changed
+same     GRID           covers x10  #2 Obtainium                0.9 % changed
+same     GRID           covers x10  #3 Mario Kart 64            0.8 % changed
+same     GRID           covers x10  #4 Okami                    0.8 % changed
+CHANGED  HERO           covers x10  #1 Dolphin                 55.4 % changed
+CHANGED  HERO           covers x10  #2 Obtainium               58.9 % changed
+same     HERO           covers x10  #3 Mario Kart 64            0.1 % changed
+CHANGED  HERO           covers x10  #4 Okami                   36.0 % changed
+CHANGED  HERO_TILES     covers x10  #1 Dolphin                  6.0 % changed
+CHANGED  HERO_TILES     covers x10  #2 Obtainium                6.0 % changed
+CHANGED  HERO_TILES     covers x10  #3 Mario Kart 64            6.3 % changed
+CHANGED  HERO_TILES     covers x10  #4 Okami                    7.0 % changed
+CHANGED  HUB            covers x10  #1 Dolphin                  4.8 % changed
+CHANGED  HUB            covers x10  #2 Obtainium                5.7 % changed
+CHANGED  HUB            covers x10  #3 Mario Kart 64            6.2 % changed
+CHANGED  HUB            covers x10  #4 Okami                    7.8 % changed
+CHANGED  LIBRARY        covers x10  #1 Dolphin                 13.4 % changed
+CHANGED  LIBRARY        covers x10  #2 Obtainium               14.8 % changed
+CHANGED  LIBRARY        covers x10  #3 Mario Kart 64           14.3 % changed
+CHANGED  LIBRARY        covers x10  #4 Okami                   16.3 % changed
+CHANGED  LIVE           covers x10  #1 Dolphin                  7.6 % changed
+CHANGED  LIVE           covers x10  #2 Obtainium                9.7 % changed
+CHANGED  LIVE           covers x10  #3 Mario Kart 64           29.2 % changed
+CHANGED  LIVE           covers x10  #4 Okami                    9.5 % changed
+CHANGED  MAGAZINE       covers x10  #1 Dolphin                 20.8 % changed
+CHANGED  MAGAZINE       covers x10  #2 Obtainium                4.4 % changed
+same     MAGAZINE       covers x10  #3 Mario Kart 64            0.0 % changed
+CHANGED  MAGAZINE       covers x10  #4 Okami                   19.5 % changed
+CHANGED  PANELS         covers x10  #1 Dolphin                 11.5 % changed
+CHANGED  PANELS         covers x10  #2 Obtainium               11.5 % changed
+CHANGED  PANELS         covers x10  #3 Mario Kart 64            6.2 % changed
+CHANGED  PANELS         covers x10  #4 Okami                   13.2 % changed
+CHANGED  RESUME         covers x10  #1 Dolphin                  4.9 % changed
+CHANGED  RESUME         covers x10  #2 Obtainium                5.7 % changed
+CHANGED  RESUME         covers x10  #3 Mario Kart 64           13.8 % changed
+CHANGED  RESUME         covers x10  #4 Okami                   11.4 % changed
+CHANGED  SIDE           covers x10  #1 Dolphin                  3.6 % changed
+CHANGED  SIDE           covers x10  #2 Obtainium                5.9 % changed
+CHANGED  SIDE           covers x10  #3 Mario Kart 64            6.5 % changed
+CHANGED  SIDE           covers x10  #4 Okami                    4.0 % changed
+CHANGED  SPOT           covers x10  #1 Dolphin                  5.3 % changed
+CHANGED  SPOT           covers x10  #2 Obtainium                6.5 % changed
+CHANGED  SPOT           covers x10  #3 Mario Kart 64            8.9 % changed
+CHANGED  SPOT           covers x10  #4 Okami                    7.8 % changed
+CHANGED  TILES          covers x10  #1 Dolphin                  6.6 % changed
+CHANGED  TILES          covers x10  #2 Obtainium               12.3 % changed
+CHANGED  TILES          covers x10  #3 Mario Kart 64           16.2 % changed
+CHANGED  TILES          covers x10  #4 Okami                    9.5 % changed
+CHANGED  TIMELINE       covers x10  #1 Dolphin                  7.2 % changed
+CHANGED  TIMELINE       covers x10  #2 Obtainium                7.3 % changed
+CHANGED  TIMELINE       covers x10  #3 Mario Kart 64            9.9 % changed
+CHANGED  TIMELINE       covers x10  #4 Okami                    9.8 % changed
+CHANGED  TWIN_SHOWCASE  covers x10  #1 Dolphin                 26.7 % changed
+CHANGED  TWIN_SHOWCASE  covers x10  #2 Obtainium               25.4 % changed
+CHANGED  TWIN_SHOWCASE  covers x10  #3 Mario Kart 64            6.2 % changed
+CHANGED  TWIN_SHOWCASE  covers x10  #4 Okami                   30.9 % changed
+PASS  Automatic dumps: no overlap / duplicate (clashcheck, 76 dumps)
+log: 14:02:25 start TAG=k34a modes=[AS_DESIGNED AUTOMATIC] art=covers scales=[x10] games=[Dolphin|Obtainium|Mario Kart 64|Okami] apps=[org.dolphinemu.dolphinemu dev.imranr.obtainium.fdroid] missing_art_before=AS_DESIGNED
+log: 14:14:20 restore: missing_art put back to AS_DESIGNED; snapshot OK {"platform":"","special":"","focus":"; real=32505
+gallery docs/qa-evidence/hw-20261203-fd70684/gallery/k34a_covers_x10\HW34_KONKR_qa_fd70684_812_art_art_covers_x1_0_part1.html (5.0 MB)

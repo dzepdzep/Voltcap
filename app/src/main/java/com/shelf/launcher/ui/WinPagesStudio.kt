@@ -191,7 +191,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
                 val shape = RoundedCornerShape(10.dp)
                 Box(Modifier.background(if (on) k.accent else k.fill, shape).border(1.dp, if (on) k.accent else k.line, shape)
                     .padding(horizontal = 10.dp, vertical = 5.dp)) {
-                    WinFullText("Order: " + t.order.label, color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp,
+                    WinFullText("Order: " + t.order.afterOrder, color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp,
                         fontWeight = FontWeight.Medium)
                 }
             }

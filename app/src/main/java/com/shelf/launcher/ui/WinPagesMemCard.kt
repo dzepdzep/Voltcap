@@ -84,11 +84,11 @@ internal const val MC_BLOCKS_MAX = 40
  * block, and every block is lit only when every achievement is earned. Pure.
  */
 internal fun mcBlocks(earned: Int, total: Int, max: Int = MC_BLOCKS_MAX): Pair<Int, Int> {
-    if (total <= 0) return 0 to 0
+    if (total <= 0 || max <= 0) return 0 to 0
     val e = earned.coerceIn(0, total)
     if (total <= max) return total to e
     if (e == total) return max to max
-    val lit = if (e == 0) 0 else ((e.toLong() * max + total - 1) / total).toInt().coerceIn(1, max - 1)
+    val lit = nativeMeterLit(e, total, max, MeterRound.UP) // (801, D441: a one-block strip never throws)
     return max to lit
 }
 
@@ -175,7 +175,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 modifier = Modifier.weight(1f))
             // (the order word gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) MC_INK else MC_INK.copy(alpha = 0.82f), fontSize = 12.sp,
+                Text("Order: " + t.order.afterOrder, color = if (on) MC_INK else MC_INK.copy(alpha = 0.82f), fontSize = 12.sp,
                     fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, style = MC_TYPE,
                     modifier = Modifier.mcGlow(on).padding(horizontal = 10.dp, vertical = 3.dp))
             }

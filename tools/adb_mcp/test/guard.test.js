@@ -163,6 +163,19 @@ const devices = { models: [{ model: 'Retroid_Pocket_Classic', serial: 'MC94516AQ
     const id = g.apkIdentity(f); const p = g.qaApkProblems(id);
     console.log(`  ${path.basename(f)}: ${id.package} vc ${id.versionCode} signer ${(id.signers[0] || '-').slice(0, 16)} -> ${p.length ? 'REFUSED: ' + p.join('; ') : 'QA install allowed'}`);
   }
+  // 792: no NEW device script may touch the production app; the pre-521 ones are a frozen list that may only shrink
+  {
+    const dev = path.join(__dirname, '..', '..', 'qa', 'device');
+    const legacy = new Set(JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'legacy_production_scripts.json'), 'utf8')).scripts);
+    const touching = fs.readdirSync(dev).filter((f) => f.endsWith('.sh')).filter((f) => g.scriptProblems(fs.readFileSync(path.join(dev, f), 'utf8')).length);
+    const fresh = touching.filter((f) => !legacy.has(f));
+    assert.deepStrictEqual(fresh, [], 'device scripts that touch the real Voltcap (retarget them to com.shelf.launcher.qa): ' + fresh.join(' ')); n++;
+    const cleaned = [...legacy].filter((f) => !touching.includes(f));
+    assert.deepStrictEqual(cleaned, [], 'retargeted or removed - take them off legacy_production_scripts.json: ' + cleaned.join(' ')); n++;
+    for (const f of ['sb2session.sh', 'coldsample.sh', 'picker.sh', 'popclip.sh', 'guard.sh', 'qaguard.sh']) {
+      assert.deepStrictEqual(g.scriptProblems(fs.readFileSync(path.join(dev, f), 'utf8')), [], f + ' must stay QA-app only'); n++;
+    }
+  }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`guard: OK (${n} checks)`);
 })().catch((e) => { console.error('guard: FAIL', e.message); process.exit(1); });

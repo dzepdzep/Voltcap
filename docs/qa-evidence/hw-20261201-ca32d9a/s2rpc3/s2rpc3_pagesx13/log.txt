@@ -1,0 +1,8 @@
+12:36:18 owner snapshot files kept
+12:36:24 home: HOME
+12:36:34 setup scale=font=1.3,density=1.15 layouts=CAMERA POCKET_CLASSIC mixed='Tetris (World)' long='Crazy Taxi (USA)'
+12:37:08 ABORT before R1: the game window lost the focus to another app: Application Error: com.shelf.launcher.qa - nothing more pressed, run stopped
+DONE
+12:37:18 restore verify: 
+12:37:18 owner snapshot files back: diff=0
+12:37:18 QA app stopped

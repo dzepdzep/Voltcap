@@ -274,7 +274,8 @@ internal fun StyleMagazine(c: StyleCtx, modifier: Modifier = Modifier) {
         val old = c.games.getOrNull(if (pending) prevFocus[0] else from.intValue) ?: g
         val forward = MagNav.dir >= 0
         val turning = t < 1f && old.stableKey != g.stableKey
-        Box(Modifier.size(sw, sh)) {
+        // (775c: the walk's mark - the open spread is the game you're on; it stays put, its pages turn. QA tests only.)
+        Box(Modifier.size(sw, sh).qaLit(true)) {
             // The magazine's shadow on the desk and the spine's fold.
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(Color.Black.copy(alpha = 0.35f), Offset(10f, 14f), size)
@@ -340,23 +341,32 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
     val titles = LocalTitleOptions.current
     val art = c.backdrop(g) ?: c.wide(g) ?: c.cover(g)
     Box(modifier.clipToBounds().background(st.paper)) {
-        if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+        // (811, Smart Artwork - Automatic: a cover page with no picture gets the game's own artless ground; As designed: as before)
+        SmartBackdrop(g, art, c.cover(g), wideGround = false, modifier = Modifier.fillMaxSize()) {
+            if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // The masthead strip along the top of the page.
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             // (Update 346: "Feature", not "Review" — there's no review of ours behind it.)
             MagKicker(if (c.games.indexOf(g) == 0) "Cover story" else "Feature", st, compact)
             Spacer(Modifier.width(6.dp))
-            FullText((if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)).uppercase(), color = Color.White, fontFamily = st.head,
-                fontWeight = FontWeight.Bold, fontSize = if (compact) 9.sp else 11.sp, letterSpacing = 1.sp, maxLines = 1)
+            // (792, owner 30 Nov - the console name visibly clipped beside the kicker: the whole name where it fits, else the console's
+            // short name - whole and still (Night's 779 pattern); the full name stays the accessible name.)
+            val consoleFull = (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)).uppercase()
+            val consoleShort = (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else com.shelf.launcher.data.ConsoleNames.short(g.platform)).uppercase()
+            FullTextOrShort(consoleFull, consoleShort, color = Color.White, fontSize = if (compact) 9.sp else 11.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 1.sp), modifier = Modifier.weight(1f, fill = false))
         }
         // The product shot: the game in your game look, a little tilted, bottom right.
         if (Features.mgShot.state.value) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (compact) 64.dp else 86.dp)
             .size(if (compact) 74.dp else 104.dp).graphicsLayer { rotationZ = 6f }) {
             val aspect = styleAspect(c.type)
             Box(Modifier.align(Alignment.Center).size((if (compact) 74.dp else 104.dp) * minOf(1f, aspect), (if (compact) 74.dp else 104.dp) * minOf(1f, 1f / aspect))) {
-                StyleArt(c, g, Modifier.fillMaxSize())
+                // (810, D463 - KONKR on 808: a no-art game's shot showed its name plate under the headline naming it - twice. The
+                // headline is the one name.)
+                StyleArt(c, g, Modifier.fillMaxSize(), showPlate = false)
             }
         }
         // The headline.
@@ -386,9 +396,11 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
     Column(modifier.clipToBounds().background(st.paper).padding(start = 18.dp, end = 14.dp, top = 12.dp, bottom = 8.dp)) {
         FullText(titles.display(g.name), color = st.ink, fontFamily = st.head, fontWeight = st.headWeight, fontSize = if (compact) 15.sp else 20.sp, maxLines = 2,
             style = androidx.compose.ui.text.TextStyle(fontStyle = if (st.italicHead) FontStyle.Italic else FontStyle.Normal))
-        FullText(
-            listOfNotNull(meta?.developer, meta?.releaseYear?.toString(), meta?.genres?.firstOrNull()).joinToString("  ·  ").ifEmpty { titles.console(g.platform) },
-            color = st.muted, fontFamily = st.body, fontSize = if (compact) 10.sp else 11.sp, maxLines = 1
+        // (810 gallery, x1.3: with no facts on file the console's official name slid - its short name where it doesn't fit)
+        val facts = listOfNotNull(meta?.developer, meta?.releaseYear?.toString(), meta?.genres?.firstOrNull()).joinToString("  ·  ")
+        FullTextOrShort(
+            facts.ifEmpty { titles.console(g.platform) }, facts.ifEmpty { com.shelf.launcher.data.ConsoleNames.short(g.platform) },
+            color = st.muted, fontSize = if (compact) 10.sp else 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = st.body)
         )
         Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(2.dp).background(st.ink))
         Row(Modifier.weight(1f)) {
@@ -484,9 +496,10 @@ private fun MagVerdict(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean) {
         }
         Spacer(Modifier.width(6.dp))
         Column(Modifier.weight(1f)) {
-            FullText(
-                magScoreLine(score != null, c.playtime(g)?.takeIf { it > 0 } != null),
-                color = st.ink, fontFamily = st.body, fontSize = 10.sp, lineHeight = 12.sp, maxLines = 2
+            // (795, D422 - KONKR / RP Classic x1.3: 'Not pla' in the score box - fitted in its two lines, words whole.)
+            FitText(
+                magScoreLine(score != null, c.playtime(g)?.takeIf { it > 0 } != null), st.ink, maxSize = 10.sp, minSize = 7.sp, maxLines = 2,
+                style = androidx.compose.ui.text.TextStyle(fontFamily = st.body), lineHeightRatio = 1.2f, extraLine = false, wholeWords = true, slideWhenCut = true
             )
         }
     }

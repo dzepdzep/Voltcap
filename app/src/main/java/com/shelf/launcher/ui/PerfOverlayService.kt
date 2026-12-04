@@ -78,7 +78,7 @@ class PerfOverlayService : Service() {
                 }
             }
             if (what == "power" && com.shelf.launcher.device.tune.Tuner.supported) {
-                Thread { runCatching { com.shelf.launcher.device.tune.Tuner.cycleTile(applicationContext) }; postNotification() }.start()
+                Thread { com.shelf.launcher.device.tune.perfPress(applicationContext, com.shelf.launcher.device.tune.Tuner.PerfControl.POWER_CYCLE); postNotification() }.start()
             }
             postNotification()
             // Started only for the button (no overlay showing): don't linger as an idle service, which

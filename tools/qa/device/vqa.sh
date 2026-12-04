@@ -54,6 +54,15 @@ kc_of() {
   esac
 }
 
+# 792 (Level 1): keys only while the QA app is the resumed activity - else nothing is pressed and the command stops (exit 2).
+# (The hooks restart used `$PKG/.MainActivity`, a class the QA package doesn't have - its activity keeps the original name - so
+# the QA app stayed stopped and the next `seq B` went to whatever was in front: the home app, the owner's Voltcap.) Checked once
+# per seq and before each onepress MARK, so the key timing and the measured latency are unchanged.
+qa_front() {
+  [ "$VQA_NOFRONT" = 1 ] && return 0   # (host self-tests only)
+  case "$(dumpsys activity activities 2>/dev/null | grep -m1 'ResumedActivity: ')" in *" $PKG/"*) return 0;; esac
+  echo "STOP: $PKG is not in front - nothing pressed"; log_mark "stop not-in-front"; exit 2
+}
 press() { # $1 name, $2 hold ms (default 40)
   h=${2:-40}
   if [ -f $D/usekey ]; then
@@ -90,16 +99,17 @@ case $cmd in
   dev) echo $P;;
   seq)
     gap=${2:-120}
+    qa_front
     log_mark "seq $1"
     for k in $1; do press $k; sleep_ms $gap; done;;
-  hold) log_mark "hold $1 $2"; press $1 ${2:-1000};;
+  hold) qa_front; log_mark "hold $1 $2"; press $1 ${2:-1000};;
   onepress)
     # R23: ONE press per MARK, rested (gap ms, default 1200) so focuscheck.py can tell an ignored first press from a slow one.
     gap=${2:-1200}
     # D101 (update 407): zero focus lines was NOT a layout gap. It was the paused hook file or the "Who's playing?" picker in front.
     # `ready` checks both (hooks on + B past the picker) and fails loudly (INFRA) instead of letting focuscheck.py judge an empty log.
     [ "$NOREADY" = 1 ] || sh $0 ready > /dev/null || { echo "INFRA: onepress not run (hooks off or home screen not in front; run: sh vqa.sh hooks on)"; exit 2; }
-    for k in $1; do log_mark "seq $k"; press $k; sleep_ms $gap; done;;
+    for k in $1; do qa_front; log_mark "seq $k"; press $k; sleep_ms $gap; done;;
   perf_reset) dumpsys gfxinfo $PKG reset > /dev/null; log_mark perf_reset;;
   perf_dump)
     dumpsys gfxinfo $PKG framestats > $OUT/$1_framestats.txt
@@ -142,7 +152,7 @@ EOF
     F=/sdcard/Android/data/$PKG/files
     if [ "$1" = on ]; then [ -f $F/voltcap_test_hooks.paused ] && mv $F/voltcap_test_hooks.paused $F/voltcap_test_hooks; touch $F/voltcap_test_hooks
     else [ -f $F/voltcap_test_hooks ] && mv $F/voltcap_test_hooks $F/voltcap_test_hooks.paused; fi
-    am force-stop $PKG; sleep 1; am start -n $PKG/.MainActivity > /dev/null 2>&1; sleep 7; log_mark "hooks $1"; echo "hooks $1";;
+    am force-stop $PKG; sleep 1; am start -n $PKG/com.shelf.launcher.MainActivity > /dev/null 2>&1; sleep 7; log_mark "hooks $1"; echo "hooks $1";;
   ready)
     # Precondition: Voltcap's home screen is in front and taking the controller (needs the hooks on: QaTrace logs focus).
     # A cold start can open "Who's playing?" first — B keeps the current profile. Fails loudly instead of measuring the
@@ -170,14 +180,14 @@ EOF
     n=${1:-ST}; f=${2:-"counter,flash:12,jank:6,focus_skip:2"}
     sh $0 hooks on > /dev/null
     sh $0 ready || { sh $0 hooks off > /dev/null; echo "selftest $n ABORTED (not on the home screen)"; exit 1; }
-    am start -n $PKG/.MainActivity --es voltcap_test_category ALL > /dev/null 2>&1; sleep 5
+    am start -n $PKG/com.shelf.launcher.MainActivity --es voltcap_test_category ALL > /dev/null 2>&1; sleep 5
     logcat -c
     sh $0 seq "R L" 300   # (a known focus before the faults, so the first checked move has a "before")
-    am start -n $PKG/.MainActivity --es voltcap_test_fault "$f" > /dev/null 2>&1; sleep 1
+    am start -n $PKG/com.shelf.launcher.MainActivity --es voltcap_test_fault "$f" > /dev/null 2>&1; sleep 1
     sh $0 perf_reset; sh $0 rec $n 12
     sh $0 seq "R R R R R R W400 L L L L R2 W800 R R R L2 W800 R R L L" 300; sleep 5
     sh $0 perf_dump $n > /dev/null
-    am start -n $PKG/.MainActivity --es voltcap_test_fault off > /dev/null 2>&1
+    am start -n $PKG/com.shelf.launcher.MainActivity --es voltcap_test_fault off > /dev/null 2>&1
     logcat -d -s VoltcapQA > $OUT/${n}_qa.txt; sh $0 hooks off > /dev/null; echo "selftest $n done";;
   suite)
     # A whole measured pass, for before / after (run in the background: sh vqa.sh suite NAME > out/NAME.log 2>&1 &).
@@ -187,7 +197,7 @@ EOF
     log_mark "suite $n start"
     # Same start every time: All games, first game (TestHooks; needs the voltcap_test_hooks file). A row's last game
     # would make every ▶ an edge bump (an intended shake that frames.py flags as a transient).
-    am start -n $PKG/.MainActivity --es voltcap_test_category ALL > /dev/null 2>&1; sleep 6
+    am start -n $PKG/com.shelf.launcher.MainActivity --es voltcap_test_category ALL > /dev/null 2>&1; sleep 6
     sh $0 seq "$NAV" 160; sh $0 stress ${n}_warm 60 70; sleep 2
     sh $0 perf_reset; sleep 5; sh $0 perf_dump ${n}_idleactive > /dev/null
     sleep 32; sh $0 perf_reset; sleep 5; sh $0 perf_dump ${n}_idlecalm > /dev/null

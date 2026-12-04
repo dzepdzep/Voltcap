@@ -1,0 +1,24 @@
+Combined D511 / D512 / HW-39 session - 3 Dec 2026 22:54-23:05 CET, RP Classic MC94516AQF091001112 (USB) only. No fan change.
+Owner-approved: helper v2 (run.sh 406fbb98, prestore.dex d2b2b860 - adds msm cpu_max_freq "no cap" restore) and one reboot.
+LEVEL 1: test build claude/autotdp-hwtest 5a7eda41 (APK 6e89eda5, CI run 47210403512), then ordinary QA 99ffbdd reinstalled.
+Reused, not repeated: T1 helper restore from real Eco values PASS (fourth attempt), HW-38 tables, HW-36 simulated fail-safes.
+
+Reboot (identity checked: model, device, ro.serialno). Fresh msm cpu_max_freq "0:0 .. 7:0". Floors settled ~5 min after boot at
+921600 / 1497600 = orig.txt 357f52c4 (unchanged, validated earlier).
+D511 round trip (QA app in front, Stock -> Eco -> Stock): Eco wrote msm '0:672000 .. 6:960000 7:960000' (allowed steps); stock wrote
+  msm '0:2147483647 .. 7:2147483647' (no cap); NO refused cpu:0 write; CPUs above their floors afterwards. PASS (no low cap).
+  Note: by the first limit msm already read 2147483647 (written by the vendor at app launch), so the saved value was not "cpu:0" on
+  this run; the cpu:0 rewrite itself is covered by VendorCapRestore817Test, and the filter would have refused + logged any cpu:0.
+D512 / T2 rerun: Eco -> Android Settings in front -> force-stop 23:00:55 -> Eco still on 20 s later (QA dead) -> reopened 23:01:16
+  -> the QA app's own log wrote its saved stock (1958400 / 2400000, GPU 0, msm no cap). PASS.
+Finding D513 (pre-existing, also 0.7.0): the stock snapshot taken while the vendor's app-launch boost holds a raised floor keeps it
+  (policy0 min 1478400 instead of 921600 after Stock). A higher floor only (no cap); helper restored 921600.
+HW-39 (simulator on in the test build; R1 tiles need RootShell.available): own-profile game -> AutoTDP tile "Efficient", press ->
+  toast "AutoTDP Smooth · saved in Own Game's profile"; inherited game -> "Balanced", press -> "this session only (the device-wide
+  profile unchanged)"; hold sheet: scope line, Now / last change, Next / Undo / Save for this game, first row focused, all whole on
+  screen; D-pad Undo -> Balanced, rows gone, focus kept; end -> Device-wide Balanced (session gone). fatal=0. PASS (core).
+  Finding D514 (cosmetic, rule 11): R1 tile values clip / overlap ("AutoTD", "Stock · sessiSmooth −14") and the session toast is cut
+  by Android after two lines ("· save …"). Touch: the first tap on a tile / Undo right after the panel opens was ignored (2nd worked).
+  NOT TESTED: Android Quick Settings tiles, the notification's Power button (compatibility build has no notification access),
+  overlay chips, popclip.sh on the sheet (visual check only).
+Cleanup: helper v2 restore OK x7 RESTORED; ordinary QA 99ffbdd reinstalled and in front; /data/local/tmp test files deleted.

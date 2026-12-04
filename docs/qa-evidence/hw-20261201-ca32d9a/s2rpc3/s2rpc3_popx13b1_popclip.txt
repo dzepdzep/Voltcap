@@ -1,0 +1,13 @@
+Evidence: INFRA: installed APK 3aecdf4669b6… is not in builds.json (unknown build)
+Popup gate (applicable, n/a rows left out): INFRA
+Popup gate: INFRA  (INFRA=10, FAIL=0, NOT TESTED=0, SKIP=0, PASS=0, total=10)
+  [INFRA] CLASSIC_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] CROSS_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] DASH_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] GRID_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] HERO_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] LIVE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] SIDE_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] SPOT_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] TILES_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA
+  [INFRA] TV_OWN: open=INFRA; geometry=INFRA; readability=INFRA; visual=INFRA; glyphs=INFRA; hierarchy=INFRA; shoulders=INFRA; rapid=INFRA; focus=INFRA; buttons=INFRA; settle=INFRA

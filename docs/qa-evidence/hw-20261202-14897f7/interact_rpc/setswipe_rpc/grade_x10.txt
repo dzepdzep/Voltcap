@@ -1,0 +1,3 @@
+open focus Home; after swipe focus None; after swipe back focus None
+PASS Settings x10 swipe moved the strip (max 1169 px)
+FAIL Settings x10 swipe back returned it (max off 23 px)

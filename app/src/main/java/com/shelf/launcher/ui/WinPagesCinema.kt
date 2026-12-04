@@ -131,7 +131,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
             // (682r, RP Classic x1.3: unbounded, the order key took the row and the title beside it went to 0 px wide, one letter a
             // line, pushing the list off the page - the key gets at most its share, as the TV's)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Sorted: " + t.order.label + "  ▾", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                Text("Sorted: " + t.order.afterOrder + "  ▾", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(Color(0xFF242424))
                         .border(if (on) 2.dp else 1.dp, if (on) Color.White else Color.White.copy(alpha = 0.4f), RoundedCornerShape(3.dp))
                         .padding(horizontal = 10.dp, vertical = 4.dp))
@@ -227,7 +227,10 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
  *  under it names the game). */
 @Composable
 internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
-    Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+        // (795b, D431 - RP Classic x1.3: the 44 sp initials took 119 px of the 94 px band and the console's name under them got 0 px -
+        // not shown. The initials are sized to leave the name its line, at every text scale; the name is read, so it is no longer faint.)
+        val initials = with(androidx.compose.ui.platform.LocalDensity.current) { minOf(44.dp, maxHeight * 0.5f).toSp() }
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             val beam = androidx.compose.ui.graphics.Path().apply {
                 moveTo(size.width * 0.92f, 0f); lineTo(size.width * 0.18f, size.height); lineTo(size.width * 0.62f, size.height); close()
@@ -240,8 +243,9 @@ internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
             }
         }
         Column(Modifier.padding(end = 28.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.End) {
-            Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = 44.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
-            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+            Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = initials, lineHeight = initials, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
+            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
+                style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1f), 4f)))
         }
     }
 }

@@ -1,0 +1,24 @@
+{
+ "verdict": "NOT TESTED",
+ "counts": {
+  "INFRA": 0,
+  "FAIL": 0,
+  "NOT TESTED": 2,
+  "SKIP": 0,
+  "PASS": 0
+ },
+ "results": [
+  {
+   "name": "s2rpc_d64b_d64_TWIN_ICONS_badges_x10.json",
+   "status": "NOT TESTED",
+   "reason": "no tile here carries two badges",
+   "evidence": null
+  },
+  {
+   "name": "s2rpc_d64b_d64_TWIN_ICONS_badges_x13.json",
+   "status": "NOT TESTED",
+   "reason": "no tile here carries two badges",
+   "evidence": null
+  }
+ ]
+}

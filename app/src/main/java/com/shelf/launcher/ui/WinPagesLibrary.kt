@@ -121,7 +121,7 @@ private fun LibraryAchievements(ctx: WinSceneCtx, live: Boolean, panel: Color, l
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${t.earned} of ${t.total} achievements earned", color = LIB_MUTED, fontSize = 11.sp, modifier = Modifier.weight(1f))
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Sort by: " + t.order.label, color = if (on) Color.White else lit, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                Text("Sort by: " + t.order.afterOrder, color = if (on) Color.White else lit, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(if (on) lit.copy(alpha = 0.35f) else Color.Transparent).padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }

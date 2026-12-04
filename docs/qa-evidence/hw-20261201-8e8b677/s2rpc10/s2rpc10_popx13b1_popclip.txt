@@ -1,0 +1,3 @@
+Evidence: qa-806-8e8b677 apk dc147014f821 base claude/ patch - tree claude/statu | Retroid Pocket Classic MC94516AQF091001112 1080x1240 320dpi font 1.0 | run s2rpc10_popx13b1 1796194057–1796194706
+Popup gate (applicable, n/a rows left out): PASS
+Popup gate: PASS  (INFRA=0, FAIL=0, NOT TESTED=0, SKIP=0, PASS=10, total=10)

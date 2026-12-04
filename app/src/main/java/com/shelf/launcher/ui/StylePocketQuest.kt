@@ -80,6 +80,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
@@ -341,13 +342,21 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     val plate = remember(pal) { Brush.verticalGradient(listOf(pal.accentLight, pal.accent, pal.accentDeep)) }
     CategoryTitle.Native() // (Update 212: the layout's own category title.)
-    // (Update 294, Toni: "never show a partly hidden chip": whole tabs only, "+N ›" for the rest, the lit one always
-    // whole — WholeChipRow. The plate is placed from each tab's place read against the row's own.)
+    // (810, D466 / D475: the tabs scroll - WholeChipRow is the shared scrolling strip now; no "+N" counters. The plate is placed
+    // from each tab's place read against the row's own, so it follows the scroll.)
     val rowX = remember { floatArrayOf(0f) }
-    // (Update 456: the room a tab's name may take — the bar less the "‹ +N" / "+N ›" hints and the tab's icon and padding —
-    // so even the narrowest bar (RP Classic) shows the tab you're in whole, with its plate, between the two hints.)
+    // (Update 456: the room a tab's name may take. 810, D466 - RP Classic x1.3: it was the bar less the two "+N" hints, 22 px
+    // for 'Game Boy' ('G'), 'Game / Boy' on two lines at x1.0. Now the strip less the tab's own icon and padding.)
     androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
-    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 104.dp else 120.dp).coerceAtLeast(56.dp)
+    val textMax = minOf(if (compact) PQ_TAB_MAX_COMPACT else PQ_TAB_MAX, maxWidth - if (compact) 40.dp else 48.dp).coerceAtLeast(56.dp)
+    // (812, D466 - RP Classic x1.3 / crowded on 810: the selected 'Game Boy' still slid in 58 dp - the header's tools and status leave
+    // the strip ~110 dp. The selected tab's name is measured; when it doesn't fit beside its console icon the tab drops the icon and
+    // tightens its sides (pqSelectedTight) - its name whole; the other tabs as before.)
+    val stripW = maxWidth
+    val stripH = maxHeight
+    val tabMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    val tabDens = androidx.compose.ui.platform.LocalDensity.current
+    val tabStyle = androidx.compose.material3.LocalTextStyle.current
     WholeChipRow(
         tabs, lit,
         Modifier.fillMaxSize().onPlaced { rowX[0] = it.positionInRoot().x }
@@ -371,11 +380,35 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                     drawRect(bg, Offset(x, size.height - inset - notch), Size(notch, notch)); drawRect(bg, Offset(x + w - notch, size.height - inset - notch), Size(notch, notch))
                 }
             },
-        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp
+        spacing = 0.dp, hintColor = pal.ink.copy(alpha = 0.78f), hintSize = if (compact) 11.sp else 13.sp,
+        // (816, D494 - RP Classic x1.3 crowded on fb5b600: an unselected 'Continue playing' still slid in 82 px of 243 - the shared strip
+        // held every tab but the kept one to the strip less both fades. Pocket's tabs may take the strip's width; the kept one as before.)
+        wideChips = true
     ) { t ->
                 val st = if (single) null else c.stops.getOrNull(t)
                 val isHere = t == current
                 val dpad = inTop && PqNav.index == t
+                val full = if (st == null) c.categoryLabel else pqShortName(st)
+                val tight = isHere && remember(full, compact, textMax, tabDens, tabStyle) {
+                    val w = with(tabDens) { tabMeasurer.measure(full, tabStyle.copy(fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.Bold)).size.width.toDp() } // (unconstrained: one line)
+                    pqSelectedTight(w, textMax)
+                }
+                // (815, D498 - RP Classic x1.3 on 812 / 814: the selected 'Sega Mega Drive / Genesis' needed 393 px, its tab could only
+                // slide it - the strip holds one line there, not the two it may wrap to. Where a name doesn't fit its tab whole at the
+                // height the strip has, the console's short name (the shared FullTextOrShort rule - Night, Disc Station, Hero, camera).)
+                val cap = pqTabTextMax(stripW, textMax, tight, if (compact) 14.dp else 17.dp)
+                val name = remember(full, st?.platform, cap, stripH, compact, isHere, tabDens, tabStyle) {
+                    // (only a console's own name has a short form - a collection, or a tab renamed by the QA hook, stays as it is)
+                    val short = st?.platform?.takeUnless { com.shelf.launcher.data.isCollectionKey(it) }
+                        ?.takeIf { full == com.shelf.launcher.data.ConsoleNames.label(it) }?.let { com.shelf.launcher.data.ConsoleNames.short(it) }
+                    if (short == null || short == full) full else {
+                        val r = tabMeasurer.measure(full, tabStyle.copy(fontSize = if (compact) 11.sp else 13.sp, lineHeight = if (compact) 11.sp else 13.5.sp,
+                            fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold), maxLines = 2,
+                            constraints = androidx.compose.ui.unit.Constraints(maxWidth = with(tabDens) { cap.roundToPx() }))
+                        val roomH = with(tabDens) { (stripH - 10.dp).roundToPx() }
+                        if (pqNameWhole(r.hasVisualOverflow || brokenWord(r), r.size.height, roomH)) full else short
+                    }
+                }
                 Row(
                     Modifier.fillMaxHeight()
                         .onPlaced { co ->
@@ -389,19 +422,24 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                             val cc = live
                             if (single) cc.actions.category(1) else if (t != cc.stop && cc.stop >= 0) cc.actions.category(pocketStepsTo(cc, t))
                         }
-                        .padding(horizontal = if (compact) 7.dp else 10.dp),
+                        .padding(horizontal = if (tight) 4.dp else if (compact) 7.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     val ink = if (isHere) pal.onAccent else pal.ink.copy(alpha = if (dpad) 1f else 0.78f)
-                    PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
-                    Spacer(Modifier.width(5.dp))
+                    if (!tight) {
+                        PqStopIcon(st, if (isHere) pal.onAccent else pal.muted, if (compact) 14.dp else 17.dp)
+                        Spacer(Modifier.width(5.dp))
+                    }
                     // Update 456 (owner: long category names "disappear"): a name is at most [PQ_TAB_MAX] wide — it was measured
                     // as wide as the whole bar, cut off at the bar's end, and the gold plate (drawn only when the tab fits) vanished
                     // with it. Now a long name wraps onto a second line inside its tab, then steps down to a readable minimum, and
                     // only then slides (FullText) — whole, inside its tab, never over the icons or the tools.
+                    // (815, D494 - RP Classic x1.3 crowded on 812: 'Continue playing' slid in 41 dp - every tab was held to [textMax], a
+                    // limit from before the strip scrolled (update 456). The strip scrolls (WholeChipRow, 810): a tab is as wide as its
+                    // name up to the strip's own width (pqTabTextMax), the rest of the strip scrolls; the selected one as before.)
                     StableFullText(
-                        if (st == null) c.categoryLabel else pqShortName(st), color = ink, fontSize = if (compact) 11.sp else 13.sp,
-                        modifier = Modifier.widthIn(max = textMax),
+                        name, color = ink, fontSize = if (compact) 11.sp else 13.sp,
+                        modifier = Modifier.widthIn(max = cap),
                         fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold, maxLines = 2,
                         lineHeight = if (compact) 11.sp else 13.5.sp
                     )
@@ -413,6 +451,20 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
     }
     }
 }
+
+/** 812 (D466, pure): the selected tab drops its console icon when its name ([nameW], at the tab's size) is wider than the room
+ *  beside the icon ([textMax]). */
+internal fun pqSelectedTight(nameW: androidx.compose.ui.unit.Dp, textMax: androidx.compose.ui.unit.Dp): Boolean = nameW > textMax
+
+/** 815 (pure, D498): a tab's full name stands whole - laid out in its room without overflow or a split word, its lines within the strip's height. */
+internal fun pqNameWhole(overflowsOrSplits: Boolean, textH: Int, roomH: Int): Boolean = !overflowsOrSplits && textH <= roomH
+
+/**
+ * 815 (pure, D494): the room a tab's name gets in the scrolling strip - up to the strip's width ([stripW]) less the tab's sides and, when
+ * it shows one, its icon ([iconW] + 5 dp); never less than the old cap [textMax].
+ */
+internal fun pqTabTextMax(stripW: Dp, textMax: Dp, tight: Boolean, iconW: Dp): Dp =
+    (stripW - 16.dp - (if (tight) 0.dp else iconW + 5.dp)).coerceAtLeast(textMax)
 
 /** Update 456: the widest a console tab's name may be (wider names wrap / step down / slide inside it). */
 internal val PQ_TAB_MAX = 168.dp
@@ -461,7 +513,15 @@ private fun PqStatus(pal: PqPalette, compact: Boolean) {
     val clock = remember(time.longValue) {
         runCatching { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(time.longValue)) }.getOrDefault("")
     }
+    val alerts = rememberNativeAlerts()
     Row(verticalAlignment = Alignment.CenterVertically) {
+        // (791, Status Bar 2.0 preview: waiting notifications - the pixel envelope and how many, before the battery.)
+        if (alerts > 0) {
+            Canvas(Modifier.size(if (compact) 12.dp else 14.dp)) { pocketIcon(PocketIcons.MAIL, pal.ink, pal.accent) }
+            Spacer(Modifier.width(3.dp))
+            Text(if (alerts > 99) "99+" else "$alerts", color = pal.ink, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Spacer(Modifier.width(9.dp))
+        }
         Canvas(Modifier.size(if (compact) 16.dp else 19.dp, if (compact) 8.dp else 9.dp)) {
             pocketBattery(1.dp.toPx().coerceAtLeast(1f), battery.percent, if (battery.charging) pal.accent else pal.ink)
         }
@@ -628,6 +688,16 @@ private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
     }
 }
 
+/**
+ * 774b (D404, pure): the screenshots column beside Quest's info panel [room] wide - 40 % at most, never so wide that the
+ * buttons' row ([buttons] its natural width) is squeezed; 0 (no column) where less than [PQ_SHOTS_MIN] would be left.
+ */
+internal fun pqShotsWidth(room: Dp, buttons: Dp): Dp {
+    val w = minOf(room * 0.40f, room - buttons - 12.dp)
+    return if (w >= PQ_SHOTS_MIN) w else 0.dp
+}
+internal val PQ_SHOTS_MIN = 110.dp
+
 /** The chamfered panel: name, facts, a few lines, Play / Details / Favourite; a screenshot and three small ones beside. */
 @Composable
 private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, modifier: Modifier) {
@@ -636,15 +706,26 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
     val fade = if (pqReduced()) 100 else pqMs(200)
     Box(modifier.pqPanel(pal, cut = if (compact) 10.dp else 14.dp, edge = 2.dp)) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = if (compact) 10.dp else 16.dp, vertical = if (compact) 8.dp else 14.dp)) {
-            val shots = shotsOn && maxWidth >= 360.dp && maxHeight >= 120.dp
-            val shotsW = maxWidth * 0.40f
+            // (774b, D404 - cloud render KONKR x1.0: the screenshots took 40 % and left Play / Details / Favourite ~222 dp of the
+            // ~276 dp they need - "Play Game" shrank, then slid. The screenshots take what the buttons leave (40 % at most), and
+            // give way where that is less than a useful column - pqShotsWidth.)
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val density = androidx.compose.ui.platform.LocalDensity.current
+            val buttonsW = with(density) {
+                val word = listOf("Play Game", "Continue").maxOf { w -> measurer.measure(w, androidx.compose.ui.text.TextStyle(
+                    fontSize = if (compact) 14.sp else 19.sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width }.toDp()
+                val h = if (compact) 34.dp else 46.dp
+                (if (compact) 20.dp else 26.dp) + 9.dp + word + 20.dp + 8.dp + h + 6.dp + h
+            }
+            val shotsW = pqShotsWidth(maxWidth, buttonsW)
+            val shots = shotsOn && maxWidth >= 360.dp && maxHeight >= 120.dp && shotsW > 0.dp
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     AnimatedContent(
                         targetState = g, label = "pqInfo",
                         transitionSpec = { unlessCategoryChange { fadeIn(tween(fade)) togetherWith fadeOut(tween(fade * 2 / 3)) } },
                         modifier = Modifier.weight(1f).fillMaxWidth()
-                    ) { shown -> PqInfoText(c, shown, pal, compact, descOn) }
+                    ) { shown -> PqInfoText(c, shown, pal, compact, descOn, strip = shotsOn && !shots) }
                     Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                     PqPanelButtons(c, g, pal, compact)
                 }
@@ -657,11 +738,110 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
     }
 }
 
+/**
+ * 775b (owner 29 Nov, D404: "investigate whether screenshots can be repositioned responsively rather than disappearing
+ * entirely"): where the screenshots column can't stand beside the buttons ([pqShotsWidth] 0 - a narrow or x1.3 panel), [strip]
+ * puts the game's screenshots as a row of small frames along the bottom of its info, above the buttons - only when this game's
+ * text leaves the room ([pqStripFits]); it is part of the game's info, so it crossfades with it and nothing else moves. The
+ * buttons keep their full width either way.
+ */
 @Composable
-private fun PqInfoText(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean) {
+private fun PqInfoText(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean, strip: Boolean = false) {
+    val shots = if (strip) c.state.screenshots[g.stableKey].orEmpty() else emptyList()
+    if (shots.isEmpty()) { PqInfoLines(c, g, pal, compact, descOn, Modifier.fillMaxSize()); return }
+    androidx.compose.ui.layout.Layout(
+        content = {
+            PqInfoLines(c, g, pal, compact, descOn, Modifier.fillMaxWidth())
+            PqShotStrip(shots, pal, if (compact) PQ_STRIP_COMPACT else PQ_STRIP)
+        },
+        modifier = Modifier.fillMaxSize()
+    ) { ms, cons ->
+        val loose = cons.copy(minWidth = 0, minHeight = 0)
+        val text = ms[0].measure(loose)
+        val row = ms[1].measure(loose)
+        val gap = (if (compact) 6.dp else 10.dp).roundToPx()
+        val fits = pqStripFits(cons.maxHeight, text.height, row.height, gap)
+        layout(cons.maxWidth, cons.maxHeight) {
+            text.place(0, 0)
+            if (fits) row.place(0, cons.maxHeight - row.height)
+        }
+    }
+}
+
+/** 775b: the strip's height (dp) - normal and compact panels. */
+internal val PQ_STRIP = 52.dp
+internal val PQ_STRIP_COMPACT = 38.dp
+
+/** 775b (pure): whether a strip [strip] px tall fits under text [text] px tall, [gap] apart, in a column [room] px tall. */
+internal fun pqStripFits(room: Int, text: Int, strip: Int, gap: Int): Boolean = strip > 0 && text + gap + strip <= room
+
+/** 779 (pure): a decoded screenshot's frame aspect, or null when it is no usable screenshot (a stub, a sliver, a banner strip). */
+internal fun pqShotAspect(wPx: Int, hPx: Int): Float? {
+    if (wPx < 64 || hPx < 48) return null
+    val a = wPx.toFloat() / hPx
+    return a.takeIf { it in 0.5f..2.4f }
+}
+
+/** 779 (pure): a frame's width (dp) for a shot of [aspect] in a strip [h] tall: the picture keeps its own shape inside the 3 dp rim. */
+internal fun pqFrameW(h: Float, aspect: Float): Float = (h - 6f) * aspect + 6f
+
+/** 779 (pure): how many of the loaded shots ([aspects], in order) fit side by side in a strip [w] x [h], [gap] apart (4 at most). */
+internal fun pqStripFitCount(w: Float, h: Float, gap: Float, aspects: List<Float>): Int {
+    var used = 0f; var n = 0
+    for (a in aspects.take(4)) {
+        val need = (if (n == 0) 0f else used + gap) + pqFrameW(h, a)
+        if (need > w + 0.01f) break
+        used = need; n++
+    }
+    return n
+}
+
+/**
+ * 779: the game's screenshots (the first 6) that have loaded and are usable pictures ([pqShotAspect]), in order, each with its
+ * aspect - one source for the strip and the column, so neither draws a frame for a missing, broken or stub image.
+ */
+@Composable
+internal fun rememberPqLoadedShots(shots: List<String>): List<Pair<androidx.compose.ui.graphics.painter.Painter, Float>> {
+    val ctx = LocalContext.current
+    val painters = shots.take(6).map { url ->
+        key(url) {
+            coil.compose.rememberAsyncImagePainter(remember(url) { coil.request.ImageRequest.Builder(ctx).data(url).size(480).build() })
+        }
+    }
+    return painters.mapNotNull { p ->
+        val d = (p.state as? coil.compose.AsyncImagePainter.State.Success)?.result?.drawable ?: return@mapNotNull null
+        pqShotAspect(d.intrinsicWidth, d.intrinsicHeight)?.let { p to it }
+    }
+}
+
+/**
+ * 775b: the game's screenshots in a row of small chamfered frames (still - no rotation, nothing to focus).
+ * 779 (owner, D404: "If screenshots are missing or invalid, do not show meaningless coloured blocks"): a frame only for a shot
+ * that has really loaded and is a picture of a usable shape, each at its own aspect (GBA 3:2, SNES 8:7, PS1 4:3, 16:9); while
+ * they load, or when none is usable, the strip is empty - no placeholder panels.
+ */
+@Composable
+private fun PqShotStrip(shots: List<String>, pal: PqPalette, h: androidx.compose.ui.unit.Dp) {
+    val loaded = rememberPqLoadedShots(shots)
+    BoxWithConstraints(Modifier.fillMaxWidth().height(h).testTag("pqShotStrip")) {
+        val n = pqStripFitCount(maxWidth.value, h.value, 6f, loaded.map { it.second })
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            for (i in 0 until n) {
+                val (painter, aspect) = loaded[i]
+                Box(
+                    Modifier.height(h).width(pqFrameW(h.value, aspect).dp).testTag("pqShot")
+                        .pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
+                ) { androidx.compose.foundation.Image(painter, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp))) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PqInfoLines(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, descOn: Boolean, modifier: Modifier) {
     val titles = LocalTitleOptions.current
     val meta = c.state.metadata[g.stableKey]
-    Column(Modifier.fillMaxSize()) {
+    Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             PqDiamond(pal, Modifier.size(if (compact) 7.dp else 9.dp))
             Spacer(Modifier.width(7.dp))
@@ -812,7 +992,8 @@ private fun PqKeyGlyph(symbol: String, pal: PqPalette, size: Dp) {
 /** A screenshot (its slideshow while you rest on the game) and three small ones under it (a tap shows that one big). */
 @Composable
 private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
-    val shots = c.state.screenshots[g.stableKey].orEmpty()
+    // (779, D404: only shots that loaded as real pictures - a missing or stub file leaves no empty frame behind.)
+    val shots = rememberPqLoadedShots(c.state.screenshots[g.stableKey].orEmpty()).map { it.first }
     val reduced = pqReduced()
     var pick by remember(g.stableKey) { mutableIntStateOf(0) }
     val count = shots.size.coerceAtMost(4)
@@ -823,12 +1004,16 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
             if (!HomeIdle.calm) pick = (pick + 1) % count
         }
     }
-    val big = shots.getOrNull(pick) ?: c.backdrop(g)
+    val big: Any? = shots.getOrNull(pick.coerceAtMost(maxOf(count - 1, 0))) ?: c.backdrop(g)
     Column(modifier) {
         Box(Modifier.weight(1f).fillMaxWidth().pqPanel(pal, cut = 6.dp, edge = 1.dp, deep = true, studs = false).padding(4.dp).clip(PqChamfer(4.dp))) {
             Crossfade(targetState = big, animationSpec = tween(if (reduced) 90 else pqMs(280)), label = "pqShot") { u ->
-                if (u != null) AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                when (u) {
+                    is androidx.compose.ui.graphics.painter.Painter ->
+                        androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    null -> Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
             }
         }
         if (count > 1) {
@@ -837,11 +1022,13 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                 val others = (0 until count).filter { it != pick }.take(3)
                 for (k in 0 until 3) {
                     val i = others.getOrNull(k)
+                    // (779: an unused slot stays empty space - no blank panel.)
+                    if (i == null) { Spacer(Modifier.weight(1f)); continue }
                     Box(
                         Modifier.weight(1f).fillMaxHeight().pqPanel(pal, cut = 4.dp, edge = 1.dp, deep = true, studs = false).padding(3.dp)
-                            .then(if (i != null) Modifier.tapOnly { pick = i } else Modifier)
+                            .tapOnly { pick = i }
                     ) {
-                        if (i != null) AsyncImage(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp)))
+                        androidx.compose.foundation.Image(shots[i], null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(PqChamfer(3.dp)))
                     }
                 }
             }
@@ -932,7 +1119,7 @@ private fun PqCollection(
                     key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                         PqSlot(
                             c, i, real, i == vFocus, pos, flash, covers, pitchPx, centerPx, itemWPx, liftPx, halfW,
-                            Modifier.align(Alignment.BottomStart).padding(bottom = bottomPad).size(itemW, itemH).qaLit(i == vFocus)
+                            Modifier.align(Alignment.BottomStart).padding(bottom = bottomPad).size(itemW, itemH).qaLit(i == vFocus, c.games.getOrNull(real))
                         )
                     }
                 }

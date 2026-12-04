@@ -9,6 +9,8 @@ Per dump, the focused window:
         other (> 2 px both ways), or the cluster cut by the screen
   FAIL  more than one picture of the playing profile on screen (avatars tagged "bar" / "console" / "channel")
   FAIL  (681e) a picture off the screen, the bar's picture outside the status bar, or a text over a picture (place_avatars)
+  (810, D472 / D411: texts count by where they are SHOWN - hidden / paged / off-screen words are not the cluster's - and a
+        decorative backdrop text ("decor": Night's watermark) is never a collision)
   NOT TESTED  no status cluster in the dump (the bar is off) - the avatar check still runs
   INFRA a dump without the "statusBars" key (a build before 677d)
 Separate from badgecheck.py (tile badges). Exit code: qalib (0 = PASS only).
@@ -20,6 +22,15 @@ import qalib  # noqa: E402
 
 TOL = 1
 VCUT = 0.6
+
+
+def uniformly_scaled(f, s, tol=1.5):
+    """797 (D438): [s] is [f] drawn smaller the same way both ways (StatusFit's last-resort scale, D409; a lifted / scaled tile) -
+    within [tol] px of rounding - not a cut. A real cut trims one side only."""
+    if f[2] <= 0 or f[3] <= 0 or s[2] <= 0 or s[3] <= 0:
+        return False
+    k = max(s[2] / f[2], s[3] / f[3])
+    return k < 1 and abs(s[2] - f[2] * k) <= tol and abs(s[3] - f[3] * k) <= tol
 
 
 def rect(a):
@@ -38,6 +49,21 @@ def visible(b):
         return False
     s = b.get("shown") or [0, 0, 0, 0]
     return s[2] > 0 and s[3] > 0
+
+
+def in_cluster(t, br, sw=0, sh=0):
+    """810 (D472): whether text [t] belongs to the cluster shown at [br]: its SHOWN box's centre inside it. A text drawn at 0 x 0
+    (squeezed to nothing, s677n) is placed by its laid-out box - only when that box is itself on the screen and has no width (a
+    paged / scrolled-away word keeps its width and is not the cluster's)."""
+    s = t.get("shown") or [0, 0, 0, 0]
+    if s[2] > 0 and s[3] > 0:
+        return inside((s[0] + s[2] / 2, s[1] + s[3] / 2), br)
+    f = t.get("full") or [0, 0, 0, 0]
+    if f[2] > 0 or f[3] <= 0:
+        return False
+    if sw and sh and not (0 <= f[0] <= sw and 0 <= f[1] <= sh):
+        return False
+    return inside((f[0], f[1] + f[3] / 2), br)
 
 
 def corner(r, sw, sh):
@@ -66,8 +92,8 @@ def place_avatars(name, avs, bars, texts, sw, sh):
             if not any(inside((r[0] + s[2] / 2, r[1] + s[3] / 2), rect(b["shown"])) for b in bars):
                 bad.append("outside the status bar: " + ", ".join(str(b["shown"]) for b in bars))
         for t in texts:
-            if t.get("placed", True) is False or not visible(t):
-                continue
+            if t.get("placed", True) is False or not visible(t) or t.get("decor"):
+                continue  # (810, D411 approved: a decorative backdrop text - Night's watermark - may lie under a picture)
             ts = t["shown"]
             if inside((ts[0] + ts[2] / 2, ts[1] + ts[3] / 2), r):
                 continue  # the picture's own initial
@@ -103,7 +129,7 @@ def check_dump(path):
             out.append(qalib.Result(f"{name} avatars", qalib.PASS, f"{len(avs)} profile picture"))
         for a in w.get("avatars", []):
             f, s_ = a["full"], a.get("shown") or [0, 0, 0, 0]
-            if f[2] > 0 and visible(a) and (f[2] - s_[2] > TOL or f[3] - s_[3] > TOL):
+            if f[2] > 0 and visible(a) and (f[2] - s_[2] > TOL or f[3] - s_[3] > TOL) and not uniformly_scaled(f, s_):
                 out.append(qalib.Result(f"{name} avatars", qalib.FAIL, f"{a['where']} picture cut: laid out {f[2]}x{f[3]}, shown {s_[2]}x{s_[3]}"))
         bars = [b for b in w["statusBars"] if visible(b)]
         out += place_avatars(name, avs, bars, w.get("texts", []), sw, sh)
@@ -113,17 +139,19 @@ def check_dump(path):
         for b in bars:
             bad = []
             f, s = b["full"], b["shown"]
-            if f[2] - s[2] > TOL or f[3] - s[3] > TOL:
+            if (f[2] - s[2] > TOL or f[3] - s[3] > TOL) and not uniformly_scaled(f, s):
                 bad.append(f"cluster cut: laid out {f[2]}x{f[3]} px, shown {s[2]}x{s[3]}")
             if sw and sh and (s[0] < -TOL or s[1] < -TOL or s[0] + s[2] > sw + TOL or s[1] + s[3] > sh + TOL):
                 bad.append(f"cluster off the screen at {s}")
-            br = rect(f)
+            # (810, D472 / D474 - KONKR core / all on 808: hidden tab words ('Continue playing', 'Nintendo 3DS') laid out under the
+            # clock but clipped away by their strip were counted as the cluster's own. What is SHOWN decides: the cluster as shown,
+            # a text by where it is shown; off-screen / 0x0 / decorative texts are not the cluster's.)
+            br = rect(s)
             texts = []
             for t in w.get("texts", []):
-                if t.get("placed", True) is False:
+                if t.get("placed", True) is False or t.get("decor"):
                     continue
-                x, y, tw, th = t["full"]
-                if not inside((x + tw / 2, y + th / 2), br):
+                if not in_cluster(t, br, sw, sh):
                     continue
                 # (s677n, RP Nova narrowed: the profile initial squeezed to 0 px wide - not drawn at all - and the points broken
                 # onto two lines ("1234 / 5678"); a status text is one line, at its own width.)

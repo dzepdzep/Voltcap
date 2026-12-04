@@ -445,7 +445,9 @@ internal fun StyleBubbles(c: StyleCtx, modifier: Modifier = Modifier) {
             // The name of the bubble you're on, in a white pill at the top in the middle.
             val name = if (view == BubbleNav.View.FOLDERS) c.stops.getOrNull(systems.getOrNull(BubbleNav.folder) ?: -1)?.label
                 else g?.let { LocalTitleOptions.current.display(it.name) }
-            if (name != null) androidx.compose.animation.Crossfade(targetState = name, label = "bvName", modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)) { nm ->
+            if (name != null) androidx.compose.animation.Crossfade(targetState = name, label = "bvName", modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
+                // (791, Status Bar 2.0: the name keeps its place in the middle; a crowded status line compacts right of it)
+                .statusHeaderLine(keepWidth = true, align = false)) { nm ->
                 FullText(nm, color = Color(0xFF16202C), fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1,
                     modifier = Modifier.widthIn(max = nameMax).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.9f)).padding(horizontal = 16.dp, vertical = 5.dp))
             }
@@ -529,7 +531,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
                 val (x, y, d) = bubbleSpot(s, cols, areaW, hPx, reservePx)
                 key(i) {
                     val on = i == focus
-                    BubbleArt(c, gg, on, d, i, clock, Modifier.offset { IntOffset((x - d / 2f + shiftX).roundToInt(), (y - d / 2f + dy).roundToInt()) }.zIndex(if (on) 2f else 1f)
+                    BubbleArt(c, gg, on, d, i, clock, Modifier.offset { IntOffset((x - d / 2f + shiftX).roundToInt(), (y - d / 2f + dy).roundToInt()) }.zIndex(if (on) 2f else 1f).qaLit(on)
                         .pointerInput(i) { detectTapGestures { if (latestFocus == i) bubblesOpenLive() else { select(i); bbSound(KitSound.MOVE, UiSound.MOVE) } } })
                 }
             }
@@ -598,8 +600,9 @@ private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clo
             else if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             // (676y, D342 - Nova x1.3: a coverless bubble broke its name inside a word and cut the lines ("Shado / w Of"). It fits
             // in the bubble - smaller, then sliding - never cut (rule 11).)
+            // (795, D416 - KONKR x1.3: 'Pokemo / n / Emerald' - words stay whole, smaller first, sliding only if even then not.)
             else FitText(LocalTitleOptions.current.display(g.name), Color.White, maxSize = 11.sp, minSize = 7.sp, maxLines = 3, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).padding(8.dp), slideWhenCut = true)
+                modifier = Modifier.align(Alignment.Center).padding(8.dp), slideWhenCut = true, wholeWords = true)
         }
         // The gloss: a bright cap, a rim, a darker lower edge.
         Canvas(Modifier.fillMaxSize()) {

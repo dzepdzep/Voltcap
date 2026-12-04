@@ -587,7 +587,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
                     Modifier
                         .offset { IntOffset(caseX.roundToPx(), (startY + (endY - startY) * turn).roundToPx()) }
                         .size(w, h)
-                        .then(if (resting) Modifier.focusedCard() else Modifier)
+                        .then(if (resting) Modifier.focusedCard() else Modifier).qaLitGame(resting, g) // (777b: the walk reads which game is pulled out)
                         .graphicsLayer {
                             // Comes round from edge-on (its spine side) to facing you, then (resting) bobs and turns gently.
                             val amp = bobK * bobAmp.value
@@ -742,7 +742,7 @@ private fun ShelfPulled3D(
     ) {
         // The front's own place (the window flies out of it; the focus ring is round it), centred like the case.
         if (on) Box(Modifier.align(Alignment.Center).size(frontH * shape, frontH)
-            .then(if (resting) Modifier.focusedCard() else Modifier)
+            .then(if (resting) Modifier.focusedCard() else Modifier).qaLitGame(resting, g) // (777b: the walk reads which game is pulled out)
             .then(if (resting) Modifier.pointerInput(key) { detectTapGestures { open() } } else Modifier))
         Case3D(
             g, c.cover(g), c.state.physicalMedia[key], pose.yaw, shape, Modifier.fillMaxSize(),

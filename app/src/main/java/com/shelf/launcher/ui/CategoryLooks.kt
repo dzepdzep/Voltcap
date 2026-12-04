@@ -289,6 +289,29 @@ internal fun lookNavOf(v: Features.PlatformView): LookNav = when (v) {
 /** Drawers per row in Collector's Drawers. */
 internal const val DRAWER_COLS = 4
 
+/**
+ * 764a: Grid's wide cards sit in [rows] rows filled column by column (index / rows = column). ▲ ▼ ([dy]) stay inside the
+ * column and stop at its top / bottom (and at a last column's empty bottom slot) - they used to step through the list, so ▲
+ * on a top card jumped to the previous column's bottom and ▼ on the last card wrapped to the first. ◀ ▶ ([dx]) keep the row
+ * and wrap round the columns ([wrap]; off while a platform is picked up, it stops at the ends); a shorter last column gives
+ * its last card. Returns [index] when there is nowhere to go.
+ */
+internal fun gridStep(index: Int, dx: Int, dy: Int, count: Int, rows: Int, wrap: Boolean = true): Int {
+    if (count <= 0 || rows <= 0 || index !in 0 until count) return index
+    val col = index / rows
+    val row = index % rows
+    val cols = (count + rows - 1) / rows
+    if (dy != 0) {
+        val r = row + dy
+        if (r !in 0 until rows) return index
+        val t = col * rows + r
+        return if (t < count) t else index
+    }
+    if (dx == 0) return index
+    val c = if (wrap) (col + dx).mod(cols) else (col + dx).also { if (it !in 0 until cols) return index }
+    return (c * rows + row).coerceAtMost(count - 1)
+}
+
 /** The order the D-pad goes through the categories in a look (Generations: by release year); null = the saved order. */
 internal fun lookOrder(v: Features.PlatformView, tiles: List<CategoryTile>): List<Int>? =
     if (v == Features.PlatformView.GENERATIONS) generationOrder(tiles) else null
@@ -1203,6 +1226,18 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
 // 8. Constellation — an orbital diagram: systems spread round a core; the one you're on comes forward
 // ---------------------------------------------------------------------------------------------
 
+/** 766a: where the focused system's info column starts (x height) - under the object in the light (its foot at 0.60). */
+internal const val CONST_INFO_TOP = 0.64f
+/** 766a: the least room the info column keeps (a name line at its readable minimum + the facts line). */
+internal val CONST_INFO_MIN = 44.dp
+
+/**
+ * 766a: the most the info column may grow - from its top down to its gap above the legend (the same 54 dp Generations keeps),
+ * never into it. Before, the column grew down unbounded: on the KONKR (427 dp) it had 100 dp, but a two-line name with
+ * wrapped facts and the favourites line needed ~155 dp at x1.3.
+ */
+internal fun constellationInfoRoom(h: Dp): Dp = maxOf(h * (1f - CONST_INFO_TOP) - GEN_INFO_BOTTOM, CONST_INFO_MIN)
+
 @Composable
 internal fun ConstellationLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
     val n = tiles.size.coerceAtLeast(1)
@@ -1275,15 +1310,25 @@ internal fun ConstellationLook(tiles: List<CategoryTile>, selected: Int, animate
                         translationX = w.toPx() * 0.72f - (w * 0.15f).toPx()
                         translationY = h.toPx() * 0.42f - (h * 0.18f).toPx()
                     }
+                    // (766a: touch - the system in the light opens with a tap, like its node on the ring.)
+                    .lookTap(selected, selected, onFocus, onPick)
             ) {
                 Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(lookHue(t, 0.5f).copy(alpha = 0.35f), Color.Transparent))))
                 LookObject(t, Modifier.fillMaxSize().padding(10.dp))
             }
-            Column(Modifier.align(Alignment.TopStart).offset(w * 0.58f, h * 0.64f).width(w * 0.36f).graphicsLayer { alpha = come.now() }) {
-                LookTitle(t, 24)
+            // (766a: bounded above the legend (constellationInfoRoom) - on the KONKR at x1.3 a two-line name with wrapped facts
+            // reached ~55 dp into the legend; the name gives way first (shrinks, then slides), the facts and favourites stay whole.)
+            Column(
+                Modifier.align(Alignment.TopStart).offset(w * 0.58f, h * CONST_INFO_TOP).width(w * 0.36f)
+                    .heightIn(max = constellationInfoRoom(h)).graphicsLayer { alpha = come.now() }
+                    .lookTap(selected, selected, onFocus, onPick)
+            ) {
+                FullText(t.label, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false,
+                    modifier = Modifier.weight(1f, fill = false))
                 Spacer(Modifier.height(4.dp))
-                Text(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = accent, fontSize = 13.sp)
-                if (t.favorites > 0) Text("${t.favorites} favourites", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
+                FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = accent, fontSize = 13.sp, maxLines = 2, reserve = false)
+                if (t.favorites > 0) FullText(if (t.favorites == 1) "1\u00A0favourite" else "${t.favorites}\u00A0favourites",
+                    color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, reserve = false)
             }
         }
     }
@@ -1292,6 +1337,17 @@ internal fun ConstellationLook(tiles: List<CategoryTile>, selected: Int, animate
 // ---------------------------------------------------------------------------------------------
 // 9. System Vault — modules in a recessed rack; the one you're on is ejected and carried into the reader
 // ---------------------------------------------------------------------------------------------
+
+/** (763a) The lines the reader's screen keeps for its "READING" header and its facts line (each wraps before it shrinks). */
+internal const val VAULT_SCREEN_LINES = 2
+
+/** (763a) The room left for the covers on the reader's screen of a look [h] dp high, with both text lines at text scale [scale]. */
+internal fun vaultCoverRoom(h: Float, scale: Float): Float {
+    val slotH = (h - 78f - 56f) / 5; val modH = slotH - 14f
+    val screen = (h - 78f - 56f + 16f) - (modH + 38f) - 16f - 24f
+    val text = VAULT_SCREEN_LINES * (11f + 12f) * scale * 1.35f + 16f
+    return screen - text
+}
 
 @Composable
 internal fun VaultLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
@@ -1329,14 +1385,18 @@ internal fun VaultLook(tiles: List<CategoryTile>, selected: Int, animate: Boolea
             val current = shown == selected
             if (t != null) Column(Modifier.fillMaxSize().padding(start = 18.dp, end = 18.dp, top = modH + 38.dp, bottom = 16.dp).clip(RoundedCornerShape(8.dp)).background(Color(0xFF0A0C0E)).padding(12.dp)
                 .graphicsLayer { val m = move.now(); alpha = if (current) ((m - 0.8f) / 0.2f).coerceIn(0.3f, 1f) else 0.3f }) {
-                FullText("READING  ·  ${t.label.uppercase()}", color = accent, fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                // (763a, P5 polish: the reader's screen is ~200 dp wide on the KONKR (640 x 427 dp); in monospace at x1.3
+                // "READING  ·  PLAYSTATION PORTABLE" and "12 games  ·  3 fav  ·  Sony  ·  2004" need ~280 dp and only
+                // slid on one line. Both wrap onto a second line first; the two lines are always reserved, so the covers
+                // between them keep one height from system to system.)
+                FullText("READING  ·  ${t.label.uppercase()}", color = accent, fontSize = 11.sp, fontFamily = FontFamily.Monospace, maxLines = VAULT_SCREEN_LINES)
                 Spacer(Modifier.height(8.dp))
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     t.coverSlides.take(5).forEach { u -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(3.dp))) }
                     if (t.coverSlides.isEmpty()) LookObject(t, Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.height(8.dp))
-                FullText(listOfNotNull(lookCount(t), if (t.favorites > 0) "${t.favorites} fav" else null, lookFacts(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontFamily = FontFamily.Monospace)
+                FullText(listOfNotNull(lookCount(t), if (t.favorites > 0) "${t.favorites} fav" else null, lookFacts(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, fontFamily = FontFamily.Monospace, maxLines = VAULT_SCREEN_LINES)
             }
         }
         // The modules. The middle slot holds the one you're on until it's carried away (its slot then stays empty).
@@ -1409,6 +1469,24 @@ internal fun VaultLook(tiles: List<CategoryTile>, selected: Int, animate: Boolea
 // 10. Pocket Dashboard — a big preview of the system you're on over a row of round system icons
 // ---------------------------------------------------------------------------------------------
 
+/** 765a: the preview's inner padding - the sides as before, top and bottom 18 dp (was 26) so the text column has room at x1.3. */
+internal const val DASH_PAD_H = 26
+internal const val DASH_PAD_V = 18
+
+/** 765a: the height the preview's text column may use - the preview less its top and bottom padding, never more. */
+internal fun dashboardTextRoom(previewH: Dp): Dp = previewH - (DASH_PAD_V * 2).dp
+
+/**
+ * 765a: the name's largest size - 30 sp where the column has room, smaller where the facts, counts and last-played line (one
+ * line each, ~1.35 em) leave less, so that even a name that has to slide along one line is whole in height (a slide runs at
+ * this size). Never below 18 sp.
+ */
+internal fun dashboardNameSp(room: Dp, fontScale: Float): Float {
+    val k = fontScale * 1.35f
+    val others = (11f + 22f + 11f + 12f) * k + 20f
+    return ((room.value - others) / k).coerceIn(18f, 30f)
+}
+
 @Composable
 internal fun DashboardLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
     val pos = rememberLookGlide(selected, animate, Spring.StiffnessMedium)
@@ -1434,10 +1512,18 @@ internal fun DashboardLook(tiles: List<CategoryTile>, selected: Int, animate: Bo
         ) {
             CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize().graphicsLayer { alpha = 0.7f })
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.85f), 0.55f to Color.Black.copy(alpha = 0.35f), 1f to Color.Transparent)))
-            Row(Modifier.fillMaxSize().padding(26.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    Text(lookFacts(t)?.uppercase() ?: if (t.platform == null) "LIST" else "", color = accent, fontSize = 11.sp, letterSpacing = 2.sp)
-                    FullText(t.label, color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, maxLines = 2)
+            // (765a, P5: on the KONKR (640 x 427 dp) the preview is ~196 dp; inside 26 dp padding its text column had 144 dp,
+            // and the facts, a two-line name, the counts and the last-played line took ~164 dp at x1.0 and ~200 dp at x1.3 -
+            // the column overflowed both ends of the rounded panel and its top (the facts) and bottom (last played) were cut.
+            // The column is now bounded (dashboardTextRoom, 18 dp top / bottom padding); the name gives way first - it takes
+            // what the other lines leave, shrinks (its line height follows the size) and slides only past its readable
+            // minimum at a size whose one line still fits the room (dashboardNameSp); the facts keep to one line (they slide if a
+            // maker's name is long) instead of growing the column without end.)
+            val nameSp = dashboardNameSp(dashboardTextRoom(previewH), androidx.compose.ui.platform.LocalDensity.current.fontScale)
+            Row(Modifier.fillMaxSize().padding(horizontal = DASH_PAD_H.dp, vertical = DASH_PAD_V.dp), verticalAlignment = Alignment.CenterVertically) {
+                Column(Modifier.weight(1f).heightIn(max = dashboardTextRoom(previewH))) {
+                    FullText(lookFacts(t)?.uppercase() ?: if (t.platform == null) "LIST" else "", color = accent, fontSize = 11.sp, letterSpacing = 2.sp)
+                    FullText(t.label, color = Color.White, fontSize = nameSp.sp, fontWeight = FontWeight.Black, lineHeight = 1.133.em, maxLines = 2, modifier = Modifier.weight(1f, fill = false))
                     Spacer(Modifier.height(10.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
                         @Composable fun stat(v: String, k: String) = Column {

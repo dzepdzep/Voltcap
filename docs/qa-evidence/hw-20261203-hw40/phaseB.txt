@@ -1,0 +1,23 @@
+B-eco 21:38:00 p0max=672000 p6max=960000 gpuMax=6 gpuMin=6 cpuC=32 qaPid=30463 tuneSvc=1
+force-stop at 21:38:00
+B-stopped 21:38:02 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=34 qaPid= tuneSvc=0
+B-stopped 21:38:14 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+B-stopped 21:38:26 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=39 qaPid= tuneSvc=0
+B-stopped 21:38:39 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+B-stopped 21:38:51 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+B-stopped 21:39:03 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid= tuneSvc=0
+B-stopped 21:39:15 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid= tuneSvc=0
+B-stopped 21:39:28 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid= tuneSvc=0
+B-stopped 21:39:40 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid= tuneSvc=0
+B-stopped 21:39:52 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+B-stopped 21:40:04 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=32 qaPid= tuneSvc=0
+B-stopped 21:40:16 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+B-stopped 21:40:28 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=33 qaPid= tuneSvc=0
+reopen at 21:40:29
+B-reopened 21:40:37 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=39 qaPid=4036 tuneSvc=0
+B-reopened 21:40:49 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=36 qaPid=4036 tuneSvc=0
+B-reopened 21:41:01 p0max=1958400 p6max=2400000 gpuMax=0 gpuMin=6 cpuC=36 qaPid=4036 tuneSvc=0
+ 4036  4165 E TdpHwTest: TdpHwTest write: echo 1958400 > /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ; echo 499200 > /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq
+ 4036  4165 E TdpHwTest: TdpHwTest write: echo 1958400 > /sys/devices/system/cpu/cpufreq/policy0/scaling_max_freq ; echo 2400000 > /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq
+ 4036  4165 E TdpHwTest: TdpHwTest write: echo 691200 > /sys/devices/system/cpu/cpufreq/policy6/scaling_min_freq ; echo 2400000 > /sys/devices/system/cpu/cpufreq/policy6/scaling_max_freq ; echo 6 > /s
+ 4036  4165 E TdpHwTest: TdpHwTest write: echo 6 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel

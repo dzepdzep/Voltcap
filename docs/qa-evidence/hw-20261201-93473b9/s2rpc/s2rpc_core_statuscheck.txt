@@ -1,0 +1,6 @@
+Status bar + avatar gate: FAIL  (INFRA=0, FAIL=5, NOT TESTED=0, SKIP=0, PASS=178, total=183)
+  [FAIL] s2rpc_core_LIBRARY_on_x10.json status: 'Crash Bandicoot' broken onto 2 lines (cluster@[670, 12, 546, 40])
+  [FAIL] s2rpc_core_LIBRARY_on_x13.json status: 'Chrono Trigger' broken onto 2 lines (cluster@[516, 14, 696, 47])
+  [FAIL] s2rpc_core_LIBRARY_on_x13c.json status: 'Chrono Trigger' broken onto 2 lines (cluster@[579, 14, 633, 47])
+  [FAIL] s2rpc_core_NIGHT_on_x10.json avatar place: bar picture 'ALL' over it (44x32 px) (bar@[306, 12, 44, 44])
+  [FAIL] s2rpc_core_NIGHT_on_x13.json avatar place: bar picture 'ALL' over it (51x41 px) (bar@[407, 14, 51, 51])

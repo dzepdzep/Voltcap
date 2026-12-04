@@ -264,7 +264,11 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                 .pointerInput(g.stableKey) { detectTapGestures { open() } }
         ) {
             // Held (update 104): the next game's picture fades in over the last one, no black gap.
-            HeldImage(c.backdrop(g) ?: c.wide(g), Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true, shared = true)
+            // (812, Automatic: only a cover - presented whole in the upper right, clear of the name, Play and Last played along the
+            // foot; an app - its icon scene there; nothing - the console's plate. As designed: the held picture as before)
+            SmartHeroGround(g, c.backdrop(g) ?: c.wide(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.78f, reserveBottom = 0.34f) {
+                HeldImage(c.backdrop(g) ?: c.wide(g), Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true, shared = true)
+            }
             Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.78f), 0.6f to Color.Transparent)))
             // Update 136: and a shade along the bottom, so the name's end, the button and "Last played" on the right
             // still read over a bright picture.
@@ -274,11 +278,13 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                 val small = maxHeight < 150.dp
                 val tiny = maxHeight < 96.dp
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().riseOnChange(g.stableKey).padding(if (small) 8.dp else 14.dp)) {
-                    if (!tiny) FullText(
-                        titles.display(g.name), color = Color.White, fontSize = if (small) 16.sp else 22.sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.18f, androidx.compose.ui.unit.TextUnitType.Em),
+                    // (812, D484 - KONKR x1.3 on 808 and 810: under 96 dp the card dropped the game's name - only Play and TIME PLAYED
+                    // were left, a 'Now playing' card that doesn't say what. The name stays at every height: one 13 sp line there.)
+                    FullText(
+                        titles.display(g.name), color = Color.White, fontSize = dashHeroNameSize(small, tiny).sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.18f, androidx.compose.ui.unit.TextUnitType.Em),
                         fontWeight = FontWeight.Bold, maxLines = if (small) 1 else 2, style = nameTextStyle(NameBackdrop.SHADOW)
                     )
-                    Spacer(Modifier.height(if (small) 6.dp else 10.dp))
+                    Spacer(Modifier.height(if (tiny) 3.dp else if (small) 6.dp else 10.dp))
                     // Play on the left, last played on the right, on one line (they never overlap).
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         val playOn = StyleNav.on(StyleNav.Zone.TOP, 0)
@@ -559,3 +565,6 @@ private fun DashSongText(playing: com.shelf.launcher.data.NowPlaying, ink: Color
         playing.artist?.let { FullText(it, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1) }
     }
 }
+
+/** 812 (pure, D484): the Now playing card's name size - never left out: 22 sp, 16 sp on a short card, 13 sp on a tiny one. */
+internal fun dashHeroNameSize(small: Boolean, tiny: Boolean): Float = if (tiny) 13f else if (small) 16f else 22f

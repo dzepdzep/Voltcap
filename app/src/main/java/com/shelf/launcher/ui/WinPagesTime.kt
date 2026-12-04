@@ -172,7 +172,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                 lineHeight = 14.sp, modifier = Modifier.weight(1f))
             // (the order pill gets at most its share, as the Classic panel's - 682r: unbounded it took the row)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("Order: " + t.order.label, color = if (on) inkOnTime(a) else a, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                Text("Order: " + t.order.afterOrder, color = if (on) inkOnTime(a) else a, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) a else Color.Transparent)
                         .border(1.dp, a, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))
             }

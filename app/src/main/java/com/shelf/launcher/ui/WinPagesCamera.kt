@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +32,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -77,18 +79,46 @@ internal fun cameraAlbumCount(earned: Int, total: Int): String {
 /** An album entry's number: "NO.01" (from 1). Pure. */
 internal fun cameraEntryNo(index: Int): String = "NO.%02d".format(maxOf(index, 0) + 1)
 
-/** An award's line: "GOT <date>" / "GOT" when yours, "NOT YET" otherwise. Pure. */
-internal fun cameraAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "GOT ${it.trim()}" } ?: "GOT"
+/**
+ * An award's line: "GOT <date>" / "GOT" when yours, "NOT YET" otherwise. Pure.
+ * (770a, cloud render KONKR x1.0: "GOT 2026-11-01 10:00:00" broke onto two lines in the album's narrow column - the closed
+ * entry says the day like the camera's own date stamp; the time of day joins it when the entry is opened ([withTime]).)
+ */
+internal fun cameraAwardLine(earned: Boolean, date: String?, withTime: Boolean = false): String {
+    if (!earned) return "NOT YET"
+    val d = date?.trim()?.takeIf { it.isNotEmpty() } ?: return "GOT"
+    return "GOT " + if (withTime) d.replace('T', ' ') else d.substringBefore(' ').substringBefore('T')
+}
+
+/**
+ * The album's order key word (770a): the key read "ORDER SET ORDER" / "ORDER LATEST EARNED FIRST" (the setting's own sentence
+ * after "ORDER") and slid inside a key half the row wide. The camera's menu says it in one word or two, like its other keys. Pure.
+ */
+internal fun cameraOrderWord(o: com.shelf.launcher.data.Features.TrophyOrder): String = when (o) {
+    com.shelf.launcher.data.Features.TrophyOrder.SET -> "SET"
+    com.shelf.launcher.data.Features.TrophyOrder.TO_GET -> "TO GET"
+    com.shelf.launcher.data.Features.TrophyOrder.EARNED -> "EARNED"
+    com.shelf.launcher.data.Features.TrophyOrder.LATEST -> "LATEST"
+    com.shelf.launcher.data.Features.TrophyOrder.POINTS -> "POINTS"
+    com.shelf.launcher.data.Features.TrophyOrder.RARE -> "RAREST"
+}
+
+/** The width the order key may take in the count row of [rowW] px (770a): what it needs, but the meter keeps [meterMin]. Pure. */
+internal fun cameraOrderKeyMax(rowW: Int, meterMin: Int): Int = (rowW - meterMin).coerceAtLeast(0)
+
+/** 770a: the album's leading in camera units (the opened story already used 6 for its 4.5 text): 4 -> 5.5, 4.5 -> 6. */
+internal const val CAM_LH_SMALL = 5.5f
+internal const val CAM_LH_BODY = 6f
 
 /** How many of the meter's [cells] are filled: none at 0, all only when everything is earned, at least one once one is. Pure. */
-internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int {
-    if (total <= 0 || cells <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return cells
-    return (e * cells / total).coerceIn(1, cells - 1)
-}
+// (800, D441 - RP Classic: the 797 ORDER-key fix left the meter one cell; coerceIn(1, 0) threw and the QA app crashed on the Pocket
+// camera pages. A single cell lights only when everything is earned. 801: the shared rule, nativeMeterLit.)
+internal fun cameraMeterCells(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells)
+
+/** 800 (D441): how many 2-unit cells (1 unit apart) fit [widthPx] at [unitPx] - none when not even one fits (it was forced to 1
+ *  and drawn past its box). Pure. */
+internal fun cameraMeterCellCount(widthPx: Float, unitPx: Float): Int =
+    if (unitPx <= 0f || widthPx <= 0f) 0 else ((widthPx + unitPx) / (unitPx * 3)).toInt().coerceAtLeast(0)
 
 internal fun cameraMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform =
     fadeIn(tween(NATIVE_PAGE_MS / 4)) togetherWith fadeOut(tween(NATIVE_OUT_MS))
@@ -203,13 +233,28 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             Text(cameraAlbumCount(t.earned, t.total), color = k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1, softWrap = false)
             Canvas(Modifier.weight(1f).padding(horizontal = k.u * 3).height(k.u * 3)) {
                 val p = k.u.toPx()
-                val cells = ((size.width + p) / (p * 3)).toInt().coerceAtLeast(1)
+                val cells = cameraMeterCellCount(size.width, p)
                 val lit = cameraMeterCells(t.earned, t.total, cells)
                 for (c in 0 until cells) drawRect(if (c < lit) k.c0 else k.c2, Offset(c * p * 3, 0f), Size(p * 2, size.height))
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { lit ->
-                Box(Modifier.background(if (lit) k.c0 else k.c2).padding(horizontal = k.u * 3, vertical = k.u)) {
-                    WinFullText("ORDER " + t.order.label.uppercase(), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), maxLines = 1)
+            // (770a, D400: the key was held to half the row - "ORDER S" slid at x1.0. It takes what its words need, measured
+            // before the meter (a Row measures its unweighted children first); the meter - the count beside the cup already says
+            // it - keeps at least three cells.)
+            val meterMin = with(androidx.compose.ui.platform.LocalDensity.current) { (k.u * (3 * 3 + 6)).roundToPx() }
+            NativeItem(onClick = t.nextOrder, Modifier.layout { m, c ->
+                // (797, D421 - RP Classic x1.3: even the meter's minimum left the key narrower than the word ORDER - 'ORDE / R / SET'.
+                // Where its longest word needs more, the key takes the meter's room too (the count beside the cup says the same).)
+                val cap = if (c.hasBoundedWidth) cameraOrderKeyMax(c.maxWidth, meterMin) else c.maxWidth
+                val word = m.minIntrinsicWidth(if (c.hasBoundedHeight) c.maxHeight else androidx.compose.ui.unit.Constraints.Infinity)
+                val p = m.measure(c.copy(minWidth = 0, maxWidth = if (c.hasBoundedWidth && word > cap) c.maxWidth else cap))
+                layout(p.width, p.height) { p.place(0, 0) }
+            }, focus = focus, live = live) { lit ->
+                // (770a: the key's plate centred in its 32 dp touch box - it sat at the box's top, above the count's line.)
+                Box(Modifier.heightIn(min = NATIVE_ROW_MIN.dp).wrapContentHeight()
+                    .background(if (lit) k.c0 else k.c2).padding(horizontal = k.u * 3, vertical = k.u)) {
+                    // (795, D421 - RP Classic x1.3: even with the meter at its minimum the key slid ('ORDE' / 'RDER', never whole).
+                    // Its words wrap whole onto a second line where one line has no room - the key grows taller, never cut.)
+                    WholeWordsText("ORDER " + cameraOrderWord(t.order), color = if (lit) k.c3 else k.c0, fontFamily = k.font, fontSize = k.fs(4.5f))
                 }
             }
         }
@@ -230,21 +275,25 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
                                 NativeBadge(ach.badgeName, ach.title, earned, k.c1, Modifier.padding(top = k.u).size(k.u * 8)
                                     .border(k.u, if (lit) k.c3 else k.c0, RectangleShape), shape = RectangleShape)
                                 Spacer(Modifier.width(k.u * 2))
-                                Column(Modifier.weight(1f)) {
+                                // (770a: Compose trims a single line's leading, so stacked pixel lines touched - "NO.01" over the
+                                // title at x1.3. A camera unit's gap between the entry's lines.)
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(k.u * 0.75f)) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
-                                        Text(cameraEntryNo(i), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), maxLines = 1, softWrap = false)
+                                        Text(cameraEntryNo(i), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL), maxLines = 1, softWrap = false)
                                         Spacer(Modifier.weight(1f))
                                         ach.points?.let { pts ->
-                                            Text("${pts}P", color = ink, fontFamily = k.font, fontSize = k.fs(4f), maxLines = 1, softWrap = false,
+                                            Text("${pts}P", color = ink, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL), maxLines = 1, softWrap = false,
                                                 modifier = Modifier.padding(start = k.u * 2))
                                         }
                                     }
-                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = ink, fontFamily = k.font, fontSize = k.fs(4.5f))
-                                    Text(cameraAwardLine(earned, ach.dateEarned), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f))
+                                    // (770a, cloud render KONKR x1.0 / x1.3: the pixel font's own line box is its cap height, so the number,
+                                    // the title's lines and the award line touched or overlapped - each line gets the camera's leading.)
+                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = ink, fontFamily = k.font, fontSize = k.fs(4.5f), lineHeight = k.fs(CAM_LH_BODY))
+                                    Text(cameraAwardLine(earned, ach.dateEarned, withTime = opened), color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL))
                                     ach.description?.let { d ->
                                         if (opened) Text(d, color = ink, fontFamily = k.font, fontSize = k.fs(4.5f), lineHeight = k.fs(6f),
                                             modifier = Modifier.padding(top = k.u))
-                                        else WinFullText(d, color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), maxLines = 1,
+                                        else WinFullText(d, color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL), maxLines = 1,
                                             modifier = Modifier.padding(top = k.u * 0.5f))
                                     }
                                     if (opened) ach.unlockPercent?.let { pc ->

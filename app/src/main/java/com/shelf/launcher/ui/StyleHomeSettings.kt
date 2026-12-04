@@ -276,9 +276,12 @@ internal fun StyleShortcutSettings(layout: HomeLayout) {
 
 @Composable
 internal fun <T> StyleChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = jumpAnchor(label))
-    Spacer(Modifier.height(6.dp))
-    ChipFlow { values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } } }
+    // (815, D485: the anchor holds the label and its chips - a search jump lands the D-pad on the chips)
+    androidx.compose.foundation.layout.Column(jumpAnchor(label)) {
+        Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
+        Spacer(Modifier.height(6.dp))
+        ChipFlow { values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } } }
+    }
     Spacer(Modifier.height(12.dp))
 }
 

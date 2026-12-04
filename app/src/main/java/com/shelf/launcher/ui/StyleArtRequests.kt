@@ -165,3 +165,21 @@ internal fun rememberBackdropRequest(url: String): ImageRequest {
             .build()
     }
 }
+
+/**
+ * 810 (D451 - RP Classic Dashboard with Fill on 806: tiles whose picture could not be loaded - a cover file gone, a link that fails -
+ * showed the console badge and no name at all, focused or not; with Fill every card that slides in asked again and stayed blank).
+ * A URL that failed once is remembered for the session (observable, so the tile recomposes) and StyleArt treats it as no art: the
+ * name plate. A new URL (art fetched again, an override) is asked as usual.
+ */
+internal object StyleArtFailed {
+    /** A failed link is tried again after this long (a network back, a file restored); the next composition asks again. */
+    internal const val RETRY_MS = 5 * 60_000L
+    private val failed = androidx.compose.runtime.mutableStateMapOf<String, Long>()
+    fun note(url: String, now: Long = android.os.SystemClock.elapsedRealtime()) {
+        if (failed.size < 2000 && !has(url, now)) failed[url] = now
+    }
+    fun has(url: String, now: Long = android.os.SystemClock.elapsedRealtime()): Boolean = failed[url]?.let { now - it < RETRY_MS } == true
+    /** Tests only. */
+    internal fun clear() = failed.clear()
+}

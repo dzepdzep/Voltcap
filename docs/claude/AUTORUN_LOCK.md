@@ -1,3 +1,3 @@
 holder: none
-since: 2026-11-25T22:36:00Z
-- live session 682bd released the lock (audit done: docs/claude/AUDIT_0.7.0.md)
+since: 2026-11-29T13:45:00Z
+- the hourly task that used this lock is PAUSED (owner 29 Nov); one coordinated cloud workflow: docs/claude/LOCAL_ADB_HANDOFF.md.

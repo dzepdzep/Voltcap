@@ -1,0 +1,347 @@
+start 1796109191
+expect CLASSIC_off_x10
+expect CLASSIC_off_x13
+expect CLASSIC_on_x10
+expect CLASSIC_on_x13
+expect CLASSIC_on_x13c
+expect HERO_off_x10
+expect HERO_off_x13
+expect HERO_on_x10
+expect HERO_on_x13
+expect HERO_on_x13c
+expect CINEMA_off_x10
+expect CINEMA_off_x13
+expect CINEMA_on_x10
+expect CINEMA_on_x13
+expect CINEMA_on_x13c
+expect ARCADE_off_x10
+expect ARCADE_off_x13
+expect ARCADE_on_x10
+expect ARCADE_on_x13
+expect ARCADE_on_x13c
+expect CASEFLOW_off_x10
+expect CASEFLOW_off_x13
+expect CASEFLOW_on_x10
+expect CASEFLOW_on_x13
+expect CASEFLOW_on_x13c
+expect NIGHT_off_x10
+expect NIGHT_off_x13
+expect NIGHT_on_x10
+expect NIGHT_on_x13
+expect NIGHT_on_x13c
+expect BAR_off_x10
+expect BAR_off_x13
+expect BAR_on_x10
+expect BAR_on_x13
+expect BAR_on_x13c
+expect CUBE_off_x10
+expect CUBE_off_x13
+expect CUBE_on_x10
+expect CUBE_on_x13
+expect CUBE_on_x13c
+expect BOX_off_x10
+expect BOX_off_x13
+expect BOX_on_x10
+expect BOX_on_x13
+expect BOX_on_x13c
+expect STORAGE_off_x10
+expect STORAGE_off_x13
+expect STORAGE_on_x10
+expect STORAGE_on_x13
+expect STORAGE_on_x13c
+expect MEMCARD_off_x10
+expect MEMCARD_off_x13
+expect MEMCARD_on_x10
+expect MEMCARD_on_x13
+expect MEMCARD_on_x13c
+expect LIBRARY_off_x10
+expect LIBRARY_off_x13
+expect LIBRARY_on_x10
+expect LIBRARY_on_x13
+expect LIBRARY_on_x13c
+expect CIRCUIT_off_x10
+expect CIRCUIT_off_x13
+expect CIRCUIT_on_x10
+expect CIRCUIT_on_x13
+expect CIRCUIT_on_x13c
+expect FILESELECT_off_x10
+expect FILESELECT_off_x13
+expect FILESELECT_on_x10
+expect FILESELECT_on_x13
+expect FILESELECT_on_x13c
+expect TERMINAL_off_x10
+expect TERMINAL_off_x13
+expect TERMINAL_on_x10
+expect TERMINAL_on_x13
+expect TERMINAL_on_x13c
+expect TIMELINE_off_x10
+expect TIMELINE_off_x13
+expect TIMELINE_on_x10
+expect TIMELINE_on_x13
+expect TIMELINE_on_x13c
+expect LIVE_off_x10
+expect LIVE_off_x13
+expect LIVE_on_x10
+expect LIVE_on_x13
+expect LIVE_on_x13c
+expect DASH_off_x10
+expect DASH_off_x13
+expect DASH_on_x10
+expect DASH_on_x13
+expect DASH_on_x13c
+expect SHOP_off_x10
+expect SHOP_off_x13
+expect SHOP_on_x10
+expect SHOP_on_x13
+expect SHOP_on_x13c
+expect CUSTOM_off_x10
+expect CUSTOM_off_x13
+expect CUSTOM_on_x10
+expect CUSTOM_on_x13
+expect CUSTOM_on_x13c
+expect CHAN_off_x10
+expect CHAN_off_x13
+expect CHAN_on_x10
+expect CHAN_on_x13
+expect CHAN_on_x13c
+expect POCKET_off_x10
+expect POCKET_off_x13
+expect POCKET_on_x10
+expect POCKET_on_x13
+expect POCKET_on_x13c
+expect G_SHOP
+expect G_BOX
+expect G_SHELF
+expect TWIN_ICONS_badges_x10
+expect TWIN_ICONS_badges_x13
+screen CLASSIC_off_x10 HOME
+done CLASSIC_off_x10
+screen CLASSIC_off_x13 HOME
+done CLASSIC_off_x13
+screen CLASSIC_on_x10 HOME
+done CLASSIC_on_x10
+screen CLASSIC_on_x13 HOME
+done CLASSIC_on_x13
+screen CLASSIC_on_x13c HOME
+done CLASSIC_on_x13c
+screen HERO_off_x10 HOME
+done HERO_off_x10
+screen HERO_off_x13 HOME
+done HERO_off_x13
+screen HERO_on_x10 HOME
+done HERO_on_x10
+screen HERO_on_x13 HOME
+done HERO_on_x13
+screen HERO_on_x13c HOME
+done HERO_on_x13c
+screen CINEMA_off_x10 HOME
+done CINEMA_off_x10
+screen CINEMA_off_x13 HOME
+done CINEMA_off_x13
+screen CINEMA_on_x10 HOME
+done CINEMA_on_x10
+screen CINEMA_on_x13 HOME
+done CINEMA_on_x13
+screen CINEMA_on_x13c HOME
+done CINEMA_on_x13c
+screen ARCADE_off_x10 HOME
+done ARCADE_off_x10
+screen ARCADE_off_x13 HOME
+done ARCADE_off_x13
+screen ARCADE_on_x10 HOME
+done ARCADE_on_x10
+screen ARCADE_on_x13 HOME
+done ARCADE_on_x13
+screen ARCADE_on_x13c HOME
+done ARCADE_on_x13c
+screen CASEFLOW_off_x10 HOME
+done CASEFLOW_off_x10
+screen CASEFLOW_off_x13 HOME
+done CASEFLOW_off_x13
+screen CASEFLOW_on_x10 HOME
+done CASEFLOW_on_x10
+screen CASEFLOW_on_x13 HOME
+done CASEFLOW_on_x13
+screen CASEFLOW_on_x13c HOME
+done CASEFLOW_on_x13c
+screen NIGHT_off_x10 HOME
+done NIGHT_off_x10
+screen NIGHT_off_x13 HOME
+done NIGHT_off_x13
+screen NIGHT_on_x10 HOME
+done NIGHT_on_x10
+screen NIGHT_on_x13 HOME
+done NIGHT_on_x13
+screen NIGHT_on_x13c HOME
+done NIGHT_on_x13c
+screen BAR_off_x10 HOME
+done BAR_off_x10
+screen BAR_off_x13 HOME
+done BAR_off_x13
+screen BAR_on_x10 HOME
+done BAR_on_x10
+screen BAR_on_x13 HOME
+done BAR_on_x13
+screen BAR_on_x13c HOME
+done BAR_on_x13c
+screen CUBE_off_x10 HOME
+done CUBE_off_x10
+screen CUBE_off_x13 HOME
+done CUBE_off_x13
+screen CUBE_on_x10 HOME
+done CUBE_on_x10
+screen CUBE_on_x13 HOME
+done CUBE_on_x13
+screen CUBE_on_x13c HOME
+done CUBE_on_x13c
+screen BOX_off_x10 HOME
+done BOX_off_x10
+screen BOX_off_x13 HOME
+done BOX_off_x13
+screen BOX_on_x10 HOME
+done BOX_on_x10
+screen BOX_on_x13 HOME
+done BOX_on_x13
+screen BOX_on_x13c HOME
+done BOX_on_x13c
+screen STORAGE_off_x10 HOME
+done STORAGE_off_x10
+screen STORAGE_off_x13 HOME
+done STORAGE_off_x13
+screen STORAGE_on_x10 HOME
+done STORAGE_on_x10
+screen STORAGE_on_x13 HOME
+done STORAGE_on_x13
+screen STORAGE_on_x13c HOME
+done STORAGE_on_x13c
+screen MEMCARD_off_x10 HOME
+done MEMCARD_off_x10
+screen MEMCARD_off_x13 HOME
+done MEMCARD_off_x13
+screen MEMCARD_on_x10 HOME
+done MEMCARD_on_x10
+screen MEMCARD_on_x13 HOME
+done MEMCARD_on_x13
+screen MEMCARD_on_x13c HOME
+done MEMCARD_on_x13c
+screen LIBRARY_off_x10 HOME
+done LIBRARY_off_x10
+screen LIBRARY_off_x13 HOME
+done LIBRARY_off_x13
+screen LIBRARY_on_x10 HOME
+done LIBRARY_on_x10
+screen LIBRARY_on_x13 HOME
+done LIBRARY_on_x13
+screen LIBRARY_on_x13c HOME
+done LIBRARY_on_x13c
+screen CIRCUIT_off_x10 HOME
+done CIRCUIT_off_x10
+screen CIRCUIT_off_x13 HOME
+done CIRCUIT_off_x13
+screen CIRCUIT_on_x10 HOME
+done CIRCUIT_on_x10
+screen CIRCUIT_on_x13 HOME
+done CIRCUIT_on_x13
+screen CIRCUIT_on_x13c HOME
+done CIRCUIT_on_x13c
+screen FILESELECT_off_x10 HOME
+done FILESELECT_off_x10
+screen FILESELECT_off_x13 HOME
+done FILESELECT_off_x13
+screen FILESELECT_on_x10 HOME
+done FILESELECT_on_x10
+screen FILESELECT_on_x13 HOME
+done FILESELECT_on_x13
+screen FILESELECT_on_x13c HOME
+done FILESELECT_on_x13c
+screen TERMINAL_off_x10 HOME
+done TERMINAL_off_x10
+screen TERMINAL_off_x13 HOME
+done TERMINAL_off_x13
+screen TERMINAL_on_x10 HOME
+done TERMINAL_on_x10
+screen TERMINAL_on_x13 HOME
+done TERMINAL_on_x13
+screen TERMINAL_on_x13c HOME
+done TERMINAL_on_x13c
+screen TIMELINE_off_x10 HOME
+done TIMELINE_off_x10
+screen TIMELINE_off_x13 HOME
+done TIMELINE_off_x13
+screen TIMELINE_on_x10 HOME
+done TIMELINE_on_x10
+screen TIMELINE_on_x13 HOME
+done TIMELINE_on_x13
+screen TIMELINE_on_x13c HOME
+done TIMELINE_on_x13c
+screen LIVE_off_x10 HOME
+done LIVE_off_x10
+screen LIVE_off_x13 HOME
+done LIVE_off_x13
+screen LIVE_on_x10 HOME
+done LIVE_on_x10
+screen LIVE_on_x13 HOME
+done LIVE_on_x13
+screen LIVE_on_x13c HOME
+done LIVE_on_x13c
+screen DASH_off_x10 HOME
+done DASH_off_x10
+screen DASH_off_x13 HOME
+done DASH_off_x13
+screen DASH_on_x10 HOME
+done DASH_on_x10
+screen DASH_on_x13 HOME
+done DASH_on_x13
+screen DASH_on_x13c HOME
+done DASH_on_x13c
+screen SHOP_off_x10 HOME
+done SHOP_off_x10
+screen SHOP_off_x13 HOME
+done SHOP_off_x13
+screen SHOP_on_x10 HOME
+done SHOP_on_x10
+screen SHOP_on_x13 HOME
+done SHOP_on_x13
+screen SHOP_on_x13c HOME
+done SHOP_on_x13c
+screen CUSTOM_off_x10 HOME
+done CUSTOM_off_x10
+screen CUSTOM_off_x13 HOME
+done CUSTOM_off_x13
+screen CUSTOM_on_x10 HOME
+done CUSTOM_on_x10
+screen CUSTOM_on_x13 HOME
+done CUSTOM_on_x13
+screen CUSTOM_on_x13c HOME
+done CUSTOM_on_x13c
+screen CHAN_off_x10 HOME
+done CHAN_off_x10
+screen CHAN_off_x13 HOME
+done CHAN_off_x13
+screen CHAN_on_x10 HOME
+done CHAN_on_x10
+screen CHAN_on_x13 HOME
+done CHAN_on_x13
+screen CHAN_on_x13c HOME
+done CHAN_on_x13c
+screen POCKET_off_x10 HOME
+done POCKET_off_x10
+screen POCKET_off_x13 HOME
+done POCKET_off_x13
+screen POCKET_on_x10 HOME
+done POCKET_on_x10
+screen POCKET_on_x13 HOME
+done POCKET_on_x13
+screen POCKET_on_x13c HOME
+done POCKET_on_x13c
+screen G_SHOP HOME
+done G_SHOP
+screen G_BOX HOME
+done G_BOX
+screen G_SHELF HOME
+done G_SHELF
+screen TWIN_ICONS_badges_x10 HOME
+done TWIN_ICONS_badges_x10
+screen TWIN_ICONS_badges_x13 HOME
+done TWIN_ICONS_badges_x13
+end 1796109921

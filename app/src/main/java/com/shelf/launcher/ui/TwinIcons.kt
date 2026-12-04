@@ -648,7 +648,7 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
                             c, j, on = cellIdx == focusCell, inGames = inGames,
                             modifier = Modifier.size(cell).offset {
                                 IntOffset((x0Px + col * pitchPx).roundToInt(), (insetPx + (r - scroll.value) * pitchPx).roundToInt())
-                            }
+                            }.qaLit(cellIdx == focusCell) // (775c: the walk's mark - QA tests only)
                         ) {
                             if (cellIdx == focusCell) c.actions.open()
                             else {
@@ -682,7 +682,11 @@ private fun TrayIcon(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, modifie
             .border(1.dp, TrayEdge, shape)
             .tapOnly(onTap)
             .padding(2.dp)
-    ) { StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = 7.dp) }
+    ) {
+        // (802, D418 - owner's "More room": the tray is drawn scaled to fit, so its tiles are small on screen whatever their
+        // laid-out size - a tile without art gives its name the whole tile, no console badge)
+        StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = 7.dp, smallTile = true)
+    }
 }
 
 /** The ring round the icon you're on: the theme's colour with a thin white line inside, just outside the icon. */

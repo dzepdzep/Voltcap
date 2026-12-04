@@ -263,7 +263,13 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
     Box(modifier) {
         // The art, edge to edge, fading into the room at its left and bottom.
         Box(Modifier.fillMaxWidth().height(heroH + 40.dp).clipToBounds()) {
-            HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
+            // (811, Smart Artwork - Automatic: a game with no picture gets its own artless ground (an app's icon colours, a console's
+            // plate) under the held picture - a picture still fades in over it; As designed: the dark room as before)
+            // (812, Automatic: only a cover - presented whole on the right over its own colours, not cropped full-bleed; an app - its
+            // icon scene. SmartHeroGround; As designed: the held picture exactly as before)
+            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f) {
+                HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
+            }
             if (clip != null) {
                 VideoCrossfade(
                     clip, c.state.appearance.videoSound, Modifier.fillMaxSize(),
@@ -336,7 +342,10 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     ) {
         Icon(icon, null, tint = if (white) Color.Black else Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(label, color = if (white) Color.Black else Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+        // (795: 'More info' broke into 'More inf / o' at x1.5 where the row was narrow - the label steps down to fit on its line,
+        // sliding only at its smallest size; never split inside a word.)
+        FitText(label, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+            extraLine = false, slideWhenCut = true, wholeWords = true)
     }
 }
 
@@ -376,8 +385,12 @@ private fun CinemaRow(
                             .then(if (on) Modifier.focusedCard().border(3.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
                     ) {
                         val url = if (poster) c.cover(game) else c.wide(game)
-                        if (url != null) AsyncImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                        else FullText(titles(game), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false)
+                        // (811, Smart Artwork - Automatic: a cover-only game's wide tile presents its cover, an app its styled card, a game
+                        // with nothing the console's plate with its name - instead of a dark box; As designed: exactly as before)
+                        SmartTileArt(game, url, c.cover(game), wide = !poster, title = if (url == null) titles(game) else null, modifier = Modifier.fillMaxSize()) {
+                            if (url != null) AsyncImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else Box(Modifier.fillMaxSize()) { FullText(titles(game), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
+                        }
                         // A thin progress line for games you've played, like the rows' "keep watching" bar.
                         c.progress(game)?.let { (e, t) ->
                             if (e in 1 until t) Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color.White.copy(alpha = 0.25f))) {

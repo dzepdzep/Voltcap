@@ -155,7 +155,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
             // (682r, RP Classic x1.3: unbounded, the order key took the row and the title beside it went to 0 px wide, one letter a
             // line, pushing the list off the page - the key gets at most its share, as the TV's)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
-                Text("SORTED BY  " + t.order.label.uppercase(), color = if (on) st.paper else st.ink, fontFamily = st.head, fontWeight = FontWeight.Black,
+                Text("SORTED BY  " + t.order.afterOrder.uppercase(), color = if (on) st.paper else st.ink, fontFamily = st.head, fontWeight = FontWeight.Black,
                     fontSize = 10.sp, letterSpacing = 1.sp,
                     modifier = Modifier.background(if (on) st.accent else Color.Transparent).border(1.dp, st.ink).padding(horizontal = 6.dp, vertical = 3.dp))
             }

@@ -1,3 +1,66 @@
+# RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
+Owner's words: "I authorize all four release gates, conditional on the mandatory safety and hardware checks passing ... Do not publish
+if a mandatory check fails. Leave the existing fan behavior unchanged ... Only interrupt me for an essential manual action or a
+release-blocking failure." Candidate: `claude/release-0.7.1-autotdp` (app code 6ac96e6d; later commits are docs), QA pin
+`release-qa-6ac96e6/` (APK 60a1a888...). No new development.
+Sequence (stop at the first FAIL, publish nothing, tell the owner the one failing item):
+1. Local: the mandatory checks in "FINAL" below (items 1-2; G5 = the owner's ~10 min on the pad - the one manual action to ask for).
+2. Local -> Cloud message "mandatory checks PASS" -> Cloud opens the PR `claude/release-0.7.1-autotdp` -> `main` and merges it
+   (merge commit; main is an ancestor, no conflicts). If Cloud is unavailable, Local may do the same with `gh api` (REST).
+3. Local (PC, keys stay there): RELEASE_0.7.1_PLAN.md section 5 steps 1-6 on main - assembleRelease + assembleCompat, apkinfo =
+   com.shelf.launcher / 82 / 0.7.1 / signer 88ce4b67... (v0.7.0's), secret scan exit 0, freeze_rc.py 0.7.1 rc1 + --verify.
+4. Local, LEVEL 3 (authorized): `adb install -r` the frozen release APK over 0.7.0 on ONE handheld (never uninstall); before / after:
+   layouts, profiles, categories, games, artwork choice, lights colour unchanged; app starts, a game launches, Settings opens.
+   Rollback: reinstall v0.7.0's APK with `-r -d`.
+5. Local: publish per PLAN section 6 - tag v0.7.1 on main's merge commit, release "Voltcap 0.7.1", text = the GitHub block in
+   RELEASE_0.7.1_NOTES.md, assets compat APK, APK, .dm profiles (frozen copies, hashes checked), mapping.txt archived.
+
+# FINAL (3 Dec late, owner: feature FREEZE; release 0.7.1 incl. validated AutoTDP, fan unchanged) - local session
+**Final QA build: `qa-817e-6ac96e6`, APK SHA-256 `60a1a8881d23e0087cfffc05b59f5a5d62dc9967a7928c8ee7edf03b5d824434`, pinned
+`claude/qa-apk-pins` `release-qa-6ac96e6/`; branch `claude/release-0.7.1-autotdp` (CI verify 47216955892 + QA 47216955894 green).**
+Reuse evidence (owner): app code since qa-817-e5caa69 changed ONLY the tuner / performance files (device/tune/*, DeviceControls,
+TunerContent, R1Extras, QuickSettings, PerfOverlayService, OverlayControlActivity, TestHooks). So I1 / I2 / I3 / I4 / I7 results on
+e5caa69 or 1ae00664 stay valid - do not repeat them. Mandatory only:
+1. Any of I1 I2 I3 I4 I7 not yet run on e5caa69 / 1ae00664: run it once on 6ac96e6 (no others).
+2. M1 (6ac96e6, KONKR + RP Classic, LEVEL 1): guarded install over the previous QA app, start, home, Settings > Performance (tuner page:
+   KONKR shows the Mali note, no GPU controls; RP Classic shows its controls), close. No clock writes (QA app is root-blocked).
+3. HW-38 / HW-39 core / HW-40 / D511 / D512 hardware evidence (claude/autotdp-071 5f4d0e6d) is reused; the 779 fan changes are OFF in
+   this build (TuneFailSafe.FAN_CHANGES_ENABLED = false), HW-36 not needed.
+4. Owner: G5 physical controller (~10 min, QA app).
+Then the owner's release gates (RC checklist "FINAL PATH"): merge -> signed build on the PC -> LEVEL 3 upgrade over 0.7.0 -> publish.
+
+# NOW (3 Dec, owner: release 0.7.1 today if the required checks pass) - local session, LEVEL 1, QA app only
+Scope APPROVED by the owner (3 Dec): stabilization + Smart Artwork (Automatic) + native runtimes / Joey64 + theme-colour lights. AutoTDP's
+remaining changes EXCLUDED (not in 0.7.1). **QA build: `qa-817-e5caa69`, APK SHA-256 `961eabe8...`, pinned `claude/qa-apk-pins`
+`release-qa-e5caa69/`** (packet `docs/claude/hw_handoffs/20261203-e5caa69.md`). Plan: `docs/claude/RELEASE_0.7.1_INTEGRATION_PLAN.md`.
+**KONKR information-only patch (owner: coordinate with Local):** Local writes it (KONKR: no PServerBinder, Mali GPU - the tuner shows the
+facts and offers no clock / GPU control there; no AutoTDP code). Push it as ONE commit on top of `claude/release-0.7.1` (fetch + merge,
+never force) with `[qa-apk]` and its unit test; the cloud then pins that APK and the checks below that it touches are re-run on it
+(the tuner screen on the KONKR); everything else stays valid on e5caa69. If it isn't ready, 0.7.1 ships without it.
+Final hardware checks - only these:
+- I1 Missing wide artwork = Automatic default: one walk Tiles / Hero tiles / Hub - RP Classic x1.3 + KONKR band (no flicker, focus = art).
+- I2 Install over the 816b QA app with a stored "As designed" -> still As designed after the upgrade.
+- I3 HW-42 Joey64 + Peanuts planned-launch log (owner-present `am start` replay only if the emulator is installed; else NOT TESTED).
+- I4 D494 Pocket x1.3 crowded clashcheck + D503 Hero tiles QA Case PS3 shot.
+- I7 Controller lights popup (Quick settings > Lights > Theme colour): popclip gate; the two sliders step with the D-pad; the sticks
+  change once a value settles (no flicker while dragging); a picked colour unchanged.
+- G5 physical controller (owner, ~10 min). AutoTDP: `claude/autotdp-071` merged last only if HW-36/38/39/40 PASS (HW-40 owner GO).
+
+**Current task (2 Dec 2026, update 812):** v0.7.1 = PR #24 + PR #26 (`claude/statusbar-2`, draft) with **Status Bar 2.0 as the permanent and
+only status bar** (no preview toggle, no legacy bar - never restore them). PR #25 AutoTDP stays separate (HW-40 not approved).
+**LOCAL SESSION (owner's PC) - next step, no need to ask the owner again:** run the newest packet `docs/claude/hw_handoffs/20261202-529913e.md`
+(QA build 812, APK `72db42b6...`, pinned `release-qa-529913e/` - you pinned it, commit 803c5116): guarded install on the KONKR and the RP
+Classic only, the R0d commands it lists (unattended; clashcheck now also fails one label drawn twice on a line), then push the evidence
+(qa-evidence + RESULT.txt) to `claude/statusbar-2`. D486 was not reproduced in the cloud - record what DOWN does, don't grade it.
+LEVEL 1 only (QA app); nothing on `com.shelf.launcher`; no Thor / Google TV Streamer / wireless ADB; never report an injected-input result
+as a physical-controller one. Nothing is merged or released without the owner's explicit approval.
+**Everything still to finish, also past 0.7.1 (native runtimes, PXPlay, AutoTDP, fallback artwork): `docs/claude/VOLTCAP_COMPLETION_CHECKLIST.md`.**
+Full state: `docs/claude/DEV_HANDOVER.md`, `docs/claude/RELEASE_0.7.1_PLAN.md`.
+(810's packet `20261202-14897f7.md` is done - its evidence is `docs/qa-evidence/hw-20261202-14897f7/`.)
+**3 Dec (local PC session): 812's packet is DONE on the KONKR + RP Classic and 814 (Classic shared content inset, D495) is verified on both -
+`docs/qa-evidence/hw-20261203-529913e/README.md`.** Open for 0.7.1: D485 (search hit focus), D486 (Settings card column), D456 (Arcade reveal
+drops the %), D498 (Pocket Quest x1.3 chip cut), D491 (no-art name twice when the picture failed), D496 (Hub / Bar / Hero tiles alignment).
+
 **IN PROGRESS (update 514, staging only, checkpoint 38, FEATURE FREEZE — STOP for the owner's approvals):** focused stabilization done: "Who's playing?" fills the RP Classic (edge to edge), wide covers on 3D cases fixed (stand-in check + wrap bound), Case Flow title ghost, Side drawer and art-pack sheet fixed on 4:3, Classic Shelf pacing measured (even, GPU-bound, no change); patch 75e70fc1, release APK b6c72313. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 513, staging only, checkpoint 37, FEATURE FREEZE — STOP for the owner's approvals):** Ken Burns kept smooth (511, measured); Game shelf flash fixed (Nova 8→0, Classic 7→0); Camera / Night / Panels narrow-screen words fixed; "Who's playing?" settles when idle; Retroid Classic + Nova QA done; backup plan DATA_BACKUP_513.md; patch b0d1b0d8, release APK 50eb3b30. Next (owner): KONKR, backups P2–P7 (P7 sync off), Part B one step at a time, merge go.
 **IN PROGRESS (update 512, staging only, checkpoint 36, FEATURE FREEZE — STOP for the owner's release approval):** 0.6.68 / vc 75 staged (release APK ac387697…), release ignores the hooks file, Thor hooks file removed after backup, Ken Burns sub-pixel steps (CPU down, frames slower — owner judges), recovery = roll forward. Next (owner): KONKR, Part B step by step, merge go.

@@ -221,6 +221,10 @@ internal object TestHooks {
     val perf = mutableStateOf<String?>(null)
     /** Pass 5: counts previews ended (`--ez voltcap_test_preview false`); the launcher screen reloads your appearance. */
     val previewEnded = androidx.compose.runtime.mutableIntStateOf(0)
+    /** 795 (D424): the last preview end the launcher screen acted on - a screen built again never acts on an old one. */
+    @Volatile var previewEndHandled = 0
+    /** 795 (D424): true once for each new preview end ([ended] = [previewEnded]'s value). Pure apart from the counter. */
+    fun takePreviewEnd(ended: Int): Boolean = if (ended > previewEndHandled) { previewEndHandled = ended; true } else false
     /**
      * Update 274: `--es voltcap_test_inspect "Game_name|shellId|yaw|pitch"` — that game's window with its piece out on that
      * library shell (this time only, nothing saved), held at that angle: for checking the cartridge bottoms.
@@ -370,6 +374,9 @@ internal object TestHooks {
         if (intent?.getBooleanExtra("voltcap_test_libdump", false) == true && com.shelf.launcher.data.QaVariant.isolated(context)) libDump.intValue++
         intent?.getStringExtra("voltcap_test_winmore")?.let { v -> if (enabled(context)) winMore.value = v == "on" }
         intent?.getStringExtra("voltcap_test_winpage")?.let { v -> if (enabled(context)) winPage.value = qaWinPage(v) }
+        // (797, D408: every suite starts in a fresh QA process, where Green core opens on its MENU page - its GAMES-page header under
+        // the 2.0 cluster was never captured. `--es voltcap_test_gcpage GAMES|SYSTEMS|MENU` opens that page; QA hooks only.)
+        intent?.getStringExtra("voltcap_test_gcpage")?.let { v -> if (enabled(context)) qaGcPage(v)?.let { GreenCoreNav.gamesFromSystems = false; GreenCoreNav.page = it } }
         intent?.getStringExtra("voltcap_test_wininspect")?.let { v -> if (enabled(context)) winInspect.value = v == "on" }
         intent?.getStringExtra("voltcap_test_appinfo")?.let { v ->
             if (enabled(context)) appInfo(context, v.split(',').map { it.trim() }.filter { it.isNotEmpty() })
@@ -524,7 +531,10 @@ internal object TestHooks {
                                 com.shelf.launcher.device.tune.TuneSim.set(t == "on", iso)
                                 T.resetSupported(); T.start(app); if (t == "on") T.applyGlobal(app)
                             }
-                            t.startsWith("temp:") -> com.shelf.launcher.device.tune.TuneSim.tempC = t.removePrefix("temp:").toFloat()
+                            // (816: temp:none = no reading (HW-36 blind); table:RPC|KONKR = the handhelds' real tables (HW-38); fan = a PWM fan)
+                            t.startsWith("temp:") -> com.shelf.launcher.device.tune.TuneSim.tempC = t.removePrefix("temp:").toFloatOrNull()
+                            t.startsWith("table:") -> com.shelf.launcher.device.tune.TuneSim.realTables(t.removePrefix("table:"))
+                            t == "fan" -> com.shelf.launcher.device.tune.TuneSim.addFan()
                             t.startsWith("launch:") && com.shelf.launcher.device.tune.TuneSim.on -> {
                                 val a = t.removePrefix("launch:").split('|')
                                 T.onGameLaunch(app, a[0], a.getOrElse(1) { a[0] }, a.getOrNull(2)?.ifBlank { null }, a.getOrNull(3)?.ifBlank { null }, a.getOrNull(4)?.ifBlank { null })
@@ -544,9 +554,11 @@ internal object TestHooks {
                             t.startsWith("clear:") -> { com.shelf.launcher.device.tune.TuneStore(app).setForKey(t.removePrefix("clear:"), null); T.profileChanged(app, t.removePrefix("clear:")) }
                             t.startsWith("global:") -> t.removePrefix("global:").split('|').let { a ->
                                 val auto = a.getOrNull(1)?.takeIf { it != "none" }?.let { com.shelf.launcher.device.tune.AutoTdpMode.valueOf(it) }
+                                // (816, HW-36: global:<UNDERCLOCK>|<AutoTDP mode or none>[|<FanMode>] - CURVE drives the SIMULATED fan only)
                                 com.shelf.launcher.device.tune.TuneStore(app).setGlobal(com.shelf.launcher.device.tune.TuneProfile(
                                     underclock = com.shelf.launcher.device.tune.Underclock.valueOf(a[0]), autoTdp = auto != null,
-                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED))
+                                    autoMode = auto ?: com.shelf.launcher.device.tune.AutoTdpMode.BALANCED,
+                                    fan = a.getOrNull(2)?.let { com.shelf.launcher.device.tune.FanMode.valueOf(it) } ?: com.shelf.launcher.device.tune.FanMode.SYSTEM))
                                 T.profileChanged(app, null)
                             }
                             t.startsWith("heat:") -> t.removePrefix("heat:").split('|').let { a ->
@@ -570,7 +582,11 @@ internal object TestHooks {
                         val st = T.status.value
                         val line = "tunesim $t -> on=${com.shelf.launcher.device.tune.TuneSim.on} supported=${st.supported} source=${st.source} kind=${st.sourceKind} " +
                             "uc=${st.profile.underclock} auto=${st.profile.autoTdp}:${st.profile.autoMode} heatStep=${st.heatStep} heatCut=${st.heatCut} heatC=${st.heatC} " +
-                            "line='" + com.shelf.launcher.device.tune.powerLine(st.profile, st.autoUnderclock, st.heatCut, st.sourceKind, st.source, st.vendorThrottle) + "' writes=${com.shelf.launcher.device.tune.TuneSim.writes.size}"
+                            "line='" + com.shelf.launcher.device.tune.powerLine(st.profile, st.autoUnderclock, st.heatCut, st.sourceKind, st.source, st.vendorThrottle) + "' writes=${com.shelf.launcher.device.tune.TuneSim.writes.size}" +
+                            // (816, HW-36 on a device: the blind state and the simulated fan - mode and PWM duty - in the same line)
+                            " blind=${st.heatBlind} temp=${com.shelf.launcher.device.tune.TuneSim.tempC} fanMode=${com.shelf.launcher.device.tune.TuneSim.fanMode}" +
+                            " duty=${com.shelf.launcher.device.tune.TuneSim.read("/sys/class/gpio5_pwm2/duty")} gpu=${com.shelf.launcher.device.tune.TuneHardware.gpu()?.levelMhz?.size}" +
+                            " badGpu=${com.shelf.launcher.device.tune.TuneHardware.unsupportedGpu()} clusters=${com.shelf.launcher.device.tune.TuneHardware.clusters().size}"
                         // (Error level: some handhelds keep only errors in the log - and a file the script copies.)
                         android.util.Log.e("VoltcapTdp", line)
                         runCatching { java.io.File(app.getExternalFilesDir(null), "qa_tunesim.log").appendText(java.time.LocalTime.now().toString().take(8) + " " + line + "\n") }
@@ -1040,13 +1056,17 @@ internal fun cloudHold(context: android.content.Context, mode: String) {
 @androidx.compose.runtime.Composable
 internal fun WithTestScale(content: @androidx.compose.runtime.Composable () -> Unit) {
     val s = TestHooks.scale.value
-    if (s == null) content() else {
-        val base = androidx.compose.ui.platform.LocalDensity.current
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first)
-        ) { content() }
-    }
+    // (795, D424 - S1 / S2 1 Dec: `content()` alone without a scale and inside a provider with one were two different trees, so the
+    // first scale change threw the whole launcher screen away and built it again - its "preview ended" effect ran once more and
+    // put the SAVED layout back in the middle of a second preview (every 'extra' still showed Classic). One tree either way.)
+    val base = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first))
+    ) { content() }
 }
+
+/** 797 (D408): the Green core page named by `voltcap_test_gcpage` (MENU / GAMES / SYSTEMS, any case); anything else is no request. Pure. */
+internal fun qaGcPage(v: String): GreenCoreNav.Page? = GreenCoreNav.Page.values().firstOrNull { it.name.equals(v.trim(), ignoreCase = true) }
 
 /** 682s: the page named by `voltcap_test_winpage` (details / options / trophies, or main); anything else is no request. Pure. */
 internal fun qaWinPage(v: String): WinPage? = when (v.trim().lowercase()) {

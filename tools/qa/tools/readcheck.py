@@ -96,7 +96,10 @@ def overlaps(dump, baseline=None):
                         continue
                     # A sliding (marquee) text's box is wider than what its clip draws, and an auto-sized text reports its
                     # unshrunk box: the overlap can't be proved from the dump — a WARN to look at, never a FAIL.
-                    sure = not any(t.get("ovW") or t.get("ovH") or (t.get("textH") and t.get("boxH") and abs(t["textH"] - t["boxH"]) > 1)
+                    # (808, D449 - Arcade's tube, RP Classic x1.3: a text on a turned / skewed face (QaClip "tilt": the arcade
+                    # screens, the rental tag) reports the straight box round its turned lines - two stacked lines' boxes cross
+                    # though the words don't. Not provable from the dump either: a WARN.)
+                    sure = not any(t.get("ovW") or t.get("ovH") or t.get("tilt") or (t.get("textH") and t.get("boxH") and abs(t["textH"] - t["boxH"]) > 1)
                                    for t in (ti, tj))
                     out.append((a, f"'{ti['text'][:30]}' and '{tj['text'][:30]}' drawn over each other", sure))
     return out
@@ -178,7 +181,7 @@ def evaluate(dump, png=None, step="", baseline=None):
     sure = [t for _, t, k in ov if k]
     maybe = [t for _, t, k in ov if not k]
     rs.append(qalib.Result(f"{step} overlap", qalib.FAIL if sure else qalib.PASS,
-                           "; ".join(sure[:4]) if sure else ("WARN: unconfirmed (sliding / auto-sized text): " + "; ".join(maybe[:3])) if maybe
+                           "; ".join(sure[:4]) if sure else ("WARN: unconfirmed (sliding / auto-sized / turned text): " + "; ".join(maybe[:3])) if maybe
                            else "no text drawn over another"))
     if png:
         low = [(b, r, busy, s) for b, r, busy, s in contrast(dump, png, baseline) if r < 3.0 or (busy and r < 4.5)]

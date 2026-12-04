@@ -497,11 +497,15 @@ private fun DeskNameStrip(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                     maxLines = 1, fontWeight = FontWeight.Bold,
                     maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { ((if (compact) 14.sp else 18.sp).toPx() * 1.3f).toInt() }
                 )
-                FullText(
-                    titles.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
-                    color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, reserve = false
+                // (810 gallery, x1.3: 'Super Nintendo Entertainment System · Never played' slid up to the counter. The console's short
+                // name where the whole line doesn't fit - Night / Hero / Arcade's rule; a gap before the counter.)
+                val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
+                FullTextOrShort(
+                    titles.console(g.platform) + " · " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform) + " · " + played,
+                    color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp
                 )
             }
+            Spacer(Modifier.width(8.dp))
             Text("${c.focus + 1} / ${c.games.size}", color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1)
         }
     }
@@ -573,7 +577,7 @@ private fun DeskList(
             key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                 DeskPanel(
                     c, real, on = i == at, inGames = inGames, compact = compact,
-                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }
+                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }.qaLit(i == at) // (775c: the walk's mark - QA tests only)
                 ) {
                     if (i == at) c.actions.open()
                     else {
@@ -640,7 +644,7 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
             .padding(if (compact) 4.dp else 6.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StyleArt(c, g, Modifier.fillMaxHeight().aspectRatio(1f), square = true, corner = if (compact) 6.dp else 8.dp)
+        StyleArt(c, g, Modifier.fillMaxHeight().aspectRatio(1f), square = true, corner = if (compact) 6.dp else 8.dp, nameBeside = true) // (809, D445: the row's title beside it)
         Spacer(Modifier.width(if (compact) 8.dp else 12.dp))
         // (Update 247, #94, RP Classic: the two lines at their own height — the theme's text style spaces each line 24 sp
         // apart, so in a small panel the console's line was cut in half under the name.)

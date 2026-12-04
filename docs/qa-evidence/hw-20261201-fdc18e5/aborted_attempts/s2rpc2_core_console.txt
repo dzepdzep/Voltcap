@@ -1,0 +1,4 @@
+pushqa: 250 scripts pushed to MC94516AQF091001112, no CR
+INFRA  core: the QA app could not be started fresh on its home - suite not run (Failed to write while dumping service activity: Broken pipe)
+PASS  production app unchanged (read-only check)
+evidence label: QA (    versionName=0.7.0-qa     lastUpdateTime=2026-12-01 07:56:52 ) serial MC94516AQF091001112

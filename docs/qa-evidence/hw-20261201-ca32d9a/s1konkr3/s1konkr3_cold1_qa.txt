@@ -1,0 +1,104 @@
+--------- beginning of main
+12-01 12:47:13.430 18629 18629 E VoltcapQA: 48549429 sampler on
+12-01 12:47:13.430 18629 18629 E VoltcapQA: 48549429 start refresh=60.0Hz budget=16.6ms
+12-01 12:47:13.616 18629 18629 E VoltcapQA: 48549616 touchmode false focus=null
+12-01 12:47:13.660 18629 18692 E VoltcapQA: 48549659 stall 27ms android.graphics.HardwareRenderer.nSetStopped:-2 < android.graphics.HardwareRenderer.setStopped:497 < android.view.ViewRootImpl.draw:4623 < android.view.ViewRootImpl.performDraw:4348 < android.view.ViewRootImpl.performTraversals:3479 < android.view.ViewRootImpl.doTraversal:2233 < android.view.ViewRootImpl$TraversalRunnable.run:9016 < android.view.Choreographer$CallbackRecord.run:1105 < android.view.Choreographer.doCallbacks:896 < android.view.Choreographer.doFrame:815 < android.view.Choreographer$FrameDisplayEventReceiver.run:1090 < android.os.Handler.handleCallback:938 < android.os.Handler.dispatchMessage:99 < android.os.Looper.loopOnce:201 < android.os.Looper.loop:288 < android.app.ActivityThread.main:7907 < java.lang.reflect.Method.invoke:-2 < com.android.internal.os.RuntimeInit$MethodAndArgsCaller.run:568 < com.android.internal.os.ZygoteInit.main:1045
+12-01 12:47:13.696 18629 18689 E VoltcapQA: 48549366 slow 316.6 budget=16.7 in=0.0 anim=0.0 layout=203.7 draw=12.7 sync=0.5 cmd=7.0 gpu=5.8 first
+12-01 12:47:13.713 18629 18689 E VoltcapQA: 48549466 slow 230.6 budget=16.7 in=0.0 anim=0.2 layout=0.3 draw=0.1 sync=0.0 cmd=1.7 gpu=4.8
+12-01 12:47:13.996 18629 18689 E VoltcapQA: 48549932 slow 26.6 budget=16.7 in=0.0 anim=0.4 layout=0.0 draw=0.7 sync=0.0 cmd=20.5 gpu=4.6
+12-01 12:47:14.027 18629 18689 E VoltcapQA: 48549966 slow 32.6 budget=16.7 in=0.0 anim=0.8 layout=0.0 draw=0.3 sync=0.1 cmd=25.8 gpu=4.2
+12-01 12:47:14.440 18629 18689 E VoltcapQA: cadence n=45 missed=18 maxgap=233
+12-01 12:47:15.456 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:16.122 18629 18629 E VoltcapQA: 48552122 focus 19 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/ps2/Shadow of the Colossus (USA).iso
+12-01 12:47:16.177 18629 18629 E VoltcapQA: 48552177 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=ALL
+12-01 12:47:16.193 18629 18629 E VoltcapQA: 48552193 category tiles 21: ALL,RECENT,p:3DS,p:App,p:Dreamcast,p:GB,p:GBA,p:GBC,p:GameCube,p:Genesis,p:N64,p:NDS,p:NES,p:PS1,p:PS2,p:PS3,p:PSP,p:SNES,p:Saturn,p:Wii,p:Xbox360
+12-01 12:47:16.247 18629 18689 E VoltcapQA: 48552063 slow 160.7 budget=16.7 in=0.0 anim=58.8 layout=0.2 draw=48.7 sync=0.3 cmd=43.4 gpu=9.0
+12-01 12:47:16.273 18629 18689 E VoltcapQA: 48552080 slow 176.5 budget=16.7 in=0.0 anim=29.8 layout=0.1 draw=3.8 sync=0.2 cmd=14.7 gpu=13.5
+12-01 12:47:16.308 18629 18689 E VoltcapQA: 48552197 slow 101.1 budget=16.7 in=0.0 anim=0.5 layout=0.0 draw=1.5 sync=0.4 cmd=7.4 gpu=13.7
+12-01 12:47:16.325 18629 18689 E VoltcapQA: 48552280 slow 35.5 budget=16.7 in=0.0 anim=3.4 layout=0.0 draw=0.9 sync=0.1 cmd=6.2 gpu=13.4
+12-01 12:47:16.355 18629 18689 E VoltcapQA: 48552296 slow 52.6 budget=16.7 in=0.0 anim=0.4 layout=0.0 draw=1.2 sync=0.2 cmd=7.5 gpu=13.2
+12-01 12:47:16.390 18629 18689 E VoltcapQA: 48552330 slow 42.8 budget=16.7 in=0.0 anim=0.3 layout=0.0 draw=1.6 sync=0.2 cmd=17.4 gpu=14.3
+12-01 12:47:16.406 18629 18689 E VoltcapQA: 48552346 slow 48.1 budget=16.7 in=0.0 anim=0.4 layout=0.0 draw=0.9 sync=0.2 cmd=17.8 gpu=13.7
+12-01 12:47:16.423 18629 18689 E VoltcapQA: 48552363 slow 45.8 budget=16.7 in=0.0 anim=0.3 layout=0.0 draw=1.1 sync=0.1 cmd=5.3 gpu=18.4
+12-01 12:47:16.439 18629 18689 E VoltcapQA: 48552396 slow 29.8 budget=16.7 in=0.0 anim=0.2 layout=0.0 draw=0.8 sync=0.1 cmd=16.5 gpu=10.5
+12-01 12:47:16.456 18629 18689 E VoltcapQA: cadence n=49 missed=12 maxgap=116
+12-01 12:47:17.470 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:18.486 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:18.585 18629 18629 E VoltcapQA: launch sync skipped (QA session)
+12-01 12:47:19.502 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:20.500 18629 18689 E VoltcapQA: cadence n=60 missed=1 maxgap=33
+12-01 12:47:21.813 18878 18878 E VoltcapQA: MARK seq B
+12-01 12:47:21.876 18629 18629 E VoltcapQA: 48557875 recomp 5754ms GameCard=12 GameCardF=3 GameDock=2 Header=2 Screen=6 StatusBar=3
+12-01 12:47:21.900 18629 18689 E VoltcapQA: cadence n=20 missed=0 maxgap=0
+12-01 12:47:21.900 18629 18689 E VoltcapQA: 48557857 slow 34.7 budget=16.7 in=0.0 anim=18.2 layout=0.0 draw=2.6 sync=0.2 cmd=2.2 gpu=11.0
+12-01 12:47:21.919 18629 18689 E VoltcapQA: 48557873 slow 28.8 budget=16.7 in=0.0 anim=3.4 layout=0.0 draw=1.5 sync=0.1 cmd=1.4 gpu=12.0
+12-01 12:47:23.663 18629 18629 E VoltcapQA: 48559662 recomp 1787ms GameCard=6 GameCardF=1 Screen=4
+12-01 12:47:23.707 18629 18689 E VoltcapQA: cadence n=4 missed=0 maxgap=0
+12-01 12:47:24.191 18905 18905 E VoltcapQA: MARK seq R2 W1200 R2 W1200 R2 W1500 L2 W800 L2 W800 L2 W800
+12-01 12:47:24.226 18629 18629 E VoltcapQA: 48560226 key BUTTON_R2 touchMode=false focus=ic
+12-01 12:47:24.227 18629 18629 E VoltcapQA: 48560226 keydone BUTTON_R2 handled=true
+12-01 12:47:24.228 18629 18629 E VoltcapQA: 48560228 category stop p:3DS 3/21
+12-01 12:47:24.229 18629 18629 E VoltcapQA: 48560228 category step 1 tick 1
+12-01 12:47:24.254 18629 18629 E VoltcapQA: 48560254 focus 0 3DS|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/3ds/Super Mario 3D Land (USA).3ds
+12-01 12:47:24.264 18629 18629 E VoltcapQA: 48560264 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=p:3DS
+12-01 12:47:24.321 18629 18689 E VoltcapQA: 48560241 slow 50.5 budget=16.7 in=0.0 anim=12.5 layout=0.0 draw=5.8 sync=0.2 cmd=18.5 gpu=12.5
+12-01 12:47:24.329 18629 18689 E VoltcapQA: 48560258 slow 44.5 budget=16.7 in=0.0 anim=1.8 layout=0.0 draw=0.7 sync=0.1 cmd=1.9 gpu=19.2
+12-01 12:47:24.346 18629 18689 E VoltcapQA: 48560271 slow 42.6 budget=16.7 in=0.0 anim=0.2 layout=0.1 draw=0.0 sync=0.1 cmd=1.6 gpu=20.0
+12-01 12:47:24.363 18629 18689 E VoltcapQA: 48560288 slow 47.0 budget=16.7 in=0.0 anim=1.3 layout=0.1 draw=0.2 sync=0.1 cmd=19.4 gpu=12.7
+12-01 12:47:24.379 18629 18689 E VoltcapQA: 48560321 slow 25.6 budget=16.7 in=0.0 anim=0.8 layout=0.1 draw=0.0 sync=0.1 cmd=9.0 gpu=13.5
+12-01 12:47:24.695 18629 18689 E VoltcapQA: cadence n=24 missed=3 maxgap=33
+12-01 12:47:24.926 18629 18629 E VoltcapQA: 48560925 recomp 1263ms GameCard=6 GameCardF=2 GameDock=1 Header=1 Screen=2 StatusBar=1
+12-01 12:47:25.710 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:26.154 18629 18629 E VoltcapQA: 48562153 key BUTTON_R2 touchMode=false focus=ic
+12-01 12:47:26.154 18629 18629 E VoltcapQA: 48562153 keydone BUTTON_R2 handled=true
+12-01 12:47:26.155 18629 18629 E VoltcapQA: 48562154 category stop p:Dreamcast 5/21
+12-01 12:47:26.155 18629 18629 E VoltcapQA: 48562155 category step 1 tick 2
+12-01 12:47:26.179 18629 18629 E VoltcapQA: 48562178 recomp 1253ms GameCardF=1 GameDock=1 Header=1 Screen=1 StatusBar=1
+12-01 12:47:26.179 18629 18629 E VoltcapQA: 48562178 focus 0 Dreamcast|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/dreamcast/Crazy Taxi (USA).gdi
+12-01 12:47:26.186 18629 18629 E VoltcapQA: 48562185 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=p:Dreamcast
+12-01 12:47:26.210 18629 18689 E VoltcapQA: 48562169 slow 32.8 budget=16.7 in=0.0 anim=9.3 layout=0.0 draw=5.3 sync=0.3 cmd=5.9 gpu=10.8
+12-01 12:47:26.227 18629 18689 E VoltcapQA: 48562186 slow 26.3 budget=16.7 in=0.0 anim=2.5 layout=0.1 draw=1.6 sync=0.1 cmd=1.8 gpu=17.8
+12-01 12:47:26.743 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:27.759 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:28.086 18629 18629 E VoltcapQA: 48564085 key BUTTON_R2 touchMode=false focus=ic
+12-01 12:47:28.086 18629 18629 E VoltcapQA: 48564085 keydone BUTTON_R2 handled=true
+12-01 12:47:28.087 18629 18629 E VoltcapQA: 48564086 category stop p:GB 6/21
+12-01 12:47:28.087 18629 18629 E VoltcapQA: 48564087 category step 1 tick 3
+12-01 12:47:28.109 18629 18629 E VoltcapQA: 48564108 recomp 1930ms GameCardF=2 GameDock=2 Header=2 Screen=2 StatusBar=2
+12-01 12:47:28.109 18629 18629 E VoltcapQA: 48564108 focus 0 GB|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/gb/Tetris (World).gb
+12-01 12:47:28.116 18629 18629 E VoltcapQA: 48564115 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=p:GB
+12-01 12:47:28.141 18629 18689 E VoltcapQA: 48564100 slow 31.5 budget=16.7 in=0.0 anim=8.6 layout=0.0 draw=5.1 sync=0.3 cmd=6.0 gpu=10.5
+12-01 12:47:28.816 18629 18689 E VoltcapQA: cadence n=44 missed=19 maxgap=183
+12-01 12:47:30.300 18629 18629 E VoltcapQA: 48566299 key BUTTON_L2 touchMode=false focus=ic
+12-01 12:47:30.300 18629 18629 E VoltcapQA: 48566299 keydone BUTTON_L2 handled=true
+12-01 12:47:30.303 18629 18629 E VoltcapQA: 48566302 recomp 2194ms GameCardF=3 GameDock=3 Header=3 Screen=3 StatusBar=3
+12-01 12:47:30.305 18629 18629 E VoltcapQA: 48566304 category stop p:Dreamcast 5/21
+12-01 12:47:30.305 18629 18629 E VoltcapQA: 48566305 category step -1 tick 4
+12-01 12:47:30.324 18629 18629 E VoltcapQA: 48566323 focus 0 Dreamcast|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/dreamcast/Crazy Taxi (USA).gdi
+12-01 12:47:30.333 18629 18629 E VoltcapQA: 48566333 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=p:Dreamcast
+12-01 12:47:30.348 18629 18689 E VoltcapQA: cadence n=1 missed=0 maxgap=0
+12-01 12:47:30.356 18629 18689 E VoltcapQA: 48566315 slow 33.0 budget=16.7 in=0.0 anim=8.3 layout=0.0 draw=4.7 sync=0.2 cmd=5.3 gpu=12.7
+12-01 12:47:30.375 18629 18689 E VoltcapQA: 48566332 slow 27.5 budget=16.7 in=0.0 anim=1.7 layout=0.0 draw=0.7 sync=0.1 cmd=1.8 gpu=20.3
+12-01 12:47:30.723 18629 18689 E VoltcapQA: 48566664 slow 28.9 budget=16.7 in=0.0 anim=0.2 layout=0.0 draw=0.0 sync=0.1 cmd=16.6 gpu=11.6
+12-01 12:47:31.371 18629 18689 E VoltcapQA: cadence n=59 missed=3 maxgap=33
+12-01 12:47:31.825 18629 18629 E VoltcapQA: 48567825 key BUTTON_L2 touchMode=false focus=ic
+12-01 12:47:31.826 18629 18629 E VoltcapQA: 48567825 keydone BUTTON_L2 handled=true
+12-01 12:47:31.827 18629 18629 E VoltcapQA: 48567826 category stop p:3DS 3/21
+12-01 12:47:31.828 18629 18629 E VoltcapQA: 48567827 category step -1 tick 5
+12-01 12:47:31.842 18629 18629 E VoltcapQA: 48567842 recomp 1540ms GameCardF=1 GameDock=1 Header=1 Screen=2 StatusBar=1
+12-01 12:47:31.842 18629 18629 E VoltcapQA: 48567842 focus 0 3DS|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/3ds/Super Mario 3D Land (USA).3ds
+12-01 12:47:31.850 18629 18629 E VoltcapQA: 48567850 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=p:3DS
+12-01 12:47:31.888 18629 18689 E VoltcapQA: 48567829 slow 36.8 budget=16.7 in=0.0 anim=12.5 layout=0.0 draw=6.1 sync=0.3 cmd=5.6 gpu=11.5
+12-01 12:47:31.904 18629 18689 E VoltcapQA: 48567846 slow 30.3 budget=16.7 in=0.0 anim=4.3 layout=0.0 draw=0.7 sync=0.2 cmd=4.0 gpu=14.9
+12-01 12:47:32.387 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:33.353 18629 18629 E VoltcapQA: 48569352 key BUTTON_L2 touchMode=false focus=ic
+12-01 12:47:33.353 18629 18629 E VoltcapQA: 48569352 keydone BUTTON_L2 handled=true
+12-01 12:47:33.354 18629 18629 E VoltcapQA: 48569353 category stop ALL 1/21
+12-01 12:47:33.354 18629 18629 E VoltcapQA: 48569353 category step -1 tick 6
+12-01 12:47:33.378 18629 18629 E VoltcapQA: 48569377 recomp 1535ms GameCardF=1 GameDock=1 Header=1 Screen=1 StatusBar=1
+12-01 12:47:33.378 18629 18629 E VoltcapQA: 48569377 focus 19 null|null /storage/emulated/0/Android/data/com.shelf.launcher.qa/files/roms/ps2/Shadow of the Colossus (USA).iso
+12-01 12:47:33.392 18629 18629 E VoltcapQA: 48569391 overlay menu=false quick=false opts=false short=false cat=false sort=false pq=BROWSE gc=GAMES pc=HOME cat_key=ALL
+12-01 12:47:33.402 18629 18689 E VoltcapQA: cadence n=61 missed=0 maxgap=0
+12-01 12:47:33.419 18629 18689 E VoltcapQA: 48569361 slow 43.6 budget=16.7 in=0.0 anim=16.3 layout=0.0 draw=12.2 sync=0.2 cmd=3.4 gpu=11.0
+12-01 12:47:33.435 18629 18689 E VoltcapQA: 48569378 slow 36.9 budget=16.7 in=0.0 anim=1.1 layout=0.0 draw=0.9 sync=0.3 cmd=3.8 gpu=14.2
+12-01 12:47:33.452 18629 18689 E VoltcapQA: 48569394 slow 30.6 budget=16.7 in=0.0 anim=0.4 layout=0.0 draw=0.0 sync=0.1 cmd=1.8 gpu=18.2

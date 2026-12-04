@@ -1,0 +1,2 @@
+p2review s1konkr3_pagesx13: NOT TESTED  (INFRA=0, FAIL=0, NOT TESTED=1, SKIP=0, PASS=0, total=1)
+  [NOT TESTED] page review walk CAMERA POCKET_CLASSIC: dump missing: POCKET_CLASSIC_trophies (qa-out/s1konkr3/s1konkr3_pagesx13)

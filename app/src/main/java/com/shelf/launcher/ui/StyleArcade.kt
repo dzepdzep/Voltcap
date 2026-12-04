@@ -157,7 +157,8 @@ internal fun StyleArcade(c: StyleCtx, modifier: Modifier = Modifier) {
     rememberLayoutKit(LayoutKit.ARCADE, Features.arSounds.state.value, c.state.appearance.soundsEnabled)
     // Plain if / else, never an early return out of an inline composable lambda.
     if (g == null) StyleEmpty(modifier)
-    else Box(modifier.graphicsLayer {
+    // (790, Status Bar 2.0: the LED readout hangs over the room, the room starts just under it - its sign keeps its whole width.)
+    else Box(modifier.belowStatus(2.dp).graphicsLayer {
         val z = ArcadeNav.zoom.value
         // (Into the big machine's monitor in the showcase, the middle one's in the hall.)
         val hall = Features.arMode.value == Features.ArMode.HALL
@@ -388,13 +389,29 @@ internal fun ArcadeAttract(g: Game, detail: Boolean, live: Boolean) {
         val legacy = ArcadeTubeText.legacy.value
         FitText(titles.display(g.name).uppercase(), Color(0xFFFFE15A), maxSize = if (detail) 20.sp else 10.sp, minSize = 6.sp, maxLines = 3,
             fontWeight = FontWeight.Black, textAlign = TextAlign.Center, style = TextStyle(fontFamily = pocketFont(), shadow = Shadow(Color(0xFFFF3D7F), Offset(2f, 2f), 0f)),
-            slideWhenCut = legacy || live, wholeWords = !legacy, stillWhenCut = !legacy && !live, modifier = Modifier.weight(1f, fill = false))
+            slideWhenCut = legacy || live, wholeWords = !legacy, stillWhenCut = !legacy && !live,
+            // (795, D412 - KONKR / RP Classic x1.3: a far machine's tube left 10 - 23 px and its name was drawn in 2 - 4 lines, cut in
+            // height. Only the lines the tube holds; none = no name on that small tube - it is whole on the machine you move onto.)
+            roomLines = !legacy && !live && !detail, modifier = Modifier.weight(1f, fill = false))
         // (The console line: "PLAYSTATION 2" was a few px wider than the tube at 9 sp and slid for good. It steps down to 7 sp,
         // then wraps at a space.)
         if (detail) {
             if (legacy) FullText(titles.console(g.platform).uppercase(), Color(0xFF7FDBFF), 9.sp, maxLines = 1, fontFamily = pocketFont())
-            else FitText(titles.console(g.platform).uppercase(), Color(0xFF7FDBFF), maxSize = 9.sp, minSize = 7.sp, maxLines = 1,
-                textAlign = TextAlign.Center, style = TextStyle(fontFamily = pocketFont()), slideWhenCut = live, wholeWords = true, stillWhenCut = !live)
+            // (810, D474 - RP Classic x1.3 on 808: 'SUPER NINTENDO ENTERTAINMENT SYSTEM' slid in 220 px of 700 on the machine you're on.
+            // The console's short name where the official one doesn't fit at the tube's smallest size - Night / Magazine / Hero's rule.)
+            else androidx.compose.foundation.layout.BoxWithConstraints {
+                val full = titles.console(g.platform).uppercase()
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 2)
+                val font = pocketFont()
+                val room = constraints.maxWidth
+                val shown = androidx.compose.runtime.remember(full, room, font) {
+                    val w = measurer.measure(full, TextStyle(fontFamily = font, fontSize = 7.sp), maxLines = 1, softWrap = false).size.width
+                    if (room == androidx.compose.ui.unit.Constraints.Infinity || w <= room) full
+                    else nightShortConsole(g.platform, titles.console(g.platform)).uppercase()
+                }
+                FitText(shown, Color(0xFF7FDBFF), maxSize = 9.sp, minSize = 7.sp, maxLines = 1,
+                    textAlign = TextAlign.Center, style = TextStyle(fontFamily = font), slideWhenCut = live, wholeWords = true, stillWhenCut = !live)
+            }
         }
     }
 }
@@ -418,12 +435,19 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
         if (logo != null && !failed) {
             AsyncImage(logo, titles.display(g.name), contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize())
         } else {
+            // (D342 / release blocker A4, 791: on a far machine's small marquee a long name didn't fit even at its smallest size and
+            // stood still cut in height ("CASTLEVANIA: SYMPHONY OF" - "THE NIGHT" lost, 31 % of the text box showing, KONKR x1.3). As
+            // with Night's console tag (779, FullTextOrShort): the whole name where it fits, else the title's main part shown whole -
+            // never a slice; the full name stays the sign's accessible name and is whole on the machine you move onto.)
+            val full = titles.display(g.name).uppercase()
+            val shown = if (detail || live) full else arcadeSignText(full, 5.sp, 2)
             FitText(
-                titles.display(g.name).uppercase(), Color.White, maxSize = if (detail) 22.sp else 10.sp, minSize = 5.sp, maxLines = 2,
+                shown, Color.White, maxSize = if (detail) 22.sp else 10.sp, minSize = 5.sp, maxLines = 2,
                 fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
                 style = uiFontStyle().copy(fontStyle = FontStyle.Italic, shadow = Shadow(Color.Black.copy(alpha = 0.75f), Offset(0f, 2f), 6f)),
                 lineHeightRatio = 1.05f, slideWhenCut = ArcadeTubeText.legacy.value || live,
-                wholeWords = !ArcadeTubeText.legacy.value, stillWhenCut = !ArcadeTubeText.legacy.value && !live
+                wholeWords = !ArcadeTubeText.legacy.value, stillWhenCut = !ArcadeTubeText.legacy.value && !live,
+                roomLines = !ArcadeTubeText.legacy.value && !live && !detail // (795, D412: as the tube's name)
             )
         }
     }
@@ -595,7 +619,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
                     cache = !on,
                     modifier = Modifier
                         .offset { IntOffset((anchorX.toPx() + step.toPx() * (i - pos.value) - miniW.toPx() / 2f).roundToInt(), (floorY - miniH).roundToPx()) }
-                        .zIndex(if (on) 2f else 1f)
+                        .zIndex(if (on) 2f else 1f).qaLit(on, gg) // (774d / 777b: the walk's mark and its game - QA tests only)
                         .graphicsLayer { val s = 1f + 0.1f * lift; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0.5f, 1f) }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) }
@@ -751,7 +775,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                     modifier = Modifier
                         .layout { m, _ -> val pl = m.measure(Constraints.fixed(boxW.roundToInt(), boxH.roundToInt())); layout(pl.width, pl.height) { pl.place(0, 0) } }
                         // (Nearer in front; by places from the one you're on, so the glide doesn't recompose it.)
-                        .zIndex(30f - abs(i - vf).toFloat())
+                        .zIndex(30f - abs(i - vf).toFloat()).qaLit(on, gg) // (774d / 777b: the walk's mark and its game - QA tests only)
                         .graphicsLayer {
                             val z = placeZ()
                             val s = z0 / z
@@ -910,9 +934,11 @@ private fun ArcadePush(label: String, color: Color, on: Boolean, compact: Boolea
             )
         }
         Spacer(Modifier.width(if (compact) 6.dp else 9.dp))
-        Text(
-            label.uppercase(), color = Color.White, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Monospace, maxLines = 1, softWrap = false
+        // (795, D412 - RP Classic x1.3: 'DETAILS' at 14 sp needed 194 px where the row left 172 - cut at its end and in height.
+        // The label steps down to fit, sliding only if even its smallest size can't - rule 11, never a cut word.)
+        FitText(
+            label.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
+            fontWeight = FontWeight.Bold, style = TextStyle(fontFamily = FontFamily.Monospace), extraLine = false, slideWhenCut = true
         )
     }
 }
@@ -929,3 +955,27 @@ internal fun Modifier.arcadeCached(on: Boolean): Modifier =
 /** 682as: QA-only same-build A/B for the Arcade tubes' and signs' text (`--es voltcap_test_arattract legacy|new`, isolated QA app,
  *  session only): legacy = every tube and sign slides where its words don't fit (before 682as). */
 internal object ArcadeTubeText { val legacy = androidx.compose.runtime.mutableStateOf(false) }
+
+
+/**
+ * D342 (791): the words a far machine's marquee can show whole: [full] when it fits the sign in [maxLines] lines at [minSize] (whole
+ * words), else its main part - before ":" or " - " (CASTLEVANIA: SYMPHONY OF THE NIGHT -> CASTLEVANIA) - when that fits; else [full]
+ * (FitText then keeps its own rule). Measured with the sign's own width / height.
+ */
+@Composable
+private fun arcadeSignText(full: String, minSize: androidx.compose.ui.unit.TextUnit, maxLines: Int): String {
+    val main = full.split(": ", ":", " - ").first().trim()
+    if (main.isBlank() || main == full) return full
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    var box by remember { mutableStateOf(androidx.compose.ui.unit.IntSize.Zero) }
+    androidx.compose.foundation.layout.Spacer(Modifier.fillMaxSize().onSizeChanged { box = it })
+    if (box.width <= 0 || box.height <= 0) return full
+    val style = uiFontStyle().copy(fontStyle = FontStyle.Italic, fontWeight = FontWeight.Black, fontSize = minSize, lineHeight = minSize * 1.05f)
+    fun fits(t: String): Boolean {
+        val r = measurer.measure(t, style, constraints = androidx.compose.ui.unit.Constraints(maxWidth = box.width), maxLines = maxLines + 1)
+        // whole words only: a word wider than the sign doesn't fit either
+        val widest = t.split(' ').maxOf { w -> measurer.measure(w, style).size.width }
+        return r.lineCount <= maxLines && r.size.height <= box.height && widest <= box.width
+    }
+    return if (fits(full)) full else if (fits(main)) main else full
+}

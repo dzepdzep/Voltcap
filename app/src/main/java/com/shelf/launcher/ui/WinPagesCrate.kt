@@ -223,7 +223,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
             Box(Modifier.defaultMinSize(minHeight = CRATE_STAMP_TOUCH.dp), contentAlignment = Alignment.Center) {
                 Box(Modifier.border(if (on) 2.dp else 1.dp, red, androidx.compose.foundation.shape.RoundedCornerShape(3.dp))
                     .background(if (on) red.copy(alpha = 0.12f) else Color.Transparent).padding(horizontal = 6.dp, vertical = 2.dp)) {
-                    Text("ORDER · " + t.order.label.uppercase(), color = red, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
+                    Text("ORDER · " + t.order.afterOrder.uppercase(), color = red, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)
                 }
             }
         }

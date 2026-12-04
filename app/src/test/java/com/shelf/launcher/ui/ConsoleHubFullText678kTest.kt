@@ -27,7 +27,8 @@ class ConsoleHubFullText678kTest {
         assertTrue("the focused Hub tile keeps its two lines and sizes",
             s.contains("FitText(LocalTitleOptions.current.display(g.name), Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, slideWhenCut = true)"))
         assertTrue("the Continue card's name: two lines, then a slide (677i)",
-            s.contains("if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true)"))
+            // (795, D415: and its words stay whole)
+            s.contains("if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)"))
         assertTrue("the Achievements ticker rows are FullText at their full height (676y)",
             s.contains("FullText(a.title.orEmpty(), color = Color.White, fontSize = 11.sp, maxLines = 1)") &&
                 s.contains("wrapContentHeight(align = Alignment.Top, unbounded = true)"))

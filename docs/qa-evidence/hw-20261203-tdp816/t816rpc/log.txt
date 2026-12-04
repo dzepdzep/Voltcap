@@ -1,0 +1,28 @@
+19:53:51 S on
+19:53:54 S table:RPC
+19:53:55 S fan
+19:53:57 S reset
+19:54:00 S on
+19:54:02 S table:RPC
+19:54:03 S fan
+19:54:05 S global:OFF|none|CURVE
+19:54:06 S heat:on|BALANCED|85
+19:54:12 S launch:com.qa.tunegame|Tune Game|com.qa.tunegame
+19:54:18 S temp:60
+19:54:20 S temp:60
+19:54:23 S temp:none
+19:54:28 S temp:none
+19:54:34 S temp:none
+19:54:40 S temp:55
+19:54:44 S global:OFF|none|SYSTEM
+19:54:48 S end
+19:54:50 S global:OFF|BALANCED
+19:54:51 S own:com.qa.owngame|OFF|EFFICIENT
+19:54:56 S launch:com.qa.owngame|Own Game|com.qa.owngame
+19:54:59 S end
+19:55:04 S launch:com.qa.inherit|Inherit Game|com.qa.inherit
+19:55:07 S end
+19:55:10 S reset
+19:55:12 S off
+19:55:12 fatal=0
+DONE

@@ -82,13 +82,7 @@ internal fun galleryAwardLine(earned: Boolean, date: String?): String =
     if (!earned) "Not yet acquired" else date?.takeIf { it.isNotBlank() }?.let { "Acquired ${it.trim()}" } ?: "Acquired"
 
 /** How many of the hang's [frames] are filled: one acquired always fills one, all only when every one is acquired. Pure. */
-internal fun galleryHung(earned: Int, total: Int, frames: Int): Int {
-    if (total <= 0 || frames <= 0) return 0
-    val e = earned.coerceIn(0, total)
-    if (e == 0) return 0
-    if (e == total) return frames
-    return (e * frames / total).coerceIn(1, frames - 1)
-}
+internal fun galleryHung(earned: Int, total: Int, frames: Int): Int = nativeMeterLit(earned, total, frames) // (801, D441: never throws)
 
 internal const val GALLERY_FRAMES = 10
 
@@ -187,7 +181,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else k.card, GallerySlim).border(1.dp, if (on) k.lit else k.hair, GallerySlim)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
-                    WinFullText("Order: " + t.order.label, color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                    WinFullText("Order: " + t.order.afterOrder, color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
                         fontFamily = FontFamily.Serif)
                 }
             }

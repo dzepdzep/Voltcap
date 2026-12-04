@@ -150,7 +150,7 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
             // (the order pill gets at most its share, as the other native pages' order keys - 682r)
             NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
                 val s = RoundedCornerShape(50)
-                Text("Order: " + t.order.label, color = pal.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                Text("Order: " + t.order.afterOrder, color = pal.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(s).background(if (on) pal.keyOn else pal.key).border(if (on) 3.dp else 1.dp, if (on) rim else pal.edge, s)
                         .padding(horizontal = 10.dp, vertical = 4.dp))
             }

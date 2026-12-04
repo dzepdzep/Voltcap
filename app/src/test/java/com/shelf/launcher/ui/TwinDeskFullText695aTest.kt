@@ -2,6 +2,7 @@ package com.shelf.launcher.ui
 
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertFalse
 import org.junit.Test
 
@@ -22,14 +23,17 @@ class TwinDeskFullText695aTest {
     @Test fun deskShowsTextWhole() {
         val s = source()
         assertFalse("no text ends in an ellipsis", s.contains("TextOverflow.Ellipsis"))
-        assertEquals("FullText uses", 4, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("desk keeps its layout (reserve = false)", 4, Regex("""reserve = false""").findAll(s).count())
+        // (810: the console + playtime line is FullTextOrShort now - the console's short name where the whole line doesn't fit)
+        assertEquals("FullText uses", 3, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
+        assertEquals("desk keeps its layout (reserve = false)", 3, Regex("""reserve = false""").findAll(s).count())
+        assertEquals("console + playtime: whole or short", 1, Regex("""FullTextOrShort\(""").findAll(s).count())
     }
 
     @Test fun eachTextStaysOneLine() {
         val s = source()
         assertEquals("month title", 1, Regex("""FullText\(month\.title,$inCall maxLines = 1, reserve = false""").findAll(s).count())
-        assertEquals("console + playtime", 1, Regex("""FullText\(\s*titles\.console\(g\.platform\) \+ " · "$inCall maxLines = 1, reserve = false""").findAll(s).count())
+        // (810: FullTextOrShort is one line by itself - the official name, else the short one, else a slide)
+        assertTrue("console + playtime", s.contains("titles.console(g.platform) + \" · \" + played, com.shelf.launcher.data.ConsoleNames.short(g.platform) + \" · \" + played"))
         assertEquals("row console", 1, Regex("""FullText\(titles\.console\(g\.platform\),$inCall maxLines = 1,""").findAll(s).count())
         assertEquals("bar label keeps its centred slot", 1,
             Regex("""FullText\(\s*if \(inBar\)$inCall maxLines = 1, textAlign = TextAlign\.Center, reserve = false, modifier = Modifier\.weight\(1f\)""").findAll(s).count())

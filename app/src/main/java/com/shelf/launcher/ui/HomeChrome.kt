@@ -6,6 +6,9 @@ import kotlinx.coroutines.flow.first
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.unit.offset
+import kotlin.math.roundToInt
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -88,6 +91,7 @@ import com.shelf.launcher.data.StatusBarPrefs
 import androidx.compose.ui.platform.LocalContext
 import com.shelf.launcher.ui.theme.ShelfTheme
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.ui.layout.boundsInRoot
 
@@ -164,23 +168,36 @@ internal fun StatusBar(
      *  caller, its accent was read in the home screen's scope and the colour glide re-composed the whole screen). */
     lookLayout: com.shelf.launcher.data.HomeLayout? = null,
     /** Update 479 (B3): the small bar — the clock and the battery only (Settings › Status bar › Minimal, or the layout's choice). */
-    minimal: Boolean = false
+    minimal: Boolean = false,
+    /** 790 (Status Bar 2.0 preview): how it sits on the layout (StatusLooks.StatusPlacement); null: [lookLayout]'s, BAND with the preview off. */
+    placement: StatusPlacement? = null,
+    /** 791: the Settings live preview's own stand-ins (notifications / controllers) - never the real bar. */
+    demo: Map<String, Int>? = null
 ) {
     if (QaTrace.on) androidx.compose.runtime.SideEffect { QaTrace.count("StatusBar") } // (Update 496, QA only: charging-light check)
     // (677d, QA only: the bar's conditional pieces on demand - TestHooks.statusFake; null in every normal build / session.)
-    val fake = TestHooks.statusFake.value
+    val fake = demo ?: TestHooks.statusFake.value
     val notificationCount = fake?.get("notes") ?: notificationCount
     val trophyCount = fake?.get("trophy") ?: trophyCount
     val raProfile = fake?.get("points")?.let { p -> (raProfile ?: com.shelf.launcher.data.RaUserProfile()).copy(TotalPoints = p) } ?: raProfile
     com.shelf.launcher.Breadcrumbs.mark("StatusBar")
-    val look = animatedLook(if (lookLayout != null) statusLookFor(lookLayout, paleBehind) else look0)
+    val place = placement ?: statusPlacementNow(lookLayout)
+    val look = animatedLook((if (lookLayout != null) statusLookFor(lookLayout, paleBehind) else look0).placed(place).refined2(lookLayout, place))
     val ink = look.ink
     val barAccent = if (look.accent == Color.Unspecified) ShelfTheme.accent else look.accent
-    val battery = rememberBatteryInfo()
+    // (810, D473 - crowded x1.3 on 806: the trophy count was white / pale gold on the cream bars of Airy, Twin desk, Magazine and
+    // Cardboard box, the points dark orange on Memory card's grey. What the type is read against (the look's box, else the side its
+    // ink was chosen for) decides: the points' colour and the trophy's gold only move in lightness (legibleOn, hue kept), the count
+    // takes the bar's ink. Looks that already read are unchanged.)
+    val ground = statusGround(look)
+    val pointsInk = if (look.pointsInInk) ink else statusReadable(barAccent, ground, 4.5f)
+    val trophyGold = statusReadable(com.shelf.launcher.ui.theme.Ds.gold, ground, 3f)
+    // (791, QA only: TestHooks.statusFake "batt" / "chg" / "wifi" - a battery level, charging, Wi-Fi on / off for renders.)
+    val battery = rememberBatteryInfo().let { real -> fake?.get("batt")?.let { BatteryInfo(it, fake["chg"] == 1) } ?: real }
     val context = LocalContext.current
     val bar by StatusBarPrefs.state(context).collectAsState()
     val clockText = rememberClockText(bar.clock, bar.hours, bar.showDate)
-    val wifiConnected = rememberWifiConnected()
+    val wifiConnected = rememberWifiConnected().let { real -> fake?.get("wifi")?.let { it == 1 } ?: real }
     val accessories = rememberAccessories(bar.accessories).let { real ->
         val n = fake?.get("pads") ?: 0
         if (n <= 0) real else real + List(n) { i ->
@@ -189,6 +206,30 @@ internal fun StatusBar(
         }
     }
     var showDevices by remember { mutableStateOf(false) }
+    // (791: the bar's own left / right edge in root px - the 2.0 room maths and where the cluster ends up)
+    var barBounds by remember { mutableStateOf(0f to 0f) }
+    val barRight = barBounds.second
+    val barPadStartPx = with(androidx.compose.ui.platform.LocalDensity.current) { 14.dp.toPx() } // (the bar's own start / end padding)
+    val barPadEndPx = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.toPx() }
+    // 790 (CONTEXTUAL, Follow layout): the essentials only - and the whole cluster for a moment when what it shows changes
+    // (a controller connects, a notification or a trophy comes in), so a change is never missed.
+    var peek by remember { mutableStateOf(false) }
+    val peekKey = Triple(accessories.size, notificationCount, trophyCount)
+    val firstPeekKey = remember { peekKey }
+    val revealMs = com.shelf.launcher.data.Features.statusV2Reveal.state.value * 1000L
+    if (place == StatusPlacement.CONTEXTUAL) androidx.compose.runtime.LaunchedEffect(peekKey) {
+        if (peekKey == firstPeekKey || revealMs <= 0L) return@LaunchedEffect
+        peek = true; kotlinx.coroutines.delay(revealMs); peek = false
+    }
+    // (791: your "Show the whole status bar" hotkey - the same reveal, on demand; the reveal time, or 4 s when it's set to Never.)
+    val asked = StatusReveal.at
+    val firstAsk = remember { asked } // (an older request doesn't reveal a layout you open later)
+    if (place == StatusPlacement.CONTEXTUAL) androidx.compose.runtime.LaunchedEffect(asked) {
+        if (asked == firstAsk) return@LaunchedEffect
+        peek = true; kotlinx.coroutines.delay(revealMs.takeIf { it > 0L } ?: 4_000L); peek = false
+    }
+    val essentials = place == StatusPlacement.CONTEXTUAL && !peek && !minimal &&
+        com.shelf.launcher.data.Features.statusMode.state.value == com.shelf.launcher.data.Features.StatusMode.FOLLOW
     // Narrow screens: the clock and the first accessory keep their place, RA points go first.
     val widthDp = LocalConfiguration.current.screenWidthDp
     val maxChips = if (widthDp < 480) 1 else 2
@@ -236,9 +277,32 @@ internal fun StatusBar(
                 Row(Modifier.statusSegment(look), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(gap), content = content)
             }
             Row(
-                Modifier.editablePart(LayoutParts.id(HomeEditState.layout, "status"), "Clock, battery & icons").statusClusterTag()
-                    .then(if (ClipBackdrop.on) Modifier.videoTextScrim() else Modifier).statusContainer(look, atBottom).then(pieceH)
-                    .onGloballyPositioned { onCluster(it.boundsInRoot()) },
+                // (790 / 791: on the layout's own header line where it has one - StatusHeader; 2.0 placements at the top only. First
+                // in the chain, so the box, its shade and the pieces move together, and the space it takes grows by the move -
+                // nothing is clipped by the smooth resize round it.)
+                (if (place != StatusPlacement.BAND && !atBottom) Modifier.layout { m, cs ->
+                    val p = m.measure(cs)
+                    val line = StatusHeader.centerY
+                    val top = 6.dp.toPx() // the bar's own top padding
+                    val dy = if (line == null) 0 else (line - top - p.height / 2f).roundToInt().coerceIn(0, 40.dp.roundToPx())
+                    layout(p.width, p.height + dy) { p.place(0, dy) }
+                } else Modifier)
+                    .editablePart(LayoutParts.id(HomeEditState.layout, "status"), "Clock, battery & icons").statusClusterTag()
+                    .then(if (ClipBackdrop.on) Modifier.videoTextScrim() else Modifier)
+                    .statusFloatShade(look, place == StatusPlacement.FLOATING || place == StatusPlacement.CONTEXTUAL)
+                    .statusContainer(look, atBottom).then(pieceH)
+                    // (791: under 2.0 the cluster's own, unclipped bounds - its final place at once, not the smooth resize's clip
+                    // edge frame by frame, so the home's lane changes once per change, not ~7 times. BAND: as before.)
+                    .onGloballyPositioned {
+                        if (place == StatusPlacement.BAND) { onCluster(it.boundsInRoot()); return@onGloballyPositioned }
+                        // (where the cluster ENDS UP: from the bar's fixed screen-side edge, its own width - not where its pieces are in
+                        // the middle of a glide; the home's lane changes once per change)
+                        val y = it.positionInRoot().y; val w = it.size.width.toFloat(); val h = it.size.height.toFloat()
+                        val edge = if (look.left) barBounds.first + barPadStartPx else barBounds.second - barPadEndPx
+                        onCluster(if (barBounds.second <= 0f) it.boundsInRoot()
+                            else if (look.left) androidx.compose.ui.geometry.Rect(edge, y, edge + w, y + h)
+                            else androidx.compose.ui.geometry.Rect(edge - w, y, edge, y + h))
+                    },
                 verticalAlignment = Alignment.CenterVertically
             ) {
             if (menuSlot > 0) Spacer(Modifier.width(44.dp).height(28.dp).onGloballyPositioned { onMenuSlot(it.boundsInRoot()) })
@@ -258,16 +322,18 @@ internal fun StatusBar(
                 Sep()
             }
             // Controllers and other devices.
-            if (accessories.isNotEmpty() && !minimal && level < 3) {
+            if (accessories.isNotEmpty() && !minimal && !essentials && level < 3) {
                 Group { AccessoryChips(accessories, maxChips, ink) { showDevices = true } }
                 Sep()
             }
             // Search, the trophy from the last game, notifications.
-            val actionsShown = !minimal && (level < 3 || (trophyCount > 0 && level < 6) || notificationCount > 0)
+            val actionsShown = !minimal && ((level < 3 && !essentials) || (trophyCount > 0 && level < 6) || notificationCount > 0)
             if (actionsShown) Group {
-                if (level < 3) Icon(Icons.Filled.Search, null, tint = ink, modifier = Modifier.size(look.iconSize).tapOnly(onSearchButtonClick))
-                if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, onTrophy) // (677f: level 6 - the last game's trophy chip)
-                if (notificationCount > 0) Row(Modifier.tapOnly(onNotifications), verticalAlignment = Alignment.CenterVertically) {
+                // (809, D450: a tap box of at least 24 dp round the icon that takes no room in the bar - statusTouchArea)
+                if (level < 3 && !essentials) Icon(Icons.Filled.Search, null, tint = ink,
+                    modifier = Modifier.statusTouchArea().tapOnly(onSearchButtonClick).wrapContentSize().size(look.iconSize))
+                if (trophyCount > 0 && level < 6) ReturnTrophy(trophyCount, trophyGold, ink, onTrophy) // (677f: level 6 - the last game's trophy chip)
+                if (notificationCount > 0) Row(Modifier.statusTouchArea().tapOnly(onNotifications).wrapContentSize(), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Notifications, null, tint = ink, modifier = Modifier.size(look.iconSize))
                     Text(
                         if (notificationCount > 99) "99+" else "$notificationCount",
@@ -279,12 +345,18 @@ internal fun StatusBar(
             if (actionsShown) Sep()
             // Wi-Fi and the battery.
             Group {
-                if (!minimal && level < 4) Icon(if (wifiConnected) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ink, modifier = Modifier.size(look.iconSize))
+                // (790, CONTEXTUAL: Wi-Fi only when it's off - the one state worth a glance.)
+                if (!minimal && level < 4 && !(essentials && wifiConnected)) Icon(if (wifiConnected) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ink, modifier = Modifier.size(look.iconSize))
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                     // Volt looks: a little charge gauge (HomeExtras.kt) — update 334: in the bar's ink unless it's really low.
                     if (voltGauge) VoltBattery(battery.percent, battery.charging, LowBatteryColor, ink, fill = if (look.plainBattery) ink else null)
                     else PlainBattery(battery.percent, battery.charging, ink, look.iconSize)
-                    if (bar.showPercent && !(compact && voltGauge) && level < 2) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
+                    // (810, D456 - RP Classic Arcade, the whole bar on 806: the percentage went at level 2 and the points stayed to 5 - the
+                    // score took the battery's place. The percentage outlasts the points now: the points go at 2, it at 5.)
+                    // (812, D456 - RP Classic Arcade / Bar on 810, the whole-bar reveal: the Volt gauge's compact rule took the % away at
+                    // level 1, one level BEFORE the points - '3508' and no %. One rule now (statusPercentShown): the points never show
+                    // without the percentage, compact or expanded.)
+                    if (statusPercentShown(bar.showPercent, level, widthDp < 520, voltGauge)) FullText("${battery.percent}%", color = ink, fontSize = small, lineHeight = androidx.compose.ui.unit.TextUnit(1.333f, androidx.compose.ui.unit.TextUnitType.Em), fontWeight = look.weight, maxLines = 1, style = textStyle)
                 }
             }
             if (!minimal) Sep()
@@ -293,9 +365,9 @@ internal fun StatusBar(
             val avatarUrl = profilePictureUrl(RaBadges.mediaUrl(raProfile?.UserPic))
             if (!minimal) Group {
                 // (677g: not when the layout shows the profile itself - its points are there, OwnProfile.)
-                if (raProfile != null && widthDp >= 600 && level < 5 && OwnProfile.count == 0) raProfile.TotalPoints?.let { points ->
+                if (raProfile != null && statusPointsShown(widthDp, level) && OwnProfile.count == 0 && !essentials) raProfile.TotalPoints?.let { points ->
                     Text(
-                        "$points", color = barAccent, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+                        "$points", color = pointsInk, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                         // (0.6.17: a dark edge — in the theme's colour over a picture of the same colour it disappeared.
                         //  Update 334: not on a box of its own, where it's on the box's colour.)
                         style = if (look.boxed || segmented || ink.luminance() < 0.5f) textStyle else textStyle.merge(
@@ -333,6 +405,7 @@ internal fun StatusBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .then(if (place != StatusPlacement.BAND) Modifier.onGloballyPositioned { val r = it.boundsInRoot(); val b = r.left to r.right; if (barBounds != b) barBounds = b } else Modifier)
             // Update 136: a soft shade from the screen's edge, so the white clock, icons and points stay readable over a
             // bright picture. (Update 329: darker over a pale backdrop. Update 333: the layout's own backing — StatusLooks.)
             .statusBacking(look, atBottom)
@@ -350,7 +423,11 @@ internal fun StatusBar(
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         if (menuSlot < 0) Spacer(Modifier.width(44.dp).height(28.dp).onGloballyPositioned { onMenuSlot(it.boundsInRoot()) })
-        if (look.left) { StatusFit(cluster); Spacer(Modifier.width(14.dp)) }
+        if (look.left) {
+            val capL = if (place != StatusPlacement.BAND && barRight > 0f) with(androidx.compose.ui.platform.LocalDensity.current) { (barRight * 0.58f).toDp() } else null
+            Box(if (capL != null) Modifier.widthIn(max = capL) else Modifier) { SmoothCluster(place != StatusPlacement.BAND, left = true) { StatusFit(cluster) } }
+            Spacer(Modifier.width(14.dp))
+        }
         // Optional mini music player, top left (Appearance setting).
         // It gives way to the icons on the right: the clock, battery and the profile picture keep their
         // corner and the player shrinks into what's left (it used to push the profile off the screen).
@@ -398,15 +475,74 @@ internal fun StatusBar(
             }
         }
         // (Update 339: in the top right corner, or the top left for a look that wants it — StatusLook.left.)
-        if (!look.left) StatusFit(cluster)
+        if (!look.left) {
+            // (790: beside a layout header that keeps its width - StatusHeader.reserveEnd - the cluster gets the room right of it and
+            // compacts into it with its own levels.)
+            val reserve = StatusHeader.reserveEnd.takeIf { place != StatusPlacement.BAND && !atBottom }
+            if (reserve == null) {
+                // (791: under 2.0 the cluster never takes more than 58 % of the bar - a crowded bar compacts with its own levels
+                // (separators, %, search / pads, Wi-Fi, points) before it reaches a layout's title on the left; BAND as before)
+                val cap = if (place != StatusPlacement.BAND && barRight > 0f) with(androidx.compose.ui.platform.LocalDensity.current) { (barRight * 0.58f).toDp() } else null
+                Box(if (cap != null) Modifier.widthIn(max = cap) else Modifier) { SmoothCluster(place != StatusPlacement.BAND, left = false) { StatusFit(cluster) } }
+            }
+            else {
+                // (the bar's own right edge, not the window's: a second screen, a split window)
+                val room = with(androidx.compose.ui.platform.LocalDensity.current) { (barRight - reserve).toDp() - 12.dp - 12.dp }
+                Box(Modifier.widthIn(max = room.coerceAtLeast(60.dp))) { SmoothCluster(true, left = false) { StatusFit(cluster) } }
+            }
+        }
     }
     if (showDevices) ConnectedDevicesDialog { showDevices = false }
 }
 
 internal val LowBatteryColor = Color(0xFFFF6B6B)
 
+/** 812 (pure, D456): the RA points in the status cluster - wide screens (>= 600 dp) and levels 0-1 only. */
+internal fun statusPointsShown(widthDp: Int, level: Int): Boolean = widthDp >= 600 && level < 2
+
+/**
+ * 812 / 815 (pure, D456): the battery percentage - outlasts the points at every level, and is among the last things a crowded cluster gives
+ * up: plain gauges keep it to level 4; the Volt gauge (whose bars read as the charge) keeps it until the search icon and the pads have
+ * gone (level 4). (815 - KONKR x1.3 on 812: under 520 dp the Volt gauge dropped the % at once, the whole-bar reveal showed no % with
+ * nothing else crowding it.) [narrow] is kept for the callers; it no longer hides the percentage by itself.
+ */
+@Suppress("UNUSED_PARAMETER")
+internal fun statusPercentShown(showPercent: Boolean, level: Int, narrow: Boolean, voltGauge: Boolean): Boolean =
+    showPercent && level < (if (voltGauge) 4 else 5)
+
+/**
+ * 791 (owner: "Avoid sudden layout shifts when battery percentages, controller connections or notifications change. Use subtle, smooth,
+ * performant transitions"): under Status Bar 2.0 the cluster grows / shrinks over 240 ms from its fixed edge (the screen side) - new
+ * pieces are uncovered, nothing jumps. The pieces themselves are laid out at once at their final place, so the measured cluster (the
+ * status lane) changes once, not every frame - the home isn't re-laid out during the glide. BAND, and animations off: as before.
+ */
+@Composable
+private fun SmoothCluster(on: Boolean, left: Boolean, content: @Composable () -> Unit) {
+    if (!on || !rememberAnimationsEnabled()) { content(); return }
+    // (the resize clips: a 12 dp margin inside the clip keeps the cluster's soft shade whole; the margin is taken back outside,
+    // so the bar's layout sees the cluster's own size)
+    val margin = 12.dp
+    Box(
+        Modifier.layout { m, c ->
+            val px = margin.roundToPx()
+            val p = m.measure(c.offset(2 * px, 2 * px))
+            layout((p.width - 2 * px).coerceAtLeast(0), (p.height - 2 * px).coerceAtLeast(0)) { p.place(-px, -px) }
+        }.clipToBounds().animateContentSize(
+            androidx.compose.animation.core.tween(240, easing = androidx.compose.animation.core.FastOutSlowInEasing),
+            alignment = if (left) Alignment.CenterEnd else Alignment.CenterStart
+        ).padding(margin),
+        // (the pieces are pinned to the cluster's INNER edge while the box glides: a piece added mid-row makes the whole row slide
+        // over smoothly - pinned to the screen edge, the clock jumped behind the clip and wiped back in (StatusMotion791RoboTest))
+        contentAlignment = if (left) Alignment.CenterEnd else Alignment.CenterStart
+    ) { content() }
+}
+
+/** 795 (D409): how much smaller a cluster [w] px wide is drawn to fit [room] px - 1 when it fits, never under 0.6. Pure. */
+internal fun statusFitScale(w: Int, room: Int): Float =
+    if (w <= 0 || room == androidx.compose.ui.unit.Constraints.Infinity || w <= room) 1f else (room.toFloat() / w).coerceIn(0.6f, 1f)
+
 /** 677f: the most compact [StatusBar] cluster level (see the cluster's head). */
-private const val STATUS_LEVELS = 7
+internal const val STATUS_LEVELS = 7
 
 /**
  * 677f: the status cluster at its own full size - never squeezed. Each level is first measured as a silent probe (never placed,
@@ -433,7 +569,15 @@ private fun StatusFit(content: @Composable (Int) -> Unit) {
         val ps = subcompose("real") { content(chosen) }.map { it.measure(loose) }
         val w = ps.maxOfOrNull { it.width } ?: 0
         val h = ps.maxOfOrNull { it.height } ?: 0
-        layout(w.coerceAtMost(c.maxWidth).coerceAtLeast(c.minWidth), h) { ps.forEach { it.place(0, 0) } }
+        // (795, D409 - KONKR Bubbles crowded x1.3: even the most compact level needed 298 px of the 267 left, was placed at full width
+        // in a box reported 267 wide, and ran 31 px off the screen - the battery % and the picture cut. When the last level still
+        // doesn't fit it is drawn uniformly smaller to the room (every piece in proportion, never squeezed), at most to 60 %.)
+        val k = statusFitScale(w, c.maxWidth)
+        layout(w.coerceAtMost(c.maxWidth).coerceAtLeast(c.minWidth), h) {
+            ps.forEach { if (k >= 1f) it.place(0, 0) else it.placeWithLayer(0, 0) {
+                scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
+            } }
+        }
     }
 }
 
@@ -802,7 +946,9 @@ internal fun PlatformFilterRow(
     Row(Modifier.padding(bottom = bottomGap), verticalAlignment = Alignment.CenterVertically) {
     GlidingChipRow(
         count = itemKeys.size, focused = itemKeys.indexOf(selectedKey), modifier = Modifier.weight(1f),
-        spacing = 6.dp, align = align, startPadding = e, endPadding = if (align == Alignment.Start) 24.dp else e, memory = "home"
+        spacing = 6.dp, align = align, startPadding = e,
+        // (814: the right margin is the home's content inset too - the header's platform label / controls end there; was 24 dp)
+        endPadding = if (align == Alignment.Start && edge == null) homeContentInset() else if (align == Alignment.Start) 24.dp else e, memory = "home"
     ) { i ->
         val key = itemKeys[i]
         when {
@@ -2013,7 +2159,7 @@ internal fun CategoryNameSwap(label: String, anim: com.shelf.launcher.data.Categ
 
 /** The gold trophy in the status bar after a session with unlocks: a gentle shine, the count; tap opens them. */
 @Composable
-private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
+private fun ReturnTrophy(count: Int, gold: Color, ink: Color, onClick: () -> Unit) {
     val t = androidx.compose.animation.core.rememberInfiniteTransition(label = "trophy")
     val glow by t.animateFloat(
         0.55f, 1f,
@@ -2022,7 +2168,6 @@ private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
         ), label = "glow"
     )
     // The glow is read while drawing only, so the status bar doesn't recompose every frame.
-    val gold = com.shelf.launcher.ui.theme.Ds.gold
     Row(
         Modifier
             .clip(RoundedCornerShape(50))
@@ -2036,7 +2181,7 @@ private fun ReturnTrophy(count: Int, onClick: () -> Unit) {
             tint = gold, modifier = Modifier.size(15.dp).graphicsLayer { alpha = 0.7f + 0.3f * glow }
         )
         Text(
-            "$count", color = Color.White, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
+            "$count", color = ink, fontSize = 11.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold,
             style = uiFontStyle().merge(CenteredLine), modifier = Modifier.padding(start = 2.dp)
         )
     }
