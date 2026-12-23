@@ -33,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
@@ -239,7 +240,10 @@ internal fun NativeItem(
             }
             .heightIn(min = minTouch)
             // (The copy on its way out stays focusable - disabling it handed the focus to Play for a frame on B (WinFocusRoboTest) -
-            // but its press does nothing.)
+            // but its press does nothing. 819, D521: it only KEEPS a focus it already has. A quick D-pad press after B could move onto a
+            // row sliding away and was lost there - Night x1.3 then never reached Play.)
+            // (Only ever a "no": a plain true would also light rows in touch mode, where clickable itself says no.)
+            .focusProperties { if (!live && !focused) canFocus = false }
             .clickable(interactionSource = source, indication = null) {
                 if (!live) return@clickable
                 WinClickProbe.clicks++

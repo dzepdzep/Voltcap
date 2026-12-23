@@ -56,7 +56,7 @@ internal fun StoragePage(ctx: WinSceneCtx, p: WinPage, red: Color, live: Boolean
 private fun StorageRowFrame(on: Boolean, red: Color, content: @Composable () -> Unit) {
     Row(Modifier.fillMaxWidth().heightIn(min = 36.dp).background(if (on) Color(0xFFE6EEF8) else Color.Transparent).padding(horizontal = 4.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically) {
-        Text(if (on) "▶" else " ", color = red, fontSize = 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(16.dp))
+        Text(if (on) "▶" else " ", color = red, fontSize = 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(storageCursorRoom()))
         Box(Modifier.weight(1f)) { content() }
     }
 }
@@ -158,3 +158,7 @@ private fun StorageMenu(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
             modifier = Modifier.padding(start = 20.dp, top = 4.dp))
     }
 }
+
+/** 819: the ▶'s room grows with the text size - at x1.3 its point was cut by the fixed 16 dp. */
+@Composable
+internal fun storageCursorRoom(): androidx.compose.ui.unit.Dp = with(androidx.compose.ui.platform.LocalDensity.current) { 16.sp.toDp() }

@@ -1336,7 +1336,7 @@ private fun StorageKey(a: WinAction, red: Color, big: Boolean, modifier: Modifie
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (on) "▶" else " ", color = red, fontSize = if (big) 15.sp else 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(16.dp))
+            Text(if (on) "▶" else " ", color = red, fontSize = if (big) 15.sp else 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(storageCursorRoom()))
             WholeWordsText(a.label.uppercase(), color = if (a.primary) red else RecInk, fontSize = if (big) 16.sp else 12.sp,
                 fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
         }

@@ -6003,6 +6003,19 @@
     "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
    ],
    "fix": "Per window, and the base text line follows its letters (BODY_LINE)"
+  },
+  {
+   "id": "D521",
+   "title": "Native window pages: a D-pad press right after B can move onto a row of the page sliding away and is lost there (Night x1.3 then never reached Play)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 CI run 51426192926, NoStrayPlay682jTest[NIGHT big=true]; older than 819, shown by the new key order",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/NoStrayPlay682jTest.kt"
+   ],
+   "fix": "NativeItem: a leaving row keeps the focus it has but never takes it"
   }
  ]
 }

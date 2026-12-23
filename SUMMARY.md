@@ -39,6 +39,9 @@
   base text's fixed 24 sp line, which put an empty line's worth of air inside every small two-line note (`BODY_LINE`).
 - **Narrow windows** (Grid, Tiles, Hub, Shelf, Cube at 640 dp): the word "Achievements" is so wide that the row slid that key out of view; such a
   row says "Trophies" (UniformKeyRow `shortPin`). Resume and Case stacks show two keys and slide to it, as they did with Inspect.
+- **D-pad right after B (D521):** a press could land on a row of the page still sliding away and be lost; the full suite showed it on Night x1.3 with
+  the new key order. A leaving row keeps the focus it has but no longer takes it (NativeItem, every layout's own pages).
+  Storage's ▶ no longer loses its point at x1.3.
 - **Achievements key:** windows with a More key show Play, Details, Achievements, More; Inspect is the last one behind More (`PopupLab.PINNED`).
   A plain app has no achievements, so it shows Play, Details, More. Windows that show every key put Achievements right after Details.
 - **v0.7.2 / 83:** version set, notes and path in docs/claude/RELEASE_0.7.2_NOTES.md. NOT merged, tagged or published - waits for the owner.
