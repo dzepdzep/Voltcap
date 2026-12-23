@@ -1,3 +1,30 @@
+# Update 820 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 819) - BIOS Manager
+- **Owner:** scan my BIOS collection, know valid files by hash, find duplicates and missing files, build an organised folder with only what my
+  emulators and consoles need, official names and folders, set the paths where possible, keep the originals, portable, simple screen, import /
+  export; no downloads.
+- **Settings > Emulators > BIOS Manager** (replaces "BIOS check", which only looked for names). One row per console, the ones lacking something
+  first: each emulator Ready / Missing / Optional; A opens the files, where they are, what is missing. Then files that are not right,
+  duplicates, good files nothing needs.
+- **Requirements:** `assets/bios/requirements.json` (names, sizes, checksums only) made by `tools/bios/gen_requirements.py` from the libretro
+  core info files and libretro-database System.dat; standalone emulators in `data/BiosEmulators.kt` from their own documentation. Only the
+  consoles you have games or an emulator set for, and only installed emulators.
+- **Recognition** (`data/BiosDb.kt`): MD5 / SHA-1, whatever the file is called; PS2 by its own version record, DS firmware by its header, arcade
+  sets by name (their content changes with every MAME version - shown as "?", not as verified). Zips in your folders are read too.
+- **Set up** (`data/BiosManager.kt`): copies into `Voltcap/BIOS/<emulator>/` and adds missing files to RetroArch's shared system folder. Your
+  files are only read here; a different file in the way stays and is named; every copy is checked after writing; a copy no longer needed goes only
+  while the same content exists elsewhere.
+- **Import / export:** one zip (your file picker); a zip can't write outside `Voltcap/BIOS/Imported`, unknown files are left out.
+- **Delete what you don't need** (owner, same day): under "not right", "duplicates" and "not needed" every file has its own Delete, plus Delete all for the
+  first and last; it always asks, Keep first. The last copy of a file an emulator here needs stays, as do files in emulators' folders, beside
+  your games and inside zips.
+- **Limits:** Android hides other apps' own folders, so DuckStation, NetherSX2, ARMSX2, melonDS and the like need the prepared folder chosen once in
+  their own settings - the row says where. Switch keys / firmware, PS3 and Vita system software are not covered.
+- **Files:** data/Bios{Db,Emulators,Manager}.kt, ui/BiosManagerCard.kt, ui/DialogChrome.kt (MenuRow `tint`), SettingsDialog / Extras / Index;
+  data/BiosCheck.kt removed. Pref file "bios_check" (your added folders) kept.
+- **Checked (cloud only):** static checks strict PASS, QA self-tests 326 OK; one run for 819 + 820: 2977 tests in 133 related classes, 0 failed, 151 skipped; `Bios820Test` (made-up files only: identify, wrong / duplicate / missing, set up twice, originals byte- and
+  date-identical, export -> import, zip paths), `BiosCard820RoboTest` (every row opens, no text cut at x1.0 / x1.3). **Not tested:** any
+  device, real BIOS files, real emulators (HW-46).
+
 # Update 819 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 818) - app icons in every game window, collisions, Achievements key, ScreenScraper address; v0.7.2 prepared
 - **Owner:** the "A / Android" plate shows for every app; some layouts are oddly placed and collide; ScreenScraper still asks for a developer
   ID; "instead of Inspect everywhere on the popup I'd prefer Achievements". Then: get the next version ready.

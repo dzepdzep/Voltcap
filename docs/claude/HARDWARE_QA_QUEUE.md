@@ -365,6 +365,24 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-46 BIOS Manager (820, `claude/beautiful-edison-au83l0`) - OPEN
+- Device(s): the handheld that holds the owner's BIOS files, then a second one for the import. Level 1, QA app only, all-files access given to it.
+- Why not emulator: the owner's own BIOS files, real emulators, real storage permissions and file picker.
+- Before: note names, sizes, dates and checksums of the owner's BIOS folders and RetroArch/system (read only). Never copy a BIOS file off the device.
+- Tests: (1) Settings > Emulators > BIOS Manager: time to the list; each console's state against what is really there. (2) Set up: `Voltcap/BIOS`
+  holds only what is needed; the "before" list is unchanged; RetroArch/system gained only missing files (remove those afterwards). Again: "in
+  place already". (3) Export, then import on the second handheld, set up there. (4) DuckStation / NetherSX2 take the prepared folder; a game
+  boots. (5) Delete: only on a dummy copy made for
+  this test, never on a file of the owner's. (6) D-pad through every chip and row at x1.0 / x1.3, touch, B leaves; popclip on the page. Note where each emulator's setting really is.
+
+### HW-45 App icons and keys in the game windows, collisions at 640 x 480 dp (819, `claude/beautiful-edison-au83l0`) - OPEN
+- Device(s): RP Nova (1280x960 @ 320 dpi) first, one wide handheld (KONKR) for no change. Level 1, QA app only.
+- Why not emulator: the Nova's real panel, real app icons, the controller.
+- Tests: (1) open the window of an app without art (DroidDeck) and of a game without art on every layout: the app's own icon / the console's
+  plate, no "A / Android" plate, no empty frame; also the Hero and TV homes. (2) pop529 + popclip x1.0 / x1.3 on every layout (R26): keys are
+  Play, Details, Achievements, More; Inspect opens from More; D-pad and touch; B closes More first; back from Achievements the D-pad is on its
+  key. (3) Only with a build that has the service address: Accounts > ScreenScraper asks for username and password, IGDB offers "Turn on".
+
 ### HW-44 Steam achievements for DroidDeck games, Steam CD label, RP Nova layouts (818, `claude/beautiful-edison-au83l0`) - OPEN
 - Device(s): RP Nova (d3641c41, 1280x960 @ 320 dpi) first; DroidDeck installed, 2+ Steam games pinned from it. Level 1, QA app only.
 - Why not emulator: DroidDeck is closed source (its shortcut id format is unverified), Steam needs the owner's own account, the Nova's real panel.
@@ -538,7 +556,7 @@ CPUs must reach their cluster top speed (not 499 / 691 MHz). PASS only on real c
 ### HW-42 Joey64 launch (816, `claude/native-runtimes`) - OPEN (Level 1 + an owner-present replay; needs Joey64 installed on a QA handheld)
 Code: Joey64 (`com.joeysretro.joey64`) in the N64 catalog, profile = its README "Frontends" contract: VIEW to `.MainActivity`, the game as
 VoltCap's FileProvider `content://` link + FLAG_GRANT_READ_URI_PERMISSION, no extras, never `file://` (even with the format set to file path).
-Scan: `.ndd` anywhere, `.d64` only in an N64 / `n64dd` / `64dd` folder (otherwise C64); BIOS check lists the optional 64DD IPL.
+Scan: `.ndd` anywhere, `.d64` only in an N64 / `n64dd` / `64dd` folder (otherwise C64); the BIOS Manager lists the optional 64DD IPL.
 Cloud: `Joey64816Test` (4) + the data suite (INJECTED / Robolectric, not hardware).
 1. Owner: install Joey64 on the handheld; for 64DD, set the IPL BIOS in Joey64 (Settings > Library > BIOS).
 2. QA app (Level 1): a branch `[qa-apk]` build; scan an N64 folder with a .z64, a .zip, a .7z and (if owned) a .ndd; Joey64 is offered in

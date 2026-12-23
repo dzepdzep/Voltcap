@@ -292,7 +292,7 @@ fun SettingsDialog(
     onRenameCollection: (String, String) -> Unit = { _, _ -> },
     onDeleteCollection: (String) -> Unit = {},
     playStatuses: Map<String, com.shelf.launcher.data.StatusEntry> = emptyMap(),
-    /** Settings › Emulators › BIOS check. */
+    /** Settings › Emulators › BIOS Manager. */
     libraryPlatforms: List<String> = emptyList(),
     romRoot: String = "",
     onDismiss: () -> Unit,
@@ -653,7 +653,7 @@ fun SettingsDialog(
                                 }
                                 "Emulators" -> Column {
                                     FoldGroup("Emulators", key = "emu_list", startOpen = true) { EmulatorsContent(onOpenEmulators) }
-                                    FoldGroup("BIOS check", key = "emu_bios") { BiosCheckCard(libraryPlatforms, romRoot) }
+                                    FoldGroup("BIOS Manager", key = "emu_bios") { BiosManagerCard(libraryPlatforms, romRoot) }
                                 }
                                 "Sync" -> CloudSyncContent()
                                 "Screens" -> Column {

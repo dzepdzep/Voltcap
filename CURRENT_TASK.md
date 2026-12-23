@@ -1,3 +1,7 @@
+# NOW (23 Dec 2026): v0.7.2 is prepared, waiting for the owner - v0.7.1 is PUBLISHED, everything below this block is history
+Branch `claude/beautiful-edison-au83l0` (v0.7.1 + 818 + 819 + 820 BIOS Manager), version 0.7.2 / 83. Path: docs/claude/RELEASE_0.7.2_NOTES.md. Open: HW-44, HW-45, HW-46;
+the owner's approval to merge, then to publish. The release build needs `voltcap_api.properties` in its folder (D518).
+
 # RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
 Owner's words: "I authorize all four release gates, conditional on the mandatory safety and hardware checks passing ... Do not publish
 if a mandatory check fails. Leave the existing fan behavior unchanged ... Only interrupt me for an essential manual action or a

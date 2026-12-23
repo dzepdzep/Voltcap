@@ -741,7 +741,8 @@ internal fun RowSubtitle(text: String, fontSize: androidx.compose.ui.unit.TextUn
     Text(text, color = ShelfTheme.textMuted, fontSize = fontSize, lineHeight = lineHeight)
 
 @Composable
-internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null, destructive: Boolean = false, focusFirst: Boolean = false, onClick: () -> Unit) {
+internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null, destructive: Boolean = false, focusFirst: Boolean = false,
+    /** 820: the icon in a state's colour (the BIOS Manager's ready / missing). */ tint: Color? = null, onClick: () -> Unit) {
     com.shelf.launcher.Breadcrumbs.mark("MenuRow")
     val red = Color(0xFFB5583C)
     val shape = uiRounded(16.dp)
@@ -764,7 +765,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null,
                 contentAlignment = Alignment.Center
             ) { Icon(icon, null, tint = red, modifier = Modifier.size(19.dp)) }
         } else {
-            IconBadge(icon)
+            if (tint != null) Box(Modifier.size(38.dp), contentAlignment = Alignment.Center) { Icon(icon, null, tint = tint, modifier = Modifier.size(24.dp)) } else IconBadge(icon)
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
