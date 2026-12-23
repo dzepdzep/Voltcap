@@ -1,3 +1,26 @@
+# Update 818 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of v0.7.1) - Steam achievements for DroidDeck games, Steam's CD label, RP Nova layouts
+- **Owner:** Steam achievements don't load for games added through DroidDeck even with ID + key; many layouts messed up on the RP Nova; Steam
+  games' CD shows without the Steam label.
+- **Steam achievements (D515):** games from DroidDeck (pinned shortcut or `.droiddeck` file) had no Steam AppID, so Steam was never asked - the
+  ID and key were fine. New `data/SteamAppIds.kt` finds it: set by hand -> the id in the file / shortcut -> one exact title match in Steam's
+  store search (only with a Steam account connected; no key sent; not found = tried again after 7 days). Two games with one title are left
+  alone, never guessed; a shortcut id that could be a counter or a hash says nothing (DroidDeck does not document them) - the title decides. The achievements window says the real reason (key refused, private profile, no answer, no
+  achievements, game not recognised) and takes an AppID or store link. New prefs file `steam_app_ids` (this device only, SettingsScopes).
+- **Steam CD label (D516):** Steam's logo is a dark emblem with WHITE lettering; the average picked the light band, so "STEAM" was white on
+  white. A logo with real white lettering gets the dark band now (only Steam's changes). The second screen and the console preview drew
+  Steam's disc with no branding at all - fixed. Other consoles' discs and real scans unchanged.
+- **RP Nova, 1280 x 960 = 640 x 480 dp (D517):** all 53 layouts rendered at that size, x1.0 and x1.3. Fixed: Library (narrow tiles: two-line
+  names; low panel: picture beside the name), Live (names on up to three lines), Magazine (headline no longer over the cover), Twin desk /
+  Twin icons (stacked screens start under the status bar), and the console's short name ("SNES") where the official one slid - Cinema, Blades,
+  Pocket camera, File select, Storage boxes, Arctic, Timeline, TV room, Pocket classic. Same rules help other small screens.
+- **Files:** data/SteamAppIds.kt (new), data/SteamAchievements.kt, data/SettingsScopes.kt, LauncherViewModel.kt, ui/SteamAchievementsUi.kt,
+  GameDetailsOverlay.kt, GenericDisc.kt, PhysicalMedia.kt, GameLookPicker.kt, FitText.kt, GameTitles.kt, TwinScreens.kt, StyleLibrary.kt,
+  StyleLiveTiles.kt, StyleMagazine.kt, StyleCinema.kt, StyleBlades.kt, StylePocketCamera.kt, StyleFileSelect.kt, StyleStorageBoxes.kt,
+  StyleArctic.kt, StyleTimelineHistory.kt, TvRoomHome.kt, PocketClassic.kt. Edited in `app/` directly (cloud flow).
+- **Checked:** (cloud) compile; new tests SteamAppIds818Test, SteamDisc818Test, Nova818Test and the related suites, 424 tests, 0 failed; static checks strict; QA
+  self-tests 323; before / after CLOUD RENDERS in docs/qa-evidence/cloud-818-nova. Full suite: CI. Render-only oddities, whole on real devices:
+  Card binder's cut fan, File select's square-cut tilted block. NOT TESTED: any hardware - DroidDeck's real shortcut id, live unlocks with the owner's account, the Nova itself (HW-44).
+
 # Update 817d (3 Dec 2026, local PC session, `claude/release-0.7.1`) - D512: a killed tuner no longer leaves its caps behind as "stock"
 - **Cause (found on hardware, HW-40 T2, RP Classic):** `Tuner.write` recorded "limits on the chip" (`dirty`) only after a write where every root
   batch succeeded. One refused file (a governor, a vendor list) and nothing was recorded; killed under Eco, the reopened app read the leftover

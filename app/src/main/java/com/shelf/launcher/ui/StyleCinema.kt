@@ -290,7 +290,9 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
                 // symbol now, in the accent colour, else a plain controller mark.)
                 CinemaConsoleMark(g.platform, accent)
                 Spacer(Modifier.width(6.dp))
-                StableFullText(titles.console(g.platform).uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                // (818, RP Nova: 'UPER NINTENDO ENTERTAINMENT SYS' slid beside its mark - the short name where the whole one doesn't fit.)
+                FullTextOrShort(titles.console(g.platform).uppercase(), titles.consoleShort(g.platform).uppercase(), color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 3.sp))
             }
             Spacer(Modifier.height(6.dp))
             LogoOrName(logo, titles.display(g.name), Modifier.height(if (compact) 54.dp else 84.dp).fillMaxWidth()) {

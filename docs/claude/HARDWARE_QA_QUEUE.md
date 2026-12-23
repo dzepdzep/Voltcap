@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-44 Steam achievements for DroidDeck games, Steam CD label, RP Nova layouts (818, `claude/beautiful-edison-au83l0`) - OPEN
+- Device(s): RP Nova (d3641c41, 1280x960 @ 320 dpi) first; DroidDeck installed, 2+ Steam games pinned from it. Level 1, QA app only.
+- Why not emulator: DroidDeck is closed source (its shortcut id format is unverified), Steam needs the owner's own account, the Nova's real panel.
+- Tests: (1) with the owner present to connect Steam in the QA app: a DroidDeck shortcut game and a `.droiddeck` file game -> Achievements shows
+  the list; note each game's `shortcut:com.droiddeck.launcher/<id>` form (id only). A game with an unusual name: type its AppID, then "Find it
+  automatically". A wrong key: the window says the key was refused. (2) Discs look: "STEAM" reads on the CD on the home, in the game window and
+  in Inspect. (3) pop529 + popclip + screenshots x1.0 / x1.3 on LIBRARY LIVE MAGAZINE TWIN_DESK TWIN_ICONS CINEMA BLADES CAMERA FILESELECT
+  STORAGE ARCTIC TIMELINE TV POCKET_CLASSIC; D-pad / touch / category change as before; also one wide handheld (KONKR) for no change there.
+
 ### HW-43 D511 real-clock round trip (817c, `claude/release-0.7.1` 540f16f8) - DONE 3 Dec (local session, RP Classic root test build: Stock -> Eco -> Stock, msm back to no cap, no cpu:0 write; evidence `claude/autotdp-071` 5f4d0e6d hw-20261203-hw40/fifth-session-d511-d512-hw39.txt)
 Needs either a root-enabled RP Classic test build containing 540f16f8's Tuner change (cherry-pick onto `claude/autotdp-hwtest`) or the
 owner-approved production 0.7.1 install (LEVEL 3). Steps: Stock -> Eco -> Stock (Restore stock); after each, read

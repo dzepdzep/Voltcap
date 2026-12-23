@@ -281,16 +281,18 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
         Spacer(Modifier.height(8.dp))
         // Facts wrap onto a second line rather than run off the edge (R18).
         androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            @Composable fun info(icon: ImageVector, text: String?) {
+            @Composable fun info(icon: ImageVector, text: String?, short: String? = null) {
                 if (text.isNullOrBlank()) return
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(icon, null, tint = accent, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(4.dp))
-                    Text(text, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, fontWeight = FontWeight.Medium, softWrap = false)
+                    // (818, RP Nova x1.3: the console name ran past the column and lost its last letter - its short name there.)
+                    if (short != null) FullTextOrShort(text, short, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, fontWeight = FontWeight.Medium)
+                    else Text(text, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, fontWeight = FontWeight.Medium, softWrap = false)
                 }
             }
             info(Icons.Filled.CalendarMonth, meta?.releaseYear?.toString())
-            info(Icons.Filled.SportsEsports, titles.console(g.platform))
+            info(Icons.Filled.SportsEsports, titles.console(g.platform), titles.consoleShort(g.platform))
             info(Icons.Filled.Label, meta?.genres?.firstOrNull())
             info(Icons.Filled.Timer, c.playtime(g)?.let { stylePlaytime(it, true) })
             info(Icons.Filled.EmojiEvents, c.progress(g)?.let { (e, t) -> "$e / $t" })

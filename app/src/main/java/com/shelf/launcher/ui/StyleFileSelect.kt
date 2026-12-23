@@ -353,8 +353,10 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                         p.placeWithLayer(0, (h - p.height) / 2) { scaleX = k; scaleY = k; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f) }
                     }
                 }.onSizeChanged { if (nameLines == 2 && it.height > with(fsd) { boxH.toPx() } + 1f) overflowed = true }) {
-                    FullText(consoleLabel, color = ink.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                    FullText(titles.display(g.name), color = ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Black, maxLines = nameLines, style = if (ink == Color.White) TextStyle(shadow = FsShadow) else TextStyle())
+                    // (818, RP Nova: the console's short name where the official one doesn't fit the block, instead of a slide.)
+                    FullTextOrShort(consoleLabel, if (g.sourceType == com.shelf.launcher.data.SourceType.APP) consoleLabel else titles.consoleShort(g.platform).uppercase(),
+                        color = ink.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                    FullText(titles.display(g.name), color = ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Black, maxLines = nameLines, still = !on, style = if (ink == Color.White) TextStyle(shadow = FsShadow) else TextStyle())
                     Spacer(Modifier.height(4.dp))
                     val p = c.progress(g)
                     Row(verticalAlignment = Alignment.CenterVertically) {

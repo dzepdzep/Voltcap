@@ -72,10 +72,21 @@ object SteamAchievements {
         SteamTrophies.clear()
     }
 
+    /** 818: why a game's list is empty, as far as Steam says. */
+    enum class Problem { NOT_CONNECTED, NO_ANSWER, KEY_REFUSED, PRIVATE, NO_ACHIEVEMENTS }
+
+    /** 818: a game's achievements, and what stood in the way ([problem] PRIVATE with a list: its unlocks couldn't be read). */
+    data class Lookup(val list: List<Achievement>, val problem: Problem? = null)
+
+    /** 818: the HTTP code of the last answer on this thread (0: none), for [lookup]. */
+    private val lastCode = ThreadLocal<Int>()
+
     private fun get(url: String): JsonObject? = runCatching {
+        lastCode.set(0)
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 12_000; conn.readTimeout = 15_000
         try {
+            lastCode.set(conn.responseCode)
             if (conn.responseCode !in 200..299) return@runCatching null
             JsonParser.parseString(conn.inputStream.bufferedReader().use { it.readText() }).asJsonObject
         } finally {
@@ -87,11 +98,13 @@ object SteamAchievements {
 
     /** A Steam Community page as text (they follow redirects to the profile's own address). */
     private fun getText(url: String): String? = runCatching {
+        lastCode.set(0)
         val conn = URL(url).openConnection() as HttpURLConnection
         conn.connectTimeout = 12_000; conn.readTimeout = 15_000
         conn.instanceFollowRedirects = true
         conn.setRequestProperty("Accept-Language", "en")
         try {
+            lastCode.set(conn.responseCode)
             if (conn.responseCode !in 200..299) return@runCatching null
             conn.inputStream.bufferedReader().use { it.readText() }
         } finally {
@@ -175,14 +188,32 @@ object SteamAchievements {
         }.getOrNull().orEmpty()
     }
 
-    private fun forGameOrThrow(context: Context, appId: Int, percents: Boolean = true): List<Achievement>? {
-        val a = account(context) ?: return null
-        if (a.keyless) return forGameKeyless(a, appId, percents)
-        val schema = get("https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${enc(a.apiKey)}&appid=$appId&l=english")
-            ?.getAsJsonObject("game")?.getAsJsonObject("availableGameStats")?.getAsJsonArray("achievements")
-            ?: return emptyList()
+    private fun forGameOrThrow(context: Context, appId: Int, percents: Boolean = true): List<Achievement>? =
+        lookupOrThrow(context, appId, percents).let { if (it.list.isNotEmpty() || it.problem == Problem.NO_ACHIEVEMENTS) it.list else null }
+
+    /** 818: [forGame] with the reason when there's nothing to show - the achievements window says which it is. */
+    suspend fun lookup(context: Context, appId: Int): Lookup = withContext(Dispatchers.IO) {
+        runCatching { lookupOrThrow(context, appId, percents = true) }.getOrElse { Lookup(emptyList(), Problem.NO_ANSWER) }
+    }
+
+    private fun lookupOrThrow(context: Context, appId: Int, percents: Boolean): Lookup {
+        val a = account(context) ?: return Lookup(emptyList(), Problem.NOT_CONNECTED)
+        if (a.keyless) {
+            val list = forGameKeyless(a, appId, percents)
+            return when {
+                list == null -> Lookup(emptyList(), if (lastCode.get() == 0) Problem.NO_ANSWER else Problem.PRIVATE)
+                list.isEmpty() -> Lookup(list, Problem.NO_ACHIEVEMENTS)
+                else -> Lookup(list)
+            }
+        }
+        val answer = get("https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${enc(a.apiKey)}&appid=$appId&l=english")
+            ?: return Lookup(emptyList(), when (lastCode.get()) { 401, 403 -> Problem.KEY_REFUSED; 400, 404 -> Problem.NO_ACHIEVEMENTS; else -> Problem.NO_ANSWER })
+        val schema = answer.getAsJsonObject("game")?.getAsJsonObject("availableGameStats")?.getAsJsonArray("achievements")
+            ?: return Lookup(emptyList(), Problem.NO_ACHIEVEMENTS)
         val player = get("https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?key=${enc(a.apiKey)}&steamid=${a.steamId}&appid=$appId")
             ?.getAsJsonObject("playerstats")?.getAsJsonArray("achievements")
+        // (Steam answers 403 "Profile is not public" while Game details is private: the list then shows with nothing unlocked.)
+        val hidden = player == null && lastCode.get() == 403
         val mine: Map<String, Pair<Boolean, Long>> = player?.associate { e ->
             val o = e.asJsonObject
             val got: Boolean = o.get("achieved").asInt == 1
@@ -190,7 +221,7 @@ object SteamAchievements {
             o.get("apiname").asString to Pair(got, at)
         }.orEmpty()
         val global: Map<String, Float> = if (percents) globalPercents(appId) else emptyMap()
-        return schema.map { e ->
+        return Lookup(schema.map { e ->
             val o = e.asJsonObject
             val id = o.get("name").asString
             val (got, at) = mine[id] ?: Pair(false, 0L)
@@ -198,7 +229,7 @@ object SteamAchievements {
                 id, o.get("displayName")?.asString ?: id, o.get("description")?.asString.orEmpty(),
                 o.get("icon")?.asString, o.get("icongray")?.asString, got, at, global[id]
             )
-        }.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
+        }.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt }), if (hidden) Problem.PRIVATE else null)
     }
 
     /** Global unlock rates (public, no key needed); missing → no percentages. */

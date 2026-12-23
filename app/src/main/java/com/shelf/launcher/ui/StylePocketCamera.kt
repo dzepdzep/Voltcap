@@ -384,7 +384,10 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
         return
     }
     FullText(titles.display(g.name).uppercase(), color = c0, fontFamily = font, fontSize = fs(7f), maxLines = 1)
-    FullText(listOfNotNull(year, console).joinToString("  "), color = c1, fontFamily = font, fontSize = fs(5f), maxLines = 1)
+    // (818, RP Nova: the console's short name where the official one doesn't fit the photo's caption, as the stacked form above.)
+    val shortName = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) console else titles.consoleShort(g.platform).uppercase()
+    FullTextOrShort(listOfNotNull(year, console).joinToString("  "), listOfNotNull(year, shortName).joinToString("  "), color = c1, fontSize = fs(5f),
+        style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = font))
     Spacer(Modifier.height(u * 2))
     Row(verticalAlignment = Alignment.CenterVertically) {
         c.progress(g)?.let { (e, t) ->

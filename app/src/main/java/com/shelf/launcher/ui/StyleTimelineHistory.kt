@@ -416,10 +416,11 @@ private fun HistoryTile(
                         maxLines = 1, textAlign = TextAlign.Center,
                         style = nameTextStyle(NameBackdrop.SHADOW)
                     )
-                    FullText(
+                    // (818, RP Nova: 'ver played · Super Ninte' slid under the card - the console's short name where the line doesn't fit.)
+                    FullTextOrShort(
                         listOfNotNull(date, titles.console(g.platform)).joinToString("  ·  "),
-                        color = accent, fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, textAlign = TextAlign.Center
+                        listOfNotNull(date, titles.consoleShort(g.platform)).joinToString("  ·  "),
+                        color = accent, fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
                     )
                 }
             } else {

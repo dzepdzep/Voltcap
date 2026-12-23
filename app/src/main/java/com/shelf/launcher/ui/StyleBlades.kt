@@ -605,8 +605,10 @@ private fun BladeGameList(c: StyleCtx, p: BladePalette, compact: Boolean, modifi
                                 else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                             }
                             Spacer(Modifier.width(10.dp))
-                            FullText(titles.display(g.name), color = if (lit) p.ink else Color.White, fontSize = if (compact) 14.sp else 16.sp,
-                                fontWeight = if (lit) FontWeight.Bold else FontWeight.Normal, maxLines = 1, modifier = Modifier.weight(1f))
+                            // (818, RP Nova: 'astlevania: Symphony' slid in its row. The row has room for two lines: whole words, a step smaller
+                            // where it takes that, a slide only when even that doesn't hold the name.)
+                            FitText(titles.display(g.name), if (lit) p.ink else Color.White, maxSize = if (compact) 14.sp else 16.sp, minSize = 10.sp, maxLines = 2,
+                                fontWeight = if (lit) FontWeight.Bold else FontWeight.Normal, extraLine = false, wholeWords = true, slideWhenCut = true, modifier = Modifier.weight(1f))
                             if (g.stableKey in c.state.favorites) Icon(Icons.Filled.Star, null, tint = if (lit) p.ink else p.glow, modifier = Modifier.size(14.dp))
                         }
                     }
@@ -645,10 +647,12 @@ private fun BladeGamePreview(c: StyleCtx, g: Game, p: BladePalette, compact: Boo
             Spacer(Modifier.height(8.dp))
             FullText(titles.display(g.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FullText(
-                    (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)) + "  ·  " +
-                        stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
-                    color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 12.sp else 14.sp, maxLines = 1
+                // (818, RP Nova: the console's short name where the whole line doesn't fit, instead of a slide.)
+                val app = g.sourceType == com.shelf.launcher.data.SourceType.APP
+                val played = "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
+                FullTextOrShort(
+                    (if (app) "Android" else titles.console(g.platform)) + played, (if (app) "Android" else titles.consoleShort(g.platform)) + played,
+                    color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 12.sp else 14.sp
                 )
             }
             c.progress(g)?.let { (e, t) ->

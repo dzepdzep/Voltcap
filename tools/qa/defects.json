@@ -5921,6 +5921,46 @@
     "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
    ],
    "fix": "FitText / two-line values on the tiles; a shorter toast (the hold hint in the sheet only)"
+  },
+  {
+   "id": "D515",
+   "title": "Steam achievements never load for games added through DroidDeck (shortcut or .droiddeck file), even with the Steam ID + Web API key; the window blamed the profile or the game",
+   "rule": "R12",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SteamAppIds818Test.kt"
+   ],
+   "fix": "Those games carried no Steam AppID, so Steam was never asked. SteamAppIds finds it (set by hand -> id in the file / shortcut -> one exact title in Steam's store search) and the achievements window names the real reason and takes an AppID / store link. DroidDeck's real shortcut id format is unverified (closed source)."
+  },
+  {
+   "id": "D516",
+   "title": "Steam games' CD shows without the Steam label: white 'STEAM' lettering on the light band; second screen and console preview asked for an unbranded disc",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SteamDisc818Test.kt"
+   ],
+   "fix": "discLogoWantsDarkBand: a logo with real white lettering gets the dark band; brandedDiscConsole: Steam's disc is branded wherever it is asked for by its bare name"
+  },
+  {
+   "id": "D517",
+   "title": "RP Nova (640 x 480 dp, 4:3): names slide cut on Library and Live tiles, Library's picture is a dot at x1.3, Magazine's headline lies over the cover, the status bar lies over the stacked Twin desk / Twin icons, console names slide in Cinema, Blades, Pocket camera, File select, Storage boxes, Arctic, Timeline, TV room, Pocket classic",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "CLOUD RENDER: StatusGallery791RoboTest VOLTCAP_SBGALLERY=nova (all 53 layouts, x1.0 / x1.3)",
+    "app/src/test/java/com/shelf/launcher/ui/Nova818Test.kt"
+   ],
+   "fix": "Two / three whole-word lines on narrow tiles; the console's short name where the official one doesn't fit; Twin screens start under the status pieces when stacked; Magazine headline at the page's foot"
   }
  ]
 }

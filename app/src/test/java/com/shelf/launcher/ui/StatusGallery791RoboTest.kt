@@ -55,6 +55,7 @@ import java.time.Duration
  *
  * VOLTCAP_SBGALLERY=main     every layout: today x1.0, 2.0 x1.0, today x1.3 crowded, 2.0 x1.3 crowded (+ settled for contextual)
  * VOLTCAP_SBGALLERY=variants representative layouts: themes, scale extremes, screen sizes, battery / charging, transitions, overrides
+ * VOLTCAP_SBGALLERY=nova     every layout at the Retroid Pocket Nova's 4:3 screen (1280 x 960 px at 2x = 640 x 480 dp): x1.0, x1.3, Steam discs
  * VOLTCAP_SBLAYOUTS=A,B      only these layouts.        Output: app/build/sbgallery791/. CLOUD RENDER - not hardware evidence.
  */
 @RunWith(RobolectricTestRunner::class)
@@ -102,6 +103,7 @@ internal class StatusGallery791RoboTest {
         Triple("Super Mario 64", "N64", "Super_Mario_64"), Triple("Sonic the Hedgehog 2", "Genesis", "Sonic_The_Hedgehog_2")
     )
     private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
+    private val steamGames = games.map { it.copy(platform = "Steam") }
     private fun f(kind: String, stem: String) = File(artDir, "${kind}_$stem.png").absolutePath
     private val art = games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) }
     private val shots = games.indices.associate { i -> games[i].stableKey to listOf(f("sna", lib[i].third)) }
@@ -114,7 +116,9 @@ internal class StatusGallery791RoboTest {
         val density: Float = 1f, val font: Float = 1f, val focus: String = "Chrono Trigger",
         val settleMs: Long = 0, val placementOverride: StatusPlacement? = null, val mode: Features.StatusMode = Features.StatusMode.FOLLOW,
         /** The layouts that draw their own header with Voltcap's bar switched on in their options (Spotlight, Channel, Hero tiles, Twin showcase). */
-        val ownBar: Boolean = false
+        val ownBar: Boolean = false,
+        /** 818: every game a Steam game (DroidDeck) and the Discs look: the custom Steam CD on every layout. */
+        val steamDiscs: Boolean = false
     )
     companion object {
         val PLAIN = mapOf("batt" to 76, "wifi" to 1)
@@ -138,6 +142,11 @@ internal class StatusGallery791RoboTest {
                 list += Shot(l, true, "${l}_bar_a10", ownBar = true)
                 list += Shot(l, true, "${l}_bar_a13c", big = true, fake = CROWDED, ownBar = true)
             }
+        }
+        if (mode == "nova") for (l in layouts) {
+            list += Shot(l, true, "${l}_nova10", w = 640.dp, h = 480.dp)
+            list += Shot(l, true, "${l}_nova13", w = 640.dp, h = 480.dp, big = true, fake = CROWDED)
+            list += Shot(l, true, "${l}_novasteam", w = 640.dp, h = 480.dp, steamDiscs = true)
         }
         if (mode == "variants" || mode == "all") for (l in layouts.filter { only != null || it in VARIANT_LAYOUTS }) {
             for (t in listOf(AppTheme.COBALT, AppTheme.MATCHA, AppTheme.MONO)) list += Shot(l, true, "${l}_theme_${t}", theme = t)
@@ -220,8 +229,9 @@ internal class StatusGallery791RoboTest {
     @androidx.compose.runtime.Composable
     private fun Home(s: Shot) {
         val l = s.layout
+        val games = if (s.steamDiscs) steamGames else games
         val focus = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == s.focus }.coerceAtLeast(0)
-        val a = AppearanceSettings(homeLayout = l, loopRow = false)
+        val a = AppearanceSettings(homeLayout = l, loopRow = false).let { if (s.steamDiscs) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.DISC) else it }
         val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots)
         val vis = st.visibleGames
         val fg = vis.getOrNull(st.focusedIndex)
