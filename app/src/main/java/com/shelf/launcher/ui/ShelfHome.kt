@@ -879,7 +879,8 @@ internal fun PulledOutCase(
     val scan = if (original) BoxTexture.front(phys, g.platform) else phys?.firstOrNull { it.first == "Box" }?.second
     val ownSpine = if (original) BoxTexture.spine(phys, g.platform) else null
     // Update 151: not known yet → the plain case shape (only where a scan would win over the cover).
-    val waiting = waitForCase && phys == null && ((side && box != null) || mode == Features.ShelfPulled.FRONT)
+    // (819: nor for an Android app - it never has a scan, and its case stood blank until the look-up came back)
+    val waiting = waitForCase && phys == null && !androidOwnCase(g.platform) && ((side && box != null) || mode == Features.ShelfPulled.FRONT)
     // (Everything but the scan is complete as drawn: the plain case while scans are looked up is the shelf's own too.)
     val scanPath = !waiting && !(side && box != null) && mode == Features.ShelfPulled.FRONT && scan != null && !androidOwnCase(g.platform)
     if (onArtReady != null && !scanPath) androidx.compose.runtime.LaunchedEffect(Unit) { onArtReady() }

@@ -1,3 +1,25 @@
+# Update 819 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 818) - app icons in every game window, collisions, Achievements key, ScreenScraper address; v0.7.2 prepared
+- **Owner:** the "A / Android" plate shows for every app; some layouts are oddly placed and collide; ScreenScraper still asks for a developer
+  ID; "instead of Inspect everywhere on the popup I'd prefer Achievements". Then: get the next version ready.
+- **ScreenScraper / IGDB (D518, release-blocking):** the published v0.7.1 APK has no address of Voltcap's own service (0.6.70, 0.6.73, 0.7.0
+  have it): it was built in a folder without `voltcap_api.properties`. So it falls back to asking for developer keys. Nothing in the app was
+  wrong and saved accounts are kept, but it needs a new release. Now: release / compat builds stop without the address (`-PvoltcapNoService=true`
+  for a fork), `apk_secret_scan.py` fails such an APK, and cloud QA builds take the repository variable `VOLTCAP_API_BASE` (not set yet).
+- **App icons (D519):** every game window shows the app's own icon where it has no art (`WinAppArt`, `WinCover`, `WinNoPicture` in
+  WinSceneFamilies.kt); a game without art shows its console's plate instead of an empty frame. Homes: Hero wheel, TV room list, shelf cases,
+  Pocket camera, Terminal, Hero tiles and Airy's little screen drew apps blank - fixed.
+- **Collisions at 640 x 480 dp (D520):** Circuit, Grid, Night, Pocket, Crate, Pocket camera, Art library, Magazine, Orbit, Airy, Arcade windows; and the
+  base text's fixed 24 sp line, which put an empty line's worth of air inside every small two-line note (`BODY_LINE`).
+- **Narrow windows** (Grid, Tiles, Hub, Shelf, Cube at 640 dp): the word "Achievements" is so wide that the row slid that key out of view; such a
+  row says "Trophies" (UniformKeyRow `shortPin`). Resume and Case stacks show two keys and slide to it, as they did with Inspect.
+- **Achievements key:** windows with a More key show Play, Details, Achievements, More; Inspect is the last one behind More (`PopupLab.PINNED`).
+  A plain app has no achievements, so it shows Play, Details, More. Windows that show every key put Achievements right after Details.
+- **v0.7.2 / 83:** version set, notes and path in docs/claude/RELEASE_0.7.2_NOTES.md. NOT merged, tagged or published - waits for the owner.
+- **Checked (cloud only):** static checks strict PASS, QA self-tests 326 OK, the related unit / Robolectric classes (list and count: Update 820's
+  entry - one run on both updates), renders of every window at 640 x 480 dp x1.0 / x1.3 looked through (`docs/qa-evidence/cloud-819-windows/`,
+  CLOUD RENDER). **Not tested:** any device (HW-45); the release guard in Gradle (release tasks can't run here without the Discord library).
+- **NOT TESTED:** any hardware (HW-45, with HW-44). Before / after CLOUD RENDERS: docs/qa-evidence/cloud-819-windows.
+
 # Update 818 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of v0.7.1) - Steam achievements for DroidDeck games, Steam's CD label, RP Nova layouts
 - **Owner:** Steam achievements don't load for games added through DroidDeck even with ID + key; many layouts messed up on the RP Nova; Steam
   games' CD shows without the Steam label.

@@ -229,7 +229,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                         Row(Modifier.fillMaxSize()) {
                             if (coverW > 0.dp) Box(Modifier.size(coverW, coverW / 0.72f).clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.3f))
                                 .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(3.dp))) {
-                                if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                                WinCover(ctx, Modifier.fillMaxSize())
                             }
                             if (coverW > 0.dp) Spacer(Modifier.width(12.dp))
                             // (Update 471, facts gate: beside the cover the facts ran past the column at rest — "KIND" shown, its
@@ -469,7 +469,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(if (compact) 44.dp else 56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.DarkGray)
                         .border(2.dp, Color.White, androidx.compose.foundation.shape.CircleShape)) {
-                        if (ctx.cover != null) SmartArt(ctx.cover, null, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                        WinCover(ctx, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.width(10.dp))
                     Column {
@@ -508,9 +508,11 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
             // either, the panel is narrower. Nothing is made up to fill it.)
             val rich = listOfNotNull(ctx.year, ctx.developer, ctx.genres, ctx.summary?.takeIf { it.isNotBlank() }).size >= 2
             val liveArt = ctx.wide ?: ctx.backdrop ?: ctx.cover
-            if (ctx.page == WinPage.MAIN && !rich && liveArt != null) Box(Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(ground)) {
+            if (ctx.page == WinPage.MAIN && !rich) Box(Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(ground)) {
                 // (Batch 523: Smart Fill for a cover too - it sat whole between bars in the wide panel.)
-                if (liveArt == ctx.cover) SmartArt(liveArt, ctx.name, Modifier.fillMaxSize(), well = ground)
+                // (819: nor a white panel for a game with no picture - an app's icon, a console's plate)
+                if (liveArt == null) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
+                else if (liveArt == ctx.cover) SmartArt(liveArt, ctx.name, Modifier.fillMaxSize(), well = ground)
                 else AsyncImage(rememberStyleArtRequest(liveArt), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -625,13 +627,18 @@ internal fun CameraMenu(ctx: WinSceneCtx) {
                 // takes the height where it fits and the width where it does not.)
                 val pic = if (land) Modifier.fillMaxWidth().aspectRatio(128f / 112f) else Modifier.weight(1f, fill = false).aspectRatio(112f / 128f, matchHeightConstraintsFirst = true)
                 Box(pic.border(1.dp, c0).background(c2)) {
-                    if (bmp != null) androidx.compose.foundation.Image(bmp, ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
+                    // (819: an app's own icon as the photo; a game without a picture: its name - the frame stood empty)
+                    val icon = if (url == null) rememberDitheredIcon(ctx.appPackage, 112, 128, pal) else null
+                    if (bmp != null || icon != null) androidx.compose.foundation.Image(bmp ?: icon!!, ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
                         filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                    else if (url == null) WholeWordsText(ctx.name.uppercase(), color = c0, fontFamily = font, fontSize = fs(5f), lineHeight = fs(7f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(u * 3))
                 }
                 if (land) Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(u * 2))
                 // (Batch 522, popup sweep: two lines of the pixel font cut "SYSTEM" off. Whole: smaller, then sliding.)
                 WinFullText(ctx.console.uppercase() + (ctx.year?.let { "  $it" } ?: ""), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
+                Spacer(Modifier.height(u))
                 // (Update 346: the time on its own line — beside the achievements it was cut to "TROPHIES 0/…".)
                 Text("TIME " + ctx.played.uppercase(), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
             }
@@ -767,7 +774,7 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                     val coverW = minOf(maxHeight * 0.72f, maxWidth * 0.6f)
                     if (ctx.page == WinPage.MAIN) Row(Modifier.fillMaxSize()) {
                         Box(Modifier.width(coverW).height(coverW / 0.72f).background(Color.Black.copy(alpha = 0.1f))) {
-                            if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                            WinCover(ctx, Modifier.fillMaxSize())
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f).then(fadeScroll())) {
@@ -867,10 +874,9 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                 if (rememberAnimationsEnabled()) tween(magCoverMs(), easing = FastOutSlowInEasing) else snap(), label = "magCover")
             Box(Modifier.fillMaxHeight(coverFrac).aspectRatio(0.72f, matchHeightConstraintsFirst = true).graphicsLayer { rotationZ = 3f }) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f))) {
-                    if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
                     // (682ag, owner review 23 Nov: no picture was an empty grey card - the issue's own printed cover now: its
                     // masthead, the console's plate in the game's colour.)
-                    else MagNoArtCover(ctx, st, Modifier.fillMaxSize())
+                    WinCover(ctx, Modifier.fillMaxSize()) { m -> MagNoArtCover(ctx, st, m) }
                 }
                 Box(Modifier.align(Alignment.TopCenter).offset(y = (-8).dp).size(60.dp, 18.dp).graphicsLayer { rotationZ = -6f }.background(Color(0x99F3E9C6)))
             }
@@ -915,7 +921,10 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                                         }
                                         p.close(); drawPath(p, if (on) st.accent else st.accent2)
                                     }
-                                    Text(magBurstLabel(a.label), color = if (on) Color.White else st.ink, fontFamily = st.head, fontWeight = FontWeight.Black, fontSize = if (compact) 13.sp else 16.sp)
+                                    // (819, RP Nova x1.3: "CONTINUE!" broke before its "!" - one line, stepped down to the star's own room)
+                                    FitText(magBurstLabel(a.label), if (on) Color.White else st.ink, maxSize = if (compact) 13.sp else 16.sp, minSize = 8.sp, maxLines = 1,
+                                        fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = st.head), extraLine = false, modifier = Modifier.padding(horizontal = 9.dp))
                                 }
                             }
                         }

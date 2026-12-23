@@ -5961,6 +5961,48 @@
     "app/src/test/java/com/shelf/launcher/ui/Nova818Test.kt"
    ],
    "fix": "Two / three whole-word lines on narrow tiles; the console's short name where the official one doesn't fit; Twin screens start under the status pieces when stacked; Magazine headline at the page's foot"
+  },
+  {
+   "id": "D518",
+   "title": "v0.7.1 asks every user for a ScreenScraper developer ID and IGDB keys: the published APK has no address of Voltcap's service (0.6.70, 0.6.73 and 0.7.0 have it) - it was built in a folder without voltcap_api.properties and no check noticed",
+   "rule": "release",
+   "severity": "high",
+   "release_blocking": true,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "tools/release/apk_secret_scan.py on the published APKs: 0.7.0 built in, 0.7.1 MISSING (exit 1)",
+    "tools/qa/selftest/test_qa.py TestReleaseService819"
+   ],
+   "fix": "Release / compat builds stop without the production address; apk_secret_scan.py fails an APK without it; cloud builds take the repository variable VOLTCAP_API_BASE. Needs a new release (0.7.2) to reach users"
+  },
+  {
+   "id": "D519",
+   "title": "Game windows print the same 'A / Android' plate for every app, or an empty frame (also for games without art); Hero wheel, TV room, Pocket camera, Terminal and Hero tiles leave apps blank on the home",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "CLOUD RENDER: NovaWindow819RoboTest VOLTCAP_NOVAWIN=ALL (53 windows, before / after)",
+    "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
+   ],
+   "fix": "WinAppArt / WinCover / WinNoPicture: the app's own icon scene, a console's plate for games"
+  },
+  {
+   "id": "D520",
+   "title": "Game windows at 640 x 480 dp: Circuit's traces run through the print, Grid's tiles under the name, pixel labels touch their values, Art library's Details is dark on dark, Magazine's 'CONTINUE!' breaks, Orbit's name is cut, two-line notes have an empty line between them (fixed 24 sp base line)",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "CLOUD RENDER: docs/qa-evidence/cloud-819-windows",
+    "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
+   ],
+   "fix": "Per window, and the base text line follows its letters (BODY_LINE)"
   }
  ]
 }

@@ -253,6 +253,8 @@ internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
         }
         if (ctx.page == WinPage.MAIN) Column(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.62f).padding(top = 40.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
+            // (819: an app's own icon in the light, over its bill)
+            ctx.appPackage?.let { PlainAppIcon(it, Modifier.size(64.dp)); Spacer(Modifier.height(12.dp)) }
             Text("NOW SHOWING", color = lit, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
             Spacer(Modifier.height(8.dp))
             WholeWordsText(ctx.name.uppercase(), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, textAlign = TextAlign.Center)

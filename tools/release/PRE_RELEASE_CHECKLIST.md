@@ -5,6 +5,7 @@ Work top to bottom. Tick each box only after checking it on a real device.
 ## 1. Build
 - [ ] `app/build.gradle.kts`: raise `versionCode` (2 now, `versionName` 0.2.0) for every release.
 - [ ] Release build is signed with the release keystore (`keystore.properties`, see GITHUB_RELEASE.md), kept out of git.
+- [ ] `voltcap_api.properties` (the service's address) is in the folder the release is built in, and `apk_secret_scan.py` says "service address: built in" for both APKs (v0.7.1 shipped without it: D518).
 - [ ] R8 is on for release builds (Voltcap's own classes are kept whole). Test a release build: settings, sync, scraping, RA, Discord.
 - [ ] The package is still `com.shelf.launcher`.
 - [ ] No class, file or label uses "Switch". Real console names in ROM / platform data don't count.

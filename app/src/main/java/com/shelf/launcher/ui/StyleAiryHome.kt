@@ -223,7 +223,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             Text(c.categoryLabel, color = Color(0xFF3B4452), fontSize = 20.sp, fontWeight = FontWeight.Light, maxLines = 1)
         }
         if (lcdOn) Box(Modifier.align(Alignment.TopEnd).padding(end = AIRY_LCD_END, top = 52.dp)) {
-            AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp))
+            AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp), app = g.appPackage)
         }
     }
 }
@@ -262,8 +262,10 @@ private fun AiryTile(c: StyleCtx, g: Game, on: Boolean, lit: Float, accent: Colo
  * light on a grey-green screen, in a pale rounded case.
  */
 @Composable
-internal fun AiryLcd(model: Any?, modifier: Modifier) {
-    val src = rememberSoftBitmap(model, 96)
+internal fun AiryLcd(model: Any?, modifier: Modifier, app: String? = null) {
+    // (819: an app without a cover: its icon on the little screen - it stayed blank)
+    val icon = if (model == null && app != null) rememberOwnAppIcon(app) else null
+    val src = rememberSoftBitmap(model, 96) ?: remember(icon) { icon?.let { runCatching { iconPage(it, 48, 32, 0.9f) }.getOrNull() } }
     val lcd = remember(src) { src?.let { runCatching { lcdOf(it) }.getOrNull() } }
     Box(
         modifier.drawBehind { drawRoundRect(Color.Black.copy(alpha = 0.12f), Offset(0f, 4f), size, CornerRadius(14.dp.toPx())) }

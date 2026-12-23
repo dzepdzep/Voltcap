@@ -538,6 +538,8 @@ private fun CoverWheel(
                     val req = remember(cover, coverPx, wide) { artRequest(wheelContext, cover, if (wide) ArtKind.WIDE else ArtKind.COVER, coverPx, trim = true) }
                     AsyncImage(model = req, contentDescription = g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
                 }
+                // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
+                else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
                 else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC)

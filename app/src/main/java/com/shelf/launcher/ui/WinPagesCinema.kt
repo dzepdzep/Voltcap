@@ -227,6 +227,8 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
  *  under it names the game). */
 @Composable
 internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
+    val app = ctx.appPackage
+    if (app != null) { WinAppArt(app, modifier, iconX = STYLED_ICON_X); return }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
         // (795b, D431 - RP Classic x1.3: the 44 sp initials took 119 px of the 94 px band and the console's name under them got 0 px -
         // not shown. The initials are sized to leave the name its line, at every text scale; the name is read, so it is no longer faint.)

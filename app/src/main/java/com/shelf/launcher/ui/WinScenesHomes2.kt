@@ -223,7 +223,7 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
             Box(Modifier.width(minOf(w * 0.3f, 160.dp)).aspectRatio(1f).background(a)) {
-                (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
+                (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, upperLabels = false) }
@@ -263,7 +263,7 @@ internal fun DashCard(ctx: WinSceneCtx) {
         // were laid out 0-1 px high. There the strip is a band of 16 %; the stats keep their room.)
         // (674j, KONKR x1.3 k674i with More open: still short of the stats' values - under 400 dp the band goes.)
         if (ctx.maxH >= 400.dp) Box(Modifier.fillMaxWidth().height(minOf(ctx.maxH * (if (ctx.maxH < 440.dp) 0.16f else 0.3f), 150.dp))) {
-            (ctx.wide ?: ctx.backdrop ?: ctx.cover)?.let { SmartArt(it, null, Modifier.fillMaxSize(), request = rememberBackdropRequest(it), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
+            (ctx.wide ?: ctx.backdrop ?: ctx.cover)?.let { SmartArt(it, null, Modifier.fillMaxSize(), request = rememberBackdropRequest(it), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: NoArtBanner(ctx, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, surface))))
         }
         // (Update 476, D255: the name was drawn over the art's lower part — where the game's own logo usually sits — and the
@@ -603,6 +603,8 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
 /** 682v: the discover square with no picture - a tile in the game's colour washed with the theme's, its console and its name. */
 @Composable
 private fun DiscoverNoArt(ctx: WinSceneCtx, accent: Color, modifier: Modifier) {
+    val app = ctx.appPackage
+    if (app != null) { WinAppArt(app, modifier); return }
     Box(modifier.background(placeholderBrush(ctx.g.hue)).background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.55f))))
         .padding(horizontal = 14.dp, vertical = 30.dp), contentAlignment = Alignment.BottomStart) {
         Column {
@@ -636,8 +638,10 @@ internal fun ChipSheet(ctx: WinSceneCtx) {
             val s = Stroke(1.5.dp.toPx())
             for (i in 0 until 6) {
                 val y = size.height * (0.1f + i * 0.16f)
-                drawLine(trace.copy(alpha = 0.25f), Offset(0f, y), Offset(size.width * 0.12f, y), s.width)
-                drawCircle(trace.copy(alpha = 0.4f), 3.dp.toPx(), Offset(size.width * 0.12f, y), style = s)
+                // (819, RP Nova: 12 % of the sheet ran through the print - they end in the margin left of it)
+                val end = minOf(size.width * 0.12f, 28.dp.toPx())
+                drawLine(trace.copy(alpha = 0.25f), Offset(0f, y), Offset(end, y), s.width)
+                drawCircle(trace.copy(alpha = 0.4f), 3.dp.toPx(), Offset(end, y), style = s)
             }
         }
         Column(Modifier.padding(start = 36.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
@@ -757,6 +761,8 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
         shape = RoundedCornerShape(16.dp); clip = true
     }.background(Color.Black)) {
         (ctx.backdrop ?: ctx.wide ?: ctx.cover)?.let { SmartArt(it, null, Modifier.fillMaxSize(), request = rememberBackdropRequest(it), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
+            // (819: no picture - the app's icon scene / the console's plate, as the Hero home; the window was all black)
+            ?: if (ArtFallback.automatic()) HeroArtlessBackdrop(ctx.g, Modifier.fillMaxSize(), scene = true, logo = true) else NoArtBanner(ctx, Modifier.fillMaxSize())
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.88f), Color.Black.copy(alpha = 0.55f), Color.Transparent))))
         val shade by androidx.compose.animation.core.animateFloatAsState(if (onPage) 0.3f else 0f,
             if (rememberAnimationsEnabled()) androidx.compose.animation.core.tween(NATIVE_PAGE_MS) else androidx.compose.animation.core.snap(), label = "heroShade")
@@ -890,6 +896,8 @@ internal fun sideDrawerShare(maxWdp: Float, maxHdp: Float, fontScale: Float): Fl
  *  (the name is drawn over it by the layout). */
 @Composable
 internal fun NoArtBanner(ctx: WinSceneCtx, modifier: Modifier) {
+    val app = ctx.appPackage
+    if (app != null) { WinAppArt(app, modifier, iconX = STYLED_ICON_X); return }
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)).clearAndSetSemantics { }, contentAlignment = Alignment.CenterEnd) {
         // (795, D420 - RP Classic x1.3, Side menu: the 48 sp initials were ~129 px tall in a 32 px banner - cut. Sized to the banner:
         // at most 48 sp, else 80 % of its height, the same at every text scale (a picture, not reading text).)

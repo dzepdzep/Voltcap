@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -280,7 +281,9 @@ internal fun MagNoArtCover(ctx: WinSceneCtx, st: MagStyle, modifier: Modifier) {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.fillMaxWidth().background(st.accent).padding(vertical = 3.dp))
         Box(Modifier.weight(1f).fillMaxWidth().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(6.dp)) {
+            val app = ctx.appPackage
+            if (app != null) WinAppArt(app, Modifier.fillMaxSize())
+            else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(6.dp)) {
                 Text(studioInitials(ctx.console), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials)
                 // (the console's name on the feature's big cover; the pages' small one keeps the initials alone)
                 if (ctx.page == WinPage.MAIN) WholeWordsText(ctx.console, color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, lineHeight = 13.sp,

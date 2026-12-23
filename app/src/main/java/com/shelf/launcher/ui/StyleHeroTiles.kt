@@ -210,6 +210,8 @@ private fun HeroPicture(c: StyleCtx, g: Game?, compact: Boolean, showStatus: Boo
     val fill = if (g != null) placeholderBrush(g.hue) else SolidColor(themeDark(Color(0xFF1D222B)))
     Box(modifier.clip(shape).background(fill).tapOnly { open() }) {
         val url = g?.let { c.backdrop(it) ?: c.wide(it) }
+        // (819: no picture - the app's icon scene / the console's plate, as Cinema and the Dashboard; it was one flat colour)
+        if (g != null && url == null && ArtFallback.automatic()) HeroArtlessBackdrop(g, Modifier.fillMaxSize(), scene = true)
         HeldImage(url, Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true)
         // A soft shade along the bottom, so the logo reads on any picture.
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))

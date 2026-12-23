@@ -4117,5 +4117,28 @@ class TestAligncheckEdges815(unittest.TestCase):
         r = run("HUB"); self.assertIn("[FAIL]", r.stdout); self.assertEqual(r.returncode, 1, r.stdout)
 
 
+class TestReleaseService819(unittest.TestCase):
+    """D518: v0.7.1 shipped without the service's address and asked users for a ScreenScraper developer ID."""
+    def setUp(self):
+        import importlib.util
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+        self.root = root
+        spec = importlib.util.spec_from_file_location("apk_secret_scan", os.path.join(root, "tools", "release", "apk_secret_scan.py"))
+        self.m = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.m)
+
+    def test_missing_or_staging_address_fails(self):
+        self.assertFalse(self.m.has_service(b"dex @voltcap-service https://api.screenscraper.fr/api2/"))
+        self.assertFalse(self.m.has_service(b"x https://voltcap-api-staging.example.workers.dev y"))
+        self.assertTrue(self.m.has_service(b"x https://voltcap-api.example.workers.dev y"))
+
+    def test_own_address_from_the_properties_file(self):
+        self.assertTrue(self.m.has_service(b"x https://api.example.org y", "https://api.example.org/"))
+        self.assertFalse(self.m.has_service(b"x https://old.example.workers.dev y", "https://api.example.org"))
+
+    def test_release_build_stops_without_it(self):
+        with open(os.path.join(self.root, "app", "build.gradle.kts"), encoding="utf-8") as f: s = f.read()
+        self.assertIn("packageRelease", s); self.assertIn("voltcapNoService", s)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

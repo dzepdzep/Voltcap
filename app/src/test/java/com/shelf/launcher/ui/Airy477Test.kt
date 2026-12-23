@@ -14,16 +14,16 @@ class Airy477Test {
         listOf("src/main/java/com/shelf/launcher/ui/$name", "app/src/main/java/com/shelf/launcher/ui/$name")
             .map(::File).first { it.exists() }.readText()
 
-    @Test fun moreClosedKeepsInspectAndMoreAlongTheBottom() {
-        val (bottom, well) = airySplit(listOf(a("Inspect"), a("More")))
-        assertEquals(listOf("Inspect", "More"), bottom.map { it.label }); assertTrue(well.isEmpty())
+    @Test fun moreClosedKeepsAchievementsAndMoreAlongTheBottom() {
+        val (bottom, well) = airySplit(listOf(a("Achievements"), a("More")))
+        assertEquals(listOf("Achievements", "More"), bottom.map { it.label }); assertTrue(well.isEmpty())
     }
 
     @Test fun moreOpenPutsTheRestInTheWellNothingLost() {
-        val tools = listOf("Options", "Achievements", "Save sync", "Manual", "Inspect", "Less").map(::a)
+        val tools = listOf("Achievements", "Options", "Save sync", "Manual", "Inspect", "Less").map(::a)
         val (bottom, well) = airySplit(tools)
-        assertEquals(listOf("Inspect", "Less"), bottom.map { it.label })
-        assertEquals(listOf("Options", "Achievements", "Save sync", "Manual"), well.map { it.label })
+        assertEquals(listOf("Achievements", "Less"), bottom.map { it.label })
+        assertEquals(listOf("Options", "Save sync", "Manual", "Inspect"), well.map { it.label })
         assertEquals(tools.size, bottom.size + well.size)
     }
 

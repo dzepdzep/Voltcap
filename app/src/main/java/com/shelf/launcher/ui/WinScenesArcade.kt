@@ -101,7 +101,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                     WinFullText(ctx.name.uppercase(), color = ArcYellow, fontSize = big, maxLines = 2, lineHeight = big * 1.22f, style = glow.copy(shadow = Shadow(ArcPink, Offset(2f, 2f), 0f)), modifier = Modifier.weight(1f))
                 }
                 // (682p: the page's name on a line of its own - beside a long name at x1.3 the two ran over each other)
-                Spacer(Modifier.height(3.dp)) // (682ag: the title's pixel glyphs touched the line under it)
+                Spacer(Modifier.height(if (compact) 5.dp else 7.dp)) // (819: 3 dp still touched under two lines; 682ag: the title's pixel glyphs touched the line under it)
                 // (682ag, owner review 23 Nov: the cabinet's own screens carry their name as the panel's head - INSTRUCTIONS, HIGH
                 // SCORES, SERVICE MODE - so the line here only names the shared Performance page; its glyphs touched the title.)
                 if (ctx.page == WinPage.PERF) Text(arcadeNativePageName(ctx.page), color = ArcPink, fontSize = small, style = glow, maxLines = 1, lineHeight = small * ARCADE_LINE)
@@ -119,6 +119,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                                 contentScale = if (shot != null) ContentScale.Fit else ContentScale.Crop)
                             // (682r: in the narrower picture of the cabinet's own screens the no-art name a size down - "COLOSS / US")
                             // (682ag, owner review 23 Nov: "COLOSSU / S" on RP Classic x1.3 - whole words, a size down where one doesn't fit)
+                            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
                             else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                                 WholeWordsText(ctx.name.uppercase(), color = ArcYellow, fontSize = if (ctx.page == WinPage.MAIN) line else small, fontFamily = font,
                                     lineHeight = (if (ctx.page == WinPage.MAIN) line else small) * ARCADE_LINE,

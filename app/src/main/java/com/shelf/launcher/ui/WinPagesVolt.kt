@@ -109,7 +109,7 @@ internal fun AnimatedVisibilityScope.VoltPage(ctx: WinSceneCtx, p: WinPage, live
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(5.dp)).background(Color.Black)) {
                 // (682s, ShelfText: with no picture the 34 dp chip got the console plate - "SNES" one letter a line; the chip is the
                 // game's own colour then, as the Cube's small mark (682q) - the name stands beside it)
-                SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> Box(m.background(placeholderBrush(ctx.g.hue))) })
+                SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> val app = ctx.appPackage; if (app != null) WinAppArt(app, m) else Box(m.background(placeholderBrush(ctx.g.hue))) })
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {

@@ -24,11 +24,13 @@ class PopupMore451Test {
 
     @Test fun everyActionStaysReachableAndPlayIsNeverHidden() {
         val b = src.substring(src.indexOf("val compactMore = scene in MORE_SCENES"), src.indexOf("internal val MORE_SCENES"))
-        // Play is added unconditionally; Details and Back stay; Inspect stays in view; the rest are all in More.
+        // Play is added unconditionally; Details and Back stay; Achievements stays in view (819, owner: it was Inspect); the rest are all in More.
         assertTrue(b.contains("add(WinAction(look.play.lowercase().replaceFirstChar { it.uppercase() }, I.PlayArrow, onPlay, focus = playFocus, primary = true))"))
         // (Batch 523: the More / Less key is built once - moreKey - and, with the QA design lab off, still ends the tools.)
         assertTrue(b.contains("moreOpen -> allTools + moreKey!!"))
-        assertTrue(b.contains("else -> allTools.filter { it.label == \"Inspect\" } + moreKey!!"))
+        assertTrue(b.contains("else -> pinned + moreKey!!"))
+        assertTrue(b.contains("val pinned = allTools.filter { PopupLab.isPinned(it) && PopupLab.pinsAchievements(g) }"))
+        assertTrue(b.contains("add(WinAction(\"Inspect\", InspectIcon.vector, it))"))
         assertTrue(b.contains("WinAction(\"Less\", I.ExpandLess"))
         assertTrue(b.contains("val chips = if (showAll) allChips else allChips.filter { it.urgent }"))
         assertTrue(b.contains("if (perf && showAll && !labActions) add(WinAction(PERF_LABEL"))

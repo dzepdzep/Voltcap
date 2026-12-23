@@ -99,11 +99,12 @@ private fun Modifier.sceneEnter(ctx: WinSceneCtx, rise: Float = 0.18f, squash: B
 
 /** The game's picture whole in a framed well (never stretched). */
 @Composable
-private fun ArtWell(art: String?, modifier: Modifier, frame: Color, well: Color, shape: Shape, crop: Boolean = false) {
+private fun ArtWell(ctx: WinSceneCtx, art: String?, modifier: Modifier, frame: Color, well: Color, shape: Shape, crop: Boolean = false) {
     Box(modifier.clip(shape).background(well).border(2.dp, frame, shape)) {
         // (Batch 523: Smart Fill instead of a whole picture between bars.)
         art?.let { if (crop) AsyncImage(rememberStyleArtRequest(it), null, Modifier.matchParentSize().padding(3.dp), contentScale = ContentScale.Crop)
             else SmartArt(it, null, Modifier.matchParentSize().padding(3.dp), well = well) }
+            ?: SceneNoArt(ctx, Modifier.matchParentSize().padding(3.dp), consoleNamedBeside = true)
     }
 }
 
@@ -161,7 +162,7 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
             PocketKeys(ctx, key)
         } else Column(Modifier.padding(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                ArtWell(ctx.cover, Modifier.size(64.dp), blue, androidx.compose.ui.graphics.lerp(blue, paper, 0.88f), RoundedCornerShape(2.dp))
+                ArtWell(ctx, ctx.cover, Modifier.size(64.dp), blue, androidx.compose.ui.graphics.lerp(blue, paper, 0.88f), RoundedCornerShape(2.dp))
                 Spacer(Modifier.width(10.dp))
                 StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 3, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
             }
@@ -196,7 +197,7 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
         Box(Modifier.fillMaxWidth().height(1.dp).background(grey))
         Row(Modifier.padding(10.dp).then(if (main) Modifier else Modifier.weight(1f))) {
             // The cartridge's art, big, in the ribbon's pale frame.
-            ArtWell(ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.34f, 190.dp)).aspectRatio(0.82f), grey, Color(0xFFE4E7EB), RoundedCornerShape(0.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.34f, 190.dp)).aspectRatio(0.82f), grey, Color(0xFFE4E7EB), RoundedCornerShape(0.dp))
             Spacer(Modifier.width(12.dp))
             if (!main) Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (!short) {
@@ -247,7 +248,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
         .clip(shape).background(Brush.verticalGradient(listOf(p.top, p.bottom))).border(2.dp, p.accent, shape)
         .padding(horizontal = pqPanelPadX(under), vertical = 14.dp)) {
         if (!main && !under) Row(Modifier.weight(1f)) {
-            ArtWell(ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
@@ -267,7 +268,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             }
             Spacer(Modifier.height(8.dp)); KeyRow(sceneKeys(ctx), 6.dp, twoLineOnlyWhenAlone = true, slots = PAGE_SLOTS) { key(it) }
         } else if (!under) Row {
-            ArtWell(ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
@@ -281,7 +282,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             // whole width under it (fewer, whole rows), then the keys — measured first, the facts give way.)
             Column(Modifier.weight(1f, fill = false)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ArtWell(ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.2f, 96.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+                    ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.2f, 96.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)

@@ -100,6 +100,13 @@ internal object PopupLab {
     }
 
     fun isMore(a: WinAction) = a.label == "More" || a.label == "Less"
+    /** 819 (owner): the tool that stands beside Play and Details without More - it was Inspect. */
+    const val PINNED = "Achievements"
+    /** The same key where the row is too narrow for that word. */
+    const val PINNED_SHORT = "Trophies"
+    fun isPinned(a: WinAction) = a.label == PINNED
+    /** Not for a plain Android app: it has no achievements (a Steam game added as an app keeps them). */
+    fun pinsAchievements(g: com.shelf.launcher.data.Game) = g.sourceType != com.shelf.launcher.data.SourceType.APP || g.platform == "Steam"
     fun isDetails(a: WinAction) = a.icon == androidx.compose.material.icons.Icons.Filled.Info
 }
 
