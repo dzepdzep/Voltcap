@@ -26,6 +26,8 @@
   (both runners). After D552-D554: 3,371 tests in 120 classes, 0 failed, 160 skipped; the full suite is CI's, on that commit.
 - **HomeCut342RoboTest (D510)** failed once more on one of four CI jobs of 0053e42f: a found cut is now measured again at rest and where it was is printed; a
   lasting cut still fails (proved with a planted one). Cause not known.
+- **First release build on GitHub (run 51572625647) failed, D555:** out of memory - release and compat compiled side by side in one 4 GB heap.
+  `release-build.yml` builds them one after the other now, 6 GB for the Kotlin compiler (TestReleaseCi821). No draft was made; nothing published.
 - **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
 
 # Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout
