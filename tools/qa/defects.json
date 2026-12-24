@@ -6464,6 +6464,19 @@
    "found": "2026-12-24",
    "fix": "release-build.yml builds one variant after the other, 6 GB for the Kotlin compiler",
    "test": "TestReleaseCi821.test_one_variant_at_a_time"
+  },
+  {
+   "id": "D556",
+   "title": "Timeline: the tails of the period heading ('Never played', p and y) are cut off by its own row, a line higher than the row",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed after v0.7.2 (also in v0.7.1) - ships with the next version",
+   "found": "2026-12-24 update test of the signed v0.7.2 on the emulator (1920x1080, 400 dpi)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleTimelineHistory.kt"
+   ],
+   "fix": "the row is at least that high instead of exactly"
   }
  ]
 }

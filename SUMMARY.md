@@ -1,3 +1,13 @@
+# Update 823 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, after v0.7.2 was merged) - the signed v0.7.2 tried on an emulator; one small Timeline fix for the next version
+- **v0.7.2 draft** built and signed on GitHub (run 51608867445, `main` 7e1b0abc; not published). Same signer as v0.7.1, 83 after 82, same permissions and native
+  libraries, service address built in.
+- **New: `tools/qa/emulator/update_test.sh`** (workflow "Emulator QA trial", input `update_run` = the release build's run): installs the last published release, sets
+  a ROM folder and a layout, installs the new signed files over it, checks version, start, games, a game's window, crashes, settings. Refuses anything but an emulator.
+  Result for v0.7.2, normal and compat: every check on the new version PASS (EMULATOR, 1920x1080). Not real-handheld evidence.
+- **Fixed for the next version (D556, NOT in v0.7.2):** Timeline's period heading ("Never played") lost the tails of p and y; older than v0.7.1's Timeline changes.
+  `StyleTimelineHistory.kt`; `TimelineHeading823RoboTest` fails on the old code.
+- **Not tested:** v0.7.2 on any handheld (HW-47).
+
 # Update 822 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, with 821) - game windows on 4:3 with large text; release builds on GitHub prepared
 - **Owner:** "polish further and fix any bugs you find"; "yes" to release builds on GitHub, so a release doesn't need the PC.
 - **Found** in the emulator pictures of every game window at the Nova's screen (821's tour), x1.0 and x1.3, with a Super Nintendo game:

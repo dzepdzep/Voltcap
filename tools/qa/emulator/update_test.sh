@@ -24,7 +24,9 @@ anrs() { adb logcat -d -b events | grep -c "am_anr.*$P"; }
 prefs() { rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; adb pull $D/shared_prefs "$OUT/$1" > /dev/null 2>&1; }
 
 # What the screen says (texts and content descriptions), one per line with its middle: "x y text"
-texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+# (the old reading goes first: when a moving screen can't be read, the dump writes nothing and the last one was taken for the screen)
+texts() { for _ in 1 2 3; do adb shell rm -f /sdcard/ui.xml; adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell ls /sdcard/ui.xml > /dev/null 2>&1 && break; sleep 1; done
+  adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
 import re, sys
 for m in re.finditer(r"<node [^>]*>", sys.stdin.read()):
     t = re.search(r" text=\"([^\"]*)\"", m[0]); d = re.search(r"content-desc=\"([^\"]*)\"", m[0]); b = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", m[0])
@@ -32,7 +34,7 @@ for m in re.finditer(r"<node [^>]*>", sys.stdin.read()):
     if n and b: print((int(b[1]) + int(b[3])) // 2, (int(b[2]) + int(b[4])) // 2, n)'; }
 # The first-start windows a user has long answered: answered one by one until a game's name is on the home screen
 home() {
-  for i in $(seq 14); do
+  for i in $(seq 20); do
     T=$(texts); did=""
     for w in "Skip setup" "Done" "Got it" "Wobble" "Not now" "Later" "Close"; do
       at=$(grep -E "^[0-9]+ [0-9]+ $w$" <<< "$T" | head -1)

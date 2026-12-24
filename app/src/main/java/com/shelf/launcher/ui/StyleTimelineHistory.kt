@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
@@ -338,10 +339,10 @@ private fun HistoryHeading(row: HistoryPeriod, on: Boolean, accent: Color, compa
     val shadow = nameTextStyle(NameBackdrop.SHADOW)
     val count = if (row.size == 1) "1 game" else "${row.size} games"
     val lineH = if (compact) 22.dp else 28.dp
-    // The first line sits beside the period's dot.
+    // The first line sits beside the period's dot. (823, D556: at least this high - the tails of 'Never played' were cut off.)
     if (row.title != null && row.sub != null) {
         // A new year's first month: the year big on the dot's line, its month (and the count) under it.
-        Row(Modifier.height(lineH), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = lineH), verticalAlignment = Alignment.CenterVertically) {
             Text(
                 row.title, color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.Black,
                 maxLines = 1, softWrap = false, style = shadow
@@ -356,7 +357,7 @@ private fun HistoryHeading(row: HistoryPeriod, on: Boolean, accent: Color, compa
             Text(count, color = Color.White.copy(alpha = 0.6f), fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, softWrap = false, style = shadow)
         }
     } else {
-        Row(Modifier.height(lineH), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.heightIn(min = lineH), verticalAlignment = Alignment.CenterVertically) {
             val big = row.title != null
             Text(
                 row.title ?: row.sub.orEmpty(),
