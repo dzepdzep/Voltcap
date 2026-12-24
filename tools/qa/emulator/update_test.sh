@@ -23,6 +23,28 @@ crashes() { adb logcat -d -b crash | grep -cE "Process: $P|>>> $P <<<"; }
 anrs() { adb logcat -d -b events | grep -c "am_anr.*$P"; }
 prefs() { rm -rf "$OUT/$1"; mkdir -p "$OUT/$1"; adb pull $D/shared_prefs "$OUT/$1" > /dev/null 2>&1; }
 
+# What the screen says (texts and content descriptions), one per line with its middle: "x y text"
+texts() { adb shell uiautomator dump /sdcard/ui.xml > /dev/null 2>&1; adb shell cat /sdcard/ui.xml 2>/dev/null | python3 -c '
+import re, sys
+for m in re.finditer(r"<node [^>]*>", sys.stdin.read()):
+    t = re.search(r" text=\"([^\"]*)\"", m[0]); d = re.search(r"content-desc=\"([^\"]*)\"", m[0]); b = re.search(r"bounds=\"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", m[0])
+    n = (t and t[1]) or (d and d[1])
+    if n and b: print((int(b[1]) + int(b[3])) // 2, (int(b[2]) + int(b[4])) // 2, n)'; }
+# The first-start windows a user has long answered: answered one by one until a game's name is on the home screen
+home() {
+  for i in $(seq 14); do
+    T=$(texts); did=""
+    for w in "Skip setup" "Done" "Got it" "Wobble" "Not now" "Later" "Close"; do
+      at=$(grep -E "^[0-9]+ [0-9]+ $w$" <<< "$T" | head -1)
+      [ -n "$at" ] && { set -- $at; adb shell input tap "$1" "$2"; did=$w; break; }
+    done
+    [ -z "$did" ] && grep -q "Who.*s playing" <<< "$T" && { adb shell input keyevent KEYCODE_BUTTON_B; did="Who is playing"; }
+    [ -n "$did" ] && { echo "answered: $did" >> "$OUT/windows.txt"; sleep 3; continue; }
+    grep -qE "Chrono Trigger|EarthBound|Golden Sun|Super Metroid|Mario Kart 64|Vagrant Story" <<< "$T" && return 0
+    sleep 3
+  done
+  echo "$T" > "$OUT/no_home_texts.txt"; return 1; }
+
 adb shell 'mkdir -p /sdcard/ROMs/snes /sdcard/ROMs/gba /sdcard/ROMs/n64 /sdcard/ROMs/psx; cd /sdcard/ROMs; touch "snes/Super Metroid (USA).sfc" "snes/Chrono Trigger (USA).sfc" "gba/Golden Sun (USA).gba" "n64/Mario Kart 64 (USA).z64" "psx/Vagrant Story (USA).bin" "snes/EarthBound (USA).sfc"'
 adb logcat -b all -c
 timeout 300 adb install -g "$OLD" > "$OUT/install_old.txt" 2>&1; check "the old version installs" $?
@@ -43,7 +65,7 @@ PY
 U=$(adb shell stat -c %u $D | tr -d '\r')
 for f in library_settings appearance qa_canary; do adb push "$OUT/p0/shared_prefs/$f.xml" $D/shared_prefs/$f.xml > /dev/null; done
 adb shell "echo mine > $D/files/qa_canary.txt; chown -R $U:$U $D/shared_prefs $D/files; restorecon -R $D"
-start; sleep 40; shot 2_old_home; adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 2; shot 3_old_moved
+start; sleep 25; home; check "the old version shows the games" $?; sleep 3; shot 2_old_home; adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 2; shot 3_old_moved
 adb shell am force-stop $P; sleep 1; prefs before
 first0=$(adb shell dumpsys package $P | tr -d '\r' | sed -n 's/.*firstInstallTime=//p' | head -1)
 
@@ -52,10 +74,11 @@ v1=$(version); [ "${v1:-0}" -gt "${v0:-0}" ]; check "version code $v0 -> $v1" $?
 [ "$first0" = "$(adb shell dumpsys package $P | tr -d '\r' | sed -n 's/.*firstInstallTime=//p' | head -1)" ]; check "it is an update of the same installation" $?
 start; sleep 25; shot 4_new_first_start; pid1=$(adb shell pidof $P | tr -d '\r')
 [ -n "$pid1" ]; check "the new version starts" $?
-adb shell input keyevent KEYCODE_BACK; sleep 3; shot 5_new_home
+home; check "the new version shows the games" $?; sleep 3; shot 5_new_home
 adb shell input keyevent KEYCODE_DPAD_RIGHT; sleep 2; shot 6_new_moved
-adb shell input keyevent KEYCODE_BUTTON_A; sleep 4; shot 7_new_button_a
-adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell am force-stop $P; start; sleep 25; shot 8_new_second_start
+adb shell input keyevent KEYCODE_BUTTON_A; sleep 5; shot 7_new_game_window; texts > "$OUT/window_texts.txt"
+grep -qE " Play$| Achievements$" "$OUT/window_texts.txt"; check "a game's window opens" $?
+adb shell input keyevent KEYCODE_BACK; sleep 3; adb shell am force-stop $P; start; sleep 25; home; check "the games are there on the second start too" $?; shot 8_new_second_start
 [ -n "$(adb shell pidof $P | tr -d '\r')" ]; check "it starts a second time" $?
 c=$(crashes); [ "$c" = 0 ]; check "no crash ($c)" $?; a=$(anrs); [ "$a" = 0 ]; check "never stopped responding ($a)" $?
 adb shell am force-stop $P; sleep 1; prefs after
