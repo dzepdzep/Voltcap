@@ -38,7 +38,9 @@ home() {
       at=$(grep -E "^[0-9]+ [0-9]+ $w$" <<< "$T" | head -1)
       [ -n "$at" ] && { set -- $at; adb shell input tap "$1" "$2"; did=$w; break; }
     done
-    [ -z "$did" ] && grep -q "Who.*s playing" <<< "$T" && { adb shell input keyevent KEYCODE_BUTTON_B; did="Who is playing"; }
+    # (a press too many on the profiles opens the category screen of 0.7.1: Back leaves it again)
+    [ -z "$did" ] && grep -q "Choose a category" <<< "$T" && { adb shell input keyevent KEYCODE_BUTTON_B; did="Choose a category"; }
+    [ -z "$did" ] && grep -q "Who.*s playing" <<< "$T" && { adb shell input keyevent KEYCODE_BUTTON_B; did="Who is playing"; sleep 5; }
     [ -n "$did" ] && { echo "answered: $did" >> "$OUT/windows.txt"; sleep 3; continue; }
     grep -qE "Chrono Trigger|EarthBound|Golden Sun|Super Metroid|Mario Kart 64|Vagrant Story" <<< "$T" && return 0
     sleep 3
