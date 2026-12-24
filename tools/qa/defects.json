@@ -6414,6 +6414,46 @@
     "app/src/test/java/com/shelf/launcher/ui/AchFirstRowRoboTest.kt"
    ],
    "fix": "the first page's keys stand at the art's foot, so its pages keep their room"
+  },
+  {
+   "id": "D552",
+   "title": "Twin icons' game window: the console's name and Play dark purple on near-black with a dark cover",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes822RoboTest.kt"
+   ],
+   "fix": "the accent of its pale look is made readable (4.5:1) on the dark window (twinAccent)"
+  },
+  {
+   "id": "D553",
+   "title": "Rental shop at 4:3 with large text: 'RENT & PLAY' fills its key from edge to edge",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587"
+   ],
+   "fix": "the key's words have their own line height"
+  },
+  {
+   "id": "D554",
+   "title": "Night's game window: 'Never played' touches the scroll line",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587"
+   ],
+   "fix": "the line stands beside the values"
   }
  ]
 }

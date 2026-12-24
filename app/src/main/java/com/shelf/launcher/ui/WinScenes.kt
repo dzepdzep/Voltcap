@@ -2219,7 +2219,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                         // (682bc, HW-29 rpop13_4 NIGHT x1.3: a turned panel reports straight boxes - 2 px read as a cut. QaClip.Tilted.)
                         .then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
                         .clip(slantShape(0.08f)).background(Brush.horizontalGradient(listOf(Color(col.top).copy(alpha = 0.95f), Color(col.bottom).copy(alpha = 0.92f))))
-                        .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.08f)).padding(start = 34.dp, end = 26.dp, top = 14.dp, bottom = 14.dp)
+                        .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.08f)).padding(start = 34.dp, end = 20.dp, top = 14.dp, bottom = 14.dp)
                 ) {
                     // (682ag, owner 23 Nov 11:21, RP Classic x1.3: the lines under the panel's foot read as cut - the panel shows
                     // that it scrolls (fading edge + the pages' scroll cue) and is a D-pad stop while it does, as Arctic's info list.)
@@ -2232,7 +2232,8 @@ private fun NightStatus(ctx: WinSceneCtx) {
                         val snapped = if (c.hasBoundedHeight) nightSnapViewport(c.maxHeight, statEnds.values.toList()) else c.maxHeight
                         val pl = m.measure(c.copy(maxHeight = snapped))
                         layout(pl.width, pl.height) { pl.placeRelative(0, 0) }
-                    }.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)) {
+                    }.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)
+                        .padding(end = 6.dp)) { // (822: "Never played" touched the scroll line - the values keep their width, the line stands beside them)
                         val statIdx = intArrayOf(0)
                         // (681t, H16 KONKR x1.3 k678n13: "ACHIEVED" / "RELEASED" broke inside the word in the fixed 96 dp / 40 %
                         // label column. The column is as wide as the widest label needs (40 % of the row at least, as before;

@@ -391,3 +391,11 @@ internal object SnapPaging {
         return if (end >= bounds.last() || shown <= 0) null else end
     }
 }
+
+/**
+ * 822 (D552, emulator with a dark-purple cover): Twin icons' look is a pale shell, so its accent is made for light paper - but its hinged
+ * window is dark, and the console's name and Play stood dark purple on near-black. There it is made readable on the window's own two screens.
+ * Twin desk's window is pale and Twin showcase's look already dark: unchanged.
+ */
+internal fun twinAccent(layout: HomeLayout, accent: Color): Color = if (layout != HomeLayout.TWIN_ICONS) accent
+    else com.shelf.launcher.ui.theme.legibleArtAccent(accent, Color(0xFF101318), Color(0xFF1A1E25), minOnBg = 4.5f)

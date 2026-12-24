@@ -55,4 +55,13 @@ class Fixes822RoboTest {
         }
         assertTrue("the soft copy never showed ($inside)", false)
     }
+
+    @org.junit.Test fun twinIconsAccentReadsOnItsDarkWindow() { // D552
+        val dark = listOf(Color(0xFF101318), Color(0xFF1A1E25))
+        for (c in listOf(Color(0xFF4A3F78), Color(0xFF1B2A5C), Color(0xFF5A1414), Color(0xFFFFC040))) {
+            val a = twinAccent(com.shelf.launcher.data.HomeLayout.TWIN_ICONS, c)
+            dark.forEach { org.junit.Assert.assertTrue("$c on $it", com.shelf.launcher.ui.theme.contrastRatio(a, it) >= 4.4f) }
+            org.junit.Assert.assertEquals(c, twinAccent(com.shelf.launcher.data.HomeLayout.TWIN_DESK, c))
+        }
+    }
 }

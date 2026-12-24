@@ -8,6 +8,9 @@
 - **Terminal** (D545): a value's second line started under its label; label and value are two columns.
 - **Found by that test and its pictures:** broken words on Cube's plate (D546) and Pocket camera's Details (D547), Cinema's title strip (D548); windows
   that named the console two or three times say it once (D549); Dashboard's name against the card's edge; Spotlight's second line off-centre.
+- **Emulator tours of 29f9d5ff looked at (53 layouts, home and game window, x1.0 and x1.3; EMULATOR):** Cinema's and Arctic's cover clear the clock (D537),
+  File select, Bubbles, Terminal, Dashboard, Side menu whole (D541-D545). New: Twin icons dark purple on black (D552), the shop's Play key (D553), Night's
+  scroll line (D554) - fixed. Arcade, Grid and Orbit windows were caught while still opening, so those pictures judge nothing.
 - **CI on 29f9d5ff FAILED (11 of 5,647, both runners):** Cover details broke the long console name (D550, a real bug the local run missed); Pocket ribbon's
   first achievement was 14 px short after D549 (D551); Spotlight's centred line ran past its own box (6 tests); Fixes815Test still looked for the
   Timeline line D534 changed on purpose. All fixed in the next commit. The QA APK of 29f9d5ff has these faults - use the later one.
@@ -19,7 +22,8 @@
   WinPagesCinema,WinPagesShelf,WinPagesSpot}.kt + the tests.
 - **Checked:** static checks strict PASS, QA self-tests 335 OK; 793 tests in 83 window / popup / Smart Artwork classes, 0 failed, 147 skipped (LongConsole822 at x1.0 and x1.3:
   no finding in 52 windows, More and their pages; CLOUD RENDER). 8d75c4dd does not compile (fixed in the next commit) - never build from it.
-  After the CI fixes: 3288 tests in 125 classes, 0 failed, 160 skipped, with every class that had failed; the full suite is CI's, on this commit.
+  After the CI fixes: 3288 tests in 125 classes, 0 failed, 160 skipped, with every class that had failed; the full CI on b16f112f is GREEN
+  (both runners). After D552-D554: 3,371 tests in 120 classes, 0 failed, 160 skipped; the full suite is CI's, on that commit.
 - **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
 
 # Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout

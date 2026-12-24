@@ -1130,7 +1130,9 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
                                 // (Update 346: the window's look already says "RENT & PLAY" — it read "RENT & RENT & PLAY".)
                                 val label = rentalKeyLabel(a.label, a.primary)
                                 Text(label, color = if (on) onNeon else if (a.urgent) Color(0xFFFF8A3D) else yellow,
-                                    fontSize = if (a.primary) 15.sp else if (tight) 9.sp else 10.sp, fontWeight = FontWeight.Black, maxLines = 2)
+                                    // (822, D553, 4:3 x1.3: "RENT & / PLAY" in the theme's 24 sp lines filled its key edge to edge.)
+                                    fontSize = if (a.primary) 15.sp else if (tight) 9.sp else 10.sp, lineHeight = if (a.primary) 17.sp else if (tight) 11.sp else 12.sp,
+                                    fontWeight = FontWeight.Black, maxLines = 2)
                             }
                         }
                     }
