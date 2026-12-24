@@ -121,7 +121,9 @@ internal class StatusGallery791RoboTest {
         /** 818: every game a Steam game (DroidDeck) and the Discs look: the custom Steam CD on every layout. */
         val steamDiscs: Boolean = false,
         /** 819: half the library Android apps without art (their icons), the selected one too. */
-        val apps: Boolean = false
+        val apps: Boolean = false,
+        /** 821: only the first [few] games (0 = all 12); Endless on. */
+        val few: Int = 0, val loop: Boolean = false
     )
     companion object {
         val PLAIN = mapOf("batt" to 76, "wifi" to 1)
@@ -151,6 +153,13 @@ internal class StatusGallery791RoboTest {
             list += Shot(l, true, "${l}_nova13", w = 640.dp, h = 480.dp, big = true, fake = CROWDED)
             list += Shot(l, true, "${l}_novaapps", w = 640.dp, h = 480.dp, apps = true, focus = "DroidDeck")
             list += Shot(l, true, "${l}_novasteam", w = 640.dp, h = 480.dp, steamDiscs = true)
+        }
+        // (821: the same 4:3 screen away from the first game: a middle one, the last one, a category of 3, Endless on)
+        if (mode == "nova2") for (l in layouts) {
+            list += Shot(l, true, "${l}_novamid", w = 640.dp, h = 480.dp, focus = "Metroid Fusion", fake = CROWDED)
+            list += Shot(l, true, "${l}_novalast", w = 640.dp, h = 480.dp, focus = "The Legend of Zelda: The Minish Cap")
+            list += Shot(l, true, "${l}_novafew", w = 640.dp, h = 480.dp, few = 3)
+            list += Shot(l, true, "${l}_novaloop", w = 640.dp, h = 480.dp, focus = "The Legend of Zelda: The Minish Cap", loop = true, big = true, fake = CROWDED)
         }
         if (mode == "variants" || mode == "all") for (l in layouts.filter { only != null || it in VARIANT_LAYOUTS }) {
             for (t in listOf(AppTheme.COBALT, AppTheme.MATCHA, AppTheme.MONO)) list += Shot(l, true, "${l}_theme_${t}", theme = t)
@@ -233,9 +242,9 @@ internal class StatusGallery791RoboTest {
     @androidx.compose.runtime.Composable
     private fun Home(s: Shot) {
         val l = s.layout
-        val games = if (s.steamDiscs) steamGames else if (s.apps) appGames else games
+        val games = (if (s.steamDiscs) steamGames else if (s.apps) appGames else games).let { if (s.few > 0) it.take(s.few) else it }
         val focus = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == s.focus }.coerceAtLeast(0)
-        val a = AppearanceSettings(homeLayout = l, loopRow = false).let { if (s.steamDiscs) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.DISC) else it }
+        val a = AppearanceSettings(homeLayout = l, loopRow = s.loop).let { if (s.steamDiscs) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.DISC) else it }
         val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots,
             gameAppPackages = if (s.apps) TestApps.all.map { it.pkg }.toSet() else emptySet())
         val vis = st.visibleGames
@@ -270,7 +279,7 @@ internal class StatusGallery791RoboTest {
                             start = if (l == HomeLayout.SIDE || l.fullBleed()) 0.dp else 12.dp, end = if (l.fullBleed()) 0.dp else 12.dp, bottom = 8.dp),
                         statusInset = if (l.drawsUnderStatusBar()) under else 0.dp)
                     l == HomeLayout.CLASSIC -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomCenter) {
-                        CompositionLocalProvider(LocalCardLook provides CardLook(loopRow = false)) {
+                        CompositionLocalProvider(LocalCardLook provides CardLook(loopRow = s.loop)) {
                             GameDock(games = vis, art = art, focusedIndex = st.focusedIndex, lastPlayedAt = emptyMap(), raProgress = emptyMap(),
                                 onFocus = {}, onLaunch = {}, onOpenOptions = {}, onViewAchievements = {}, favorites = emptySet(),
                                 onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS, badgeNextToTitle = false,
@@ -280,7 +289,7 @@ internal class StatusGallery791RoboTest {
                     l == HomeLayout.TILES -> Box(Modifier.fillMaxSize().padding(bottom = 8.dp), contentAlignment = Alignment.BottomCenter) {
                         TileHomeRow(games = vis, art = art, artOverrides = emptyMap(), focusedIndex = st.focusedIndex,
                             raProgress = emptyMap(), favorites = emptySet(), cardArtType = a.cardArtFor(), cardSize = a.cardSize,
-                            dimmed = false, onFocus = {}, onOpen = {}, loop = false, loopTick = 0, loopStep = 0)
+                            dimmed = false, onFocus = {}, onOpen = {}, loop = s.loop, loopTick = 0, loopStep = 0)
                     }
                     l == HomeLayout.HERO -> Box(Modifier.fillMaxSize()) {
                         HeroCarouselBackdrop(heroUrl = fg?.let { shots[it.stableKey]?.firstOrNull() }, fallbackUrl = fg?.let { art[it.stableKey]?.gridUrl }, gameKey = fg?.stableKey)

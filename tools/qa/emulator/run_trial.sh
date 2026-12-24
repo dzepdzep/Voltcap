@@ -88,7 +88,7 @@ if [ -z "$PID" ]; then note "LAUNCH: FAILED (no process; see crash_log.txt / lau
 note "LAUNCH: running pid=$PID; crash buffer lines=$(wc -l < "$OUT/crash_log.txt") (FATAL: $(grep -c 'FATAL EXCEPTION' "$OUT/crash_log.txt"); processes: $(grep -o 'Process: [^,]*' "$OUT/crash_log.txt" | sort -u | tr '\n' ' '))"
 adb shell mkdir -p /data/local/tmp
 # (682r: p2review.sh sources winguard.sh beside it; 681r: rescan681r.sh)
-for f in pop529.sh popclip.sh qaguard.sh evidence.sh rec.sh shelfpages529.sh p2review.sh winguard.sh rescan681r.sh; do adb push "tools/qa/device/$f" /data/local/tmp/ > /dev/null; done
+for f in pop529.sh popclip.sh qaguard.sh evidence.sh rec.sh shelfpages529.sh p2review.sh winguard.sh rescan681r.sh standins.sh homes821.sh; do adb push "tools/qa/device/$f" /data/local/tmp/ > /dev/null; done
 # 529p: preconditions before each sequence - emulator there, the QA app in front with nothing over its home (one visible
 # QA window: an in-app dialog is a second window with the same title), not on the profile picker. A failed precondition stops
 # the run: its sequence and every later one are NOT TESTED, with a screenshot of what was in front.
@@ -174,6 +174,34 @@ p2run() { # tag scale layouts
   timeout 240 adb pull -a /sdcard/pc/$1 "$OUT/raw/" > /dev/null 2>&1
   { echo '```'; echo "$1 log:"; timeout 30 adb shell cat /sdcard/pc/$1/log.txt 2>&1 | tail -40; echo '```'; } | tee -a "$S"
 }
+# (821, owner 24 Dec: the real app's homes on a handheld's own screen, nobody at the device: review_layouts "HOMES:ALL" or
+# "HOMES:CLASSIC GRID ..." - tools/qa/device/homes821.sh, at QA_SCALE. The libretro cover art of the stand-ins is fetched here
+# for this throwaway emulator only; the pictures are looked at afterwards, the verdict covers the walk's mechanics.)
+case "${QA_REVIEW_LAYOUTS:-}" in HOMES:*)
+  HL=${QA_REVIEW_LAYOUTS#HOMES:}
+  [ "$HL" = ALL ] && HL=$(python3 tools/qa/tools/homes821.py layouts)
+  python3 tools/qa/tools/fetch_realart.py --standins qa_covers | tail -3 | tee -a "$S"
+  adb push qa_covers /data/local/tmp/ > /dev/null 2>&1; adb shell chmod -R a+rX /data/local/tmp/qa_covers
+  adb shell "mkdir -p /sdcard/Android/data/$P/files/qa_covers && cp /data/local/tmp/qa_covers/* /sdcard/Android/data/$P/files/qa_covers/" 2>/dev/null \
+    || adb shell "run-as $P sh -c 'mkdir -p /sdcard/Android/data/$P/files/qa_covers && cp /data/local/tmp/qa_covers/* /sdcard/Android/data/$P/files/qa_covers/'"
+  note "covers on the emulator: $(adb shell "ls /sdcard/Android/data/$P/files/qa_covers 2>/dev/null | wc -l" | tr -d '\r')"
+  precheck h821 || finish
+  part=0
+  # (qaguard stops any one script after 15 minutes: 12 layouts a run, each run set up afresh)
+  set -- $HL
+  while [ $# -gt 0 ]; do
+    B=""; i=0; while [ $# -gt 0 ] && [ $i -lt 12 ]; do B="$B $1"; shift; i=$((i + 1)); done
+    part=$((part + 1)); T=h821p$part
+    timeout 60 adb shell "cd /data/local/tmp && setsid sh homes821.sh run $T '${QA_SCALE:-off}' '$B' > /dev/null 2>&1 < /dev/null &"
+    waitdone /sdcard/pc/$T $T 930 || { note "homes $T: DID NOT FINISH (NOT TESTED)"; }
+    [ "$(timeout 10 adb get-state 2>/dev/null)" = device ] || { note "EMULATOR OFFLINE after $T"; offline_why; break; }
+    timeout 60 adb shell "cd /data/local/tmp && sh homes821.sh restore $T"
+    timeout 240 adb pull -a /sdcard/pc/$T "$OUT/raw/" > /dev/null 2>&1; adb shell rm -rf /sdcard/pc/$T/*.png
+    { echo '```'; cat "$OUT/raw/$T/log.txt" 2>/dev/null; echo '```'; } | tee -a "$S"
+  done
+  timeout 30 adb logcat -d -b crash > "$OUT/crash_log_end.txt" 2>&1
+  python3 tools/qa/tools/homes821.py grade "$OUT" $HL | tee -a "$S"; exit 0 ;;
+esac
 case "${QA_REVIEW_LAYOUTS:-}" in P2:*)
   P2L=${QA_REVIEW_LAYOUTS#P2:}
   precheck p2r13 || finish
