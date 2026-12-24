@@ -3,6 +3,8 @@ Branch `claude/beautiful-edison-au83l0` (v0.7.1 + 818 + 819 + 820 BIOS Manager +
 the owner's approval to merge, then to publish. The release build needs `voltcap_api.properties` in its folder (D518).
 Release builds on GitHub are prepared (tools/release/GITHUB_RELEASE.md section 5): active once merged to `main` and once the owner has run
 `tools/release/setup_release_ci.ps1` on the PC. Each run waits for the owner's approval and only makes a draft.
+**Owner, 24 Dec 2026:** the BIOS Manager ships in v0.7.2. The PC set-up script was run ("I think it's done" - its result not seen from the cloud). CI green on 1af6f72a, QA APK of
+1af6f72a ready. NEXT: the owner's OK to merge the branch into `main` (not given yet); publishing is a separate OK.
 
 # RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
 Owner's words: "I authorize all four release gates, conditional on the mandatory safety and hardware checks passing ... Do not publish
