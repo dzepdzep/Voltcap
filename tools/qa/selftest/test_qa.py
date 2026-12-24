@@ -4243,6 +4243,15 @@ class TestReleaseCi821(unittest.TestCase):
             self.assertRegex(u, r"^actions/[a-z-]+@[0-9a-f]{40}$")
         self.assertNotRegex(y, r"run:[^\n]*\$\{\{ *inputs")  # typed text never becomes part of a command
 
+    def test_one_variant_at_a_time(self):
+        # D555: both variants in one Gradle run compile side by side in one heap - the first release build on GitHub ran out of memory
+        runs = [l for l in self.yml.splitlines() if "gradlew" in l]
+        self.assertEqual([re.findall(r":app:assemble(\w+)", l) for l in runs], [["Release"], ["Compat"]])
+        self.assertNotIn("clean", runs[1])  # the first APK is still there when the files are collected
+        for l in runs:
+            self.assertIn("--no-build-cache", l)
+            self.assertIn("-Pkotlin.daemon.jvmargs=-Xmx6g", l)
+
     def test_the_setup_checks_the_protection_first(self):
         s = self.ps1
         self.assertLess(s.index("Is it really protected?"), s.index("gh release upload"))
