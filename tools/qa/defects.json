@@ -6252,12 +6252,12 @@
    "rule": "R16",
    "severity": "low",
    "release_blocking": false,
-   "status": "open (test flake, watch)",
+   "status": "fixed (test only; the app was right)",
    "found": "2026-12-23 CI on 99b1745b",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/WalkTiming779RoboTest.kt"
    ],
-   "fix": "none yet; not weakened"
+   "fix": "the test never answered the scan lookup, so the box held its cases back and the presses met an empty box; it answers it now and waits (up to 20 s, else fails) until the cases are drawn. Same limits as before; passes with every background thread kept busy"
   },
   {
    "id": "D540",

@@ -76,9 +76,10 @@ class WalkTiming779RoboTest(private val layout: HomeLayout, private val n: Int) 
     }
 
     @Test fun inputAnswersAtOnceAndTheIdentityFollowsTheMotion() {
-        QaClip.litMarks = true
+        QaClip.litMarks = true; BoxReady.warm.clear()
         val games = (0 until n).map { i -> Game("Walk Game %03d".format(i), "PS1", 1, SourceType.ROM, romPath = "/r/$i.chd") }
-        var state by mutableStateOf(LauncherUiState(games = games, focusedIndex = 0, appearance = AppearanceSettings(homeLayout = layout, loopRow = true)))
+        val scans = games.associate { it.stableKey to emptyList<Pair<String, String>>() } // (looked up, none found - as the app answers)
+        var state by mutableStateOf(LauncherUiState(games = games, focusedIndex = 0, physicalMedia = scans, appearance = AppearanceSettings(homeLayout = layout, loopRow = true)))
         val actions = StyleActions(select = { state = state.copy(focusedIndex = it) }, open = {}, play = {}, category = {}, achievements = {},
             needPhysical = {}, needMedia = {})
         compose.mainClock.autoAdvance = false
@@ -87,6 +88,15 @@ class WalkTiming779RoboTest(private val layout: HomeLayout, private val n: Int) 
         fun pixels(): IntArray { val v = host!!; val b = android.graphics.Bitmap.createBitmap(v.width / 2, v.height / 2, android.graphics.Bitmap.Config.ARGB_8888)
             v.draw(android.graphics.Canvas(b).apply { scale(0.5f, 0.5f) }); return IntArray(b.width * b.height).also { b.getPixels(it, 0, b.width, 0, 0, b.width, b.height) } }
         repeat(150) { frame() }
+        // (D539: the box holds its cases back until their spines are made, on a background thread in real time; the 150 frames of the test
+        // clock pass in a moment, so the presses met an empty box and only its small shift answered them - or nothing did, on a busy machine.)
+        if (layout == HomeLayout.BOX) {
+            val until = System.nanoTime() + 20_000_000_000L
+            val first = games.take(5).map { it.stableKey }
+            while (!BoxReady.warm.containsAll(first) && System.nanoTime() < until) { Thread.sleep(5); frame() }
+            assertTrue("the box never showed its cases: ${BoxReady.warm.size} ready", BoxReady.warm.containsAll(first))
+            repeat(40) { frame() }
+        }
         val problems = mutableListOf<String>()
         var tick = 0
         // the wrap back (0 -> last), a step on, and a step back across the wrap again

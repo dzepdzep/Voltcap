@@ -16,6 +16,8 @@
 - **Found in the movement pictures of Hero and the carousel look (2, 3 and 5 games):** Tiles with the carousel look cut a moving card at its old place (the new fade
   sat outside the layer that moves the card). The fade is inside that layer now (`TileHome`, `GameDock`); pictures again: whole.
 - **Release:** the first v0.7.2 draft (7e1b0abc) does not have this; it is replaced by a new signed build from `main`. Release notes extended (this and Timeline's heading, D556).
+- **CI on 50fd0f9b: 3 of 4 runs green, one failed in `WalkTiming779RoboTest[BOX n=5]` (D539, second time).** Cause found, in the test: it never answered the scan
+  lookup, so the Cardboard box held its cases back and the test pressed on an empty box. It gives the answer now and waits for the cases; the limits are the same.
 - **Not tested:** any handheld (HW-48).
 
 # Update 823 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, after v0.7.2 was merged) - the signed v0.7.2 tried on an emulator; one small Timeline fix for the next version
