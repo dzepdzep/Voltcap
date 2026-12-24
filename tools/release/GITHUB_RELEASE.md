@@ -53,3 +53,24 @@ installed with `adb` or the system's advanced install flow.
 4. Install it on a real device over the previous version (checks the key) and run the
    pre-release checklist.
 5. GitHub › Releases › Draft: tag `v0.x.y`, attach the APK, paste the release notes.
+
+## 5. Release builds on GitHub (update 821) - no PC needed after the set-up
+
+**Once, on the PC with the release key**, from the project folder that has `keystore.properties`, `voltcap_api.properties` and `app/libs/discord`:
+
+```bash
+powershell -ExecutionPolicy Bypass -File tools/release/setup_release_ci.ps1
+```
+
+It says what it does step by step and stops before any key leaves the PC if the protection on GitHub isn't right. The key goes into the environment
+`voltcap-release` (encrypted, main only, every use waits for your approval), Discord's SDK into a private repository of yours.
+
+**Each release** (phone or any browser), once the version is merged to `main` and its checks are green:
+
+1. Actions > "Release build (signed, the owner approves)" > Run workflow > branch `main`, the version (e.g. `0.7.2`).
+2. Approve it when GitHub asks. About 20-30 minutes later there is a **draft** under Releases with both APKs, the profiles, `mapping` and checksums.
+3. Install the draft's APK over Voltcap on one handheld (never uninstall) and run the checks of `PRE_RELEASE_CHECKLIST.md`.
+4. Press **Publish**. Not good? Delete the draft: nothing was public.
+
+The build refuses a version whose tag exists, a commit whose checks aren't green, another signer, a debuggable APK and one without the service's
+address. The token of the private repository can expire: run the set-up again.

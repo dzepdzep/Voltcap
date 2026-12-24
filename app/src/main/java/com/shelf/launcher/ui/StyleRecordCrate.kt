@@ -179,7 +179,9 @@ private fun CrateBody(c: StyleCtx, g: Game, modifier: Modifier) {
         } else {
             val infoH = if (compact) 78.dp else 96.dp
             Column(Modifier.fillMaxSize().padding(horizontal = pad, vertical = pad / 2)) {
-                CrateStage(c, wood, Modifier.fillMaxWidth().weight(1f))
+                // (821, D525 - 4:3 screens: the sleeve lifted out of the crate stood under the status pieces, its console's badge
+                // behind the clock. The picture starts under them.)
+                CrateStage(c, wood, Modifier.fillMaxWidth().weight(1f).belowStatus(gap = 2.dp))
                 Spacer(Modifier.height(pad / 2))
                 Box(Modifier.fillMaxWidth().height(infoH).editablePart(LayoutParts.id(HomeLayout.CRATE, "info"), "Game info & Play")) {
                     CrateInfo(c, g, compact, false, wood, Modifier.fillMaxSize())

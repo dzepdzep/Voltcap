@@ -475,18 +475,25 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                     Column {
                         WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 17.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 3)
                         // (Batch 522, popup sweep: "Super Nintendo" - cut by the one line. Whole: smaller, then sliding.)
-                        WinFullText(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 1)
+                        // (822, D543, x1.3: "Super Nintendo Entertainmer" at the picture's edge - it has a second line now.)
+                        WinFullText(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2)
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                Column(Modifier.weight(1f).then(fadeScroll()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
+                // (822, D543, 4:3 x1.3: six keys of 40 dp - the last one, Inspect, was cut in half under the card. The keys share the room,
+                // down to 32 dp; only below that the list scrolls, whole keys at a time.)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
+                val nKeys = ctx.buttons.size + (if (ctx.page == WinPage.MAIN) ctx.tools.size else 0)
+                val keyH = fitRowHeight(maxHeight - 1.dp, nKeys, 6.dp, 40.dp, 32.dp)
+                val rowH = keyH ?: snapRowHeight(maxHeight - 1.dp, nKeys, 6.dp, 40.dp, 32.dp) ?: 40.dp
+                Column((if (keyH != null) Modifier else fadeScroll()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val rows = ctx.buttons.filter { !it.back } + (if (ctx.page == WinPage.MAIN) ctx.tools else emptyList()) + ctx.buttons.filter { it.back }
                     rows.forEach { a ->
                         SceneControl(a, Modifier) { on ->
                             Row(
                                 // (674b, owner brief 15 Nov: every key of the list the same size - the white Start plate keeps its
                                 // squarer corners and centred word, no longer a bigger key.)
-                                Modifier.height(40.dp).width(190.dp)
+                                Modifier.height(rowH).width(190.dp)
                                     .clip(RoundedCornerShape(if (a.primary) 10.dp else 50.dp))
                                     .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFDDE5EE))))
                                     .border(if (on) 3.dp else 1.dp, if (on) blue else Color.White.copy(alpha = 0.6f), RoundedCornerShape(if (a.primary) 10.dp else 50.dp))
@@ -495,11 +502,13 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                                 horizontalArrangement = if (a.primary) Arrangement.Center else Arrangement.Start
                             ) {
                                 if (!a.primary) { Icon(a.icon, null, tint = Color(0xFF26364A), modifier = Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)) }
-                                Text(if (a.primary) "Start" else a.label, color = if (a.urgent) Color(0xFFB0630A) else Color(0xFF1A2633),
-                                    fontSize = if (a.primary) 20.sp else 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                                WinFullText(if (a.primary) "Start" else a.label, color = if (a.urgent) Color(0xFFB0630A) else Color(0xFF1A2633),
+                                    fontSize = if (a.primary) (if (rowH < 38.dp) 17.sp else 20.sp) else 13.sp, lineHeight = if (a.primary) TextUnit.Unspecified else 15.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = if (rowH < 38.dp) 1 else 2)
                             }
                         }
                     }
+                }
                 }
             }
             Spacer(Modifier.width(14.dp))
@@ -1272,13 +1281,15 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 Spacer(Modifier.height(4.dp))
                 WinFullText(ctx.name.uppercase(), color = tc.accent, fontSize = style.fontSize, lineHeight = style.lineHeight, maxLines = 3, style = style)
                 @Composable
-                fun line(l: String, v: String?) { if (!v.isNullOrBlank()) Text(l.padEnd(9) + v.uppercase(), style = style, maxLines = 2) }
+                // (822, D545, 4:3 x1.3: "SYSTEM   SUPER NINTENDO / ENTERTAINMENT SYSTEM" - a value's second line started under its label, as if it
+                // were another entry. The value keeps its own column; a long one shows whole, it stopped after two lines.)
+                fun line(l: String, v: String?) { if (!v.isNullOrBlank()) Row { Text(l.padEnd(9), style = style, softWrap = false); Text(v.uppercase(), style = style, modifier = Modifier.weight(1f)) } }
                 line("SYSTEM", ctx.console); line("YEAR", ctx.year); line("MAKER", ctx.developer); line("PLAYED", ctx.played); line("LAST", ctx.last)
                 if (ctx.total > 0) {
                     val filled = ((ctx.earned.toFloat() / ctx.total) * 12).toInt().coerceIn(0, 12)
                     // (674f, KONKR x1.3 k674e: the line was wider than the info column and cut at one line - its count goes under the
                     // bar there, whole.)
-                    Text("TROPHY".padEnd(9) + "[" + "#".repeat(filled) + ".".repeat(12 - filled) + "] ${ctx.earned}/${ctx.total}", style = style, maxLines = 2)
+                    line("TROPHY", "[" + "#".repeat(filled) + ".".repeat(12 - filled) + "] ${ctx.earned}/${ctx.total}")
                 }
                 if (ctx.page == WinPage.MAIN && !compact) ctx.summary?.let {
                     Spacer(Modifier.height(6.dp))
@@ -1299,8 +1310,8 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 if (ctx.page == WinPage.MAIN) ctx.chips.forEach { a ->
                     SceneControl(a, Modifier.fillMaxWidth()) { on ->
                         // (Update 467: the status lines are keys too — 13 dp tall on the Odin; whole touch size now.)
-                        Text("  " + a.label.uppercase(), style = style.copy(color = if (on) tc.accent else tc.dim, fontSize = fs * 0.8f), maxLines = 2,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp).wrapContentHeight(Alignment.CenterVertically))
+                        Text(a.label.uppercase(), style = style.copy(color = if (on) tc.accent else tc.dim, fontSize = fs * 0.8f), maxLines = 3,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = 12.dp))
                     }
                 }
             }

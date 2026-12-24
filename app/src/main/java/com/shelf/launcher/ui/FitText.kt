@@ -508,7 +508,9 @@ internal fun StableFullText(
     inMeasure: Boolean = !reserve
 ) {
     if (inMeasure) { StableFitText(text, color, fontSize, modifier, maxLines, fontWeight, lineHeight, letterSpacing, fontFamily, textAlign, style); return }
-    BoxWithConstraints(modifier) {
+    // (821, D523: the text wraps its own width, so in a slot wider than it (Case stacks' panel, full width) a centred name stood at
+    // the slot's start, off the clock under it - the slot places it the way it is aligned.)
+    BoxWithConstraints(modifier, contentAlignment = fullTextPlace(textAlign)) {
         val measurer = rememberTextMeasurer(cacheSize = 8)
         val base = if (fontFamily != null) style.copy(fontFamily = fontFamily) else style
         val w = constraints.maxWidth
@@ -541,6 +543,13 @@ internal fun StableFullText(
             fontFamily = fontFamily, textAlign = textAlign, style = style, reserve = reserve
         )
     }
+}
+
+/** 821 (D523): where a text narrower than its slot stands in it. */
+internal fun fullTextPlace(align: TextAlign?): androidx.compose.ui.Alignment = when (align) {
+    TextAlign.Center -> androidx.compose.ui.Alignment.TopCenter
+    TextAlign.End, TextAlign.Right -> androidx.compose.ui.Alignment.TopEnd
+    else -> androidx.compose.ui.Alignment.TopStart
 }
 
 /**

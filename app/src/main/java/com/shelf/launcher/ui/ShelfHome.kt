@@ -929,13 +929,15 @@ private fun Spine(c: StyleCtx, g: Game, modifier: Modifier) = GameSpine(g, c.sta
  * the ones the home screen has, [HomeScans]).
  */
 @Composable
-internal fun GameSpine(g: Game, physical: List<Pair<String, String>>?, modifier: Modifier, fit: Boolean = false, realFirst: Boolean = false, onTone: ((Int) -> Unit)? = null) {
+internal fun GameSpine(g: Game, physical: List<Pair<String, String>>?, modifier: Modifier, fit: Boolean = false, realFirst: Boolean = false, onTone: ((Int) -> Unit)? = null,
+    /** 821 (D531): with [fit], on the spine itself (the focus frame hugs it, not the wider place). */
+    body: Modifier = Modifier) {
     androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("Spine") } // (Update 492, D137: rebuilds per move)
     // [fit]: kept at a spine's shape in the middle of a box of another shape (a cover-shaped slot).
     // [realFirst] (Update 348, Game shelf): the game's real spine wins over a spine picked for all / Matching spines.
     if (fit) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            SpineBody(g, physical, Modifier.fillMaxHeight().aspectRatio(SPINE_ASPECT, matchHeightConstraintsFirst = true), realFirst, onTone)
+            SpineBody(g, physical, Modifier.fillMaxHeight().aspectRatio(SPINE_ASPECT, matchHeightConstraintsFirst = true).then(body), realFirst, onTone)
         }
     } else SpineBody(g, physical, modifier, realFirst, onTone)
 }

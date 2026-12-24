@@ -5,6 +5,9 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -146,6 +149,7 @@ internal fun HomeGameGrid(
         val cols = if (fixedCols > 0) fixedCols.coerceIn(2, if (spines) 40 else 12)
             else ((maxWidth + gap) / (gridCellWidth(cardArtType, secondScreen, tiles, spines) * sizeScale + gap)).toInt().coerceIn(2, if (spines) 40 else 10)
         GridHome.columns = cols
+        val gridW = maxWidth
         // (Update 173: the games repeat only when there are more than fit in a row — two Android games stood fifteen times.)
         // (Update 218, #105: only with more games than about three rows hold, else copies showed in the rows below.)
         // (Update 226, #105: as many rows as the screen really shows — three rows weren't enough on a tall screen or with
@@ -278,7 +282,7 @@ internal fun HomeGameGrid(
                             // Box art as the real box, straight from the front.
                             box3d != null -> MediaFocus(on) { CaseArt(
                                 g.platform, cover ?: artOrIcon, typed, Modifier.fillMaxSize().padding(4.dp).awardShine(g.stableKey, on), title = gameDisplayName(g.name), real = realRef,
-                                caseModifier = if (on && look.focusBorder) Modifier.border(2.dp, ShelfTheme.accent, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)) else Modifier,
+                                caseModifier = Modifier.laneArt(lane).then(if (on && look.focusBorder) Modifier.border(2.dp, ShelfTheme.accent, androidx.compose.foundation.shape.RoundedCornerShape(2.dp)) else Modifier),
                                 // (Update 240, #26: the game's real spine for a box turned to its side — its spine scan, else (Original
                                 // cases) the strip cut from its box scans — as the carousels and the Spines look ask for it. It was
                                 // only found through the front scan handed in (BoxTexture.spineFor), so a game whose cover you picked,
@@ -303,7 +307,10 @@ internal fun HomeGameGrid(
                             else -> StyleNamePlate(titles.display(g.name), Color.White.copy(alpha = 0.9f), lane = lane)
                         }
                         // Update 115: the console's badge (update 141: on every look; too narrow a slot skips it).
-                        ConsoleBadge(g.platform, packageName = g.packageName, lane = lane)
+                        // (821, D529: on the cartridge / disc / case itself, not in the air over it; D532: not on a case printing its console)
+                        if (!spines && pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(8.dp))
+                        else if (!spines && box3d == null && realScan) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(8.dp))
+                        ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null && !spines, lane = lane)
                         // Update 125: the achievement progress on the game you're on (R1 Progress tile).
                         // (Update 129: placed by the R1 Achievements tile.)
                         val chipAt = achChipAlign(look.trophyCorner)
@@ -313,7 +320,20 @@ internal fun HomeGameGrid(
                     } }
                     if (showNames) Spacer(Modifier.height(5.dp))
                     // Two lines' room for every name, so the rows stay even; a longer one slides while you're on it.
-                    if (showNames) ScrollingName(
+                    // (821, D535: under a spine a name had the width of the spine - "Castlev", "ntasy V": only the game you're on is
+                    // named there, across its neighbours and never past the grid's sides.)
+                    if (showNames && spines) Box(Modifier.fillMaxWidth().height(26.dp)) {
+                        if (on) {
+                            val cellW = (gridW - 24.dp - gap * (cols - 1)) / cols
+                            val place = spineNamePlace((cellW + gap) * (vi % cols), cellW, gridW - 24.dp, 220.dp)
+                            FullText(
+                                titles.display(g.name), color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                textAlign = place.align, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW),
+                                modifier = Modifier.wrapContentWidth(Alignment.Start, unbounded = true).offset(x = place.x).width(place.width)
+                            )
+                        }
+                    }
+                    else if (showNames) ScrollingName(
                         titles.display(g.name), scrolling = on, color = if (on) ShelfTheme.accent else ShelfTheme.colors.textPrimary.copy(alpha = 0.85f),
                         fontSize = 11.sp, lineHeight = 13.sp,
                         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
@@ -324,6 +344,20 @@ internal fun HomeGameGrid(
         }
     }
     GridHome.focus = focus
+}
+
+/** 821 (D535): where the name of a spine at [x] (its cell [cell] wide) stands in a grid [room] wide: [x] from the cell's left. */
+internal class SpineNamePlace(val x: Dp, val width: Dp, val align: androidx.compose.ui.text.style.TextAlign)
+
+/** 821 (D535): centred under its spine, [want] wide; near a side it keeps inside the grid and starts / ends at the spine. Pure. */
+internal fun spineNamePlace(x: Dp, cell: Dp, room: Dp, want: Dp): SpineNamePlace {
+    val w = minOf(want, room)
+    val left = x + cell / 2 - w / 2
+    return when {
+        left < 0.dp -> SpineNamePlace(0.dp, minOf(w, room - x), androidx.compose.ui.text.style.TextAlign.Start)
+        left + w > room -> SpineNamePlace(cell - minOf(w, x + cell), minOf(w, x + cell), androidx.compose.ui.text.style.TextAlign.End)
+        else -> SpineNamePlace(left - x, w, androidx.compose.ui.text.style.TextAlign.Center)
+    }
 }
 
 /**

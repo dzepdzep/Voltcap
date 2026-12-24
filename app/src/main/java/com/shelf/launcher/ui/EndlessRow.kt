@@ -143,9 +143,11 @@ internal const val LAZY_LOOP_MIN = 8
 /**
  * Update 390: how many cards stand before the one you're on in a followed row ([FollowFocus]'s `before`) for the chosen
  * [com.shelf.launcher.data.Features.RowFocus], with [visible] whole cards fitting the row (the selection always stays on screen).
+ * 821 (D533, a 4:3 screen with wide cards): the designed second place only where two whole cards fit - with room for one the card
+ * you are on stood second and was cut by the panel's edge; it takes the first place there, the next game peeking in.
  */
 internal fun rowBefore(pos: com.shelf.launcher.data.Features.RowFocus, visible: Int): Int = when (pos) {
-    com.shelf.launcher.data.Features.RowFocus.DESIGN -> 1
+    com.shelf.launcher.data.Features.RowFocus.DESIGN -> if (visible <= 1) 0 else 1
     com.shelf.launcher.data.Features.RowFocus.LEFT -> 0
     com.shelf.launcher.data.Features.RowFocus.CENTER -> ((visible - 1) / 2).coerceAtLeast(0)
     com.shelf.launcher.data.Features.RowFocus.RIGHT -> (visible - 1).coerceAtLeast(0)
@@ -198,11 +200,16 @@ internal class FocusFollow(val selected: Int, private val slot: androidx.compose
 internal fun FollowFocus(list: LazyListState, row: LoopRow, before: Int = 1): FocusFollow {
     val settledFor = remember { androidx.compose.runtime.mutableIntStateOf(row.focusItem) }
     val gliding = remember { androidx.compose.runtime.mutableIntStateOf(0) }
-    LaunchedEffect(row.focusItem, row.count) {
+    // (821, D533: the place changes when the row first knows its room, or with the card look / size: the row takes it at once - it kept
+    // the old place until the next press, so a wide card stayed cut by the panel's edge.)
+    val placedAt = remember { androidx.compose.runtime.mutableIntStateOf(before) }
+    LaunchedEffect(row.focusItem, row.count, before) {
         val target = followTarget(row.focusItem, before)
+        val moved = placedAt.intValue != before
+        placedAt.intValue = before
         gliding.intValue++
         try {
-            if (kotlin.math.abs(list.firstVisibleItemIndex - target) > 12) runCatching { list.scrollToItem(target) }
+            if (moved || kotlin.math.abs(list.firstVisibleItemIndex - target) > 12) runCatching { list.scrollToItem(target) }
             else runCatching { list.animateScrollToItem(target) }
             if (coroutineContext.isActive) settledFor.intValue = row.focusItem // (a newer press cancels this effect: it stays unsettled)
         } finally { gliding.intValue-- }

@@ -1050,7 +1050,10 @@ internal fun StyleArt(
     nameBeside: Boolean = false,
     /** 810 (D463): false = a no-art tile shows no name plate - the caller names the game right over it (Magazine's headline over its
      *  product shot). The ground, the badge and drawn media as usual. */
-    showPlate: Boolean = true
+    showPlate: Boolean = true,
+    /** 821 (D530): the layout has a floor the games stand on (Case stacks, the Cube's games with their mirror): a cartridge, disc or
+     *  case smaller than its place stands on the place's foot instead of hanging in its middle. */
+    stand: Boolean = false
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1135,8 +1138,11 @@ internal fun StyleArt(
     }
     // Update 113, Spines look: the game as its spine.
     if (spinesOn(c.type)) {
-        Box(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g)) {
-            GameSpine(g, c.state.physicalMedia[k], Modifier.fillMaxSize(), fit = true)
+        // (821, D531: the frame is on the spine itself - it was as wide as a cover round a thin spine on Library, Circuit board,
+        // Consoles and the Cube, whose places are wider than a spine.)
+        Box(modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g)) {
+            GameSpine(g, c.state.physicalMedia[k], Modifier.fillMaxSize(), fit = true,
+                body = if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier)
         }
         return
     }
@@ -1157,7 +1163,9 @@ internal fun StyleArt(
     val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring, fx ?: 0f) else Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha)
     val here = modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
-    val tileMod = (if (free) here.then(fxMod) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)
+    // (821, D530: on a layout with a floor the piece is lowered onto it, its badges with it)
+    val floor = if (stand && free) Modifier.graphicsLayer { translationY = lane.footGap.toFloat() } else Modifier
+    val tileMod = (if (free) here.then(fxMod).then(floor) else here.then(fxMod).clip(shape).background(placeholderBrush(g.hue))).badgeTile(lane, LocalBadgeOverlayBottom.current)
     // (809, D445 - the cloud plate check (PlateRule809RoboTest) on Library RP Classic x1.3: 808's room for a no-art name reached only
     // the square / wide tiles; a card (cover-shaped) with only its name kept the console badge's band and faded 'Castlevania: Symph'
     // in one line of a 65 x 85 dp card. The same rule here: a plain no-art card whose name can't be shown whole under the band at the
@@ -1195,7 +1203,7 @@ internal fun StyleArt(
             pick != null -> MediaFocus(g.stableKey == c.game?.stableKey) { PhysicalMedia(pick.shell, labelScan ?: url ?: appIcon, Modifier.fillMaxSize().padding(4.dp).awardShine(k, focused), platform = pick.platform, labelIsScan = labelScan != null || (typed != null && url == typed), caseCover = cover ?: appIcon, title = g.name) }
             box3d != null -> MediaFocus(g.stableKey == c.game?.stableKey) { CaseArt(
                 g.platform, cover ?: appIcon, typed, Modifier.fillMaxSize().padding(2.dp).awardShine(k, focused), title = gameDisplayName(g.name),
-                caseModifier = if (!focused) Modifier else if (focusAlpha == null) Modifier.border(2.dp, ring, RoundedCornerShape(2.dp)) else Modifier.fadeBorder(2.dp, ring, RoundedCornerShape(2.dp), focusAlpha),
+                caseModifier = Modifier.laneArt(lane).then(if (!focused) Modifier else if (focusAlpha == null) Modifier.border(2.dp, ring, RoundedCornerShape(2.dp)) else Modifier.fadeBorder(2.dp, ring, RoundedCornerShape(2.dp), focusAlpha)),
                 // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                 spine = BoxTexture.realSpine(c.state.physicalMedia[k], g.platform), game = g, physical = c.state.physicalMedia[k]
             ) }
@@ -1213,9 +1221,14 @@ internal fun StyleArt(
             styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
             else -> StyleNamePlate(titles.display(g.name), lane = lane)
         }
+        // (821, D529: where the piece really stands, for its badges)
+        if (pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(4.dp))
+        else if (box3d == null && realScanOf(gArt, typed, g.platform) != null) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(4.dp))
         // Update 115: the console's badge (update 141: on every look, cartridges, discs and cases too).
         androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
-            ConsoleBadge(g.platform, packageName = g.packageName)
+            // (821, D532: not on a case printing its console's band - 202's rule, which the Voltcap row, Tile home, Hero and Case
+            // stacks already had; a layout drawn by StyleArt said the console twice)
+            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null)
             StyleProgressChip(c, g)
             StyleMetacriticChip(c, g)
         }

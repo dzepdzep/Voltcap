@@ -425,7 +425,8 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                     )
                     com.shelf.launcher.data.CategoryBar.OFF -> Spacer(Modifier.weight(1f))
                 }
-                if (n > 0) Text("${c.focus.coerceIn(0, n - 1) + 1} / $n", color = ShowMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1)
+                if (n > 0) Text("${c.focus.coerceIn(0, n - 1) + 1} / $n", color = ShowMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp)) // (821, D526: the last chip in view ran into the count)
             }
             if (n == 0) {
                 Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {

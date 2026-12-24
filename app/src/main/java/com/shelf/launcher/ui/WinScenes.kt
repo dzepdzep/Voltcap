@@ -689,17 +689,20 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                 .padding(16.dp)
         ) {
             // The top: its console on a tab, and its stars.
+            // (822, D542, 4:3 x1.3: a long console name - "Super Nintendo Entertainment System" - took the whole row; the stars beside it were
+            // left one letter wide, stood on end and pushed the rest of the file off its card. The stars and the page's name take their
+            // width first; the tab has what is left, its name on two lines when it needs them.)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+                Box(Modifier.weight(1f)) { Box(
                     Modifier.clip(RoundedCornerShape(12.dp)).background(mixS(base, Color.Black, 0.35f))
                         .border(3.dp, mixS(base, Color.White, 0.45f), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 5.dp)
-                ) { Text(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, style = FsOutline) }
-                Spacer(Modifier.weight(1f))
+                ) { WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2, style = FsOutline) } }
+                Spacer(Modifier.width(10.dp))
                 if (ctx.page != WinPage.MAIN) FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ink)
                 Spacer(Modifier.width(14.dp))
                 Canvas(Modifier.size(26.dp)) { fsBigStar(yellow) }
                 Text(" × ${ctx.earned}" + (if (ctx.total > 0) " / ${ctx.total}" else ""), color = ink, fontSize = 20.sp, fontWeight = FontWeight.Black,
-                    style = if (ink == Color.White) FsOutline else TextStyle())
+                    softWrap = false, style = if (ink == Color.White) FsOutline else TextStyle())
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().weight(1f)) {

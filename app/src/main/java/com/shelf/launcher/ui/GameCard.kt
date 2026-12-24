@@ -38,6 +38,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
@@ -415,7 +416,7 @@ fun GameCard(
                 MediaFocus(focused) { CaseArt(
                     game.platform, coverUrl ?: appIcon, typedArtUrl, Modifier.fillMaxSize().padding(top = pillTopRoom).padding(4.dp), title = gameDisplayName(game.name), real = realCase,
                     // The coloured frame hugs the case itself (Settings › Cards & frames › Coloured frame).
-                    caseModifier = if (focused && look.focusBorder) Modifier.pulseBorderLive(2.dp, { liveColors.value.accent }, RoundedCornerShape(2.dp)) { 1f } else Modifier,
+                    caseModifier = Modifier.laneArt(lane).then(if (focused && look.focusBorder) Modifier.pulseBorderLive(2.dp, { liveColors.value.accent }, RoundedCornerShape(2.dp)) { 1f } else Modifier),
                     // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                     spine = BoxTexture.realSpine(HomeScans.map[game.stableKey], game.platform), game = game, physical = HomeScans.map[game.stableKey]
                 ) }
@@ -595,6 +596,12 @@ fun GameCard(
             val corner = badgeCornerOr(if (badgeLow) Alignment.BottomStart else Alignment.TopStart)
             // (Update 202: not over a case — its printed band shows the console already; the corner stays free then.)
             val onCase = pick == null && box3d != null && !(look.spines && !focused && !banner && !pinnedWide)
+            // (821, D529: on the cartridge / disc / case itself, not in the air over it)
+            if (!(look.spines && !focused && !banner && !pinnedWide) && !banner) {
+                val room = Modifier.matchParentSize().padding(top = if (roundDisc) mediaTopRoom else pillTopRoom, bottom = discChipRoom)
+                if (pick != null) LanePickArt(lane, pick, room.padding(if (pick.shell.isDisc) 6.dp else 10.dp))
+                else if (box3d == null && realScanOf(cardArtType, typedArtUrl, game.platform) != null) LaneScanArt(lane, typedArtUrl, game.platform, room.padding(if (mediaRound(game.platform)) 6.dp else 10.dp))
+            }
             ConsoleBadge(game.platform, corner, game.packageName, onCase = onCase, lane = lane)
             if (com.shelf.launcher.data.Features.consoleBadges.state.value && !(onCase && caseShowsConsole(game.platform))) corner else null
         }
@@ -867,9 +874,16 @@ fun GameCard(
                     look.progressOnBanner && !look.progressAbove
                 Column(
                     Modifier
-                        .align(Alignment.CenterStart)
+                        .fillMaxSize()
                         // Centred in the space above the Play button row.
                         .padding(start = 20.dp, end = 20.dp, bottom = if (look.bannerButtons) 50.dp else 0.dp)
+                        // (821, D540: on a short card the centred name touched the console badge over it - it starts under it there.)
+                        .layout { m, c ->
+                            val block = m.measure(c.copy(minWidth = 0, minHeight = 0, maxHeight = androidx.compose.ui.unit.Constraints.Infinity))
+                            layout(c.maxWidth, c.maxHeight) {
+                                block.placeRelative(0, bannerNameTop(c.maxHeight, block.height, if (badgeTop) belowBadge.roundToPx() else 0))
+                            }
+                        }
                 ) {
                     // Progress bar above everything else on the capsule (Achievements setting).
                     if (look.achievementsOnCards && look.progressOnBanner && look.progressAbove) {
@@ -1436,6 +1450,9 @@ internal fun cardArtUrl(
     if (type == CardArtType.CAPSULE) return requested ?: hero ?: cover ?: wide
     return requested ?: if (banner) (wide ?: hero ?: cover) else (cover ?: wide ?: hero)
 }
+
+/** 821 (D540): where the wide card's name block ([block] high) starts in its [room]: centred, but under a badge reaching to [clear] where it fits. Pure. */
+internal fun bannerNameTop(room: Int, block: Int, clear: Int): Int = maxOf((room - block) / 2, minOf(clear, room - block))
 
 /** Decode-size slot for box / disc / screenshot art. */
 internal fun cardArtKind(type: CardArtType): ArtKind =

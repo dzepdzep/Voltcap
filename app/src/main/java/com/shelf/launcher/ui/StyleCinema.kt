@@ -267,7 +267,7 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
             // plate) under the held picture - a picture still fades in over it; As designed: the dark room as before)
             // (812, Automatic: only a cover - presented whole on the right over its own colours, not cropped full-bleed; an app - its
             // icon scene. SmartHeroGround; As designed: the held picture exactly as before)
-            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f) {
+            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f, topRoom = LocalStyleTopInset.current) {
                 HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
             }
             if (clip != null) {

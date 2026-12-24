@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-47 Voltcap row and game looks at 640 x 480 dp (821, `claude/beautiful-edison-au83l0`) - OPEN
+- Device(s): RP Nova (4:3) first, then one 16:9 handheld. Level 1, QA app only; layout and look restored afterwards.
+- Why not emulator: real cover / box scans / spines, real display scale; the emulator tour passed on the build before these fixes.
+- Tests: (1) Voltcap row, "first game wide" on, sizes S / M / L: walk 1 -> 6 -> 1; games reach the right edge on every step. (2) Looks Spine, Box art, Cartridge,
+  Disc, Wide, Hero, Screenshot on Dashboard, Side menu, Grid, Case stacks, Cube, Library, Hero: selected game whole, badge on the piece, cases on the floor, frame
+  round the spine. (3) Cinema and Arctic on a game with only a cover: nothing under the clock. (4) L2 / R2: the row and badges don't jump (R24).
+  (5) 822: game windows of a Super Nintendo game at font 1.3 / display 1.15 in File select, Bubbles, Pocket ribbon, Terminal, Dashboard, Side menu (popclip gate).
+
 ### HW-46 BIOS Manager (820, `claude/beautiful-edison-au83l0`) - OPEN
 - Device(s): the handheld that holds the owner's BIOS files, then a second one for the import. Level 1, QA app only, all-files access given to it.
 - Why not emulator: the owner's own BIOS files, real emulators, real storage permissions and file picker.

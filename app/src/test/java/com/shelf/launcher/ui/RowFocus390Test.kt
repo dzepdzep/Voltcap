@@ -8,7 +8,12 @@ import org.junit.Test
 /** Update 390: the Dashboard / Side menu row's "Game you're on" choice (Left / Middle / Right, default = the designed second card). */
 class RowFocus390Test {
     @Test fun designKeepsTheSecondCardWhateverTheWidth() {
-        for (v in 1..12) assertEquals(1, rowBefore(RowFocus.DESIGN, v))
+        for (v in 2..12) assertEquals(1, rowBefore(RowFocus.DESIGN, v))
+    }
+
+    /** 821 (D533): room for one whole card only (wide cards on a 4:3 screen): as second it was cut by the panel's edge. */
+    @Test fun designTakesTheFirstPlaceWhereOnlyOneCardFits() {
+        for (v in 0..1) assertEquals(0, rowBefore(RowFocus.DESIGN, v))
     }
 
     @Test fun leftMiddleRightPlaceTheCardInTheRow() {

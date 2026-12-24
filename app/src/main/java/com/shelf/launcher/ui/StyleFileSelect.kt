@@ -213,7 +213,8 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
             }
         }
         }
-        Spacer(Modifier.height(8.dp))
+        // (821, D528: the block you're on swings 2 degrees and grows - in the top row its corner came over the foot of "SELECT FILE".)
+        Spacer(Modifier.height(14.dp))
         AnimatedContent(
             targetState = c.categoryLabel to page, label = "fsPage",
             transitionSpec = {

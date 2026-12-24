@@ -1,0 +1,135 @@
+name: Release build (signed, the owner approves)
+
+# 821 (owner, 24 Dec 2026: release builds on GitHub, so a release doesn't need the PC). Set up ONCE on the PC with
+# tools/release/setup_release_ci.ps1; how to use it: tools/release/GITHUB_RELEASE.md section 5.
+# What it does: checks the commit, waits for the owner's approval, builds and signs the two APKs, checks them, and leaves a DRAFT release.
+# It never publishes: the owner presses Publish on the draft.
+# Safety of the release key (it can't be replaced - losing it to somebody means they can sign updates for every user):
+#  - started by hand only, on main only: no push, pull request or fork can reach it;
+#  - the key, its passwords and the token live in the environment "voltcap-release", which gives them out only after the owner's approval of
+#    that one run, and only to main (both set, and checked, by the setup script). Repository secrets are not used: they'd have neither;
+#  - only the build job sees them, in one step each; files go to the runner's temp folder and are removed whatever happens;
+#  - no third-party action and no build cache in that job; the job that may write releases has no secrets.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to build, as in app/build.gradle.kts (e.g. 0.7.2)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-build
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  preflight:
+    name: Can this commit be released?
+    if: github.repository == 'dzepdzep/Voltcap' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Version, notes, tag and checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/release/ci_release.py preflight "$VERSION"
+
+  build:
+    name: Build and sign (needs the owner's approval)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    environment: voltcap-release
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android 36 and the NDK
+        run: |
+          SDKM=$(command -v sdkmanager || find "${ANDROID_HOME}/cmdline-tools" -name sdkmanager -type f | head -1)
+          test -n "$SDKM"
+          "$SDKM" --install "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358" "cmake;3.22.1" > /dev/null
+      - name: Discord's SDK from the owner's private repository
+        env:
+          GH_TOKEN: ${{ secrets.VOLTCAP_BUILD_FILES_TOKEN }}
+          WANT: ${{ vars.DISCORD_SDK_SHA256 }}
+        run: |
+          set -euo pipefail
+          if [ -z "$GH_TOKEN" ] || [ -z "$WANT" ]; then echo "::error::not set up yet - run tools/release/setup_release_ci.ps1 on the PC"; exit 1; fi
+          gh release download discord-sdk -R dzepdzep/voltcap-build-files -p discord-sdk.tgz -D "$RUNNER_TEMP"
+          echo "$WANT  $RUNNER_TEMP/discord-sdk.tgz" | sha256sum -c - > /dev/null || { echo "::error::the Discord SDK is not the file that was set up"; exit 1; }
+          mkdir -p app/libs/discord
+          tar -xzf "$RUNNER_TEMP/discord-sdk.tgz" -C app/libs/discord
+          test -f app/libs/discord/lib/release/discord_partner_sdk.aar && test -d app/libs/discord/include
+      - name: The release key and the service's address (never printed)
+        env:
+          KEY_B64: ${{ secrets.VOLTCAP_RELEASE_KEYSTORE_B64 }}
+          PROPS_B64: ${{ secrets.VOLTCAP_KEYSTORE_PROPERTIES_B64 }}
+          API_B64: ${{ secrets.VOLTCAP_API_PROPERTIES_B64 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          for v in KEY_B64 PROPS_B64 API_B64; do
+            if [ -z "${!v}" ]; then echo "::error::$v is missing - run tools/release/setup_release_ci.ps1 on the PC"; exit 1; fi
+          done
+          printf '%s' "$KEY_B64" | tr -d '\r\n' | base64 -d > "$RUNNER_TEMP/voltcap-release.jks"
+          { printf '%s' "$PROPS_B64" | tr -d '\r\n' | base64 -d | tr -d '\r' | grep -v '^storeFile='; echo "storeFile=$RUNNER_TEMP/voltcap-release.jks"; } > keystore.properties
+          printf '%s' "$API_B64" | tr -d '\r\n' | base64 -d | tr -d '\r' > voltcap_api.properties
+      - name: Build the release and compat APKs
+        timeout-minutes: 45
+        run: bash ./gradlew --no-daemon --no-build-cache clean :app:assembleRelease :app:assembleCompat
+      - name: Identity, signer, secret scan, files to attach
+        run: python3 tools/release/ci_release.py collect "$VERSION" "$RUNNER_TEMP/release-out"
+      - name: Remove the key from the runner
+        if: always()
+        run: rm -f keystore.properties voltcap_api.properties "$RUNNER_TEMP/voltcap-release.jks" "$RUNNER_TEMP/discord-sdk.tgz"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: release-${{ inputs.version }}
+          path: ${{ runner.temp }}/release-out
+          if-no-files-found: error
+          retention-days: 30
+
+  draft:
+    name: Draft release (the owner publishes it)
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: release-${{ inputs.version }}
+          path: out
+      - name: Same files as checked, then the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 tools/release/ci_release.py verify out
+          cd out
+          mapfile -t FILES < <(awk '{print $2}' SHA256SUMS.txt)
+          # (compat first: SHA256SUMS.txt is in the order the in-app updater of 0.6.60 needs)
+          gh release create "v$VERSION" "${FILES[@]}" SHA256SUMS.txt -R "$GITHUB_REPOSITORY" --draft --target "$GITHUB_SHA" \
+            --title "Voltcap $VERSION" --notes-file notes.md
+          echo "Draft made: open Releases, check it, press Publish." >> "$GITHUB_STEP_SUMMARY"

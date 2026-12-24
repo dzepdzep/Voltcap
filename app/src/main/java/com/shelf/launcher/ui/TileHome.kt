@@ -821,7 +821,7 @@ private fun HomeTile(
                 MediaFocus(focused) { CaseArt(
                     game.platform, artOrIcon, typedArtUrl, Modifier.fillMaxSize().padding(6.dp), title = gameDisplayName(game.name), real = realCase,
                     // The coloured frame hugs the case itself.
-                    caseModifier = if (focused && !dimmed && look.focusBorder) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier,
+                    caseModifier = Modifier.laneArt(lane).then(if (focused && !dimmed && look.focusBorder) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier),
                     // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                     spine = BoxTexture.realSpine(HomeScans.map[game.stableKey], game.platform), game = game, physical = HomeScans.map[game.stableKey]
                 ) }
@@ -947,6 +947,9 @@ private fun HomeTile(
         }
         // (Update 317aj, Toni: the console badges — R1 Console badges — on Tile home's tiles too, as on the Voltcap row:
         // the top left, or the top right when the achievement count has the top left. Not on a case printing its console.)
+        // (821, D529: on the cartridge / disc / case itself, not in the tile's corner beside it)
+        if (pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(8.dp))
+        else if (box3d == null && realScanOf(cardArtType, typedArtUrl, game.platform) != null) LaneScanArt(lane, typedArtUrl, game.platform, Modifier.matchParentSize().padding(8.dp))
         ConsoleBadge(game.platform, badgeAt, game.packageName, onCase = box3d != null, lane = lane)
     }
 }

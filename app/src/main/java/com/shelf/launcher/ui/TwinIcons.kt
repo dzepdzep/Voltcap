@@ -449,8 +449,8 @@ internal fun TwinIconsBottom(c: StyleCtx, modifier: Modifier, framed: Boolean) {
         // (Update 226, #105: only with more rows of games than the tray shows — with fewer, the next round's rows stood
         // in view under the first ones, the same icons twice. Counted as TrayGrid sizes its cells.)
         val trayGap = Features.twinGap.state.value.dp
-        val trayCell = minOf((maxWidth - pad * 2 - 10.dp - trayGap * (cols - 1)) / cols, gridH - 10.dp).coerceAtLeast(16.dp)
-        val trayRows = ((gridH - 10.dp + trayGap) / (trayCell + trayGap)).toInt().coerceAtLeast(1)
+        val trayCell = minOf((maxWidth - pad * 2 - TRAY_INSET * 2 - trayGap * (cols - 1)) / cols, gridH - TRAY_INSET * 2).coerceAtLeast(16.dp)
+        val trayRows = ((gridH - TRAY_INSET * 2 + trayGap) / (trayCell + trayGap)).toInt().coerceAtLeast(1)
         val loop = loopRowOn(c) && n > cols && (n + cols - 1) / cols >= trayRows + 2
         val v = rememberWalkedPlace(c.focus, n, loop, StyleLoop.walked, c.games, tap)
         Column(Modifier.fillMaxSize().padding(pad), verticalArrangement = Arrangement.spacedBy(gap)) {
@@ -545,7 +545,7 @@ private fun CatGrid(c: StyleCtx, cols: Int, modifier: Modifier) {
     val cur = TwinNav.catCursor.intValue.coerceIn(0, (n - 1).coerceAtLeast(0))
     BoxWithConstraints(modifier.clipToBounds()) {
         val gap = Features.twinGap.state.value.dp
-        val inset = 5.dp
+        val inset = TRAY_INSET
         val cellW = (maxWidth - inset * 2 - gap * (cols - 1)) / cols
         val cell = minOf(cellW, maxHeight - inset * 2).coerceAtLeast(16.dp)
         val pitch = cell + gap
@@ -609,6 +609,10 @@ private fun TrayTools(tools: List<HomeShortcut>, h: Dp, modifier: Modifier) {
     }
 }
 
+/** 821 (D524): room round the tray's grid for the lifted icon's ring (it reaches 4.8 dp outside a tile that grows 3 % each way) - with
+ *  the 5 dp it had, the ring of an icon in the first row or column was cut flat by the tray's edge. */
+private val TRAY_INSET = 8.dp
+
 /** The grid of icons: only the rows in view (and one more each side), gliding as the one you're on moves. */
 @Composable
 private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolean, v: Int, cols: Int, inGames: Boolean, modifier: Modifier) {
@@ -618,7 +622,7 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
         // (Update 179: Layout options › Gap between icons, and the R1 Gaps tile.)
         val gap = Features.twinGap.state.value.dp
         // Room round the grid for the ring of the one you're on.
-        val inset = 5.dp
+        val inset = TRAY_INSET
         val cellW = (maxWidth - inset * 2 - gap * (cols - 1)) / cols
         val cell = minOf(cellW, maxHeight - inset * 2).coerceAtLeast(16.dp)
         val pitch = cell + gap

@@ -1,0 +1,59 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asAndroidBitmap
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+
+/** 822 (D541): a picture that doesn't fill its place stays inside it, its soft copy too. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w640dp-h480dp-land-mdpi")
+class Fixes822RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+
+    @Test fun softCopyStaysInItsPlace() {
+        val f = File.createTempFile("soft822", ".png").also { it.deleteOnExit() }
+        val bmp = android.graphics.Bitmap.createBitmap(200, 200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFFF2020.toInt()) }
+        f.outputStream().use { bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        compose.setContent {
+            Box(Modifier.size(480.dp, 240.dp).background(Color(0xFF102030)).testTag("page")) {
+                SmartArt("file://${f.path}", null, Modifier.offset(40.dp, 80.dp).size(400.dp, 80.dp))
+            }
+        }
+        // (the picture loads off the main thread)
+        var inside = 0
+        for (i in 0 until 60) {
+            compose.waitForIdle(); Thread.sleep(50)
+            val b = compose.onNodeWithTag("page").captureToImage().asAndroidBitmap()
+            fun red(x: Int, y: Int) = b.getPixel(x, y).let { (it shr 16 and 255) > 60 && (it shr 8 and 255) < 60 && (it and 255) < 40 }
+            inside = (90 until 150 step 4).count { y -> red(60, y) } // (the soft copy, beside the whole picture)
+            if (inside < 8) continue
+            var out = 0
+            for (y in 0 until b.height) for (x in 0 until b.width) if ((x !in 39..440 || y !in 79..160) && b.getPixel(x, y) != 0xFF102030.toInt()) out++
+            assertEquals("pixels drawn outside the picture's place", 0, out)
+            return
+        }
+        assertTrue("the soft copy never showed ($inside)", false)
+    }
+}

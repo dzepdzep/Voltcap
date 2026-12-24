@@ -1,3 +1,44 @@
+# Update 822 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, with 821) - game windows on 4:3 with large text; release builds on GitHub prepared
+- **Owner:** "polish further and fix any bugs you find"; "yes" to release builds on GitHub, so a release doesn't need the PC.
+- **Found** in the emulator pictures of every game window at the Nova's screen (821's tour), x1.0 and x1.3, with a Super Nintendo game:
+  File select's window fell apart (D542), Bubbles' last key was cut in half and the console's name too (D543), Pocket ribbon broke a word (D544),
+  the blurred ground of a picture was drawn past its place in Dashboard and Side menu (D541, `SmartArt`, so everywhere).
+- **Why no test saw it:** the window survey (WindowWordsSurvey682Test) used a PlayStation 2 game on a 3:2 screen. `LongConsole822RoboTest` runs the same
+  rules at 640 x 480 dp with the longest console name on every window, More and its pages, and also fails on a key shown in part.
+- **Terminal** (D545): a value's second line started under its label; label and value are two columns.
+- **Release builds on GitHub (prepared, NOT active, nothing merged or published):** `.github/workflows/release-build.yml` (by hand, `main` only, waits for
+  the owner's approval of each run, makes a DRAFT), `tools/release/ci_release.py` (version, green checks, signer, secret scan, files),
+  `tools/release/setup_release_ci.ps1` (once, on the PC with the key). How: `tools/release/GITHUB_RELEASE.md` section 5. The key is never seen by a cloud
+  session. `verify-update-310.yml` now also runs on `main` (the release build needs green checks there). Not run yet: it can only start from `main`.
+- **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore}.kt + the tests.
+- **Checked:** static checks strict PASS, QA self-tests 335 OK. The window tests (LongConsole822, Fixes822, WindowWordsSurvey682, popups) are RUNNING - result follows in the next commit.
+- **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
+
+# Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout
+- **Owner:** on the RP Nova (4:3) the Voltcap row's games don't reach the end of the screen; look for other visual bugs; "some looks don't display
+  well on some layouts".
+- **Voltcap row (D538):** with "first game wide" on, the row kept the wide card's extra room after you left the first game and ended short of the edge.
+  1,404 rows measured at 640 x 480 dp and others: 0 short (before: 25-34 of 234 per screen).
+- **Looked at:** 53 layouts x 10 looks at 640 x 480 dp (530 pictures); the real app on an emulator with the Nova's screen, all layouts, x1.0 and x1.3.
+- **Badge on the piece (D529, `BadgeLane.kt` laneArt / badgeOnArt):** a cartridge, disc or case is smaller than its tile and the console badge hung in the
+  air over it; it now sits on the piece's edge (a disc's rim). Covers and wide cards exactly as before. Not on a case printing its console (D532).
+- **On the floor (D530):** cases and discs in Case stacks and the Cube menu stand on the floor with their reflection.
+- **Spines (D531, D534, D535):** the frame hugs the spine; Grid names the selected spine only, readable; no two-letter dates in Timeline.
+- **Wide cards at 4:3 (D533):** Dashboard and Side menu show the selected one whole (`rowBefore`); a followed row moves as soon as its place changes
+  (`FollowFocus`), it waited for the next press.
+- **Hero carousel (D536):** the Wide, Hero and Screenshot looks were offered but showed covers; the wheel has wide cards now.
+- **Voltcap row, Wide look (D540):** on the short 4:3 card the name starts under the console badge, it touched it.
+- **Cinema, Arctic (D537):** a cover-only game's cover starts under the clock and battery.
+- **Smaller ones at 4:3 (D522-D528):** Timeline history's fade, Case stacks' centred name, Twin icons, Record crate, Twin showcase, Custom (name twice),
+  File select.
+- **Not changed:** TV room (owner: leave it), Circuit's pin numbers, Terminal's fixed columns.
+- **Files:** ui/{BadgeLane,StyleHomes,ShelfHome,GridHome,GameCard,TileHome,HeroCarousel,StyleCaseStacks,CubeHub,EndlessRow,GameDock,SmartArt,StyleCinema,
+  StyleArctic,StyleTimelineHistory,FitText,TwinIcons,TwinShowcase,StyleRecordCrate,StyleCustom,StyleFileSelect,LauncherScreen}.kt. Tools:
+  `tools/qa/device/homes821.sh` + `tools/qa/tools/homes821.py` (the emulator tour), `StatusGallery791RoboTest` modes looks / looksw.
+- **Checked:** static checks strict PASS; 4247 tests in 237 related classes, 0 failed, 177 skipped; CLOUD RENDER of every layout and look; EMULATOR tour (Nova's
+  screen, x1.0 and x1.3, 53 layouts) on the build before the last fixes.
+- **Not tested:** any handheld (HW-47).
+
 # Update 820 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 819) - BIOS Manager
 - **Owner:** scan my BIOS collection, know valid files by hash, find duplicates and missing files, build an organised folder with only what my
   emulators and consoles need, official names and folders, set the paths where possible, keep the originals, portable, simple screen, import /

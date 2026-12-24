@@ -609,6 +609,17 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         var tight by androidx.compose.runtime.remember(ctx.g.stableKey, ctx.tools.size, ctx.chips.size) { androidx.compose.runtime.mutableStateOf(false) }
         val asLines = inline || tight
         androidx.compose.runtime.LaunchedEffect(viewH, factsH, asLines) { if (!asLines && viewH > 0 && factsH > viewH) tight = true }
+        // (822, D544, Pocket ribbon 4:3 x1.3: "Entertainm / ent" - the pixel font's longest word is wider than half the window even at its
+        // smallest readable size. Then the facts go on lines of their own too: the value has more of the row there.)
+        var viewW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val wordPx = androidx.compose.ui.text.rememberTextMeasurer().let { m ->
+            val st = androidx.compose.ui.text.TextStyle(fontSize = fitMin(12.sp * scale), fontWeight = FontWeight.SemiBold, fontFamily = font)
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            remember(ctx.g.stableKey, ctx.console, ctx.played, st, d) {
+                shownFacts(ctx, omit).flatMap { nameWords(it.second) }.maxOfOrNull { m.measure(it, st, softWrap = false, maxLines = 1).size.width } ?: 0
+            } + with(d) { 8.dp.roundToPx() }
+        }
+        androidx.compose.runtime.LaunchedEffect(viewW, wordPx, asLines) { if (!asLines && viewW > 0 && wordPx > viewW / 2) tight = true }
         // (Update 476, D260: a story cut by the room faded out mid-sentence with nothing saying there was more. While the box
         // can scroll further, a small cue at its bottom edge says where the whole story is.)
         // (529m, owner #15: the cue lay over the facts it cut - "Full story on Details ›" across "Action" and "PLAYED" on the
@@ -627,7 +638,7 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         }) {
         Column(Modifier.weight(1f, fill = false).layout { m, c ->
             if (c.hasBoundedHeight && c.maxHeight < minRow) layout(0, 0) {} else { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
-        }.onSizeChanged { viewH = it.height }.sceneFadeEdges(sc).verticalScroll(sc)) {
+        }.onSizeChanged { viewH = it.height; viewW = it.width }.sceneFadeEdges(sc).verticalScroll(sc)) {
             val facts = shownFacts(ctx, omit)
             Column(Modifier.onSizeChanged { factsH = it.height }) {
             // (675r, RP Nova x1.3 n675d: Pocket ribbon's pixel font made "CONSOLE" / "TROPHIES" wider than the fixed 78 dp label

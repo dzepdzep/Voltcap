@@ -6,6 +6,8 @@ on:
       - fix/dual-screen-controls-310
       # (Update 321: Claude's work branches build on every push, so a compile error shows before a release build.)
       - 'claude/**'
+      # (821: the merged main too - release-build.yml only builds a commit whose checks are green.)
+      - main
   pull_request:
     branches:
       - main
