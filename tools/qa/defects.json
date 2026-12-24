@@ -5859,9 +5859,9 @@
   },
   {
    "id": "D510",
-   "status": "open",
+   "status": "open (cause unknown, watch) - test measures at rest since 822",
    "title": "HomeCut342RoboTest intermittent on CI: TIMELINE KONKR x0.85 'Castlevania: Symphony of the Night' measured at 9 % of its height",
-   "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run."
+   "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run. | 24 Dec, run 51551975464 (0053e42f) ubuntu-latest: the same again; ubuntu-24.04 and both images of the pull request's run passed. The 'title's rise' explanation is WRONG: traced frame by frame, the name is whole from the first frame. Cause still unknown (timing: same test order on both images; not reproduced with slowed frames). The test now measures a found cut again a second later and prints where the first one was; a lasting cut still fails (proved with a planted one)."
   },
   {
    "id": "D511",
