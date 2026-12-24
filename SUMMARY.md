@@ -1,3 +1,133 @@
+# Update 822 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, with 821) - game windows on 4:3 with large text; release builds on GitHub prepared
+- **Owner:** "polish further and fix any bugs you find"; "yes" to release builds on GitHub, so a release doesn't need the PC.
+- **Found** in the emulator pictures of every game window at the Nova's screen (821's tour), x1.0 and x1.3, with a Super Nintendo game:
+  File select's window fell apart (D542), Bubbles' last key was cut in half and the console's name too (D543), Pocket ribbon broke a word (D544),
+  the blurred ground of a picture was drawn past its place in Dashboard and Side menu (D541, `SmartArt`, so everywhere).
+- **Why no test saw it:** the window survey (WindowWordsSurvey682Test) used a PlayStation 2 game on a 3:2 screen. `LongConsole822RoboTest` runs the same
+  rules at 640 x 480 dp with the longest console name on every window, More and its pages, and also fails on a key shown in part.
+- **Terminal** (D545): a value's second line started under its label; label and value are two columns.
+- **Found by that test and its pictures:** broken words on Cube's plate (D546) and Pocket camera's Details (D547), Cinema's title strip (D548); windows
+  that named the console two or three times say it once (D549); Dashboard's name against the card's edge; Spotlight's second line off-centre.
+- **Emulator tours of 29f9d5ff looked at (53 layouts, home and game window, x1.0 and x1.3; EMULATOR):** Cinema's and Arctic's cover clear the clock (D537),
+  File select, Bubbles, Terminal, Dashboard, Side menu whole (D541-D545). New: Twin icons dark purple on black (D552), the shop's Play key (D553), Night's
+  scroll line (D554) - fixed. Arcade, Grid and Orbit windows were caught while still opening, so those pictures judge nothing.
+- **CI on 29f9d5ff FAILED (11 of 5,647, both runners):** Cover details broke the long console name (D550, a real bug the local run missed); Pocket ribbon's
+  first achievement was 14 px short after D549 (D551); Spotlight's centred line ran past its own box (6 tests); Fixes815Test still looked for the
+  Timeline line D534 changed on purpose. All fixed in the next commit. The QA APK of 29f9d5ff has these faults - use the later one.
+- **Release builds on GitHub (prepared, NOT active, nothing merged or published):** `.github/workflows/release-build.yml` (by hand, `main` only, waits for
+  the owner's approval of each run, makes a DRAFT), `tools/release/ci_release.py` (version, green checks, signer, secret scan, files),
+  `tools/release/setup_release_ci.ps1` (once, on the PC with the key). How: `tools/release/GITHUB_RELEASE.md` section 5. The key is never seen by a cloud
+  session. `verify-update-310.yml` now also runs on `main` (the release build needs green checks there). Not run yet: it can only start from `main`.
+- **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore,WinScenesHomes2,WinScenesStyled,WinSceneFamilies,WinSceneStudio,WinSceneTwin,WinPagesCamera,
+  WinPagesCinema,WinPagesShelf,WinPagesSpot}.kt + the tests.
+- **Checked:** static checks strict PASS, QA self-tests 335 OK; 793 tests in 83 window / popup / Smart Artwork classes, 0 failed, 147 skipped (LongConsole822 at x1.0 and x1.3:
+  no finding in 52 windows, More and their pages; CLOUD RENDER). 8d75c4dd does not compile (fixed in the next commit) - never build from it.
+  After the CI fixes: 3288 tests in 125 classes, 0 failed, 160 skipped, with every class that had failed; the full CI on b16f112f is GREEN
+  (both runners). After D552-D554: 3,371 tests in 120 classes, 0 failed, 160 skipped; the full suite is CI's, on that commit.
+- **HomeCut342RoboTest (D510)** failed once more on one of four CI jobs of 0053e42f: a found cut is now measured again at rest and where it was is printed; a
+  lasting cut still fails (proved with a planted one). Cause not known.
+- **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
+
+# Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout
+- **Owner:** on the RP Nova (4:3) the Voltcap row's games don't reach the end of the screen; look for other visual bugs; "some looks don't display
+  well on some layouts".
+- **Voltcap row (D538):** with "first game wide" on, the row kept the wide card's extra room after you left the first game and ended short of the edge.
+  1,404 rows measured at 640 x 480 dp and others: 0 short (before: 25-34 of 234 per screen).
+- **Looked at:** 53 layouts x 10 looks at 640 x 480 dp (530 pictures); the real app on an emulator with the Nova's screen, all layouts, x1.0 and x1.3.
+- **Badge on the piece (D529, `BadgeLane.kt` laneArt / badgeOnArt):** a cartridge, disc or case is smaller than its tile and the console badge hung in the
+  air over it; it now sits on the piece's edge (a disc's rim). Covers and wide cards exactly as before. Not on a case printing its console (D532).
+- **On the floor (D530):** cases and discs in Case stacks and the Cube menu stand on the floor with their reflection.
+- **Spines (D531, D534, D535):** the frame hugs the spine; Grid names the selected spine only, readable; no two-letter dates in Timeline.
+- **Wide cards at 4:3 (D533):** Dashboard and Side menu show the selected one whole (`rowBefore`); a followed row moves as soon as its place changes
+  (`FollowFocus`), it waited for the next press.
+- **Hero carousel (D536):** the Wide, Hero and Screenshot looks were offered but showed covers; the wheel has wide cards now.
+- **Voltcap row, Wide look (D540):** on the short 4:3 card the name starts under the console badge, it touched it.
+- **Cinema, Arctic (D537):** a cover-only game's cover starts under the clock and battery.
+- **Smaller ones at 4:3 (D522-D528):** Timeline history's fade, Case stacks' centred name, Twin icons, Record crate, Twin showcase, Custom (name twice),
+  File select.
+- **Not changed:** TV room (owner: leave it), Circuit's pin numbers, Terminal's fixed columns.
+- **Files:** ui/{BadgeLane,StyleHomes,ShelfHome,GridHome,GameCard,TileHome,HeroCarousel,StyleCaseStacks,CubeHub,EndlessRow,GameDock,SmartArt,StyleCinema,
+  StyleArctic,StyleTimelineHistory,FitText,TwinIcons,TwinShowcase,StyleRecordCrate,StyleCustom,StyleFileSelect,LauncherScreen}.kt. Tools:
+  `tools/qa/device/homes821.sh` + `tools/qa/tools/homes821.py` (the emulator tour), `StatusGallery791RoboTest` modes looks / looksw.
+- **Checked:** static checks strict PASS; 4247 tests in 237 related classes, 0 failed, 177 skipped; CLOUD RENDER of every layout and look; EMULATOR tour (Nova's
+  screen, x1.0 and x1.3, 53 layouts) on the build before the last fixes.
+- **Not tested:** any handheld (HW-47).
+
+# Update 820 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 819) - BIOS Manager
+- **Owner:** scan my BIOS collection, know valid files by hash, find duplicates and missing files, build an organised folder with only what my
+  emulators and consoles need, official names and folders, set the paths where possible, keep the originals, portable, simple screen, import /
+  export; no downloads.
+- **Settings > Emulators > BIOS Manager** (replaces "BIOS check", which only looked for names). One row per console, the ones lacking something
+  first: each emulator Ready / Missing / Optional; A opens the files, where they are, what is missing. Then files that are not right,
+  duplicates, good files nothing needs.
+- **Requirements:** `assets/bios/requirements.json` (names, sizes, checksums only) made by `tools/bios/gen_requirements.py` from the libretro
+  core info files and libretro-database System.dat; standalone emulators in `data/BiosEmulators.kt` from their own documentation. Only the
+  consoles you have games or an emulator set for, and only installed emulators.
+- **Recognition** (`data/BiosDb.kt`): MD5 / SHA-1, whatever the file is called; PS2 by its own version record, DS firmware by its header, arcade
+  sets by name (their content changes with every MAME version - shown as "?", not as verified). Zips in your folders are read too.
+- **Set up** (`data/BiosManager.kt`): copies into `Voltcap/BIOS/<emulator>/` and adds missing files to RetroArch's shared system folder. Your
+  files are only read here; a different file in the way stays and is named; every copy is checked after writing; a copy no longer needed goes only
+  while the same content exists elsewhere.
+- **Import / export:** one zip (your file picker); a zip can't write outside `Voltcap/BIOS/Imported`, unknown files are left out.
+- **Delete what you don't need** (owner, same day): under "not right", "duplicates" and "not needed" every file has its own Delete, plus Delete all for the
+  first and last; it always asks, Keep first. The last copy of a file an emulator here needs stays, as do files in emulators' folders, beside
+  your games and inside zips.
+- **Limits:** Android hides other apps' own folders, so DuckStation, NetherSX2, ARMSX2, melonDS and the like need the prepared folder chosen once in
+  their own settings - the row says where. Switch keys / firmware, PS3 and Vita system software are not covered.
+- **Files:** data/Bios{Db,Emulators,Manager}.kt, ui/BiosManagerCard.kt, ui/DialogChrome.kt (MenuRow `tint`), SettingsDialog / Extras / Index;
+  data/BiosCheck.kt removed. Pref file "bios_check" (your added folders) kept.
+- **Checked (cloud only):** static checks strict PASS, QA self-tests 326 OK; one run for 819 + 820: 2977 tests in 133 related classes, 0 failed, 151 skipped; `Bios820Test` (made-up files only: identify, wrong / duplicate / missing, set up twice, originals byte- and
+  date-identical, export -> import, zip paths), `BiosCard820RoboTest` (every row opens, no text cut at x1.0 / x1.3). **Not tested:** any
+  device, real BIOS files, real emulators (HW-46).
+
+# Update 819 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 818) - app icons in every game window, collisions, Achievements key, ScreenScraper address; v0.7.2 prepared
+- **Owner:** the "A / Android" plate shows for every app; some layouts are oddly placed and collide; ScreenScraper still asks for a developer
+  ID; "instead of Inspect everywhere on the popup I'd prefer Achievements". Then: get the next version ready.
+- **ScreenScraper / IGDB (D518, release-blocking):** the published v0.7.1 APK has no address of Voltcap's own service (0.6.70, 0.6.73, 0.7.0
+  have it): it was built in a folder without `voltcap_api.properties`. So it falls back to asking for developer keys. Nothing in the app was
+  wrong and saved accounts are kept, but it needs a new release. Now: release / compat builds stop without the address (`-PvoltcapNoService=true`
+  for a fork), `apk_secret_scan.py` fails such an APK, and cloud QA builds take the repository variable `VOLTCAP_API_BASE` (not set yet).
+- **App icons (D519):** every game window shows the app's own icon where it has no art (`WinAppArt`, `WinCover`, `WinNoPicture` in
+  WinSceneFamilies.kt); a game without art shows its console's plate instead of an empty frame. Homes: Hero wheel, TV room list, shelf cases,
+  Pocket camera, Terminal, Hero tiles and Airy's little screen drew apps blank - fixed.
+- **Collisions at 640 x 480 dp (D520):** Circuit, Grid, Night, Pocket, Crate, Pocket camera, Art library, Magazine, Orbit, Airy, Arcade windows; and the
+  base text's fixed 24 sp line, which put an empty line's worth of air inside every small two-line note (`BODY_LINE`).
+- **Narrow windows** (Grid, Tiles, Hub, Shelf, Cube at 640 dp): the word "Achievements" is so wide that the row slid that key out of view; such a
+  row says "Trophies" (UniformKeyRow `shortPin`). Resume and Case stacks show two keys and slide to it, as they did with Inspect.
+- **D-pad right after B (D521):** a press could land on a row of the page still sliding away and be lost; the full suite showed it on Night x1.3 with
+  the new key order. A leaving row keeps the focus it has but no longer takes it (NativeItem, every layout's own pages).
+  Storage's ▶ no longer loses its point at x1.3.
+- **Achievements key:** windows with a More key show Play, Details, Achievements, More; Inspect is the last one behind More (`PopupLab.PINNED`).
+  A plain app has no achievements, so it shows Play, Details, More. Windows that show every key put Achievements right after Details.
+- **v0.7.2 / 83:** version set, notes and path in docs/claude/RELEASE_0.7.2_NOTES.md. NOT merged, tagged or published - waits for the owner.
+- **Checked (cloud only):** static checks strict PASS, QA self-tests 326 OK, the related unit / Robolectric classes (list and count: Update 820's
+  entry - one run on both updates), renders of every window at 640 x 480 dp x1.0 / x1.3 looked through (`docs/qa-evidence/cloud-819-windows/`,
+  CLOUD RENDER). **Not tested:** any device (HW-45); the release guard in Gradle (release tasks can't run here without the Discord library).
+- **NOT TESTED:** any hardware (HW-45, with HW-44). Before / after CLOUD RENDERS: docs/qa-evidence/cloud-819-windows.
+
+# Update 818 (23 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of v0.7.1) - Steam achievements for DroidDeck games, Steam's CD label, RP Nova layouts
+- **Owner:** Steam achievements don't load for games added through DroidDeck even with ID + key; many layouts messed up on the RP Nova; Steam
+  games' CD shows without the Steam label.
+- **Steam achievements (D515):** games from DroidDeck (pinned shortcut or `.droiddeck` file) had no Steam AppID, so Steam was never asked - the
+  ID and key were fine. New `data/SteamAppIds.kt` finds it: set by hand -> the id in the file / shortcut -> one exact title match in Steam's
+  store search (only with a Steam account connected; no key sent; not found = tried again after 7 days). Two games with one title are left
+  alone, never guessed; a shortcut id that could be a counter or a hash says nothing (DroidDeck does not document them) - the title decides. The achievements window says the real reason (key refused, private profile, no answer, no
+  achievements, game not recognised) and takes an AppID or store link. New prefs file `steam_app_ids` (this device only, SettingsScopes).
+- **Steam CD label (D516):** Steam's logo is a dark emblem with WHITE lettering; the average picked the light band, so "STEAM" was white on
+  white. A logo with real white lettering gets the dark band now (only Steam's changes). The second screen and the console preview drew
+  Steam's disc with no branding at all - fixed. Other consoles' discs and real scans unchanged.
+- **RP Nova, 1280 x 960 = 640 x 480 dp (D517):** all 53 layouts rendered at that size, x1.0 and x1.3. Fixed: Library (narrow tiles: two-line
+  names; low panel: picture beside the name), Live (names on up to three lines), Magazine (headline no longer over the cover), Twin desk /
+  Twin icons (stacked screens start under the status bar), and the console's short name ("SNES") where the official one slid - Cinema, Blades,
+  Pocket camera, File select, Storage boxes, Arctic, Timeline, TV room, Pocket classic. Same rules help other small screens.
+- **Files:** data/SteamAppIds.kt (new), data/SteamAchievements.kt, data/SettingsScopes.kt, LauncherViewModel.kt, ui/SteamAchievementsUi.kt,
+  GameDetailsOverlay.kt, GenericDisc.kt, PhysicalMedia.kt, GameLookPicker.kt, FitText.kt, GameTitles.kt, TwinScreens.kt, StyleLibrary.kt,
+  StyleLiveTiles.kt, StyleMagazine.kt, StyleCinema.kt, StyleBlades.kt, StylePocketCamera.kt, StyleFileSelect.kt, StyleStorageBoxes.kt,
+  StyleArctic.kt, StyleTimelineHistory.kt, TvRoomHome.kt, PocketClassic.kt. Edited in `app/` directly (cloud flow).
+- **Checked:** (cloud) compile; new tests SteamAppIds818Test, SteamDisc818Test, Nova818Test and the related suites, 424 tests, 0 failed; static checks strict; QA
+  self-tests 323; before / after CLOUD RENDERS in docs/qa-evidence/cloud-818-nova. Full suite: CI. Render-only oddities, whole on real devices:
+  Card binder's cut fan, File select's square-cut tilted block. NOT TESTED: any hardware - DroidDeck's real shortcut id, live unlocks with the owner's account, the Nova itself (HW-44).
+
 # Update 817d (3 Dec 2026, local PC session, `claude/release-0.7.1`) - D512: a killed tuner no longer leaves its caps behind as "stock"
 - **Cause (found on hardware, HW-40 T2, RP Classic):** `Tuner.write` recorded "limits on the chip" (`dirty`) only after a write where every root
   batch succeeded. One refused file (a governor, a vendor list) and nothing was recorded; killed under Eco, the reopened app read the leftover

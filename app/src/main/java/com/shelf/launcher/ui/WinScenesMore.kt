@@ -267,7 +267,12 @@ internal fun uniformRowScrollFor(i: Int, current: Int, g: UniformRowGeom): Int {
  * clipped away (not drawn, not counted as shown). Each key is drawn by [key] - the layout's own look - at the group's size.
  */
 @Composable
-internal fun UniformKeyRow(keys: List<WinAction>, gap: Dp, twoLine: Boolean = true, twoLineOnlyWhenAlone: Boolean = false, slots: Int = 0, key: @Composable (WinAction) -> Unit) {
+internal fun UniformKeyRow(keysIn: List<WinAction>, gap: Dp, twoLine: Boolean = true, twoLineOnlyWhenAlone: Boolean = false, slots: Int = 0, key: @Composable (WinAction) -> Unit) {
+    // (819, RP Nova: "Achievements" is so wide that a narrow window's row showed Play and Details only and slid it out of view, where
+    // "Inspect" had fitted. Such a row says "Trophies", the word the windows' own facts use. Set by the measuring below, once.)
+    val pin = keysIn.indexOfFirst(PopupLab::isPinned)
+    var shortPin by remember(pin >= 0) { mutableStateOf(false) }
+    val keys = if (shortPin && pin >= 0) keysIn.mapIndexed { i, a -> if (i == pin) a.renamed(PopupLab.PINNED_SHORT) else a } else keysIn
     val density = androidx.compose.ui.platform.LocalDensity.current
     val gapPx = with(density) { gap.roundToPx() }
     val gutterPx = with(density) { KEY_ROW_GUTTER.roundToPx() }
@@ -346,6 +351,7 @@ internal fun UniformKeyRow(keys: List<WinAction>, gap: Dp, twoLine: Boolean = tr
         val need2 = if (!twoLine) 0 else runCatching { box.minIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) }.getOrElse { 0 }
         val g = (if (slots == PAGE_SLOTS) pageRowGeom(n, need, need2, width, gapPx) else uniformSlotGeom(n, slots, need, width, gapPx, mainFit[0])) ?: uniformRowPick(n, need, need2, width, gapPx, gutterPx, onlyWhenAlone = twoLineOnlyWhenAlone)
         // (682x: the main page's row - all its [slots] keys - showed them all whole, unscrolled: its pages may keep Play's slot)
+        if (!shortPin && g.scrolls && pin >= g.visible) shortPin = true
         if (slots > 0 && n == slots) mainFit[0] = !g.scrolls && g.visible >= n
         val h = runCatching { box.maxIntrinsicHeight(g.keyW) }.getOrElse { if (c.hasBoundedHeight) c.maxHeight.coerceAtMost(with(density) { 48.dp.roundToPx() }) else with(density) { 48.dp.roundToPx() } }
             .coerceAtMost(if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)
@@ -603,6 +609,17 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         var tight by androidx.compose.runtime.remember(ctx.g.stableKey, ctx.tools.size, ctx.chips.size) { androidx.compose.runtime.mutableStateOf(false) }
         val asLines = inline || tight
         androidx.compose.runtime.LaunchedEffect(viewH, factsH, asLines) { if (!asLines && viewH > 0 && factsH > viewH) tight = true }
+        // (822, D544, Pocket ribbon 4:3 x1.3: "Entertainm / ent" - the pixel font's longest word is wider than half the window even at its
+        // smallest readable size. Then the facts go on lines of their own too: the value has more of the row there.)
+        var viewW by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val wordPx = androidx.compose.ui.text.rememberTextMeasurer().let { m ->
+            val st = androidx.compose.ui.text.TextStyle(fontSize = fitMin(12.sp * scale), fontWeight = FontWeight.SemiBold, fontFamily = font)
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            remember(ctx.g.stableKey, ctx.console, ctx.played, st, d) {
+                shownFacts(ctx, omit).flatMap { nameWords(it.second) }.maxOfOrNull { m.measure(it, st, softWrap = false, maxLines = 1).size.width } ?: 0
+            } + with(d) { 8.dp.roundToPx() }
+        }
+        androidx.compose.runtime.LaunchedEffect(viewW, wordPx, asLines) { if (!asLines && viewW > 0 && wordPx > viewW / 2) tight = true }
         // (Update 476, D260: a story cut by the room faded out mid-sentence with nothing saying there was more. While the box
         // can scroll further, a small cue at its bottom edge says where the whole story is.)
         // (529m, owner #15: the cue lay over the facts it cut - "Full story on Details ›" across "Action" and "PLAYED" on the
@@ -621,7 +638,7 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         }) {
         Column(Modifier.weight(1f, fill = false).layout { m, c ->
             if (c.hasBoundedHeight && c.maxHeight < minRow) layout(0, 0) {} else { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
-        }.onSizeChanged { viewH = it.height }.sceneFadeEdges(sc).verticalScroll(sc)) {
+        }.onSizeChanged { viewH = it.height; viewW = it.width }.sceneFadeEdges(sc).verticalScroll(sc)) {
             val facts = shownFacts(ctx, omit)
             Column(Modifier.onSizeChanged { factsH = it.height }) {
             // (675r, RP Nova x1.3 n675d: Pocket ribbon's pixel font made "CONSOLE" / "TROPHIES" wider than the fixed 78 dp label
@@ -647,10 +664,13 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
                 }
               } }
             } else facts.chunked(2).forEach { pair ->
-                Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                val pixel = font != null && font != FontFamily.Monospace
+                Row(Modifier.fillMaxWidth().padding(bottom = if (pixel) 7.dp else 4.dp)) {
                     pair.forEach { (l, v) ->
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Text(if (upperLabels) l.uppercase() else l, color = label, fontSize = 9.sp * scale, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, fontFamily = font, softWrap = false)
+                            // (819: the Pocket windows' pixel letters fill their line - the value stood against its label)
+                            if (pixel) Spacer(Modifier.height(3.dp))
                             WholeWordsText(v, color = value, fontSize = 12.sp * scale, lineHeight = 14.sp * scale, fontWeight = FontWeight.SemiBold, fontFamily = font)
                         }
                     }
@@ -724,7 +744,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                 if (anim) androidx.compose.animation.core.tween(NATIVE_PAGE_MS) else androidx.compose.animation.core.snap(), label = "crateCover")
             Row(verticalAlignment = Alignment.Top) {
                 Box(Modifier.size(coverSide).background(ink.copy(alpha = 0.08f)).border(1.dp, ink.copy(alpha = 0.3f))) {
-                    ctx.cover?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
+                    WinCover(ctx, Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
@@ -773,7 +793,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                     facts.forEachIndexed { i, (l, v) ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).then(if (i == 0) Modifier.onSizeChanged { rowH = it.height } else Modifier)) {
                             Text("${i + 1}.", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
-                            Text(l, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif, modifier = Modifier.width(78.dp))
+                            Text(l, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif, modifier = Modifier.width(78.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f)))
                             Text(v, color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))
                         }
                     }
@@ -1059,7 +1079,7 @@ internal fun CorePanel(ctx: WinSceneCtx) {
             // (Update 423: the cover follows the room left under the keys — sized by its width it grew past the row and covered
             // the title once the keys wrapped onto more lines.)
             Box(Modifier.widthIn(max = minOf(w * 0.34f, 180.dp)).aspectRatio(0.75f, matchHeightConstraintsFirst = true).border(1.dp, glow.copy(alpha = 0.5f)).background(dim)) {
-                ctx.cover?.let { SmartArt(it, null, Modifier.fillMaxSize().padding(2.dp), well = dim) }
+                ctx.cover?.let { SmartArt(it, null, Modifier.fillMaxSize().padding(2.dp), well = dim) } ?: SceneNoArt(ctx, Modifier.fillMaxSize().padding(2.dp), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) { SceneFactsBody(ctx, glow.copy(alpha = 0.6f), ink, FontFamily.Monospace) }
@@ -1103,6 +1123,7 @@ internal fun PocketScreen(ctx: WinSceneCtx) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(minOf(h * 0.28f, 72.dp)).background(c2).border(2.dp, c0)) {
                     ctx.cover?.let { SmartArt(it, null, Modifier.fillMaxSize().padding(2.dp).graphicsLayer { alpha = 0.92f }, well = c2) }
+                        ?: SceneNoArt(ctx, Modifier.fillMaxSize().padding(2.dp), consoleNamedBeside = true)
                 }
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
@@ -1192,7 +1213,7 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
                         Modifier.then(shape?.let { Modifier.aspectRatio(it.coerceIn(0.4f, 3f), matchHeightConstraintsFirst = true) } ?: Modifier.fillMaxSize()),
                         contentScale = ContentScale.Fit,
                         onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f && sz.width.isFinite()) { CoverAspects.note(art, sz.width, sz.height); shape = sz.width / sz.height } })
-                }
+                } else SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true) // (819: not an empty mat)
             } else {
                 // (741a, P2 class C: the gallery's own pages hang on the mat - Catalogue / Collection / Curator in the placard's serif
                 // and ink, lit in the layout's colour (WinPagesGallery.kt); was the shared page bodies on the mat. On its pages the
@@ -1214,7 +1235,9 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         }
         Spacer(Modifier.height(8.dp))
         KeyRow(sceneKeys(ctx), slots = if (ctx.page == WinPage.MAIN) 0 else PAGE_SLOTS) { a ->
-            SceneKey(a, if (a.primary) lit else Color.White, lit, if (a.primary) com.shelf.launcher.ui.theme.textOn(lit, Color.White) else ink, com.shelf.launcher.ui.theme.textOn(lit, Color.White),
+            // (819: Details is an outline on the dark wall, the status line has no ground at all - the placard's dark ink couldn't be read there)
+            val onWall = LocalKeyAsStatus.current || (PopupLab.active.actions && PopupLab.isDetails(a))
+            SceneKey(a, if (a.primary) lit else if (onWall) Color.Transparent else Color.White, lit, if (a.primary) com.shelf.launcher.ui.theme.textOn(lit, Color.White) else if (onWall) Color.White else ink, com.shelf.launcher.ui.theme.textOn(lit, Color.White),
                 Color.White.copy(alpha = 0.3f), Color.White, RoundedCornerShape(2.dp))
         }
     }

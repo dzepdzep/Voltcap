@@ -216,17 +216,25 @@ internal fun fitMin(size: TextUnit): TextUnit =
 @Composable
 internal fun FullTextOrShort(
     full: String, short: String, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier,
-    fontWeight: FontWeight? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current
+    fontWeight: FontWeight? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current,
+    /** 818: the lines [full] may take (its words whole) before [short] stands in. */
+    maxLines: Int = 1, lineHeight: TextUnit = TextUnit.Unspecified, textAlign: TextAlign? = null
 ) {
     val measurer = rememberTextMeasurer()
     val merged = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(fontSize = fontSize, fontWeight = fontWeight ?: style.fontWeight)
+        .let { if (lineHeight == TextUnit.Unspecified) it else it.copy(lineHeight = lineHeight) }
     BoxWithConstraints(modifier.semantics { contentDescription = full }) {
         val maxW = constraints.maxWidth
-        val fullW = remember(full, merged, maxW) {
-            measurer.measure(full, merged, maxLines = 1, softWrap = false).size.width
+        val fits = remember(full, merged, maxW, maxLines) {
+            maxW == Constraints.Infinity ||
+                if (maxLines <= 1) measurer.measure(full, merged, maxLines = 1, softWrap = false).size.width <= maxW
+                else measurer.measure(full, merged, maxLines = maxLines, constraints = Constraints(maxWidth = maxW.coerceAtLeast(1)))
+                    .let { !it.hasVisualOverflow && !brokenWord(it) }
         }
-        val shown = if (maxW == Constraints.Infinity || fullW <= maxW || short.isBlank() || short == full) full else short
-        FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = false)
+        val shown = if (fits || short.isBlank() || short == full) full else short
+        // (818: where the whole form doesn't fit, the shown one may step down a little before it slides - 'ever played · SNES'.)
+        FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = !fits,
+            maxLines = maxLines, lineHeight = lineHeight, textAlign = textAlign)
     }
 }
 
@@ -500,7 +508,9 @@ internal fun StableFullText(
     inMeasure: Boolean = !reserve
 ) {
     if (inMeasure) { StableFitText(text, color, fontSize, modifier, maxLines, fontWeight, lineHeight, letterSpacing, fontFamily, textAlign, style); return }
-    BoxWithConstraints(modifier) {
+    // (821, D523: the text wraps its own width, so in a slot wider than it (Case stacks' panel, full width) a centred name stood at
+    // the slot's start, off the clock under it - the slot places it the way it is aligned.)
+    BoxWithConstraints(modifier, contentAlignment = fullTextPlace(textAlign)) {
         val measurer = rememberTextMeasurer(cacheSize = 8)
         val base = if (fontFamily != null) style.copy(fontFamily = fontFamily) else style
         val w = constraints.maxWidth
@@ -533,6 +543,13 @@ internal fun StableFullText(
             fontFamily = fontFamily, textAlign = textAlign, style = style, reserve = reserve
         )
     }
+}
+
+/** 821 (D523): where a text narrower than its slot stands in it. */
+internal fun fullTextPlace(align: TextAlign?): androidx.compose.ui.Alignment = when (align) {
+    TextAlign.Center -> androidx.compose.ui.Alignment.TopCenter
+    TextAlign.End, TextAlign.Right -> androidx.compose.ui.Alignment.TopEnd
+    else -> androidx.compose.ui.Alignment.TopStart
 }
 
 /**

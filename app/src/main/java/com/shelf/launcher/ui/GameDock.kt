@@ -190,7 +190,11 @@ internal fun GameDock(
         val bigCoverWidth = coverWidth * grow
         // (Update 137: the carousel packs them closer — as many as reach past the screen's edges.)
         val carouselReach = if (carousel) Carousel.flatReach(bannerWidth.value, screenWidth.value / 2f) else 0
-        val coversAfter = maxOf((((screenWidth - focusX - bannerWidth) / stride).toInt() + 2).coerceAtLeast(2), carouselReach)
+        // (821, owner 24 Dec, RP Nova: "games don't reach the end of the screen". "First game wide" is the only look where the game
+        // you're on is narrower than [bannerWidth]: past game 1 it is a bigger cover, but the row still counted the wide capsule's
+        // room and drew one cover (or half a row of spines) too few. What stands there now is what counts.)
+        val focusRoom = if (pinnedFirst && focus > 0) minOf(bannerWidth, bigCoverWidth) else bannerWidth
+        val coversAfter = maxOf((((screenWidth - focusX - focusRoom) / stride).toInt() + 2).coerceAtLeast(2), carouselReach)
         val coversBefore = maxOf(((focusX / stride).toInt() + 2).coerceAtLeast(2), carouselReach)
         // Looping row (Appearance › Game row): the games repeat on both sides
         // instead of running out. Positions are tracked on an endless "virtual"

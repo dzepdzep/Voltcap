@@ -193,7 +193,7 @@ private fun ScenePartBox(c: StyleCtx, scene: CustomScene, p: ScenePart, g: Game,
     ) {
         when (p.type) {
             "games" -> SceneGames(c, p, pw, ph)
-            "art" -> SceneArt(c, p, g, h)
+            "art" -> SceneArt(c, p, g, h, named = sceneNamesGame(scene.parts))
             "image" -> scene.file(p.src)?.let { ScenePicture(it, p.fit, Modifier.fillMaxSize().clip(cornerShape(p))) }
             "shape" -> SceneShape(p)
             "buttons" -> SceneButtons(c, p, g, ph)
@@ -237,9 +237,13 @@ private fun SceneShape(p: ScenePart) {
     )
 }
 
-/** The game you're on: its cover, wide art, backdrop, logo, screenshot or card. */
+/** 821 (D527): whether the layout already writes the game's name (a title part, or a text with {name}). */
+internal fun sceneNamesGame(parts: List<ScenePart>): Boolean =
+    parts.any { it.alpha > 0.05f && (it.type == "title" && (it.text == null || "{name}" in it.text) || it.type == "text" && it.text?.contains("{name}") == true) }
+
+/** The game you're on: its cover, wide art, backdrop, logo, screenshot or card. [named]: the layout writes the name itself. */
 @Composable
-private fun SceneArt(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
+private fun SceneArt(c: StyleCtx, p: ScenePart, g: Game, h: Float, named: Boolean) {
     val shape = RoundedCornerShape(p.corner.coerceAtLeast(0f).dp)
     when (p.art) {
         "card" -> StyleArt(c, g, Modifier.fillMaxSize(), corner = p.corner.dp)
@@ -252,8 +256,9 @@ private fun SceneArt(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
                 else -> c.backdrop(g) ?: c.wide(g)
             }
             if (url == null && p.art == "logo") {
-                // No logo: the game's name in its place.
-                SceneText(c, p.copy(type = "title", size = (p.h * 0.32f).coerceAtMost(0.09f), align = if (p.align == "start") "center" else p.align, bold = true), g, h)
+                // No logo: the game's name in its place. (821, D527: not beside a title that says it already - the example layout
+                // showed the name twice, large, for every game without a logo.)
+                if (!named) SceneText(c, p.copy(type = "title", size = (p.h * 0.32f).coerceAtMost(0.09f), align = if (p.align == "start") "center" else p.align, bold = true), g, h)
             } else if (url == null) {
                 Box(Modifier.fillMaxSize().clip(shape).background(placeholderBrush(g.hue)))
             } else {

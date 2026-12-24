@@ -39,6 +39,8 @@ fun props(name: String) = Properties().apply {
 val screenScraperProps = props("screenscraper.properties")
 val igdbProps = props("igdb.properties")
 val voltcapApiProps = props("voltcap_api.properties")
+// (819: a cloud build takes the service's address from the VOLTCAP_API_BASE variable; the file wins where there is one)
+val voltcapApiBase = (voltcapApiProps.getProperty("base")?.takeIf { it.isNotBlank() } ?: System.getenv("VOLTCAP_API_BASE")).orEmpty().trim()
 fun buildConfigString(v: String?): String =
     "\"" + (v ?: "").trim().replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
@@ -137,12 +139,12 @@ android {
         minSdk = 24
         // Android 16. Play needs 36 for new apps since 31 Aug 2026; GitHub builds just benefit.
         targetSdk = 36
-        versionCode = 82
-        versionName = "0.7.1"
+        versionCode = 83
+        versionName = "0.7.2"
 
         // (Batch 517: no credential is built in any more — see above. Only these two non-secret values.)
         buildConfigField("String", "SS_SOFT_NAME", buildConfigString(screenScraperProps.getProperty("softName")))
-        buildConfigField("String", "VOLTCAP_API_BASE", buildConfigString(voltcapApiProps.getProperty("base")))
+        buildConfigField("String", "VOLTCAP_API_BASE", buildConfigString(voltcapApiBase))
 
         // Handheld CPUs only — also keeps Discord's native library small.
         ndk {
@@ -344,6 +346,16 @@ dependencies {
 // optional secret_denylist.txt (one value per line) must not appear anywhere in the APK (dex, resources, assets), and no
 // BuildConfig credential field may exist. Fails the build otherwise. Values are never printed — only their names.
 val buildStartedAt = System.currentTimeMillis()
+// 819 (D518): v0.7.1 was built without voltcap_api.properties, and nothing said so: every user was asked for a ScreenScraper
+// developer ID and IGDB keys again. A release / compat build stops at once without the production address. A fork that has no
+// service of its own passes -PvoltcapNoService=true.
+gradle.taskGraph.whenReady {
+    val shipped = allTasks.any { it.project == project && it.name in setOf("packageRelease", "packageCompat", "packageReleaseBundle", "packageCompatBundle") }
+    if (shipped && providers.gradleProperty("voltcapNoService").orNull != "true" && (!voltcapApiBase.startsWith("https://") || "staging" in voltcapApiBase))
+        throw GradleException("This release would ask every user for a ScreenScraper developer ID and IGDB keys: voltcap_api.properties (base=https://...) in " +
+            "the project root is missing, or isn't the production address. Copy it from the folder v0.7.0 was built in.")
+}
+
 val verifyNoEmbeddedSecrets by tasks.registering {
     group = "verification"
     description = "Fails when an APK built now contains a confidential value (batch 517)."

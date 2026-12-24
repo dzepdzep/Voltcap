@@ -5859,9 +5859,9 @@
   },
   {
    "id": "D510",
-   "status": "open",
+   "status": "open (cause unknown, watch) - test measures at rest since 822",
    "title": "HomeCut342RoboTest intermittent on CI: TIMELINE KONKR x0.85 'Castlevania: Symphony of the Night' measured at 9 % of its height",
-   "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run."
+   "notes": "3 Dec, run 47187934163 (016e7337) ubuntu-latest only; the same app code passed on ubuntu-24.04 in that run, on both images in run 47182652436 (e5caa69e) and 3 / 3 local reruns - a capture during the title's rise, not a cut. Not release-blocking; the test is not weakened. Fix later: settle the Timeline's title before measuring. Failed job re-run. | 24 Dec, run 51551975464 (0053e42f) ubuntu-latest: the same again; ubuntu-24.04 and both images of the pull request's run passed. The 'title's rise' explanation is WRONG: traced frame by frame, the name is whole from the first frame. Cause still unknown (timing: same test order on both images; not reproduced with slowed frames). The test now measures a found cut again a second later and prints where the first one was; a lasting cut still fails (proved with a planted one)."
   },
   {
    "id": "D511",
@@ -5921,6 +5921,539 @@
     "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
    ],
    "fix": "FitText / two-line values on the tiles; a shorter toast (the hold hint in the sheet only)"
+  },
+  {
+   "id": "D515",
+   "title": "Steam achievements never load for games added through DroidDeck (shortcut or .droiddeck file), even with the Steam ID + Web API key; the window blamed the profile or the game",
+   "rule": "R12",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SteamAppIds818Test.kt"
+   ],
+   "fix": "Those games carried no Steam AppID, so Steam was never asked. SteamAppIds finds it (set by hand -> id in the file / shortcut -> one exact title in Steam's store search) and the achievements window names the real reason and takes an AppID / store link. DroidDeck's real shortcut id format is unverified (closed source)."
+  },
+  {
+   "id": "D516",
+   "title": "Steam games' CD shows without the Steam label: white 'STEAM' lettering on the light band; second screen and console preview asked for an unbranded disc",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SteamDisc818Test.kt"
+   ],
+   "fix": "discLogoWantsDarkBand: a logo with real white lettering gets the dark band; brandedDiscConsole: Steam's disc is branded wherever it is asked for by its bare name"
+  },
+  {
+   "id": "D517",
+   "title": "RP Nova (640 x 480 dp, 4:3): names slide cut on Library and Live tiles, Library's picture is a dot at x1.3, Magazine's headline lies over the cover, the status bar lies over the stacked Twin desk / Twin icons, console names slide in Cinema, Blades, Pocket camera, File select, Storage boxes, Arctic, Timeline, TV room, Pocket classic",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (818) - awaiting hardware",
+   "found": "2026-12-23 owner report on the RP Nova (v0.7.1)",
+   "evidence": [
+    "CLOUD RENDER: StatusGallery791RoboTest VOLTCAP_SBGALLERY=nova (all 53 layouts, x1.0 / x1.3)",
+    "app/src/test/java/com/shelf/launcher/ui/Nova818Test.kt"
+   ],
+   "fix": "Two / three whole-word lines on narrow tiles; the console's short name where the official one doesn't fit; Twin screens start under the status pieces when stacked; Magazine headline at the page's foot"
+  },
+  {
+   "id": "D518",
+   "title": "v0.7.1 asks every user for a ScreenScraper developer ID and IGDB keys: the published APK has no address of Voltcap's service (0.6.70, 0.6.73 and 0.7.0 have it) - it was built in a folder without voltcap_api.properties and no check noticed",
+   "rule": "release",
+   "severity": "high",
+   "release_blocking": true,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "tools/release/apk_secret_scan.py on the published APKs: 0.7.0 built in, 0.7.1 MISSING (exit 1)",
+    "tools/qa/selftest/test_qa.py TestReleaseService819"
+   ],
+   "fix": "Release / compat builds stop without the production address; apk_secret_scan.py fails an APK without it; cloud builds take the repository variable VOLTCAP_API_BASE. Needs a new release (0.7.2) to reach users"
+  },
+  {
+   "id": "D519",
+   "title": "Game windows print the same 'A / Android' plate for every app, or an empty frame (also for games without art); Hero wheel, TV room, Pocket camera, Terminal and Hero tiles leave apps blank on the home",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "CLOUD RENDER: NovaWindow819RoboTest VOLTCAP_NOVAWIN=ALL (53 windows, before / after)",
+    "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
+   ],
+   "fix": "WinAppArt / WinCover / WinNoPicture: the app's own icon scene, a console's plate for games"
+  },
+  {
+   "id": "D520",
+   "title": "Game windows at 640 x 480 dp: Circuit's traces run through the print, Grid's tiles under the name, pixel labels touch their values, Art library's Details is dark on dark, Magazine's 'CONTINUE!' breaks, Orbit's name is cut, two-line notes have an empty line between them (fixed 24 sp base line)",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 owner report (v0.7.1, RP Nova)",
+   "evidence": [
+    "CLOUD RENDER: docs/qa-evidence/cloud-819-windows",
+    "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
+   ],
+   "fix": "Per window, and the base text line follows its letters (BODY_LINE)"
+  },
+  {
+   "id": "D521",
+   "title": "Native window pages: a D-pad press right after B can move onto a row of the page sliding away and is lost there (Night x1.3 then never reached Play)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (819) - awaiting hardware",
+   "found": "2026-12-23 CI run 51426192926, NoStrayPlay682jTest[NIGHT big=true]; older than 819, shown by the new key order",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/NoStrayPlay682jTest.kt"
+   ],
+   "fix": "NativeItem: a leaving row keeps the focus it has but never takes it"
+  },
+  {
+   "id": "D522",
+   "title": "Timeline history at 4:3: the list's top fade lies over the first heading (\"Never played\" half gone)",
+   "rule": "R11",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "historyFade: only as deep as the first row is above the edge; 0 on a row's start"
+  },
+  {
+   "id": "D523",
+   "title": "A centred name narrower than its slot stood at the slot's start (Case stacks' panel: the name left of the clock)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "StableFullText places the text the way it is aligned"
+  },
+  {
+   "id": "D524",
+   "title": "Twin icons: the lifted icon's ring is cut by the tray",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "TRAY_INSET"
+  },
+  {
+   "id": "D525",
+   "title": "Record crate at 4:3: the lifted sleeve and its console badge stand under the status bar",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "2 dp under the status bar"
+  },
+  {
+   "id": "D526",
+   "title": "Twin showcase: the last category in view runs into the game count",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "8 dp between them"
+  },
+  {
+   "id": "D527",
+   "title": "Custom layout: the game's name stands twice (the layout's own title and the scene's)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "sceneNamesGame: the scene names the game only when no title does"
+  },
+  {
+   "id": "D528",
+   "title": "File select: the selected block's corner comes over the foot of \"SELECT FILE\"",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes821RoboTest.kt"
+   ],
+   "fix": "14 dp"
+  },
+  {
+   "id": "D529",
+   "title": "Game looks: the console badge hangs in the air over a cartridge, disc or case smaller than its tile (most layouts)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "BadgeLane follows the drawn piece (laneArt / badgeOnArt): on its edge, on a disc on the rim, never outside the tile"
+  },
+  {
+   "id": "D530",
+   "title": "Case stacks and Cube menu: a case or disc lower than its place floats over the floor, its reflection cut off from it",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "StyleArt(stand) / StacksFront: lowered onto the floor"
+  },
+  {
+   "id": "D531",
+   "title": "Spines look: the focus frame is as wide as a cover round a thin spine (Library, Circuit board, Consoles, Cube)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "the frame is on the spine itself"
+  },
+  {
+   "id": "D532",
+   "title": "Layouts drawn by StyleArt and the Grid put the console badge over a 3D case already printed with its console",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "onCase, as the Voltcap row, Tile home, Hero and Case stacks do since 202"
+  },
+  {
+   "id": "D533",
+   "title": "Dashboard and Side menu at 4:3 with Wide / Hero / Screenshot looks: the selected card is cut by the right edge; and a followed row kept its old place when its room became known",
+   "rule": "R23",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RowFocus390Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "rowBefore: first place where one whole card fits; FollowFocus follows a changed place at once"
+  },
+  {
+   "id": "D534",
+   "title": "Timeline with the Spines look: the date under a spine shows two letters of itself",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "no date under a spine; the selected game's own line says it"
+  },
+  {
+   "id": "D535",
+   "title": "Grid with the Spines look: names squeezed to a spine's width",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "only the selected game is named, across its neighbours, inside the grid (spineNamePlace)"
+  },
+  {
+   "id": "D536",
+   "title": "Hero carousel: the Wide, Hero and Screenshot looks are offered but show plain covers",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "docs/qa-evidence/cloud-821-looks/"
+   ],
+   "fix": "the wheel draws them as wide cards with that look's picture"
+  },
+  {
+   "id": "D537",
+   "title": "Cinema and Arctic, a game with only a cover: the cover stands under the clock and battery",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt",
+    "emulator run 51505806368 (aead5aae, before the fix)"
+   ],
+   "fix": "placeBelow: the cover starts under the status bar"
+  },
+  {
+   "id": "D538",
+   "title": "Voltcap row at 4:3: with \"first game wide\" the row stops short of the right edge from the second game on (owner)",
+   "rule": "R23",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 owner report + 53 layouts x 10 looks rendered at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RowReach821RoboTest.kt"
+   ],
+   "fix": "GameDock: the wide card's room is only kept while it is the wide one (1,404 rows measured, none short; 25-34 of 234 per screen before)"
+  },
+  {
+   "id": "D539",
+   "title": "CI: WalkTiming779RoboTest[BOX n=5] failed once and passed on the rerun of the same commit (pixel comparison of one frame)",
+   "rule": "R16",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open (test flake, watch)",
+   "found": "2026-12-23 CI on 99b1745b",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WalkTiming779RoboTest.kt"
+   ],
+   "fix": "none yet; not weakened"
+  },
+  {
+   "id": "D540",
+   "title": "Voltcap row at 4:3 with the Wide look: the wide card's name touches the console badge",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (821) - awaiting hardware",
+   "found": "2026-12-24 render at 640 x 480 dp",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Looks821Test.kt"
+   ],
+   "fix": "bannerNameTop: the name block starts under the badge where the card is short"
+  },
+  {
+   "id": "D541",
+   "title": "Blurred ground of a picture that doesn't fill its place was drawn past that place: a bright strip under the Dashboard window's picture, the Side menu's picture wider than its drawer",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator pictures of every game window at 1280 x 960, x1.0 and x1.3 (EMULATOR)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes822RoboTest.kt"
+   ],
+   "fix": "SmartArt: the soft copy is cut to its own place"
+  },
+  {
+   "id": "D542",
+   "title": "File select's game window falls apart at 4:3 with large text and a long console name: the stars stand on end, the cover fills the card, the buttons are lines",
+   "rule": "R26",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator pictures of every game window at 1280 x 960, x1.0 and x1.3 (EMULATOR)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the stars and the page's name take their width first, the console's tab the rest on up to two lines"
+  },
+  {
+   "id": "D543",
+   "title": "Bubbles' game window at 4:3 with large text: the last key cut in half, the console's name cut at the picture",
+   "rule": "R26",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator pictures of every game window at 1280 x 960, x1.0 and x1.3 (EMULATOR)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the keys share the room (40 down to 32 dp), below that whole keys scroll; the console's name has a second line"
+  },
+  {
+   "id": "D544",
+   "title": "Pocket ribbon's game window at 4:3 with large text: 'Entertainm / ent'",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator pictures of every game window at 1280 x 960, x1.0 and x1.3 (EMULATOR)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "facts whose longest word is wider than half the window go on lines of their own"
+  },
+  {
+   "id": "D545",
+   "title": "Terminal's game window at 4:3 with large text: a long value's second line starts under its label (SYSTEM ... / ENTERTAINMENT SYSTEM)",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator pictures (EMULATOR)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "label and value are two columns"
+  },
+  {
+   "id": "D546",
+   "title": "Cube's game window at 4:3 with large text: 'Entertainmen / t System' on the plate of a game without art",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the plate's caption is measured at its smallest size too; the initials stand alone when it can't fit"
+  },
+  {
+   "id": "D547",
+   "title": "Pocket camera's Details at 4:3 with large text: 'ENTERTAINM / ENT'",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "a value whose longest word is wider than its column stands under its label"
+  },
+  {
+   "id": "D548",
+   "title": "Cinema's pages with large text and a game without art: the console's name in the title strip cut in half",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the strip shows the initials alone when it is too short for the name"
+  },
+  {
+   "id": "D549",
+   "title": "Game windows naming the console two or three times (Voltcap row, Resume, Live tiles, Layout studio, Pocket windows, Twin windows): heading and facts",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the facts leave out what the heading says; the room goes to the others"
+  },
+  {
+   "id": "D550",
+   "title": "Cover details' Details page at 4:3 with large text: a long console name broke inside a word in the facts line",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 CI on 29f9d5ff (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Review682agTest.kt"
+   ],
+   "fix": "a value over 24 characters wraps between its words"
+  },
+  {
+   "id": "D551",
+   "title": "Pocket ribbon with large text: the first achievement cut by 14 px when its page opens (made by D549's change, caught by CI, never released)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 CI on 29f9d5ff (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchFirstRowRoboTest.kt"
+   ],
+   "fix": "the first page's keys stand at the art's foot, so its pages keep their room"
+  },
+  {
+   "id": "D552",
+   "title": "Twin icons' game window: the console's name and Play dark purple on near-black with a dark cover",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes822RoboTest.kt"
+   ],
+   "fix": "the accent of its pale look is made readable (4.5:1) on the dark window (twinAccent)"
+  },
+  {
+   "id": "D553",
+   "title": "Rental shop at 4:3 with large text: 'RENT & PLAY' fills its key from edge to edge",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587"
+   ],
+   "fix": "the key's words have their own line height"
+  },
+  {
+   "id": "D554",
+   "title": "Night's game window: 'Never played' touches the scroll line",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 emulator tour of 29f9d5ff, Nova screen, display x1.15 font x1.3 (EMULATOR)",
+   "evidence": [
+    "run 51520912587"
+   ],
+   "fix": "the line stands beside the values"
   }
  ]
 }

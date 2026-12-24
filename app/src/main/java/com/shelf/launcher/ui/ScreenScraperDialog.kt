@@ -61,10 +61,9 @@ fun ScreenScraperDialog(
             if (!builtInKey) ShelfCard {
                 SectionLabel("Developer key (once per app)")
                 MutedNote(
-                    "ScreenScraper gives each app its own developer ID and password. Request one for " +
-                        "Voltcap on screenscraper.fr › Forum › \"Demande d'accès API\" with a short description " +
-                        "of the app. Established frontends ship their own key, which is why you may never " +
-                        "have been asked for one before."
+                    "This copy of Voltcap was built without Voltcap's own ScreenScraper access, so it asks for a developer ID. " +
+                        "A normal Voltcap release only needs your account: update Voltcap from its GitHub page. For a copy you " +
+                        "built yourself, request a developer ID on screenscraper.fr › Forum › \"Demande d'accès API\"."
                 )
                 Spacer(Modifier.height(10.dp))
                 ShelfTextField(devId, { devId = it }, "Developer ID")

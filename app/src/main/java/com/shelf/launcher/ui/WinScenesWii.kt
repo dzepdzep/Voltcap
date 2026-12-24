@@ -158,7 +158,7 @@ private fun WiiChannelPreviewBody(ctx: WinSceneCtx) {
                     }, contentScale = ContentScale.Crop)
                     Box(Modifier.fillMaxSize().background(pal.well.copy(alpha = 0.25f)))
                     AsyncImage(rememberStyleArtRequest(ctx.cover), ctx.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
-                }
+                } else SceneNoArt(ctx, Modifier.fillMaxSize()) // (819: the preview stood empty)
             } else ChanPage(ctx, pg, pageLive, pal, LocalWiiRim.current, Modifier.fillMaxSize())
             }
         }

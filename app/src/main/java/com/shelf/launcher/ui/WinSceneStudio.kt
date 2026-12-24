@@ -121,7 +121,7 @@ internal fun StudioPanel(ctx: WinSceneCtx) {
                 Column(Modifier.weight(1f)) { StudioTitle(ctx, a, ink, 18) }
             }
             Spacer(Modifier.height(8.dp))
-            SceneFactsBody(ctx, muted, ink, inline = true)
+            SceneFactsBody(ctx, muted, ink, inline = true, omit = setOf("Console"))
         } else {
             Row(Modifier.weight(1f, fill = false), verticalAlignment = Alignment.Top) {
                 StudioArt(ctx, artW, a, ink)
@@ -129,7 +129,7 @@ internal fun StudioPanel(ctx: WinSceneCtx) {
                 Column(Modifier.weight(1f)) {
                     StudioTitle(ctx, a, ink, 22)
                     Spacer(Modifier.height(10.dp))
-                    SceneFactsBody(ctx, muted, ink)
+                    SceneFactsBody(ctx, muted, ink, omit = setOf("Console"))
                 }
             }
         }
@@ -176,6 +176,7 @@ private fun StudioArt(ctx: WinSceneCtx, width: Dp, accent: Color, ink: Color) {
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.22f))) {
             // (Batch 523: Smart Fill - a light crop, else the whole picture over its soft copy, never bars.)
             if (art != null) SmartArt(art, ctx.name, Modifier.fillMaxSize(), well = Color.Black.copy(alpha = 0.22f))
+            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
             else {
                 // No art: an empty frame with the console's initials.
                 Canvas(Modifier.fillMaxSize().padding(4.dp)) {

@@ -21,6 +21,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.em
 import kotlinx.coroutines.delay
 import coil.imageLoader
 import coil.request.ImageRequest
@@ -276,7 +277,10 @@ fun ShelfLauncherTheme(
             displayLarge = t.displayLarge.trim(), displayMedium = t.displayMedium.trim(), displaySmall = t.displaySmall.trim(),
             headlineLarge = t.headlineLarge.trim(), headlineMedium = t.headlineMedium.trim(), headlineSmall = t.headlineSmall.trim(),
             titleLarge = t.titleLarge.trim(), titleMedium = t.titleMedium.trim(), titleSmall = t.titleSmall.trim(),
-            bodyLarge = t.bodyLarge.trim(), bodyMedium = t.bodyMedium.trim(), bodySmall = t.bodySmall.trim(),
+            // (819, RP Nova sweep: bodyLarge is every plain Text's base style. Its fixed 24 sp line stood under any size: an 11 sp note on
+            // two lines had a whole empty line between them, a 28 sp title's lines ran into each other. The line follows the letters now;
+            // one-line texts are as before (trimmed), and a text that sets its own line height keeps it.)
+            bodyLarge = t.bodyLarge.trim().copy(lineHeight = BODY_LINE.em), bodyMedium = t.bodyMedium.trim(), bodySmall = t.bodySmall.trim(),
             labelLarge = t.labelLarge.trim(), labelMedium = t.labelMedium.trim(), labelSmall = t.labelSmall.trim()
         )
     }
@@ -294,6 +298,9 @@ fun ShelfLauncherTheme(
  * for a moment; the palette's own wait is shortened by the same amount, so the colours still arrive ~450 ms after you stop.)
  */
 private const val ART_SETTLE_MS = 300L
+
+/** 819: a plain text's line height as a share of its size, where it sets none itself. */
+internal const val BODY_LINE = 1.4f
 
 /** Update 493 (D137): how long the art's colours stay still before Material's colour scheme takes them (see ShelfLauncherTheme). */
 internal const val SCHEME_SETTLE_MS = 900L

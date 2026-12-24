@@ -155,6 +155,10 @@ internal fun timelineRows(data: TimelineData, mode: Features.TimelineBy): List<H
     return out
 }
 
+/** 821 (D522): how deep the list's top edge fades (px): what of the first row is above it, or still left of it - 0 on a row's start. */
+internal fun historyFade(offset: Int, rowSize: Int, most: Float): Float =
+    minOf(offset.toFloat(), if (rowSize > 0) (rowSize - offset).toFloat() else offset.toFloat(), most).coerceAtLeast(0f)
+
 /** Card sizes for the row you're in ([bigH]) and the others ([smallH]), and the caption under the game you're on. */
 private class HistoryGeo(val bigW: Dp, val bigH: Dp, val smallW: Dp, val smallH: Dp, val capW: Dp, val gutter: Dp, val gap: Dp)
 
@@ -208,8 +212,13 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
         .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .drawWithContent {
             drawContent()
-            val fade = 28.dp.toPx().coerceAtMost(size.height / 4f)
-            drawRect(
+            // (821, D522 - the owner's 4:3 screen: the fade lay over the first heading too ("Never played" half gone under the
+            // console's name) although nothing was above it. It is as deep as what has run up under the header.)
+            val fade = historyFade(
+                list.firstVisibleItemScrollOffset, list.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 0,
+                28.dp.toPx().coerceAtMost(size.height / 4f)
+            )
+            if (fade > 0.5f) drawRect(
                 androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Transparent, fade / size.height.coerceAtLeast(1f) to Color.Black),
                 blendMode = androidx.compose.ui.graphics.BlendMode.DstIn
             )
@@ -416,17 +425,19 @@ private fun HistoryTile(
                         maxLines = 1, textAlign = TextAlign.Center,
                         style = nameTextStyle(NameBackdrop.SHADOW)
                     )
-                    FullText(
+                    // (818, RP Nova: 'ver played · Super Ninte' slid under the card - the console's short name where the line doesn't fit.)
+                    FullTextOrShort(
                         listOfNotNull(date, titles.console(g.platform)).joinToString("  ·  "),
-                        color = accent, fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold,
-                        maxLines = 1, textAlign = TextAlign.Center
+                        listOfNotNull(date, titles.consoleShort(g.platform)).joinToString("  ·  "),
+                        color = accent, fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
                     )
                 }
             } else {
                 Box(Modifier.height(if (compact) 32.dp else 38.dp).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     // (815, D490 - KONKR x1.3 on 812: 'Never played' slid in 118 px of 129 under every side tile. The shared short-label
                     // rule (812, FitText): a little smaller, then a little condensed - still, whole; a long date still slides.)
-                    if (date != null) FitText(
+                    // (821, D534: under a spine there is room for two letters of it - "er pla" - so none there; the one you're on says its own)
+                    if (date != null && !spinesOn(c.type)) FitText(
                         date, Color.White.copy(alpha = 0.72f), maxSize = 10.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Medium,
                         slideWhenCut = true, extraLine = false, textAlign = TextAlign.Center,
                         modifier = Modifier.padding(top = 4.dp).fillMaxWidth(), style = nameTextStyle(NameBackdrop.SHADOW)

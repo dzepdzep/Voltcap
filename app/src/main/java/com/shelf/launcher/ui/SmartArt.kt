@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -181,8 +182,12 @@ internal fun SmartArt(
         } else {
             val soft = rememberSoftArt(url)
             Box(Modifier.fillMaxSize().background(well))
-            AsyncImage(soft, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f },
-                contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
+            // (822, D541: the soft copy is drawn a little larger than its place and showed past it where the caller doesn't clip - a bright
+            // strip under the Dashboard card's picture, the Side menu's picture wider than its drawer. Cut to its own place, no layer.)
+            Box(Modifier.fillMaxSize().drawWithContent { clipRect { this@drawWithContent.drawContent() } }) {
+                AsyncImage(soft, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f },
+                    contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
+            }
             // Dimmed toward the well, a little more at the edges, so the whole picture reads as the subject.
             Box(Modifier.fillMaxSize().background(well.copy(alpha = 0.28f)))
             Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f)))))
@@ -258,6 +263,19 @@ internal object WideCoverRules {
         val x = (wDp - w) * ((bias.coerceIn(-1f, 1f) + 1f) / 2f)
         return floatArrayOf(x, (room - h) / 2f, w, h)
     }
+
+    /**
+     * 821 (D537, 4:3 screens): [place] under a full-bleed ground's status bar ([topDp]): a cover reaching into it (the clock and
+     * battery stood on the case at 640 x 480 dp) is made to fit below; one already clear of it stands exactly as before. Pure.
+     */
+    fun placeBelow(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float, topDp: Float): FloatArray {
+        val b = place(wDp, hDp, aspect, bias, reserveBottom)
+        val room = hDp * (1f - reserveBottom.coerceIn(0f, 0.5f)) - topDp
+        if (b[1] >= topDp || room < hDp * 0.2f) return b
+        val h = minOf(b[3], room * 0.96f)
+        val w = b[2] * (h / b[3])
+        return floatArrayOf((wDp - w) * ((bias.coerceIn(-1f, 1f) + 1f) / 2f), topDp + (room - h) / 2f, w, h)
+    }
 }
 
 /**
@@ -273,13 +291,15 @@ internal fun PresentedCover(
     /** 812: the cover failed to load (the screen saver moves on). */
     onError: () -> Unit = {},
     /** 812: false = the cover alone (the caller drew the soft ground under a larger area - the screen saver). */
-    ground: Boolean = true
+    ground: Boolean = true,
+    /** 821 (D537): the status bar's room over a full-bleed ground, kept clear. */
+    topRoom: androidx.compose.ui.unit.Dp = 0.dp
 ) {
     BoxWithConstraints(modifier.clipToBounds()) {
         var aspect by remember(url) { mutableStateOf(CoverAspects.rawOf(url)) }
         val req = request ?: rememberStyleArtRequest(url)
         if (ground) CoverGround(url, bias)
-        val box = WideCoverRules.place(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom)
+        val box = WideCoverRules.placeBelow(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom, topRoom.value)
         val shape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
         Box(
             Modifier.offset(box[0].dp, box[1].dp).size(box[2].dp, box[3].dp)
@@ -312,14 +332,15 @@ internal fun CoverGround(url: String, bias: Float) {
 
 /** 779: a wide slot's cover under Automatic - presented where there is room, else cropped keeping its top (WideCoverRules). */
 @Composable
-internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f, reserveBottom: Float = 0f) {
+internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f, reserveBottom: Float = 0f,
+    topRoom: androidx.compose.ui.unit.Dp = 0.dp) {
     BoxWithConstraints(modifier) {
         // (815, D497: the cover's own shape, once any surface has decoded it - CoverAspects is snapshot state, PresentedCover notes it.
         // A landscape cover fills the whole slot - its shape is judged against the slot, not the room left over the card's buttons.)
         val aspect = CoverAspects.rawOf(url)
         when (WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
             ?: WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
-            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom)
+            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom)
             WideCover.CROP_TOP, WideCover.FILL -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
@@ -413,13 +434,13 @@ internal fun SmartBackdrop(
 @Composable
 internal fun SmartHeroGround(
     g: com.shelf.launcher.data.Game, backdrop: String?, cover: String?, modifier: Modifier,
-    bias: Float = 0.7f, reserveBottom: Float = 0f, held: @Composable () -> Unit
+    bias: Float = 0.7f, reserveBottom: Float = 0f, topRoom: androidx.compose.ui.unit.Dp = 0.dp, held: @Composable () -> Unit
 ) {
     if (!ArtFallback.automatic()) { held(); return }
     val u = backdrop?.takeUnless { StyleArtFailed.has(it) }
     when {
         u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = reserveBottom); held() }
-        u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom)
+        u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom, topRoom = topRoom)
         else -> held()
     }
 }

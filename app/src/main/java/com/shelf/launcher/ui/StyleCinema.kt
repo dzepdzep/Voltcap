@@ -267,7 +267,7 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
             // plate) under the held picture - a picture still fades in over it; As designed: the dark room as before)
             // (812, Automatic: only a cover - presented whole on the right over its own colours, not cropped full-bleed; an app - its
             // icon scene. SmartHeroGround; As designed: the held picture exactly as before)
-            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f) {
+            SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.72f, reserveBottom = 0.1f, topRoom = LocalStyleTopInset.current) {
                 HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 380, zoom = true, shared = true)
             }
             if (clip != null) {
@@ -290,7 +290,9 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
                 // symbol now, in the accent colour, else a plain controller mark.)
                 CinemaConsoleMark(g.platform, accent)
                 Spacer(Modifier.width(6.dp))
-                StableFullText(titles.console(g.platform).uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold)
+                // (818, RP Nova: 'UPER NINTENDO ENTERTAINMENT SYS' slid beside its mark - the short name where the whole one doesn't fit.)
+                FullTextOrShort(titles.console(g.platform).uppercase(), titles.consoleShort(g.platform).uppercase(), color = Color.White.copy(alpha = 0.85f),
+                    fontSize = 11.sp, fontWeight = FontWeight.Bold, style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 3.sp))
             }
             Spacer(Modifier.height(6.dp))
             LogoOrName(logo, titles.display(g.name), Modifier.height(if (compact) 54.dp else 84.dp).fillMaxWidth()) {

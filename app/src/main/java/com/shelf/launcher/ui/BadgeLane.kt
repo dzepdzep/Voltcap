@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -130,6 +131,41 @@ internal fun planBadges(tile: IntSize, boxes: List<BadgeBox>, gap: Int, dir: Lay
     return out
 }
 
+/** 821 (D529): where the drawn piece really stands on its tile, px in the tile; [round]: a disc. */
+internal data class ArtSpot(val rect: IntRect, val round: Boolean = false)
+
+/**
+ * 821 (D529, owner: "some looks don't display well on some layouts"): a cartridge, a disc or a case is smaller than its tile, and
+ * the badges stood in the TILE's corners - the console's pill hung in the air above the case, up to half a case away. A badge on
+ * such a tile takes the corner of the drawn piece: its pill sits on the piece's edge (half over it, like a tag; on a disc where
+ * the rim is at that place), never outside the tile's own margin. The tile full of art (covers, wide cards): exactly as before.
+ * Returns [b] with the margins that put it there. Pure.
+ */
+internal fun badgeOnArt(b: BadgeBox, tile: IntSize, art: ArtSpot?, dir: LayoutDirection = LayoutDirection.Ltr): BadgeBox {
+    if (art == null || b.kind == BadgeKind.CONTENT || b.kind == BadgeKind.OVERLAY) return b
+    val r = art.rect
+    if (r.width <= 0 || r.height <= 0 || tile.width <= 0 || tile.height <= 0) return b
+    val v = b.align.align(IntSize(0, 0), IntSize(0, 2), dir).y // 0 top, 1 centre, 2 bottom
+    val h = b.align.align(IntSize(0, 0), IntSize(2, 0), dir).x // 0 left, 1 centre, 2 right
+    // Along the piece: the badge's own margin in from its side (a disc curves away there: a little further in); a pill
+    // wider than the piece stands centred on it. Never past the tile's own margin.
+    val inset = b.mx + if (art.round) r.width / 10 else 0
+    val side = if (h == 2) tile.width - r.right else r.left
+    val along = if (b.w + 2 * inset <= r.width) side + inset else side + (r.width - b.w) / 2
+    val mx = if (h == 1) b.mx else along.coerceIn(b.mx, maxOf(b.mx, tile.width - b.w - b.mx))
+    if (v == 1) return b.copy(mx = mx)
+    // Across it: half over its edge; on a disc the rim is lower the further the pill's middle stands from the disc's.
+    val curve = if (!art.round) 0f else {
+        val rad = r.width / 2f
+        val left = when (h) { 0 -> mx.toFloat(); 2 -> (tile.width - mx - b.w).toFloat(); else -> (tile.width - b.w) / 2f }
+        val off = kotlin.math.abs(left + b.w / 2f - r.center.x).coerceAtMost(rad)
+        rad - kotlin.math.sqrt(rad * rad - off * off)
+    }
+    val edge = (if (v == 2) tile.height - r.bottom else r.top) + curve
+    val my = maxOf(b.my, kotlin.math.round(edge - b.h / 2f).toInt()).coerceAtMost(maxOf(b.my, tile.height - b.h - b.my))
+    return b.copy(mx = mx, my = my)
+}
+
 private fun mirror(a: Alignment): Alignment = when (a) {
     Alignment.TopStart -> Alignment.TopEnd; Alignment.TopEnd -> Alignment.TopStart
     Alignment.BottomStart -> Alignment.BottomEnd; Alignment.BottomEnd -> Alignment.BottomStart
@@ -147,12 +183,31 @@ internal class BadgeLane {
     internal var overlayBottom by mutableStateOf(0)
     internal val id: String get() = System.identityHashCode(this).toString(16)
 
+    /** 821 (D529): the tile's own coordinates and the piece drawn on it ([laneArt]); null: the tile is the art. */
+    internal var coords: androidx.compose.ui.layout.LayoutCoordinates? = null
+    internal var art by mutableStateOf<ArtSpot?>(null)
+
+    /** 821 (D530): px from the drawn piece's foot to the tile's (0 without one) - a layout with a floor lowers it by this. */
+    internal val footGap: Int get() = art?.let { (tile.height - it.rect.bottom).coerceAtLeast(0) } ?: 0
+
     internal fun report(b: BadgeBox) { if (boxes[b.kind] != b) boxes[b.kind] = b }
     internal fun remove(k: BadgeKind) { boxes.remove(k) }
     internal fun spot(k: BadgeKind): BadgeSpot {
         val t = tile
         if (t.width <= 0 || t.height <= 0) return BadgeSpot(0, 0)
         val all = boxes.values.toList().let { if (overlayBottom > 0) it + BadgeBox(BadgeKind.OVERLAY, Alignment.BottomStart, 0, 0, t.width, overlayBottom) else it }
+        val a = art
+        // (821, D529: on a piece smaller than its tile the badges take the piece's corners - unless one would find no room there)
+        if (a != null && boxes[k] != null) {
+            val on = all.map { badgeOnArt(it, t, a, dir) }
+            val plan = planBadges(t, on, gap, dir)
+            if (plan.values.all { it.shown }) {
+                val own = badgeRect(boxes.getValue(k), t, dir)
+                val at = badgeRect(on.first { it.kind == k }, t, dir)
+                val s = plan[k] ?: BadgeSpot(0, 0)
+                return BadgeSpot(at.left - own.left + s.dx, at.top - own.top + s.dy)
+            }
+        }
         return planBadges(t, all, gap, dir)[k] ?: BadgeSpot(0, 0)
     }
 }
@@ -248,7 +303,8 @@ private data class BadgeTileElement(val lane: BadgeLane, val overlayBottom: Dp =
 }
 
 private class BadgeTileNode(var lane: BadgeLane, var overlayBottom: Dp = 0.dp) : Modifier.Node(), LayoutModifierNode,
-    androidx.compose.ui.node.CompositionLocalConsumerModifierNode {
+    androidx.compose.ui.node.LayoutAwareModifierNode, androidx.compose.ui.node.CompositionLocalConsumerModifierNode {
+    override fun onPlaced(coordinates: androidx.compose.ui.layout.LayoutCoordinates) { lane.coords = coordinates }
     override fun MeasureScope.measure(measurable: Measurable, constraints: Constraints): MeasureResult {
         val p = measurable.measure(constraints)
         val size = IntSize(p.width, p.height)
@@ -260,6 +316,64 @@ private class BadgeTileNode(var lane: BadgeLane, var overlayBottom: Dp = 0.dp) :
         if (lane.overlayBottom != ob) lane.overlayBottom = ob
         return layout(p.width, p.height) { p.place(0, 0) }
     }
+}
+
+/**
+ * 821 (D529): on the piece drawn on a tile (the case itself, or [LaneMediaArt] for a cartridge / disc): tells [lane] where it
+ * stands, so the badges sit on it. By its middle and its own size, so a disc that turns or a case that leans stays one place.
+ */
+internal fun Modifier.laneArt(lane: BadgeLane?, round: Boolean = false): Modifier = if (lane == null) this else this.then(LaneArtElement(lane, round))
+
+private data class LaneArtElement(val lane: BadgeLane, val round: Boolean) : ModifierNodeElement<LaneArtNode>() {
+    override fun create() = LaneArtNode(lane, round)
+    override fun update(node: LaneArtNode) { if (node.lane !== lane) node.lane.art = null; node.lane = lane; node.round = round }
+}
+
+private class LaneArtNode(var lane: BadgeLane, var round: Boolean) : Modifier.Node(), androidx.compose.ui.node.LayoutAwareModifierNode {
+    override fun onPlaced(coordinates: androidx.compose.ui.layout.LayoutCoordinates) {
+        val tile = lane.coords?.takeIf { it.isAttached } ?: return
+        if (!coordinates.isAttached) return
+        val s = coordinates.size
+        val m = tile.localPositionOf(coordinates, androidx.compose.ui.geometry.Offset(s.width / 2f, s.height / 2f))
+        val spot = ArtSpot(IntRect(IntOffset(kotlin.math.round(m.x - s.width / 2f).toInt(), kotlin.math.round(m.y - s.height / 2f).toInt()), s), round)
+        if (lane.art != spot) lane.art = spot
+    }
+    override fun onDetach() { lane.art = null }
+}
+
+/**
+ * 821 (D529): the place a cartridge / disc of [aspect] (width / height) takes, drawn whole in the middle of the tile less
+ * [modifier]'s paddings - nothing is drawn, it only tells [lane]. [frac]: how much of that room it fills (a small GameCube disc).
+ */
+@Composable
+internal fun LaneMediaArt(lane: BadgeLane, aspect: Float, round: Boolean, modifier: Modifier, frac: Float = 1f) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
+        if (maxWidth.value <= 0f || maxHeight.value <= 0f || aspect <= 0f) return@BoxWithConstraints
+        val w = minOf(maxWidth, maxHeight * aspect) * frac
+        androidx.compose.foundation.layout.Spacer(Modifier.size(w, w / aspect).laneArt(lane, round))
+    }
+}
+
+/**
+ * 821 (D529): [LaneMediaArt] for what PhysicalMedia draws for [pick] - its own shape (a shell of the library, your pack's, a
+ * template's, the drawn one), round for a disc. A disc half out of its case fills the tile its own way: nothing told.
+ */
+@Composable
+internal fun LanePickArt(lane: BadgeLane, pick: MediaPick, modifier: Modifier) {
+    val own = pick.platform.startsWith(SHELL_PREFIX) || isCustomPiece(pick.platform)
+    val tpl = if (own) null else MediaTemplates.of(pick.platform)
+    if (!own && discCaseOn(tpl, pick.platform)) return
+    val disc = !own && (tpl?.disc != null || (tpl?.cart == null && tpl?.label == null && pick.shell.isDisc && pick.shell != MediaShell.UMD))
+    val small = !own && pick.shell == MediaShell.MINI_DISC && !com.shelf.launcher.data.Features.bigGcDiscs.state.value
+    LaneMediaArt(lane, if (disc) 1f else tpl?.cart?.aspect ?: pick.aspect, disc, modifier, frac = if (small) 0.7f else 1f)
+}
+
+/** 821 (D529): [LaneMediaArt] for a game's own cartridge / disc photo [scan] (RealMediaPicture): round, else the photo's shape once known. */
+@Composable
+internal fun LaneScanArt(lane: BadgeLane, scan: String?, platform: String, modifier: Modifier) {
+    val round = mediaRound(platform)
+    val aspect = if (round) 1f else CoverAspects.rawOf(scan) ?: return
+    LaneMediaArt(lane, aspect, round, modifier)
 }
 
 /**

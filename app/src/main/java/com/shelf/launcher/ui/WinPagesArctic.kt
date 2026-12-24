@@ -164,6 +164,8 @@ private fun ArcticOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
 /** 682y: Arctic's poster without a picture - the console's initials big, its name under them in the drawer's own type. */
 @Composable
 internal fun ArcticNoArt(ctx: WinSceneCtx, modifier: Modifier) {
+    val app = ctx.appPackage
+    if (app != null) { WinAppArt(app, modifier); return }
     Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(10.dp)) {
             Text(studioInitials(ctx.console), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)

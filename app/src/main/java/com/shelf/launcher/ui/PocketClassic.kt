@@ -278,7 +278,9 @@ private fun PocketFrame(modifier: Modifier, framed: Boolean, content: @Composabl
 @Composable
 internal fun PocketText(
     s: PocketScope, text: String, x: Float, y: Float, w: Float, h: Float, size: Float, color: Color,
-    font: androidx.compose.ui.text.font.FontFamily, align: TextAlign, maxLines: Int = 1, screenX: Boolean = false
+    font: androidx.compose.ui.text.font.FontFamily, align: TextAlign, maxLines: Int = 1, screenX: Boolean = false,
+    /** 818: a standard shorter form (a console's short name) shown when [text] still doesn't fit at its least size, before any slide. */
+    short: String? = null
 ) {
     with(s) {
         // (Update 329, seen on the AYN Thor: on two lines a word longer than the box broke in the middle — the category
@@ -300,12 +302,15 @@ internal fun PocketText(
             while (z > floor && wide(z) > boxPx) z = maxOf(floor, z - 0.25f)
             z
         }
+        val shown = if (short != null && maxLines <= 1 && androidx.compose.runtime.remember(text, short, fitSize, boxPx, font, drawStyle) {
+                measurer.measure(text, drawStyle.merge(TextStyle(fontSize = sp(fitSize * 0.98f), fontFamily = font)), softWrap = false).size.width > boxPx
+            }) short else text
         Box(if (screenX) Modifier.atScreen(x, y, w, h) else Modifier.at(x, y, w, h), contentAlignment = when (align) {
             TextAlign.Center -> Alignment.Center; TextAlign.End -> Alignment.CenterEnd; else -> Alignment.CenterStart
         }) {
             // (RP Classic QA: "Pokemon Silver ..." — FullText shrinks further, then slides; R18.)
             FullText(
-                text, color = color, fontSize = sp(fitSize * 0.98f), maxLines = maxLines, lineHeight = sp(fitSize * 1.15f), fontFamily = font, textAlign = align
+                shown, color = color, fontSize = sp(fitSize * 0.98f), maxLines = maxLines, lineHeight = sp(fitSize * 1.15f), fontFamily = font, textAlign = align
             )
         }
     }
@@ -441,7 +446,7 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
             if (g == null) PocketText(s, "There are no games here.", 40f - cx, 0f, 136f, 36f, 8f, MutedC, font, TextAlign.Center, maxLines = 2)
             else {
                 PocketText(s, titles.display(g.name), 40f - cx, 4f, 136f, 18f, 8.5f, InkC, font, TextAlign.Center, maxLines = 2)
-                PocketText(s, titles.console(g.platform), 40f - cx, 23f, 136f, 10f, 6.5f, MutedC, font, TextAlign.Center)
+                PocketText(s, titles.console(g.platform), 40f - cx, 23f, 136f, 10f, 6.5f, MutedC, font, TextAlign.Center, short = titles.consoleShort(g.platform))
             }
         }
         // ◀ ▶ beside the game panel while it's lit (more games either way).

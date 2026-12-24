@@ -180,9 +180,34 @@ internal const val CASE_FORWARD = 0.2f
 internal fun noArtNameFits(console: String, roomDp: Float): Boolean =
     (console.split(' ').maxOfOrNull { it.length } ?: 0) * 6.5f <= roomDp
 
+/** 819: the Android app this window is for (null: a console's game). */
+internal val WinSceneCtx.appPackage: String? get() = g.appPackage
+
+/** 819: the Android app this entry is (null: a console's game). */
+internal val com.shelf.launcher.data.Game.appPackage: String? get() = packageName?.takeIf { sourceType == com.shelf.launcher.data.SourceType.APP }
+
+/**
+ * 819 (owner, 23 Dec, DroidDeck in the Grid window: "this Android icon showing for all"): a window's picture room for an app without art
+ * is the app's own icon on its colours, as its home tile - every window printed the same "A / Android" plate, or stood empty.
+ * [iconX]: where it stands across a wide room (its middle; a banner with words at its left keeps the icon at the right).
+ */
+@Composable
+internal fun WinAppArt(pkg: String, modifier: Modifier, iconX: Float = 0.5f) {
+    if (ArtFallback.automatic()) AppArtScene(pkg, modifier, iconX = iconX) else AppIconArt(pkg, wide = false, modifier = modifier)
+}
+
+/** 819: a window's big picture where the game has none: an app's icon, else the console's own plate (Missing art: Classic keeps the black). */
+@Composable
+internal fun WinNoPicture(g: com.shelf.launcher.data.Game, modifier: Modifier) {
+    val app = g.appPackage
+    if (app != null) WinAppArt(app, modifier) else if (ArtFallback.automatic()) HeroArtlessBackdrop(g, modifier, logo = true)
+}
+
 /** No picture: a purposeful plate — the console's initials big, the console's name under them — never an empty black box. */
 @Composable
 internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color.White, consoleNamedBeside: Boolean = false) {
+    val app = ctx.appPackage
+    if (app != null) { WinAppArt(app, modifier); return }
     Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
@@ -203,9 +228,13 @@ internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color
                 val word = ctx.console.split(' ', '\n').maxByOrNull { it.length } ?: ""
                 if (word.isEmpty()) 0 else measurer.measure(word, style, softWrap = false, maxLines = 1).size.width
             }
+            // (822, D546, Cube 4:3 x1.3: "Entertainmen / t System" - the estimate below knows no text size. Measured at the smallest one too.)
+            val least = remember(ctx.console, style) {
+                ctx.console.split(' ', '\n').maxOfOrNull { measurer.measure(it, style.copy(fontSize = fitMin(10.sp)), softWrap = false, maxLines = 1).size.width } ?: 0
+            }
             // (merge of 682y and 684a: and never where even the readable minimum can't hold the longest word - the Icon bar's
             // 60 dp plate with "Super Nintendo Entertainment System" - the initials stand alone there)
-            if (noArtCaptionShown(consoleNamedBeside, longest, room) && noArtNameFits(ctx.console, with(androidx.compose.ui.platform.LocalDensity.current) { room.toDp().value }))
+            if (least <= room && noArtCaptionShown(consoleNamedBeside, longest, room) && noArtNameFits(ctx.console, with(androidx.compose.ui.platform.LocalDensity.current) { room.toDp().value }))
                 WholeWordsText(ctx.console, color = ink.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold, lineHeight = 12.sp, textAlign = TextAlign.Center)
         }
         }
@@ -221,6 +250,12 @@ internal fun noArtCaptionShown(consoleNamedBeside: Boolean, longestPx: Int, room
 @Composable
 private fun SceneArt(ctx: WinSceneCtx, url: String?, modifier: Modifier, well: Color, consoleNamedBeside: Boolean = false) {
     SmartArt(url, ctx.name, modifier, well = well, noArt = { m -> SceneNoArt(ctx, m, consoleNamedBeside = consoleNamedBeside) })
+}
+
+/** 819: the cover in a window's picture room; none, or one that doesn't load: [SceneNoArt] - these rooms stood empty. */
+@Composable
+internal fun WinCover(ctx: WinSceneCtx, modifier: Modifier, noArt: @Composable (Modifier) -> Unit = { m -> SceneNoArt(ctx, m, consoleNamedBeside = true) }) {
+    if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, modifier, request = rememberCoverRequest(ctx.cover), noArt = noArt) else noArt(modifier)
 }
 
 private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
@@ -402,11 +437,12 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
             shape = RoundedCornerShape(18.dp); clip = true
             shadowElevation = 12.dp.toPx() * e
         }.background(surface).drawBehind {
-            // The grid it came from: faint tile outlines in the card's corner.
-            val c = 22.dp.toPx(); val gap = 5.dp.toPx()
-            for (r in 0 until 3) for (q in 0 until 4) {
-                val x = size.width - (q + 1) * (c + gap); val y = gap + r * (c + gap)
-                drawRoundRect(a.copy(alpha = 0.07f + 0.03f * ((r + q) % 2)), Offset(x, y), androidx.compose.ui.geometry.Size(c, c), androidx.compose.ui.geometry.CornerRadius(5.dp.toPx()))
+            // The grid it came from: a row of faint tiles along the card's top edge, above its writing. (819, RP Nova: three rows of
+            // them stood in the corner, under the name's end and "Last played".)
+            val c = 7.dp.toPx(); val gap = 3.dp.toPx()
+            for (q in 0 until 6) {
+                val x = size.width - 14.dp.toPx() - (q + 1) * (c + gap)
+                drawRoundRect(a.copy(alpha = 0.16f + 0.06f * (q % 2)), Offset(x, gap), androidx.compose.ui.geometry.Size(c, c), androidx.compose.ui.geometry.CornerRadius(2.dp.toPx()))
             }
         }.border(1.dp, ink.copy(alpha = 0.1f), RoundedCornerShape(18.dp)).padding(start = tileW + 28.dp, end = 16.dp, top = 14.dp, bottom = 14.dp)) {
             // Popup motion work (Tiles, owner-approved direction): the card's writing turns over like a tile for each page - the
@@ -663,7 +699,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                     // (682q: the small mark on the other faces is the picture only - a game without one shows the face's glass,
                     // never its console's name squeezed into 52 dp)
                     // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
-                    if (ctx.page != WinPage.MAIN && (ctx.cover ?: ctx.wide) == null) Box(Modifier.fillMaxSize().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
+                    if (ctx.page != WinPage.MAIN && (ctx.cover ?: ctx.wide) == null && ctx.appPackage == null) Box(Modifier.fillMaxSize().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
                         Text(studioInitials(ctx.console), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials in a 52 dp mark)
                     }
                     else SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }, faceBottom)

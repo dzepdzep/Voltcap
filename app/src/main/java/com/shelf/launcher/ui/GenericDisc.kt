@@ -56,6 +56,13 @@ internal fun genericDiscKey(platform: String): String = "$GENERIC_DISC:$platform
 internal fun genericDiscConsole(platform: String?): String? =
     platform?.takeIf { it.startsWith(GENERIC_DISC) }?.substringAfter(':', "")?.takeIf { it.isNotEmpty() }
 
+/**
+ * Pure (818): the console whose branding the CD of [shell] / [platform] carries, or null for a disc with a print of its own. Steam has
+ * no disc of its own: the second screen and the Customize consoles preview asked for it by its bare name and got a blank silver one.
+ */
+internal fun brandedDiscConsole(shell: MediaShell, platform: String?): String? =
+    genericDiscConsole(platform) ?: platform?.takeIf { it == "Steam" && shell.disc }
+
 /** A decoded console logo and whether it's light (white-ish) — light logos get a dark band, dark ones a light band. */
 private class DiscLogo(val image: ImageBitmap, val light: Boolean)
 
@@ -96,24 +103,36 @@ private fun rememberDiscLogoOf(platform: String): DiscLogo? {
     return logo
 }
 
-/** True when the logo's visible pixels are mostly light (average luminance of the opaque ones). */
+/**
+ * Pure (818, owner: "Steam games' CDs show without the Steam label"): whether a logo needs the dark band - it's mostly light, or a
+ * real part of it is white lettering. Steam's logo is a dark blue emblem beside a WHITE "STEAM": its average is dark, so it got the
+ * light band and the word was white on white. [luma] of its opaque pixels; [opaqueShare]: how much of its box they fill (a logo on
+ * its own plate, MSX, brings its own background and keeps the band by its average).
+ */
+internal fun discLogoWantsDarkBand(luma: List<Float>, opaqueShare: Float): Boolean {
+    if (luma.isEmpty()) return false
+    if (luma.average() > 170.0) return true
+    return opaqueShare < 0.9f && luma.count { it > 225f }.toFloat() / luma.size > 0.15f
+}
+
+/** Whether [b] is drawn on the dark band ([discLogoWantsDarkBand]). */
 private fun isLight(b: android.graphics.Bitmap): Boolean {
-    var sum = 0.0; var n = 0
+    val luma = ArrayList<Float>(); var seen = 0
     val step = maxOf(1, minOf(b.width, b.height) / 48)
     var y = 0
     while (y < b.height) {
         var x = 0
         while (x < b.width) {
-            val p = b.getPixel(x, y)
+            val p = b.getPixel(x, y); seen++
             if ((p ushr 24) > 140) {
                 val r = (p shr 16) and 0xFF; val g = (p shr 8) and 0xFF; val bl = p and 0xFF
-                sum += 0.2126 * r + 0.7152 * g + 0.0722 * bl; n++
+                luma += 0.2126f * r + 0.7152f * g + 0.0722f * bl
             }
             x += step
         }
         y += step
     }
-    return n > 0 && sum / n > 170
+    return discLogoWantsDarkBand(luma, luma.size.toFloat() / seen.coerceAtLeast(1))
 }
 
 /** A ring between [inner] and [outer] (fractions of the radius). */

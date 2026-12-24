@@ -644,7 +644,8 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
                         c, gg,
                         Modifier.fillMaxSize()
                             .pointerInput(idx) { detectTapGestures { if (idx == GridHome.focus) open() else select(idx) } },
-                        focused = here && on, fx = if (here) pulse else null, ring = Color.White, outline = 3.dp
+                        focused = here && on, fx = if (here) pulse else null, ring = Color.White, outline = 3.dp,
+                        stand = true // (821, D530)
                     )
                     // The mirror on the floor (not on Lite): the same picture upside down, fading out.
                     if (!lite && dist <= 2) {
@@ -664,7 +665,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
                                         blendMode = BlendMode.DstIn
                                     )
                                 }
-                        ) { androidx.compose.runtime.CompositionLocalProvider(LocalArtMirror provides true) { StyleArt(c, gg, Modifier.fillMaxSize()) } }
+                        ) { androidx.compose.runtime.CompositionLocalProvider(LocalArtMirror provides true) { StyleArt(c, gg, Modifier.fillMaxSize(), stand = true) } }
                     }
                 }
             }

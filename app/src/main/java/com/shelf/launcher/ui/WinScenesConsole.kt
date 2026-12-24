@@ -229,7 +229,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                         Row(Modifier.fillMaxSize()) {
                             if (coverW > 0.dp) Box(Modifier.size(coverW, coverW / 0.72f).clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.3f))
                                 .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(3.dp))) {
-                                if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                                WinCover(ctx, Modifier.fillMaxSize())
                             }
                             if (coverW > 0.dp) Spacer(Modifier.width(12.dp))
                             // (Update 471, facts gate: beside the cover the facts ran past the column at rest — "KIND" shown, its
@@ -469,24 +469,31 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(if (compact) 44.dp else 56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.DarkGray)
                         .border(2.dp, Color.White, androidx.compose.foundation.shape.CircleShape)) {
-                        if (ctx.cover != null) SmartArt(ctx.cover, null, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                        WinCover(ctx, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.width(10.dp))
                     Column {
                         WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 17.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 3)
                         // (Batch 522, popup sweep: "Super Nintendo" - cut by the one line. Whole: smaller, then sliding.)
-                        WinFullText(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 1)
+                        // (822, D543, x1.3: "Super Nintendo Entertainmer" at the picture's edge - it has a second line now.)
+                        WinFullText(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2)
                     }
                 }
-                Spacer(Modifier.height(12.dp))
-                Column(Modifier.weight(1f).then(fadeScroll()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
+                // (822, D543, 4:3 x1.3: six keys of 40 dp - the last one, Inspect, was cut in half under the card. The keys share the room,
+                // down to 32 dp; only below that the list scrolls, whole keys at a time.)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {
+                val nKeys = ctx.buttons.size + (if (ctx.page == WinPage.MAIN) ctx.tools.size else 0)
+                val keyH = fitRowHeight(maxHeight - 1.dp, nKeys, 6.dp, 40.dp, 32.dp)
+                val rowH = keyH ?: snapRowHeight(maxHeight - 1.dp, nKeys, 6.dp, 40.dp, 32.dp) ?: 40.dp
+                Column((if (keyH != null) Modifier else fadeScroll()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val rows = ctx.buttons.filter { !it.back } + (if (ctx.page == WinPage.MAIN) ctx.tools else emptyList()) + ctx.buttons.filter { it.back }
                     rows.forEach { a ->
                         SceneControl(a, Modifier) { on ->
                             Row(
                                 // (674b, owner brief 15 Nov: every key of the list the same size - the white Start plate keeps its
                                 // squarer corners and centred word, no longer a bigger key.)
-                                Modifier.height(40.dp).width(190.dp)
+                                Modifier.height(rowH).width(190.dp)
                                     .clip(RoundedCornerShape(if (a.primary) 10.dp else 50.dp))
                                     .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFDDE5EE))))
                                     .border(if (on) 3.dp else 1.dp, if (on) blue else Color.White.copy(alpha = 0.6f), RoundedCornerShape(if (a.primary) 10.dp else 50.dp))
@@ -495,11 +502,13 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                                 horizontalArrangement = if (a.primary) Arrangement.Center else Arrangement.Start
                             ) {
                                 if (!a.primary) { Icon(a.icon, null, tint = Color(0xFF26364A), modifier = Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)) }
-                                Text(if (a.primary) "Start" else a.label, color = if (a.urgent) Color(0xFFB0630A) else Color(0xFF1A2633),
-                                    fontSize = if (a.primary) 20.sp else 13.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                                WinFullText(if (a.primary) "Start" else a.label, color = if (a.urgent) Color(0xFFB0630A) else Color(0xFF1A2633),
+                                    fontSize = if (a.primary) (if (rowH < 38.dp) 17.sp else 20.sp) else 13.sp, lineHeight = if (a.primary) androidx.compose.ui.unit.TextUnit.Unspecified else 15.sp,
+                                    fontWeight = FontWeight.Bold, maxLines = if (rowH < 38.dp) 1 else 2)
                             }
                         }
                     }
+                }
                 }
             }
             Spacer(Modifier.width(14.dp))
@@ -508,9 +517,11 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
             // either, the panel is narrower. Nothing is made up to fill it.)
             val rich = listOfNotNull(ctx.year, ctx.developer, ctx.genres, ctx.summary?.takeIf { it.isNotBlank() }).size >= 2
             val liveArt = ctx.wide ?: ctx.backdrop ?: ctx.cover
-            if (ctx.page == WinPage.MAIN && !rich && liveArt != null) Box(Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(ground)) {
+            if (ctx.page == WinPage.MAIN && !rich) Box(Modifier.weight(0.5f).fillMaxHeight().clip(RoundedCornerShape(6.dp)).background(ground)) {
                 // (Batch 523: Smart Fill for a cover too - it sat whole between bars in the wide panel.)
-                if (liveArt == ctx.cover) SmartArt(liveArt, ctx.name, Modifier.fillMaxSize(), well = ground)
+                // (819: nor a white panel for a game with no picture - an app's icon, a console's plate)
+                if (liveArt == null) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
+                else if (liveArt == ctx.cover) SmartArt(liveArt, ctx.name, Modifier.fillMaxSize(), well = ground)
                 else AsyncImage(rememberStyleArtRequest(liveArt), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
@@ -625,13 +636,18 @@ internal fun CameraMenu(ctx: WinSceneCtx) {
                 // takes the height where it fits and the width where it does not.)
                 val pic = if (land) Modifier.fillMaxWidth().aspectRatio(128f / 112f) else Modifier.weight(1f, fill = false).aspectRatio(112f / 128f, matchHeightConstraintsFirst = true)
                 Box(pic.border(1.dp, c0).background(c2)) {
-                    if (bmp != null) androidx.compose.foundation.Image(bmp, ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
+                    // (819: an app's own icon as the photo; a game without a picture: its name - the frame stood empty)
+                    val icon = if (url == null) rememberDitheredIcon(ctx.appPackage, 112, 128, pal) else null
+                    if (bmp != null || icon != null) androidx.compose.foundation.Image(bmp ?: icon!!, ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds,
                         filterQuality = androidx.compose.ui.graphics.FilterQuality.None)
+                    else if (url == null) WholeWordsText(ctx.name.uppercase(), color = c0, fontFamily = font, fontSize = fs(5f), lineHeight = fs(7f),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.align(Alignment.Center).padding(u * 3))
                 }
                 if (land) Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(u * 2))
                 // (Batch 522, popup sweep: two lines of the pixel font cut "SYSTEM" off. Whole: smaller, then sliding.)
                 WinFullText(ctx.console.uppercase() + (ctx.year?.let { "  $it" } ?: ""), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
+                Spacer(Modifier.height(u))
                 // (Update 346: the time on its own line — beside the achievements it was cut to "TROPHIES 0/…".)
                 Text("TIME " + ctx.played.uppercase(), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
             }
@@ -767,7 +783,7 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                     val coverW = minOf(maxHeight * 0.72f, maxWidth * 0.6f)
                     if (ctx.page == WinPage.MAIN) Row(Modifier.fillMaxSize()) {
                         Box(Modifier.width(coverW).height(coverW / 0.72f).background(Color.Black.copy(alpha = 0.1f))) {
-                            if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                            WinCover(ctx, Modifier.fillMaxSize())
                         }
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f).then(fadeScroll())) {
@@ -867,10 +883,9 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                 if (rememberAnimationsEnabled()) tween(magCoverMs(), easing = FastOutSlowInEasing) else snap(), label = "magCover")
             Box(Modifier.fillMaxHeight(coverFrac).aspectRatio(0.72f, matchHeightConstraintsFirst = true).graphicsLayer { rotationZ = 3f }) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f))) {
-                    if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
                     // (682ag, owner review 23 Nov: no picture was an empty grey card - the issue's own printed cover now: its
                     // masthead, the console's plate in the game's colour.)
-                    else MagNoArtCover(ctx, st, Modifier.fillMaxSize())
+                    WinCover(ctx, Modifier.fillMaxSize()) { m -> MagNoArtCover(ctx, st, m) }
                 }
                 Box(Modifier.align(Alignment.TopCenter).offset(y = (-8).dp).size(60.dp, 18.dp).graphicsLayer { rotationZ = -6f }.background(Color(0x99F3E9C6)))
             }
@@ -915,7 +930,10 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                                         }
                                         p.close(); drawPath(p, if (on) st.accent else st.accent2)
                                     }
-                                    Text(magBurstLabel(a.label), color = if (on) Color.White else st.ink, fontFamily = st.head, fontWeight = FontWeight.Black, fontSize = if (compact) 13.sp else 16.sp)
+                                    // (819, RP Nova x1.3: "CONTINUE!" broke before its "!" - one line, stepped down to the star's own room)
+                                    FitText(magBurstLabel(a.label), if (on) Color.White else st.ink, maxSize = if (compact) 13.sp else 16.sp, minSize = 8.sp, maxLines = 1,
+                                        fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                        style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = st.head), extraLine = false, modifier = Modifier.padding(horizontal = 9.dp))
                                 }
                             }
                         }
@@ -1112,7 +1130,9 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
                                 // (Update 346: the window's look already says "RENT & PLAY" — it read "RENT & RENT & PLAY".)
                                 val label = rentalKeyLabel(a.label, a.primary)
                                 Text(label, color = if (on) onNeon else if (a.urgent) Color(0xFFFF8A3D) else yellow,
-                                    fontSize = if (a.primary) 15.sp else if (tight) 9.sp else 10.sp, fontWeight = FontWeight.Black, maxLines = 2)
+                                    // (822, D553, 4:3 x1.3: "RENT & / PLAY" in the theme's 24 sp lines filled its key edge to edge.)
+                                    fontSize = if (a.primary) 15.sp else if (tight) 9.sp else 10.sp, lineHeight = if (a.primary) 17.sp else if (tight) 11.sp else 12.sp,
+                                    fontWeight = FontWeight.Black, maxLines = 2)
                             }
                         }
                     }
@@ -1263,13 +1283,15 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 Spacer(Modifier.height(4.dp))
                 WinFullText(ctx.name.uppercase(), color = tc.accent, fontSize = style.fontSize, lineHeight = style.lineHeight, maxLines = 3, style = style)
                 @Composable
-                fun line(l: String, v: String?) { if (!v.isNullOrBlank()) Text(l.padEnd(9) + v.uppercase(), style = style, maxLines = 2) }
+                // (822, D545, 4:3 x1.3: "SYSTEM   SUPER NINTENDO / ENTERTAINMENT SYSTEM" - a value's second line started under its label, as if it
+                // were another entry. The value keeps its own column; a long one shows whole, it stopped after two lines.)
+                fun line(l: String, v: String?) { if (!v.isNullOrBlank()) Row { Text(l.padEnd(9), style = style, softWrap = false); Text(v.uppercase(), style = style, modifier = Modifier.weight(1f)) } }
                 line("SYSTEM", ctx.console); line("YEAR", ctx.year); line("MAKER", ctx.developer); line("PLAYED", ctx.played); line("LAST", ctx.last)
                 if (ctx.total > 0) {
                     val filled = ((ctx.earned.toFloat() / ctx.total) * 12).toInt().coerceIn(0, 12)
                     // (674f, KONKR x1.3 k674e: the line was wider than the info column and cut at one line - its count goes under the
                     // bar there, whole.)
-                    Text("TROPHY".padEnd(9) + "[" + "#".repeat(filled) + ".".repeat(12 - filled) + "] ${ctx.earned}/${ctx.total}", style = style, maxLines = 2)
+                    line("TROPHY", "[" + "#".repeat(filled) + ".".repeat(12 - filled) + "] ${ctx.earned}/${ctx.total}")
                 }
                 if (ctx.page == WinPage.MAIN && !compact) ctx.summary?.let {
                     Spacer(Modifier.height(6.dp))
@@ -1290,8 +1312,8 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 if (ctx.page == WinPage.MAIN) ctx.chips.forEach { a ->
                     SceneControl(a, Modifier.fillMaxWidth()) { on ->
                         // (Update 467: the status lines are keys too — 13 dp tall on the Odin; whole touch size now.)
-                        Text("  " + a.label.uppercase(), style = style.copy(color = if (on) tc.accent else tc.dim, fontSize = fs * 0.8f), maxLines = 2,
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp).wrapContentHeight(Alignment.CenterVertically))
+                        Text(a.label.uppercase(), style = style.copy(color = if (on) tc.accent else tc.dim, fontSize = fs * 0.8f), maxLines = 3,
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 24.dp).wrapContentHeight(Alignment.CenterVertically).padding(start = 12.dp))
                     }
                 }
             }

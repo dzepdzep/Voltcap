@@ -313,7 +313,10 @@ private fun LibraryPanel(c: StyleCtx, g: Game, compact: Boolean, roomy: Boolean,
 private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Boolean) {
     val titles = LocalTitleOptions.current
     val open by rememberUpdatedState(c.actions.open)
-    Box(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        // (818, RP Nova x1.3: the texts left the picture 30 dp - a dot. Where they take most of a low panel the picture stands beside
+        // the name instead of over it.)
+        val low = maxHeight < LIB_LOW_PANEL * androidx.compose.ui.platform.LocalDensity.current.fontScale
         // The game's backdrop, faint, fading out down the top of the panel (a PC library's header).
         c.backdrop(g)?.let { url ->
             Box(Modifier.fillMaxWidth().fillMaxHeight(0.55f).then(Modifier.clipToBounds())) {
@@ -323,29 +326,37 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             }
         }
         Column(Modifier.fillMaxSize().padding(horizontal = if (compact) 8.dp else 12.dp, vertical = if (compact) 8.dp else 12.dp)) {
-            // The picture, as big as the room left over allows (a tap opens the game's window).
-            BoxWithConstraints(
-                Modifier.weight(1f).fillMaxWidth().pointerInput(g.stableKey) { detectTapGestures { open() } },
-                contentAlignment = Alignment.Center
+            // The picture in the layout's own artwork, as the grid draws it.
+            // (Update 230, #25: Spines and the wide looks showed a plain cropped cover here, unlike the grid — now
+            // StyleArt for every look: wide art at its own shape, a spine standing in a cover-shaped slot.)
+            val aspect = if (spinesOn(c.type)) 0.72f else styleAspect(c.type)
+            @Composable fun Picture(m: Modifier) = BoxWithConstraints(
+                m.pointerInput(g.stableKey) { detectTapGestures { open() } }, contentAlignment = Alignment.Center
             ) {
-                // The picture in the layout's own artwork, as the grid draws it.
-                // (Update 230, #25: Spines and the wide looks showed a plain cropped cover here, unlike the grid — now
-                // StyleArt for every look: wide art at its own shape, a spine standing in a cover-shaped slot.)
-                val aspect = if (spinesOn(c.type)) 0.72f else styleAspect(c.type)
                 val w = minOf(maxWidth, maxHeight * aspect)
-                val h = w / aspect
-                StyleArt(c, g, Modifier.size(w, h), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title under it)
+                StyleArt(c, g, Modifier.size(w, w / aspect), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title beside it)
             }
-            Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
-            FitText(
-                titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 19.sp, minSize = 11.sp,
-                maxLines = 2, fontWeight = FontWeight.Bold
-            )
-            // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
-            FullTextOrShort(
-                titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = ShelfTheme.accent,
-                fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold
-            )
+            @Composable fun Names() {
+                FitText(
+                    titles.display(g.name), color = Color.White, maxSize = if (compact || low) 15.sp else 19.sp, minSize = if (low) 10.sp else 11.sp,
+                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low
+                )
+                // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
+                FullTextOrShort(
+                    titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = ShelfTheme.accent,
+                    fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold
+                )
+            }
+            if (low) Row(Modifier.weight(1f).fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Picture(Modifier.weight(0.42f).fillMaxHeight())
+                Spacer(Modifier.width(8.dp))
+                Column(Modifier.weight(0.58f)) { Names() }
+            } else {
+                // The picture, as big as the room left over allows (a tap opens the game's window).
+                Picture(Modifier.weight(1f).fillMaxWidth())
+                Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
+                Names()
+            }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             LibraryStats(c, g, compact)
             // A few lines about the game, where there's room.
@@ -580,6 +591,12 @@ private fun LibraryGrid(c: StyleCtx, modifier: Modifier) {
     }
 }
 
+/** 818: a Library panel whose info part is lower than this (times the text size) puts the picture beside the name. */
+private val LIB_LOW_PANEL = 200.dp
+
+/** 818: a Library grid tile narrower than this gives its name two lines. */
+private val LIB_NARROW_TILE = 96.dp
+
 /** One game in the grid: its card art, lifted and lit when you're on it, its name under it. */
 @Composable
 private fun LibraryTile(
@@ -624,11 +641,17 @@ private fun LibraryTile(
             if (on && !sel) Box(Modifier.matchParentSize().border(1.5.dp, ShelfTheme.accent.copy(alpha = 0.6f), uiRounded(corner)))
         }
         Spacer(Modifier.height(4.dp))
-        FullText(
-            titles.display(g.name), color = if (on) ShelfTheme.accent else Color.White.copy(alpha = 0.85f), fontSize = 11.sp,
-            fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1,
-            style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()
-        )
+        // (818, RP Nova - 5 columns beside the panel on a 640 dp screen: every name slid in a 70 dp tile ('stlevania: Symp'). A narrow
+        // tile gives its name two whole-word lines, still on the games you're not on; a wide one keeps its one line.)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val narrow = maxWidth < LIB_NARROW_TILE
+            FullText(
+                titles.display(g.name), color = if (on) ShelfTheme.accent else Color.White.copy(alpha = 0.85f), fontSize = 11.sp,
+                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (narrow) 2 else 1,
+                lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = narrow && !on,
+                style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()
+            )
+        }
     }
 }
 

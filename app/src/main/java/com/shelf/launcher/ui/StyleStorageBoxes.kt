@@ -456,7 +456,8 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
         Spacer(Modifier.height(8.dp))
         FullText(titles.display(g.name), color = Color(0xFF1E2A3A), fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center, lineHeight = 18.sp)
         // (677h, s677h homecut: "Nintendo GameCube" was cut to "Nintendo" in the narrow box - two lines, then a slide.)
-        FullText(titles.console(g.platform), color = Color(0xFF4C5E76), fontSize = 12.sp, maxLines = 2, lineHeight = 14.sp)
+        // (818, RP Nova x1.3: a name whose words don't fit two lines takes the console's short name before any slide.)
+        FullTextOrShort(titles.console(g.platform), titles.consoleShort(g.platform), color = Color(0xFF4C5E76), fontSize = 12.sp, maxLines = 2, lineHeight = 14.sp)
         Spacer(Modifier.height(6.dp))
         // (677e, owner 16 Nov - RP Nova x1.3: the facts broke letter by letter ("6 / 1 0", "Played / Never / played"). A value is
         // never broken inside: it stays on one line beside its label, or goes whole onto the line under it.)

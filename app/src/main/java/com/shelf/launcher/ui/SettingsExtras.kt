@@ -29,7 +29,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shelf.launcher.data.AppearanceSettings
-import com.shelf.launcher.data.BiosCheck
 import com.shelf.launcher.data.ConsoleNames
 import com.shelf.launcher.data.Screenshots
 import com.shelf.launcher.ui.theme.ShelfTheme
@@ -184,98 +183,5 @@ internal fun ScreenshotSettings(
             },
             onDismiss = { picking = false }
         )
-    }
-}
-
-/**
- * Settings › Emulators › BIOS check: for each console in your library that
- * needs a BIOS, whether a file with the right name is where emulators look.
- */
-@Composable
-internal fun BiosCheckCard(platforms: List<String>, romRoot: String) {
-    val context = androidx.compose.ui.platform.LocalContext.current
-    var round by remember { mutableStateOf(0) }
-    var folders by remember { mutableStateOf(BiosCheck.userFolders(context)) }
-    var picking by remember { mutableStateOf(false) }
-    val results by produceState<Map<String, List<BiosCheck.Result>>?>(null, platforms, romRoot, round, folders) {
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching { BiosCheck.check(platforms, romRoot, folders) }.getOrDefault(emptyMap())
-        }
-    }
-    SettingsHeading("BIOS check")
-    ShelfCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(Modifier.weight(1f)) {
-                SectionLabel("BIOS files for your consoles")
-                MutedNote("Checks RetroArch/system, the emulators' own BIOS folders, your ROM folder and any folder you add here (with its sub-folders) for the right file names — not whether a dump is good.")
-            }
-            Spacer(Modifier.width(10.dp))
-            Chip("Check again", accent = false) { round++ }
-        }
-        Spacer(Modifier.height(8.dp))
-        ChipFlow { Chip("Add a BIOS folder…", accent = false) { picking = true } }
-        if (folders.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                folders.sorted().forEach { path ->
-                    MenuRow(Icons.Filled.Delete, path.removePrefix("/storage/emulated/0/"), "Your folder · A removes it", destructive = true) {
-                        folders = folders - path
-                        BiosCheck.setUserFolders(context, folders)
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        val r = results
-        when {
-            r == null -> MutedNote("Looking…")
-            r.isEmpty() -> MutedNote("Nothing in your library needs a BIOS. ✓")
-            else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                r.entries.sortedBy { ConsoleNames.label(it.key) }.forEach { (platform, list) ->
-                    Column {
-                        Text(ConsoleNames.label(platform), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                        list.forEach { res -> BiosLine(res) }
-                    }
-                }
-            }
-        }
-    }
-    if (picking) {
-        FolderBrowserDialog(
-            startPath = "/storage/emulated/0",
-            title = "Where are your BIOS files?",
-            onSelect = { path ->
-                folders = folders + path
-                BiosCheck.setUserFolders(context, folders)
-                picking = false
-            },
-            onDismiss = { picking = false }
-        )
-    }
-}
-
-@Composable
-private fun BiosLine(res: BiosCheck.Result) {
-    val ok = res.foundAt != null
-    val (mark, color) = when {
-        ok -> "✓" to com.shelf.launcher.ui.theme.Ds.success
-        res.need.required -> "✕" to com.shelf.launcher.ui.theme.Ds.danger
-        else -> "–" to ShelfTheme.textMuted
-    }
-    Row(Modifier, verticalAlignment = Alignment.Top) {
-        Text(mark, color = color, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(18.dp))
-        Column(Modifier.weight(1f)) {
-            Text(res.need.what, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp)
-            Text(
-                when {
-                    ok -> res.foundAt!!.removePrefix("/storage/emulated/0/")
-                    res.need.names.first().startsWith("*.") -> "Put your PS2 BIOS (.bin) in the PS2 emulator's bios folder"
-                    else -> (if (res.need.required) "Missing — needs one of: " else "Optional — ") + res.need.names.joinToString(", ")
-                },
-                color = ShelfTheme.textMuted,
-                fontSize = 11.sp,
-                lineHeight = 14.sp
-            )
-        }
     }
 }

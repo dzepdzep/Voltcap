@@ -32,10 +32,10 @@ class Hierarchy529Test {
         val body = s.substring(s.indexOf("private fun SceneBody("), s.indexOf("internal val MORE_SCENES"))
         // Not in the Play / Details row any more (it sat there, before Inspect)...
         assertTrue(!body.contains("if (labActions) moreKey?.let { add(it) }"))
-        // ...but closing the tools, after Inspect (closed) or after everything More shows (open).
-        assertTrue(body.contains("else allTools.filter { it.label == \"Inspect\" }) + moreKey!!"))
-        assertTrue(body.contains("else -> allTools.filter { it.label == \"Inspect\" } + moreKey!!"))
-        // Storage's one-line row: Play, Details, Inspect, then •••.
+        // ...but closing the tools, after Achievements (closed; 819, it was Inspect) or after everything More shows (open).
+        assertTrue(body.contains("else pinned) + moreKey!!"))
+        assertTrue(body.contains("else -> pinned + moreKey!!"))
+        // Storage's one-line row: Play, Details, Achievements, then •••.
         val w = src("WinScenes.kt")
         assertTrue(w.contains("ctx.tools.filter(PopupLab::isMore) else emptyList()"))
     }

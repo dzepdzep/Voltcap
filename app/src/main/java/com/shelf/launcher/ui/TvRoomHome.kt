@@ -761,14 +761,16 @@ private fun SpineShelf(
 private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, lastPlayedAt: Long?, cover: String?, shots: List<String>, logo: String?) {
     val meta = metaAll.shownIn(com.shelf.launcher.data.Features.factsGrid.state.value)
     // A slim strip under the set: the TV stays what you look at.
-    val facts = listOfNotNull(
-        ConsoleNames.label(game.platform),
+    // (818, RP Nova x1.3: the console's short name where the whole line doesn't fit.)
+    val rest = listOfNotNull(
         meta?.releaseYear?.toString(),
         meta?.developer,
         meta?.publisher,
         playtimeMs?.takeIf { it > 0 }?.let { "Played " + com.shelf.launcher.data.PlaytimeStore.format(it) },
         lastPlayedAt?.let { "Last " + android.text.format.DateFormat.getMediumDateFormat(androidx.compose.ui.platform.LocalContext.current).format(java.util.Date(it)) }
-    ).joinToString("  ·  ")
+    )
+    val facts = (listOf(ConsoleNames.label(game.platform)) + rest).joinToString("  ·  ")
+    val factsShort = (listOf(ConsoleNames.short(game.platform)) + rest).joinToString("  ·  ")
     // The pane's layers behind the strip (the TV already plays the clip, so no video layer here).
     DetailLayers(game.stableKey, cover, shots, null, logo, Modifier.fillMaxSize(), video = false) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
@@ -792,7 +794,7 @@ private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, las
                 Text(stars, color = ShelfTheme.accent, fontSize = if (narrow) 11.sp else 12.sp, maxLines = 1, softWrap = false)
             }
         }
-        FullText(facts, color = ShelfTheme.textMuted, fontSize = if (narrow) 10.sp else 11.sp, maxLines = 1, lineHeight = 1.25.em)
+        FullTextOrShort(facts, factsShort, color = ShelfTheme.textMuted, fontSize = if (narrow) 10.sp else 11.sp, lineHeight = 1.25.em)
         // (Update 341: own line heights — the default 24 sp line under each small line pushed the story out of the strip.)
         if (!short) meta?.summary?.let { FullText(it, color = ShelfTheme.textMuted.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 1, lineHeight = 1.25.em) }
     }

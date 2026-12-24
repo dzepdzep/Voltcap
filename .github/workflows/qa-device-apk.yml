@@ -61,6 +61,8 @@ jobs:
         timeout-minutes: 25
         env:
           VOLTCAP_QA_KEYSTORE_PATH: ${{ runner.temp }}/qa-debug.keystore
+          # (819: the address of Voltcap's service, not a secret; without the repository variable the QA app asks for developer keys)
+          VOLTCAP_API_BASE: ${{ vars.VOLTCAP_API_BASE }}
         run: |
           for i in 1 2; do
             bash ./gradlew --no-daemon -PvoltcapCiWithoutDiscord=true :app:assembleDebug -x lintVitalDebug -x lintVitalAnalyzeDebug -x lintVitalReportDebug && exit 0

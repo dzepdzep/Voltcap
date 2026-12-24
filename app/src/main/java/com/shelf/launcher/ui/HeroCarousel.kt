@@ -358,7 +358,9 @@ private fun CoverWheel(
         }
     }
     val flat = style == Features.HeroCardStyle.FLAT
-    val wide = style == Features.HeroCardStyle.WIDE
+    // (821, D536: the Wide, Hero and Screenshot looks were plain covers here - a wide card now, as on every other layout, with the
+    // picture of the look ([wideFor], from the caller).)
+    val wide = style == Features.HeroCardStyle.WIDE || (!flat && heroWideLook(cardArtType))
     val latestFocused by rememberUpdatedState(focused)
     // The handlers below outlive a recomposition (pointerInput): always call the latest callbacks.
     val latestSelect by rememberUpdatedState(onSelect)
@@ -493,6 +495,7 @@ private fun CoverWheel(
             val gArt = if (wide) com.shelf.launcher.data.CardArtType.COVER else artForGame(cardArtType, g.platform, hiddenMedia, mixed, gameKey = g.stableKey)
             val free = isFreeMedia(gArt, g.platform)
             // Update 203: a cartridge flips as a solid piece (its thickness showing), not as a flat picture (SolidPiece.kt).
+            val lane = rememberBadgeLane() // (821, D529: BadgeLane.kt)
             val solidCart = free && motion == Features.HeroCarouselMotion.FLIP && gArt == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC
             Box(
                 Modifier
@@ -510,6 +513,7 @@ private fun CoverWheel(
                     .pointerInput(i) {
                         detectTapGestures { if (i == latestFocused) latestOpen(g) else latestSelect(i) }
                     }
+                    .badgeTile(lane)
             ) {
                 val cover = if (wide) wideFor(g) ?: coverFor(g) else coverFor(g)
                 if (free) {
@@ -522,13 +526,15 @@ private fun CoverWheel(
                         // (Update 200: the 3D cartridges looks drew their drawn piece whatever the scans. Update 202: "The
                         // game's own photo" decides in every cartridge look, see drawnMediaWanted.)
                         val real = realScanOf(gArt, typed, g.platform)
+                        if (real != null) LaneScanArt(lane, real, g.platform, Modifier.fillMaxSize().padding(2.dp))
+                        else if (pick != null) LanePickArt(lane, pick, Modifier.fillMaxSize().padding(2.dp))
                         // (Update 173: an app without art: its icon on the label / in the case.)
                         val art = coverOrAppIcon(g, cover)
                         if (real != null) MediaFocus(v == loopFocus) { RealMediaPicture(real, mediaRound(g.platform), Modifier.fillMaxSize().padding(2.dp), platform = g.platform, gameKey = g.stableKey) }
                         else if (pick != null) MediaFocus(v == loopFocus) { PhysicalMedia(pick.shell, typed ?: labelScan ?: art, Modifier.fillMaxSize().padding(2.dp), platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = art, title = g.name) }
                         else MediaFocus(v == loopFocus) { CaseArt(
                             g.platform, art, typed, Modifier.fillMaxSize().padding(2.dp), title = gameDisplayName(g.name), detail = 240, real = realRef,
-                            caseModifier = if (sel > 0.6f && frameOn) Modifier.border(2.dp, ShelfTheme.accent.copy(alpha = 0.85f * sel), RoundedCornerShape(2.dp)) else Modifier,
+                            caseModifier = Modifier.laneArt(lane).then(if (sel > 0.6f && frameOn) Modifier.border(2.dp, ShelfTheme.accent.copy(alpha = 0.85f * sel), RoundedCornerShape(2.dp)) else Modifier),
                             // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                             spine = BoxTexture.realSpine(physicalMedia[g.stableKey], g.platform), game = g, physical = physicalMedia[g.stableKey]
                         ) }
@@ -538,9 +544,11 @@ private fun CoverWheel(
                     val req = remember(cover, coverPx, wide) { artRequest(wheelContext, cover, if (wide) ArtKind.WIDE else ArtKind.COVER, coverPx, trim = true) }
                     AsyncImage(model = req, contentDescription = g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
                 }
+                // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
+                else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
                 else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
-                ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC)
+                ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).
                 if (sel > 0.5f) GameStates.byKey[g.stableKey]?.let { gs ->
                     GameStateTag(gs, Modifier.align(Alignment.BottomCenter).padding(3.dp), compact = true)
@@ -548,6 +556,18 @@ private fun CoverWheel(
             }
         }
     }
+}
+
+/** 821 (D536): the looks the wheel shows as wide cards. */
+internal fun heroWideLook(type: com.shelf.launcher.data.CardArtType): Boolean = type == com.shelf.launcher.data.CardArtType.CAPSULE ||
+    type == com.shelf.launcher.data.CardArtType.HERO || type == com.shelf.launcher.data.CardArtType.SCREENSHOT
+
+/** 821 (D536): the wheel's wide picture for [type]: that look's own first, then any other wide one; null: the cover. Pure. */
+internal fun heroWideArt(type: com.shelf.launcher.data.CardArtType, wide: String?, hero: String?, shot: String?): String? = when (type) {
+    com.shelf.launcher.data.CardArtType.HERO -> hero ?: wide ?: shot
+    com.shelf.launcher.data.CardArtType.SCREENSHOT -> shot ?: hero ?: wide
+    com.shelf.launcher.data.CardArtType.CAPSULE -> wide ?: hero ?: shot
+    else -> wide
 }
 
 /** Update 476 (D254): the plate behind the hero's info text over a picture — darkest under the text's side, never opaque. */

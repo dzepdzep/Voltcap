@@ -95,6 +95,8 @@ class Review682agTest {
 
     @Test fun coverflowProposalKeepsEachValueTogether() {
         assertEquals("PlayStation\u00A02\u00A0\u00A0·  2005\u00A0\u00A0·  Team\u00A0Ico", coverFactsLine(listOf("PlayStation 2", " 2005 ", "Team Ico", " ")))
+        // (822, D550: a value too long for a line wraps between its words)
+        assertEquals("Super Nintendo Entertainment System\u00A0\u00A0·  1990", coverFactsLine(listOf("Super Nintendo Entertainment System", "1990")))
     }
 
     @Test fun magazineCoverSettlesBeforeTheNextSheetIsReadable() {

@@ -414,9 +414,11 @@ private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint
                     .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                     .padding(horizontal = 8.dp, vertical = 6.dp)
             ) {
+                // (818, RP Nova: 'stlevania: Sympho' slid on every narrow tile. Three whole-word lines, still on the tiles you're not on; the
+                // caption is as tall as its name and sits at the tile's foot - nothing else is laid out round it.)
                 FullText(
                     LocalTitleOptions.current.display(g.name), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Medium,
-                    maxLines = 2
+                    lineHeight = 16.sp, maxLines = 3, wholeWords = true, still = !on, reserve = false
                 )
             }
         }

@@ -2179,6 +2179,7 @@ private fun TvWindowBody(
         NativePages(tctx, Modifier.fillMaxSize(), label = "tvPage", move = ::ttxMove) { pg, live ->
             if (pg == WinPage.MAIN) Box(Modifier.fillMaxSize()) {
                 if (backdrop != null) SmartArt(backdrop, null, Modifier.fillMaxSize().pixelArtwork(), request = rememberBackdropRequest(backdrop), maxCrop = SmartFill.maxCropFor(backdrop, cover))
+                else WinNoPicture(g, Modifier.fillMaxSize()) // (819: an app on the set - its icon; the console's plate; not a dark tube)
                 val video = state.videoUrls[g.stableKey]
                 VideoCrossfade(video, state.appearance.videoSound, Modifier.fillMaxSize())
                 if (controlsInside) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.88f)))))
@@ -2422,6 +2423,7 @@ private fun WindowBody(
                     WinPage.MAIN -> Box(Modifier.fillMaxSize()) {
                         // (Batch 523, Smart Fill: the cover standing in for a missing backdrop shows whole over its soft copy.)
                         if (backdrop != null) SmartArt(backdrop, null, Modifier.fillMaxSize().pixelArtwork(), request = rememberBackdropRequest(backdrop), maxCrop = SmartFill.maxCropFor(backdrop, cover))
+                        else WinNoPicture(g, Modifier.fillMaxSize()) // (819: an app's icon / the console's plate, not a black picture)
                         val video = state.videoUrls[g.stableKey]
                         VideoCrossfade(video, state.appearance.videoSound, Modifier.fillMaxSize())
                         if (showName) {
@@ -2634,8 +2636,8 @@ private fun SceneBody(
     // (Popup motion work: the opener is GameWindow's [pageOpener]; its page effect brings the D-pad back to it, with no Play
     // in between. A page turned to from another page (L1 / R1) keeps the first page's opener.)
     fun opener(f: FocusRequester, act: () -> Unit): () -> Unit = { if (page == WinPage.MAIN) pageOpener[0] = f; act() }
-    // v0.6.67 (update 451): the windows that showed every action as a wall of chips keep Play, Details, Inspect and Back in
-    // view and put the rest (Performance, Options, Achievements, Save sync, Manual, the save / performance lines) behind
+    // v0.6.67 (update 451): the windows that showed every action as a wall of chips keep Play, Details, Achievements (819) and Back in
+    // view and put the rest (Performance, Options, Save sync, Manual, Inspect, the save / performance lines) behind
     // More, opened in place. B closes More first; focus goes to the first revealed action, and back to More when it closes.
     val compactMore = scene in MORE_SCENES && page == WinPage.MAIN
     var moreOpen by remember(g.stableKey) { mutableStateOf(false) }
@@ -2676,8 +2678,10 @@ private fun SceneBody(
         }
     }
     val allTools = buildList {
+        // (819, owner 23 Dec: "instead of Inspect everywhere on the popup I'd prefer Achievements" - Achievements stands right after
+        // Details, in view without More; Inspect is behind More, last. An app has none, so it keeps Play, Details, More.)
+        add(WinAction(PopupLab.PINNED, I.EmojiEvents, opener(trophiesF, extras.onAchievements), focus = trophiesF))
         add(WinAction("Options", I.Settings, opener(optionsF, extras.onOptions), focus = optionsF))
-        add(WinAction("Achievements", I.EmojiEvents, opener(trophiesF, extras.onAchievements), focus = trophiesF))
         add(WinAction("Save sync", I.CloudSync, extras.onSync))
         extras.onManual?.let { add(WinAction("Manual", I.MenuBook, it)) }
         extras.onInspect?.let { add(WinAction("Inspect", InspectIcon.vector, it)) }
@@ -2690,12 +2694,13 @@ private fun SceneBody(
             st.perf?.let { p -> add(WinAction(p.perf.summary, I.Speed, st.onPerf, status = true)) }
         }
     }
+    val pinned = allTools.filter { PopupLab.isPinned(it) && PopupLab.pinsAchievements(g) }
     val tools = when {
         !compactMore -> allTools + (if (labActions && perf && status != null) listOf(WinAction(PERF_LABEL, I.Speed, status.onPerf, focus = status.perfFocus)) else emptyList())
         labActions -> (if (moreOpen) allTools + (if (perf && status != null) listOf(WinAction(PERF_LABEL, I.Speed, status.onPerf, focus = status.perfFocus)) else emptyList())
-            else allTools.filter { it.label == "Inspect" }) + moreKey!!
+            else pinned) + moreKey!!
         moreOpen -> allTools + moreKey!!
-        else -> allTools.filter { it.label == "Inspect" } + moreKey!!
+        else -> pinned + moreKey!!
     }
     // (A save problem stays in view: it needs you.)
     val chips = if (showAll) allChips else allChips.filter { it.urgent }
@@ -2715,7 +2720,7 @@ private fun SceneBody(
         earned = earned, total = total,
         page = page, setPage = setPage, playFocus = playFocus, listFocus = listFocus,
         buttons = buttons, tools = tools, chips = chips, close = onClose,
-        inspecting = LocalWinInspect.current, accent = look.accent, maxW = maxW, maxH = if (labActions && (page == WinPage.MAIN || nativePages(scene))) maxH - BACK_HINT_ROOM else maxH, reveal = reveal,
+        inspecting = LocalWinInspect.current, accent = twinAccent(state.appearance.homeLayout, look.accent), maxW = maxW, maxH = if (labActions && (page == WinPage.MAIN || nativePages(scene))) maxH - BACK_HINT_ROOM else maxH, reveal = reveal,
         closing = closing,
         pageBody = { m ->
             when (page) {

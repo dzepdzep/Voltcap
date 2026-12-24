@@ -146,7 +146,20 @@ internal class HomeCut342RoboTest {
                 }
                 n.children.forEach { walk(it) }
             }
-            compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it) }
+            fun measure() = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it) }
+            val before = cuts.size
+            measure()
+            // (822, D510: twice on CI, on one of two machines, the first Timeline measured had its selected game's name at 9 % - whole on the same
+            // commit elsewhere and from the first frame here. What the owner must never see is a name that STAYS cut: found once, the home gets
+            // another second and is measured again. The first finding is printed with where it was, for whoever meets it next.)
+            if (cuts.size > before) {
+                val first = cuts.drop(before).joinToString(" | ")
+                println("HOMECUT342 measured again at rest: $first at ${cutRects.joinToString()}")
+                report.appendText("$l\t$sn\t$scale\t(measured again at rest: $first)\t\n")
+                while (cuts.size > before) cuts.removeAt(cuts.size - 1)
+                shotNeeded = null; cutRects.clear()
+                frames(60); measure()
+            }
             shotNeeded?.let { name ->
                 val v = host!!
                 val bm = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }

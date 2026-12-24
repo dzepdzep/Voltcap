@@ -4968,7 +4968,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onOpenGuide = { g -> guideForGame = g },
                 onLoadMedia = { g -> viewModel.loadMedia(g) },
                 bottomPadding = if (legendShown) 24.dp else 0.dp,
-                wideFor = { g -> state.artOverrides[g.stableKey]?.wide ?: state.art[g.stableKey]?.wideGridUrl },
+                wideFor = { g ->
+                    val o = state.artOverrides[g.stableKey]; val a = state.art[g.stableKey]
+                    heroWideArt(state.appearance.cardArtFor(), o?.wide ?: a?.wideGridUrl, o?.hero ?: a?.heroUrl, state.screenshots[g.stableKey]?.firstOrNull())
+                },
                 infoAtTop = state.appearance.dockHere == com.shelf.launcher.data.DockPosition.TOP,
                 cardArtType = state.appearance.cardArtFor(), physicalMedia = state.physicalMedia,
                 onNeedPhysical = { viewModel.loadPhysicalMedia(it) },

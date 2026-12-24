@@ -8,9 +8,10 @@ Values checked (only their NAMES are printed):
   every line of --denylist (default: secret_denylist.txt in --props when present).
 Also: BuildConfig credential field names, package / version (from the binary manifest is not parsed: use aapt on the PC),
 and the v2/v3 signing certificate's SHA-256 (to compare with the release key's 88ce4b67…).
-Exit code 1 when a confidential value or field is found.
+Exit code 1 when a confidential value or field is found - or (819, D518) when a production APK has no address of Voltcap's service
+built in: v0.7.1 shipped so and asked every user for a ScreenScraper developer ID. A fork passes --allow-no-service.
 """
-import hashlib, os, struct, sys, zipfile
+import hashlib, os, re, struct, sys, zipfile
 
 FIELDS = [b"SS_DEV_PASSWORD", b"SS_DEV_ID", b"IGDB_CLIENT_SECRET", b"IGDB_CLIENT_ID"]
 
@@ -24,6 +25,13 @@ def props(path):
                 k, v = line.split("=", 1)
                 out[k.strip()] = v.strip()
     return out
+
+
+def has_service(blob, base=None):
+    """The service's production address is in the APK: the one in voltcap_api.properties, else any workers.dev address."""
+    if base:
+        return base.strip().rstrip("/").encode() in blob
+    return any(b"staging" not in m for m in re.findall(rb"https://[a-z0-9.\-]+\.workers\.dev", blob))
 
 
 def manifest_identity(apk):
@@ -118,6 +126,10 @@ def main(argv):
               f"checked {len(denied)} values: {'FOUND ' + ', '.join(hits) if hits else 'none found'}; "
               f"credential fields: {', '.join(fields) if fields else 'none'}")
         bad |= bool(hits or fields)
+        if ident.get("package") == "com.shelf.launcher":
+            ok = has_service(blob, props(os.path.join(root, "voltcap_api.properties")).get("base"))
+            print(f"  Voltcap's service address: {'built in' if ok else 'MISSING - users would be asked for a ScreenScraper developer ID'}")
+            bad |= not ok and "--allow-no-service" not in argv
     return 1 if bad else 0
 
 

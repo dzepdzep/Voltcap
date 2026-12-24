@@ -51,6 +51,8 @@ object SettingsScopes {
         "mixer", "mixer_games", "mixer_meta",
         // Shortcuts other apps added here (their IDs only exist on this device).
         "pinned_shortcuts",
+        // (818) The Steam AppIDs of those shortcuts and of this device's .droiddeck files (SteamAppIds).
+        "steam_app_ids",
         // Picked intro-video files (their addresses only exist on this device).
         "platform_intro",
         // Your own platform / game music (copied into this device's storage).

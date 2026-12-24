@@ -25,6 +25,11 @@ data class TitleOptions(
     /** Update 255: names that would look the same as another game's of the same console, with what tells them apart. */
     val lookAlike: Map<String, String> = emptyMap()
 ) {
+    /** 818: [console]'s standard short form ("SNES") for a place too narrow for it; a collection's or a test's name stays as it is. */
+    fun consoleShort(platform: String): String {
+        val full = console(platform)
+        return if (full == com.shelf.launcher.data.ConsoleNames.label(platform)) com.shelf.launcher.data.ConsoleNames.short(platform) else full
+    }
     fun console(platform: String): String = when {
         // (Update 481, A5 QA only: `--es voltcap_test_catname "…"` — every console / collection label this session, to test
         // long category names in every layout; nothing saved.)

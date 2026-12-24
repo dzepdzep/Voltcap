@@ -7,6 +7,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.asImageBitmap
 import kotlin.math.max
 import kotlin.math.min
@@ -27,7 +28,10 @@ private val BAYER4 = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 1
 
 /** [url]'s picture as a [w] × [h] dithered picture in [palette] (ARGB, darkest first); null until it's made. */
 @Composable
-internal fun rememberDithered(url: String?, w: Int, h: Int, palette: IntArray, crop: Boolean = true): ImageBitmap? {
+internal fun rememberDithered(url: String?, w: Int, h: Int, palette: IntArray, crop: Boolean = true,
+    /** 819: the app the picture is of - with no picture ([url] null) its own icon is the photo. */
+    app: String? = null): ImageBitmap? {
+    if (url == null && app != null) return rememberDitheredIcon(app, w, h, palette)
     val src = rememberSoftBitmap(url, maxSide = max(w, h) * 3)
     val key = remember(url, w, h, palette.contentHashCode(), crop) { url?.let { "$it|$w|$h|${palette.contentHashCode()}|$crop" } }
     val cached = remember(key) { key?.let { DitherCache.cache.get(it) } }
@@ -39,6 +43,27 @@ internal fun rememberDithered(url: String?, w: Int, h: Int, palette: IntArray, c
         value = made
     }
     return out
+}
+
+/** 819: an app's icon as the camera's photo - whole in the middle, on the paper's lightest shade; null while it loads (or no app). */
+@Composable
+internal fun rememberDitheredIcon(packageName: String?, w: Int, h: Int, palette: IntArray): ImageBitmap? {
+    val icon = if (packageName == null) null else rememberOwnAppIcon(packageName)
+    return remember(icon, w, h, palette.contentHashCode()) {
+        if (icon == null) null else runCatching {
+            ditherBitmap(iconPage(icon, w, h, 0.65f), w, h, palette, true)
+        }.getOrNull()
+    }
+}
+
+/** 819: [icon] whole in the middle of a white [w] x [h] page (drawn at twice that), [share] of its shorter side. */
+internal fun iconPage(icon: ImageBitmap, w: Int, h: Int, share: Float): Bitmap {
+    val src = icon.asAndroidBitmap().let { b -> if (b.config == Bitmap.Config.ARGB_8888) b else b.copy(Bitmap.Config.ARGB_8888, false) }
+    val page = Bitmap.createBitmap(w * 2, h * 2, Bitmap.Config.ARGB_8888)
+    val half = min(w, h) * share
+    val at = android.graphics.RectF(w - half, h - half, w + half, h + half)
+    android.graphics.Canvas(page).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(src, null, at, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)) }
+    return page
 }
 
 /** The work itself (kept free of Compose so a test can run it). */

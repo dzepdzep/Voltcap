@@ -210,6 +210,11 @@ internal fun TwinHost(
     if (twinOnSecond(c.state)) {
         top(modifier.fillMaxSize(), false)
     } else {
+        // (818, RP Nova 4:3: one above the other the screens reach the top and the status pieces lay over the upper one - Twin desk's
+        // calendar, Twin icons' big card. There they start under the pieces; side by side - a wide screen - and the layouts with their
+        // own status line stay as they were.)
+        val lane = LocalStatusLane.current
+        val shared = c.state.appearance.homeLayout == HomeLayout.TWIN_DESK || c.state.appearance.homeLayout == HomeLayout.TWIN_ICONS
         BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             val gap = 10.dp
             // One above the other (the way the handheld holds its two screens), or side by side on a wide screen
@@ -226,9 +231,10 @@ internal fun TwinHost(
                     TwinScaled(w, h, s) { m -> bottom(m, true) }
                 }
             } else {
-                val s = sStack.coerceAtLeast(0.3f)
+                val clear = if (shared) twinStatusRoom(maxWidth.value, minOf(maxWidth, 560.dp * sStack).value, lane.width.value, lane.reach.value).dp else 0.dp
+                val s = minOf((maxHeight - clear) / (topH + bottomH + gap), maxWidth / minW).coerceAtLeast(0.3f)
                 val w = minOf(maxWidth / s, 560.dp)
-                Column(verticalArrangement = Arrangement.spacedBy(gap * s), horizontalAlignment = Alignment.CenterHorizontally) {
+                Column(Modifier.padding(top = clear), verticalArrangement = Arrangement.spacedBy(gap * s), horizontalAlignment = Alignment.CenterHorizontally) {
                     TwinScaled(w, topH, s) { m -> top(m, true) }
                     TwinScaled(w, bottomH, s) { m -> bottom(m, true) }
                 }
@@ -236,6 +242,13 @@ internal fun TwinHost(
         }
     }
 }
+
+/**
+ * 818 (pure, dp): the room two stacked screens [columnW] wide leave free above them on a screen [screenW] wide, so the status pieces
+ * ([statusW] wide in the top right corner, reaching [statusReach] into the layout) don't lie over the upper one. 0 when they stand clear.
+ */
+internal fun twinStatusRoom(screenW: Float, columnW: Float, statusW: Float, statusReach: Float): Float =
+    if (statusReach <= 0f || statusW <= 0f || (screenW + columnW) / 2f <= screenW - statusW) 0f else statusReach + 4f
 
 /** Update 158: [content] laid out at [w] x [h] and drawn [s] times that size (taps follow the scale). */
 @Composable

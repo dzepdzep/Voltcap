@@ -205,4 +205,8 @@ internal val LocalCoverReading = androidx.compose.runtime.compositionLocalOf { f
 internal object CoverReadingProposal { val on = androidx.compose.runtime.mutableStateOf(true) }
 
 /** 682ag (pure): the proposal's facts line - each value kept together (no break inside "Team Ico"), the dot held to the value before it (a line never starts with it). */
-internal fun coverFactsLine(values: List<String>): String = values.filter { it.isNotBlank() }.joinToString("\u00A0\u00A0·  ") { it.trim().replace(' ', '\u00A0') }
+internal fun coverFactsLine(values: List<String>): String = values.filter { it.isNotBlank() }.joinToString("\u00A0\u00A0·  ") { v ->
+    // (822, D550, 4:3 x1.3: "Super Nintendo Entertainment System" kept together is wider than the line and broke inside a word - a long value wraps.)
+    v.trim().let { if (it.length <= COVER_FACT_WHOLE) it.replace(' ', '\u00A0') else it }
+}
+internal const val COVER_FACT_WHOLE = 24

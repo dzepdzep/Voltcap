@@ -994,6 +994,8 @@ private fun LookSample(s: Sample, modifier: Modifier) {
     val wideArt: Any? = g.wide ?: g.hero ?: cover
     // A disc console's own disc / UMD, else a plain CD; its case's cover template, else a PS2 one.
     val discShell = platform?.let { MediaShell.of(it) }?.takeIf { it.disc || it == MediaShell.UMD } ?: MediaShell.DISC
+    // (818: Steam's sample disc with its branding, as its games wear it.)
+    val discPlatform = platform?.takeIf { it == "Steam" }
     val coverTpl = MediaCovers.used(platform) ?: MediaCovers.of("PS2")
     val drawnCase: @Composable (Modifier) -> Unit = { m -> LookDrawnCase(coverTpl, cover, m) }
     val shell: @Composable (LookCart, Modifier) -> Unit = { c, m -> LookShell(c, cover, g.game?.name, m) }
@@ -1035,16 +1037,16 @@ private fun LookSample(s: Sample, modifier: Modifier) {
             }
             Sample.MEDIA_BESIDE -> Box(Modifier.fillMaxSize()) {
                 drawnCase(Modifier.fillMaxHeight().fillMaxWidth(0.62f).align(Alignment.CenterStart))
-                PhysicalMedia(platform?.let { MediaShell.of(it) } ?: MediaShell.DISC, cover, Modifier.fillMaxHeight(0.55f).aspectRatio(1f).align(Alignment.BottomEnd))
+                PhysicalMedia(platform?.let { MediaShell.of(it) } ?: MediaShell.DISC, cover, Modifier.fillMaxHeight(0.55f).aspectRatio(1f).align(Alignment.BottomEnd), platform = discPlatform)
             }
             Sample.MEDIA_HALF, Sample.DISC_CASE -> Box(Modifier.fillMaxSize()) {
-                PhysicalMedia(discShell, cover, Modifier.fillMaxHeight(0.8f).aspectRatio(1f).align(Alignment.CenterEnd))
+                PhysicalMedia(discShell, cover, Modifier.fillMaxHeight(0.8f).aspectRatio(1f).align(Alignment.CenterEnd), platform = discPlatform)
                 drawnCase(Modifier.fillMaxHeight().fillMaxWidth(0.62f).align(Alignment.CenterStart))
             }
             Sample.CART_REAL, Sample.PHOTO_OFF -> shell(if (s == Sample.PHOTO_OFF) cartNow() else LookCart.REAL, Modifier.fillMaxSize())
             Sample.CART_PACK -> shell(LookCart.PACK, Modifier.fillMaxSize())
             Sample.CART_CLEAR -> shell(LookCart.CLEAR, Modifier.fillMaxSize())
-            Sample.DISC_OWN -> PhysicalMedia(discShell, cover, Modifier.fillMaxSize())
+            Sample.DISC_OWN -> PhysicalMedia(discShell, cover, Modifier.fillMaxSize(), platform = discPlatform)
             Sample.DISC_CART -> PhysicalMedia(MediaShell.GB, cover, Modifier.fillMaxSize())
             Sample.DISC_ALL -> Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
                 PhysicalMedia(MediaShell.DISC, cover, Modifier.fillMaxHeight(0.85f).aspectRatio(1f))

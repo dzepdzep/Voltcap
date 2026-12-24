@@ -262,7 +262,8 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
             val inner = RoundedCornerShape(if (desk) 4.dp else 8.dp)
             AsyncImage(if (art != null) rememberBackdropRequest(url) else rememberStyleArtRequest(url), ctx.name, Modifier.fillMaxSize().clip(inner), contentScale = ContentScale.Fit,
                 onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f) ratio = twinPictureRatio(sz.width, sz.height) })
-        } else {
+        } else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)))
+        else {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
                 // (529l: in the page strip the card is too small for the console's name - ShelfTextRoboTest x1.3 cut it in four
                 // lines; there it is the game's colour only, the name is on the Details page.)
@@ -282,7 +283,7 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
 private fun HingeFacts(ctx: WinSceneCtx, label: Color, value: Color) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 430.dp) 3 else 2
-        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { sceneFacts(ctx) }
+        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
         val summary = ctx.summary
         Column(Modifier.fillMaxWidth()) {
             WholeRows(Modifier.fillMaxWidth()) {
@@ -390,3 +391,11 @@ internal object SnapPaging {
         return if (end >= bounds.last() || shown <= 0) null else end
     }
 }
+
+/**
+ * 822 (D552, emulator with a dark-purple cover): Twin icons' look is a pale shell, so its accent is made for light paper - but its hinged
+ * window is dark, and the console's name and Play stood dark purple on near-black. There it is made readable on the window's own two screens.
+ * Twin desk's window is pale and Twin showcase's look already dark: unchanged.
+ */
+internal fun twinAccent(layout: HomeLayout, accent: Color): Color = if (layout != HomeLayout.TWIN_ICONS) accent
+    else com.shelf.launcher.ui.theme.legibleArtAccent(accent, Color(0xFF101318), Color(0xFF1A1E25), minOnBg = 4.5f)

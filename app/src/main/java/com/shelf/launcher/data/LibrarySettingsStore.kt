@@ -5,7 +5,7 @@ import android.content.Context
 /**
  * Where the ROMs are: one or more folders (Settings › Library › ROM folders),
  * and whether console folders are recognised at any depth ("deep search").
- * The first folder is the main one — storage links and the BIOS check use it.
+ * The first folder is the main one — storage links and the BIOS Manager use it.
  */
 class LibrarySettingsStore(context: Context) {
     private val prefs = context.getSharedPreferences("library_settings", Context.MODE_PRIVATE)

@@ -299,7 +299,7 @@ private fun CameraPhoto(c: StyleCtx, g: Game, source: Int, w: Dp, h: Dp, pal: In
         2 -> c.backdrop(g) ?: c.wide(g)
         else -> c.cover(g)
     }
-    val bmp = rememberDithered(url, 128, 112, pal)
+    val bmp = rememberDithered(url, 128, 112, pal, app = g.appPackage)
     val shift = Features.pcShift.state.value
     val reduced = !rememberAnimationsEnabled()
     val shut = remember { Animatable(0f) }
@@ -384,7 +384,10 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
         return
     }
     FullText(titles.display(g.name).uppercase(), color = c0, fontFamily = font, fontSize = fs(7f), maxLines = 1)
-    FullText(listOfNotNull(year, console).joinToString("  "), color = c1, fontFamily = font, fontSize = fs(5f), maxLines = 1)
+    // (818, RP Nova: the console's short name where the official one doesn't fit the photo's caption, as the stacked form above.)
+    val shortName = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) console else titles.consoleShort(g.platform).uppercase()
+    FullTextOrShort(listOfNotNull(year, console).joinToString("  "), listOfNotNull(year, shortName).joinToString("  "), color = c1, fontSize = fs(5f),
+        style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = font))
     Spacer(Modifier.height(u * 2))
     Row(verticalAlignment = Alignment.CenterVertically) {
         c.progress(g)?.let { (e, t) ->
@@ -411,7 +414,7 @@ private fun CameraAlbum(
             if (i !in 0 until n || i == c.focus) { Spacer(Modifier.size(thumb)); return@forEach }
             val g = c.games[i]
             key(raw) {
-                val bmp = rememberDithered(c.cover(g), 48, 48, pal)
+                val bmp = rememberDithered(c.cover(g), 48, 48, pal, app = g.appPackage)
                 Box(Modifier.size(thumb).pointerInput(i) { detectTapGestures { select(i); pcSound(KitSound.MOVE, UiSound.MOVE) } }) {
                     Canvas(Modifier.fillMaxSize()) { pixelFrame(u.toPx(), c3, c2, 2) }
                     Box(Modifier.fillMaxSize().padding(u * 3)) {

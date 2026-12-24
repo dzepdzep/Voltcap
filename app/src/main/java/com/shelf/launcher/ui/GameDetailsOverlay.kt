@@ -159,7 +159,7 @@ private fun detailsActionsAll(game: Game, hasMissing: Boolean, hasTips: Boolean,
             DetailsAction.TIPS -> hasTips && game.raGameId != null
             DetailsAction.GUIDE -> game.sourceType != com.shelf.launcher.data.SourceType.APP
             DetailsAction.MANUAL -> game.sourceType == com.shelf.launcher.data.SourceType.ROM
-            DetailsAction.STEAM_ACHIEVEMENTS -> game.steamAppId != null && SteamAccountState.connected
+            DetailsAction.STEAM_ACHIEVEMENTS -> (game.steamAppId != null || com.shelf.launcher.data.SteamAppIds.wants(game)) && SteamAccountState.connected
             DetailsAction.LEADERBOARDS -> game.raGameId != null
             DetailsAction.ADD_MISSING -> hasMissing
             DetailsAction.SYNC -> hasSync

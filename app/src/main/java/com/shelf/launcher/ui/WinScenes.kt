@@ -9,7 +9,6 @@ import androidx.compose.material.icons.filled.Stop
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.ui.zIndex
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
@@ -261,7 +260,10 @@ internal class WinAction(
      * opens what it is about), never as a key.
      */
     val status: Boolean = false
-)
+) {
+    /** The same key under another word (819). */
+    fun renamed(to: String) = WinAction(to, icon, onClick, focus, primary, back, urgent, inert, status)
+}
 
 /** Update 330: everything a layout's own window gets from GameWindow (see SceneBody there). */
 internal class WinSceneCtx(
@@ -687,17 +689,20 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                 .padding(16.dp)
         ) {
             // The top: its console on a tab, and its stars.
+            // (822, D542, 4:3 x1.3: a long console name - "Super Nintendo Entertainment System" - took the whole row; the stars beside it were
+            // left one letter wide, stood on end and pushed the rest of the file off its card. The stars and the page's name take their
+            // width first; the tab has what is left, its name on two lines when it needs them.)
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
+                Box(Modifier.weight(1f)) { Box(
                     Modifier.clip(RoundedCornerShape(12.dp)).background(mixS(base, Color.Black, 0.35f))
                         .border(3.dp, mixS(base, Color.White, 0.45f), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 5.dp)
-                ) { Text(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, style = FsOutline) }
-                Spacer(Modifier.weight(1f))
+                ) { WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2, style = FsOutline) } }
+                Spacer(Modifier.width(10.dp))
                 if (ctx.page != WinPage.MAIN) FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ink)
                 Spacer(Modifier.width(14.dp))
                 Canvas(Modifier.size(26.dp)) { fsBigStar(yellow) }
                 Text(" × ${ctx.earned}" + (if (ctx.total > 0) " / ${ctx.total}" else ""), color = ink, fontSize = 20.sp, fontWeight = FontWeight.Black,
-                    style = if (ink == Color.White) FsOutline else TextStyle())
+                    softWrap = false, style = if (ink == Color.White) FsOutline else TextStyle())
             }
             Spacer(Modifier.height(10.dp))
             Row(Modifier.fillMaxWidth().weight(1f)) {
@@ -707,7 +712,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                         Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(14.dp)).background(mixS(base, Color.Black, 0.45f))
                             .border(4.dp, mixS(base, Color.White, 0.6f), RoundedCornerShape(14.dp)).padding(4.dp).clip(RoundedCornerShape(10.dp))
                     ) {
-                        if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                        WinCover(ctx, Modifier.fillMaxSize())
                     }
                     if (!ctx.inspecting) Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -1113,10 +1118,10 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                     Column(Modifier.fillMaxWidth().pixelFrame(Color.White, 6.dp).padding(horizontal = if (labStorage) 10.dp else 6.dp, vertical = if (labStorage) 8.dp else 6.dp),
                         verticalArrangement = Arrangement.spacedBy(if (labStorage) 6.dp else 2.dp)) {
                         val primary = ctx.buttons.filter { !it.back && it.primary }
-                        // (Owner, 13 Nov: the round ••• is the last key of the row - Play, Details, Inspect, •••; what More opens
+                        // (Owner, 13 Nov: the round ••• is the last key of the row - Play, Details, Achievements (819), •••; what More opens
                         // comes in the grid under it.)
                         val inLine = if (labStorage) ctx.buttons.filter { !it.back && !it.primary } +
-                            ctx.tools.filter { it.label == "Inspect" }.takeIf { ctx.tools.any(PopupLab::isMore) }.orEmpty() +
+                            ctx.tools.filter(PopupLab::isPinned).takeIf { ctx.tools.any(PopupLab::isMore) }.orEmpty() +
                             ctx.tools.filter(PopupLab::isMore) else emptyList()
                         val rest = ctx.buttons.filter { !it.back && !it.primary && it !in inLine } + ctx.tools.filter { it !in inLine } + ctx.buttons.filter { it.back }
                         // (Batch 523, GT78 lab shots: "ACHIEVEMENT S" - three cells a row in the menu's column (two thirds of the
@@ -1334,7 +1339,7 @@ private fun StorageKey(a: WinAction, red: Color, big: Boolean, modifier: Modifie
                 .padding(horizontal = 4.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(if (on) "▶" else " ", color = red, fontSize = if (big) 15.sp else 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(16.dp))
+            Text(if (on) "▶" else " ", color = red, fontSize = if (big) 15.sp else 13.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(storageCursorRoom()))
             WholeWordsText(a.label.uppercase(), color = if (a.primary) red else RecInk, fontSize = if (big) 16.sp else 12.sp,
                 fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace, modifier = Modifier.weight(1f))
         }
@@ -1366,6 +1371,7 @@ private fun CaseFlowNoArt(ctx: WinSceneCtx, modifier: Modifier) {
         Box(Modifier.fillMaxHeight().aspectRatio(0.7f).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.06f))
             .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
             if (ctx.cover != null) SmartArt(ctx.cover, null, Modifier.fillMaxSize(), well = Color(0xFF15171C))
+            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
             // The case's spine line, as the cases on the shelf have.
             else Box(Modifier.align(Alignment.CenterStart).padding(start = 5.dp).width(1.5.dp).fillMaxHeight(0.8f).background(Color.White.copy(alpha = 0.3f)))
         }
@@ -1881,8 +1887,9 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
             WinFullText(ctx.console.uppercase(), color = Color(0xFFDDE6F2), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 2,
                 modifier = Modifier.fillMaxWidth().padding(top = 1.dp))
             Spacer(Modifier.height(2.dp))
-            Text(ctx.name.uppercase(), color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                maxLines = 1, modifier = Modifier.basicMarquee().semantics { this[QaClip.Slides] = true }, style = TextStyle(shadow = Shadow(glow.copy(alpha = 0.8f), Offset.Zero, 12f)))
+            // (819, RP Nova: one 24 sp line slid with "CASTLEVANIA: SYMPH" showing over an empty readout - two lines, smaller, then a slide)
+            WinFullText(ctx.name.uppercase(), color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black,
+                maxLines = 2, lineHeight = 25.sp, modifier = Modifier.fillMaxWidth(), style = TextStyle(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic, shadow = Shadow(glow.copy(alpha = 0.8f), Offset.Zero, 12f)))
             Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.5.dp).background(Brush.horizontalGradient(listOf(glow, glow.copy(alpha = 0.05f)))))
             @Composable
             fun readout(k: String, v: String?) {
@@ -1984,7 +1991,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
     ) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
             Box(Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(20.dp)).background(Color(0xFFE6ECF3))) {
-                if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
+                WinCover(ctx, Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(22.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -1998,7 +2005,8 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                         }
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
                         // (674f, KONKR x1.3 k674e with More open: one name line - it slides, rule 11 - and no LCD; the facts' second line had 0 px.)
-                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp))
+                        if (!(tight && secondary.isNotEmpty())) Spacer(Modifier.width(10.dp)) // (819: the name's end touched the little screen)
+                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp), app = ctx.appPackage)
                     }
                     Spacer(Modifier.height(if (tight) 4.dp else 10.dp))
                     // (Update 529i, KONKR q0672k2: a long maker and genre took the chips to a third row, which the FlowRow never
@@ -2054,11 +2062,11 @@ internal fun airyFacts(year: String?, developer: String?, genres: String?, playe
 internal fun airyFactLines(facts: List<String>): List<String> =
     if (facts.size <= 1) facts else listOf(facts.dropLast(1).joinToString(" · "), facts.last())
 
-/** Update 477 (D266): Airy's bottom-row tools (Inspect, More / Less) and the ones More shows (the pill row). */
+/** Update 477 (D266): Airy's bottom-row tools (Achievements - 819 -, More / Less) and the ones More shows (the pill row). */
 internal fun airySplit(tools: List<WinAction>): Pair<List<WinAction>, List<WinAction>> {
     val more = tools.any { it.label == "More" || it.label == "Less" }
     if (!more) return tools to emptyList()   // (no More here — a window that isn't compact: every key along the bottom)
-    return tools.partition { it.label == "Inspect" || it.label == "More" || it.label == "Less" }
+    return tools.partition { PopupLab.isPinned(it) || it.label == "More" || it.label == "Less" }
 }
 
 /** Update 477 (D266): one of the keys More shows — a rounded pill, the word beside its icon (lit: ringed in the accent). */
@@ -2199,9 +2207,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                 Box(slide(1).padding(start = w * 0.03f, top = h * 0.2f).size(h * 0.52f, h * 0.68f).graphicsLayer { rotationZ = -3f }) {
                     Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).clip(slantShape(0.12f)).background(hi.copy(alpha = 0.4f)))
                     Box(Modifier.fillMaxSize().clip(slantShape(0.12f)).background(Color.White).padding(5.dp).clip(slantShape(0.12f)).background(Color(col.bottom))) {
-                        if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), request = rememberCoverRequest(ctx.cover))
-                        // (682ag, owner review 23 Nov: no picture was an empty dark frame - the console's plate in the game's colour)
-                        else SceneNoArt(ctx, Modifier.fillMaxSize())
+                        WinCover(ctx, Modifier.fillMaxSize()) // (682ag: no picture - the console's plate, an app's icon)
                     }
                 }
                 // The stats panel.
@@ -2213,7 +2219,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                         // (682bc, HW-29 rpop13_4 NIGHT x1.3: a turned panel reports straight boxes - 2 px read as a cut. QaClip.Tilted.)
                         .then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
                         .clip(slantShape(0.08f)).background(Brush.horizontalGradient(listOf(Color(col.top).copy(alpha = 0.95f), Color(col.bottom).copy(alpha = 0.92f))))
-                        .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.08f)).padding(start = 34.dp, end = 26.dp, top = 14.dp, bottom = 14.dp)
+                        .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.08f)).padding(start = 34.dp, end = 20.dp, top = 14.dp, bottom = 14.dp)
                 ) {
                     // (682ag, owner 23 Nov 11:21, RP Classic x1.3: the lines under the panel's foot read as cut - the panel shows
                     // that it scrolls (fading edge + the pages' scroll cue) and is a D-pad stop while it does, as Arctic's info list.)
@@ -2226,7 +2232,8 @@ private fun NightStatus(ctx: WinSceneCtx) {
                         val snapped = if (c.hasBoundedHeight) nightSnapViewport(c.maxHeight, statEnds.values.toList()) else c.maxHeight
                         val pl = m.measure(c.copy(maxHeight = snapped))
                         layout(pl.width, pl.height) { pl.placeRelative(0, 0) }
-                    }.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)) {
+                    }.sceneReadable(nightStats, hi, onlyWhenScrolls = true).pageScrollCue(nightStats, hi).sceneFadeEdges(nightStats).verticalScroll(nightStats)
+                        .padding(end = 6.dp)) { // (822: "Never played" touched the scroll line - the values keep their width, the line stands beside them)
                         val statIdx = intArrayOf(0)
                         // (681t, H16 KONKR x1.3 k678n13: "ACHIEVED" / "RELEASED" broke inside the word in the fixed 96 dp / 40 %
                         // label column. The column is as wide as the widest label needs (40 % of the row at least, as before;
@@ -2307,9 +2314,9 @@ private fun NightStatus(ctx: WinSceneCtx) {
                             }
                             }
                         }
-                        stat("RELEASED", ctx.year)
-                        stat("MAKER", ctx.developer)
-                        stat("KIND", ctx.genres)
+                        if (ctx.year != null || ctx.appPackage == null) stat("RELEASED", ctx.year) // (819: an app never has these - three "—" rows squeezed the rest)
+                        if (ctx.developer != null || ctx.appPackage == null) stat("MAKER", ctx.developer)
+                        if (ctx.genres != null || ctx.appPackage == null) stat("KIND", ctx.genres)
                         stat("SYSTEM", ctx.console)
                         Spacer(Modifier.height(6.dp))
                         ctx.chips.forEachIndexed { i, a ->

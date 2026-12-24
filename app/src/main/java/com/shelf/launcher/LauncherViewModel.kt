@@ -5626,8 +5626,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // game: DroidDeck's own shortcut wins, the file is left out. Matched on the title within DroidDeck only.)
         val romGames = com.shelf.launcher.data.GameClients.withoutPinnedDroidDeckTwins(
             currentRomGames.filter { it.sourceType != SourceType.STEAM || (it.stableKey !in handSteam && scannedSteam.add(it.stableKey)) }, pinned)
-        val merged = (applyOverrides(romGames) + applyOverrides(currentAppGames) + applyOverrides(currentSteamGames) +
-            applyOverrides(pinned))
+        // (818: DroidDeck's games with their Steam AppID, so Steam's achievements know which game they are - SteamAppIds.)
+        val merged = com.shelf.launcher.data.SteamAppIds.apply(getApplication(), applyOverrides(romGames) + applyOverrides(currentAppGames) +
+            applyOverrides(currentSteamGames) + applyOverrides(pinned))
             .sortedByDescending { lastPlayed[it.stableKey] ?: -1L }
         _uiState.update { current ->
             val updated = current.copy(games = merged, lastPlayedAt = lastPlayed)
@@ -5644,6 +5645,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         refreshCollections()
         recordFirstSeen(merged)
         applyEsde()
+        viewModelScope.launch { com.shelf.launcher.data.SteamAppIds.resolve(getApplication(), merged) }
     }
 
     // ---- Update 422: ES-DE's downloaded media, read-only (data/EsdeMedia.kt) ----
@@ -7255,6 +7257,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             var first = true
             com.shelf.launcher.data.PinnedShortcuts.version.collect { if (first) first = false else recombineGames() }
+        }
+        // (818: a Steam AppID was found or set, or a Steam account connected.)
+        viewModelScope.launch {
+            var first = true
+            com.shelf.launcher.data.SteamAppIds.version.collect { if (first) first = false else recombineGames() }
         }
         // Volume per app: hold the saved volumes again (the helper is gone after a restart).
         run {

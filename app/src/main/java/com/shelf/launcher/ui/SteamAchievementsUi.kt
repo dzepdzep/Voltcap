@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -77,7 +78,10 @@ internal fun SteamAccountCard() {
         scope.launch {
             val err = SteamAchievements.connect(context, k, p)
             busy = false
-            if (err == null) { account = SteamAchievements.account(context); note = null; key = ""; withKey = false } else note = err
+            if (err == null) {
+                account = SteamAchievements.account(context); note = null; key = ""; withKey = false
+                com.shelf.launcher.data.SteamAppIds.retry() // (818: DroidDeck's games can be looked up at Steam now)
+            } else note = err
         }
     }
     SettingsHeading("Steam achievements")
@@ -146,10 +150,14 @@ internal fun SteamAccountCard() {
 @Composable
 internal fun SteamAchievementsDialog(game: Game, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    val list by produceKeyed<List<SteamAchievements.Achievement>?>(null, game.steamAppId, game.steamAppId) {
-        value = game.steamAppId?.let { SteamAchievements.forGame(context, it) } ?: emptyList()
+    // (818: a DroidDeck game's AppID may be found, or set below, while this is open - the library's own copy has it then.)
+    val idVersion by com.shelf.launcher.data.SteamAppIds.version.collectAsState()
+    val appId = game.steamAppId ?: remember(idVersion, game) { com.shelf.launcher.data.SteamAppIds.apply(context, listOf(game)).first().steamAppId }
+    var relink by remember { mutableStateOf(false) }
+    val found by produceKeyed<SteamAchievements.Lookup?>(null, appId, appId) {
+        value = appId?.let { SteamAchievements.lookup(context, it) }
     }
-    val l = list
+    val l = found?.list
     var wall by remember { mutableStateOf(com.shelf.launcher.data.AchievementLook.badges.value) }
     var open by remember { mutableStateOf<String?>(null) }
     ShelfDialog(
@@ -160,11 +168,19 @@ internal fun SteamAchievementsDialog(game: Game, onDismiss: () -> Unit) {
         widthFraction = 0.8f
     ) {
         when {
+            appId == null || relink -> SteamAppIdEntry(game, appId) { relink = false }
             l == null -> MutedNote("Loading…")
-            l.isEmpty() -> MutedNote("Steam has no achievements for this game, or your profile's game details aren't public.")
+            l.isEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                MutedNote(steamProblemText(found?.problem))
+                if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("Wrong game? Change its AppID ($appId)", accent = false) { relink = true }
+            }
             else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+              if (found?.problem != null) MutedNote(steamProblemText(found?.problem))
               // (Achievements compact hotfix, update 529: one small key for the view - A switches Badges / List.)
-              Row { Chip(if (wall) "View: Badges ⇄" else "View: List ⇄", accent = false) { wall = !wall } }
+              ChipFlow {
+                  Chip(if (wall) "View: Badges ⇄" else "View: List ⇄", accent = false) { wall = !wall }
+                  if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("Change AppID ($appId)", accent = false) { relink = true }
+              }
               if (wall) {
                 val dateFmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM) }
                 BadgeWall(
@@ -216,6 +232,39 @@ internal fun SteamAchievementsDialog(game: Game, onDismiss: () -> Unit) {
                         }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** 818: what stood in the way of a game's Steam achievements, and what to do about it. */
+internal fun steamProblemText(p: SteamAchievements.Problem?): String = when (p) {
+    SteamAchievements.Problem.NOT_CONNECTED -> "Connect your Steam account first: Settings › Accounts › Steam achievements."
+    SteamAchievements.Problem.NO_ANSWER -> "Steam didn't answer. Check your connection and open this again."
+    SteamAchievements.Problem.KEY_REFUSED -> "Steam refused the Web API key. Save it again, or remove it, under Settings › Accounts › Steam achievements."
+    SteamAchievements.Problem.PRIVATE -> "Steam won't share your unlocks for this game. In Steam › Edit profile › Privacy settings, set \"My profile\" and \"Game details\" to Public."
+    SteamAchievements.Problem.NO_ACHIEVEMENTS, null -> "Steam has no achievements for this game."
+}
+
+/** 818: a game from another app (DroidDeck) whose Steam AppID isn't known, or is the wrong one: set it here. */
+@Composable
+private fun SteamAppIdEntry(game: Game, current: Int?, onDone: () -> Unit) {
+    val context = LocalContext.current
+    var text by remember { mutableStateOf(current?.toString().orEmpty()) }
+    val id = com.shelf.launcher.data.SteamAppIds.parseInput(text)
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (!SteamAccountState.connected) MutedNote(steamProblemText(SteamAchievements.Problem.NOT_CONNECTED))
+        MutedNote(
+            (if (current == null) "Voltcap doesn't know which Steam game this is yet. " else "") +
+                "Enter its Steam AppID, or paste its store page link (store.steampowered.com/app/620 is Portal 2, AppID 620)."
+        )
+        ShelfTextField(text, { text = it }, "Steam AppID or store link")
+        ChipFlow {
+            Chip("Save AppID", enabled = id != null) {
+                com.shelf.launcher.data.SteamAppIds.setByHand(context, game, id); onDone()
+            }
+            if (current != null) Chip("Find it automatically", accent = false) {
+                com.shelf.launcher.data.SteamAppIds.setByHand(context, game, null); onDone()
             }
         }
     }

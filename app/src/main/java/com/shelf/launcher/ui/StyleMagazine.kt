@@ -360,7 +360,9 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
                 style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 1.sp), modifier = Modifier.weight(1f, fill = false))
         }
         // The product shot: the game in your game look, a little tilted, bottom right.
-        if (Features.mgShot.state.value) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp, bottom = if (compact) 64.dp else 86.dp)
+        if (Features.mgShot.state.value) Box(Modifier.align(Alignment.BottomEnd).padding(end = 10.dp,
+            // (818, RP Nova: the headline lay over the shot - its room grows with the text size, and the headline stands at the page's foot.)
+            bottom = (if (compact) 64.dp else 86.dp) * LocalDensity.current.fontScale.coerceIn(1f, 1.5f))
             .size(if (compact) 74.dp else 104.dp).graphicsLayer { rotationZ = 6f }) {
             val aspect = styleAspect(c.type)
             Box(Modifier.align(Alignment.Center).size((if (compact) 74.dp else 104.dp) * minOf(1f, aspect), (if (compact) 74.dp else 104.dp) * minOf(1f, 1f / aspect))) {
@@ -377,7 +379,7 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
             val hs = if (name.length > 34) big * 0.72f else if (name.length > 22) big * 0.85f else big
             FullText(
                 name, color = Color.White, fontFamily = st.head, fontWeight = st.headWeight, fontSize = hs,
-                lineHeight = hs * 1.04f, maxLines = 3,
+                lineHeight = hs * 1.04f, maxLines = 3, reserve = false,
                 style = androidx.compose.ui.text.TextStyle(fontStyle = if (st.italicHead) FontStyle.Italic else FontStyle.Normal,
                     shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), Offset(2f, 2f), 4f))
             )

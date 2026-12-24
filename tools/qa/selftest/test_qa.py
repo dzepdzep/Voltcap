@@ -13,7 +13,7 @@ What they prove (each is a false pass the QA system used to allow, or could):
   a real 1-frame flash is found; duplicate-label controls are told apart
 Tests that need ffmpeg are SKIPped when it is missing, unless QA_REQUIRE_FFMPEG=1 (set in CI) - then they FAIL.
 """
-import json, os, shutil, subprocess, sys, tempfile, time, unittest
+import glob, json, os, re, shutil, subprocess, sys, tempfile, time, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.join(os.path.dirname(HERE), "tools")
@@ -4115,6 +4115,142 @@ class TestAligncheckEdges815(unittest.TestCase):
             return subprocess.run([sys.executable, "-I", os.path.join(TOOLS, "aligncheck.py"), f], capture_output=True, text=True)
         r = run("CHAN"); self.assertIn("[DELIBERATE]", r.stdout); self.assertNotIn("[PASS]", r.stdout); self.assertEqual(r.returncode, 3, r.stdout)
         r = run("HUB"); self.assertIn("[FAIL]", r.stdout); self.assertEqual(r.returncode, 1, r.stdout)
+
+
+class TestReleaseService819(unittest.TestCase):
+    """D518: v0.7.1 shipped without the service's address and asked users for a ScreenScraper developer ID."""
+    def setUp(self):
+        import importlib.util
+        root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..")
+        self.root = root
+        spec = importlib.util.spec_from_file_location("apk_secret_scan", os.path.join(root, "tools", "release", "apk_secret_scan.py"))
+        self.m = importlib.util.module_from_spec(spec); spec.loader.exec_module(self.m)
+
+    def test_missing_or_staging_address_fails(self):
+        self.assertFalse(self.m.has_service(b"dex @voltcap-service https://api.screenscraper.fr/api2/"))
+        self.assertFalse(self.m.has_service(b"x https://voltcap-api-staging.example.workers.dev y"))
+        self.assertTrue(self.m.has_service(b"x https://voltcap-api.example.workers.dev y"))
+
+    def test_own_address_from_the_properties_file(self):
+        self.assertTrue(self.m.has_service(b"x https://api.example.org y", "https://api.example.org/"))
+        self.assertFalse(self.m.has_service(b"x https://old.example.workers.dev y", "https://api.example.org"))
+
+    def test_release_build_stops_without_it(self):
+        with open(os.path.join(self.root, "app", "build.gradle.kts"), encoding="utf-8") as f: s = f.read()
+        self.assertIn("packageRelease", s); self.assertIn("voltcapNoService", s)
+
+
+class TestHomes821(unittest.TestCase):
+    """821: the home tour of the real app - every layout from the source, and nothing missing ever graded PASS."""
+    def setUp(self):
+        import homes821
+        self.m = homes821
+        self.out = tempfile.mkdtemp(); self.addCleanup(shutil.rmtree, self.out, True)
+        self.run_dir = os.path.join(self.out, "raw", "h821p1"); os.makedirs(self.run_dir)
+
+    def make(self, log="CLASSIC done\nrun done fatal=0\nDONE\nrestore verify: OK 1\n", skip=None, shown="CLASSIC"):
+        with open(os.path.join(self.run_dir, "log.txt"), "w") as f: f.write(log)
+        for s in self.m.SHOTS:
+            if s != skip: open(os.path.join(self.run_dir, f"CLASSIC_{s}.png"), "wb").close()
+        with open(os.path.join(self.run_dir, "h821p1_CLASSIC_1first.json"), "w") as f: json.dump({"homeLayout": shown}, f)
+        return self.m.grade(self.out, ["CLASSIC"])[0]
+
+    def test_layout_list_comes_from_the_source(self):
+        l = self.m.layouts(); self.assertEqual(len(l), len(set(l))); self.assertGreaterEqual(len(l), 53); self.assertIn("CLASSIC", l); self.assertIn("ARTLIB", l)
+
+    def test_whole_walk_passes_and_gaps_do_not(self):
+        self.assertEqual(self.make(), "PASS")
+        self.assertEqual(self.make(log="CLASSIC done\nrun done fatal=1\nrestore verify: OK\n"), "FAIL")
+        self.assertEqual(self.make(log="STOP the QA app lost the focus\nDONE\n"), "NOT TESTED")
+        self.assertEqual(self.make(shown="GRID"), "NOT TESTED")
+
+    def test_missing_picture_is_not_tested(self):
+        self.assertEqual(self.make(skip="5win"), "NOT TESTED")
+        self.assertEqual(self.m.grade(tempfile.gettempdir() + "/nothing821", ["CLASSIC"])[0], "NOT TESTED")
+
+
+class TestReleaseCi821(unittest.TestCase):
+    """821: the GitHub release build (tools/release/ci_release.py, release-build.yml, setup_release_ci.ps1) fails closed."""
+
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        cls.root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+        spec = importlib.util.spec_from_file_location("ci_release", os.path.join(cls.root, "tools", "release", "ci_release.py"))
+        cls.m = importlib.util.module_from_spec(spec); spec.loader.exec_module(cls.m)
+        cls.yml = open(os.path.join(cls.root, ".github", "workflows", "release-build.yml"), encoding="utf-8").read()
+        cls.ps1 = open(os.path.join(cls.root, "tools", "release", "setup_release_ci.ps1"), encoding="utf-8").read()
+
+    def test_version_and_notes_of_this_tree(self):
+        name, code = self.m.gradle_version(open(os.path.join(self.root, "app", "build.gradle.kts"), encoding="utf-8").read())
+        self.assertRegex(name, r"^\d+\.\d+\.\d+$")
+        self.assertGreater(code, 82)
+        n = self.m.user_notes(open(self.m.notes_path(name), encoding="utf-8").read())
+        self.assertNotIn("Before it can be published", n)
+        self.assertIn("### Fixed", n)
+        with self.assertRaises(SystemExit):
+            self.m.user_notes("# nothing\n## Other\ntext")
+
+    def test_only_green_commits(self):
+        ok = [{"name": n, "status": "completed", "conclusion": "success"} for n in self.m.CI_CHECKS]
+        self.assertEqual(self.m.ci_problems(ok), [])
+        self.assertEqual(len(self.m.ci_problems([])), len(self.m.CI_CHECKS))
+        self.assertTrue(self.m.ci_problems([dict(ok[0], conclusion="failure")] + ok))  # the newest run counts
+        self.assertTrue(self.m.ci_problems([dict(ok[0], status="in_progress", conclusion=None)] + ok))
+        names = [re.search(r"^name: (.*)$", open(f, encoding="utf-8").read(), re.M).group(1).strip()
+                 for f in glob.glob(os.path.join(self.root, ".github", "workflows", "*.yml"))]
+        for n in self.m.CI_CHECKS:
+            self.assertIn(n, names)
+
+    def test_identity(self):
+        i = {"package": "com.shelf.launcher", "versionName": "0.7.2", "versionCode": 83, "debuggable": False}
+        self.assertEqual(self.m.identity_problems(i, self.m.SIGNER, "0.7.2", 83), [])
+        for bad in (dict(i, package="com.shelf.launcher.qa"), dict(i, versionCode=82), dict(i, debuggable=True)):
+            self.assertTrue(self.m.identity_problems(bad, self.m.SIGNER, "0.7.2", 83))
+        self.assertTrue(self.m.identity_problems(i, "00" * 32, "0.7.2", 83))
+        self.assertTrue(self.m.identity_problems(i, None, "0.7.2", 83))
+
+    def test_the_draft_takes_only_the_checked_files(self):
+        with tempfile.TemporaryDirectory() as d:
+            for n in ("Voltcap-0.7.2-compat.apk", "Voltcap-0.7.2.apk"):
+                open(os.path.join(d, n), "w").write(n)
+            open(os.path.join(d, "notes.md"), "w").write("x")
+            with open(os.path.join(d, "SHA256SUMS.txt"), "w") as f:
+                for n in ("Voltcap-0.7.2-compat.apk", "Voltcap-0.7.2.apk"):
+                    f.write(f"{self.m.sha256(os.path.join(d, n))}  {n}\n")
+            self.assertEqual(self.m.verify(d), 0)
+            open(os.path.join(d, "extra.apk"), "w").write("x")
+            self.assertEqual(self.m.verify(d), 1)
+            os.remove(os.path.join(d, "extra.apk"))
+            open(os.path.join(d, "Voltcap-0.7.2.apk"), "a").write("changed")
+            self.assertEqual(self.m.verify(d), 1)
+
+    def test_the_key_stays_behind_the_owners_approval(self):
+        y = self.yml
+        on = y[y.index("\non:"):y.index("\npermissions:")]
+        self.assertIn("workflow_dispatch", on)
+        for t in ("push", "pull_request", "schedule", "workflow_run"):
+            self.assertNotRegex(on, rf"(?m)^\s+{t}")
+        build = y[y.index("\n  build:"):y.index("\n  draft:")]
+        self.assertIn("environment: voltcap-release", build)
+        self.assertNotIn("secrets.", y.replace(build, "").split("\njobs:")[1])  # no other job sees a secret
+        self.assertNotIn("contents: write", build)
+        self.assertNotIn("cache", build.replace("--no-build-cache", ""))
+        self.assertIn("if: always()", build)
+        self.assertIn("--draft", y)
+        self.assertNotIn("voltcapCiWithoutDiscord", y)
+        for u in re.findall(r"uses: (\S+)", y):
+            self.assertRegex(u, r"^actions/[a-z-]+@[0-9a-f]{40}$")
+        self.assertNotRegex(y, r"run:[^\n]*\$\{\{ *inputs")  # typed text never becomes part of a command
+
+    def test_the_setup_checks_the_protection_first(self):
+        s = self.ps1
+        self.assertLess(s.index("Is it really protected?"), s.index("gh release upload"))
+        self.assertLess(s.index("it doesn't wait for your approval"), s.index("gh secret set"))
+        self.assertLess(s.index("is not private - nothing was uploaded"), s.index("gh release upload"))
+        for m in re.findall(r"gh secret set[^\n]*", s):
+            self.assertIn("--env $envName", m)
+        self.assertNotRegex(s, r"--body \$(tok|value|p)")  # never on a command line
 
 
 if __name__ == "__main__":

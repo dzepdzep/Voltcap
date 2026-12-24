@@ -581,12 +581,15 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
         // Update 151: a real 3D case (the carousels' case drawing: its cover on the front, its spine on the side), turned a
         // little so its spine shows (Cases in 3D; off: the flat case below).
         val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
-        Box(modifier.gameOrigin(k, on).rolloutItem().badgeTile(lane)) {
+        // (821, D530: the case stands on the floor with the spines beside it - a case lower than its place (PlayStation's square
+        // one, a Super Nintendo box) hung in its middle, its reflection cut off from it.)
+        Box(modifier.gameOrigin(k, on).rolloutItem().graphicsLayer { translationY = lane.footGap.toFloat() }.badgeTile(lane)) {
             Case3D(
                 // Update 158: facing you straight on by default; turned (its spine showing) with "Turned like the others".
                 g, c.cover(g), c.state.physicalMedia[k], if (PickedFacing.faces) 0f else STACKS_CASE_YAW, case3dAspect(g, false),
                 Modifier.fillMaxSize().awardShine(k, focused), frame = focused, frameColor = accent
             )
+            LaneMediaArt(lane, case3dAspect(g, false), false, Modifier.matchParentSize(), frac = 0.94f) // (Case3D's own fill)
             // (Update 202: no badge over a case front printed with its console's band — it showed twice.)
             ConsoleBadge(g.platform, packageName = g.packageName, onCase = MediaCovers.used(g.platform) != null, lane = lane)
             StacksProgress(c, g, on, lane)
@@ -597,12 +600,12 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
         val scans = c.state.physicalMedia[k] ?: HomeScans.of(k)
         val scan = typedArtFor(CardArtType.CASE, scans, c.state.screenshots[k], g.platform)
         val lane = rememberBadgeLane() // (676a)
-        Box(modifier.gameOrigin(k, on).rolloutItem().badgeTile(lane)) {
+        Box(modifier.gameOrigin(k, on).rolloutItem().graphicsLayer { translationY = lane.footGap.toFloat() }.badgeTile(lane)) { // (821, D530)
             MediaFocus(on) {
                 CaseArt(
                     // (Update 173: an app without art: its icon in the case.)
                     g.platform, coverOrAppIcon(g, c.cover(g)), scan, Modifier.fillMaxSize().awardShine(k, focused), title = gameDisplayName(g.name),
-                    caseModifier = if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier,
+                    caseModifier = Modifier.laneArt(lane).then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier),
                     // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                     spine = BoxTexture.realSpine(scans, g.platform), game = g, physical = scans
                 )
@@ -645,7 +648,7 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
     } else {
         // Cartridges / discs, wide capsules, screenshots: the layout's own artwork, with its focus effect.
         val pulse = rememberFocusPulse(animate = focused && !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
-        StyleArt(c, g, modifier, focused = focused, fx = if (focused) pulse else null)
+        StyleArt(c, g, modifier, focused = focused, fx = if (focused) pulse else null, stand = true)
     }
 }
 

@@ -682,7 +682,7 @@ internal fun PhysicalMedia(
         return
     }
     // A game without a disc of its own on the blank CD: its own console's logo and name on it (GenericDisc.kt).
-    genericDiscConsole(platform)?.let { console ->
+    brandedDiscConsole(shell, platform)?.let { console ->
         GenericDisc(console, label, modifier.followTurn().mediaMotion(true, (label?.hashCode() ?: 0) xor console.hashCode()))
         return
     }
