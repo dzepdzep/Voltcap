@@ -1,6 +1,6 @@
 # Voltcap 0.7.2 - release notes and path (PREPARED, not merged, tagged or published - waits for the owner's approval)
 
-Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 822). Version 0.7.2 / 83.
+Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 824). Version 0.7.2 / 83.
 
 ## Release notes (user-facing)
 
@@ -27,6 +27,9 @@ Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 822). Version 0.
   can be read; long names in Orbit's window take two lines.
 - **Large text on small screens:** the game windows of File select, Bubbles, Pocket ribbon and Terminal show everything whole, also for
   consoles with a long name; pictures no longer spill out of the Dashboard and Side menu windows.
+- **A category with only a few games moves smoothly.** With Endless on, games no longer jump from one side to the other or slide back and forth; the
+  Voltcap row and Cross menu show all three games of a category of three.
+- **Timeline's heading** is no longer cut off at the bottom.
 
 ### Changed
 - **Achievements stands beside Play and Details in the game windows;** Inspect is behind More.

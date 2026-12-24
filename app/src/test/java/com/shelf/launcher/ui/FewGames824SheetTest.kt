@@ -31,7 +31,7 @@ import java.time.Duration
 
 /**
  * 824 (owner, 24 Dec: "still somewhat weird when it's only 2 or a bit more games, like skips back and forward"): the movement itself, frame by
- * frame, with very few games. Pictures only (VOLTCAP_FEW824="CLASSIC BAR" or ALL, _N=2,3): build/few824/<layout>_<n>_<press>_<frame>.png
+ * frame, with very few games. Pictures only (VOLTCAP_FEW824="CLASSIC HERO" or ALL, _N=2,3; _CAROUSEL=1: with the carousel look): build/few824/<layout>_<n>_<press>_<frame>.png
  */
 @RunWith(ParameterizedRobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
@@ -41,7 +41,7 @@ class FewGames824SheetTest(private val layout: HomeLayout, private val n: Int) {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} n={1}")
         fun rows(): List<Array<Any>> {
             val want = System.getenv("VOLTCAP_FEW824").orEmpty().split(Regex("[ ,]+")).filter { it.isNotBlank() }
-            val ls = FillWalk772aRoboTest.walkLayouts().filter { want == listOf("ALL") || it.name in want }.ifEmpty { listOf(HomeLayout.CLASSIC) }
+            val ls = (FillWalk772aRoboTest.walkLayouts() + HomeLayout.HERO).filter { want == listOf("ALL") || it.name in want }.ifEmpty { listOf(HomeLayout.CLASSIC) }
             val ns = System.getenv("VOLTCAP_FEW824_N")?.split(",")?.mapNotNull { it.trim().toIntOrNull() } ?: listOf(2)
             return ls.flatMap { l -> ns.map { arrayOf<Any>(l, it) } }
         }
@@ -73,7 +73,10 @@ class FewGames824SheetTest(private val layout: HomeLayout, private val n: Int) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
+    @org.junit.After fun reset() { Features.carouselLayouts.value = emptySet() }
     @Test fun sheet() {
+        val carousel = System.getenv("VOLTCAP_FEW824_CAROUSEL") != null
+        if (carousel) Features.carouselLayouts.value = setOf(layout.name)
         val games = (0 until n).map { i -> Game(NAMES[i], PLATS[i], 1, SourceType.ROM, romPath = "/r/$i.chd") }
         var state by mutableStateOf(LauncherUiState(games = games, focusedIndex = 0, appearance = AppearanceSettings(homeLayout = layout, loopRow = true)))
         val actions = StyleActions(select = { state = state.copy(focusedIndex = it) }, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
@@ -88,6 +91,11 @@ class FewGames824SheetTest(private val layout: HomeLayout, private val n: Int) {
                     onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS, badgeNextToTitle = false,
                     recentUnlocks = emptyList(), onCycleBadgeMode = {}, loopTick = state.loopTick, loopStep = state.loopStep)
             }
+            else if (layout == HomeLayout.HERO) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier) {
+                HeroCarouselLayer(games = state.visibleGames, focused = state.focusedIndex, page = 0, coverFor = { null }, info = null, categoryLabel = "All",
+                    onSelect = { state = state.copy(focusedIndex = it) }, onOpen = {}, onPage = {}, onOpenAchievements = {}, onOpenScreenshot = { _, _ -> }, onOpenGuide = {}, onLoadMedia = {},
+                    loop = true, loopTick = state.loopTick, loopStep = state.loopStep)
+            }
             else if (layout == HomeLayout.TILES) TileHomeRow(games = state.visibleGames, art = emptyMap(), artOverrides = emptyMap(), focusedIndex = state.focusedIndex,
                 raProgress = emptyMap(), favorites = emptySet(), cardArtType = state.appearance.cardArtFor(), cardSize = state.appearance.cardSize,
                 dimmed = false, onFocus = { state = state.copy(focusedIndex = it) }, onOpen = {}, loop = state.appearance.loopRow, loopTick = state.loopTick, loopStep = state.loopStep)
@@ -96,7 +104,7 @@ class FewGames824SheetTest(private val layout: HomeLayout, private val n: Int) {
         frames(120)
         val dir = java.io.File("build/few824").apply { mkdirs() }
         fun shot(tag: String) { val b = hardwareShot(host!!)
-            java.io.FileOutputStream(java.io.File(dir, "${layout}_${n}_$tag.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
+            java.io.FileOutputStream(java.io.File(dir, "${layout}${if (carousel) "-CAR" else ""}_${n}_$tag.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         var tick = 0
         for (press in 1..2) {
             shot("${press}_00"); tick++

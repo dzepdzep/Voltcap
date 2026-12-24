@@ -701,7 +701,7 @@ internal fun GameDock(
                                 }
                                 IntOffset(xd.roundToPx(), 0)
                             }
-                            .then(if (once.short && !onlyFocused) Modifier.graphicsLayer { alpha = once.alpha(slot, onceBefore, startOpen = onceBefore == 0) } else Modifier)
+                            .then(if (once.short && !onlyFocused && !carousel) Modifier.graphicsLayer { alpha = once.alpha(slot, onceBefore, startOpen = onceBefore == 0) } else Modifier)
                             // (Update 237, #30: the fade-in of the game you're on alone in the row.)
                             .then(if (onlyFocused) Modifier.graphicsLayer { alpha = appear.value } else Modifier)
                             // (Update 249, #119: the game window as a move of the row — the other games fade, RowReveal.)
@@ -727,7 +727,7 @@ internal fun GameDock(
                                     // places it, and only a few each side.
                                     val sc = if (rel == 0) pl.scale else bannerWidth.value * pl.scale / coverWidth.value
                                     scaleX = sc; scaleY = sc
-                                    alpha = pl.alpha
+                                    alpha = pl.alpha * once.alpha(slot, onceBefore)
                                     translationY = pl.y * size.height
                                     rotationY = if (solidCart) 0f else pl.turnY
                                     rotationZ = pl.turnZ

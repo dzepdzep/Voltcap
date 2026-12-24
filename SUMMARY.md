@@ -1,4 +1,4 @@
-# Update 824 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a row with only a few games moves one way (D557); NOT in the v0.7.2 draft
+# Update 824 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a row with only a few games moves one way (D557); goes into v0.7.2 (owner, 24 Dec: "yes add it to v0.7.2")
 - **Owner:** "still somewhat weird when it's only 2 or a bit more games, like skips back and forward".
 - **Cause (Endless on, each game once - the defaults):** the one copy of each game to draw was picked by where the selection is, not by where the row is, so
   while the row slid a game vanished on one side and stood on the other in one frame. Panels and Custom never went round: the whole row ran back. Tiles that
@@ -13,7 +13,10 @@
   StyleConsoleStack,StyleCrossMenu,StyleCustom,StyleNightMenu,StylePanels,StylePocketQuest,StyleRecordCrate,TileHome,TwinDesk}.kt + 3 test files.
 - **Checked:** pictures of the movement with 2 and 3 games (CLOUD RENDER, `FewGames824SheetTest`, by hand: VOLTCAP_FEW824=ALL); `FewGames824RoboTest` fails on the old code;
   `OnceGlide824Test`; the related endless / walk / category tests; static checks strict; QA self-tests.
-- **Not tested:** any handheld (HW-48). Hero and the carousel look have no movement pictures, only their tests.
+- **Found in the movement pictures of Hero and the carousel look (2, 3 and 5 games):** Tiles with the carousel look cut a moving card at its old place (the new fade
+  sat outside the layer that moves the card). The fade is inside that layer now (`TileHome`, `GameDock`); pictures again: whole.
+- **Release:** the first v0.7.2 draft (7e1b0abc) does not have this; it is replaced by a new signed build from `main`. Release notes extended (this and Timeline's heading, D556).
+- **Not tested:** any handheld (HW-48).
 
 # Update 823 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, after v0.7.2 was merged) - the signed v0.7.2 tried on an emulator; one small Timeline fix for the next version
 - **v0.7.2 draft** built and signed on GitHub (run 51608867445, `main` 7e1b0abc; not published). Same signer as v0.7.1, 83 after 82, same permissions and native

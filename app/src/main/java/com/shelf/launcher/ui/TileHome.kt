@@ -624,7 +624,8 @@ internal fun TileHomeRow(
                                     val x = (m.start.value + i * strideDpValue - scroll.value).dp
                                     IntOffset(x.roundToPx(), 0)
                                 }
-                                .then(if (once.short) Modifier.graphicsLayer { alpha = once.alpha(i, loopBefore) } else Modifier)
+                                // (the carousel moves the tile inside its own layer: the fade is in there, an outer one would cut it to its old place)
+                                .then(if (once.short && !carousel) Modifier.graphicsLayer { alpha = once.alpha(i, loopBefore) } else Modifier)
                                 // (523y, KONKR klab523w: under a row-style window (Row reveal / Row opens / Shared) the other tiles
                                 // stayed at full strength under its buttons; they fade with the row as the Voltcap row's cards do.)
                                 .then(if (ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE)
@@ -643,7 +644,7 @@ internal fun TileHomeRow(
                                         translationY = pl.y * size.height
                                         val sc = pl.scale
                                         scaleX = sc; scaleY = sc
-                                        alpha = pl.alpha
+                                        alpha = pl.alpha * once.alpha(i, loopBefore)
                                         rotationY = if (solidCart) 0f else pl.turnY
                                         rotationZ = pl.turnZ
                                         cameraDistance = 12f * density

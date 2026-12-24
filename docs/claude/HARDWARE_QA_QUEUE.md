@@ -367,7 +367,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.
-Voltcap row, Tiles, Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar. Swipe too. (Not in the v0.7.2 draft.)
+Voltcap row, Tiles, Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar. Swipe too. (In v0.7.2's second build, not in the first draft of 7e1b0abc.)
 
 ### HW-47 Voltcap row and game looks at 640 x 480 dp (821, `claude/beautiful-edison-au83l0`) - OPEN
 - Device(s): RP Nova (4:3) first, then one 16:9 handheld. Level 1, QA app only; layout and look restored afterwards.
