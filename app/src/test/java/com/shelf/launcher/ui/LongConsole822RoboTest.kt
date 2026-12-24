@@ -45,7 +45,8 @@ internal class LongConsole822RoboTest {
 
     private fun nodes(what: SemanticsMatcher, unmerged: Boolean) = compose.onAllNodes(what, useUnmergedTree = unmerged).fetchSemanticsNodes()
 
-    private fun findings(): List<String> {
+    /** [keys]: also the keys shown in part - the first page and More; a page's list may end in half a row, it scrolls. */
+    private fun findings(keys: Boolean = false): List<String> {
         val text = SemanticsMatcher("text") { it.config.getOrNull(SemanticsProperties.Text) != null }
         val out = mutableListOf<String>()
         nodes(text, true).forEach { n ->
@@ -56,7 +57,7 @@ internal class LongConsole822RoboTest {
             surveyRule(l.layoutInput.text.text, brokenWord(l), cut, l.layoutInput.softWrap, l.lineCount)?.let { out += it }
         }
         // A key shown in part (its visible height less than its own, but not scrolled away whole).
-        nodes(SemanticsMatcher("key") { it.config.getOrNull(SemanticsActions.OnClick) != null }, false).forEach { n ->
+        if (keys) nodes(SemanticsMatcher("key") { it.config.getOrNull(SemanticsActions.OnClick) != null }, false).forEach { n ->
             val seen = n.boundsInRoot.height
             if (seen > 2f && seen < n.size.height - 2f && n.size.height < 90) {
                 val name = n.config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text } ?: n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
@@ -82,14 +83,14 @@ internal class LongConsole822RoboTest {
                 GameWindow(l, g, state, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {}, options = pageSurveyOptions()) } } } }
             for (l in layouts) {
                 shown.value = l; frames(90)
-                bad += findings().map { "$l x$scale: $it" }
+                bad += findings(keys = true).map { "$l x$scale: $it" }
                 if (System.getenv("VOLTCAP_LC822") != null) org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView?.let { v ->
                     val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888); v.draw(android.graphics.Canvas(b))
                     java.io.FileOutputStream(File(dir, "${l}_$scale.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 }
                 if (winSceneFor(l) in MORE_SCENES) {
                     TestHooks.winMore.value = true; frames(50)
-                    bad += findings().map { "$l x$scale More: $it" }
+                    bad += findings(keys = true).map { "$l x$scale More: $it" }
                     TestHooks.winMore.value = null; frames(10)
                 }
                 for (p in listOf(WinPage.DETAILS, WinPage.OPTIONS) + (if (crossTrophiesOn(l)) emptyList() else listOf(WinPage.TROPHIES))) {

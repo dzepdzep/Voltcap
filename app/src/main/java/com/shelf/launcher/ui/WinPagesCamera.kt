@@ -187,10 +187,23 @@ internal fun AnimatedVisibilityScope.CameraPage(ctx: WinSceneCtx, p: WinPage, li
 @Composable
 private fun CameraData(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
-    Column(modifier.nativeScroll(k.c0)) {
-        nativeFacts(ctx).forEachIndexed { i, f ->
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 16)
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val valuePx = (constraints.maxWidth - with(androidx.compose.ui.platform.LocalDensity.current) { (k.u * 2).toPx() }) * 0.58f
+    val facts = nativeFacts(ctx)
+    Column(Modifier.nativeScroll(k.c0)) {
+        facts.forEachIndexed { i, f ->
             if (i > 0) CameraDots(k)
-            Row(Modifier.fillMaxWidth().padding(vertical = k.u * 1.5f), verticalAlignment = Alignment.Top) {
+            // (822, D547, 4:3 x1.3: "ENTERTAINM / ENT" - the pixel font's longest word is wider than the value's column even at its smallest
+            // readable size: that value stands under its label, over the whole row.)
+            val least = androidx.compose.ui.text.TextStyle(fontFamily = k.font, fontSize = fitMin(k.fs(4.5f)))
+            val under = androidx.compose.runtime.remember(f.value, least, valuePx) {
+                nameWords(f.value.uppercase()).any { measurer.measure(it, least, softWrap = false, maxLines = 1).size.width > valuePx } }
+            if (under) Column(Modifier.fillMaxWidth().padding(vertical = k.u * 1.5f)) {
+                WholeWordsText(f.label.uppercase(), color = k.c1, fontFamily = k.font, fontSize = k.fs(4.5f))
+                Spacer(Modifier.height(k.u))
+                WholeWordsText(f.value.uppercase(), color = k.c0, fontFamily = k.font, fontSize = k.fs(4.5f))
+            } else Row(Modifier.fillMaxWidth().padding(vertical = k.u * 1.5f), verticalAlignment = Alignment.Top) {
                 WholeWordsText(f.label.uppercase(), color = k.c1, fontFamily = k.font, fontSize = k.fs(4.5f), modifier = Modifier.weight(0.42f))
                 Spacer(Modifier.width(k.u * 2))
                 WholeWordsText(f.value.uppercase(), color = k.c0, fontFamily = k.font, fontSize = k.fs(4.5f), modifier = Modifier.weight(0.58f))
@@ -205,6 +218,7 @@ private fun CameraData(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier: 
                     lineHeight = k.fs(6f), modifier = Modifier.padding(horizontal = k.u * 3, vertical = k.u * 2))
             }
         }
+    }
     }
 }
 

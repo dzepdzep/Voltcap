@@ -6,11 +6,14 @@
 - **Why no test saw it:** the window survey (WindowWordsSurvey682Test) used a PlayStation 2 game on a 3:2 screen. `LongConsole822RoboTest` runs the same
   rules at 640 x 480 dp with the longest console name on every window, More and its pages, and also fails on a key shown in part.
 - **Terminal** (D545): a value's second line started under its label; label and value are two columns.
+- **Found by that test and its pictures:** broken words on Cube's plate (D546) and Pocket camera's Details (D547), Cinema's title strip (D548); windows
+  that named the console two or three times say it once (D549); Dashboard's name against the card's edge; Spotlight's second line off-centre.
 - **Release builds on GitHub (prepared, NOT active, nothing merged or published):** `.github/workflows/release-build.yml` (by hand, `main` only, waits for
   the owner's approval of each run, makes a DRAFT), `tools/release/ci_release.py` (version, green checks, signer, secret scan, files),
   `tools/release/setup_release_ci.ps1` (once, on the PC with the key). How: `tools/release/GITHUB_RELEASE.md` section 5. The key is never seen by a cloud
   session. `verify-update-310.yml` now also runs on `main` (the release build needs green checks there). Not run yet: it can only start from `main`.
-- **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore}.kt + the tests.
+- **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore,WinScenesHomes2,WinScenesStyled,WinSceneFamilies,WinSceneStudio,WinSceneTwin,WinPagesCamera,
+  WinPagesCinema,WinPagesSpot}.kt + the tests.
 - **Checked:** static checks strict PASS, QA self-tests 335 OK. The window tests (LongConsole822, Fixes822, WindowWordsSurvey682, popups) are RUNNING - result follows in the next commit.
 - **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
 

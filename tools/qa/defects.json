@@ -6336,6 +6336,58 @@
     "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
    ],
    "fix": "label and value are two columns"
+  },
+  {
+   "id": "D546",
+   "title": "Cube's game window at 4:3 with large text: 'Entertainmen / t System' on the plate of a game without art",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the plate's caption is measured at its smallest size too; the initials stand alone when it can't fit"
+  },
+  {
+   "id": "D547",
+   "title": "Pocket camera's Details at 4:3 with large text: 'ENTERTAINM / ENT'",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "a value whose longest word is wider than its column stands under its label"
+  },
+  {
+   "id": "D548",
+   "title": "Cinema's pages with large text and a game without art: the console's name in the title strip cut in half",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the strip shows the initials alone when it is too short for the name"
+  },
+  {
+   "id": "D549",
+   "title": "Game windows naming the console two or three times (Voltcap row, Resume, Live tiles, Layout studio, Pocket windows, Twin windows): heading and facts",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 LongConsole822RoboTest and its pictures at 640 x 480 dp (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "the facts leave out what the heading says; the room goes to the others"
   }
  ]
 }

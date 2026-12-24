@@ -226,7 +226,7 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
                 (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, upperLabels = false) }
+            Column(Modifier.weight(1f)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, upperLabels = false, omit = setOf("Console")) }
         } else LivePageArea(ctx, LiveInk(a), Modifier.fillMaxWidth().weight(1f), short)
         Spacer(Modifier.height(10.dp))
         // The keys as small flat tiles in the accent. (743a: on its pages the row keeps the first page's slots - Play stays put.)
@@ -268,7 +268,8 @@ internal fun DashCard(ctx: WinSceneCtx) {
         }
         // (Update 476, D255: the name was drawn over the art's lower part — where the game's own logo usually sits — and the
         // two titles fought. The name now sits just under the art, on the card; the art strip is unchanged.)
-        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = 2.dp)) {
+        // (822: without the picture strip the name stood against the card's top edge.)
+        Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (ctx.maxH >= 400.dp) 2.dp else 12.dp)) {
             StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold)
             Text(if (ctx.page == WinPage.MAIN) ctx.console else ctx.console + "  ·  " + dashPageName(ctx.page), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
@@ -587,7 +588,7 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold)
                     Text(ctx.console, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(8.dp))
-                    SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White)
+                    SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))
                 } else DiscoverPage(ctx, pg, pageLive, Modifier.fillMaxSize())
             }
             // (529p, owner #15 pattern: the keys as pills that span the card in whole-word rows - PageBars - Play still the filled one.)
@@ -832,7 +833,7 @@ internal fun VoltPanel(ctx: WinSceneCtx) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold)
                     Text(ctx.console, color = a, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
-                    SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White)
+                    SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))
                 }
             } else VoltPage(ctx, pg, pageLive, Modifier.fillMaxSize())
             }

@@ -283,7 +283,7 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
 private fun HingeFacts(ctx: WinSceneCtx, label: Color, value: Color) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 430.dp) 3 else 2
-        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { sceneFacts(ctx) }
+        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
         val summary = ctx.summary
         Column(Modifier.fillMaxWidth()) {
             WholeRows(Modifier.fillMaxWidth()) {

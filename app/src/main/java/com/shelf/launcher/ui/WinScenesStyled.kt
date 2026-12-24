@@ -111,7 +111,8 @@ private fun ArtWell(ctx: WinSceneCtx, art: String?, modifier: Modifier, frame: C
 /** Title, facts and keys: the shared inside of these windows. */
 @Composable
 private fun ColumnScope.FactsAndKeys(ctx: WinSceneCtx, label: Color, value: Color, font: FontFamily?, keys: Modifier = Modifier, key: @Composable (WinAction) -> Unit) {
-    SceneFactsBody(ctx, label, value, font)
+    // (822, D549: every one of these windows names the console in its heading - not a second time among the facts.)
+    SceneFactsBody(ctx, label, value, font, omit = setOf("Console"))
     Spacer(Modifier.height(8.dp))
     Box(keys) { PocketKeys(ctx, key) }
 }
@@ -290,7 +291,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
                     }
                 }
                 Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
-                SceneFactsBody(ctx, p.muted, p.ink, null)
+                SceneFactsBody(ctx, p.muted, p.ink, null, omit = setOf("Console"))
             }
             Spacer(Modifier.height(8.dp)); KeyRow(sceneKeys(ctx), 6.dp, twoLineOnlyWhenAlone = true) { key(it) }
         }

@@ -244,9 +244,13 @@ internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
                 drawLine(Color.White.copy(alpha = 0.05f), androidx.compose.ui.geometry.Offset(x, 0f), androidx.compose.ui.geometry.Offset(x + 6f, size.height), 1f)
             }
         }
+        // (822, D548, x1.3: on the pages the band is a strip and its name line was cut in half - there the initials stand alone; the page
+        // names the console.)
+        val dens = androidx.compose.ui.platform.LocalDensity.current
+        val named = with(dens) { initials.toDp() + 13.sp.toDp() * 1.4f } <= maxHeight
         Column(Modifier.padding(end = 28.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.End) {
             Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = initials, lineHeight = initials, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
-            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
+            if (named) Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, lineHeight = 13.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
                 style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1f), 4f)))
         }
     }
