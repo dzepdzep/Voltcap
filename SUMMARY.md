@@ -14,7 +14,8 @@
   session. `verify-update-310.yml` now also runs on `main` (the release build needs green checks there). Not run yet: it can only start from `main`.
 - **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore,WinScenesHomes2,WinScenesStyled,WinSceneFamilies,WinSceneStudio,WinSceneTwin,WinPagesCamera,
   WinPagesCinema,WinPagesSpot}.kt + the tests.
-- **Checked:** static checks strict PASS, QA self-tests 335 OK. The window tests (LongConsole822, Fixes822, WindowWordsSurvey682, popups) are RUNNING - result follows in the next commit.
+- **Checked:** static checks strict PASS, QA self-tests 335 OK; 793 tests in 83 window / popup / Smart Artwork classes, 0 failed, 147 skipped (LongConsole822 at x1.0 and x1.3:
+  no finding in 52 windows, More and their pages; CLOUD RENDER). 8d75c4dd does not compile (fixed in the next commit) - never build from it.
 - **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
 
 # Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout
