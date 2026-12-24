@@ -505,7 +505,10 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         // too, out of sight and ignored by taps, while the places after yours stayed empty.)
         // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
         // own group, so a step that moved every game one place along threw them all away and built them again.)
-        for (i in (lo..hi).filter { i -> !(loop && !drawnOnce(i - focusT, count, minOf(before, (count - 1) / 2))) }) {
+        // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+        val onceBefore = minOf(before, (count - 1) / 2)
+        val once = rememberOnceGlide(count, loop, before + shown + 1) { pos.value }
+        for (i in (lo..hi).filter { i -> once.built(i, focusT, onceBefore) }) {
             val real = if (loop) i.mod(count) else i
             val g = c.games[real]
             key(if (loop) "${keys[real]}#${Math.floorDiv(i, count)}" else keys[i]) {
@@ -547,7 +550,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
                                 i > hiF -> 1f - (i - hiF)
                                 else -> 1f
                             }.coerceIn(0f, 1f)
-                            alpha = win * (0.82f + 0.18f * grow) * (0.35f + 0.65f * e)
+                            alpha = win * (0.82f + 0.18f * grow) * (0.35f + 0.65f * e) * once.alpha(i, onceBefore)
                         }
                         // (The game window grows out of the card you're on, like on the other layouts. After the layer, so
                         // it reports where the card really is on screen, not where it sits before it's moved into the row.)

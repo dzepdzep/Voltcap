@@ -329,7 +329,10 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
     // (Update 174: each game once in a short list — the ones before above only when there are enough.)
     // (Update 226, #105: the games above yours aren't drawn once it has settled — rel > -0.7 below — so only the one
     // just left counts as "before"; with four, up to four games of a short list were missing from the list below.)
-    for (v in from..to) if (!loop || drawnOnce(v - vf, c.games.size, minOf(1, (c.games.size - 1) / 2))) androidx.compose.runtime.key(v) {
+    // (824, D557: OnceGlide - the one just left goes out above while its next copy comes in below, so none counts as "before" any
+    // more: with three games the third was missing from the list.)
+    val once = rememberOnceGlide(c.games.size, loop, to - from + 1) { pos }
+    for (v in from..to) if (!loop || once.built(v, vf, before = 0)) androidx.compose.runtime.key(v) {
         val i = if (loop) v.mod(c.games.size) else v
         val g = c.games[i]
         val rel = v - pos
@@ -353,7 +356,7 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
             Row(
                 Modifier
                     .offset(x = x, y = y)
-                    .alpha(if (rel < 0f) (1f + rel * 1.45f).coerceIn(0f, 1f) else 1f)
+                    .alpha(if (rel < 0f) (1f + rel * 1.45f).coerceIn(0f, 1f) else once.alpha(v, 0))
                     .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } },
                 verticalAlignment = Alignment.CenterVertically
             ) {

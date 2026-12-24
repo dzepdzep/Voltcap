@@ -1113,12 +1113,14 @@ private fun PqCollection(
                 // (The range is clamped to the games without Endless; with it, every place stands for a game.)
                 // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
                 // own group, so a step that moved every game one place along threw them all away and built them again.)
-                for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - lo, n)) }) {
+                // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+                val once = rememberOnceGlide(n, loop, last - first + 1) { pos.value }
+                for (i in (first..last).filter { i -> once.built(i, vFocus) }) {
                     // (Update 218, #105: going round a short list, each game once — no copies of the same game at the sides.)
                     val real = if (loop) i.mod(n) else i
                     key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                         PqSlot(
-                            c, i, real, i == vFocus, pos, flash, covers, pitchPx, centerPx, itemWPx, liftPx, halfW,
+                            c, i, real, i == vFocus, pos, flash, covers, pitchPx, centerPx, itemWPx, liftPx, halfW, { once.alpha(i) },
                             Modifier.align(Alignment.BottomStart).padding(bottom = bottomPad).size(itemW, itemH).qaLit(i == vFocus, c.games.getOrNull(real))
                         )
                     }
@@ -1138,7 +1140,7 @@ private fun PqCollection(
 @Composable
 private fun PqSlot(
     c: StyleCtx, i: Int, real: Int, selected: Boolean, pos: Animatable<Float, AnimationVector1D>, flash: Animatable<Float, AnimationVector1D>,
-    covers: Boolean, pitchPx: Float, centerPx: Float, itemWPx: Float, liftPx: Float, halfW: Float, modifier: Modifier
+    covers: Boolean, pitchPx: Float, centerPx: Float, itemWPx: Float, liftPx: Float, halfW: Float, shown: () -> Float, modifier: Modifier
 ) {
     val g = c.games[real]
     val lift = animateFloatAsState(if (selected) 1f else 0f, tween(pqMs(170)), label = "pqLift")
@@ -1158,7 +1160,7 @@ private fun PqSlot(
                 translationY = -liftPx * l
                 // The far ends fade into the tray.
                 val d = abs(x + itemWPx / 2f - centerPx) / halfW
-                alpha = (1.35f - d * 0.75f).coerceIn(0.3f, 1f)
+                alpha = (1.35f - d * 0.75f).coerceIn(0.3f, 1f) * shown()
             }
             .tapOnly {
                 val cc = live

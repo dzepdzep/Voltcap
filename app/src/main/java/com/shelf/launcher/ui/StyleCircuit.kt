@@ -288,7 +288,10 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
         // The chips.
         // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
         // own group, so a step that moved every game one place along threw them all away and built them again.)
-        for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - vf, count, minOf(kotlin.math.ceil(anchorX / step).toInt(), (count - 1) / 2))) }) {
+        // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+        val onceBefore = minOf(kotlin.math.ceil(anchorX / step).toInt(), (count - 1) / 2)
+        val once = rememberOnceGlide(count, loop, last - first + 1) { pos.value }
+        for (i in (first..last).filter { i -> once.built(i, vf, onceBefore) }) {
             // (Update 174: each game once in a short category.)
             // (Update 226, #105: as many before yours as fit left of it — the rest go after it, on screen.)
             val real = if (loop) i.mod(count) else i
@@ -312,7 +315,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                             val s = 1f + 0.1f * lift
                             scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, if (up) 1f else 0f)
-                            alpha = if (on) 1f else 0.82f
+                            alpha = (if (on) 1f else 0.82f) * once.alpha(i, onceBefore)
                         }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) {

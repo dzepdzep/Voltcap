@@ -241,6 +241,56 @@ internal fun drawnOnce(off: Int, n: Int, before: Int = (n - 1) / 2): Boolean {
     return off >= -b && off <= n - 1 - b
 }
 
+/**
+ * 824 (D557, owner 24 Dec: "still somewhat weird when it's only 2 or a bit more games, like skips back and forward"): how much a
+ * copy standing [rel] places from where the row is right now shows on a short endless row - whole inside the window of
+ * [drawnOnce], fading over the one place past either end. A game going round leaves at one end exactly as its next copy comes in
+ * at the other. [startOpen]: the row's own start already takes a leaving game away (it slides off the screen, or has a fade). Pure.
+ */
+internal fun onceFade(rel: Float, n: Int, before: Int = (n - 1) / 2, startOpen: Boolean = false): Float {
+    if (n <= 0) return 1f
+    val b = before.coerceIn(0, n - 1)
+    val out = maxOf(if (startOpen) 0f else -b - rel, rel - (n - 1 - b))
+    return (1f - out).coerceIn(0f, 1f)
+}
+
+/**
+ * 824 (D557): which places of a short endless row are built and how much each shows, following the GLIDE. The window of
+ * [drawnOnce] was picked round the game you're on (or the glide's whole part), so with two or a few games a neighbour vanished
+ * on one side and stood on the other in one frame, at the press or at the end of the slide. While the row glides, the windows of
+ * both places it stands between are built and [alpha] hands over from one to the other; settled it is each game once, as before.
+ * A row with more games than [places] (or with Fill the row on) isn't [short]: every place is drawn, nothing fades.
+ */
+@androidx.compose.runtime.Stable
+internal class OnceGlide(
+    val short: Boolean, private val n: Int, private val pos: androidx.compose.runtime.State<() -> Float>,
+    private val ends: androidx.compose.runtime.State<IntRange>
+) {
+    /** Whether place [i] is built, with the selection at [focus]. */
+    fun built(i: Int, focus: Int, before: Int = (n - 1) / 2): Boolean =
+        !short || drawnOnce(i - focus, n, before) || ends.value.let { drawnOnce(i - it.first, n, before) || drawnOnce(i - it.last, n, before) }
+    /** Every place built, in order (a [short] row). */
+    fun places(focus: Int, before: Int = (n - 1) / 2): List<Int> =
+        (minOf(focus, ends.value.first) - n..maxOf(focus, ends.value.last) + n).filter { built(it, focus, before) }
+    /** How much place [i] shows now (read it while drawing). */
+    fun alpha(i: Int, before: Int = (n - 1) / 2, startOpen: Boolean = false): Float =
+        if (!short) 1f else onceFade(i - pos.value(), n, before, startOpen)
+}
+
+/** [OnceGlide] for a row of [n] games drawing [places] places at most; [pos] is where the row is, in places (read lazily). */
+@Composable
+internal fun rememberOnceGlide(n: Int, loop: Boolean, places: Int, pos: () -> Float): OnceGlide {
+    val now = androidx.compose.runtime.rememberUpdatedState(pos)
+    val ends = remember {
+        androidx.compose.runtime.derivedStateOf {
+            val p = now.value()
+            kotlin.math.floor(p + 0.001f).toInt()..kotlin.math.ceil(p - 0.001f).toInt()
+        }
+    }
+    val short = loop && n >= 2 && n <= places && !com.shelf.launcher.data.Features.endlessFill.state.value
+    return remember(short, n) { OnceGlide(short, n, now, ends) }
+}
+
 
 /**
  * Batch 523: how many D-pad steps of [step] (+1 / -1) went by since the row last looked: [ticks] key steps were made; if

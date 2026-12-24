@@ -611,12 +611,14 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
         val density = LocalDensity.current
         val bigWpx = with(density) { bigW.toPx() }
         val keys = remember(c.games) { gameKeys(c.games) }
+        val once = rememberOnceGlide(n, loop, 9) { place.value }
         for (v in (vf - 4)..(vf + 4)) {
             val idx = if (loop) v.mod(n) else v
             if (idx < 0 || idx >= n) continue
             // (Batch 524, owner: "three games should look like three games": going round with fewer games than the fan
             // holds, each game once - drawnOnce - not the same box on both sides.)
-            if (loop && !drawnOnce(v - vf, n)) continue
+            // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+            if (loop && !once.built(v, vf)) continue
             val gg = c.games[idx]
             key("${keys[idx]}#${if (loop) Math.floorDiv(v, n) else 0}") {
                 val dist = abs(v - vf)
@@ -635,7 +637,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                             rotationY = -d.coerceIn(-1f, 1f) * 38f
                             cameraDistance = 14f * density.density
-                            alpha = (1f - (ad - 2.6f).coerceIn(0f, 1f)) * (1f - 0.18f * near)
+                            alpha = (1f - (ad - 2.6f).coerceIn(0f, 1f)) * (1f - 0.18f * near) * once.alpha(v)
                             flatTextFor3d() // (Update 294: drawn flat, then turned — the Thor's frozen Hub, Android 13's text cache)
                         }
                 ) {

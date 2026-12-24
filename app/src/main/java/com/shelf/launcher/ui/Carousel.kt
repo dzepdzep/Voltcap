@@ -1193,10 +1193,12 @@ internal fun GameCarousel(
                 // `continue` in the loop made the Compose compiler put every pass of it in a group of its own, so the games'
                 // keys were looked up only within their pass: when a step moved them all one place along, every game in the
                 // carousel was thrown away and built again — about a hundred 3D cases per step in a big category.)
+                // (824, D557: OnceGlide - on a short endless row the leaving copy fades out as its next one fades in.)
+                val once = rememberOnceGlide(ln, lLoop && !old, hi - lo + 1, curPos)
                 val places = (lo..hi).filter { i ->
                     // (Update 135: on an endless row item i is a place on the endless row; its game is i mod the count.)
                     // (Update 174: each game once when the row is shorter than the view.)
-                    !(lLoop && !drawnOnce(i - focusIdx, ln)) && list.getOrNull(if (lLoop) i.mod(ln) else i) != null
+                    (!lLoop || (if (old) drawnOnce(i - focusIdx, ln) else once.built(i, focusIdx))) && list.getOrNull(if (lLoop) i.mod(ln) else i) != null
                 }
                 for (i in places) {
                     val real = if (lLoop) i.mod(ln) else i
@@ -1211,7 +1213,9 @@ internal fun GameCarousel(
                             else if (showOld) ({ i - curPos() + dirS * shiftK * (1f - kNow()) })
                             else ({ i - curPos() })
                         }
-                        val fadeOf: () -> Float = if (old) remember { { 1f - kNow() } } else if (showOld) kNow else CarouselSwap.FULL
+                        val fadeOf: () -> Float = if (old) remember { { 1f - kNow() } } else if (once.short) remember(i, once, showOld) {
+                            if (showOld) ({ kNow() * once.alpha(i) }) else ({ once.alpha(i) })
+                        } else if (showOld) kNow else CarouselSwap.FULL
                         if (QaTrace.on) { QaTrace.count("CarLoop"); QaProbe("CarPItem", 0) }
                         vcTrace("VC:CarouselItem") { CarouselItem(
                             ctx, g, real, i, atFocus = i == focusIdx, on = !old && i == vFocus, interactive = !old,

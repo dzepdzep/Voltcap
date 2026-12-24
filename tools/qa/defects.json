@@ -6477,6 +6477,21 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleTimelineHistory.kt"
    ],
    "fix": "the row is at least that high instead of exactly"
+  },
+  {
+   "id": "D557",
+   "title": "Endless with 2 or a few games: a neighbour vanishes on one side and appears on the other in one frame, or the whole row runs back; the row seems to skip back and forth",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed after v0.7.2 (also in v0.7.1) - cloud verified, hardware HW-48 open",
+   "found": "2026-12-24 owner: \"still somewhat weird when it's only 2 or a bit more games, like skips back and forward\"; reproduced frame by frame in renders of 47 layouts",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/EndlessRow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FewGames824RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/OnceGlide824Test.kt"
+   ],
+   "fix": "OnceGlide: the copies drawn follow the glide and hand over by fading; Panels and Custom go round; Tiles (moving to the edges) and Cinema stand still when all games fit; Voltcap row and Cross show all of a short row"
   }
  ]
 }

@@ -396,7 +396,11 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
             ) {
                 val first = if (loop) lo - above else (lo - above).coerceAtLeast(0)
                 val last = if (loop) lo + below else (lo + below).coerceAtMost(count - 1)
-                for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - lo, count, above)) }) {
+                // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in; and half the games stand above, half
+                // below, as in the other lists - [above] put every other game of a short list above, so ▼ brought one in from above.)
+                val onceBefore = minOf(above, (count - 1) / 2)
+                val once = rememberOnceGlide(count, loop, above + below + 1) { pos.value }
+                for (i in (first..last).filter { i -> once.built(i, vFocus, onceBefore) }) {
                     val real = if (loop) i.mod(count) else i
                     val gm = c.games[real]
                     key(if (loop) "${keys[real]}#${Math.floorDiv(i, count)}" else keys[real]) {
@@ -406,7 +410,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                                     val p = posFn()
                                     translationY = artLibRowTop(p, rowHPx, anchorPx, padPx, total, listHPx, loop) + (i - p) * rowHPx
                                     // The ends of the list fade out softly (Endless off: only a row cut by an edge that has more beyond it).
-                                    alpha = if (loop) (1.15f - abs(translationY + rowHPx / 2f - anchorPx) / (listHPx * 0.62f)).coerceIn(0f, 1f)
+                                    alpha = if (loop) (1.15f - abs(translationY + rowHPx / 2f - anchorPx) / (listHPx * 0.62f)).coerceIn(0f, 1f) * once.alpha(i, onceBefore)
                                     else (minOf(translationY + rowHPx, listHPx - translationY) / (rowHPx * 1.2f)).coerceIn(0f, 1f)
                                 }
                                 .pointerInput(real) { detectTapGestures { ArtLibNav.zone = ArtLibNav.Zone.LIST; if (real == latestFocus) open() else select(real) } }
@@ -414,7 +418,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                             contentAlignment = Alignment.CenterStart
                         ) {
                             // (Batch 524: one lit row - going round with Fill the row on, only the copy at the endless place.)
-                            val sel = if (loop && com.shelf.launcher.data.Features.endlessFill.value) i == vFocus else real == c.focus
+                            val sel = if (loop) i == vFocus else real == c.focus
                             // Selected: the whole name, fitted (R18), on the highlight; the others stay readable.
                             // (795, D417 - KONKR x1.3: in a mixed category the console line had 13 px of its 26 left under a two-line
                             // name - cut in height. Its line is measured first and fitted; the name fits in what the row leaves.)

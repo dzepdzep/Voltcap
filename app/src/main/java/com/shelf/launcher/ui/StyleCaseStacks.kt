@@ -436,7 +436,9 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
             val inGames = StyleNav.zone == StyleNav.Zone.GAMES
             // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
             // own group, so a step that moved every game one place along threw them all away and built them again.)
-            for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - lo, count)) }) {
+            // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+            val once = rememberOnceGlide(count, loop, last - first + 1, posFn)
+            for (i in (first..last).filter { i -> once.built(i, vFocus) }) {
                 // (Update 218, #105: going round a short list, each game once — no copies of the same game at the sides.)
                 val real = if (loop) i.mod(count) else i
                 key(if (loop) "${keys[real]}#${Math.floorDiv(i, count)}" else keys[i]) {
@@ -454,7 +456,7 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
                         mirror = mirror && (near || (!lite && dist <= 12) || (lite && dist <= 3)),
                         focused = i == vFocus && inGames, tap = tap,
                         modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()),
-                        game = real, centre = i == vFocus
+                        game = real, centre = i == vFocus, shown = { once.alpha(i) }
                     )
                 }
             }
@@ -476,7 +478,7 @@ private fun StacksItem(
     focused: Boolean, tap: (Int) -> Unit, modifier: Modifier,
     // Update 156: [i] is the place on the stage (it keeps counting on the endless row), [game] the game standing there,
     // [centre] whether it is the place you're on.
-    game: Int = i, centre: Boolean = i == c.focus
+    game: Int = i, centre: Boolean = i == c.focus, shown: () -> Float = { 1f }
 ) {
     androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("StkItem") } // (Update 492, D137: rebuilds per move)
     val g = c.games[game]
@@ -494,7 +496,7 @@ private fun StacksItem(
                 transformOrigin = TransformOrigin(0.5f, 1f)
                 rotationY = geo.tilt(r)
                 cameraDistance = 12f * density
-                alpha = geo.alpha(r)
+                alpha = geo.alpha(r) * shown()
                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
             }
             .stacksMirror(mirror)

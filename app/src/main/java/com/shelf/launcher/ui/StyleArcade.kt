@@ -606,7 +606,10 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
         val after = ((maxWidth - anchorX) / step).toInt() + 2
         val first = (whole - before).let { if (loop) it else it.coerceAtLeast(0) }
         val last = (whole + 1 + after).let { if (loop) it else it.coerceAtMost(count - 1) }
-        for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - whole, count, minOf(before, (count - 1) / 2))) }) {
+        // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+        val onceBefore = minOf(before, (count - 1) / 2)
+        val once = rememberOnceGlide(count, loop, last - first + 1) { pos.value }
+        for (i in (first..last).filter { i -> once.built(i, vf, onceBefore) }) {
             val real = if (loop) i.mod(count) else i
             val gg = c.games[real]
             val on = i == vf
@@ -620,7 +623,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
                     modifier = Modifier
                         .offset { IntOffset((anchorX.toPx() + step.toPx() * (i - pos.value) - miniW.toPx() / 2f).roundToInt(), (floorY - miniH).roundToPx()) }
                         .zIndex(if (on) 2f else 1f).qaLit(on, gg) // (774d / 777b: the walk's mark and its game - QA tests only)
-                        .graphicsLayer { val s = 1f + 0.1f * lift; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0.5f, 1f) }
+                        .graphicsLayer { val s = 1f + 0.1f * lift; scaleX = s; scaleY = s; transformOrigin = TransformOrigin(0.5f, 1f); alpha = once.alpha(i, onceBefore) }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) }
             }
@@ -739,7 +742,9 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
             val beam = Path().apply { moveTo(size.width * 0.46f, 0f); lineTo(size.width * 0.54f, 0f); lineTo(size.width * 0.68f, floorY); lineTo(size.width * 0.32f, floorY); close() }
             drawPath(beam, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f * s), Color.Transparent), endY = floorY))
         }
-        for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - whole, count, minOf(span, (count - 1) / 2))) }) {
+        // (824, D557: OnceGlide, as the strip above.)
+        val once = rememberOnceGlide(count, loop, last - first + 1) { pos.value }
+        for (i in (first..last).filter { i -> once.built(i, vf) }) {
             val real = if (loop) i.mod(count) else i
             val gg = c.games[real]
             val on = i == vf
@@ -786,7 +791,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                             val sy = hPx * horizon + 1.15f * f / z
                             translationX = sx - boxW / 2f
                             translationY = sy - boxH
-                            alpha = (fits + 0.85f - abs(i - pos.value)).coerceIn(0f, 1f)
+                            alpha = (fits + 0.85f - abs(i - pos.value)).coerceIn(0f, 1f) * once.alpha(i)
                         }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 )

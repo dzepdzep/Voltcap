@@ -460,7 +460,9 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
             val inGames = StyleNav.zone == StyleNav.Zone.GAMES
             // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
             // own group, so a step that moved every game one place along threw them all away and built them again.)
-            for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - lo, count)) }) {
+            // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
+            val once = rememberOnceGlide(count, loop, last - first + 1, posRead)
+            for (i in (first..last).filter { i -> once.built(i, vFocus) }) {
                 // (Update 218, #105: going round a short list, each game once — no copies of the same game at the sides.)
                 val real = if (loop) i.mod(count) else i
                 key(if (loop) "${keys[real]}#${Math.floorDiv(i, count)}" else keys[i]) {
@@ -471,7 +473,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
                     HandCard(
                         c, i, real, geo, dims, posRead, centre = centre, focused = centre && inGames,
                         flip = if (centre && flipFor == g.stableKey) flipRead else null,
-                        sheen = if (centre) sheenRead else null, tap = tap, hold = hold,
+                        sheen = if (centre) sheenRead else null, tap = tap, hold = hold, shown = { once.alpha(i) },
                         modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()).qaLit(centre && inGames)
                     )
                 }
@@ -489,7 +491,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
 @Composable
 private fun HandCard(
     c: StyleCtx, i: Int, game: Int, geo: HandGeo, dims: CardDims, pos: () -> Float, centre: Boolean, focused: Boolean,
-    flip: (() -> Float)?, sheen: (() -> Float)?, tap: (Int) -> Unit, hold: (Int) -> Unit, modifier: Modifier
+    flip: (() -> Float)?, sheen: (() -> Float)?, tap: (Int) -> Unit, hold: (Int) -> Unit, modifier: Modifier, shown: () -> Float = { 1f }
 ) {
     val g = c.games[game]
     val onTap by rememberUpdatedState(tap)
@@ -512,7 +514,7 @@ private fun HandCard(
                 rotationY = -CARD_TILT_Y * t + (flip?.invoke() ?: 0f)
                 rotationX = CARD_TILT_X * t
                 cameraDistance = 14f * density
-                alpha = geo.alpha(r)
+                alpha = geo.alpha(r) * shown()
                 // 0.6.15: always drawn flat in its own layer, then turned — the fanned (rotated) cards' rounded corners
                 // were clipped on the CPU every frame (27 % of the render thread while scrolling, Odin 2 Portal).
                 compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen

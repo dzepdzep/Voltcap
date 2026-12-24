@@ -492,7 +492,12 @@ internal fun GameDock(
             // (Update 226, #105: "before" = the covers really seen left of yours — held at the left that's none, and the
             // two spare ones counted in [coversBefore] stood off-screen while a short list's games were missing on the right.)
             val seenBefore = if (carousel) coversBefore else kotlin.math.ceil(focusX / stride).toInt()
-            val slots = (firstIndex..lastIndex).filter { !loop || drawnOnce(it - virtualFocus, games.size, minOf(seenBefore, (games.size - 1) / 2)) }
+            // (824, D557, owner: "still somewhat weird when it's only 2 or a bit more games": OnceGlide - the game you leave slides
+            // off while its next copy comes in at the right (it vanished at the press). With the game you're on at the left, none
+            // stands before it: the one kept there was off-screen, so three games showed as two.)
+            val once = rememberOnceGlide(games.size, loop, lastIndex - firstIndex + 1, rowPosNow)
+            val onceBefore = if (once.short && !carousel && look.focusPosition != com.shelf.launcher.data.FocusPosition.CENTER) 0 else minOf(seenBefore, (games.size - 1) / 2)
+            val slots = (firstIndex..lastIndex).filter { !loop || once.built(it, virtualFocus, onceBefore) }
             // Update 136: the fixed wide place (see [fixedSlot]) holds the game you're on; the row only draws the ones after it.
             // (Update 237, #30: Other games in the row › None — not even the game you're on.)
             if (fixedSlot && !noCards) key("fixedSlot") {
@@ -696,6 +701,7 @@ internal fun GameDock(
                                 }
                                 IntOffset(xd.roundToPx(), 0)
                             }
+                            .then(if (once.short && !onlyFocused) Modifier.graphicsLayer { alpha = once.alpha(slot, onceBefore, startOpen = onceBefore == 0) } else Modifier)
                             // (Update 237, #30: the fade-in of the game you're on alone in the row.)
                             .then(if (onlyFocused) Modifier.graphicsLayer { alpha = appear.value } else Modifier)
                             // (Update 249, #119: the game window as a move of the row — the other games fade, RowReveal.)

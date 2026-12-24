@@ -398,11 +398,14 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             // (Batch 524: one game, one lit bar - with Fill the row on, only the copy at the endless place is lit, and a
             // short list keys its copies by place so two copies never share one bar's state.)
             val fill = com.shelf.launcher.data.Features.endlessFill.value
-            for ((slot, i) in loopSlots(base, count, half, loop, fill)) {
+            // (824, D557: OnceGlide - each copy its own place; one tile per game jumped across the row half-way through the step.)
+            val once = rememberOnceGlide(count, loop, 2 * half) { scroll.value }
+            val slots = if (once.short) once.places(target).map { it to it.mod(count) } else loopSlots(base, count, half, loop, fill)
+            for ((slot, i) in slots) {
                 val off = slot - base
                 val gg = c.games[i]
-                key(if (loop && !fill && count < 2 * half + 1) "g$i" else slot) {
-                    val on = loopLit(loop, fill, slot, target, i, focus)
+                key(slot) {
+                    val on = loopLit(loop, fill || once.short, slot, target, i, focus)
                     val pull by animateFloatAsState(if (on) 1f else 0f, if (animate) spring(dampingRatio = 0.86f, stiffness = 650f) else tween(0), label = "nmPull")
                     Box(
                         Modifier.size(with(density) { (wPx - listLeft + rowH).toDp() }, with(density) { (rowH * 0.82f).toDp() })
@@ -422,7 +425,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                                 val sc = 1f + pull * 0.03f
                                 scaleX = sc; scaleY = sc
                                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
-                                alpha = (1f - ((abs(d) - rowsN / 2f) / 1.2f).coerceIn(0f, 1f)) * inE * (1f - (1f - catE) * 0.85f) * (1f - 0.45f * w)
+                                alpha = (1f - ((abs(d) - rowsN / 2f) / 1.2f).coerceIn(0f, 1f)) * once.alpha(slot) * inE * (1f - (1f - catE) * 0.85f) * (1f - 0.45f * w)
                                 compositingStrategy = if (!NightMotion.legacyLayers && NightMotion.movingFade(inE, catE, w))
                                     androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha else androidx.compose.ui.graphics.CompositingStrategy.Auto
                             }

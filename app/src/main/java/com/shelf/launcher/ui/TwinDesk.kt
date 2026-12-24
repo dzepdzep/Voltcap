@@ -571,13 +571,15 @@ private fun DeskList(
         // (Update 218, #105: going round a short list, each game once — no copies of the same game further down the list.)
         // (Update 246, #60: the places picked before the loop — a `continue` or an `if` round the panel gave each pass its
         // own group, so scrolling a step threw every panel away and built it again.)
-        val places = (first..first + rows + 1).filter { i -> !(loop && !drawnOnce(i - first, n, before = 0)) && (loop || i in 0 until n) }
+        // (824, D557: OnceGlide - the panel sliding out at the top comes back in at the bottom as it goes, not in one frame.)
+        val once = rememberOnceGlide(n, loop, rows + 2) { scroll.value }
+        val places = (first..first + rows + 1).filter { i -> if (loop) once.built(i, topRow, before = 0) else i in 0 until n }
         for (i in places) {
             val real = if (loop) i.mod(n) else i
             key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                 DeskPanel(
                     c, real, on = i == at, inGames = inGames, compact = compact,
-                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }.qaLit(i == at) // (775c: the walk's mark - QA tests only)
+                    modifier = Modifier.fillMaxWidth().height(panelH).offset { IntOffset(0, ((i - scroll.value) * pitchPx).roundToInt()) }.then(if (once.short) Modifier.graphicsLayer { alpha = once.alpha(i, 0, startOpen = true) } else Modifier).qaLit(i == at) // (775c: the walk's mark - QA tests only)
                 ) {
                     if (i == at) c.actions.open()
                     else {

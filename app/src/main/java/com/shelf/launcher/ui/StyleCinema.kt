@@ -364,8 +364,12 @@ private fun CinemaRow(
     val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
     val glide by animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) tween(320, easing = FastOutSlowInEasing) else tween(0), label = "cnGlide")
     val visible = ((screenW / stride).toInt() + 2)
+    // (824, D557: a row that shows all its games stands still and the frame walks along it - it slid under the frame, hiding a game on
+    // the left with empty room on the right, forward and back with two games.)
+    val still = 40.dp + stride * r.games.size - gap <= screenW - 24.dp
+    val shift: () -> Float = { if (still) 0f else glide }
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
-        val lo = (col - 2).coerceAtLeast(0); val hi = (col + visible).coerceAtMost(r.games.lastIndex)
+        val lo = if (still) 0 else (col - 2).coerceAtLeast(0); val hi = (col + visible).coerceAtMost(r.games.lastIndex)
         for (k in lo..hi) {
             val gi = r.games[k]
             val game = c.games.getOrNull(gi) ?: continue
@@ -375,7 +379,7 @@ private fun CinemaRow(
                 Column(
                     Modifier.zIndex(if (on) 2f else 0f)
                         .graphicsLayer {
-                            translationX = (40.dp + stride * (k - glide)).toPx()
+                            translationX = (40.dp + stride * (k - shift())).toPx()
                             val s = 1f + 0.08f * lift; scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
@@ -411,12 +415,12 @@ private fun CinemaRow(
                 // (Update 363: the width is the one the name has where the row settles (the tile's end of the glide) and the
                 // position is read in layout, so the name keeps its wrapping for the whole glide instead of re-wrapping — one
                 // line, two, one — as the room beside it changed every frame, and the row doesn't recompose per frame.)
-                val xRest = 40.dp
                 val xMax = (screenW - 280.dp).coerceAtLeast(40.dp)
+                val xRest = if (still) (40.dp + stride * col).coerceAtMost(xMax) else 40.dp
                 Text(
                     titles(game), color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
                     modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset((40.dp + stride * (col - glide)).coerceIn(40.dp, xMax).roundToPx(), (tileH * 1.04f + 6.dp).roundToPx()) }
+                        .offset { androidx.compose.ui.unit.IntOffset((40.dp + stride * (if (still) glide else col - glide)).coerceIn(40.dp, xMax).roundToPx(), (tileH * 1.04f + 6.dp).roundToPx()) }
                         .width((screenW - xRest - 24.dp).coerceAtLeast(120.dp))
                 )
             }
