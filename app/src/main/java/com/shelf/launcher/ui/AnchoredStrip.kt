@@ -91,11 +91,13 @@ internal fun AnchoredStrip(
         val anchor = startPad + (smallW + gap) * (if (looping) anchorSlots.toFloat() else minOf(p, anchorSlots.toFloat()))
         val shift = anchor - (flStart + (w(fl) + gap) * frac)
         // (Update 174: each game once in a short category.)
+        // (824, D557: picked and faded by where the row is - a neighbour vanished on one side and stood on the other half-way.)
+        val once = looping && !com.shelf.launcher.data.Features.endlessFill.state.value
         // (Update 246, #60: picked before the loop — a `return@forEach` in it made Compose give each pass its own group,
         // so a step that moved every game one place along threw them all away and built them again.)
         starts.toSortedMap().filter { (idx, sx) ->
             val left = sx + shift
-            !(left + w(idx) < -big || left > maxWidth + big) && !(looping && !drawnOnce(idx - kotlin.math.round(p).toInt(), count, anchorSlots))
+            !(left + w(idx) < -big || left > maxWidth + big) && (!once || onceFade(idx - p, count, anchorSlots) > 0f)
         }.forEach { (idx, sx) ->
             val left = sx + shift
             val hh = h(idx)
@@ -107,6 +109,7 @@ internal fun AnchoredStrip(
                         .align(if (alignTop) Alignment.TopStart else Alignment.CenterStart)
                         .offset { IntOffset(left.roundToPx(), 0) }
                         .size(ww, hh)
+                        .then(if (once) Modifier.graphicsLayer { alpha = onceFade(idx - p, count, anchorSlots) } else Modifier)
                         .then(if (wholeOnly) Modifier.graphicsLayer {
                             // How much of it is outside the strip, as a share of its width: gone at a tenth.
                             val out = (maxOf(0f, -left.value) + maxOf(0f, (left + ww - maxWidth).value)) / ww.value.coerceAtLeast(1f)

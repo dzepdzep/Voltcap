@@ -247,8 +247,18 @@ internal fun TileHomeRow(
     loopStep: Int = 0
 ) {
     com.shelf.launcher.Breadcrumbs.mark("TileHomeRow")
+    // "Carousel look" (Appearance › Game row): the tile you're on in the middle, the next ones each side smaller,
+    // tucked behind it and optionally turned away (Carousel); the name sits centred over it.
+    val carousel = com.shelf.launcher.data.HomeLayout.TILES.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
+    @Suppress("NAME_SHADOWING") val focusAnchor = if (carousel) com.shelf.launcher.data.TileFocus.CENTER else focusAnchor
+    val m0 = tileRowMetrics(cardSize)
     // Update 156: going round needs two games at least.
-    val looping = loop && games.size >= 2
+    // (824, D557, owner: "when it's only 2 or a bit more games, like skips back and forward": moving to the edges, a row that shows
+    // all its games has nowhere to go round to - the tiles changed places under the highlight and crept along the screen a tile a
+    // press. They stand still now and the highlight walks them, round the ends too. Fill the row on goes round as before.)
+    val looping = loop && games.size >= 2 && !(focusAnchor == com.shelf.launcher.data.TileFocus.EDGES &&
+        games.size <= m0.visible && !com.shelf.launcher.data.Features.endlessFill.state.value)
+    val wraps by rememberUpdatedState(loop && games.size >= 2) // (a swipe goes round past the ends either way, like the D-pad)
     // Box / label scans (and screenshots) for the tiles around the one you're on, after the selection rests a
     // moment, one at a time — as the other layouts do (the lookups are remembered by the view model).
     androidx.compose.runtime.LaunchedEffect(focusedIndex, cardArtType, games.size) {
@@ -268,11 +278,6 @@ internal fun TileHomeRow(
     val mixedRow = remember(games) { mixedConsoles(games) }
     // "Box art · real sizes": every case against the biggest one in the row.
     val realRef = remember(games, cardArtType) { realCaseRef(cardArtType, games) }
-    // "Carousel look" (Appearance › Game row): the tile you're on in the middle, the next ones each side smaller,
-    // tucked behind it and optionally turned away (Carousel); the name sits centred over it.
-    val carousel = com.shelf.launcher.data.HomeLayout.TILES.name in com.shelf.launcher.data.Features.carouselLayouts.state.value
-    @Suppress("NAME_SHADOWING") val focusAnchor = if (carousel) com.shelf.launcher.data.TileFocus.CENTER else focusAnchor
-    val m0 = tileRowMetrics(cardSize)
     // (Update 317as, Toni: "with Endless the games still don't show at the literal edge of the screen on the left": the row
     // started right at the edge, so the game before was all off the screen. With Endless (moving to the edges) the row
     // starts 30 % of a tile in: the game before shows cut by the screen's left edge, as the next ones are on the right.)
@@ -529,12 +534,12 @@ internal fun TileHomeRow(
                                 while (accumulated <= -stepPx) {
                                     accumulated += stepPx
                                     // (Update 226, #105: with Endless on, a swipe goes round past the last game too.)
-                                    target = if (looping) (target + 1).mod(currentCount) else (target + 1).coerceAtMost(currentCount - 1)
+                                    target = if (wraps) (target + 1).mod(currentCount) else (target + 1).coerceAtMost(currentCount - 1)
                                     currentOnFocus(target)
                                 }
                                 while (accumulated >= stepPx) {
                                     accumulated -= stepPx
-                                    target = if (looping) (target - 1).mod(currentCount) else (target - 1).coerceAtLeast(0)
+                                    target = if (wraps) (target - 1).mod(currentCount) else (target - 1).coerceAtLeast(0)
                                     currentOnFocus(target)
                                 }
                             }
@@ -582,7 +587,9 @@ internal fun TileHomeRow(
                         if (!edgeOnce) 0 else tilesOnceFirst(scroll.value / strideDpValue, tilesMiddle(rowW, m.start.value, m.tile.value, strideDpValue), n, vFocus)
                     }
                 }
-                for (i in (from..to).filter { i -> !(onceOnly && !drawnOnce(i - vFocus, n, loopBefore)) && !(edgeOnce && i !in onceFirst until onceFirst + n) }) {
+                // (824, D557: OnceGlide - held at one place, the leaving copy fades out as its next one fades in.)
+                val once = rememberOnceGlide(n, onceOnly, m.visible) { nameX.value / strideDpValue }
+                for (i in (from..to).filter { i -> !(onceOnly && !once.built(i, vFocus, loopBefore)) && !(edgeOnce && i !in onceFirst until onceFirst + n) }) {
                     val game = games[if (looping) i.mod(n) else i]
                     key(game.stableKey, if (looping) i.floorDiv(n) else 0) {
                         // Update 203: a cartridge turns as a solid piece (its thickness showing) — the tile hands it the
@@ -617,6 +624,8 @@ internal fun TileHomeRow(
                                     val x = (m.start.value + i * strideDpValue - scroll.value).dp
                                     IntOffset(x.roundToPx(), 0)
                                 }
+                                // (the carousel moves the tile inside its own layer: the fade is in there, an outer one would cut it to its old place)
+                                .then(if (once.short && !carousel) Modifier.graphicsLayer { alpha = once.alpha(i, loopBefore) } else Modifier)
                                 // (523y, KONKR klab523w: under a row-style window (Row reveal / Row opens / Shared) the other tiles
                                 // stayed at full strength under its buttons; they fade with the row as the Voltcap row's cards do.)
                                 .then(if (ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE)
@@ -635,7 +644,7 @@ internal fun TileHomeRow(
                                         translationY = pl.y * size.height
                                         val sc = pl.scale
                                         scaleX = sc; scaleY = sc
-                                        alpha = pl.alpha
+                                        alpha = pl.alpha * once.alpha(i, loopBefore)
                                         rotationY = if (solidCart) 0f else pl.turnY
                                         rotationZ = pl.turnZ
                                         cameraDistance = 12f * density

@@ -6252,12 +6252,12 @@
    "rule": "R16",
    "severity": "low",
    "release_blocking": false,
-   "status": "open (test flake, watch)",
+   "status": "fixed (test only; the app was right)",
    "found": "2026-12-23 CI on 99b1745b",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/WalkTiming779RoboTest.kt"
    ],
-   "fix": "none yet; not weakened"
+   "fix": "the test never answered the scan lookup, so the box held its cases back and the presses met an empty box; it answers it now and waits (up to 20 s, else fails) until the cases are drawn. Same limits as before; passes with every background thread kept busy"
   },
   {
    "id": "D540",
@@ -6464,6 +6464,34 @@
    "found": "2026-12-24",
    "fix": "release-build.yml builds one variant after the other, 6 GB for the Kotlin compiler",
    "test": "TestReleaseCi821.test_one_variant_at_a_time"
+  },
+  {
+   "id": "D556",
+   "title": "Timeline: the tails of the period heading ('Never played', p and y) are cut off by its own row, a line higher than the row",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in v0.7.2's second build (also in v0.7.1)",
+   "found": "2026-12-24 update test of the signed v0.7.2 on the emulator (1920x1080, 400 dpi)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleTimelineHistory.kt"
+   ],
+   "fix": "the row is at least that high instead of exactly"
+  },
+  {
+   "id": "D557",
+   "title": "Endless with 2 or a few games: a neighbour vanishes on one side and appears on the other in one frame, or the whole row runs back; the row seems to skip back and forth",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in v0.7.2's second build (also in v0.7.1) - cloud verified, hardware HW-48 open",
+   "found": "2026-12-24 owner: \"still somewhat weird when it's only 2 or a bit more games, like skips back and forward\"; reproduced frame by frame in renders of 47 layouts",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/EndlessRow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FewGames824RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/OnceGlide824Test.kt"
+   ],
+   "fix": "OnceGlide: the copies drawn follow the glide and hand over by fading; Panels and Custom go round; Tiles (moving to the edges) and Cinema stand still when all games fit; Voltcap row and Cross show all of a short row"
   }
  ]
 }

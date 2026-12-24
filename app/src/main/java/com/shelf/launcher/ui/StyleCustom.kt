@@ -380,13 +380,18 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val n = c.games.size
     // (QA pass 3, D35: a new category starts at its own game — animated, the row spun through every game between the old
     // category's place and the new one's for ~10 frames (layout sweep LC_CUSTOM / LE_CUSTOM after L2 / R2).)
-    val faAnim = remember { Animatable(c.focus.toFloat()) }
+    // (824, D557: with Endless on the games go round - from the last game to the first the row spun back past every one, so two games
+    // slid forward and back on every press. [place] is the place on the endless row, i mod n its game.)
+    val loop = loopRowOn(c) && n >= 2
+    val gamesV = rememberLoopFocus(c)
+    val place = if (loop) gamesV else c.focus
+    val faAnim = remember { Animatable(place.toFloat()) }
     val seenCat = remember { arrayOf(c.categoryLabel) }
-    LaunchedEffect(c.focus, c.categoryLabel) {
-        if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(c.focus.toFloat()); seenCat[0] = c.categoryLabel }
-        else faAnim.animateTo(c.focus.toFloat(), spring(dampingRatio = 0.86f, stiffness = 380f))
+    LaunchedEffect(place, c.categoryLabel) {
+        if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }
+        else faAnim.animateTo(place.toFloat(), spring(dampingRatio = 0.86f, stiffness = 380f))
     }
-    val fa = if (seenCat[0] != c.categoryLabel) c.focus.toFloat() else faAnim.value
+    val fa = if (seenCat[0] != c.categoryLabel) place.toFloat() else faAnim.value
     val column = p.direction == "column"
     val arc = p.direction == "arc"
     val aspect = when (p.art) { "square" -> 1f; "wide" -> 1.78f; else -> styleAspect(c.type) }
@@ -402,15 +407,19 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val anchorPx = (p.anchor * mainLen).coerceIn(minOf(focusMain / 2f, mainLen / 2f), maxOf(mainLen - focusMain / 2f, mainLen / 2f))
     val pulse by rememberInfiniteTransition(label = "scenePulse").animateFloat(0f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "scenePulseV")
     val each = ceil(mainLen / step).toInt() + 2
-    val from = (floor(fa).toInt() - each).coerceAtLeast(0)
-    val to = (ceil(fa).toInt() + each).coerceAtMost(n - 1)
+    val from = (floor(fa).toInt() - each).let { if (loop) it else it.coerceAtLeast(0) }
+    val to = (ceil(fa).toInt() + each).let { if (loop) it else it.coerceAtMost(n - 1) }
+    // As many before the one you're on as there is room for; the rest after it (OnceGlide: each game once, handed over as it glides).
+    val onceBefore = minOf((anchorPx / step).toInt(), (n - 1) / 2)
+    val once = rememberOnceGlide(n, loop, 2 * each + 1) { fa }
     val cwDp = with(density) { (if (column) cardCross else cardMain).toDp() }
     val chDp = with(density) { (if (column) cardMain else cardCross).toDp() }
     val titles = LocalTitleOptions.current
     Box(Modifier.fillMaxSize()) {
-        for (i in from..to) {
-            val g = c.games[i]
-            key(g.stableKey) {
+        for (i in (from..to).filter { once.built(it, place, onceBefore) }) {
+            val real = if (loop) i.mod(n) else i
+            val g = c.games[real]
+            key(g.stableKey, if (loop) Math.floorDiv(i, n) else 0) {
                 val d = i - fa
                 val near = abs(d).coerceAtMost(1f)
                 val scale = k + (1f - k) * near
@@ -423,7 +432,7 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
                     val e = minOf(centre, mainLen - centre) / (mainLen * 0.12f)
                     e.coerceIn(0f, 1f)
                 } else 1f
-                val focused = i == c.focus
+                val focused = i == place
                 Box(
                     Modifier
                         .offset { IntOffset(left.roundToInt(), top.roundToInt()) }
@@ -431,11 +440,11 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
                         .zIndex(-abs(d))
                         .graphicsLayer {
                             scaleX = scale; scaleY = scale
-                            alpha = edgeFade
+                            alpha = edgeFade * once.alpha(i, onceBefore)
                             if (arc) rotationZ = (d * p.curve * 14f).coerceIn(-30f, 30f)
                         }
                         .clickable(remember { MutableInteractionSource() }, null) {
-                            if (focused) c.actions.open() else c.actions.select(i)
+                            if (focused) c.actions.open() else c.actions.select(real)
                         }
                 ) {
                     StyleArt(

@@ -171,11 +171,14 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         // (Batch 524: one game, one lit tile - with Fill the row on, only the copy at the endless place is lit, and a
         // short row keys its copies by place so two copies never share one tile's state.)
         val fill = com.shelf.launcher.data.Features.endlessFill.value
-        for ((slot, i) in loopSlots(base, count, visible, loop, fill)) {
+        // (824, D557: OnceGlide - each copy its own place; one tile per game jumped across the row half-way through the step.)
+        val once = rememberOnceGlide(count, loop, 2 * visible) { scroll.value }
+        val slots = if (once.short) once.places(target).map { it to it.mod(count) } else loopSlots(base, count, visible, loop, fill)
+        for ((slot, i) in slots) {
             val off = slot - base
             val g = c.games[i]
-            key(if (loop && !fill && count < 2 * visible + 1) "g$i" else slot) {
-                val on = loopLit(loop, fill, slot, target, i, focus)
+            key(slot) {
+                val on = loopLit(loop, fill || once.short, slot, target, i, focus)
                 val lit by animateFloatAsState(if (on) 1f else 0f, if (animate) spring(dampingRatio = 0.6f) else tween(0), label = "ahLit")
                 Box(
                     Modifier.size(with(density) { tileW.toDp() }, with(density) { tileH.toDp() })
@@ -189,7 +192,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                             translationX = x - size.width / 2f
                             translationY = y - size.height / 2f
                             scaleX = s; scaleY = s
-                            alpha = (1f - ((abs(d) - visible + 2.5f) / 1.5f).coerceIn(0f, 1f))
+                            alpha = (1f - ((abs(d) - visible + 2.5f) / 1.5f).coerceIn(0f, 1f)) * once.alpha(slot)
                         }
                         .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } }
                 ) { AiryTile(c, g, on, lit, accent) }

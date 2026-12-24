@@ -388,7 +388,9 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
             val inGames = StyleNav.zone == StyleNav.Zone.GAMES
             // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
             // own group, so a step that moved every game one place along threw them all away and built them again.)
-            for (i in (first..last).filter { i -> !(loop && !drawnOnce(i - lo, count, before = 0)) }) {
+            // (824, D557: OnceGlide - the sleeve flipped past comes back in at the back as it goes, not in one frame.)
+            val once = rememberOnceGlide(count, loop, last - first + 1) { pos.value }
+            for (i in (first..last).filter { i -> once.built(i, vFocus, before = 0) }) {
                 // (Update 218, #105: going round a short list, each game once — no copies of the same game behind the front one.)
                 val real = if (loop) i.mod(count) else i
                 key(if (loop) "${keys[real]}#${Math.floorDiv(i, count)}" else keys[i]) {
@@ -403,7 +405,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
                     CrateItem(
                         c, i, real, geo, s, { pos.value }, near = near,
                         spin = spinOn && i == vFocus, focused = i == vFocus && inGames, centre = i == vFocus,
-                        tap = tap, modifier = Modifier.zIndex(z)
+                        tap = tap, shown = { once.alpha(i, 0, startOpen = true) }, modifier = Modifier.zIndex(z)
                     )
                 }
             }
@@ -441,7 +443,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
 @Composable
 private fun CrateItem(
     c: StyleCtx, place: Int, game: Int, geo: CrateGeo, s: Dp, pos: () -> Float, near: Boolean,
-    spin: Boolean, focused: Boolean, centre: Boolean, tap: (Int) -> Unit, modifier: Modifier
+    spin: Boolean, focused: Boolean, centre: Boolean, tap: (Int) -> Unit, shown: () -> Float, modifier: Modifier
 ) {
     val g = c.games[game]
     val onTap by rememberUpdatedState(tap)
@@ -468,7 +470,7 @@ private fun CrateItem(
                 transformOrigin = TransformOrigin(0.5f, 1f)
                 rotationX = geo.rotX(r)
                 cameraDistance = 10f * density
-                alpha = geo.alpha(r)
+                alpha = geo.alpha(r) * shown()
                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
             }
     ) {

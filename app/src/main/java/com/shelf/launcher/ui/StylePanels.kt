@@ -383,7 +383,12 @@ private fun PanelProfile(c: StyleCtx, p: PanelPalette, modifier: Modifier) {
 @Composable
 private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, rowH: Dp, compact: Boolean) {
     val n = PanelNav.countOf(ch, c.games.size)
-    val focus = if (ch == PanelNav.GAMES) c.focus else PanelNav.colOf(ch)
+    // (824, D557: with Endless on the games go round here too - the row ran back past every game from the last to the first, so
+    // with two games it slid forward and back on every press. [focus] is the place on the endless row, i mod n its game.)
+    val loop = ch == PanelNav.GAMES && loopRowOn(c) && n >= 2
+    val gamesV = rememberLoopFocus(c)
+    val focus = if (ch == PanelNav.GAMES) (if (loop) gamesV else c.focus) else PanelNav.colOf(ch)
+    fun real(i: Int) = if (loop) i.mod(n) else i
     val reduced = !rememberAnimationsEnabled()
     val scroll = remember { Animatable(focus.toFloat()) }
     LaunchedEffect(focus) {
@@ -407,12 +412,13 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
         val panelW = panelH * (if (ch == PanelNav.GAMES) 1.08f else 1.25f)
         val wPx = with(density) { panelW.toPx() }
         Box(Modifier.fillMaxWidth().height(panelH)
-            .pointerInput(ch) {
+            .pointerInput(ch, loop) {
                 var acc = 0f
                 detectHorizontalDragGestures(onDragStart = { acc = 0f }) { chg, dx ->
                     chg.consume(); acc += dx
                     val step = 60.dp.toPx()
-                    fun go(to: Int) {
+                    fun go(place: Int) {
+                        val to = if (loop) place.mod(latestN) else place
                         if (to !in 0 until latestN) return
                         if (ch == PanelNav.GAMES) select(to) else PanelNav.setColOf(ch, to)
                         pdSound(KitSound.MOVE, UiSound.MOVE)
@@ -424,8 +430,12 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
         ) {
             if (n == 0) Text(EmptyShelf.text, color = p.sub, fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterStart))
             // (Pass 5, D57: as above — the panels in view derived, their place read while laid out and drawn.)
-            val shownRange by remember(n) { androidx.compose.runtime.derivedStateOf { (scroll.value - 1.5f).toInt().coerceAtLeast(0)..(scroll.value + 6f).toInt().coerceAtMost(n - 1) } }
-            for (i in shownRange) {
+            val shownRange by remember(n, loop) { androidx.compose.runtime.derivedStateOf {
+                if (loop) kotlin.math.floor(scroll.value - 1f).toInt()..kotlin.math.floor(scroll.value + 6f).toInt()
+                else (scroll.value - 1.5f).toInt().coerceAtLeast(0)..(scroll.value + 6f).toInt().coerceAtMost(n - 1) } }
+            // (none stands before the one you're on: the panel left behind fades on its way out)
+            val once = rememberOnceGlide(n, loop, 8) { scroll.value }
+            for (i in shownRange.filter { once.built(it, focus, before = 0) }) {
                 fun dNow() = i - scroll.value
                 val zOrder by remember(i) { androidx.compose.runtime.derivedStateOf { 100f - (dNow() * 4f).roundToInt() * 2.5f } }
                 key(i) {
@@ -446,25 +456,25 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
                                     d < 0f -> (1f + d * 1.6f).coerceIn(0f, 1f)
                                     d > 4.5f -> (1f - (d - 4.5f)).coerceIn(0f, 1f)
                                     else -> 1f
-                                }
+                                } * once.alpha(i, 0, startOpen = true)
                                 // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
                                 flatTextFor3d()
                             }
-                            .pointerInput(i) {
+                            .pointerInput(i, n, loop) {
                                 detectTapGestures {
                                     if (PanelNav.channel != ch) panelsGo(ch)
-                                    else if (latestFocus == i) panelsActivate(c, ch, i)
-                                    else { if (ch == PanelNav.GAMES) select(i) else PanelNav.setColOf(ch, i); pdSound(KitSound.MOVE, UiSound.MOVE) }
+                                    else if (latestFocus == i) panelsActivate(c, ch, real(i))
+                                    else { if (ch == PanelNav.GAMES) select(real(i)) else PanelNav.setColOf(ch, i); pdSound(KitSound.MOVE, UiSound.MOVE) }
                                 }
                             }
-                    ) { PanelFace(c, p, ch, i, lit) }
+                    ) { PanelFace(c, p, ch, real(i), lit) }
                 }
             }
         }
         // The words for the panel you're on.
         if (on && n > 0) {
             Spacer(Modifier.height(10.dp))
-            PanelCaption(c, p, ch, focus, compact)
+            PanelCaption(c, p, ch, real(focus), compact)
         }
     }
 }

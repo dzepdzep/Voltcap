@@ -1,3 +1,35 @@
+# Update 824 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a row with only a few games moves one way (D557); goes into v0.7.2 (owner, 24 Dec: "yes add it to v0.7.2")
+- **Owner:** "still somewhat weird when it's only 2 or a bit more games, like skips back and forward".
+- **Cause (Endless on, each game once - the defaults):** the one copy of each game to draw was picked by where the selection is, not by where the row is, so
+  while the row slid a game vanished on one side and stood on the other in one frame. Panels and Custom never went round: the whole row ran back. Tiles that
+  all fit swapped places under the highlight and crept along the screen.
+- **Fix:** `OnceGlide` / `onceFade` (`ui/EndlessRow.kt`): while the row glides both copies are drawn, one fading out as the other fades in; settled each game stands
+  once, as before. Used by the Voltcap row, Tiles (held at one place), Hero, the carousel look, Airy, Arcade (both views), Artwork library, Bar / Hub / Spotlight / Cube menu
+  (`AnchoredStrip`), Cards, Case stacks, Circuit, Console stack, Cross, Cube hub, Night, Pocket Quest, Record crate, Twin desk. Panels and Custom go round now.
+  Tiles moving to the edges and Cinema: a row that shows all its games stands still, the frame walks along it.
+- **Also:** three games showed as two in the Voltcap row and in Cross (one was kept out of sight before yours); Artwork library put every other game of a short list above yours.
+- **Unchanged:** Fill the row, Endless off, long rows (except Panels and Custom, which go round there too, and small-icon rows fading instead of dropping the leaving icon).
+- **Files:** ui/{EndlessRow,AnchoredStrip,Carousel,CubeHub,GameDock,HeroCarousel,StyleAiryHome,StyleArcade,StyleArtLibrary,StyleCardBinder,StyleCaseStacks,StyleCinema,StyleCircuit,
+  StyleConsoleStack,StyleCrossMenu,StyleCustom,StyleNightMenu,StylePanels,StylePocketQuest,StyleRecordCrate,TileHome,TwinDesk}.kt + 3 test files.
+- **Checked:** pictures of the movement with 2 and 3 games (CLOUD RENDER, `FewGames824SheetTest`, by hand: VOLTCAP_FEW824=ALL); `FewGames824RoboTest` fails on the old code;
+  `OnceGlide824Test`; the related endless / walk / category tests; static checks strict; QA self-tests.
+- **Found in the movement pictures of Hero and the carousel look (2, 3 and 5 games):** Tiles with the carousel look cut a moving card at its old place (the new fade
+  sat outside the layer that moves the card). The fade is inside that layer now (`TileHome`, `GameDock`); pictures again: whole.
+- **Release:** the first v0.7.2 draft (7e1b0abc) does not have this; it is replaced by a new signed build from `main`. Release notes extended (this and Timeline's heading, D556).
+- **CI on 50fd0f9b: 3 of 4 runs green, one failed in `WalkTiming779RoboTest[BOX n=5]` (D539, second time).** Cause found, in the test: it never answered the scan
+  lookup, so the Cardboard box held its cases back and the test pressed on an empty box. It gives the answer now and waits for the cases; the limits are the same.
+- **Not tested:** any handheld (HW-48).
+
+# Update 823 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, after v0.7.2 was merged) - the signed v0.7.2 tried on an emulator; one small Timeline fix for the next version
+- **v0.7.2 draft** built and signed on GitHub (run 51608867445, `main` 7e1b0abc; not published). Same signer as v0.7.1, 83 after 82, same permissions and native
+  libraries, service address built in.
+- **New: `tools/qa/emulator/update_test.sh`** (workflow "Emulator QA trial", input `update_run` = the release build's run): installs the last published release, sets
+  a ROM folder and a layout, installs the new signed files over it, checks version, start, games, a game's window, crashes, settings. Refuses anything but an emulator.
+  Result for v0.7.2, normal and compat: every check on the new version PASS (EMULATOR, 1920x1080). Not real-handheld evidence.
+- **Fixed for the next version (D556, NOT in v0.7.2):** Timeline's period heading ("Never played") lost the tails of p and y; older than v0.7.1's Timeline changes.
+  `StyleTimelineHistory.kt`; `TimelineHeading823RoboTest` fails on the old code.
+- **Not tested:** v0.7.2 on any handheld (HW-47).
+
 # Update 822 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, with 821) - game windows on 4:3 with large text; release builds on GitHub prepared
 - **Owner:** "polish further and fix any bugs you find"; "yes" to release builds on GitHub, so a release doesn't need the PC.
 - **Found** in the emulator pictures of every game window at the Nova's screen (821's tour), x1.0 and x1.3, with a Super Nintendo game:
