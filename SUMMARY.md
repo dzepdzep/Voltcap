@@ -8,14 +8,18 @@
 - **Terminal** (D545): a value's second line started under its label; label and value are two columns.
 - **Found by that test and its pictures:** broken words on Cube's plate (D546) and Pocket camera's Details (D547), Cinema's title strip (D548); windows
   that named the console two or three times say it once (D549); Dashboard's name against the card's edge; Spotlight's second line off-centre.
+- **CI on 29f9d5ff FAILED (11 of 5,647, both runners):** Cover details broke the long console name (D550, a real bug the local run missed); Pocket ribbon's
+  first achievement was 14 px short after D549 (D551); Spotlight's centred line ran past its own box (6 tests); Fixes815Test still looked for the
+  Timeline line D534 changed on purpose. All fixed in the next commit. The QA APK of 29f9d5ff has these faults - use the later one.
 - **Release builds on GitHub (prepared, NOT active, nothing merged or published):** `.github/workflows/release-build.yml` (by hand, `main` only, waits for
   the owner's approval of each run, makes a DRAFT), `tools/release/ci_release.py` (version, green checks, signer, secret scan, files),
   `tools/release/setup_release_ci.ps1` (once, on the PC with the key). How: `tools/release/GITHUB_RELEASE.md` section 5. The key is never seen by a cloud
   session. `verify-update-310.yml` now also runs on `main` (the release build needs green checks there). Not run yet: it can only start from `main`.
 - **Files:** ui/{SmartArt,WinScenes,WinScenesConsole,WinScenesMore,WinScenesHomes2,WinScenesStyled,WinSceneFamilies,WinSceneStudio,WinSceneTwin,WinPagesCamera,
-  WinPagesCinema,WinPagesSpot}.kt + the tests.
+  WinPagesCinema,WinPagesShelf,WinPagesSpot}.kt + the tests.
 - **Checked:** static checks strict PASS, QA self-tests 335 OK; 793 tests in 83 window / popup / Smart Artwork classes, 0 failed, 147 skipped (LongConsole822 at x1.0 and x1.3:
   no finding in 52 windows, More and their pages; CLOUD RENDER). 8d75c4dd does not compile (fixed in the next commit) - never build from it.
+  After the CI fixes: 3288 tests in 125 classes, 0 failed, 160 skipped, with every class that had failed; the full suite is CI's, on this commit.
 - **Not tested:** any handheld (HW-47); the release build and its setup script (no PowerShell here).
 
 # Update 821 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`, on top of 820) - the Voltcap row on 4:3 and every game look on every layout

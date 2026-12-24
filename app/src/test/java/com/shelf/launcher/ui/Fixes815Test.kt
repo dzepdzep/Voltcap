@@ -40,7 +40,7 @@ class Fixes815Test {
 
     @Test fun timelineDatesUseTheSharedShortLabelRule() { // D490
         val t = src("StyleTimelineHistory.kt")
-        assertTrue(t.contains("if (date != null) FitText("))
+        assertTrue(t.contains("if (date != null && !spinesOn(c.type)) FitText("))
         assertTrue(t.contains("slideWhenCut = true, extraLine = false, textAlign = TextAlign.Center"))
         assertTrue(shortLabelCondenses("Never played"))
     }

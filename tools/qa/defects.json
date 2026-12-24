@@ -6388,6 +6388,32 @@
     "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
    ],
    "fix": "the facts leave out what the heading says; the room goes to the others"
+  },
+  {
+   "id": "D550",
+   "title": "Cover details' Details page at 4:3 with large text: a long console name broke inside a word in the facts line",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 CI on 29f9d5ff (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Review682agTest.kt"
+   ],
+   "fix": "a value over 24 characters wraps between its words"
+  },
+  {
+   "id": "D551",
+   "title": "Pocket ribbon with large text: the first achievement cut by 14 px when its page opens (made by D549's change, caught by CI, never released)",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in code (822) - awaiting hardware",
+   "found": "2026-12-24 CI on 29f9d5ff (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchFirstRowRoboTest.kt"
+   ],
+   "fix": "the first page's keys stand at the art's foot, so its pages keep their room"
   }
  ]
 }

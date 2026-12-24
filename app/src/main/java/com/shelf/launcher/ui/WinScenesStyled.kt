@@ -213,13 +213,19 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 }
                 // (the room the first page left under its keys: Play stays where it was - the art beside it is taller than the facts)
                 PocketKeyGap(ctx, place, 10.dp)
-            } else Column(Modifier.weight(1f)) {
-                StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold)
-                Spacer(Modifier.height(6.dp))
-                FactsAndKeys(ctx, muted, ink, font, Modifier.pocketKeys(ctx, place)) { k ->
+            } else Column(Modifier.weight(1f).heightIn(min = minOf(w * 0.34f, 190.dp) / 0.82f), verticalArrangement = Arrangement.SpaceBetween) {
+                // (822: the keys stand at the art's foot - with fewer facts they floated half way up, and its pages, which keep the
+                // room under them, lost it from their first achievement.)
+                Column(Modifier.weight(1f, fill = false)) {
+                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.height(6.dp))
+                    SceneFactsBody(ctx, muted, ink, font, omit = setOf("Console"))
+                    Spacer(Modifier.height(8.dp))
+                }
+                Box(Modifier.pocketKeys(ctx, place)) { PocketKeys(ctx) { k ->
                     SceneKey(k, Color.White, a, ink, onColour(a), grey, a, RoundedCornerShape(0.dp), font = font, size = 12.sp, pad = 8.dp, height = 26.dp,
                         lineHeight = 12.sp * POCKET_KEY_LINE, padV = POCKET_KEY_PAD_V)
-                }
+                } }
             }
         }
     }
