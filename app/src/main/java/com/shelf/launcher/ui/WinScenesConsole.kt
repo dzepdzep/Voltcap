@@ -503,7 +503,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                             ) {
                                 if (!a.primary) { Icon(a.icon, null, tint = Color(0xFF26364A), modifier = Modifier.size(16.dp)); Spacer(Modifier.width(8.dp)) }
                                 WinFullText(if (a.primary) "Start" else a.label, color = if (a.urgent) Color(0xFFB0630A) else Color(0xFF1A2633),
-                                    fontSize = if (a.primary) (if (rowH < 38.dp) 17.sp else 20.sp) else 13.sp, lineHeight = if (a.primary) TextUnit.Unspecified else 15.sp,
+                                    fontSize = if (a.primary) (if (rowH < 38.dp) 17.sp else 20.sp) else 13.sp, lineHeight = if (a.primary) androidx.compose.ui.unit.TextUnit.Unspecified else 15.sp,
                                     fontWeight = FontWeight.Bold, maxLines = if (rowH < 38.dp) 1 else 2)
                             }
                         }
