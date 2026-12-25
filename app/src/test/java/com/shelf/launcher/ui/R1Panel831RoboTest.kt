@@ -138,4 +138,38 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         key(android.view.KeyEvent.KEYCODE_BUTTON_R1, repeat = 3); org.junit.Assert.assertEquals("held", 0, R1Pages.page)
         R1Pages.page = 0
     }
+
+    private fun press(code: Int) {
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!
+        d.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_DOWN, code)); frames(1)
+        d.dispatchKeyEvent(android.view.KeyEvent(android.view.KeyEvent.ACTION_UP, code)); frames(8)
+    }
+    private fun lit(): String = compose.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = false).fetchSemanticsNodes(atLeastOneRootRequired = false).joinToString("|") { desc(it) }
+
+    /** 833 (D598, Flip 2): opened by the pad, the first tile is lit and the D-pad moves on from it - without a page turned first. */
+    @Test fun theDpadMovesAsSoonAsThePanelIsOpen() {
+        KeyInput.lastWasKey = true // (R1 opened it; its window is in touch mode all the same, as on the handheld)
+        show(); frames(60)
+        val first = lit()
+        assertTrue("open: lit is '$first'", first.startsWith("Wi-Fi"))
+        press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("right: '${lit()}'", lit().startsWith("Bluetooth"))
+        press(android.view.KeyEvent.KEYCODE_BUTTON_R1); frames(30)
+        val second = lit()
+        assertTrue("R1: '$second'", second.isNotEmpty() && !second.startsWith("Bluetooth"))
+        press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("R1, right: '${lit()}'", lit().isNotEmpty() && lit() != second)
+        R1Pages.page = 0; KeyInput.lastWasKey = false
+    }
+
+    /** 833: opened by touch nothing is lit; the first D-pad press lights the first tile, the next one moves. */
+    @Test fun afterTouchTheFirstPressLightsTheFirstTile() {
+        KeyInput.lastWasKey = false
+        show(); frames(60)
+        assertTrue("touch: '${lit()}'", !lit().startsWith("Wi-Fi"))
+        press(android.view.KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("first press: '${lit()}'", lit().startsWith("Wi-Fi"))
+        press(android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertTrue("second press: '${lit()}'", lit().startsWith("Bluetooth"))
+    }
 }

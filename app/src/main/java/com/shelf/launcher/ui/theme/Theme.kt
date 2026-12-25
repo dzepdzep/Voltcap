@@ -280,7 +280,9 @@ fun ShelfLauncherTheme(
             // (819, RP Nova sweep: bodyLarge is every plain Text's base style. Its fixed 24 sp line stood under any size: an 11 sp note on
             // two lines had a whole empty line between them, a 28 sp title's lines ran into each other. The line follows the letters now;
             // one-line texts are as before (trimmed), and a text that sets its own line height keeps it.)
-            bodyLarge = t.bodyLarge.trim().copy(lineHeight = BODY_LINE.em), bodyMedium = t.bodyMedium.trim(), bodySmall = t.bodySmall.trim(),
+            // (833, D597: that line height is given to plain texts by [PlainTextLines], not kept here: a text field's label is blended from
+            // bodyLarge to bodySmall, and an em can't be mixed with sp - touching any field closed the app.)
+            bodyLarge = t.bodyLarge.trim(), bodyMedium = t.bodyMedium.trim(), bodySmall = t.bodySmall.trim(),
             labelLarge = t.labelLarge.trim(), labelMedium = t.labelMedium.trim(), labelSmall = t.labelSmall.trim()
         )
     }
@@ -288,7 +290,7 @@ fun ShelfLauncherTheme(
     // (QA pass 2, D22: the same colours as one stable State, for draw-time readers — see LocalShelfColorsLive.)
     val live = androidx.compose.runtime.rememberUpdatedState(colors)
     CompositionLocalProvider(LocalShelfColors provides colors, LocalShelfColorsLive provides live, LocalDensity provides scaled) {
-        MaterialTheme(colorScheme = scheme, typography = typography, content = content)
+        MaterialTheme(colorScheme = scheme, typography = typography) { PlainTextLines(content) }
     }
 }
 
@@ -301,6 +303,13 @@ private const val ART_SETTLE_MS = 300L
 
 /** 819: a plain text's line height as a share of its size, where it sets none itself. */
 internal const val BODY_LINE = 1.4f
+
+/** 833 (D597): right inside a MaterialTheme - plain texts get [BODY_LINE]; the theme's own styles all stay in sp, so Material can blend them. */
+@Composable
+internal fun PlainTextLines(content: @Composable () -> Unit) {
+    val body = MaterialTheme.typography.bodyLarge
+    CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides remember(body) { body.copy(lineHeight = BODY_LINE.em) }, content = content)
+}
 
 /** Update 493 (D137): how long the art's colours stay still before Material's colour scheme takes them (see ShelfLauncherTheme). */
 internal const val SCHEME_SETTLE_MS = 900L

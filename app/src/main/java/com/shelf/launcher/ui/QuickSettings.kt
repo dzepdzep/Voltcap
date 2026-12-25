@@ -1201,12 +1201,22 @@ fun QuickSettingsCard(
         else -> pageTiles.filter { it.id !in hidden }
     }
     val firstTileFocus = remember { FocusRequester() }
+    val tilesView = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        val go: () -> Boolean = { runCatching { firstTileFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false) }
+        R1Pages.toFirstTile = go
+        onDispose { if (R1Pages.toFirstTile === go) R1Pages.toFirstTile = null }
+    }
     LaunchedEffect(R1Pages.focusAfterFlip) {
-        // (832, D593: as the panel opens too, not only after L1 / R1 - the first D-pad press only lit something. Tried again for a moment: the
-        // sheet's window is there before it takes a focus. After touch nothing is lit, as everywhere; the sheet itself then has the keys.)
-        for (wait in longArrayOf(60, 90, 120)) {
+        // (832, D593: as the panel opens too, not only after L1 / R1. 833, D598, Flip 2: its window can open in touch mode even when R1 opened it,
+        // and no tile takes a focus there - it leaves touch mode first, as the popups do, and tries for longer. Opened by touch nothing is lit;
+        // the sheet has the keys then, and a D-pad press goes to the first tile - QuickSheet.)
+        val byKey = R1Pages.litByKey
+        for (wait in longArrayOf(60, 90, 120, 200, 300, 400, 600)) {
             kotlinx.coroutines.delay(wait)
-            if (runCatching { firstTileFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) break
+            if (R1Pages.litByKey != byKey) break
+            KeyInput.leaveTouchMode(tilesView)
+            if (R1Pages.toFirstTile?.invoke() == true) break
         }
     }
     var rowWidthPx by remember { mutableStateOf(0) }

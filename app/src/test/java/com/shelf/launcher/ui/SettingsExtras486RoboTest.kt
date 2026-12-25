@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isFocusable
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.requestFocus
 import com.shelf.launcher.AchievementBadgeMode
 import com.shelf.launcher.ArtConnectionState
@@ -124,6 +125,29 @@ class SettingsExtras486RoboTest {
         assertTrue("right with a search open: the focus is on '$f'", f.contains("Alignment: game"))
         key(KeyEvent.KEYCODE_DPAD_DOWN)
         assertTrue("down: '${focused()}'", focused().contains("Alignment: category"))
+    }
+
+    /** 833 (D599, Flip 2): opened with words already in the search field, the first result is lit. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-hdpi") fun openedWithASearchTheFirstResultIsLit() {
+        compose.mainClock.autoAdvance = false
+        TestHooks.settingsSearch.value = "Alignment"
+        showSettings(); frames(10); controllerFocus(); frames(120)
+        assertTrue("open: the focus is on '${focused()}'", focused().contains("Alignment: game"))
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("down: '${focused()}'", focused().contains("Alignment: category"))
+    }
+
+    /** 833 (D597, Flip 2): pressing the search field opens it for typing - it closed the app. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-hdpi") fun theSearchFieldOpensForTyping() {
+        compose.mainClock.autoAdvance = false
+        showSettings(); frames(20)
+        compose.onAllNodes(hasAnyDescendant(hasText("Press A to type")) and isFocusable(), useUnmergedTree = true)
+            .let { l -> l[l.fetchSemanticsNodes().lastIndex] }.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.OnClick)
+        frames(40)
+        val field = compose.onNode(androidx.compose.ui.test.hasSetTextAction(), useUnmergedTree = true)
+        field.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.SetText) { it(androidx.compose.ui.text.AnnotatedString("Alignment")) }
+        frames(40)
+        compose.onAllNodes(hasText("Alignment: category row"), useUnmergedTree = true)[0].assertExists()
     }
 
     @Test fun downFromHiddenAfterASearchPick() { // D486 - the hardware's own path: search 'Status bar', pick it, then DOWN from 'Hidden'

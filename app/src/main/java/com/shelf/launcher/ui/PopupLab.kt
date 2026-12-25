@@ -147,5 +147,5 @@ internal fun PopupType(content: @Composable () -> Unit) {
             labelLarge = base.labelLarge.lab(), labelMedium = base.labelMedium.lab(), labelSmall = base.labelSmall.lab()
         )
     }
-    androidx.compose.material3.MaterialTheme(colorScheme = androidx.compose.material3.MaterialTheme.colorScheme, typography = typo, content = content)
+    androidx.compose.material3.MaterialTheme(colorScheme = androidx.compose.material3.MaterialTheme.colorScheme, typography = typo) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
 }

@@ -365,7 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-56 The Flip 2 findings again (832, D593-D596, `claude/beautiful-edison-au83l0`) - OPEN
+### HW-57 The second Flip 2 findings again (833, D597-D600, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3.
+1. **Text fields (D597, release blocking):** touch "Search settings", type a word, close it; the same with the pad (A). Then one field each in RetroAchievements, Steam and ScreenScraper sign-in, apps search (L1), a new
+   collection's name, a profile's name: opens, takes letters, B folds it; type nothing real, save nothing. 0 crashes.
+2. **R1 panel (D598):** Classic, Tiles, Spotlight: R1 opens it with the first tile lit; the first D-pad press moves; R1 / L1 turn the page. After touching the screen first: the same.
+3. **Settings search (D599):** opened with a search text by the hook: the first result lit, Down the next, A opens it. After a search typed by hand: Down goes to the results.
+4. **Artwork library x1.3 (D600):** SNES and WonderSwan Color chosen: whole words in the header. Dashboard x1.3: "PWR" on one line.
+
+### HW-56 The Flip 2 findings again (832, D593-D596, `claude/beautiful-edison-au83l0`) - RUN 25 Dec 2026 (qa-832-292226b): D594, D595, D596 PASS; D593 fixed but D598; search FAIL (D597, D599) -> HW-57. docs/qa-evidence/hw-20261225-832/RESULTS.md
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3; the QA app there has the pinned key now, so the new build installs over it.
 1. R1 panel on Classic, Tiles, Spotlight: open with R1, R1 at once -> Device, L1 -> Quick; the first D-pad press moves from the first tile. The same after opening it by touch. R1 held down: it opens, the page stays.
 2. Arctic, ten games of different consoles, with and without details: the row under the facts stays at one height; a game without a cover: story and console apart. The rail's clock changes with the status bar's.

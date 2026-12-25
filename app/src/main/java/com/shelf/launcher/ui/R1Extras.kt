@@ -91,6 +91,11 @@ internal object R1Pages {
     /** Set by a shoulder press: the page's first tile takes the focus. */
     var focusAfterFlip by mutableStateOf(0)
 
+    /** 833 (D598): puts the focus on the page's first tile (set by the tiles while they are on screen); false = it didn't take it. */
+    var toFirstTile: (() -> Boolean)? = null
+    /** Counts the D-pad presses that lit it: the tiles' own tries stop then, so they never pull the focus back from where you went. */
+    var litByKey = 0
+
     fun flip(step: Int) {
         page = (page + step).mod(2)
         focusAfterFlip++

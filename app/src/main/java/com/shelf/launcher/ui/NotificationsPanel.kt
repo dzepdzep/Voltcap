@@ -456,6 +456,10 @@ internal fun QuickSheet(
         // D-pad was pressed. The page's first tile then takes it from here - QuickSettings - unless the screen was last used by touch.)
         val sheetFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
         var sheetHas by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        // (833, D598: the focus is on the sheet itself, on none of its buttons. It lies around them, so the D-pad finds nothing beside it.)
+        val sheetAlone = androidx.compose.runtime.remember { booleanArrayOf(false) }
+        val sheetView = androidx.compose.ui.platform.LocalView.current
+        val focusMover = androidx.compose.ui.platform.LocalFocusManager.current
         androidx.compose.runtime.LaunchedEffect(Unit) {
             var t = 0
             while (!sheetHas && t < 40) { runCatching { sheetFocus.requestFocus() }; t++; kotlinx.coroutines.delay(if (t < 4) 16L else 120L) }
@@ -463,7 +467,13 @@ internal fun QuickSheet(
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier
                 .fillMaxSize()
-                .onFocusChanged { sheetHas = it.hasFocus }
+                .onFocusChanged { sheetHas = it.hasFocus; sheetAlone[0] = it.isFocused }
+                .onPreviewKeyEvent { e ->
+                    if (!sheetAlone[0] || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || e.nativeKeyEvent.keyCode !in NAV_KEYS) return@onPreviewKeyEvent false
+                    if (sheetView.isInTouchMode) runCatching { sheetView.requestFocusFromTouch() }
+                    R1Pages.litByKey++
+                    R1Pages.toFirstTile?.invoke() == true || focusMover.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter)
+                }
                 // L1 / R1 flip the quick-settings pages (R1Pages), wherever the focus is in the sheet.
                 .onPreviewKeyEvent { e ->
                     if (!R1Pages.active || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false

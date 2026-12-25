@@ -1,3 +1,14 @@
+# Update 833 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second Flip 2 check (D597-D600): a crash in every text field; for the version after v0.7.2
+- **The check (HARDWARE, LEVEL 1, QA app qa-832-292226b, session on the owner's PC):** Arctic, Artwork library and the clocks PASS; docs/qa-evidence/hw-20261225-832/RESULTS.md. **The v0.7.2 draft has the crash: don't publish it.**
+- **Text fields (D597, release blocking):** touching any place to type closed the app - Settings search, RetroAchievements / Steam / ScreenScraper sign-in, names, searches. A field's label is blended from one theme style
+  to another, and 819 had given one of them a line height in em (`BODY_LINE`). It now sits in the text style around the content (`PlainTextLines`, used by the theme, WindowColors and PopupType); plain texts look as before.
+- **R1 panel (D598):** opened with R1 the first tile is lit at once and the D-pad moves (its window could be in touch mode, where no tile takes a focus). After touch the first D-pad press lights the first tile.
+- **Settings opened with a search (D599):** the first result is lit; the side menu only where nothing is found.
+- **Whole words (D600):** Artwork library's category name steps down in size instead of breaking inside a word; Dashboard's "PWR" at x1.3 too. A test walks every layout with the longest console names.
+- **Files:** theme/Theme, WindowLook, PopupLab, NotificationsPanel, QuickSettings, R1Extras, SettingsDialog, StyleArtLibrary, StyleDashboard; tests TextField833RoboTest, WholeWords833RoboTest (new), R1Panel831RoboTest,
+  SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
+- **Checked:** the new tests fail on the old code with the handheld's own findings (the same crash message) and pass now. Static checks strict and the QA self-tests pass; the full suite is running. **Not tested:** the fixes on a handheld (HW-57).
+
 # Update 832 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check found (D593-D596); for the version after v0.7.2
 - **The check (HARDWARE, LEVEL 1, QA app qa-831-319ffb7, session on the owner's PC):** 0 crashes, unlock animations and achievements PASS, four new bugs; docs/qa-evidence/hw-20261225-831/RESULTS.md.
 - **R1 panel (D593):** L1 / R1 turn the page as soon as the panel is open (they did nothing until a D-pad press); the first tile has the focus then, so the first D-pad press moves too. After touch nothing is

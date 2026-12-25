@@ -1,5 +1,5 @@
 # LOCAL SESSION ON THE OWNER'S PC: Retroid Flip 2 (owner, 25 Dec 2026: "flip 2 is connected", "you check all yourself") - START HERE
-**RUN on 25 Dec 2026 (qa-831-319ffb7, Flip 2): 0 crashes, four new defects D593-D596 open, HW-49 to HW-55 stay OPEN for their NOT TESTED parts. docs/qa-evidence/hw-20261225-831/RESULTS.md. Update 832 fixes D593-D596. Next: qa-832-292226b on the Flip 2 - **HW-56 first**, then what HW-55 to HW-49 list as NOT TESTED; the steps below as before.**
+**RUN twice on 25 Dec 2026 on the Flip 2 (qa-831, then qa-832; docs/qa-evidence/hw-20261225-831 and -832). D594-D596 PASS. Update 833 fixes D597 (a crash in every text field, release blocking) to D600. Next: the newest build in tools/qa/builds.json - **HW-57 first**, then what the -832 RESULTS.md lists as NOT TESTED or PARTIAL (HW-55 to HW-49); the steps below as before.**
 The owner has asked for this check and isn't a coder: do it yourself, explain in plain words, ask only for what needs a hand.
 **LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
 1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).
@@ -12,6 +12,7 @@ The owner has asked for this check and isn't a coder: do it yourself, explain in
 6. Write the results under each HW entry, new defects from D593 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
 
 # NOW (25 Dec 2026): v0.7.2 (83) is built, signed and a DRAFT (release 497037232, `main` 05e877a2, run 51650400290) - v0.7.1 is PUBLISHED, everything below this block is history
+**DO NOT PUBLISH this v0.7.2 draft: touching any text field closes the app (D597, found on the Flip 2, `main` 05e877a2 has it; v0.7.1 doesn't).** A new v0.7.2 build with 833 needs the owner's OK to merge and their tap.
 **Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-55 (owner connects a Retroid Flip 2).
 Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything, 831 achievements / Steam / R1 tiles, 830 nothing jumps from game to game, 829 no empty pictures and sharp covers). A signed build needs the owner's tap; never approve it for them.
 

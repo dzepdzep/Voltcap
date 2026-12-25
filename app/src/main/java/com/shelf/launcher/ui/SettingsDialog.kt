@@ -354,6 +354,7 @@ fun SettingsDialog(
     // 50 ms came before the dialog could take focus, so the first D-pad press lit Home at the top of the list and A
     // opened Home instead of staying on the page. It tries again until the page's own entry has the focus.)
     var openFocused by remember { mutableStateOf(false) }
+    val windowView = remember { arrayOfNulls<android.view.View>(1) }
     val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
     LaunchedEffect(Unit) {
         // (Measured on the Thor: the dialog's window takes focus only ~3 s after it opens there, so it keeps asking for
@@ -364,11 +365,17 @@ fun SettingsDialog(
             if (openFocused) break
             @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
             runCatching { inputModes.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
-            // (832: opened with words in the search field, the first result - not the side menu, whose first press did nothing with them.)
-            if (searchQuery.isBlank() || !runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) runCatching { openFocus.requestFocus() }
+            // (833, D599, Flip 2: the line above asks the screen behind; this window can be in touch mode by itself, and nothing took the focus.)
+            windowView[0]?.let { v -> if (v.isInTouchMode) runCatching { v.requestFocusFromTouch() } }
+            // (832: opened with words in the search field, the first result - not the side menu, whose first press did nothing with them.
+            // 833: the results are drawn a moment after the window, so it waits for them; the side menu only where there are none.)
+            if (searchQuery.isBlank()) runCatching { openFocus.requestFocus() }
+            else if (runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) openFocused = true
+            else if (t > 1_200L) { runCatching { openFocus.requestFocus() }; openFocused = true }
         }
     }
-    val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
+    val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus && searchQuery.isBlank()) openFocused = true }
+    val paneFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
     Dialog(
         // B / Back inside a sub-page goes back to the section's list first.
         onDismissRequest = {
@@ -379,6 +386,8 @@ fun SettingsDialog(
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)
         ImmersiveDialogWindow()
         SettingsWindowFlat()
+        val ownView = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.SideEffect { windowView[0] = ownView }
         // Small screens (Retroid Pocket Classic and the like): the dialog fills
         // nearly the whole screen, the side list becomes a row of category pills
         // along the top, and paddings shrink — so every option stays reachable.
@@ -546,7 +555,7 @@ fun SettingsDialog(
                             Modifier.fillMaxSize()
                                 // (0.6.15: a group the sidebar's ▶ enters at its first setting.)
                                 // (Update 459: only the page sliding in — the one sliding out takes no focus.)
-                                .then(if (isTarget) Modifier.focusRequester(paneFocus).then(openFocusMod) else Modifier)
+                                .then(if (isTarget) Modifier.focusRequester(paneFocus).then(paneFocusMod) else Modifier)
                                 .focusGroup()
                                 // ▲ ▼ scroll text-only pages that have nothing to focus.
                                 .dpadScroll(paneScroll)

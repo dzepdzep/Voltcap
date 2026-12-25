@@ -266,7 +266,7 @@ internal fun WindowColors(style: WindowLook.Style, content: @Composable () -> Un
         com.shelf.launcher.ui.theme.LocalShelfColorsLive provides live,
         androidx.compose.material3.LocalContentColor provides c.textPrimary
     ) {
-        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = androidx.compose.material3.MaterialTheme.typography, content = content)
+        androidx.compose.material3.MaterialTheme(colorScheme = scheme, typography = androidx.compose.material3.MaterialTheme.typography) { com.shelf.launcher.ui.theme.PlainTextLines(content) }
     }
 }
 internal const val WINDOW_CROSS_ALPHA = 0.82f
