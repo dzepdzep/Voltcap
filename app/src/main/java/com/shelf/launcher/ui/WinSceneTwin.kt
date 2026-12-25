@@ -137,7 +137,7 @@ internal fun TwinHinge(ctx: WinSceneCtx) {
                     } else {
                         // Wraps, then shrinks to a readable size (CLAUDE.md rule 11) — the box's height is the limit.
                         FitText(ctx.name, ink, maxSize = if (short) 18.sp else 22.sp, minSize = 11.sp, maxLines = 3,
-                            modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, lineHeightRatio = 1.14f)
+                            modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, lineHeightRatio = 1.14f, slideWhenCut = true)
                         Text(listOfNotNull(ctx.console, ctx.year).joinToString(" · "), color = if (desk) muted else a,
                             fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
                     }

@@ -591,7 +591,7 @@ private fun StackInfo(c: StyleCtx, g: Game, compact: Boolean) {
     Column {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1,
-            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(2.dp))
         FullText(

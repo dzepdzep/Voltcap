@@ -739,7 +739,7 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 12.dp)) {
         GcLabel("SELECTED TITLE", accent)
         Spacer(Modifier.height(3.dp))
-        FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 20.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+        FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 20.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.height(if (compact) 14.dp else 18.dp).width(54.dp), contentAlignment = Alignment.CenterStart) {
@@ -889,7 +889,7 @@ private fun GcInfoStrip(c: StyleCtx, g: Game, compact: Boolean, accent: Color, m
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(Modifier.weight(1f)) {
-            FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+            FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
             FullText(
                 titles.console(g.platform).uppercase() + " · " + stylePlaytime(c.playtime(g), last != null).uppercase() + " · " +
                     (last?.let { lastPlayedLabel(it).uppercase() } ?: "NEVER PLAYED") +

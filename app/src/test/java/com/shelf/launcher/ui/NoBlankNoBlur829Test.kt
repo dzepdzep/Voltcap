@@ -106,4 +106,24 @@ class NoBlankNoBlur829Test {
         assertEquals(null, artlessReserve(com.shelf.launcher.data.HomeLayout.GRID))
         assertEquals(null, artlessReserve(com.shelf.launcher.data.HomeLayout.LIBRARY))
     }
+
+    /** A cartridge label keeps every word of the name ('The Legend of' was all three lines held). */
+    @Test fun aLabelLosesNoWord() {
+        val name = "The Legend of Zelda: Ocarina of Time - Master Quest"
+        val lines = labelLines(name, 100f) { it.length * 10f }
+        assertEquals(name, lines.joinToString(" "))
+        assertTrue(lines.filter { ' ' in it }.all { it.length * 10f <= 100f })
+        assertTrue("the drawn label steps its size down instead of dropping lines", "lines.take(maxLines)" !in ui("CartShells.kt"))
+    }
+
+    /** No game's name ends in dots: a FitText with a game's name slides or stays whole. */
+    @Test fun gameNamesNeverEndInDots() {
+        val at = Regex("""\bFitText\(\s*(titles|LocalTitleOptions\.current)\.display\(""")
+        val dir = root("java/com/shelf/launcher/ui")
+        val bad = dir.listFiles().orEmpty().filter { it.extension == "kt" }.flatMap { f ->
+            val t = f.readText()
+            at.findAll(t).filter { m -> t.substring(m.range.first, minOf(t.length, m.range.first + 900)).let { "slideWhenCut" !in it && "stillWhenCut" !in it } }.map { f.name + ":" + t.substring(0, it.range.first).count { c -> c == '\n' }.plus(1) }
+        }
+        assertTrue("$bad", bad.isEmpty())
+    }
 }

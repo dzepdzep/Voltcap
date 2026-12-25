@@ -434,12 +434,14 @@ internal fun SmartBackdrop(
 @Composable
 internal fun SmartHeroGround(
     g: com.shelf.launcher.data.Game, backdrop: String?, cover: String?, modifier: Modifier,
-    bias: Float = 0.7f, reserveBottom: Float = 0f, topRoom: androidx.compose.ui.unit.Dp = 0.dp, held: @Composable () -> Unit
+    bias: Float = 0.7f, reserveBottom: Float = 0f, topRoom: androidx.compose.ui.unit.Dp = 0.dp,
+    /** 829: the same for a game with no picture at all (its console), where the name may take two lines. */
+    artlessReserve: Float = reserveBottom, held: @Composable () -> Unit
 ) {
     if (!ArtFallback.automatic()) { held(); return }
     val u = backdrop?.takeUnless { StyleArtFailed.has(it) }
     when {
-        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = reserveBottom); held() }
+        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) reserveBottom else artlessReserve); held() }
         u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom, topRoom = topRoom)
         else -> held()
     }

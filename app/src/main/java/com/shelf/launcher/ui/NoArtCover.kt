@@ -116,18 +116,24 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
         val style = androidx.compose.material3.LocalTextStyle.current
         val dens = LocalDensity.current
         val badges = badge && !small && com.shelf.launcher.data.Features.consoleBadges.value
-        val (plan, share) = remember(name, maxWidth, maxHeight, style, dens, badges, small, optional) {
-            noArtPlan(maxWidth.value, maxHeight.value, !name.isNullOrBlank(), optional) { w, h ->
+        // (the roomy plate keeps 1 - 2 dp at its edges: on a tile that isn't tiny the name touched the frame)
+        val roomForAir = if (small && minOf(maxWidth, maxHeight) >= 64.dp) 3.dp else 0.dp
+        val (air, planned) = remember(name, maxWidth, maxHeight, style, dens, badges, small, optional) {
+            fun plan(air: Dp) = noArtPlan(maxWidth.value, maxHeight.value, !name.isNullOrBlank(), optional) { w, h ->
                 val lost = if (badges) (noArtBand(maxWidth) - noArtBand(w.dp)).coerceAtLeast(0.dp) else 0.dp
-                namePlateFitsUnderBand(name.orEmpty(), w.dp, h.dp - lost, measurer, style, dens, badges = badges, tiny = small)
+                namePlateFitsUnderBand(name.orEmpty(), w.dp - air * 2, h.dp - lost - air, measurer, style, dens, badges = badges, tiny = small)
             }
+            // (the console before the margin: where both only fit to the edge, they stay as they were)
+            val airy = plan(roomForAir)
+            if (airy.first == NoArtPlan.NAME && roomForAir > 0.dp) 0.dp to plan(0.dp) else roomForAir to airy
         }
+        val (plan, share) = planned
         val corner = badgeCornerOr(Alignment.TopStart)
         val low = badges && (corner == Alignment.BottomStart || corner == Alignment.BottomEnd || corner == Alignment.BottomCenter)
         // the band the slot does not know of: StyleNamePlate takes it from its own (narrower) room, a plain text not at all
         val slotW = if (plan == NoArtPlan.SIDE) maxWidth * share else maxWidth
         val extra = if (!badges) 0.dp else (noArtBand(maxWidth) - if (lane != null) noArtBand(slotW) else 0.dp).coerceAtLeast(0.dp)
-        val slot = Modifier.padding(top = if (low) 0.dp else extra, bottom = if (low) extra else 0.dp)
+        val slot = Modifier.padding(start = air, end = air, top = if (low) 0.dp else extra + air, bottom = if (low) extra + air else 0.dp)
         when (plan) {
             NoArtPlan.PICTURE -> ConsolePicture(console, Modifier.fillMaxSize().padding(maxWidth * 0.06f, maxHeight * 0.06f))
             NoArtPlan.SIDE -> {
@@ -140,9 +146,9 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
                 Box(Modifier.align(if (low) Alignment.BottomCenter else Alignment.TopCenter).fillMaxWidth().fillMaxHeight(share).then(slot)) { nameSlot() }
             }
             NoArtPlan.NAME -> {
-                // (no room for both: the console faint behind the name)
-                ConsolePicture(console, Modifier.fillMaxSize().padding(maxWidth * 0.06f, maxHeight * 0.06f).graphicsLayer { alpha = 0.16f }, light = false)
-                Box(Modifier.fillMaxSize().then(slot)) { nameSlot() }
+                // (no room for both: the console faint behind the name - a picture only: a word mark there read as a second text under the name)
+                if (ConsoleArt.model(console) != null) ConsolePicture(console, Modifier.fillMaxSize().padding(maxWidth * 0.06f, maxHeight * 0.06f).graphicsLayer { alpha = 0.16f }, light = false)
+                Box(Modifier.fillMaxSize().padding(top = if (low) 0.dp else extra, bottom = if (low) extra else 0.dp)) { nameSlot() }
             }
         }
     }

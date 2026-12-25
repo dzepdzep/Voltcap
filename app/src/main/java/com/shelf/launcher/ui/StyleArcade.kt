@@ -871,7 +871,7 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
     Column(Modifier.fillMaxWidth()) {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = 12.sp, maxLines = if (plaque) 1 else 2,
-            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(if (plaque) 1.dp else 4.dp))
         val last = c.lastPlayed(g)

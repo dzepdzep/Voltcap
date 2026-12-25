@@ -254,7 +254,7 @@ internal fun ShowcaseHeader(
             title!!, color = Color.White, maxSize = z.title.sp, minSize = (z.title * 0.66f).sp, maxLines = 1,
             fontWeight = FontWeight.ExtraBold, lineHeightRatio = 1.1f,
             style = uiFontStyle().merge(TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.7f), Offset(0f, 2f), 8f))),
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(), slideWhenCut = true
         )
     }
     val linePart: @Composable () -> Unit = { ContinueLine(lastPlayedAt, compact) }

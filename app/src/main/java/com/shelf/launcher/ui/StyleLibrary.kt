@@ -339,7 +339,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             @Composable fun Names() {
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact || low) 15.sp else 19.sp, minSize = if (low) 10.sp else 11.sp,
-                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low
+                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true
                 )
                 // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
                 FullTextOrShort(
@@ -412,7 +412,7 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
         Spacer(Modifier.height(2.dp))
         // (810, D474 - KONKR / RP Classic x1.3 on 808: 'Never played' slid in its stat box (127 px of 143). Two whole-word lines
         // before any slide.)
-        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true)
+        FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true, slideWhenCut = true)
         if (progress != null) {
             Spacer(Modifier.height(3.dp))
             LibraryBar(progress)
@@ -636,7 +636,7 @@ private fun LibraryTile(
                     }
                 }
         ) {
-            StyleArt(c, g, Modifier.fillMaxSize(), corner = corner, focused = sel, fx = pulse, ring = ShelfTheme.accent)
+            StyleArt(c, g, Modifier.fillMaxSize(), corner = corner, focused = sel, fx = pulse, ring = ShelfTheme.accent, nameBeside = true) // (829: its name stands under it)
             // The D-pad is up in the tabs or in the panel: the game you're on keeps a quieter outline.
             if (on && !sel) Box(Modifier.matchParentSize().border(1.5.dp, ShelfTheme.accent.copy(alpha = 0.6f), uiRounded(corner)))
         }

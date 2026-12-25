@@ -369,7 +369,7 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
             ) else FitText(
                 titles.display(g.name), color = Color.White, maxSize = if (framed) 22.sp else 40.sp, minSize = 14.sp,
                 maxLines = 2, fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                style = nameTextStyle(NameBackdrop.SHADOW)
+                style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
             )
         }
     }

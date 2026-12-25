@@ -233,7 +233,7 @@ private fun StacksName(c: StyleCtx, g: Game, compact: Boolean) {
     Column(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 21.sp, minSize = 11.sp, maxLines = 1,
-            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Text(
             titles.console(g.platform) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),

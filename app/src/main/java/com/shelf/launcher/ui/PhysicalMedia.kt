@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -20,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -31,6 +33,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.shelf.launcher.R
 import com.shelf.launcher.data.Features
@@ -687,6 +690,14 @@ internal fun PhysicalMedia(
         return
     }
     val tpl = MediaTemplates.of(platform)
+    // (829: a template cartridge with no picture at all wears the game's name on its label, as the drawn shells do - an app's or a store's
+    // plain cartridge had an empty sticker. Not the Switch card's framed sticker, not a UMD's round window.)
+    val named = tpl?.cart?.takeIf { label == null && caseCover == null && tpl.disc == null && shell != MediaShell.UMD && !title.isNullOrBlank() && !SwitchLabel.useFrame(tpl, false) }
+    val nameLabel = if (named == null) null else androidx.compose.runtime.remember(title, named) {
+        val shape = (named.aspect * (named.win[2] - named.win[0]) / (named.win[3] - named.win[1]).coerceAtLeast(0.01f)).coerceIn(0.3f, 3f)
+        runCatching { DerivedArt.named("namelabel|$title|$shape") { nameLabelPicture(gameDisplayName(title!!), shape) } }.getOrNull()
+    }
+    if (nameLabel != null) { PhysicalMedia(shell, nameLabel, modifier, platform, true, null, title, noCase); return }
     MediaTrace.note(title, if (tpl != null) "TEMPLATE PACK picture $platform" else "plain drawn ${shell.name}")
     // "Disc in its case": the case with the disc half out of it, spinning (disc games only).
     if (tpl != null && discCaseOn(tpl, platform) && !noCase) {
@@ -745,6 +756,11 @@ internal fun PhysicalMedia(
                         .clip(if (shell == MediaShell.UMD) androidx.compose.foundation.shape.CircleShape else RoundedCornerShape(w * shell.corner))
                         .androidx_background()
                 ) {
+                    // (829: no picture - the game's name on the label, as on every other cartridge shell; it was an empty sticker)
+                    if (label == null && !title.isNullOrBlank()) Box(Modifier.fillMaxSize().padding(w * 0.03f), contentAlignment = Alignment.Center) {
+                        FitText(gameDisplayName(title), Color(0xFF2A2A2E), maxSize = 22.sp, minSize = 5.sp, maxLines = 5, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, wholeWords = true, stillWhenCut = true, roomLines = true)
+                    }
                     // (Update 215: a cover fitted at its own shape, never stretched; a label scan still fills the window.)
                     // (Update 260: in a UMD's round window the cover is cut square round its middle and fills it.)
                     if (label != null) AsyncImage(mediaArtModel(label), null, contentScale = if (labelIsScan) ContentScale.FillBounds else if (shell == MediaShell.UMD) ContentScale.Crop else ContentScale.Fit, modifier = Modifier.fillMaxSize()) // (Update 157; 206: stretched to the label window)
@@ -753,6 +769,15 @@ internal fun PhysicalMedia(
             Image(com.shelf.launcher.ui.cachedPainterResource(shell.res), contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         }
     }
+}
+
+/** 829: a label [shape] (width / height) of plain paper with [name] on it, whole. */
+internal fun nameLabelPicture(name: String, shape: Float): android.graphics.Bitmap {
+    val w = if (shape >= 1f) 360 else (360 * shape).toInt(); val h = (w / shape).toInt().coerceAtLeast(1)
+    val made = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(made); c.drawColor(0xFFE9E6DF.toInt())
+    CartShells.text(c, name, android.graphics.RectF(w * 0.04f, h * 0.04f, w * 0.96f, h * 0.96f), 0xFF2A2A2E.toInt(), android.graphics.Paint(), bold = true, maxLines = 3)
+    return made
 }
 
 /**

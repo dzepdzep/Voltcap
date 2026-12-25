@@ -322,7 +322,7 @@ internal open class StatusGallery791RoboTest {
             if (s.bare && l != HomeLayout.HERO) fg?.let { ArtlessHome(it, artlessReserve(l)) }
             if (s.bare) HomeScans.map = st.physicalMedia
             // The style homes' own full-screen layer (Twin desk's paper, Live tiles' pale backdrop, Cross menu's wash...), as LauncherScreen draws it.
-            if (l.styleHome) StyleBackLayer(l, fg?.stableKey, fg?.let { shots[it.stableKey]?.firstOrNull() }, if (a.statusOn) 46.dp else 0.dp, 0.dp, themeShowsArt = true)
+            if (l.styleHome) StyleBackLayer(l, fg?.stableKey, fg?.let { shots[it.stableKey]?.firstOrNull() }, if (a.statusOn) 46.dp else 0.dp, 0.dp, themeShowsArt = true, game = fg)
             CompositionLocalProvider(LocalStatusLane provides lane) {
                 when {
                     l.styleHome -> StyleHome(l, st, art, emptyList(), actions,

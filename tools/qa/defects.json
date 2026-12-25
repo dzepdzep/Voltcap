@@ -6857,6 +6857,23 @@
     "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
    ],
    "fix": "SlotImage: the shared copy at once, then one read at the size really drawn; SmoothPng: a PNG read small is read whole and averaged down"
+  },
+  {
+   "id": "D582",
+   "title": "Without art at x1.3 / 16:9 with a long name: Artwork library and Custom had an empty background, about 27 names could end in dots, a cartridge label cut or left out the name, Pocket Camera had a blank photo",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 second pass of update 829: noart13 (640x480 dp, x1.3) and noartw (960x540 dp) galleries, 53 layouts (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
+    "app/src/main/java/com/shelf/launcher/ui/DitherArt.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "ArtlessHome in both backdrops; FitText slideWhenCut / stillWhenCut on game names; labelLines steps the label down; nameLabelPicture; wordPicture"
   }
  ]
 }

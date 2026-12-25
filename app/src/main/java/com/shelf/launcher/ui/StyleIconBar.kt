@@ -286,7 +286,7 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                 Spacer(Modifier.height(4.dp))
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 18.sp, minSize = 10.sp,
-                    maxLines = 1, fontWeight = FontWeight.Medium, style = nameTextStyle(NameBackdrop.SHADOW)
+                    maxLines = 1, fontWeight = FontWeight.Medium, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
                 )
             } else {
                 FitText(

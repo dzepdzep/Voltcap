@@ -500,7 +500,7 @@ private fun DeskNameStrip(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                     // (Update 434: the `compact` flag is false on the GT78, so this is ONE line on every screen — the name shrinks to fit
                     // the card's width instead of wrapping under the second line; the card's height has room for exactly two lines.)
                     maxLines = 1, fontWeight = FontWeight.Bold,
-                    maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { ((if (compact) 14.sp else 18.sp).toPx() * 1.3f).toInt() }
+                    maxHeight = with(androidx.compose.ui.platform.LocalDensity.current) { ((if (compact) 14.sp else 18.sp).toPx() * 1.3f).toInt() }, slideWhenCut = true
                 )
                 // (810 gallery, x1.3: 'Super Nintendo Entertainment System · Never played' slid up to the counter. The console's short
                 // name where the whole line doesn't fit - Night / Hero / Arcade's rule; a gap before the counter.)
@@ -659,7 +659,7 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
             // (Update 432, Odin 2 Portal: "Yu Gi Oh! Capsule Monster Coliseu…" — wrap, then shrink, never "…".)
             FitText(
                 titles.display(g.name), color = DeskInk, maxSize = if (compact) 12.sp else 15.sp, minSize = if (compact) 9.sp else 11.sp,
-                maxLines = 2, fontWeight = FontWeight.Bold, lineHeightRatio = 1.12f
+                maxLines = 2, fontWeight = FontWeight.Bold, lineHeightRatio = 1.12f, slideWhenCut = on, stillWhenCut = !on
             )
             FullText(titles.console(g.platform), color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, lineHeight = 1.2.em, reserve = false)
         }

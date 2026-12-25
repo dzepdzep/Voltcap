@@ -363,7 +363,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         Modifier.widthIn(max = 460.dp).clip(shape).background(Lcd.copy(alpha = 0.9f)).border(1.dp, LcdEdge, shape)
             .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 9.dp)
     ) {
-        FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+        FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
         // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
         // name where the official one doesn't fit; sliding only if even that doesn't.)
         val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()

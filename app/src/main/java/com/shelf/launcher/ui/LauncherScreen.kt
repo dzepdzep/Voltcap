@@ -3404,7 +3404,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 artUrl = g?.let { com.shelf.launcher.data.ArtPick.backdrop(it, state.artOverrides, state.art, state.screenshots) },
                 topInset = if (state.appearance.statusOn) 46.dp else 0.dp,
                 bottomInset = if (state.appearance.legendOn) 28.dp else 0.dp,
-                themeShowsArt = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED
+                themeShowsArt = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED,
+                game = g
             )
         }
         // The shade over the game's art (Theme › Background › Shade on the game's art): darker at the left, top,

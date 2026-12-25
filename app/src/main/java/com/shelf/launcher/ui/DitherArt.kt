@@ -66,13 +66,23 @@ internal fun rememberDitheredConsole(platform: String, w: Int, h: Int, palette: 
     val url = com.shelf.launcher.data.ConsoleArt.model(platform)
     val context = androidx.compose.ui.platform.LocalContext.current
     val shot = if (url != null) rememberSoftBitmap(url, maxSide = max(w, h) * 3) else null
-    val logo = if (url == null) remember(platform) { PlatformLogos.plain(context, platform)?.asAndroidBitmap() } else null
+    val logo = if (url == null) remember(platform) { PlatformLogos.plain(context, platform)?.asAndroidBitmap() ?: wordPicture(com.shelf.launcher.data.ConsoleNames.short(platform)) } else null
     val src = shot ?: logo
     return remember(src, w, h, palette.contentHashCode()) {
         if (src == null) null else runCatching {
             ditherBitmap(picturePage(src, w, h, 0.9f, ink = if (shot == null) 0xFF202020.toInt() else null), w, h, palette, true)
         }.getOrNull()
     }
+}
+
+/** 829: a console with neither a picture nor a logo: its short name as one ('Switch 2' was an empty photo), a word a line. */
+internal fun wordPicture(name: String): Bitmap {
+    val p = android.text.TextPaint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { textSize = 64f; typeface = android.graphics.Typeface.DEFAULT_BOLD; textAlign = android.graphics.Paint.Align.CENTER }
+    val lines = name.trim().ifEmpty { "?" }.split(' ')
+    val w = lines.maxOf { p.measureText(it) }.toInt().coerceAtLeast(64) + 16
+    val made = Bitmap.createBitmap(w, 70 * lines.size + 10, Bitmap.Config.ARGB_8888)
+    android.graphics.Canvas(made).apply { lines.forEachIndexed { i, l -> drawText(l, w / 2f, 58f + 70f * i, p) } }
+    return made
 }
 
 /** 829: [src] whole in the middle of a white [w] x [h] page (drawn at twice that), [share] of the page; [ink] paints its shape one colour. */

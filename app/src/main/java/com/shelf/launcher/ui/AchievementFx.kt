@@ -573,7 +573,7 @@ internal fun CompletionCelebration(images: List<String?>, title: String, total: 
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                FitText(title, color = Color.White, maxSize = 20.sp, minSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)))
+                FitText(title, color = Color.White, maxSize = 20.sp, minSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true)
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.fillMaxWidth(0.7f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.15f))) {
                     Box(Modifier.fillMaxWidth(bar.value).height(6.dp).background(Brush.horizontalGradient(listOf(style.glow, GOLD))))

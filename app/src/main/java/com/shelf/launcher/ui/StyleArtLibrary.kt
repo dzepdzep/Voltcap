@@ -169,9 +169,11 @@ internal fun artLibKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
 
 /** The room behind the layout: the theme's dark, the hero art over the whole screen (kept to its own shape: a portrait picture is shown whole over a soft copy of itself) and soft washes on the left (the panel's side) and the bottom (the facts). */
 @Composable
-internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null) {
+internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless: Game? = null) {
     val back = themeDark(Color(0xFF070A10), 0.6f)
     Box(modifier.background(Brush.linearGradient(listOf(themeDark(Color(0xFF141B27), 0.6f), themeDark(Color(0xFF080B11), 0.6f)))).clipToBounds()) {
+        // (829: no picture at all - the console over the panel at the lower right, not an empty dark screen)
+        if (artless != null) ArtlessHome(artless, 0.5f)
         val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
         if (portrait && !LocalLiteEffects.current) HeldImage(art, Modifier.fillMaxSize(), fadeMs = 450, imageModifier = Modifier.blur(28.dp), shared = true)
         HeldImage(
@@ -423,7 +425,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                                 FitText(
                                     titles.display(gm.name), if (sel) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
                                     minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                    modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier
+                                    modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier, slideWhenCut = sel, stillWhenCut = !sel
                                 )
                                 if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = 0.6f), maxSize = 10.sp, minSize = 8.sp,
                                     maxLines = 1, lineHeightRatio = 1.2f, extraLine = false, slideWhenCut = true)

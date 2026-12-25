@@ -345,7 +345,7 @@ internal fun TrophyRow(
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FitText(a.title ?: "Achievement", color = Color.White, maxSize = 17.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                    FitText(a.title ?: "Achievement", color = Color.White, maxSize = 17.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true)
                     if (missable) { Spacer(Modifier.width(6.dp)); MissableIcon(markedMissed) }
                 }
                 Spacer(Modifier.height(4.dp))

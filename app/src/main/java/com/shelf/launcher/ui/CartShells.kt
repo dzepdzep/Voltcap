@@ -1629,7 +1629,7 @@ internal object CartShells {
         }
     }
 
-    private fun text(c: Canvas, s: String, r: RectF, argb: Int, p: Paint, bold: Boolean, maxLines: Int) {
+    internal fun text(c: Canvas, s: String, r: RectF, argb: Int, p: Paint, bold: Boolean, maxLines: Int) {
         val tp = android.text.TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = argb; isFakeBoldText = bold; textAlign = Paint.Align.CENTER }
         var size = r.height() * (if (maxLines == 1) 0.62f else 0.22f)
         tp.textSize = size
@@ -1637,17 +1637,26 @@ internal object CartShells {
             while (tp.measureText(s) > r.width() && size > 4f) { size -= 1f; tp.textSize = size }
             c.drawText(s, r.centerX(), r.centerY() - (tp.descent() + tp.ascent()) / 2f, tp)
         } else {
-            val words = s.split(' ')
-            val lines = ArrayList<String>()
-            var cur = ""
-            for (w in words) { val nx = if (cur.isEmpty()) w else "$cur $w"; if (tp.measureText(nx) > r.width() * 0.9f && cur.isNotEmpty()) { lines.add(cur); cur = w } else cur = nx }
-            if (cur.isNotEmpty()) lines.add(cur)
-            val shown = lines.take(maxLines)
+            // (829: the whole name - a long one read 'The Legend of' on its label, cut after [maxLines] lines: it steps down until it fits,
+            // in as many lines as the label then holds. A name that fitted is drawn exactly as before.)
+            var shown = labelLines(s, r.width() * 0.9f, tp::measureText)
+            fun whole() = shown.all { tp.measureText(it) <= r.width() * 0.96f } && (shown.size <= maxLines || shown.size * tp.textSize * 1.15f <= r.height() * 0.94f)
+            val least = size * 0.4f
+            while (!whole() && size > least) { size *= 0.94f; tp.textSize = size; shown = labelLines(s, r.width() * 0.9f, tp::measureText) }
             val lh = tp.textSize * 1.15f
             var y = r.centerY() - lh * (shown.size - 1) / 2f - (tp.descent() + tp.ascent()) / 2f
             for (l in shown) { c.drawText(l, r.centerX(), y, tp); y += lh }
         }
     }
+}
+
+/** 829: [s] in lines no wider than [width] (a longer word stands alone on its line), words whole. Pure. */
+internal fun labelLines(s: String, width: Float, measure: (String) -> Float): List<String> {
+    val lines = ArrayList<String>()
+    var cur = ""
+    for (w in s.split(' ')) { val nx = if (cur.isEmpty()) w else "$cur $w"; if (measure(nx) > width && cur.isNotEmpty()) { lines.add(cur); cur = w } else cur = nx }
+    if (cur.isNotEmpty()) lines.add(cur)
+    return lines
 }
 
 /** Update 195: which shell each game (or every game of a console) is drawn on — saved in Voltcap's settings. */

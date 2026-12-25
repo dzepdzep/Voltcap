@@ -151,13 +151,14 @@ internal fun customLayoutKey(ctx: StyleKeyCtx): Boolean {
 
 /** What the custom layout draws over the whole screen, behind everything: its colour, the game's art, its picture. */
 @Composable
-internal fun CustomBackLayer(gameKey: String?, artUrl: String?) {
+internal fun CustomBackLayer(gameKey: String?, artUrl: String?, artless: Game? = null) {
     val scene = rememberCustomScene()
     val bg = scene.background
     Box(Modifier.fillMaxSize()) {
         val fill = sceneBrush(bg.gradient, bg.color)
         if (fill != null) Box(Modifier.fillMaxSize().background(fill))
         if (bg.gameArt) {
+            if (artless != null) ArtlessHome(artless, null) // (829: its console's colour; the scene's own parts name and show the game)
             DualGridArt(gameKey = gameKey, url = artUrl)
             if (bg.shade > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = bg.shade)))
         }

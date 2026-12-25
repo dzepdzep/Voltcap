@@ -1,4 +1,4 @@
-# Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D581); for the version after v0.7.2
+# Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D582); for the version after v0.7.2
 - **Owner:** "improve all you can, polish everything up, don't leave anything without any logo or picture, don't pixelate or blur photos."
 - **A game without a cover** shows its console: Voltcap's own picture of it, else its logo, on the console's colour, with the name beside or under it (never over it):
   every layout, lists and small pictures, game windows, year recap, second screen, and the home background (it was nearly black). `ui/NoArtCover.kt`:
@@ -7,7 +7,11 @@
 - **13 consoles / stores got a logo** (SG-1000, Famicom Disk System, CD-i, Atari 5200, Epic, GOG, Amazon Games ...; sources in `CREDITS.txt`). Switch 2: none free to use, its name.
 - **Sharp pictures:** `ui/SlotImage.kt` (use it instead of `AsyncImage` for a `rememberStyleArtRequest` picture): the shared copy at once, then one read at the size
   really drawn. `data/SmoothPng.kt`: Android shrinks a PNG by dropping pixels; now every pixel counts (all covers in the app). `ui/SharpImage.kt`: small logos not jagged.
-- **Checked:** `NoBlankNoBlur829Test`, `SmoothPng829RoboTest`, static checks strict, QA self-tests 336; all 53 layouts without a cover and the sharpness pictures looked at (CLOUD RENDER). Full unit suite still running at this commit: one failure so far (`HardwareBitmapGuardTest`, fixed since, not re-run yet). **Not tested:** a handheld (HW-53) - speed with many PNG covers is the thing to look at.
+- **Second pass (large text x1.3, long names, 16:9):** Artwork library and Custom had an empty background without art (console / its colour now); about 27
+  `FitText` names could end in "…" (they slide, or stay whole and condensed when unselected - `gameNamesNeverEndInDots`); a cartridge label cut a long name after
+  three lines ("The Legend of") and a template cartridge's label was empty (`labelLines`, `nameLabelPicture`); Pocket Camera's Switch 2 photo was blank
+  (`wordPicture`); no logo ghosted behind a name; Library's small tiles show the console alone (the name is under them); long names keep off a tile's edge.
+- **Checked:** `NoBlankNoBlur829Test`, `SmoothPng829RoboTest`, static checks strict, QA self-tests; all 53 layouts without a cover at 640x480 x1.0, x1.3 with a long name and at 960x540, and the sharpness pictures, looked at (CLOUD RENDER). Full unit suite with the heavy walks after the first pass: 5716 run, one failure, fixed (`HardwareBitmapGuardTest`, passes); again after the second pass: running at this commit. **Not tested:** a handheld (HW-53) - speed with many PNG covers is the thing to look at.
 
 # Update 828 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - everything looked through (D567-D577); for the version after v0.7.2
 - **Owner:** "Anything else to fix first? Please check everything thoroughly."

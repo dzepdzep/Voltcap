@@ -766,7 +766,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
                         titles.display(shown.name), color = Color.White, maxSize = if (compact) 19.sp else 26.sp, minSize = 12.sp,
-                        maxLines = 2, fontWeight = FontWeight.Bold, style = ink
+                        maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true
                     )
                     Spacer(Modifier.height(3.dp))
                     FullTextOrShort(
@@ -802,7 +802,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
                         titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = 11.sp,
-                        maxLines = 1, fontWeight = FontWeight.Bold, style = ink
+                        maxLines = 1, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true
                     )
                     Spacer(Modifier.height(2.dp))
                     FullText(
