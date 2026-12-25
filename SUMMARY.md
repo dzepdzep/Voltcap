@@ -7,7 +7,7 @@
 - **Whole words (D600):** Artwork library's category name steps down in size instead of breaking inside a word; Dashboard's "PWR" at x1.3 too. A test walks every layout with the longest console names.
 - **Files:** theme/Theme, WindowLook, PopupLab, NotificationsPanel, QuickSettings, R1Extras, SettingsDialog, StyleArtLibrary, StyleDashboard; tests TextField833RoboTest, WholeWords833RoboTest (new), R1Panel831RoboTest,
   SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
-- **Checked:** the new tests fail on the old code with the handheld's own findings (the same crash message) and pass now. Static checks strict and the QA self-tests pass; the full suite is running. **Not tested:** the fixes on a handheld (HW-57).
+- **Checked:** the new tests fail on the old code with the handheld's own findings (the same crash message) and pass now. Static checks strict and the QA self-tests pass; full suite 5,790 tests: one failed (Batch493Test compares a theme line word for word; it asks for the new line now), rerun green. **Not tested:** the fixes on a handheld (HW-57).
 
 # Update 832 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check found (D593-D596); for the version after v0.7.2
 - **The check (HARDWARE, LEVEL 1, QA app qa-831-319ffb7, session on the owner's PC):** 0 crashes, unlock animations and achievements PASS, four new bugs; docs/qa-evidence/hw-20261225-831/RESULTS.md.
