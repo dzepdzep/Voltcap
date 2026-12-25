@@ -24,7 +24,11 @@ class TerminalFullText679dTest {
         assertEquals("no text cut with an ellipsis overflow", 0, Regex("""TextOverflow\.Ellipsis""").findAll(s).count())
         assertEquals("FullText uses (0 before + 9)", 9, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
         assertEquals("one size everywhere (no shrink in the monospace grid)", 9, Regex("""autoFit = false""").findAll(s).count())
-        assertEquals("boxes keep their sizes", 9, Regex("""reserve = false""").findAll(s).count())
+        // (830, owner "I don't like stuff jumping around and in size": the preview's title keeps the room of its lines, so the picture above is
+        // as large for every game; the other eight as before.)
+        assertEquals("boxes keep their sizes", 8, Regex("""reserve = false""").findAll(s).count())
+        assertTrue("the preview's title keeps its lines' room",
+            s.contains("FullText(titles.display(g.name).uppercase(), color = small.color, fontSize = small.fontSize, style = small, maxLines = if (compact) 1 else 2, autoFit = false)"))
         assertTrue("the header path is whole", s.contains("""FullText(" Directory of " + termPath(c), color = tc.dim"""))
         assertTrue("the header is no longer cut to the listing's columns", !s.contains("""termFit(" Directory of """))
         assertTrue("the title-bar path takes the room the name leaves, right-aligned",
