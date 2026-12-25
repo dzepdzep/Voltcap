@@ -7,7 +7,7 @@
 - **With one or two games, or none:** File select's top block no longer rocks over "SELECT FILE" (D617); Cover details' console line under a two-line name no longer lies on the case, which starts about 38 dp lower for every game (D618).
 - **Console names (D609):** N-Gage, Channel F, Evercade, GX4000, Game.com, Mega Duck, Odyssey 2, Super Cassette Vision, Watara Supervision. Words only; START > Categories offers the same consoles as before.
 - **Files:** ConsoleNames, AppIcons, FitText, NoArtCover, PocketClassic, StyleCoverDetails, StyleFileSelect, StyleHomes, StyleLibrary, StyleMemoryCard, StylePocketQuest, TwinDesk; tests Look835RoboTest (new), ConsoleNames329Test. Nothing to copy (edited in `app/`).
-- **Checked:** (CLOUD RENDER, tests) the new tests fail on the old code and pass now; D611 and D615 by the pictures only. Full suite: 5,806 tests, 0 failed (two of the new tests were made stricter afterwards and rerun alone, green).
+- **Checked:** (CLOUD RENDER, tests) the new tests fail on the old code and pass now; D611 and D615 by the pictures only. Full suite: 5,811 tests, 0 failed.
   Static checks strict and QA self-tests pass. **Not tested:** on a handheld (HW-59).
 
 # Update 834 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the third Flip 2 check: v0.7.2's crash is gone; six small ones fixed (D601-D606); goes into v0.7.2
