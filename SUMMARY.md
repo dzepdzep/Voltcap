@@ -1,13 +1,14 @@
-# Update 834 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the third Flip 2 check: v0.7.2's crash is gone; five small ones fixed (D601-D605); goes into v0.7.2
+# Update 834 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the third Flip 2 check: v0.7.2's crash is gone; six small ones fixed (D601-D606); goes into v0.7.2
 - **The check (HARDWARE, LEVEL 1, QA app qa-833-328546c, session on the owner's PC):** HW-57 PASS, 0 crashes, D597 - D600 fixed; docs/qa-evidence/hw-20261225-833/RESULTS.md.
 - **Text fields (D601, D602):** opened by touch, the field's box is lit after B / the tick and the D-pad goes on from there; the cursor stands behind the words that are there.
 - **Dashboard at larger text (D603):** "Library", "Network", "On this device" whole; the card's lines step down together.
 - **No cover (D604):** the achievements badge no longer lies on the name: a thin bar along a cartridge's foot (Handheld ribbon, Pocket Quest), on the picture's side of a wide tile (Cross menu). The ribbon drops the console badge on a
   cartridge without a scan (the console stands under it). Tiles and cartridges with art as before.
 - **Console names (D605):** a folder the scanner keeps under its own name ("wonderswancolor", "ngpc", "atari5200", "sg-1000") shows the console's name. For the words only: keys, categories, settings as before.
-- **Files:** ConsoleNames, DialogChrome, NoArtCover, StyleHomes, StyleDashboard, PocketRibbon; test Flip834RoboTest (new). Nothing to copy (edited in `app/`).
+- **Cover details window (D606), large text on a small 4:3 screen:** beside a long game name its pages got 40 % of the screen and broke words ("Unbreaka / ble"): never under half now.
+- **Files:** ConsoleNames, DialogChrome, NoArtCover, StyleHomes, StyleDashboard, PocketRibbon, WinScenesStyled; tests Flip834RoboTest (new), LongConsole822RoboTest, PageBars529Test, TwinTileNames418RoboTest. Nothing to copy (edited in `app/`).
 - **Checked:** (CLOUD RENDER, tests) the new test fails on the old code for D602, D604 and D605 and passes now, every layout walked for the badge; D601 and D603 did not show in the old cloud render, only on the device.
-  Static checks strict pass. QA self-tests pass. Full suite: running when this was committed, the result follows here. **Not tested:** the fixes on a handheld (HW-58).
+  Static checks strict pass. QA self-tests pass. Full suite: 5,794 tests, 2 failed: one compares a source line that changed (updated), the other found D606 (a value left by the new test, but a real case); both and their neighbours green after the fix (30 tests); the whole suite again on GitHub. **Not tested:** the fixes on a handheld (HW-58).
 
 # Update 833 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second Flip 2 check (D597-D600): a crash in every text field; goes into v0.7.2 with 825 - 832 (owner, 25 Dec 2026: "Everything in v0.7.2")
 - **The check (HARDWARE, LEVEL 1, QA app qa-832-292226b, session on the owner's PC):** Arctic, Artwork library and the clocks PASS; docs/qa-evidence/hw-20261225-832/RESULTS.md. **The v0.7.2 draft has the crash: don't publish it.**

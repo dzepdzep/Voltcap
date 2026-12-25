@@ -48,7 +48,7 @@ internal class TwinTileNames418RoboTest {
         assertTrue(s.contains("StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)")) // (811: inside the else branch, after the Automatic plate)
         assertTrue(s.contains("if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)"))
         // (804: nor its corner chips - the progress chip sat on the roomy plate's name on the device)
-        assertTrue(s.contains("if (!roomy) StyleProgressChip(c, g)")); assertTrue(s.contains("if (!roomy) StyleMetacriticChip(c, g)"))
+        assertTrue(s.contains("if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f)")); assertTrue(s.contains("if (!roomy) StyleMetacriticChip(c, g)"))
         // (808, D445: also a tile where the name would not fit under the console badge's band takes the roomy plate)
         assertTrue(s.contains("val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)"))
         // (802: the Twin tray is laid out large and drawn scaled to fit - its tiles say they are small; the size test never fired there)

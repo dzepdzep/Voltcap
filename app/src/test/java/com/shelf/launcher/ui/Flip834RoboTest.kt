@@ -54,6 +54,7 @@ class Flip834RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var host: android.view.View? = null
+    @org.junit.After fun leave() { CoverFlight.headRight = null }
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
     private fun shot(n: String) {
         if (System.getenv("VOLTCAP_834") == null) return

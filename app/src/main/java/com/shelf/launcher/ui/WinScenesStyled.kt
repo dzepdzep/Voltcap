@@ -436,7 +436,8 @@ private fun CoverDetailPanel(ctx: WinSceneCtx) {
     val winW = androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width
     val headRight = CoverFlight.headRight
     val room = if (headRight != null && winW > 0) with(dens) { ((winW + ctx.maxW.toPx()) / 2f - headRight).toDp() } - 16.dp else ctx.maxW
-    val panelW = coverPanelWidth(ctx.maxW, coverPanelShare(ctx.maxW.value, big), room)
+    val share = coverPanelShare(ctx.maxW.value, big)
+    val panelW = coverPanelWidth(ctx.maxW, share, room)
     Box(Modifier.width(ctx.maxW), contentAlignment = Alignment.CenterEnd) {
         Column(Modifier.width(panelW).heightIn(max = ctx.maxH).sceneEnter(ctx, rise = 0.08f).clip(RoundedCornerShape(12.dp))
             // (Update 471: fully opaque — at 97 % the home screen's big title still showed through faintly behind the name.)
@@ -613,9 +614,10 @@ internal fun coverPlayedLine(played: String, last: String?, earned: Int, total: 
 internal fun coverPanelShare(maxWdp: Float, bigText: Boolean): Float = if (bigText && maxWdp < 720f) 0.6f else 0.5f
 
 /** 529t: Cover details' panel width - its share of the window (≤ 560 dp), never wider than the [room] right of the home's
- *  title / case column, and never under 40 % of the window. Pure. */
+ *  title / case column, and never under 40 % of the window. (834, D606: with large text on a compact window, never under half:
+ *  beside a long title the pages got 40 % of a 4:3 screen and broke words - "Unbreaka / ble". The panel is opaque.) Pure. */
 internal fun coverPanelWidth(maxW: androidx.compose.ui.unit.Dp, share: Float, room: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
-    minOf(maxW * share, 560.dp, room).coerceAtLeast(maxW * 0.4f)
+    minOf(maxW * share, 560.dp, room).coerceAtLeast(maxW * (if (share > 0.5f) 0.5f else 0.4f))
 
 /** 773a: the Pocket faces' key word line - a multiple of its own size, not the theme's 24 sp body line. */
 internal const val POCKET_KEY_LINE = 1.2f

@@ -1,5 +1,5 @@
 # LOCAL SESSION ON THE OWNER'S PC: Retroid Flip 2 (owner, 25 Dec 2026: "flip 2 is connected", "you check all yourself") - START HERE
-**RUN three times on 25 Dec 2026 on the Flip 2 (qa-831, -832, -833; docs/qa-evidence/hw-20261225-831 to -833). HW-57 PASS: 0 crashes, D597 to D600 fixed. Update 834 fixes the small ones it found (D601 to D605). Next session: **HW-58**, then what the -833 RESULTS.md lists as NOT TESTED; the steps below as before.**
+**RUN three times on 25 Dec 2026 on the Flip 2 (qa-831, -832, -833; docs/qa-evidence/hw-20261225-831 to -833). HW-57 PASS: 0 crashes, D597 to D600 fixed. Update 834 fixes the small ones it found (D601 to D606). Next session: **HW-58**, then what the -833 RESULTS.md lists as NOT TESTED; the steps below as before.**
 The owner has asked for this check and isn't a coder: do it yourself, explain in plain words, ask only for what needs a hand.
 **LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
 1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).
@@ -9,7 +9,7 @@ The owner has asked for this check and isn't a coder: do it yourself, explain in
 4. Evidence folder, `adb logcat` for the QA app, then `docs/claude/HARDWARE_QA_QUEUE.md`: **HW-58** first, then HW-55, HW-54, HW-53, HW-52, HW-51, HW-50, HW-49 as far as the 15 minutes go. PASS only with a screenshot or log;
    everything else NOT TESTED. A real Steam sign-in is the owner's to type; without it mark Steam NOT TESTED.
 5. Also look for anything odd the list doesn't name (jumps, cut words, a press that does nothing, slow scrolling: `dumpsys gfxinfo com.shelf.launcher.qa`).
-6. Write the results under each HW entry, new defects from D606 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
+6. Write the results under each HW entry, new defects from D607 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
 
 # NOW (25 Dec 2026): v0.7.2 (83) is built, signed and a DRAFT (release 497037232, `main` 05e877a2, run 51650400290) - v0.7.1 is PUBLISHED, everything below this block is history
 **DO NOT PUBLISH this v0.7.2 draft: touching any text field closes the app (D597, found on the Flip 2, `main` 05e877a2 has it; v0.7.1 doesn't).** **Owner, 25 Dec 2026: "Everything in v0.7.2"** - the whole branch (825 - 833) and 834 go into a new v0.7.2 build; HW-57 PASSED on the Flip 2 on 25 Dec 2026: pull request, merge, signed build (the owner's tap), new draft. Publishing still waits for their yes.

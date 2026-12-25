@@ -46,7 +46,8 @@ class PageBars529Test {
     @Test fun coverPanelKeepsClearOfTheTitle() {
         assertEquals(300f, coverPanelWidth(600.dp, 0.6f, 300.dp).value, 0.01f)
         assertEquals(360f, coverPanelWidth(600.dp, 0.6f, 900.dp).value, 0.01f)
-        assertEquals(240f, coverPanelWidth(600.dp, 0.6f, 100.dp).value, 0.01f)
+        assertEquals(300f, coverPanelWidth(600.dp, 0.6f, 100.dp).value, 0.01f) // (834, D606: large text on a compact window - never under half, it broke words)
+        assertEquals(400f, coverPanelWidth(1000.dp, 0.5f, 100.dp).value, 0.01f)
         assertEquals(560f, coverPanelWidth(1200.dp, 0.5f, 2000.dp).value, 0.01f)
     }
 

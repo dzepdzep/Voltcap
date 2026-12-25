@@ -7220,6 +7220,20 @@
     "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
    ],
    "fix": "ConsoleNames shows the console's name for it; the game's key, and with it its settings, stays"
+  },
+  {
+   "id": "D606",
+   "title": "Cover details window, x1.3 on a 4:3 screen, long game name on the home: the pages break words (Unbreaka / ble)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 unit tests (cloud), 640 x 480 dp, x1.3",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt",
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "with large text on a compact window the panel never goes under half the window's width"
   }
  ]
 }
