@@ -147,7 +147,7 @@ private fun ConsoleStatus(ink: Color = Color.White) {
 /** What a wide card shows and does. [next]: the achievements still to earn, sliding past behind it (update 104). */
 private class CardSpec(
     val title: String, val sub: String?, val icon: ImageVector, val tint: Color, val art: String?,
-    val next: List<com.shelf.launcher.data.RaAchievementDetail> = emptyList(), val act: () -> Unit
+    val next: List<com.shelf.launcher.data.RaAchievementDetail> = emptyList(), /** 830: [sub] is a fact, not a name. */ val fact: Boolean = false, val act: () -> Unit
 )
 
 /** The achievements still to earn, the most earned by other players first (the likeliest next ones). */
@@ -162,8 +162,8 @@ private fun consoleCards(c: StyleCtx, g: Game, titles: TitleOptions): List<CardS
     return listOf(
         CardSpec(if (c.lastPlayed(g) != null) "Continue" else "Play", titles.display(g.name), Icons.Filled.PlayArrow, Color.White, c.wide(g)) { c.actions.play(g) },
         CardSpec("Achievements", progress?.let { "${it.first} / ${it.second}" } ?: "Game details", Icons.Filled.EmojiEvents, Color(0xFFFFC83D), null,
-            next = if (Features.resNextAch.state.value) nextAchievements(c, g) else emptyList()) { c.actions.achievements(g) },
-        CardSpec("Details", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), Icons.Filled.Schedule, Color.White, null) { c.actions.open() }
+            next = if (Features.resNextAch.state.value) nextAchievements(c, g) else emptyList(), fact = true) { c.actions.achievements(g) },
+        CardSpec("Details", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), Icons.Filled.Schedule, Color.White, null, fact = true) { c.actions.open() }
     )
 }
 
@@ -262,7 +262,9 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
                 // (795, D415 - KONKR x1.3: 'Achievements' broken across 2 lines inside the word - words stay whole, smaller first.)
                 FitText(spec.title, Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true, wholeWords = true)
                 // (830: a fact ("1 h", "Never played") on one line, a game's name on two: the card's name moved up with a wrapped fact)
-                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = if (spec.art != null || spec.sub.length > 16) 2 else 1, reserve = spec.art == null && spec.sub.length <= 16, slideWhenCut = true, wholeWords = true)
+                if (spec.fact) FitText(spec.sub.orEmpty(), Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 1, slideWhenCut = true, wholeWords = true, reserve = true)
+                else
+                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)
             }
         }
         }

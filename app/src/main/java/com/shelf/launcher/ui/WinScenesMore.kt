@@ -633,10 +633,10 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         // (673e: the window's whole width, so the cue stands at its end whether the facts show or have given way - it stood at
         // the start with More open and at the end with Less, Flip 2 x1.3 f673h.)
         // (830: with the cue in it - a window that waited for its story keeps the height it opened with)
-        Column(Modifier.weight(1f, fill = false).fillMaxWidth().keepRoom(ctx).layout { m, c ->
+        Column(Modifier.weight(1f, fill = false).fillMaxWidth().layout { m, c ->
             cueFits = !c.hasBoundedHeight || c.maxHeight >= cueH - 1
             val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) }
-        }) {
+        }.keepRoom(ctx)) {
         Column(Modifier.weight(1f, fill = false).layout { m, c ->
             if (c.hasBoundedHeight && c.maxHeight < minRow) layout(0, 0) {} else { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
         }.onSizeChanged { viewH = it.height; viewW = it.width }.sceneFadeEdges(sc).verticalScroll(sc)) {
