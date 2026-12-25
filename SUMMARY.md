@@ -1,4 +1,4 @@
-# Update 833 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second Flip 2 check (D597-D600): a crash in every text field; for the version after v0.7.2
+# Update 833 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second Flip 2 check (D597-D600): a crash in every text field; goes into v0.7.2 with 825 - 832 (owner, 25 Dec 2026: "Everything in v0.7.2")
 - **The check (HARDWARE, LEVEL 1, QA app qa-832-292226b, session on the owner's PC):** Arctic, Artwork library and the clocks PASS; docs/qa-evidence/hw-20261225-832/RESULTS.md. **The v0.7.2 draft has the crash: don't publish it.**
 - **Text fields (D597, release blocking):** touching any place to type closed the app - Settings search, RetroAchievements / Steam / ScreenScraper sign-in, names, searches. A field's label is blended from one theme style
   to another, and 819 had given one of them a line height in em (`BODY_LINE`). It now sits in the text style around the content (`PlainTextLines`, used by the theme, WindowColors and PopupType); plain texts look as before.

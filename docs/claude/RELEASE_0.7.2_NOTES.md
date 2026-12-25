@@ -1,6 +1,8 @@
 # Voltcap 0.7.2 - release notes and path (PREPARED, not merged, tagged or published - waits for the owner's approval)
 
-Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 824). Version 0.7.2 / 83.
+Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 833). Version 0.7.2 / 83.
+**25 Dec 2026, owner: "Everything in v0.7.2"** - the first draft (release 497037232, `main` 05e877a2, updates to 824) has a crash in every text field (D597) and is replaced, never published:
+updates 825 - 833 go in too. Order: HW-57 on the Flip 2 passes -> pull request to `main`, merged with a merge commit -> signed build (the owner's tap) -> new draft -> the owner's clear yes to publish.
 
 ## Release notes (user-facing)
 
@@ -9,6 +11,19 @@ Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 824). Version 0.
   console's emulator has and misses, wrong files and duplicates; and builds one tidy folder with only what you need. Export it as a zip and
   import it on your other handheld. Files you do not need can be
   deleted there, one by one or together; nothing goes without asking you, and Voltcap never downloads a BIOS.
+
+- **Steam achievements like all others.** Steam games use the same achievements page - four views, filters, sorting, progress - in every layout's window; sign in under
+  Settings > Achievements.
+- **New unlock animations.** A new achievement appears over the game window you are looking at. Three looks: Volt capsule, Trophy flip and Glow burst (Settings > Achievements).
+- **Games without a cover show their console** instead of an empty frame, on every layout, in lists and in the background. 13 more consoles and stores have a logo.
+
+### Improved
+- **Smoother movement on every layout:** no small hop when a row comes to rest, no blinking cards, no spines moving to and fro.
+- **Nothing jumps from game to game.** Names, facts and the Play button stay where they are while you move, and in a game window while its details come in.
+- **Settings tidied up:** achievements, home app, cover light, charging and others are where you look for them; the pages share one even look.
+- **Sharper covers and logos:** pictures are read at the size they are shown, and small logos are no longer jagged.
+- **R1 panel:** captions are whole, tiles no longer touch on 4:3 screens, every tile does something, and holding one opens its setting.
+- **Clocks** all change with the minute.
 
 ### Fixed
 - **ScreenScraper and IGDB work without developer keys again.** 0.7.1 was built without the address of Voltcap's own service, so it asked

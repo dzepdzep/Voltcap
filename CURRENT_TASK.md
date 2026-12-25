@@ -12,7 +12,7 @@ The owner has asked for this check and isn't a coder: do it yourself, explain in
 6. Write the results under each HW entry, new defects from D593 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
 
 # NOW (25 Dec 2026): v0.7.2 (83) is built, signed and a DRAFT (release 497037232, `main` 05e877a2, run 51650400290) - v0.7.1 is PUBLISHED, everything below this block is history
-**DO NOT PUBLISH this v0.7.2 draft: touching any text field closes the app (D597, found on the Flip 2, `main` 05e877a2 has it; v0.7.1 doesn't).** A new v0.7.2 build with 833 needs the owner's OK to merge and their tap.
+**DO NOT PUBLISH this v0.7.2 draft: touching any text field closes the app (D597, found on the Flip 2, `main` 05e877a2 has it; v0.7.1 doesn't).** **Owner, 25 Dec 2026: "Everything in v0.7.2"** - the whole branch (825 - 833) goes into a new v0.7.2 build once HW-57 passes on the Flip 2: pull request, merge, signed build (the owner's tap), new draft. Publishing still waits for their yes.
 **Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-55 (owner connects a Retroid Flip 2).
 Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything, 831 achievements / Steam / R1 tiles, 830 nothing jumps from game to game, 829 no empty pictures and sharp covers). A signed build needs the owner's tap; never approve it for them.
 
