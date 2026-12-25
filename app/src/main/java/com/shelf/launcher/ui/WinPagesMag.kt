@@ -162,7 +162,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
             }
         }
         Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(2.dp).background(st.ink))
-        NativeRows(st.ink, Modifier.weight(1f).fillMaxWidth(), 2.dp) {
+        NativeRows(st.ink, Modifier.weight(1f).fillMaxWidth(), 2.dp, barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

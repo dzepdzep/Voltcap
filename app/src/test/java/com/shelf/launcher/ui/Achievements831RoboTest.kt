@@ -2,6 +2,7 @@ package com.shelf.launcher.ui
 
 import android.os.Looper
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -57,6 +58,7 @@ class Achievements831RoboTest {
         val f = java.io.File("build/ach831").apply { mkdirs() }.resolve("$name.png")
         java.io.FileOutputStream(f).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
     }
+    @org.junit.After fun putBack() { coil.Coil.reset() } // (the loader is shared by the whole test run)
     /** Badge pictures without a network: each address its own plain picture. */
     private fun badges() = coil.Coil.setImageLoader(coil.ImageLoader.Builder(app).components {
         add(coil.intercept.Interceptor { chain ->
@@ -179,7 +181,7 @@ class Achievements831RoboTest {
         compose.mainClock.autoAdvance = false
         val moments = listOf(0f, 0.15f, 0.30f, 0.45f, 0.55f, 0.62f, 0.72f, 0.85f, 1f)
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.ui.window.Dialog({}, androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-            androidx.compose.foundation.layout.Column {
+            androidx.compose.foundation.layout.Column(androidx.compose.ui.Modifier.padding(top = androidx.compose.ui.unit.Dp(48f))) {
                 for (l in Features.UnlockLook.values()) androidx.compose.foundation.layout.Row {
                     for (m in moments) androidx.compose.foundation.layout.Box { StageSlot(StageBadge(1, "https://cdn.example/a", l.label, null), m, false, androidx.compose.ui.unit.Dp(52f), achievementStyle(), unlockPose(l)) }
                 }

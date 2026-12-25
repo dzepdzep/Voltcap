@@ -192,7 +192,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

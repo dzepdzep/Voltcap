@@ -138,7 +138,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                 }
             }
         }
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

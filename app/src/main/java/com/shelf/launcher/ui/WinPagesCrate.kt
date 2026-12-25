@@ -231,7 +231,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
     Column(modifier) {
         // (682aq: lazy rows - the sides' headings and track numbers worked out once for the whole list, so each row knows its own)
         val marks = androidx.compose.runtime.remember(t.all) { crateMarks(t.all.map { it.isUnlocked }) }
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), head = true, order = t.order) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), head = true, order = t.order, barRoom = true) {
             if (t.all.isEmpty()) item { stamp() }
             // (682ar: the first side's line with the stamp is the list's own first item, keyed for itself - as a row's heading it
             // belonged to the first track, so a re-sort (A on the stamp) moved it to another track's row and the lit stamp was

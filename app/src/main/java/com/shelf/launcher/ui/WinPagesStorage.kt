@@ -98,7 +98,7 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
             }
         }
         Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 2.dp).background(RecNavy.copy(alpha = 0.25f)))
-        NativeRows(RecInk, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(RecInk, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

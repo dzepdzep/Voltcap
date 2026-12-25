@@ -104,7 +104,7 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
             Text((if (on) "► " else "  ") + "/O:" + t.order.afterOrder.uppercase(), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
                 modifier = Modifier.fillMaxWidth().background(if (on) hi else Color.Transparent).padding(horizontal = 2.dp, vertical = 2.dp))
         }
-        NativeRows(fg, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(fg, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

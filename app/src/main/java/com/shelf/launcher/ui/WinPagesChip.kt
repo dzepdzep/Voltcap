@@ -148,7 +148,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
         }
         Spacer(Modifier.height(4.dp))
         ChipRule(trace)
-        NativeRows(trace, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(trace, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
