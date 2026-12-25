@@ -218,7 +218,7 @@ internal fun HomeAchievementsPart(
     ) {
         Text("ACHIEVEMENTS", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
         // Update 144: if / else instead of an early return out of the Column (that crashes this Compose compiler).
-        if (game.raGameId == null || total <= 0) {
+        if (!game.hasAchievements || total <= 0) {
             Text("No achievements for this game.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, style = nameTextStyle(NameBackdrop.SHADOW))
         } else {
             val pts = list.filter { it.isUnlocked }.sumOf { it.points ?: 0 }
@@ -271,7 +271,7 @@ internal fun HomeProgressPart(
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = ShelfTheme.accent, modifier = Modifier.size(16.dp))
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 6.dp))
-        if (game.raGameId == null || total <= 0) {
+        if (!game.hasAchievements || total <= 0) {
             Text("No achievements", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, style = nameTextStyle(NameBackdrop.SHADOW))
         } else {
             Text("$earned / $total", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, style = nameTextStyle(NameBackdrop.SHADOW))
@@ -299,7 +299,7 @@ internal fun HomeAwardPart(game: com.shelf.launcher.data.Game, award: com.shelf.
         }
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 8.dp))
         Text(
-            award?.label ?: if (game.raGameId != null) "Not beaten yet" else "No achievements",
+            award?.label ?: if (game.raGameId != null) "Not beaten yet" else if (game.hasAchievements) "No award" else "No achievements",
             color = if (award != null) ring else Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
             style = nameTextStyle(NameBackdrop.SHADOW)
         )

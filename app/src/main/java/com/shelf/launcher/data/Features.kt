@@ -253,6 +253,13 @@ object Features {
     val badgeCount = BoolPref("badge_count", true)
     /** The automatic unlock animation for new unlocks (plays once per unlock). */
     val unlockAnimation = BoolPref("unlock_animation", true)
+    /** 831: how a new unlock is revealed - the owner's three (docs/evidence/h12_reveal_682k); Volt capsule stays the default. */
+    enum class UnlockLook(val label: String, val blurb: String) {
+        VOLT("Volt capsule", "The badge charges up, pops out of its capsule, hovers and locks back in."),
+        FLIP("Trophy flip", "The badge starts face down, lifts, turns over in a gold ring and a shine runs across it."),
+        BURST("Glow burst", "The badge starts as a dark shape, lights up from inside and bursts into colour in its place.")
+    }
+    val unlockLook = EnumPref("unlock_look", UnlockLook.VOLT, UnlockLook.values())
     /** Only new unlocks animate (the entrance fly-in for the whole wall is skipped). */
     val animateOnlyNew = BoolPref("animate_only_new", true)
     val completionCelebration = BoolPref("completion_celebration", true)

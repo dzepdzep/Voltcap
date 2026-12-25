@@ -417,7 +417,10 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
     // (Batch 523, owner — WWE SmackDown: a portrait cover sat between grey bars in the square tile, with empty card under
     // it. The lifted tile takes the picture's own shape: a portrait cover makes a taller, slightly narrower tile that runs
     // down the card's side; a wide picture a lower one. The card is never shorter than the tile beside it.)
-    val (tileW, tileH) = tileLiftSize(tile.value, CoverAspects.rawOf(ctx.cover ?: ctx.wide), ctx.maxH.value * (if (compact) 0.66f else 0.72f))
+    // (831: the shape the card opened with, for as long as it is open. A picture that came in later turned the square tile into a tall
+    // one and the keys beside it moved and grew under the thumb; until it is known the tile has the console's own case shape.)
+    val art = remember(ctx.g.stableKey) { CoverAspects.rawOf(ctx.cover ?: ctx.wide) ?: sceneCaseAspect(ctx.g.platform) }
+    val (tileW, tileH) = tileLiftSize(tile.value, art, ctx.maxH.value * (if (compact) 0.66f else 0.72f))
         .let { it.first.dp to it.second.dp }
     val anim = rememberAnimationsEnabled()
     // (Popup motion work: the page change's direction, for the tile turn - forward turns right to left, back left to right.)

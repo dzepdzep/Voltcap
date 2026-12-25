@@ -268,7 +268,8 @@ object RaBadges {
     private const val MEDIA_BASE = "https://media.retroachievements.org"
 
     fun url(badgeName: String?): String? =
-        badgeName?.takeIf { it.isNotBlank() }?.let { "$MEDIA_BASE/Badge/$it.png" }
+        // (831: a Steam achievement carries its picture's own address.)
+        badgeName?.takeIf { it.isNotBlank() }?.let { if (it.startsWith("http")) it else "$MEDIA_BASE/Badge/$it.png" }
 
     /** Turns a site-relative media path ("/UserPic/Name.png") into a full URL. */
     fun mediaUrl(relativePath: String?): String? =
@@ -293,6 +294,8 @@ data class RaAchievementDetail(
     val displayOrder: Int? = null
 ) {
     val isUnlocked: Boolean get() = dateEarned != null || dateEarnedHardcore != null
+    /** 831: from Steam (SteamAchievements.asDetails gives those negative IDs): no points, comments or pin of RetroAchievements'. */
+    val fromSteam: Boolean get() = id < 0
     /** Strictly the set author's flag from RetroAchievements (`type = missable`).
      * Never derived from unlock state or how far someone has played: an
      * achievement stays missable while you're midway. RA has no "already missed"

@@ -305,6 +305,10 @@ internal fun NativeBadge(badgeName: String?, title: String?, earned: Boolean, ac
     }
 }
 
+/** 831: what an achievement's row says at its end: its points, or - Steam gives none - how many players have it. "" with neither. Pure. */
+internal fun achWorth(a: com.shelf.launcher.data.RaAchievementDetail, unit: String = ""): String =
+    a.points?.let { "$it$unit" } ?: a.unlockPercent?.let { if (it < 1f) "<1%" else "${it.toInt()}%" }.orEmpty()
+
 /** The fallback mark: the title's first letter or digit, upper case; "★" with none. Pure. */
 internal fun nativeBadgeMark(title: String?): String = title?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "★"
 

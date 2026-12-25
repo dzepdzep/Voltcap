@@ -349,12 +349,33 @@ internal fun AchievementLookSettings() {
                 }
             }
         }
-        FoldGroup("Unlock animations", summary = if (F.unlockAnimation.state.value) "On" else "Off") {
+        FoldGroup("Unlock animations", summary = if (F.unlockAnimation.state.value) F.unlockLook.state.value.label else "Off") {
+            // (831: the three reveals side by side with the one chosen playing, so it can be picked by looking at it.)
+            ShelfCard {
+                val look = F.unlockLook.state.value
+                var again by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                SectionLabel("How a new unlock appears")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        ChipFlow {
+                            com.shelf.launcher.data.Features.UnlockLook.values().forEach { l ->
+                                Chip(l.label, accent = look == l) { F.unlockLook.value = l; again++ }
+                            }
+                        }
+                        FormGap(6f)
+                        MutedNote(look.blurb)
+                        FormGap(6f)
+                        ChipFlow { Chip("Play it", accent = false) { again++ } }
+                    }
+                    UnlockLookPreview(look, again, Modifier.width(120.dp))
+                }
+            }
+            FormGap(8f)
             SettingsGrid {
                 item { m ->
                     SwitchRow(
                         icon = Icons.Filled.EmojiEvents, title = "Unlock animation",
-                        subtitle = "New unlocks charge their capsule, pop out, hover and lock back in — once each, the first time you open the game's achievements after earning them. Old unlocks never replay.",
+                        subtitle = "Each new unlock plays once, the first time you open the game's achievements after earning it. Old unlocks never replay.",
                         checked = F.unlockAnimation.state.value, onChange = { F.unlockAnimation.value = it }, modifier = m
                     )
                 }

@@ -629,7 +629,7 @@ fun GameCard(
         // A recent unlock can take the cover's corner instead (Appearance).
         // NEW only for unlocks detected since the last check and not looked at yet (AchievementSeen).
         val seenAll by com.shelf.launcher.data.AchievementSeen.all.collectAsState()
-        val glowing = game.raGameId?.let { seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(it)]?.glow?.isNotEmpty() } == true
+        val glowing = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true
         val showNewUnlock = !focused && look.achievementsOnCards && titles.coverRecentUnlocks && recentUnlockTitle != null && glowing
         if (game.stableKey in com.shelf.launcher.data.RunningGames.keys) {
             RunningTag(Modifier.align(Alignment.TopStart).then(if (badgeTop) Modifier.padding(start = 6.dp, top = belowBadge) else Modifier.padding(6.dp)))

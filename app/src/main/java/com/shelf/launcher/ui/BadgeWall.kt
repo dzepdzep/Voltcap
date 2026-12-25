@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -204,6 +205,8 @@ private fun BadgeTile(
                 .padding(7.dp),
             contentAlignment = Alignment.Center
         ) {
+            // (831: a mark under the picture, so a badge that didn't load is never an empty frame.)
+            Icon(Icons.Filled.EmojiEvents, null, tint = Color.White.copy(alpha = if (item.unlocked) 0.55f else 0.2f), modifier = Modifier.fillMaxSize(0.5f))
             if (item.image != null) {
                 AsyncImage(
                     model = item.image, contentDescription = item.title, contentScale = ContentScale.Crop,

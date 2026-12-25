@@ -87,7 +87,11 @@ fun AchievementListDialog(
     /** Opens the Achievements screen with every game (null = no button). */
     onOpenHub: (() -> Unit)? = null,
     /** The game's icon (RetroAchievements), for the trophy list's header. */
-    gameIcon: String? = null
+    gameIcon: String? = null,
+    /** 831: the same page for a Steam game (SteamAchievementsDialog): its name, what an empty list says, chips of its own. */
+    title: String = "Achievements",
+    emptyText: String? = null,
+    tools: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AchievementListDialog")
     var filter by remember {
@@ -122,7 +126,7 @@ fun AchievementListDialog(
     var sort by remember { mutableStateOf(RaritySort.SET) }
     // What's new since the last look (AchievementSeen): animate once, glow until viewed.
     val context = androidx.compose.ui.platform.LocalContext.current
-    val seenKey = game.raGameId?.let { com.shelf.launcher.data.AchievementSeen.keyRa(it) }
+    val seenKey = com.shelf.launcher.data.AchievementSeen.keyFor(game)
     val seenAll by com.shelf.launcher.data.AchievementSeen.all.collectAsState()
     val seenRec = seenKey?.let { seenAll[it] }
     // Captured once when opened, so the glow stays while the list is open (it's cleared on close).
@@ -165,8 +169,11 @@ fun AchievementListDialog(
     val wall = view == com.shelf.launcher.data.Features.AchView.BADGES
     // (Stats belongs to Power cells: another view closes it, so B never spends a press on a panel that isn't there.)
     LaunchedEffect(view) { if (panel == AchPanel.STATS && view != com.shelf.launcher.data.Features.AchView.POWER) panel = null }
-    val visible = achievements.filter(filter.test)
-        .filter { filter != AchievementFilter.MISSABLE_LEFT || it.missableState(missedMarks) == MissableState.OPEN }
+    // (831: the missable filters only for a set that has some - a filter kept from another game that has none here shows all.)
+    val filters = AchievementFilter.values().filter { f -> !f.missableOnly || achievements.any { it.isMissable } }
+    val filterNow = if (filter in filters) filter else AchievementFilter.ALL
+    val visible = achievements.filter(filterNow.test)
+        .filter { filterNow != AchievementFilter.MISSABLE_LEFT || it.missableState(missedMarks) == MissableState.OPEN }
         .let { list ->
         when {
             sort == RaritySort.UNLOCKED_FIRST -> list.sortedWith(
@@ -189,12 +196,13 @@ fun AchievementListDialog(
 
     ShelfDialog(
         icon = Icons.Filled.EmojiEvents,
-        title = "Achievements",
-        subtitle = game.name,
+        title = title,
+        subtitle = if (game.platform == "Steam") gameDisplayName(game.name) else game.name,
         onDismiss = onDismiss,
         maxContentHeightFraction = 0.7f,
         layoutAware = true, // (Update 493: Layout-aware windows, phase 1)
         footer = {
+            tools?.invoke()
             if (onOpenHub != null) Chip("All games", accent = false) { onOpenHub() }
             Chip("Close", onClick = onDismiss)
         }
@@ -212,7 +220,8 @@ fun AchievementListDialog(
         when {
             isLoading -> EmptyState("Loading…")
             achievements.isEmpty() -> EmptyState(
-                if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
+                if (emptyText != null) emptyText
+                else if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
                 else "Nothing saved yet for this game. Open it again when you're online."
             )
             else -> {
@@ -290,7 +299,7 @@ fun AchievementListDialog(
                 Spacer(Modifier.height(8.dp))
                 AchControlBar(
                     open = panel,
-                    filterLabel = "${filter.label} ${filterCount(filter)}",
+                    filterLabel = "${filterNow.label} ${filterCount(filterNow)}",
                     sortLabel = RaritySort.values().filter { hasRarity || !it.needsRarity }.let { opts -> (if (sort in opts) sort else opts.first()).label },
                     hasSession = !richPresence.isNullOrBlank(),
                     hasStats = view == com.shelf.launcher.data.Features.AchView.POWER,
@@ -300,8 +309,8 @@ fun AchievementListDialog(
                 androidx.activity.compose.BackHandler(enabled = panel != null) { val p = panel; panel = null; panelFocus[p]?.let { f -> runCatching { f.requestFocus() } } }
                 AchPanelBody(panel == AchPanel.FILTER) {
                     ChipFlow {
-                        AchievementFilter.values().forEach { option ->
-                            Chip("${option.label} (${filterCount(option)})", accent = option == filter, onClick = {
+                        filters.forEach { option ->
+                            Chip("${option.label} (${filterCount(option)})", accent = option == filterNow, onClick = {
                                 filter = option; lastAchievementFilter = option.name
                                 panel = null; panelFocus[AchPanel.FILTER]?.let { f -> runCatching { f.requestFocus() } }
                             })
@@ -324,7 +333,7 @@ fun AchievementListDialog(
                         }
                     }
                     Spacer(Modifier.height(6.dp))
-                    MutedNote("A (or tap) on an achievement opens its details under ${if (wall) "its row" else "it"}; A again or B closes them. Comments open from there.")
+                    MutedNote("A (or tap) on an achievement opens its details under ${if (wall) "its row" else "it"}; A again or B closes them." + if (achievements.any { !it.fromSteam }) " Comments open from there." else "")
                     if (achievements.any { it.isMissable }) { Spacer(Modifier.height(4.dp)); MissableLegend() }
                 }
                 // Power cells' stat tiles (earned, points, rare), folded with the other panels (owner: stats collapsed by default).
@@ -335,7 +344,7 @@ fun AchievementListDialog(
                 }
                 Spacer(Modifier.height(8.dp))
                 if (visible.isEmpty()) {
-                    EmptyState(filter.emptyText)
+                    EmptyState(filterNow.emptyText)
                 } else {
                     // The badges get their own area (the achievement theme's backdrop), with room for the
                     // unlock and pick animations to rise out of their slots.
@@ -356,7 +365,7 @@ fun AchievementListDialog(
                                     isNew = a.id in glowIds && a.isUnlocked
                                 )
                             },
-                            animKey = game.stableKey + filter.name + sort.name,
+                            animKey = game.stableKey + filterNow.name + sort.name,
                             selected = detailId,
                             onClick = { item ->
                                 val id = item.key as Int
@@ -487,8 +496,9 @@ private fun AchievementRow(
                 Modifier
                     .size(38.dp)
                     .clip(RoundedCornerShape(8.dp))
-                    .background(inkTint(0.08f))
-            )
+                    .background(inkTint(0.08f)),
+                contentAlignment = Alignment.Center
+            ) { Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.textMuted, modifier = Modifier.size(20.dp)) }
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -680,14 +690,15 @@ private var lastAchievementFilter: String? = null
 private enum class AchievementFilter(
     val label: String,
     val emptyText: String,
-    val test: (RaAchievementDetail) -> Boolean
+    val test: (RaAchievementDetail) -> Boolean,
+    val missableOnly: Boolean = false
 ) {
     ALL("All", "No achievements.", { true }),
     LOCKED("Locked", "Everything's unlocked — nice.", { !it.isUnlocked }),
     UNLOCKED("Unlocked", "Nothing unlocked yet.", { it.isUnlocked }),
-    MISSABLE("Missable", "No missable achievements for this game.", { it.isMissable }),
+    MISSABLE("Missable", "No missable achievements for this game.", { it.isMissable }, true),
     /** Only the missables still to get (not unlocked, and not marked "I missed this"). */
-    MISSABLE_LEFT("Missables to get", "No missables left to get — none can slip away now.", { it.isMissable && !it.isUnlocked })
+    MISSABLE_LEFT("Missables to get", "No missables left to get — none can slip away now.", { it.isMissable && !it.isUnlocked }, true)
 }
 
 /** 678m (H12): the Achievements page opens on its new-unlocks stage (not the first row) when unlocks are waiting to play. */
@@ -703,9 +714,9 @@ internal fun qaMarkNewUnlocks(context: android.content.Context, g: Game, details
     val n = TestHooks.achNew
     TestHooks.achNew = 0
     if (n <= 0 || !com.shelf.launcher.data.QaVariant.isolated(context)) return
-    val id = g.raGameId ?: return
+    val key = com.shelf.launcher.data.AchievementSeen.keyFor(g) ?: return
     val ids = qaNewestUnlocks(details.orEmpty(), n)
-    com.shelf.launcher.data.AchievementSeen.qaMarkNew(context, com.shelf.launcher.data.AchievementSeen.keyRa(id), ids)
+    com.shelf.launcher.data.AchievementSeen.qaMarkNew(context, key, ids)
     android.util.Log.e("VoltcapQA", "achnew ${g.name}: ${ids.size} of $n marked new")
 }
 

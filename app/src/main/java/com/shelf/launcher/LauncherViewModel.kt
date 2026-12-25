@@ -468,7 +468,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         steamWatchJob?.cancel()
         steamWatchJob = null
         steamWatchApp = null
-        viewModelScope.launch { com.shelf.launcher.data.SteamTrophies.refreshGame(getApplication(), appId) }
+        viewModelScope.launch {
+            com.shelf.launcher.data.SteamTrophies.refreshGame(getApplication(), appId)
+            // (831: and the game's own list, when it has been looked at - its new unlocks are there when you open it.)
+            _uiState.value.games.firstOrNull { it.steamAppId == appId && it.stableKey in _uiState.value.raAchievementDetails }
+                ?.let { refreshAchievementDetails(it, force = true) }
+        }
     }
 
     /** Yellow blinks on the controller lights, then back to the chosen colour. */
@@ -4528,6 +4533,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     /** Comments people left on an achievement's page (newest first) — fetched when you open it. */
     fun loadAchievementComments(achievementId: Int) {
+        if (achievementId < 0) return // (831: a Steam achievement: RetroAchievements has no comments on it)
         val s = _uiState.value
         if (achievementId in s.raComments || achievementId in s.raCommentsLoading) return
         // (Achievements compact hotfix, update 529, QA app only: the fixture's achievements get synthetic comments - none, a few
@@ -4819,7 +4825,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun retryAchievementDetails(game: Game) = refreshAchievementDetails(game, force = true)
 
     private fun refreshAchievementDetails(game: Game, force: Boolean) {
-        val gameId = game.raGameId ?: return
+        val gameId = game.raGameId ?: return refreshSteamDetails(game, force)
         val creds = raCredentialsStore.load() ?: return
         val key = game.stableKey
         val meta = raDetailsMeta[key]
@@ -4894,6 +4900,84 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             } finally {
                 raDetailsInFlight.remove(key)
                 _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading - key) }
+            }
+        }
+    }
+
+    /**
+     * 831 (owner: "Steam achievements as well"): a Steam game's achievements as the same kind of list, so every place that shows a
+     * game's achievements shows them too. The same rules as above; kept on disk with the others under the AppID below zero
+     * ([RaDataCache.DetailsMeta.gameId]). Another AppID (set by hand) or another Steam account drops the old list.
+     */
+    private fun refreshSteamDetails(game: Game, force: Boolean) {
+        val app = getApplication<Application>()
+        if (game.platform != "Steam" && game.steamAppId == null) return
+        if (com.shelf.launcher.data.SteamAchievements.account(app) == null) return
+        val appId = com.shelf.launcher.data.SteamAppIds.apply(app, listOf(game)).first().steamAppId?.takeIf { it > 0 } ?: return
+        val key = game.stableKey
+        val meta = raDetailsMeta[key]
+        if (_uiState.value.raAchievementDetails[key] != null && meta?.gameId != -appId) dropDetails(setOf(key))
+        val shown = _uiState.value.raAchievementDetails[key]
+        val justFetched = meta?.gameId == -appId && meta.fetchedAt?.let { System.currentTimeMillis() - it < 10 * 60_000L } == true
+        if (!force && shown != null && justFetched && key !in _uiState.value.raDetailsError) return
+        if (!raDetailsInFlight.add(key)) return
+        if (shown == null) _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading + key) }
+        val account = com.shelf.launcher.data.SteamAchievements.accountVersion.value
+        viewModelScope.launch {
+            try {
+                val found = com.shelf.launcher.data.SteamAchievements.lookup(app, appId)
+                if (account != com.shelf.launcher.data.SteamAchievements.accountVersion.value) return@launch
+                val had = !_uiState.value.raAchievementDetails[key].isNullOrEmpty()
+                val problem = found.problem
+                val error = problem?.let {
+                    com.shelf.launcher.data.ra.RaError(com.shelf.launcher.data.ra.RaErrorKind.UNKNOWN, com.shelf.launcher.ui.steamProblemText(it))
+                }
+                // (With a problem Steam's list has everything locked: it never replaces one with your unlocks.)
+                val list = if (found.list.isEmpty() || (problem != null && had)) null
+                    else withContext(Dispatchers.Default) { com.shelf.launcher.data.SteamAchievements.asDetails(found.list) }
+                val now = System.currentTimeMillis()
+                val newMeta = RaDataCache.DetailsMeta(-appId, now)
+                if (list != null) raDetailsMeta[key] = newMeta
+                _uiState.update {
+                    it.copy(
+                        raAchievementDetails = if (list != null) it.raAchievementDetails + (key to list) else it.raAchievementDetails,
+                        raDetailsFetchedAt = if (list != null) it.raDetailsFetchedAt + (key to now) else it.raDetailsFetchedAt,
+                        raDetailsStale = if (problem == null) it.raDetailsStale - key else it.raDetailsStale,
+                        raDetailsError = if (error == null) it.raDetailsError - key else it.raDetailsError + (key to error)
+                    )
+                }
+                if (list != null && problem == null) withContext(Dispatchers.IO) {
+                    raDataCache.update { saved ->
+                        saved.copy(details = saved.details.orEmpty() + (key to list), detailsMeta = saved.detailsMeta.orEmpty() + (key to newMeta))
+                    }
+                }
+            } finally {
+                raDetailsInFlight.remove(key)
+                _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading - key) }
+            }
+        }
+    }
+
+    /** 831: these games' saved achievement lists go (another AppID, another Steam account). */
+    private fun dropDetails(keys: Set<String>) {
+        if (keys.isEmpty()) return
+        keys.forEach { raDetailsMeta.remove(it) }
+        _uiState.update {
+            it.copy(
+                raAchievementDetails = it.raAchievementDetails - keys, raDetailsFetchedAt = it.raDetailsFetchedAt - keys,
+                raDetailsStale = it.raDetailsStale - keys, raDetailsError = it.raDetailsError - keys
+            )
+        }
+        viewModelScope.launch(Dispatchers.IO) {
+            raDataCache.update { saved -> saved.copy(details = saved.details.orEmpty() - keys, detailsMeta = saved.detailsMeta.orEmpty() - keys) }
+        }
+    }
+
+    init {
+        // 831: the Steam account was connected, changed or disconnected: the old one's lists go.
+        viewModelScope.launch {
+            com.shelf.launcher.data.SteamAchievements.accountVersion.drop(1).collect {
+                dropDetails(raDetailsMeta.filterValues { (it.gameId ?: 0) < 0 }.keys.toSet())
             }
         }
     }

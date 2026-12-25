@@ -163,7 +163,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                                 Spacer(Modifier.width(10.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(cinemaRuntime(ach.points), color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
+                                Text(if (ach.fromSteam) achWorth(ach) else cinemaRuntime(ach.points), color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
@@ -171,7 +171,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "Watched " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("Watched " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

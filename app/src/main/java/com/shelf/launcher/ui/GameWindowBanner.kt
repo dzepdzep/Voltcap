@@ -1134,7 +1134,7 @@ private fun BannerTrophyMore(look: BannerLook, a: RaAchievementDetail, comments:
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add("Earned " + it.take(10) + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }

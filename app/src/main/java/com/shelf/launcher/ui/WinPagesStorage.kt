@@ -113,7 +113,7 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                                     Spacer(Modifier.width(8.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) RecInk else RecMuted, fontSize = 13.sp, fontWeight = FontWeight.Black,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text(storagePoints(ach.points), color = if (earned) red else RecMuted, fontSize = 11.sp, fontWeight = FontWeight.Black,
+                                    Text(if (ach.fromSteam) achWorth(ach) else storagePoints(ach.points), color = if (earned) red else RecMuted, fontSize = 11.sp, fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->

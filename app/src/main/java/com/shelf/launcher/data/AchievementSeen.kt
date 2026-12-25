@@ -50,6 +50,9 @@ object AchievementSeen {
     @Volatile private var loaded = false
 
     fun keyRa(gameId: Int) = "ra:$gameId"
+    fun keySteam(appId: Int) = "steam:$appId"
+    /** 831: the key of [g]'s achievements, whichever service they come from; null when it has none. */
+    fun keyFor(g: Game): String? = g.raGameId?.let(::keyRa) ?: g.steamAppId?.let(::keySteam)
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 

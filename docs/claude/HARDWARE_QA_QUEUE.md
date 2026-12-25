@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-55 Achievements, Steam, R1 tiles (831, D584-D592, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, the Retroid Flip 2 first (16:9), then a 4:3 handheld; x1.0 and x1.3. QA app needs its own RetroAchievements / Steam sign-in (owner) or the QA hooks.
+1. Steam game: the window's Achievements page, Y on the home, Trophies: names, badge pictures, percent; Full list in the four views; Wi-Fi off: the saved list stays and says why.
+2. New unlock (`voltcap_test_ach` / one really earned): opening a layout's Achievements page plays it once over the window; B / A / a tap skip it and the page stays,
+   the D-pad's place is kept; not again the next time. Settings > Achievements > Unlock animations: each of the three looks plays smoothly (frame times), sound on the lift and the landing.
+3. R1: every tile on both pages pressed once and held once on Classic, Tiles, Spotlight; held Corners / Battery watcher / Game header (Classic) / Cross menu's logos open their setting.
+4. Settings > Home > Name & logo > Alignment: left / centre / right moves the Voltcap row's name and the category row, preview the same; As designed puts it back.
+5. Case flow and Tiles windows on a game whose cover isn't loaded yet: Play stays put when it comes in.
+
 ### HW-54 Nothing jumps from game to game (830, D583, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with short and long names, some never played, some with achievements.
 Walk ten games on Bar, Library, Artwork library, Terminal, Storage grid, Green core, Disc station, Arcade, Arctic, Cinema, Resume: the buttons, the facts and the

@@ -466,7 +466,7 @@ internal fun QuickSheet(
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.TopEnd
         ) {
-            val sheetWidth = (maxWidth * 0.42f).coerceIn(300.dp, 380.dp).coerceAtMost(maxWidth - 16.dp)
+            val sheetWidth = (maxWidth * 0.42f).coerceIn(336.dp, 380.dp).coerceAtMost(maxWidth - 16.dp)
             Column(
                 Modifier
                     .padding(top = 6.dp, end = 6.dp)
@@ -508,7 +508,10 @@ private fun QuickSheetHeader(onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(time, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(8.dp))
-        FullText(date, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1, reserve = false)
+        // (831: without room for the weekday too - a 4:3 screen at a bigger text size - the day alone, never a date cut by the Wi-Fi sign.)
+        val day = java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "MMMd"), java.util.Locale.getDefault()).format(java.util.Date(now))
+        FullTextOrShort(date, day, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.weight(1f), reserve = false)
+        Spacer(Modifier.width(6.dp))
         Icon(if (wifi) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(6.dp))
         Icon(

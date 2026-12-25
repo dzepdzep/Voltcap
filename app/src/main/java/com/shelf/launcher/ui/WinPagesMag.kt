@@ -144,7 +144,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
         // The SCORE box beside the order key (a printed "SORTED BY" tab; A steps it).
         Row(verticalAlignment = Alignment.CenterVertically) {
             val pts = t.all.filter { it.isUnlocked }.sumOf { it.points ?: 0 }
-            val (score, points) = magScore(t.earned, t.total, pts, t.all.sumOf { it.points ?: 0 })
+            val (score, points) = if (t.all.any { it.fromSteam }) "${t.earned} / ${t.total}" to "ON STEAM" else magScore(t.earned, t.total, pts, t.all.sumOf { it.points ?: 0 })
             // (682r, KONKR x1.3: the points sat between the box and the order key and broke a word per line - "26 / OF / 95 /
             // PT" - pushing the list off the page; they are the box's own last line now.)
             Column(Modifier.border(2.dp, st.ink).padding(horizontal = 8.dp, vertical = 3.dp)) {
@@ -192,7 +192,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
                                 Spacer(Modifier.width(6.dp))
                                 WholeWordsText((ach.title ?: "Untitled").uppercase(), color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = 12.sp,
                                     lineHeight = 15.sp, modifier = Modifier.weight(1f))
-                                Text(ach.points?.let { "$it PTS" } ?: "-", color = if (earned) st.accent else st.muted, fontFamily = st.head,
+                                Text(achWorth(ach, " PTS").ifEmpty { "-" }, color = if (earned) st.accent else st.muted, fontFamily = st.head,
                                     fontWeight = FontWeight.Black, fontSize = 10.sp, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -203,7 +203,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "TICKED " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("TICKED " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% OF PLAYERS".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }?.uppercase()
                                 )

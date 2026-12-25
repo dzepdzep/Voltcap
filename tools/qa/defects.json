@@ -6888,6 +6888,137 @@
     "app/src/test/java/com/shelf/launcher/ui/Steady830RoboTest.kt"
    ],
    "fix": "the room of a missing part is kept (SteadyPart / SteadyWord / reserve); SteadyHomes830RoboTest guards nine homes in every test run"
+  },
+  {
+   "id": "D584",
+   "title": "Steam: a player request that Steam didn't answer showed every achievement as locked, without a word",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SteamAchievements.kt",
+    "app/src/test/java/com/shelf/launcher/data/SteamAchievements831Test.kt"
+   ],
+   "fix": "SteamAchievements.lookup says NO_ANSWER; a list with your unlocks is never replaced by one without"
+  },
+  {
+   "id": "D585",
+   "title": "Steam games had no achievements in the layouts' own windows, on Y / Trophies / Hero, and a plain list of their own",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SteamAchievementsUi.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+   ],
+   "fix": "one achievements page for both (AchievementListDialog), Game.hasAchievements at every entry"
+  },
+  {
+   "id": "D586",
+   "title": "New unlocks played only in the full achievements list: seen on a layout's own Achievements page they never played and stayed NEW on the cover",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/UnlockMoment.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Achievements831RoboTest.kt"
+   ],
+   "fix": "WindowUnlockMoment over the window's page"
+  },
+  {
+   "id": "D587",
+   "title": "Many unlocks at once played one after another for over a minute; each badge kept its own clock redrawing the page for good",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/AchievementFx.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Unlock831Test.kt"
+   ],
+   "fix": "unlockStagePlan's length for the count, one clock that stops"
+  },
+  {
+   "id": "D588",
+   "title": "An achievement whose badge picture didn't load was an empty frame",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/AchievementViews.kt",
+    "app/src/main/java/com/shelf/launcher/ui/BadgeWall.kt"
+   ],
+   "fix": "a trophy mark under every badge picture"
+  },
+  {
+   "id": "D589",
+   "title": "R1: holding Corners, Game header, Cross menu logos and Battery watcher did nothing",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/R1Extras.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Unlock831Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "r1HoldTarget has them; a test checks every hold's place in Settings"
+  },
+  {
+   "id": "D590",
+   "title": "Case flow's and Tiles' window: Play and the keys moved when the cover or picture came in late",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneFamilies.kt"
+   ],
+   "fix": "the room the window opened with is kept"
+  },
+  {
+   "id": "D591",
+   "title": "R1 panel: tiles squeezed and touching on a 4:3 screen, captions cut at larger text (second line, Do not d..), the date under the Wi-Fi sign",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/QuickSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/R1Extras.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "the panel is at least 336 dp wide, tiles are squares with a gap, the caption box is twice one line, the date drops its weekday when there is no room"
+  },
+  {
+   "id": "D592",
+   "title": "Steam achievements in the windows: 0 pts / 0 G / a dash where RetroAchievements has points; Softcore as the date label; (no date) shown",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesVolt.kt",
+    "app/src/main/java/com/shelf/launcher/ui/AchievementDetailDialog.kt",
+    "app/src/main/java/com/shelf/launcher/data/SteamAchievements.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Achievements831RoboTest.kt"
+   ],
+   "fix": "the percent of players everywhere, Date for Steam, nothing where Steam gave no date; a test opens every window"
   }
  ]
 }

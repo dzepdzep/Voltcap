@@ -31,8 +31,43 @@ object SteamAchievements {
         val achieved: Boolean,
         val unlockedAt: Long,
         /** Share of all players who have it (Steam's global stats), when Steam gives it. */
-        val percent: Float? = null
+        val percent: Float? = null,
+        /** Its place in the game's own list. */
+        val order: Int = 0
     )
+
+    /** 831: bumps when the account was connected, changed or disconnected (lists of the old one are dropped then). */
+    val accountVersion = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** An unlock Steam gave no date for: unlocked, with nothing where the date stands; sorts before every date, so it is never "the latest". */
+    private const val NO_DATE = ""
+
+    /**
+     * 831: a game's Steam achievements as every achievement page draws them (the RetroAchievements list's own shape): the same IDs
+     * each time - negative, so they never meet one of RetroAchievements' -, times in UTC like theirs, no points. Pure.
+     */
+    fun asDetails(list: List<Achievement>): List<RaAchievementDetail> {
+        val utc = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US).apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+        val ids = detailIds(list.map { it.id })
+        return list.sortedBy { it.order }.map { a ->
+            RaAchievementDetail(
+                id = ids.getValue(a.id), title = a.name, description = a.description.ifBlank { null }, points = null,
+                badgeName = a.icon ?: a.iconGray, type = null,
+                dateEarned = if (!a.achieved) null else if (a.unlockedAt > 0) utc.format(java.util.Date(a.unlockedAt)) else NO_DATE,
+                dateEarnedHardcore = null, unlockPercent = a.percent, displayOrder = a.order
+            )
+        }
+    }
+
+    /** Steam's names as numbers below zero; two names that fall on the same one are told apart in name order. Pure. */
+    internal fun detailIds(names: List<String>): Map<String, Int> {
+        val used = HashSet<Int>()
+        return names.distinct().sorted().associateWith { n ->
+            var id = -1 - (n.hashCode() and 0x3fffffff)
+            while (!used.add(id)) id--
+            id
+        }
+    }
 
     private fun prefs(c: Context) = c.applicationContext.getSharedPreferences("steam_account", Context.MODE_PRIVATE)
 
@@ -70,6 +105,7 @@ object SteamAchievements {
         prefs(context).edit().clear().apply()
         avatarUrl.value = null
         SteamTrophies.clear()
+        accountVersion.value++
     }
 
     /** 818: why a game's list is empty, as far as Steam says. */
@@ -118,7 +154,9 @@ object SteamAchievements {
 
     /** Checks the key, turns a profile name into a SteamID64 and saves both; an error message or null. */
     suspend fun connect(context: Context, apiKey: String, profile: String): String? = withContext(Dispatchers.IO) {
+        val before = account(context)?.steamId
         runCatching { connectOrThrow(context, apiKey, profile) }.getOrElse { "Steam's answer couldn't be read — try again." }
+            .also { if (it == null && account(context)?.steamId != before) accountVersion.value++ }
     }
 
     private fun connectOrThrow(context: Context, apiKey: String, profile: String): String? {
@@ -203,7 +241,7 @@ object SteamAchievements {
             return when {
                 list == null -> Lookup(emptyList(), if (lastCode.get() == 0) Problem.NO_ANSWER else Problem.PRIVATE)
                 list.isEmpty() -> Lookup(list, Problem.NO_ACHIEVEMENTS)
-                else -> Lookup(list)
+                else -> Lookup(list).also { noteSeen(context, appId, list) }
             }
         }
         val answer = get("https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${enc(a.apiKey)}&appid=$appId&l=english")
@@ -214,6 +252,8 @@ object SteamAchievements {
             ?.getAsJsonObject("playerstats")?.getAsJsonArray("achievements")
         // (Steam answers 403 "Profile is not public" while Game details is private: the list then shows with nothing unlocked.)
         val hidden = player == null && lastCode.get() == 403
+        // (831: no answer at this moment is no answer - the list used to come up with everything locked and not a word.)
+        val silent = player == null && lastCode.get().let { it == 0 || it == 429 || it >= 500 }
         val mine: Map<String, Pair<Boolean, Long>> = player?.associate { e ->
             val o = e.asJsonObject
             val got: Boolean = o.get("achieved").asInt == 1
@@ -221,15 +261,27 @@ object SteamAchievements {
             o.get("apiname").asString to Pair(got, at)
         }.orEmpty()
         val global: Map<String, Float> = if (percents) globalPercents(appId) else emptyMap()
-        return Lookup(schema.map { e ->
+        val list = schema.mapIndexed { i, e ->
             val o = e.asJsonObject
             val id = o.get("name").asString
             val (got, at) = mine[id] ?: Pair(false, 0L)
             Achievement(
                 id, o.get("displayName")?.asString ?: id, o.get("description")?.asString.orEmpty(),
-                o.get("icon")?.asString, o.get("icongray")?.asString, got, at, global[id]
+                o.get("icon")?.asString, o.get("icongray")?.asString, got, at, global[id], order = i
             )
-        }.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt }), if (hidden) Problem.PRIVATE else null)
+        }.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
+        if (player != null) noteSeen(context, appId, list)
+        return Lookup(list, if (hidden) Problem.PRIVATE else if (silent) Problem.NO_ANSWER else null)
+    }
+
+    /**
+     * 831: what is new since the last look (AchievementSeen, as for RetroAchievements) - only from an answer that really holds your
+     * unlocks: a private or failed one has everything locked, and the next good one would make every old unlock new.
+     */
+    private fun noteSeen(context: Context, appId: Int, list: List<Achievement>) {
+        if (list.isEmpty()) return
+        val ids = detailIds(list.map { it.id })
+        AchievementSeen.observe(context, AchievementSeen.keySteam(appId), list.filter { it.achieved }.map { ids.getValue(it.id) }.toSet(), list.size)
     }
 
     /** Global unlock rates (public, no key needed); missing → no percentages. */
@@ -248,7 +300,7 @@ object SteamAchievements {
         val xml = getText("https://steamcommunity.com/profiles/${a.steamId}/stats/$appId/achievements/?xml=1&l=english") ?: return null
         if (!xml.contains("<playerstats")) return null
         val global = if (percents) globalPercents(appId) else emptyMap()
-        return Regex("<achievement\\b([^>]*)>(.*?)</achievement>", RegexOption.DOT_MATCHES_ALL).findAll(xml).map { m ->
+        return Regex("<achievement\\b([^>]*)>(.*?)</achievement>", RegexOption.DOT_MATCHES_ALL).findAll(xml).mapIndexed { i, m ->
             val attrs = m.groupValues[1]
             val body = m.groupValues[2]
             val apiName = tag(body, "apiname").orEmpty()
@@ -256,7 +308,7 @@ object SteamAchievements {
             val at = (tag(body, "unlockTimestamp")?.toLongOrNull() ?: 0L) * 1000L
             Achievement(
                 apiName.ifBlank { tag(body, "name").orEmpty() }, tag(body, "name") ?: apiName, tag(body, "description").orEmpty(),
-                tag(body, "iconClosed"), tag(body, "iconOpen"), got, at, global[apiName] ?: global[apiName.lowercase()]
+                tag(body, "iconClosed"), tag(body, "iconOpen"), got, at, global[apiName] ?: global[apiName.lowercase()], order = i
             )
         }.toList().sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
     }

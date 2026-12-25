@@ -70,6 +70,7 @@ import androidx.compose.material.icons.filled.ToggleOff
 import androidx.compose.material.icons.filled.ToggleOn
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.filled.VerticalAlignBottom
@@ -476,7 +477,7 @@ fun QuickSettingsCard(
             val a = home.appearance
             // Home layout: Row → Tiles → Hero → Grid → TV room (each keeps its own look).
             // Tap = the next layout, hold = the list of every layout (there are fifteen now).
-            add(R1Tile("layout", Icons.Filled.Dashboard, "Layout\n" + a.homeLayout.label.removeSuffix(" home"), false, longAction = { showLayoutList = true }) {
+            add(R1Tile("layout", Icons.Filled.Dashboard, "Layout\n" + r1LayoutName(a.homeLayout.label), false, longAction = { showLayoutList = true }) {
                 val all = com.shelf.launcher.data.HomeLayout.pickable
                 home.setAppearance(a.copy(homeLayout = all[(all.indexOf(a.homeLayout) + 1) % all.size]))
             })
@@ -1290,9 +1291,10 @@ fun QuickSettingsCard(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 // (Update 709a, rule 11: the changed setting's name shows whole - a readable size, then a slide.)
-                FullText(
-                    "Changed: $undoLabel", color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1,
-                    modifier = Modifier.weight(1f), reserve = false
+                // (831: without room for both, the name alone - "Changed: Achieve" ran under Undo on a 4:3 screen.)
+                FullTextOrShort(
+                    "Changed: $undoLabel", undoLabel.orEmpty(), color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1,
+                    modifier = Modifier.weight(1f).padding(end = 6.dp), reserve = false
                 )
                 R1UndoPill("↶ Undo", accent = true) { R1Undo.undo { liveHome.value?.setAppearance?.invoke(it) } }
                 Spacer(Modifier.width(6.dp))
@@ -1530,7 +1532,8 @@ private fun QuickTile(
     ) {
         Box(
             Modifier
-                .size(com.shelf.launcher.ui.theme.Ds.tileBox)
+                // (831: a square that leaves room beside the next one - on a 4:3 screen the tiles were squeezed and touched.)
+                .padding(horizontal = 2.dp).widthIn(max = com.shelf.launcher.ui.theme.Ds.tileBox).fillMaxWidth().aspectRatio(1f)
                 .then(
                     if (volt) Modifier
                         .voltSurface(shape, base = ShelfTheme.colors.textPrimary.copy(alpha = com.shelf.launcher.ui.theme.Ds.quietFill).compositeOver(ShelfTheme.colors.surfaceRaised))
@@ -1578,7 +1581,7 @@ private fun QuickTile(
         }
         Spacer(Modifier.height(com.shelf.launcher.ui.theme.Ds.s1))
         // Two caption lines at the system's font size too (a bigger font ran the second line into the row below).
-        val captionH = maxOf(22.dp, with(androidx.compose.ui.platform.LocalDensity.current) { (10.5.sp * 2).toDp() } + 1.dp)
+        val captionH = maxOf(22.dp, with(androidx.compose.ui.platform.LocalDensity.current) { 10.5.sp.toDp() * 2 } + 2.dp) // (831: twice one line - Android 14 grows a big size less, so "21 sp" was too low)
         Box(Modifier.fillMaxWidth().height(captionH), contentAlignment = Alignment.TopCenter) {
             val capStyle = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(
                 platformStyle = androidx.compose.ui.text.PlatformTextStyle(includeFontPadding = false)
@@ -1596,6 +1599,12 @@ private fun QuickTile(
     }
 }
 
+/** 831: a layout's name under the R1 Layout tile - without "home" and its year, the long ones by the word that names them (the list has them whole). Pure. */
+internal fun r1LayoutName(label: String): String = when (val n = label.substringBefore(" (").removeSuffix(" home")) {
+    "Resume & discover" -> "Resume"; "Arcade cabinets" -> "Arcade"; "Panel dashboard" -> "Panels"
+    "Game magazine" -> "Magazine"; "Coverflow details" -> "Coverflow"; else -> n
+}
+
 /** 825 (D514): the smallest a tile caption's letters get, and how far a line is condensed there before it slides instead. */
 internal const val TILE_CAPTION_MIN_SP = 7f
 internal const val TILE_CAPTION_CONDENSE = STILL_CONDENSE_MIN
@@ -1609,7 +1618,8 @@ internal fun tileLineForms(line: String): List<String> {
     val session = line.endsWith(" · session")
     val value = line.removeSuffix(" · session")
     val reading = Regex("""^(.*\D) (−?\d[\d.,]*) ?(% now|GHz|°C)$""").find(value)
-    if (!session && reading == null) return listOf(line)
+    // (831: a carousel view may drop its reach - "Tucked behind · edge", "Wheel · 3".)
+    if (!session && reading == null) return listOf(line, line.replace(Regex(""" · (edge|\d+)$"""), "")).distinct()
     val close = reading?.let { m -> "${m.groupValues[1]} ${m.groupValues[2]}" + when (m.groupValues[3]) { "% now" -> "%"; "°C" -> "°"; else -> "GHz" } } ?: value
     val setting = reading?.groupValues?.get(1) ?: value
     return (if (session) listOf(line, "$close · session", "$close · once", "$setting · once") else listOf(line, close, setting)).distinct()

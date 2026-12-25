@@ -590,7 +590,7 @@ private fun SpotHomeMenu(c: StyleCtx, modifier: Modifier) {
     val hints: List<SpotHint> = if (g == null || !hintsOn) emptyList() else buildList {
         add(SpotHint("A", aWord) { actions.open() })
         add(SpotHint("X", when { running -> "Close game"; favourite -> "Remove favourite"; else -> "Favourite" }) { actions.favorite(g) })
-        if (g.raGameId != null) add(SpotHint("Y", "Achievements") { actions.achievements(g) })
+        if (g.hasAchievements) add(SpotHint("Y", "Achievements") { actions.achievements(g) })
         add(SpotHint("START", "Options") { actions.options(g) })
         add(SpotHint("SELECT", "Menu") { actions.settings() })
     }

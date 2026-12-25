@@ -115,7 +115,7 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
                             Row {
                                 WholeWordsText(termDirLine(earned, ach.title), color = ink, fontSize = style.fontSize, fontFamily = style.fontFamily,
                                     lineHeight = style.fontSize * 1.3f, modifier = Modifier.weight(1f))
-                                Text(termPoints(ach.points), style = style.copy(color = ink, shadow = null), softWrap = false)
+                                Text(if (ach.fromSteam) achWorth(ach) else termPoints(ach.points), style = style.copy(color = ink, shadow = null), softWrap = false)
                             }
                             ach.description?.let { d ->
                                 if (opened) Text("    " + d.uppercase(), style = style.copy(color = if (on) hiInk else fg, fontSize = style.fontSize * 0.9f))

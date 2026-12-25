@@ -180,7 +180,7 @@ fun AchievementDetailDialog(
                 DetailLine("Status", "Locked")
             } else {
                 DetailLine("Status", "Unlocked")
-                if (soft != null) DetailLine("Softcore", soft)
+                if (soft != null) DetailLine(if (achievement.fromSteam) "Date" else "Softcore", soft) // (831: Steam has no softcore)
                 if (hard != null) DetailLine("Hardcore", hard)
             }
             achievement.points?.let { DetailLine("Points", "$it") }
@@ -345,6 +345,8 @@ internal fun AchievementInlineDetail(
                 Chip(if (markedMissed) "Undo \"missed\"" else "I missed this", accent = false) { onMarkMissed(!markedMissed) }
             }
         }
+        // (831: Steam has no comments on an achievement.)
+        if (!achievement.fromSteam) {
         Spacer(Modifier.height(6.dp))
         AchFoldHeader("Comments", commentsOpen, count = comments?.let { "${it.size}${if (commentsHasMore) "+" else ""}" }) {
             commentsOpen = !commentsOpen
@@ -395,6 +397,7 @@ internal fun AchievementInlineDetail(
                 if (commentsNewestFirst.value) loadOlder()
                 if (commentsFailed) MutedNote("Couldn't load more — try \"Load older\" again.")
             }
+        }
         }
         }
     }

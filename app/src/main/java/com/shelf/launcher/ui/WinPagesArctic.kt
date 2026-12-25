@@ -116,7 +116,7 @@ private fun ArcticAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifi
                                     Spacer(Modifier.width(12.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) ink else ARC_MUTED, fontSize = 14.sp, lineHeight = 18.sp,
                                         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, modifier = Modifier.weight(1f))
-                                    Text("${ach.points ?: 0}", color = if (on) ink else if (earned) a else ARC_MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold, softWrap = false,
+                                    Text(achWorth(ach), color = if (on) ink else if (earned) a else ARC_MUTED, fontSize = 13.sp, fontWeight = FontWeight.Bold, softWrap = false,
                                         modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->

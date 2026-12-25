@@ -565,7 +565,7 @@ internal fun GameDock(
                     living = livingLook(
                         lastPlayed = lastPlayedAt[game.stableKey], progress = raProgress[game.stableKey],
                         gameKey = game.stableKey,
-                        freshUnlock = game.raGameId?.let { id -> seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(id)]?.glow?.isNotEmpty() } == true ||
+                        freshUnlock = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true ||
                             recentUnlocks.any { it.GameID != null && it.GameID == game.raGameId }
                     ),
                     modifier = Modifier
@@ -678,7 +678,7 @@ internal fun GameDock(
                         living = livingLook(
                             lastPlayed = lastPlayedAt[game.stableKey], progress = raProgress[game.stableKey],
                             gameKey = game.stableKey,
-                            freshUnlock = game.raGameId?.let { id -> seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(id)]?.glow?.isNotEmpty() } == true ||
+                            freshUnlock = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true ||
                                 recentUnlocks.any { it.GameID != null && it.GameID == game.raGameId }
                         ),
                         // Covers sit centred on the game you're on, not hanging

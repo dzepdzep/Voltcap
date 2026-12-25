@@ -1,0 +1,126 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.performSemanticsAction
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.HomeLayout
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/**
+ * 831 (owner: "check the r1 tiles"): the real R1 panel on every home layout. Every tile that changes the home changes something when
+ * it is pressed (or says why not), and the tiles stand in one even grid, whole, at x1.0 and x1.3. VOLTCAP_R1831=1 writes pictures to
+ * app/build/r1831 (CLOUD RENDER).
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w640dp-h480dp-land-xhdpi")
+class R1Panel831RoboTest(private val size: String, private val scale: Float) {
+    companion object {
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} x{1}")
+        fun cases(): List<Array<Any>> = listOf("w640dp-h480dp-land-xhdpi", "w960dp-h540dp-land-xhdpi").flatMap { s -> listOf(arrayOf<Any>(s, 1f), arrayOf<Any>(s, 1.3f)) }
+        /** Tiles that open something, or belong to the device: not a change of the home. */
+        val OPENS = listOf("Wi-Fi", "Bluetooth", "Do not disturb", "Play Spotify", "Pause music", com.shelf.launcher.data.SAVES_NAME, "Edit home", "Who's playing", "Layout options",
+            "Rescan", "Missing art", "RomM", "Sort", "Theme", "Layout", "Look", "One screen", "Dual screen", "Art position", "Battery", "Volume", "Settings", "Android", "Edit", "Android settings")
+        val shotLayouts = setOf(HomeLayout.CLASSIC, HomeLayout.TILES, HomeLayout.SPOT)
+    }
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    private val app get() = RuntimeEnvironment.getApplication()
+
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+    private fun desc(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty()
+    private val tile = SemanticsMatcher("tile") { n -> n.config.contains(SemanticsActions.OnClick) && desc(n).isNotEmpty() }
+    private var look by mutableStateOf(AppearanceSettings())
+    private var page by mutableStateOf(0)
+
+    private fun home() = R1Home(appearance = look, setAppearance = { look = it }, themeName = "Voltcap", themeAction = null, themeKey = com.shelf.launcher.ui.theme.AppTheme.values().first().name,
+        scanning = false, onRescan = {}, scrapeDone = 0, scrapeTotal = 0, onScrapeMissing = {}, gameKey = "/r/a.sfc", gameName = "Sample", gamePlatform = "SNES", gameConsole = "Super Nintendo",
+        consoleSiblings = { emptyList() }, openSettingsAt = { _, _ -> })
+
+    private fun show() {
+        RuntimeEnvironment.setQualifiers(size); RuntimeEnvironment.setFontScale(scale)
+        app.getSharedPreferences("r1_tiles", 0).edit().putBoolean("more_open", true).commit()
+        R1Pages.page = 0
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+            androidx.compose.runtime.key(look.homeLayout) {
+                NotificationsPanel(hasAccess = true, errorMessage = null, notifications = emptyList(), nowPlaying = null, onPlayPause = {}, onNext = {}, onPrevious = {}, onSeek = {},
+                    onDismissNotification = {}, onOpenNotificationApp = {}, onDismiss = {}, sortLabel = "Sort\nA–Z", onSort = {}, gameLook = "Covers", onCycleGameLook = {}, home = home())
+            }
+        } }
+        frames(40)
+    }
+    private fun shot(name: String) {
+        if (System.getenv("VOLTCAP_R1831") == null) return
+        val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
+        val f = java.io.File("build/r1831").apply { mkdirs() }.resolve("${name}_${size.substringBefore('-')}_x$scale.png")
+        java.io.FileOutputStream(f).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+    }
+    // (The stores are shared by the whole test run: what the presses change is put back.)
+    private val before = com.shelf.launcher.data.Features.snapshot()
+    @org.junit.After fun putBack() { com.shelf.launcher.data.Features.restore(before); R1Undo.clear() }
+    private fun state(): String = look.toString() + "|" + com.shelf.launcher.data.Features.snapshot() + "|" + compose.onAllNodes(tile).fetchSemanticsNodes().map { desc(it) } + "|" + java.io.File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty().map { it.removeSuffix(".xml") }.plus("voltcap_features")
+        .distinct().filter { it != "r1_tiles" }.sorted().joinToString { it + app.getSharedPreferences(it, 0).all.toSortedMap() }
+
+    @Test fun everyTileDoesSomethingAndStandsInTheGrid() {
+        show()
+        val bad = mutableListOf<String>()
+        for (l in HomeLayout.values()) {
+            if (l !in HomeLayout.pickable) continue
+            compose.runOnUiThread { look = AppearanceSettings().copy(homeLayout = l) }
+            frames(20)
+            val nodes = compose.onAllNodes(tile).fetchSemanticsNodes().filter { n -> n.size.width == n.size.height && n.size.width >= 60 }
+            if (nodes.size < 8) bad += "$l: only ${nodes.size} tiles: ${nodes.map { desc(it) }}"
+            // One grid: at most five columns, the same left edges in every row.
+            val cols = nodes.map { it.positionInRoot.x.toInt() }.toSortedSet().fold(mutableListOf<Int>()) { a, x -> if (a.isEmpty() || x - a.last() > 3) a += x; a }
+            if (cols.size > 5) bad += "$l: ${cols.size} columns $cols"
+            val gaps = cols.zipWithNext { a, b -> b - a }
+            if (gaps.isNotEmpty() && gaps.max() - gaps.min() > 4) bad += "$l: uneven columns $gaps"
+            // Tiles don't touch, and every tile's name is whole (nothing slides under a tile).
+            for (r in nodes.groupBy { it.positionInRoot.y.toInt() }.values) r.sortedBy { it.positionInRoot.x }.zipWithNext { a, b ->
+                if (b.positionInRoot.x - (a.positionInRoot.x + a.size.width) < 4) bad += "$l: \"${desc(a)}\" touches \"${desc(b)}\"" }
+            compose.onAllNodes(SemanticsMatcher("slides") { n -> n.config.getOrNull(QaClip.Slides) == true }, useUnmergedTree = true).fetchSemanticsNodes(atLeastOneRootRequired = false)
+                .map { n -> n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty() }.distinct().forEach { bad += "$l: \"$it\" doesn't fit" }
+            if (l in shotLayouts) shot(l.name)
+            if (scale != 1f || size.startsWith("w960")) continue
+            for (name in nodes.map { desc(it) }.filter { d -> OPENS.none { o -> d.replace('\n', ' ') == o || d.substringBefore('\n') == o } }) {
+                val hit = compose.onAllNodes(SemanticsMatcher("tile $name") { n -> n.config.contains(SemanticsActions.OnClick) && desc(n) == name })
+                if (hit.fetchSemanticsNodes().isEmpty()) continue // (its words changed with another tile's press)
+                val before = state(); org.robolectric.shadows.ShadowToast.reset()
+                hit[0].performSemanticsAction(SemanticsActions.OnClick); frames(4)
+                if (state() == before && org.robolectric.shadows.ShadowToast.getTextOfLatestToast() == null) bad += "$l: \"${name.replace('\n', ' ')}\" changed nothing"
+            }
+        }
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    @Test fun devicePageInTheGrid() {
+        show()
+        compose.runOnUiThread { R1Pages.page = 1 }
+        frames(30)
+        shot("device")
+        assertTrue(compose.onAllNodes(tile).fetchSemanticsNodes().isNotEmpty())
+        R1Pages.page = 0
+    }
+}

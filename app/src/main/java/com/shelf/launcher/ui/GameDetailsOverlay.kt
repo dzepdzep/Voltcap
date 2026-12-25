@@ -1454,7 +1454,7 @@ private fun InlineAchievementRow(
                     a.points?.let { "$it points" },
                     a.type?.takeIf { it.isNotBlank() }?.replace('_', ' ')?.replaceFirstChar { it.uppercase() },
                     a.unlockPercent?.let { "${"%.1f".format(it)} % of players" },
-                    (a.dateEarnedHardcore ?: a.dateEarned)?.let { "Unlocked ${it.take(10)}" + if (a.dateEarnedHardcore != null) " (hardcore)" else "" }
+                    (a.dateEarnedHardcore ?: a.dateEarned)?.let { "Unlocked ${it.take(10)}".trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "" }
                 ).joinToString("  ·  ")
                 if (facts.isNotEmpty()) Text(facts, color = Color.White.copy(alpha = 0.55f), fontSize = 11.sp)
                 Spacer(Modifier.height(4.dp))

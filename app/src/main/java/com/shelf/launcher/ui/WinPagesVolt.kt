@@ -227,7 +227,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.7f), fontSize = 13.sp,
                                     fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(ach.points?.let { "$it" } ?: "-", color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
+                                Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -237,7 +237,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "charged " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("charged " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

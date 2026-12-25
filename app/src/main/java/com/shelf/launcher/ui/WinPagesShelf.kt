@@ -78,7 +78,7 @@ private fun ShelfLine(on: Boolean, ink: Color, label: Color, content: @Composabl
     Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).ruled(ink).background(if (on) label.copy(alpha = 0.14f) else Color.Transparent)
         .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (on) "▸" else " ", color = label, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(14.dp))
-        Box(Modifier.weight(1f)) { content() }
+        Box(Modifier.weight(1f).padding(end = 8.dp)) { content() } // (831: clear of the list's scroll bar - a row's percent stood under it)
     }
 }
 
@@ -154,7 +154,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                                     Spacer(Modifier.width(8.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else ink.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text(shelfPoints(ach.points), color = if (earned) label else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black,
+                                    Text(if (ach.fromSteam) achWorth(ach) else shelfPoints(ach.points), color = if (earned) label else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->

@@ -1440,7 +1440,10 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
         // it — "Mario Kart 64" over "synthetic fixture" on the GT78. The picture now carries no writing; the name has its own
         // band under it. A game with nothing to show there gets a short case-shaped placeholder band, not a black void.)
         val artHere = shots.isNotEmpty() || (ctx.backdrop ?: ctx.wide) != null || ctx.state.videoUrls[ctx.g.stableKey] != null
-        val mediaBox = if (ctx.page != WinPage.MAIN || artHere) mediaH else caseFlowEmptyBand(mediaH)
+        // (831: the picture's room is the one the window opened with - art that came in a moment later made it taller and pushed Play
+        // down. While the game is still being looked up it opens with the whole room.)
+        val roomy = androidx.compose.runtime.remember(ctx.g.stableKey) { artHere || ctx.held }
+        val mediaBox = if (ctx.page != WinPage.MAIN || roomy) mediaH else caseFlowEmptyBand(mediaH)
         Box(
             Modifier.fillMaxWidth().height(mediaBox)
                 // (Update 505, batch 505: the case opens into the media — the picture slides out from the case's side and comes up

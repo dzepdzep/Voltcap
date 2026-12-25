@@ -403,6 +403,7 @@ internal object SettingsIndex {
         E("Badge view", "Achievements", "Achievement look & unlocks", "Badge view", "Badge view"),
         E("Intensity", "Achievements", "Achievement look & unlocks", "Motion", "Motion"),
         E("Unlock animations", "Achievements", "Achievement look & unlocks", "Unlock animations", "Unlock animations"),
+        E("How a new unlock appears", "Achievements", "Achievement look & unlocks", "Unlock animations", "Unlock animations"),
         E("Unlock animation", "Achievements", "Achievement look & unlocks", "Unlock animations", "Unlock animations"),
         E("Animate only new unlocks", "Achievements", "Achievement look & unlocks", "Unlock animations", "Unlock animations"),
         E("100% celebration", "Achievements", "Achievement look & unlocks", "Unlock animations", "Unlock animations"),

@@ -36,6 +36,8 @@ data class Game(
     val stableKey: String
         get() = romPath ?: packageName ?: steamAppId?.let { "steam:$it" }
             ?: storeGameId?.let { "gamenative:${gameNativeSource.orEmpty().lowercase()}:$it" } ?: name
+    /** 831: a service may know its achievements - RetroAchievements (matched), or Steam. */
+    val hasAchievements: Boolean get() = raGameId != null || steamAppId != null || platform == "Steam"
 }
 
 /** Every candidate asset SteamGridDB has for a game, for the artwork picker. */

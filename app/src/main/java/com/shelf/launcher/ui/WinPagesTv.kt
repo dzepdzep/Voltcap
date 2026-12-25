@@ -348,7 +348,7 @@ private fun TtxAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier,
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "GOT " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("GOT " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f%% OF PLAYERS".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }?.uppercase()
                                 )

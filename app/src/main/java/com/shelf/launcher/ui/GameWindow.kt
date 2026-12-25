@@ -1319,6 +1319,7 @@ internal fun GameWindow(
             // (682aq8, D391: keys pressed in the game window are input too - the window's dialog never passes them through the
             // activity, so after half an hour of D-pad in a window the home behind it had dimmed to black as if left alone.)
             HomeIdle.poke()
+            if (UnlockMoment.key(e)) return@onPreviewKeyEvent true // (831: any button skips the new unlocks playing over the window)
             // v0.6.66 popup polish (Odin, Twin desk, A B A B at 120 ms): the second A came down while the window flew back, but
             // a button clicks on release and the window was gone by then — the open-again was lost and the last B fell on the
             // home screen (it opened the category screen). While closing, A asks for it again on its press; its release is
@@ -1783,6 +1784,8 @@ internal fun GameWindow(
             // it — the hint now only comes with Inspect asked for, not with a window that opens by taking the case out.)
             if (piece != null) MediaInspectPiece(piece, motion, slot, hereDisplay, hint = askedInspect)
         }
+        // (831: new unlocks play here too, over the window's own achievements page.)
+        WindowUnlockMoment(g, state.raAchievementDetails[g.stableKey].orEmpty(), onPage = page == WinPage.TROPHIES)
         }
     }
     } }
@@ -3195,7 +3198,7 @@ private fun TrophyMore(look: WinLook, ink: Color, a: com.shelf.launcher.data.RaA
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add("Earned " + it.take(10) + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }

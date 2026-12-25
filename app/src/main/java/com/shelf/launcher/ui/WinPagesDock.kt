@@ -114,8 +114,8 @@ internal fun dockLines(count: Int, per: Int): List<List<Int>> = (listOf(-1) + (0
 internal const val DOCK_ICON_CELL = 70
 
 /** What the detail plate under the dock says for the key you're on: its name, the line under it, its description. Pure. */
-internal fun dockDetail(title: String?, points: Int?, earned: Boolean, description: String?): Triple<String, String, String?> =
-    Triple(dockAchName(title), "${points ?: 0} points · " + if (earned) "Earned" else "Not earned yet", description?.trim()?.takeIf { it.isNotEmpty() })
+internal fun dockDetail(title: String?, points: Int?, earned: Boolean, description: String?, rarity: String = ""): Triple<String, String, String?> =
+    Triple(dockAchName(title), (if (points == null && rarity.isNotEmpty()) "$rarity of players · " else "${points ?: 0} points · ") + if (earned) "Earned" else "Not earned yet", description?.trim()?.takeIf { it.isNotEmpty() })
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -158,7 +158,7 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                     androidx.compose.runtime.key(ach.id) {
                         NativeItem(onClick = { openId = if (openId == ach.id) null else ach.id; shownId = ach.id }, Modifier, live = live) { on ->
                             androidx.compose.runtime.LaunchedEffect(on) { if (on) shownId = ach.id }
-                            DockIcon(on, dockAchName(ach.title), "${ach.points ?: 0} pts", dim = !earned) {
+                            DockIcon(on, dockAchName(ach.title), achWorth(ach, " pts"), dim = !earned) {
                                 NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(46.dp), shape = CircleShape)
                             }
                         }
@@ -183,12 +183,12 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                 WholeWordsText("Order: " + t.order.afterOrder, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                 Text("${t.earned} of ${t.total} earned · A changes the order", color = DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp)
             } else {
-                val (name, line, desc) = dockDetail(shown.title, shown.points, shown.isUnlocked, shown.description)
+                val (name, line, desc) = dockDetail(shown.title, shown.points, shown.isUnlocked, shown.description, achWorth(shown))
                 WholeWordsText(name, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                 Text(line, color = if (shown.isUnlocked) a else DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
                 desc?.let { WholeWordsText(it, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp) }
                 if (openId == shown.id) {
-                    val facts = listOfNotNull((shown.dateEarnedHardcore ?: shown.dateEarned)?.let { "Earned " + it.take(10) },
+                    val facts = listOfNotNull((shown.dateEarnedHardcore ?: shown.dateEarned)?.let { ("Earned " + it.take(10)).trim() },
                         shown.unlockPercent?.let { "%.1f%% of players".format(it) })
                     if (facts.isNotEmpty()) Text(facts.joinToString(" · "), color = DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp)
                 }

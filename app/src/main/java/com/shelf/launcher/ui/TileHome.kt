@@ -614,7 +614,7 @@ internal fun TileHomeRow(
                             asDisc = cardArtType == com.shelf.launcher.data.CardArtType.DISC,
                             living = livingLook(
                                 lastPlayedAt[game.stableKey], raProgress[game.stableKey],
-                                freshUnlock = game.raGameId?.let { id -> seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(id)]?.glow?.isNotEmpty() } == true
+                                freshUnlock = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true
                             ),
                             // (Update 156: a tapped copy is where the selection goes.)
                             onTap = { if (i == vFocus) onOpen(game) else if (looping) { loopTap.virtual = i; onFocus(i.mod(n)) } else onFocus(i) },

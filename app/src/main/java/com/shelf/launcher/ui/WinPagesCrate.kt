@@ -283,7 +283,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
                                         fontFamily = FontFamily.Serif, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, lineHeight = 16.sp,
                                         modifier = Modifier.background(ground).padding(end = 6.dp))
                                 }
-                                Text(ach.points?.let { "$it pts" } ?: "—", color = ink.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 11.sp,
+                                Text(achWorth(ach, " pts").ifEmpty { "—" }, color = ink.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 11.sp,
                                     fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                             }
                             // The lyric sheet: what it asks, always whole (two lines, then all of it once opened).
@@ -297,7 +297,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "got it " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("got it " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

@@ -146,95 +146,43 @@ internal fun SteamAccountCard() {
     }
 }
 
-/** A Steam game's achievements, unlocked first. */
+/**
+ * A Steam game's achievements. 831: the page every other game has ([AchievementListDialog]: its views, filters, orders, new-unlock
+ * stage), with the game's AppID to set or change (a DroidDeck game) - it was a plain list of its own before.
+ */
 @Composable
-internal fun SteamAchievementsDialog(game: Game, onDismiss: () -> Unit) {
+internal fun SteamAchievementsDialog(
+    game: Game,
+    achievements: List<com.shelf.launcher.data.RaAchievementDetail>,
+    loading: Boolean,
+    /** What stood in the way of (fresh) achievements, null when nothing did. */
+    note: String?,
+    showRarity: Boolean = true,
+    onRetry: () -> Unit = {},
+    onOpenHub: (() -> Unit)? = null,
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     // (818: a DroidDeck game's AppID may be found, or set below, while this is open - the library's own copy has it then.)
     val idVersion by com.shelf.launcher.data.SteamAppIds.version.collectAsState()
-    val appId = game.steamAppId ?: remember(idVersion, game) { com.shelf.launcher.data.SteamAppIds.apply(context, listOf(game)).first().steamAppId }
+    val known = remember(idVersion, game) { com.shelf.launcher.data.SteamAppIds.apply(context, listOf(game)).first() }
     var relink by remember { mutableStateOf(false) }
-    val found by produceKeyed<SteamAchievements.Lookup?>(null, appId, appId) {
-        value = appId?.let { SteamAchievements.lookup(context, it) }
-    }
-    val l = found?.list
-    var wall by remember { mutableStateOf(com.shelf.launcher.data.AchievementLook.badges.value) }
-    var open by remember { mutableStateOf<String?>(null) }
-    ShelfDialog(
-        icon = Icons.Filled.EmojiEvents,
+    val connected = SteamAccountState.connected
+    if (known.steamAppId == null || relink) ShelfDialog(
+        icon = Icons.Filled.EmojiEvents, title = "Steam achievements", subtitle = gameDisplayName(game.name), onDismiss = { if (relink) relink = false else onDismiss() }, widthFraction = 0.8f
+    ) { SteamAppIdEntry(game, known.steamAppId) { relink = false } }
+    else AchievementListDialog(
+        game = known, achievements = achievements,
+        // (Not asked yet - the first moment - counts as loading, not as "none".)
+        isLoading = achievements.isEmpty() && connected && (loading || note == null),
+        onDismiss = onDismiss, showRarity = showRarity, refreshNote = note.takeIf { achievements.isNotEmpty() }, onRetry = onRetry, onOpenHub = onOpenHub,
         title = "Steam achievements",
-        subtitle = gameDisplayName(game.name) + (l?.let { " · " + com.shelf.launcher.data.achievementProgress(it.count { a -> a.achieved }, it.size) } ?: ""),
-        onDismiss = onDismiss,
-        widthFraction = 0.8f
-    ) {
-        when {
-            appId == null || relink -> SteamAppIdEntry(game, appId) { relink = false }
-            l == null -> MutedNote("Loading…")
-            l.isEmpty() -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                MutedNote(steamProblemText(found?.problem))
-                if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("Wrong game? Change its AppID ($appId)", accent = false) { relink = true }
-            }
-            else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-              if (found?.problem != null) MutedNote(steamProblemText(found?.problem))
-              // (Achievements compact hotfix, update 529: one small key for the view - A switches Badges / List.)
-              ChipFlow {
-                  Chip(if (wall) "View: Badges ⇄" else "View: List ⇄", accent = false) { wall = !wall }
-                  if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("Change AppID ($appId)", accent = false) { relink = true }
-              }
-              if (wall) {
-                val dateFmt = remember { java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM) }
-                BadgeWall(
-                    items = l.map { a ->
-                        BadgeItem(
-                            key = a.id, image = if (a.achieved) a.icon else a.iconGray ?: a.icon, title = a.name,
-                            percent = a.percent, unlocked = a.achieved,
-                            note = if (a.achieved && a.unlockedAt > 0) dateFmt.format(java.util.Date(a.unlockedAt)) else if (a.achieved) "Unlocked" else "Locked"
-                        )
-                    },
-                    animKey = game.stableKey,
-                    selected = open,
-                    onClick = { item -> open = if (open == item.key) null else item.key as String },
-                    below = { item ->
-                        val a = l.first { it.id == item.key }
-                        ShelfCard {
-                            Text(a.name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                            if (a.description.isNotBlank()) Text(a.description, color = ShelfTheme.textMuted, fontSize = 12.sp)
-                            Text(
-                                listOfNotNull(
-                                    if (a.achieved && a.unlockedAt > 0) "Unlocked " + dateFmt.format(java.util.Date(a.unlockedAt)) else if (a.achieved) "Unlocked" else "Locked",
-                                    a.percent?.let { "${if (it < 1f) "<1" else it.toInt().toString()} % of players have it" }
-                                ).joinToString("  ·  "),
-                                color = ShelfTheme.accent, fontSize = 11.sp
-                            )
-                        }
-                    }
-                )
-              } else
-                l.forEach { a ->
-                    Row(
-                        Modifier.shelfFocusable().alpha(if (a.achieved) 1f else 0.6f),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        AsyncImage(
-                            model = if (a.achieved) a.icon else a.iconGray ?: a.icon, contentDescription = null,
-                            modifier = Modifier.size(40.dp).clip(RoundedCornerShape(6.dp))
-                        )
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(a.name, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                            if (a.description.isNotBlank()) Text(a.description, color = ShelfTheme.textMuted, fontSize = 11.sp)
-                        }
-                        if (a.achieved && a.unlockedAt > 0) {
-                            Text(
-                                java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(a.unlockedAt)),
-                                color = ShelfTheme.textMuted, fontSize = 11.sp
-                            )
-                        }
-                    }
-                }
-            }
+        emptyText = if (connected) note ?: steamProblemText(null) else steamProblemText(SteamAchievements.Problem.NOT_CONNECTED),
+        tools = {
+            if (achievements.isEmpty() && !loading && note != null) Chip("Try again", accent = false) { onRetry() }
+            if (com.shelf.launcher.data.SteamAppIds.wants(game)) Chip("AppID ${known.steamAppId}", accent = false) { relink = true }
         }
-    }
+    )
 }
 
 /** 818: what stood in the way of a game's Steam achievements, and what to do about it. */

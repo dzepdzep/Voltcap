@@ -201,7 +201,7 @@ internal fun StylePocketQuest(c: StyleCtx, modifier: Modifier = Modifier) {
         kotlinx.coroutines.delay(320)
         actions.needMetadata(game)
         if (Features.pqScreenshots.value) actions.needMedia(game)
-        if (game.raGameId != null) actions.needAchievements(game)
+        if (game.hasAchievements) actions.needAchievements(game)
     }
     // The scenery's parallax follows your place in the list, eased.
     val n = c.games.size

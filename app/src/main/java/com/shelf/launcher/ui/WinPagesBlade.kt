@@ -106,7 +106,7 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
                                     Spacer(Modifier.width(10.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) c else c.copy(alpha = 0.6f), fontSize = 14.sp, fontWeight = FontWeight.Normal,
                                         lineHeight = 17.sp, modifier = Modifier.weight(1f))
-                                    Text("${ach.points ?: 0} G", color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium, softWrap = false, modifier = Modifier.padding(start = 8.dp))
+                                    Text(achWorth(ach, " G"), color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium, softWrap = false, modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = c, fontSize = 12.sp, fontWeight = FontWeight.Light, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))

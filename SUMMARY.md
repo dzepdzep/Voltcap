@@ -1,3 +1,22 @@
+# Update 831 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - achievements, Steam achievements, unlock animations, R1 tiles (D584-D592); for the version after v0.7.2
+- **Owner:** "Check the R1 tiles, that the new settings alignment works well, Steam achievements as well, how the achievements look, and we said to improve those animations."
+- **Steam games use the same achievements page as every other game** (four views, filters, sorting, progress; `SteamAchievementsDialog` -> `AchievementListDialog`) and have it inside every
+  layout's own window, on Y, Trophies and Hero too (`Game.hasAchievements`). `SteamAchievements.asDetails`: Steam's list as `RaAchievementDetail` with IDs below zero, no points (rows say how
+  many players have it; tiers by rarity), no comments. Saved like the others; another account or AppID drops the old list. **Bug (D584):** when Steam didn't answer, everything
+  showed as locked without a word: now it says so, and never replaces a list that has your unlocks.
+- **New unlocks play where you look at them** (`ui/UnlockMoment.kt`): opening a layout's own Achievements page plays them once over the window; any button or a tap skips it, the page and the
+  D-pad's place stay. They used to play only in the full list, and stayed NEW on the cover.
+- **Three animations to pick from:** Settings > Achievements > Unlock animations > "How a new unlock appears": Volt capsule (as before, the default), Trophy flip, Glow burst, with "Play it" (`Features.unlockLook`).
+  Many at once take about ten seconds in all, not 1.6 s each; one clock that stops, drawn only (each badge redrew the page for good); the mastered screen's stamp has a gold ring and goes on with a tap / A.
+- **No empty badge frames:** a trophy mark under every badge picture.
+- **R1 on a 4:3 screen (D591):** the tiles were squeezed and touched, at larger text captions lost their second line or were cut, the date ran under the Wi-Fi sign. The panel is a little
+  wider there, tiles are squares with a gap, every caption is whole; the brightness / volume sign and value no longer stand on the focus outline.
+- **Steam in every window (D592):** 14 windows still wrote "0 pts", "0 G" or a dash: the percent of players now; no "(no date)", no "Softcore" for Steam.
+- **R1 test:** `R1Panel831RoboTest` presses every tile on every layout and checks the grid at 640x480 / 960x540, x1.0 / x1.3. Holding Corners, Game header, Cross menu's logos and Battery watcher did nothing: they open their setting.
+- **Alignment (Settings > Home > Name & logo):** looked at again; positions are measured by `Align774Test`; no change needed.
+- **Case flow's and Tiles' windows (left from 830):** the room they opened with stays when the cover comes in late.
+- **Checked:** (in progress) compiles, static checks strict, QA self-tests 336 OK; the targeted tests are being rerun after the last fixes, the full suite is still to run. Not on hardware: HW-55.
+
 # Update 830 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - nothing jumps or changes size from game to game (D583); for the version after v0.7.2
 - **Owner:** "What's next that needs fixing, I don't like stuff jumping around and in size."
 - **Found by measuring:** `Steady830RoboTest` (review tool, `VOLTCAP_STEADY=ALL` or layout names; `_MIXED`, `_FONT`, `_AT`, `_WIN`) walks every home through games with a short / long

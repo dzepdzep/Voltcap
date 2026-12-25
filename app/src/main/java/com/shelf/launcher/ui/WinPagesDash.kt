@@ -143,7 +143,7 @@ private fun DashProgress(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 Spacer(Modifier.width(8.dp))
                                 WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else DASH_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text("${ach.points ?: 0} pts", color = if (earned) a else DASH_MUTED, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, softWrap = false,
+                                if (achWorth(ach).isNotEmpty()) Text(achWorth(ach, " pts"), color = if (earned) a else DASH_MUTED, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, softWrap = false,
                                     modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                             ach.description?.let { d ->
