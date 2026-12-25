@@ -1523,7 +1523,8 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
             Spacer(Modifier.height(8.dp))
             // The facts as small glass chips.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOfNotNull(ctx.genres, "Played " + ctx.played, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null).forEach {
+                // (831: the genre last - it may come in a moment later, and pushed the others along.)
+                listOfNotNull("Played " + ctx.played, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres).forEach {
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 3.dp)) { Text(it, color = Color(0xFFD5D9E2), fontSize = 12.sp, maxLines = 1) }
                 }

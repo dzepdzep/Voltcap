@@ -18,7 +18,10 @@
 - **R1 test:** `R1Panel831RoboTest` presses every tile on every layout and checks the grid at 640x480 / 960x540, x1.0 / x1.3. Holding Corners, Game header, Cross menu's logos and Battery watcher did nothing: they open their setting.
 - **Alignment (Settings > Home > Name & logo):** looked at again; positions are measured by `Align774Test`; no change needed.
 - **Case flow's and Tiles' windows (left from 830):** the room they opened with stays when the cover comes in late.
-- **Checked:** (in progress) compiles, static checks strict, QA self-tests 336 OK; the targeted tests are being rerun after the last fixes, the full suite is still to run. Not on hardware: HW-55.
+- **Checked (CLOUD RENDER, tests):** full suite 5,763 tests, 8 failed from three causes (the scroll bar room made long names wrap in Airy and Disc station: only the lists that end in a
+  number have it now; the new test's pictures reached a later test; a test that counts lines) - fixed, those and their neighbours rerun: 1,525 tests, 0 failed. Then only Case flow's genre
+  moved to the end of its line: `Steady830RoboTest` (TILES, CASEFLOW, window) and the window tests again: 1,707 tests, 0 failed; Play and the buttons stay put (left: the genre moves 25 px when the achievement count comes in). Static checks strict, QA self-tests 336 OK. Every R1 tile on all 53 layouts and
+  the Steam page in the windows looked at. **Not tested:** a handheld (HW-55), a real Steam sign-in.
 
 # Update 830 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - nothing jumps or changes size from game to game (D583); for the version after v0.7.2
 - **Owner:** "What's next that needs fixing, I don't like stuff jumping around and in size."
