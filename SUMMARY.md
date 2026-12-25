@@ -12,7 +12,9 @@
 - **Rule for layouts:** a part one game has and the next hasn't keeps its room: `ui/Steady.kt` (`SteadyPart`, `SteadyWord`, `Modifier.roomOnly`), `reserve` on `FitText` / `FullText` /
   `FullTextOrShort`, `StyleCtx.anyAchievements` / `anyStories` (no room for what nothing in the library has).
 - **Left as is:** things that move because they are the game (its card, its label), idle bobbing, the TV room.
-- **Checked (CLOUD RENDER, 640x480, 960x540, x1.0 and x1.3):** the review tool above, static checks strict, QA self-tests 336 OK; the full suite was still running at this commit. Not on hardware: HW-54.
+- **Checked (CLOUD RENDER, 640x480, 960x540, x1.0 and x1.3):** the review tool above, static checks strict, QA self-tests 336 OK; full suite 5,838 tests, 4 failed - three source tests (two older lines
+  kept as written, the Terminal one now asks for the title's kept room) and the new test's own Cinema step - all four fixed and rerun green with the window, text and 8xx tests.
+  Left: Case flow's and Tiles' buttons move once when a late COVER comes in (the case / picture changes shape). Not on hardware: HW-54.
 
 # Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D582); for the version after v0.7.2
 - **Owner:** "improve all you can, polish everything up, don't leave anything without any logo or picture, don't pixelate or blur photos."
