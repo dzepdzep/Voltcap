@@ -28,6 +28,8 @@
   Arctic, Cinema, Game shelf, Bubbles, Rental shop, the Dashboard category picker and the second screen's showcase (the blink while moving).
 - **Rule for layouts:** never `continue` / `if` around a `key()` in a loop over the games in view; pick the range first (`Movement826Test` checks it). Glide a place in games with `glideSpring`.
 - **Left as designed:** idle bobbing (File select, Bubbles), Rental shop's neon flicker, a case turning on Game shelf / Case stacks, new pages coming in.
+- **After the first push (CI on a576363f red, 28 cases of the heavy `EndlessOnceRoboTest`):** the more exact end of a glide kept the unseen second copy of a game (short Endless rows)
+  built for ~0.2 s longer; it goes as soon as it shows a hundredth or less (`rememberOnceGlide`). Heavy tests run by hand: `:app:testDebugHeavyRoboUnitTest --tests ...`.
 - **Also:** the 825 caption test broke the frame-step rule (`RoboFramesApply529Test`; CI on 75bf6fb3 red, tests only); fixed.
 - **Checked:** the review again after the fixes (CLOUD RENDER); `Movement826Test`; the shelf, few-games, walk and category tests; static checks strict; QA self-tests. **Not tested:** a handheld (HW-50).
 
