@@ -3,7 +3,7 @@ The owner has asked for this check and isn't a coder: do it yourself, explain in
 **LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
 1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).
 2. `adb devices -l`: exactly the Flip 2, on USB (not `ip:port`, not `_adb-tls-connect`). Note its serial, Android version, screen size, free space, battery. "unauthorized": ask the owner to tap Allow on the Flip 2.
-3. QA build: the artifact `qa-device-apk-<sha>` of the newest successful run of `qa-device-apk.yml` on this branch (`gh run list --workflow qa-device-apk.yml --branch claude/beautiful-edison-au83l0`,
+3. **Ready: qa-831-319ffb7** (`gh run download 51821394777`; APK SHA-256 `78adb53e25be2e426fec457903ed816e4a69ba89aadca25dfa4ce0ec1c3fb0ca`, tools/qa/builds.json). In general: the artifact `qa-device-apk-<sha>` of the newest successful run of `qa-device-apk.yml` on this branch (`gh run list --workflow qa-device-apk.yml --branch claude/beautiful-edison-au83l0`,
    `gh run download <id>`). Check `SHA256SUMS`, package `com.shelf.launcher.qa` and signer 4d133dde before `adb -s <serial> install -r`. An existing QA app signed otherwise: stop, never uninstall.
 4. Evidence folder, `adb logcat` for the QA app, then `docs/claude/HARDWARE_QA_QUEUE.md`: **HW-55** first, then HW-54, HW-53, HW-52, HW-51, HW-50, HW-49 as far as the 15 minutes go. PASS only with a screenshot or log;
    everything else NOT TESTED. A real Steam sign-in is the owner's to type; without it mark Steam NOT TESTED.
