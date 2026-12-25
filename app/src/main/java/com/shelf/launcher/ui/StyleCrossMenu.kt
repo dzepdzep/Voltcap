@@ -29,6 +29,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -332,7 +334,8 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
     // (824, D557: OnceGlide - the one just left goes out above while its next copy comes in below, so none counts as "before" any
     // more: with three games the third was missing from the list.)
     val once = rememberOnceGlide(c.games.size, loop, to - from + 1) { pos }
-    for (v in from..to) if (!loop || once.built(v, vf, before = 0)) androidx.compose.runtime.key(v) {
+    // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+    for (v in (from..to).filter { v -> !loop || once.built(v, vf, before = 0) }) androidx.compose.runtime.key(v) {
         val i = if (loop) v.mod(c.games.size) else v
         val g = c.games[i]
         val rel = v - pos
@@ -375,8 +378,11 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
                         maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)
                     )
                     // Update 132, Trophies category: how far you are, with a bar, under the game you're on.
-                    val trophyRow = on && trophies
-                    if (trophyRow) Column(Modifier.riseOnEnter()) {
+                    // (Update 826, D560: the lines under the name take and give back their room with the move. They were there or gone
+                    // in one frame, and the name - centred beside the picture with them - hopped 14 px the wrong way, down, on every
+                    // press before it slid up and out.)
+                    val trophyRow = trophies && near > 0f
+                    if (trophyRow) Column(Modifier.crossInfoRoom(near).riseOnEnter()) {
                         val p = c.progress(g)
                         Spacer(Modifier.height(2.dp))
                         FullText( // (756a, rule 11: the progress line whole; "loading…" is the text's own ellipsis)
@@ -392,7 +398,7 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
                         }
                         FullText("A: its achievements", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp * k, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)) // (Update 234, #14: ends in "…")
                     }
-                    if (on && info && !trophyRow) Column(Modifier.riseOnEnter()) {
+                    if (near > 0f && info && !trophies) Column(Modifier.crossInfoRoom(near).riseOnEnter()) {
                         Spacer(Modifier.height(2.dp))
                         // (Update 252, #94: the lines under the name with the name's dark edge — white on a light picture (the RP
                         // Classic's Pokémon art) couldn't be read.)
@@ -409,6 +415,12 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
     }
 }
 
+
+/** Update 826: takes [near] (0..1) of its own height and shows as much of it: the name beside it slides instead of hopping. */
+private fun Modifier.crossInfoRoom(near: Float): Modifier = this.layout { m, c ->
+    val p = m.measure(c)
+    layout(p.width, (p.height * near).roundToInt()) { p.placeWithLayer(0, 0) { alpha = near } }
+}
 
 /**
  * One category icon (update 90): a rounded glass tile with the console's logo fitted inside it (wide logos never reach

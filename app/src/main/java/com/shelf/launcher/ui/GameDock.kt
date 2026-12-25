@@ -244,7 +244,7 @@ internal fun GameDock(
         // Moving between games says. A new list (another category, re-sorted) or a long jump moves at once.
         val rowPos = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(virtualFocus.toFloat()) }
         val rowList = androidx.compose.runtime.remember { arrayOfNulls<List<Game>>(1) }
-        val rowSpec = dockMotion<Float>()
+        val rowSpec = glideSpring(dampingRatio = 1f, stiffness = com.shelf.launcher.data.Features.rowGlide.value.stiffness) // (Update 826: rowPos is in games)
         LaunchedEffect(virtualFocus, games) {
             val target = virtualFocus.toFloat()
             val newList = rowList[0] != null && rowList[0] != games

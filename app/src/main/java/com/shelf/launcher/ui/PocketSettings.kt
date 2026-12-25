@@ -38,8 +38,11 @@ internal fun PocketClassicSettings() {
     PocketAccentChoice(Features.classicAccent, PocketAccent.BLUE)
     PocketNameField()
     SwitchRow(Icons.Filled.Schedule, "Clock with hands", "Off: big digits.", Features.classicAnalogue.state.value, { Features.classicAnalogue.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.CalendarMonth, "Calendar", "This month beside the clock. Off: the clock in the middle.", Features.classicCalendar.state.value, { Features.classicCalendar.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.GridView, "Small icons along the bottom", "Settings, Statistics and Sleep.", Features.classicToolbar.state.value, { Features.classicToolbar.value = it })
+    FormGap(8f)
     StyleChoice("Game picture", Features.PocketArt.values(), Features.classicArt.state.value, { it.label }) { Features.classicArt.value = it }
     // Update 187.
     SwitchRow(Icons.Filled.Slideshow, "Game on the top screen while browsing", "On a page of games: the one you're on, big, with its name and playtime; on All categories: the category. Off: the clock stays.",
@@ -65,15 +68,22 @@ internal fun PocketRibbonSettings() {
     StyleChoice("Top screen picture", Features.RibbonTop.values(), Features.ribbonTop.state.value, { it.label }) { Features.ribbonTop.value = it }
     if (Features.ribbonTop.state.value == Features.RibbonTop.PHOTO) {
         ChipFlow { Chip("Pick a photo") { runCatching { pickPhoto.launch(arrayOf("image/*")) } } }
+        FormGap(4f)
         note?.let { MutedNote(it) }
     }
     SwitchRow(Icons.Filled.Slideshow, "Slideshow", "Screenshots change every 5 seconds (Screenshots slideshow).", Features.ribbonSlides.state.value, { Features.ribbonSlides.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.Info, "Status line", "Volume, your name, the date, time and battery along the top.", Features.ribbonStatus.state.value, { Features.ribbonStatus.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.Slideshow, "Glow", "A soft light round the icon you're on.", Features.ribbonGlow.state.value, { Features.ribbonGlow.value = it }) // (Update 187)
+    FormGap(8f)
     // (Update 325.)
     SwitchRow(Icons.Filled.Slideshow, "Cartridge in front", "Game cover: the game's cartridge or disc stands in front of its cover, moving as in your cartridge looks.", Features.ribbonCart.state.value, { Features.ribbonCart.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.Label, "Console under the name", "The speech bubble shows the console (or the number of games) under the name.", Features.ribbonNames.state.value, { Features.ribbonNames.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.GridView, "Open on the categories", "Off: on the games of the category you're in.", Features.ribbonStartOnCategories.state.value, { Features.ribbonStartOnCategories.value = it })
+    FormGap(8f)
     StyleChoice("Icon size", arrayOf(32, 38, 44, 50, 56), Features.ribbonIcon.state.value, { "$it" }) { Features.ribbonIcon.value = it }
     StyleChoice("Space between icons", arrayOf(4, 6, 10, 14, 18), Features.ribbonGap.state.value, { "$it" }) { Features.ribbonGap.value = it }
     StyleChoice("Top screen's share (one display)", arrayOf(40, 45, 50, 55, 60), Features.ribbonSplit.state.value, { "$it %" }) { Features.ribbonSplit.value = it }
@@ -86,7 +96,7 @@ private fun PocketAccentChoice(pref: Features.StringPref, def: PocketAccent) {
     SectionLabel("Colour")
     ChipFlow {
         PocketAccent.values().forEach { a ->
-            Chip((if (a == now) "✓ " else "") + a.label, accent = a == now) { pref.value = a.name }
+            Chip(a.label, accent = a == now) { pref.value = a.name }
         }
     }
     Spacer(Modifier.height(8.dp))
@@ -107,12 +117,15 @@ private fun PocketCommonSettings() {
     StyleChoice("Screens", Features.PocketArrange.values(), Features.pocketArrange.state.value, { it.label }) { Features.pocketArrange.value = it }
     SwitchRow(Icons.Filled.GridView, "Pixel-perfect", "Whole pixels per dot (sharp, but smaller with a border on some screens). Off (default): as big as fits, the background filling the screen.",
         Features.pocketPixel.state.value, { Features.pocketPixel.value = it })
+    FormGap(8f)
     SwitchRow(Icons.Filled.MusicNote, "Pocket sounds", "Tiny chirps for moving, picking and going back while a Pocket layout is on. Off: your usual sound set.",
         Features.pocketSounds.state.value, { Features.pocketSounds.value = it })
+    FormGap(8f)
     StyleChoice("Animation speed", Features.PocketAnim.values(), Features.pocketAnim.state.value, { it.label }) { Features.pocketAnim.value = it }
     // Update 182.
     SwitchRow(Icons.Filled.Info, "Home strip", "Along the bottom: your first round shortcuts, the music playing (◀ ⏯ ▶), the time and the battery.",
         Features.pocketStrip.state.value, { Features.pocketStrip.value = it })
+    FormGap(8f)
     // Which category it opens on.
     val titles = LocalTitleOptions.current
     val keys = listOf("" to "Where you were", "ALL" to "All", "FAVORITES" to "Favorites", "RECENT" to "Recent") +
@@ -120,6 +133,6 @@ private fun PocketCommonSettings() {
     val now = Features.pocketStartCategory.state.value
     SectionLabel("Opens on")
     ChipFlow {
-        keys.forEach { (k, label) -> Chip((if (k == now) "✓ " else "") + label, accent = k == now) { Features.pocketStartCategory.value = k } }
+        keys.forEach { (k, label) -> Chip(label, accent = k == now) { Features.pocketStartCategory.value = k } }
     }
 }

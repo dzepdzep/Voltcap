@@ -163,6 +163,7 @@ internal fun TwinDeskSettings() {
             Chip((if (on) "✓ " else "") + label, accent = on) { pref.value = !on }
         }
     }
+    FormGap(4f)
     MutedNote("Pick any of them. Only one: it sits in the middle of the top screen, as big as fits. None: the clock.")
     Spacer(Modifier.height(8.dp))
     StyleChoice("Clock", Features.TwinClock.values(), Features.twinClock.state.value, { it.label }) { Features.twinClock.value = it }
@@ -178,6 +179,7 @@ internal fun TwinDeskSettings() {
             Chip((if (on) "✓ " else "") + label, accent = on) { pref.value = !on }
         }
     }
+    FormGap(4f)
     MutedNote("Off on a new setup. Without the corner handles the game you're on gets a stronger outline instead.")
     Spacer(Modifier.height(8.dp))
     MutedNote("The bottom half goes to the second screen when Settings › Screens › Use the second screen is on.")

@@ -1,3 +1,36 @@
+# Update 827 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Settings polished and tidied (D564-D566); for the version after v0.7.2
+- **Owner:** "settings need a lot of polishing"; "tidied up in the right categories, for example achievements should show Steam achievements settings as well".
+- **Looks (all pages):** chips equally tall, one style for small labels, even gaps between label, chips, note and card, an icon on every group, a slider's name inside
+  its frame, a page's name not repeated under it, a tick only on chips where several can be on, a single card takes the whole width.
+- **Moved (before -> now; stored values untouched, search and R1's hold go to the new place):**
+  | Setting | Before | Now |
+  |---|---|---|
+  | Steam achievements (profile, key) | Accounts only | also Achievements > RetroAchievements & Steam (the same account) |
+  | A Steam game's achievements: badges / list | Achievements on cards & pop-ups, "Badge wall" | Achievements > Achievement views |
+  | Home app | Screens | Device |
+  | In-game Quick menu | Device | Overlay |
+  | Cover light | Theme > Interface style | Game look > Cards |
+  | Charge gauge battery | Theme > Interface style | Home > Extras > Status bar details |
+  | Phone remote | under every Controls page | its own Controls page |
+  | Smart Continue & Living Library | above the ROM folders | its own group under them |
+- **Second copies removed (the setting itself stays):** Game header (stays in Home > Next to the row), soft blur (Theme > Background), Cover -> wide capsule (Home > Layout options / Animations).
+- **New links:** Achievements > "Elsewhere": achievements over a game (Overlay), flash the lights on an unlock (Theme > Controller lights).
+- **Files:** `ui/{DialogChrome,SettingsDialog,SettingsIndex,SettingsSlider,FoldGroup,VoltSettings,DockBacking,GameJourneyUi,LivingLibrary,StatusBarSettingsCard,StatusBar2Settings,...}.kt`.
+- **Checked:** pictures of all 61 pages at 960 dp x1.0 and 640 dp x1.3 (CLOUD RENDER); a controller walk through the real window reaches every moved setting (HOOKS);
+  `SettingsTidy827Test`; the Settings, search and focus tests; static checks strict; QA self-tests. **Not tested:** a handheld (HW-51).
+
+# Update 826 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - movement reviewed in every home layout (D558-D563); for the version after v0.7.2
+- **Owner:** "what else can be polished, such as this jumping back and forward and bugs like that".
+- **Done:** every home layout filmed frame by frame while moving (`MotionReview826RoboTest`, by hand; it flags hops, steps back, blinks and rebuilt cards).
+- **Fixed:** the hop of 2-6 px at the end of a glide (`glideSpring`, ~23 layout files); Game shelf's spines moving left and right between two games (`shelfHandOver`); Cross menu's name
+  hopping as the lines under it came and went; Case stacks' reflection going out for every move (the side spines have one now); File select's block sliced at its edges
+  while it turned; cards thrown away and built again on every step in Cross, Cube hub, Coverflow, Orbit deck,
+  Arctic, Cinema, Game shelf, Bubbles, Rental shop, the Dashboard category picker and the second screen's showcase (the blink while moving).
+- **Rule for layouts:** never `continue` / `if` around a `key()` in a loop over the games in view; pick the range first (`Movement826Test` checks it). Glide a place in games with `glideSpring`.
+- **Left as designed:** idle bobbing (File select, Bubbles), Rental shop's neon flicker, a case turning on Game shelf / Case stacks, new pages coming in.
+- **Also:** the 825 caption test broke the frame-step rule (`RoboFramesApply529Test`; CI on 75bf6fb3 red, tests only); fixed.
+- **Checked:** the review again after the fixes (CLOUD RENDER); `Movement826Test`; the shelf, few-games, walk and category tests; static checks strict; QA self-tests. **Not tested:** a handheld (HW-50).
+
 # Update 825 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the R1 panel's tile captions are whole (D514); for the version after v0.7.2
 - **Seen on the RP Classic (3 Dec):** "Stock · sessi", "Device · Stoc", AutoTDP read "Aut", and the toast after a press ended in "…".
 - **Now:** each caption line fits by itself, so a long value no longer spoils the short name above it: the shared size, else a little

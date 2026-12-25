@@ -35,6 +35,11 @@ internal fun StatusBarSettingsCard() {
         item { m ->
             SwitchRow(Icons.Filled.BatteryFull, "Battery percentage", "The number next to the battery icon.", s.showPercent, { v -> change { it.copy(showPercent = v) } }, m)
         }
+        // (827: from Theme › Interface style)
+        item { m ->
+            SwitchRow(Icons.Filled.BatteryChargingFull, "Charge gauge battery", "The battery as a little gauge in your theme's colours.",
+                com.shelf.launcher.data.Features.voltBattery.state.value, { com.shelf.launcher.data.Features.voltBattery.value = it }, m)
+        }
     }
     Spacer(Modifier.height(8.dp))
     SectionLabel("Clock format")

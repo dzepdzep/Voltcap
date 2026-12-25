@@ -402,7 +402,7 @@ internal fun LayoutAnimChoices(layout: com.shelf.launcher.data.HomeLayout, globa
     Text("Only this layout. \"As everywhere\" follows the general choice (Home › Animations; the picture: Background › Motion & transitions).", color = ShelfTheme.textMuted, fontSize = 11.sp)
     Spacer(Modifier.height(6.dp))
     // Update 119: how the game's picture comes in, on its own (the rest of the motion stays as it is).
-    Text("The game's picture coming in", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("The game's picture coming in", bottom = 6.dp)
     ChipFlow {
         Chip("As everywhere", accent = stored("hero") == null) { MotionPrefs.setOverride(layout, "hero", null) }
         com.shelf.launcher.data.HeroMotion.values().forEach { v -> Chip(v.label, accent = stored("hero") == v.name) { MotionPrefs.setOverride(layout, "hero", v.name) } }
@@ -410,7 +410,7 @@ internal fun LayoutAnimChoices(layout: com.shelf.launcher.data.HomeLayout, globa
     Spacer(Modifier.height(4.dp))
     HeroMotionPreview(MotionPrefs.hero(globalHero, layout))
     Spacer(Modifier.height(8.dp))
-    Text("The game's info", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("The game's info", bottom = 6.dp)
     ChipFlow {
         Chip("As everywhere", accent = stored("info") == "GLOBAL" || (stored("info") == null && MotionPrefs.override(layout, "info") == null)) { MotionPrefs.setOverride(layout, "info", "GLOBAL") }
         com.shelf.launcher.data.Features.InfoAnim.values().forEach { v -> Chip(v.label, accent = MotionPrefs.override(layout, "info") == v.name) { MotionPrefs.setOverride(layout, "info", v.name) } }
@@ -418,7 +418,7 @@ internal fun LayoutAnimChoices(layout: com.shelf.launcher.data.HomeLayout, globa
     Spacer(Modifier.height(4.dp))
     RiseInPreview(MotionPrefs.info(layout))
     Spacer(Modifier.height(8.dp))
-    Text("Pages and categories", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("Pages and categories", bottom = 6.dp)
     ChipFlow {
         Chip("As everywhere", accent = stored("page") == "GLOBAL" || (stored("page") == null && MotionPrefs.override(layout, "page") == null)) { MotionPrefs.setOverride(layout, "page", "GLOBAL") }
         com.shelf.launcher.data.Features.PageAnim.values().forEach { v -> Chip(v.label, accent = MotionPrefs.override(layout, "page") == v.name) { MotionPrefs.setOverride(layout, "page", v.name) } }
@@ -426,7 +426,7 @@ internal fun LayoutAnimChoices(layout: com.shelf.launcher.data.HomeLayout, globa
     Spacer(Modifier.height(4.dp))
     PageSlidePreview(MotionPrefs.page(layout))
     Spacer(Modifier.height(8.dp))
-    Text("How far the game you're on stands out", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("How far the game you're on stands out", bottom = 6.dp)
     ChipFlow {
         Chip("As everywhere", accent = stored("pop") == null) { MotionPrefs.setOverride(layout, "pop", null) }
         listOf(0, 50, 100, 150, 200, 300).forEach { v -> Chip("$v %", accent = stored("pop") == v.toString()) { MotionPrefs.setOverride(layout, "pop", v.toString()) } }
@@ -434,7 +434,7 @@ internal fun LayoutAnimChoices(layout: com.shelf.launcher.data.HomeLayout, globa
     Spacer(Modifier.height(4.dp))
     StandOutPreview(MotionPrefs.pop(layout))
     Spacer(Modifier.height(8.dp))
-    Text("Spinning / bobbing discs, cartridges and cases", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("Spinning / bobbing discs, cartridges and cases", bottom = 6.dp)
     ChipFlow {
         Chip("As everywhere", accent = stored("motion") == null) { MotionPrefs.setOverride(layout, "motion", null) }
         Chip("Every game", accent = stored("motion") == "0") { MotionPrefs.setOverride(layout, "motion", "0") }

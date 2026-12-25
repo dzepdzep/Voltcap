@@ -89,9 +89,10 @@ internal fun AndroidMediaChoice() {
     ChipFlow {
         AndroidMediaMode.values().forEach { m ->
             val label = if (m == AndroidMediaMode.DISC) "Disc (Suggested)" else m.label
-            Chip((if (m == now) "✓ " else "") + label, accent = m == now) { Features.androidMedia.value = m }
+            Chip(label, accent = m == now) { Features.androidMedia.value = m }
         }
     }
+    FormGap(4f)
     MutedNote(
         "Android games have no cartridge or disc of their own: a disc suits them best. A shell or cartridge pack you picked " +
             "stays as it is; one game can be set on its own (its menu › Disc or cartridge…). Only how it's drawn — never its " +
@@ -110,6 +111,7 @@ internal fun AndroidMediaGameChoice(platform: String, gameKey: String) {
         Chip((if (own == AndroidMediaMode.DISC) "✓ " else "") + "Disc (Suggested)", accent = own == AndroidMediaMode.DISC) { AndroidMedia.setGame(gameKey, AndroidMediaMode.DISC) }
         Chip((if (own == AndroidMediaMode.CARTRIDGE) "✓ " else "") + "Cartridge", accent = own == AndroidMediaMode.CARTRIDGE) { AndroidMedia.setGame(gameKey, AndroidMediaMode.CARTRIDGE) }
     }
+    FormGap(4f)
     MutedNote(
         "Now: " + AndroidMedia.effective(platform, gameKey, DiscLook.on) + ". " +
             (if (own == AndroidMediaMode.DISC && CartShellStore.choice(platform, gameKey) != null) "The shell below stays saved for when it's a cartridge again. " else "") +

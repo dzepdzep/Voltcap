@@ -334,8 +334,7 @@ internal fun TimelineSettings() {
     MutedNote("Your games as a history: big year headings (and months, by last played or added) down a time line on the left, each with a row of that time's games. The row you're in is bigger; the game you're on has its name and date under it. ▲ ▼ move between years / months, ◀ ▶ along a row, ▲ at the top the order button (A changes the order). Swipe to scroll; tap a game to pick it, tap it again to open it.")
     Spacer(Modifier.height(10.dp))
     val current = Features.timelineBy.state.value
-    Text("Order", color = ShelfTheme.textMuted, fontSize = 12.sp)
-    Spacer(Modifier.height(6.dp))
+    ChoiceLabel("Order", bottom = 6.dp)
     ChipFlow { Features.TimelineBy.values().forEach { v -> Chip(v.label, accent = v == current) { Features.timelineBy.value = v } } }
     Spacer(Modifier.height(6.dp))
     MutedNote(

@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -281,7 +280,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
         shownList[0] = firstKey
         shownList[1] = count
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read while drawing, not while composing: a flip moves the sleeves without rebuilding them every frame.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }

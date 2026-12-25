@@ -348,7 +348,7 @@ private fun CoverWheel(
         Features.HeroCarouselMotion.GLIDE, Features.HeroCarouselMotion.FLIP -> tween((speed * 0.9f).toInt().coerceIn(140, 420), easing = FastOutSlowInEasing)
         Features.HeroCarouselMotion.SLIDE -> tween((speed * 0.6f).toInt().coerceIn(100, 300), easing = androidx.compose.animation.core.LinearOutSlowInEasing)
         Features.HeroCarouselMotion.FADE -> androidx.compose.animation.core.snap()
-        Features.HeroCarouselMotion.ZOOM -> androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 320f)
+        Features.HeroCarouselMotion.ZOOM -> glideSpring(dampingRatio = 0.6f, stiffness = 320f)
     }
     val pos by animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel")
     val change = remember { Animatable(1f) }

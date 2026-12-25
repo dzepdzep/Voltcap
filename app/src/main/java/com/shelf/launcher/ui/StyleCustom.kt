@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -389,7 +388,7 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val seenCat = remember { arrayOf(c.categoryLabel) }
     LaunchedEffect(place, c.categoryLabel) {
         if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }
-        else faAnim.animateTo(place.toFloat(), spring(dampingRatio = 0.86f, stiffness = 380f))
+        else faAnim.animateTo(place.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 380f))
     }
     val fa = if (seenCat[0] != c.categoryLabel) place.toFloat() else faAnim.value
     val column = p.direction == "column"

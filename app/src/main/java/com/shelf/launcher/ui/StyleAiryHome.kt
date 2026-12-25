@@ -145,7 +145,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     val scroll = remember { Animatable(target.toFloat()) }
     LaunchedEffect(target, count) {
         if (!animate || abs(scroll.value - target) > 30f) scroll.snapTo(target.toFloat())
-        else scroll.animateTo(target.toFloat(), spring(dampingRatio = 0.9f, stiffness = 260f))
+        else scroll.animateTo(target.toFloat(), glideSpring(dampingRatio = 0.9f, stiffness = 260f))
     }
     val bob = rememberGcClock(animate && rememberIsActive() && !HomeIdle.calm, 1f, 30)
     val caption = CategoryTitle.captionOn(c.state.appearance)

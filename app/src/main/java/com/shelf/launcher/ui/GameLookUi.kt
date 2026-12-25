@@ -266,6 +266,7 @@ internal fun GameLookSection(game: Game, autoState: GameState?) {
         Text("Background theme" + (themeName?.let { " · $it" } ?: " · Inherit"), color = ShelfTheme.textMuted, fontSize = 12.sp)
         Spacer(Modifier.height(6.dp))
         ChipFlow { Chip("Inherit", accent = look.theme == null) { set { it.copy(theme = null) } } }
+        FormGap(4f)
         MutedNote("Plays as the animated background whenever this game is the one you're on (its own colours).")
         val groups = remember { ThemeGroup.values().map { g -> g to AppTheme.values().filter { it.group == g } }.filter { it.second.isNotEmpty() } }
         groups.forEach { (g, themes) ->
@@ -278,16 +279,14 @@ internal fun GameLookSection(game: Game, autoState: GameState?) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("Artwork priority", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Artwork priority", bottom = 6.dp)
         ChipFlow {
             Chip("Inherit (${Features.artPriority.state.value.label})", accent = look.artPriority == null) { set { it.copy(artPriority = null) } }
             Features.ArtPriority.values().forEach { p -> Chip(p.label, accent = look.artPriority == p) { set { it.copy(artPriority = p) } } }
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("Transition onto this game", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Transition onto this game", bottom = 6.dp)
         ChipFlow {
             Chip("Inherit", accent = look.transition == null) { set { it.copy(transition = null) } }
             com.shelf.launcher.data.HeroMotion.values().forEach { m -> Chip(m.label, accent = look.transition == m) { set { it.copy(transition = m) } } }
@@ -295,8 +294,7 @@ internal fun GameLookSection(game: Game, autoState: GameState?) {
         look.transition?.let { Spacer(Modifier.height(8.dp)); HeroMotionPreview(it) }
 
         Spacer(Modifier.height(12.dp))
-        Text("Animated artwork", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Animated artwork", bottom = 6.dp)
         ChipFlow {
             Chip("Inherit", accent = look.animateArt == null) { set { it.copy(animateArt = null) } }
             Chip("Play", accent = look.animateArt == true) { set { it.copy(animateArt = true) } }
@@ -304,38 +302,36 @@ internal fun GameLookSection(game: Game, autoState: GameState?) {
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("CRT effect on the background", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("CRT effect on the background", bottom = 6.dp)
         ChipFlow {
             Chip("Off", accent = look.crt != true) { set { it.copy(crt = null) } }
             Chip("On", accent = look.crt == true) { set { it.copy(crt = true) } }
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("Theme intensity", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Theme intensity", bottom = 6.dp)
         ChipFlow {
             Chip("Inherit (${Features.themeIntensity.state.value.label})", accent = look.intensity == null) { set { it.copy(intensity = null) } }
             Features.Intensity.values().forEach { i -> Chip(i.label, accent = look.intensity == i) { set { it.copy(intensity = i) } } }
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("Ambience", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Ambience", bottom = 6.dp)
         ChipFlow {
             Chip("None", accent = look.ambience == null) { set { it.copy(ambience = null) } }
             GameLooks.Ambience.values().forEach { a -> Chip(a.label, accent = look.ambience == a) { set { it.copy(ambience = a) } } }
         }
+        FormGap(4f)
         look.ambience?.let { MutedNote(it.blurb + " No sound.") }
         if (look.ambience != null && !Features.gameAmbience.state.value) {
             Spacer(Modifier.height(4.dp))
             MutedNote("Ambience is switched off for all games.")
+            FormGap(8f)
             Chip("Switch ambience on", accent = false) { Features.gameAmbience.value = true }
         }
 
         Spacer(Modifier.height(12.dp))
-        Text("State", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("State", bottom = 6.dp)
         ChipFlow {
             Chip("Automatic" + (autoState?.let { " (${it.label})" } ?: ""), accent = look.state == null) { set { it.copy(state = null) } }
             GameState.values().forEach { st -> Chip(st.label, accent = look.state == st) { set { it.copy(state = st) } } }
@@ -343,6 +339,7 @@ internal fun GameLookSection(game: Game, autoState: GameState?) {
         if (!Features.gameStates.state.value) {
             Spacer(Modifier.height(4.dp))
             MutedNote("State marks on covers are off.")
+            FormGap(8f)
             Chip("Show state marks", accent = false) { Features.gameStates.value = true }
         }
 

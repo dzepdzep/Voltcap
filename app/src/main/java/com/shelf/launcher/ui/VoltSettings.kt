@@ -25,10 +25,40 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  * view (grid / list). Plus the icon every settings group gets beside its name.
  */
 
-/** An icon for a settings group / sub-page, picked by its name (null = none). First match wins. */
-internal fun groupIconFor(title: String): ImageVector? {
+/** An icon for a settings group / sub-page, picked by its name (827: every group has one - [Icons.Filled.Tune] for the rest). First match wins. */
+internal fun groupIconFor(title: String): ImageVector {
     val t = title.lowercase()
     return when {
+        // (827: names a word below would give the wrong picture, or none.)
+        t == "discord" -> Icons.Filled.Forum
+        t == "spotify" -> Icons.Filled.MusicNote
+        t == "steam" -> Icons.Filled.SportsEsports
+        t == "romm" -> Icons.Filled.Storage
+        t == "achievement views" -> Icons.Filled.ViewModule
+        t == "achievements on cards & pop-ups" -> Icons.Filled.CropSquare
+        t == "achievement look & unlocks" -> Icons.Filled.Style
+        t == "matching achievements" -> Icons.Filled.Sync
+        t == "hotkeys" -> Icons.Filled.Bolt
+        t == "button legend" -> Icons.Filled.Info
+        "qr code" in t -> Icons.Filled.QrCode
+        "bios" in t -> Icons.Filled.Memory
+        "sleep" in t || "screensaver" in t -> Icons.Filled.DarkMode
+        "move & resize" in t -> Icons.Filled.OpenWith
+        "gesture" in t -> Icons.Filled.TouchApp
+        "screen rate" in t || "performance" in t -> Icons.Filled.Speed
+        "quick settings" in t -> Icons.Filled.Tune
+        "notification" in t -> Icons.Filled.Notifications
+        "remote" in t -> Icons.Filled.SettingsRemote
+        "sharpness" in t || "quality" in t -> Icons.Filled.HighQuality
+        "rotation" in t || "favo" in t -> Icons.Filled.Star
+        "badge" in t || "rarity" in t -> Icons.Filled.EmojiEvents
+        "motion" in t || "transition" in t -> Icons.Filled.Animation
+        "behind the dock" in t || "backdrop" in t || "picture" in t -> Icons.Filled.Wallpaper
+        "carousel" in t -> Icons.Filled.ViewCarousel
+        "blur" in t || "intensity" in t -> Icons.Filled.BlurOn
+        "scene" in t -> Icons.Filled.Landscape
+        "volume" in t -> Icons.Filled.VolumeUp
+        "look" in t && "game look" !in t && "colour" !in t && "achievement" !in t -> Icons.Filled.Style
         "preset" in t -> Icons.Filled.AutoAwesome
         "layout" in t -> Icons.Filled.Dashboard
         "disc" in t || "cases" in t -> Icons.Filled.Album
@@ -70,7 +100,7 @@ internal fun groupIconFor(title: String): ImageVector? {
         "device" in t -> Icons.Filled.Smartphone
         "account" in t || "profile" in t -> Icons.Filled.Person
         "game" in t -> Icons.Filled.SportsEsports
-        else -> null
+        else -> Icons.Filled.Tune
     }
 }
 
@@ -79,8 +109,7 @@ internal fun groupIconFor(title: String): ImageVector? {
 internal fun InterfaceStyleSettings() {
     val F = Features
     ShelfCard {
-        Text("Interface style", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Interface style", bottom = 6.dp)
         PictoChoice(Features.UiStyle.values(), F.uiStyle.state.value, { it.label }) {
             val was = F.uiStyle.value
             F.uiStyle.value = it
@@ -106,21 +135,10 @@ internal fun InterfaceStyleSettings() {
     SettingsGrid {
         item { m -> SwitchRow(Icons.Filled.Bolt, "Voltage line sparks", "A spark runs along the accent lines now and then. Off: still lines.", F.voltLine.state.value, { F.voltLine.value = it }, m) }
         item { m -> SwitchRow(Icons.Filled.AutoAwesome, "Focus glow", "A soft glow inside the accent outline of what you're on. Off: just the outline.", F.uiGlow.state.value, { F.uiGlow.value = it }, m) }
-        item { m -> SwitchRow(Icons.Filled.BlurOn, "Soft blur behind the games", "A light blur and shade only behind the games, their names and the categories, so they read on busy backgrounds.", F.rowBlur.state.value > 0, { F.rowBlur.value = if (it) 35 else 0 }, m) }
-        item { m -> SwitchRow(Icons.Filled.Lightbulb, "Cover light", "A soft light in the colours of the game you're on, behind its card.", F.coverLight.state.value, { F.coverLight.value = it }, m) }
         item { m -> SwitchRow(Icons.Filled.Dashboard, "Windows follow the home layout", "Settings and Achievements take a frame matching your home layout where it has one (Channel grid, Cross menu). Other layouts and windows stay as they are.", F.windowsFollowLayout.state.value, { F.windowsFollowLayout.value = it }, m) }
-        item { m -> SwitchRow(Icons.Filled.BatteryChargingFull, "Charge gauge battery", "The status bar's battery as a little gauge in your theme's colours.", F.voltBattery.state.value, { F.voltBattery.value = it }, m) }
     }
-    RowBlurStrength()
-}
-
-/** The strength of the soft blur behind the games (shown while it's on). */
-@Composable
-internal fun RowBlurStrength() {
-    if (Features.rowBlur.state.value > 0) {
-        Spacer(Modifier.height(6.dp))
-        PercentSlider("Soft blur strength", Features.rowBlur.state.value, { Features.rowBlur.value = it.coerceAtLeast(1) }, min = 5, max = 100, live = true)
-    }
+    // (827: the blur behind the games is in Theme › Background › Blur - it was here a second time -, the cover light in Game look ›
+    // Cards, the gauge battery in Home › Extras on the home screen › Status bar details.)
 }
 
 /** Lets a setting close the Settings window (set by the window while it's open). */

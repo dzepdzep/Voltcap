@@ -47,14 +47,17 @@ internal fun StatusBar2Settings(layout: HomeLayout, modifier: Modifier = Modifie
     var demoPads by remember { mutableStateOf(0) }
     Box(modifier) {
         ShelfCard {
-            SettingsHeading("Status bar on ${layout.label}")
+            SectionLabel("Status bar on ${layout.label}")
             // ---- the live preview ----
             StatusBar2Preview(layout, now, demoNotes, demoPads, overText)
+            FormGap(8f)
+            // (827: quiet chips - they try the preview out, they aren't settings that are on)
             ChipFlow {
-                Chip("Bring in a notification") { demoNotes = (demoNotes + 1).coerceAtMost(12) }
-                Chip("Connect a controller") { demoPads = (demoPads + 1) % 3 }
+                Chip("Bring in a notification", accent = false) { demoNotes = (demoNotes + 1).coerceAtMost(12) }
+                Chip("Connect a controller", accent = false) { demoPads = (demoPads + 1) % 3 }
                 if (demoNotes > 0 || demoPads > 0) Chip("Clear", accent = false) { demoNotes = 0; demoPads = 0 }
             }
+            FormGap(8f)
             // ---- placement on this layout ----
             if (layout == HomeLayout.CHAN && Features.chanStatusBar.state.value)
                 MutedNote("Voltcap's status bar is on here (Channel's layout options): a small cluster in the corner, the grid starts under it.")
@@ -65,17 +68,21 @@ internal fun StatusBar2Settings(layout: HomeLayout, modifier: Modifier = Modifie
                     Chip("Layout's design (${design.label})", accent = chosen == null) { StatusV2Prefs.setOverride(layout, null) }
                     for (p in allowed) if (p != design) Chip(p.label, accent = chosen == p) { StatusV2Prefs.setOverride(layout, p) }
                 }
+                FormGap(4f)
                 MutedNote(now.explain)
             }
+            FormGap(8f)
             // ---- contextual reveal ----
             SectionLabel("Contextual: show everything for")
             val reveal = Features.statusV2Reveal.state.value
             ChipFlow {
                 for (sec in listOf(0, 2, 4, 6, 10)) Chip(if (sec == 0) "Never" else "$sec s", accent = reveal == sec) { Features.statusV2Reveal.value = sec }
             }
+            FormGap(4f)
             MutedNote("When a controller connects or a notification comes in, a contextual layout shows its whole status for this long, then only the essentials again. The R1 panel always has everything.")
             val others = StatusV2Prefs.overrides().keys.filter { it != layout }
             if (others.isNotEmpty()) {
+                FormGap(8f)
                 MutedNote("Your own placement on: " + others.joinToString(", ") { it.label } + ".")
                 Chip("Use every layout's design", accent = false) { for (l in others) StatusV2Prefs.setOverride(l, null) }
             }

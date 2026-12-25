@@ -723,6 +723,7 @@ internal fun ConnectionCard(name: String, subtitle: String, connected: Boolean, 
             Text(name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             RowSubtitle(subtitle, 12.sp, 16.sp)
         }
+        Spacer(Modifier.width(10.dp)) // (827: a long line ran right up to the button)
         Chip(if (connected) "Connected" else "Set up", accent = !connected, onClick = onClick)
     }
 }
@@ -826,6 +827,7 @@ internal fun SwitchRow(
 /** Small accent heading that groups related settings. */
 @Composable
 internal fun SettingsHeading(text: String) {
+    if (text == LocalPageTitle.current) return // (827: the page's own title already says it)
     if (VoltUi.on) {
         VoltHeading(text, Modifier.padding(start = 4.dp, top = com.shelf.launcher.ui.theme.Ds.gap(18f), bottom = com.shelf.launcher.ui.theme.Ds.gap(8f)))
         return
@@ -869,7 +871,8 @@ internal fun SettingsGrid(build: SettingsGridScope.() -> Unit) {
                     modifier = Modifier.fillMaxWidth()
                 ) { measurables, constraints ->
                     val gap = 10.dp.roundToPx()
-                    val w = ((constraints.maxWidth - gap * (columns - 1)) / columns).coerceAtLeast(0)
+                    // (827: a card alone in its row takes the whole width - it was half a row beside an empty half.)
+                    val w = ((constraints.maxWidth - gap * (row.size - 1)) / row.size).coerceAtLeast(0)
                     val wanted = measurables.maxOfOrNull { m -> runCatching { m.maxIntrinsicHeight(w) }.getOrDefault(0) } ?: 0
                     val placeables = measurables.map { m ->
                         m.measure(androidx.compose.ui.unit.Constraints(minWidth = w, maxWidth = w, minHeight = wanted))
@@ -949,10 +952,20 @@ internal fun Chip(label: String, accent: Boolean = true, enabled: Boolean = true
             },
             fontSize = 13.sp,
             fontWeight = FontWeight.Bold,
+            // (827: every chip as tall as the next - a ✓, ★ or ▶ comes from another font, whose taller line made that chip
+            // stand 4 dp higher than its neighbours and the row under it start lower.)
+            lineHeight = 17.sp,
+            style = androidx.compose.material3.LocalTextStyle.current.copy(lineHeightStyle = CHIP_LINE),
             reserve = false
         )
     }
 }
+
+/** 827: exactly one line height whatever font a glyph falls back to, the letters in its middle ([Chip]). */
+private val CHIP_LINE = androidx.compose.ui.text.style.LineHeightStyle(
+    androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.None,
+    androidx.compose.ui.text.style.LineHeightStyle.Mode.Fixed
+)
 
 /**
  * A row of chips that wraps onto a second (third…) line instead of scrolling
@@ -1020,16 +1033,36 @@ private fun Modifier.chipLineNav(): Modifier {
         }
 }
 
+/** 827: the name of the settings page or group whose content this is - a label that only says it again is left out. */
+internal val LocalPageTitle = androidx.compose.runtime.compositionLocalOf<String?> { null }
+
+/** 827: the room between two things in a settings card (scaled by Spacing, like [Ds.gap]). */
+@Composable
+internal fun FormGap(dp: Float) = Spacer(Modifier.height(com.shelf.launcher.ui.theme.Ds.gap(dp)))
+
+/**
+ * 827: the name of one choice inside a settings card (over its chips). One look for all of them - half were small grey letters like
+ * the explanations under the chips, half bold white. Left out where it repeats the page's or group's own name.
+ */
+@Composable
+internal fun ChoiceLabel(text: String, bottom: androidx.compose.ui.unit.Dp = 0.dp) {
+    if (text.equals(LocalPageTitle.current, ignoreCase = true)) return
+    Text(text, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.padding(top = 4.dp, bottom = bottom))
+}
+
 @Composable
 internal fun SectionLabel(text: String) {
     com.shelf.launcher.Breadcrumbs.mark("SectionLabel")
+    // (827: the page's name again right under it - the place stays, for a search that jumps here.)
+    if (text.equals(LocalPageTitle.current, ignoreCase = true)) { Spacer(jumpAnchor(text)); return }
     Text(
         text,
         color = ShelfTheme.colors.textPrimary,
         fontSize = 13.sp,
         fontWeight = FontWeight.Bold,
         fontFamily = headingFont(),
-        modifier = jumpAnchor(text).padding(bottom = 4.dp)
+        modifier = jumpAnchor(text).padding(top = 3.dp, bottom = 6.dp)
     )
 }
 
@@ -1044,7 +1077,8 @@ internal fun headingFont(): androidx.compose.ui.text.font.FontFamily? =
 @Composable
 internal fun MutedNote(text: String) {
     com.shelf.launcher.Breadcrumbs.mark("MutedNote")
-    Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
+    // (827: a little room above - an explanation sat against the chips it explains.)
+    Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
 }
 
 @Composable

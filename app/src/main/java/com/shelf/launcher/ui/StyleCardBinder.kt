@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -353,7 +352,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
         shownList[1] = count
         // A new category or a long jump goes straight there instead of racing past dozens of cards.
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read where things are drawn, not while composing: only these change the cards' order during a glide.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }

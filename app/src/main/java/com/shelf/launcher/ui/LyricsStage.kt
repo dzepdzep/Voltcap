@@ -1682,8 +1682,7 @@ internal fun LyricsStageSettings() {
         PercentSlider("Idle after paused for", F.stageIdleAfter.state.value, { F.stageIdleAfter.value = it }, min = 5, max = 300, valueText = { "$it s" })
         MutedNote("Idle: the cover, the player and the lyrics fade away; the clock and the stats stay.")
         Spacer(Modifier.height(8.dp))
-        Text("Picture shown while idle (optional)", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Picture shown while idle (optional)", bottom = 6.dp)
         ChipFlow {
             Chip(if (F.stageIdlePicture.state.value.isEmpty()) "Pick a picture…" else "Pick another picture…") {
                 runCatching { pickPicture.launch(arrayOf("image/*")) }

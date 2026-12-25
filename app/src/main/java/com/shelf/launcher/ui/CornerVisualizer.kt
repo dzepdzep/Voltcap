@@ -230,11 +230,13 @@ internal fun CornerVisualizerSettings() {
         ChipFlow {
             Features.CornerViz.values().forEach { k -> Chip(k.label, accent = f.cornerViz.state.value == k) { f.cornerViz.value = k } }
         }
+        FormGap(8f)
         if (f.cornerViz.state.value != Features.CornerViz.OFF) {
             androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 6.dp))
             ChipFlow {
                 Features.VizCorner.values().forEach { k -> Chip(k.label, accent = f.cornerVizCorner.state.value == k) { f.cornerVizCorner.value = k } }
             }
+            FormGap(8f)
             PercentSlider("Size", f.cornerVizSize.state.value, { f.cornerVizSize.value = it }, min = 70, max = 220, live = true, valueText = { "$it dp" })
             ChipFlow {
                 Chip(if (f.cornerVizOnlyMusic.state.value) "✓ Only while music plays" else "Only while music plays", accent = f.cornerVizOnlyMusic.state.value) {

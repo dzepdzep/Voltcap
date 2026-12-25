@@ -225,7 +225,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     val scroll = remember { Animatable(target.toFloat()) }
     LaunchedEffect(target, count) {
         if (!animate || abs(scroll.value - target) > rowsN * 3f) scroll.snapTo(target.toFloat())
-        else scroll.animateTo(target.toFloat(), spring(dampingRatio = 0.85f, stiffness = 320f))
+        else scroll.animateTo(target.toFloat(), glideSpring(dampingRatio = 0.85f, stiffness = 320f))
     }
     // Update 529: the entrance - a wave runs across, then the layers follow it in: the category behind, the framed cover, its
     // tag, the bars one after another from the top. It only draws; the D-pad works from the first frame.

@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-51 Settings after the tidy (827, D564-D566, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3. Controller only: Achievements (every page, both "Elsewhere" rows land on the setting), Controls > Phone
+remote, Library, Device > Home app, Overlay > In-game Quick menu. Search "Steam achievements", "Home app", "Cover light", "Quick menu": each lands on the setting.
+Hold R1 tiles as before. Nothing the tester had set has changed.
+
+### HW-50 Movement in every home layout (826, D558-D563, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app. Per layout: one step, back, five quick steps, hold for 2 s. No hop at the end of a glide, no step back and forth, no blink of the cards.
+First: Game shelf, Cross, Coverflow, Cube hub, Orbit deck, Case stacks, File select, Bubbles, Rental shop, Cinema, Arctic; frame times before / after on Cross and Coverflow.
+
 ### HW-49 R1 panel, Device page (825, D514, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, RP Classic first, x1.0 and x1.3. Every caption whole and still; press AutoTDP in a game without its own profile: the toast shows both
 lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s after R1) - was the first touch taken?

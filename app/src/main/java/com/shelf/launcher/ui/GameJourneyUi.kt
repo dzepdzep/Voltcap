@@ -55,12 +55,7 @@ internal fun GamePopupSettings() {
                 Chip(st.label, accent = F.headerStyle.state.value == st) { F.headerStyle.value = st }
             }
         }
-        Spacer(Modifier.height(6.dp))
-        SwitchRow(
-            androidx.compose.material.icons.Icons.Filled.PlayArrow, "Game header on the home screen",
-            "The same title, stat boxes and Play pill with round buttons for the game you're on, above the row (classic row layout).",
-            F.homeHeader.state.value, onChange = { F.homeHeader.value = it }
-        )
+        // (827: the home screen's own Game header is in Home › Next to the row only.)
         if (F.headerStyle.state.value == Features.HeaderStyle.CLASSIC) {
             Spacer(Modifier.height(10.dp))
             SectionLabel("Play button")
@@ -78,11 +73,13 @@ internal fun GamePopupSettings() {
             "First played → sessions → achievements → milestones → mastery, as a quiet timeline in the game popup and the hero carousel's History page.",
             F.gameJourney.state.value, onChange = { F.gameJourney.value = it }
         )
+        FormGap(8f)
         SwitchRow(
             androidx.compose.material.icons.Icons.Filled.Flag, "Milestone line",
             "One line at a time next to the game: \"Last session: 1h 42m\", \"3 achievements unlocked\", \"Completion +8%\", \"1 achievement remaining\", \"Mastered yesterday\".",
             F.contextMilestone.state.value, onChange = { F.contextMilestone.value = it }
         )
+        FormGap(8f)
         MutedNote("The guide, tips, manual, leaderboards and \"Add missing\" are under ⋯ More in the popup (B closes it again).")
     }
 }

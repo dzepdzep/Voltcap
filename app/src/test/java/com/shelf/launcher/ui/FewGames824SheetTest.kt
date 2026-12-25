@@ -51,23 +51,6 @@ class FewGames824SheetTest(private val layout: HomeLayout, private val n: Int) {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     @org.junit.Before fun warm() { org.junit.Assume.assumeTrue(System.getenv("VOLTCAP_FEW824") != null); Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue }
-    // (the hardware renderer, as StatusGallery791: View.draw cuts half-transparent moved layers - Airy, Night, Cards, Pocket)
-    private fun hardwareShot(v: android.view.View): android.graphics.Bitmap {
-        val w = v.width; val h = v.height
-        val node = android.graphics.RenderNode("shot").apply { setPosition(0, 0, w, h) }
-        v.draw(node.beginRecording(w, h)); node.endRecording()
-        val reader = android.media.ImageReader.newInstance(w, h, android.graphics.PixelFormat.RGBA_8888, 1)
-        val hw = android.graphics.HardwareRenderer().apply { setSurface(reader.surface); setContentRoot(node) }
-        try {
-            hw.createRenderRequest().setWaitForPresent(true).syncAndDraw()
-            val img = reader.acquireNextImage()
-            val p = img.planes[0]
-            val wide = android.graphics.Bitmap.createBitmap(p.rowStride / p.pixelStride, h, android.graphics.Bitmap.Config.ARGB_8888)
-            wide.copyPixelsFromBuffer(p.buffer)
-            img.close()
-            return android.graphics.Bitmap.createBitmap(wide, 0, 0, w, h)
-        } finally { hw.destroy(); reader.close(); node.discardDisplayList() }
-    }
 
     private fun frames(k: Int) = repeat(k) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()

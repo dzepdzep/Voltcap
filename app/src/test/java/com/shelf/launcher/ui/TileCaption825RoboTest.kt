@@ -84,7 +84,7 @@ class TileCaption825RoboTest(private val scale: Float) {
                 }
             }
         }
-        repeat(4) { compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+        repeat(4) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
         if (System.getenv("VOLTCAP_TILES825") != null) host!!.let { v ->
             val bmp = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888)
             v.draw(android.graphics.Canvas(bmp))

@@ -323,8 +323,8 @@ private fun ArcticWidgets(c: StyleCtx, rows: List<HomeRow>, modifier: Modifier, 
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
     Box(modifier.clipToBounds()) {
-        for ((ri, r) in rows.withIndex()) {
-            if (ri < rowNow - 1 || ri > rowNow + 2) continue
+        // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+        for ((ri, r) in rows.withIndex().filter { (ri, _) -> ri in rowNow - 1..rowNow + 2 }) {
             androidx.compose.runtime.key(r.key) {
                 val here = ri == rowNow && !ArcticNav.nav
                 val wide = spotlight && ri == 0
@@ -358,9 +358,9 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
     val glide by animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) tween(300, easing = FastOutSlowInEasing) else tween(0), label = "arGlide")
     Box(Modifier.fillMaxWidth().height(tileH + ArcticNameH)) {
         val lo = (first[0] - 1).coerceAtLeast(0); val hi = (first[0] + perView + 1).coerceAtMost(r.games.lastIndex)
-        for (k in lo..hi) {
+        for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
-            val game = c.games.getOrNull(gi) ?: continue
+            val game = c.games[gi]
             androidx.compose.runtime.key(game.stableKey) {
                 val on = here && k == col && gi == c.focus
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(200), label = "arLift")

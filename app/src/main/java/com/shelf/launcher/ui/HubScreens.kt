@@ -330,9 +330,9 @@ internal fun AchievementLookSettings() {
                 MutedNote("What shows under each badge. Hidden text makes the badges bigger. Only the badge wall — not the full details or the post-session card.")
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
-                    Chip("Name", accent = F.badgeName.state.value) { F.badgeName.toggle() }
-                    Chip("Percentage", accent = F.badgePercent.state.value) { F.badgePercent.toggle() }
-                    Chip("Count / points", accent = F.badgeCount.state.value) { F.badgeCount.toggle() }
+                    Chip((if (F.badgeName.state.value) "✓ " else "") + "Name", accent = F.badgeName.state.value) { F.badgeName.toggle() }
+                    Chip((if (F.badgePercent.state.value) "✓ " else "") + "Percentage", accent = F.badgePercent.state.value) { F.badgePercent.toggle() }
+                    Chip((if (F.badgeCount.state.value) "✓ " else "") + "Count / points", accent = F.badgeCount.state.value) { F.badgeCount.toggle() }
                 }
             }
         }
@@ -340,6 +340,7 @@ internal fun AchievementLookSettings() {
             ShelfCard {
                 SectionLabel("Intensity")
                 MutedNote("How much the badges glow and move. Low is also the battery-friendly setting.")
+                FormGap(8f)
                 ChipFlow {
                     com.shelf.launcher.data.Features.Intensity.values().forEach { i ->
                         Chip(i.label, accent = F.achievementIntensity.state.value == i) { F.achievementIntensity.value = i }

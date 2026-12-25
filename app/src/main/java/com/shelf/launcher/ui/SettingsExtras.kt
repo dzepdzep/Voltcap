@@ -88,7 +88,8 @@ internal fun CollectionsSettings(
             )
         }
     }
-    MutedNote("They all appear under \"Collections, franchises & status\" in the category order below — that entry is hidden until you switch it on there.")
+    FormGap(10f)
+    MutedNote("They all appear under \"Collections, franchises & status\" in the category order above — that entry is hidden until you switch it on there.")
 
     if (appearance.userCollections && userCollections.isNotEmpty()) {
         var editing by remember { mutableStateOf<String?>(null) }

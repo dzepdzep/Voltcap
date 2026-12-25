@@ -112,7 +112,7 @@ fun GameProfileDialog(
                 val pkg = game.packageName
                 val (target, src) = remember(displayVersion, version, game.stableKey) { viewModel.effectiveAppDisplay(game) }
                 if (pkg != null) {
-                    Text("Opens on", color = com.shelf.launcher.ui.theme.ShelfTheme.textMuted, fontSize = 12.sp)
+                    ChoiceLabel("Opens on", bottom = 6.dp)
                     ChipFlow {
                         AppDisplayTarget.values().forEach { t ->
                             Chip(t.label.replace("The screen I launched it from", "Where launched"),

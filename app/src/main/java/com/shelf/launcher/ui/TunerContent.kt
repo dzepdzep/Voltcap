@@ -260,6 +260,7 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
         ShelfCard {
             SectionLabel("Per-cluster limits")
             if (h == null) MutedNote("Reading the processor…")
+            if (h == null) FormGap(8f)
             h?.clusters?.forEach { c ->
                 val cap = p.clusterCaps[c.name] ?: 100
                 val khz = TuneHardware.snap(c, c.maxKhz * cap / 100)
@@ -319,7 +320,7 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
         }
         if (p.autoTdp) {
             Spacer(Modifier.height(8.dp))
-            Text("Target frame rate", color = ShelfTheme.textMuted, fontSize = 12.sp)
+            ChoiceLabel("Target frame rate", bottom = 6.dp)
             ChipFlow {
                 Chip("Auto", accent = p.targetFps == 0) { onChange(p.copy(targetFps = 0)) }
                 AutoTdpController.TARGETS.forEach { f -> Chip("$f", accent = p.targetFps == f) { onChange(p.copy(targetFps = f)) } }
@@ -336,15 +337,17 @@ internal fun TunerEditor(profile: TuneProfile, hw: Any?, onChange: (TuneProfile)
                 Chip(f.label, accent = p.fan == f) { onChange(p.copy(fan = f)) }
             }
         }
+        FormGap(4f)
         when (p.fan) {
             FanMode.CURVE -> MutedNote("Fan speed follows the chip temperature: " +
                 p.fanCurve.joinToString(" · ") { "${it.tempC} °C → ${it.percent} %" })
             FanMode.HOLD_TEMP -> {
                 Spacer(Modifier.height(6.dp))
-                Text("Hold the chip at", color = ShelfTheme.textMuted, fontSize = 12.sp)
+                ChoiceLabel("Hold the chip at", bottom = 6.dp)
                 ChipFlow {
                     listOf(60, 65, 70, 75, 80).forEach { t -> Chip("$t °C", accent = p.holdTempC == t) { onChange(p.copy(holdTempC = t)) } }
                 }
+                FormGap(4f)
                 MutedNote("Uses as little fan as it can while keeping that temperature.")
             }
             FanMode.SYSTEM -> MutedNote("The device's own fan setting.")
@@ -386,6 +389,7 @@ private fun UnderclockCard(p: TuneProfile, h: TuneHw?, onChange: (TuneProfile) -
                 }
             }
         }
+        FormGap(4f)
         val clusters = h?.clusters.orEmpty()
         if (h == null) MutedNote("Reading the processor…")
         if (p.effectiveUnderclock != com.shelf.launcher.device.tune.Underclock.OFF && clusters.isNotEmpty()) {
@@ -470,26 +474,27 @@ private fun GameQuickPicks(p: TuneProfile, hasOwn: Boolean, forConsole: String?,
             }
         )
         Spacer(Modifier.height(6.dp))
-        Text("Underclock", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        ChoiceLabel("Underclock", bottom = 6.dp)
         ChipFlow {
             com.shelf.launcher.device.tune.Underclock.values()
                 .filter { it != com.shelf.launcher.device.tune.Underclock.CUSTOM || p.underclockKhz.isNotEmpty() || p.underclockGpuMhz > 0 }
                 .forEach { u -> Chip(u.label, accent = p.underclock == u) { onChange(p.copy(underclock = u)) } }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Fan", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        ChoiceLabel("Fan", bottom = 6.dp)
         ChipFlow {
             FanMode.values().filter { hw?.fan == true || (it != FanMode.CURVE && it != FanMode.HOLD_TEMP) }.forEach { f ->
                 Chip(f.label, accent = p.fan == f) { onChange(p.copy(fan = f)) }
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Buttons", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        ChoiceLabel("Buttons", bottom = 6.dp)
         ChipFlow {
             Chip("Unchanged", accent = p.buttonLayout == null) { onChange(p.copy(buttonLayout = null)) }
             Chip("Xbox", accent = p.buttonLayout == "XBOX") { onChange(p.copy(buttonLayout = "XBOX")) }
             Chip("Retro", accent = p.buttonLayout == "NINTENDO") { onChange(p.copy(buttonLayout = "NINTENDO")) }
         }
+        FormGap(4f)
         MutedNote("Buttons: the handheld's own Xbox / Retro switch (AYN firmware), changed back afterwards.")
     }
 }
@@ -553,12 +558,14 @@ internal fun GamePerformanceProfile(
                 Chip("No $console profile", accent = cons == null) { saveCons(null) }
                 Chip("$console profile", accent = cons != null) { if (cons == null) saveCons(store.global()) }
             }
+            FormGap(4f)
             MutedNote("Every $console game without its own profile uses it. Games with their own profile keep theirs.")
         } else {
             ChipFlow {
                 Chip(if (consoleOn && cons != null) "$console profile" else "Device-wide", accent = own == null) { saveOwn(null) }
                 Chip("Own profile", accent = own != null) { if (own == null) saveOwn(cons.takeIf { consoleOn } ?: store.global()) }
             }
+            FormGap(4f)
             val learned = remember(gameKey) { store.learnedLevel(gameKey) }
             if (learned != null) MutedNote("AutoTDP learned ${(learned * 100).toInt()} % for $gameName.")
             // Copy this game's profile to the rest of its console.
@@ -582,6 +589,7 @@ internal fun GamePerformanceProfile(
                         }
                     }
                 }
+                FormGap(4f)
                 copied?.let { MutedNote(it) }
             }
         }
@@ -601,14 +609,14 @@ internal fun GamePerformanceProfile(
             val rates = remember { com.shelf.launcher.device.DeviceControls.refreshRates(context).map { it.toInt() } }
             if (rates.size > 1) {
                 Spacer(Modifier.height(6.dp))
-                Text("Screen refresh rate", color = ShelfTheme.textMuted, fontSize = 12.sp)
+                ChoiceLabel("Screen refresh rate", bottom = 6.dp)
                 ChipFlow {
                     Chip("Unchanged", accent = p.refreshHz == 0) { save(p.copy(refreshHz = 0)) }
                     rates.forEach { hz -> Chip("$hz Hz", accent = p.refreshHz == hz) { save(p.copy(refreshHz = hz)) } }
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("80 % charge limit", color = ShelfTheme.textMuted, fontSize = 12.sp)
+            ChoiceLabel("80 % charge limit", bottom = 6.dp)
             ChipFlow {
                 Chip("Unchanged", accent = p.chargeLimit == null) { save(p.copy(chargeLimit = null)) }
                 Chip("On", accent = p.chargeLimit == true) { save(p.copy(chargeLimit = true)) }
@@ -740,16 +748,18 @@ internal fun HeatGuardChoices(
     }
     val maxC = com.shelf.launcher.device.tune.HeatGuard.maxLimitFor(trip)
     Spacer(Modifier.height(6.dp))
-    Text("Behaviour", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("Behaviour", bottom = 6.dp)
     ChipFlow {
         com.shelf.launcher.device.tune.HeatGuardPreset.values().forEach { p -> Chip(p.label, accent = preset == p) { onPreset(p) } }
     }
+    FormGap(4f)
     MutedNote(preset.blurb + ".")
     Spacer(Modifier.height(6.dp))
-    Text("Limit", color = ShelfTheme.textMuted, fontSize = 12.sp)
+    ChoiceLabel("Limit", bottom = 6.dp)
     ChipFlow {
         com.shelf.launcher.device.tune.HeatGuard.THRESHOLDS.filter { it <= maxC }.forEach { c -> Chip("$c °C", accent = limitC == c) { onLimit(c) } }
     }
+    FormGap(4f)
     MutedNote(
         "Reads the hottest CPU / GPU core. Steps in after ${preset.triggerMs / 1000} s over $limitC °C (spikes shorter than about " +
             "${preset.tauS.toInt()} s don't count), ${preset.stepPercent} % at a time; gives it back after ${preset.coolMs / 1000} s under " +

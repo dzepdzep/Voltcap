@@ -3,7 +3,6 @@ package com.shelf.launcher.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -542,7 +541,7 @@ private fun rememberBladeScroll(focus: Int, count: Int, visible: Int, loop: Bool
         val maxTop = (count - visible).coerceAtLeast(0).toFloat()
         val want = (focus - visible / 2f + 0.5f).coerceIn(0f, maxTop)
         if (reduced || abs(want - scroll.value) > visible * 2f) scroll.snapTo(want)
-        else scroll.animateTo(want, spring(dampingRatio = 0.9f, stiffness = 420f))
+        else scroll.animateTo(want, glideSpring(dampingRatio = 0.9f, stiffness = 420f))
     }
     return scroll
 }

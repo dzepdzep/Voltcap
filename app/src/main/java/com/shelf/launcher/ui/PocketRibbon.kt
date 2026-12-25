@@ -295,7 +295,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
     val gap = Features.ribbonGap.state.value.toFloat()
     val pitch = iconSize + 6f + gap
     // The row glides so the one you're on stays in the middle (snappy, settling without wobble).
-    val pos by animateFloatAsState(cur.toFloat(), if (pocketMs(160) == 0) tween(0) else spring(dampingRatio = 0.9f, stiffness = 900f), label = "ribbonPos")
+    val pos by animateFloatAsState(cur.toFloat(), if (pocketMs(160) == 0) tween(0) else glideSpring(dampingRatio = 0.9f, stiffness = 900f), label = "ribbonPos")
     var drag by remember { mutableFloatStateOf(0f) }
     // A small bounce at the ends.
     val bump = remember { Animatable(0f) }

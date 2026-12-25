@@ -64,15 +64,14 @@ internal fun FoldGroup(
                 .fillMaxWidth()
                 .voltSurface(shape, alpha = if (open) 0.9f else 0.6f, edge = if (open && VoltUi.on) ShelfTheme.accent else null)
                 .shelfClickable(shape) { foldOpen[key] = !open }
-                .padding(horizontal = 14.dp, vertical = 11.dp),
+                .padding(horizontal = 16.dp, vertical = 9.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            groupIconFor(title)?.let { ic ->
-                Icon(ic, null, tint = ShelfTheme.accent.copy(alpha = if (open) 1f else 0.8f), modifier = Modifier.size(18.dp))
-                Spacer(Modifier.width(10.dp))
-            }
+            // (827: the same badge as the section's other groups - some rows had a small bare icon, some none.)
+            IconBadge(groupIconFor(title), size = 30.dp)
+            Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
                 if (summary != null && !open) {
                     // (753a, rule 11: the folded group's whole summary.)
                     FullText(summary, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
@@ -87,7 +86,7 @@ internal fun FoldGroup(
         }
         AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
             Column(Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp)) {
-                androidx.compose.runtime.CompositionLocalProvider(LocalFoldKeys provides (parents + key)) { content() }
+                androidx.compose.runtime.CompositionLocalProvider(LocalFoldKeys provides (parents + key), LocalPageTitle provides title) { content() }
                 Spacer(Modifier.height(4.dp))
             }
         }

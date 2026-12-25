@@ -98,6 +98,7 @@ fun PerfSettingsCard() {
             cfg.ctrlFade,
             onChange = { v -> PerfSettings.update(context) { it.copy(ctrlFade = v) } }
         )
+        FormGap(8f)
         if (cfg.ctrlFade) {
             PercentSlider("Fade after", cfg.ctrlFadeAfterS, { v ->
                 // Fully hiding comes after fading: a hide time at or before the new fade time moves along with it.
@@ -105,11 +106,12 @@ fun PerfSettingsCard() {
             }, min = 1, max = 60, valueText = { "$it s" })
             ChipFlow {
                 listOf(2, 3, 5, 10, 15, 30).forEach { sec ->
-                    Chip((if (cfg.ctrlFadeAfterS == sec) "✓ " else "") + "$sec s", accent = cfg.ctrlFadeAfterS == sec) {
+                    Chip("$sec s", accent = cfg.ctrlFadeAfterS == sec) {
                         PerfSettings.update(context) { it.copy(ctrlFadeAfterS = sec, ctrlHideAfterS = if (it.ctrlHideAfterS in 1..sec) sec + 1 else it.ctrlHideAfterS) }
                     }
                 }
             }
+            FormGap(8f)
             PercentSlider("Faded visibility", cfg.ctrlFadedPct, { v -> PerfSettings.update(context) { it.copy(ctrlFadedPct = v) } }, min = 0, max = 100)
             PercentSlider("Fully hide after", cfg.ctrlHideAfterS, { v ->
                 PerfSettings.update(context) { it.copy(ctrlHideAfterS = if (v == 0) 0 else maxOf(v, it.ctrlFadeAfterS + 1)) }
@@ -117,7 +119,7 @@ fun PerfSettingsCard() {
             ChipFlow {
                 listOf(0, 10, 15, 30, 60).forEach { sec ->
                     val on = cfg.ctrlHideAfterS == sec
-                    Chip((if (on) "✓ " else "") + (if (sec == 0) "Never" else "$sec s"), accent = on, enabled = sec == 0 || sec > cfg.ctrlFadeAfterS) {
+                    Chip((if (sec == 0) "Never" else "$sec s"), accent = on, enabled = sec == 0 || sec > cfg.ctrlFadeAfterS) {
                         PerfSettings.update(context) { it.copy(ctrlHideAfterS = sec) }
                     }
                 }
@@ -125,6 +127,7 @@ fun PerfSettingsCard() {
                     PerfSettings.update(context) { it.copy(ctrlFade = true, ctrlFadeAfterS = 5, ctrlFadedPct = 15, ctrlHideAfterS = 15) }
                 }
             }
+            FormGap(4f)
             MutedNote(
                 "0–${cfg.ctrlFadeAfterS} s: normal · then ${cfg.ctrlFadedPct} % · " +
                     (if (cfg.ctrlHideAfterS == 0) "never fully hidden" else "invisible from ${cfg.ctrlHideAfterS} s (still tappable)") +
@@ -214,6 +217,7 @@ fun PerfSettingsCard() {
         }
         Spacer(Modifier.height(6.dp))
         ChipFlow { Chip("Check again", accent = false) { refresh++ } }
+        FormGap(4f)
         MutedNote("The Performance hotkey and the FPS quick-settings tile only work while Voltcap is in front.")
         MutedNote("Battery: while Voltcap is in the background or the screen is off it runs no timers. The only background work is save sync (scheduled by Android, only when needed), the weekly recap, the optional performance overlay while you play, and Discord presence while you play if it is switched on.")
     }
@@ -283,6 +287,7 @@ fun PerfSettingsCard() {
                     PerfSettings.update(context) { it.copy(raThemed = !cfg.raThemed) }
                 }
             }
+            FormGap(4f)
             MutedNote("Tap the overlay to open it: how far you are into the set on top, then Left, Missable and Unlocked lists with badges. Tap 📍 on an achievement (in the overlay while playing, or in a game's achievement list) to pin the one you're working on; it then stays on the small overlay. \"Voltcap look\" uses your accent colour and a glass panel; off, it's the plain dark box.")
             Spacer(Modifier.height(6.dp))
             SectionLabel("Achievements corner")
@@ -291,6 +296,7 @@ fun PerfSettingsCard() {
                     Chip(c.label, accent = cfg.raCorner == c) { PerfSettings.update(context) { it.copy(raCorner = c) } }
                 }
             }
+            FormGap(4f)
             if (cfg.raCorner == cfg.corner && cfg.showDuringGames || cfg.raCorner == cfg.musicCorner && cfg.musicDuringGames) {
                 MutedNote("Another overlay uses this corner too - pick a free one so they don't overlap.")
             }
@@ -345,6 +351,7 @@ internal fun FpsWhyNa(refresh: Int = 0) {
     var open by remember { mutableStateOf(false) }
     Spacer(Modifier.height(4.dp))
     ChipFlow { Chip(if (open) "Hide" else "Why n/a?", accent = false) { open = !open } }
+    FormGap(4f)
     if (open) {
         val lines by produceState<List<com.shelf.launcher.data.perf.FpsDiagnosis.Line>?>(null, refresh) {
             value = withContext(Dispatchers.IO) {
@@ -364,6 +371,7 @@ internal fun FpsWhyNa(refresh: Int = 0) {
             }
             if (l.none { it.ok && it.source != "A game started from Voltcap" }) {
                 MutedNote("Nothing on this device can read another app's frame rate yet. Granting \"Read frame rate\" once from a PC (the command above) fixes it for good.")
+                FormGap(8f)
                 ChipFlow { Chip("Copy ADB command", accent = false) { copy(context, com.shelf.launcher.data.perf.SurfaceFlingerFpsSource.ADB_COMMAND) } }
             }
         }

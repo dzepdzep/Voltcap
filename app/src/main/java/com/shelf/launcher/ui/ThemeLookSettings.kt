@@ -108,6 +108,7 @@ internal fun ThemeLookCard(theme: AppTheme) {
                     Chip(a.label, accent = look.blurArea == a) { set(look.copy(blurArea = a)) }
                 }
             }
+            FormGap(4f)
             MutedNote(
                 if (look.blurArea == BlurArea.GAME_UI) "Only the band behind the games, their names and the categories; the rest of the theme stays as it is."
                 else "The whole background behind the home screen."
@@ -119,21 +120,21 @@ internal fun ThemeLookCard(theme: AppTheme) {
         }
         if (!theme.motif.showcase) FoldGroup("Scene motion", summary = "Speed ${look.sceneSpeed}% · Particles ${look.sceneParticles}%", key = "look_motion") {
             if (theme.motif.still) MutedNote("A still picture: it doesn't move, so speed and particles don't apply.")
-            Text("Speed", color = ShelfTheme.textMuted, fontSize = 12.sp)
+            ChoiceLabel("Speed", bottom = 6.dp)
             ChipFlow {
                 listOf(50 to "Slow", 75 to "Calm", 100 to "Normal", 150 to "Lively", 200 to "Fast").forEach { (v, l) ->
                     Chip(l, accent = look.sceneSpeed == v) { set(look.copy(sceneSpeed = v)) }
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("Particles (stars, motes, sparks)", color = ShelfTheme.textMuted, fontSize = 12.sp)
+            ChoiceLabel("Particles (stars, motes, sparks)", bottom = 6.dp)
             ChipFlow {
                 listOf(0 to "None", 50 to "Fewer", 100 to "Normal", 160 to "More", 200 to "Lots").forEach { (v, l) ->
                     Chip(l, accent = look.sceneParticles == v) { set(look.copy(sceneParticles = v)) }
                 }
             }
             Spacer(Modifier.height(6.dp))
-            Text("Colour shift", color = ShelfTheme.textMuted, fontSize = 12.sp)
+            ChoiceLabel("Colour shift", bottom = 6.dp)
             ChipFlow {
                 listOf(0 to "None", -60 to "−60°", 60 to "+60°", -120 to "−120°", 120 to "+120°", 180 to "Opposite").forEach { (v, l) ->
                     Chip(l, accent = look.sceneHue == v) { set(look.copy(sceneHue = v)) }
@@ -149,6 +150,7 @@ internal fun ThemeLookCard(theme: AppTheme) {
                         Chip(l, accent = look.sceneShift == v) { set(look.copy(sceneShift = v)) }
                     }
                 }
+                FormGap(4f)
                 MutedNote("Moves the scene's centrepiece up or down. With the game row at the top it already moves down on its own, clear of the games; this comes on top.")
             }
         }
@@ -161,6 +163,7 @@ internal fun ThemeLookCard(theme: AppTheme) {
                         Chip(e.label, accent = era == e) { Features.eraArt.value = e }
                     }
                 }
+                FormGap(4f)
                 MutedNote("The game's art: its hero picture blurred behind, its cover on the screen, cartridge or banner. All console-era themes share this.")
             }
         }
@@ -170,12 +173,14 @@ internal fun ThemeLookCard(theme: AppTheme) {
                     Chip(k.label, accent = Features.themeIntensity.state.value == k) { Features.themeIntensity.value = k }
                 }
             }
+            FormGap(4f)
             MutedNote("How strongly every theme moves: Low is calmer and doubles as a performance mode (fewer particles, slower motion, at most Low background quality); High is livelier. Each theme's own speed and particles come on top.")
         }
         Spacer(Modifier.height(8.dp))
         ChipFlow {
             Chip("Reset This Theme", accent = false, enabled = Features.isLookChanged(theme.name)) { Features.resetLook(theme.name) }
         }
+        FormGap(4f)
         MutedNote("Puts only ${theme.label}'s colours, blur, dim and motion back to the original. Nothing else changes.")
     }
 }
@@ -194,7 +199,7 @@ internal fun ThemeRotationCard() {
             }
             if (mode == Features.ThemeRotation.TIMED) {
                 Spacer(Modifier.height(6.dp))
-                Text("Every", color = ShelfTheme.textMuted, fontSize = 12.sp)
+                ChoiceLabel("Every", bottom = 6.dp)
                 ChipFlow {
                     listOf(15 to "15 min", 30 to "30 min", 60 to "1 hour", 180 to "3 hours", 720 to "12 hours", 1440 to "Day").forEach { (v, l) ->
                         Chip(l, accent = Features.themeRotationMinutes.state.value == v) { Features.themeRotationMinutes.value = v }
@@ -203,7 +208,7 @@ internal fun ThemeRotationCard() {
             }
             if (mode == Features.ThemeRotation.LAUNCHES) {
                 Spacer(Modifier.height(6.dp))
-                Text("After this many game launches", color = ShelfTheme.textMuted, fontSize = 12.sp)
+                ChoiceLabel("After this many game launches", bottom = 6.dp)
                 ChipFlow {
                     listOf(1, 2, 3, 5, 10).forEach { v ->
                         Chip("$v", accent = Features.themeRotationLaunches.state.value == v) { Features.themeRotationLaunches.value = v }
@@ -219,6 +224,7 @@ internal fun ThemeRotationCard() {
                         Chip(k.label, accent = k.name in kinds) { Features.themeRotationKinds.toggle(k.name) }
                     }
                 }
+                FormGap(4f)
                 if (favs.size < 2) MutedNote("Mark at least two favorites for rotation to have something to switch between.")
             }
         }

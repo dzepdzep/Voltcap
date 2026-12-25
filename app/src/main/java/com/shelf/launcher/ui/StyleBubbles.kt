@@ -494,7 +494,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
     val page = focus / per
     val reduced = !rememberAnimationsEnabled()
     val pageAnim = remember { Animatable(page.toFloat()) }
-    LaunchedEffect(page) { if (reduced) pageAnim.snapTo(page.toFloat()) else pageAnim.animateTo(page.toFloat(), spring(dampingRatio = 0.86f, stiffness = 260f)) }
+    LaunchedEffect(page) { if (reduced) pageAnim.snapTo(page.toFloat()) else pageAnim.animateTo(page.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 260f)) }
     val select by rememberUpdatedState(c.actions.select)
     val latestFocus by rememberUpdatedState(focus)
     val latestCount by rememberUpdatedState(count)
@@ -521,9 +521,9 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
         val shiftX = (wPx - areaW) * 0.35f
         // The pages near the one you're on (the one sliding in and out too).
         val pv = pageAnim.value
-        for (p in (pv.toInt() - 1).coerceAtLeast(0)..(pv.toInt() + 1).coerceAtMost(pages - 1)) {
+        // (826, D563: by page and picked before the loop - when the glide passed a page, the page staying was made again, bubble by bubble.)
+        for (p in ((pv.toInt() - 1).coerceAtLeast(0)..(pv.toInt() + 1).coerceAtMost(pages - 1)).filter { p -> abs(p - pv) < 1f }) key(p) {
             val dy = (p - pv) * hPx
-            if (abs(dy) >= hPx) continue
             for (s in 0 until per) {
                 val i = p * per + s
                 if (i >= count) break

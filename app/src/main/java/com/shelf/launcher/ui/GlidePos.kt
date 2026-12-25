@@ -2,7 +2,6 @@ package com.shelf.launcher.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -10,6 +9,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import com.shelf.launcher.data.Features
 import kotlinx.coroutines.launch
 import kotlin.math.abs
+
+/**
+ * Update 826 (D558): the spring for a place counted in games, pages or steps. Compose's own spring calls 0.01 "there" and sets the
+ * rest at once: fine for pixels, but 0.01 of a game / page is 2-6 px - so every such glide slowed down and then hopped its last
+ * pixels (Case stacks, Console stack, Night menu, Panels, Orbit, Coverflow, Bubbles' pages ...). Here "there" is a fraction of a pixel.
+ */
+internal fun glideSpring(dampingRatio: Float, stiffness: Float): androidx.compose.animation.core.SpringSpec<Float> =
+    androidx.compose.animation.core.spring(dampingRatio, stiffness, GLIDE_THERE)
+internal const val GLIDE_THERE = 0.0005f
 
 /**
  * Update 374: the place of a scrolling row / list in games, glided from game to game at the Moving between games speed
@@ -43,7 +51,7 @@ internal fun rememberGlidePos(vFocus: Int, count: Int, keys: List<String>, loop:
             if (vFocus != from && same) pos.snapTo(pos.value + (vFocus - from))
             else if (abs(vFocus - from) > 12) pos.snapTo(target + if (vFocus > from) -2f else 2f)
             if (pos.value != target || pos.targetValue != target) scope.launch {
-                pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+                pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
             }
         }
     }

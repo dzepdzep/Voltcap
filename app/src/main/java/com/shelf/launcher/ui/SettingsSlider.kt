@@ -87,14 +87,16 @@ internal fun PercentSlider(
             }
             .focusable(enabled)
             .focusRing(focused, RoundedCornerShape(10.dp))
-            .padding(horizontal = 4.dp)
+            // (827: the focus frame ran through the slider's name and value - they sit inside it now.)
+            .padding(start = 6.dp, end = 6.dp, top = 7.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 label,
-                color = ShelfTheme.textMuted,
-                fontSize = 12.sp,
-                lineHeight = 15.sp,
+                color = ShelfTheme.colors.textPrimary, // (827: as every other setting's name - ChoiceLabel)
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+                lineHeight = 17.sp,
                 modifier = Modifier.weight(1f)
             )
             Spacer(Modifier.width(8.dp))

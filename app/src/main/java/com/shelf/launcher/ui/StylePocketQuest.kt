@@ -7,7 +7,6 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -1066,7 +1065,7 @@ private fun PqCollection(
         shownList[0] = firstKey
         shownList[1] = n
         if (reduced || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
     val live by rememberUpdatedState(c)

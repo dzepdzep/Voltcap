@@ -33,8 +33,7 @@ internal fun FeatureSwitch(icon: androidx.compose.ui.graphics.vector.ImageVector
 /** Chips for picking one value of a Features enum. */
 @Composable
 internal fun <E : Enum<E>> FeatureChoice(label: String, values: Array<E>, pref: Features.EnumPref<E>, name: (E) -> String) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
-    Spacer(Modifier.height(6.dp))
+    ChoiceLabel(label, bottom = 6.dp)
     ChipFlow {
         values.forEach { v -> Chip(name(v), accent = v == pref.state.value) { pref.value = v } }
     }
@@ -95,6 +94,7 @@ internal fun CategoryLookOptions(view: Features.PlatformView) {
                 FeatureSwitch(Icons.Filled.Info, "Game count on the card", "", Features.pbShowCount)
                 // (Update 212: reordering is always on — a hold picks a console up — the same as the classic category screen.)
                 MutedNote("Reorder: hold a console's card and drag it; with the controller, Start picks it up, ◀ ▶ move it, A puts it down. Its options (Y): Reorder, Change picture, Reset picture.")
+                FormGap(8f)
                 Chip("Back to the alphabetical order", accent = false) { com.shelf.launcher.data.PlatformOrder.reset() }
                 Spacer(Modifier.height(12.dp))
             }
@@ -155,8 +155,7 @@ internal fun GameFactsSettings() {
 
 @Composable
 private fun FactsRow(label: String, pref: Features.SetPref) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
-    Spacer(Modifier.height(6.dp))
+    ChoiceLabel(label, bottom = 6.dp)
     ChipFlow {
         Features.GameFact.values().forEach { f ->
             Chip(f.label, accent = f.name in pref.state.value) { pref.toggle(f.name) }

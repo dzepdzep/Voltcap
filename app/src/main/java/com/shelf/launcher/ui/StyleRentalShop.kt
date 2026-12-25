@@ -284,7 +284,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val cam = remember { Animatable(camTarget) }
         LaunchedEffect(camTarget) {
             if (reduced || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
-            else cam.animateTo(camTarget, spring(dampingRatio = 0.9f, stiffness = 180f))
+            else cam.animateTo(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
         }
         // The section's sign, hanging over the shelves.
         val st = c.stops.getOrNull(c.stop)
@@ -363,7 +363,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             } else {
                 val camX = cam.value
                 val half = (wPx / colW / 2f).toInt() + 2
-                for (cc in (camX.toInt() - half).coerceAtLeast(0)..(camX.toInt() + half)) {
+                // (826, D563: by column - as the wall slid a column on, every case on it was made again.)
+                for (cc in (camX.toInt() - half).coerceAtLeast(0)..(camX.toInt() + half)) key(cc) {
                     for (r in 0 until rows) {
                         val i = cc * rows + r
                         if (i >= n) break

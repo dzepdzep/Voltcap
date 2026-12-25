@@ -6492,6 +6492,140 @@
     "app/src/test/java/com/shelf/launcher/ui/OnceGlide824Test.kt"
    ],
    "fix": "OnceGlide: the copies drawn follow the glide and hand over by fading; Panels and Custom go round; Tiles (moving to the edges) and Cinema stand still when all games fit; Voltcap row and Cross show all of a short row"
+  },
+  {
+   "id": "D558",
+   "title": "Glides counted in games or pages stop 2-6 px short and hop the rest",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GlidePos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "glideSpring: \"there\" is 0.0005 of a game instead of 0.01; used by every layout that glides a place"
+  },
+  {
+   "id": "D559",
+   "title": "Game shelf: the spines between the game going back and the one coming out move left and right again",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "shelfHandOver: the two gaps always add up to one"
+  },
+  {
+   "id": "D560",
+   "title": "Cross menu: a game's name hops up or down as the lines under it appear or go in one frame",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+   ],
+   "fix": "crossInfoRoom: the lines take and give back their room with the glide"
+  },
+  {
+   "id": "D561",
+   "title": "Case stacks: the reflection goes out for every move and pops back at the end; the turned spines at the sides never had one",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseStacks.kt"
+   ],
+   "fix": "layerRoomBelow: a turned layer is cut to its size, so it now reaches down over the reflection"
+  },
+  {
+   "id": "D562",
+   "title": "File select: the side and lower edge of the block you are on are sliced off while it turns or rocks and pop back",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt"
+   ],
+   "fix": "the page change does not clip; the block's layer covers its thickness (layerRoomBelow)"
+  },
+  {
+   "id": "D563",
+   "title": "Every card is thrown away and built again on each step (blink, slow frames) in Cross, Cube hub, Coverflow, Orbit deck, Arctic, Cinema, Game shelf, Bubbles, Rental shop, the Dashboard category picker and the second screen's showcase",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TwinShowcase.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "the games in view are picked before the loop (a skipped pass beside a key() makes a group of its own); pages / columns keyed"
+  },
+  {
+   "id": "D564",
+   "title": "Settings: chips of different heights in a row, labels touching what is above them, group titles without an icon, the page's name repeated under it, slider names outside their frame",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"settings need a lot of polishing\"; pictures of every Settings page (SettingsSheet827RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsSlider.kt",
+    "app/src/main/java/com/shelf/launcher/ui/VoltSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/FoldGroup.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt"
+   ],
+   "fix": "one line height for chips, FormGap / ChoiceLabel shared, an icon for every group, SectionLabel / SettingsHeading hidden under the same title"
+  },
+  {
+   "id": "D565",
+   "title": "Settings: the same switch on two or three pages (Game header, soft blur, Cover to wide capsule)",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"settings need a lot of polishing\"; pictures of every Settings page (SettingsSheet827RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DockBacking.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameJourneyUi.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt"
+   ],
+   "fix": "one home for each; stored values unchanged"
+  },
+  {
+   "id": "D566",
+   "title": "Settings: things filed where nobody looks (Steam achievements only under Accounts, Home app under Screens, the in-game Quick menu under Device, Cover light and Charge gauge under Interface style)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"tidied up in the right categories, for example achievements should show Steam achievements settings as well\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+   ],
+   "fix": "Achievements > RetroAchievements & Steam; Device > Home app; Overlay > In-game Quick menu; Game look > Cards; Home > Extras; search goes to the new places"
   }
  ]
 }

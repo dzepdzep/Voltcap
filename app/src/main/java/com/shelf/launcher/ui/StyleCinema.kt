@@ -216,8 +216,8 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         fun topAt(x: Float): Float { val i = x.toInt().coerceIn(0, rows.lastIndex); val f = x - i; return tops[i] + (tops[(i + 1).coerceAtMost(rows.size)] - tops[i]) * f }
         val inHero = CinemaNav.hero >= 0
         Box(Modifier.fillMaxSize().clipToBounds()) {
-            for ((ri, r) in rows.withIndex()) {
-                if (ri < rowNow - 1 || ri > rowNow + 2) continue
+            // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+            for ((ri, r) in rows.withIndex().filter { (ri, _) -> ri in rowNow - 1..rowNow + 2 }) {
                 androidx.compose.runtime.key(r.key) {
                     val here = ri == rowNow && !inHero
                     val poster = tiles == Features.CnTiles.POSTER || (tiles == Features.CnTiles.MIXED && ri == 0)
@@ -370,9 +370,9 @@ private fun CinemaRow(
     val shift: () -> Float = { if (still) 0f else glide }
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
         val lo = if (still) 0 else (col - 2).coerceAtLeast(0); val hi = (col + visible).coerceAtMost(r.games.lastIndex)
-        for (k in lo..hi) {
+        for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
-            val game = c.games.getOrNull(gi) ?: continue
+            val game = c.games[gi]
             androidx.compose.runtime.key(game.stableKey) {
                 val on = here && gi == c.focus && k == col
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "cnLift")

@@ -78,6 +78,7 @@ internal fun NowPlayingThemeCard(appearance: AppearanceSettings, onAppearanceCha
             Chip("Lyrics", accent = f.musicShowLyrics.state.value) { f.musicShowLyrics.toggle() }
             Chip("Blurred cover", accent = MusicThemeSettings.cover) { MusicThemeSettings.setCover(context, !MusicThemeSettings.cover) }
         }
+        FormGap(4f)
         MutedNote(
             "Song name, buttons & timeline and lyrics each switch on their own. With only one of them on, it grows " +
                 "to fill the room under the equalizer. The player takes the corner player's place while this background " +
@@ -91,6 +92,7 @@ internal fun NowPlayingThemeCard(appearance: AppearanceSettings, onAppearanceCha
                 Chip(spot.label, accent = MusicThemeSettings.eqSpot == spot) { MusicThemeSettings.setEqSpot(context, spot) }
             }
         }
+        FormGap(4f)
         MutedNote(
             when (MusicThemeSettings.eqSpot) {
                 com.shelf.launcher.data.MusicSpot.AUTO -> "In the free space beside the game row (above it, below it, or the roomier side), with the player under it."
@@ -107,6 +109,7 @@ internal fun NowPlayingThemeCard(appearance: AppearanceSettings, onAppearanceCha
                 Chip(l.label, accent = MusicThemeSettings.playerLayout == l) { MusicThemeSettings.setPlayerLayout(context, l) }
             }
         }
+        FormGap(4f)
         MutedNote(
             when (MusicThemeSettings.playerLayout) {
                 com.shelf.launcher.data.MusicPlayerLayout.AUTO -> "Side by side on wide screens (the visualizer gets the whole height and is much bigger), " +
@@ -121,6 +124,7 @@ internal fun NowPlayingThemeCard(appearance: AppearanceSettings, onAppearanceCha
                 Chip(label, accent = MusicThemeSettings.vizSize == v) { MusicThemeSettings.setVizSize(context, v) }
             }
         }
+        FormGap(4f)
         MutedNote("How big the visualizer is drawn. It never runs under the player or the game row: when the room runs out it stops growing.")
 
         Spacer(Modifier.height(12.dp))
@@ -233,6 +237,7 @@ internal fun NowPlayingThemeCard(appearance: AppearanceSettings, onAppearanceCha
                 MusicThemeSettings.setAdaptive(context, !MusicThemeSettings.adaptive)
             }
         }
+        FormGap(4f)
         MutedNote("Adapt to the cover: bright, colourful covers make the effects bolder, muted or grey ones calmer.")
     }
 }

@@ -278,8 +278,7 @@ internal fun StyleShortcutSettings(layout: HomeLayout) {
 internal fun <T> StyleChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
     // (815, D485: the anchor holds the label and its chips - a search jump lands the D-pad on the chips)
     androidx.compose.foundation.layout.Column(jumpAnchor(label)) {
-        Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel(label, bottom = 6.dp)
         ChipFlow { values.forEach { v -> Chip(name(v), accent = v == current) { onPick(v) } } }
     }
     Spacer(Modifier.height(12.dp))
@@ -394,6 +393,7 @@ private fun CrossSettings() {
             Chip((if (on) "✓ " else "") + label, accent = on) { Features.crossCats.value = if (on) picked - key else picked + key }
         }
     }
+    FormGap(4f)
     MutedNote("These show as icons in the strip beside the consoles, on the Cross menu only, even when they're hidden in Settings › Categories (where their order is set too). The others follow Settings › Categories.")
 }
 
@@ -406,6 +406,7 @@ private fun SpotSettings() {
     // Update 132.
     if (Features.spotLook.state.value == Features.SpotLook.HOME_MENU) {
         MutedNote("Home menu: your profile, your shortcuts as icons and the time along the very top (▲, the name of the one you're on under it), a row of big tiles with the game's name under the one you're on, and what the buttons do along the bottom (▼; each one is also a button).")
+        FormGap(10f)
         Toggle(Icons.Filled.PlayArrow, "Button hints along the bottom", "What A, X, Y, Start and Select do on the game you're on. They stand in for the legend on this look.", Features.spotHints)
         Toggle(Icons.Filled.Label, "Status bar", "The status bar along the top too. Off: the menu's own profile, battery and clock (the very top is the menu's).", Features.spotStatusBar)
     }
@@ -523,6 +524,7 @@ private fun ChannelSettings() {
     Toggle(Icons.Filled.Label, "Name on the tile you're on", "A small name pill along the bottom of the selected tile.", Features.chanNames)
     Toggle(Icons.Filled.Label, "Scroll on continuously", "◀ ▶ move a column over and the grid glides along with you. Off: pages that turn at the edge.", Features.gridsContinuous)
     MutedNote("The game window (A on a game: Home · Details · Start) is in Home › Game window, for every layout.")
+    FormGap(10f)
     Toggle(Icons.Filled.Label, "Corner symbol", "The circle bottom left shows the category as a symbol (the console's small picture, or its logo in one colour). Off: the console's logo in its colours, or the category's name.", Features.chanSymbols)
     Toggle(Icons.Filled.Label, "Corner buttons", "Profile, Settings, notifications and save sync as round buttons in the top right corner (▲ from the top row reaches them).", Features.chanCorner)
     Toggle(Icons.Filled.Label, "Status bar", "The status bar along the top on this layout (off by default: the grid has its clock and corner buttons).", Features.chanStatusBar)

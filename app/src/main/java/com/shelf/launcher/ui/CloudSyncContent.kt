@@ -313,6 +313,7 @@ internal fun CloudSyncContent() {
             Chip("Add folder…") { pickingFolder = true }
             Chip("Add from another app…", accent = false) { pickTree.launch(null) }
         }
+        FormGap(4f)
         MutedNote("Save states are never synced — only in-game saves and memory cards.")
     }
 

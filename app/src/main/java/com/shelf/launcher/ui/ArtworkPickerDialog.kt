@@ -590,8 +590,7 @@ private fun DetailsCard(
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text("Look up with", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(6.dp))
+        ChoiceLabel("Look up with", bottom = 6.dp)
         ChipFlow {
             sources.forEach { (s, available) ->
                 Chip(s.label, accent = source == s && available, enabled = available) { source = s }

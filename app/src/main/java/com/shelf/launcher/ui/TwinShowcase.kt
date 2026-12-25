@@ -501,19 +501,17 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
         // Which columns are in view, worked out from where the slide is heading and where it is (both in view).
         val firstCol = (minOf(scroll.targetValue, scroll.value) - 1f).toInt().coerceAtLeast(0)
         val lastCol = (maxOf(scroll.targetValue, scroll.value) + visible + 1f).toInt().coerceAtMost(cols - 1)
-        for (col in firstCol..lastCol) {
-            for (row in 0 until rows) {
-                val i = col * rows + row
-                if (i >= n) continue
-                key(keys[i]) {
-                    ShowIcon(
-                        c, i, on = i == focus,
-                        modifier = Modifier.size(cell).offset {
-                            IntOffset((x0Px + (col - scroll.value) * pitchPx).roundToInt(), (y0Px + row * pitchPx).roundToInt())
-                        }
-                    ) {
-                        if (i == focus) c.actions.open() else c.actions.select(i)
+        // (826, D563: one plain loop over the games in view - a loop per column rebuilt every icon when the columns in view changed.)
+        for (i in firstCol * rows until minOf(n, (lastCol + 1) * rows)) {
+            val col = i / rows; val row = i % rows
+            key(keys[i]) {
+                ShowIcon(
+                    c, i, on = i == focus,
+                    modifier = Modifier.size(cell).offset {
+                        IntOffset((x0Px + (col - scroll.value) * pitchPx).roundToInt(), (y0Px + row * pitchPx).roundToInt())
                     }
+                ) {
+                    if (i == focus) c.actions.open() else c.actions.select(i)
                 }
             }
         }

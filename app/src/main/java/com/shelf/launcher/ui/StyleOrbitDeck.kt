@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -159,7 +158,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             target = focus + k * count
         }
         if (!animate || abs(cur - target) > ringN * 1.5f) scroll.snapTo(target)
-        else scroll.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 150f))
+        else scroll.animateTo(target, glideSpring(dampingRatio = 0.9f, stiffness = 150f))
     }
     val clock = rememberGcClock(spin, 1f, 30)
     val caption = CategoryTitle.captionOn(c.state.appearance)
@@ -233,10 +232,10 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             val handles = warmStyleArt(ctx, urls.map { it.first }) { trims[it] == true }
             try { kotlinx.coroutines.awaitCancellation() } finally { handles.forEach { it.dispose() } }
         }
-        for (off in lo..hi) {
+        // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+        for (off in (lo..hi).filter { off -> loop || base + off in 0 until count }) {
             val slot = base + off
             val i = if (loop) ((slot % count) + count) % count else slot
-            if (i !in 0 until count) continue
             val g = c.games[i]
             key(g.stableKey) {
                 val on = i == focus

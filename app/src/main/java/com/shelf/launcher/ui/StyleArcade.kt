@@ -8,7 +8,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -571,7 +570,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
     val motion = Features.arMotion.state.value
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
-        else pos.animateTo(vf.toFloat(), spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness / Features.arSpeed.value.k))
+        else pos.animateTo(vf.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness / Features.arSpeed.value.k))
     }
     val whole by remember { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
     val pick = Features.arCab.state.value
@@ -656,7 +655,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
     val pos = remember { Animatable(vf.toFloat()) }
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
-        else pos.animateTo(vf.toFloat(), spring(dampingRatio = 0.92f, stiffness = 90f / speed))
+        else pos.animateTo(vf.toFloat(), glideSpring(dampingRatio = 0.92f, stiffness = 90f / speed))
     }
     // The machine you're on stepping forward (and back as you leave it).
     val step = remember { Animatable(1f) }
