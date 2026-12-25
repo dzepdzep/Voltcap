@@ -6,6 +6,12 @@ package com.shelf.launcher.data
  * GameCube"). Anything not listed shows as it is.
  */
 object ConsoleNames {
+    /** 835 (D609: "NGage" on every screen): the consoles Voltcap draws a cartridge for but had no proper name for. */
+    private val MORE = mapOf(
+        "NGage" to "N-Gage", "ChannelF" to "Fairchild Channel F", "Evercade" to "Evercade", "GX4000" to "Amstrad GX4000", "GameCom" to "Game.com",
+        "MegaDuck" to "Mega Duck", "Odyssey2" to "Magnavox Odyssey 2", "SCV" to "Super Cassette Vision", "Supervision" to "Watara Supervision"
+    )
+
     private val names = mapOf(
         "PS1" to "PlayStation",
         "PS2" to "PlayStation 2",
@@ -84,10 +90,10 @@ object ConsoleNames {
         "TG16" to "TurboGrafx-16",
         "TGCD" to "TurboGrafx-CD",
         "App" to "Other apps"
-    )
+    ) + MORE
 
     /** 725a: every key with an official name, in the order listed (START > Categories offers the consoles from it). */
-    val keys: List<String> get() = names.keys.toList()
+    val keys: List<String> get() = names.keys.filter { it !in MORE }
 
     /** The official name — always (printed on cases, cartridges and discs, logo look-ups, reports). */
     fun display(platform: String): String = names[platform] ?: names[known(platform)] ?: platform
@@ -121,7 +127,7 @@ object ConsoleNames {
         "Lynx" to "Lynx", "Jaguar" to "Jaguar", "Saturn" to "Saturn", "Dreamcast" to "Dreamcast", "Atomiswave" to "Atomiswave",
         "Vectrex" to "Vectrex", "Switch" to "Switch", "Wii" to "Wii", "3DO" to "3DO", "Xbox" to "Xbox", "TG16" to "TG-16",
         "TGCD" to "TG-CD", "Famicom" to "Famicom", "SFC" to "Super Famicom", "FDS" to "FDS"
-    )
+    ) + MORE + ("ChannelF" to "Channel F") + ("GX4000" to "GX4000") + ("Odyssey2" to "Odyssey 2") + ("Supervision" to "Supervision")
 
     /** The short name ("PS2", "GBA", "Mega Drive"…). */
     fun short(platform: String): String = shortNames[platform] ?: shortNames[known(platform)] ?: known(platform)

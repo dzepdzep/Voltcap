@@ -1073,6 +1073,8 @@ internal fun StyleArt(
     /** 809 (D445): the caller shows this game's whole name in its own title right beside the picture (Twin desk's rows, Library's
      *  panel). A no-art picture whose name can't be shown whole inside it then shows no name text - never a faded slice of it. */
     nameBeside: Boolean = false,
+    /** 835 (D615): off where the console badge would stand over the name printed on a cartridge or disc without its scan (Pocket Quest's row). */
+    badgeOnPrint: Boolean = !nameBeside,
     /** 810 (D463): false = a no-art tile shows no name plate - the caller names the game right over it (Magazine's headline over its
      *  product shot). The ground, the badge and drawn media as usual. */
     showPlate: Boolean = true,
@@ -1258,7 +1260,7 @@ internal fun StyleArt(
             // stacks already had; a layout drawn by StyleArt said the console twice)
             // (834, D604: nor over the first line of the name printed on a cartridge without a scan, where the caller names game and console right beside it)
             val printed = pick != null && labelScan == null && url == null && appIcon == null
-            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null || printed && nameBeside)
+            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
             // (834, D604: a cartridge or disc without its scan has the game's name printed on it - a thin bar along the foot, not a chip over its lines)
             StyleProgressChip(c, g, printed = printed)
             StyleMetacriticChip(c, g)
@@ -1425,8 +1427,10 @@ internal fun StyleNamePlate(name: String, color: Color = Color.White.copy(alpha 
             while (sp > min && avail > 0 &&
                 measurer.measure(longest, style.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > avail) sp -= 0.5f
             fun lh(s: Float) = style.copy(fontSize = s.sp, lineHeight = plateLh)
+            // (835, D614 - Twin icons x1.3: "Pokemon Mystery Dungeon: Explorers of Sky" needs five lines; the measure stopped at four, found they
+            // fit at 8.5 sp and left one faded "Pokemon" - with every line counted it steps down to where all five stand.)
             while (sp > min && avail > 0 && availH > 0 && availH != Int.MAX_VALUE &&
-                measurer.measure(name, lh(sp), maxLines = 4, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).size.height > availH) sp -= 0.5f
+                measurer.measure(name, lh(sp), maxLines = NAME_PLATE_LINES, constraints = androidx.compose.ui.unit.Constraints(maxWidth = avail)).let { it.size.height > availH || it.hasVisualOverflow }) sp -= 0.5f
             // (797, D414 / D418 - RP Classic Bar x1.3 / KONKR Twin icons: even at the readable minimum the name needed 3 lines (105 px)
             // where the tile left 57 - the last lines were cut. Only the lines the height holds: the still text then condenses / fades
             // its end inside them, never a line cut through.)
@@ -1474,7 +1478,9 @@ internal fun namePlateFitsUnderBand(
     val band = if (tiny || !badges || tileW < 44.dp) 0.dp else (tileW * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp
     val margin = if (tiny) 4.dp else 12.dp
     val availW = with(density) { (tileW - margin).roundToPx() }
-    val availH = with(density) { (tileH - (if (tiny) 2.dp else margin) - band.coerceAtLeast(0.dp)).roundToPx() }
+    // (835, D613 - Channel x1.3: three lines of 68.25 px counted as whole in 68 where the plate's own rounding left 68 - and the name stood
+    // there as one faded line. One px spare: what counts as whole here is whole there.)
+    val availH = with(density) { (tileH - (if (tiny) 2.dp else margin) - band.coerceAtLeast(0.dp)).roundToPx() } - 1
     if (availW <= 0 || availH <= 0) return false
     val st = style.copy(fontSize = if (tiny) NAME_PLATE_TINY_MIN.sp else fitMin(12.sp), lineHeight = androidx.compose.ui.unit.TextUnit(if (tiny) NAME_PLATE_TINY_LH else 1.167f, androidx.compose.ui.unit.TextUnitType.Em))
     val longest = name.split(' ').maxByOrNull { it.length }.orEmpty()

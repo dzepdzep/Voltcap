@@ -61,6 +61,17 @@ internal const val NO_ART_MIN = 20f
 internal fun consolePictureBucket(px: Int): Int = CONSOLE_BUCKETS.firstOrNull { it >= px } ?: CONSOLE_BUCKETS.last()
 private val CONSOLE_BUCKETS = intArrayOf(120, 180, 270, 400, 600, 900, 1200)
 
+/** The soft light a console stands on: an ellipse of light behind it, wider than its box (835: drawn by itself where the picture's own layer would cut it off). */
+@Composable
+internal fun ConsoleLight(modifier: Modifier = Modifier.fillMaxSize()) = Canvas(modifier) {
+    val pw = minOf(size.width, size.height * 1.5f) * 0.62f; val ph = pw * 0.62f
+    drawContext.canvas.save()
+    drawContext.canvas.translate(center.x, center.y); drawContext.canvas.scale(1f, ph / pw)
+    drawCircle(Brush.radialGradient(0f to Color.White.copy(alpha = 0.42f), 0.55f to Color.White.copy(alpha = 0.18f), 1f to Color.Transparent,
+        center = Offset.Zero, radius = pw), pw, Offset.Zero)
+    drawContext.canvas.restore()
+}
+
 /** [platform]'s console: Voltcap's picture of it whole, on a soft light (a black console on a dark plate stays visible), else its white logo. */
 @Composable
 internal fun ConsolePicture(platform: String, modifier: Modifier, light: Boolean = true) {
@@ -78,15 +89,7 @@ internal fun ConsolePicture(platform: String, modifier: Modifier, light: Boolean
         val w = if (constraints.hasBoundedWidth) constraints.maxWidth else 1200
         val h = if (constraints.hasBoundedHeight) constraints.maxHeight else 800
         val drawn = minOf(w.toFloat(), h * 1.5f)
-        if (light) Canvas(Modifier.fillMaxSize()) {
-            val pw = drawn * 0.62f; val ph = pw * 0.62f
-            // an ellipse of light behind it, and its shadow on the ground
-            drawContext.canvas.save()
-            drawContext.canvas.translate(center.x, center.y); drawContext.canvas.scale(1f, ph / pw)
-            drawCircle(Brush.radialGradient(0f to Color.White.copy(alpha = 0.42f), 0.55f to Color.White.copy(alpha = 0.18f), 1f to Color.Transparent,
-                center = Offset.Zero, radius = pw), pw, Offset.Zero)
-            drawContext.canvas.restore()
-        }
+        if (light) ConsoleLight()
         val bucket = consolePictureBucket(drawn.toInt())
         val req = remember(model, bucket, context) {
             coil.request.ImageRequest.Builder(context).data(model).size(bucket, bucket * 2 / 3).precision(coil.size.Precision.INEXACT)

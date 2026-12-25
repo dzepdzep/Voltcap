@@ -697,7 +697,8 @@ internal fun styledIconSide(w: Float, h: Float): Float = minOf(h * 0.58f, w * 0.
 @Composable
 internal fun StyledTitle(title: String, modifier: Modifier, cardH: androidx.compose.ui.unit.Dp) {
     val size = with(androidx.compose.ui.platform.LocalDensity.current) { (cardH * 0.13f).coerceIn(14.dp, 30.dp).toSp() }
-    FullText(title, Color.White, size, modifier, maxLines = 2, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+    // (835, D608: "The Legend O" slid on Cinema's tile with room above it - a third line where the card is tall enough.)
+    FullText(title, Color.White, size, modifier, maxLines = if (cardH >= 70.dp) 3 else 2, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false, wholeWords = true,
         style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f),
             androidx.compose.ui.geometry.Offset(0f, 2f), 6f)))

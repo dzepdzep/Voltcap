@@ -21,4 +21,11 @@ class ConsoleNames329Test {
             Features.shortConsoleNames.value = before
         }
     }
+
+    /** 835 (D609): the consoles Voltcap draws a cartridge for have their proper name; START > Categories' offer stays as it was. */
+    @org.junit.Test fun drawnCartridgesHaveNames() {
+        org.junit.Assert.assertEquals("N-Gage", ConsoleNames.display("NGage")); org.junit.Assert.assertEquals("N-Gage", ConsoleNames.short("ngage"))
+        org.junit.Assert.assertEquals("Watara Supervision", ConsoleNames.display("supervision")); org.junit.Assert.assertEquals("Odyssey 2", ConsoleNames.short("Odyssey2"))
+        org.junit.Assert.assertFalse("NGage" in ConsoleNames.keys)
+    }
 }

@@ -659,7 +659,8 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
             // (Update 432, Odin 2 Portal: "Yu Gi Oh! Capsule Monster Coliseu…" — wrap, then shrink, never "…".)
             FitText(
                 titles.display(g.name), color = DeskInk, maxSize = if (compact) 12.sp else 15.sp, minSize = if (compact) 9.sp else 11.sp,
-                maxLines = 2, fontWeight = FontWeight.Bold, lineHeightRatio = 1.12f, slideWhenCut = on, stillWhenCut = !on
+                maxLines = 2, fontWeight = FontWeight.Bold, lineHeightRatio = 1.12f, slideWhenCut = on, stillWhenCut = !on,
+                modifier = Modifier.weight(1f, fill = false) // (835, D616 - x1.3: a two-line name left its console's line 6 px; the console first, the name in the rest)
             )
             FullText(titles.console(g.platform), color = DeskMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, lineHeight = 1.2.em, reserve = false)
         }

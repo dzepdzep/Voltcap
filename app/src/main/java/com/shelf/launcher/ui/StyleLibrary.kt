@@ -639,13 +639,14 @@ private fun LibraryTile(
         }
         Spacer(Modifier.height(4.dp))
         // (818, RP Nova - 5 columns beside the panel on a 640 dp screen: every name slid in a 70 dp tile ('stlevania: Symp'). A narrow
-        // tile gives its name two whole-word lines, still on the games you're not on; a wide one keeps its one line.)
+        // tile gives its name two whole-word lines, still on the games you're not on; a wide one keeps its one line.
+        // 835, D610: a wide one's too - eight long names slid at once; the one you're on still slides to show it whole.)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val narrow = maxWidth < LIB_NARROW_TILE
             FullText(
                 titles.display(g.name), color = if (on) ShelfTheme.accent else Color.White.copy(alpha = 0.85f), fontSize = 11.sp,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (narrow) 2 else 1,
-                lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = narrow && !on,
+                lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = !on,
                 style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()
             )
         }

@@ -310,7 +310,8 @@ internal fun PocketText(
         }) {
             // (RP Classic QA: "Pokemon Silver ..." — FullText shrinks further, then slides; R18.)
             FullText(
-                shown, color = color, fontSize = sp(fitSize * 0.98f), maxLines = maxLines, lineHeight = sp(fitSize * 1.15f), fontFamily = font, textAlign = align
+                shown, color = color, fontSize = sp(fitSize * 0.98f), maxLines = maxLines, lineHeight = sp(fitSize * 1.15f), fontFamily = font, textAlign = align,
+                reserve = false // (835, D607: "All" stood above its icon's middle, over room kept for a second line)
             )
         }
     }

@@ -366,14 +366,17 @@ internal fun FullText(
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
+    // (835, D612 - File select: a name that stepped down to 13 sp kept the 19 sp lines of its full size, two lines standing apart. In em
+    // the lines close up with the letters; at full size nothing changes.)
+    val lines = if (lineHeight.isSp && fontSize.isSp && fontSize.value > 0f) (lineHeight.value / fontSize.value).em else lineHeight
     // (778: at the size the text had reached - the readable minimum where it shrinks first, its own size where it doesn't.)
     if (slideAt >= 0 && still) FullTextStill(if (wholeWords) wholeWordsShown(text) else text, longestWholeUnit(text), color,
         if (autoFit || wholeWords) fitMin(fontSize) else fontSize, maxLines,
-        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style, stillMin)
+        modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lines, textAlign, style, stillMin)
     else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
         if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-        lineHeight = lineHeight, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
+        lineHeight = lines, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
         autoSize = if (wholeWords) androidx.compose.runtime.remember(fontSize, text) { WholeWordsAutoSize(fontSize.value, fitMin(fontSize).value, longestWholeUnit(text)) }
             else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
         onTextLayout = {
@@ -713,7 +716,8 @@ internal fun brokenWord(r: androidx.compose.ui.text.TextLayoutResult): Boolean =
 
 /** 677h: [brokenWord] on the text and the offsets its lines end at (all lines but the last). */
 internal fun brokenWordAt(t: String, lineEnds: IntArray): Boolean =
-    lineEnds.any { e -> e in 1 until t.length && wordChar(t[e - 1]) && wordChar(t[e]) }
+    // (835, D614: "Castlevania / : Symphony" on a small tile - a word's own ':' or ',' alone on the next line is a broken word too)
+    lineEnds.any { e -> e in 1 until t.length && wordChar(t[e - 1]) && (wordChar(t[e]) || t[e] in ":;,.!?)") }
 
 private fun wordChar(c: Char): Boolean {
     if (!c.isLetterOrDigit()) return false

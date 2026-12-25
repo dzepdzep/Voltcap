@@ -438,7 +438,7 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                     // name up to the strip's own width (pqTabTextMax), the rest of the strip scrolls; the selected one as before.)
                     StableFullText(
                         name, color = ink, fontSize = if (compact) 11.sp else 13.sp,
-                        modifier = Modifier.widthIn(max = cap),
+                        modifier = Modifier.widthIn(max = cap), reserve = false, // (835, D607: room kept for a second line - a one-line name stood above its icon's middle)
                         fontWeight = if (isHere) FontWeight.Bold else FontWeight.SemiBold, maxLines = 2,
                         lineHeight = if (compact) 11.sp else 13.5.sp
                     )
@@ -661,7 +661,7 @@ private fun PqMediaBig(c: StyleCtx, g: Game, tilt: Boolean, modifier: Modifier) 
                 }
             }
         ) {
-            if (covers) PqCover(c, g, Modifier.fillMaxSize()) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp)
+            if (covers) PqCover(c, g, Modifier.fillMaxSize()) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, badgeOnPrint = false)
         }
     }
 }
@@ -1168,7 +1168,7 @@ private fun PqSlot(
                 if (real == cc.focus) cc.actions.open() else { PqNav.lastSet = -1; cc.actions.select(real) }
             }
     ) {
-        if (covers) PqCover(c, g, Modifier.fillMaxSize()) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 3.dp)
+        if (covers) PqCover(c, g, Modifier.fillMaxSize()) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 3.dp, badgeOnPrint = false)
     }
 }
 

@@ -481,6 +481,8 @@ private fun McCell(
                 .graphicsLayer {
                     val s = 1f + 0.16f * lift
                     scaleX = s; scaleY = s
+                    // (835, D611: a dimmed icon was drawn into a box of its own size, which cut the console's soft light off in a straight edge)
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
                     alpha = 0.86f + 0.14f * lift
                 }
                 .gameOrigin(g.stableKey, selected),
@@ -533,7 +535,10 @@ private fun McArtIcon(c: StyleCtx, g: Game, selected: Boolean, depth: Features.M
                     cover != null && mediaKind(g.platform) == "disc" -> McDiscIcon(cover, depth, turnMod)
                     cover != null -> McBoxIcon(cover, depth, turnMod)
                     // (829: its console - a page of the same card symbol said nothing about the games)
-                    ArtFallback.automatic() && com.shelf.launcher.data.ConsoleArt.model(g.platform) != null -> Box(turnMod, contentAlignment = Alignment.Center) { ConsolePicture(g.platform, Modifier.fillMaxSize()) }
+                    ArtFallback.automatic() && com.shelf.launcher.data.ConsoleArt.model(g.platform) != null -> {
+                        // (835, D611: its light outside the turned layer, which cut it off in two straight edges)
+                        ConsoleLight(); Box(turnMod, contentAlignment = Alignment.Center) { ConsolePicture(g.platform, Modifier.fillMaxSize(), light = false) }
+                    }
                     else -> GenericCardSymbol(Modifier.fillMaxSize(0.8f))
                 }
             }
