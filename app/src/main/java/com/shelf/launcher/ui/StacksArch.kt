@@ -179,9 +179,7 @@ private fun rememberStorageLine(): String? {
 private fun ArchClock(ink: ArchInk, size: androidx.compose.ui.unit.TextUnit) {
     OwnClock.Mark() // (Update 333: the status bar leaves its clock out — one clock on screen.)
     val context = LocalContext.current
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(10_000) }
-    }
+    val now = rememberMinuteNow() // (832, D596)
     val minute = now / 60_000L
     val text = remember(minute) {
         val p = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "hh:mm"

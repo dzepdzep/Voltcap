@@ -364,7 +364,8 @@ fun SettingsDialog(
             if (openFocused) break
             @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
             runCatching { inputModes.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
-            runCatching { openFocus.requestFocus() }
+            // (832: opened with words in the search field, the first result - not the side menu, whose first press did nothing with them.)
+            if (searchQuery.isBlank() || !runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) runCatching { openFocus.requestFocus() }
         }
     }
     val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
@@ -394,7 +395,10 @@ fun SettingsDialog(
                     if (!openFocused && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
                         e.key in setOf(androidx.compose.ui.input.key.Key.DirectionUp, androidx.compose.ui.input.key.Key.DirectionDown,
                             androidx.compose.ui.input.key.Key.DirectionLeft, androidx.compose.ui.input.key.Key.DirectionRight)
-                    ) { runCatching { openFocus.requestFocus() }; openFocused = true; true } else false
+                    ) {
+                        if (searchQuery.isBlank() || !runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) runCatching { openFocus.requestFocus() }
+                        openFocused = true; true
+                    } else false
                 }
                 .fillMaxWidth(if (compact) 0.98f else 0.94f)
                 .fillMaxHeight(if (compact) 0.96f else 0.94f)
@@ -462,7 +466,9 @@ fun SettingsDialog(
                                 // level with the sidebar entry, e.g. Video previews on Audio.)
                                 .onPreviewKeyEvent { e ->
                                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown ||
-                                        e.key != androidx.compose.ui.input.key.Key.DirectionRight || searchQuery.isNotBlank()) return@onPreviewKeyEvent false
+                                        e.key != androidx.compose.ui.input.key.Key.DirectionRight) return@onPreviewKeyEvent false
+                                    // (832: with a search the first result; nothing found = as the screen lies.)
+                                    if (searchQuery.isNotBlank()) return@onPreviewKeyEvent runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)
                                     runCatching { paneFocus.requestFocus() }.isSuccess
                                 }
                                 .verticalScroll(rememberScrollState())
@@ -540,7 +546,7 @@ fun SettingsDialog(
                             Modifier.fillMaxSize()
                                 // (0.6.15: a group the sidebar's ▶ enters at its first setting.)
                                 // (Update 459: only the page sliding in — the one sliding out takes no focus.)
-                                .then(if (isTarget) Modifier.focusRequester(paneFocus) else Modifier)
+                                .then(if (isTarget) Modifier.focusRequester(paneFocus).then(openFocusMod) else Modifier)
                                 .focusGroup()
                                 // ▲ ▼ scroll text-only pages that have nothing to focus.
                                 .dpadScroll(paneScroll)

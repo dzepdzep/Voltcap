@@ -159,13 +159,7 @@ internal fun CrossTrophies(
                 runCatching { focus.requestFocus() }
             }
         }
-        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(Unit) {
-            while (true) {
-                kotlinx.coroutines.delay(20_000)
-                now = System.currentTimeMillis()
-            }
-        }
+        val now = rememberMinuteNow() // (832, D596)
         Box(
             Modifier
                 .fillMaxSize()

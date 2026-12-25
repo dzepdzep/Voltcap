@@ -179,13 +179,17 @@ internal fun noArtBand(w: Dp): Dp = if (w < 44.dp) 0.dp else ((w * 0.13f).coerce
  * and the names take. Null reserve: the colour alone (the games fill the screen, or the background is blurred).
  */
 @Composable
-internal fun ArtlessHome(game: Game, reserveBottom: Float?, modifier: Modifier = Modifier.fillMaxSize()) {
+internal fun ArtlessHome(game: Game, reserveBottom: Float?, modifier: Modifier = Modifier.fillMaxSize(),
+    /** 832 (D595): the console stands behind the layout's own words (no place is free of them): large and faint, so a name over it reads. */
+    behind: Boolean = false) {
     Box(modifier) {
         MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
         if (reserveBottom != null && !com.shelf.launcher.data.isCollectionKey(game.platform)) Box(Modifier.fillMaxWidth().fillMaxHeight(1f - reserveBottom), contentAlignment = Alignment.CenterEnd) {
             BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {
-                ConsolePicture(game.platform, Modifier.padding(end = maxWidth * 0.06f, top = maxHeight * 0.14f, bottom = maxHeight * 0.06f).fillMaxWidth(0.42f).fillMaxHeight())
+                if (behind) ConsolePicture(game.platform, Modifier.padding(end = maxWidth * 0.06f, top = maxHeight * 0.10f, bottom = maxHeight * 0.10f)
+                    .fillMaxWidth(0.5f).fillMaxHeight().graphicsLayer { alpha = 0.32f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }, light = false)
+                else ConsolePicture(game.platform, Modifier.padding(end = maxWidth * 0.06f, top = maxHeight * 0.14f, bottom = maxHeight * 0.06f).fillMaxWidth(0.42f).fillMaxHeight())
             }
         }
     }

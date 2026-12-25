@@ -98,12 +98,7 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 @Composable
 internal fun rememberConsoleClock(): Pair<String, String> {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) {
-            value = System.currentTimeMillis()
-            kotlinx.coroutines.delay(10_000)
-        }
-    }
+    val now = rememberMinuteNow() // (832, D596)
     val minute = now / 60_000L
     val time = remember(minute) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(minute * 60_000L)) }
     val date = remember(minute) { java.text.SimpleDateFormat("EEE d/M", java.util.Locale.getDefault()).format(java.util.Date(minute * 60_000L)) }

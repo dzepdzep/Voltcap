@@ -188,7 +188,7 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
                     HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
                         imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
                 }
-                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, held = held)
+                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, artlessWidth = 0.28f, held = held)
                 else {
                     if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
                     held()
@@ -260,12 +260,11 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
         }
         Spacer(Modifier.weight(1f))
         if (clockOn) {
-            val now = remember { mutableStateOf(System.currentTimeMillis()) }
-            LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(20_000); now.value = System.currentTimeMillis() } }
+            val now = rememberMinuteNow() // (832, D596)
             val ctxA = androidx.compose.ui.platform.LocalContext.current
             val f = remember { java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctxA)) "HH:mm" else "h:mm", java.util.Locale.getDefault()) }
             // (828: the time on one line - at large text it broke after "10:4".)
-            FullText(f.format(java.util.Date(now.value)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light, maxLines = 1,
+            FullText(f.format(java.util.Date(now)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light, maxLines = 1,
                 modifier = Modifier.padding(start = if (open) 6.dp else 2.dp))
         }
     }
@@ -289,6 +288,12 @@ internal fun arcticRailRows(room: androidx.compose.ui.unit.Dp, fontScale: Float,
     return ((room.value - 22f - (if (clock) 30f * fontScale else 0f)) / row).toInt().coerceIn(3, 9)
 }
 
+/**
+ * 832 (D594, pure): does a game with every fact need two lines of them in [width] dp? Year, a long console name ("Super Nintendo
+ * Entertainment System"), genre, play time and achievements take about 560 dp - on a 16:9 handheld's 470 dp the rows still moved.
+ */
+internal fun arcticFactsWrap(anyStories: Boolean, width: Float, fontScale: Float): Boolean = anyStories && width < 580f * fontScale
+
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: Modifier, accent: Color, compact: Boolean) {
@@ -302,7 +307,7 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
         // (830: where they take two lines for a game that has them all, two lines are kept - the rows under them moved.)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val line = reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium)
-        val two = c.anyStories && maxWidth < 430.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val two = arcticFactsWrap(c.anyStories, maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
         androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = if (two) maxOf(18.dp, line * 2 + 4.dp) else 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun info(icon: ImageVector, text: String?, short: String? = null) {
                 if (text.isNullOrBlank()) return

@@ -123,4 +123,19 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         assertTrue(compose.onAllNodes(tile).fetchSemanticsNodes().isNotEmpty())
         R1Pages.page = 0
     }
+
+    /** 832 (D593, Flip 2): L1 / R1 turn the page as soon as the panel is open, without a D-pad press first; a button held down counts once. */
+    @Test fun shouldersTurnThePageAtOnce() {
+        show()
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!
+        fun key(code: Int, repeat: Int = 0) {
+            val t = android.os.SystemClock.uptimeMillis()
+            d.dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_DOWN, code, repeat)); frames(2)
+            if (repeat == 0) { d.dispatchKeyEvent(android.view.KeyEvent(t, t, android.view.KeyEvent.ACTION_UP, code, 0)); frames(30) }
+        }
+        key(android.view.KeyEvent.KEYCODE_BUTTON_R1); org.junit.Assert.assertEquals("R1", 1, R1Pages.page)
+        key(android.view.KeyEvent.KEYCODE_BUTTON_L1); org.junit.Assert.assertEquals("L1", 0, R1Pages.page)
+        key(android.view.KeyEvent.KEYCODE_BUTTON_R1, repeat = 3); org.junit.Assert.assertEquals("held", 0, R1Pages.page)
+        R1Pages.page = 0
+    }
 }

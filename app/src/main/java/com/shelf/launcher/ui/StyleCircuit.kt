@@ -160,7 +160,7 @@ private fun CircuitCategory(c: StyleCtx, ink: Color) {
 @Composable
 private fun CircuitClock(ink: Color) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000) } }
+    val now = rememberMinuteNow() // (832, D596)
     val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)) }
     val battery = rememberBatteryInfo()
     val shape = RoundedCornerShape(6.dp)

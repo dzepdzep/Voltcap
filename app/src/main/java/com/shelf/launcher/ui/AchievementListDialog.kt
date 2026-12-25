@@ -197,7 +197,7 @@ fun AchievementListDialog(
     ShelfDialog(
         icon = Icons.Filled.EmojiEvents,
         title = title,
-        subtitle = if (game.platform == "Steam") gameDisplayName(game.name) else game.name,
+        subtitle = gameDisplayName(game.name), // (832: the name as every other place writes it, without "(USA)")
         onDismiss = onDismiss,
         maxContentHeightFraction = 0.7f,
         layoutAware = true, // (Update 493: Layout-aware windows, phase 1)

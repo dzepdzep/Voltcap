@@ -73,6 +73,8 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
 
     /** The part of it every test run does ([SteadyHomes830RoboTest]): a finding fails. */
     protected open val strict: Boolean get() = false
+    /** Every game on another console: a long console name wraps the facts where a short one doesn't. */
+    protected open val consolesDiffer: Boolean get() = false
     private var host: android.view.View? = null
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
@@ -149,7 +151,7 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
         if (layout == HomeLayout.GREENCORE) GreenCoreNav.page = GreenCoreNav.Page.GAMES
         // (one console, so its own name and look stay out of it: name length, facts and the cover's shape are what differs)
         // (VOLTCAP_STEADY_MIXED: every game on another console - long and short names of those too)
-        val mixed = !strict && System.getenv("VOLTCAP_STEADY_MIXED") != null
+        val mixed = consolesDiffer || !strict && System.getenv("VOLTCAP_STEADY_MIXED") != null
         val consoles = listOf("SNES", "PC", "Genesis", "GBA", "PS1", "WonderSwanColor", "N64")
         val names = listOf("Contra", "Super Mario World", "The Legend of Zelda: A Link to the Past and Four Swords", "Axelay", "Castlevania: Dracula X", "Donkey Kong Country 3: Dixie Kong's Double Trouble!", "F-Zero")
         val games = names.mapIndexed { i, n -> Game(n, if (mixed) consoles[i] else "SNES", 1, SourceType.ROM, romPath = "/r/$i.sfc") }
@@ -202,7 +204,8 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
         // MOVES: labels standing there once for every game that aren't a game's name
         // (a name written with places to break in it is a name; a console's word on a coverless card belongs to the card)
         fun plain(t: String) = t.filter { it.isLetterOrDigit() }
-        val always = seen.getValue(0).keys.filter { k -> names.none { plain(k).contains(plain(it), true) || k.length > 5 && it.startsWith(k, true) } && !(strict && k == "SNES") && seen.values.all { it[k]?.size == 1 } }
+        fun aCount(k: String) = strict && k.none { it.isLetter() } // ("· 3" beside a row's name: another row may have that count next)
+        val always = seen.getValue(0).keys.filter { k -> !aCount(k) && names.none { plain(k).contains(plain(it), true) || k.length > 5 && it.startsWith(k, true) } && !(strict && k == "SNES") && seen.values.all { it[k]?.size == 1 } }
         for (k in always) {
             val base = seen.getValue(0).getValue(k)[0]
             val off = seen.filter { !near(it.value.getValue(k)[0].r, base.r) || abs(it.value.getValue(k)[0].size - base.size) > 0.3f }
@@ -218,7 +221,7 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
         fun late(what: String, before: () -> Unit, after: () -> Unit) {
             before(); settle(); val a = spots(); save("${what}0"); after(); settle(); val b = spots(); save("${what}1")
             // (another game's card: the step also puts games into "Continue playing", and that row makes room for them)
-            for ((k, v) in a) { val w = b[k] ?: continue; if (strict && names.withIndex().any { (n, name) -> n != 1 && plain(k).contains(plain(name), true) }) continue; if (v.size == 1 && w.size == 1 && (!near(v[0].r, w[0].r) || abs(v[0].size - w[0].size) > 0.3f)) found += "LATE $what '$k': ${v[0].r.s()} -> ${w[0].r.s()}" }
+            for ((k, v) in a) { val w = b[k] ?: continue; if (aCount(k)) continue; if (strict && names.withIndex().any { (n, name) -> n != 1 && plain(k).contains(plain(name), true) }) continue; if (v.size == 1 && w.size == 1 && (!near(v[0].r, w[0].r) || abs(v[0].size - w[0].size) > 0.3f)) found += "LATE $what '$k': ${v[0].r.s()} -> ${w[0].r.s()}" }
         }
         state = state.copy(focusedIndex = at(1)); settle()
         late("facts", { state = facts(state, listOf(0, 2, 5)).let { s -> s.copy(raProgress = s.raProgress) } }, { state = facts(state, full) })
@@ -252,5 +255,18 @@ class SteadyHomes830RoboTest(layout: HomeLayout) : Steady830RoboTest(layout, tru
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
         fun rows(): List<Array<Any>> = listOf(HomeLayout.BAR, HomeLayout.LIBRARY, HomeLayout.STORAGE, HomeLayout.GREENCORE, HomeLayout.CINEMA, HomeLayout.ARCADE,
             HomeLayout.ARTLIB, HomeLayout.CUBE, HomeLayout.COVERDETAILS).map { arrayOf<Any>(it) }
+    }
+}
+
+/** 832 (D594, found on the Flip 2): the same at a 16:9 handheld's size, every game on another console. */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w853dp-h480dp-land-mdpi")
+class SteadyWide832RoboTest(layout: HomeLayout) : Steady830RoboTest(layout, true) {
+    override val strict get() = true
+    override val consolesDiffer get() = true
+    companion object {
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
+        fun rows(): List<Array<Any>> = listOf(HomeLayout.ARCTIC, HomeLayout.ARTLIB).map { arrayOf<Any>(it) }
     }
 }

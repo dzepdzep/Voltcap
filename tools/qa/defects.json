@@ -7019,6 +7019,71 @@
     "app/src/test/java/com/shelf/launcher/ui/Achievements831RoboTest.kt"
    ],
    "fix": "the percent of players everywhere, Date for Steam, nothing where Steam gave no date; a test opens every window"
+  },
+  {
+   "id": "D593",
+   "title": "R1 panel: L1 / R1 do not flip Quick / Device after opening until a D-pad press (Classic, Tiles, Spotlight)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/r1_open_R1_R1_down-then-R1.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/QuickSettings.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "the sheet takes the focus as it opens (L1 / R1 work at once, after touch too), then the page's first tile; a held button counts once (cause: nothing in the sheet takes the focus when it opens, so its onPreviewKeyEvent gets no key)"
+  },
+  {
+   "id": "D594",
+   "title": "Arctic: the rows move 32 px when a game's facts take two lines on a 16:9 screen",
+   "rule": "R21",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/arctic_row_jump.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Steady830RoboTest.kt"
+   ],
+   "fix": "two lines are kept wherever a game with every fact needs them (under 580 dp x font scale); a 16:9 test with every game on another console (cause: ArcticInfo keeps two lines only under 430 dp x font scale, the facts wrap in a wider column too)"
+  },
+  {
+   "id": "D595",
+   "title": "Artwork library without a cover: the game's name lies over the console's picture",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/artlib_name_on_console.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Artless832RoboTest.kt"
+   ],
+   "fix": "the console stands large and faint behind the panel: the panel reaches nearly to the top on a handheld, no place is free of it (cause: ArtlessHome's picture stands in the upper half, where the panel's name is)"
+  },
+  {
+   "id": "D596",
+   "title": "Arctic: the clock on the rail changes up to 20 s after the status bar's",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+   ],
+   "fix": "one minute tick (rememberMinuteNow) for every clock: Arctic, Circuit, the console homes, Case stacks, Trophies, screensavers, the R1 panel (cause: read every 20 s instead of at the minute)"
   }
  ]
 }

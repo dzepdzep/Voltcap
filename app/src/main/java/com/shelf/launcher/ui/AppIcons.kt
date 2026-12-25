@@ -714,7 +714,9 @@ internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, ti
     /** The console's logo (off where the layout centres the name over the plate). */
     logo: Boolean = true,
     /** 829: the plate's lower part (0..1) covered by the layout's own text or cards: the console sits above it. */
-    reserveBottom: Float = 0f) {
+    reserveBottom: Float = 0f,
+    /** 832: how wide the console may be (of the plate) - less where the layout's text reaches past the middle. */
+    logoWidth: Float = 0.4f) {
     val base = if (platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) consoleColor(platform).toArgb() else Color.hsl(hue.toFloat(), 0.5f, 0.4f).toArgb()
     val (top, bottom) = androidx.compose.runtime.remember(base) { plateTones(base) }
     BoxWithConstraints(modifier.clipToBounds().background(Brush.linearGradient(listOf(Color(top), Color(bottom))))) {
@@ -734,7 +736,7 @@ internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, ti
         if (logo && platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) Box(
             // (829: the console itself - Voltcap's picture of it, else its logo - whole and clear, not a faint mark)
             Modifier.fillMaxWidth().fillMaxHeight(1f - reserveBottom), contentAlignment = Alignment.CenterEnd
-        ) { ConsolePicture(platform, Modifier.padding(end = this@BoxWithConstraints.maxWidth * 0.05f).fillMaxWidth(0.4f).fillMaxHeight(0.72f)) }
+        ) { ConsolePicture(platform, Modifier.padding(end = this@BoxWithConstraints.maxWidth * 0.05f).fillMaxWidth(logoWidth).fillMaxHeight(0.72f)) }
         if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart).padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f)
             .fillMaxWidth(0.56f), maxHeight)
     }

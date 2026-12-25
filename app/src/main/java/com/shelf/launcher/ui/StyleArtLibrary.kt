@@ -172,8 +172,9 @@ internal fun artLibKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
 internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless: Game? = null) {
     val back = themeDark(Color(0xFF070A10), 0.6f)
     Box(modifier.background(Brush.linearGradient(listOf(themeDark(Color(0xFF141B27), 0.6f), themeDark(Color(0xFF080B11), 0.6f)))).clipToBounds()) {
-        // (829: no picture at all - the console over the panel at the lower right, not an empty dark screen)
-        if (artless != null) ArtlessHome(artless, 0.5f)
+        // (829: no picture at all - the console, not an empty dark screen. 832, D595: the panel with the name reaches nearly to the top on a
+        // handheld, so the console stood under the name; it is a faint one behind the panel now.)
+        if (artless != null) ArtlessHome(artless, 0f, behind = true)
         val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
         if (portrait && !LocalLiteEffects.current) HeldImage(art, Modifier.fillMaxSize(), fadeMs = 450, imageModifier = Modifier.blur(28.dp), shared = true)
         HeldImage(

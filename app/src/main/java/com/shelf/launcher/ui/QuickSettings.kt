@@ -1202,7 +1202,12 @@ fun QuickSettingsCard(
     }
     val firstTileFocus = remember { FocusRequester() }
     LaunchedEffect(R1Pages.focusAfterFlip) {
-        if (R1Pages.focusAfterFlip > 0) { kotlinx.coroutines.delay(60); runCatching { firstTileFocus.requestFocus() } }
+        // (832, D593: as the panel opens too, not only after L1 / R1 - the first D-pad press only lit something. Tried again for a moment: the
+        // sheet's window is there before it takes a focus. After touch nothing is lit, as everywhere; the sheet itself then has the keys.)
+        for (wait in longArrayOf(60, 90, 120)) {
+            kotlinx.coroutines.delay(wait)
+            if (runCatching { firstTileFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) break
+        }
     }
     var rowWidthPx by remember { mutableStateOf(0) }
     val arrowPx = with(androidx.compose.ui.platform.LocalDensity.current) { 20.dp.toPx() }

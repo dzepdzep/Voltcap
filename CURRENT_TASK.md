@@ -1,4 +1,5 @@
 # LOCAL SESSION ON THE OWNER'S PC: Retroid Flip 2 (owner, 25 Dec 2026: "flip 2 is connected", "you check all yourself") - START HERE
+**RUN on 25 Dec 2026 (qa-831-319ffb7, Flip 2): 0 crashes, four new defects D593-D596 open, HW-49 to HW-55 stay OPEN for their NOT TESTED parts. docs/qa-evidence/hw-20261225-831/RESULTS.md. Update 832 fixes D593-D596. Next: the new QA build (tools/qa/builds.json, newest) on the Flip 2 - **HW-56 first**, then what HW-55 to HW-49 list as NOT TESTED; the steps below as before.**
 The owner has asked for this check and isn't a coder: do it yourself, explain in plain words, ask only for what needs a hand.
 **LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
 1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).

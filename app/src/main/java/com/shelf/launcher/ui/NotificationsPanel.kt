@@ -3,6 +3,7 @@ package com.shelf.launcher.ui
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.setValue
@@ -451,18 +452,30 @@ internal fun QuickSheet(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)
         ImmersiveDialogWindow()
+        // (832, D593: the sheet itself takes the focus as it opens - with nothing focused it got no key, so L1 / R1 did nothing until the
+        // D-pad was pressed. The page's first tile then takes it from here - QuickSettings - unless the screen was last used by touch.)
+        val sheetFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+        var sheetHas by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            var t = 0
+            while (!sheetHas && t < 40) { runCatching { sheetFocus.requestFocus() }; t++; kotlinx.coroutines.delay(if (t < 4) 16L else 120L) }
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier
                 .fillMaxSize()
+                .onFocusChanged { sheetHas = it.hasFocus }
                 // L1 / R1 flip the quick-settings pages (R1Pages), wherever the focus is in the sheet.
                 .onPreviewKeyEvent { e ->
                     if (!R1Pages.active || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    // (A held button is one press: the R1 that opened the sheet, still down, doesn't turn its page.)
+                    val once = e.nativeKeyEvent.repeatCount == 0
                     when (e.key) {
-                        androidx.compose.ui.input.key.Key.ButtonL1 -> { R1Pages.flip(-1); true }
-                        androidx.compose.ui.input.key.Key.ButtonR1 -> { R1Pages.flip(1); true }
+                        androidx.compose.ui.input.key.Key.ButtonL1 -> { if (once) R1Pages.flip(-1); true }
+                        androidx.compose.ui.input.key.Key.ButtonR1 -> { if (once) R1Pages.flip(1); true }
                         else -> false
                     }
                 }
+                .focusRequester(sheetFocus).focusable()
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.TopEnd
         ) {
@@ -495,9 +508,7 @@ internal fun QuickSheet(
 private fun QuickSheetHeader(onClose: () -> Unit) {
     val battery = rememberBatteryInfo()
     val wifi = rememberWifiConnected()
-    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
-        while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000) }
-    }
+    val now = rememberMinuteNow() // (832, D596)
     val context = LocalContext.current
     // Time in the device's own 12 / 24 h setting, date in the device's language and order.
     val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now))

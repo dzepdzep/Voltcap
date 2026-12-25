@@ -1037,7 +1037,7 @@ internal fun heroWheelNameLines(stepDp: Float, lineDp: Float): Int = if (stepDp 
 internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: Modifier,
     /** 812: a hero ground nothing else shows the app's icon on (Cinema, Arctic, the Dashboard card, the details banner): the whole
      *  icon scene (AppArtScene) - the icon on the right, on its own colours; the Hero carousel keeps the field alone (its tiles show it). */
-    scene: Boolean = false, reserveBottom: Float = 0f, logo: Boolean = false) {
+    scene: Boolean = false, reserveBottom: Float = 0f, logo: Boolean = false, logoWidth: Float = 0.4f) {
     val pkg = game.packageName.takeIf { game.sourceType == com.shelf.launcher.data.SourceType.APP }
     val icon = if (pkg != null) rememberOwnAppIcon(pkg) else null
     if (icon != null && scene) AppArtScene(pkg, modifier, reserveBottom = reserveBottom)
@@ -1045,5 +1045,5 @@ internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: M
         val amb = AppAmbient.of(pkg, icon)
         androidx.compose.foundation.Image(amb.field, null, contentScale = ContentScale.FillBounds,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = modifier)
-    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo || scene, reserveBottom = reserveBottom)
+    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo || scene, reserveBottom = reserveBottom, logoWidth = logoWidth)
 }

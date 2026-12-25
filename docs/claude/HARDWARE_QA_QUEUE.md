@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-56 The Flip 2 findings again (832, D593-D596, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3; the QA app there has the pinned key now, so the new build installs over it.
+1. R1 panel on Classic, Tiles, Spotlight: open with R1, R1 at once -> Device, L1 -> Quick; the first D-pad press moves from the first tile. The same after opening it by touch. R1 held down: it opens, the page stays.
+2. Arctic, ten games of different consoles, with and without details: the row under the facts stays at one height; a game without a cover: story and console apart. The rail's clock changes with the status bar's.
+3. Artwork library without covers (ActRaiser, Crazy Taxi, Daxter, Donkey Konga): the name reads clearly, the console faint behind it.
+4. Settings, search "Alignment", D-pad right / down: on a result, A opens it. Then what HW-55 left: Alignment page, held R1 tiles, late cover in the Case flow and Tiles windows.
+
 ### HW-55 Achievements, Steam, R1 tiles (831, D584-D592, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, the Retroid Flip 2 first (16:9), then a 4:3 handheld; x1.0 and x1.3. QA app needs its own RetroAchievements / Steam sign-in (owner) or the QA hooks.
 1. Steam game: the window's Achievements page, Y on the home, Trophies: names, badge pictures, percent; Full list in the four views; Wi-Fi off: the saved list stays and says why.
@@ -373,6 +380,7 @@ Level 1, QA app, the Retroid Flip 2 first (16:9), then a 4:3 handheld; x1.0 and 
 3. R1: every tile on both pages pressed once and held once on Classic, Tiles, Spotlight; held Corners / Battery watcher / Game header (Classic) / Cross menu's logos open their setting.
 4. Settings > Home > Name & logo > Alignment: left / centre / right moves the Voltcap row's name and the category row, preview the same; As designed puts it back.
 5. Case flow and Tiles windows on a game whose cover isn't loaded yet: Play stays put when it comes in.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL. Unlock moment PASS (three looks, B skips, no replay); achievements list and window page PASS with RetroAchievements stand-ins; R1 tiles: 4 presses OK, FAIL D593 (R1 does not flip the page until a D-pad press). Steam, alignment page, held tiles, late cover NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-54 Nothing jumps from game to game (830, D583, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with short and long names, some never played, some with achievements.
@@ -380,31 +388,37 @@ Walk ten games on Bar, Library, Artwork library, Terminal, Storage grid, Green c
 cover's frame stay where they are; stop on a game whose details aren't loaded yet: nothing moves when they come in.
 Game window: open one whose details were never loaded (Wi-Fi on, a source connected) on Classic, Case stacks, Cube, Storage grid, Magazine: Play does not move when the
 facts and the story appear; More / Less, scrolling the story and the Details page work as before.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** FAIL on Arctic (D594, rows move 32 px); the other ten homes held still over 3 stops at x1.0 (Terminal, Green core by eye). Ten-game walks, x1.3, game windows NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-53 No empty pictures, sharp covers (829, D578-D581, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with several games WITHOUT a cover (none scraped) and one with covers.
 Every layout once: the console's picture or logo is there, the name whole and never on top of it; the background behind a coverless game shows the console on
 Classic, Side menu, Tiles, Hub, Bar, Spotlight. Year recap, second screen. With covers: big pictures sharp, small ones not jagged, no blink when the sharp copy comes in.
 Speed: walk 30 games quickly on Library, Hero tiles, Bubbles and Bar before / after (frame times, memory on the RP Classic): PNG covers are read whole now.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL, no covers only: FAIL on Artwork library (D595, name over the console). Covers, year recap, second screen, speed NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-52 Small layout fixes (828, D567-D577, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3. Arctic: rail whole, clock on one line, Settings always there and opens by touch and by pad,
 every console still reachable. Rental shop with 1, 3 and 12 games: cases in the middle, no slide on L2 / R2, last game whole. Live tiles: walk every category.
 Custom with {time} in the text: one clock. Circuit with discs: glow, no brown box. Console logos in Arctic's rail, Art library's header, Side menu (emblem = Console logo).
 Panels and Record crate at x1.3: console and play time whole, the crate's card clear of the clock.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: Arctic's rail whole at x1.0, its clock late (D596). The rest NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-51 Settings after the tidy (827, D564-D566, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3. Controller only: Achievements (every page, both "Elsewhere" rows land on the setting), Controls > Phone
 remote, Library, Device > Home app, Overlay > In-game Quick menu. Search "Steam achievements", "Home app", "Cover light", "Quick menu": each lands on the setting.
 Hold R1 tiles as before. Nothing the tester had set has changed.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: the four searches find their setting; landing on it NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-50 Movement in every home layout (826, D558-D563, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app. Per layout: one step, back, five quick steps, hold for 2 s. No hop at the end of a glide, no step back and forth, no blink of the cards.
 First: Game shelf, Cross, Coverflow, Cube hub, Orbit deck, Case stacks, File select, Bubbles, Rental shop, Cinema, Arctic; frame times before / after on Cross and Coverflow.
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: 11 homes walked (step, back, five quick) with the right end game and 0.4-3.9 % janky frames; motion not judged frame by frame, hold NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-49 R1 panel, Device page (825, D514, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, RP Classic first, x1.0 and x1.3. Every caption whole and still; press AutoTDP in a game without its own profile: the toast shows both
 lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s after R1) - was the first touch taken?
+- **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.

@@ -1,3 +1,17 @@
+# Update 832 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check found (D593-D596); for the version after v0.7.2
+- **The check (HARDWARE, LEVEL 1, QA app qa-831-319ffb7, session on the owner's PC):** 0 crashes, unlock animations and achievements PASS, four new bugs; docs/qa-evidence/hw-20261225-831/RESULTS.md.
+- **R1 panel (D593):** L1 / R1 turn the page as soon as the panel is open (they did nothing until a D-pad press); the first tile has the focus then, so the first D-pad press moves too. After touch nothing is
+  lit, the buttons work all the same. The R1 that opened the panel, still held, doesn't turn its page.
+- **Arctic (D594):** the rows no longer move down and up when a game's facts take two lines on a 16:9 screen. The story no longer runs over the console's picture of a game without a cover.
+- **Artwork library (D595):** a game without a cover: its name is no longer written over a bright picture of the console; the console stands large and faint behind the panel.
+- **Clocks (D596):** Arctic, Circuit, the console homes, Case stacks, Trophies, the screensavers and the R1 panel change with the status bar's minute (they looked every 10 - 20 s): `rememberMinuteNow()`.
+- **Settings search:** with words in the search field the D-pad goes to the results (it went to the side menu). **Achievements list:** the game's name as everywhere else, without "(USA)".
+- **Not changed (needs the owner's OK, R25):** a game without a cover on Case flow / Case stacks is a plain coloured case with its name.
+- **Files:** NotificationsPanel, QuickSettings, StyleArctic, StyleArtLibrary, NoArtCover, AppIcons, SmartArt, HeroCarousel, HomeChrome, StyleCircuit, StyleConsoleHomes, StacksArch, CrossTrophies, ScreenSaver,
+  SettingsDialog, AchievementListDialog; tests Artless832RoboTest (new), SteadyWide832RoboTest, R1Panel831RoboTest, SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
+- **Checked:** (CLOUD RENDER, tests) the new tests and their neighbours pass; every layout walked at the Flip 2's size (853 x 480 dp, seven consoles): no button, fact or heading moves with the
+  game; pictures of Artwork library and Arctic without covers looked at; static checks strict. The full suite is running. **Not tested:** the fixes on a handheld (HW-56).
+
 # Update 831 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - achievements, Steam achievements, unlock animations, R1 tiles (D584-D592); for the version after v0.7.2
 - **Owner:** "Check the R1 tiles, that the new settings alignment works well, Steam achievements as well, how the achievements look, and we said to improve those animations."
 - **Steam games use the same achievements page as every other game** (four views, filters, sorting, progress; `SteamAchievementsDialog` -> `AchievementListDialog`) and have it inside every

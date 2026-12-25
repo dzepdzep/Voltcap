@@ -114,6 +114,18 @@ class SettingsExtras486RoboTest {
             names.any { f.startsWith(it) })
     }
 
+    /** 832 (Flip 2): words in the search field, then the pad - the first press goes to a result, not to the side menu. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-hdpi") fun thePadReachesTheSearchResults() {
+        compose.mainClock.autoAdvance = false
+        showSettings(); frames(10); controllerFocus(); frames(30)
+        TestHooks.settingsSearch.value = "Alignment"; frames(30)
+        key(KeyEvent.KEYCODE_DPAD_RIGHT)
+        val f = focused()
+        assertTrue("right with a search open: the focus is on '$f'", f.contains("Alignment: game"))
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("down: '${focused()}'", focused().contains("Alignment: category"))
+    }
+
     @Test fun downFromHiddenAfterASearchPick() { // D486 - the hardware's own path: search 'Status bar', pick it, then DOWN from 'Hidden'
         compose.mainClock.autoAdvance = false
         prepareSettingsJump("Home", "Extras on the home screen", null, label = "Status bar")
