@@ -12,6 +12,9 @@
 - **R1 on a 4:3 screen (D591):** the tiles were squeezed and touched, at larger text captions lost their second line or were cut, the date ran under the Wi-Fi sign. The panel is a little
   wider there, tiles are squares with a gap, every caption is whole; the brightness / volume sign and value no longer stand on the focus outline.
 - **Steam in every window (D592):** 14 windows still wrote "0 pts", "0 G" or a dash: the percent of players now; no "(no date)", no "Softcore" for Steam.
+- **R1, more:** TV room's Size tile did nothing after the first press (it aimed for Large, TV room's games stop at 100 %): Medium / Small now, the room itself as it was. A long layout name is shown
+  short under the tile ("Pocket camera", "Arcade"; the list has them whole); "Changed: ..." beside Undo is whole.
+- **A percent or points at the end of a row** is clear of the scroll bar in every window's list (`NativeRows`; Card binder, Record crate, Cube, Storage, Terminal, Circuit, Game shelf).
 - **R1 test:** `R1Panel831RoboTest` presses every tile on every layout and checks the grid at 640x480 / 960x540, x1.0 / x1.3. Holding Corners, Game header, Cross menu's logos and Battery watcher did nothing: they open their setting.
 - **Alignment (Settings > Home > Name & logo):** looked at again; positions are measured by `Align774Test`; no change needed.
 - **Case flow's and Tiles' windows (left from 830):** the room they opened with stays when the cover comes in late.

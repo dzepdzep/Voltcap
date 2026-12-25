@@ -464,6 +464,8 @@ internal fun NativeRows(
                 (if (dir == androidx.compose.ui.focus.FocusDirection.Down) state.canScrollForward else state.canScrollBackward))
             if (more && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) { queued[0]++; moves.trySend(dir!!); true } else false
         }.nativeLazyCue(state, ink), state = state,
+        // (831: clear of the scroll bar - a row's percent or points stood under it in ten windows.)
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(end = 7.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing), content = content
     )
     }

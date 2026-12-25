@@ -6990,7 +6990,7 @@
   },
   {
    "id": "D591",
-   "title": "R1 panel: tiles squeezed and touching on a 4:3 screen, captions cut at larger text (second line, Do not d..), the date under the Wi-Fi sign",
+   "title": "R1 panel: tiles squeezed and touching on a 4:3 screen, captions cut at larger text (second line, Do not d..), the date under the Wi-Fi sign; TV room Size tile stuck at Medium",
    "rule": "R18",
    "severity": "medium",
    "release_blocking": false,
@@ -7002,7 +7002,7 @@
     "app/src/main/java/com/shelf/launcher/ui/R1Extras.kt",
     "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
    ],
-   "fix": "the panel is at least 336 dp wide, tiles are squares with a gap, the caption box is twice one line, the date drops its weekday when there is no room"
+   "fix": "the panel is at least 336 dp wide, tiles are squares with a gap, the caption box is twice one line, the date drops its weekday when there is no room; TV room steps Medium / Small"
   },
   {
    "id": "D592",

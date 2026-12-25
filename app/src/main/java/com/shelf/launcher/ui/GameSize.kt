@@ -101,7 +101,9 @@ internal object GameSize {
     /** Small → Medium → Large → Small. */
     fun step(a: AppearanceSettings, apply: (AppearanceSettings) -> Unit) {
         val now = pct(a)
-        val next = STEPS.firstOrNull { it > now + 2 } ?: STEPS.first()
+        // (831: TV room's games go no bigger than 100 % - the step to Large stayed at Medium, press after press.)
+        val top = if (a.homeLayout == HomeLayout.TV) fineRange(a.homeLayout).last else MAX
+        val next = STEPS.firstOrNull { it > now + 2 && it <= top } ?: STEPS.first()
         set(a, next, apply)
     }
 

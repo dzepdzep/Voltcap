@@ -22,7 +22,7 @@ class QuickSettingsFullText709aTest {
 
     @Test fun formerlyCutTextsUseFullText() {
         val s = source()
-        assertTrue("undo strip", Regex("""FullText\(\s*"Changed: \${'$'}undoLabel"""").containsMatchIn(s))
+        assertTrue("undo strip", Regex("""FullTextOrShort\(\s*"Changed: \${'$'}undoLabel"""").containsMatchIn(s))
         assertTrue("tile editor name", Regex("""FullText\(p\.label""").containsMatchIn(s))
         assertTrue("spaced tile caption", Regex("""if \(spaced\) FullText\(\s*label,[\s\S]{0,300}?maxLines = 2""").containsMatchIn(s))
         // (825: those captions were clipped past their smallest size - D514; TileCaption825RoboTest checks what they show.)

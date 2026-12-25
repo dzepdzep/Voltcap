@@ -78,7 +78,7 @@ private fun ShelfLine(on: Boolean, ink: Color, label: Color, content: @Composabl
     Row(Modifier.fillMaxWidth().heightIn(min = 34.dp).ruled(ink).background(if (on) label.copy(alpha = 0.14f) else Color.Transparent)
         .padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(if (on) "▸" else " ", color = label, fontSize = 14.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(14.dp))
-        Box(Modifier.weight(1f).padding(end = 8.dp)) { content() } // (831: clear of the list's scroll bar - a row's percent stood under it)
+        Box(Modifier.weight(1f)) { content() }
     }
 }
 
