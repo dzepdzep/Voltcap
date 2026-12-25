@@ -317,11 +317,15 @@ internal fun ShelfTextField(
     // press would restart from the top of the dialog.
     var restoreFocus by remember { mutableStateOf(false) }
     val boxFocus = remember { FocusRequester() }
+    val view = androidx.compose.ui.platform.LocalView.current
 
     if (!editing) {
         LaunchedEffect(Unit) {
             if (restoreFocus) {
                 restoreFocus = false
+                // (834, D601: opened by touch the window is still in touch mode, where the box takes no focus - nothing was lit after B or
+                // the keyboard's tick, and Down started again from the top of the window.)
+                if (view.isInTouchMode) runCatching { view.requestFocusFromTouch() }
                 runCatching { boxFocus.requestFocus() }
             }
         }
@@ -365,9 +369,11 @@ internal fun ShelfTextField(
             onSubmit?.invoke()
             Unit
         }
+        // (834, D602: the cursor behind what is already there - it stood before it, so new letters landed in front of the old name.)
+        var typed by remember { mutableStateOf(androidx.compose.ui.text.input.TextFieldValue(value, androidx.compose.ui.text.TextRange(value.length))) }
         OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
+            value = if (typed.text == value) typed else typed.copy(text = value),
+            onValueChange = { typed = it; if (it.text != value) onValueChange(it.text) },
             label = { Text(label) },
             singleLine = true,
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,

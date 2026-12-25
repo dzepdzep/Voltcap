@@ -365,7 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-57 The second Flip 2 findings again (833, D597-D600, `claude/beautiful-edison-au83l0`) - OPEN
+### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3. Not release blocking.
+1. **Text fields:** Settings search opened by touch, a word typed, B; again with the keyboard's tick: the field's box is lit, Down goes to the results. A profile's name opened by touch: the cursor stands behind it.
+2. **Dashboard x1.3:** "Library", "Network", "On this device" whole, the right column's lines in one size.
+3. **No cover:** Handheld ribbon, Cross menu, Pocket Quest with Ocarina of Time and achievements: no badge on the name. A folder "wonderswancolor": "WonderSwan Color" in the category, "WSC" on the badge.
+4. **Case stacks, Right held 2 s, three runs, no recording** (7 % janky in one recorded run). Then what HW-55 to HW-49 left (docs/qa-evidence/hw-20261225-833/RESULTS.md, NOT TESTED).
+
+### HW-57 The second Flip 2 findings again (833, D597-D600, `claude/beautiful-edison-au83l0`) - RUN 25 Dec 2026 (qa-833-328546c): D597 to D600 PASS, 0 crashes; a field opened by touch: D601 -> HW-58. docs/qa-evidence/hw-20261225-833/RESULTS.md
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3.
 1. **Text fields (D597, release blocking):** touch "Search settings", type a word, close it; the same with the pad (A). Then one field each in RetroAchievements, Steam and ScreenScraper sign-in, apps search (L1), a new
    collection's name, a profile's name: opens, takes letters, B folds it; type nothing real, save nothing. 0 crashes.

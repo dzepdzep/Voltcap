@@ -1,8 +1,8 @@
 # Voltcap 0.7.2 - release notes and path (PREPARED, not merged, tagged or published - waits for the owner's approval)
 
-Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 833). Version 0.7.2 / 83.
+Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 834). Version 0.7.2 / 83.
 **25 Dec 2026, owner: "Everything in v0.7.2"** - the first draft (release 497037232, `main` 05e877a2, updates to 824) has a crash in every text field (D597) and is replaced, never published:
-updates 825 - 833 go in too. Order: HW-57 on the Flip 2 passes -> pull request to `main`, merged with a merge commit -> signed build (the owner's tap) -> new draft -> the owner's clear yes to publish.
+updates 825 - 834 go in too. HW-57 on the Flip 2 PASSED on 25 Dec 2026 (0 crashes). Order: pull request to `main`, merged with a merge commit -> signed build (the owner's tap) -> new draft -> the owner's clear yes to publish.
 
 ## Release notes (user-facing)
 
@@ -44,6 +44,7 @@ updates 825 - 833 go in too. Order: HW-57 on the Flip 2 passes -> pull request t
   consoles with a long name; pictures no longer spill out of the Dashboard and Side menu windows.
 - **A category with only a few games moves smoothly.** With Endless on, games no longer jump from one side to the other or slide back and forth; the
   Voltcap row and Cross menu show all three games of a category of three.
+- **Typing:** the cursor stands behind a name you change, and after typing the D-pad goes on where you were, also when you opened the field by touch.
 - **Timeline's heading** is no longer cut off at the bottom.
 
 ### Changed

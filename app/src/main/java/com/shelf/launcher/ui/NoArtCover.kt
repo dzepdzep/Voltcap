@@ -106,6 +106,8 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
     badge: Boolean = lane != null, small: Boolean = false, optional: Boolean = false,
     /** False: the caller drew the plate itself (a slanted frame's room for the name is narrower than the plate). */
     plate: Boolean = true,
+    /** 834 (D604): told the share of the width the name stands in, left of the picture (0 = the name isn't beside it) - a chip over the tile keeps off it. */
+    nameShare: androidx.compose.runtime.MutableFloatState? = null,
     nameSlot: @Composable () -> Unit = { if (name != null) StyleNamePlate(name, lane = lane, small = small) }) {
     if (!ArtFallback.automatic()) { Box(modifier) { nameSlot() }; return }
     val console = platform?.takeIf { !com.shelf.launcher.data.isCollectionKey(it) }
@@ -128,6 +130,7 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
             if (airy.first == NoArtPlan.NAME && roomForAir > 0.dp) 0.dp to plan(0.dp) else roomForAir to airy
         }
         val (plan, share) = planned
+        if (nameShare != null) androidx.compose.runtime.SideEffect { nameShare.floatValue = if (plan == NoArtPlan.SIDE) share else 0f }
         val corner = badgeCornerOr(Alignment.TopStart)
         val low = badges && (corner == Alignment.BottomStart || corner == Alignment.BottomEnd || corner == Alignment.BottomCenter)
         // the band the slot does not know of: StyleNamePlate takes it from its own (narrower) room, a plain text not at all
@@ -156,8 +159,9 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
 
 /** [NoArtCover] for a game. */
 @Composable
-internal fun NoArtCover(g: Game, name: String?, modifier: Modifier = Modifier.fillMaxSize(), lane: BadgeLane? = LocalBadgeLane.current, badge: Boolean = lane != null, small: Boolean = false, plate: Boolean = true) =
-    NoArtCover(g.platform, g.hue, name, modifier, lane, badge, small, plate = plate)
+internal fun NoArtCover(g: Game, name: String?, modifier: Modifier = Modifier.fillMaxSize(), lane: BadgeLane? = LocalBadgeLane.current, badge: Boolean = lane != null, small: Boolean = false, plate: Boolean = true,
+    nameShare: androidx.compose.runtime.MutableFloatState? = null) =
+    NoArtCover(g.platform, g.hue, name, modifier, lane, badge, small, plate = plate, nameShare = nameShare)
 
 /** A small picture of a game without one (a list's thumb, a record's label, the picture beside its name): the console alone. As designed: nothing (the caller's ground). */
 @Composable

@@ -427,7 +427,7 @@ private fun StatBar(label: String, fraction: Float, color: Color, right: String,
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(label, color = ink.copy(alpha = 0.8f), fontSize = 9.sp, fontWeight = FontWeight.Bold,
             // (833: grows with the text size - at x1.3 the fixed 26 dp broke it into "PW / R".)
-            modifier = Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { 26.sp.toDp() }))
+            modifier = Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { 28.sp.toDp() }))
         Box(Modifier.weight(1f).height(7.dp).clip(uiRounded(2.dp)).background(ink.copy(alpha = 0.12f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.7f), color))))
         }
@@ -457,9 +457,10 @@ private fun DashProfile(c: StyleCtx, panel: Features.PanelLook, op: Float, shape
                     val online = profile != null
                     Box(Modifier.size(6.dp).clip(CircleShape).background(if (online) Color(0xFF4CC46B) else ink.copy(alpha = 0.4f)))
                     Spacer(Modifier.width(4.dp))
-                    Text(
+                    // (834, D603: "On this" at x1.3)
+                    FitText(
                         if (online) profile?.TotalPoints?.let { "Online · $it pts" } ?: "Online" else "On this device",
-                        color = ink.copy(alpha = 0.75f), fontSize = 10.sp, maxLines = 1
+                        ink.copy(alpha = 0.75f), maxSize = 10.sp, minSize = 8.sp, maxLines = 2, wholeWords = true
                     )
                 }
             }
@@ -483,20 +484,35 @@ private fun DashStatus(c: StyleCtx, panel: Features.PanelLook, op: Float, shape:
     Column(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.DASH, "status"), "Status card").stylePanel(panel, op, shape).padding(horizontal = 12.dp, vertical = 8.dp)) {
         PanelLabel("System status", ink)
         Spacer(Modifier.height(4.dp))
-        StatusLine(Icons.Filled.BatteryFull, "Battery", "${battery.percent}%" + if (battery.charging) " ⚡" else "", ink, tight = tight)
-        StatusLine(Icons.Filled.VideogameAsset, "Library", gamesCount(libraryCount(c)), ink, tight = tight)
-        if (!tight) StatusLine(Icons.Filled.Schedule, "Played", if (totalMs > 0) stylePlaytime(totalMs) else "—", ink)
-        StatusLine(Icons.Filled.Wifi, "Network", if (wifi) "Connected" else "Offline", ink, last = true, tight = tight)
+        val lines = listOfNotNull(
+            Triple(Icons.Filled.BatteryFull, "Battery", "${battery.percent}%" + if (battery.charging) " ⚡" else ""),
+            Triple(Icons.Filled.VideogameAsset, "Library", gamesCount(libraryCount(c))),
+            if (!tight) Triple(Icons.Filled.Schedule, "Played", if (totalMs > 0) stylePlaytime(totalMs) else "—") else null,
+            Triple(Icons.Filled.Wifi, "Network", if (wifi) "Connected" else "Offline")
+        )
+        // (834, D603: "Librar 38 games", "Netw Connected" at x1.3 - where a line has no room for both its words, the card's lines step down together.)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val style = androidx.compose.material3.LocalTextStyle.current
+            val dens = androidx.compose.ui.platform.LocalDensity.current
+            val words = lines.map { it.second to it.third }
+            val k = remember(words, maxWidth, style, dens) {
+                fun w(t: String, s: Float) = measurer.measure(t, style.copy(fontSize = s.sp), softWrap = false, maxLines = 1).size.width
+                val room = with(dens) { (maxWidth - 28.dp - 8.dp).toPx() } // (the sign and its gap, and a gap between the words)
+                words.minOf { (a, b) -> room / (w(a, 13f) + w(b, 12f)).coerceAtLeast(1) }.coerceIn(0.62f, 1f)
+            }
+            Column { lines.forEachIndexed { i, (icon, label, value) -> StatusLine(icon, label, value, ink, last = i == lines.lastIndex, tight = tight, k = k) } }
+        }
     }
 }
 
 @Composable
-private fun StatusLine(icon: ImageVector, label: String, value: String, ink: Color, last: Boolean = false, tight: Boolean = false) {
+private fun StatusLine(icon: ImageVector, label: String, value: String, ink: Color, last: Boolean = false, tight: Boolean = false, k: Float = 1f) {
     Row(Modifier.fillMaxWidth().padding(vertical = if (tight) 3.dp else 7.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = ink.copy(alpha = 0.75f), modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(10.dp))
-        Text(label, color = ink, fontSize = 13.sp, modifier = Modifier.weight(1f), maxLines = 1)
-        Text(value, color = ink.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
+        Text(label, color = ink, fontSize = 13.sp * k, modifier = Modifier.weight(1f), maxLines = 1, softWrap = false)
+        Text(value, color = ink.copy(alpha = 0.85f), fontSize = 12.sp * k, maxLines = 1, softWrap = false)
     }
     if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.12f)))
 }

@@ -241,7 +241,7 @@ private fun RibbonShowcase(c: StyleCtx, g: com.shelf.launcher.data.Game, cover: 
                 val roomH = maxHeight * (1f - RIBBON_CAPTION)
                 val w = minOf(maxWidth * 0.96f, roomH * aspect)
                 Box(Modifier.fillMaxWidth().height(roomH).align(Alignment.TopCenter), contentAlignment = Alignment.Center) {
-                    StyleArt(cartCtx, shown, Modifier.size(w, w / aspect), focused = true)
+                    StyleArt(cartCtx, shown, Modifier.size(w, w / aspect), focused = true, nameBeside = true) // (its name and console stand right under it: RibbonCaption)
                 }
             } else {
                 val m: Any? = c.cover(shown) ?: c.backdrop(shown) ?: c.wide(shown)
