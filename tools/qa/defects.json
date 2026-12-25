@@ -7234,6 +7234,146 @@
     "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
    ],
    "fix": "with large text on a compact window the panel never goes under half the window's width"
+  },
+  {
+   "id": "D607",
+   "title": "Pocket Quest (and Pocket classic's category line): the category names stand above the middle of their icons",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the label keeps no room for a line it hasn't"
+  },
+  {
+   "id": "D608",
+   "title": "Cinema: the name on a tile without a cover ends in a fade ('The Legend O')",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/AppIcons.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "three lines on a tile of 70 dp or more"
+  },
+  {
+   "id": "D609",
+   "title": "'NGage' on every screen; also Channel F, GX4000, Game.com, Mega Duck, Odyssey 2, Super Cassette Vision, Watara Supervision without a proper name",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/ConsoleNames.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the nine consoles Voltcap draws a cartridge for have their names; START > Categories offers the same consoles as before"
+  },
+  {
+   "id": "D610",
+   "title": "Library, wide tiles: every long name under the tiles slides at once",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "still on the games you're not on, the selected one slides"
+  },
+  {
+   "id": "D611",
+   "title": "Memory card, games without a cover: the light behind the console ends in straight edges",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleMemoryCard.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the light is drawn outside the layers that cut it (ConsoleLight)"
+  },
+  {
+   "id": "D612",
+   "title": "File select, x1.3: a two-line name that stepped down in size keeps the full size's line height, the lines stand apart",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "FullText's line height follows its size, everywhere"
+  },
+  {
+   "id": "D613",
+   "title": "Channel, x1.3: a name counted as whole in 68.25 of 68 px and stood there as one faded line",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "one px spare in the shared measure"
+  },
+  {
+   "id": "D614",
+   "title": "Twin icons, x1.3: a five-line name is one faded word ('Pokemon'); 'Castlevania' and its ':' on two lines",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "every line counted when the size steps down; a word's own punctuation belongs to it"
+  },
+  {
+   "id": "D615",
+   "title": "Pocket Quest: the console badge over the first line of the name printed on a cartridge without a scan",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "no badge there: the panel names the console"
+  },
+  {
+   "id": "D616",
+   "title": "Twin desk, x1.3: the console's line under a two-line name is 6 px high",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/TwinDesk.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the console's line first, the name in the rest"
   }
  ]
 }

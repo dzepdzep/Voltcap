@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-59 What the look through every home found (835, D607-D616, for the version after v0.7.2) - OPEN
+Level 1, QA app, any 16:9 handheld and a 4:3 one, x1.0, then x1.3. Not release blocking. Games without a cover, one with a long name.
+1. **Pocket Quest:** category names in line with their icons; the name printed on a cartridge without a scan is free of the console badge.
+2. **Library:** long names under the tiles stand still, the selected one slides. **Cinema:** the name on a coverless tile whole.
+3. **Memory card:** the light behind a console fades out all round; a PS2 game shows its own turning save icon (online; the cloud renders can't draw it).
+4. **x1.3:** Channel and Twin icons names in whole lines, Twin desk's console line under a long name, File select's two-line names together. An N-Gage folder reads "N-Gage".
+
 ### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3. Not release blocking.
 1. **Text fields:** Settings search opened by touch, a word typed, B; again with the keyboard's tick: the field's box is lit, Down goes to the results. A profile's name opened by touch: the cursor stands behind it.

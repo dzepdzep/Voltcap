@@ -94,19 +94,24 @@ class Look835RoboTest {
         for ((r, t) in tiles) assertTrue("cut at $r (${t.lineCount} lines)", !t.hasVisualOverflow && (0 until t.lineCount).all { t.getLineRight(it) <= r.width + 1f })
     }
 
-    /** D610: Library's names stand still on the games you're not on (a long one slid on a wide tile, all of them at once). */
+    /** D610: a long Library name on a game you're not on stands still, its end fading out - not a slide cut off at the tile's edge. */
     @Test fun libraryNamesStandStill() {
-        layout = HomeLayout.LIBRARY; home(2, null, mixed); frames(90)
-        val name = texts().filter { it.second.layoutInput.text.text.startsWith("Donkey Kong Country 2") }.maxByOrNull { it.first.top }!!.first
-        fun shot() = hardwareShot(host!!).let { b -> IntArray((name.height.toInt()) * 60).also { b.getPixels(it, 0, 60, name.left.toInt(), name.top.toInt(), 60, name.height.toInt()) } }
-        val a = shot(); assertTrue("the name is drawn", a.distinct().size > 4)
-        for (i in 1..4) { frames(60); assertTrue("moved after $i s", a.contentEquals(shot())) }
+        layout = HomeLayout.LIBRARY; home(3, null, mixed); frames(90)
+        val found = mutableListOf<Rect>()
+        fun walk(n: SemanticsNode) { val r = mutableListOf<TextLayoutResult>(); n.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(r)
+            if (r.firstOrNull()?.layoutInput?.text?.text?.startsWith("Castlevania") == true) found += n.boundsInRoot; n.children.forEach(::walk) }
+        compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+        val b = found.maxByOrNull { it.top }!!; val shot = hardwareShot(host!!)
+        fun bright(from: Float, to: Float): Int { var m = 0
+            for (x in (b.left + b.width * from).toInt() until (b.left + b.width * to).toInt()) for (y in b.top.toInt() until b.bottom.toInt()) m = maxOf(m, android.graphics.Color.red(shot.getPixel(x, y))); return m }
+        assertTrue("the name is drawn", bright(0f, 0.5f) > 200)
+        assertTrue("cut at full strength: ${bright(0.95f, 1f)}", bright(0.95f, 1f) < 150)
     }
 
     /** D612: File select's two-line name keeps its lines together when it steps down in size. */
     @Test @Config(qualifiers = "w640dp-h480dp-land-hdpi") fun fileSelectNameLinesStayTogether() {
         RuntimeEnvironment.setFontScale(1.3f); layout = HomeLayout.FILESELECT; home(3, null, mixed); frames(60)
-        val two = texts().map { it.second }.filter { it.lineCount == 2 && it.layoutInput.text.text.startsWith("Donkey") }
+        val two = texts().map { it.second }.filter { it.lineCount == 2 && it.layoutInput.text.text.startsWith("Daytona") }
         assertTrue("a two-line name is there", two.isNotEmpty())
         for (t in two) { val glyph = t.layoutInput.density.run { t.layoutInput.style.fontSize.toPx() }
             val pitch = t.getLineBaseline(1) - t.getLineBaseline(0)
