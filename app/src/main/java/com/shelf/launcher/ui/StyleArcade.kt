@@ -871,7 +871,7 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
     Column(Modifier.fillMaxWidth()) {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = 12.sp, maxLines = if (plaque) 1 else 2,
-            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
+            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = !plaque
         )
         Spacer(Modifier.height(if (plaque) 1.dp else 4.dp))
         val last = c.lastPlayed(g)
@@ -940,10 +940,11 @@ private fun ArcadePush(label: String, color: Color, on: Boolean, compact: Boolea
         Spacer(Modifier.width(if (compact) 6.dp else 9.dp))
         // (795, D412 - RP Classic x1.3: 'DETAILS' at 14 sp needed 194 px where the row left 172 - cut at its end and in height.
         // The label steps down to fit, sliding only if even its smallest size can't - rule 11, never a cut word.)
-        FitText(
-            label.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
+        // (830: "PLAY" keeps the room of "CONTINUE" - DETAILS moved with it)
+        SteadyWord(label, if (label in PLAY_WORDS) PLAY_WORDS else listOf(label), contentAlignment = Alignment.CenterStart) { FitText(
+            it.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
             fontWeight = FontWeight.Bold, style = TextStyle(fontFamily = FontFamily.Monospace), extraLine = false, slideWhenCut = true
-        )
+        ) }
     }
 }
 

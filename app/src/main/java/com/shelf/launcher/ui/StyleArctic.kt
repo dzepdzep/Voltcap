@@ -299,7 +299,11 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
         LogoOrName(logo, titles.display(g.name), Modifier.height(if (compact) 46.dp else 70.dp).fillMaxWidth()) { StableFullText(titles.display(g.name), color = Color.White, fontSize = if (compact) 24.sp else 32.sp, fontWeight = FontWeight.Bold, maxLines = 2) }
         Spacer(Modifier.height(8.dp))
         // Facts wrap onto a second line rather than run off the edge (R18).
-        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // (830: where they take two lines for a game that has them all, two lines are kept - the rows under them moved.)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val line = reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium)
+        val two = c.anyStories && maxWidth < 430.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = if (two) maxOf(18.dp, line * 2 + 4.dp) else 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun info(icon: ImageVector, text: String?, short: String? = null) {
                 if (text.isNullOrBlank()) return
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -315,6 +319,7 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
             info(Icons.Filled.Label, meta?.genres?.firstOrNull())
             info(Icons.Filled.Timer, c.playtime(g)?.let { stylePlaytime(it, true) })
             info(Icons.Filled.EmojiEvents, c.progress(g)?.let { (e, t) -> "$e / $t" })
+        }
         }
         val story = meta?.summary?.takeIf { it.isNotBlank() }
         // (Update 363: the story's room is kept before it arrives — the widgets under the info block don't drop when it does.)

@@ -259,7 +259,7 @@ internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
             Spacer(Modifier.height(8.dp))
             WholeWordsText(ctx.name.uppercase(), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            Text(listOfNotNull(ctx.console, ctx.year).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 3.sp,
+            Text(listOfNotNull(ctx.console, ctx.year.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 3.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) // (822: its second line stood at the left under the centred bill)
             ctx.genres?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
         }

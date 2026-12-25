@@ -339,7 +339,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             @Composable fun Names() {
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact || low) 15.sp else 19.sp, minSize = if (low) 10.sp else 11.sp,
-                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true
+                    maxLines = if (low) 3 else 2, fontWeight = FontWeight.Bold, wholeWords = low, slideWhenCut = true, reserve = !low
                 )
                 // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
                 FullTextOrShort(
@@ -361,10 +361,10 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
             LibraryStats(c, g, compact)
             // A few lines about the game, where there's room.
             val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }
-            if (!compact && summary != null) {
-                Spacer(Modifier.height(8.dp))
+            // (830: its room, the bar's and the name's second line are kept - the cover grew and shrank with every game)
+            if (!compact) SteadyPart(summary != null, keep = c.anyStories) {
                 FullText(
-                    summary, color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 15.sp,
+                    summary.orEmpty(), modifier = Modifier.padding(top = 8.dp), color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 15.sp,
                     maxLines = if (roomy) 3 else 2
                 )
             }
@@ -383,7 +383,7 @@ private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean) {
         if (maxWidth >= 250.dp) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 LibraryStatBox("PLAY TIME", played, null, compact, Modifier.weight(1f))
-                LibraryStatBox("ACHIEVEMENTS", ach, progress, compact, Modifier.weight(1f))
+                LibraryStatBox("ACHIEVEMENTS", ach, progress, compact, Modifier.weight(1f), bar = c.anyAchievements)
                 LibraryStatBox("LAST PLAYED", last, null, compact, Modifier.weight(1f))
             }
         } else {
@@ -395,7 +395,7 @@ private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean) {
             ) {
                 LibraryStatLine("PLAY TIME", played)
                 LibraryStatLine("ACHIEVEMENTS", ach)
-                if (progress != null) LibraryBar(progress)
+                SteadyPart(progress != null, keep = c.anyAchievements) { LibraryBar(progress ?: (0 to 1)) }
                 LibraryStatLine("LAST PLAYED", last)
             }
         }
@@ -403,7 +403,7 @@ private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean) {
 }
 
 @Composable
-private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int>?, compact: Boolean, modifier: Modifier) {
+private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int>?, compact: Boolean, modifier: Modifier, bar: Boolean = false) {
     Column(
         modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.07f))
             .padding(horizontal = 7.dp, vertical = if (compact) 4.dp else 6.dp)
@@ -413,10 +413,7 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
         // (810, D474 - KONKR / RP Classic x1.3 on 808: 'Never played' slid in its stat box (127 px of 143). Two whole-word lines
         // before any slide.)
         FitText(value, color = Color.White, maxSize = if (compact) 11.sp else 12.sp, minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true, slideWhenCut = true)
-        if (progress != null) {
-            Spacer(Modifier.height(3.dp))
-            LibraryBar(progress)
-        }
+        SteadyPart(progress != null, keep = bar) { Box(Modifier.padding(top = 3.dp)) { LibraryBar(progress ?: (0 to 1)) } }
     }
 }
 

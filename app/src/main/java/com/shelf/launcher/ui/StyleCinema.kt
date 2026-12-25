@@ -307,7 +307,8 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
                 c.progress(g)?.let { (e, t) -> "★ $e / $t" }
             )
             // (Update 363: both lines keep their room before the game's details have arrived, so the buttons don't move.)
-            Row(Modifier.heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (830: at larger text too - an empty line was 5 dp lower than a written one.)
+            Row(Modifier.heightIn(min = maxOf(18.dp, reservedLinesHeight(13.sp, fontWeight = FontWeight.SemiBold, sign = "★"))), verticalAlignment = Alignment.CenterVertically) {
                 if (facts.isNotEmpty()) {
                     if (c.progress(g)?.let { it.first >= it.second } == true) {
                         Text("MASTERED", color = Color(0xFF46D369), fontSize = 12.sp, fontWeight = FontWeight.Black)
@@ -342,12 +343,15 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // (830: "Play" is as wide as "Continue" - More info moved 29 dp from game to game)
+        SteadyWord(label, if (label in PLAY_WORDS) PLAY_WORDS else listOf(label)) { word -> Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = if (white) Color.Black else Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         // (795: 'More info' broke into 'More inf / o' at x1.5 where the row was narrow - the label steps down to fit on its line,
         // sliding only at its smallest size; never split inside a word.)
-        FitText(label, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+        FitText(word, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
             extraLine = false, slideWhenCut = true, wholeWords = true)
+        } }
     }
 }
 

@@ -525,14 +525,16 @@ internal fun magScoreLine(score: Boolean, played: Boolean): String = when {
 /** ACHIEVEMENT WATCH: earned / total as a chart bar, a row of its badges. */
 @Composable
 private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean) {
-    val pr = c.progress(g) ?: return
-    val (e, t) = pr
+    // (830: a game without them keeps the box, empty - THE STATS under it moved up and down from game to game)
+    val pr = c.progress(g)
+    if (pr == null && !c.anyAchievements) return
+    val (e, t) = pr ?: (0 to 1)
     val list = c.state.raAchievementDetails[g.stableKey].orEmpty()
     Column(Modifier.fillMaxWidth().background(lerp(st.paper, st.accent2, 0.18f)).padding(6.dp)) {
         FitText("ACHIEVEMENTS", st.ink, maxSize = 10.sp, minSize = 7.sp, maxLines = 1, fontWeight = FontWeight.Black,
             style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 0.5.sp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$e/$t", color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 14.sp)
+            Text(if (pr != null) "$e/$t" else "None", color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 14.sp)
             Spacer(Modifier.width(6.dp))
             Box(Modifier.weight(1f).height(7.dp).border(1.dp, st.ink)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth((e.toFloat() / t).coerceIn(0f, 1f)).background(st.accent))

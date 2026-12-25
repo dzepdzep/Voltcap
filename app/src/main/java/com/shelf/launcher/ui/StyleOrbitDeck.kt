@@ -310,7 +310,8 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 val bits = listOfNotNull(titles.console(gg.platform).takeIf { it.isNotBlank() }, stylePlaytime(c.playtime(gg), c.lastPlayed(gg) != null),
                     c.progress(gg)?.let { (e, t) -> "★ $e / $t" })
                 // (676r, D340 - RP Nova x1.3: the line was cut after "★ 6 /": shrink, then slide - rule 11.)
-                FullText(bits.joinToString("   ·   "), Color(0xFFCFD8E6), 14.sp, maxLines = 1, letterSpacing = 1.5.sp)
+                FullText(bits.joinToString("   ·   "), Color(0xFFCFD8E6), 14.sp, maxLines = 1, letterSpacing = 1.5.sp,
+                    lineHeight = 19.sp) // (830: ★ comes from a taller font - the name above moved 3 px with it)
             }
         }
         if (caption) Box(

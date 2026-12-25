@@ -261,7 +261,8 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
                 // slide; never cut.)
                 // (795, D415 - KONKR x1.3: 'Achievements' broken across 2 lines inside the word - words stay whole, smaller first.)
                 FitText(spec.title, Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true, wholeWords = true)
-                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)
+                // (830: a fact ("1 h", "Never played") on one line, a game's name on two: the card's name moved up with a wrapped fact)
+                if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = if (spec.art != null || spec.sub.length > 16) 2 else 1, reserve = spec.art == null && spec.sub.length <= 16, slideWhenCut = true, wholeWords = true)
             }
         }
         }

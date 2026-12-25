@@ -419,7 +419,7 @@ private fun DiscInfo(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier)
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         FitText(
             titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 30.sp, minSize = 13.sp,
-            maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true
+            maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true // (830)
         )
         Spacer(Modifier.height(4.dp))
         // (810 gallery, x1.3: the line slid - the console's short name where the official one doesn't fit)

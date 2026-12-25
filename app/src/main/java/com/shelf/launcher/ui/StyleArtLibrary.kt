@@ -445,6 +445,10 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
     val titles = LocalTitleOptions.current
     val meta = c.state.metadata[g.stableKey]
     val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
+    // (830: this block stands on its foot, so every line one game has and the next hasn't moved the name up or down - by up to
+    // 128 dp. Two rows of facts, the achievements and the story keep their room; a narrow block takes the console's short name.)
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 800
+    val factRows = with(androidx.compose.ui.platform.LocalDensity.current) { reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium) * 2 + 22.dp }
     Column(modifier.riseOnChange(g.stableKey, floor = 0.4f, ms = 240).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.34f)).padding(14.dp)) {
         // One slot for the logo or the name, so what is under it never moves when a game has a logo and the next one hasn't.
         LogoOrName(c.logo(g), titles.display(g.name), Modifier.height(if (compact) 54.dp else 92.dp).fillMaxWidth()) {
@@ -452,21 +456,21 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
         }
         Spacer(Modifier.height(8.dp))
         val facts = buildList {
-            add(titles.console(g.platform))
+            add(if (narrow) titles.consoleShort(g.platform) else titles.console(g.platform))
             meta?.releaseYear?.let { add(it.toString()) }
             meta?.genres?.firstOrNull { it.isNotBlank() }?.let { add(it) }
             (meta?.developer?.takeIf { it.isNotBlank() } ?: meta?.publisher?.takeIf { it.isNotBlank() })?.let { add(it) }
             c.playtime(g)?.let { add(stylePlaytime(it, true)) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(if (c.anyStories) Modifier.heightIn(min = factRows) else Modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (f in facts) Text(
                 f, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.42f)).padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
-        c.progress(g)?.let { (e, t) ->
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
+            val (e, t) = c.progress(g) ?: (0 to 1)
+            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.EmojiEvents, null, tint = accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("$e / $t", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -477,9 +481,9 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
             }
         }
         val story = meta?.summary?.takeIf { it.isNotBlank() }
-        if (story != null) {
-            Spacer(Modifier.height(10.dp))
-            RollingStory(story, Color.White.copy(alpha = 0.94f), if (compact) 12.sp else 13.sp, if (compact) 17.sp else 19.sp, if (compact) 36.dp else 58.dp)
+        val storyH = if (compact) 36.dp else 58.dp
+        if (c.anyStories) Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(storyH)) {
+            if (story != null) RollingStory(story, Color.White.copy(alpha = 0.94f), if (compact) 12.sp else 13.sp, if (compact) 17.sp else 19.sp, storyH)
         }
         Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
         // Update 420: FlowRow so on a narrow / near-square screen Details wraps under Play instead of being squeezed

@@ -482,7 +482,7 @@ private fun CoverMainBody(ctx: WinSceneCtx, keys: List<WinAction>, a: Color, ink
     val base = androidx.compose.material3.LocalTextStyle.current
     val nameSize = if (shortPanel) 20.sp else 24.sp
     val nameLines = if (shortPanel) 2 else 3
-    val info = if (moreOpen) coverInfoLine(ctx) else ctx.console + (ctx.year?.let { " · $it" } ?: "")
+    val info = if (moreOpen) coverInfoLine(ctx) else ctx.console + (ctx.headYear?.let { " · $it" } ?: "")
     val played = if (moreOpen) coverPlayedLine(ctx) else null
     androidx.compose.ui.layout.SubcomposeLayout(Modifier.fillMaxWidth()) { c ->
         val w = c.maxWidth
@@ -602,7 +602,7 @@ internal fun discKindPlate(kind: String): String = kind.uppercase()
 internal val COVER_DETAIL_OMIT = setOf("Console", "Year")
 /** With More open: what you've played is on its own line under the console (coverPlayedLine). */
 internal val COVER_DETAIL_OMIT_MORE = COVER_DETAIL_OMIT + setOf("Made by", "Genre", "Played", "Last played", "Trophies")
-internal fun coverInfoLine(ctx: WinSceneCtx): String = coverInfoLine(ctx.console, ctx.year, ctx.developer, ctx.genres)
+internal fun coverInfoLine(ctx: WinSceneCtx): String = coverInfoLine(ctx.console, ctx.headYear, ctx.developer.known(), ctx.genres.known())
 internal fun coverInfoLine(console: String, year: String?, developer: String?, genres: String?): String =
     listOfNotNull(console, year, developer, genres).filter { it.isNotBlank() }.joinToString(" · ")
 internal fun coverPlayedLine(ctx: WinSceneCtx): String = coverPlayedLine(ctx.played, ctx.last, ctx.earned, ctx.total)

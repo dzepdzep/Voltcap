@@ -370,7 +370,7 @@ internal fun CaseStackWindow(ctx: WinSceneCtx) {
             ShelfFamilyPages(ctx, Modifier, a, ink, Color.White.copy(alpha = 0.05f), { k ->
                 SceneKey(k, Color.White.copy(alpha = 0.06f), a, ink, inkOn(a), Color.White.copy(alpha = 0.14f), a, RoundedCornerShape(50), size = 12.sp, lineHeight = 15.sp, wide = true)
             }, pageHeight = if (bigPageText()) (ctx.maxH - 20.dp).coerceAtLeast(200.dp) else shelfPageHeight(ctx.maxH)) { live, keys -> // (529r: the card's whole height)
-                Text(listOfNotNull(ctx.console, ctx.year).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                Text(listOfNotNull(ctx.console, ctx.headYear).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(2.dp))
                 StableFullText(ctx.name, color = ink, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                 Spacer(Modifier.height(8.dp))
@@ -588,7 +588,7 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
                     SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color(0xFF26221C))
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(cardFrontLine(ctx.console, ctx.year), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    Text(cardFrontLine(ctx.console, ctx.year.known()), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp, modifier = Modifier.weight(1f))
                     if (ctx.total > 0) Text("★ ${ctx.earned}/${ctx.total}", color = Color(0xFFB0302A), fontSize = 11.sp, fontWeight = FontWeight.Black)
                 }
@@ -620,7 +620,7 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ctx.console.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(ctx.console.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(4.dp))
                     if (!onPage) SceneFactsBody(ctx, ink.copy(alpha = 0.55f), ink, omit = setOf("Console", "Year"))
                     else NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "cardPage", move = ::cardMove) { pg, pageLive ->
@@ -813,7 +813,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
     val a = ctx.accent
     val w = minOf(ctx.maxW, 680.dp)
     val node = 46.dp
-    val dated = timelineDated(ctx.year)
+    val dated = timelineDated(ctx.year.known())
     val compact = ctx.maxH < 400.dp
     // (728a, P2: the entry's own pages - WinPagesTime.kt. On them the entry takes a steady height so the milestones have room to
     // scroll; L1 / R1 turn the pages wherever the D-pad is.)
@@ -855,7 +855,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                    Text(listOfNotNull(ctx.console, ctx.developer).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(listOfNotNull(ctx.console, ctx.developer.known()).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     // (728a: on its pages the entry names the one shown beside the page line - after the old page has gone)
                     val heading = rememberHeadingPage(ctx.page)
                     if (heading != WinPage.MAIN) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {

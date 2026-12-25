@@ -605,13 +605,12 @@ private fun InfoRegion(
     }
     // The detail pane's layers (cover, screenshots, clip behind the text; the logo replaces the title text).
     DetailLayers(info.game.stableKey, cover, info.screenshots, videoUrl, null, modifier) {
-    val layered = Features.detailLayerCover.state.value && cover != null ||
-        Features.detailLayerScreenshots.state.value && info.screenshots.isNotEmpty() ||
-        Features.detailLayerVideo.state.value && videoUrl != null
+    // (830: the edge is the layers' own setting, not whether this game has a cover yet - the text moved 14 dp when one came in.)
+    val layers = Features.detailLayerCover.state.value || Features.detailLayerScreenshots.state.value || Features.detailLayerVideo.state.value
     // (Update 476, D254: the info text sat straight on the hero picture — a screenshot with its own HUD / title text, the
     // cover's small print — and was hard to read on the KONKR. A soft dark plate behind the text column (layered pane or
     // the screen's own hero picture) keeps every picture as chosen and the text readable; nothing moves.)
-    Column(Modifier.fillMaxWidth().padding(if (layered) 14.dp else 0.dp)
+    Column(Modifier.fillMaxWidth().padding(if (layers) 14.dp else 0.dp)
         .background(heroTextPlate(right), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalAlignment = hEnd) {
         // The page: only this part changes when ◀ ▶ are pressed.

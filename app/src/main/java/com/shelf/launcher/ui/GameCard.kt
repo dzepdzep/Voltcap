@@ -969,9 +969,10 @@ fun GameCard(
                     }
                     // The play timer isn't shown on the card — it sits under the
                     // row instead (Appearance › Home screen).
-                    lastPlayedAt?.takeIf { look.lastPlayedOnBanner && !tight }?.let {
+                    // (830: a game never played keeps the line's room - the name stood lower on it)
+                    if (look.lastPlayedOnBanner && !tight) SteadyPart(lastPlayedAt != null) {
                         FullText(
-                            text = "Played ${relativeTimeLabel(it)}",
+                            text = "Played ${relativeTimeLabel(lastPlayedAt ?: 0L)}",
                             color = Color.White.copy(alpha = 0.6f),
                             fontSize = 12.sp,
                             maxLines = 1, reserve = false,

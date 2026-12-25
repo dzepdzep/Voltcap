@@ -1,3 +1,19 @@
+# Update 830 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - nothing jumps or changes size from game to game (D583); for the version after v0.7.2
+- **Owner:** "What's next that needs fixing, I don't like stuff jumping around and in size."
+- **Found by measuring:** `Steady830RoboTest` (review tool, `VOLTCAP_STEADY=ALL` or layout names; `_MIXED`, `_FONT`, `_AT`, `_WIN`) walks every home through games with a short / long
+  name, with / without facts and achievements, covers of other shapes, and lists each label or button that stands elsewhere; also when facts or a cover come in late.
+- **Fixed:** Bar's name and buttons (up to 76 px), Artwork library's name and facts (128 px), Library's cover and boxes (59 px), Terminal's picture, Storage grid's
+  picture, Green core, Disc station, Arcade, Arctic, Circuit, Magazine, Classic's name on the wide card, Orbit deck's and Case stacks' 3 px, Resume, Cinema; "Play" is as wide as "Continue"
+  (the button beside it moved); Hero carousel's text no longer steps 14 dp when a cover comes in.
+- **Game windows too** (`VOLTCAP_STEADY_WIN`): opened before the game's details were in, nearly every layout's window was small and grew when they came: Play moved 30 to 60 px
+  under the thumb. A window opened during the lookup now has the full room from its first frame ("—" where a fact is coming, "Looking up this game's story.") and keeps
+  it until it closes: `rememberWinHold`, `keepRoom`, `heldStory` (`Steady.kt`), `WinSceneCtx.held` / `trophiesRoom` / `headYear`. Saved details, or no source to look in: as before.
+  Twin screen's window never showed a year, maker or genre that came in after it opened: fixed. TV room untouched.
+- **Rule for layouts:** a part one game has and the next hasn't keeps its room: `ui/Steady.kt` (`SteadyPart`, `SteadyWord`, `Modifier.roomOnly`), `reserve` on `FitText` / `FullText` /
+  `FullTextOrShort`, `StyleCtx.anyAchievements` / `anyStories` (no room for what nothing in the library has).
+- **Left as is:** things that move because they are the game (its card, its label), idle bobbing, the TV room.
+- **Checked (CLOUD RENDER, 640x480, 960x540, x1.0 and x1.3):** the review tool above, static checks strict, QA self-tests 336 OK; the full suite was still running at this commit. Not on hardware: HW-54.
+
 # Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D582); for the version after v0.7.2
 - **Owner:** "improve all you can, polish everything up, don't leave anything without any logo or picture, don't pixelate or blur photos."
 - **A game without a cover** shows its console: Voltcap's own picture of it, else its logo, on the console's colour, with the name beside or under it (never over it):

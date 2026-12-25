@@ -2709,15 +2709,19 @@ private fun SceneBody(
     val p = state.raProgress[g.stableKey]
     val total = if (list.isNotEmpty()) list.size else p?.NumPossibleAchievements ?: 0
     val earned = if (list.isNotEmpty()) list.count { it.isUnlocked } else p?.NumAchieved ?: 0
+    // (830: opened while the game's details are looked up - their room is there from the start, so nothing moves when they come in)
+    val hold = rememberWinHold(g, state)
+    val noFact = if (hold.details) WIN_NO_FACT else null
     val ctx = WinSceneCtx(
         g = g, state = state, cover = cover, wide = wide, backdrop = backdrop, logo = bigLogo(g, state),
         name = titles.display(g.name),
         console = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform),
         playtime = state.playtime[g.stableKey]?.takeIf { it > 0L },
         lastPlayed = state.lastPlayedAt[g.stableKey],
-        year = meta?.releaseYear?.toString(), developer = meta?.developer?.takeIf { it.isNotBlank() },
-        genres = meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() },
-        summary = meta?.summary?.takeIf { it.isNotBlank() },
+        year = meta?.releaseYear?.toString() ?: noFact, developer = meta?.developer?.takeIf { it.isNotBlank() } ?: noFact,
+        genres = meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() } ?: noFact,
+        summary = meta?.summary?.takeIf { it.isNotBlank() }.let { if (hold.details) heldStory(it, g.stableKey in state.metadataLoading) else it },
+        trophiesRoom = hold.trophies, held = hold.details,
         earned = earned, total = total,
         page = page, setPage = setPage, playFocus = playFocus, listFocus = listFocus,
         buttons = buttons, tools = tools, chips = chips, close = onClose,

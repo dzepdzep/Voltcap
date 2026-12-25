@@ -529,12 +529,14 @@ private fun TermPreview(c: StyleCtx, tc: TermColors, style: TextStyle, compact: 
                 val meta = c.state.metadata[g.stableKey]
                 // (Update 346: the whole title — two lines — and the file's 8.3 name under it; the listing may have cut it.
                 // Update 679d, rule 11: preview lines slide instead of ending in "…"; one size, so the terminal grid stays.)
-                FullText(titles.display(g.name).uppercase(), color = small.color, fontSize = small.fontSize, style = small, maxLines = if (compact) 1 else 2, autoFit = false, reserve = false)
+                FullText(titles.display(g.name).uppercase(), color = small.color, fontSize = small.fontSize, style = small, maxLines = if (compact) 1 else 2, autoFit = false)
+                // (830: every line keeps its place, so the picture above is as large for every game)
                 Text(TermNav.alias(g) + "." + termExt(g), style = small.copy(color = tc.dim), maxLines = 1)
                 FullText("SYS  " + (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "ANDROID" else titles.console(g.platform).uppercase()), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
-                if (!compact) meta?.releaseYear?.let { Text("YEAR $it", style = small.copy(color = tc.dim), maxLines = 1) }
+                if (!compact && c.anyStories) Text("YEAR " + (meta?.releaseYear ?: "--"), style = small.copy(color = tc.dim), maxLines = 1)
                 FullText("TIME " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase(), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
-                c.progress(g)?.let { (e, t) ->
+                SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
+                    val (e, t) = c.progress(g) ?: (0 to 1)
                     val filled = ((e.toFloat() / t) * 10).toInt().coerceIn(0, 10)
                     Text("[" + "#".repeat(filled) + ".".repeat(10 - filled) + "] $e/$t", style = small, maxLines = 1, overflow = TextOverflow.Clip, softWrap = false)
                 }

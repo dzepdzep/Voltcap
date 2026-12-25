@@ -90,7 +90,7 @@ internal fun sceneFacts(ctx: WinSceneCtx): List<Pair<String, String>> = listOfNo
     ctx.genres?.let { "Genre" to it },
     "Played" to ctx.played,
     ctx.last?.let { "Last played" to it },
-    if (ctx.total > 0) "Trophies" to "${ctx.earned} / ${ctx.total}" else null
+    if (ctx.total > 0) "Trophies" to "${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "Trophies" to WIN_NO_FACT else null
 )
 
 /** Update 471: the facts a window lists, without those it already shows elsewhere ([omit], by label). */
@@ -632,7 +632,8 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
         var cueFits by remember { mutableStateOf(true) }
         // (673e: the window's whole width, so the cue stands at its end whether the facts show or have given way - it stood at
         // the start with More open and at the end with Less, Flip 2 x1.3 f673h.)
-        Column(Modifier.weight(1f, fill = false).fillMaxWidth().layout { m, c ->
+        // (830: with the cue in it - a window that waited for its story keeps the height it opened with)
+        Column(Modifier.weight(1f, fill = false).fillMaxWidth().keepRoom(ctx).layout { m, c ->
             cueFits = !c.hasBoundedHeight || c.maxHeight >= cueH - 1
             val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) }
         }) {
@@ -753,7 +754,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                     // (672c, KONKR x1.3 k673b: the name kept three lines' height for a two-line name - the sleeve's keys then had no
                     // room for More's rows. A window's own name takes the lines it needs.)
                     StableFullText(ctx.name, color = ink, fontSize = head.name.sp, maxLines = head.lines, fontWeight = FontWeight.Black, lineHeight = head.line.sp, reserve = false)
-                    if (head.console) Text(ctx.console + (ctx.year?.let { " · $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
+                    if (head.console) Text(ctx.console + (ctx.year.known()?.let { " · $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
                 }
             }
             Box(Modifier.padding(vertical = head.rule.dp).fillMaxWidth().height(2.dp).background(ink))
@@ -1166,7 +1167,7 @@ internal fun IndexCard(ctx: WinSceneCtx) {
         }
         Column(Modifier.fillMaxWidth().padding(start = 52.dp, end = 14.dp, top = 10.dp, bottom = 24.dp)) {
             StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold)
-            Text(ctx.console + (ctx.year?.let { " · $it" } ?: ""), color = ink.copy(alpha = 0.65f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+            Text(ctx.console + (ctx.year.known()?.let { " · $it" } ?: ""), color = ink.copy(alpha = 0.65f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             Spacer(Modifier.height(10.dp))
             SceneFactsBody(ctx, red.copy(alpha = 0.8f), ink, FontFamily.Monospace)
             Spacer(Modifier.height(8.dp))
@@ -1228,7 +1229,7 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
             Column(Modifier.weight(1f).background(Color.White).border(1.dp, ink.copy(alpha = 0.15f)).padding(horizontal = 10.dp, vertical = if (onPage && short) 4.dp else 6.dp)) {
                 StableFullText(ctx.name, color = ink, fontSize = if (onPage && short) 13.sp else 15.sp, maxLines = 2, fontWeight = FontWeight.Bold)
                 if (!(onPage && short)) {
-                    Text(listOfNotNull(ctx.developer, ctx.year, ctx.console).joinToString(", "), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
+                    Text(listOfNotNull(ctx.developer.known(), ctx.year.known(), ctx.console).joinToString(", "), color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif)
                     Text(ctx.played + (if (ctx.total > 0) "  ·  ${ctx.earned} / ${ctx.total} trophies" else ""), color = ink.copy(alpha = 0.6f), fontSize = 10.sp, fontFamily = FontFamily.Serif)
                 }
             }

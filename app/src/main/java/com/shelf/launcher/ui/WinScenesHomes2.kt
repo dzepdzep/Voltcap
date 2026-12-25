@@ -347,7 +347,7 @@ internal fun SideDrawer(ctx: WinSceneCtx) {
             }
             Column(Modifier.padding(horizontal = 14.dp)) {
                 StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 2, fontWeight = FontWeight.Bold)
-                Text(listOfNotNull(ctx.console, ctx.year, ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(8.dp))
             // (682y, P2 batch 4: the drawer's submenus - ABOUT, ACHIEVEMENTS, OPTIONS - WinPagesSide.kt.)
@@ -443,7 +443,7 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
                     Modifier.fillMaxWidth(if (onPage) 0.4f else 0.55f).height(if (onPage) minOf(h * 0.10f, 44.dp) else minOf(h * 0.18f, 90.dp)),
                     contentScale = ContentScale.Fit, onError = { logoFailed.value = true }) }
                     ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = if (onPage) 17.sp else 26.sp, maxLines = 2, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                if (!onPage && !noArt) Text(listOfNotNull(ctx.console, ctx.year, ctx.genres).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, letterSpacing = 2.sp,
+                if (!onPage && !noArt) Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.genres.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, letterSpacing = 2.sp,
                     modifier = Modifier.padding(vertical = 6.dp))
             }
             if (!onPage) Spacer(Modifier.height(6.dp))
@@ -726,8 +726,8 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                         Column { Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, letterSpacing = 1.sp); Text(v, color = Color.White, fontSize = 13.sp) }
                     }
                 }
-                if (ctx.total > 0) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(track)) {
-                    Box(Modifier.fillMaxWidth(ctx.earned.toFloat() / ctx.total).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
+                if (ctx.total > 0 || ctx.trophiesRoom) Box(Modifier.padding(top = 6.dp).fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(track)) {
+                    Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
                 }
                 // (674g, KONKR x1.3 k674f with More open: no room left for the story - it gives way by design (Details has it whole).)
                 ctx.summary?.let { Text(it, color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 14.sp, maxLines = 4, modifier = Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) }
@@ -781,7 +781,7 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
                 ?: if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
                 else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = 3, fontWeight = FontWeight.Black)
             if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading) }
-            else Text(listOfNotNull(ctx.console, ctx.year, ctx.played).joinToString("  ·  "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
+            else Text(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
             NativePages(ctx, Modifier.fillMaxWidth().weight(1f, fill = onPage), label = "heroPage", move = ::heroMove) { pg, pageLive ->
                 // (Update 426: the summary gives way first — it scrolls — so the title is never squeezed to one cut line when the
                 // keys wrap; it was "999 Nine Hours, Nine Persons, Nin" on the Thor.)

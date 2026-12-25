@@ -739,7 +739,7 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
     Column(Modifier.fillMaxSize().padding(horizontal = 12.dp, vertical = if (compact) 8.dp else 12.dp)) {
         GcLabel("SELECTED TITLE", accent)
         Spacer(Modifier.height(3.dp))
-        FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 20.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true)
+        FitText(titles.display(g.name), color = Color.White, maxSize = if (compact) 15.sp else 20.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true, reserve = true)
         Spacer(Modifier.height(6.dp))
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.height(if (compact) 14.dp else 18.dp).width(54.dp), contentAlignment = Alignment.CenterStart) {
@@ -756,10 +756,11 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
         Spacer(Modifier.height(if (compact) 5.dp else 8.dp))
         GcRule(accent)
         Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
-        GcStat("PLAY TIME", stylePlaytime(c.playtime(g), last != null).uppercase(), accent)
-        GcStat("LAST PLAYED", last?.let { lastPlayedLabel(it).uppercase() } ?: "NEVER", accent)
-        GcStat("ACHIEVEMENTS", progress?.let { "${it.first} / ${it.second}" } ?: "NONE", accent)
-        if (progress != null) GcBar(progress, accent)
+        // (830: "NEVER", as the line under it - "NEVER PLAYED" took a second line at larger text and moved what follows)
+        GcStat("PLAY TIME", if (c.playtime(g) == null && last == null) "NEVER" else stylePlaytime(c.playtime(g), true).uppercase(), accent, "88 H 88 MIN")
+        GcStat("LAST PLAYED", last?.let { lastPlayedLabel(it).uppercase() } ?: "NEVER", accent, remember { lastPlayedLabel(0L).uppercase() })
+        GcStat("ACHIEVEMENTS", progress?.let { "${it.first} / ${it.second}" } ?: "NONE", accent, "88 / 88")
+        SteadyPart(progress != null, keep = c.anyAchievements) { GcBar(progress ?: (0 to 1), accent) } // (830)
         if (g.stableKey in c.state.favorites) GcStat("STATUS", "★ FAVOURITE", accent)
         Spacer(Modifier.weight(1f))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1139,7 +1140,8 @@ private fun GcRule(accent: Color) {
 }
 
 @Composable
-private fun GcStat(label: String, value: String, accent: Color) {
+/** [usual]: how long this value usually gets - beside or under its label is decided by it, the same for every game (830). */
+private fun GcStat(label: String, value: String, accent: Color, usual: String = value) {
     // (682bb, owner review of the v0.7.0 preview - KONKR x1.3: the value slid on one line beside its label and read "AYED N" mid-
     // slide. Label and value share the line when both fit whole; otherwise the value goes under its label, whole and right-
     // aligned (wrapping between words if it must) - never sliding, never shrunk.)
@@ -1157,7 +1159,7 @@ private fun GcStat(label: String, value: String, accent: Color) {
         val w = c.maxWidth
         val lp = ms[0].measure(androidx.compose.ui.unit.Constraints(maxWidth = w))
         val g = gap.roundToPx()
-        val natural = measurer.measure(value, valueStyle, softWrap = false).size.width
+        val natural = maxOf(measurer.measure(value, valueStyle, softWrap = false).size.width, measurer.measure(usual, valueStyle, softWrap = false).size.width)
         if (gcStatOneLine(lp.width.toFloat(), natural.toFloat(), w.toFloat(), g.toFloat())) {
             val vp = ms[1].measure(androidx.compose.ui.unit.Constraints(maxWidth = (w - lp.width - g).coerceAtLeast(0)))
             val h = maxOf(lp.height, vp.height)

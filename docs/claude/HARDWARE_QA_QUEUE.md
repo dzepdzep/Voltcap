@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-54 Nothing jumps from game to game (830, D583, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with short and long names, some never played, some with achievements.
+Walk ten games on Bar, Library, Artwork library, Terminal, Storage grid, Green core, Disc station, Arcade, Arctic, Cinema, Resume: the buttons, the facts and the
+cover's frame stay where they are; stop on a game whose details aren't loaded yet: nothing moves when they come in.
+Game window: open one whose details were never loaded (Wi-Fi on, a source connected) on Classic, Case stacks, Cube, Storage grid, Magazine: Play does not move when the
+facts and the story appear; More / Less, scrolling the story and the Details page work as before.
+
 ### HW-53 No empty pictures, sharp covers (829, D578-D581, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with several games WITHOUT a cover (none scraped) and one with covers.
 Every layout once: the console's picture or logo is there, the name whole and never on top of it; the background behind a coverless game shows the console on

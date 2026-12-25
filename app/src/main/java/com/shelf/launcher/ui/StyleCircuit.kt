@@ -371,10 +371,11 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
             titles.console(g.platform).uppercase() + "  ·  " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase() + "  ·  " + played,
             color = ink.copy(alpha = 0.85f), fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace)
         )
-        val p = c.progress(g)
-        if (p != null) {
-            Spacer(Modifier.height(5.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // (830: the charge bar's room is kept - the readout grew and shrank from game to game)
+        val had = c.progress(g)
+        SteadyPart(had != null, keep = c.anyAchievements) {
+            val p = had ?: (0 to 1)
+            Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("⚡", color = ink, fontSize = 11.sp)
                 Spacer(Modifier.width(5.dp))
                 // A battery-like charge: ten cells.

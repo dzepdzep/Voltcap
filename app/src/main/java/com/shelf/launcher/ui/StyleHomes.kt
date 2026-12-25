@@ -934,6 +934,9 @@ internal class StyleCtx(
     fun logo(g: Game): String? = state.artOverrides[g.stableKey]?.logo ?: art[g.stableKey]?.logoUrl
     fun playtime(g: Game): Long? = state.playtime[g.stableKey]?.takeIf { it > 0L }
     fun lastPlayed(g: Game): Long? = state.lastPlayedAt[g.stableKey]
+    /** 830: some game here has achievements / a story: the room for them is kept on every game ([SteadyPart]). */
+    val anyAchievements: Boolean get() = state.raProgress.isNotEmpty() || state.raAchievementDetails.isNotEmpty()
+    val anyStories: Boolean get() = state.metadata.isNotEmpty()
     /** Earned / total achievements, when the game has any. */
     fun progress(g: Game): Pair<Int, Int>? {
         val list = state.raAchievementDetails[g.stableKey].orEmpty()

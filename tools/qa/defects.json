@@ -6874,6 +6874,20 @@
     "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
    ],
    "fix": "ArtlessHome in both backdrops; FitText slideWhenCut / stillWhenCut on game names; labelLines steps the label down; nameLabelPicture; wordPicture"
+  },
+  {
+   "id": "D583",
+   "title": "Buttons, facts, names and cover frames jump or change size from game to game (missing facts / achievements, two-line names, Play / Continue) on 15 homes",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-54 open",
+   "found": "2026-12-25 owner: \"I don't like stuff jumping around and in size\"; Steady830RoboTest over every home (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Steady.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Steady830RoboTest.kt"
+   ],
+   "fix": "the room of a missing part is kept (SteadyPart / SteadyWord / reserve); SteadyHomes830RoboTest guards nine homes in every test run"
   }
  ]
 }

@@ -138,7 +138,7 @@ internal fun TwinHinge(ctx: WinSceneCtx) {
                         // Wraps, then shrinks to a readable size (CLAUDE.md rule 11) — the box's height is the limit.
                         FitText(ctx.name, ink, maxSize = if (short) 18.sp else 22.sp, minSize = 11.sp, maxLines = 3,
                             modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, lineHeightRatio = 1.14f, slideWhenCut = true)
-                        Text(listOfNotNull(ctx.console, ctx.year).joinToString(" · "), color = if (desk) muted else a,
+                        Text(listOfNotNull(ctx.console, ctx.year.known()).joinToString(" · "), color = if (desk) muted else a,
                             fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -284,9 +284,11 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
 private fun HingeFacts(ctx: WinSceneCtx, label: Color, value: Color) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 430.dp) 3 else 2
-        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
-        val summary = ctx.summary
-        Column(Modifier.fillMaxWidth()) {
+        // (830: the details too - a year, maker or genre that came in after the window opened was never shown)
+        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total, ctx.year, ctx.developer, ctx.genres, ctx.trophiesRoom) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
+        val summary = ctx.summary?.trimEnd() // (830: a held story's empty lines would be empty pages here)
+        // (830: the room of the facts and five lines of story from the start - a longer one turns its pages)
+        Column(Modifier.fillMaxWidth().keepRoom(ctx, reservedLinesHeight(11.sp, 14.sp, lines = 5) + (((facts.size + cols - 1) / cols) * 31).dp)) {
             WholeRows(Modifier.fillMaxWidth()) {
                 facts.chunked(cols).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {

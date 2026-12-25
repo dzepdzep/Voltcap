@@ -551,11 +551,11 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                         }
                         Spacer(Modifier.height(10.dp))
                     }
-                    if (ctx.total > 0) {
+                    if (ctx.total > 0 || ctx.trophiesRoom) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(Icons.Filled.EmojiEvents, null, tint = Color(0xFFE0A400), modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("${ctx.earned} / ${ctx.total}", color = Color(0xFF1A2633), fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                            Text(if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else WIN_NO_FACT, color = Color(0xFF1A2633), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         }
                         Spacer(Modifier.height(8.dp))
                     }
@@ -646,7 +646,7 @@ internal fun CameraMenu(ctx: WinSceneCtx) {
                 if (land) Spacer(Modifier.weight(1f))
                 Spacer(Modifier.height(u * 2))
                 // (Batch 522, popup sweep: two lines of the pixel font cut "SYSTEM" off. Whole: smaller, then sliding.)
-                WinFullText(ctx.console.uppercase() + (ctx.year?.let { "  $it" } ?: ""), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
+                WinFullText(ctx.console.uppercase() + (ctx.headYear?.let { "  $it" } ?: ""), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
                 Spacer(Modifier.height(u))
                 // (Update 346: the time on its own line — beside the achievements it was cut to "TROPHIES 0/…".)
                 Text("TIME " + ctx.played.uppercase(), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
@@ -794,14 +794,14 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                                 WholeWordsText(value, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Medium)
                                 Spacer(Modifier.height(6.dp))
                             }
-                            if (ctx.total > 0) {
+                            if (ctx.total > 0 || ctx.trophiesRoom) {
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     Icon(Icons.Filled.EmojiEvents, null, tint = p.accent, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(5.dp))
-                                    Text("${ctx.earned} / ${ctx.total}", color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                                    Text(if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else WIN_NO_FACT, color = ink, fontSize = 14.sp, fontWeight = FontWeight.Bold)
                                 }
                                 Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(5.dp).background(ink.copy(alpha = 0.12f))) {
-                                    Box(Modifier.fillMaxHeight().fillMaxWidth((ctx.earned.toFloat() / ctx.total).coerceIn(0f, 1f)).background(p.accent))
+                                    Box(Modifier.fillMaxHeight().fillMaxWidth(ctx.earnedShare).background(p.accent))
                                 }
                                 Spacer(Modifier.height(4.dp))
                             }
@@ -903,7 +903,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                         fontStyle = if (st.italicHead) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal))
                 // (682r, KONKR x1.3: on its own pages the facts line steps out - THE REVIEW's FACT FILE carries them - and the rule
                 // tightens; with it there the CHECKLIST had no room left for a single achievement row.)
-                if (!onPage) Text(listOfNotNull(ctx.console, ctx.year, ctx.developer).joinToString("  ·  "), color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2)
+                if (!onPage) Text(listOfNotNull(ctx.console, ctx.headYear, ctx.headDeveloper).joinToString("  ·  "), color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2)
                 Box(Modifier.padding(vertical = if (onPage) 4.dp else 6.dp).fillMaxWidth().height(2.dp).background(st.ink))
                 // (682n, P2 batch 2: the magazine's own pages - WinPagesMag.kt; the feature itself is the first page.)
                 NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "magPage", move = ::magMove) { pg, pageLive ->
@@ -1086,7 +1086,7 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
             if (!short) Text("GAME RENTALS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             WinFullText(ctx.name.uppercase(), color = ink, fontSize = if (short) 18.sp else 22.sp, lineHeight = if (short) 20.sp else 24.sp, fontWeight = FontWeight.Black,
                 maxLines = if (short) 2 else 3)
-            Text(ctx.console.uppercase() + (ctx.year?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            Text(ctx.console.uppercase() + (ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(3.dp).background(ink))
             if (ctx.page == WinPage.MAIN) {
                 // (Update 346: the facts two by two, label over value, so the keys below fit on the tag.)
