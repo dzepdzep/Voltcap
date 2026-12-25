@@ -218,6 +218,10 @@ internal fun RentalShopBackdrop(modifier: Modifier) {
     }
 }
 
+/** 828 (D568, pure): the column in the middle of the view: [col] is the one you're on, [last] the last column, [half] the columns each side. */
+internal fun shopCamera(col: Int, last: Int, half: Float): Float =
+    if (last <= half * 2f) last / 2f else col.toFloat().coerceIn(half, last - half)
+
 @Composable
 internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
     val systems = remember(c.stops) { gcSystems(c) }
@@ -279,12 +283,13 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val focus = c.focus.coerceIn(0, (n - 1).coerceAtLeast(0))
         val col = focus / rows
         // The camera keeps the wall's first cases at the left edge (no bare wall before them), then follows the case you're on.
+        // (828, D568: and the last ones at the right edge; a section with fewer cases than the wall holds stands in its middle, still.)
         val halfVisible = ((wPx / colW) / 2f - 0.6f).coerceAtLeast(0f)
-        val camTarget = maxOf(col.toFloat(), halfVisible)
+        val camTarget = shopCamera(col, if (n == 0) 0 else (n - 1) / rows, halfVisible)
         val cam = remember { Animatable(camTarget) }
         LaunchedEffect(camTarget) {
-            if (reduced || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
-            else cam.animateTo(camTarget, spring(dampingRatio = 0.9f, stiffness = 180f))
+            if (reduced || CategorySlide.justChanged() || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
+            else cam.animateTo(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
         }
         // The section's sign, hanging over the shelves.
         val st = c.stops.getOrNull(c.stop)
@@ -363,7 +368,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             } else {
                 val camX = cam.value
                 val half = (wPx / colW / 2f).toInt() + 2
-                for (cc in (camX.toInt() - half).coerceAtLeast(0)..(camX.toInt() + half)) {
+                // (826, D563: by column - as the wall slid a column on, every case on it was made again.)
+                for (cc in (camX.toInt() - half).coerceAtLeast(0)..(camX.toInt() + half)) key(cc) {
                     for (r in 0 until rows) {
                         val i = cc * rows + r
                         if (i >= n) break
@@ -463,8 +469,8 @@ private fun ShopMap(c: StyleCtx, sc: ShopColors, systems: List<Int>, modifier: M
                 Icon(Icons.Filled.Storefront, null, tint = Color(0xFF1C1C1C), modifier = Modifier.size(22.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("STORE MAP", color = Color(0xFF1C1C1C), fontSize = 20.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                Spacer(Modifier.weight(1f))
-                Text("YOU ARE HERE: " + c.categoryLabel.uppercase(), color = Color(0xFFC0161A), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Spacer(Modifier.width(12.dp))
+                FullText("YOU ARE HERE: " + c.categoryLabel.uppercase(), color = Color(0xFFC0161A), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.End, modifier = Modifier.weight(1f))
             }
             Spacer(Modifier.height(10.dp))
             val cols = 4
@@ -487,7 +493,7 @@ private fun ShopMap(c: StyleCtx, sc: ShopColors, systems: List<Int>, modifier: M
                                 ) {
                                     Text("AISLE ${i + 1}", color = Color(0xFF1C1C1C).copy(alpha = 0.7f), fontSize = 9.sp, fontWeight = FontWeight.Bold)
                                     FullText(st.label.uppercase(), color = Color(0xFF1C1C1C), fontSize = 12.sp, fontWeight = FontWeight.Black, maxLines = 1)
-                                    st.platform?.let { p -> counts[p]?.let { Text("$it GAMES", color = Color(0xFF1C1C1C).copy(alpha = 0.7f), fontSize = 9.sp) } }
+                                    st.platform?.let { p -> counts[p]?.let { Text(countOf(it, "GAME"), color = Color(0xFF1C1C1C).copy(alpha = 0.7f), fontSize = 9.sp) } }
                                 }
                             }
                         }

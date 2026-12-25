@@ -109,7 +109,7 @@ internal fun AnimatedVisibilityScope.VoltPage(ctx: WinSceneCtx, p: WinPage, live
             Box(Modifier.size(34.dp).clip(RoundedCornerShape(5.dp)).background(Color.Black)) {
                 // (682s, ShelfText: with no picture the 34 dp chip got the console plate - "SNES" one letter a line; the chip is the
                 // game's own colour then, as the Cube's small mark (682q) - the name stands beside it)
-                SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> val app = ctx.appPackage; if (app != null) WinAppArt(app, m) else Box(m.background(placeholderBrush(ctx.g.hue))) })
+                SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> val app = ctx.appPackage; if (app != null) WinAppArt(app, m) else Box(m.background(placeholderBrush(ctx.g.hue))) { NoArtThumb(ctx.g) } })
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
@@ -192,7 +192,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -227,7 +227,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.7f), fontSize = 13.sp,
                                     fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(ach.points?.let { "$it" } ?: "-", color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
+                                Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -237,7 +237,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "charged " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("charged " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

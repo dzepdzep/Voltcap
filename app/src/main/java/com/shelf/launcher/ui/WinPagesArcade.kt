@@ -183,7 +183,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
                                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                                         WholeWordsText((ach.title ?: "UNTITLED").uppercase(), color = ink, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE)
                                     }
-                                    Text(arcadeScore(ach.points, earned), color = ink, fontSize = small, style = glow, softWrap = false, lineHeight = small * ARCADE_LINE,
+                                    Text(if (ach.fromSteam) (if (earned) "CLEAR" else "-----") else arcadeScore(ach.points, earned), color = ink, fontSize = small, style = glow, softWrap = false, lineHeight = small * ARCADE_LINE,
                                         modifier = Modifier.padding(top = 4.dp))
                                 }
                             }
@@ -198,7 +198,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "CLEARED " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("CLEARED " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f%% OF PLAYERS".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }?.uppercase()
                                 )

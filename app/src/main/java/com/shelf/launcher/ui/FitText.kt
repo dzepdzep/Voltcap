@@ -81,12 +81,15 @@ internal fun FitText(
      * and where not even one line fits, no text at all - for decoration whose whole wording is reachable elsewhere (the machine you
      * move onto shows it in full). Needs a bounded height. Off = as before.
      */
-    roomLines: Boolean = false
+    roomLines: Boolean = false,
+    /** 830: always as tall as [maxLines] lines at [maxSize] ([FullText]'s `reserve`), so what is under a name never moves with it. */
+    reserve: Boolean = false
 ) {
     // Centred / end-aligned text fills the width, so it's placed the same way while it fades in and out
     // (it used to start at the left edge and then jump to the middle once the old line was gone).
     val wide = textAlign == TextAlign.Center || textAlign == TextAlign.End
-    BoxWithConstraints(modifier, contentAlignment = if (wide) androidx.compose.ui.Alignment.TopCenter else androidx.compose.ui.Alignment.TopStart) {
+    val room = if (reserve) Modifier.heightIn(min = reservedLinesHeight(maxSize, maxSize * lineHeightRatio, fontWeight, style = style, lines = maxLines)) else Modifier
+    BoxWithConstraints(modifier.then(room), contentAlignment = if (wide) androidx.compose.ui.Alignment.TopCenter else androidx.compose.ui.Alignment.TopStart) {
         val measurer = rememberTextMeasurer(cacheSize = 8)
         val w = constraints.maxWidth
         val parentH = if (constraints.hasBoundedHeight) constraints.maxHeight else Constraints.Infinity
@@ -218,7 +221,9 @@ internal fun FullTextOrShort(
     full: String, short: String, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier,
     fontWeight: FontWeight? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current,
     /** 818: the lines [full] may take (its words whole) before [short] stands in. */
-    maxLines: Int = 1, lineHeight: TextUnit = TextUnit.Unspecified, textAlign: TextAlign? = null
+    maxLines: Int = 1, lineHeight: TextUnit = TextUnit.Unspecified, textAlign: TextAlign? = null,
+    /** [FullText]'s `reserve`: the room of [maxLines] lines, whichever form shows. */
+    reserve: Boolean = true
 ) {
     val measurer = rememberTextMeasurer()
     val merged = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(fontSize = fontSize, fontWeight = fontWeight ?: style.fontWeight)
@@ -234,7 +239,7 @@ internal fun FullTextOrShort(
         val shown = if (fits || short.isBlank() || short == full) full else short
         // (818: where the whole form doesn't fit, the shown one may step down a little before it slides - 'ever played · SNES'.)
         FullText(shown, color = color, fontSize = fontSize, fontWeight = fontWeight, style = style, autoFit = !fits,
-            maxLines = maxLines, lineHeight = lineHeight, textAlign = textAlign)
+            maxLines = maxLines, lineHeight = lineHeight, textAlign = textAlign, reserve = reserve)
     }
 }
 
@@ -467,12 +472,14 @@ internal fun Modifier.endFade(): Modifier = this
 internal fun reservedLinesHeight(
     fontSize: TextUnit, lineHeight: TextUnit = TextUnit.Unspecified, fontWeight: FontWeight? = null,
     fontFamily: androidx.compose.ui.text.font.FontFamily? = null, letterSpacing: TextUnit = TextUnit.Unspecified,
-    style: TextStyle = androidx.compose.material3.LocalTextStyle.current, lines: Int = 1
+    style: TextStyle = androidx.compose.material3.LocalTextStyle.current, lines: Int = 1,
+    /** 830: a sign the line may hold that comes from another, taller font (the achievements' star). */
+    sign: String = ""
 ): androidx.compose.ui.unit.Dp {
     val measurer = rememberTextMeasurer(cacheSize = 4)
     val density = androidx.compose.ui.platform.LocalDensity.current
-    return remember(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, lines, density) {
-        val probe = List(lines.coerceAtLeast(1)) { "Ag" }.joinToString("\n")
+    return remember(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, lines, density, sign) {
+        val probe = List(lines.coerceAtLeast(1)) { "Ag$sign" }.joinToString("\n")
         val r = measurer.measure(
             probe, style.merge(TextStyle(fontSize = fontSize, lineHeight = lineHeight, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing)),
             maxLines = lines.coerceAtLeast(1), softWrap = false

@@ -7,7 +7,6 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -202,7 +201,7 @@ internal fun StylePocketQuest(c: StyleCtx, modifier: Modifier = Modifier) {
         kotlinx.coroutines.delay(320)
         actions.needMetadata(game)
         if (Features.pqScreenshots.value) actions.needMedia(game)
-        if (game.raGameId != null) actions.needAchievements(game)
+        if (game.hasAchievements) actions.needAchievements(game)
     }
     // The scenery's parallax follows your place in the list, eased.
     val n = c.games.size
@@ -677,8 +676,9 @@ private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
         .clip(PqChamfer(4.dp)).background(placeholderBrush(g.hue))) {
         when {
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the chamfered card.)
-            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == c.cover(g)), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+            url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == c.cover(g)), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), badge = true)
             else -> FullText(
                 titles.display(g.name), color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, textAlign = TextAlign.Center,
                 maxLines = 4, modifier = Modifier.align(Alignment.Center).padding(6.dp)
@@ -847,7 +847,7 @@ private fun PqInfoLines(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
             Spacer(Modifier.width(7.dp))
             FitText(
                 titles.display(g.name), pal.ink, maxSize = if (compact) 17.sp else 25.sp, minSize = 11.sp, maxLines = 2,
-                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f)
+                fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), slideWhenCut = true
             )
         }
         PqRule(pal, Modifier.padding(top = 3.dp, bottom = 5.dp).fillMaxWidth().height(2.dp))
@@ -1011,7 +1011,7 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                 when (u) {
                     is androidx.compose.ui.graphics.painter.Painter ->
                         androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    null -> Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    null -> PocketNoArt(g, Modifier.fillMaxSize())
                     else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
             }
@@ -1066,7 +1066,7 @@ private fun PqCollection(
         shownList[0] = firstKey
         shownList[1] = n
         if (reduced || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
     val live by rememberUpdatedState(c)
@@ -1367,7 +1367,7 @@ private fun PqDetails(c: StyleCtx, pal: PqPalette, compact: Boolean) {
                 // Its facts and the list.
                 Column(Modifier.weight(0.44f).fillMaxHeight().pqPanel(pal, cut = 12.dp, edge = 2.dp).padding(horizontal = 14.dp, vertical = if (compact) 8.dp else 12.dp)) {
                     val titles = LocalTitleOptions.current
-                    FitText(titles.display(g.name), pal.ink, maxSize = if (compact) 16.sp else 22.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold)
+                    FitText(titles.display(g.name), pal.ink, maxSize = if (compact) 16.sp else 22.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true)
                     PqRule(pal, Modifier.padding(top = 3.dp, bottom = 5.dp).fillMaxWidth().height(2.dp))
                     PqMetaLine(c, g, pal, compact)
                     val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }

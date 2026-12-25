@@ -74,6 +74,7 @@ internal class LongConsole822RoboTest {
         val shown = mutableStateOf<HomeLayout?>(null)
         val bad = mutableListOf<String>()
         val before = com.shelf.launcher.data.Features.winScenes.state.value
+        if (layouts.size > 1) CoverFlight.headRight = null // (a home another test showed)
         com.shelf.launcher.data.Features.winScenes.state.value = true
         val dir = File("build/longconsole822").apply { mkdirs() }
         try {
@@ -114,4 +115,8 @@ internal class LongConsole822RoboTest {
     @Test fun normalB() = sweep(1f, all.drop(half))
     @Test fun largeA() = sweep(1.3f, all.take(half))
     @Test fun largeB() = sweep(1.3f, all.drop(half))
+
+    /** 834 (D606): Cover details beside a home title that reaches far to the right - the panel keeps room for whole words. */
+    @Test fun coverDetailsBesideALongTitle() = try { CoverFlight.headRight = 600f; sweep(1.3f, listOf(HomeLayout.COVERDETAILS)) }
+        finally { CoverFlight.headRight = null }
 }

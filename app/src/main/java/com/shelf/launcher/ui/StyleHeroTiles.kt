@@ -239,7 +239,7 @@ private fun HeroTitle(c: StyleCtx, g: Game, compact: Boolean) {
             modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth(), onError = { logoFailed = true }
         ) else FitText(
             titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
-            maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
+            maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(4.dp))
         FullText(

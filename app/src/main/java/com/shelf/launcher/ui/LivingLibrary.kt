@@ -121,7 +121,6 @@ internal object RediscoverHook {
 @Composable
 internal fun LivingLibrarySettings(onOpenRediscover: () -> Unit = { RediscoverHook.request() }) {
     val F = Features
-    SettingsHeading("Smart Continue & Living Library")
     ShelfCard {
         SwitchRow(
             Icons.Filled.PlayCircle, "Smart Continue",
@@ -147,6 +146,7 @@ internal fun LivingLibrarySettings(onOpenRediscover: () -> Unit = { RediscoverHo
                     Chip((if (p.state.value) "✓ " else "") + label, accent = p.state.value) { p.value = !p.value }
                 }
             }
+            FormGap(4f)
             MutedNote("Sorting never follows activity. \"Subdue inactive\" only calms games you played before but not in 6+ months (never-played ones stay as they are), and never the one you're on.")
         }
         Spacer(Modifier.height(10.dp))

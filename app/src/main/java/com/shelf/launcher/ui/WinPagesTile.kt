@@ -112,7 +112,7 @@ private fun TileAchievements(ctx: WinSceneCtx, live: Boolean, ink: Color, muted:
                                     Spacer(Modifier.width(10.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text("${ach.points ?: 0}", color = if (earned) ink else muted, fontSize = 20.sp, fontWeight = FontWeight.Light, softWrap = false,
+                                    Text(achWorth(ach), color = if (earned) ink else muted, fontSize = 20.sp, fontWeight = FontWeight.Light, softWrap = false,
                                         modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->

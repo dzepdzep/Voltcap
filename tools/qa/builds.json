@@ -2057,6 +2057,39 @@
    "base_commit": "claude/release-0.7.1-autotdp 6ac96e6",
    "tree_hash": "claude/release-0.7.1-autotdp 6ac96e6",
    "note": "FINAL 0.7.1 candidate: qa-817-e5caa69 + KONKR note + D511 + D512 + AutoTDP (autotdp-071) with the fan unchanged; rollback qa-817-e5caa69; pinned release-qa-6ac96e6/ (commit 098f7365, cloud session)"
+  },
+  {
+   "id": "qa-831-319ffb7",
+   "apk_sha256": "78adb53e25be2e426fec457903ed816e4a69ba89aadca25dfa4ce0ec1c3fb0ca",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 51821394777)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 319ffb7",
+   "tree_hash": "claude/beautiful-edison-au83l0 319ffb7",
+   "note": "updates 825 to 831 (the version after v0.7.2) for the Flip 2 session; artifact qa-device-apk-319ffb79... of the run (14 days)"
+  },
+  {
+   "id": "qa-832-292226b",
+   "apk_sha256": "0dccff2929dba1db1614d4aec2506fd3bd247987086302db11a61e83373ec45b",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 51828892899)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 292226b",
+   "tree_hash": "claude/beautiful-edison-au83l0 292226b",
+   "note": "qa-831-319ffb7 + update 832 (D593 to D596 from the Flip 2); rollback qa-831-319ffb7; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-833-328546c",
+   "apk_sha256": "851cf43c379dd95cce2f6298a2cc5996df15c05d7a55f494d87715e19c9c237e",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 51840573603)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 328546c",
+   "tree_hash": "claude/beautiful-edison-au83l0 328546c",
+   "note": "qa-832-292226b + update 833 (D597 crash in text fields, D598 to D600 from the Flip 2); rollback qa-832-292226b; artifact of the run (14 days)"
   }
  ]
 }

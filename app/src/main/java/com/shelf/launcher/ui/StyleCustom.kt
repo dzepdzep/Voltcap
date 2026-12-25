@@ -9,7 +9,6 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -152,13 +151,14 @@ internal fun customLayoutKey(ctx: StyleKeyCtx): Boolean {
 
 /** What the custom layout draws over the whole screen, behind everything: its colour, the game's art, its picture. */
 @Composable
-internal fun CustomBackLayer(gameKey: String?, artUrl: String?) {
+internal fun CustomBackLayer(gameKey: String?, artUrl: String?, artless: Game? = null) {
     val scene = rememberCustomScene()
     val bg = scene.background
     Box(Modifier.fillMaxSize()) {
         val fill = sceneBrush(bg.gradient, bg.color)
         if (fill != null) Box(Modifier.fillMaxSize().background(fill))
         if (bg.gameArt) {
+            if (artless != null) ArtlessHome(artless, null) // (829: its console's colour; the scene's own parts name and show the game)
             DualGridArt(gameKey = gameKey, url = artUrl)
             if (bg.shade > 0f) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = bg.shade)))
         }
@@ -260,7 +260,7 @@ private fun SceneArt(c: StyleCtx, p: ScenePart, g: Game, h: Float, named: Boolea
                 // showed the name twice, large, for every game without a logo.)
                 if (!named) SceneText(c, p.copy(type = "title", size = (p.h * 0.32f).coerceAtMost(0.09f), align = if (p.align == "start") "center" else p.align, bold = true), g, h)
             } else if (url == null) {
-                Box(Modifier.fillMaxSize().clip(shape).background(placeholderBrush(g.hue)))
+                Box(Modifier.fillMaxSize().clip(shape).background(placeholderBrush(g.hue))) { if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g) }
             } else {
                 HeldImage(url, Modifier.fillMaxSize().clip(shape), contentScale = fitScale(p.fit), imageModifier = Modifier.pixelArtwork())
             }
@@ -313,6 +313,8 @@ private fun SceneText(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
     }
     // (Update 212: a text showing the category is the layout's own category title, CategoryTitle.kt.)
     if ("{category}" in raw) CategoryTitle.Native()
+    // (828, D570: a layout with its own clock shows the time once - the status bar leaves its own out, as on Case stacks.)
+    if ("{time}" in raw) OwnClock.Mark()
     val ticking = "{time}" in raw || "{date}" in raw
     val now = rememberSceneNow(ticking)
     val context = LocalContext.current
@@ -325,7 +327,7 @@ private fun SceneText(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
             "achievements" -> c.progress(g)?.let { (e, t) -> "$e / $t achievements" } ?: ""
             "category" -> c.categoryLabel
             "position" -> "${c.focus + 1} / ${c.games.size}"
-            "count" -> "${c.games.size} games"
+            "count" -> gamesCount(c.games.size)
             "time" -> android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now))
             "date" -> java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(now))
             else -> "{$t}"
@@ -389,7 +391,7 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val seenCat = remember { arrayOf(c.categoryLabel) }
     LaunchedEffect(place, c.categoryLabel) {
         if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }
-        else faAnim.animateTo(place.toFloat(), spring(dampingRatio = 0.86f, stiffness = 380f))
+        else faAnim.animateTo(place.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 380f))
     }
     val fa = if (seenCat[0] != c.categoryLabel) place.toFloat() else faAnim.value
     val column = p.direction == "column"

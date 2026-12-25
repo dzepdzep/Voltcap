@@ -64,6 +64,9 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 internal enum class AchTier(val label: String, val color: Color) {
     BRONZE("Bronze", Color(0xFFC07A4A)), SILVER("Silver", Color(0xFFB9C2CF)), GOLD("Gold", Color(0xFFE8BE48)), PLATINUM("Platinum", Color(0xFF9FD8F2));
     companion object {
+        /** 831: without points (Steam) the tier comes from how few players have it. */
+        fun of(a: RaAchievementDetail): AchTier = if (a.points != null || a.unlockPercent == null) of(a.points)
+            else if (a.unlockPercent < 10f) GOLD else if (a.unlockPercent < 30f) SILVER else BRONZE
         fun of(points: Int?): AchTier = when {
             (points ?: 0) >= 25 -> GOLD
             (points ?: 0) >= 10 -> SILVER
@@ -97,7 +100,7 @@ private fun pctText(p: Float): String = when {
 
 /** "2026-05-18 10:11:00" → "18/5/2026  10:11". */
 private fun earnedText(a: RaAchievementDetail): String? {
-    val raw = a.dateEarnedHardcore ?: a.dateEarned ?: return null
+    val raw = (a.dateEarnedHardcore ?: a.dateEarned)?.takeIf { it.isNotBlank() } ?: return null // (831: Steam doesn't date every unlock)
     return runCatching {
         // Update 144: RetroAchievements dates are UTC; shown in the handheld's own time, like the detail view.
         val d = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
@@ -165,7 +168,7 @@ internal fun PowerStats(list: List<RaAchievementDetail>) {
     val rare = list.count { it.isUnlocked && (it.unlockPercent ?: 100f) < 10f }
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         PowerStat("Unlocked", "$unlocked / ${list.size}", Modifier.weight(1f))
-        PowerStat("Points", "$pts / $allPts", Modifier.weight(1f))
+        if (allPts > 0) PowerStat("Points", "$pts / $allPts", Modifier.weight(1f)) // (831: Steam has none)
         PowerStat("Rare", rare.toString(), Modifier.weight(1f))
     }
 }
@@ -214,7 +217,7 @@ internal fun TrophyHeader(icon: String?, title: String, list: List<RaAchievement
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Filled.EmojiEvents, null, tint = t.color, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(3.dp))
-                        Text(unlocked.count { AchTier.of(it.points) == t }.toString(), color = ShelfTheme.colors.textPrimary, fontSize = 16.sp)
+                        Text(unlocked.count { AchTier.of(it) == t }.toString(), color = ShelfTheme.colors.textPrimary, fontSize = 16.sp)
                     }
                 }
             }
@@ -263,6 +266,8 @@ internal fun PowerCell(
                 )
             }
             val url = RaBadges.url(a.badgeName)
+            // (831: a mark under the picture - a badge that didn't load left an empty ring.)
+            Icon(Icons.Filled.EmojiEvents, null, tint = Color.White.copy(alpha = if (a.isUnlocked) 0.7f else 0.3f), modifier = Modifier.size(24.dp))
             if (url != null) AsyncImage(
                 url, null, contentScale = ContentScale.Crop,
                 colorFilter = if (a.isUnlocked) null else GreyMatrix,
@@ -284,10 +289,12 @@ internal fun PowerCell(
             }
             Spacer(Modifier.height(4.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Bolt, null, tint = lit.takeIf { a.isUnlocked } ?: ShelfTheme.textMuted, modifier = Modifier.size(13.dp))
-                Text("${a.points ?: 0}", color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                if (rarity != null) {
+                if (a.points != null) {
+                    Icon(Icons.Filled.Bolt, null, tint = lit.takeIf { a.isUnlocked } ?: ShelfTheme.textMuted, modifier = Modifier.size(13.dp))
+                    Text("${a.points}", color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(10.dp))
+                }
+                if (rarity != null) {
                     VoltageBar(a.unlockPercent ?: 100f, rarity.color)
                     Spacer(Modifier.width(5.dp))
                     Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = rarity.color, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
@@ -317,7 +324,7 @@ internal fun TrophyRow(
     a: RaAchievementDetail, showRarity: Boolean, missable: Boolean, markedMissed: Boolean, expanded: Boolean,
     modifier: Modifier = Modifier, onClick: () -> Unit
 ) {
-    val tier = AchTier.of(a.points)
+    val tier = AchTier.of(a)
     val rarity = if (showRarity) AchRarity.of(a.unlockPercent) else null
     val shape = uiRounded(14.dp)
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -336,6 +343,7 @@ internal fun TrophyRow(
         ) {
             val url = RaBadges.url(a.badgeName)
             Box(Modifier.size(if (wide) 70.dp else 56.dp).clip(uiRounded(14.dp)).background(Color.White.copy(alpha = 0.05f))) {
+                Icon(Icons.Filled.EmojiEvents, null, tint = Color.White.copy(alpha = if (a.isUnlocked) 0.6f else 0.2f), modifier = Modifier.size(30.dp).align(Alignment.Center))
                 if (url != null) AsyncImage(
                     url, null, contentScale = ContentScale.Crop, colorFilter = if (a.isUnlocked) null else GreyMatrix,
                     modifier = Modifier.fillMaxSize().alpha(if (a.isUnlocked) 1f else 0.45f)
@@ -345,14 +353,14 @@ internal fun TrophyRow(
             Spacer(Modifier.width(16.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    FitText(a.title ?: "Achievement", color = Color.White, maxSize = 17.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                    FitText(a.title ?: "Achievement", color = Color.White, maxSize = 17.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true)
                     if (missable) { Spacer(Modifier.width(6.dp)); MissableIcon(markedMissed) }
                 }
                 Spacer(Modifier.height(4.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.EmojiEvents, null, tint = tier.color, modifier = Modifier.size(14.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("${tier.label} · ${a.points ?: 0} pts", color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, maxLines = 1, softWrap = false)
+                    Text(tier.label + (a.points?.let { " · $it pts" } ?: ""), color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, maxLines = 1, softWrap = false)
                 }
                 if (rarity != null) {
                     Spacer(Modifier.height(2.dp))

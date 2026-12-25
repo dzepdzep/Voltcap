@@ -8,7 +8,6 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -335,7 +334,7 @@ private fun ArcadeScreen(c: StyleCtx, g: Game, live: Boolean, detail: Boolean, d
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         if (url != null) {
             androidx.compose.runtime.key(url) {
-                AsyncImage(
+                SlotImage(
                     rememberStyleArtRequest(url), LocalTitleOptions.current.display(g.name),
                     contentScale = if (gameplay || pick == Features.ArScreen.COVER) ContentScale.Fit else ContentScale.Crop,
                     onError = { failedUrls = failedUrls + url },
@@ -427,7 +426,7 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
     val art = if (detail) (c.wide(g) ?: c.backdrop(g)) else null
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f + 0.45f * lit() }) {
         if (art != null) {
-            AsyncImage(rememberStyleArtRequest(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f })
+            SlotImage(rememberStyleArtRequest(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f })
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.1f), Color.Black.copy(alpha = 0.45f)))))
         }
     }
@@ -571,7 +570,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
     val motion = Features.arMotion.state.value
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
-        else pos.animateTo(vf.toFloat(), spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness / Features.arSpeed.value.k))
+        else pos.animateTo(vf.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness / Features.arSpeed.value.k))
     }
     val whole by remember { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
     val pick = Features.arCab.state.value
@@ -656,7 +655,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
     val pos = remember { Animatable(vf.toFloat()) }
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
-        else pos.animateTo(vf.toFloat(), spring(dampingRatio = 0.92f, stiffness = 90f / speed))
+        else pos.animateTo(vf.toFloat(), glideSpring(dampingRatio = 0.92f, stiffness = 90f / speed))
     }
     // The machine you're on stepping forward (and back as you leave it).
     val step = remember { Animatable(1f) }
@@ -872,7 +871,7 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
     Column(Modifier.fillMaxWidth()) {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (plaque) 18.sp else if (compact) 22.sp else 30.sp, minSize = 12.sp, maxLines = if (plaque) 1 else 2,
-            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = !plaque
         )
         Spacer(Modifier.height(if (plaque) 1.dp else 4.dp))
         val last = c.lastPlayed(g)
@@ -941,10 +940,11 @@ private fun ArcadePush(label: String, color: Color, on: Boolean, compact: Boolea
         Spacer(Modifier.width(if (compact) 6.dp else 9.dp))
         // (795, D412 - RP Classic x1.3: 'DETAILS' at 14 sp needed 194 px where the row left 172 - cut at its end and in height.
         // The label steps down to fit, sliding only if even its smallest size can't - rule 11, never a cut word.)
-        FitText(
-            label.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
+        // (830: "PLAY" keeps the room of "CONTINUE" - DETAILS moved with it)
+        SteadyWord(label, if (label in PLAY_WORDS) PLAY_WORDS else listOf(label), contentAlignment = Alignment.CenterStart) { FitText(
+            it.uppercase(), Color.White, maxSize = if (compact) 12.sp else 14.sp, minSize = 9.sp, maxLines = 1,
             fontWeight = FontWeight.Bold, style = TextStyle(fontFamily = FontFamily.Monospace), extraLine = false, slideWhenCut = true
-        )
+        ) }
     }
 }
 

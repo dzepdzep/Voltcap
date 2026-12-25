@@ -744,13 +744,7 @@ internal fun ScreensaverLyrics(
 private fun Clock(modifier: Modifier) {
     com.shelf.launcher.Breadcrumbs.mark("Clock")
     val context = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedWhileActive {
-        while (true) {
-            now = Date()
-            delay(15_000)
-        }
-    }
+    val now = Date(rememberMinuteNow()) // (832, D596)
     // Follows the device's 12/24-hour setting.
     val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
     val dateFormat = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
@@ -764,13 +758,7 @@ private fun Clock(modifier: Modifier) {
 @Composable
 private fun BigClockScene(dx: Dp, dy: Dp) {
     val context = LocalContext.current
-    var now by remember { mutableStateOf(Date()) }
-    LaunchedWhileActive {
-        while (true) {
-            now = Date()
-            delay(15_000)
-        }
-    }
+    val now = Date(rememberMinuteNow()) // (832, D596)
     val timeFormat = remember { android.text.format.DateFormat.getTimeFormat(context) }
     val dateFormat = remember { SimpleDateFormat("EEEE, d MMMM", Locale.getDefault()) }
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

@@ -494,7 +494,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
     val page = focus / per
     val reduced = !rememberAnimationsEnabled()
     val pageAnim = remember { Animatable(page.toFloat()) }
-    LaunchedEffect(page) { if (reduced) pageAnim.snapTo(page.toFloat()) else pageAnim.animateTo(page.toFloat(), spring(dampingRatio = 0.86f, stiffness = 260f)) }
+    LaunchedEffect(page) { if (reduced) pageAnim.snapTo(page.toFloat()) else pageAnim.animateTo(page.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 260f)) }
     val select by rememberUpdatedState(c.actions.select)
     val latestFocus by rememberUpdatedState(focus)
     val latestCount by rememberUpdatedState(count)
@@ -521,9 +521,9 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
         val shiftX = (wPx - areaW) * 0.35f
         // The pages near the one you're on (the one sliding in and out too).
         val pv = pageAnim.value
-        for (p in (pv.toInt() - 1).coerceAtLeast(0)..(pv.toInt() + 1).coerceAtMost(pages - 1)) {
+        // (826, D563: by page and picked before the loop - when the glide passed a page, the page staying was made again, bubble by bubble.)
+        for (p in ((pv.toInt() - 1).coerceAtLeast(0)..(pv.toInt() + 1).coerceAtMost(pages - 1)).filter { p -> abs(p - pv) < 1f }) key(p) {
             val dy = (p - pv) * hPx
-            if (abs(dy) >= hPx) continue
             for (s in 0 until per) {
                 val i = p * per + s
                 if (i >= count) break
@@ -597,12 +597,21 @@ private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clo
         Box(Modifier.fillMaxSize().clip(CircleShape).background(placeholderBrush(g.hue))) {
             val cv = c.cover(g)
             if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
-            else if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             // (676y, D342 - Nova x1.3: a coverless bubble broke its name inside a word and cut the lines ("Shado / w Of"). It fits
             // in the bubble - smaller, then sliding - never cut (rule 11).)
             // (795, D416 - KONKR x1.3: 'Pokemo / n / Emerald' - words stay whole, smaller first, sliding only if even then not.)
-            else FitText(LocalTitleOptions.current.display(g.name), Color.White, maxSize = 11.sp, minSize = 7.sp, maxLines = 3, textAlign = TextAlign.Center,
-                modifier = Modifier.align(Alignment.Center).padding(8.dp), slideWhenCut = true, wholeWords = true)
+            // (829: the console in the bubble's upper half, the name under it - a plain dark ball with a name before.)
+            else {
+                val pictured = ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(g.platform)
+                if (pictured) {
+                    MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                    ConsolePicture(g.platform, Modifier.align(Alignment.TopCenter).padding(top = d * 0.1f).size(d * 0.66f, d * 0.4f))
+                }
+                FitText(LocalTitleOptions.current.display(g.name), Color.White, maxSize = 11.sp, minSize = 7.sp, maxLines = 3, textAlign = TextAlign.Center,
+                    modifier = if (pictured) Modifier.align(Alignment.BottomCenter).padding(bottom = d * 0.08f).size(d * 0.74f, d * 0.42f).then(Modifier)
+                    else Modifier.align(Alignment.Center).padding(8.dp), slideWhenCut = true, wholeWords = true)
+            }
         }
         // The gloss: a bright cap, a rim, a darker lower edge.
         Canvas(Modifier.fillMaxSize()) {
@@ -766,7 +775,7 @@ private fun LiveAreaBody(c: StyleCtx, g: Game, compact: Boolean) {
     val shots = c.state.screenshots[g.stableKey].orEmpty()
     Box(Modifier.fillMaxSize().background(Color(0xFF0D1520))) {
         // Layer 1: the game's big art, then a wash so the controls read.
-        (c.backdrop(g) ?: c.wide(g))?.let { AsyncImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+        (c.backdrop(g) ?: c.wide(g))?.let { SlotImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.72f), 0.55f to Color.Black.copy(alpha = 0.25f), 1f to Color.Black.copy(alpha = 0.45f))))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
         Row(Modifier.fillMaxSize().padding(start = 22.dp, end = 22.dp, top = 18.dp, bottom = 14.dp)) {
@@ -776,7 +785,8 @@ private fun LiveAreaBody(c: StyleCtx, g: Game, compact: Boolean) {
                     Box(Modifier.size(if (compact) 48.dp else 64.dp).clip(CircleShape).background(placeholderBrush(g.hue)).border(2.dp, Color.White, CircleShape)) {
                         val cv = c.cover(g)
                         if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
-                        else if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                        else NoArtThumb(g)
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
@@ -826,7 +836,7 @@ private fun LiveAreaBody(c: StyleCtx, g: Game, compact: Boolean) {
                         var loaded by remember(s) { mutableStateOf(false) }
                         val shown by animateFloatAsState(if (loaded) 1f else 0f, tween(220), label = "laShot")
                         Box(Modifier.weight(1f).fillMaxHeight().graphicsLayer { alpha = shown }.clip(RoundedCornerShape(6.dp)).border(2.dp, Color.White.copy(alpha = 0.8f), RoundedCornerShape(6.dp))) {
-                            AsyncImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true })
+                            SlotImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { loaded = true })
                         }
                     }
                 }

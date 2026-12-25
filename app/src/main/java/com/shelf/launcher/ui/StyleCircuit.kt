@@ -160,7 +160,7 @@ private fun CircuitCategory(c: StyleCtx, ink: Color) {
 @Composable
 private fun CircuitClock(ink: Color) {
     val context = androidx.compose.ui.platform.LocalContext.current
-    val now by produceState(System.currentTimeMillis()) { while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000) } }
+    val now = rememberMinuteNow() // (832, D596)
     val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)) }
     val battery = rememberBatteryInfo()
     val shape = RoundedCornerShape(6.dp)
@@ -174,6 +174,12 @@ private fun CircuitClock(ink: Color) {
         Spacer(Modifier.width(10.dp))
         Text(time, color = ink, fontSize = 14.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
     }
+}
+
+/** 828 (D573): the piece at board place [i] is a disc or cartridge on its own, not a picture filling the chip. */
+private fun loosePiece(c: StyleCtx, i: Int): Boolean {
+    val g = c.games.getOrNull(if (c.games.isEmpty()) -1 else i.mod(c.games.size)) ?: return false
+    return c.type == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC || c.type == com.shelf.launcher.data.CardArtType.DISC && mediaKind(g.platform) == "disc"
 }
 
 /**
@@ -266,9 +272,14 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                 // A via beside the pad.
                 drawCircle(col, radius = 3.dp.toPx(), center = Offset(x + stepPx * 0.5f, if (up) y + leadPx * 0.9f else y - leadPx * 0.9f), style = Stroke(1.dp.toPx()))
                 if (on) {
-                    // The chip's outline glow on the board.
+                    // The chip's outline glow on the board. (828, D573: round under a disc or a loose cartridge - the plain box of light
+                    // stood behind them as a brown panel.)
                     val top = if (up) endY - chipHPx else endY
-                    drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse), Offset(x - chipW.toPx() / 2 - 6.dp.toPx(), top - 6.dp.toPx()),
+                    if (loosePiece(c, vf)) {
+                        val r = maxOf(chipW.toPx(), chipHPx) * 0.68f
+                        val mid = Offset(x, top + chipHPx / 2)
+                        drawCircle(Brush.radialGradient(0.6f to ink.copy(alpha = 0.34f + 0.14f * pulse), 1f to Color.Transparent, center = mid, radius = r), r, mid)
+                    } else drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse), Offset(x - chipW.toPx() / 2 - 6.dp.toPx(), top - 6.dp.toPx()),
                         androidx.compose.ui.geometry.Size(chipW.toPx() + 12.dp.toPx(), chipHPx + 12.dp.toPx()))
                 }
             }
@@ -320,8 +331,8 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) {
                     StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, focused = sel, fx = if (sel) pulse else null, ring = ink)
-                    // The chip's legs along the side facing away from the line.
-                    Canvas(Modifier.fillMaxSize()) {
+                    // The chip's legs along the side facing away from the line. (828: a disc has none - they hung in the air over it.)
+                    if (!loosePiece(c, i)) Canvas(Modifier.fillMaxSize()) {
                         val legs = 6
                         val lw = 2.dp.toPx(); val lh = 4.dp.toPx()
                         val ly = if (up) 0f else size.height - lh
@@ -352,7 +363,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         Modifier.widthIn(max = 460.dp).clip(shape).background(Lcd.copy(alpha = 0.9f)).border(1.dp, LcdEdge, shape)
             .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 9.dp)
     ) {
-        FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+        FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
         // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
         // name where the official one doesn't fit; sliding only if even that doesn't.)
         val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()
@@ -360,10 +371,11 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
             titles.console(g.platform).uppercase() + "  ·  " + played, com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase() + "  ·  " + played,
             color = ink.copy(alpha = 0.85f), fontSize = 11.sp, style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace)
         )
-        val p = c.progress(g)
-        if (p != null) {
-            Spacer(Modifier.height(5.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        // (830: the charge bar's room is kept - the readout grew and shrank from game to game)
+        val had = c.progress(g)
+        SteadyPart(had != null, keep = c.anyAchievements) {
+            val p = had ?: (0 to 1)
+            Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text("⚡", color = ink, fontSize = 11.sp)
                 Spacer(Modifier.width(5.dp))
                 // A battery-like charge: ten cells.

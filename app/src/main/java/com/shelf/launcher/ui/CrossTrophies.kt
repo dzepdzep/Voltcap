@@ -159,13 +159,7 @@ internal fun CrossTrophies(
                 runCatching { focus.requestFocus() }
             }
         }
-        var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-        LaunchedEffect(Unit) {
-            while (true) {
-                kotlinx.coroutines.delay(20_000)
-                now = System.currentTimeMillis()
-            }
-        }
+        val now = rememberMinuteNow() // (832, D596)
         Box(
             Modifier
                 .fillMaxSize()
@@ -381,6 +375,7 @@ private fun CrossTrophyGames(game: Game, state: LauncherUiState, games: List<Gam
                 .clip(RoundedCornerShape(2.dp)).background(placeholderBrush(g.hue))
         ) {
             wide(g)?.let { AsyncImage(it, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                ?: if (g.appPackage != null) AppIconArt(g.appPackage, wide = true, modifier = Modifier.fillMaxSize()) else NoArtThumb(g)
         }
     }
     if (at >= 0) {
@@ -442,6 +437,7 @@ private fun CrossTrophyBox(all: List<RaAchievementDetail>, filter: TrophyFilter,
 
 /** Bronze, silver or gold by points (the set's last one, "win condition", gold too). */
 private fun trophyTier(a: RaAchievementDetail): Color {
+    if (a.fromSteam) return AchTier.of(a).color // (831: Steam has no points - by how few players have it)
     val pts = a.points ?: 0
     return when {
         pts >= 25 || a.type.equals("win_condition", ignoreCase = true) -> Color(0xFFE6C24F)
@@ -458,8 +454,8 @@ private fun trophyMeta(a: RaAchievementDetail): String {
             // Update 144: RetroAchievements dates are UTC (else the day can be wrong near midnight).
             val d = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
                 .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(it.trim())
-            "Earned " + (if (d != null) java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault()).format(d) else it.take(10))
-        }.getOrDefault("Earned " + it.take(10))
+            ("Earned " + (if (d != null) java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault()).format(d) else it.take(10))).trim()
+        }.getOrDefault(("Earned " + it.take(10)).trim())
     } ?: "Not earned yet"
     return listOfNotNull(
         a.points?.let { "$it points" },

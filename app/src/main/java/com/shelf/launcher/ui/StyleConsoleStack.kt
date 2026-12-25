@@ -162,7 +162,7 @@ private fun ConsolePile(c: StyleCtx, pileW: Dp, unitH: Dp, pull: Dp, centreY: Dp
         // A long jump (L2 / R2 from the last stop round to the first): start two units short of it, not a race up the pile.
         else if (abs(here - from) > 3) pos.snapTo(t + if (here > from) -2f else 2f)
         if (pos.value != t || pos.targetValue != t) scope.launch {
-            pos.animateTo(t, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+            pos.animateTo(t, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
         }
     }
     // (Update 230, #20: the unit the glide is at, so the units round it are there even while it trails a quick run of steps.)
@@ -414,7 +414,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
             // A long jump (the first / last game, a far tap): only the last two steps glide.
             else if (abs(vFocus - from) > 3) pos.snapTo(t + if (vFocus > from) -2f else 2f)
             if (pos.value != t || pos.targetValue != t) scope.launch {
-                pos.animateTo(t, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+                pos.animateTo(t, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
             }
         }
     }
@@ -591,7 +591,7 @@ private fun StackInfo(c: StyleCtx, g: Game, compact: Boolean) {
     Column {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1,
-            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(2.dp))
         FullText(

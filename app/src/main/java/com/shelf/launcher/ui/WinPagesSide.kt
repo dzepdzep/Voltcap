@@ -135,7 +135,7 @@ private fun SideAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                                     Spacer(Modifier.width(10.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else SIDE_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text("${ach.points ?: 0}", color = if (earned) a else SIDE_MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, softWrap = false,
+                                    Text(achWorth(ach), color = if (earned) a else SIDE_MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, softWrap = false,
                                         modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->

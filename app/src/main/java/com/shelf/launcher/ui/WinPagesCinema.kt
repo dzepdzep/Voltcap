@@ -138,7 +138,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), 2.dp) {
+        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), 2.dp, barRoom = true) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -163,7 +163,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                                 Spacer(Modifier.width(10.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White, fontSize = 13.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(cinemaRuntime(ach.points), color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
+                                Text(if (ach.fromSteam) achWorth(ach) else cinemaRuntime(ach.points), color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
@@ -171,7 +171,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "Watched " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("Watched " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )
@@ -229,7 +229,7 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
 internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
     val app = ctx.appPackage
     if (app != null) { WinAppArt(app, modifier, iconX = STYLED_ICON_X); return }
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(if (ArtFallback.automatic()) consolePlateBrush(ctx.g) else placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
         // (795b, D431 - RP Classic x1.3: the 44 sp initials took 119 px of the 94 px band and the console's name under them got 0 px -
         // not shown. The initials are sized to leave the name its line, at every text scale; the name is read, so it is no longer faint.)
         val initials = with(androidx.compose.ui.platform.LocalDensity.current) { minOf(44.dp, maxHeight * 0.5f).toSp() }
@@ -249,6 +249,8 @@ internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
         val dens = androidx.compose.ui.platform.LocalDensity.current
         val named = with(dens) { initials.toDp() + 13.sp.toDp() * 1.4f } <= maxHeight
         Column(Modifier.padding(end = 28.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.End) {
+            // (829: the console in the beam, not its initials)
+            if (ArtFallback.automatic()) ConsolePicture(ctx.g.platform, Modifier.size(this@BoxWithConstraints.maxHeight * 0.96f, this@BoxWithConstraints.maxHeight * if (named) 0.64f else 0.84f)) else
             Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = initials, lineHeight = initials, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
             if (named) Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, lineHeight = 13.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
                 style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1f), 4f)))

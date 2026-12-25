@@ -72,7 +72,7 @@ internal fun SecondGamesSettings() {
     ChipFlow {
         Features.FolderLook.values().forEach { l ->
             val on = Features.secondFolderLook.state.value == l
-            Chip((if (on) "✓ " else "") + l.label, accent = on) { Features.secondFolderLook.value = l }
+            Chip(l.label, accent = on) { Features.secondFolderLook.value = l }
         }
     }
     Spacer(Modifier.height(8.dp))

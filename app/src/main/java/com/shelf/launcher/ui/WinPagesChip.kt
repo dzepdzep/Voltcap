@@ -148,7 +148,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
         }
         Spacer(Modifier.height(4.dp))
         ChipRule(trace)
-        NativeRows(trace, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(trace, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -170,7 +170,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                                 Column(Modifier.padding(start = 6.dp), horizontalAlignment = Alignment.End) {
                                     Text(chipPinState(earned), color = if (earned) trace else silk.copy(alpha = 0.5f), fontSize = 10.sp, fontFamily = CHIP_MONO,
                                         fontWeight = FontWeight.Bold, softWrap = false)
-                                    Text(chipPoints(ach.points), color = silk.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp, fontFamily = CHIP_MONO, softWrap = false)
+                                    Text(if (ach.fromSteam) achWorth(ach) else chipPoints(ach.points), color = silk.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp, fontFamily = CHIP_MONO, softWrap = false)
                                 }
                             }
                             ach.description?.let { d ->
@@ -178,7 +178,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                                     modifier = Modifier.padding(start = 56.dp, top = 2.dp))
                                 else WinFullText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
-                            if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  $it" }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
+                            if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  $it".trim() }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
                                 Text(l, color = trace.copy(alpha = 0.85f), fontSize = 10.sp, fontFamily = CHIP_MONO, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
                         }

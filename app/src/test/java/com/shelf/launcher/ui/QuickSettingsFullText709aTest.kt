@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import java.io.File
-import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -23,10 +22,11 @@ class QuickSettingsFullText709aTest {
 
     @Test fun formerlyCutTextsUseFullText() {
         val s = source()
-        assertTrue("undo strip", Regex("""FullText\(\s*"Changed: \${'$'}undoLabel"""").containsMatchIn(s))
+        assertTrue("undo strip", Regex("""FullTextOrShort\(\s*"Changed: \${'$'}undoLabel"""").containsMatchIn(s))
         assertTrue("tile editor name", Regex("""FullText\(p\.label""").containsMatchIn(s))
         assertTrue("spaced tile caption", Regex("""if \(spaced\) FullText\(\s*label,[\s\S]{0,300}?maxLines = 2""").containsMatchIn(s))
-        assertEquals("one-word / line-break captions keep their clip-and-shrink path", 1,
-            Regex("""maxLines = if \(label\.trim\(\)\.contains\('\\n'\)\) 2 else 1""").findAll(s).count())
+        // (825: those captions were clipped past their smallest size - D514; TileCaption825RoboTest checks what they show.)
+        assertTrue("one-word / line-break captions go through TileCaption", s.contains("else TileCaption(label"))
+        assertFalse("no caption is clipped by its line breaks", s.contains("maxLines = if (label.trim().contains('\\n')) 2 else 1"))
     }
 }

@@ -286,7 +286,7 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                 Spacer(Modifier.height(4.dp))
                 FitText(
                     titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 18.sp, minSize = 10.sp,
-                    maxLines = 1, fontWeight = FontWeight.Medium, style = nameTextStyle(NameBackdrop.SHADOW)
+                    maxLines = 1, fontWeight = FontWeight.Medium, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
                 )
             } else {
                 FitText(
@@ -314,7 +314,7 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                         .border(if (playOn) 2.dp else 1.dp, Color.White.copy(alpha = if (playOn) 1f else 0.35f), uiRounded(8.dp))
                         .pointerInput(g.stableKey) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, 0); play(g) } }
                         .padding(horizontal = 26.dp, vertical = 8.dp)
-                ) { Text(if (c.lastPlayed(g) != null) "Continue" else "Play", color = if (playOn) Color(0xFF15181E) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false) }
+                ) { SteadyWord(if (c.lastPlayed(g) != null) "Continue" else "Play") { Text(it, color = if (playOn) Color(0xFF15181E) else Color.White, fontSize = 14.sp, fontWeight = FontWeight.Medium, maxLines = 1, softWrap = false) } }
                 Spacer(Modifier.width(10.dp))
                 // The game's own settings, its save sync and its achievements.
                 val options by rememberUpdatedState(c.actions.options)
@@ -327,10 +327,11 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                 BarRound(Icons.Filled.EmojiEvents, "Achievements", tint = Color(0xFFE8BE48), on = StyleNav.on(StyleNav.Zone.BAR, 3)) { StyleNav.tapped(StyleNav.Zone.BAR, 3); trophies(g) }
             }
             // A small achievements card under it, where there's room (like the console's activity cards).
-            if (roomy) c.progress(g)?.let { (earned, total) ->
-                Spacer(Modifier.height(12.dp))
+            // (830: its room is kept on a game without achievements - the name and the buttons dropped 38 dp there)
+            if (roomy) SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
+                val (earned, total) = c.progress(g) ?: (0 to 0)
                 Row(
-                    Modifier.clip(uiRounded(8.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 10.dp, vertical = 6.dp),
+                    Modifier.padding(top = 12.dp).clip(uiRounded(8.dp)).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = Color(0xFFE8BE48), modifier = Modifier.size(14.dp))

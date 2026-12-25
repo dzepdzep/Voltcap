@@ -208,6 +208,8 @@ internal fun WinNoPicture(g: com.shelf.launcher.data.Game, modifier: Modifier) {
 internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color.White, consoleNamedBeside: Boolean = false) {
     val app = ctx.appPackage
     if (app != null) { WinAppArt(app, modifier); return }
+    // (829: the console itself; its name under it where nothing beside the plate says it)
+    if (ArtFallback.automatic()) { NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { !consoleNamedBeside }, modifier, lane = null, optional = true); return }
     Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
@@ -368,7 +370,7 @@ internal fun CaseStackWindow(ctx: WinSceneCtx) {
             ShelfFamilyPages(ctx, Modifier, a, ink, Color.White.copy(alpha = 0.05f), { k ->
                 SceneKey(k, Color.White.copy(alpha = 0.06f), a, ink, inkOn(a), Color.White.copy(alpha = 0.14f), a, RoundedCornerShape(50), size = 12.sp, lineHeight = 15.sp, wide = true)
             }, pageHeight = if (bigPageText()) (ctx.maxH - 20.dp).coerceAtLeast(200.dp) else shelfPageHeight(ctx.maxH)) { live, keys -> // (529r: the card's whole height)
-                Text(listOfNotNull(ctx.console, ctx.year).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                Text(listOfNotNull(ctx.console, ctx.headYear).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(2.dp))
                 StableFullText(ctx.name, color = ink, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
                 Spacer(Modifier.height(8.dp))
@@ -415,7 +417,10 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
     // (Batch 523, owner — WWE SmackDown: a portrait cover sat between grey bars in the square tile, with empty card under
     // it. The lifted tile takes the picture's own shape: a portrait cover makes a taller, slightly narrower tile that runs
     // down the card's side; a wide picture a lower one. The card is never shorter than the tile beside it.)
-    val (tileW, tileH) = tileLiftSize(tile.value, CoverAspects.rawOf(ctx.cover ?: ctx.wide), ctx.maxH.value * (if (compact) 0.66f else 0.72f))
+    // (831: the shape the card opened with, for as long as it is open. A picture that came in later turned the square tile into a tall
+    // one and the keys beside it moved and grew under the thumb; until it is known the tile has the console's own case shape.)
+    val art = remember(ctx.g.stableKey) { CoverAspects.rawOf(ctx.cover ?: ctx.wide) ?: sceneCaseAspect(ctx.g.platform) }
+    val (tileW, tileH) = tileLiftSize(tile.value, art, ctx.maxH.value * (if (compact) 0.66f else 0.72f))
         .let { it.first.dp to it.second.dp }
     val anim = rememberAnimationsEnabled()
     // (Popup motion work: the page change's direction, for the tile turn - forward turns right to left, back left to right.)
@@ -586,7 +591,7 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
                     SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color(0xFF26221C))
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(cardFrontLine(ctx.console, ctx.year), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    Text(cardFrontLine(ctx.console, ctx.year.known()), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp, modifier = Modifier.weight(1f))
                     if (ctx.total > 0) Text("★ ${ctx.earned}/${ctx.total}", color = Color(0xFFB0302A), fontSize = 11.sp, fontWeight = FontWeight.Black)
                 }
@@ -618,7 +623,7 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ctx.console.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(ctx.console.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(4.dp))
                     if (!onPage) SceneFactsBody(ctx, ink.copy(alpha = 0.55f), ink, omit = setOf("Console", "Year"))
                     else NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "cardPage", move = ::cardMove) { pg, pageLive ->
@@ -700,6 +705,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                     // never its console's name squeezed into 52 dp)
                     // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
                     if (ctx.page != WinPage.MAIN && (ctx.cover ?: ctx.wide) == null && ctx.appPackage == null) Box(Modifier.fillMaxSize().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
+                        if (ArtFallback.automatic()) NoArtThumb(ctx.g) else
                         Text(studioInitials(ctx.console), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials in a 52 dp mark)
                     }
                     else SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }, faceBottom)
@@ -810,7 +816,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
     val a = ctx.accent
     val w = minOf(ctx.maxW, 680.dp)
     val node = 46.dp
-    val dated = timelineDated(ctx.year)
+    val dated = timelineDated(ctx.year.known())
     val compact = ctx.maxH < 400.dp
     // (728a, P2: the entry's own pages - WinPagesTime.kt. On them the entry takes a steady height so the milestones have room to
     // scroll; L1 / R1 turn the pages wherever the D-pad is.)
@@ -852,7 +858,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                    Text(listOfNotNull(ctx.console, ctx.developer).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    Text(listOfNotNull(ctx.console, ctx.developer.known()).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     // (728a: on its pages the entry names the one shown beside the page line - after the old page has gone)
                     val heading = rememberHeadingPage(ctx.page)
                     if (heading != WinPage.MAIN) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -282,7 +282,7 @@ fun FirstRunDialog(
                     }
                     if (status.gameCount > 0) {
                         Spacer(Modifier.height(8.dp))
-                        Text("✓ ${status.gameCount} games found", color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+                        Text("✓ ${gamesCount(status.gameCount)} found", color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                     }
                 }
             }
@@ -532,7 +532,7 @@ private fun WhoPlaysSetupStep(raNames: List<String?>, steamAvatar: String?) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                    Text(p.name, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                    FullText(p.name, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
                     if (p.locked) {
                         Spacer(Modifier.width(6.dp))
                         androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Lock, "PIN", tint = ShelfTheme.textMuted, modifier = Modifier.size(15.dp))

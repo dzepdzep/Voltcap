@@ -128,7 +128,7 @@ internal fun DiscTitleArt(c: StyleCtx, g: Game, compact: Boolean, modifier: Modi
         } else {
             FitText(
                 titles.display(g.name), Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp, maxLines = 2,
-                fontWeight = FontWeight.Black, textAlign = TextAlign.Center, style = discTextStyle()
+                fontWeight = FontWeight.Black, textAlign = TextAlign.Center, style = discTextStyle(), slideWhenCut = true
             )
         }
     }

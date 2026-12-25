@@ -71,7 +71,7 @@ internal fun PacksCard() {
         sizeMb = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Packs.sizeMb(context) }
     }
     ShelfCard {
-        Text("Extra art packs", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        SectionLabel("Extra art packs")
         MutedNote(
             "Your cartridge pack, console spines, disc-console shells and 3D models, downloaded from Voltcap's page on GitHub " +
                 "(dzepdzep/Voltcap). Without them the looks use Voltcap's own drawn cartridges, discs and spines."

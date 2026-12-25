@@ -119,7 +119,7 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) k.ink else k.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 18.sp, modifier = Modifier.weight(1f))
                                     Box(Modifier.padding(start = 8.dp).size(30.dp).clip(RoundedCornerShape(50)).background(if (earned) a else k.edge), contentAlignment = Alignment.Center) {
-                                        Text("${ach.points ?: 0}", color = if (earned) com.shelf.launcher.ui.theme.textOn(a, Color.Black) else k.ink, fontSize = 11.sp,
+                                        Text(achWorth(ach), color = if (earned) com.shelf.launcher.ui.theme.textOn(a, Color.Black) else k.ink, fontSize = 11.sp,
                                             fontWeight = FontWeight.Black, softWrap = false)
                                     }
                                 }

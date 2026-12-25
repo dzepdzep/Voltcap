@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -888,6 +889,27 @@ internal class StyleStop(val special: SpecialFilter?, val platform: String?, val
     }
 }
 
+/**
+ * 828 (D577): a stop's mark in one colour - the console's plain logo from the app's own pictures, else its icon. Arctic's rail, Art
+ * library and Side menu asked for the logo as an SVG with a plain AsyncImage, which can't read one: the place stayed empty.
+ */
+@Composable
+internal fun StopMark(stop: StyleStop?, tint: Color, logoSize: Modifier, iconSize: Modifier, wordSize: Modifier = logoSize) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val logo = remember(stop?.platform, stop?.logo) { stop?.platform?.takeIf { stop.logo != null }?.let { PlatformLogos.oneColour(context, it) } }
+    val words = stop?.platform?.takeIf { logo != null && logo.width > logo.height * MARK_WIDE }?.let { markWords(com.shelf.launcher.data.ConsoleNames.short(it)) }
+    if (words != null) androidx.compose.foundation.layout.Box(wordSize, contentAlignment = Alignment.Center) {
+        FitText(words, color = tint, maxSize = 11.sp, minSize = 6.sp, maxLines = words.count { it == '\n' } + 1, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeightRatio = 1.05f)
+    } else if (logo != null) SharpImage(logo, null, logoSize, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint))
+    else Icon(stop?.icon ?: Icons.Filled.Apps, null, tint = tint, modifier = iconSize)
+}
+
+/** 828: a logo wider than this many times its height is an unreadable streak in a square place. */
+private const val MARK_WIDE = 2.6f
+
+/** 828 (pure): a console's short name for a small square place, a word a line ("Mega\nDrive"); null when it is too long for one. */
+internal fun markWords(short: String): String? = short.split(' ', '-').filter { it.isNotEmpty() }.takeIf { w -> w.size <= 2 && w.all { it.length <= 7 } }?.joinToString("\n")
+
 /** Everything a style home draws from, read from the home screen's state. */
 internal class StyleCtx(
     val state: LauncherUiState,
@@ -912,6 +934,9 @@ internal class StyleCtx(
     fun logo(g: Game): String? = state.artOverrides[g.stableKey]?.logo ?: art[g.stableKey]?.logoUrl
     fun playtime(g: Game): Long? = state.playtime[g.stableKey]?.takeIf { it > 0L }
     fun lastPlayed(g: Game): Long? = state.lastPlayedAt[g.stableKey]
+    /** 830: some game here has achievements / a story: the room for them is kept on every game ([SteadyPart]). */
+    val anyAchievements: Boolean get() = state.raProgress.isNotEmpty() || state.raAchievementDetails.isNotEmpty()
+    val anyStories: Boolean get() = state.metadata.isNotEmpty()
     /** Earned / total achievements, when the game has any. */
     fun progress(g: Game): Pair<Int, Int>? {
         val list = state.raAchievementDetails[g.stableKey].orEmpty()
@@ -937,7 +962,7 @@ internal fun styleStops(state: LauncherUiState, titles: TitleOptions): Pair<List
             platform == null -> StyleStop(null, null, "All", null)
             state.collections.any { it.key == platform } -> StyleStop(null, platform, state.collections.first { it.key == platform }.name, null)
             // Only the colour logos shipped with the app (your ES-DE set), never downloaded; else the category symbol.
-            else -> StyleStop(null, platform, titles.console(platform), com.shelf.launcher.data.SystemLogos.bundled(platform))
+            else -> StyleStop(null, platform, titles.console(platform), com.shelf.launcher.data.SystemLogos.bundled(platform) ?: PlatformLogos.url(platform)) // (829: the added logos too)
         }
     }
     val current = stops.indexOfFirst { it.special == state.specialFilter && it.platform == state.platformFilter }
@@ -1090,6 +1115,7 @@ internal fun StyleArt(
                 !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens,
                     com.shelf.launcher.data.Features.consoleBadges.value)
             }
+            val nameShare = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
             val roomy = noArt && (smallTile || namePlateRoomy(true, minOf(maxWidth, maxHeight)) || needRoom)
             when {
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
@@ -1100,29 +1126,29 @@ internal fun StyleArt(
                 // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
                 url != null && !wide && url == cover && c.wide(g) == cover && ArtFallback.automatic() -> // (c.wide falls back to the cover: no wide / hero art)
                     SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true)
-                url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
                 // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
+                // (829: and any small thumb with its name beside it - Twin desk's list repeated the name in 7 sp over the console's picture)
+                nameBeside && ArtFallback.automatic() && minOf(maxWidth, maxHeight) < 72.dp -> NoArtThumb(g)
                 nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                     !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
                 } -> {
                     // (811, Smart Artwork - Automatic: the tile too small for a name, whose title stands beside it (Twin desk's list,
                     // Library rows), shows the console's plate with its logo instead of an empty hue square)
-                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = true)
+                    NoArtThumb(g)
                 }
                 // (777, Automatic: a wide slot with no picture at all gets the calm plate in the game's hue under its name.)
                 wide && ArtFallback.automatic() -> {
-                    MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                    if (showPlate) StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                    NoArtCover(g, titles.display(g.name).takeIf { showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
                 }
-                !showPlate -> Unit
-                else -> {
-                    // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
-                    // one look across tiles, cards and lists; As designed: the hue placeholder as before)
-                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                    StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
-                }
+                // (829: no name on the tile - its console, not an empty plate)
+                !showPlate -> NoArtThumb(g)
+                // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
+                // one look across tiles, cards and lists; 829: with the console's picture; As designed: the hue placeholder as before)
+                ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
+                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1130,7 +1156,7 @@ internal fun StyleArt(
                 // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
                 // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
                 // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
-                if (!roomy) StyleProgressChip(c, g)
+                if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f)
                 if (!roomy) StyleMetacriticChip(c, g)
             }
         }
@@ -1181,18 +1207,20 @@ internal fun StyleArt(
             val roomy = androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens, badges) {
                 !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges)
             }
-            val none = nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
+            // (829: and any small card with its name beside or under it - the console alone, as the square tiles above)
+            val none = nameBeside && ArtFallback.automatic() && minOf(maxWidth, maxHeight) < 72.dp || nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                 !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
             }
             // (777 / merge with 809-810: a landscape card with no picture at all, Missing wide artwork › Automatic - the calm console plate
             // under the name; the no-art cards are handled here since 809, so the plate moved here from the card path below)
             // (811: also a card too small for a name whose title stands beside it - the plate with the console's logo, not an empty square)
             // (811: every coverless card under Automatic - the logo only where no name is printed over it)
-            if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = none)
-            if (!none && showPlate) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
+            // (829: the console's picture with the name - NoArtCover.kt)
+            val nameShare = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+            NoArtCover(g, plateName.takeIf { !none && showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
-                StyleProgressChip(c, g)
+                StyleProgressChip(c, g, nameShare = nameShare.floatValue)
                 StyleMetacriticChip(c, g)
             }
         }
@@ -1215,7 +1243,7 @@ internal fun StyleArt(
             // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
             url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
-            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+            url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
             styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
@@ -1228,8 +1256,11 @@ internal fun StyleArt(
         androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
             // (821, D532: not on a case printing its console's band - 202's rule, which the Voltcap row, Tile home, Hero and Case
             // stacks already had; a layout drawn by StyleArt said the console twice)
-            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null)
-            StyleProgressChip(c, g)
+            // (834, D604: nor over the first line of the name printed on a cartridge without a scan, where the caller names game and console right beside it)
+            val printed = pick != null && labelScan == null && url == null && appIcon == null
+            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null || printed && nameBeside)
+            // (834, D604: a cartridge or disc without its scan has the game's name printed on it - a thin bar along the foot, not a chip over its lines)
+            StyleProgressChip(c, g, printed = printed)
             StyleMetacriticChip(c, g)
         }
     }
@@ -1253,13 +1284,23 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleMetacriticChip(c: S
  * you're on, so the rows stay clean; not on the Circuit board (its readout has the charge bar).
  */
 @Composable
-private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: StyleCtx, g: Game) {
+private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: StyleCtx, g: Game,
+    /** 834: the share of the tile, from the left, where the name stands (a wide tile without art); the chip keeps to the rest. */
+    nameShare: Float = 0f,
+    /** 834: the game's name is printed on the piece itself. */
+    printed: Boolean = false) {
     if (LocalArtMirror.current) return
     val look = LocalCardLook.current
     if (!look.achievementsOnCards) return
     val at = achChipAlign(look.trophyCorner) ?: return
     if (g.stableKey != c.game?.stableKey || c.state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CIRCUIT) return
     val (earned, total) = c.progress(g) ?: return
+    if (printed) { GameProgressChip(earned, total, Modifier.align(Alignment.BottomCenter), at = Alignment.BottomCenter, slim = true); return }
+    if (nameShare > 0f) {
+        // (under the picture: the console's badge has the tile's upper edge, and beside it there is no room for the chip)
+        Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(1f - nameShare), contentAlignment = Alignment.BottomEnd) { GameProgressChip(earned, total, Modifier, at = Alignment.BottomEnd) }
+        return
+    }
     GameProgressChip(earned, total, Modifier.align(at), at = at)
 }
 
@@ -1281,7 +1322,9 @@ internal fun achChipAlign(corner: com.shelf.launcher.data.CardCorner): Alignment
 @Composable
 internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modifier,
     /** 676a: the corner [modifier] aligns it to, and the tile's badge lane (BadgeLane.kt): it keeps clear of the console badge. */
-    at: Alignment? = null, lane: BadgeLane? = LocalBadgeLane.current) {
+    at: Alignment? = null, lane: BadgeLane? = LocalBadgeLane.current,
+    /** 834: a piece with the name printed on it, down to its foot: the bar alone, along that foot. */
+    slim: Boolean = false) {
     val inLane = if (at != null) lane else null
     if (total <= 0) return
     val mastered = earned >= total
@@ -1307,7 +1350,7 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     val word = if (mastered) "" else if (!compact) "$count · $pct%" else if (wordW(count) + 24.dp <= chipW) count else "$pct%"
     val need = if (mastered) (if (compact) 14.dp else 16.dp + wordW("MASTERED")) else wordW(word) + (if (compact) 0.dp else 42.dp)
     val tight = need + 24.dp > chipW
-    val barOnly = !mastered && compact && need + 12.dp > chipW
+    val barOnly = !mastered && (slim || compact && need + 12.dp > chipW)
     if (barOnly) {
         Box(Modifier.padding(horizontal = 4.dp, vertical = 5.dp).laneBadge(inLane, BadgeKind.PROGRESS, at ?: Alignment.TopEnd, 4.dp, 5.dp).width((chipW - 8.dp).coerceAtLeast(8.dp)).height(4.dp).clip(RoundedCornerShape(2.dp))
             .background(Color.Black.copy(alpha = 0.62f))) {
@@ -1713,7 +1756,10 @@ internal fun HomeLayout.fullBleed(): Boolean = drawsUnderStatusBar()
  * white text stays readable). Drawn here rather than inside the layout so nothing stops short of the screen's edges.
  */
 @Composable
-internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String?, topInset: Dp, bottomInset: Dp, themeShowsArt: Boolean = false) {
+internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String?, topInset: Dp, bottomInset: Dp, themeShowsArt: Boolean = false,
+    /** 829: the game, for a layout that paints the whole screen itself: with no picture at all its console stands there (Automatic). */
+    game: Game? = null) {
+    val artless = game?.takeIf { artUrl == null && it.sourceType != com.shelf.launcher.data.SourceType.APP && ArtFallback.automatic() }
     if (styleArtBehind(layout)) {
         // Icon bar › Cut at the middle: the art fills the top half and fades out at the middle of the screen.
         if (layout == HomeLayout.BAR && Features.barArtCut.state.value) {
@@ -1760,7 +1806,7 @@ internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String
         HomeLayout.LIVE -> if (Features.liveLight.state.value && !Features.liveArt.state.value) LiveBackdrop(Modifier.fillMaxSize())
             else if (!Features.liveArt.state.value && themeShowsArt) LiveSlateBackdrop(Modifier.fillMaxSize())
         // Update 176: the custom layout's colour, the game's art and its picture (StyleCustom.kt).
-        HomeLayout.CUSTOM -> CustomBackLayer(gameKey, artUrl)
+        HomeLayout.CUSTOM -> CustomBackLayer(gameKey, artUrl, artless)
         // Update 180: the two-screen layouts filling the top screen (two screens in use): their own background.
         HomeLayout.TWIN_DESK -> if (TwinScreens.fullTop) TwinDeskBackdrop(Modifier.fillMaxSize())
         HomeLayout.TWIN_ICONS -> if (TwinScreens.fullTop) TwinIconsBackdrop(Modifier.fillMaxSize())
@@ -1793,7 +1839,7 @@ internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String
         HomeLayout.CINEMA -> CinemaBackdrop(Modifier.fillMaxSize())
         HomeLayout.ARCTIC -> ArcticBackdrop(Modifier.fillMaxSize())
         HomeLayout.COVERDETAILS -> CoverDetailsBackdrop(Modifier.fillMaxSize(), artUrl)
-        HomeLayout.ARTLIB -> ArtLibraryBackdrop(Modifier.fillMaxSize(), artUrl)
+        HomeLayout.ARTLIB -> ArtLibraryBackdrop(Modifier.fillMaxSize(), artUrl, artless)
         else -> Unit
     }
 }

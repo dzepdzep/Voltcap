@@ -127,7 +127,7 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                     // The line of facts, the "mastered" green like a match score.
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (ctx.total > 0 && ctx.earned >= ctx.total) { Text("MASTERED", color = Color(0xFF46D369), fontSize = 13.sp, fontWeight = FontWeight.Black); Spacer(Modifier.width(10.dp)) }
-                        FullText(listOfNotNull(ctx.year, ctx.console, ctx.genres?.substringBefore(",")).joinToString("   "), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+                        FullText(listOfNotNull(ctx.year.known(), ctx.console, ctx.genres.known()?.substringBefore(",")).joinToString("   "), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
                     }
                     Spacer(Modifier.height(if (onPage) 4.dp else 10.dp))
                     if (ctx.page == WinPage.MAIN && !playInRow) {

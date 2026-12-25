@@ -229,7 +229,7 @@ fun SecondScreenHome(
     LaunchedEffect(game?.stableKey, page) {
         if (game != null && page == SecondPage.DETAILS) { onNeedMetadata(game); onNeedPhysical(game) }
         if (game != null && page == SecondPage.VIDEO) onNeedVideo(game)
-        if (game != null && page == SecondPage.ACHIEVEMENTS && game.raGameId != null) {
+        if (game != null && page == SecondPage.ACHIEVEMENTS && game.hasAchievements) {
             // Scrolling through the row shouldn't fire a RetroAchievements request per game:
             // only the game you stop on is fetched (the effect restarts on each move).
             kotlinx.coroutines.delay(700)
@@ -807,7 +807,7 @@ private fun ArtPage(
                     }
                 } else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
                     AppIconArt(game.packageName, wide = true, modifier = Modifier.fillMaxSize())
-                }
+                } else if (ArtFallback.automatic()) HeroArtlessBackdrop(game, Modifier.fillMaxSize(), scene = true, reserveBottom = 0.2f) // (829: the console, not a black page)
                 Box(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))
@@ -876,14 +876,15 @@ private fun VideoPage(info: SecondHomeGame, withSound: Boolean) {
 @Composable
 private fun AchievementsPage(info: SecondHomeGame) {
     val game = info.game
-    val possible = info.progress?.NumPossibleAchievements ?: 0
+    // (831: a Steam game's own list is its progress.)
+    val possible = info.progress?.NumPossibleAchievements ?: if (game?.raGameId == null) info.achievements.size else 0
     if (game == null) {
         NoGame()
-    } else if (game.raGameId == null) {
+    } else if (!game.hasAchievements) {
         Placeholder("Not linked to RetroAchievements (Start › Achievement matching).")
     } else {
-        val earned = info.progress?.NumAchieved ?: 0
         val list = info.achievements
+        val earned = info.progress?.NumAchieved ?: if (game.raGameId == null) list.count { it.isUnlocked } else 0
         if (VoltUi.on && list.isNotEmpty()) {
             VoltAchievementBoard(game, earned, possible, info.award?.label, list)
         } else
@@ -909,7 +910,7 @@ private fun AchievementsPage(info: SecondHomeGame) {
                     )
                 }
             } else {
-                MutedNote("Progress shows once RetroAchievements has been checked for this game.")
+                MutedNote("Progress shows once ${if (game.raGameId == null) "Steam" else "RetroAchievements"} has been checked for this game.")
             }
             Spacer(Modifier.height(14.dp))
             // Plain if / else, never an early `return@Column`: leaving an inline

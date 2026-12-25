@@ -177,7 +177,7 @@ internal fun SmartArt(
             }
         }
         if (a != null && SmartFill.fills(a, room, maxCrop)) {
-            AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+            SlotImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                 alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess, onError = { fail() })
         } else {
             val soft = rememberSoftArt(url)
@@ -204,11 +204,11 @@ internal fun SmartArt(
                             if (across) { drawRect(rim, size = androidx.compose.ui.geometry.Size(size.width, k)); drawRect(rim, androidx.compose.ui.geometry.Offset(0f, size.height - k), androidx.compose.ui.geometry.Size(size.width, k)) }
                             else { drawRect(rim, size = androidx.compose.ui.geometry.Size(k, size.height)); drawRect(rim, androidx.compose.ui.geometry.Offset(size.width - k, 0f), androidx.compose.ui.geometry.Size(k, size.height)) }
                         }) {
-                        AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                        SlotImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                             alignment = BiasAlignment(0f, if (across) 0f else -0.4f), onSuccess = onSuccess, onError = { fail() })
                     }
                 }
-            } else AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
+            } else SlotImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, alignment = Alignment.Center,
                 onSuccess = onSuccess, onError = { fail() })
         }
     }
@@ -307,7 +307,7 @@ internal fun PresentedCover(
                 .clip(shape)
                 .border(0.75.dp, Color.White.copy(alpha = 0.24f), shape)
         ) {
-            AsyncImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { st ->
+            SlotImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onSuccess = { st ->
                 val sz = st.painter.intrinsicSize
                 if (sz.width > 0f && sz.height > 0f && sz.width.isFinite() && sz.height.isFinite()) {
                     CoverAspects.note(url, sz.width, sz.height); aspect = sz.width / sz.height
@@ -341,7 +341,7 @@ internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier:
         when (WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
             ?: WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
             WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom)
-            WideCover.CROP_TOP, WideCover.FILL -> AsyncImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
+            WideCover.CROP_TOP, WideCover.FILL -> SlotImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
     }
@@ -374,7 +374,7 @@ internal fun SmartTileArt(
                 onError = { StyleArtFailed.note(cov) }, tile = true)
             SmartTile.APP -> if (wide) StyledAppCapsule(g.packageName, Modifier.fillMaxSize(), title = title)
                 else AppArtScene(g.packageName, Modifier.fillMaxSize(), title = title)
-            SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = title == null)
+            SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = true)
         }
     }
 }
@@ -434,12 +434,16 @@ internal fun SmartBackdrop(
 @Composable
 internal fun SmartHeroGround(
     g: com.shelf.launcher.data.Game, backdrop: String?, cover: String?, modifier: Modifier,
-    bias: Float = 0.7f, reserveBottom: Float = 0f, topRoom: androidx.compose.ui.unit.Dp = 0.dp, held: @Composable () -> Unit
+    bias: Float = 0.7f, reserveBottom: Float = 0f, topRoom: androidx.compose.ui.unit.Dp = 0.dp,
+    /** 829: the same for a game with no picture at all (its console), where the name may take two lines. */
+    artlessReserve: Float = reserveBottom,
+    /** 832: how wide the console may be there (Arctic's story reaches past the middle and ran over it). */
+    artlessWidth: Float = 0.4f, held: @Composable () -> Unit
 ) {
     if (!ArtFallback.automatic()) { held(); return }
     val u = backdrop?.takeUnless { StyleArtFailed.has(it) }
     when {
-        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = reserveBottom); held() }
+        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) reserveBottom else artlessReserve, logoWidth = artlessWidth); held() }
         u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom, topRoom = topRoom)
         else -> held()
     }

@@ -840,7 +840,9 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
             if (roomy) {
                 Spacer(Modifier.height(3.dp))
                 listOfNotNull(titles.console(g.platform).takeIf { it.isNotBlank() }, stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
-                    c.progress(g)?.let { (e, t) -> "$e / $t ★" }).forEach { FullText(it, color = Color(0xFF5B5246), fontSize = 12.sp, maxLines = 1) }
+                    c.progress(g)?.let { (e, t) -> "$e / $t ★" }).forEach { FullText(it, color = Color(0xFF5B5246), fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp) }
+                // (830: the line's room is kept - the tag is centred, so it moved up and down with it)
+                if (c.anyAchievements && c.progress(g) == null) Text("", fontSize = 12.sp, lineHeight = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 Text("A  pull it out\nY  look at its cover", color = Color(0xFF8A7D69), fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Monospace)
             }

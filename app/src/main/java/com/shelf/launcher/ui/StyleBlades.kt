@@ -3,7 +3,6 @@ package com.shelf.launcher.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -542,7 +541,7 @@ private fun rememberBladeScroll(focus: Int, count: Int, visible: Int, loop: Bool
         val maxTop = (count - visible).coerceAtLeast(0).toFloat()
         val want = (focus - visible / 2f + 0.5f).coerceIn(0f, maxTop)
         if (reduced || abs(want - scroll.value) > visible * 2f) scroll.snapTo(want)
-        else scroll.animateTo(want, spring(dampingRatio = 0.9f, stiffness = 420f))
+        else scroll.animateTo(want, glideSpring(dampingRatio = 0.9f, stiffness = 420f))
     }
     return scroll
 }
@@ -601,8 +600,9 @@ private fun BladeGameList(c: StyleCtx, p: BladePalette, compact: Boolean, modifi
                         Row(Modifier.fillMaxSize().padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.fillMaxHeight(0.8f).width(rowH * 0.8f * 0.75f).clip(RoundedCornerShape(2.dp)).background(placeholderBrush(g.hue))) {
                                 val cv = c.cover(g)
-                                if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                                else NoArtThumb(g)
                             }
                             Spacer(Modifier.width(10.dp))
                             // (818, RP Nova: 'astlevania: Symphony' slid in its row. The row has room for two lines: whole words, a step smaller
@@ -829,7 +829,8 @@ private fun BladeMenu(c: StyleCtx, p: BladePalette, compact: Boolean, b: Int, it
                             Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val gg = it.game
                                 if (gg != null) Box(Modifier.fillMaxHeight(0.8f).width(rowH * 0.6f).clip(RoundedCornerShape(2.dp)).background(placeholderBrush(gg.hue))) {
-                                    c.cover(gg)?.let { cv -> AsyncImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                                    c.cover(gg)?.let { cv -> SlotImage(rememberStyleArtRequest(cv, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                                        ?: if (gg.appPackage != null) AppIconArt(gg.packageName, wide = false, modifier = Modifier.fillMaxSize()) else NoArtThumb(gg)
                                 } else Icon(it.icon, null, tint = if (lit) p.ink else Color.White, modifier = Modifier.size(20.dp))
                                 Spacer(Modifier.width(10.dp))
                                 FullText(it.label, color = if (lit) p.ink else Color.White, fontSize = if (compact) 14.sp else 16.sp, fontWeight = if (lit) FontWeight.Bold else FontWeight.Normal,
@@ -850,13 +851,14 @@ private fun BladeMenu(c: StyleCtx, p: BladePalette, compact: Boolean, b: Int, it
                             // (Update 346: the game in a pod cut to the blade's own curve, glossed and rimmed in light.)
                             val pod = BladePodShape
                             Box(Modifier.fillMaxWidth().weight(1f).shadow(10.dp, pod).clip(pod).background(placeholderBrush(gg.hue))) {
-                                (c.wide(gg))?.let { u -> AsyncImage(rememberStyleArtRequest(u), gg.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                                (c.wide(gg))?.let { u -> SlotImage(rememberStyleArtRequest(u), gg.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                                    ?: if (gg.appPackage != null) WinAppArt(gg.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(gg, Modifier.fillMaxWidth().fillMaxHeight(0.66f))
                                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.55f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
                                 Box(Modifier.fillMaxWidth().fillMaxHeight(0.3f).background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent))))
                                 Box(Modifier.fillMaxSize().border(2.dp, Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.2f))), pod))
                                 Column(Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
                                     FullText(titles.display(gg.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text(titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
+                                    FullText(titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
                                 }
                             }
                         } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -917,7 +919,7 @@ private fun BladeGamerCard(c: StyleCtx, p: BladePalette) {
             FullText(prof?.User ?: c.state.raUsername ?: "Player", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = ink)
             FullText(
                 listOfNotNull(prof?.TotalPoints?.let { "$it points" }, stats.mastered.takeIf { it > 0 }?.let { "$it mastered" }, stylePlaytime(total.takeIf { it > 0 }, true).takeIf { total > 0 }?.let { "$it played" })
-                    .joinToString("  ·  ").ifEmpty { "${libraryCount(c)} games" },
+                    .joinToString("  ·  ").ifEmpty { gamesCount(libraryCount(c)) },
                 color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, maxLines = 1, style = ink
             )
         }

@@ -248,7 +248,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             // (Update 315: off for this layout — Categories tile / Settings — no caption.)
             if (CategoryTitle.captionOn(c.state.appearance)) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
-            Text(c.categoryLabel, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW))
+            FullText(c.categoryLabel, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false), style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW))
             Spacer(Modifier.width(8.dp))
             }
             Text(games.size.toString(), color = ShelfTheme_accent(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -331,7 +331,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
         // front no longer hides the spines next to it; they close up again as it goes back.
         val sideOut = Features.shelfPulled.state.value == Features.ShelfPulled.SIDE
         // (Update 156: [r] / [fromRow] are the shelves counted on round the endless bookcase; without it, the shelves.)
-        fun makeRoom(i: Int, r: Int, from: Int, fromRow: Int, p: Float, closing: Boolean = false): Dp {
+        fun makeRoom(i: Int, r: Int, from: Int, fromRow: Int, p: Float, closing: Boolean = false, start: Float = 0f): Dp {
             if (from !in games.indices || i == from || p <= 0f) return 0.dp
             val sf = plan.slots.getOrNull(from) ?: return 0.dp
             if (plan.slots.getOrNull(i) == null || r != fromRow) return 0.dp
@@ -339,14 +339,20 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             // (Sprint 525, the shared slot jump: the game coming out stood aside for the game going back and slid ~120-170 px
             // into its own place in the fastest third of that game's way back. It now slides across the whole way back -
             // shelfClose - while the rest of the shelf closes the gap as before.)
-            val k = if (closing && i == c.focus && r == focusVRow) shelfClose(p) else shelfFront(p)
+            // Update 826 (D559): the spines past both games - the one going back and the one coming out - stand aside for either of
+            // them, so there the room is handed over, always adding up to one gap. Two gaps, each on its own curve, closed the
+            // whole rest of the shelf by up to ~50 px and opened it again on every single press. Everything on one smoothstep.
+            val k = if (closing && fromRow == focusVRow && i != c.focus && (i < from) == (i < c.focus)) shelfHandOver(p, start, focusPull())
+                else shelfClose(p)
             val push = ((bigW - sf.w) / 2 + 6.dp).coerceAtLeast(0.dp) * k
             return if (i < from) -push else push
         }
         /** Sprint 525: where the shelf draws slot [i] on shelf [r] right now, sideways (the room it makes for games out). */
         fun slotRoom(i: Int, r: Int): Dp {
             var room = makeRoom(i, r, c.focus, focusVRow, focusPull())
-            for (b in backs) room += makeRoom(i, r, indexOf[b.key] ?: -1, backVRow(b), b.a.value, closing = true)
+            // (Only the game you just left hands its room over to the one coming out; one from a press before just closes.)
+            val last = backs.lastOrNull()
+            for (b in backs) room += makeRoom(i, r, indexOf[b.key] ?: -1, backVRow(b), b.a.value, closing = true, start = if (b === last) b.start else 0f)
             pendingBack()?.let { pb -> room += makeRoom(i, r, indexOf[pb.key] ?: -1, backVRow(pb), pb.a.value, closing = true) }
             return room
         }
@@ -363,8 +369,8 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             // Update 130 (lag going over many games): the scroll is read where things are placed, not while composing, so
             // a scroll no longer rebuilds every shelf and spine on every frame; only a new shelf coming into view does.
             val firstRow by remember { androidx.compose.runtime.derivedStateOf { kotlin.math.floor(scroll.value).toInt() - 1 } }
-            for (r in firstRow..(firstRow + visibleRows + 2)) {
-                if (!scrolls && (r < 0 || r >= plan.rows)) continue
+            // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+            for (r in (firstRow..(firstRow + visibleRows + 2)).filter { r -> scrolls || r in 0 until plan.rows }) {
                 // Update 156: [r] counts on round the endless bookcase; [pr] is the shelf of the plan it shows.
                 val pr = if (scrolls) r.mod(plan.rows) else r
                 val rowLeft = ((areaW - plan.rowW[pr]) / 2).coerceAtLeast(0.dp)
@@ -636,7 +642,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
                     LocalTitleOptions.current.display(gg.name), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW)
                 )
-                Text(
+                FullText(
                     listOfNotNull(LocalTitleOptions.current.console(gg.platform), c.playtime(gg)?.let { stylePlaytime(it, c.lastPlayed(gg) != null) }, gamesCount(games.size)).joinToString("  ·  "),
                     color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1
                 )
@@ -782,7 +788,7 @@ internal fun shelfTurn3D(p: Float): Float {
 internal const val TURN3D_FROM = 0.22f
 internal const val TURN3D_TO = 0.80f
 internal fun shelfGrow(p: Float): Float = ease((p - 0.62f) / 0.38f)
-/** How far the neighbours have made room: along with the turn and the growth. */
+/** How far the neighbours had made room before Update 826 (kept for the motion tests: [shelfFrontFor]). */
 private fun shelfFront(p: Float): Float = ease((p - 0.3f) / 0.7f)
 /**
  * Sprint 525: how much room a game going back (at pull [p], 1 = out) still leaves the slot of the game coming out - a
@@ -790,6 +796,13 @@ private fun shelfFront(p: Float): Float = ease((p - 0.3f) / 0.7f)
  * over 70 % of it), so that slot glides into its place instead of jumping. 0 at 0, 1 at 1. Pure.
  */
 internal fun shelfClose(p: Float): Float { val x = p.coerceIn(0f, 1f); return x * x * (3f - 2f * x) }
+/**
+ * Update 826: the room the game going back (now at pull [p], [start] when it started) still takes from the spines past both games
+ * while the game coming out (at pull [incoming]) opens its own: with that one's [shelfClose] it always adds up to one gap. Never
+ * less than its own way back would leave, so a game taken back halfway starts where it was. Pure.
+ */
+internal fun shelfHandOver(p: Float, start: Float, incoming: Float): Float =
+    maxOf(shelfClose(p), shelfClose(start) * (1f - shelfClose(incoming)))
 /** Sprint 525: [shelfFront] for the motion tests. Pure. */
 internal fun shelfFrontFor(p: Float): Float = shelfFront(p)
 /** Which side of the front the spine is on as the box turns (-1: left, as a case's spine is). */
@@ -909,12 +922,22 @@ internal fun PulledOutCase(
     }
     // (Update 173: an app without art: its icon in the case's window.)
     if (cov != null) androidx.compose.runtime.CompositionLocalProvider(LocalCaseOwner provides if (forAll) g.platform else null) {
-        CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), placeholderBrush(g.hue), modifier, hidden = wrapShapePending(cover, g.platform))
+        Box(modifier, contentAlignment = Alignment.Center) {
+            CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), placeholderBrush(g.hue), Modifier.fillMaxSize(), hidden = wrapShapePending(cover, g.platform))
+            // (829: no cover - the game's name in the case's window, as Case stacks and Coverflow show it; the window stood empty)
+            if (cover == null && g.appPackage == null) BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val w = minOf(maxWidth, maxHeight * cov.frontAspect); val h = w / cov.frontAspect
+                Box(Modifier.size(w, h)) {
+                    Box(Modifier.offset(w * cov.win[0], h * cov.win[1]).size(w * (cov.win[2] - cov.win[0]), h * (cov.win[3] - cov.win[1]))) { StyleNamePlate(gameDisplayName(g.name), lane = null) }
+                }
+            }
+        }
     }
     else Box(modifier.clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue))) {
         // (Update 202: the cover's file's flat strips trimmed — coverModel / TrimMargins.kt; Crop fills the front.)
         // (Batch 520: CropUnlessMuchCut as every case view — a wide picture you picked is shown whole, not its middle.)
         if (cover != null) AsyncImage(coverModel(cover), g.name, contentScale = CropUnlessMuchCut, modifier = Modifier.fillMaxSize().pixelArtwork())
+        else if (ArtFallback.automatic()) { if (g.appPackage != null) AppIconArt(g.appPackage, wide = false, modifier = Modifier.fillMaxSize()) else NoArtCover(g, gameDisplayName(g.name), lane = null) }
     }
 }
 
@@ -1272,7 +1295,9 @@ internal fun ShelfBackdrop(look: Features.ShelfLook, modifier: Modifier) {
 private class ShelfBack(
     val key: String,
     val lap: Int,
-    val a: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>
+    val a: Animatable<Float, androidx.compose.animation.core.AnimationVector1D>,
+    /** How far out it was when it started back (Update 826: what it has to hand over). */
+    val start: Float = a.value
 )
 
 /**

@@ -10,6 +10,9 @@ import androidx.compose.runtime.mutableStateOf
  * switches the layout, as R1 › Layout would (each layout keeps its own options). Nothing else is reachable through it.
  */
 internal object TestHooks {
+    /** 829: tests only - the shared style-art size to use instead of the screen's (StyleArtRequests.styleArtPx); 0 = the screen's. */
+    @Volatile var styleArtPx = 0
+
     /** The layout asked for (by its enum name), taken by the home screen. */
     val layout = mutableStateOf<String?>(null)
     /** Batch 521: `--es voltcap_test_dock TOP|MIDDLE|BOTTOM|NEXT` — where the layout in use puts its games, exactly as R1's Row tile sets it (preview: nothing saved; 718a NEXT = one tile press, rowTilePress). */

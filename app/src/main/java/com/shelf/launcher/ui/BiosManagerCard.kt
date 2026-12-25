@@ -154,7 +154,7 @@ internal fun BiosManagerCard(platforms: List<String>, romRoot: String) {
     val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) job("Importing") { r ->
             val i = BiosManager.import(context, r, uri)
-            "Imported ${BiosWords.files(i.added)}." + (if (i.had > 0) " You had ${i.had} already." else "") + (if (i.other > 0) " Left out, not a known BIOS: ${i.other}." else "") +
+            if (i.added + i.had + i.other == 0) "Nothing in it: that file is empty or not a zip." else "Imported ${BiosWords.files(i.added)}." + (if (i.had > 0) " You had ${i.had} already." else "") + (if (i.other > 0) " Left out, not a known BIOS: ${i.other}." else "") +
                 (if (i.added > 0) " Now choose Set up BIOS files." else "")
         }
     }

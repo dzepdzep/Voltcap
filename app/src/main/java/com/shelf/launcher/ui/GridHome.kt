@@ -299,11 +299,12 @@ internal fun HomeGameGrid(
                             // (777, Missing wide artwork › Automatic: a wide tile with only the portrait cover shows it whole.)
                             url != null && !realScan && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, gridAspect(cardArtType, tiles)) ->
                                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
-                            url != null -> AsyncImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())
+                            url != null -> SlotImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())
                             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = gridAspect(cardArtType, tiles) > 1f, modifier = Modifier.fillMaxSize())
                             // (795, D419 - RP Classic x1.3: the progress chip, stacked under a wide console pill, lay over this name's first
                             // line - the plain text never joined the tile's badge lane. The shared name plate does (console band kept free,
                             // the chip keeps clear of the name), with whole words and the height fitted.)
+                            ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), lane = lane)
                             else -> StyleNamePlate(titles.display(g.name), Color.White.copy(alpha = 0.9f), lane = lane)
                         }
                         // Update 115: the console's badge (update 141: on every look; too narrow a slot skips it).

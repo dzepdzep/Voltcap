@@ -153,11 +153,11 @@ internal fun BoxScope.ConsoleBadge(
                 val context = LocalContext.current
                 val req = remember(url) {
                     coil.request.ImageRequest.Builder(context).data(url)
-                        .apply { if (url.endsWith(".svg")) decoderFactory(coil.decode.SvgDecoder.Factory()) }.size(384).build()
+                        .apply { if (url.endsWith(".svg")) decoderFactory(coil.decode.SvgDecoder.Factory()) }.size(384).allowHardware(false).build()
                 }
                 AsyncImage(
                     req, platform, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(Color.White),
-                    modifier = Modifier.fillMaxWidth().height(artH)
+                    modifier = Modifier.fillMaxWidth().height(artH), transform = sharpened // (829, D578: no jagged letters)
                 )
             }
         }

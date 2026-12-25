@@ -188,7 +188,14 @@ object BiosEngine {
         val files = LinkedHashMap<String, String>()
         var made = 0; var already = 0; var placed = 0; var removed = 0
         val kept = ArrayList<String>(); val failed = ArrayList<String>()
-        for (c in plan) when (put(c.found, File(own, c.path))) {
+        // What Voltcap itself copied, unchanged, with its original still among your files: only that is ever replaced or removed.
+        val originals = report.found.filter { !it.source.file.path.startsWith(own.path + "/") }.map { it.sum.md5 }.toSet()
+        fun ownCopy(f: File, md5: String?): Boolean = md5 != null && md5 in originals && f.isFile && f.canonicalPath.startsWith(own.canonicalPath + File.separator) &&
+            runCatching { f.inputStream().use { BiosDb.sum(it) } }.getOrNull()?.md5 == md5
+        // (828, D574: a verified file found later takes the place of the doubtful one copied before it - that copy was in its way for good.)
+        fun better(c: BiosCopy, f: File): Boolean = c.found.grade == BiosGrade.VERIFIED && before[c.path].let { old ->
+            old != c.found.sum.md5 && report.found.none { it.sum.md5 == old && it.grade == BiosGrade.VERIFIED } && ownCopy(f, old) }
+        for (c in plan) when (File(own, c.path).let { f -> put(c.found, f).let { p -> if (p == Put.OTHER && better(c, f) && f.delete()) put(c.found, f) else p } }) {
             Put.MADE -> { made++; files[c.path] = c.found.sum.md5 }
             Put.SAME -> { already++; files[c.path] = c.found.sum.md5 }
             Put.OTHER -> kept += File(own, c.path).path
@@ -200,13 +207,11 @@ object BiosEngine {
             when (put(f, dest)) { Put.MADE -> placed++; Put.SAME -> {}; Put.OTHER -> kept += dest.path; Put.FAILED -> failed += dest.path }
         }
         // What an emulator that is gone needed goes too - only a copy Voltcap made itself, unchanged, whose original is still there.
-        val originals = report.found.filter { !it.source.file.path.startsWith(own.path + "/") }.map { it.sum.md5 }.toSet()
         for ((path, md5) in before) {
             if (plan.any { it.path.equals(path, true) }) continue
             val f = File(own, path)
             if (!f.isFile) continue
-            val mine = f.canonicalPath.startsWith(own.canonicalPath + File.separator) && runCatching { f.inputStream().use { BiosDb.sum(it) } }.getOrNull()?.md5 == md5
-            if (mine && md5 in originals && f.delete()) {
+            if (ownCopy(f, md5) && f.delete()) {
                 removed++
                 var d = f.parentFile
                 while (d != null && d != own && d.list()?.isEmpty() == true) { d.delete(); d = d.parentFile }

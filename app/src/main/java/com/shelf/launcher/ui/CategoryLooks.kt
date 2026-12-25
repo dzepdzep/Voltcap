@@ -8,7 +8,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -225,7 +224,7 @@ internal fun rememberLookGlide(selected: Int, animate: Boolean, stiffness: Float
     val pos = remember { Animatable(selected.toFloat()) }
     LaunchedEffect(selected) {
         if (!animate || abs(pos.value - selected) > 6f) pos.snapTo(selected.toFloat())
-        else pos.animateTo(selected.toFloat(), spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
+        else pos.animateTo(selected.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
     return pos
 }
@@ -858,7 +857,7 @@ internal fun WorldsLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                     FullText(t.label.uppercase(), color = Color(0xFFFFF4D6), fontSize = 18.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(max = w * 0.86f))
                 }
                 Spacer(Modifier.height(6.dp))
-                FullText("${t.count} GAMES" + (lookFacts(t)?.let { "  ·  " + it.uppercase() } ?: ""), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                FullText(countOf(t.count, "GAME") + (lookFacts(t)?.let { "  ·  " + it.uppercase() } ?: ""), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.widthIn(max = w * 0.86f).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }
@@ -1628,9 +1627,9 @@ private fun DashboardLower(tiles: List<CategoryTile>, selected: Int, onFocus: (I
         Text("${selected + 1} / ${tiles.size}", color = ink.copy(alpha = 0.55f), fontSize = 12.sp,
             modifier = Modifier.align(Alignment.TopEnd).padding(end = 20.dp, top = 16.dp))
         Box(Modifier.fillMaxSize().padding(top = 44.dp).clipToBounds()) {
-            for (i in tiles.indices) {
+            // (826, D563: the rows in range picked before the loop - a skipped pass next to a key() rebuilt every tile on each step.)
+            for (i in ((firstRow - 2) * cols).coerceAtLeast(0) until minOf(tiles.size, (firstRow + visibleRows + 3) * cols)) {
                 val r = i / cols; val c = i % cols
-                if (r < firstRow - 2 || r > firstRow + visibleRows + 2) continue
                 androidx.compose.runtime.key(tiles[i].key) {
                     val tile = tiles[i]
                     val on = i == selected

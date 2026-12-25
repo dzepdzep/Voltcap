@@ -9,7 +9,6 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -172,7 +171,8 @@ private fun CrateBody(c: StyleCtx, g: Game, modifier: Modifier) {
             val infoW = (maxWidth * 0.36f).coerceIn(170.dp, 340.dp)
             Row(Modifier.fillMaxSize().padding(pad), horizontalArrangement = Arrangement.spacedBy(pad), verticalAlignment = Alignment.CenterVertically) {
                 CrateStage(c, wood, Modifier.weight(1f).fillMaxHeight())
-                Box(Modifier.width(infoW).fillMaxHeight().editablePart(LayoutParts.id(HomeLayout.CRATE, "info"), "Game info & Play")) {
+                // (828, D576: the info card starts under the status pieces - at large text its first line touched them.)
+                Box(Modifier.width(infoW).fillMaxHeight().padding(top = (LocalStatusLane.current.reach + 6.dp - pad).coerceAtLeast(0.dp)).editablePart(LayoutParts.id(HomeLayout.CRATE, "info"), "Game info & Play")) {
                     CrateInfo(c, g, compact, true, wood, Modifier.fillMaxSize())
                 }
             }
@@ -281,7 +281,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
         shownList[0] = firstKey
         shownList[1] = count
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read while drawing, not while composing: a flip moves the sleeves without rebuilding them every frame.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
@@ -516,9 +516,10 @@ private fun CrateSleeve(c: StyleCtx, g: Game, focused: Boolean, centre: Boolean,
             // cover) — no dimmed copy or strips beside it; its file's flat strips trimmed (TrimMargins.kt).
             url != null -> {
                 val req = rememberStyleArtRequest(url, trim = true)
-                AsyncImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
+                SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
             }
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            ArtFallback.automatic() -> NoArtCover(g, LocalTitleOptions.current.display(g.name), badge = true)
             else -> FullText(
                 LocalTitleOptions.current.display(g.name), color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp,
                 textAlign = TextAlign.Center, maxLines = 4,
@@ -591,7 +592,9 @@ private fun CrateRecord(c: StyleCtx, g: Game, d: Dp, spin: Boolean, modifier: Mo
                 .background(placeholderBrush(g.hue))
         ) {
             // (Update 202: the same trimmed decode as the sleeve.)
-            if (url != null) AsyncImage(rememberStyleArtRequest(url, trim = true), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (url != null) SlotImage(rememberStyleArtRequest(url, trim = true), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            else NoArtThumb(g)
         }
         // The spindle hole.
         Box(Modifier.align(Alignment.Center).size(d * 0.035f).clip(CircleShape).background(Color(0xFF0B0B0B)))
@@ -763,12 +766,12 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
                         titles.display(shown.name), color = Color.White, maxSize = if (compact) 19.sp else 26.sp, minSize = 12.sp,
-                        maxLines = 2, fontWeight = FontWeight.Bold, style = ink
+                        maxLines = 2, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true // (830)
                     )
                     Spacer(Modifier.height(3.dp))
-                    FullText(
-                        titles.console(shown.platform), color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 11.sp else 13.sp,
-                        maxLines = 1, style = ink
+                    FullTextOrShort(
+                        titles.console(shown.platform), titles.consoleShort(shown.platform), color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 11.sp else 13.sp,
+                        style = ink
                     )
                 }
             }
@@ -799,7 +802,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
                         titles.display(shown.name), color = Color.White, maxSize = if (compact) 17.sp else 21.sp, minSize = 11.sp,
-                        maxLines = 1, fontWeight = FontWeight.Bold, style = ink
+                        maxLines = 1, fontWeight = FontWeight.Bold, style = ink, slideWhenCut = true, reserve = true
                     )
                     Spacer(Modifier.height(2.dp))
                     FullText(

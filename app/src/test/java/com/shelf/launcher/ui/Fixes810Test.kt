@@ -127,7 +127,7 @@ class Fixes810Test {
     @Test fun moreNamesWholeAndOnce_D463_D474() {
         assertTrue(src("StyleMagazine.kt").contains("StyleArt(c, g, Modifier.fillMaxSize(), showPlate = false)"))
         assertTrue(src("StyleArcade.kt").contains("else nightShortConsole(g.platform, titles.console(g.platform)).uppercase()"))
-        assertTrue(src("StyleLibrary.kt").contains("minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true)"))
+        assertTrue(src("StyleLibrary.kt").contains("minSize = 8.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, wholeWords = true, slideWhenCut = true)"))
     }
 
     @Test fun galleryFindingsStayFixed() {

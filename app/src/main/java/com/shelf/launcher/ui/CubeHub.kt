@@ -597,7 +597,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
     LaunchedEffect(vf) {
         val t = vf.toFloat()
         if (abs(place.value - t) > 5f) place.snapTo(t + if (place.value < t) -1f else 1f)
-        place.animateTo(t, spring(dampingRatio = 0.86f, stiffness = 300f))
+        place.animateTo(t, glideSpring(dampingRatio = 0.86f, stiffness = 300f))
     }
     val aspect = styleAspect(c.type).coerceIn(0.55f, 1.8f)
     val pulse = rememberFocusPulse(animate = false)
@@ -612,13 +612,12 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
         val bigWpx = with(density) { bigW.toPx() }
         val keys = remember(c.games) { gameKeys(c.games) }
         val once = rememberOnceGlide(n, loop, 9) { place.value }
-        for (v in (vf - 4)..(vf + 4)) {
+        // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+        for (v in ((vf - 4)..(vf + 4)).filter { v -> if (loop) once.built(v, vf) else v in 0 until n }) {
             val idx = if (loop) v.mod(n) else v
-            if (idx < 0 || idx >= n) continue
             // (Batch 524, owner: "three games should look like three games": going round with fewer games than the fan
             // holds, each game once - drawnOnce - not the same box on both sides.)
             // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
-            if (loop && !once.built(v, vf)) continue
             val gg = c.games[idx]
             key("${keys[idx]}#${if (loop) Math.floorDiv(v, n) else 0}") {
                 val dist = abs(v - vf)
@@ -697,7 +696,7 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
     val logos = remember { HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>() }
     Column(modifier) {
         Text("Systems", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.padding(start = 4.dp))
-        Text("${sys.size} consoles in your library · Ⓐ their games", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+        Text("${countOf(sys.size, "console")} in your library · Ⓐ their games", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
         Spacer(Modifier.height(10.dp))
         if (sys.isEmpty()) {
             StyleEmpty(Modifier.fillMaxWidth().weight(1f))
@@ -707,9 +706,9 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
             val tileW = (maxWidth * 0.3f).coerceIn(96.dp, 150.dp)
             val tileH = tileW * 0.8f
             val gap = tileW * 0.86f
-            for (d in -3..3) {
-                // (Batch 524: each console once - an even count put the same console at both ends, e.g. 4 as 5 places.)
-                if (sys.size < 7 && (d < -((sys.size - 1) / 2) || d > sys.size / 2)) continue
+            // (Batch 524: each console once - an even count put the same console at both ends, e.g. 4 as 5 places.)
+            // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+            for (d in (-3..3).filter { d -> sys.size >= 7 || d in -((sys.size - 1) / 2)..sys.size / 2 }) {
                 val i = (f + d).mod(sys.size)
                 val (_, st) = sys[i]
                 val p = st.platform!!
@@ -735,11 +734,11 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
                     ) {
                         if (!logos.containsKey(p)) logos[p] = runCatching { PlatformLogos.oneColour(context, p) }.getOrNull() // (480 A5: drawn white — the plain icon keeps the lettering)
                         val logo = logos[p]
-                        if (logo != null) Image(logo, st.label, colorFilter = ColorFilter.tint(Color.White), modifier = Modifier.fillMaxWidth().weight(1f))
+                        if (logo != null) SharpImage(logo, st.label, Modifier.fillMaxWidth().weight(1f), colorFilter = ColorFilter.tint(Color.White))
                         else Icon(Icons.Filled.SportsEsports, null, tint = Color.White, modifier = Modifier.size(34.dp).weight(1f))
                         Spacer(Modifier.height(4.dp))
                         FullText(st.label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) // (756a, rule 11)
-                        FullText("${counts[p] ?: 0} games", color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
+                        FullText(gamesCount(counts[p] ?: 0), color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
                     }
                 }
             }

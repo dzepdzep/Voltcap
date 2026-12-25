@@ -889,7 +889,7 @@ private fun BannerConsoleChip(g: Game, modifier: Modifier) {
         // (A wordmark already says the name; a symbol gets it beside it.)
         if (logo == null || symbol) {
             if (logo != null) Spacer(Modifier.width(8.dp))
-            Text(titles.console(g.platform).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, letterSpacing = 1.sp)
+            FullText(titles.console(g.platform).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, letterSpacing = 1.sp)
         }
     }
 }
@@ -1134,7 +1134,7 @@ private fun BannerTrophyMore(look: BannerLook, a: RaAchievementDetail, comments:
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add("Earned " + it.take(10) + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }

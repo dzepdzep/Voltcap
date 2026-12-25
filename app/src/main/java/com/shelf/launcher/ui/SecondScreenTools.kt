@@ -126,6 +126,7 @@ internal fun SecondScreenToolsSettings(hasSecondScreen: Boolean) {
         SwitchRow(Icons.AutoMirrored.Filled.VolumeUp, "Sound per screen", "The app on the main screen and the app on this screen, each with its own volume (a game up top, a video below). Needs per-app volume and the handheld's root service (AYN, Retroid).", WidgetBoardItems.SOUND_SCREENS in items, { on ->
             if (on) WidgetBoardItems.add(WidgetBoardItems.SOUND_SCREENS) else WidgetBoardItems.remove(WidgetBoardItems.SOUND_SCREENS)
         })
+        FormGap(8f)
         MutedNote("Sizes and order: the Widgets page › Edit (drag the handle, or ◀ ▶; the size key cycles compact / normal / expanded).")
         Spacer(Modifier.height(8.dp))
         FeatureChoice("Screen Mirror mode", Features.MirrorMode.values(), Features.mirrorMode) { it.label }
@@ -146,6 +147,7 @@ internal fun SecondScreenToolsSettings(hasSecondScreen: Boolean) {
         Text("Wallpapers", color = ShelfTheme.textMuted, fontSize = 12.sp)
         Spacer(Modifier.height(6.dp))
         MutedNote("The main screen's wallpaper is set under Background (\"Your wallpaper\"). The second screen can have its own:")
+        FormGap(8f)
         ChipFlow {
             Chip(if (Features.secondScreenWallpaper.state.value.isEmpty()) "Pick a picture…" else "Pick another picture…") { pickWallpaper.launch(arrayOf("image/*")) }
             if (Features.secondScreenWallpaper.state.value.isNotEmpty()) Chip("Same as the main screen", accent = false) { Features.secondScreenWallpaper.value = "" }
@@ -238,6 +240,7 @@ internal fun SecondWallPage(
                 Chip("Reset", accent = false, modifier = Modifier.padTarget("wall-reset") { layout = SlideLayout.wallDefaults; save() }) { layout = SlideLayout.wallDefaults; save() }
                 Chip("Done", modifier = Modifier.padTarget("wall-done") { save(); editing = false; nudging = false }) { save(); editing = false; nudging = false }
             }
+            FormGap(6f)
             // QA: (C6) what A on the Wall does while editing with the controller.
             if (SecondPad.active) Text(
                 if (nudging) "◀ ▶ ▲ ▼ move $editKey · A: stop moving" else "A on the Wall: move $editKey with the D-pad",

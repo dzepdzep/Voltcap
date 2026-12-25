@@ -23,7 +23,7 @@ class NotificationsFullText675mTest {
     @Test fun notificationTextsUseFullTextWithoutReservedLines() {
         // reserve = false: a one-line title in a two-line slot keeps today's row height (no new gaps in the list).
         val s = source()
-        assertEquals("FullText uses (6 new + the 2 now-playing lines that already used it)", 8, Regex("""FullText\(""").findAll(s).count())
+        assertEquals("FullText uses (6 new + the 2 now-playing lines that already used it)", 8, Regex("""FullText(OrShort)?\(""").findAll(s).count())
         assertEquals("reserve = false", 6, Regex("""reserve = false""").findAll(s).count())
     }
 }

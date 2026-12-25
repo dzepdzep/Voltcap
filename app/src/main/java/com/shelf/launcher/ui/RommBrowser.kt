@@ -128,7 +128,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("RomM", color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                     Spacer(Modifier.width(10.dp))
-                    picked?.let { Text("${it.name} · $total games", color = ShelfTheme.textMuted, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f)) }
+                    picked?.let { FullText("${it.name} · ${gamesCount(total)}", color = ShelfTheme.textMuted, fontSize = 13.sp, maxLines = 1, modifier = Modifier.weight(1f)) }
                         ?: Spacer(Modifier.weight(1f))
                     Chip("Close", accent = false) { onDismiss() }
                 }

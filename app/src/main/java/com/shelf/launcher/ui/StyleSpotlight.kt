@@ -128,11 +128,11 @@ private fun SpotCinema(c: StyleCtx, modifier: Modifier) {
                     if (tabOn) Text("◀  ", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
                     // (Update 212: the layout's own category title — unless its tabs are hidden in Edit Home.)
                     CategoryTitle.Native(LayoutParts.id(com.shelf.launcher.data.HomeLayout.SPOT, "tabs"))
-                    Text(c.categoryLabel, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW))
+                    FullText(c.categoryLabel, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW))
                     val next = c.stopAt(1)
                     if (next != null && c.stops.size > 1) {
                         Spacer(Modifier.width(28.dp))
-                        Text(
+                        FullText(
                             next.label, color = Color.White.copy(alpha = 0.55f), fontSize = 16.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW),
                             modifier = Modifier.pointerInput(Unit) { detectTapGestures { actions.category(1) } }
                         )
@@ -590,7 +590,7 @@ private fun SpotHomeMenu(c: StyleCtx, modifier: Modifier) {
     val hints: List<SpotHint> = if (g == null || !hintsOn) emptyList() else buildList {
         add(SpotHint("A", aWord) { actions.open() })
         add(SpotHint("X", when { running -> "Close game"; favourite -> "Remove favourite"; else -> "Favourite" }) { actions.favorite(g) })
-        if (g.raGameId != null) add(SpotHint("Y", "Achievements") { actions.achievements(g) })
+        if (g.hasAchievements) add(SpotHint("Y", "Achievements") { actions.achievements(g) })
         add(SpotHint("START", "Options") { actions.options(g) })
         add(SpotHint("SELECT", "Menu") { actions.settings() })
     }

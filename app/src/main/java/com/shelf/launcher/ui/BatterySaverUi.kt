@@ -88,12 +88,14 @@ internal fun BatterySaverSettings() {
         { if (it == 0) "Never" else "After $it min" }
     ) { Features.idleRestMin.value = it }
     MutedNote("After that long without a press or a touch, the background clip stops and the theme's animation holds a still frame, on both screens. The first press brings everything back.")
+    FormGap(10f)
     SwitchRow(
         Icons.Filled.BatterySaver, "Pause gameplay clips when idle",
         "The background clip holds its frame after 30 s without a press and plays on with the next one. Off: clips keep " +
             "looping (on a smaller handheld such as the RP Classic a looping clip keeps the graphics chip busy).",
         Features.clipIdlePause.state.value, { Features.clipIdlePause.value = it }
     )
+    FormGap(8f)
     SwitchRow(
         Icons.Filled.SportsEsports, "Rest while you play",
         "On a two-screen handheld a game on one screen leaves Voltcap showing on the other. While a game you started " +

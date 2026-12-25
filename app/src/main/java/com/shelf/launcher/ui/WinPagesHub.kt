@@ -222,7 +222,7 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 Spacer(Modifier.width(8.dp))
                                 Text(ach.title ?: "Untitled", color = if (earned) Color.White else HUB_ENGRAVE.copy(alpha = 0.7f), fontSize = 13.sp,
                                     fontWeight = if (on) FontWeight.Black else FontWeight.Bold, lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(ach.points?.let { "$it PTS" } ?: "-", color = if (earned) a else HUB_ENGRAVE.copy(alpha = 0.5f), fontSize = 10.sp,
+                                Text(achWorth(ach, " PTS").ifEmpty { "-" }, color = if (earned) a else HUB_ENGRAVE.copy(alpha = 0.5f), fontSize = 10.sp,
                                     fontWeight = FontWeight.Black, letterSpacing = 1.sp, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -232,7 +232,7 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "awarded " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("awarded " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

@@ -3,7 +3,6 @@ package com.shelf.launcher.ui
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -234,7 +233,7 @@ private fun StacksName(c: StyleCtx, g: Game, compact: Boolean) {
     Column(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         FitText(
             titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 21.sp, minSize = 11.sp, maxLines = 1,
-            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true, reserve = true // (830)
         )
         Text(
             titles.console(g.platform) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
@@ -345,7 +344,7 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
             // A long jump (the first / last game, a letter, a far tap): only the last two steps glide.
             else if (abs(vFocus - from) > 12) pos.snapTo(target + if (vFocus > from) -2f else 2f)
             if (pos.value != target || pos.targetValue != target) scope.launch {
-                pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+                pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
             }
         }
     }
@@ -484,8 +483,12 @@ private fun StacksItem(
     val g = c.games[game]
     val onTap by rememberUpdatedState(tap)
     Box(
+        // (Update 826, D561: the layer reaches down over the reflection. A turned layer is drawn into its own buffer, cut to its
+        // size (flatTextFor3d) - the reflection, under it, was cut off: it went out for every move and popped back in at the end,
+        // and the spines at the sides, always turned, never had one.)
         modifier
             .size(geo.caseW, geo.caseH)
+            .layerRoomBelow(geo.caseH * (if (mirror) STACKS_MIRROR else 0f))
             .graphicsLayer {
                 val r = i - pos()
                 val s = geo.scale(r)
@@ -493,12 +496,13 @@ private fun StacksItem(
                 translationY = geo.base(r) - geo.caseHPx
                 scaleX = s
                 scaleY = s
-                transformOrigin = TransformOrigin(0.5f, 1f)
+                transformOrigin = TransformOrigin(0.5f, geo.caseHPx / size.height.coerceAtLeast(1f))
                 rotationY = geo.tilt(r)
                 cameraDistance = 12f * density
                 alpha = geo.alpha(r) * shown()
                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
             }
+            .padding(bottom = geo.caseH * (if (mirror) STACKS_MIRROR else 0f))
             .stacksMirror(mirror)
     ) {
         // The spine face (always there: the stacks are made of it).
@@ -639,6 +643,7 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
                 onSuccess = { r -> r.painter.intrinsicSize.let { sz -> CoverAspects.note(cover, sz.width, sz.height) } }
             )
             else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            else if (ArtFallback.automatic()) NoArtCover(g, LocalTitleOptions.current.display(g.name), lane = lane)
             else Text(
                 LocalTitleOptions.current.display(g.name), color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp,
                 textAlign = TextAlign.Center, maxLines = 4, modifier = Modifier.align(Alignment.Center).padding(8.dp)

@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
@@ -292,6 +293,17 @@ internal fun SoftBandBlur(band: androidx.compose.ui.geometry.Rect, radius: andro
  */
 internal fun androidx.compose.ui.graphics.GraphicsLayerScope.flatTextFor3d() {
     if (rotationX != 0f || rotationY != 0f) compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+}
+
+/**
+ * Update 826: makes the layers after this [extra] taller at the bottom without changing the room it takes in its parent, for what
+ * is drawn under it (a thickness, a reflection): a turned layer ([flatTextFor3d]) is cut to its own size. Put `padding(bottom = extra)`
+ * after the graphicsLayer, and turn about the middle / foot of the real part.
+ */
+internal fun androidx.compose.ui.Modifier.layerRoomBelow(extra: androidx.compose.ui.unit.Dp): androidx.compose.ui.Modifier = this.layout { m, c ->
+    val e = extra.roundToPx()
+    val p = m.measure(c.copy(minHeight = if (c.hasFixedHeight) c.maxHeight + e else c.minHeight, maxHeight = if (c.hasBoundedHeight) c.maxHeight + e else c.maxHeight))
+    layout(p.width, (p.height - e).coerceAtLeast(0)) { p.place(0, 0) }
 }
 
 /**

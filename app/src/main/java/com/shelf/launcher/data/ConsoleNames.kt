@@ -90,7 +90,17 @@ object ConsoleNames {
     val keys: List<String> get() = names.keys.toList()
 
     /** The official name — always (printed on cases, cartridges and discs, logo look-ups, reports). */
-    fun display(platform: String): String = names[platform] ?: platform
+    fun display(platform: String): String = names[platform] ?: names[known(platform)] ?: platform
+
+    /**
+     * 834 (found on the Flip 2: "wonderswancolor" on every screen): a console whose folder the scanner keeps under the folder's own name - the key
+     * it stands for here, so its proper name shows. For the words only: the game keeps its key, and with it its emulator, category and settings.
+     */
+    internal fun known(platform: String): String = byFolder[platform.lowercase().filter { it.isLetterOrDigit() }] ?: platform
+    private val byFolder: Map<String, String> by lazy {
+        names.keys.associateBy { k -> k.lowercase().filter { it.isLetterOrDigit() } } + mapOf(
+            "ngpc" to "NeoGeoPocketColor", "ngp" to "NeoGeoPocket", "wsc" to "WonderSwanColor", "atarilynx" to "Lynx", "atarijaguar" to "Jaguar", "famicomdisksystem" to "FDS")
+    }
 
     /**
      * Update 329 (Toni: "on by default the real official names, not GBA, PS2… — those the user can turn on"): the short
@@ -114,7 +124,7 @@ object ConsoleNames {
     )
 
     /** The short name ("PS2", "GBA", "Mega Drive"…). */
-    fun short(platform: String): String = shortNames[platform] ?: platform
+    fun short(platform: String): String = shortNames[platform] ?: shortNames[known(platform)] ?: known(platform)
 
     /**
      * Update 329: what the screens show for a console — its official name, or the short one with Settings › Home ›

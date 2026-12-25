@@ -126,8 +126,7 @@ class OverlayControlActivity : ComponentActivity() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Show", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(4.dp))
+                ChoiceLabel("Show", bottom = 6.dp)
                 ChipFlow {
                     Chip((if (cfg.showDuringGames) "✓ " else "") + "Stats", accent = cfg.showDuringGames) {
                         change(rebuild = true) { it.copy(showDuringGames = !it.showDuringGames) }
@@ -213,8 +212,7 @@ class OverlayControlActivity : ComponentActivity() {
                     }
                 }
                 Spacer(Modifier.height(10.dp))
-                Text("Sound", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(4.dp))
+                ChoiceLabel("Sound", bottom = 6.dp)
                 ChipFlow {
                     Chip("Volume mixer  ›", accent = false) {
                         runCatching { ctx.startActivity(com.shelf.launcher.device.audio.AppMixer.openIntent(ctx)) }

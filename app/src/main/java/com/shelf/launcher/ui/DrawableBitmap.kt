@@ -27,4 +27,7 @@ internal fun drawableBitmap(d: android.graphics.drawable.Drawable?, maxSide: Int
 }
 
 /** Update 147: "1 game", "2 games" (the category screen said "1 games"). */
-internal fun gamesCount(n: Int): String = if (n == 1) "1 game" else "$n games"
+internal fun gamesCount(n: Int): String = countOf(n, "game")
+
+/** 828 (D572): "1 title", "2 titles", "1 SYSTEM", "3 SYSTEMS" - [one] is the word for one. */
+internal fun countOf(n: Int, one: String): String = if (n == 1) "1 $one" else "$n $one" + (if (one.last().isUpperCase()) "S" else "s")

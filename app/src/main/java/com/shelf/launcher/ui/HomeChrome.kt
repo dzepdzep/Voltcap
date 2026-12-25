@@ -794,11 +794,12 @@ internal fun rememberWifiConnected(): Boolean {
     return connected
 }
 
-/** Compact clock text, or null when the clock is off. Refreshed by minute ticks / time / timezone
- * broadcasts registered only while RESUMED - no timer loop. */
+/**
+ * 832 (D596): the time now, new at every minute (and when the clock or the time zone is changed), only while the screen is in use. Every
+ * clock takes it: the ones that looked every 10 - 20 s showed another minute than the status bar beside them.
+ */
 @Composable
-internal fun rememberClockText(enabled: Boolean, hours: ClockHours, showDate: Boolean): String? {
-    if (!enabled) return null
+internal fun rememberMinuteNow(): Long {
     val context = androidx.compose.ui.platform.LocalContext.current
     val resumed = rememberIsResumed()
     var now by remember { mutableStateOf(System.currentTimeMillis()) }
@@ -818,6 +819,16 @@ internal fun rememberClockText(enabled: Boolean, hours: ClockHours, showDate: Bo
         context.registerReceiver(receiver, filter)
         onDispose { runCatching { context.unregisterReceiver(receiver) } }
     }
+    return now
+}
+
+/** Compact clock text, or null when the clock is off. Refreshed by minute ticks / time / timezone
+ * broadcasts registered only while RESUMED - no timer loop. */
+@Composable
+internal fun rememberClockText(enabled: Boolean, hours: ClockHours, showDate: Boolean): String? {
+    if (!enabled) return null
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val now = rememberMinuteNow()
     return remember(now, hours, showDate) {
         val locale = java.util.Locale.getDefault()
         val use24 = when (hours) {
@@ -2052,6 +2063,9 @@ private fun BackdropArtLayer(
                     game.packageName, wide = true,
                     modifier = Modifier.fillMaxSize().then(zoomModifier)
                 )
+            } else if (game != null && ArtFallback.automatic()) {
+                // (829: its console's colour and picture, not a nearly black screen)
+                ArtlessHome(game, if (blurred) null else artlessReserve(state.appearance.homeLayout), Modifier.fillMaxSize().then(zoomModifier))
             } else if (game != null) {
                 Box(
                     Modifier

@@ -161,7 +161,7 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                                 Spacer(Modifier.width(10.dp))
                                 WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned) Color.White else SPOT_DIM, fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold, lineHeight = 15.sp, modifier = Modifier.weight(1f))
-                                Text(spotBilling(ach.points), color = if (earned) light else SPOT_DIM, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                                Text(if (ach.fromSteam) achWorth(ach) else spotBilling(ach.points), color = if (earned) light else SPOT_DIM, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                     softWrap = false, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -170,7 +170,7 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "IN THE LIGHT SINCE " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("IN THE LIGHT SINCE " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% OF PLAYERS".format(it) }
                                 )
                                 if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), color = light, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold,
@@ -259,7 +259,7 @@ internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
             Spacer(Modifier.height(8.dp))
             WholeWordsText(ctx.name.uppercase(), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, textAlign = TextAlign.Center)
             Spacer(Modifier.height(8.dp))
-            Text(listOfNotNull(ctx.console, ctx.year).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 3.sp,
+            Text(listOfNotNull(ctx.console, ctx.year.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 3.sp,
                 textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) // (822: its second line stood at the left under the centred bill)
             ctx.genres?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
         }

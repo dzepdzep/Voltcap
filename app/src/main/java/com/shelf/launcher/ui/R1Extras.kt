@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -90,6 +91,11 @@ internal object R1Pages {
     /** Set by a shoulder press: the page's first tile takes the focus. */
     var focusAfterFlip by mutableStateOf(0)
 
+    /** 833 (D598): puts the focus on the page's first tile (set by the tiles while they are on screen); false = it didn't take it. */
+    var toFirstTile: (() -> Boolean)? = null
+    /** Counts the D-pad presses that lit it: the tiles' own tries stop then, so they never pull the focus back from where you went. */
+    var litByKey = 0
+
     fun flip(step: Int) {
         page = (page + step).mod(2)
         focusAfterFlip++
@@ -121,6 +127,11 @@ internal fun r1HoldTarget(id: String): R1Target? = when {
     id == "romm" -> R1Target.Voltcap("Accounts", "RomM (download games from your RomM server)")
     id == "gamelook" || id == "media" || id == "badges" -> R1Target.Voltcap("Game look", "Game look")
     id == "outline" -> R1Target.Voltcap("Game look", "Coloured frame") // (Update 325)
+    // 831: these did nothing when held - now their own place in Settings, like the tiles around them.
+    id == "corners" -> R1Target.Voltcap("Game look", "Corners")
+    id == "headertight" -> R1Target.Voltcap("Home", "Game header")
+    id == "crosscut" -> R1Target.Voltcap("Home", "Cross menu options")
+    id == "batterywatch" -> R1Target.Voltcap("Device", "Battery watcher")
     id == "layout" -> R1Target.Voltcap("Home", "Home layout")
     id == "carousel" -> R1Target.Voltcap("Home", "Carousel look")
     id == "theme" -> R1Target.Voltcap("Theme", "Themes")
@@ -296,7 +307,8 @@ internal fun QuickSlider(
                     else -> false
                 }
             }
-            .height(28.dp),
+            .height(28.dp)
+            .padding(start = 6.dp, end = 8.dp), // (831: the sign and the value stood on the focus outline)
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(icon, null, tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(18.dp))

@@ -216,8 +216,8 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         fun topAt(x: Float): Float { val i = x.toInt().coerceIn(0, rows.lastIndex); val f = x - i; return tops[i] + (tops[(i + 1).coerceAtMost(rows.size)] - tops[i]) * f }
         val inHero = CinemaNav.hero >= 0
         Box(Modifier.fillMaxSize().clipToBounds()) {
-            for ((ri, r) in rows.withIndex()) {
-                if (ri < rowNow - 1 || ri > rowNow + 2) continue
+            // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+            for ((ri, r) in rows.withIndex().filter { (ri, _) -> ri in rowNow - 1..rowNow + 2 }) {
                 androidx.compose.runtime.key(r.key) {
                     val here = ri == rowNow && !inHero
                     val poster = tiles == Features.CnTiles.POSTER || (tiles == Features.CnTiles.MIXED && ri == 0)
@@ -307,7 +307,8 @@ private fun CinemaBillboard(c: StyleCtx, g: com.shelf.launcher.data.Game, modifi
                 c.progress(g)?.let { (e, t) -> "★ $e / $t" }
             )
             // (Update 363: both lines keep their room before the game's details have arrived, so the buttons don't move.)
-            Row(Modifier.heightIn(min = 18.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (830: at larger text too - an empty line was 5 dp lower than a written one.)
+            Row(Modifier.heightIn(min = maxOf(18.dp, reservedLinesHeight(13.sp, fontWeight = FontWeight.SemiBold, sign = "★"))), verticalAlignment = Alignment.CenterVertically) {
                 if (facts.isNotEmpty()) {
                     if (c.progress(g)?.let { it.first >= it.second } == true) {
                         Text("MASTERED", color = Color(0xFF46D369), fontSize = 12.sp, fontWeight = FontWeight.Black)
@@ -342,12 +343,15 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
+        // (830: "Play" is as wide as "Continue" - More info moved 29 dp from game to game)
+        SteadyWord(label, if (label in PLAY_WORDS) PLAY_WORDS else listOf(label)) { word -> Row(verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = if (white) Color.Black else Color.White, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
         // (795: 'More info' broke into 'More inf / o' at x1.5 where the row was narrow - the label steps down to fit on its line,
         // sliding only at its smallest size; never split inside a word.)
-        FitText(label, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
+        FitText(word, if (white) Color.Black else Color.White, maxSize = 15.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold,
             extraLine = false, slideWhenCut = true, wholeWords = true)
+        } }
     }
 }
 
@@ -370,9 +374,9 @@ private fun CinemaRow(
     val shift: () -> Float = { if (still) 0f else glide }
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
         val lo = if (still) 0 else (col - 2).coerceAtLeast(0); val hi = (col + visible).coerceAtMost(r.games.lastIndex)
-        for (k in lo..hi) {
+        for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
-            val game = c.games.getOrNull(gi) ?: continue
+            val game = c.games[gi]
             androidx.compose.runtime.key(game.stableKey) {
                 val on = here && gi == c.focus && k == col
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(220), label = "cnLift")
@@ -394,7 +398,7 @@ private fun CinemaRow(
                         // (811, Smart Artwork - Automatic: a cover-only game's wide tile presents its cover, an app its styled card, a game
                         // with nothing the console's plate with its name - instead of a dark box; As designed: exactly as before)
                         SmartTileArt(game, url, c.cover(game), wide = !poster, title = if (url == null) titles(game) else null, modifier = Modifier.fillMaxSize()) {
-                            if (url != null) AsyncImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (url != null) SlotImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Box(Modifier.fillMaxSize()) { FullText(titles(game), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
                         }
                         // A thin progress line for games you've played, like the rows' "keep watching" bar.

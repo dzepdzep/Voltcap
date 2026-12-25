@@ -162,7 +162,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                             LocalTitleOptions.current.display(g.name), modifier = Modifier.riseOnChange(g.stableKey, floor = 0.5f, ms = 180), color = ink.copy(alpha = 0.85f), fontSize = 20.sp,
                             fontWeight = FontWeight.Light, maxLines = 1
                         )
-                        Text(
+                        FullText(
                             c.lastPlayed(g)?.let { "Last played: " + lastPlayedLabel(it) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null) } ?: "Never played",
                             color = ink.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 1
                         )
@@ -341,9 +341,11 @@ internal object LivePivot {
         return Rest(xs, l, r, shown.size - fit.size)
     }
 
-    /** 812 (D489, pure): the room the word before the selected one ([prevW]) takes at the strip's left - never more than the selected
-     *  word ([selW]) leaves of [width]. */
-    fun livePrevRoom(prevW: Int, selW: Int, width: Int): Int = minOf(prevW, (width - selW).coerceAtLeast(0))
+    /** 812 (D489, pure): the room the word before the selected one ([prevW]) takes at the strip's left.
+     *  (828, D567 - 640 dp screen: 'Super Nintendo Entertainment System' before 'All' didn't fit whole, so it wasn't drawn - but its room was
+     *  kept: 'All' stood alone at the far right. A word before that doesn't leave the selected word ([selW]) and the next ones at least half
+     *  of [width] gets no room at all: the selected word starts the line.) */
+    fun livePrevRoom(prevW: Int, selW: Int, width: Int): Int = if (prevW <= width / 2 && prevW + selW <= width) prevW else 0
 
     fun restAll(ws: IntArray, first: Int, lo: Int, hi: Int, ds: List<Int>, width: Int, hintRoom: Int): Map<Int, Rest> =
         (lo..hi).associateWith { rest(ws, first, it, ds, width, hintRoom) }

@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -178,9 +179,7 @@ private fun rememberStorageLine(): String? {
 private fun ArchClock(ink: ArchInk, size: androidx.compose.ui.unit.TextUnit) {
     OwnClock.Mark() // (Update 333: the status bar leaves its clock out — one clock on screen.)
     val context = LocalContext.current
-    val now by produceState(System.currentTimeMillis()) {
-        while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(10_000) }
-    }
+    val now = rememberMinuteNow() // (832, D596)
     val minute = now / 60_000L
     val text = remember(minute) {
         val p = if (android.text.format.DateFormat.is24HourFormat(context)) "HH:mm" else "hh:mm"
@@ -234,7 +233,9 @@ internal fun StacksPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modif
                     // (752a, rule 11: the whole name - sized in the same pass so it never pops in late, then a slide)
                     StableFullText(
                         titles.display(shownGame.name), color = ink.ink, fontSize = if (compact) 13.sp else 16.sp, fontWeight = FontWeight.SemiBold,
-                        textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
+                        textAlign = TextAlign.Center,
+                        // (830: a long name is written smaller - its line keeps the full height, or the clock under it moved)
+                        modifier = Modifier.fillMaxWidth().heightIn(min = reservedLinesHeight(if (compact) 13.sp else 16.sp, fontWeight = FontWeight.SemiBold))
                     )
                 }
                 ArchClock(ink, if (compact) 26.sp else 34.sp)

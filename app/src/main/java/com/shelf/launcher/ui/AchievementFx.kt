@@ -8,6 +8,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -52,6 +53,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material3.Icon
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Features.AchievementTheme
 import com.shelf.launcher.ui.theme.Ds
@@ -123,12 +126,20 @@ internal fun Modifier.achievementBackdrop(style: AchievementStyle, phase: Float)
  */
 internal data class UnlockStagePlan(val animate: Boolean, val leadMs: Long, val badgeMs: Int, val impactMs: Long, val lockMs: Long, val gapMs: Long)
 
-internal fun unlockStagePlan(amount: Float, motion: Float): UnlockStagePlan {
-    val badge = (1500 / amount.coerceIn(0.8f, 1.3f)).toInt()
+internal fun unlockStagePlan(amount: Float, motion: Float, count: Int = 1, look: Features.UnlockLook = Features.UnlockLook.VOLT): UnlockStagePlan {
+    // (831: many at once - a long session offline - used to take 1.6 s each, one after another: over a minute for forty. The whole
+    // stage now ends in about ten seconds: up to six play at their full length, more of them play faster.)
+    val quick = (STAGE_FULL_SPEED.toFloat() / count.coerceAtLeast(1)).coerceIn(0.02f, 1f)
+    val badge = (1500 / amount.coerceIn(0.8f, 1.3f) * quick).toInt()
     if (motion <= 0f) return UnlockStagePlan(false, 0, badge, 0, 0, 0)
     val m = motion.coerceAtMost(10f)
-    return UnlockStagePlan(true, (350 * m).toLong(), badge, (badge * 0.34f * m).toLong(), (badge * 0.62f * m).toLong(), (140 * m).toLong())
+    // Where the look lifts off and where it lands / shows its face (the second is a wait after the first).
+    val (impact, lock) = when (look) { Features.UnlockLook.VOLT -> 0.34f to 0.62f; Features.UnlockLook.FLIP -> 0.18f to 0.40f; Features.UnlockLook.BURST -> 0.25f to 0.23f }
+    return UnlockStagePlan(true, (350 * m).toLong(), badge, (badge * impact * m).toLong(), (badge * lock * m).toLong(), (140 * quick * m).toLong())
 }
+
+/** How many new unlocks play at their full length; with more, each plays faster ([unlockStagePlan]). */
+internal const val STAGE_FULL_SPEED = 6
 
 /** (681y, H12) The new unlocks still waiting on the stage (in its play order) once [locked] of them have locked in. */
 internal fun achStagePending(stageOrder: List<Int>, locked: Int): Set<Int> = stageOrder.drop(locked.coerceAtLeast(0)).toSet()
@@ -148,6 +159,9 @@ internal fun NewUnlockStage(
     modifier: Modifier = Modifier,
     /** (681y) Told how many badges have locked in so far (1, 2, ... badges.size): the page's progress counts each one then. */
     onLocked: (Int) -> Unit = {},
+    /** 831: how many were unlocked, when [badges] holds only some of them. */
+    count: Int = badges.size,
+    look: Features.UnlockLook = Features.unlockLook.state.value,
     /** Called once every badge has played (the caller marks them as animated then). */
     onPlayed: () -> Unit
 ) {
@@ -169,7 +183,7 @@ internal fun NewUnlockStage(
         // MotionDurationScale) but the waits and the sound cues did not - with motion Off or Android's "Remove animations" the
         // page still sat ~1.6 s per badge before its progress counted them, and at Subtle / Expressive the lock sound missed the
         // lock. The waits now follow the same speed; at 0 every badge locks in at once, one lock sound, the summary shows.)
-        val plan = unlockStagePlan(style.amount, MotionLevel.scaleFactor)
+        val plan = unlockStagePlan(style.amount, MotionLevel.scaleFactor, badges.size, look)
         if (!plan.animate) {
             current = badges.size
             if (withSound) RetroFx.play(context, sounds, RetroSound.LOCK, pitch = 1f)
@@ -200,6 +214,9 @@ internal fun NewUnlockStage(
         finished = true
         played()
     }
+    // (831: one slow clock for the embers and the lightning of every slot - each had its own, and they redrew the whole stage on every
+    // frame for as long as the page stayed open; it stops once the last badge has locked in, and only the drawing reads it.)
+    val phase: () -> Float = if (finished) ({ 0f }) else rememberEmberClock()
     Column(
         modifier
             .fillMaxWidth()
@@ -209,7 +226,7 @@ internal fun NewUnlockStage(
             .padding(horizontal = 14.dp, vertical = 12.dp)
     ) {
         Text(
-            if (badges.size == 1) "NEW UNLOCK" else "NEW UNLOCKS", color = style.glow, fontSize = 11.sp,
+            if (count == 1) "NEW UNLOCK" else "NEW UNLOCKS", color = style.glow, fontSize = 11.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontFamily = style.font
         )
         Spacer(Modifier.height(10.dp))
@@ -229,22 +246,23 @@ internal fun NewUnlockStage(
                                 i == current -> t.value
                                 else -> 0f
                             }
-                            StageSlot(b, p, waiting = i > current || (i == current && p == 0f), size = badge, style = style)
+                            StageSlot(b, p, waiting = i > current || (i == current && p == 0f), size = badge, style = style,
+                                pose = unlockPose(look), phase = phase, embers = !finished)
                         }
                     }
                 }
             }
         }
         Spacer(Modifier.height(8.dp))
-        androidx.compose.animation.AnimatedVisibility(visible = finished, enter = androidx.compose.animation.fadeIn(tween(260))) {
-            val pct = if (total > 0) unlocked * 100 / total else 0
-            Text(
-                "${badges.size} achievement${if (badges.size == 1) "" else "s"} unlocked · " +
-                    (if (total > 0) "$unlocked/$total · $pct% complete" else "$unlocked unlocked"),
-                color = style.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = style.font,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()
-            )
-        }
+        // (831: its room is there from the start - the page under the stage used to step down a line when it came.)
+        val said by androidx.compose.animation.core.animateFloatAsState(if (finished) 1f else 0f, tween(260), label = "stageSaid")
+        val pct = if (total > 0) unlocked * 100 / total else 0
+        Text(
+            "$count achievement${if (count == 1) "" else "s"} unlocked" +
+                (if (total > 0) " · $unlocked/$total · $pct% complete" else ""),
+            color = style.text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, fontFamily = style.font,
+            textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().graphicsLayer { alpha = said }
+        )
     }
 }
 
@@ -288,10 +306,71 @@ internal fun voltRevealPose(p: Float, waiting: Boolean, amount: Float): RevealPo
     return RevealPose(lift, scale, flash, capsuleCharge, capsuleFlare, arc = !waiting && lift > 2f)
 }
 
+private fun seg(p: Float, a: Float, z: Float) = ((p - a) / (z - a)).coerceIn(0f, 1f)
+private fun ease(t: Float) = FastOutSlowInEasing.transform(t)
+
+/** 831 (proposal A of the 682j storyboard, now a choice): a face-down badge charges, lifts and turns over, a ring bursts, a shine runs. */
+internal fun flipRevealPose(p: Float, waiting: Boolean, amount: Float): RevealPose {
+    val amp = amount.coerceIn(0.6f, 1.4f)
+    val lift = 22f * amp * ease(seg(p, 0.15f, 0.35f)) * (1f - ease(seg(p, 0.80f, 0.95f)))
+    val turn = 180f * (1f - ease(seg(p, 0.30f, 0.58f)))
+    val ring = if (p > 0.56f && p < 0.90f) seg(p, 0.56f, 0.90f).coerceAtLeast(0.01f) else 0f
+    val flash = if (p > 0.52f && p < 0.70f) 1f - abs((p - 0.58f) / 0.12f).coerceIn(0f, 1f) else 0f
+    val shine = if (p > 0.62f && p < 0.82f) seg(p, 0.62f, 0.82f) else -1f
+    val pop = 1f + 0.18f * amp * (if (p > 0.44f && p < 0.80f) 1f - abs((p - 0.62f) / 0.18f).coerceIn(0f, 1f) else 0f)
+    return RevealPose(lift, pop, flash, if (waiting) 0.12f else seg(p, 0f, 0.55f).coerceAtLeast(0.12f), if (waiting || ring == 0f) 0f else 1f - ring,
+        arc = false, turn = if (waiting) 180f else turn, shine = shine, ring = ring)
+}
+
+/** 831 (proposal B, now a choice): no flight - the dark shape lights up from inside, a ring bursts, the badge swells and settles. */
+internal fun burstRevealPose(p: Float, waiting: Boolean, amount: Float): RevealPose {
+    val amp = amount.coerceIn(0.6f, 1.4f)
+    val sil = if (waiting) 1f else 1f - ease(seg(p, 0.25f, 0.50f))
+    val flash = if (p > 0.34f && p < 0.62f) 1f - abs((p - 0.48f) / 0.14f).coerceIn(0f, 1f) else 0f
+    val out = seg(p, 0.45f, 0.85f)
+    val ring = if (p > 0.45f && p < 0.85f) out.coerceAtLeast(0.01f) else 0f
+    val over = sin(out * PI.toFloat()) * (1f - out * 0.6f)
+    val shine = if (p > 0.70f && p < 0.92f) seg(p, 0.70f, 0.92f) else -1f
+    return RevealPose(0f, 1f + 0.16f * amp * over, flash, if (waiting) 0.12f else seg(p, 0f, 0.5f).coerceAtLeast(0.12f), if (waiting) 0f else flash,
+        arc = false, shine = shine, ring = ring, silhouette = sil)
+}
+
+internal fun unlockPose(look: Features.UnlockLook): (Float, Boolean, Float) -> RevealPose = when (look) {
+    Features.UnlockLook.VOLT -> ::voltRevealPose
+    Features.UnlockLook.FLIP -> ::flipRevealPose
+    Features.UnlockLook.BURST -> ::burstRevealPose
+}
+
+/** The slow 0..1 clock of the embers and the lightning, read while drawing only. */
+@Composable
+private fun rememberEmberClock(): () -> Float {
+    val clock = androidx.compose.animation.core.rememberInfiniteTransition(label = "capsule")
+    val phase = clock.animateFloat(0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "embers")
+    return { phase.value }
+}
+
+/** 831: one badge playing [look] once, again whenever [replay] or the look changes (Settings › Achievements › Unlock animations). */
+@Composable
+internal fun UnlockLookPreview(look: Features.UnlockLook, replay: Int, modifier: Modifier = Modifier) {
+    val style = achievementStyle()
+    val t = remember { Animatable(1f) }
+    LaunchedEffect(look, replay) {
+        val plan = unlockStagePlan(style.amount, MotionLevel.scaleFactor, look = look)
+        if (!plan.animate) { t.snapTo(1f); return@LaunchedEffect }
+        t.snapTo(0f); delay(250); t.animateTo(1f, tween(plan.badgeMs, easing = LinearEasing))
+    }
+    val running = t.value < 1f
+    val phase: () -> Float = if (running) rememberEmberClock() else ({ 0f })
+    Box(modifier, contentAlignment = Alignment.Center) {
+        StageSlot(StageBadge(0, null, "New unlock", null), t.value, waiting = t.value == 0f, size = 72.dp, style = style, pose = unlockPose(look), phase = phase, embers = running)
+    }
+}
+
 @Composable
 internal fun StageSlot(
     b: StageBadge, p: Float, waiting: Boolean, size: Dp, style: AchievementStyle,
-    pose: (Float, Boolean, Float) -> RevealPose = ::voltRevealPose
+    pose: (Float, Boolean, Float) -> RevealPose = ::voltRevealPose,
+    phase: () -> Float = { 0f }, embers: Boolean = true
 ) {
     val q = pose(p, waiting, style.amount)
     val lift = q.lift
@@ -301,11 +380,6 @@ internal fun StageSlot(
     val capsuleFlare = q.capsuleFlare
     val back = abs(q.turn) > 90f
     val slot = size
-    // Embers and the lightning use the slow clock below.
-    val clock = androidx.compose.animation.core.rememberInfiniteTransition(label = "capsule")
-    val phase by clock.animateFloat(
-        0f, 1f, androidx.compose.animation.core.infiniteRepeatable(tween(2400, easing = LinearEasing)), label = "embers"
-    )
     Column(Modifier.width(size + 22.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.width(size + 22.dp).height(size + 30.dp), contentAlignment = Alignment.BottomCenter) {
             // Lightning between the capsule and the badge while it's in the air.
@@ -333,12 +407,16 @@ internal fun StageSlot(
                     .padding(6.dp),
                 contentAlignment = Alignment.Center
             ) {
+                val art = RoundedCornerShape(style.radius * 0.6f) // (831: the flash and the dark shape have the picture's round corners)
+                // (831: the badge's own mark under its picture - offline, or without one, the plate was empty.)
+                if (!back) Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = style.text.copy(alpha = if (waiting) 0.35f else 0.8f),
+                    modifier = Modifier.fillMaxSize(0.62f))
                 if (b.image != null && !back) AsyncImage(
                     model = b.image, contentDescription = b.title, contentScale = ContentScale.Crop,
                     modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(style.radius * 0.6f))
                 )
-                if (q.silhouette > 0f && !back) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f * q.silhouette)))
-                if (q.shine >= 0f && !back) Canvas(Modifier.fillMaxSize()) {
+                if (q.silhouette > 0f && !back) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.8f * q.silhouette), art))
+                if (q.shine >= 0f && !back) Canvas(Modifier.fillMaxSize().clip(art)) {
                     val w = this.size.width
                     val x = -0.4f * w + q.shine * 1.8f * w
                     drawRect(Brush.linearGradient(
@@ -346,12 +424,12 @@ internal fun StageSlot(
                         start = Offset(x - w * 0.25f, 0f), end = Offset(x + w * 0.25f, this.size.height * 0.4f)
                     ))
                 }
-                Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.75f * flash)))
+                Box(Modifier.fillMaxSize().background(Color.White.copy(alpha = 0.75f * flash), art))
             }
         }
         ChargeCapsule(
             charge = capsuleCharge, flare = capsuleFlare, phase = phase, color = style.glow,
-            embers = !waiting && style.animatedBackdrop,
+            embers = embers && !waiting && style.animatedBackdrop,
             modifier = Modifier.width(size * 0.92f).height(size * 0.62f)
         )
         FitText(
@@ -368,8 +446,9 @@ internal fun StageSlot(
  * A faded reflection sits under it, as on a glossy floor.
  */
 @Composable
-internal fun ChargeCapsule(charge: Float, flare: Float, phase: Float, color: Color, embers: Boolean, modifier: Modifier = Modifier) {
+internal fun ChargeCapsule(charge: Float, flare: Float, phase: () -> Float, color: Color, embers: Boolean, modifier: Modifier = Modifier) {
     Canvas(modifier) {
+        val phase = phase()
         val w = size.width
         val capH = size.height * 0.55f
         val capW = w * 0.96f
@@ -457,8 +536,9 @@ internal fun ChargeCapsule(charge: Float, flare: Float, phase: Float, color: Col
 
 /** Crackling lightning between the capsule and the badge above it. */
 @Composable
-private fun ChargeArc(lift: Float, phase: Float, color: Color, modifier: Modifier) {
+private fun ChargeArc(lift: Float, phase: () -> Float, color: Color, modifier: Modifier) {
     Canvas(modifier) {
+        val phase = phase()
         val cx = size.width / 2f
         val bottom = size.height
         val topY = bottom - lift.dp.toPx() - 4.dp.toPx()
@@ -537,7 +617,10 @@ internal fun CompletionCelebration(images: List<String?>, title: String, total: 
     ) {
         ImmersiveDialogWindow()
         Box(
-            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.86f)).achievementBackdrop(style, assemble.value * 6f),
+            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.86f)).achievementBackdrop(style, assemble.value * 6f)
+                // (831: a tap or A goes on; only B did.)
+                .initialFocus()
+                .clickable(remember { androidx.compose.foundation.interaction.MutableInteractionSource() }, indication = null) { done() },
             contentAlignment = Alignment.Center
         ) {
             Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(0.86f)) {
@@ -568,12 +651,13 @@ internal fun CompletionCelebration(images: List<String?>, title: String, total: 
                                 .clip(RoundedCornerShape(6.dp))
                                 .border(1.dp, style.frameOn.copy(alpha = 0.7f), RoundedCornerShape(6.dp))
                         ) {
+                            Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = style.frameOn.copy(alpha = 0.7f), modifier = Modifier.fillMaxSize(0.6f).align(Alignment.Center))
                             if (img != null) AsyncImage(model = img, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                         }
                     }
                 }
                 Spacer(Modifier.height(18.dp))
-                FitText(title, color = Color.White, maxSize = 20.sp, minSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)))
+                FitText(title, color = Color.White, maxSize = 20.sp, minSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true)
                 Spacer(Modifier.height(10.dp))
                 Box(Modifier.fillMaxWidth(0.7f).height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.15f))) {
                     Box(Modifier.fillMaxWidth(bar.value).height(6.dp).background(Brush.horizontalGradient(listOf(style.glow, GOLD))))
@@ -583,7 +667,12 @@ internal fun CompletionCelebration(images: List<String?>, title: String, total: 
                 Spacer(Modifier.height(14.dp))
                 Text(
                     "MASTERED", color = GOLD, fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 6.sp,
-                    modifier = Modifier.graphicsLayer {
+                    // (831: the stamp lands with a gold ring running out from it.)
+                    modifier = Modifier.drawBehind {
+                        val s = stamp.value.coerceIn(0f, 1f)
+                        if (s > 0.05f && s < 0.995f) drawCircle(GOLD.copy(alpha = (1f - s) * 0.8f), radius = this.size.width * (0.25f + 0.55f * s),
+                            style = androidx.compose.ui.graphics.drawscope.Stroke(width = (2f + 6f * (1f - s)) * density))
+                    }.graphicsLayer {
                         val s = 2.4f - 1.4f * stamp.value
                         scaleX = s; scaleY = s; alpha = stamp.value
                         rotationZ = -6f * stamp.value

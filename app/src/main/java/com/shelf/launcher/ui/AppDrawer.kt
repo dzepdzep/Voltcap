@@ -75,7 +75,7 @@ internal fun AppDrawer(
     ShelfDialog(
         icon = Icons.Filled.Apps,
         title = "All apps",
-        subtitle = "${sorted.size} apps · hold an app or press Start for options",
+        subtitle = "${countOf(sorted.size, "app")} · hold an app or press Start for options",
         onDismiss = onDismiss,
         widthFraction = 0.94f,
         maxContentHeightFraction = 0.8f,

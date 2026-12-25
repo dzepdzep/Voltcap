@@ -528,10 +528,12 @@ private fun McArtIcon(c: StyleCtx, g: Game, selected: Boolean, depth: Features.M
                 when {
                     own != null && own.second == OdMedia.LABEL -> McDiscIcon(own.first, depth, turnMod)
                     own != null -> Box(turnMod, contentAlignment = Alignment.Center) {
-                        AsyncImage(rememberStyleArtRequest(own.first, trim = true), null, Modifier.fillMaxSize(0.86f), contentScale = ContentScale.Fit)
+                        SlotImage(rememberStyleArtRequest(own.first, trim = true), null, Modifier.fillMaxSize(0.86f), contentScale = ContentScale.Fit)
                     }
                     cover != null && mediaKind(g.platform) == "disc" -> McDiscIcon(cover, depth, turnMod)
                     cover != null -> McBoxIcon(cover, depth, turnMod)
+                    // (829: its console - a page of the same card symbol said nothing about the games)
+                    ArtFallback.automatic() && com.shelf.launcher.data.ConsoleArt.model(g.platform) != null -> Box(turnMod, contentAlignment = Alignment.Center) { ConsolePicture(g.platform, Modifier.fillMaxSize()) }
                     else -> GenericCardSymbol(Modifier.fillMaxSize(0.8f))
                 }
             }
@@ -735,6 +737,7 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
                     logo != null -> LogoSlab(logo, Modifier.fillMaxSize(0.92f), turning = true, fast = false, depth = 0.05f,
                         fallback = { ctx.cover?.let { McBoxIcon(it, Features.McDepth.values().last(), Modifier.fillMaxSize(0.8f)) } })
                     ctx.cover != null -> McBoxIcon(ctx.cover, Features.McDepth.values().last(), Modifier.fillMaxSize(0.8f))
+                    ArtFallback.automatic() && com.shelf.launcher.data.ConsoleArt.model(g.platform) != null -> ConsolePicture(g.platform, Modifier.fillMaxSize(0.86f)) // (829)
                     else -> GenericCardSymbol(Modifier.fillMaxSize(0.6f))
                 }
             }

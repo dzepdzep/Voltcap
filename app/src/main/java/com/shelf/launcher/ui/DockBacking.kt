@@ -156,13 +156,7 @@ internal fun DockBackingSettings() {
         }
     }
     androidx.compose.foundation.layout.Column {
-        SectionLabel("Above the row")
-        SwitchRow(
-            androidx.compose.material.icons.Icons.Filled.PlayArrow, "Game header",
-            "The game you're on as a big title with stat boxes and a long Play pill with round buttons, above the row (classic row layout). Off: just the name line.",
-            F.homeHeader.state.value, onChange = { F.homeHeader.value = it }
-        )
-        Spacer(Modifier.height(10.dp))
+        // (827: the Game header switch is in Home › Next to the row only, with its other settings.)
         SectionLabel("Blur")
         PercentSlider(
             "Blur behind the games", F.rowBlur.state.value, { F.rowBlur.value = it }, min = 0, max = 100, live = true,
@@ -214,4 +208,4 @@ internal fun DockBackingSettings() {
 }
 
 @Composable
-private fun Text2(text: String) = androidx.compose.material3.Text(text, color = com.shelf.launcher.ui.theme.ShelfTheme.textMuted, fontSize = androidx.compose.ui.unit.TextUnit(12f, androidx.compose.ui.unit.TextUnitType.Sp))
+private fun Text2(text: String) = ChoiceLabel(text, bottom = androidx.compose.ui.unit.Dp(4f))

@@ -633,6 +633,7 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
         Spacer(Modifier.height(6.dp))
         if (pref == null) {
             MutedNote("Art for this look: real scans from ScreenScraper (Accounts › ScreenScraper), the cover where there's none.")
+            FormGap(8f)
             // Update 141: fetch just the games still missing them.
             val prog = com.shelf.launcher.data.SpineScrape.progress
             ChipFlow {
@@ -643,12 +644,13 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
         else {
             val cur = pref.state.value
             ChipFlow {
-                Chip((if (cur.isBlank()) "✓ " else "") + "Art from: main source", accent = cur.isBlank()) { pref.value = "" }
+                Chip("Art from: main source", accent = cur.isBlank()) { pref.value = "" }
                 com.shelf.launcher.data.ArtSource.values().forEach { src ->
                     val on = cur == src.name
-                    Chip((if (on) "✓ " else "") + src.label.substringBefore(" ("), accent = on) { pref.value = src.name }
+                    Chip(src.label.substringBefore(" ("), accent = on) { pref.value = src.name }
                 }
             }
+            FormGap(4f)
             MutedNote("Where this look's pictures are fetched from first (new games; Settings › Metadata › Artwork source per look fetches them all again).")
         }
     }
@@ -671,26 +673,29 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
     SectionLabel("Console badges")
     val F = com.shelf.launcher.data.Features
     ChipFlow {
-        Chip((if (!F.consoleBadges.state.value) "✓ " else "") + "Off", accent = !F.consoleBadges.state.value) { F.consoleBadges.value = false }
-        Chip((if (F.consoleBadges.state.value && !F.consoleBadgeTheme.state.value) "✓ " else "") + "Console's colour", accent = F.consoleBadges.state.value && !F.consoleBadgeTheme.state.value) {
+        Chip("Off", accent = !F.consoleBadges.state.value) { F.consoleBadges.value = false }
+        Chip("Console's colour", accent = F.consoleBadges.state.value && !F.consoleBadgeTheme.state.value) {
             F.consoleBadges.value = true; F.consoleBadgeTheme.value = false
         }
-        Chip((if (F.consoleBadges.state.value && F.consoleBadgeTheme.state.value) "✓ " else "") + "Theme's colour", accent = F.consoleBadges.state.value && F.consoleBadgeTheme.state.value) {
+        Chip("Theme's colour", accent = F.consoleBadges.state.value && F.consoleBadgeTheme.state.value) {
             F.consoleBadges.value = true; F.consoleBadgeTheme.value = true
         }
     }
+    FormGap(8f)
     // Batch 522 (owner): what the badge shows - the console's short name, its symbol, or its own logo; one look at a time.
     ChipFlow {
         val st = F.consoleBadgeStyle.state.value
         com.shelf.launcher.data.Features.BadgeStyle.values().forEach { b: com.shelf.launcher.data.Features.BadgeStyle ->
-            Chip((if (st == b) "✓ " else "") + b.label, accent = st == b) { F.consoleBadges.value = true; F.consoleBadgeStyle.value = b }
+            Chip(b.label, accent = st == b) { F.consoleBadges.value = true; F.consoleBadgeStyle.value = b }
         }
     }
+    FormGap(8f)
     // (Update 317ao: where the badge sits — Auto keeps each layout's own place, clear of the trophy count.)
     ChipFlow {
         val at = F.consoleBadgeCorner.state.value
-        com.shelf.launcher.data.Features.BadgeCorner.values().forEach { c: com.shelf.launcher.data.Features.BadgeCorner -> Chip((if (at == c) "✓ " else "") + c.label, accent = at == c) { F.consoleBadgeCorner.value = c } }
+        com.shelf.launcher.data.Features.BadgeCorner.values().forEach { c: com.shelf.launcher.data.Features.BadgeCorner -> Chip(c.label, accent = at == c) { F.consoleBadgeCorner.value = c } }
     }
+    FormGap(4f)
     MutedNote("A small badge in the corner of each game's tile, white on the console's own colour (or your theme's). Text: the console's short name. Symbol: the console's symbol where it has one, else its name. Logo: the console's own logo; a very wide one shows its symbol or name on small tiles and the whole logo where there's room. On every look: covers, cases, cartridges (3D ones too) and discs (not on a spine too slim for it).")
     // (Update 240, #32/#57: the strip under round discs that carries the trophy count and game status.)
     if (now == CardArtType.DISC || now == CardArtType.CARTRIDGE_DISC) {
@@ -709,9 +714,10 @@ private fun CartridgeOptions() {
     ChipFlow {
         CartLook.values().forEach { look ->
             val on = F.cartLook.state.value == look
-            Chip((if (on) "✓ " else "") + look.label, accent = on) { F.cartLook.value = look }
+            Chip(look.label, accent = on) { F.cartLook.value = look }
         }
     }
+    FormGap(4f)
     MutedNote("Your cartridge pack: the shape and finish for every game drawn on it. Clear shows the board inside the shell.")
 }
 

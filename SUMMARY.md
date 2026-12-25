@@ -1,3 +1,159 @@
+# Update 834 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the third Flip 2 check: v0.7.2's crash is gone; six small ones fixed (D601-D606); goes into v0.7.2
+- **The check (HARDWARE, LEVEL 1, QA app qa-833-328546c, session on the owner's PC):** HW-57 PASS, 0 crashes, D597 - D600 fixed; docs/qa-evidence/hw-20261225-833/RESULTS.md.
+- **Text fields (D601, D602):** opened by touch, the field's box is lit after B / the tick and the D-pad goes on from there; the cursor stands behind the words that are there.
+- **Dashboard at larger text (D603):** "Library", "Network", "On this device" whole; the card's lines step down together.
+- **No cover (D604):** the achievements badge no longer lies on the name: a thin bar along a cartridge's foot (Handheld ribbon, Pocket Quest), on the picture's side of a wide tile (Cross menu). The ribbon drops the console badge on a
+  cartridge without a scan (the console stands under it). Tiles and cartridges with art as before.
+- **Console names (D605):** a folder the scanner keeps under its own name ("wonderswancolor", "ngpc", "atari5200", "sg-1000") shows the console's name. For the words only: keys, categories, settings as before.
+- **Cover details window (D606), large text on a small 4:3 screen:** beside a long game name its pages got 40 % of the screen and broke words ("Unbreaka / ble"): never under half now.
+- **Files:** ConsoleNames, DialogChrome, NoArtCover, StyleHomes, StyleDashboard, PocketRibbon, WinScenesStyled; tests Flip834RoboTest (new), LongConsole822RoboTest, PageBars529Test, TwinTileNames418RoboTest. Nothing to copy (edited in `app/`).
+- **Checked:** (CLOUD RENDER, tests) the new test fails on the old code for D602, D604 and D605 and passes now, every layout walked for the badge; D601 and D603 did not show in the old cloud render, only on the device.
+  Static checks strict pass. QA self-tests pass. Full suite: 5,794 tests, 2 failed: one compares a source line that changed (updated), the other found D606 (a value left by the new test, but a real case); both and their neighbours green after the fix (30 tests); the whole suite again on GitHub. **Not tested:** the fixes on a handheld (HW-58).
+
+# Update 833 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second Flip 2 check (D597-D600): a crash in every text field; goes into v0.7.2 with 825 - 832 (owner, 25 Dec 2026: "Everything in v0.7.2")
+- **The check (HARDWARE, LEVEL 1, QA app qa-832-292226b, session on the owner's PC):** Arctic, Artwork library and the clocks PASS; docs/qa-evidence/hw-20261225-832/RESULTS.md. **The v0.7.2 draft has the crash: don't publish it.**
+- **Text fields (D597, release blocking):** touching any place to type closed the app - Settings search, RetroAchievements / Steam / ScreenScraper sign-in, names, searches. A field's label is blended from one theme style
+  to another, and 819 had given one of them a line height in em (`BODY_LINE`). It now sits in the text style around the content (`PlainTextLines`, used by the theme, WindowColors and PopupType); plain texts look as before.
+- **R1 panel (D598):** opened with R1 the first tile is lit at once and the D-pad moves (its window could be in touch mode, where no tile takes a focus). After touch the first D-pad press lights the first tile.
+- **Settings opened with a search (D599):** the first result is lit; the side menu only where nothing is found.
+- **Whole words (D600):** Artwork library's category name steps down in size instead of breaking inside a word; Dashboard's "PWR" at x1.3 too. A test walks every layout with the longest console names.
+- **Files:** theme/Theme, WindowLook, PopupLab, NotificationsPanel, QuickSettings, R1Extras, SettingsDialog, StyleArtLibrary, StyleDashboard; tests TextField833RoboTest, WholeWords833RoboTest (new), R1Panel831RoboTest,
+  SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
+- **Checked:** the new tests fail on the old code with the handheld's own findings (the same crash message) and pass now. Static checks strict and the QA self-tests pass; full suite 5,790 tests: one failed (Batch493Test compares a theme line word for word; it asks for the new line now), rerun green. **Not tested:** the fixes on a handheld (HW-57).
+
+# Update 832 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check found (D593-D596); for the version after v0.7.2
+- **The check (HARDWARE, LEVEL 1, QA app qa-831-319ffb7, session on the owner's PC):** 0 crashes, unlock animations and achievements PASS, four new bugs; docs/qa-evidence/hw-20261225-831/RESULTS.md.
+- **R1 panel (D593):** L1 / R1 turn the page as soon as the panel is open (they did nothing until a D-pad press); the first tile has the focus then, so the first D-pad press moves too. After touch nothing is
+  lit, the buttons work all the same. The R1 that opened the panel, still held, doesn't turn its page.
+- **Arctic (D594):** the rows no longer move down and up when a game's facts take two lines on a 16:9 screen. The story no longer runs over the console's picture of a game without a cover.
+- **Artwork library (D595):** a game without a cover: its name is no longer written over a bright picture of the console; the console stands large and faint behind the panel.
+- **Clocks (D596):** Arctic, Circuit, the console homes, Case stacks, Trophies, the screensavers and the R1 panel change with the status bar's minute (they looked every 10 - 20 s): `rememberMinuteNow()`.
+- **Settings search:** with words in the search field the D-pad goes to the results (it went to the side menu). **Achievements list:** the game's name as everywhere else, without "(USA)".
+- **Not changed (needs the owner's OK, R25):** a game without a cover on Case flow / Case stacks is a plain coloured case with its name.
+- **Files:** NotificationsPanel, QuickSettings, StyleArctic, StyleArtLibrary, NoArtCover, AppIcons, SmartArt, HeroCarousel, HomeChrome, StyleCircuit, StyleConsoleHomes, StacksArch, CrossTrophies, ScreenSaver,
+  SettingsDialog, AchievementListDialog; tests Artless832RoboTest (new), SteadyWide832RoboTest, R1Panel831RoboTest, SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
+- **Checked:** (CLOUD RENDER, tests) the new tests and their neighbours pass; every layout walked at the Flip 2's size (853 x 480 dp, seven consoles): no button, fact or heading moves with the
+  game; pictures of Artwork library and Arctic without covers looked at; static checks strict. Full suite: 5775 tests, 0 failed. **Not tested:** the fixes on a handheld (HW-56).
+
+# Update 831 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - achievements, Steam achievements, unlock animations, R1 tiles (D584-D592); for the version after v0.7.2
+- **Owner:** "Check the R1 tiles, that the new settings alignment works well, Steam achievements as well, how the achievements look, and we said to improve those animations."
+- **Steam games use the same achievements page as every other game** (four views, filters, sorting, progress; `SteamAchievementsDialog` -> `AchievementListDialog`) and have it inside every
+  layout's own window, on Y, Trophies and Hero too (`Game.hasAchievements`). `SteamAchievements.asDetails`: Steam's list as `RaAchievementDetail` with IDs below zero, no points (rows say how
+  many players have it; tiers by rarity), no comments. Saved like the others; another account or AppID drops the old list. **Bug (D584):** when Steam didn't answer, everything
+  showed as locked without a word: now it says so, and never replaces a list that has your unlocks.
+- **New unlocks play where you look at them** (`ui/UnlockMoment.kt`): opening a layout's own Achievements page plays them once over the window; any button or a tap skips it, the page and the
+  D-pad's place stay. They used to play only in the full list, and stayed NEW on the cover.
+- **Three animations to pick from:** Settings > Achievements > Unlock animations > "How a new unlock appears": Volt capsule (as before, the default), Trophy flip, Glow burst, with "Play it" (`Features.unlockLook`).
+  Many at once take about ten seconds in all, not 1.6 s each; one clock that stops, drawn only (each badge redrew the page for good); the mastered screen's stamp has a gold ring and goes on with a tap / A.
+- **No empty badge frames:** a trophy mark under every badge picture.
+- **R1 on a 4:3 screen (D591):** the tiles were squeezed and touched, at larger text captions lost their second line or were cut, the date ran under the Wi-Fi sign. The panel is a little
+  wider there, tiles are squares with a gap, every caption is whole; the brightness / volume sign and value no longer stand on the focus outline.
+- **Steam in every window (D592):** 14 windows still wrote "0 pts", "0 G" or a dash: the percent of players now; no "(no date)", no "Softcore" for Steam.
+- **R1, more:** TV room's Size tile did nothing after the first press (it aimed for Large, TV room's games stop at 100 %): Medium / Small now, the room itself as it was. A long layout name is shown
+  short under the tile ("Pocket camera", "Arcade"; the list has them whole); "Changed: ..." beside Undo is whole.
+- **A percent or points at the end of a row** is clear of the scroll bar in every window's list (`NativeRows`; Card binder, Record crate, Cube, Storage, Terminal, Circuit, Game shelf).
+- **R1 test:** `R1Panel831RoboTest` presses every tile on every layout and checks the grid at 640x480 / 960x540, x1.0 / x1.3. Holding Corners, Game header, Cross menu's logos and Battery watcher did nothing: they open their setting.
+- **Alignment (Settings > Home > Name & logo):** looked at again; positions are measured by `Align774Test`; no change needed.
+- **Case flow's and Tiles' windows (left from 830):** the room they opened with stays when the cover comes in late.
+- **Checked (CLOUD RENDER, tests):** full suite 5,763 tests, 8 failed from three causes (the scroll bar room made long names wrap in Airy and Disc station: only the lists that end in a
+  number have it now; the new test's pictures reached a later test; a test that counts lines) - fixed, those and their neighbours rerun: 1,525 tests, 0 failed. Then only Case flow's genre
+  moved to the end of its line: `Steady830RoboTest` (TILES, CASEFLOW, window) and the window tests again: 1,707 tests, 0 failed; Play and the buttons stay put (left: the genre moves 25 px when the achievement count comes in). Static checks strict, QA self-tests 336 OK. Every R1 tile on all 53 layouts and
+  the Steam page in the windows looked at. **Not tested:** a handheld (HW-55), a real Steam sign-in.
+
+# Update 830 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - nothing jumps or changes size from game to game (D583); for the version after v0.7.2
+- **Owner:** "What's next that needs fixing, I don't like stuff jumping around and in size."
+- **Found by measuring:** `Steady830RoboTest` (review tool, `VOLTCAP_STEADY=ALL` or layout names; `_MIXED`, `_FONT`, `_AT`, `_WIN`) walks every home through games with a short / long
+  name, with / without facts and achievements, covers of other shapes, and lists each label or button that stands elsewhere; also when facts or a cover come in late.
+- **Fixed:** Bar's name and buttons (up to 76 px), Artwork library's name and facts (128 px), Library's cover and boxes (59 px), Terminal's picture, Storage grid's
+  picture, Green core, Disc station, Arcade, Arctic, Circuit, Magazine, Classic's name on the wide card, Orbit deck's and Case stacks' 3 px, Resume, Cinema; "Play" is as wide as "Continue"
+  (the button beside it moved); Hero carousel's text no longer steps 14 dp when a cover comes in.
+- **Game windows too** (`VOLTCAP_STEADY_WIN`): opened before the game's details were in, nearly every layout's window was small and grew when they came: Play moved 30 to 60 px
+  under the thumb. A window opened during the lookup now has the full room from its first frame ("—" where a fact is coming, "Looking up this game's story.") and keeps
+  it until it closes: `rememberWinHold`, `keepRoom`, `heldStory` (`Steady.kt`), `WinSceneCtx.held` / `trophiesRoom` / `headYear`. Saved details, or no source to look in: as before.
+  Twin screen's window never showed a year, maker or genre that came in after it opened: fixed. TV room untouched.
+- **Rule for layouts:** a part one game has and the next hasn't keeps its room: `ui/Steady.kt` (`SteadyPart`, `SteadyWord`, `Modifier.roomOnly`), `reserve` on `FitText` / `FullText` /
+  `FullTextOrShort`, `StyleCtx.anyAchievements` / `anyStories` (no room for what nothing in the library has).
+- **Left as is:** things that move because they are the game (its card, its label), idle bobbing, the TV room.
+- **Checked (CLOUD RENDER, 640x480, 960x540, x1.0 and x1.3):** the review tool above, static checks strict, QA self-tests 336 OK; full suite 5,838 tests, 4 failed - three source tests (two older lines
+  kept as written, the Terminal one now asks for the title's kept room) and the new test's own Cinema step - all four fixed and rerun green with the window, text and 8xx tests.
+  Left: Case flow's and Tiles' buttons move once when a late COVER comes in (the case / picture changes shape). Not on hardware: HW-54.
+
+# Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D582); for the version after v0.7.2
+- **Owner:** "improve all you can, polish everything up, don't leave anything without any logo or picture, don't pixelate or blur photos."
+- **A game without a cover** shows its console: Voltcap's own picture of it, else its logo, on the console's colour, with the name beside or under it (never over it):
+  every layout, lists and small pictures, game windows, year recap, second screen, and the home background (it was nearly black). `ui/NoArtCover.kt`:
+  `NoArtCover` (tile with a name), `NoArtThumb` (picture only), `ConsolePicture`, `ArtlessHome` (background). Settings > "Missing wide artwork": Automatic (the
+  default) does this, As designed / Crop stay as they were. TV room untouched; cases, discs and cartridges look as before, except that Game shelf's pulled-out case names a game without a cover in its empty window.
+- **13 consoles / stores got a logo** (SG-1000, Famicom Disk System, CD-i, Atari 5200, Epic, GOG, Amazon Games ...; sources in `CREDITS.txt`). Switch 2: none free to use, its name.
+- **Sharp pictures:** `ui/SlotImage.kt` (use it instead of `AsyncImage` for a `rememberStyleArtRequest` picture): the shared copy at once, then one read at the size
+  really drawn. `data/SmoothPng.kt`: Android shrinks a PNG by dropping pixels; now every pixel counts (all covers in the app). `ui/SharpImage.kt`: small logos not jagged.
+- **Second pass (large text x1.3, long names, 16:9):** Artwork library and Custom had an empty background without art (console / its colour now); about 27
+  `FitText` names could end in "…" (they slide, or stay whole and condensed when unselected - `gameNamesNeverEndInDots`); a cartridge label cut a long name after
+  three lines ("The Legend of") and a template cartridge's label was empty (`labelLines`, `nameLabelPicture`); Pocket Camera's Switch 2 photo was blank
+  (`wordPicture`); no logo ghosted behind a name; Library's small tiles show the console alone (the name is under them); long names keep off a tile's edge.
+- **Checked:** `NoBlankNoBlur829Test`, `SmoothPng829RoboTest`, static checks strict, QA self-tests; all 53 layouts without a cover at 640x480 x1.0, x1.3 with a long name and at 960x540, and the sharpness pictures, looked at (CLOUD RENDER). Full unit suite with the heavy walks after the first pass: 5716 run, one failure, fixed (`HardwareBitmapGuardTest`, passes); again after the second pass: 5718 run, one failure (`Fixes810Test` pinned a line that now also slides - it asks for the new line), its class and the 829 ones pass. **Not tested:** a handheld (HW-53) - speed with many PNG covers is the thing to look at.
+
+# Update 828 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - everything looked through (D567-D577); for the version after v0.7.2
+- **Owner:** "Anything else to fix first? Please check everything thoroughly."
+- **Looked at (CLOUD RENDER):** all 53 home layouts at 640x480 (x1.0, x1.3, Steam discs, apps) and on the wide gallery (x1.0, x1.3); every layout's game window
+  (app x1.0 / x1.3, console game); all 61 Settings pages with every group open. Read again: the BIOS Manager (the only new part of v0.7.2 that writes or deletes files):
+  its delete keeps the last copy your emulators need, checks each file again and always asks; nothing to hold v0.7.2 back.
+- **Fixed, layouts:** console logos that never showed in Arctic's rail, Art library and Side menu (`StopMark`); Arctic's rail shows whole entries only, Settings always
+  there, the clock on one line; Panels lost "played" at large text, and ~14 other one-line names could be cut the same way; Record crate's card clear of the status
+  pieces; Rental shop: few cases in the middle, no slide on a category change; Live tiles: the selected category no longer alone at the far right; Custom: one clock;
+  Circuit board: discs on a glow instead of a brown box; "1 game / 1 system" instead of "1 games" (`countOf`).
+- **Fixed, Settings:** headings that repeat their group, "Arrows between pages" twice, one label style, even gaps.
+- **Fixed, BIOS Manager:** a verified file found later replaces the doubtful copy Voltcap made itself before (your files untouched); an empty import says so.
+- **Fixed, Steam ids:** an AppID typed in while Voltcap was still asking Steam is kept (code review; no test of its own).
+- **Logos in a small square:** one wider than 2.6 times its height shows as the console's short name ("GBA", "Genesis") - as a picture it was a streak.
+- **Rule:** a console's or category's name on one line is never a plain `Text(maxLines = 1)`: `FullText` / `FullTextOrShort` (`Fixes828Test` checks it).
+- **Checked:** `Fixes828Test`, `Bios820Test`, the test classes of every file touched, the heavy layout walks, static checks strict, QA self-tests. **Not tested:** a handheld (HW-52).
+
+# Update 827 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Settings polished and tidied (D564-D566); for the version after v0.7.2
+- **Owner:** "settings need a lot of polishing"; "tidied up in the right categories, for example achievements should show Steam achievements settings as well".
+- **Looks (all pages):** chips equally tall, one style for small labels, even gaps between label, chips, note and card, an icon on every group, a slider's name inside
+  its frame, a page's name not repeated under it, a tick only on chips where several can be on, a single card takes the whole width.
+- **Moved (before -> now; stored values untouched, search and R1's hold go to the new place):**
+  | Setting | Before | Now |
+  |---|---|---|
+  | Steam achievements (profile, key) | Accounts only | also Achievements > RetroAchievements & Steam (the same account) |
+  | A Steam game's achievements: badges / list | Achievements on cards & pop-ups, "Badge wall" | Achievements > Achievement views |
+  | Home app | Screens | Device |
+  | In-game Quick menu | Device | Overlay |
+  | Cover light | Theme > Interface style | Game look > Cards |
+  | Charge gauge battery | Theme > Interface style | Home > Extras > Status bar details |
+  | Phone remote | under every Controls page | its own Controls page |
+  | Smart Continue & Living Library | above the ROM folders | its own group under them |
+- **Second copies removed (the setting itself stays):** Game header (stays in Home > Next to the row), soft blur (Theme > Background), Cover -> wide capsule (Home > Layout options / Animations).
+- **New links:** Achievements > "Elsewhere": achievements over a game (Overlay), flash the lights on an unlock (Theme > Controller lights).
+- **Files:** `ui/{DialogChrome,SettingsDialog,SettingsIndex,SettingsSlider,FoldGroup,VoltSettings,DockBacking,GameJourneyUi,LivingLibrary,StatusBarSettingsCard,StatusBar2Settings,...}.kt`.
+- **Checked:** pictures of all 61 pages at 960 dp x1.0 and 640 dp x1.3 (CLOUD RENDER); a controller walk through the real window reaches every moved setting (HOOKS);
+  `SettingsTidy827Test`; the Settings, search and focus tests; static checks strict; QA self-tests. **Not tested:** a handheld (HW-51).
+
+# Update 826 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - movement reviewed in every home layout (D558-D563); for the version after v0.7.2
+- **Owner:** "what else can be polished, such as this jumping back and forward and bugs like that".
+- **Done:** every home layout filmed frame by frame while moving (`MotionReview826RoboTest`, by hand; it flags hops, steps back, blinks and rebuilt cards).
+- **Fixed:** the hop of 2-6 px at the end of a glide (`glideSpring`, ~23 layout files); Game shelf's spines moving left and right between two games (`shelfHandOver`); Cross menu's name
+  hopping as the lines under it came and went; Case stacks' reflection going out for every move (the side spines have one now); File select's block sliced at its edges
+  while it turned; cards thrown away and built again on every step in Cross, Cube hub, Coverflow, Orbit deck,
+  Arctic, Cinema, Game shelf, Bubbles, Rental shop, the Dashboard category picker and the second screen's showcase (the blink while moving).
+- **Rule for layouts:** never `continue` / `if` around a `key()` in a loop over the games in view; pick the range first (`Movement826Test` checks it). Glide a place in games with `glideSpring`.
+- **Left as designed:** idle bobbing (File select, Bubbles), Rental shop's neon flicker, a case turning on Game shelf / Case stacks, new pages coming in.
+- **After the first push (CI on a576363f red, 28 cases of the heavy `EndlessOnceRoboTest`):** the more exact end of a glide kept the unseen second copy of a game (short Endless rows)
+  built for ~0.2 s longer; it goes as soon as it shows a hundredth or less (`rememberOnceGlide`). Heavy tests run by hand: `:app:testDebugHeavyRoboUnitTest --tests ...`.
+- **Also:** the 825 caption test broke the frame-step rule (`RoboFramesApply529Test`; CI on 75bf6fb3 red, tests only); fixed.
+- **Checked:** the review again after the fixes (CLOUD RENDER); `Movement826Test`; the shelf, few-games, walk and category tests; static checks strict; QA self-tests. **Not tested:** a handheld (HW-50).
+
+# Update 825 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the R1 panel's tile captions are whole (D514); for the version after v0.7.2
+- **Seen on the RP Classic (3 Dec):** "Stock · sessi", "Device · Stoc", AutoTDP read "Aut", and the toast after a press ended in "…".
+- **Now:** each caption line fits by itself, so a long value no longer spoils the short name above it: the shared size, else a little
+  condensed, else a short form of a live value ("Smooth −14 % now" -> "Smooth −14%"; "· session" -> "· once"), a slide only as the last way. The
+  whole value stays the accessible name; holding the tile shows it all. The toast is two short lines (Android cuts it after two).
+- **Files:** `ui/QuickSettings.kt` (TileCaption, tileLineForms, tileCaptionSize), `device/tune/Tuner.kt` (PerfChange.toast), `device/tune/GameNotification.kt`.
+- **Checked:** `TileCaption825RoboTest` on a 40 dp cell at x1.0 and x1.3 (nothing cut, nothing slides), pictures looked at (CLOUD RENDER), the tuner and
+  R1 tile tests, static checks. **Not tested:** a handheld (HW-49). **Open:** the first touch right after the panel opens being ignored (D514).
+- Not in v0.7.2: its signed build (run 51650400290, `main` 05e877a2) was already made.
+
 # Update 824 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a row with only a few games moves one way (D557); goes into v0.7.2 (owner, 24 Dec: "yes add it to v0.7.2")
 - **Owner:** "still somewhat weird when it's only 2 or a bit more games, like skips back and forward".
 - **Cause (Endless on, each game once - the defaults):** the one copy of each game to draw was picked by where the selection is, not by where the row is, so

@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -613,7 +614,7 @@ internal fun TileHomeRow(
                             asDisc = cardArtType == com.shelf.launcher.data.CardArtType.DISC,
                             living = livingLook(
                                 lastPlayedAt[game.stableKey], raProgress[game.stableKey],
-                                freshUnlock = game.raGameId?.let { id -> seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(id)]?.glow?.isNotEmpty() } == true
+                                freshUnlock = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true
                             ),
                             // (Update 156: a tapped copy is where the selection goes.)
                             onTap = { if (i == vFocus) onOpen(game) else if (looping) { loopTap.virtual = i; onFocus(i.mod(n)) } else onFocus(i) },
@@ -858,7 +859,10 @@ private fun HomeTile(
         } else {
             // No art yet: the name, so the tile still says which game it is.
             // (812, Automatic: on the console's plate - its colour, a soft light - instead of the bare hue square)
-            if (ArtFallback.automatic()) MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
+            // (829: and the console's picture above the name)
+            if (ArtFallback.automatic()) {
+                MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
+            }
             // (676z, Nova x1.3 badge review: the console badge Auto puts in the bottom right covered the name's last line
             // ("Co[PlayStation 2]ssus"). With the badge at the bottom the name stands above its pill - same corner sums as
             // ConsoleBadge: (tile x 0.13, 11..20 dp) x (pill 1.15 + margins 0.6).)
@@ -869,16 +873,23 @@ private fun HomeTile(
             val consoleRoom = if (com.shelf.launcher.data.Features.consoleBadges.state.value &&
                 (consoleAt0 == Alignment.BottomEnd || consoleAt0 == Alignment.BottomStart || consoleAt0 == Alignment.BottomCenter))
                 (tile * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) else 0.dp
+            // (the console takes the room the name leaves: with a three-line name on a small tile it is small, or left out)
+            Column(Modifier.fillMaxSize(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom) {
+            if (ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(game.platform)) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                if (maxHeight >= 34.dp) ConsolePicture(game.platform, Modifier.padding(top = if (consoleRoom > 0.dp) tile * 0.09f else tile * 0.2f).fillMaxWidth(0.76f).fillMaxHeight())
+            }
             FullText(
                 titles.display(game.name),
                 color = Color.White.copy(alpha = 0.92f),
                 fontSize = 12.sp,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 3,
+                reserve = false,
                 // (676z2: fixed content in the tile's lane - the count keeps clear of the name, never over it.)
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 10.dp + consoleRoom)
+                modifier = Modifier.padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 10.dp + consoleRoom)
                     .laneContentAt(lane, Alignment.BottomStart, 10.dp, 10.dp + consoleRoom)
             )
+            }
         }
         if (!focused && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {
             Box(

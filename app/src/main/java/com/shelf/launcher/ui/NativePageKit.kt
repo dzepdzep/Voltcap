@@ -305,6 +305,10 @@ internal fun NativeBadge(badgeName: String?, title: String?, earned: Boolean, ac
     }
 }
 
+/** 831: what an achievement's row says at its end: its points, or - Steam gives none - how many players have it. "" with neither. Pure. */
+internal fun achWorth(a: com.shelf.launcher.data.RaAchievementDetail, unit: String = ""): String =
+    a.points?.let { "$it$unit" } ?: a.unlockPercent?.let { if (it < 1f) "<1%" else "${it.toInt()}%" }.orEmpty()
+
 /** The fallback mark: the title's first letter or digit, upper case; "★" with none. Pure. */
 internal fun nativeBadgeMark(title: String?): String = title?.firstOrNull { it.isLetterOrDigit() }?.uppercaseChar()?.toString() ?: "★"
 
@@ -392,6 +396,8 @@ internal fun NativeRows(
     head: Boolean = false,
     /** For a [head] list: the order - a new one puts the list back at its head, as the eager column was. */
     order: Any? = null,
+    /** 831: the rows end in a percent or points at the list's edge: they stay clear of the scroll bar (it stood on them). */
+    barRoom: Boolean = false,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
     // (682aq7, NoStrayPlay682jTest CRATE: rememberLazyListState is saved - a page turned away from and back to came back
@@ -460,6 +466,7 @@ internal fun NativeRows(
                 (if (dir == androidx.compose.ui.focus.FocusDirection.Down) state.canScrollForward else state.canScrollBackward))
             if (more && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) { queued[0]++; moves.trySend(dir!!); true } else false
         }.nativeLazyCue(state, ink), state = state,
+        contentPadding = androidx.compose.foundation.layout.PaddingValues(end = if (barRoom) 7.dp else 0.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing), content = content
     )
     }

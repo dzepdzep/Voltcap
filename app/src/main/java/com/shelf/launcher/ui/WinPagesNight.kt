@@ -107,7 +107,7 @@ private fun NightAchievements(ctx: WinSceneCtx, live: Boolean, hi: Color, modifi
                                     Spacer(Modifier.width(10.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) ink else ink.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text("${ach.points ?: 0} PT", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, softWrap = false,
+                                    Text(achWorth(ach, " PT"), color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic, softWrap = false,
                                         modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->

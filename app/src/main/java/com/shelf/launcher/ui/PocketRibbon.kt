@@ -177,7 +177,7 @@ private fun PocketRibbonTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
                 Box(Modifier.fillMaxSize().padding(d(4f)).background(Color(0xFFDDE1E6)).clipToBounds()) {
                     if (showcase && g != null) RibbonShowcase(c, g, model, Modifier.fillMaxSize())
                     else if (model != null) HeldImage(model, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, imageModifier = Modifier.pixelArtwork())
-                    else if (g != null) Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    else if (g != null) PocketNoArt(g, Modifier.fillMaxSize())
                 }
             }
             // Update 455: the game's name and one quiet line (console · year · last played) in the panel's lower part — only for
@@ -241,13 +241,13 @@ private fun RibbonShowcase(c: StyleCtx, g: com.shelf.launcher.data.Game, cover: 
                 val roomH = maxHeight * (1f - RIBBON_CAPTION)
                 val w = minOf(maxWidth * 0.96f, roomH * aspect)
                 Box(Modifier.fillMaxWidth().height(roomH).align(Alignment.TopCenter), contentAlignment = Alignment.Center) {
-                    StyleArt(cartCtx, shown, Modifier.size(w, w / aspect), focused = true)
+                    StyleArt(cartCtx, shown, Modifier.size(w, w / aspect), focused = true, nameBeside = true) // (its name and console stand right under it: RibbonCaption)
                 }
             } else {
                 val m: Any? = c.cover(shown) ?: c.backdrop(shown) ?: c.wide(shown)
                 val room = Modifier.fillMaxWidth().fillMaxHeight(1f - RIBBON_CAPTION).align(Alignment.TopCenter)
                 if (m != null) HeldImage(m, room, contentScale = ContentScale.Fit, imageModifier = Modifier.pixelArtwork())
-                else Box(room.background(placeholderBrush(shown.hue)))
+                else PocketNoArt(shown, room)
             }
         }
     }
@@ -289,13 +289,13 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
         RibbonItem(g.stableKey, titles.display(g.name), titles.console(g.platform), g, null)
     } else {
         val s = c.stops[i]
-        RibbonItem("stop:" + pocketStopKey(s), s.label, if (i == c.stop) "${c.games.size} games" else "Category", null, s)
+        RibbonItem("stop:" + pocketStopKey(s), s.label, if (i == c.stop) gamesCount(c.games.size) else "Category", null, s)
     }
     val iconSize = Features.ribbonIcon.state.value.toFloat()
     val gap = Features.ribbonGap.state.value.toFloat()
     val pitch = iconSize + 6f + gap
     // The row glides so the one you're on stays in the middle (snappy, settling without wobble).
-    val pos by animateFloatAsState(cur.toFloat(), if (pocketMs(160) == 0) tween(0) else spring(dampingRatio = 0.9f, stiffness = 900f), label = "ribbonPos")
+    val pos by animateFloatAsState(cur.toFloat(), if (pocketMs(160) == 0) tween(0) else glideSpring(dampingRatio = 0.9f, stiffness = 900f), label = "ribbonPos")
     var drag by remember { mutableFloatStateOf(0f) }
     // A small bounce at the ends.
     val bump = remember { Animatable(0f) }
@@ -408,7 +408,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                             else if (g != null) {
                                 val url = coverOrAppIcon(g, c.cover(g))
                                 if (url != null) AsyncImage(url, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
-                                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                                else PocketNoArt(g, Modifier.fillMaxSize())
                             } else if (st != null) {
                                 val p = st.platform
                                 if (p != null && !com.shelf.launcher.data.isCollectionKey(p)) PlatformLogo(p, st.label, Modifier.fillMaxSize(), tint = RInk, textColor = RInk, textSize = sp(5f))

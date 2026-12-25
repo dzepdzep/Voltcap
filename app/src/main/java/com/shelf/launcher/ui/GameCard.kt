@@ -567,6 +567,14 @@ fun GameCard(
         if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
             MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
         }
+        // (829: the other cards too - the console above the name strip, not a bare dark card)
+        else if (!banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && !freeMedia && ArtFallback.automatic()) {
+            Box(Modifier.matchParentSize()) {
+                MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
+                if (!com.shelf.launcher.data.isCollectionKey(game.platform)) ConsolePicture(game.platform,
+                    Modifier.align(Alignment.TopCenter).padding(top = height * 0.17f).fillMaxWidth(0.86f).height(height * 0.42f))
+            }
+        }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
         if (!focused && !freeMedia && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {
             Box(
@@ -621,7 +629,7 @@ fun GameCard(
         // A recent unlock can take the cover's corner instead (Appearance).
         // NEW only for unlocks detected since the last check and not looked at yet (AchievementSeen).
         val seenAll by com.shelf.launcher.data.AchievementSeen.all.collectAsState()
-        val glowing = game.raGameId?.let { seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(it)]?.glow?.isNotEmpty() } == true
+        val glowing = com.shelf.launcher.data.AchievementSeen.keyFor(game)?.let { seenAll[it]?.glow?.isNotEmpty() } == true
         val showNewUnlock = !focused && look.achievementsOnCards && titles.coverRecentUnlocks && recentUnlockTitle != null && glowing
         if (game.stableKey in com.shelf.launcher.data.RunningGames.keys) {
             RunningTag(Modifier.align(Alignment.TopStart).then(if (badgeTop) Modifier.padding(start = 6.dp, top = belowBadge) else Modifier.padding(6.dp)))
@@ -961,9 +969,10 @@ fun GameCard(
                     }
                     // The play timer isn't shown on the card — it sits under the
                     // row instead (Appearance › Home screen).
-                    lastPlayedAt?.takeIf { look.lastPlayedOnBanner && !tight }?.let {
+                    // (830: a game never played keeps the line's room - the name stood lower on it)
+                    if (look.lastPlayedOnBanner && !tight) SteadyPart(lastPlayedAt != null) {
                         FullText(
-                            text = "Played ${relativeTimeLabel(it)}",
+                            text = "Played ${relativeTimeLabel(lastPlayedAt ?: 0L)}",
                             color = Color.White.copy(alpha = 0.6f),
                             fontSize = 12.sp,
                             maxLines = 1, reserve = false,

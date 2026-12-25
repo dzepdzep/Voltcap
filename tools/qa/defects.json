@@ -5914,13 +5914,13 @@
    "rule": "R18",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "partly fixed (825, next version): captions whole, toast in two lines; the ignored first touch is open (not reproduced in the cloud)",
    "found": "2026-12-03 HW-39 on the RP Classic (test build 5a7eda41, simulator)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-hw40/h39_inherit_toast.png",
     "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
    ],
-   "fix": "FitText / two-line values on the tiles; a shorter toast (the hold hint in the sheet only)"
+   "fix": "825: TileCaption fits each caption line by itself (shared size, else condensed / short form, else slide); PerfChange.toast is two short lines. TileCaption825RoboTest"
   },
   {
    "id": "D515",
@@ -6492,6 +6492,748 @@
     "app/src/test/java/com/shelf/launcher/ui/OnceGlide824Test.kt"
    ],
    "fix": "OnceGlide: the copies drawn follow the glide and hand over by fading; Panels and Custom go round; Tiles (moving to the edges) and Cinema stand still when all games fit; Voltcap row and Cross show all of a short row"
+  },
+  {
+   "id": "D558",
+   "title": "Glides counted in games or pages stop 2-6 px short and hop the rest",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GlidePos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "glideSpring: \"there\" is 0.0005 of a game instead of 0.01; used by every layout that glides a place"
+  },
+  {
+   "id": "D559",
+   "title": "Game shelf: the spines between the game going back and the one coming out move left and right again",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "shelfHandOver: the two gaps always add up to one"
+  },
+  {
+   "id": "D560",
+   "title": "Cross menu: a game's name hops up or down as the lines under it appear or go in one frame",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+   ],
+   "fix": "crossInfoRoom: the lines take and give back their room with the glide"
+  },
+  {
+   "id": "D561",
+   "title": "Case stacks: the reflection goes out for every move and pops back at the end; the turned spines at the sides never had one",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseStacks.kt"
+   ],
+   "fix": "layerRoomBelow: a turned layer is cut to its size, so it now reaches down over the reflection"
+  },
+  {
+   "id": "D562",
+   "title": "File select: the side and lower edge of the block you are on are sliced off while it turns or rocks and pop back",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt"
+   ],
+   "fix": "the page change does not clip; the block's layer covers its thickness (layerRoomBelow)"
+  },
+  {
+   "id": "D563",
+   "title": "Every card is thrown away and built again on each step (blink, slow frames) in Cross, Cube hub, Coverflow, Orbit deck, Arctic, Cinema, Game shelf, Bubbles, Rental shop, the Dashboard category picker and the second screen's showcase",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-50 open",
+   "found": "2026-12-25 owner: \"what else can be polished, such as this jumping back and forward\"; frame-by-frame movement review of every home layout (MotionReview826RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TwinShowcase.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Movement826Test.kt"
+   ],
+   "fix": "the games in view are picked before the loop (a skipped pass beside a key() makes a group of its own); pages / columns keyed"
+  },
+  {
+   "id": "D564",
+   "title": "Settings: chips of different heights in a row, labels touching what is above them, group titles without an icon, the page's name repeated under it, slider names outside their frame",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"settings need a lot of polishing\"; pictures of every Settings page (SettingsSheet827RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsSlider.kt",
+    "app/src/main/java/com/shelf/launcher/ui/VoltSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/FoldGroup.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt"
+   ],
+   "fix": "one line height for chips, FormGap / ChoiceLabel shared, an icon for every group, SectionLabel / SettingsHeading hidden under the same title"
+  },
+  {
+   "id": "D565",
+   "title": "Settings: the same switch on two or three pages (Game header, soft blur, Cover to wide capsule)",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"settings need a lot of polishing\"; pictures of every Settings page (SettingsSheet827RoboTest, CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DockBacking.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameJourneyUi.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt"
+   ],
+   "fix": "one home for each; stored values unchanged"
+  },
+  {
+   "id": "D566",
+   "title": "Settings: things filed where nobody looks (Steam achievements only under Accounts, Home app under Screens, the in-game Quick menu under Device, Cover light and Charge gauge under Interface style)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-51 open",
+   "found": "2026-12-25 owner: \"tidied up in the right categories, for example achievements should show Steam achievements settings as well\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+   ],
+   "fix": "Achievements > RetroAchievements & Steam; Device > Home app; Overlay > In-game Quick menu; Game look > Cards; Home > Extras; search goes to the new places"
+  },
+  {
+   "id": "D567",
+   "title": "Live tiles 4:3: the selected category stood alone at the far right, the space after it empty",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "livePrevRoom: the previous category only stays in view when it takes no more than half the strip"
+  },
+  {
+   "id": "D568",
+   "title": "Rental shop: with few games the cases stood pushed to one side of the shelf; the shelf slid on a category change",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "shopCamera: few cases in the middle, the last ones at the right edge; no slide on a category change"
+  },
+  {
+   "id": "D569",
+   "title": "Arctic 4:3: the side rail had more entries than room - the clock was cut off, Settings out of a finger's reach",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "arcticRailRows / arcticRailShown: only whole entries, Settings always the last one, the clock on one line"
+  },
+  {
+   "id": "D570",
+   "title": "Custom layout: two clocks when the owner's own text has {time}",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCustom.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "the status bar leaves its clock out when the layout shows one (OwnClock)"
+  },
+  {
+   "id": "D571",
+   "title": "Settings: headings that repeat their group, \"Arrows between pages\" on one page twice, three label styles, tight gaps",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of Settings with every group open (61 pages)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SaveVaultStyles.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowserSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsExtras.kt",
+    "app/src/main/java/com/shelf/launcher/ui/FrontendImportCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SortDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "second copies removed, one label style, even gaps"
+  },
+  {
+   "id": "D572",
+   "title": "\"1 games\", \"1 SYSTEMS\", \"1 titles\" in about 17 places",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DrawableBitmap.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "countOf / gamesCount"
+  },
+  {
+   "id": "D573",
+   "title": "Circuit board: a disc or loose cartridge lay on a brown box with chip legs",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "round glow and no legs for loose media"
+  },
+  {
+   "id": "D574",
+   "title": "BIOS Manager: a doubtful file Voltcap copied earlier blocked the verified one found later ('Left alone, a different file is there')",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 code review of the BIOS Manager before the v0.7.2 decision",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/BiosManager.kt",
+    "app/src/main/java/com/shelf/launcher/ui/BiosManagerCard.kt",
+    "app/src/test/java/com/shelf/launcher/data/Bios820Test.kt"
+   ],
+   "fix": "setUp replaces its own unchanged copy (manifest) when its original still exists and the new file is verified; an import with nothing in it says so"
+  },
+  {
+   "id": "D575",
+   "title": "Panels x1.3: \"Super Nintendo Entertainment System \u00b7 Never\" - \"played\" gone without a sign; the same plain one-line Text for console / category names in ~14 other places",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt",
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameWindowBanner.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "FullText / FullTextOrShort; Fixes828Test fails on a plain one-line Text with a console or category name"
+  },
+  {
+   "id": "D576",
+   "title": "Record crate x1.3: the info card began under the status pieces, its first line touched them; the console name slid",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleRecordCrate.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "the card starts under the status pieces; the short console name where the long one has no room"
+  },
+  {
+   "id": "D577",
+   "title": "Arctic's rail, Art library's header and Side menu's console emblem: console logos never showed (an SVG in a plain AsyncImage, no SVG reader)",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "StopMark: the app's own one-colour logo, else the category's icon; a logo too wide for the small square is the console's short name (GBA, Genesis)"
+  },
+  {
+   "id": "D578",
+   "title": "Console logos and badges drawn small were jagged: one big picture shrunk to a few pixels in one step",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SharpImage.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformLogos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "SharpImage: a ladder of halved copies, the nearest one drawn; logos_hd copies for the big places"
+  },
+  {
+   "id": "D579",
+   "title": "13 consoles / stores had no logo at all (SG-1000, Famicom Disk System, CD-i, Atari 5200, Epic, GOG, Amazon Games ...): their name in plain text",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformLogos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "13 new logos (sources in CREDITS.txt); drawn cases and discs do not use them (forMedia). Switch 2: no free logo found, its name fits the slot"
+  },
+  {
+   "id": "D580",
+   "title": "A game without a cover was an empty dark square in about thirty places and only its name elsewhere; the home background behind it nearly black",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/main/java/com/shelf/launcher/ui/AppIcons.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "The console's own picture (ConsoleArt), else its logo, on the console's colour, with the name beside or under it and never over it; the background shows the console where a row layout leaves the place free. As designed / Crop unchanged; TV room unchanged"
+  },
+  {
+   "id": "D581",
+   "title": "Big covers were stretched from the shared card size (soft), small thumbs shrunk from it (jagged), and Android thins a big PNG by dropping pixels",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SlotImage.kt",
+    "app/src/main/java/com/shelf/launcher/data/SmoothPng.kt",
+    "app/src/main/java/com/shelf/launcher/data/ArtStorage.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "SlotImage: the shared copy at once, then one read at the size really drawn; SmoothPng: a PNG read small is read whole and averaged down"
+  },
+  {
+   "id": "D582",
+   "title": "Without art at x1.3 / 16:9 with a long name: Artwork library and Custom had an empty background, about 27 names could end in dots, a cartridge label cut or left out the name, Pocket Camera had a blank photo",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 second pass of update 829: noart13 (640x480 dp, x1.3) and noartw (960x540 dp) galleries, 53 layouts (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
+    "app/src/main/java/com/shelf/launcher/ui/DitherArt.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "ArtlessHome in both backdrops; FitText slideWhenCut / stillWhenCut on game names; labelLines steps the label down; nameLabelPicture; wordPicture"
+  },
+  {
+   "id": "D583",
+   "title": "Buttons, facts, names and cover frames jump or change size from game to game (missing facts / achievements, two-line names, Play / Continue) on 15 homes",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-54 open",
+   "found": "2026-12-25 owner: \"I don't like stuff jumping around and in size\"; Steady830RoboTest over every home (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Steady.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Steady830RoboTest.kt"
+   ],
+   "fix": "the room of a missing part is kept (SteadyPart / SteadyWord / reserve); SteadyHomes830RoboTest guards nine homes in every test run"
+  },
+  {
+   "id": "D584",
+   "title": "Steam: a player request that Steam didn't answer showed every achievement as locked, without a word",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SteamAchievements.kt",
+    "app/src/test/java/com/shelf/launcher/data/SteamAchievements831Test.kt"
+   ],
+   "fix": "SteamAchievements.lookup says NO_ANSWER; a list with your unlocks is never replaced by one without"
+  },
+  {
+   "id": "D585",
+   "title": "Steam games had no achievements in the layouts' own windows, on Y / Trophies / Hero, and a plain list of their own",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SteamAchievementsUi.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+   ],
+   "fix": "one achievements page for both (AchievementListDialog), Game.hasAchievements at every entry"
+  },
+  {
+   "id": "D586",
+   "title": "New unlocks played only in the full achievements list: seen on a layout's own Achievements page they never played and stayed NEW on the cover",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/UnlockMoment.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Achievements831RoboTest.kt"
+   ],
+   "fix": "WindowUnlockMoment over the window's page"
+  },
+  {
+   "id": "D587",
+   "title": "Many unlocks at once played one after another for over a minute; each badge kept its own clock redrawing the page for good",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/AchievementFx.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Unlock831Test.kt"
+   ],
+   "fix": "unlockStagePlan's length for the count, one clock that stops"
+  },
+  {
+   "id": "D588",
+   "title": "An achievement whose badge picture didn't load was an empty frame",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/AchievementViews.kt",
+    "app/src/main/java/com/shelf/launcher/ui/BadgeWall.kt"
+   ],
+   "fix": "a trophy mark under every badge picture"
+  },
+  {
+   "id": "D589",
+   "title": "R1: holding Corners, Game header, Cross menu logos and Battery watcher did nothing",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/R1Extras.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Unlock831Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "r1HoldTarget has them; a test checks every hold's place in Settings"
+  },
+  {
+   "id": "D590",
+   "title": "Case flow's and Tiles' window: Play and the keys moved when the cover or picture came in late",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneFamilies.kt"
+   ],
+   "fix": "the room the window opened with is kept"
+  },
+  {
+   "id": "D591",
+   "title": "R1 panel: tiles squeezed and touching on a 4:3 screen, captions cut at larger text (second line, Do not d..), the date under the Wi-Fi sign; TV room Size tile stuck at Medium",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/QuickSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/R1Extras.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "the panel is at least 336 dp wide, tiles are squares with a gap, the caption box is twice one line, the date drops its weekday when there is no room; TV room steps Medium / Small"
+  },
+  {
+   "id": "D592",
+   "title": "Steam achievements in the windows: 0 pts / 0 G / a dash where RetroAchievements has points; Softcore as the date label; (no date) shown",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-55 open",
+   "found": "2026-12-25 owner: \"check the R1 tiles, the settings alignment, Steam achievements, how the achievements look, improve those animations\"",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesVolt.kt",
+    "app/src/main/java/com/shelf/launcher/ui/AchievementDetailDialog.kt",
+    "app/src/main/java/com/shelf/launcher/data/SteamAchievements.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Achievements831RoboTest.kt"
+   ],
+   "fix": "the percent of players everywhere, Date for Steam, nothing where Steam gave no date; a test opens every window"
+  },
+  {
+   "id": "D593",
+   "title": "R1 panel: L1 / R1 do not flip Quick / Device after opening until a D-pad press (Classic, Tiles, Spotlight)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/r1_open_R1_R1_down-then-R1.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/QuickSettings.kt",
+    "app/src/test/java/com/shelf/launcher/ui/R1Panel831RoboTest.kt"
+   ],
+   "fix": "the sheet takes the focus as it opens (L1 / R1 work at once, after touch too), then the page's first tile; a held button counts once (cause: nothing in the sheet takes the focus when it opens, so its onPreviewKeyEvent gets no key)"
+  },
+  {
+   "id": "D594",
+   "title": "Arctic: the rows move 32 px when a game's facts take two lines on a 16:9 screen",
+   "rule": "R21",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/arctic_row_jump.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Steady830RoboTest.kt"
+   ],
+   "fix": "two lines are kept wherever a game with every fact needs them (under 580 dp x font scale); a 16:9 test with every game on another console (cause: ArcticInfo keeps two lines only under 430 dp x font scale, the facts wrap in a wider column too)"
+  },
+  {
+   "id": "D595",
+   "title": "Artwork library without a cover: the game's name lies over the console's picture",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "docs/qa-evidence/hw-20261225-831/artlib_name_on_console.jpg",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Artless832RoboTest.kt"
+   ],
+   "fix": "the console stands large and faint behind the panel: the panel reaches nearly to the top on a handheld, no place is free of it (cause: ArtlessHome's picture stands in the upper half, where the panel's name is)"
+  },
+  {
+   "id": "D596",
+   "title": "Arctic: the clock on the rail changes up to 20 s after the status bar's",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-56 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-831-319ffb7, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-831/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+   ],
+   "fix": "one minute tick (rememberMinuteNow) for every clock: Arctic, Circuit, the console homes, Case stacks, Trophies, screensavers, the R1 panel (cause: read every 20 s instead of at the minute)"
+  },
+  {
+   "id": "D597",
+   "title": "Touching a text field closes the app (IllegalArgumentException: Cannot perform operation for Em and Sp); in the v0.7.2 draft (main 05e877a2) too, not in v0.7.1",
+   "rule": "other",
+   "severity": "critical",
+   "release_blocking": true,
+   "status": "fixed on claude/beautiful-edison-au83l0 (833) - hardware PASS (HW-57, 25 Dec 2026, Flip 2, qa-833-328546c)",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-832-292226b, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-832/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/theme/Theme.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextField833RoboTest.kt"
+   ],
+   "fix": "the plain texts' line height (819) left the theme's bodyLarge for the text style around the content (PlainTextLines); every theme style is in sp again, so Material can blend a field's label. The v0.7.2 DRAFT still has it: don't publish that draft"
+  },
+  {
+   "id": "D598",
+   "title": "R1 panel: nothing lit on opening, the D-pad does nothing until L1 / R1 has turned a page",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (833) - hardware PASS (HW-57, 25 Dec 2026, Flip 2, qa-833-328546c)",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-832-292226b, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-832/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/NotificationsPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/QuickSettings.kt"
+   ],
+   "fix": "the panel's window leaves touch mode when a button opened it and the first tile takes the focus; with the focus on the sheet itself a D-pad press goes to the first tile"
+  },
+  {
+   "id": "D599",
+   "title": "Settings opened with words in the search: nothing lit, the first press lights the side menu",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (833) - hardware PASS (HW-57, 25 Dec 2026, Flip 2, qa-833-328546c)",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-832-292226b, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-832/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt"
+   ],
+   "fix": "the window itself leaves touch mode; it waits for the results and lights the first; the side menu doesn't count as reached"
+  },
+  {
+   "id": "D600",
+   "title": "Artwork library, x1.3: the category's name is broken inside a word (Entertainme / nt)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (833) - hardware PASS (HW-57, 25 Dec 2026, Flip 2, qa-833-328546c)",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-832-292226b, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-832/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WholeWords833RoboTest.kt"
+   ],
+   "fix": "FitText: the size steps down until every word is whole; every layout is checked with the longest console names at x1.3 (Dashboard's PW / R fixed too)"
+  },
+  {
+   "id": "D601",
+   "title": "A text field opened by touch: nothing lit after B or the keyboard's tick; Settings search: Down goes to the side menu",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-833-328546c, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-833/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
+   ],
+   "fix": "ShelfTextField leaves touch mode before its folded box asks for the focus"
+  },
+  {
+   "id": "D602",
+   "title": "Editing a name that is already there: the cursor stands before it",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-833-328546c, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-833/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
+   ],
+   "fix": "the field opens with the cursor behind its words"
+  },
+  {
+   "id": "D603",
+   "title": "Dashboard x1.3, right column: Library, Network and On this device are cut",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-833-328546c, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-833/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleDashboard.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
+   ],
+   "fix": "the card's lines step down in size together where a line has no room for both its words; \"On this device\" takes a second line"
+  },
+  {
+   "id": "D604",
+   "title": "A game without a cover: the achievements badge over its name (Handheld ribbon, Cross menu, Pocket Quest); the console badge too on the ribbon",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-833-328546c, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-833/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PocketRibbon.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
+   ],
+   "fix": "a thin bar along the cartridge's foot; on a wide tile the badge keeps to the picture's side; the ribbon, which writes the console under the cartridge, drops the console badge there"
+  },
+  {
+   "id": "D605",
+   "title": "A folder the scanner keeps under its own name (wonderswancolor, ngpc, atari5200) shows that raw name",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 hardware QA, Retroid Pocket Flip 2 (16:9), qa-833-328546c, LEVEL 1",
+   "evidence": [
+    "docs/qa-evidence/hw-20261225-833/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/data/ConsoleNames.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip834RoboTest.kt"
+   ],
+   "fix": "ConsoleNames shows the console's name for it; the game's key, and with it its settings, stays"
+  },
+  {
+   "id": "D606",
+   "title": "Cover details window, x1.3 on a 4:3 screen, long game name on the home: the pages break words (Unbreaka / ble)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (834) - cloud verified, hardware HW-58 open",
+   "found": "2026-12-25 unit tests (cloud), 640 x 480 dp, x1.3",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt",
+    "app/src/test/java/com/shelf/launcher/ui/LongConsole822RoboTest.kt"
+   ],
+   "fix": "with large text on a compact window the panel never goes under half the window's width"
   }
  ]
 }

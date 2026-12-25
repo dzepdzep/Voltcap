@@ -3,6 +3,7 @@ package com.shelf.launcher.ui
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.foundation.focusable
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.runtime.setValue
@@ -451,22 +452,44 @@ internal fun QuickSheet(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)
         ImmersiveDialogWindow()
+        // (832, D593: the sheet itself takes the focus as it opens - with nothing focused it got no key, so L1 / R1 did nothing until the
+        // D-pad was pressed. The page's first tile then takes it from here - QuickSettings - unless the screen was last used by touch.)
+        val sheetFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+        var sheetHas by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        // (833, D598: the focus is on the sheet itself, on none of its buttons. It lies around them, so the D-pad finds nothing beside it.)
+        val sheetAlone = androidx.compose.runtime.remember { booleanArrayOf(false) }
+        val sheetView = androidx.compose.ui.platform.LocalView.current
+        val focusMover = androidx.compose.ui.platform.LocalFocusManager.current
+        androidx.compose.runtime.LaunchedEffect(Unit) {
+            var t = 0
+            while (!sheetHas && t < 40) { runCatching { sheetFocus.requestFocus() }; t++; kotlinx.coroutines.delay(if (t < 4) 16L else 120L) }
+        }
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier
                 .fillMaxSize()
+                .onFocusChanged { sheetHas = it.hasFocus; sheetAlone[0] = it.isFocused }
+                .onPreviewKeyEvent { e ->
+                    if (!sheetAlone[0] || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || e.nativeKeyEvent.keyCode !in NAV_KEYS) return@onPreviewKeyEvent false
+                    if (sheetView.isInTouchMode) runCatching { sheetView.requestFocusFromTouch() }
+                    R1Pages.litByKey++
+                    R1Pages.toFirstTile?.invoke() == true || focusMover.moveFocus(androidx.compose.ui.focus.FocusDirection.Enter)
+                }
                 // L1 / R1 flip the quick-settings pages (R1Pages), wherever the focus is in the sheet.
                 .onPreviewKeyEvent { e ->
                     if (!R1Pages.active || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                    // (A held button is one press: the R1 that opened the sheet, still down, doesn't turn its page.)
+                    val once = e.nativeKeyEvent.repeatCount == 0
                     when (e.key) {
-                        androidx.compose.ui.input.key.Key.ButtonL1 -> { R1Pages.flip(-1); true }
-                        androidx.compose.ui.input.key.Key.ButtonR1 -> { R1Pages.flip(1); true }
+                        androidx.compose.ui.input.key.Key.ButtonL1 -> { if (once) R1Pages.flip(-1); true }
+                        androidx.compose.ui.input.key.Key.ButtonR1 -> { if (once) R1Pages.flip(1); true }
                         else -> false
                     }
                 }
+                .focusRequester(sheetFocus).focusable()
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.TopEnd
         ) {
-            val sheetWidth = (maxWidth * 0.42f).coerceIn(300.dp, 380.dp).coerceAtMost(maxWidth - 16.dp)
+            val sheetWidth = (maxWidth * 0.42f).coerceIn(336.dp, 380.dp).coerceAtMost(maxWidth - 16.dp)
             Column(
                 Modifier
                     .padding(top = 6.dp, end = 6.dp)
@@ -495,9 +518,7 @@ internal fun QuickSheet(
 private fun QuickSheetHeader(onClose: () -> Unit) {
     val battery = rememberBatteryInfo()
     val wifi = rememberWifiConnected()
-    val now by androidx.compose.runtime.produceState(System.currentTimeMillis()) {
-        while (true) { value = System.currentTimeMillis(); kotlinx.coroutines.delay(15_000) }
-    }
+    val now = rememberMinuteNow() // (832, D596)
     val context = LocalContext.current
     // Time in the device's own 12 / 24 h setting, date in the device's language and order.
     val time = android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now))
@@ -508,7 +529,10 @@ private fun QuickSheetHeader(onClose: () -> Unit) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Text(time, color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold)
         Spacer(Modifier.width(8.dp))
-        FullText(date, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.weight(1f), maxLines = 1, reserve = false)
+        // (831: without room for the weekday too - a 4:3 screen at a bigger text size - the day alone, never a date cut by the Wi-Fi sign.)
+        val day = java.text.SimpleDateFormat(android.text.format.DateFormat.getBestDateTimePattern(java.util.Locale.getDefault(), "MMMd"), java.util.Locale.getDefault()).format(java.util.Date(now))
+        FullTextOrShort(date, day, color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.weight(1f), reserve = false)
+        Spacer(Modifier.width(6.dp))
         Icon(if (wifi) Icons.Filled.Wifi else Icons.Filled.WifiOff, null, tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(15.dp))
         Spacer(Modifier.width(6.dp))
         Icon(

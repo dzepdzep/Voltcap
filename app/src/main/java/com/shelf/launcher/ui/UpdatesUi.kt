@@ -84,6 +84,7 @@ private fun VersionCard() {
             if (full) "Installed: full version (notifications, other players' now-playing and controls). Updates keep it."
             else "Installed: compatibility version (no notification access; for devices where the full one is blocked). Updates keep it."
         )
+        FormGap(8f)
         ChipFlow {
             Chip(if (full) "Switch to the compatibility version" else "Switch to the full version", accent = false) {
                 AppUpdates.requestSwitch(context, if (full) com.shelf.launcher.data.AppVariant.COMPAT else com.shelf.launcher.data.AppVariant.FULL)
@@ -97,6 +98,7 @@ private fun VersionCard() {
                 auto = !auto; AppUpdates.setAutoCheck(context, auto)
             }
         }
+        FormGap(4f)
         MutedNote(
             "A little after Voltcap starts, when you come back to it (from a game or an app) and every hour while it's on " +
                 "screen, only with a connection. A new version asks on the home screen: update now, later, or skip that version."

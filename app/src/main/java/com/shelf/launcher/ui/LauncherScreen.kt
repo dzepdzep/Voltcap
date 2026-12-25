@@ -516,7 +516,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // (Update 119: a layout set to the classic window opens the big details window instead.)
             // Update 132: in the Cross menu's Trophies category A opens the game's achievements (its column, CrossTrophies.kt).
             if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CROSS &&
-                state.specialFilter == com.shelf.launcher.SpecialFilter.TROPHIES && g.raGameId != null) viewingAchievementsForGame = g
+                state.specialFilter == com.shelf.launcher.SpecialFilter.TROPHIES && g.hasAchievements) { if (g.raGameId != null) viewingAchievementsForGame = g else steamAchFor = g }
             else if (!com.shelf.launcher.data.Features.gameWindow.value) startGame(g)
             else if (PopupStyle.opensClassic(state.appearance.homeLayout.name)) openDetails()
             else GamePopup.game = g
@@ -640,7 +640,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         if (showDetails && game == null) showDetails = false
         if (showDetails && game != null) {
             if (state.metadataReady) viewModel.loadMetadata(game)
-            if (game.raGameId != null) viewModel.loadAchievementDetails(game)
+            if (game.hasAchievements) viewModel.loadAchievementDetails(game)
             viewModel.loadMedia(game)
             viewModel.loadPhysicalMedia(game)
             viewModel.loadVideoUrl(game, force = true)
@@ -2996,7 +2996,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             onTrophy = {
                 val rt = state.returnTrophies
                 val g = rt?.let { r -> state.games.firstOrNull { it.stableKey == r.gameKey } }
-                if (g?.raGameId != null) viewingAchievementsForGame = g else hubScreen = HubScreen.ACHIEVEMENTS
+                if (g?.raGameId != null) viewingAchievementsForGame = g else if (g?.hasAchievements == true) steamAchFor = g else hubScreen = HubScreen.ACHIEVEMENTS
             },
             onPlayPause = { viewModel.mediaPlayPause() },
             onNext = { viewModel.mediaNext() },
@@ -3404,7 +3404,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 artUrl = g?.let { com.shelf.launcher.data.ArtPick.backdrop(it, state.artOverrides, state.art, state.screenshots) },
                 topInset = if (state.appearance.statusOn) 46.dp else 0.dp,
                 bottomInset = if (state.appearance.legendOn) 28.dp else 0.dp,
-                themeShowsArt = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED
+                themeShowsArt = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED,
+                game = g
             )
         }
         // The shade over the game's art (Theme › Background › Shade on the game's art): darker at the left, top,
@@ -4049,6 +4050,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onAchievements = {
                     focusedGame?.let { game ->
                         if (game.raGameId != null) viewingAchievementsForGame = game
+                        else if (game.hasAchievements) steamAchFor = game
                         else viewModel.setStatusMessage(
                             "No RetroAchievements ID linked for ${game.name} yet — use the trophy icon to link one."
                         )
@@ -4294,7 +4296,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         select = { viewModel.setFocus(it); StyleNav.reset() },
                         open = { StyleNav.reset(); sounds?.play(UiSound.SELECT); openGame() },
                         details = { StyleNav.reset(); GamePopup.game = null; openDetails() },
-                        needAchievements = { g -> if (g.raGameId != null) viewModel.loadAchievementDetails(g) },
+                        needAchievements = { g -> if (g.hasAchievements) viewModel.loadAchievementDetails(g) },
                         play = { g -> StyleNav.reset(); sounds?.play(UiSound.SELECT); startGame(g) },
                         category = { steps ->
                             // (Update 219, #04: straight to the tapped tab, not N single steps that skip empty ones.)
@@ -4303,7 +4305,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             sounds?.play(UiSound.MOVE)
                         },
                         achievements = { g ->
-                            if (g.raGameId != null) viewingAchievementsForGame = g else hubScreen = HubScreen.ACHIEVEMENTS
+                            // (831: a Steam game's own list too - it opened every game's instead.)
+                            if (g.raGameId != null) viewingAchievementsForGame = g else if (g.hasAchievements) steamAchFor = g else hubScreen = HubScreen.ACHIEVEMENTS
                         },
                         // Update 132 (Spotlight's Home menu hints): what X does on a game.
                         favorite = { g ->
@@ -4421,7 +4424,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             val tvFocused = visibleGames.getOrNull(state.focusedIndex)
             LaunchedEffect(tvFocused?.stableKey) {
                 val g = tvFocused ?: return@LaunchedEffect
-                if (!com.shelf.launcher.data.Features.tvRecentBadges.value || g.raGameId == null) return@LaunchedEffect
+                if (!com.shelf.launcher.data.Features.tvRecentBadges.value || !g.hasAchievements) return@LaunchedEffect
                 kotlinx.coroutines.delay(500)
                 viewModel.loadAchievementDetails(g)
             }
@@ -4939,7 +4942,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     summary = meta?.summary,
                     facts = listOfNotNull(meta?.releaseYear?.toString(), meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() }, meta?.developer, meta?.publisher),
                     achievements = list, earned = earned, total = total,
-                    newIds = g.raGameId?.let { seenAll[com.shelf.launcher.data.AchievementSeen.keyRa(it)]?.glow }.orEmpty(),
+                    newIds = com.shelf.launcher.data.AchievementSeen.keyFor(g)?.let { seenAll[it]?.glow }.orEmpty(),
                     screenshots = state.screenshots[k].orEmpty(),
                     guideUrl = tips?.guideUrl, tipCount = tips?.comments?.size ?: 0,
                     milestone = heroMilestone(state.playtime[k] ?: 0L, state.lastPlayedAt[k], earned, total),
@@ -4950,7 +4953,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             LaunchedEffect(hg?.stableKey) {
                 val g = hg ?: return@LaunchedEffect
                 kotlinx.coroutines.delay(500)
-                if (g.raGameId != null) viewModel.loadAchievementDetails(g)
+                if (g.hasAchievements) viewModel.loadAchievementDetails(g)
             }
             HeroCarouselLayer(
                 games = visibleGames, focused = state.focusedIndex, page = heroPage,
@@ -4960,7 +4963,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 onSelect = { i -> viewModel.setFocus(i); sounds?.play(UiSound.MOVE) },
                 onOpen = { sounds?.play(UiSound.SELECT); openGame() },
                 onPage = { i -> heroPage = i; sounds?.play(UiSound.MOVE) },
-                onOpenAchievements = { g -> if (g.raGameId != null) viewingAchievementsForGame = g },
+                onOpenAchievements = { g -> if (g.raGameId != null) viewingAchievementsForGame = g else if (g.hasAchievements) steamAchFor = g },
                 onOpenScreenshot = { g, i ->
                     val shots = state.screenshots[g.stableKey].orEmpty()
                     if (shots.isNotEmpty()) artViewer = shots.map { GalleryItem("Screenshot", it, null) } to i
@@ -5016,7 +5019,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         val wantsAch = HomeWidgets.ACH in overlayParts || HomeWidgets.PROGRESS in overlayParts
         LaunchedEffect(wantsAch, focusedGame?.stableKey) {
             val g = focusedGame ?: return@LaunchedEffect
-            if (!wantsAch || g.raGameId == null) return@LaunchedEffect
+            if (!wantsAch || !g.hasAchievements) return@LaunchedEffect
             kotlinx.coroutines.delay(500)
             viewModel.loadAchievementDetails(g)
         }
@@ -5640,7 +5643,18 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         )
     }
 
-    steamAchFor?.let { game -> SteamAchievementsDialog(game) { steamAchFor = null } }
+    steamAchFor?.let { game ->
+        // (831: a Steam game's achievements are the same page as every other game's; its AppID can be set there.)
+        val idVersion by com.shelf.launcher.data.SteamAppIds.version.collectAsState()
+        LaunchedEffect(game.stableKey, idVersion) { viewModel.loadAchievementDetails(game) }
+        val key = game.stableKey
+        SteamAchievementsDialog(
+            game, achievements = state.raAchievementDetails[key].orEmpty(), loading = key in state.raAchievementDetailsLoading,
+            note = state.raDetailsError[key]?.message, showRarity = state.appearance.showRarity,
+            onRetry = { viewModel.retryAchievementDetails(game) },
+            onOpenHub = { steamAchFor = null; hubScreen = HubScreen.ACHIEVEMENTS }
+        ) { steamAchFor = null }
+    }
     leaderboardsFor?.let { game -> RaLeaderboardsDialog(game) { leaderboardsFor = null } }
 
     manualMissing?.let { game ->
@@ -7518,7 +7532,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         Key.DirectionLeft, Key.DirectionRight, Key.DirectionDown, Key.DirectionUp -> true
                         Key.ButtonX -> { game?.let { runDetailsAction(DetailsAction.FAVORITE, it) }; true }
                         Key.ButtonY -> {
-                            game?.takeIf { it.raGameId != null }?.let { achievementsShowMissing = true; viewingAchievementsForGame = it }
+                            game?.takeIf { it.hasAchievements }?.let { if (it.raGameId != null) { achievementsShowMissing = true; viewingAchievementsForGame = it } else steamAchFor = it }
                             true
                         }
                         Key.ButtonStart, Key.Menu -> { game?.let { runDetailsAction(DetailsAction.OPTIONS, it) }; true }

@@ -343,8 +343,8 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
     Box(modifier.clipToBounds().background(st.paper)) {
         // (811, Smart Artwork - Automatic: a cover page with no picture gets the game's own artless ground; As designed: as before)
         SmartBackdrop(g, art, c.cover(g), wideGround = false, modifier = Modifier.fillMaxSize()) {
-            if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+            if (art != null) SlotImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtThumb(g) }
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // The masthead strip along the top of the page.
@@ -440,7 +440,7 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
                         shots.take(if (story == null) 4.coerceAtMost(shots.size).let { if (compact) minOf(it, 2) else it } else n).forEachIndexed { i, s ->
                             Column(Modifier.weight(1f).then(if (figH > 0.dp) Modifier else Modifier.fillMaxHeight())) {
                                 Box(Modifier.fillMaxWidth().then(if (figH > 0.dp) Modifier.height(figH) else Modifier.weight(1f)).border(1.dp, st.ink).background(st.muted.copy(alpha = 0.18f))) {
-                                    AsyncImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    SlotImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 }
                                 Text("Fig. ${i + 1}", color = st.muted, fontFamily = st.body, fontSize = 9.sp, fontStyle = FontStyle.Italic, maxLines = 1)
                             }
@@ -525,14 +525,16 @@ internal fun magScoreLine(score: Boolean, played: Boolean): String = when {
 /** ACHIEVEMENT WATCH: earned / total as a chart bar, a row of its badges. */
 @Composable
 private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean) {
-    val pr = c.progress(g) ?: return
-    val (e, t) = pr
+    // (830: a game without them keeps the box, empty - THE STATS under it moved up and down from game to game)
+    val pr = c.progress(g)
+    if (pr == null && !c.anyAchievements) return
+    val (e, t) = pr ?: (0 to 1)
     val list = c.state.raAchievementDetails[g.stableKey].orEmpty()
     Column(Modifier.fillMaxWidth().background(lerp(st.paper, st.accent2, 0.18f)).padding(6.dp)) {
         FitText("ACHIEVEMENTS", st.ink, maxSize = 10.sp, minSize = 7.sp, maxLines = 1, fontWeight = FontWeight.Black,
             style = androidx.compose.ui.text.TextStyle(fontFamily = st.head, letterSpacing = 0.5.sp))
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("$e/$t", color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 14.sp)
+            Text(if (pr != null) "$e/$t" else "None", color = st.ink, fontFamily = st.head, fontWeight = FontWeight.Bold, fontSize = if (compact) 11.sp else 14.sp)
             Spacer(Modifier.width(6.dp))
             Box(Modifier.weight(1f).height(7.dp).border(1.dp, st.ink)) {
                 Box(Modifier.fillMaxHeight().fillMaxWidth((e.toFloat() / t).coerceIn(0f, 1f)).background(st.accent))

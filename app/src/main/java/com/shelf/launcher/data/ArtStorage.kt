@@ -129,6 +129,8 @@ object ArtStorage {
                 // Update 181: the picture's address goes along, so only the game you're on moves (AnimatedArt.Gate).
                 add(AnimatedArt.SourceTag())
                 add(AnimatedArt.Factory())
+                // Update 829: a PNG read small keeps every pixel (SmoothPng.kt) - after the animated ones.
+                add(SmoothPng.Factory())
                 // "voltcrop:" models: the spine / front cut out of a game's full box scan (BoxTexture.kt).
                 add(com.shelf.launcher.ui.BoxCropInterceptor())
                 // Update 114: saved pictures from their files; your games' pictures saved the first time they load.

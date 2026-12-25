@@ -283,8 +283,10 @@ internal fun rememberOnceGlide(n: Int, loop: Boolean, places: Int, pos: () -> Fl
     val now = androidx.compose.runtime.rememberUpdatedState(pos)
     val ends = remember {
         androidx.compose.runtime.derivedStateOf {
+            // (827: within a hundredth of a game the leaving copy shows a hundredth of itself: gone. A glide's last pixels - glideSpring -
+            // take a while longer, and the second copy stood there, unseen, until the very end.)
             val p = now.value()
-            kotlin.math.floor(p + 0.001f).toInt()..kotlin.math.ceil(p - 0.001f).toInt()
+            kotlin.math.floor(p + 0.01f).toInt()..kotlin.math.ceil(p - 0.01f).toInt()
         }
     }
     val short = loop && n >= 2 && n <= places && !com.shelf.launcher.data.Features.endlessFill.state.value

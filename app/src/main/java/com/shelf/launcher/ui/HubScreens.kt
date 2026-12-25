@@ -96,7 +96,7 @@ internal fun AchievementsHub(
         subtitle = if (linked.isEmpty()) null else {
             val done = linked.sumOf { it.second.NumAwarded ?: 0 }
             val all = linked.sumOf { it.third }
-            "${linked.size} games · " + achievementProgress(done, all)
+            gamesCount(linked.size) + " · " + achievementProgress(done, all)
         },
         onDismiss = onDismiss,
         widthFraction = 0.92f,
@@ -216,6 +216,7 @@ private fun HubGameRow(title: String, icon: String?, line: String, note: String?
     ) {
         Box(Modifier.size(44.dp).clip(uiRounded(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
             if (icon != null) AsyncImage(model = icon, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp))
+            else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = Ds.gold.copy(alpha = 0.8f), modifier = Modifier.align(Alignment.Center).size(24.dp)) // (829: never an empty square)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
@@ -330,9 +331,9 @@ internal fun AchievementLookSettings() {
                 MutedNote("What shows under each badge. Hidden text makes the badges bigger. Only the badge wall — not the full details or the post-session card.")
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
-                    Chip("Name", accent = F.badgeName.state.value) { F.badgeName.toggle() }
-                    Chip("Percentage", accent = F.badgePercent.state.value) { F.badgePercent.toggle() }
-                    Chip("Count / points", accent = F.badgeCount.state.value) { F.badgeCount.toggle() }
+                    Chip((if (F.badgeName.state.value) "✓ " else "") + "Name", accent = F.badgeName.state.value) { F.badgeName.toggle() }
+                    Chip((if (F.badgePercent.state.value) "✓ " else "") + "Percentage", accent = F.badgePercent.state.value) { F.badgePercent.toggle() }
+                    Chip((if (F.badgeCount.state.value) "✓ " else "") + "Count / points", accent = F.badgeCount.state.value) { F.badgeCount.toggle() }
                 }
             }
         }
@@ -340,6 +341,7 @@ internal fun AchievementLookSettings() {
             ShelfCard {
                 SectionLabel("Intensity")
                 MutedNote("How much the badges glow and move. Low is also the battery-friendly setting.")
+                FormGap(8f)
                 ChipFlow {
                     com.shelf.launcher.data.Features.Intensity.values().forEach { i ->
                         Chip(i.label, accent = F.achievementIntensity.state.value == i) { F.achievementIntensity.value = i }
@@ -347,12 +349,33 @@ internal fun AchievementLookSettings() {
                 }
             }
         }
-        FoldGroup("Unlock animations", summary = if (F.unlockAnimation.state.value) "On" else "Off") {
+        FoldGroup("Unlock animations", summary = if (F.unlockAnimation.state.value) F.unlockLook.state.value.label else "Off") {
+            // (831: the three reveals side by side with the one chosen playing, so it can be picked by looking at it.)
+            ShelfCard {
+                val look = F.unlockLook.state.value
+                var again by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+                SectionLabel("How a new unlock appears")
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        ChipFlow {
+                            com.shelf.launcher.data.Features.UnlockLook.values().forEach { l ->
+                                Chip(l.label, accent = look == l) { F.unlockLook.value = l; again++ }
+                            }
+                        }
+                        FormGap(6f)
+                        MutedNote(look.blurb)
+                        FormGap(6f)
+                        ChipFlow { Chip("Play it", accent = false) { again++ } }
+                    }
+                    UnlockLookPreview(look, again, Modifier.width(120.dp))
+                }
+            }
+            FormGap(8f)
             SettingsGrid {
                 item { m ->
                     SwitchRow(
                         icon = Icons.Filled.EmojiEvents, title = "Unlock animation",
-                        subtitle = "New unlocks charge their capsule, pop out, hover and lock back in — once each, the first time you open the game's achievements after earning them. Old unlocks never replay.",
+                        subtitle = "Each new unlock plays once, the first time you open the game's achievements after earning it. Old unlocks never replay.",
                         checked = F.unlockAnimation.state.value, onChange = { F.unlockAnimation.value = it }, modifier = m
                     )
                 }

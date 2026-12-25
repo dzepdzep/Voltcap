@@ -101,6 +101,7 @@ internal fun TwinCommonControls() {
         com.shelf.launcher.data.Features.twinDashboardAccess.state.value,
         { com.shelf.launcher.data.Features.twinDashboardAccess.value = it }
     )
+    FormGap(8f)
     SwitchRow(
         androidx.compose.material.icons.Icons.Filled.OpenInFull, "Additional category bar",
         "Optional shared category picker on the lower screen. Follows Categories: All / Current only / Off, independently of each layout\'s own design.",

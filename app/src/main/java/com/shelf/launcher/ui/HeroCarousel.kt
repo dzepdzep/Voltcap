@@ -348,7 +348,7 @@ private fun CoverWheel(
         Features.HeroCarouselMotion.GLIDE, Features.HeroCarouselMotion.FLIP -> tween((speed * 0.9f).toInt().coerceIn(140, 420), easing = FastOutSlowInEasing)
         Features.HeroCarouselMotion.SLIDE -> tween((speed * 0.6f).toInt().coerceIn(100, 300), easing = androidx.compose.animation.core.LinearOutSlowInEasing)
         Features.HeroCarouselMotion.FADE -> androidx.compose.animation.core.snap()
-        Features.HeroCarouselMotion.ZOOM -> androidx.compose.animation.core.spring(dampingRatio = 0.6f, stiffness = 320f)
+        Features.HeroCarouselMotion.ZOOM -> glideSpring(dampingRatio = 0.6f, stiffness = 320f)
     }
     val pos by animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel")
     val change = remember { Animatable(1f) }
@@ -548,7 +548,7 @@ private fun CoverWheel(
                 }
                 // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtCover(g, null, lane = lane) }
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).
@@ -605,13 +605,12 @@ private fun InfoRegion(
     }
     // The detail pane's layers (cover, screenshots, clip behind the text; the logo replaces the title text).
     DetailLayers(info.game.stableKey, cover, info.screenshots, videoUrl, null, modifier) {
-    val layered = Features.detailLayerCover.state.value && cover != null ||
-        Features.detailLayerScreenshots.state.value && info.screenshots.isNotEmpty() ||
-        Features.detailLayerVideo.state.value && videoUrl != null
+    // (830: the edge is the layers' own setting, not whether this game has a cover yet - the text moved 14 dp when one came in.)
+    val layers = Features.detailLayerCover.state.value || Features.detailLayerScreenshots.state.value || Features.detailLayerVideo.state.value
     // (Update 476, D254: the info text sat straight on the hero picture — a screenshot with its own HUD / title text, the
     // cover's small print — and was hard to read on the KONKR. A soft dark plate behind the text column (layered pane or
     // the screen's own hero picture) keeps every picture as chosen and the text readable; nothing moves.)
-    Column(Modifier.fillMaxWidth().padding(if (layered) 14.dp else 0.dp)
+    Column(Modifier.fillMaxWidth().padding(if (layers) 14.dp else 0.dp)
         .background(heroTextPlate(right), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalAlignment = hEnd) {
         // The page: only this part changes when ◀ ▶ are pressed.
@@ -1038,7 +1037,7 @@ internal fun heroWheelNameLines(stepDp: Float, lineDp: Float): Int = if (stepDp 
 internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: Modifier,
     /** 812: a hero ground nothing else shows the app's icon on (Cinema, Arctic, the Dashboard card, the details banner): the whole
      *  icon scene (AppArtScene) - the icon on the right, on its own colours; the Hero carousel keeps the field alone (its tiles show it). */
-    scene: Boolean = false, reserveBottom: Float = 0f, logo: Boolean = false) {
+    scene: Boolean = false, reserveBottom: Float = 0f, logo: Boolean = false, logoWidth: Float = 0.4f) {
     val pkg = game.packageName.takeIf { game.sourceType == com.shelf.launcher.data.SourceType.APP }
     val icon = if (pkg != null) rememberOwnAppIcon(pkg) else null
     if (icon != null && scene) AppArtScene(pkg, modifier, reserveBottom = reserveBottom)
@@ -1046,5 +1045,5 @@ internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: M
         val amb = AppAmbient.of(pkg, icon)
         androidx.compose.foundation.Image(amb.field, null, contentScale = ContentScale.FillBounds,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = modifier)
-    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo)
+    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo || scene, reserveBottom = reserveBottom, logoWidth = logoWidth)
 }

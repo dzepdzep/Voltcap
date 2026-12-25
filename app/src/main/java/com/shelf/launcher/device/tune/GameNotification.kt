@@ -280,7 +280,7 @@ internal fun tdpHint(st: TunerStatus): String? {
 internal fun perfPress(context: Context, c: Tuner.PerfControl): Tuner.PerfChange? {
     val change = runCatching { Tuner.perfAction(context, c) }.getOrNull() ?: return null
     android.os.Handler(android.os.Looper.getMainLooper()).post {
-        runCatching { android.widget.Toast.makeText(context.applicationContext, change.message, android.widget.Toast.LENGTH_LONG).show() }
+        runCatching { android.widget.Toast.makeText(context.applicationContext, change.toast, android.widget.Toast.LENGTH_LONG).show() }
     }
     return change
 }

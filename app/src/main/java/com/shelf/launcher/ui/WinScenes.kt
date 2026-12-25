@@ -313,8 +313,17 @@ internal class WinSceneCtx(
     /** Popup motion work: the pages this window has as pages (L1 / R1 walk only these; the others open a list or a menu). */
     val pages: Set<WinPage> = setOf(WinPage.MAIN, WinPage.DETAILS),
     /** P2 (681a): the game's options, for a layout that lays its Options page out its own way (NativePageKit). */
-    val options: List<WinOption> = emptyList()
+    val options: List<WinOption> = emptyList(),
+    /** 830: achievements are being looked up - their fact has its place ("—") before they are in ([rememberWinHold]). */
+    val trophiesRoom: Boolean = false,
+    /** 830: the window opened while the game's details were looked up: its parts keep the room they opened with ([keepRoom]). */
+    val held: Boolean = false
 ) {
+    /** 830: for a header line the year / maker would push onto a second line (and everything under it down): not in a held window. */
+    val headYear: String? get() = year.takeUnless { held }
+    val headDeveloper: String? get() = developer.takeUnless { held }
+    /** The share earned, 0 with nothing to earn. */
+    val earnedShare: Float get() = if (total > 0) (earned.toFloat() / total).coerceIn(0f, 1f) else 0f
     val played: String get() = stylePlaytime(playtime, lastPlayed != null)
     val last: String? get() = lastPlayed?.let { lastPlayedLabel(it) }
 }
@@ -567,9 +576,12 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                     ctx.summary?.let {
                         val (lead, more) = storyLead(it, if (shortSheet) 150 else 220)
                         if (gapTop) Spacer(Modifier.height(8.dp))
+                        // (830: a story that is still looked up has the room of its opening lines, so the stamps don't move)
+                        Column(Modifier.keepRoom(ctx, reservedLinesHeight(12.sp, 16.sp, fontFamily = mono, lines = 3) + 18.dp)) {
                         Text(lead, color = SheetInk.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, fontFamily = mono)
                         if (more) Text("THE WHOLE STORY: CONTENTS", color = SheetMuted, fontSize = 10.sp, fontFamily = mono, fontWeight = FontWeight.Bold,
                             modifier = Modifier.padding(top = 4.dp))
+                        }
                         if (!gapTop) Spacer(Modifier.height(8.dp))
                     }
                 }
@@ -579,7 +591,7 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                 line("Kind", ctx.genres)
                 line("Played", ctx.played)
                 line("Last played", ctx.last)
-                if (ctx.total > 0) line("Achievements", "${ctx.earned} / ${ctx.total}")
+                if (ctx.total > 0) line("Achievements", "${ctx.earned} / ${ctx.total}") else if (ctx.trophiesRoom) line("Achievements", WIN_NO_FACT)
                 if (!shortSheet) story(true)
             }
             }
@@ -1094,16 +1106,16 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                         cell("Kind", ctx.genres)
                         cell("Played", ctx.played)
                         cell("Last played", ctx.last)
-                        if (ctx.total > 0) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        if (ctx.total > 0 || ctx.trophiesRoom) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(118.dp).clip(CutCornerShape(4.dp)).background(RecBand).padding(horizontal = 8.dp, vertical = 3.dp)) {
                                 Text("ACHIEVED", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace)
                             }
                             Spacer(Modifier.width(8.dp))
-                            Text("${ctx.earned} / ${ctx.total}  ", color = RecInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                            Text(if (ctx.total > 0) "${ctx.earned} / ${ctx.total}  " else "$WIN_NO_FACT  ", color = RecInk, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                             // A segmented bar, as the old screens drew them.
                             Canvas(Modifier.weight(1f).height(10.dp)) {
                                 val n = 12; val gap = 2.dp.toPx(); val sw = (size.width - gap * (n - 1)) / n
-                                val lit = ((ctx.earned.toFloat() / ctx.total) * n).toInt()
+                                val lit = (ctx.earnedShare * n).toInt()
                                 for (i in 0 until n) drawRect(if (i < lit) Color(0xFF3FAE5A) else Color(0xFFB9C6D6), Offset(i * (sw + gap), 0f), Size(sw, size.height))
                             }
                         }
@@ -1371,7 +1383,7 @@ private fun CaseFlowNoArt(ctx: WinSceneCtx, modifier: Modifier) {
         Box(Modifier.fillMaxHeight().aspectRatio(0.7f).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.06f))
             .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
             if (ctx.cover != null) SmartArt(ctx.cover, null, Modifier.fillMaxSize(), well = Color(0xFF15171C))
-            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
+            else if (ctx.appPackage != null || ArtFallback.automatic()) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             // The case's spine line, as the cases on the shelf have.
             else Box(Modifier.align(Alignment.CenterStart).padding(start = 5.dp).width(1.5.dp).fillMaxHeight(0.8f).background(Color.White.copy(alpha = 0.3f)))
         }
@@ -1428,7 +1440,10 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
         // it — "Mario Kart 64" over "synthetic fixture" on the GT78. The picture now carries no writing; the name has its own
         // band under it. A game with nothing to show there gets a short case-shaped placeholder band, not a black void.)
         val artHere = shots.isNotEmpty() || (ctx.backdrop ?: ctx.wide) != null || ctx.state.videoUrls[ctx.g.stableKey] != null
-        val mediaBox = if (ctx.page != WinPage.MAIN || artHere) mediaH else caseFlowEmptyBand(mediaH)
+        // (831: the picture's room is the one the window opened with - art that came in a moment later made it taller and pushed Play
+        // down. While the game is still being looked up it opens with the whole room.)
+        val roomy = androidx.compose.runtime.remember(ctx.g.stableKey) { artHere || ctx.held }
+        val mediaBox = if (ctx.page != WinPage.MAIN || roomy) mediaH else caseFlowEmptyBand(mediaH)
         Box(
             Modifier.fillMaxWidth().height(mediaBox)
                 // (Update 505, batch 505: the case opens into the media — the picture slides out from the case's side and comes up
@@ -1480,7 +1495,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     WinFullText(ctx.name, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 3)
-                    Text(listOfNotNull(ctx.console, ctx.year, ctx.developer).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
+                    Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
                 }
             }
         }
@@ -1508,7 +1523,8 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
             Spacer(Modifier.height(8.dp))
             // The facts as small glass chips.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                listOfNotNull(ctx.genres, "Played " + ctx.played, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else null).forEach {
+                // (831: the genre last - it may come in a moment later, and pushed the others along.)
+                listOfNotNull("Played " + ctx.played, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres).forEach {
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 3.dp)) { Text(it, color = Color(0xFFD5D9E2), fontSize = 12.sp, maxLines = 1) }
                 }
@@ -2006,7 +2022,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
                         // (674f, KONKR x1.3 k674e with More open: one name line - it slides, rule 11 - and no LCD; the facts' second line had 0 px.)
                         if (!(tight && secondary.isNotEmpty())) Spacer(Modifier.width(10.dp)) // (819: the name's end touched the little screen)
-                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp), app = ctx.appPackage)
+                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp), app = ctx.appPackage, platform = ctx.g.platform)
                     }
                     Spacer(Modifier.height(if (tight) 4.dp else 10.dp))
                     // (Update 529i, KONKR q0672k2: a long maker and genre took the chips to a third row, which the FlowRow never
@@ -2243,7 +2259,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                             fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
                         val labelMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
                         val dens = androidx.compose.ui.platform.LocalDensity.current
-                        val nightLabels = nightStatLabels(ctx.total > 0)
+                        val nightLabels = nightStatLabels(ctx.total > 0 || ctx.trophiesRoom)
                         val (widestLabel, widestWord) = remember(nightLabels, labelBase, dens) {
                             fun wd(t: String) = with(dens) { labelMeasurer.measure(t, labelBase, softWrap = false, maxLines = 1).size.width.toDp() }
                             nightLabels.maxOf { wd(it) } to nightLabels.flatMap { it.split(' ') }.maxOf { wd(it) }
@@ -2305,12 +2321,12 @@ private fun NightStatus(ctx: WinSceneCtx) {
                         }
                         stat("PLAY TIME", ctx.played)
                         stat("LAST", ctx.last)
-                        if (ctx.total > 0) {
-                            stat("ACHIEVED", "${ctx.earned} / ${ctx.total}")
+                        if (ctx.total > 0 || ctx.trophiesRoom) {
+                            stat("ACHIEVED", if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else WIN_NO_FACT)
                             // (681t: the bar starts under the values, wherever the label column ends.)
                             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
                             Box(Modifier.padding(start = nightLabelWidth(widestLabel, maxWidth), top = 2.dp, bottom = 4.dp).fillMaxWidth().height(8.dp).clip(slantShape(0.8f)).background(Color.White.copy(alpha = 0.15f))) {
-                                Box(Modifier.fillMaxHeight().fillMaxWidth((ctx.earned.toFloat() / ctx.total).coerceIn(0f, 1f)).background(hi))
+                                Box(Modifier.fillMaxHeight().fillMaxWidth(ctx.earnedShare).background(hi))
                             }
                             }
                         }

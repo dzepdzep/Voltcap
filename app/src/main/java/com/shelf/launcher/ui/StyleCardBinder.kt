@@ -4,7 +4,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -353,7 +352,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
         shownList[1] = count
         // A new category or a long jump goes straight there instead of racing past dozens of cards.
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read where things are drawn, not while composing: only these change the cards' order during a glide.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
@@ -598,9 +597,11 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
                 // (object-fit: cover) — no dimmed copy or strips beside it; its file's flat strips trimmed (TrimMargins.kt).
                 if (url != null) {
                     val req = rememberStyleArtRequest(url, trim = url == f.cover)
-                    AsyncImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
+                    SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
                 }
                 else if (g.sourceType == SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                // (829: the card's title bar has the name - the window shows the console, not the name again)
+                else if (ArtFallback.automatic()) NoArtThumb(g)
                 else FullText(
                     titles.display(g.name), color = Color.White, fontSize = d.titleSp, fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center, maxLines = 3, modifier = Modifier.padding(d.pad)

@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -187,7 +188,7 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
                     HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
                         imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
                 }
-                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, held = held)
+                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, artlessWidth = 0.28f, held = held)
                 else {
                     if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
                     held()
@@ -216,19 +217,19 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: Color, inset: Dp = 0.dp) {
-    val titles = LocalTitleOptions.current
+    val clockOn = Features.arClock.state.value
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val shown = arcticRailRows(maxHeight - inset, androidx.compose.ui.platform.LocalDensity.current.fontScale, clockOn)
     Column(
         // Open, the rail is solid: the game's info under it must not show through its labels.
-        modifier.background(if (open) Brush.horizontalGradient(listOf(Color(0xFF0A1018), Color(0xFF0C141E))) else Brush.horizontalGradient(listOf(Color(0xF20A1018), Color(0xE60A1018), Color(0x990A1018))))
+        Modifier.fillMaxSize().background(if (open) Brush.horizontalGradient(listOf(Color(0xFF0A1018), Color(0xFF0C141E))) else Brush.horizontalGradient(listOf(Color(0xF20A1018), Color(0xE60A1018), Color(0x990A1018))))
             .padding(top = inset + 8.dp, bottom = 14.dp, start = 10.dp, end = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val n = arcticNavCount(c)
         // Keeps the picked entry in view on a long list of consoles: a window around it.
         val sel = if (ArcticNav.nav) ArcticNav.navSel else c.stop.coerceAtLeast(0)
-        val shown = 9
-        val lo = (sel - shown / 2).coerceIn(0, (n - shown).coerceAtLeast(0)); val hi = (lo + shown - 1).coerceAtMost(n - 1)
-        for (i in lo..hi) {
+        for (i in arcticRailShown(sel, n, shown)) {
             val isSettings = i >= c.stops.size
             val stop = c.stops.getOrNull(i)
             val focused = ArcticNav.nav && i == ArcticNav.navSel
@@ -244,10 +245,9 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    val logo = stop?.logo
-                    if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                    else Icon(if (isSettings) Icons.Filled.Settings else stop?.icon ?: Icons.Filled.SportsEsports, null,
-                        tint = if (focused) Color.Black else Color.White.copy(alpha = if (current) 1f else 0.75f), modifier = Modifier.size(22.dp))
+                    val ink = if (focused) Color.Black else Color.White.copy(alpha = if (current) 1f else 0.75f)
+                    if (isSettings) Icon(Icons.Filled.Settings, null, tint = ink, modifier = Modifier.size(22.dp))
+                    else StopMark(stop, ink, Modifier.fillMaxSize(), Modifier.size(22.dp), Modifier.requiredWidth(38.dp))
                 }
                 if (open) {
                     Spacer(Modifier.width(12.dp))
@@ -259,16 +259,40 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
             }
         }
         Spacer(Modifier.weight(1f))
-        if (Features.arClock.state.value) {
-            val now = remember { mutableStateOf(System.currentTimeMillis()) }
-            LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(20_000); now.value = System.currentTimeMillis() } }
+        if (clockOn) {
+            val now = rememberMinuteNow() // (832, D596)
             val ctxA = androidx.compose.ui.platform.LocalContext.current
             val f = remember { java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctxA)) "HH:mm" else "h:mm", java.util.Locale.getDefault()) }
-            Text(f.format(java.util.Date(now.value)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(start = 6.dp))
+            // (828: the time on one line - at large text it broke after "10:4".)
+            FullText(f.format(java.util.Date(now)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light, maxLines = 1,
+                modifier = Modifier.padding(start = if (open) 6.dp else 2.dp))
         }
     }
+    }
 }
+
+/** 828 (pure): the entries shown of [n] (the last one is Settings): the consoles around [sel] - and Settings always, a finger can't scroll the rail to it. */
+internal fun arcticRailShown(sel: Int, n: Int, room: Int): List<Int> {
+    if (n <= room) return (0 until n).toList()
+    val w = room - 1; val stops = n - 1
+    val lo = (sel.coerceAtMost(stops - 1) - w / 2).coerceIn(0, stops - w)
+    return (lo until lo + w) + stops
+}
+
+/**
+ * 828 (D569, pure): the entries the rail has room for, all at their full height (nine at most). Always nine, a 480 dp high screen pressed the
+ * last one - Settings - down to a dot and pushed the clock off. Counted with the open rail's two-line names and big clock, so opening it moves nothing.
+ */
+internal fun arcticRailRows(room: androidx.compose.ui.unit.Dp, fontScale: Float, clock: Boolean): Int {
+    val row = maxOf(44f, 36f * fontScale + 8f) + 4f
+    return ((room.value - 22f - (if (clock) 30f * fontScale else 0f)) / row).toInt().coerceIn(3, 9)
+}
+
+/**
+ * 832 (D594, pure): does a game with every fact need two lines of them in [width] dp? Year, a long console name ("Super Nintendo
+ * Entertainment System"), genre, play time and achievements take about 560 dp - on a 16:9 handheld's 470 dp the rows still moved.
+ */
+internal fun arcticFactsWrap(anyStories: Boolean, width: Float, fontScale: Float): Boolean = anyStories && width < 580f * fontScale
 
 @Composable
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
@@ -280,7 +304,11 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
         LogoOrName(logo, titles.display(g.name), Modifier.height(if (compact) 46.dp else 70.dp).fillMaxWidth()) { StableFullText(titles.display(g.name), color = Color.White, fontSize = if (compact) 24.sp else 32.sp, fontWeight = FontWeight.Bold, maxLines = 2) }
         Spacer(Modifier.height(8.dp))
         // Facts wrap onto a second line rather than run off the edge (R18).
-        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // (830: where they take two lines for a game that has them all, two lines are kept - the rows under them moved.)
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val line = reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium)
+        val two = arcticFactsWrap(c.anyStories, maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
+        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = if (two) maxOf(18.dp, line * 2 + 4.dp) else 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun info(icon: ImageVector, text: String?, short: String? = null) {
                 if (text.isNullOrBlank()) return
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -296,6 +324,7 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
             info(Icons.Filled.Label, meta?.genres?.firstOrNull())
             info(Icons.Filled.Timer, c.playtime(g)?.let { stylePlaytime(it, true) })
             info(Icons.Filled.EmojiEvents, c.progress(g)?.let { (e, t) -> "$e / $t" })
+        }
         }
         val story = meta?.summary?.takeIf { it.isNotBlank() }
         // (Update 363: the story's room is kept before it arrives — the widgets under the info block don't drop when it does.)
@@ -323,8 +352,8 @@ private fun ArcticWidgets(c: StyleCtx, rows: List<HomeRow>, modifier: Modifier, 
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
     Box(modifier.clipToBounds()) {
-        for ((ri, r) in rows.withIndex()) {
-            if (ri < rowNow - 1 || ri > rowNow + 2) continue
+        // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+        for ((ri, r) in rows.withIndex().filter { (ri, _) -> ri in rowNow - 1..rowNow + 2 }) {
             androidx.compose.runtime.key(r.key) {
                 val here = ri == rowNow && !ArcticNav.nav
                 val wide = spotlight && ri == 0
@@ -358,9 +387,9 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
     val glide by animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) tween(300, easing = FastOutSlowInEasing) else tween(0), label = "arGlide")
     Box(Modifier.fillMaxWidth().height(tileH + ArcticNameH)) {
         val lo = (first[0] - 1).coerceAtLeast(0); val hi = (first[0] + perView + 1).coerceAtMost(r.games.lastIndex)
-        for (k in lo..hi) {
+        for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
-            val game = c.games.getOrNull(gi) ?: continue
+            val game = c.games[gi]
             androidx.compose.runtime.key(game.stableKey) {
                 val on = here && k == col && gi == c.focus
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(200), label = "arLift")
@@ -379,7 +408,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                         val url = if (wide) c.wide(game) else c.cover(game)
                         // (811, Smart Artwork - Automatic: as Cinema; As designed: exactly as before)
                         SmartTileArt(game, url, c.cover(game), wide = wide, title = if (url == null) titles.display(game.name) else null, modifier = Modifier.fillMaxSize()) {
-                            if (url != null) AsyncImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (url != null) SlotImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Box(Modifier.fillMaxSize()) { FullText(titles.display(game.name), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
                         }
                         if (game.stableKey in c.state.favorites) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(accent))

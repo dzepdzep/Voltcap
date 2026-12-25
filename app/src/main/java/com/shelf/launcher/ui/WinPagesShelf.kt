@@ -138,7 +138,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                 }
             }
         }
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -154,7 +154,7 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                                     Spacer(Modifier.width(8.dp))
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else ink.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                    Text(shelfPoints(ach.points), color = if (earned) label else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black,
+                                    Text(if (ach.fromSteam) achWorth(ach) else shelfPoints(ach.points), color = if (earned) label else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->

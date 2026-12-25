@@ -176,9 +176,9 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
                                     }
                                 }
                                 Spacer(Modifier.width(6.dp))
-                                ChanStamp(earned, ach.points, pal, rim)
+                                ChanStamp(earned, ach.points, pal, rim, achWorth(ach))
                             }
-                            if (opened) listOfNotNull(ach.dateEarned?.let { "Stamped $it" }, ach.unlockPercent?.let { "%.1f %% of players have it".format(it) }).forEach { l ->
+                            if (opened) listOfNotNull(ach.dateEarned?.let { "Stamped $it".trim() }, ach.unlockPercent?.let { "%.1f %% of players have it".format(it) }).forEach { l ->
                                 Text(l, color = pal.muted, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
                             }
                         }
@@ -194,13 +194,13 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
 
 /** The round stamp on a pill: inked with a star when yours, an empty ring with the points when not. */
 @Composable
-private fun ChanStamp(earned: Boolean, points: Int?, pal: WiiPalette, rim: Color) {
+private fun ChanStamp(earned: Boolean, points: Int?, pal: WiiPalette, rim: Color, rarity: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Box(Modifier.size(24.dp).clip(CircleShape).background(if (earned) rim else Color.Transparent)
             .border(if (earned) 0.dp else 1.5.dp, if (earned) Color.Transparent else pal.edge, CircleShape), contentAlignment = Alignment.Center) {
             if (earned) Text("★", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, softWrap = false)
         }
-        Text(chanPoints(points), color = if (earned) pal.ink else pal.muted, fontSize = 10.sp, softWrap = false)
+        Text(if (points == null) rarity else chanPoints(points), color = if (earned) pal.ink else pal.muted, fontSize = 10.sp, softWrap = false)
     }
 }
 

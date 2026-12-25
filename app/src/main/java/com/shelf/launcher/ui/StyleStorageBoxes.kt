@@ -388,9 +388,11 @@ internal fun StorageSprite(g: Game, state: com.shelf.launcher.LauncherUiState, c
             // "Tetris" barely readable on the record's stand. The card takes the game's own placeholder colour, as every other
             // coverless card does, and the name reads on it.)
             model == null -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(0.8f).clip(RoundedCornerShape(6.dp)).background(placeholderBrush(g.hue))) {
+                // (829: the console as the sprite; the name stands in the preview and the box's own caption)
+                if (ArtFallback.automatic()) NoArtThumb(g) else
                 if (spriteShowsName(maxWidth)) StyleNamePlate(LocalTitleOptions.current.display(g.name))
             }
-            else -> Box(Modifier.fillMaxSize(0.7f).clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue)))
+            else -> Box(Modifier.fillMaxSize(0.7f).clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue))) { NoArtThumb(g) }
         }
     }
 }
@@ -447,9 +449,11 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
             AnimatedContent(targetState = g, label = "stPreview", transitionSpec = { unlessCategoryChange { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) } }) { shown ->
                 val cover = c.cover(shown)
                 val appIcon = if (cover == null && shown.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(shown.packageName) else null
-                if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), shown.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
+                if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), shown.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
                 // (Update 342: an app without a cover: its own icon, big, in its own colours.)
                 else if (appIcon != null) androidx.compose.foundation.Image(appIcon, shown.name, Modifier.fillMaxSize(0.55f).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
+                // (829: its name is written under the box - the box shows the console)
+                else if (ArtFallback.automatic()) NoArtThumb(shown, Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(8.dp)))
                 else StyleNamePlate(titles.display(shown.name))
             }
         }
@@ -457,17 +461,18 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
         FullText(titles.display(g.name), color = Color(0xFF1E2A3A), fontSize = 16.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = TextAlign.Center, lineHeight = 18.sp)
         // (677h, s677h homecut: "Nintendo GameCube" was cut to "Nintendo" in the narrow box - two lines, then a slide.)
         // (818, RP Nova x1.3: a name whose words don't fit two lines takes the console's short name before any slide.)
-        FullTextOrShort(titles.console(g.platform), titles.consoleShort(g.platform), color = Color(0xFF4C5E76), fontSize = 12.sp, maxLines = 2, lineHeight = 14.sp)
+        FullTextOrShort(titles.console(g.platform), titles.consoleShort(g.platform), color = Color(0xFF4C5E76), fontSize = 12.sp, maxLines = 2, lineHeight = 14.sp, reserve = true)
         Spacer(Modifier.height(6.dp))
         // (677e, owner 16 Nov - RP Nova x1.3: the facts broke letter by letter ("6 / 1 0", "Played / Never / played"). A value is
         // never broken inside: it stays on one line beside its label, or goes whole onto the line under it.)
-        StorageFact("Played", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null))
+        // (830: "Never" - "Never played" took a second line at larger text and pushed the facts up)
+        StorageFact("Played", if (c.playtime(g) == null && c.lastPlayed(g) == null) "Never" else stylePlaytime(c.playtime(g), true), "88 h 88 min")
         val p = c.progress(g)
-        StorageFact("Achievements", p?.let { (e, t) -> "$e / $t" } ?: "—")
-        if (p != null) {
-            Spacer(Modifier.height(4.dp))
-            Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFB9C6D6))) {
-                Box(Modifier.fillMaxHeight().fillMaxWidth((p.first.toFloat() / p.second).coerceIn(0f, 1f)).background(Color(0xFF3FAE5A)))
+        StorageFact("Achievements", p?.let { (e, t) -> "$e / $t" } ?: "—", "88 / 88")
+        // (830: its room is kept, else the picture above grew by it)
+        SteadyPart(p != null, keep = c.anyAchievements) {
+            Box(Modifier.padding(top = 4.dp).fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color(0xFFB9C6D6))) {
+                if (p != null) Box(Modifier.fillMaxHeight().fillMaxWidth((p.first.toFloat() / p.second).coerceIn(0f, 1f)).background(Color(0xFF3FAE5A)))
             }
         }
     }
@@ -491,13 +496,24 @@ internal fun StorageBoxesSettings() {
 }
 
 /** 677e: a label and its value - side by side, or the value whole on the next line; never broken inside a value (rule 11). */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun StorageFact(label: String, value: String) {
-    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+private fun StorageFact(label: String, value: String, usual: String = value) {
+    // (830: beside the label or under it is decided by how long this fact usually gets ([usual]), not by this game's value - it
+    // changed from game to game at larger text and moved the lines around it.)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
+    val base = androidx.compose.material3.LocalTextStyle.current
+    androidx.compose.ui.layout.Layout(content = {
         // (677h, RP Nova x1.3 narrow s677h: "Achievements" alone was wider than the box and cut to "Achieveme" - the label
         // shrinks to a readable 9 sp first and slides as a last resort, never cut.)
-        FitText(label, color = Color(0xFF4C5E76), maxSize = 12.sp, minSize = 9.sp, maxLines = 1, modifier = Modifier.padding(end = 8.dp), slideWhenCut = true)
+        FitText(label, color = Color(0xFF4C5E76), maxSize = 12.sp, minSize = 9.sp, maxLines = 1, slideWhenCut = true)
         FullText(value, color = Color(0xFF1E2A3A), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
+    }, modifier = Modifier.fillMaxWidth()) { ms, c ->
+        val w = c.maxWidth
+        val free = androidx.compose.ui.unit.Constraints(maxWidth = w)
+        val lp = ms[0].measure(free)
+        val vp = ms[1].measure(free)
+        val need = maxOf(vp.width, measurer.measure(usual, base.copy(fontSize = 12.sp, fontWeight = FontWeight.SemiBold), softWrap = false).size.width)
+        if (lp.width + 8.dp.roundToPx() + need <= w) layout(w, maxOf(lp.height, vp.height)) { lp.place(0, 0); vp.place(w - vp.width, 0) }
+        else layout(w, lp.height + vp.height) { lp.place(0, 0); vp.place(0, lp.height) }
     }
 }

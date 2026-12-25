@@ -137,8 +137,8 @@ internal fun TwinHinge(ctx: WinSceneCtx) {
                     } else {
                         // Wraps, then shrinks to a readable size (CLAUDE.md rule 11) — the box's height is the limit.
                         FitText(ctx.name, ink, maxSize = if (short) 18.sp else 22.sp, minSize = 11.sp, maxLines = 3,
-                            modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, lineHeightRatio = 1.14f)
-                        Text(listOfNotNull(ctx.console, ctx.year).joinToString(" · "), color = if (desk) muted else a,
+                            modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.Bold, lineHeightRatio = 1.14f, slideWhenCut = true)
+                        Text(listOfNotNull(ctx.console, ctx.year.known()).joinToString(" · "), color = if (desk) muted else a,
                             fontSize = 11.sp, lineHeight = 13.sp, fontWeight = FontWeight.SemiBold)
                     }
                 }
@@ -260,14 +260,15 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
     ) {
         if (url != null) {
             val inner = RoundedCornerShape(if (desk) 4.dp else 8.dp)
-            AsyncImage(if (art != null) rememberBackdropRequest(url) else rememberStyleArtRequest(url), ctx.name, Modifier.fillMaxSize().clip(inner), contentScale = ContentScale.Fit,
+            SlotImage(if (art != null) rememberBackdropRequest(url) else rememberStyleArtRequest(url), ctx.name, Modifier.fillMaxSize().clip(inner), contentScale = ContentScale.Fit,
                 onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f) ratio = twinPictureRatio(sz.width, sz.height) })
         } else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)))
         else {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
                 // (529l: in the page strip the card is too small for the console's name - ShelfTextRoboTest x1.3 cut it in four
                 // lines; there it is the game's colour only, the name is on the Details page.)
-                if (label) Text(ctx.console, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                if (ArtFallback.automatic()) NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { label }, lane = null, optional = true) // (829)
+                else if (label) Text(ctx.console, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(8.dp))
             }
         }
@@ -283,9 +284,11 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
 private fun HingeFacts(ctx: WinSceneCtx, label: Color, value: Color) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= 430.dp) 3 else 2
-        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
-        val summary = ctx.summary
-        Column(Modifier.fillMaxWidth()) {
+        // (830: the details too - a year, maker or genre that came in after the window opened was never shown)
+        val facts = remember(ctx.g, ctx.played, ctx.last, ctx.earned, ctx.total, ctx.year, ctx.developer, ctx.genres, ctx.trophiesRoom) { shownFacts(ctx, setOf("Console")) } // (822, D549: the upper half names it)
+        val summary = ctx.summary?.trimEnd() // (830: a held story's empty lines would be empty pages here)
+        // (830: the room of the facts and five lines of story from the start - a longer one turns its pages)
+        Column(Modifier.fillMaxWidth().keepRoom(ctx, reservedLinesHeight(11.sp, 14.sp, lines = 5) + (((facts.size + cols - 1) / cols) * 31).dp)) {
             WholeRows(Modifier.fillMaxWidth()) {
                 facts.chunked(cols).forEach { row ->
                     Row(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {

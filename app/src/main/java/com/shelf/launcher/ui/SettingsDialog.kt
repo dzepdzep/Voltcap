@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Lightbulb
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Wallpaper
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.CropFree
@@ -352,6 +354,7 @@ fun SettingsDialog(
     // 50 ms came before the dialog could take focus, so the first D-pad press lit Home at the top of the list and A
     // opened Home instead of staying on the page. It tries again until the page's own entry has the focus.)
     var openFocused by remember { mutableStateOf(false) }
+    val windowView = remember { arrayOfNulls<android.view.View>(1) }
     val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
     LaunchedEffect(Unit) {
         // (Measured on the Thor: the dialog's window takes focus only ~3 s after it opens there, so it keeps asking for
@@ -362,10 +365,17 @@ fun SettingsDialog(
             if (openFocused) break
             @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
             runCatching { inputModes.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }
-            runCatching { openFocus.requestFocus() }
+            // (833, D599, Flip 2: the line above asks the screen behind; this window can be in touch mode by itself, and nothing took the focus.)
+            windowView[0]?.let { v -> if (v.isInTouchMode) runCatching { v.requestFocusFromTouch() } }
+            // (832: opened with words in the search field, the first result - not the side menu, whose first press did nothing with them.
+            // 833: the results are drawn a moment after the window, so it waits for them; the side menu only where there are none.)
+            if (searchQuery.isBlank()) runCatching { openFocus.requestFocus() }
+            else if (runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) openFocused = true
+            else if (t > 1_200L) { runCatching { openFocus.requestFocus() }; openFocused = true }
         }
     }
-    val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
+    val openFocusMod = Modifier.onFocusChanged { if (it.hasFocus && searchQuery.isBlank()) openFocused = true }
+    val paneFocusMod = Modifier.onFocusChanged { if (it.hasFocus) openFocused = true }
     Dialog(
         // B / Back inside a sub-page goes back to the section's list first.
         onDismissRequest = {
@@ -376,6 +386,8 @@ fun SettingsDialog(
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)
         ImmersiveDialogWindow()
         SettingsWindowFlat()
+        val ownView = androidx.compose.ui.platform.LocalView.current
+        androidx.compose.runtime.SideEffect { windowView[0] = ownView }
         // Small screens (Retroid Pocket Classic and the like): the dialog fills
         // nearly the whole screen, the side list becomes a row of category pills
         // along the top, and paddings shrink — so every option stays reachable.
@@ -392,7 +404,10 @@ fun SettingsDialog(
                     if (!openFocused && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
                         e.key in setOf(androidx.compose.ui.input.key.Key.DirectionUp, androidx.compose.ui.input.key.Key.DirectionDown,
                             androidx.compose.ui.input.key.Key.DirectionLeft, androidx.compose.ui.input.key.Key.DirectionRight)
-                    ) { runCatching { openFocus.requestFocus() }; openFocused = true; true } else false
+                    ) {
+                        if (searchQuery.isBlank() || !runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) runCatching { openFocus.requestFocus() }
+                        openFocused = true; true
+                    } else false
                 }
                 .fillMaxWidth(if (compact) 0.98f else 0.94f)
                 .fillMaxHeight(if (compact) 0.96f else 0.94f)
@@ -460,7 +475,9 @@ fun SettingsDialog(
                                 // level with the sidebar entry, e.g. Video previews on Audio.)
                                 .onPreviewKeyEvent { e ->
                                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown ||
-                                        e.key != androidx.compose.ui.input.key.Key.DirectionRight || searchQuery.isNotBlank()) return@onPreviewKeyEvent false
+                                        e.key != androidx.compose.ui.input.key.Key.DirectionRight) return@onPreviewKeyEvent false
+                                    // (832: with a search the first result; nothing found = as the screen lies.)
+                                    if (searchQuery.isNotBlank()) return@onPreviewKeyEvent runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)
                                     runCatching { paneFocus.requestFocus() }.isSuccess
                                 }
                                 .verticalScroll(rememberScrollState())
@@ -538,7 +555,7 @@ fun SettingsDialog(
                             Modifier.fillMaxSize()
                                 // (0.6.15: a group the sidebar's ▶ enters at its first setting.)
                                 // (Update 459: only the page sliding in — the one sliding out takes no focus.)
-                                .then(if (isTarget) Modifier.focusRequester(paneFocus) else Modifier)
+                                .then(if (isTarget) Modifier.focusRequester(paneFocus).then(paneFocusMod) else Modifier)
                                 .focusGroup()
                                 // ▲ ▼ scroll text-only pages that have nothing to focus.
                                 .dpadScroll(paneScroll)
@@ -570,6 +587,14 @@ fun SettingsDialog(
                                     // (0.6.15: "Lights off with the screensaver" is under Theme › Controller lights, with the other light settings.)
                                 }
                                 "Achievements" -> AchievementsContent(
+                                    raState == RaConnectionState.ON, raUsername, onOpenRetroAchievements,
+                                    // (827: the two achievement settings that belong to another page - a way there, not a copy)
+                                    { section, subpage, label ->
+                                        val target = CATEGORIES.first { it.label == section }
+                                        subpageMemory[section] = subpage
+                                        SettingsJump.pending = label
+                                        category = target
+                                    },
                                     badgeMode, badgeNextToTitle, onSetBadgeMode, onToggleBadgePlacement,
                                     appearance, onAppearanceChange,
                                     isMatchingAchievements, onAutoMatchAchievements, onRehashAchievements
@@ -600,6 +625,8 @@ fun SettingsDialog(
                                     libraryApps, onOpenAppsLibrary, onAppsAlwaysUseIcons
                                 )
                                     }
+                                // (827: after the folders and apps - it stood above them, first thing on the page.)
+                                FoldGroup("Smart Continue & Living Library", summary = "What you play most and what's unfinished, marks on covers", key = "lib_living") { LivingLibrarySettings() }
                                 FoldGroup("Duplicates & regions", key = "lib_regions") {
                                 RegionDuplicatesCard(appearance, onAppearanceChange)
                                 }
@@ -646,6 +673,7 @@ fun SettingsDialog(
                                         igdbConnected, onOpenSteamGridDb, onOpenRetroAchievements, onOpenTgdb,
                                         onOpenScreenScraper, onOpenIgdb, rawgConnected, onOpenRawg
                                     )
+                                    FormGap(8f)
                                     FoldGroup("Discord", key = "acc_discord") { DiscordCard(appearance, onAppearanceChange) }
                                     FoldGroup("Spotify", key = "acc_spotify") { SpotifySettingsCard() }
                                     FoldGroup("Steam", key = "acc_steam") { SteamAccountCard() }
@@ -687,9 +715,20 @@ fun SettingsDialog(
                                 }
                                 "Permissions" -> PermissionsSetup(showAll = true)
                                 // (0.6.15: their notification switches are under Device › Notifications only.)
-                                "Overlay" -> PerfSettingsCard()
+                                "Overlay" -> Column {
+                                    PerfSettingsCard()
+                                    // (827: from Device - it opens over a running game, like the rest of this page.)
+                                    Spacer(Modifier.height(10.dp))
+                                    SwitchRow(
+                                        Icons.Filled.Menu, "In-game Quick menu",
+                                        "Achievements and saved Bluetooth headsets / controllers over a running game: a Quick Settings tile (\"Voltcap quick menu\") and a button in the in-game panel.",
+                                        com.shelf.launcher.data.Features.quickMenuInGame.state.value, { com.shelf.launcher.data.Features.quickMenuInGame.value = it }
+                                    )
+                                }
                                 "Performance" -> TunerSettingsContent()
                                 "Device" -> Column {
+                                    // (827: from Screens)
+                                    FoldGroup("Home app", summary = "Voltcap as Android's home screen", key = "home_screens") { HomeLauncherCard() }
                                     FoldGroup("This device", summary = "Model, Android, connected controllers, vendor profile", key = "dev_info") { DeviceInfoContent(paneScroll) }
                                     // Update 187.
                                     FoldGroup("Battery saver", summary = "Voltcap rests at low battery and while you play", key = "dev_saver") { ShelfCard { BatterySaverSettings() } }
@@ -703,12 +742,6 @@ fun SettingsDialog(
                                     FoldGroup("Notifications", summary = "Power tuner (TDP), overlays, volume mixer", key = "dev_notes") { NotificationSettings() }
                                     // (0.6.15: "Pause music when closed / when locking" moved to Audio › Background music.)
                                     // (0.6.17: "Restart Voltcap" moved to Diagnostics.)
-                                    Spacer(Modifier.height(10.dp))
-                                    SwitchRow(
-                                        Icons.Filled.Info, "In-game Quick menu",
-                                        "Achievements and saved Bluetooth headsets / controllers over a running game: a Quick Settings tile (\"Voltcap quick menu\") and a button in the in-game panel.",
-                                        com.shelf.launcher.data.Features.quickMenuInGame.state.value, { com.shelf.launcher.data.Features.quickMenuInGame.value = it }
-                                    )
                                 }
                                 "Diagnostics" -> Column {
                                     val diagCtx = androidx.compose.ui.platform.LocalContext.current
@@ -731,7 +764,8 @@ fun SettingsDialog(
                                 "Music & sound" -> SoundsContent(appearance, currentTheme, onAppearanceChange)
                                 "Controls" -> Column {
                                     ControlsContent(appearance, onAppearanceChange)
-                                    FoldGroup("Phone remote", key = "ctl_remote") { WebRemoteCard() }
+                                    // (827: a page like the section's others - it was a group that stood under every one of them.)
+                                    CollapsibleSection("Phone remote") { WebRemoteCard() }
                                 }
                                 "Metadata" -> {
                                     MetadataContent(
@@ -899,16 +933,18 @@ private fun HomeContent(
                 val glide = com.shelf.launcher.data.Features.rowGlide.state.value
                 ChipFlow {
                     com.shelf.launcher.data.Features.RowGlide.values().forEach { v ->
-                        Chip((if (glide == v) "✓ " else "") + "Slide: " + v.label, accent = glide == v) { com.shelf.launcher.data.Features.rowGlide.value = v }
+                        Chip("Slide: " + v.label, accent = glide == v) { com.shelf.launcher.data.Features.rowGlide.value = v }
                     }
                 }
+                FormGap(4f)
                 MutedNote("How the games slide along when you move, in the rows and the carousels. Quick was the old one (so fast the next game seemed to just appear).")
                 Spacer(Modifier.height(6.dp))
                 MutedNote("Wide capsules, the game you're on at the left: Slides in moves the row along and widens the next game where it stands (nothing disappears); Fades in and Just appears keep one fixed wide place that the next game replaces.")
+                FormGap(8f)
                 val swap = com.shelf.launcher.data.Features.capsuleSwap.state.value
                 ChipFlow {
                     com.shelf.launcher.data.Features.CapsuleSwap.values().forEach { v ->
-                        Chip((if (swap == v) "✓ " else "") + v.label, accent = swap == v) { com.shelf.launcher.data.Features.capsuleSwap.value = v }
+                        Chip(v.label, accent = swap == v) { com.shelf.launcher.data.Features.capsuleSwap.value = v }
                     }
                 }
                 Spacer(Modifier.height(6.dp))
@@ -988,13 +1024,13 @@ private fun HomeContent(
                         checked = F.rolloutOn.state.value,
                         onChange = { F.rolloutOn.value = it }
                     )
+                    FormGap(8f)
                     if (F.rolloutOn.state.value) RowChoice("Speed", com.shelf.launcher.data.Features.RolloutSpeed.values(), F.rolloutSpeed.state.value, { it.label }) { F.rolloutSpeed.value = it }
                     Spacer(Modifier.height(6.dp))
                     Chip("Who's playing? now", accent = false) { ProfilePicker.request = true }
                     // v0.6.67: its look (ProfileLooks.kt) — a small picture of each, and a full-screen preview where L1 / R1 change it.
                     Spacer(Modifier.height(10.dp))
-                    Text("Who's playing? look", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                    Spacer(Modifier.height(6.dp))
+                    ChoiceLabel("Who's playing? look", bottom = 6.dp)
                     PickerLookThumbs()
                     Spacer(Modifier.height(8.dp))
                     Chip("Preview the looks", accent = false) { ProfilePicker.preview = true }
@@ -1300,8 +1336,7 @@ private fun ThemeContent(
     CollapsibleSection("Background") {
         FoldGroup("Behind the dock", summary = appearance.backgroundStyle.label, key = "bg_dock", startOpen = true) {
             ShelfCard {
-            Text("Behind the dock", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("Behind the dock", bottom = 6.dp)
             ChipFlow {
                 BackgroundStyle.values().forEach { style ->
                     Chip(style.label, accent = appearance.backgroundStyle == style) {
@@ -1316,6 +1351,7 @@ private fun ThemeContent(
                     Chip("Choose another picture or video…", accent = false) { pickWallpaper.launch(arrayOf("image/*", "video/*")) }
                 }
             }
+            FormGap(4f)
             if (appearance.backgroundStyle == BackgroundStyle.WALLPAPER) {
                 MutedNote(
                     "Your own picture - or something that moves: a GIF, an animated WebP or a short video (MP4, WebM), " +
@@ -1361,8 +1397,7 @@ private fun ThemeContent(
             ShelfCard {
                 MutedNote("Colours, blur and dim are per theme: Theme › Theme look.")
                 Spacer(Modifier.height(6.dp))
-            Text("Background picture · ${bgLayout.label}", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("On ${bgLayout.label}", bottom = 6.dp)
             ChipFlow {
                 com.shelf.launcher.data.HeroFit.values().forEach { fit ->
                     Chip(fit.label, accent = bgFit == fit) {
@@ -1371,6 +1406,7 @@ private fun ThemeContent(
                     }
                 }
             }
+            FormGap(4f)
             MutedNote("Fill the screen: top to bottom, the sides of wide art cut off. Whole picture: all of it across the top, a soft blurred copy fills the rest. This sets ${bgLayout.label}, the layout on screen.")
             Spacer(Modifier.height(4.dp))
             ChipFlow {
@@ -1383,8 +1419,7 @@ private fun ThemeContent(
         }
         FoldGroup("Motion & transitions", summary = appearance.heroMotion.label, key = "bg_motion") {
             ShelfCard {
-            Text("Background art motion", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("Background art motion", bottom = 6.dp)
             ChipFlow {
                 com.shelf.launcher.data.HeroMotion.values().forEach { m ->
                     Chip(m.label, accent = appearance.heroMotion == m) { onChange(appearance.copy(heroMotion = m)) }
@@ -1393,8 +1428,7 @@ private fun ThemeContent(
             Spacer(Modifier.height(8.dp))
             HeroMotionPreview(appearance.heroMotion)
             Spacer(Modifier.height(8.dp))
-            Text("Transition speed", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("Transition speed", bottom = 6.dp)
             ChipFlow {
                 com.shelf.launcher.data.Features.Speed.values().forEach { speed ->
                     Chip(speed.label, accent = com.shelf.launcher.data.Features.transitionSpeed.state.value == speed) {
@@ -1404,8 +1438,7 @@ private fun ThemeContent(
             }
             if (appearance.heroMotion == com.shelf.launcher.data.HeroMotion.QUICK_ZOOM || appearance.heroMotion == com.shelf.launcher.data.HeroMotion.KEN_BURNS) {
                 Spacer(Modifier.height(8.dp))
-                Text("Zoom while you rest on a game", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                ChoiceLabel("Zoom while you rest on a game", bottom = 6.dp)
                 ChipFlow {
                     listOf(5, 10, 15, 20, 25).forEach { pct ->
                         Chip("$pct %", accent = appearance.heroZoomPercent == pct) { onChange(appearance.copy(heroZoomPercent = pct)) }
@@ -1423,8 +1456,7 @@ private fun ThemeContent(
         if (appearance.backgroundStyle == BackgroundStyle.ANIMATED) {
             FoldGroup("Animated scene", key = "bg_scene") {
                 ShelfCard {
-                Text("Animated scene", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                ChoiceLabel("Animated scene", bottom = 6.dp)
                 // Everywhere, or only in the category the home screen is showing right now.
                 var perCategory by remember { mutableStateOf(false) }
                 val catKey = HomeContext.categoryKey
@@ -1450,8 +1482,7 @@ private fun ThemeContent(
                 )
                 if (catScenes.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
-                    Text("Scenes per category", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                    Spacer(Modifier.height(4.dp))
+                    ChoiceLabel("Scenes per category", bottom = 6.dp)
                     ChipFlow {
                         catScenes.forEach { (key, theme) ->
                             val label = AppTheme.values().firstOrNull { it.name == theme }?.label ?: theme
@@ -1468,8 +1499,7 @@ private fun ThemeContent(
                 ShelfCard {
                 // ---- Scene style ----
                 Spacer(Modifier.height(12.dp))
-                Text("Scene style", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                ChoiceLabel("Scene style", bottom = 6.dp)
                 SwitchRow(
                     icon = Icons.Filled.Palette,
                     title = "Colours from the game you're on",
@@ -1478,6 +1508,7 @@ private fun ThemeContent(
                     checked = appearance.sceneFromCover,
                     onChange = { onChange(appearance.copy(sceneFromCover = it)) }
                 )
+                FormGap(8f)
                 SwitchRow(
                     icon = Icons.Filled.Schedule,
                     title = "Follow the time of day",
@@ -1485,6 +1516,7 @@ private fun ThemeContent(
                     checked = appearance.sceneTimeOfDay,
                     onChange = { onChange(appearance.copy(sceneTimeOfDay = it)) }
                 )
+                FormGap(8f)
                 SwitchRow(
                     icon = Icons.Filled.AutoAwesome,
                     title = "Fade between scenes",
@@ -1492,6 +1524,7 @@ private fun ThemeContent(
                     checked = appearance.sceneFade,
                     onChange = { onChange(appearance.copy(sceneFade = it)) }
                 )
+                FormGap(8f)
                 if (hasSecondScreen) {
                     SwitchRow(
                         icon = Icons.AutoMirrored.Filled.ScreenShare,
@@ -1602,8 +1635,7 @@ private fun ThemeContent(
                 onChange = { onChange(appearance.copy(animateOnLite = it)) }
             )
             Spacer(Modifier.height(10.dp))
-            Text("Background quality", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("Background quality", bottom = 6.dp)
             ChipFlow {
                 com.shelf.launcher.data.SceneQuality.values().forEach { q ->
                     Chip(q.label, accent = appearance.sceneQuality == q) { onChange(appearance.copy(sceneQuality = q)) }
@@ -1654,6 +1686,7 @@ private fun ThemeContent(
                 checked = appearance.idleSaver,
                 onChange = { onChange(appearance.copy(idleSaver = it)) }
             )
+            FormGap(8f)
             MutedNote(
                 "If the home screen stutters with an animated background (Retroid Pocket Classic, Konkr and " +
                     "other lighter handhelds), pick Low or Lowest: the scene is drawn at a fraction of the " +
@@ -1733,6 +1766,10 @@ private fun ThemeContent(
 /** Settings › Achievements: on the cards and pop-ups, their look, and matching games to RetroAchievements. */
 @Composable
 private fun AchievementsContent(
+    raConnected: Boolean,
+    raUsername: String?,
+    onOpenRetroAchievements: () -> Unit,
+    goTo: (section: String, subpage: String?, label: String) -> Unit,
     badgeMode: AchievementBadgeMode,
     badgeNextToTitle: Boolean,
     onSetBadgeMode: (AchievementBadgeMode) -> Unit,
@@ -1744,6 +1781,18 @@ private fun AchievementsContent(
     onRehashAchievements: () -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AchievementsContent")
+    // 827 (owner: "achievements should show Steam achievements settings as well"): where the achievements come from - the same
+    // cards as under Accounts, so everything about achievements is on this page.
+    CollapsibleSection(ACH_SOURCES) {
+        SettingsHeading("RetroAchievements")
+        ConnectionCard(
+            "RetroAchievements", raUsername?.let { "Signed in as $it" } ?: "Achievements for your console games",
+            connected = raConnected, onClick = onOpenRetroAchievements
+        )
+        SteamAccountCard()
+        FormGap(8f)
+        MutedNote("The same accounts as under Settings › Accounts.")
+    }
     CollapsibleSection("Achievement views") {
         ShelfCard {
             RowChoice("A game's achievements", com.shelf.launcher.data.Features.AchView.values(), com.shelf.launcher.data.Features.achView.state.value, { it.label }) {
@@ -1759,6 +1808,12 @@ private fun AchievementsContent(
             )
             // (Achievements compact hotfix, update 529, owner: no row opens by itself any more - A opens one, and its comments are a
             // folded section of their own. The "Show comments" switch of update 151 had nothing left to switch; its pref stays stored.)
+            Spacer(Modifier.height(10.dp))
+            // (827: "Badge wall" under Lists, pop-ups & rarity was only ever about Steam games - beside the other views now.)
+            RowChoice("A Steam game's achievements", arrayOf(true, false), appearance.achievementBadges, { if (it) "Badges" else "List" }) {
+                onAppearanceChange(appearance.copy(achievementBadges = it))
+            }
+            MutedNote("Badges: square badges with the name and how many players have it. List: one under another, with the descriptions.")
             Spacer(Modifier.height(10.dp))
             RowChoice("The Achievements screen", com.shelf.launcher.data.Features.AchHubView.values(), com.shelf.launcher.data.Features.achHubView.state.value, { it.label }) {
                 com.shelf.launcher.data.Features.achHubView.value = it
@@ -1777,16 +1832,6 @@ private fun AchievementsContent(
         // (Next version, Toni: "remove genuinely duplicate settings". The shimmer switch itself is in Game look › Frames &
         // mastered games only — the same stored value; its look stays here while it's on.)
         SettingsGrid {
-            if (appearance.masteredShimmer) item { m ->
-                ShelfCard {
-                    SectionLabel("Shimmer look")
-                    ChipFlow {
-                        com.shelf.launcher.data.ShimmerStyle.values().forEach { st ->
-                            Chip(st.label, accent = appearance.shimmerStyle == st) { onAppearanceChange(appearance.copy(shimmerStyle = st)) }
-                        }
-                    }
-                }
-            }
             item { m ->
                 SwitchRow(
                     icon = Icons.Filled.EmojiEvents,
@@ -1798,6 +1843,16 @@ private fun AchievementsContent(
                     modifier = m
                 )
             }
+            if (appearance.masteredShimmer) item { m ->
+                ShelfCard {
+                    SectionLabel("Shimmer look")
+                    ChipFlow {
+                        com.shelf.launcher.data.ShimmerStyle.values().forEach { st ->
+                            Chip(st.label, accent = appearance.shimmerStyle == st) { onAppearanceChange(appearance.copy(shimmerStyle = st)) }
+                        }
+                    }
+                }
+            }
         }
         Spacer(Modifier.height(12.dp))
         // Where the badge / progress bar goes and what it shows — first, since
@@ -1806,8 +1861,7 @@ private fun AchievementsContent(
             Text("Badge & progress bar", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             MutedNote("The achievement badge of the game you're on.")
             Spacer(Modifier.height(10.dp))
-            Text("Where it shows", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("Where it shows", bottom = 6.dp)
             ChipFlow {
                 Chip("Under the card", accent = appearance.progressOnBanner && !appearance.progressAbove && !badgeNextToTitle) {
                     if (badgeNextToTitle) onToggleBadgePlacement()
@@ -1825,8 +1879,7 @@ private fun AchievementsContent(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            Text("What it shows", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("What it shows", bottom = 6.dp)
             ChipFlow {
                 Chip("Progress bar", accent = badgeMode == AchievementBadgeMode.PROGRESS) {
                     onSetBadgeMode(AchievementBadgeMode.PROGRESS)
@@ -1861,7 +1914,7 @@ private fun AchievementsContent(
             }
         }
         }
-        FoldGroup("Lists, pop-ups & rarity", summary = "Badge wall, fly-in, pop-ups while playing, rarity, tips") {
+        FoldGroup("Lists, pop-ups & rarity", summary = "Fly-in, pop-ups while playing, rarity, tips") {
         Spacer(Modifier.height(12.dp))
         SettingsGrid {
             item { m ->
@@ -1894,16 +1947,6 @@ private fun AchievementsContent(
                     subtitle = "\"Unlocked by 12 % of players\" under each achievement, Rare under 5 %, and an Easiest next mark on the locked one most players have.",
                     checked = appearance.showRarity,
                     onChange = { onAppearanceChange(appearance.copy(showRarity = it)) },
-                    modifier = m
-                )
-            }
-            item { m ->
-                SwitchRow(
-                    icon = Icons.Filled.EmojiEvents,
-                    title = "Badge wall",
-                    subtitle = "Steam achievements as square badges with the name on two lines and how many players have it, instead of a list. RetroAchievements lists: Achievement views (Power cells, Trophy list, Badges, List).",
-                    checked = appearance.achievementBadges,
-                    onChange = { onAppearanceChange(appearance.copy(achievementBadges = it)) },
                     modifier = m
                 )
             }
@@ -1943,7 +1986,7 @@ private fun AchievementsContent(
     AchievementLookSettings()
     CollapsibleSection("Matching achievements") {
         ShelfCard {
-            Text("Achievements", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            SectionLabel("RetroAchievements")
             Text(
                 "Games are matched automatically in the background by hashing each file, the same " +
                     "way the emulator does, and the results are saved on the device. Files that can't " +
@@ -1961,17 +2004,28 @@ private fun AchievementsContent(
                     Chip("Re-check everything", accent = false, onClick = onRehashAchievements)
                 }
             }
+            Spacer(Modifier.height(12.dp))
+            SectionLabel("Steam")
+            MutedNote("A Steam game is matched by its Steam AppID. Where Voltcap couldn't find it, or found the wrong game: open the game's achievements and set it there.")
         }
     }
+    // (827: two more about achievements that live with the settings they belong to)
+    if (openSubpage == null) {
+        SettingsHeading("Elsewhere")
+        MenuRow(Icons.Filled.Layers, "Achievements over a game", "Settings › Overlay") { goTo("Overlay", null, "Achievements over games") }
+        FormGap(8f)
+        MenuRow(Icons.Filled.Lightbulb, "Flash the lights on an unlock", "Settings › Theme › Controller lights") { goTo("Theme", "Controller lights", "Flash on achievement unlock") }
+    }
 }
+
+/** 827: Settings › Achievements › the accounts the achievements come from. */
+internal const val ACH_SOURCES = "RetroAchievements & Steam"
 
 /** Settings › Screens: the second screen's own look and tools (below the per-game screen layouts). */
 @Composable
 private fun SecondScreenExtras(appearance: AppearanceSettings, onChange: (AppearanceSettings) -> Unit, hasSecondScreen: Boolean) {
         // 0.6.17: "Use the second screen" is only at the top of this page now (it was here twice).
-        FoldGroup("Home app", summary = "Voltcap as Android's home screen", key = "home_screens") {
-            HomeLauncherCard()
-        }
+        // (827: "Home app" moved to Device - it isn't about the second screen.)
         FoldGroup("Second screen art & music", key = "second_look") {
             // Update 189: the look of the whole second screen.
             ShelfCard {
@@ -2021,15 +2075,7 @@ private fun SecondScreenLookCard(appearance: AppearanceSettings, onChange: (Appe
         RowChoice("Details page shows first", arrayOf(true, false), appearance.secondDetailsCase, { if (it) "The case (tap opens it)" else "The cartridge / disc" }) {
             onChange(appearance.copy(secondDetailsCase = it))
         }
-        Spacer(Modifier.height(10.dp))
-        // Also in Settings › Screens (it wasn't easy to find there alone).
-        SwitchRow(
-            icon = androidx.compose.material.icons.Icons.Filled.ViewCarousel,
-            title = "Arrows between pages",
-            subtitle = "Only the current page's name at the top of the second screen, with an arrow on each side to the others.",
-            checked = appearance.secondPageTitleOnly,
-            onChange = { onChange(appearance.copy(secondPageTitleOnly = it)) }
-        )
+        // (827: "Arrows between pages" is at the top of this same page.)
         Spacer(Modifier.height(10.dp))
         PercentSlider(
             "Blur of the artwork behind the second screen",
@@ -2156,6 +2202,7 @@ private fun ScreensaverCard(
                         Chip(hv.label, accent = settings.heroes == hv) { onChange(settings.copy(heroes = hv)) }
                     }
                 }
+                FormGap(4f)
                 MutedNote("Animated heroes play in the slideshow. Only animated heroes: just the games with one (SteamGridDB's animated heroes); none yet, and every hero shows.")
             }
             Spacer(Modifier.height(8.dp))
@@ -2172,6 +2219,7 @@ private fun ScreensaverCard(
                     onChange(settings.copy(stayWithMusic = !settings.stayWithMusic))
                 }
             }
+            FormGap(4f)
             MutedNote("Stay on while music plays: no fade to black and the screen doesn't switch off while a song is playing.")
             pickFor?.let { which ->
                 SaverThemePicker(
@@ -2215,7 +2263,6 @@ private fun LibraryContent(
     onAppsAlwaysUseIcons: (Boolean) -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LibraryContent")
-    LivingLibrarySettings()
     SettingsHeading("Games")
     SettingsGrid {
         item { m -> ActionCard(Icons.Filled.Folder, "ROM folders", "Choose a folder and scan for games", onOpenRomLibrary, m) }
@@ -2424,7 +2471,7 @@ private fun MetadataContent(
     // there): its card is the first thing under Scraping (EverythingAtOnceCard).
     CollapsibleSection("Artwork source", startExpanded = false) {
         ShelfCard {
-            Text("Artwork source", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            SectionLabel("Artwork source")
             Spacer(Modifier.height(4.dp))
             Text(
                 "Tried first. If it has nothing for a game, the other one fills in.",
@@ -2449,13 +2496,13 @@ private fun MetadataContent(
                 Triple("Logos", F.artSourceLogo, "logo")
             ).forEach { (label, pref, _) ->
                 Spacer(Modifier.height(8.dp))
-                Text(label, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                ChoiceLabel(label, bottom = 6.dp)
                 val now = pref.state.value
                 ChipFlow {
-                    Chip((if (now.isBlank()) "✓ " else "") + "Same as main (${artSource.label.substringBefore(" (")})", accent = now.isBlank()) { pref.value = "" }
+                    Chip("Same as main (${artSource.label.substringBefore(" (")})", accent = now.isBlank()) { pref.value = "" }
                     ArtSource.values().forEach { src ->
                         val on = now == src.name
-                        Chip((if (on) "✓ " else "") + src.label.substringBefore(" ("), accent = on) { pref.value = src.name }
+                        Chip(src.label.substringBefore(" ("), accent = on) { pref.value = src.name }
                     }
                 }
             }
@@ -2469,7 +2516,7 @@ private fun MetadataContent(
     }
     CollapsibleSection("Details source", startExpanded = false) {
         ShelfCard {
-            Text("Details source", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            SectionLabel("Details source")
             Spacer(Modifier.height(4.dp))
             Text(
                 "Fills the window you open with A on a game.",
@@ -2483,10 +2530,10 @@ private fun MetadataContent(
     }
     CollapsibleSection("Game details", startExpanded = true) {
         ShelfCard {
-            Text("Game details", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            SectionLabel("Game details")
             Text(
                 if (metadataScrapeTotal > 0) "Downloading: $metadataScrapeDone / $metadataScrapeTotal"
-                else "$savedDetailsCount games saved on this device. Saved details open instantly and work offline.",
+                else "${gamesCount(savedDetailsCount)} saved on this device. Saved details open instantly and work offline.",
                 color = ShelfTheme.textMuted, fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
@@ -2527,7 +2574,7 @@ private fun MetadataContent(
         ShelfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text("Scraping", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+                    SectionLabel("Scraping")
                     Text(
                         if (scrapeTotal > 0) "In progress: $scrapeDone / $scrapeTotal games (each one's pictures saved on the device as it's found)"
                         else "Runs in the background and saves as it goes.",
@@ -2596,12 +2643,13 @@ private fun ManualsBulkRow() {
         SectionLabel("Manuals on this device")
         ChipFlow {
             com.shelf.launcher.data.Features.ManualKeep.values().forEach { m ->
-                Chip((if (keep == m) "✓ " else "") + m.label, accent = keep == m) {
+                Chip(m.label, accent = keep == m) {
                     com.shelf.launcher.data.Features.manualKeep.value = m
                     if (m == com.shelf.launcher.data.Features.ManualKeep.AHEAD) L.runAll?.invoke(true)
                 }
             }
         }
+        FormGap(4f)
         MutedNote(
             if (keep == com.shelf.launcher.data.Features.ManualKeep.AHEAD) "Every manual found is downloaded onto this device in the background, for reading offline (manuals take space: Settings › Metadata shows how much)."
             else "A manual is fetched only while you read it and deleted when you close it — nothing is kept. Manuals already on the device still open from there."
@@ -2611,6 +2659,7 @@ private fun ManualsBulkRow() {
             Chip("Find manuals", accent = false) { L.runAll?.invoke(false) }
             Chip("Download all manuals", accent = false) { L.runAll?.invoke(true) }
         }
+        FormGap(4f)
         MutedNote(
             "${L.foundCount()} manuals found so far. Find manuals asks ScreenScraper about every game now (not only while " +
                 "scraping); Download all manuals also saves every one found onto this device, for reading offline."
@@ -2837,6 +2886,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
                     "Logins and API keys go into the automatic backup too, so a new device is signed in right away. The file is in your own Google Drive.",
                     F.autoBackupAccounts.state.value, { F.autoBackupAccounts.value = it }
                 )
+                FormGap(8f)
                 val last = F.autoBackupAt.state.value.toLongOrNull()
                 MutedNote(
                     "Settings, game data" + (if (F.autoBackupAccounts.state.value) " and accounts" else "") +
@@ -2878,6 +2928,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
             onCancel = { incoming = null }
         )
     }
+    FormGap(12f)
     AppStorageCard()
     Spacer(Modifier.height(12.dp))
     BackupProfilesCard()
@@ -2922,14 +2973,8 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
                     .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                val groupIcon = groupIconFor(title)
-                if (groupIcon != null) {
-                    IconBadge(groupIcon, size = 30.dp)
-                    Spacer(Modifier.width(12.dp))
-                } else if (VoltUi.on) {
-                    Box(Modifier.size(width = 3.dp, height = 18.dp).clip(uiRounded(50)).background(ShelfTheme.accent.copy(alpha = 0.8f)))
-                    Spacer(Modifier.width(12.dp))
-                }
+                IconBadge(groupIconFor(title), size = 30.dp)
+                Spacer(Modifier.width(12.dp))
                 Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
                 Text("›", color = if (VoltUi.on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 20.sp)
             }
@@ -2951,7 +2996,9 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
                 FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, reserve = false)
             }
             if (VoltUi.on) VoltageLine(Modifier.fillMaxWidth().padding(horizontal = 6.dp))
-            Column(Modifier.fillMaxWidth().padding(top = 6.dp)) { content() }
+            Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalPageTitle provides title) { content() }
+            }
         }
         else -> Unit
     }
@@ -3168,6 +3215,7 @@ private fun ThemeSwatches(current: AppTheme, onSelect: (AppTheme) -> Unit) {
             }
             Chip("▶ Full preview", accent = false) { ScenePreview.theme = shown }
         }
+        FormGap(8f)
         ScenePreview.theme?.let { th -> FullThemePreview(th) { ScenePreview.theme = null } }
         // Update 109: which devices the theme is best on (every theme), and for a video loop how much of the device it uses.
         ThemeDeviceNote(shown)
@@ -3176,6 +3224,7 @@ private fun ThemeSwatches(current: AppTheme, onSelect: (AppTheme) -> Unit) {
                 Chip(l, accent = ThemeBrowserMemory.filter == k) { ThemeBrowserMemory.filter = k }
             }
         }
+        FormGap(4f)
         val filtered: List<AppTheme>? = when (val f = ThemeBrowserMemory.filter) {
             "ALL" -> null
             "FAV" -> AppTheme.values().filter { it.name in favs }
@@ -3497,6 +3546,7 @@ private fun SavedArtCard(
                 Chip(label, accent = settings.maxMegabytes == mb) { onChange(settings.copy(maxMegabytes = mb)) }
             }
         }
+        FormGap(4f)
         MutedNote(
             if (settings.unlimited) "No limit: everything stays until you clear it (only the device's free space limits it)."
             else "When full, new images aren't saved (the saved ones stay); raise the size to save the rest."
@@ -3537,6 +3587,7 @@ private fun SavedArtCard(
         checked = com.shelf.launcher.data.Features.spineScrape.state.value,
         onChange = { com.shelf.launcher.data.Features.spineScrape.value = it; if (it) com.shelf.launcher.data.SpineScrape.run?.invoke(false) }
     )
+    FormGap(8f)
     val spineProgress = com.shelf.launcher.data.SpineScrape.progress
     ChipFlow {
         if (spineProgress != null) {
@@ -3547,6 +3598,7 @@ private fun SavedArtCard(
             Chip("Only the missing real covers", accent = false) { com.shelf.launcher.data.SpineScrape.runMissingReal?.invoke() }
         }
     }
+    FormGap(4f)
     MutedNote("Scrape spines now: every game without its own spine is asked again, even ones asked recently. Only the missing real covers: just the games with no box scan, disc / cartridge or full box yet (cases, discs, cartridges, spines) — the others aren't touched. Both need ScreenScraper (Settings › Accounts).")
     // Update 205: what the real-media look-ups found, kind by kind, and what's saved on the device.
     Spacer(Modifier.height(12.dp))
@@ -3602,6 +3654,7 @@ private fun RealMediaReport() {
         Chip("Count", accent = false) { R.count?.invoke() }
         Chip("Save them all on the device", accent = false) { R.saveAll?.invoke() }
     }
+    FormGap(4f)
     MutedNote("Count: what every game has, read from what's saved (no look-ups). Pictures not saved on the device load over the network the first time they're shown. Save them all: every game's real media the looks use (fronts, backs, spines, cartridges, discs, labels) — it can be a lot; it stops when the art store is full.")
 }
 
@@ -3655,28 +3708,33 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                     "Tile home dressed like a console home menu. Off: Tile home's own look as before. Your round buttons keep their size.",
                     F.tileSwitch.state.value, { F.tileSwitch.value = it }
                 )
+                FormGap(8f)
                 // Update 480 (D257).
                 SwitchRow(
                     Icons.Filled.Info, "Game facts under the tiles",
                     "With the tiles in the middle and no round buttons under them: the console, time played, last played and achievements of the game you're on, and slightly bigger tiles.",
                     F.tileInfoStrip.state.value, { F.tileInfoStrip.value = it }
                 )
+                FormGap(8f)
                 if (F.tileSwitch.state.value) {
                     SwitchRow(
                         Icons.Filled.Wallpaper, "Plain background",
                         "A calm grey behind the tiles. Off: the background you picked shows again (game art, the gameplay clip, your wallpaper or a theme), with the tiles over it.",
                         F.tileSwitchPlain.state.value, { F.tileSwitchPlain.value = it }
                     )
+                    FormGap(8f)
                     SwitchRow(
                         Icons.Filled.Person, "Profiles top-left",
                         "Every profile's picture in the top-left corner, the one playing ringed. Tap them to switch who's playing.",
                         F.tileSwitchProfiles.state.value, { F.tileSwitchProfiles.value = it }
                     )
+                    FormGap(8f)
                     SwitchRow(
                         Icons.Filled.CropFree, "Thin focus frame",
                         "A thin bright frame that gently pulses round the game you're on, instead of the thick glowing ring.",
                         F.tileSwitchFrame.state.value, { F.tileSwitchFrame.value = it }
                     )
+                    FormGap(8f)
                     SwitchRow(
                         Icons.Filled.HorizontalRule, "Hint bar",
                         "A thin line across the bottom over the button hints (while the button legend is shown).",
@@ -3712,6 +3770,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             MutedNote("Now: ${PopupStyle.current(lname).label} — ${PopupStyle.describe(PopupStyle.current(lname))}" + (if (PopupStyle.isOwnChoice(lname)) " (chosen for this layout; R1 › Popup shows the same list)." else " (the default for every layout below).") +
                 (if (offered.none { PopupStyle.rowStyle(it) }) " The row styles are hidden: this layout has no row with the game you're on." else ""))
+            FormGap(12f)
             // Update 330: the layouts with a window of their own (WinScenes.kt) — it, or the standard window in their colours.
             if (winSceneFor(appearance.homeLayout) != null) {
                 RowChoice("${appearance.homeLayout.label}'s window", arrayOf(true, false), F.winScenes.state.value, { if (it) "Built into the layout" else "Standard window" }) { F.winScenes.value = it }
@@ -3729,11 +3788,14 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             // Update 249 (#119): the window as a move of the home screen itself (RowRevealWindow.kt).
             RowChoice("Its motion (default for all layouts)", com.shelf.launcher.data.Features.WinMotion.values(), F.winMotion.state.value, { it.label }) { F.winMotion.value = it }
             MutedNote("The row opens up: the row with the game you're on rises into its page, the cover growing to its left. Row reveal: the art and the game stay where they are; the other games fade, the name rises, Play / Continue and the buttons slide down and the details appear. Shared move: the art stays, the row drops away, the category, the name and its play time travel to their places on the page and the rest fades in. Off: the style above.")
+            FormGap(12f)
             RowChoice("Its colours (all layouts)", com.shelf.launcher.data.Features.WinColors.values(), F.gameWindowColors.state.value, { it.label }) { F.gameWindowColors.value = it }
             MutedNote("The game's colours come from its cover; the layout's own keeps each layout's look as it was.")
+            FormGap(12f)
             // Update 125: what the window shows and where, for this layout on its own.
             SectionLabel("What it shows and where (${appearance.homeLayout.label})")
             MutedNote("On the picture, by the game's name, under the buttons, or off. Play / Continue is always the first button. The ⚙ and 🏆 buttons turn the window to the game's options and achievements.")
+            FormGap(12f)
             val plan = WinPlan.of(appearance.homeLayout)
             WinPart.values().forEach { p ->
                 RowChoice(p.label, WinSlot.values(), plan[p] ?: WinSlot.OFF, { it.label }) { WinPlan.set(appearance.homeLayout, p, it) }
@@ -3769,6 +3831,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
             if (com.shelf.launcher.data.Features.tvRoomGames.state.value == TvRoom.Games.CAROUSEL) {
                 MutedNote("The game you're on big in the middle and lit up, the next ones each side smaller and behind it. ◀ ▶ move.")
+                FormGap(12f)
                 RowChoice(
                     "Games each side", arrayOf(1, 2, 3, 4, 5, 0),
                     if (com.shelf.launcher.data.Features.carouselEdge.state.value) 0 else com.shelf.launcher.data.Features.tvCarouselSide.state.value,
@@ -3797,12 +3860,14 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 "Each cartridge / disc / box beside the TV with the game's name under it.",
                 com.shelf.launcher.data.Features.tvRoomNames.state.value, { com.shelf.launcher.data.Features.tvRoomNames.value = it }
             )
+            FormGap(8f)
             // Update 107.
             SwitchRow(
                 Icons.Filled.Title, "Game info under the TV",
                 "The game's info strip on the floor under the set, so the games beside it get the whole height. Off: under the games.",
                 com.shelf.launcher.data.Features.tvInfoUnder.state.value, { com.shelf.launcher.data.Features.tvInfoUnder.value = it }
             )
+            FormGap(8f)
             SwitchRow(
                 Icons.Filled.Title, "Recent badges on the wall",
                 "Your recently unlocked achievement badges on the wall between the lamp and the TV, newest at the top.",
@@ -3812,12 +3877,14 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) MutedNote(
             "The category as a grid filling the screen. What the cards show (covers, wide capsules, boxes, cartridges / discs…) is Settings › Game look. ◀ ▶ ▲ ▼ move, L2 / R2 change the category."
         )
+        if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) FormGap(10f)
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) SwitchRow(
             Icons.Filled.Apps, "Games as square tiles",
             // (Update 235, #15/#16: Tile home is a layout again — "like", no longer "what used to be".)
             "Every game is its cover as a rounded square tile (like the Tile home), whatever the game look is set to (the focused one grows with a ring).",
             com.shelf.launcher.data.Features.gridTiles.state.value, { com.shelf.launcher.data.Features.gridTiles.value = it }
         )
+        if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) FormGap(8f)
         if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) {
             RowChoice("The game you're on", com.shelf.launcher.data.Features.GridFocus.values(), com.shelf.launcher.data.Features.gridFocus.state.value, { it.label }) {
                 com.shelf.launcher.data.Features.gridFocus.value = it
@@ -3864,6 +3931,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 else "The game you're on big in the middle, the next ones each side smaller and tucked behind it.",
                 carouselOn, { com.shelf.launcher.data.Features.carouselLayouts.toggle(layoutName) }
             )
+            FormGap(8f)
             if (carouselOn && appearance.homeLayout != com.shelf.launcher.data.HomeLayout.HERO) {
                 RowChoice(
                     "Games each side", arrayOf(1, 2, 3, 4, 5, 0),
@@ -3901,6 +3969,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 "Big square tiles in one row, the name above the one you're on and round buttons under it " +
                     "(▼ to reach them; with the tiles at the bottom the buttons sit above them, ▲). Card size sets the tile size; wide capsules are off in this layout."
             )
+            FormGap(12f)
             // (Update 315: Tile home's own place, in the middle by default — the Voltcap row keeps its own.)
             RowChoice("Where the tiles sit", com.shelf.launcher.data.DockPosition.values(), appearance.tileDockPosition, { it.label }) {
                 // (Batch 521: a new place drops the row's Edit Home move up / down, as R1's Row tile does.)
@@ -3954,6 +4023,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 "Game spacing", com.shelf.launcher.data.Features.rowSpacing.state.value,
                 { com.shelf.launcher.data.Features.rowSpacing.value = it.coerceIn(50, 300) }, min = 50, max = 300, valueText = { "$it%" }
             )
+            if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC) FormGap(6f)
             // "Wide for the first game only" makes sense only with the game you're on at the left end.
             val leftEnd = appearance.focusPosition == com.shelf.launcher.data.FocusPosition.LEFT
             RowChoice(
@@ -3977,6 +4047,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
         }
         if (appearance.homeLayout != com.shelf.launcher.data.HomeLayout.HERO && appearance.homeLayout != com.shelf.launcher.data.HomeLayout.TV && !appearance.homeLayout.styleHome) {
+            FormGap(6f)
             RowChoice(
                 if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) "Card size (how many fit across)" else "Card size",
                 com.shelf.launcher.data.CardSize.values(), appearance.cardSize, { it.label }
@@ -4002,6 +4073,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 )
             }
         }
+        FormGap(6f)
         RowChoice("Space between categories, name and row", com.shelf.launcher.data.InfoSpacing.values(), appearance.infoSpacing, { it.label }) {
             onChange(appearance.copy(infoSpacing = it))
         }
@@ -4066,6 +4138,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.ownCaseFit.state.value,
             onChange = { com.shelf.launcher.data.Features.ownCaseFit.value = it }
         )
+        FormGap(8f)
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Console cases fit the cover too",
@@ -4073,6 +4146,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.allCaseFit.state.value,
             onChange = { com.shelf.launcher.data.Features.allCaseFit.value = it }
         )
+        FormGap(8f)
         // Update 170.
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
@@ -4081,6 +4155,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.printedBacks.state.value,
             onChange = { com.shelf.launcher.data.Features.printedBacks.value = it }
         )
+        FormGap(8f)
         // Update 305: the generated backs' age rating and the cardboard boxes' other sides.
         RowChoice(
             "Age rating on generated backs", com.shelf.launcher.data.Features.BackRating.values(),
@@ -4093,12 +4168,15 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.backRatingOthers.state.value,
             onChange = { com.shelf.launcher.data.Features.backRatingOthers.value = it }
         )
+        FormGap(8f)
         MutedNote("A rating is printed only when it was found for that very game — Steam's store record for a Steam game, the game's ScreenScraper record for a ROM — as plain text (\"USK 16\"), not the rating body's own symbol. Nothing is guessed: no rating found, none printed. Android apps have no public rating source, so none. Backs printed from a console's own back template keep that template's print and get nothing added.")
+        FormGap(12f)
         RowChoice(
             "Box sides (cardboard boxes)", com.shelf.launcher.data.Features.BoxSides.values(),
             com.shelf.launcher.data.Features.boxSides.state.value, { it.label }
         ) { com.shelf.launcher.data.Features.boxSides.value = it; com.shelf.launcher.data.Features.boxSidesChosen.value = true }
         MutedNote("A cardboard box's right side, top and bottom — a real scan of that side or your own picture of it (Artwork & details › Box right side / top / bottom) always comes first. Plain colour from the box art (default): every other side in one colour taken from the cover's artwork, on card, nothing printed. Fill missing sides: a print made from the game's title, its console's logo and its box's colours. Authentic only: only pictures you've marked as a real packaging scan. Plain cardboard: plain card. The box's size and shape never change.")
+        FormGap(12f)
         // (Update 319, Toni: the printed sides on or off, and when off each side in the cover's colours, or not.)
         if (com.shelf.launcher.data.Features.boxSides.state.value.let { it != com.shelf.launcher.data.Features.BoxSides.FILL && it != com.shelf.launcher.data.Features.BoxSides.COLOUR }) {
             val colored = com.shelf.launcher.data.Features.boxSideColors.state.value
@@ -4111,6 +4189,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
                     }
                 }
             }
+            FormGap(4f)
             MutedNote("A side with no picture of its own takes the colour of the cover's edge that meets it, as a real box's print carries on round its corners. Off: plain card.")
         }
         // (Update 195's "Authentic drawn cartridges" switch stood here. Update 202: it's Cartridges & discs › Cartridge ›
@@ -4121,6 +4200,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             com.shelf.launcher.data.Features.cartBackStyle.state.value, { it.label }
         ) { com.shelf.launcher.data.Features.cartBackStyle.value = it }
         MutedNote("Turn a drawn cartridge round to see its back: its screws, connector and panels as on the real one, with the maker's moulded text and stickers — or plain, without any console's branding (a game on another console's shell is plain by default).")
+        FormGap(10f)
         // Update 462: the photo-made shells (PhotoShells).
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
@@ -4129,6 +4209,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.photoShells.state.value,
             onChange = { com.shelf.launcher.data.Features.photoShells.value = it; PhotoShells.reset() }
         )
+        FormGap(8f)
         // Update 210: real special editions (MediaEditions).
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
@@ -4137,6 +4218,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.realEditions.state.value,
             onChange = { com.shelf.launcher.data.Features.realEditions.value = it }
         )
+        FormGap(8f)
         // Update 198: opening cases.
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
@@ -4145,6 +4227,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.inspectOpenAtStart.state.value,
             onChange = { com.shelf.launcher.data.Features.inspectOpenAtStart.value = it }
         )
+        FormGap(8f)
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Cases that open on the second screen",
@@ -4159,6 +4242,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             com.shelf.launcher.data.Features.inspectMode.state.value, { it.label }
         ) { com.shelf.launcher.data.Features.inspectMode.value = it; com.shelf.launcher.data.Features.inspectModeAsked.value = true }
         MutedNote("Inspect: drag (or the right stick) to turn the case, cartridge or disc and look at every side; tap it to turn it once round. Wobble: it just sways gently, as on the home rows — no turning by hand. Save Vault's Inspect always turns by hand.")
+        FormGap(10f)
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Sway when left alone",
@@ -4166,6 +4250,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.inspectSway.state.value,
             onChange = { com.shelf.launcher.data.Features.inspectSway.value = it }
         )
+        FormGap(8f)
         // Update 238 (#116/#117): a piece turned in the game window stays turned a while, then turns back slowly.
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
@@ -4192,6 +4277,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             com.shelf.launcher.data.Features.caseRegion.state.value, { it.label }
         ) { com.shelf.launcher.data.Features.caseRegion.value = it }
         MutedNote("The 3D cases are drawn as sold in each region: a PAL PlayStation case is thicker, a European DS case clear, a Japanese GameCube case small and clear, a Super Famicom box a different shape. A game's file name says its region — (USA), (Europe), (Japan); this picks one for games whose name doesn't.")
+        FormGap(10f)
         // (Update 202: the case looks' size notes went — Case size's choices say it — and so did "Original cases": it's
         // Cases › Case › "Your game's real case scan" / "Always the drawn case" now.)
         if (artNow == com.shelf.launcher.data.CardArtType.DISC) {
@@ -4269,6 +4355,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
                     }
                 }
             }
+            FormGap(4f)
             MutedNote("Switched off: those games show their cover instead.")
             // (Update 202: MediaShellSwitch's "Use Voltcap's drawn cartridges / discs" is Cartridges & discs › "The game's
             // own photo" now; its two finer options stay here.)
@@ -4310,7 +4397,13 @@ private fun CardShapeCard(appearance: AppearanceSettings, onChange: (AppearanceS
             "A small badge with the game's Metacritic score on the game you're on — green from 75, yellow from 50, red below. Scores come from the game's details (RAWG) or your scores file.",
             com.shelf.launcher.data.Features.metacriticChip.state.value, { com.shelf.launcher.data.Features.metacriticChip.value = it }
         )
-        CapsuleRevealChoice()
+        // (827: the cover → wide capsule animation is in Home › Animations.)
+        FormGap(8f)
+        SwitchRow(
+            Icons.Filled.Lightbulb, "Cover light", "A soft light in the colours of the game you're on, behind its card.",
+            com.shelf.launcher.data.Features.coverLight.state.value, { com.shelf.launcher.data.Features.coverLight.value = it }
+        )
+        FormGap(6f)
         MutedNote("Corners apply to covers, wide capsules and the details window — the golden border of mastered games follows them.")
     }
     Spacer(Modifier.height(12.dp))
@@ -4344,6 +4437,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             }
             // (0.6.15: "Video previews" is under Music & sound › Video previews only.)
             }
+            FormGap(10f)
     SettingsGrid {
         item { m ->
             SwitchRow(
@@ -4473,6 +4567,7 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
                             }
                         }
                     }
+                    FormGap(4f)
                     MutedNote(
                         when (namesNow) {
                             0 -> "Names exactly as your files have them: \"Zelda (USA) (En,Fr) [!]\"."
@@ -4509,6 +4604,7 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
                             com.shelf.launcher.data.Features.bigLogoSgdb.value = !sgdb
                         }
                     }
+                    FormGap(4f)
                     MutedNote(
                         "RetroAchievements icons: by the name, the game's RetroAchievements icon instead of a logo (games linked to RetroAchievements). " +
                             "Big logos from SteamGridDB: Edit Home's logo, the Hero carousel, Spotlight and the second screen use SteamGridDB's logo. " +
@@ -4598,6 +4694,7 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
                 )
             }
         }
+        FormGap(10f)
         ShelfCard {
             SectionLabel("Printed on the buttons")
             MutedNote("What your controller's face buttons say. PlayStation shapes sit like Xbox letters: ✕ bottom, ○ right, □ left, △ top.")
@@ -4744,6 +4841,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
             }
         }
         if (ownMenu) MutedNote("This layout already has them in its own menu, so the corner ☰ stays away here (it shows on the other layouts).")
+        if (ownMenu) FormGap(12f)
         val shown = appearance.tileShortcuts && (tile || appearance.shortcutSpot != com.shelf.launcher.data.ShortcutSpot.ROW)
         if (shown || ownMenu) {
             RowChoice("Button colours", arrayOf(false, true), appearance.tileShortcutTheme, { if (it) "Theme colour" else "Their own colours" }) {
@@ -4756,8 +4854,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
         val f = com.shelf.launcher.data.Features
         PercentSlider("Button size", f.shortcutScale.state.value, { f.shortcutScale.value = it }, min = 60, max = 160, live = true)
         Spacer(Modifier.height(10.dp))
-        Text("Buttons (also used by the layouts' menus)", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(4.dp))
+        ChoiceLabel("Buttons (also used by the layouts' menus)", bottom = 6.dp)
         val hidden = f.shortcutHidden.state.value
         ChipFlow {
             HomeShortcutNames.forEach { name ->
@@ -4766,8 +4863,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
             }
         }
         Spacer(Modifier.height(10.dp))
-        Text("App icons in the L1 shortcuts", color = ShelfTheme.textMuted, fontSize = 12.sp)
-        Spacer(Modifier.height(4.dp))
+        ChoiceLabel("App icons in the L1 shortcuts", bottom = 6.dp)
         ChipFlow {
             Chip("Their own colours", accent = !f.shortcutThemedIcons.state.value) { f.shortcutThemedIcons.value = false }
             Chip("Theme colours", accent = f.shortcutThemedIcons.state.value) { f.shortcutThemedIcons.value = true }
@@ -4797,8 +4893,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
 private fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
     // (815, D485: the anchor holds the label AND its choices - a search jump lands the D-pad on the choices, not nowhere)
     Column(jumpAnchor(label)) {
-    Text(label, color = ShelfTheme.textMuted, fontSize = 12.sp)
-    Spacer(Modifier.height(6.dp))
+    ChoiceLabel(label, bottom = 6.dp)
     // Visual choices (layouts, artwork, …) get a little drawing per option (OptionIcons.kt).
     if (values.all { pictogramFor(it) != null }) PictoChoice(values, current, name, onPick)
     else ChipFlow {
@@ -4910,6 +5005,7 @@ private fun SoundsContent(appearance: AppearanceSettings, currentTheme: AppTheme
             "Closing a dual-screen / clamshell handheld: Spotify, any music app and Voltcap's own music pause. Locking with the power button doesn't.",
             com.shelf.launcher.data.Features.pauseOnClose.state.value, { com.shelf.launcher.data.Features.pauseOnClose.value = it }
         )
+        FormGap(8f)
         SwitchRow(
             Icons.Filled.MusicOff, "Also pause when locking",
             "The power button or the screen timing out pauses music apps too (off: they keep playing with the screen off). Voltcap's own music pauses with the screen off unless \"Keep playing with the screen off\" is on.",
@@ -5101,6 +5197,7 @@ private fun BackgroundMusicCard(appearance: AppearanceSettings, onChange: (Appea
             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Chip("Follow the theme", accent = picked == null) { onChange(appearance.copy(musicTrack = "")) }
                 MutedNote("Each theme plays the loop that fits it (listed under each loop below).")
+                FormGap(8f)
                 loops.forEach { (loop, users) ->
                     Chip(loop.label, accent = picked == loop) { onChange(appearance.copy(musicTrack = loop.name)) }
                     MutedNote("Used by: " + users.take(6).joinToString(", ") { it.label } + if (users.size > 6) " and ${users.size - 6} more" else "")
@@ -5763,6 +5860,7 @@ private fun AppStorageCard() {
         if (root && !allowed) {
             Spacer(Modifier.height(6.dp))
             MutedNote("Needs \"All files access\" for Voltcap. Until then it keeps using the private folder.")
+            FormGap(8f)
             ChipFlow {
                 Chip("Allow all files access") {
                     runCatching {
@@ -5972,12 +6070,14 @@ private fun CarouselTiltChoices() {
             else -> "${v.label}: every carousel (Voltcap row, Tiles, Grid, Side menu, TV room)."
         } + " Hero has its own carousel (Hero carousel options)."
     )
+    FormGap(10f)
     // Update 187: Box flow's box you're on sways as it moves.
     if (v == com.shelf.launcher.ui.CarouselView.BOX_FLOW) SwitchRow(
         Icons.Filled.ViewInAr, "Box sways as you move",
         "The box you're on leans a little into each move and settles facing you when you stop.",
         f.boxFlowTilt.state.value, { f.boxFlowTilt.value = it }
     )
+    if (v == com.shelf.launcher.ui.CarouselView.BOX_FLOW) FormGap(8f)
     if (v == com.shelf.launcher.ui.CarouselView.TUCKED || v == com.shelf.launcher.ui.CarouselView.FLIP || v == com.shelf.launcher.ui.CarouselView.FLAT || v == com.shelf.launcher.ui.CarouselView.POP) {
         val sp = f.spineLook.state.value
         ChipFlow { Chip((if (sp) "✓ " else "") + "Spines aside", accent = sp) { f.spineLook.value = !sp } }
@@ -5990,22 +6090,26 @@ private fun CarouselTiltChoices() {
         "With only a few games they stand further apart, so the sides aren't empty. Off: Spacing alone sets the gap.",
         f.carouselSpread.state.value, { f.carouselSpread.value = it }
     )
+    FormGap(8f)
     SwitchRow(
         // (Update 325, Toni: turning it off made the cartridges' carousel smooth on the Thor — every game drawn twice.)
         Icons.Filled.ViewInAr, "Reflection", "A faint mirror image of each game under it, as on a glossy floor. Every game is drawn twice — with To the edge and the cartridges / discs looks, off makes scrolling smoother.",
         f.carouselReflect.state.value, { f.carouselReflect.value = it }
     )
+    FormGap(8f)
     // Update 147: the black stage of a disc loader's case views (on with Arc, Spine wall and Turned row).
     SwitchRow(
         Icons.Filled.ViewInAr, "Dark stage", "The carousel stands on a dark floor that fades into black, the background dimmed around it.",
         f.carouselStage.state.value, { f.carouselStage.value = it }
     )
+    FormGap(8f)
     // Update 187.
     if (f.carouselStage.state.value) SwitchRow(
         Icons.Filled.ViewInAr, "Stage in the game's colours",
         "The stage's light and floor take the colours of the cover you're on, gliding to the next game's. Off: your colour.",
         f.carouselStageGameColor.state.value, { f.carouselStageGameColor.value = it }
     )
+    if (f.carouselStage.state.value) FormGap(8f)
     // Update 134: real 3D cases in any view.
     SwitchRow(
         Icons.Filled.ViewInAr, "3D cases",
@@ -6078,6 +6182,7 @@ private fun CategoriesContent(
                         else -> "Just the category you're in at a free spot of this layout, every category as a bar, or none. Each layout keeps its own choice."
                     }
                 )
+                FormGap(12f)
                 RowChoice("It sits", com.shelf.launcher.data.RowSide.values(), appearance.categorySide, { it.label }) {
                     onChange(appearance.copy(categorySide = it))
                 }
@@ -6087,8 +6192,8 @@ private fun CategoriesContent(
                 }
                 MutedNote("On a layout that doesn't show the category itself (or with its category tabs hidden), its title: clear when you switch, then dimmed but readable; or always clear; or off. Move, size or hide it in Edit Home.")
                 // Console / platform categories only: keep the name in one fixed place (or hide it).
-                Text("Console categories", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                FormGap(6f)
+                ChoiceLabel("Console categories", bottom = 6.dp)
                 ChipFlow {
                     com.shelf.launcher.data.Features.ConsoleNamePin.values().forEach { p ->
                         Chip(p.label, accent = F.consoleNamePin.state.value == p) {
@@ -6100,6 +6205,7 @@ private fun CategoriesContent(
                         }
                     }
                 }
+                FormGap(4f)
                 MutedNote("Pinned, a console's name stays put above the games (centred or at the left) while its look still changes with each category.")
                 Spacer(Modifier.height(14.dp))
                 RowChoice("When the category changes", com.shelf.launcher.data.CategoryAnim.values(), appearance.categoryAnim, { it.label }) {
@@ -6126,8 +6232,7 @@ private fun CategoriesContent(
                 RowChoice("When it opens", com.shelf.launcher.data.CategoryScreenMode.values(), appearance.categoryScreen, { it.label }) {
                     onChange(appearance.copy(categoryScreen = it))
                 }
-                Text("Look", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                ChoiceLabel("Look", bottom = 6.dp)
                 ChipFlow {
                     com.shelf.launcher.data.Features.PlatformView.values().forEach { v -> Chip(v.label, accent = F.platformView.state.value == v) { F.platformView.value = v } }
                 }
@@ -6141,6 +6246,7 @@ private fun CategoriesContent(
                         F.followLookFor(appearance.homeLayout).label + ". Off: the look picked above.",
                     F.pbFollowHome.state.value, { F.pbFollowHome.value = it }
                 )
+                FormGap(8f)
                 // Update 462: the themed pickers (ThemedPicker / themedLookFor).
                 SwitchRow(
                     Icons.Filled.SwapHoriz, "Themed pickers",
@@ -6148,8 +6254,7 @@ private fun CategoriesContent(
                     F.pbThemed.state.value, { F.pbThemed.value = it }
                 )
                 Spacer(Modifier.height(14.dp))
-                Text("Cards show", color = ShelfTheme.textMuted, fontSize = 12.sp)
-                Spacer(Modifier.height(6.dp))
+                ChoiceLabel("Cards show", bottom = 6.dp)
                 ChipFlow {
                     com.shelf.launcher.data.CategoryTileArt.values().forEach { a -> Chip(a.label, accent = F.categoryArt.state.value == a) { F.categoryArt.value = a } }
                 }
@@ -6226,13 +6331,13 @@ private fun ColorsFollowRow(theme: AppTheme) {
         }
     }
     ChipFlow {
-        Chip((if (now == "theme") "✓ " else "") + "Its own colours", accent = now == "theme") { apply("theme") }
+        Chip("Its own colours", accent = now == "theme") { apply("theme") }
         // (Update 240, #23) Only when you've picked colours of your own for this theme.
         if (look.accent != null || look.background != null) {
-            Chip((if (now == "custom") "✓ " else "") + "Your colours", accent = now == "custom") { apply("custom") }
+            Chip("Your colours", accent = now == "custom") { apply("custom") }
         }
-        Chip((if (now == "game") "✓ " else "") + "The game you're on", accent = now == "game") { apply("game") }
-        Chip((if (now == "music") "✓ " else "") + "The music playing", accent = now == "music") { apply("music") }
+        Chip("The game you're on", accent = now == "game") { apply("game") }
+        Chip("The music playing", accent = now == "music") { apply("music") }
         Chip(if (allThemes) "✓ Every theme" else "Only this theme", accent = false) { allThemes = !allThemes }
     }
     Spacer(Modifier.height(4.dp))
@@ -6283,13 +6388,14 @@ private fun MediaMotionChoice() {
 @Composable
 internal fun MissingArtChoice() {
     val f = com.shelf.launcher.data.Features
+    FormGap(6f)
     RowChoice("Missing wide artwork", com.shelf.launcher.data.Features.MissingArt.values(), f.missingArt.state.value, { it.label }) { f.missingArt.value = it }
     MutedNote(
         when (f.missingArt.state.value) {
             com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED -> "Each layout shows games and apps without wide art the way it always has."
             com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "Wide cards on every layout: a game with only a cover shows the whole cover over a soft copy of itself " +
                 "(never stretched, nothing cut off); an app without art gets a card made from its own icon and colours; a game with no " +
-                "picture at all, a calm card in its colour with its console's logo. Pick a wide picture for one game in its Artwork & details."
+                "picture at all, its console's picture or logo on the console's colour - in lists, small pictures and the background too. Pick a wide picture for one game in its Artwork & details."
             com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills a wide card, cropped to it (its top and bottom are cut off)."
         }
     )
@@ -6350,6 +6456,7 @@ internal fun OverlayPartsChoice(layout: com.shelf.launcher.data.HomeLayout) {
         }
     }
     Spacer(Modifier.height(6.dp))
+    FormGap(6f)
     RowChoice("Behind them", com.shelf.launcher.data.Features.PartBacking.values(), f.partBacking.state.value, { it.label }) { f.partBacking.value = it }
     // Update 133: how solid that backing is (the parts had become too see-through).
     if (f.partBacking.state.value != com.shelf.launcher.data.Features.PartBacking.NONE) {

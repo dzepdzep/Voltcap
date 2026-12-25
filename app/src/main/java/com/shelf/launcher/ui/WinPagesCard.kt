@@ -108,7 +108,7 @@ private fun CardMoves(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
             }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -121,7 +121,7 @@ private fun CardMoves(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
                                 Spacer(Modifier.width(8.dp))
                                 WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else ink.copy(alpha = 0.5f), fontSize = 13.sp, fontWeight = FontWeight.Black,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
-                                Text(cardMoveValue(ach.points), color = if (earned) ink else ink.copy(alpha = 0.5f), fontSize = 16.sp, fontWeight = FontWeight.Black,
+                                Text(if (ach.fromSteam) achWorth(ach) else cardMoveValue(ach.points), color = if (earned) ink else ink.copy(alpha = 0.5f), fontSize = 16.sp, fontWeight = FontWeight.Black,
                                     softWrap = false, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->

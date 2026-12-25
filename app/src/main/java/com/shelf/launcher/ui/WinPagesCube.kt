@@ -175,7 +175,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
             t.all.forEach { LittleCube(it.isUnlocked, a, Modifier.size(cube)) }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
@@ -195,7 +195,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                                 Spacer(Modifier.width(6.dp))
                                 Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.72f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                     lineHeight = 15.sp, modifier = Modifier.weight(1f))
-                                Text(ach.points?.let { "$it" } ?: "-", color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 11.sp,
+                                Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 11.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
@@ -205,7 +205,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { "lit " + it.take(10) },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("lit " + it.take(10)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

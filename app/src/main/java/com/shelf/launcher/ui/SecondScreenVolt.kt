@@ -300,7 +300,7 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
         Spacer(Modifier.height(4.dp))
         val date = (a.dateEarnedHardcore ?: a.dateEarned)?.take(10)
         Text(
-            if (date != null) "Unlocked $date" + if (a.dateEarnedHardcore != null) " · hardcore" else "" else "Locked",
+            if (date != null) "Unlocked $date".trim() + if (a.dateEarnedHardcore != null) " · hardcore" else "" else "Locked",
             color = if (date != null) com.shelf.launcher.ui.theme.Ds.success else ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
         )
         a.unlockPercent?.let { pct ->
@@ -355,7 +355,7 @@ internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
                         modifier = Modifier.fillMaxSize().pixelArtwork()
                     ) else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
                         AppIconArt(game.packageName, wide = false, modifier = Modifier.size(mediaW * 0.7f))
-                    }
+                    } else if (ArtFallback.automatic()) ConsolePicture(game.platform, Modifier.fillMaxSize()) // (829: not an empty half)
                 }
                 Spacer(Modifier.width(16.dp))
                 Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {

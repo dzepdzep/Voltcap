@@ -145,7 +145,6 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                         .border(2.dp, trim, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    val logo = if (Features.sideEmblem.state.value == Features.SideEmblem.CONSOLE) c.stopAt(0)?.logo else null
                     // Your RetroAchievements / Steam picture (as in the status bar), a person icon while there's none.
                     val avatar = if (Features.sideEmblem.state.value == Features.SideEmblem.PROFILE)
                         profilePictureUrl(com.shelf.launcher.data.RaBadges.mediaUrl(c.state.raProfile?.UserPic)) else null
@@ -155,10 +154,9 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                     androidx.compose.runtime.key(if (avatar != null) null else c.state.specialFilter, if (avatar != null) null else c.state.platformFilter) {
                     when {
                         avatar != null -> AsyncImage(avatar, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(CircleShape))
-                        logo != null -> AsyncImage(logo, null, modifier = Modifier.size(size * 0.62f))
                         Features.sideEmblem.state.value == Features.SideEmblem.PROFILE ->
                             Icon(androidx.compose.material.icons.Icons.Filled.Person, null, tint = trim, modifier = Modifier.size(size * 0.56f))
-                        else -> Icon(c.stopAt(0)?.icon ?: androidx.compose.material.icons.Icons.Filled.Apps, null, tint = trim, modifier = Modifier.size(size * 0.5f))
+                        else -> StopMark(c.stopAt(0), trim, Modifier.size(size * 0.62f), Modifier.size(size * 0.5f))
                     }
                     }
                 }
@@ -167,7 +165,7 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                     CategoryTitle.Native()
                     FitText(
                         c.categoryLabel.let { if (caps) it.uppercase() else it }, color = trim, maxSize = 11.sp, minSize = 7.sp, maxLines = 2,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold, slideWhenCut = true
                     )
                     FullText(gamesCount(c.games.size), color = trim.copy(alpha = 0.7f), fontSize = 9.sp, maxLines = 1) // (Update 234, #14: ends in "…")
                 }
@@ -230,12 +228,12 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
             FitText(
                 LocalTitleOptions.current.display(g.name).let { if (caps) it.uppercase() else it }, color = trim,
                 maxSize = 10.sp, minSize = 7.sp, maxLines = 2, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().height(28.dp).riseOnChange(g.stableKey, floor = 0.5f, ms = 180).padding(horizontal = 10.dp)
+                modifier = Modifier.fillMaxWidth().height(28.dp).riseOnChange(g.stableKey, floor = 0.5f, ms = 180).padding(horizontal = 10.dp), slideWhenCut = true
             )
             FitText(
                 LocalTitleOptions.current.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = trim.copy(alpha = 0.65f),
                 maxSize = 8.5.sp, minSize = 6.sp, maxLines = 1, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 10.dp)
+                modifier = Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 10.dp), slideWhenCut = true
             )
             Spacer(Modifier.height(6.dp))
         }

@@ -5,7 +5,6 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -17,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -159,7 +159,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             target = focus + k * count
         }
         if (!animate || abs(cur - target) > ringN * 1.5f) scroll.snapTo(target)
-        else scroll.animateTo(target, spring(dampingRatio = 0.9f, stiffness = 150f))
+        else scroll.animateTo(target, glideSpring(dampingRatio = 0.9f, stiffness = 150f))
     }
     val clock = rememberGcClock(spin, 1f, 30)
     val caption = CategoryTitle.captionOn(c.state.appearance)
@@ -233,10 +233,10 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             val handles = warmStyleArt(ctx, urls.map { it.first }) { trims[it] == true }
             try { kotlinx.coroutines.awaitCancellation() } finally { handles.forEach { it.dispose() } }
         }
-        for (off in lo..hi) {
+        // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+        for (off in (lo..hi).filter { off -> loop || base + off in 0 until count }) {
             val slot = base + off
             val i = if (loop) ((slot % count) + count) % count else slot
-            if (i !in 0 until count) continue
             val g = c.games[i]
             key(g.stableKey) {
                 val on = i == focus
@@ -310,7 +310,8 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 val bits = listOfNotNull(titles.console(gg.platform).takeIf { it.isNotBlank() }, stylePlaytime(c.playtime(gg), c.lastPlayed(gg) != null),
                     c.progress(gg)?.let { (e, t) -> "★ $e / $t" })
                 // (676r, D340 - RP Nova x1.3: the line was cut after "★ 6 /": shrink, then slide - rule 11.)
-                FullText(bits.joinToString("   ·   "), Color(0xFFCFD8E6), 14.sp, maxLines = 1, letterSpacing = 1.5.sp)
+                FullText(bits.joinToString("   ·   "), Color(0xFFCFD8E6), 14.sp, maxLines = 1, letterSpacing = 1.5.sp,
+                    lineHeight = 19.sp) // (830: ★ comes from a taller font - the name above moved 3 px with it)
             }
         }
         if (caption) Box(
@@ -319,7 +320,8 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(50)).padding(2.dp).clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(col.top), Color(col.bottom)))).padding(horizontal = 16.dp, vertical = 5.dp)
         ) {
-            Text(c.categoryLabel.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, letterSpacing = 2.sp, maxLines = 1)
+            FullText(c.categoryLabel.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1,
+                style = androidx.compose.material3.LocalTextStyle.current.copy(fontStyle = FontStyle.Italic))
         }
     }
 }
@@ -379,10 +381,16 @@ internal fun OrbitDisc(
         ) {
             if (real != null) {
                 // The game's own disc: its photo whole (it has its own hub and hole), or its label scan cut to the disc.
-                AsyncImage(rememberStyleArtRequest(real.first, trim = real.second == OdMedia.DISC), g.name, Modifier.fillMaxSize(),
+                SlotImage(rememberStyleArtRequest(real.first, trim = real.second == OdMedia.DISC), g.name, Modifier.fillMaxSize(),
                     contentScale = if (real.second == OdMedia.DISC) ContentScale.Fit else ContentScale.Crop)
-            } else if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            // (829: a disc printed in its console's colour with the console's logo above the hole - a blank silver disc before)
+            else if (ArtFallback.automatic()) {
+                MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                if (!com.shelf.launcher.data.isCollectionKey(g.platform)) PlatformLogo(g.platform, com.shelf.launcher.data.ConsoleNames.display(g.platform),
+                    Modifier.align(androidx.compose.ui.BiasAlignment(0f, -0.72f)).fillMaxWidth(0.46f).fillMaxHeight(0.2f), tint = Color.White, textColor = Color.White)
+            }
             if (real == null || real.second == OdMedia.LABEL) Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension / 2f
                 // The rainbow sheen of a disc's data side showing through at the edge, the clear hub and the hole.
@@ -438,7 +446,7 @@ private fun OrbitCart(c: StyleCtx?, g: Game, on: Boolean, url: String, col: Feat
         if (on) Canvas(Modifier.fillMaxSize()) {
             drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f), Color.Transparent), radius = size.minDimension * 0.6f), size.minDimension * 0.6f)
         }
-        AsyncImage(
+        SlotImage(
             rememberStyleArtRequest(url, trim = true), g.name,
             Modifier.fillMaxSize(0.84f).then(if (c != null) Modifier.gameOrigin(g.stableKey, on) else Modifier)
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }

@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil.compose.AsyncImage
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.SpecialFilter
 import com.shelf.launcher.ui.theme.ShelfTheme
@@ -170,9 +169,12 @@ internal fun artLibKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
 
 /** The room behind the layout: the theme's dark, the hero art over the whole screen (kept to its own shape: a portrait picture is shown whole over a soft copy of itself) and soft washes on the left (the panel's side) and the bottom (the facts). */
 @Composable
-internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null) {
+internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless: Game? = null) {
     val back = themeDark(Color(0xFF070A10), 0.6f)
     Box(modifier.background(Brush.linearGradient(listOf(themeDark(Color(0xFF141B27), 0.6f), themeDark(Color(0xFF080B11), 0.6f)))).clipToBounds()) {
+        // (829: no picture at all - the console, not an empty dark screen. 832, D595: the panel with the name reaches nearly to the top on a
+        // handheld, so the console stood under the name; it is a faint one behind the panel now.)
+        if (artless != null) ArtlessHome(artless, 0f, behind = true)
         val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
         if (portrait && !LocalLiteEffects.current) HeldImage(art, Modifier.fillMaxSize(), fadeMs = 450, imageModifier = Modifier.blur(28.dp), shared = true)
         HeldImage(
@@ -338,14 +340,13 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
         val stopNow = c.stops.getOrNull(c.stop)
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (compact) 8.dp else 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(if (compact) 28.dp else 36.dp), contentAlignment = Alignment.Center) {
-                val logo = stopNow?.logo
-                if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                else Icon(stopNow?.icon ?: Icons.Filled.Apps, null, tint = accent, modifier = Modifier.size(if (compact) 22.dp else 28.dp))
+                StopMark(stopNow, accent, Modifier.fillMaxSize(), Modifier.size(if (compact) 22.dp else 28.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
-                Text(c.categoryLabel, color = Color.White, fontSize = if (compact) 14.sp else 17.sp, lineHeight = if (compact) 17.sp else 20.sp, fontWeight = FontWeight.Bold)
-                Text("$count games", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                // (833, D600: at x1.3 the plain text broke "Entertainment" in the middle: the size steps down until every word is whole.)
+                FitText(c.categoryLabel, Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = 9.sp, maxLines = 3, fontWeight = FontWeight.Bold, wholeWords = true)
+                FullText(gamesCount(count), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1)
             }
             if (c.stops.size > 1 && c.stop >= 0) {
                 Icon(Icons.Filled.ChevronLeft, "Previous category", tint = Color.White.copy(alpha = 0.75f),
@@ -426,7 +427,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                                 FitText(
                                     titles.display(gm.name), if (sel) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
                                     minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
-                                    modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier
+                                    modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier, slideWhenCut = sel, stillWhenCut = !sel
                                 )
                                 if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = 0.6f), maxSize = 10.sp, minSize = 8.sp,
                                     maxLines = 1, lineHeightRatio = 1.2f, extraLine = false, slideWhenCut = true)
@@ -446,6 +447,10 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
     val titles = LocalTitleOptions.current
     val meta = c.state.metadata[g.stableKey]
     val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
+    // (830: this block stands on its foot, so every line one game has and the next hasn't moved the name up or down - by up to
+    // 128 dp. Two rows of facts, the achievements and the story keep their room; a narrow block takes the console's short name.)
+    val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 800
+    val factRows = with(androidx.compose.ui.platform.LocalDensity.current) { reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium) * 2 + 22.dp }
     Column(modifier.riseOnChange(g.stableKey, floor = 0.4f, ms = 240).clip(RoundedCornerShape(20.dp)).background(Color.Black.copy(alpha = 0.34f)).padding(14.dp)) {
         // One slot for the logo or the name, so what is under it never moves when a game has a logo and the next one hasn't.
         LogoOrName(c.logo(g), titles.display(g.name), Modifier.height(if (compact) 54.dp else 92.dp).fillMaxWidth()) {
@@ -453,21 +458,21 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
         }
         Spacer(Modifier.height(8.dp))
         val facts = buildList {
-            add(titles.console(g.platform))
+            add(if (narrow) titles.consoleShort(g.platform) else titles.console(g.platform))
             meta?.releaseYear?.let { add(it.toString()) }
             meta?.genres?.firstOrNull { it.isNotBlank() }?.let { add(it) }
             (meta?.developer?.takeIf { it.isNotBlank() } ?: meta?.publisher?.takeIf { it.isNotBlank() })?.let { add(it) }
             c.playtime(g)?.let { add(stylePlaytime(it, true)) }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        FlowRow(if (c.anyStories) Modifier.heightIn(min = factRows) else Modifier, horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             for (f in facts) Text(
                 f, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.42f)).padding(horizontal = 10.dp, vertical = 4.dp)
             )
         }
-        c.progress(g)?.let { (e, t) ->
-            Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
+        SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
+            val (e, t) = c.progress(g) ?: (0 to 1)
+            Row(Modifier.padding(top = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Filled.EmojiEvents, null, tint = accent, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(6.dp))
                 Text("$e / $t", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
@@ -478,9 +483,9 @@ private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean
             }
         }
         val story = meta?.summary?.takeIf { it.isNotBlank() }
-        if (story != null) {
-            Spacer(Modifier.height(10.dp))
-            RollingStory(story, Color.White.copy(alpha = 0.94f), if (compact) 12.sp else 13.sp, if (compact) 17.sp else 19.sp, if (compact) 36.dp else 58.dp)
+        val storyH = if (compact) 36.dp else 58.dp
+        if (c.anyStories) Box(Modifier.padding(top = 10.dp).fillMaxWidth().height(storyH)) {
+            if (story != null) RollingStory(story, Color.White.copy(alpha = 0.94f), if (compact) 12.sp else 13.sp, if (compact) 17.sp else 19.sp, storyH)
         }
         Spacer(Modifier.height(if (compact) 10.dp else 16.dp))
         // Update 420: FlowRow so on a narrow / near-square screen Details wraps under Play instead of being squeezed

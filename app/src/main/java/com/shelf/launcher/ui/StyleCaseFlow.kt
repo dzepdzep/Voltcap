@@ -143,7 +143,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
         shown[0] = firstKey; shown[1] = count
         // A new category or a long jump goes straight there instead of racing past dozens of cases.
         if (!animate || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
-        else pos.animateTo(target, spring(dampingRatio = 0.86f, stiffness = glide.stiffness * speed.k))
+        else pos.animateTo(target, glideSpring(dampingRatio = 0.86f, stiffness = glide.stiffness * speed.k))
     }
     // The window for the case you're on: the case comes forward while it's open, and goes back after.
     val g0 = c.game
@@ -266,8 +266,8 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
             } else {
                 val from = lo - nSide - 1
                 val to = lo + nSide + 2
-                for (v in from..to) {
-                    if (!loop && (v < 0 || v >= count)) continue
+                // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
+                for (v in (from..to).filter { v -> loop || v in 0 until count }) {
                     val idx = if (loop) v.mod(count) else v
                     key(v) { Item(idx, v == vFocus, { v - pos.value }, { -abs(v - centre).toFloat() }) }
                 }

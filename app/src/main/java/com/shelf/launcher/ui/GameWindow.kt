@@ -1319,6 +1319,7 @@ internal fun GameWindow(
             // (682aq8, D391: keys pressed in the game window are input too - the window's dialog never passes them through the
             // activity, so after half an hour of D-pad in a window the home behind it had dimmed to black as if left alone.)
             HomeIdle.poke()
+            if (UnlockMoment.key(e)) return@onPreviewKeyEvent true // (831: any button skips the new unlocks playing over the window)
             // v0.6.66 popup polish (Odin, Twin desk, A B A B at 120 ms): the second A came down while the window flew back, but
             // a button clicks on release and the window was gone by then — the open-again was lost and the last B fell on the
             // home screen (it opened the category screen). While closing, A asks for it again on its press; its release is
@@ -1783,6 +1784,8 @@ internal fun GameWindow(
             // it — the hint now only comes with Inspect asked for, not with a window that opens by taking the case out.)
             if (piece != null) MediaInspectPiece(piece, motion, slot, hereDisplay, hint = askedInspect)
         }
+        // (831: new unlocks play here too, over the window's own achievements page.)
+        WindowUnlockMoment(g, state.raAchievementDetails[g.stableKey].orEmpty(), onPage = page == WinPage.TROPHIES)
         }
     }
     } }
@@ -1977,7 +1980,7 @@ private fun WinGameMedia(g: Game, state: LauncherUiState, cover: String?, modifi
                 val a = CoverAspects.of(cover) ?: 0.7f
                 val cw = if (a >= boxA) maxWidth else maxHeight * a
                 val ch = if (a >= boxA) maxWidth / a else maxHeight
-                AsyncImage(
+                SlotImage(
                     rememberStyleArtRequest(cover, trim = true), g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center,
                     onSuccess = { r -> r.painter.intrinsicSize.let { sz -> CoverAspects.note(cover, sz.width, sz.height) } },
                     modifier = Modifier.size(cw, ch).clip(RoundedCornerShape(8.dp))
@@ -2568,6 +2571,7 @@ private fun WindowBody(
                         // (Update 202: Crop fills the place; the cover's file's flat strips trimmed — rememberCoverRequest.)
                         // (Batch 523: Smart Fill - a light crop, else the whole cover over its soft copy.)
                         if (cover != null) SmartArt(cover, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberCoverRequest(cover))
+                        else if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g)
                     }
                     Spacer(Modifier.width(16.dp))
                 }
@@ -2708,15 +2712,19 @@ private fun SceneBody(
     val p = state.raProgress[g.stableKey]
     val total = if (list.isNotEmpty()) list.size else p?.NumPossibleAchievements ?: 0
     val earned = if (list.isNotEmpty()) list.count { it.isUnlocked } else p?.NumAchieved ?: 0
+    // (830: opened while the game's details are looked up - their room is there from the start, so nothing moves when they come in)
+    val hold = rememberWinHold(g, state)
+    val noFact = if (hold.details) WIN_NO_FACT else null
     val ctx = WinSceneCtx(
         g = g, state = state, cover = cover, wide = wide, backdrop = backdrop, logo = bigLogo(g, state),
         name = titles.display(g.name),
         console = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform),
         playtime = state.playtime[g.stableKey]?.takeIf { it > 0L },
         lastPlayed = state.lastPlayedAt[g.stableKey],
-        year = meta?.releaseYear?.toString(), developer = meta?.developer?.takeIf { it.isNotBlank() },
-        genres = meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() },
-        summary = meta?.summary?.takeIf { it.isNotBlank() },
+        year = meta?.releaseYear?.toString() ?: noFact, developer = meta?.developer?.takeIf { it.isNotBlank() } ?: noFact,
+        genres = meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() } ?: noFact,
+        summary = meta?.summary?.takeIf { it.isNotBlank() }.let { if (hold.details) heldStory(it, g.stableKey in state.metadataLoading) else it },
+        trophiesRoom = hold.trophies, held = hold.details,
         earned = earned, total = total,
         page = page, setPage = setPage, playFocus = playFocus, listFocus = listFocus,
         buttons = buttons, tools = tools, chips = chips, close = onClose,
@@ -3190,7 +3198,7 @@ private fun TrophyMore(look: WinLook, ink: Color, a: com.shelf.launcher.data.RaA
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add("Earned " + it.take(10) + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }
@@ -3408,6 +3416,7 @@ private fun WindowDetails(look: WinLook, g: Game, state: LauncherUiState, cover:
         Box(m.clip(RoundedCornerShape(8.dp)).background(placeholderBrush(g.hue))) {
             // (Update 202: the cover's file's flat strips trimmed — rememberCoverRequest; Crop fills the place.)
             if (cover != null) SmartArt(cover, null, Modifier.fillMaxSize(), request = rememberCoverRequest(cover))
+            else if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g)
         }
     }
     val stacked = fit == null && host?.showsCover != true
