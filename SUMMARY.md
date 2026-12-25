@@ -1,11 +1,12 @@
-# Update 835 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a look through every home for more bugs (D607-D616); for the version after v0.7.2
+# Update 835 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a look through every home for more bugs (D607-D618); for the version after v0.7.2
 - **How:** every home with ten consoles' games without covers, at 853 x 480 and 640 x 480 dp, normal and large text (Look835RoboTest, `VOLTCAP_835=1` writes the pictures to app/build/look835).
 - **Names whole:** Cinema's coverless tiles take three lines (D608); Channel (D613), Twin icons (D614) and Twin desk's console line (D616) with large text; a word is no longer parted from its ":" or ",".
 - **Lines:** a name that steps down in size closes its lines up with it (`FullText`, everywhere; seen on File select, D612). Pocket Quest's category names and Pocket classic's "All" stand level with their icons (D607).
 - **Library:** long names under wide tiles stand still, only the selected one slides (D610).
 - **Memory card:** the light behind a console has no straight edges (D611). **Pocket Quest:** no console badge over the name printed on a cartridge (D615).
+- **With one or two games, or none:** File select's top block no longer rocks over "SELECT FILE" (D617); Cover details' console line under a two-line name no longer lies on the case, which starts about 38 dp lower for every game (D618).
 - **Console names (D609):** N-Gage, Channel F, Evercade, GX4000, Game.com, Mega Duck, Odyssey 2, Super Cassette Vision, Watara Supervision. Words only; START > Categories offers the same consoles as before.
-- **Files:** ConsoleNames, AppIcons, FitText, NoArtCover, PocketClassic, StyleHomes, StyleLibrary, StyleMemoryCard, StylePocketQuest, TwinDesk; tests Look835RoboTest (new), ConsoleNames329Test. Nothing to copy (edited in `app/`).
+- **Files:** ConsoleNames, AppIcons, FitText, NoArtCover, PocketClassic, StyleCoverDetails, StyleFileSelect, StyleHomes, StyleLibrary, StyleMemoryCard, StylePocketQuest, TwinDesk; tests Look835RoboTest (new), ConsoleNames329Test. Nothing to copy (edited in `app/`).
 - **Checked:** (CLOUD RENDER, tests) the new tests fail on the old code and pass now; D611 and D615 by the pictures only. Full suite: 5,806 tests, 0 failed (two of the new tests were made stricter afterwards and rerun alone, green).
   Static checks strict and QA self-tests pass. **Not tested:** on a handheld (HW-59).
 

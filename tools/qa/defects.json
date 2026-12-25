@@ -7374,6 +7374,34 @@
     "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
    ],
    "fix": "the console's line first, the name in the rest"
+  },
+  {
+   "id": "D617",
+   "title": "File select, top row: the selected block's corner rocks over the foot of 'SELECT FILE'",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders with one game (853 x 480 dp, x1.0)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the top row's block rocks without the lift"
+  },
+  {
+   "id": "D618",
+   "title": "Cover details: the console's line under a two-line name lies on the case (812's category line had no room of its own)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "found": "2026-12-25 cloud renders with one game (853 x 480 dp, x1.0)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCoverDetails.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+   ],
+   "fix": "the case starts lower by that line, the same for every game; off with the category title"
   }
  ]
 }

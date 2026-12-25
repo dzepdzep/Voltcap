@@ -137,9 +137,25 @@ class Look835RoboTest {
         for ((r, t) in lines) assertTrue("'${t.layoutInput.text.text}' ${r.height} of ${t.getLineBottom(0)} px", r.height >= t.getLineBottom(0) - 1f)
     }
 
-    private fun look(name: String, scale: Float) {
+    /** D617: File select's block in the top row rocks clear of "SELECT FILE". */
+    @Test fun fileSelectClearOfItsTitle() {
+        layout = HomeLayout.FILESELECT; home(0, "PS1", mixed.take(1)); frames(60)
+        val (r, t) = texts().first { it.second.layoutInput.text.text == "SELECT FILE" }; val foot = (r.top + t.getLineBaseline(0)).toInt()
+        repeat(40) { i -> frames(6); val b = hardwareShot(host!!)
+            for (x in r.left.toInt() until r.right.toInt() step 2) for (y in foot - 6..foot) { val c = b.getPixel(x, y)
+                assertTrue("the block's edge on the title at $x,$y, moment $i", !(android.graphics.Color.red(c) > 200 && android.graphics.Color.blue(c) < 140)) } }
+    }
+
+    /** D618: Cover details' console line under a two-line name stands clear of the case. */
+    @Test fun coverDetailsConsoleLineIsFree() {
+        layout = HomeLayout.COVERDETAILS; home(0, null, listOf("Castlevania: Symphony of the Night" to "PS2")); frames(60)
+        val line = texts().first { it.second.layoutInput.text.text == "PlayStation 2" }
+        assertTrue("stage ${CoverFlight.stage?.top} under ${line.first.bottom}", CoverFlight.stage!!.top >= line.first.bottom - 38f)
+    }
+
+    private fun look(name: String, scale: Float, names: List<Pair<String, String>> = mixed, filter: String? = null) {
         assumeTrue(System.getenv("VOLTCAP_835") != null)
-        RuntimeEnvironment.setFontScale(scale); home(3, null, mixed)
+        RuntimeEnvironment.setFontScale(scale); home(minOf(3, (names.size - 1).coerceAtLeast(0)), filter, names)
         val dir = java.io.File("build/look835/$name").apply { mkdirs() }
         for (l in HomeLayout.pickable) { compose.runOnUiThread { layout = l }; frames(if (l == HomeLayout.TERMINAL) 160 else 40); repeat(4) { Thread.sleep(30); frames(2) }
             dir.resolve("$l.png").outputStream().use { hardwareShot(host!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
@@ -148,4 +164,7 @@ class Look835RoboTest {
     @Test fun lookWideLarge() = look("wide13", 1.3f)
     @Test @Config(qualifiers = "w640dp-h480dp-land-hdpi") fun lookNova() = look("nova", 1f)
     @Test @Config(qualifiers = "w640dp-h480dp-land-hdpi") fun lookNovaLarge() = look("nova13", 1.3f)
+    @Test fun lookEmpty() = look("widempty", 1f, emptyList())
+    @Test fun lookOne() = look("wideone", 1f, mixed.take(1), "PS1")
+    @Test fun lookTwoLarge() = look("widetwo13", 1.3f, zelda.take(2), "N64")
 }

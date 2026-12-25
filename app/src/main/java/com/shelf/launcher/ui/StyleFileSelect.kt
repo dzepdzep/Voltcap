@@ -301,7 +301,8 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, (size.height - BLOCK_DEPTH.toPx()) / 2f / size.height.coerceAtLeast(1f))
                 val t = clock.floatValue
                 val bob = if (run) sin(t * 5.5f) * 4.dp.toPx() * bounceK else 0f
-                translationY = -lit * 6.dp.toPx() * bounceK + bob * lit
+                // (835, D617: in the top row it rocks where it is - lifted as well, its corner came over the foot of "SELECT FILE")
+                translationY = (if (slot < FileSelectNav.cols) 0f else -lit * 6.dp.toPx() * bounceK) + bob * lit
                 rotationZ = if (run) sin(t * 2.6f) * 2.2f * bounceK * lit else 0f
                 rotationY = (if (run) sin(t * 1.8f) * 7f * bounceK * lit else 0f) + 90f * turnAway
                 cameraDistance = 16f * density

@@ -230,7 +230,10 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
         val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.05f
         val headNeed = reservedLinesHeight(if (compact) 22.sp else 28.sp, fontWeight = FontWeight.Bold, lines = 2) + 2.dp +
             reservedLinesHeight(if (compact) 12.sp else 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
-        val headH = if (large) maxOf(if (compact) 46.dp else 54.dp, headNeed) else if (compact) 46.dp else 54.dp
+        // (835, D618: 812's category line stands above the name but had no room of its own - under a two-line name the console's line lay on
+        // the case. One place for every game still.)
+        val catLine = if (coverCategoryOn()) reservedLinesHeight(18.sp, fontWeight = FontWeight.Bold) + 14.dp else 0.dp
+        val headH = catLine + if (large) maxOf(if (compact) 46.dp else 54.dp, headNeed) else if (compact) 46.dp else 54.dp
         // (775c: the walk's mark - the big place, the title over it included; it stays put, the games fly through it. QA tests only.)
         Column(Modifier.zIndex(2f).padding(start = pad, top = pad * 0.8f, bottom = pad * 0.2f).width(leftW).fillMaxHeight().qaLit(true)) {
             Spacer(Modifier.height(headH + 2.dp))
@@ -261,8 +264,7 @@ private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Col
     // details names the category itself now, on its own line ABOVE the title, the room reserved before the title is placed; the
     // floating one stays away (CategoryTitle.Native, LauncherScreen's nativeOnThisLayout). Not part of the case flight: a category
     // change shows the new name at once (rule 14).)
-    val catOn = coverNamesCategory(com.shelf.launcher.data.Features.categoryTitle.state.value != com.shelf.launcher.data.Features.CategoryTitleMode.OFF,
-        HomeWidgets.overlayId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, HomeWidgets.CATEGORY) in com.shelf.launcher.data.Features.hiddenParts.state.value)
+    val catOn = coverCategoryOn()
     androidx.compose.foundation.layout.Column(modifier) {
         if (catOn) {
             CategoryTitle.Native()
@@ -273,6 +275,10 @@ private fun CoverDetailsHead(c: StyleCtx, g: Game, compact: Boolean, accent: Col
         CoverWithFlight(g, Modifier) { gm, m -> CoverHeadText(c, gm, compact, accent, m) }
     }
 }
+
+@Composable
+private fun coverCategoryOn(): Boolean = coverNamesCategory(com.shelf.launcher.data.Features.categoryTitle.state.value != com.shelf.launcher.data.Features.CategoryTitleMode.OFF,
+    HomeWidgets.overlayId(com.shelf.launcher.data.HomeLayout.COVERDETAILS, HomeWidgets.CATEGORY) in com.shelf.launcher.data.Features.hiddenParts.state.value)
 
 /** 812 (pure, D459): Cover details shows its own category line unless the category title is Off or that part was taken off. */
 internal fun coverNamesCategory(titleOn: Boolean, partHidden: Boolean): Boolean = titleOn && !partHidden
