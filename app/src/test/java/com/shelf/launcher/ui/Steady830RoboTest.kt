@@ -217,7 +217,8 @@ open class Steady830RoboTest(private val layout: HomeLayout, private val on: Boo
         // LATE: on game 1 without facts, then with; then without its cover, then with
         fun late(what: String, before: () -> Unit, after: () -> Unit) {
             before(); settle(); val a = spots(); save("${what}0"); after(); settle(); val b = spots(); save("${what}1")
-            for ((k, v) in a) { val w = b[k] ?: continue; if (v.size == 1 && w.size == 1 && (!near(v[0].r, w[0].r) || abs(v[0].size - w[0].size) > 0.3f)) found += "LATE $what '$k': ${v[0].r.s()} -> ${w[0].r.s()}" }
+            // (another game's card: the step also puts games into "Continue playing", and that row makes room for them)
+            for ((k, v) in a) { val w = b[k] ?: continue; if (strict && names.withIndex().any { (n, name) -> n != 1 && plain(k).contains(plain(name), true) }) continue; if (v.size == 1 && w.size == 1 && (!near(v[0].r, w[0].r) || abs(v[0].size - w[0].size) > 0.3f)) found += "LATE $what '$k': ${v[0].r.s()} -> ${w[0].r.s()}" }
         }
         state = state.copy(focusedIndex = at(1)); settle()
         late("facts", { state = facts(state, listOf(0, 2, 5)).let { s -> s.copy(raProgress = s.raProgress) } }, { state = facts(state, full) })
