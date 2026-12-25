@@ -1977,7 +1977,7 @@ private fun WinGameMedia(g: Game, state: LauncherUiState, cover: String?, modifi
                 val a = CoverAspects.of(cover) ?: 0.7f
                 val cw = if (a >= boxA) maxWidth else maxHeight * a
                 val ch = if (a >= boxA) maxWidth / a else maxHeight
-                AsyncImage(
+                SlotImage(
                     rememberStyleArtRequest(cover, trim = true), g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center,
                     onSuccess = { r -> r.painter.intrinsicSize.let { sz -> CoverAspects.note(cover, sz.width, sz.height) } },
                     modifier = Modifier.size(cw, ch).clip(RoundedCornerShape(8.dp))
@@ -2568,6 +2568,7 @@ private fun WindowBody(
                         // (Update 202: Crop fills the place; the cover's file's flat strips trimmed — rememberCoverRequest.)
                         // (Batch 523: Smart Fill - a light crop, else the whole cover over its soft copy.)
                         if (cover != null) SmartArt(cover, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberCoverRequest(cover))
+                        else if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g)
                     }
                     Spacer(Modifier.width(16.dp))
                 }
@@ -3408,6 +3409,7 @@ private fun WindowDetails(look: WinLook, g: Game, state: LauncherUiState, cover:
         Box(m.clip(RoundedCornerShape(8.dp)).background(placeholderBrush(g.hue))) {
             // (Update 202: the cover's file's flat strips trimmed — rememberCoverRequest; Crop fills the place.)
             if (cover != null) SmartArt(cover, null, Modifier.fillMaxSize(), request = rememberCoverRequest(cover))
+            else if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g)
         }
     }
     val stacked = fit == null && host?.showsCover != true

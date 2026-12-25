@@ -807,7 +807,7 @@ private fun ArtPage(
                     }
                 } else if (game.sourceType == com.shelf.launcher.data.SourceType.APP) {
                     AppIconArt(game.packageName, wide = true, modifier = Modifier.fillMaxSize())
-                }
+                } else if (ArtFallback.automatic()) HeroArtlessBackdrop(game, Modifier.fillMaxSize(), scene = true, reserveBottom = 0.2f) // (829: the console, not a black page)
                 Box(
                     Modifier.fillMaxSize().background(
                         Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.75f)))

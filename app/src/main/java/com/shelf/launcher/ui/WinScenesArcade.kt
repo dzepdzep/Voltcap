@@ -115,7 +115,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                         Box(Modifier.weight(1f).fillMaxWidth().border(2.dp, ArcPink.copy(alpha = 0.7f), RoundedCornerShape(4.dp)).padding(3.dp).clip(RoundedCornerShape(3.dp)).background(Color.Black)) {
                             val shot = ctx.state.screenshots[ctx.g.stableKey]?.firstOrNull()
                             val pic = shot ?: ctx.backdrop ?: ctx.wide ?: ctx.cover
-                            if (pic != null) AsyncImage(rememberStyleArtRequest(pic), ctx.name, Modifier.fillMaxSize().pixelArtwork(),
+                            if (pic != null) SlotImage(rememberStyleArtRequest(pic), ctx.name, Modifier.fillMaxSize().pixelArtwork(),
                                 contentScale = if (shot != null) ContentScale.Fit else ContentScale.Crop)
                             // (682r: in the narrower picture of the cabinet's own screens the no-art name a size down - "COLOSS / US")
                             // (682ag, owner review 23 Nov: "COLOSSU / S" on RP Classic x1.3 - whole words, a size down where one doesn't fit)

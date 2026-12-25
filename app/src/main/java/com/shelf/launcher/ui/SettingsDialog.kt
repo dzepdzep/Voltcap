@@ -6380,7 +6380,7 @@ internal fun MissingArtChoice() {
             com.shelf.launcher.data.Features.MissingArt.AS_DESIGNED -> "Each layout shows games and apps without wide art the way it always has."
             com.shelf.launcher.data.Features.MissingArt.AUTOMATIC -> "Wide cards on every layout: a game with only a cover shows the whole cover over a soft copy of itself " +
                 "(never stretched, nothing cut off); an app without art gets a card made from its own icon and colours; a game with no " +
-                "picture at all, a calm card in its colour with its console's logo. Pick a wide picture for one game in its Artwork & details."
+                "picture at all, its console's picture or logo on the console's colour - in lists, small pictures and the background too. Pick a wide picture for one game in its Artwork & details."
             com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills a wide card, cropped to it (its top and bottom are cut off)."
         }
     )

@@ -7,3 +7,9 @@ https://forums.launchbox-app.com/files/file/3402-v2-platform-logos-professionall
 Voltcap uses them as the console folders' logos (Cross menu and the second screen's Games page).
 Some are cropped to the console's emblem alone (no extra text under it). All credit for the
 artwork goes to Dan Patrick. The logos themselves are trademarks of their owners.
+
+Update 829, consoles and stores that had no logo:
+- Atari 5200, Famicom, Famicom Disk System, Super Famicom, SG-1000, CD-i, Xbox One, Windows (PC games), Epic Games and the one-colour
+  Steam: from ES-DE's system logo collection (https://gitlab.com/es-de/themes/system-logos), CD-i, Famicom and Super Famicom recoloured.
+- GOG, PlayStation 5, the Xbox emblem (Xbox Series) and Amazon Games: from Simple Icons (https://simpleicons.org, CC0 1.0).
+The logos are trademarks of their owners. The Nintendo Switch 2 has none here: its name is shown.

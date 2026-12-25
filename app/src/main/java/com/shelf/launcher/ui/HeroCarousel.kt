@@ -548,7 +548,7 @@ private fun CoverWheel(
                 }
                 // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtCover(g, null, lane = lane) }
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).
@@ -1046,5 +1046,5 @@ internal fun HeroArtlessBackdrop(game: com.shelf.launcher.data.Game, modifier: M
         val amb = AppAmbient.of(pkg, icon)
         androidx.compose.foundation.Image(amb.field, null, contentScale = ContentScale.FillBounds,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.High, modifier = modifier)
-    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo)
+    } else MissingArtPlate(game.platform.takeIf { pkg == null }, game.hue, modifier, logo = logo || scene, reserveBottom = reserveBottom)
 }

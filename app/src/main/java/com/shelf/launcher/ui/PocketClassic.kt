@@ -242,7 +242,7 @@ private fun PocketTopBrowse(s: PocketScope, c: StyleCtx, font: androidx.compose.
             Box(Modifier.at(10f, 19f, 236f, 128f)) { Canvas(Modifier.fillMaxSize()) { drawRect(PaperC); pocketOutline(uPx, EdgeC) } }
             Box(Modifier.at(12f, 21f, 232f, 124f)) {
                 if (shot != null) AsyncImage(shot, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                else PocketNoArt(g, Modifier.fillMaxSize())
             }
             // Its picture in the corner (not when the picture is the screenshot already).
             if (Features.classicArt.state.value != Features.PocketArt.SHOT) {
@@ -575,7 +575,15 @@ internal fun PocketGameArt(c: StyleCtx, g: Game, modifier: Modifier) {
         model, g.name,
         contentScale = if (Features.classicArt.state.value == Features.PocketArt.LOGO) ContentScale.Fit else ContentScale.Crop,
         modifier = modifier.pixelArtwork()
-    ) else Box(modifier.background(placeholderBrush(g.hue)))
+    ) else PocketNoArt(g, modifier)
+}
+
+/** 829: a pocket screen's picture of a game without one: its console (an app: its icon), else the plain ground. */
+@Composable
+internal fun PocketNoArt(g: Game, modifier: Modifier) {
+    val app = g.appPackage
+    if (app != null && ArtFallback.automatic()) AppIconArt(app, wide = false, modifier = modifier)
+    else Box(modifier.background(placeholderBrush(g.hue))) { NoArtThumb(g) }
 }
 
 /** A page of games (the category you're in) or of categories, in the menu's own grid: 5 × 3, the name under it. */

@@ -152,12 +152,12 @@ private fun WiiChannelPreviewBody(ctx: WinSceneCtx) {
                 if (wideArt != null) AsyncImage(
                     rememberBackdropRequest(wideArt), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop
                 ) else if (ctx.cover != null) {
-                    AsyncImage(rememberStyleArtRequest(ctx.cover), null, Modifier.fillMaxSize().graphicsLayer {
+                    SlotImage(rememberStyleArtRequest(ctx.cover), null, Modifier.fillMaxSize().graphicsLayer {
                         renderEffect = if (android.os.Build.VERSION.SDK_INT >= 31) androidx.compose.ui.graphics.BlurEffect(18.dp.toPx(), 18.dp.toPx()) else null
                         alpha = 0.55f
                     }, contentScale = ContentScale.Crop)
                     Box(Modifier.fillMaxSize().background(pal.well.copy(alpha = 0.25f)))
-                    AsyncImage(rememberStyleArtRequest(ctx.cover), ctx.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
+                    SlotImage(rememberStyleArtRequest(ctx.cover), ctx.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
                 } else SceneNoArt(ctx, Modifier.fillMaxSize()) // (819: the preview stood empty)
             } else ChanPage(ctx, pg, pageLive, pal, LocalWiiRim.current, Modifier.fillMaxSize())
             }

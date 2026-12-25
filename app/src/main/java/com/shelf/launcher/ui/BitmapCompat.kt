@@ -7,3 +7,7 @@ package com.shelf.launcher.ui
  */
 internal fun android.graphics.Bitmap.isHardwareBitmap(): Boolean =
     android.os.Build.VERSION.SDK_INT >= 26 && config == android.graphics.Bitmap.Config.HARDWARE
+
+/** The same for a wanted config (Coil's `Options.config`), which may be asked on Android 7 too. */
+internal fun android.graphics.Bitmap.Config?.isHardwareConfig(): Boolean =
+    android.os.Build.VERSION.SDK_INT >= 26 && this == android.graphics.Bitmap.Config.HARDWARE

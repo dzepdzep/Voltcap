@@ -516,9 +516,10 @@ private fun CrateSleeve(c: StyleCtx, g: Game, focused: Boolean, centre: Boolean,
             // cover) — no dimmed copy or strips beside it; its file's flat strips trimmed (TrimMargins.kt).
             url != null -> {
                 val req = rememberStyleArtRequest(url, trim = true)
-                AsyncImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
+                SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
             }
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            ArtFallback.automatic() -> NoArtCover(g, LocalTitleOptions.current.display(g.name), badge = true)
             else -> FullText(
                 LocalTitleOptions.current.display(g.name), color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp,
                 textAlign = TextAlign.Center, maxLines = 4,
@@ -591,7 +592,9 @@ private fun CrateRecord(c: StyleCtx, g: Game, d: Dp, spin: Boolean, modifier: Mo
                 .background(placeholderBrush(g.hue))
         ) {
             // (Update 202: the same trimmed decode as the sleeve.)
-            if (url != null) AsyncImage(rememberStyleArtRequest(url, trim = true), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            if (url != null) SlotImage(rememberStyleArtRequest(url, trim = true), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            else NoArtThumb(g)
         }
         // The spindle hole.
         Box(Modifier.align(Alignment.Center).size(d * 0.035f).clip(CircleShape).background(Color(0xFF0B0B0B)))

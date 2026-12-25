@@ -317,7 +317,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
                     animationSpec = tween(if (animate && !CategorySlide.justChanged()) 200 else 0)) { cv ->
-                    if (cv != null) AsyncImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
+                    if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                         onError = { StyleArtFailed.note(cv) })
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
@@ -325,7 +325,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                     else {
                         // (811, Smart Artwork - Automatic: the preview of a game with nothing stands on its console's plate)
                         if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                        Box(Modifier.fillMaxSize().padding(horizontal = frameH * NIGHT_FRAME_SKEW)) { StyleNamePlate(titles.display(g.name)) }
+                        Box(Modifier.fillMaxSize().padding(horizontal = frameH * NIGHT_FRAME_SKEW)) { NoArtCover(g, titles.display(g.name), lane = null, plate = false) }
                     }
                 }
             }
@@ -495,7 +495,7 @@ private fun NightBar(c: StyleCtx, g: Game, on: Boolean, pull: () -> Float, col: 
                     // (811, Smart Artwork - Automatic: a row without a cover shows the app's icon or the console's plate with its logo,
                     // not a black slot; a cover is drawn exactly as before)
                     SmartTileArt(g, c.cover(g), c.cover(g), wide = false, title = null, modifier = Modifier.fillMaxSize()) {
-                        c.cover(g)?.takeUnless { StyleArtFailed.has(it) }?.let { AsyncImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { _ -> StyleArtFailed.note(it) }) }
+                        c.cover(g)?.takeUnless { StyleArtFailed.has(it) }?.let { SlotImage(rememberStyleArtRequest(it, trim = true), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { _ -> StyleArtFailed.note(it) }) }
                     }
                 }
                 Spacer(Modifier.width(14.dp))

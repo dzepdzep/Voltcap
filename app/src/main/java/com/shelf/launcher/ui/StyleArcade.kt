@@ -334,7 +334,7 @@ private fun ArcadeScreen(c: StyleCtx, g: Game, live: Boolean, detail: Boolean, d
     Box(Modifier.fillMaxSize().background(Color.Black), contentAlignment = Alignment.Center) {
         if (url != null) {
             androidx.compose.runtime.key(url) {
-                AsyncImage(
+                SlotImage(
                     rememberStyleArtRequest(url), LocalTitleOptions.current.display(g.name),
                     contentScale = if (gameplay || pick == Features.ArScreen.COVER) ContentScale.Fit else ContentScale.Crop,
                     onError = { failedUrls = failedUrls + url },
@@ -426,7 +426,7 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
     val art = if (detail) (c.wide(g) ?: c.backdrop(g)) else null
     Box(Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f + 0.45f * lit() }) {
         if (art != null) {
-            AsyncImage(rememberStyleArtRequest(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f })
+            SlotImage(rememberStyleArtRequest(art), null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.55f })
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Black.copy(alpha = 0.35f), Color.Black.copy(alpha = 0.1f), Color.Black.copy(alpha = 0.45f)))))
         }
     }

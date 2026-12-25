@@ -243,7 +243,7 @@ internal object BoxSides {
         p.shader = if (side == BoxSide.RIGHT) LinearGradient(0f, 0f, 0f, h.toFloat(), intArrayOf(shade(base, 0.9f), base, shade(base, 0.86f)), null, Shader.TileMode.CLAMP)
         else LinearGradient(0f, 0f, w.toFloat(), 0f, intArrayOf(shade(base, 0.88f), base, shade(base, 0.88f)), null, Shader.TileMode.CLAMP)
         c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
-        val logo = platform?.let { runCatching { PlatformLogos.baked(context, it)?.asAndroidBitmap() }.getOrNull() }
+        val logo = platform?.let { runCatching { PlatformLogos.forMedia(context, it)?.asAndroidBitmap() }.getOrNull() }
         val monoLogo = platform != null && PlatformLogos.mono(platform)
         when (side) {
             BoxSide.RIGHT -> {

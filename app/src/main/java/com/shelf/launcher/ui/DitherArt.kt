@@ -30,8 +30,11 @@ private val BAYER4 = intArrayOf(0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 1
 @Composable
 internal fun rememberDithered(url: String?, w: Int, h: Int, palette: IntArray, crop: Boolean = true,
     /** 819: the app the picture is of - with no picture ([url] null) its own icon is the photo. */
-    app: String? = null): ImageBitmap? {
+    app: String? = null,
+    /** 829: the game's console - with neither a picture nor an icon the photo is of the console (Missing wide artwork › Automatic). */
+    platform: String? = null): ImageBitmap? {
     if (url == null && app != null) return rememberDitheredIcon(app, w, h, palette)
+    if (url == null && platform != null) return rememberDitheredConsole(platform, w, h, palette)
     val src = rememberSoftBitmap(url, maxSide = max(w, h) * 3)
     val key = remember(url, w, h, palette.contentHashCode(), crop) { url?.let { "$it|$w|$h|${palette.contentHashCode()}|$crop" } }
     val cached = remember(key) { key?.let { DitherCache.cache.get(it) } }
@@ -54,6 +57,35 @@ internal fun rememberDitheredIcon(packageName: String?, w: Int, h: Int, palette:
             ditherBitmap(iconPage(icon, w, h, 0.65f), w, h, palette, true)
         }.getOrNull()
     }
+}
+
+/** 829: a console's picture (ConsoleArt; else its black logo) as the camera's photo; null while it loads, or As designed. */
+@Composable
+internal fun rememberDitheredConsole(platform: String, w: Int, h: Int, palette: IntArray): ImageBitmap? {
+    if (!ArtFallback.automatic() || com.shelf.launcher.data.isCollectionKey(platform)) return null
+    val url = com.shelf.launcher.data.ConsoleArt.model(platform)
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val shot = if (url != null) rememberSoftBitmap(url, maxSide = max(w, h) * 3) else null
+    val logo = if (url == null) remember(platform) { PlatformLogos.plain(context, platform)?.asAndroidBitmap() } else null
+    val src = shot ?: logo
+    return remember(src, w, h, palette.contentHashCode()) {
+        if (src == null) null else runCatching {
+            ditherBitmap(picturePage(src, w, h, 0.9f, ink = if (shot == null) 0xFF202020.toInt() else null), w, h, palette, true)
+        }.getOrNull()
+    }
+}
+
+/** 829: [src] whole in the middle of a white [w] x [h] page (drawn at twice that), [share] of the page; [ink] paints its shape one colour. */
+internal fun picturePage(src: Bitmap, w: Int, h: Int, share: Float, ink: Int? = null): Bitmap {
+    val soft = if (src.config == Bitmap.Config.ARGB_8888) src else src.copy(Bitmap.Config.ARGB_8888, false)
+    val page = Bitmap.createBitmap(w * 2, h * 2, Bitmap.Config.ARGB_8888)
+    val k = min(w * 2 * share / soft.width, h * 2 * share / soft.height)
+    val hw = soft.width * k / 2f; val hh = soft.height * k / 2f
+    val at = android.graphics.RectF(w - hw, h - hh, w + hw, h + hh)
+    val paint = android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG)
+    if (ink != null) paint.colorFilter = android.graphics.PorterDuffColorFilter(ink, android.graphics.PorterDuff.Mode.SRC_IN)
+    android.graphics.Canvas(page).apply { drawColor(android.graphics.Color.WHITE); drawBitmap(soft, null, at, paint) }
+    return page
 }
 
 /** 819: [icon] whole in the middle of a white [w] x [h] page (drawn at twice that), [share] of its shorter side. */

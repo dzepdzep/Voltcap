@@ -229,7 +229,7 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
 internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
     val app = ctx.appPackage
     if (app != null) { WinAppArt(app, modifier, iconX = STYLED_ICON_X); return }
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.background(if (ArtFallback.automatic()) consolePlateBrush(ctx.g) else placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.CenterEnd) {
         // (795b, D431 - RP Classic x1.3: the 44 sp initials took 119 px of the 94 px band and the console's name under them got 0 px -
         // not shown. The initials are sized to leave the name its line, at every text scale; the name is read, so it is no longer faint.)
         val initials = with(androidx.compose.ui.platform.LocalDensity.current) { minOf(44.dp, maxHeight * 0.5f).toSp() }
@@ -249,6 +249,8 @@ internal fun CinemaNoArtBand(ctx: WinSceneCtx, modifier: Modifier) {
         val dens = androidx.compose.ui.platform.LocalDensity.current
         val named = with(dens) { initials.toDp() + 13.sp.toDp() * 1.4f } <= maxHeight
         Column(Modifier.padding(end = 28.dp).clearAndSetSemantics { }, horizontalAlignment = Alignment.End) {
+            // (829: the console in the beam, not its initials)
+            if (ArtFallback.automatic()) ConsolePicture(ctx.g.platform, Modifier.size(this@BoxWithConstraints.maxHeight * 0.96f, this@BoxWithConstraints.maxHeight * if (named) 0.64f else 0.84f)) else
             Text(studioInitials(ctx.console), color = Color.White.copy(alpha = 0.22f), fontSize = initials, lineHeight = initials, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials, a decorative watermark)
             if (named) Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, lineHeight = 13.sp, letterSpacing = 3.sp, fontWeight = FontWeight.Bold,
                 style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f), androidx.compose.ui.geometry.Offset(0f, 1f), 4f)))

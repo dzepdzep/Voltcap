@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-53 No empty pictures, sharp covers (829, D578-D581, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3, a category with several games WITHOUT a cover (none scraped) and one with covers.
+Every layout once: the console's picture or logo is there, the name whole and never on top of it; the background behind a coverless game shows the console on
+Classic, Side menu, Tiles, Hub, Bar, Spotlight. Year recap, second screen. With covers: big pictures sharp, small ones not jagged, no blink when the sharp copy comes in.
+Speed: walk 30 games quickly on Library, Hero tiles, Bubbles and Bar before / after (frame times, memory on the RP Classic): PNG covers are read whole now.
+
 ### HW-52 Small layout fixes (828, D567-D577, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app, one 4:3 and one 16:9 handheld, x1.0 and x1.3. Arctic: rail whole, clock on one line, Settings always there and opens by touch and by pad,
 every console still reachable. Rental shop with 1, 3 and 12 games: cases in the middle, no slide on L2 / R2, last game whole. Live tiles: walk every category.

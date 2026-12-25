@@ -137,6 +137,8 @@ internal fun YearRecapDialog(
         byKey[k]?.name?.let { gameDisplayName(it) } ?: others[k]?.name?.takeIf { it.isNotBlank() }?.let { gameDisplayName(it) }
             ?: k.substringAfterLast('/').substringBeforeLast('.')
     } ?: "—"
+    // (829: a game without a cover shows its console, not a blank square)
+    val gameOf: (String?) -> Game? = { k -> k?.let { byKey[it] ?: others[it]?.let { i -> Game(i.name, i.platform, 0, com.shelf.launcher.data.SourceType.ROM, romPath = it) } } }
     // Update 418: the period's podium / hero covers and its badges are queued into Coil's cache as soon as the recap is known
     // (non-blocking enqueue; covers of other devices' / removed games arrive through onNeedForeignCovers and re-run this), so
     // the podium, rows and backdrop don't show a blank frame while their picture loads. Disposed with the dialog.
@@ -253,7 +255,7 @@ internal fun YearRecapDialog(
                 // The podium: the top three, covers dropping in.
                 if (r.topGames.isNotEmpty()) {
                     key(current.id, hiddenVersion) {
-                        RecapPodium(r.topGames.take(3), coverFor, ::nameOf)
+                        RecapPodium(r.topGames.take(3), coverFor, ::nameOf, gameOf)
                     }
                 }
                 // Stat tiles.
@@ -276,7 +278,7 @@ internal fun YearRecapDialog(
                                 AsyncImage(cover, null, contentScale = ContentScale.Crop,
                                     modifier = Modifier.size(width = 40.dp, height = 54.dp).clip(RoundedCornerShape(Ds.rSmall)))
                             } else {
-                                Box(Modifier.size(width = 40.dp, height = 54.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f)))
+                                Box(Modifier.size(width = 40.dp, height = 54.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f))) { RecapNoArt(gameOf(g.key)) }
                             }
                             Spacer(Modifier.width(Ds.s3))
                             Column(Modifier.weight(1f)) {
@@ -293,7 +295,7 @@ internal fun YearRecapDialog(
                     }
                 }
                 // Achievements: unlocks, per game count + %, completion changes, milestones.
-                ach?.takeIf { !it.isEmpty }?.let { a -> RecapAchievementsSection(a, coverFor) }
+                ach?.takeIf { !it.isEmpty }?.let { a -> RecapAchievementsSection(a, coverFor, gameOf) }
                 // Day by day (week, month) or month by month (year).
                 RecapHeading(
                     (if (current.kind == YearRecap.Kind.YEAR) "Month by month" else "Day by day") + " · busiest: ${r.busiestLabel}"
@@ -388,7 +390,7 @@ private fun RecapAppsDialog(
 
 /** 1st in the middle (tallest), 2nd on the left, 3rd on the right. The blocks rise, then the covers drop in and bounce, 3rd first. */
 @Composable
-private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> String?, nameOf: (String?) -> String) {
+private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> String?, nameOf: (String?) -> String, gameOf: (String?) -> Game?) {
     val context = LocalContext.current
     val sounds = LocalUiSounds.current
     // Slot order on screen: 2nd, 1st, 3rd.
@@ -435,7 +437,9 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                     val cover = coverFor(g.key)
                     if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                     else Box(Modifier.fillMaxSize().background(ShelfTheme.accent.copy(alpha = 0.3f)), contentAlignment = Alignment.Center) {
-                        Text(nameOf(g.key).take(2), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
+                        val game = gameOf(g.key)
+                        if (game != null && ArtFallback.automatic()) RecapNoArt(game)
+                        else Text(nameOf(g.key).take(2), color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Black)
                     }
                 }
                 Spacer(Modifier.height(4.dp))
@@ -504,7 +508,7 @@ private fun Color.compositeOverBlack(): Color = Color(red * alpha, green * alpha
 
 /** The recap's achievements: the total, the newest badges, each game's count + %, completion changes and milestones. */
 @Composable
-private fun RecapAchievementsSection(a: com.shelf.launcher.data.RecapAchievements.Result, coverFor: (String) -> String?) {
+private fun RecapAchievementsSection(a: com.shelf.launcher.data.RecapAchievements.Result, coverFor: (String) -> String?, gameOf: (String?) -> Game?) {
     RecapHeading("Achievements")
     Row(verticalAlignment = Alignment.Bottom) {
         Text("${a.count}", color = Color(0xFFFFC94D), fontSize = 34.sp, fontWeight = FontWeight.Black)
@@ -525,7 +529,7 @@ private fun RecapAchievementsSection(a: com.shelf.launcher.data.RecapAchievement
         Row(verticalAlignment = Alignment.CenterVertically) {
             val pic = g.key?.let(coverFor) ?: g.icon
             if (pic != null) AsyncImage(model = pic, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(width = 30.dp, height = 40.dp).clip(RoundedCornerShape(Ds.rSmall)))
-            else Box(Modifier.size(width = 30.dp, height = 40.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f)))
+            else Box(Modifier.size(width = 30.dp, height = 40.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f))) { RecapNoArt(gameOf(g.key)) }
             Spacer(Modifier.width(Ds.s3))
             FullText(gameDisplayName(g.name), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
                 reserve = false, modifier = Modifier.weight(1f))
@@ -605,4 +609,11 @@ private fun RecapBackdrop(badges: List<String>, heroes: List<String>) {
         }
         Box(Modifier.fillMaxSize().clip(RoundedCornerShape(Ds.rXLarge)).background(Brush.verticalGradient(listOf(Color(0x66000000), Color(0xCC000000)))))
     }
+}
+
+/** 829: a recap game with no cover: an app's icon, else its console (NoArtCover.kt); a game no longer known: nothing (the accent square). */
+@Composable
+private fun RecapNoArt(g: Game?) {
+    if (g == null) return
+    if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize()) else NoArtThumb(g)
 }

@@ -208,6 +208,8 @@ internal fun WinNoPicture(g: com.shelf.launcher.data.Game, modifier: Modifier) {
 internal fun SceneNoArt(ctx: WinSceneCtx, modifier: Modifier, ink: Color = Color.White, consoleNamedBeside: Boolean = false) {
     val app = ctx.appPackage
     if (app != null) { WinAppArt(app, modifier); return }
+    // (829: the console itself; its name under it where nothing beside the plate says it)
+    if (ArtFallback.automatic()) { NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { !consoleNamedBeside }, modifier, lane = null, optional = true); return }
     Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
         BoxWithConstraints(Modifier.padding(6.dp), contentAlignment = Alignment.Center) {
         val room = constraints.maxWidth
@@ -700,6 +702,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                     // never its console's name squeezed into 52 dp)
                     // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
                     if (ctx.page != WinPage.MAIN && (ctx.cover ?: ctx.wide) == null && ctx.appPackage == null) Box(Modifier.fillMaxSize().background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
+                        if (ArtFallback.automatic()) NoArtThumb(ctx.g) else
                         Text(studioInitials(ctx.console), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) // qa-ok: TRUNCATE-CLIP (2-4 initials in a 52 dp mark)
                     }
                     else SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }, faceBottom)

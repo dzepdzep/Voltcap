@@ -1,3 +1,14 @@
+# Update 829 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - no empty pictures, no blurred or jagged ones (D578-D581); for the version after v0.7.2
+- **Owner:** "improve all you can, polish everything up, don't leave anything without any logo or picture, don't pixelate or blur photos."
+- **A game without a cover** shows its console: Voltcap's own picture of it, else its logo, on the console's colour, with the name beside or under it (never over it):
+  every layout, lists and small pictures, game windows, year recap, second screen, and the home background (it was nearly black). `ui/NoArtCover.kt`:
+  `NoArtCover` (tile with a name), `NoArtThumb` (picture only), `ConsolePicture`, `ArtlessHome` (background). Settings > "Missing wide artwork": Automatic (the
+  default) does this, As designed / Crop stay as they were. TV room untouched; cases, discs and cartridges look as before, except that Game shelf's pulled-out case names a game without a cover in its empty window.
+- **13 consoles / stores got a logo** (SG-1000, Famicom Disk System, CD-i, Atari 5200, Epic, GOG, Amazon Games ...; sources in `CREDITS.txt`). Switch 2: none free to use, its name.
+- **Sharp pictures:** `ui/SlotImage.kt` (use it instead of `AsyncImage` for a `rememberStyleArtRequest` picture): the shared copy at once, then one read at the size
+  really drawn. `data/SmoothPng.kt`: Android shrinks a PNG by dropping pixels; now every pixel counts (all covers in the app). `ui/SharpImage.kt`: small logos not jagged.
+- **Checked:** `NoBlankNoBlur829Test`, `SmoothPng829RoboTest`, static checks strict, QA self-tests 336; all 53 layouts without a cover and the sharpness pictures looked at (CLOUD RENDER). Full unit suite still running at this commit: one failure so far (`HardwareBitmapGuardTest`, fixed since, not re-run yet). **Not tested:** a handheld (HW-53) - speed with many PNG covers is the thing to look at.
+
 # Update 828 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - everything looked through (D567-D577); for the version after v0.7.2
 - **Owner:** "Anything else to fix first? Please check everything thoroughly."
 - **Looked at (CLOUD RENDER):** all 53 home layouts at 640x480 (x1.0, x1.3, Steam discs, apps) and on the wide gallery (x1.0, x1.3); every layout's game window

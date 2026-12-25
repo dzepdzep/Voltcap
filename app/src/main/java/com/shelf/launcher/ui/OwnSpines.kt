@@ -74,7 +74,7 @@ internal object OwnSpines {
         } else {
             val bh = w * 2.5f
             p.color = 0xFF151716.toInt(); c.drawRect(0f, 0f, w.toFloat(), bh, p)
-            val robot = runCatching { PlatformLogos.baked(context, "Android")?.asAndroidBitmap() }.getOrNull()
+            val robot = runCatching { PlatformLogos.forMedia(context, "Android")?.asAndroidBitmap() }.getOrNull()
             if (robot != null && robot.width > 0) {
                 val rw = w * 0.56f; val rh = rw * robot.height / robot.width
                 c.drawBitmap(robot, null, RectF((w - rw) / 2f, bh * 0.16f, (w + rw) / 2f, bh * 0.16f + rh), bp)

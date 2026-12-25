@@ -339,6 +339,11 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
             // (811, Smart Artwork - Automatic: the game's own artless ground; As designed: the plain hue as 810)
             SmartBackdrop(g, null, null, wideGround = true, modifier = Modifier.fillMaxSize()) { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))) }
         }
+        // (829: with no picture the console stands over the name)
+        val bare = url == null && g.appPackage == null && ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(g.platform)
+        if (bare) Box(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.6f).fillMaxHeight(0.62f)) {
+            ConsolePicture(g.platform, Modifier.fillMaxSize().padding(top = if (framed) 24.dp else 48.dp))
+        }
         // A soft shade round the middle so the logo reads on any picture.
         Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent))))
         // The game's big logo in the middle (Hero tiles' rule: your pick / SteamGridDB's, never the small RetroAchievements
@@ -346,7 +351,7 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
         val logo = if (titles.showLogos) bigLogo(g, c.state)?.takeIf { !it.contains("retroachievements", ignoreCase = true) } else null
         var failed by remember(logo) { mutableStateOf(false) }
         Box(
-            Modifier.align(Alignment.Center).fillMaxWidth(0.6f).fillMaxHeight(0.46f)
+            Modifier.align(if (bare) Alignment.BottomCenter else Alignment.Center).fillMaxWidth(0.6f).fillMaxHeight(if (bare) 0.36f else 0.46f)
                 .animateEnterExit(
                     enter = fadeIn(tween(SHOW_MS, delayMillis = SHOW_MS / 5, easing = ShowEase)) +
                         scaleIn(tween(SHOW_MS, delayMillis = SHOW_MS / 5, easing = ShowEase), initialScale = 0.95f),

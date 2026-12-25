@@ -226,7 +226,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             FullText(c.categoryLabel, color = Color(0xFF3B4452), fontSize = 20.sp, fontWeight = FontWeight.Light, maxLines = 1)
         }
         if (lcdOn) Box(Modifier.align(Alignment.TopEnd).padding(end = AIRY_LCD_END, top = 52.dp)) {
-            AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp), app = g.appPackage)
+            AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp), app = g.appPackage, platform = g.platform)
         }
     }
 }
@@ -251,9 +251,10 @@ private fun AiryTile(c: StyleCtx, g: Game, on: Boolean, lit: Float, accent: Colo
             .border(if (on) 3.dp else 1.dp, if (on) accent else Color(0xFFDDE5EF), RoundedCornerShape(20.dp))
             .padding(5.dp).clip(RoundedCornerShape(15.dp)).gameOrigin(g.stableKey, on)
     ) {
-        if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
         else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
         // (D298, update 529c: the name of a game without art is drawn in Airy's own dark ink - white on the white mount was invisible.)
+        else if (ArtFallback.automatic()) NoArtCover(g, LocalTitleOptions.current.display(g.name))
         else StyleNamePlate(LocalTitleOptions.current.display(g.name), color = Color(0xFF1C3150))
         // A soft gloss.
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.22f), Color.Transparent, Color.Transparent))))
@@ -265,11 +266,13 @@ private fun AiryTile(c: StyleCtx, g: Game, on: Boolean, lit: Float, accent: Colo
  * light on a grey-green screen, in a pale rounded case.
  */
 @Composable
-internal fun AiryLcd(model: Any?, modifier: Modifier, app: String? = null) {
+internal fun AiryLcd(model: Any?, modifier: Modifier, app: String? = null, /** 829: the game's console, drawn where it has neither. */ platform: String? = null) {
     // (819: an app without a cover: its icon on the little screen - it stayed blank)
     val icon = if (model == null && app != null) rememberOwnAppIcon(app) else null
     val src = rememberSoftBitmap(model, 96) ?: remember(icon) { icon?.let { runCatching { iconPage(it, 48, 32, 0.9f) }.getOrNull() } }
-    val lcd = remember(src) { src?.let { runCatching { lcdOf(it) }.getOrNull() } }
+    val console = platform?.takeIf { model == null && app == null && ArtFallback.automatic() }?.let { com.shelf.launcher.data.ConsoleArt.model(it) }
+    val page = rememberSoftBitmap(console, 192).let { b -> remember(b) { if (b == null || console == null) null else runCatching { picturePage(b, 48, 32, 0.92f) }.getOrNull() } }
+    val lcd = remember(src, page) { (src ?: page)?.let { runCatching { lcdOf(it) }.getOrNull() } }
     Box(
         modifier.drawBehind { drawRoundRect(Color.Black.copy(alpha = 0.12f), Offset(0f, 4f), size, CornerRadius(14.dp.toPx())) }
             .clip(RoundedCornerShape(14.dp)).background(Brush.verticalGradient(listOf(Color(0xFFF4F6F9), Color(0xFFD5DBE3))))

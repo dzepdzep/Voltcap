@@ -707,7 +707,8 @@ private fun GcThumb(c: StyleCtx, g: Game) {
         val model = coverOrAppIcon(g, c.cover(g))
         // (Update 202: the cover with its file's flat strips trimmed — TrimMargins.kt — in the cards' shared shape; an
         // app's icon as it is. Crop fills the thumb.)
-        if (model != null) AsyncImage(if (model is String) rememberStyleArtRequest(model, trim = true) else model, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+        if (model == null) NoArtThumb(g)
+        else SlotImage(if (model is String) rememberStyleArtRequest(model, trim = true) else model, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
     }
 }
 

@@ -177,7 +177,7 @@ private fun PocketRibbonTop(c: StyleCtx, modifier: Modifier, framed: Boolean) {
                 Box(Modifier.fillMaxSize().padding(d(4f)).background(Color(0xFFDDE1E6)).clipToBounds()) {
                     if (showcase && g != null) RibbonShowcase(c, g, model, Modifier.fillMaxSize())
                     else if (model != null) HeldImage(model, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, imageModifier = Modifier.pixelArtwork())
-                    else if (g != null) Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    else if (g != null) PocketNoArt(g, Modifier.fillMaxSize())
                 }
             }
             // Update 455: the game's name and one quiet line (console · year · last played) in the panel's lower part — only for
@@ -247,7 +247,7 @@ private fun RibbonShowcase(c: StyleCtx, g: com.shelf.launcher.data.Game, cover: 
                 val m: Any? = c.cover(shown) ?: c.backdrop(shown) ?: c.wide(shown)
                 val room = Modifier.fillMaxWidth().fillMaxHeight(1f - RIBBON_CAPTION).align(Alignment.TopCenter)
                 if (m != null) HeldImage(m, room, contentScale = ContentScale.Fit, imageModifier = Modifier.pixelArtwork())
-                else Box(room.background(placeholderBrush(shown.hue)))
+                else PocketNoArt(shown, room)
             }
         }
     }
@@ -408,7 +408,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                             else if (g != null) {
                                 val url = coverOrAppIcon(g, c.cover(g))
                                 if (url != null) AsyncImage(url, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
-                                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                                else PocketNoArt(g, Modifier.fillMaxSize())
                             } else if (st != null) {
                                 val p = st.platform
                                 if (p != null && !com.shelf.launcher.data.isCollectionKey(p)) PlatformLogo(p, st.label, Modifier.fillMaxSize(), tint = RInk, textColor = RInk, textSize = sp(5f))

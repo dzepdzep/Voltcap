@@ -381,6 +381,7 @@ private fun CrossTrophyGames(game: Game, state: LauncherUiState, games: List<Gam
                 .clip(RoundedCornerShape(2.dp)).background(placeholderBrush(g.hue))
         ) {
             wide(g)?.let { AsyncImage(it, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                ?: if (g.appPackage != null) AppIconArt(g.appPackage, wide = true, modifier = Modifier.fillMaxSize()) else NoArtThumb(g)
         }
     }
     if (at >= 0) {

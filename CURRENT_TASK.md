@@ -1,6 +1,6 @@
 # NOW (25 Dec 2026): v0.7.2 (83) is built, signed and a DRAFT (release 497037232, `main` 05e877a2, run 51650400290) - v0.7.1 is PUBLISHED, everything below this block is history
-**Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-52.
-Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything). A signed build needs the owner's tap; never approve it for them.
+**Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-53.
+Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything, 829 no empty pictures and sharp covers). A signed build needs the owner's tap; never approve it for them.
 
 # RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
 Owner's words: "I authorize all four release gates, conditional on the mandatory safety and hardware checks passing ... Do not publish

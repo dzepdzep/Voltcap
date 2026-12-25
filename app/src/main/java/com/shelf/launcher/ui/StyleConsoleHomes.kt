@@ -864,11 +864,7 @@ private fun ChannelBar(c: StyleCtx, light: Boolean, barH: Dp, page: Int, pages: 
                 remember(p) { PlatformLogos.plain(ctx, p) }
             } else null
             if (oneColourIcon != null) {
-                androidx.compose.foundation.Image(
-                    oneColourIcon, c.categoryLabel, contentScale = ContentScale.Fit,
-                    colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ink),
-                    modifier = Modifier.fillMaxSize().padding(ring * 0.17f)
-                )
+                SharpImage(oneColourIcon, c.categoryLabel, Modifier.fillMaxSize().padding(ring * 0.17f), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ink))
             } else if (logo != null) {
                 val context = androidx.compose.ui.platform.LocalContext.current
                 val request = remember(logo) {
@@ -878,7 +874,7 @@ private fun ChannelBar(c: StyleCtx, light: Boolean, barH: Dp, page: Int, pages: 
                 }
                 AsyncImage(
                     request, c.categoryLabel, contentScale = ContentScale.Fit, onError = { failed = true },
-                    colorFilter = if (symbols && symbol == null) androidx.compose.ui.graphics.ColorFilter.tint(ink) else null,
+                    colorFilter = if ((symbols && symbol == null) || PlatformLogos.blackUrl(logo)) androidx.compose.ui.graphics.ColorFilter.tint(ink) else null,
                     modifier = Modifier.fillMaxSize().padding(ring * (if (symbol != null) 0.22f else 0.17f))
                 )
             } else if (stop != null && stop.special != null && symbols) {

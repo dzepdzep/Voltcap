@@ -461,11 +461,8 @@ internal fun CrossIconTile(stop: StyleStop, size: Dp) {
         // (Update 480, A5: cut out in one colour → the plain icon, so GBA / Sega CD keep their lettering instead of becoming a blob / bar.)
         val baked = androidx.compose.runtime.remember(logo, cut) { logo?.let { (if (cut) stop.platform?.let { p -> PlatformLogos.plain(context, p) } else null) ?: PlatformLogos.bakedForUrl(context, it) } }
         if (baked != null) {
-            androidx.compose.foundation.Image(
-                baked, stop.label, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                colorFilter = if (cut) androidx.compose.ui.graphics.ColorFilter.tint(tileTint ?: Color.White) else null,
-                modifier = Modifier.fillMaxSize(0.7f)
-            )
+            SharpImage(baked, stop.label, Modifier.fillMaxSize(0.7f),
+                colorFilter = if (cut || PlatformLogos.blackUrl(logo)) androidx.compose.ui.graphics.ColorFilter.tint(tileTint ?: Color.White) else null)
         } else if (logo != null) {
             val request = androidx.compose.runtime.remember(logo) {
                 coil.request.ImageRequest.Builder(context).data(logo)

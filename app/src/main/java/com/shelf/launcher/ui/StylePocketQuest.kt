@@ -676,8 +676,9 @@ private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
         .clip(PqChamfer(4.dp)).background(placeholderBrush(g.hue))) {
         when {
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the chamfered card.)
-            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == c.cover(g)), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+            url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == c.cover(g)), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), badge = true)
             else -> FullText(
                 titles.display(g.name), color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, textAlign = TextAlign.Center,
                 maxLines = 4, modifier = Modifier.align(Alignment.Center).padding(6.dp)
@@ -1010,7 +1011,7 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                 when (u) {
                     is androidx.compose.ui.graphics.painter.Painter ->
                         androidx.compose.foundation.Image(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    null -> Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+                    null -> PocketNoArt(g, Modifier.fillMaxSize())
                     else -> AsyncImage(u, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 }
             }

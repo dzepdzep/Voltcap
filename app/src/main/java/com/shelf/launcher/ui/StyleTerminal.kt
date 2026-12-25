@@ -519,7 +519,7 @@ private fun TermPreview(c: StyleCtx, tc: TermColors, style: TextStyle, compact: 
         Spacer(Modifier.height(4.dp))
         when (TermNav.dir) {
             TermNav.Dir.GAMES -> c.game?.let { g ->
-                val bmp = rememberDithered(c.cover(g), 96, 128, pal, app = g.appPackage)
+                val bmp = rememberDithered(c.cover(g), 96, 128, pal, app = g.appPackage, platform = g.platform)
                 Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                     Box(Modifier.fillMaxHeight().aspectRatio(96f / 128f, matchHeightConstraintsFirst = true).border(1.dp, tc.dim)) {
                         if (bmp != null) Image(bmp, g.name, Modifier.fillMaxSize(), contentScale = ContentScale.FillBounds, filterQuality = FilterQuality.None)

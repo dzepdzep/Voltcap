@@ -1209,7 +1209,7 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
                 // (Batch 523: the work in a frame of ITS shape - the mat hugs it instead of a whole picture floating in a wide mat.)
                 if (art != null) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     var shape by remember(art) { mutableStateOf(CoverAspects.rawOf(art)) }
-                    AsyncImage(rememberStyleArtRequest(art), ctx.name,
+                    SlotImage(rememberStyleArtRequest(art), ctx.name,
                         Modifier.then(shape?.let { Modifier.aspectRatio(it.coerceIn(0.4f, 3f), matchHeightConstraintsFirst = true) } ?: Modifier.fillMaxSize()),
                         contentScale = ContentScale.Fit,
                         onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f && sz.width.isFinite()) { CoverAspects.note(art, sz.width, sz.height); shape = sz.width / sz.height } })

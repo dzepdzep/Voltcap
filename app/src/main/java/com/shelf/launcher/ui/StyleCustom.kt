@@ -259,7 +259,7 @@ private fun SceneArt(c: StyleCtx, p: ScenePart, g: Game, h: Float, named: Boolea
                 // showed the name twice, large, for every game without a logo.)
                 if (!named) SceneText(c, p.copy(type = "title", size = (p.h * 0.32f).coerceAtMost(0.09f), align = if (p.align == "start") "center" else p.align, bold = true), g, h)
             } else if (url == null) {
-                Box(Modifier.fillMaxSize().clip(shape).background(placeholderBrush(g.hue)))
+                Box(Modifier.fillMaxSize().clip(shape).background(placeholderBrush(g.hue))) { if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g) }
             } else {
                 HeldImage(url, Modifier.fillMaxSize().clip(shape), contentScale = fitScale(p.fit), imageModifier = Modifier.pixelArtwork())
             }

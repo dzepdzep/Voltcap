@@ -6794,6 +6794,69 @@
     "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
    ],
    "fix": "StopMark: the app's own one-colour logo, else the category's icon; a logo too wide for the small square is the console's short name (GBA, Genesis)"
+  },
+  {
+   "id": "D578",
+   "title": "Console logos and badges drawn small were jagged: one big picture shrunk to a few pixels in one step",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SharpImage.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformLogos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "SharpImage: a ladder of halved copies, the nearest one drawn; logos_hd copies for the big places"
+  },
+  {
+   "id": "D579",
+   "title": "13 consoles / stores had no logo at all (SG-1000, Famicom Disk System, CD-i, Atari 5200, Epic, GOG, Amazon Games ...): their name in plain text",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformLogos.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "13 new logos (sources in CREDITS.txt); drawn cases and discs do not use them (forMedia). Switch 2: no free logo found, its name fits the slot"
+  },
+  {
+   "id": "D580",
+   "title": "A game without a cover was an empty dark square in about thirty places and only its name elsewhere; the home background behind it nearly black",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/main/java/com/shelf/launcher/ui/AppIcons.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "The console's own picture (ConsoleArt), else its logo, on the console's colour, with the name beside or under it and never over it; the background shows the console where a row layout leaves the place free. As designed / Crop unchanged; TV room unchanged"
+  },
+  {
+   "id": "D581",
+   "title": "Big covers were stretched from the shared card size (soft), small thumbs shrunk from it (jagged), and Android thins a big PNG by dropping pixels",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-53 open",
+   "found": "2026-12-25 owner request (no empty pictures, no pixelated / blurred art); 53-layout gallery with coverless games and with 1600 px test art (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SlotImage.kt",
+    "app/src/main/java/com/shelf/launcher/data/SmoothPng.kt",
+    "app/src/main/java/com/shelf/launcher/data/ArtStorage.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NoBlankNoBlur829Test.kt"
+   ],
+   "fix": "SlotImage: the shared copy at once, then one read at the size really drawn; SmoothPng: a PNG read small is read whole and averaged down"
   }
  ]
 }

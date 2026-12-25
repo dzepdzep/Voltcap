@@ -271,7 +271,10 @@ private fun DeskPicture(c: StyleCtx, modifier: Modifier) {
     ) {
         val url = g?.let { c.wide(it) }
         if (g != null && url != null) HeldImage(url, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)), imageModifier = Modifier.pixelArtwork())
-        else Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(g?.let { placeholderBrush(it.hue) } ?: androidx.compose.ui.graphics.SolidColor(DeskGrid)))
+        else Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(g?.let { placeholderBrush(it.hue) } ?: androidx.compose.ui.graphics.SolidColor(DeskGrid))) {
+            val app = g?.appPackage
+            if (app != null) WinAppArt(app, Modifier.fillMaxSize()) else if (g != null) NoArtThumb(g)
+        }
     }
 }
 

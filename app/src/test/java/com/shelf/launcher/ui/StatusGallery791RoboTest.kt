@@ -64,6 +64,8 @@ import java.time.Duration
 internal open class StatusGallery791RoboTest {
     /** VOLTCAP_SBSHARDS=1: this class takes every second layout, [StatusGallery791bRoboTest] the others (two forks at once). */
     protected open val shard = 0
+    /** 829: mode "hd" (a handheld's real pixels: 1280 x 960) runs only in the [StatusGallery829Hd] classes, every other mode only in the first two. */
+    protected open val hd = false
     private val sharded = System.getenv("VOLTCAP_SBSHARDS") != null
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
@@ -71,23 +73,27 @@ internal open class StatusGallery791RoboTest {
     private val only = System.getenv("VOLTCAP_SBLAYOUTS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
     /** 821: VOLTCAP_SBLOOKS=disc,spine: only these looks, in this order (modes looks / looksw). */
     private val onlyLooks = System.getenv("VOLTCAP_SBLOOKS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
-    private val artDir = File("build/realart")
+    /** 829: VOLTCAP_SBART: another folder with the same pictures (large ones with a fine line pattern: softening shows). */
+    private val artDir = File(System.getenv("VOLTCAP_SBART") ?: "build/realart")
 
     @org.junit.Before fun warm() {
         org.junit.Assume.assumeTrue("gallery: VOLTCAP_SBGALLERY=main|variants", mode != null)
+        org.junit.Assume.assumeTrue("hd: its own classes", hd == (mode == "hd"))
+        System.getenv("VOLTCAP_SBSTYLEPX")?.toIntOrNull()?.let { TestHooks.styleArtPx = it }
         org.junit.Assume.assumeTrue("real artwork missing: run tools/qa/tools/fetch_realart.py", File(artDir, "box_Chrono_Trigger.png").exists())
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         // (821: every game's scans are known - none -, as in the app after its first read; else a spine / 3D case stays a dark strip)
         HomeScans.map = games.associate { it.stableKey to emptyList() }
         // (VOLTCAP_SBBIGCACHE: Coil's memory cache at a handheld's size - Robolectric's memory class makes it tiny; diagnosis of the
         // cases that stayed blank on Rental shop / Cardboard box / Game shelf)
-        if (System.getenv("VOLTCAP_SBBIGCACHE") != null) {
+        // (829, hd: the app's own PNG reader too - SmoothPng)
+        if (hd || System.getenv("VOLTCAP_SBBIGCACHE") != null) {
             val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.content.Context>()
-            coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(384 * 1024 * 1024).build() }.build())
+            coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(384 * 1024 * 1024).build() }.components { add(com.shelf.launcher.data.SmoothPng.Factory()) }.build())
         }
     }
     @org.junit.After fun reset() {
-        TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
+        TestHooks.styleArtPx = 0; TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
         for (l in OWN_HEADER_WITH_BAR) setOwnBar(l, false)
         Features.spineLook.value = false; Features.squareTiles.value = false
     }
@@ -113,6 +119,11 @@ internal open class StatusGallery791RoboTest {
     private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
     private val appGames by lazy { games.mapIndexed { i, g -> TestApps.all.getOrNull(i / 2)?.takeIf { i % 2 == 0 }?.let { TestApps.install(it); it.game } ?: g } }
     private val steamGames = games.map { it.copy(platform = "Steam") }
+    /** 829: nothing has a picture, and the consoles are the ones without a drawn logo, the stores and a few common ones. */
+    private val LONG = "The Legend of Zelda: Ocarina of Time - Master Quest"
+    private val bareGames = listOf(LONG to "N64", "Chrono Trigger" to "SNES", "Mario Kart World" to "Switch2", "Halo Infinite" to "XboxSeries", "Forza Horizon 4" to "XboxOne",
+        "Hades" to "Epic", "The Witcher 3" to "GOG", "Fallout" to "Amazon", "Celeste" to "PC", "Doki Doki Panic" to "FDS", "Congo Bongo" to "SG1000",
+        "Hotel Mario" to "CDi", "Pitfall" to "Atari5200").mapIndexed { i, (n, p) -> Game(n, p, 1, SourceType.ROM, romPath = "/b/$i.rom") }
     private fun f(kind: String, stem: String) = File(artDir, "${kind}_$stem.png").absolutePath
     private val art = games.indices.associate { i -> games[i].stableKey to GameArt(gridUrl = f("box", lib[i].third), heroUrl = f("sna", lib[i].third)) }
     private val shots = games.indices.associate { i -> games[i].stableKey to listOf(f("sna", lib[i].third)) }
@@ -132,6 +143,8 @@ internal open class StatusGallery791RoboTest {
         val apps: Boolean = false,
         /** 821: only the first [few] games (0 = all 12); Endless on. */
         val few: Int = 0, val loop: Boolean = false,
+        /** 829: [bareGames]: no picture of any kind. */
+        val bare: Boolean = false,
         /** 821: the game look (R1 › Game look), one of [LOOKS]; empty = covers. */
         val look: String = ""
     )
@@ -168,6 +181,11 @@ internal open class StatusGallery791RoboTest {
             list += Shot(l, true, "${l}_novasteam", w = 640.dp, h = 480.dp, steamDiscs = true)
         }
         // (821: the same 4:3 screen away from the first game: a middle one, the last one, a category of 3, Endless on)
+        if (mode == "noart") for (l in layouts) list += Shot(l, true, "${l}_noart", w = 640.dp, h = 480.dp, bare = true)
+        // (noart13: the same at the largest text; noartw: a 16:9 handheld, on a game with a long name)
+        if (mode == "noart13") for (l in layouts) list += Shot(l, true, "${l}_noart13", w = 640.dp, h = 480.dp, bare = true, big = true, focus = LONG)
+        if (mode == "noartw") for (l in layouts) list += Shot(l, true, "${l}_noartw", w = 960.dp, h = 540.dp, bare = true, focus = LONG)
+        if (mode == "hd") for (l in layouts) list += Shot(l, true, "${l}_hd", w = 640.dp, h = 480.dp)
         if (mode == "nova2" || mode == "novaall") for (l in layouts) {
             list += Shot(l, true, "${l}_novamid", w = 640.dp, h = 480.dp, focus = "Metroid Fusion", fake = CROWDED)
             list += Shot(l, true, "${l}_novalast", w = 640.dp, h = 480.dp, focus = "The Legend of Zelda: The Minish Cap")
@@ -271,10 +289,12 @@ internal open class StatusGallery791RoboTest {
     @androidx.compose.runtime.Composable
     private fun Home(s: Shot) {
         val l = s.layout
-        val games = (if (s.steamDiscs) steamGames else if (s.apps) appGames else games).let { if (s.few > 0) it.take(s.few) else it }
+        val games = (if (s.bare) bareGames else if (s.steamDiscs) steamGames else if (s.apps) appGames else games).let { if (s.few > 0) it.take(s.few) else it }
         val focus = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == s.focus }.coerceAtLeast(0)
         val a = AppearanceSettings(homeLayout = l, loopRow = s.loop).let { look(it, s.look) }.let { if (s.steamDiscs) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.DISC) else it }
         val st = LauncherUiState(games = games, focusedIndex = focus, appearance = a, art = art, screenshots = shots,
+            // (829: the look-up answered "no scans", as the app always gets - unanswered, the Game shelf keeps its plain waiting case)
+            physicalMedia = if (s.bare) games.associate { it.stableKey to emptyList() } else emptyMap(),
             gameAppPackages = if (s.apps) TestApps.all.map { it.pkg }.toSet() else emptySet())
         val vis = st.visibleGames
         val fg = vis.getOrNull(st.focusedIndex)
@@ -299,6 +319,8 @@ internal open class StatusGallery791RoboTest {
                 coil.compose.AsyncImage(model = shots[g.stableKey]?.firstOrNull(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
             }
+            if (s.bare && l != HomeLayout.HERO) fg?.let { ArtlessHome(it, artlessReserve(l)) }
+            if (s.bare) HomeScans.map = st.physicalMedia
             // The style homes' own full-screen layer (Twin desk's paper, Live tiles' pale backdrop, Cross menu's wash...), as LauncherScreen draws it.
             if (l.styleHome) StyleBackLayer(l, fg?.stableKey, fg?.let { shots[it.stableKey]?.firstOrNull() }, if (a.statusOn) 46.dp else 0.dp, 0.dp, themeShowsArt = true)
             CompositionLocalProvider(LocalStatusLane provides lane) {
@@ -324,7 +346,7 @@ internal open class StatusGallery791RoboTest {
                             dimmed = false, onFocus = {}, onOpen = {}, loop = s.loop, loopTick = 0, loopStep = 0)
                     }
                     l == HomeLayout.HERO -> Box(Modifier.fillMaxSize()) {
-                        HeroCarouselBackdrop(heroUrl = fg?.let { shots[it.stableKey]?.firstOrNull() }, fallbackUrl = fg?.let { art[it.stableKey]?.gridUrl }, gameKey = fg?.stableKey)
+                        HeroCarouselBackdrop(heroUrl = fg?.let { shots[it.stableKey]?.firstOrNull() }, fallbackUrl = fg?.let { art[it.stableKey]?.gridUrl }, gameKey = fg?.stableKey, game = fg)
                         HeroCarouselLayer(games = vis, focused = st.focusedIndex, page = 0, coverFor = { g -> art[g.stableKey]?.gridUrl },
                             wideFor = { g -> heroWideArt(a.cardArtFor(), null, art[g.stableKey]?.heroUrl, shots[g.stableKey]?.firstOrNull()) },
                             info = fg?.let { g -> HeroInfo(g, g.name, null, com.shelf.launcher.data.ConsoleNames.label(g.platform), 0L, null,
@@ -385,3 +407,9 @@ internal open class StatusGallery791RoboTest {
 
 /** The other half of the layouts, in a second test fork (VOLTCAP_SBSHARDS=1). */
 internal class StatusGallery791bRoboTest : StatusGallery791RoboTest() { override val shard = 1 }
+
+/** 829: the Nova's own pixels (640 x 480 dp at x2), for how sharp the pictures are (mode hd). */
+@Config(qualifiers = "w960dp-h600dp-land-xhdpi")
+internal open class StatusGallery829HdRoboTest : StatusGallery791RoboTest() { override val hd = true }
+@Config(qualifiers = "w960dp-h600dp-land-xhdpi")
+internal class StatusGallery829HdbRoboTest : StatusGallery829HdRoboTest() { override val shard = 1 }

@@ -19,6 +19,7 @@ import coil.size.Scale
 
 /** The square box (px) a style home's picture is decoded to fit: half the screen's short side, 360 to 720. */
 internal fun styleArtPx(context: Context): Int {
+    if (TestHooks.styleArtPx > 0) return TestHooks.styleArtPx
     val m = context.resources.displayMetrics
     return (minOf(m.widthPixels, m.heightPixels) / 2).coerceIn(360, 720)
 }

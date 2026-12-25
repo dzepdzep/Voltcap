@@ -43,8 +43,15 @@ object PlatformLogos {
         "Vectrex", "Intellivision", "ColecoVision", "PICO8", "Android"
     )
 
+    /**
+     * 829 (D579, owner: "don't leave anything without a logo"): consoles and stores that only had their name. On the screens
+     * only: a drawn case, box or disc keeps its own print ([forMedia]). No genuine Switch 2 logo at hand: its name stays.
+     */
+    internal val MORE = setOf("Atari5200", "Famicom", "FDS", "SFC", "SG1000", "CDi", "XboxOne", "XboxSeries", "PS5", "PC", "Epic", "GOG", "Amazon")
+
     /** Logos drawn in black (made for light backgrounds): shown in white, or they'd vanish on a dark folder. */
-    private val MONO = setOf("PS3", "PSP", "PSVita", "NDS", "3DS", "SegaCD", "Vectrex", "Saturn", "Atari2600")
+    private val MONO = setOf("PS3", "PSP", "PSVita", "NDS", "3DS", "SegaCD", "Vectrex", "Saturn", "Atari2600",
+        "SFC", "CDi", "XboxOne", "XboxSeries", "PS5", "Epic", "GOG", "Amazon")
 
     /** Other names a console goes by in Voltcap, mapped to the key of its logo. */
     // (Batch 521b, badge audit: Mega Drive and TurboGrafx-16 / -CD showed the Genesis / PC Engine logos; they now take their own
@@ -53,7 +60,7 @@ object PlatformLogos {
         "Pico8" to "PICO8"
     )
 
-    private fun key(platform: String): String? = (ALIAS[platform] ?: platform).takeIf { it in KEYS }
+    private fun key(platform: String): String? = (ALIAS[platform] ?: platform).takeIf { it in KEYS || it in MORE }
 
     /** The logo's address (an asset Coil loads with its SVG decoder): the redrawn set first, then ES-DE's, else null. */
     fun url(platform: String): String? =
@@ -90,20 +97,20 @@ object PlatformLogos {
     private val bakedMissing = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
 
     /**
-     * [platform]'s logo from the app's own PNGs (assets/platform_logos_png, made from the SVGs by
-     * tools/render3d/rasterlogos.js), read at once and kept: the Cross menu's folders draw it on their first frame and
+     * [platform]'s logo from the app's own pictures (assets/logos_hd, 768 px, made from the SVGs by
+     * tools/render3d/rasterlogos.js; 829: twice the size they were, so a big logo isn't soft), read at once and kept: the Cross menu's folders draw it on their first frame and
      * it never pops in again (the SVGs through Coil were slow to decode and were let go with the image cache). Null:
      * no baked logo for it.
      */
     fun baked(context: android.content.Context, platform: String): androidx.compose.ui.graphics.ImageBitmap? {
-        key(platform)?.let { return asset(context, "platform_logos_png/$it.png") }
+        key(platform)?.let { return asset(context, "logos_hd/platform_logos/$it.webp") }
         // (A console outside the redrawn set: its ES-DE logo, baked the same way.)
         return com.shelf.launcher.data.SystemLogos.bundled(platform)?.let { bakedForUrl(context, it) }
     }
 
     /**
      * [baked] for a logo address [url] (a Cross menu tile's): the redrawn set's or ES-DE's SVG in the app's assets →
-     * its baked PNG (assets/platform_logos_png, assets/system_logos_png); null for anything else.
+     * its baked picture (assets/logos_hd); null for anything else.
      */
     fun bakedForUrl(context: android.content.Context, url: String): androidx.compose.ui.graphics.ImageBitmap? {
         val pre = "file:///android_asset/"
@@ -111,8 +118,22 @@ object PlatformLogos {
         val path = url.removePrefix(pre).removeSuffix(".svg")
         val dir = path.substringBefore('/', "")
         if (dir != "platform_logos" && dir != "system_logos") return null
-        return asset(context, "${dir}_png/${path.substringAfter('/')}.png")
+        return asset(context, "logos_hd/$dir/${path.substringAfter('/')}.webp")
     }
+
+    /**
+     * 829: the logo printed on something drawn (a case's spine and sides, a printed back, an engraving): the 384 px pictures these were
+     * made with, and none for the consoles added since ([MORE]) - no drawn case changes its look.
+     */
+    fun forMedia(context: android.content.Context, platform: String): androidx.compose.ui.graphics.ImageBitmap? {
+        val k = key(platform)
+        if (k != null) return if (k in MORE) null else asset(context, "platform_logos_png/$k.png")
+        val es = com.shelf.launcher.data.SystemLogos.bundled(platform) ?: return null
+        return asset(context, "system_logos_png/${es.substringAfterLast('/').removeSuffix(".svg")}.png")
+    }
+
+    /** 829: the logo at [url] is drawn in black ([MONO]): on a dark ground it is shown in the ground's light ink. */
+    fun blackUrl(url: String?): Boolean = url != null && "/platform_logos/" in url && url.substringAfterLast('/').removeSuffix(".svg") in MONO
 
     /**
      * Update 286 (Toni: "an icon pack… plain white, so they follow the app's colours"): [platform]'s logo as a plain white
@@ -121,7 +142,8 @@ object PlatformLogos {
      * tinted in the colour it's given. Null: none for it.
      */
     fun plain(context: android.content.Context, platform: String): androidx.compose.ui.graphics.ImageBitmap? =
-        key(platform)?.let { asset(context, "platform_icons_mono/$it.png") }
+        // (829: the added consoles', and Steam's own one-colour logo - its colour one became a plain disc)
+        (key(platform) ?: platform.takeIf { it == "Steam" })?.let { asset(context, "platform_icons_mono/$it." + (if (it in KEYS) "png" else "webp")) }
 
     /** Update 480 (A5): [platform]'s logo for drawing in ONE colour (tinted): the plain icon (lettering kept), else the baked logo. */
     fun oneColour(context: android.content.Context, platform: String): androidx.compose.ui.graphics.ImageBitmap? =
@@ -151,7 +173,10 @@ object PlatformLogos {
         if (path in bakedMissing) return null
         val b = vcTrace("VC:logoDecode") { runCatching { context.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) } }.getOrNull() }
         if (b == null) { bakedMissing += path; return null }
-        val img = b.asImageBitmap().also { it.prepareToDraw() }
+        // (829: on a small-memory handheld the half-size copy, as big as these pictures were before)
+        val kept = if (path.startsWith("logos_hd/") && com.shelf.launcher.device.MemoryBudget.small(context) && b.width > 1 && b.height > 1)
+            android.graphics.Bitmap.createScaledBitmap(b, (b.width / 2).coerceAtLeast(1), (b.height / 2).coerceAtLeast(1), true) else b
+        val img = kept.asImageBitmap().also { it.prepareToDraw() }
         bakedCache[path] = img
         return img
     }
@@ -180,7 +205,7 @@ internal fun PlatformLogo(
         val mono = remember(platform) { PlatformLogos.plain(context, platform) }
         Box(modifier, contentAlignment = Alignment.Center) {
             when {
-                mono != null -> androidx.compose.foundation.Image(mono, name, contentScale = ContentScale.Fit, colorFilter = ColorFilter.tint(textColor), modifier = Modifier.matchParentSize())
+                mono != null -> SharpImage(mono, name, Modifier.matchParentSize(), colorFilter = ColorFilter.tint(textColor))
                 // (676y, D342 - Nova Cross: "OTHER APPS" on its folder was cut to "OT" at x1.0 and x1.3. Any app category draws
                 // the apps icon like "App"; another name fits - smaller, then sliding - never cut.)
                 platform == "App" || name.contains("app", ignoreCase = true) ->
@@ -257,7 +282,7 @@ private class FittedLogoPainter(
         val k = minOf(size.width / img.width, size.height / img.height)
         val dw = (img.width * k).toInt().coerceAtLeast(1); val dh = (img.height * k).toInt().coerceAtLeast(1)
         drawImage(
-            img, dstOffset = androidx.compose.ui.unit.IntOffset(((w - dw) / 2), ((h - dh) / 2)),
+            SharpLevels.pick(img, dw.toFloat(), dh.toFloat()), dstOffset = androidx.compose.ui.unit.IntOffset(((w - dw) / 2), ((h - dh) / 2)),
             dstSize = androidx.compose.ui.unit.IntSize(dw, dh), colorFilter = filter,
             filterQuality = androidx.compose.ui.graphics.FilterQuality.Medium
         )

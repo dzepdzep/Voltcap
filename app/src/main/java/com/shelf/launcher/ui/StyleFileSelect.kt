@@ -334,8 +334,9 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                         .background(mixC(base, Color.Black, 0.45f)).border(3.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(8.dp)).padding(3.dp)
                         .clip(RoundedCornerShape(5.dp))
                 ) {
-                    if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                    else NoArtThumb(g)
                 }
                 Spacer(Modifier.width(10.dp))
                 // (523z2, KONKR text x1.3: a two-line name pushed the stars down to the block's edge and "Never played" out of

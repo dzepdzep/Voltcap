@@ -900,7 +900,7 @@ internal fun StopMark(stop: StyleStop?, tint: Color, logoSize: Modifier, iconSiz
     val words = stop?.platform?.takeIf { logo != null && logo.width > logo.height * MARK_WIDE }?.let { markWords(com.shelf.launcher.data.ConsoleNames.short(it)) }
     if (words != null) androidx.compose.foundation.layout.Box(wordSize, contentAlignment = Alignment.Center) {
         FitText(words, color = tint, maxSize = 11.sp, minSize = 6.sp, maxLines = words.count { it == '\n' } + 1, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeightRatio = 1.05f)
-    } else if (logo != null) androidx.compose.foundation.Image(logo, null, logoSize, contentScale = ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint))
+    } else if (logo != null) SharpImage(logo, null, logoSize, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint))
     else Icon(stop?.icon ?: Icons.Filled.Apps, null, tint = tint, modifier = iconSize)
 }
 
@@ -959,7 +959,7 @@ internal fun styleStops(state: LauncherUiState, titles: TitleOptions): Pair<List
             platform == null -> StyleStop(null, null, "All", null)
             state.collections.any { it.key == platform } -> StyleStop(null, platform, state.collections.first { it.key == platform }.name, null)
             // Only the colour logos shipped with the app (your ES-DE set), never downloaded; else the category symbol.
-            else -> StyleStop(null, platform, titles.console(platform), com.shelf.launcher.data.SystemLogos.bundled(platform))
+            else -> StyleStop(null, platform, titles.console(platform), com.shelf.launcher.data.SystemLogos.bundled(platform) ?: PlatformLogos.url(platform)) // (829: the added logos too)
         }
     }
     val current = stops.indexOfFirst { it.special == state.specialFilter && it.platform == state.platformFilter }
@@ -1122,29 +1122,29 @@ internal fun StyleArt(
                 // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
                 url != null && !wide && url == cover && c.wide(g) == cover && ArtFallback.automatic() -> // (c.wide falls back to the cover: no wide / hero art)
                     SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true)
-                url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
                 // (809, D445: a picture too small for the whole name, whose name stands whole beside it - no faded slice)
+                // (829: and any small thumb with its name beside it - Twin desk's list repeated the name in 7 sp over the console's picture)
+                nameBeside && ArtFallback.automatic() && minOf(maxWidth, maxHeight) < 72.dp -> NoArtThumb(g)
                 nameBeside && roomy && androidx.compose.runtime.remember(plateName, maxWidth, maxHeight, plateStyle, dens) {
                     !namePlateFitsUnderBand(plateName, maxWidth, maxHeight, plateMeasurer, plateStyle, dens, badges = false, tiny = true)
                 } -> {
                     // (811, Smart Artwork - Automatic: the tile too small for a name, whose title stands beside it (Twin desk's list,
                     // Library rows), shows the console's plate with its logo instead of an empty hue square)
-                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = true)
+                    NoArtThumb(g)
                 }
                 // (777, Automatic: a wide slot with no picture at all gets the calm plate in the game's hue under its name.)
                 wide && ArtFallback.automatic() -> {
-                    MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                    if (showPlate) StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
+                    NoArtCover(g, titles.display(g.name).takeIf { showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy)
                 }
-                !showPlate -> Unit
-                else -> {
-                    // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
-                    // one look across tiles, cards and lists; As designed: the hue placeholder as before)
-                    if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
-                    StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
-                }
+                // (829: no name on the tile - its console, not an empty plate)
+                !showPlate -> NoArtThumb(g)
+                // (811, Smart Artwork - Automatic: every coverless tile, square too, stands on its console's plate under its name -
+                // one look across tiles, cards and lists; 829: with the console's picture; As designed: the hue placeholder as before)
+                ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), lane = if (roomy) null else lane, badge = !roomy, small = roomy)
+                else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
@@ -1210,8 +1210,8 @@ internal fun StyleArt(
             // under the name; the no-art cards are handled here since 809, so the plate moved here from the card path below)
             // (811: also a card too small for a name whose title stands beside it - the plate with the console's logo, not an empty square)
             // (811: every coverless card under Automatic - the logo only where no name is printed over it)
-            if (ArtFallback.automatic()) MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = none)
-            if (!none && showPlate) StyleNamePlate(plateName, lane = if (roomy) null else lane, small = roomy)
+            // (829: the console's picture with the name - NoArtCover.kt)
+            NoArtCover(g, plateName.takeIf { !none && showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
                 StyleProgressChip(c, g)
@@ -1237,7 +1237,7 @@ internal fun StyleArt(
             // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
             url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
-            url != null -> AsyncImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+            url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())
             styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }

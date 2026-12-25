@@ -600,7 +600,7 @@ private fun CaseGrid(
                             .then(if (on && look.focusBorder) Modifier.border(2.5.dp, ShelfTheme.accent, tileShape) else Modifier)
                     ) {
                         // (Update 202: the cover with its file's flat strips trimmed — TrimMargins.kt.)
-                        if (url != null) AsyncImage(rememberStyleArtRequest(url, trim = true), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+                        if (url != null) SlotImage(rememberStyleArtRequest(url, trim = true), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
                         else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                         ConsoleBadge(g.platform, packageName = g.packageName)
                     }

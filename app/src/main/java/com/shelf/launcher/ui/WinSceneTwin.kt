@@ -260,14 +260,15 @@ private fun HingePicture(ctx: WinSceneCtx, desk: Boolean, modifier: Modifier, la
     ) {
         if (url != null) {
             val inner = RoundedCornerShape(if (desk) 4.dp else 8.dp)
-            AsyncImage(if (art != null) rememberBackdropRequest(url) else rememberStyleArtRequest(url), ctx.name, Modifier.fillMaxSize().clip(inner), contentScale = ContentScale.Fit,
+            SlotImage(if (art != null) rememberBackdropRequest(url) else rememberStyleArtRequest(url), ctx.name, Modifier.fillMaxSize().clip(inner), contentScale = ContentScale.Fit,
                 onSuccess = { st -> val sz = st.painter.intrinsicSize; if (sz.width > 0f && sz.height > 0f) ratio = twinPictureRatio(sz.width, sz.height) })
         } else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)))
         else {
             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(4.dp)).background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
                 // (529l: in the page strip the card is too small for the console's name - ShelfTextRoboTest x1.3 cut it in four
                 // lines; there it is the game's colour only, the name is on the Details page.)
-                if (label) Text(ctx.console, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+                if (ArtFallback.automatic()) NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console.takeIf { label }, lane = null, optional = true) // (829)
+                else if (label) Text(ctx.console, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                     modifier = Modifier.padding(8.dp))
             }
         }

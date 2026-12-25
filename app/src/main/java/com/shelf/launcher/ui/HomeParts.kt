@@ -295,6 +295,7 @@ internal fun HomeAwardPart(game: com.shelf.launcher.data.Game, award: com.shelf.
     androidx.compose.foundation.layout.Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(44.dp).clip(RoundedCornerShape(10.dp)).background(ring).padding(3.dp).clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.4f))) {
             if (icon != null) AsyncImage(icon, game.name, contentScale = ContentScale.Crop, alpha = if (award != null) 1f else 0.6f, modifier = Modifier.fillMaxSize())
+            else if (ArtFallback.automatic()) { if (game.appPackage != null) AppIconArt(game.packageName, wide = false, modifier = Modifier.fillMaxSize()) else ConsolePicture(game.platform, Modifier.fillMaxSize().padding(3.dp)) } // (829)
         }
         androidx.compose.foundation.layout.Spacer(Modifier.padding(start = 8.dp))
         Text(

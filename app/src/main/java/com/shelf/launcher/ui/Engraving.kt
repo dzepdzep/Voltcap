@@ -296,7 +296,7 @@ internal object Engraving {
     private fun platformMask(context: android.content.Context, platform: String, w: Int, h: Int): Bitmap? {
         val out = runCatching { Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888) }.getOrNull() ?: return null
         val c = Canvas(out)
-        val raw = runCatching { PlatformLogos.baked(context, platform)?.asAndroidBitmap() }.getOrNull()
+        val raw = runCatching { PlatformLogos.forMedia(context, platform)?.asAndroidBitmap() }.getOrNull()
         val logo = raw?.let { if (it.isHardwareBitmap()) it.copy(Bitmap.Config.ARGB_8888, false) else it }
         if (logo != null && logo.width > 0 && logo.height > 0) {
             val sc = min((w - 2 * PAD).toFloat() / logo.width, (h - 2 * PAD).toFloat() / logo.height)

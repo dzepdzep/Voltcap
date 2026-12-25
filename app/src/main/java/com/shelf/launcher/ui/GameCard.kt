@@ -567,6 +567,14 @@ fun GameCard(
         if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
             MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
         }
+        // (829: the other cards too - the console above the name strip, not a bare dark card)
+        else if (!banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && !freeMedia && ArtFallback.automatic()) {
+            Box(Modifier.matchParentSize()) {
+                MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
+                if (!com.shelf.launcher.data.isCollectionKey(game.platform)) ConsolePicture(game.platform,
+                    Modifier.align(Alignment.TopCenter).padding(top = height * 0.17f).fillMaxWidth(0.86f).height(height * 0.42f))
+            }
+        }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
         if (!focused && !freeMedia && look.otherGames != com.shelf.launcher.data.OtherGamesLook.NORMAL) {
             Box(

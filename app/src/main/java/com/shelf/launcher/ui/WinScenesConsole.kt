@@ -522,7 +522,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                 // (819: nor a white panel for a game with no picture - an app's icon, a console's plate)
                 if (liveArt == null) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
                 else if (liveArt == ctx.cover) SmartArt(liveArt, ctx.name, Modifier.fillMaxSize(), well = ground)
-                else AsyncImage(rememberStyleArtRequest(liveArt), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else SlotImage(rememberStyleArtRequest(liveArt), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Color.White.copy(alpha = 0.92f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(ctx.played, color = Color(0xFF1A2633), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -547,7 +547,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                     (ctx.wide ?: ctx.backdrop ?: ctx.cover)?.let { art ->
                         Box(Modifier.fillMaxWidth().height(if (compact) 96.dp else 140.dp).clip(RoundedCornerShape(6.dp)).background(ground)) {
                             if (art == ctx.cover) SmartArt(art, ctx.name, Modifier.fillMaxSize(), well = ground)
-                            else AsyncImage(rememberStyleArtRequest(art), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            else SlotImage(rememberStyleArtRequest(art), ctx.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                         }
                         Spacer(Modifier.height(10.dp))
                     }
@@ -610,7 +610,7 @@ internal fun CameraMenu(ctx: WinSceneCtx) {
         else -> ctx.cover
     }
     val land = src != 0 && url != ctx.cover
-    val bmp = if (land) rememberDithered(url, 128, 112, pal) else rememberDithered(url, 112, 128, pal)
+    val bmp = if (land) rememberDithered(url, 128, 112, pal) else rememberDithered(url, 112, 128, pal, app = ctx.appPackage, platform = ctx.g.platform) // (829: no cover - the app's icon / the console, as the layout's own photo)
     Box(
         Modifier.size(w, h).graphicsLayer {
             // (Update 347: the little screen switching on in steps, as the cartridge's would — a dot, a line across, then

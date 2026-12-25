@@ -1371,7 +1371,7 @@ private fun CaseFlowNoArt(ctx: WinSceneCtx, modifier: Modifier) {
         Box(Modifier.fillMaxHeight().aspectRatio(0.7f).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.06f))
             .border(1.5.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
             if (ctx.cover != null) SmartArt(ctx.cover, null, Modifier.fillMaxSize(), well = Color(0xFF15171C))
-            else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
+            else if (ctx.appPackage != null || ArtFallback.automatic()) SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             // The case's spine line, as the cases on the shelf have.
             else Box(Modifier.align(Alignment.CenterStart).padding(start = 5.dp).width(1.5.dp).fillMaxHeight(0.8f).background(Color.White.copy(alpha = 0.3f)))
         }
@@ -2006,7 +2006,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
                         // (674f, KONKR x1.3 k674e with More open: one name line - it slides, rule 11 - and no LCD; the facts' second line had 0 px.)
                         if (!(tight && secondary.isNotEmpty())) Spacer(Modifier.width(10.dp)) // (819: the name's end touched the little screen)
-                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp), app = ctx.appPackage)
+                        if (!(tight && secondary.isNotEmpty())) AiryLcd(ctx.cover, if (tight) Modifier.size(60.dp, 46.dp) else if (secondary.isEmpty()) Modifier.size(84.dp, 64.dp) else Modifier.size(74.dp, 56.dp), app = ctx.appPackage, platform = ctx.g.platform)
                     }
                     Spacer(Modifier.height(if (tight) 4.dp else 10.dp))
                     // (Update 529i, KONKR q0672k2: a long maker and genre took the chips to a third row, which the FlowRow never

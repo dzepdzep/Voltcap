@@ -597,9 +597,11 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
                 // (object-fit: cover) — no dimmed copy or strips beside it; its file's flat strips trimmed (TrimMargins.kt).
                 if (url != null) {
                     val req = rememberStyleArtRequest(url, trim = url == f.cover)
-                    AsyncImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
+                    SlotImage(req, g.name, contentScale = ContentScale.Crop, alignment = Alignment.Center, modifier = Modifier.fillMaxSize().pixelArtwork())
                 }
                 else if (g.sourceType == SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                // (829: the card's title bar has the name - the window shows the console, not the name again)
+                else if (ArtFallback.automatic()) NoArtThumb(g)
                 else FullText(
                     titles.display(g.name), color = Color.White, fontSize = d.titleSp, fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center, maxLines = 3, modifier = Modifier.padding(d.pad)

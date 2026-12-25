@@ -1139,7 +1139,7 @@ private fun consoleSpineNow(context: android.content.Context, platform: String?,
     c.drawRect(0f, 0f, edge, h.toFloat(), fold); c.drawRect(w - edge, 0f, w.toFloat(), h.toFloat(), fold)
     val pad = h * 0.035f
     // The console's logo at the foot, turned to read along the spine like the name, as a cut-out in the ink.
-    val logo = platform?.let { p -> runCatching { PlatformLogos.baked(context, p)?.asAndroidBitmap() }.getOrNull() }
+    val logo = platform?.let { p -> runCatching { PlatformLogos.forMedia(context, p)?.asAndroidBitmap() }.getOrNull() }
         ?.takeIf { it.width > 1 && it.height > 1 }
     var logoLen = 0f
     if (logo != null) {

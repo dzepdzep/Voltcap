@@ -388,9 +388,11 @@ internal fun StorageSprite(g: Game, state: com.shelf.launcher.LauncherUiState, c
             // "Tetris" barely readable on the record's stand. The card takes the game's own placeholder colour, as every other
             // coverless card does, and the name reads on it.)
             model == null -> androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize(0.8f).clip(RoundedCornerShape(6.dp)).background(placeholderBrush(g.hue))) {
+                // (829: the console as the sprite; the name stands in the preview and the box's own caption)
+                if (ArtFallback.automatic()) NoArtThumb(g) else
                 if (spriteShowsName(maxWidth)) StyleNamePlate(LocalTitleOptions.current.display(g.name))
             }
-            else -> Box(Modifier.fillMaxSize(0.7f).clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue)))
+            else -> Box(Modifier.fillMaxSize(0.7f).clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue))) { NoArtThumb(g) }
         }
     }
 }
@@ -447,9 +449,11 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
             AnimatedContent(targetState = g, label = "stPreview", transitionSpec = { unlessCategoryChange { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) } }) { shown ->
                 val cover = c.cover(shown)
                 val appIcon = if (cover == null && shown.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(shown.packageName) else null
-                if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), shown.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
+                if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), shown.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)
                 // (Update 342: an app without a cover: its own icon, big, in its own colours.)
                 else if (appIcon != null) androidx.compose.foundation.Image(appIcon, shown.name, Modifier.fillMaxSize(0.55f).clip(RoundedCornerShape(18.dp)), contentScale = ContentScale.Fit)
+                // (829: its name is written under the box - the box shows the console)
+                else if (ArtFallback.automatic()) NoArtThumb(shown, Modifier.fillMaxSize().padding(8.dp).clip(RoundedCornerShape(8.dp)))
                 else StyleNamePlate(titles.display(shown.name))
             }
         }

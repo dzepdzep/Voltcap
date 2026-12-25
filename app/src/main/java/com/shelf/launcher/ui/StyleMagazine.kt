@@ -343,8 +343,8 @@ private fun MagLeftPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, mo
     Box(modifier.clipToBounds().background(st.paper)) {
         // (811, Smart Artwork - Automatic: a cover page with no picture gets the game's own artless ground; As designed: as before)
         SmartBackdrop(g, art, c.cover(g), wideGround = false, modifier = Modifier.fillMaxSize()) {
-            if (art != null) AsyncImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+            if (art != null) SlotImage(rememberStyleArtRequest(art), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtThumb(g) }
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.45f), 0.3f to Color.Transparent, 0.6f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.75f))))
         // The masthead strip along the top of the page.
@@ -440,7 +440,7 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
                         shots.take(if (story == null) 4.coerceAtMost(shots.size).let { if (compact) minOf(it, 2) else it } else n).forEachIndexed { i, s ->
                             Column(Modifier.weight(1f).then(if (figH > 0.dp) Modifier else Modifier.fillMaxHeight())) {
                                 Box(Modifier.fillMaxWidth().then(if (figH > 0.dp) Modifier.height(figH) else Modifier.weight(1f)).border(1.dp, st.ink).background(st.muted.copy(alpha = 0.18f))) {
-                                    AsyncImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                                    SlotImage(rememberStyleArtRequest(s), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                                 }
                                 Text("Fig. ${i + 1}", color = st.muted, fontFamily = st.body, fontSize = 9.sp, fontStyle = FontStyle.Italic, maxLines = 1)
                             }

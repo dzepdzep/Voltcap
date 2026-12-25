@@ -394,7 +394,7 @@ private fun CinemaRow(
                         // (811, Smart Artwork - Automatic: a cover-only game's wide tile presents its cover, an app its styled card, a game
                         // with nothing the console's plate with its name - instead of a dark box; As designed: exactly as before)
                         SmartTileArt(game, url, c.cover(game), wide = !poster, title = if (url == null) titles(game) else null, modifier = Modifier.fillMaxSize()) {
-                            if (url != null) AsyncImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (url != null) SlotImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Box(Modifier.fillMaxSize()) { FullText(titles(game), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
                         }
                         // A thin progress line for games you've played, like the rows' "keep watching" bar.

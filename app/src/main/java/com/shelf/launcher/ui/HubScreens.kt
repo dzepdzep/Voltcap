@@ -216,6 +216,7 @@ private fun HubGameRow(title: String, icon: String?, line: String, note: String?
     ) {
         Box(Modifier.size(44.dp).clip(uiRounded(8.dp)).background(Color.White.copy(alpha = 0.06f))) {
             if (icon != null) AsyncImage(model = icon, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(44.dp))
+            else androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = Ds.gold.copy(alpha = 0.8f), modifier = Modifier.align(Alignment.Center).size(24.dp)) // (829: never an empty square)
         }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {

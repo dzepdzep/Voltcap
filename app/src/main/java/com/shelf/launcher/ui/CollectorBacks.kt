@@ -207,7 +207,7 @@ internal object CollectorBacks {
         val bh = (h * 0.075f).coerceAtMost(w * 0.12f)
         p.color = 0xFF0A0B0E.toInt(); c.drawRect(0f, 0f, w.toFloat(), bh, p)
         p.color = 0x33FFFFFF; c.drawRect(0f, bh - 1.5f, w.toFloat(), bh, p)
-        val logo = spec.platform?.let { runCatching { PlatformLogos.baked(context, it)?.asAndroidBitmap() }.getOrNull() }
+        val logo = spec.platform?.let { runCatching { PlatformLogos.forMedia(context, it)?.asAndroidBitmap() }.getOrNull() }
         val pad = bh * 0.2f
         var x = w * 0.055f
         if (logo != null && logo.height > 0) {

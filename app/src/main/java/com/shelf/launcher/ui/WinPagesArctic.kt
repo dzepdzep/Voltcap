@@ -166,6 +166,7 @@ private fun ArcticOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
 internal fun ArcticNoArt(ctx: WinSceneCtx, modifier: Modifier) {
     val app = ctx.appPackage
     if (app != null) { WinAppArt(app, modifier); return }
+    if (ArtFallback.automatic()) { NoArtCover(ctx.g.platform, ctx.g.hue, ctx.console, modifier, lane = null, optional = true); return } // (829)
     Box(modifier.background(placeholderBrush(ctx.g.hue)), contentAlignment = Alignment.Center) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.padding(10.dp)) {
             Text(studioInitials(ctx.console), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp)

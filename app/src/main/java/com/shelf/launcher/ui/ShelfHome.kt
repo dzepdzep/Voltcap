@@ -922,12 +922,22 @@ internal fun PulledOutCase(
     }
     // (Update 173: an app without art: its icon in the case's window.)
     if (cov != null) androidx.compose.runtime.CompositionLocalProvider(LocalCaseOwner provides if (forAll) g.platform else null) {
-        CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), placeholderBrush(g.hue), modifier, hidden = wrapShapePending(cover, g.platform))
+        Box(modifier, contentAlignment = Alignment.Center) {
+            CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), placeholderBrush(g.hue), Modifier.fillMaxSize(), hidden = wrapShapePending(cover, g.platform))
+            // (829: no cover - the game's name in the case's window, as Case stacks and Coverflow show it; the window stood empty)
+            if (cover == null && g.appPackage == null) BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                val w = minOf(maxWidth, maxHeight * cov.frontAspect); val h = w / cov.frontAspect
+                Box(Modifier.size(w, h)) {
+                    Box(Modifier.offset(w * cov.win[0], h * cov.win[1]).size(w * (cov.win[2] - cov.win[0]), h * (cov.win[3] - cov.win[1]))) { StyleNamePlate(gameDisplayName(g.name), lane = null) }
+                }
+            }
+        }
     }
     else Box(modifier.clip(RoundedCornerShape(4.dp)).background(placeholderBrush(g.hue))) {
         // (Update 202: the cover's file's flat strips trimmed — coverModel / TrimMargins.kt; Crop fills the front.)
         // (Batch 520: CropUnlessMuchCut as every case view — a wide picture you picked is shown whole, not its middle.)
         if (cover != null) AsyncImage(coverModel(cover), g.name, contentScale = CropUnlessMuchCut, modifier = Modifier.fillMaxSize().pixelArtwork())
+        else if (ArtFallback.automatic()) { if (g.appPackage != null) AppIconArt(g.appPackage, wide = false, modifier = Modifier.fillMaxSize()) else NoArtCover(g, gameDisplayName(g.name), lane = null) }
     }
 }
 

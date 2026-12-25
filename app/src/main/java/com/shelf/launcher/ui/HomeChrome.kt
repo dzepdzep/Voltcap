@@ -2052,6 +2052,9 @@ private fun BackdropArtLayer(
                     game.packageName, wide = true,
                     modifier = Modifier.fillMaxSize().then(zoomModifier)
                 )
+            } else if (game != null && ArtFallback.automatic()) {
+                // (829: its console's colour and picture, not a nearly black screen)
+                ArtlessHome(game, if (blurred) null else artlessReserve(state.appearance.homeLayout), Modifier.fillMaxSize().then(zoomModifier))
             } else if (game != null) {
                 Box(
                     Modifier

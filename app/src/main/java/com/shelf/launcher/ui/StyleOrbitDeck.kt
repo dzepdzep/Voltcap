@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -379,10 +380,16 @@ internal fun OrbitDisc(
         ) {
             if (real != null) {
                 // The game's own disc: its photo whole (it has its own hub and hole), or its label scan cut to the disc.
-                AsyncImage(rememberStyleArtRequest(real.first, trim = real.second == OdMedia.DISC), g.name, Modifier.fillMaxSize(),
+                SlotImage(rememberStyleArtRequest(real.first, trim = real.second == OdMedia.DISC), g.name, Modifier.fillMaxSize(),
                     contentScale = if (real.second == OdMedia.DISC) ContentScale.Fit else ContentScale.Crop)
-            } else if (cover != null) AsyncImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            } else if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+            // (829: a disc printed in its console's colour with the console's logo above the hole - a blank silver disc before)
+            else if (ArtFallback.automatic()) {
+                MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false)
+                if (!com.shelf.launcher.data.isCollectionKey(g.platform)) PlatformLogo(g.platform, com.shelf.launcher.data.ConsoleNames.display(g.platform),
+                    Modifier.align(androidx.compose.ui.BiasAlignment(0f, -0.72f)).fillMaxWidth(0.46f).fillMaxHeight(0.2f), tint = Color.White, textColor = Color.White)
+            }
             if (real == null || real.second == OdMedia.LABEL) Canvas(Modifier.fillMaxSize()) {
                 val r = size.minDimension / 2f
                 // The rainbow sheen of a disc's data side showing through at the edge, the clear hub and the hole.
@@ -438,7 +445,7 @@ private fun OrbitCart(c: StyleCtx?, g: Game, on: Boolean, url: String, col: Feat
         if (on) Canvas(Modifier.fillMaxSize()) {
             drawCircle(Brush.radialGradient(listOf(glow.copy(alpha = 0.42f), Color.Transparent), radius = size.minDimension * 0.6f), size.minDimension * 0.6f)
         }
-        AsyncImage(
+        SlotImage(
             rememberStyleArtRequest(url, trim = true), g.name,
             Modifier.fillMaxSize(0.84f).then(if (c != null) Modifier.gameOrigin(g.stableKey, on) else Modifier)
                 .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
