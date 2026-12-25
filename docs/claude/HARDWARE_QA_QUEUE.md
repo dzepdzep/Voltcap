@@ -365,6 +365,10 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-49 R1 panel, Device page (825, D514, `claude/beautiful-edison-au83l0`) - OPEN
+Level 1, QA app, RP Classic first, x1.0 and x1.3. Every caption whole and still; press AutoTDP in a game without its own profile: the toast shows both
+lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s after R1) - was the first touch taken?
+
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.
 Voltcap row, Tiles, Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar. Swipe too. (In v0.7.2's second build, not in the first draft of 7e1b0abc.)

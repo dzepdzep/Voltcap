@@ -5914,13 +5914,13 @@
    "rule": "R18",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "partly fixed (825, next version): captions whole, toast in two lines; the ignored first touch is open (not reproduced in the cloud)",
    "found": "2026-12-03 HW-39 on the RP Classic (test build 5a7eda41, simulator)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-hw40/h39_inherit_toast.png",
     "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
    ],
-   "fix": "FitText / two-line values on the tiles; a shorter toast (the hold hint in the sheet only)"
+   "fix": "825: TileCaption fits each caption line by itself (shared size, else condensed / short form, else slide); PerfChange.toast is two short lines. TileCaption825RoboTest"
   },
   {
    "id": "D515",

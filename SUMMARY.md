@@ -1,3 +1,13 @@
+# Update 825 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the R1 panel's tile captions are whole (D514); for the version after v0.7.2
+- **Seen on the RP Classic (3 Dec):** "Stock · sessi", "Device · Stoc", AutoTDP read "Aut", and the toast after a press ended in "…".
+- **Now:** each caption line fits by itself, so a long value no longer spoils the short name above it: the shared size, else a little
+  condensed, else a short form of a live value ("Smooth −14 % now" -> "Smooth −14%"; "· session" -> "· once"), a slide only as the last way. The
+  whole value stays the accessible name; holding the tile shows it all. The toast is two short lines (Android cuts it after two).
+- **Files:** `ui/QuickSettings.kt` (TileCaption, tileLineForms, tileCaptionSize), `device/tune/Tuner.kt` (PerfChange.toast), `device/tune/GameNotification.kt`.
+- **Checked:** `TileCaption825RoboTest` on a 40 dp cell at x1.0 and x1.3 (nothing cut, nothing slides), pictures looked at (CLOUD RENDER), the tuner and
+  R1 tile tests, static checks. **Not tested:** a handheld (HW-49). **Open:** the first touch right after the panel opens being ignored (D514).
+- Not in v0.7.2: its signed build (run 51650400290, `main` 05e877a2) was already made.
+
 # Update 824 (24 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a row with only a few games moves one way (D557); goes into v0.7.2 (owner, 24 Dec: "yes add it to v0.7.2")
 - **Owner:** "still somewhat weird when it's only 2 or a bit more games, like skips back and forward".
 - **Cause (Endless on, each game once - the defaults):** the one copy of each game to draw was picked by where the selection is, not by where the row is, so

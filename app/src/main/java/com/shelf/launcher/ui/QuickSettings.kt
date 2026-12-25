@@ -1099,7 +1099,7 @@ fun QuickSettingsCard(
                     val done = withContext(Dispatchers.IO) { runCatching { com.shelf.launcher.device.DeviceControls.next(context, control) }.getOrDefault(false) }
                     // (781: what the AutoTDP press changed, and where - saved in the game's profile, this session only, device-wide.)
                     if (done && perfControlOf(control) != null)
-                        com.shelf.launcher.device.tune.Tuner.lastPerfChange?.let { android.widget.Toast.makeText(context, it.message, android.widget.Toast.LENGTH_LONG).show() }
+                        com.shelf.launcher.device.tune.Tuner.lastPerfChange?.let { android.widget.Toast.makeText(context, it.toast, android.widget.Toast.LENGTH_LONG).show() }
                     if (!done) {
                         val fallback = com.shelf.launcher.device.DeviceControls.fallbackIntent(control)
                         if (fallback != null) runCatching { context.startActivity(fallback) }
@@ -1591,26 +1591,79 @@ private fun QuickTile(
             if (spaced) FullText(
                 label, color = ShelfTheme.colors.textPrimary, fontSize = 9.sp, lineHeight = capLh, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, textAlign = TextAlign.Center, style = capStyle, modifier = Modifier.fillMaxWidth(), reserve = false
-            ) else Text(
-                label,
-                color = ShelfTheme.colors.textPrimary,
-                fontSize = 9.sp, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = 7.sp, maxFontSize = 9.sp),
-                lineHeight = capLh,
-                fontWeight = FontWeight.SemiBold,
-                // (Update 274: a one-word label on one line, made smaller to fit — "Achievements" broke as "Achievement / s".)
-                // (Update 285, Toni: "a lot of stuff still written with …": a two-line caption ("Edit\nhome", "Look\nCovers",
-                // "Achievements\nFocus") gets its two lines, each kept on one line and made smaller to fit.)
-                maxLines = if (label.trim().contains('\n')) 2 else 1,
-                softWrap = false,
-                // (Compose lays a text that doesn't wrap and ends in "…" out as one line, whatever its line breaks —
-                // so the unwrapped captions are clipped; the font shrinks until each line fits.)
-                overflow = TextOverflow.Clip,
-                textAlign = TextAlign.Center,
-                style = capStyle,
-                modifier = Modifier.fillMaxWidth()
-            )
+            ) else TileCaption(label, ShelfTheme.colors.textPrimary, capStyle, capLh)
         }
     }
+}
+
+/** 825 (D514): the smallest a tile caption's letters get, and how far a line is condensed there before it slides instead. */
+internal const val TILE_CAPTION_MIN_SP = 7f
+internal const val TILE_CAPTION_CONDENSE = STILL_CONDENSE_MIN
+
+/**
+ * 825 (D514): the ways a performance tile's value may be written, longest first, tried before anything has to slide: the reading closed
+ * up ("−14 % now" -> "−14%", "44 °C" -> "44°"), "session" as "once", then the setting without its live reading ("Smooth · once"). The
+ * whole value stays the tile's accessible name, and holding the tile shows it all. Any other caption has its one form. Pure.
+ */
+internal fun tileLineForms(line: String): List<String> {
+    val session = line.endsWith(" · session")
+    val value = line.removeSuffix(" · session")
+    val reading = Regex("""^(.*\D) (−?\d[\d.,]*) ?(% now|GHz|°C)$""").find(value)
+    if (!session && reading == null) return listOf(line)
+    val close = reading?.let { m -> "${m.groupValues[1]} ${m.groupValues[2]}" + when (m.groupValues[3]) { "% now" -> "%"; "°C" -> "°"; else -> "GHz" } } ?: value
+    val setting = reading?.groupValues?.get(1) ?: value
+    return (if (session) listOf(line, "$close · session", "$close · once", "$setting · once") else listOf(line, close, setting)).distinct()
+}
+
+/**
+ * An R1 tile's caption without spaces to wrap at: one line, or a name and its value on a line each, never broken inside.
+ * (Update 274: a one-word label on one line, made smaller to fit — "Achievements" broke as "Achievement / s". Update 285: a
+ * two-line caption gets its two lines, each kept on one line and made smaller to fit.)
+ * 825 (D514, rule 11 - RP Classic: 'Stock · sessi', 'Device · Stoc', and AutoTDP shown as 'Aut'): past the smallest size the text was
+ * simply clipped, and a long value took its own short name with it. Now each line fits by itself: the size both share while both
+ * fit, else the short line keeps a readable size and the long one is condensed a little or takes its short form ([tileLineForms]);
+ * what still doesn't fit slides.
+ */
+@Composable
+internal fun TileCaption(label: String, color: Color, style: androidx.compose.ui.text.TextStyle, lineHeight: androidx.compose.ui.unit.TextUnit) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 16)
+    val base = androidx.compose.material3.LocalTextStyle.current.merge(style).copy(lineHeight = lineHeight, fontWeight = FontWeight.SemiBold)
+    val lines = label.trim().split('\n')
+    // (Larger text: a line that fits no other way may go down to what x1.0 draws, never under it - 'Achievements' slid at x1.3.)
+    val floor = TILE_CAPTION_MIN_SP / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+    // (1 dp each side: two long captions side by side read as one.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 1.dp), contentAlignment = Alignment.TopCenter) {
+        val w = constraints.maxWidth
+        fun wide(t: String, sp: Float) = measurer.measure(t, base.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width
+        val shared = remember(label, w, base, floor) { tileCaptionSize(floor) { sp -> lines.all { wide(it, sp) <= w } } }
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+            lines.forEach { line ->
+                // The line as shown, its size, and the width it is laid out at (over [w] = drawn condensed); null = it slides.
+                val fit = remember(line, w, base, shared, floor) {
+                    if (shared != null) Triple(line, shared, w)
+                    else tileLineForms(line).firstNotNullOfOrNull { t ->
+                        tileCaptionSize(floor) { sp -> wide(t, sp) <= w }?.let { Triple(t, it, w) }
+                            ?: wide(t, floor).takeIf { it * TILE_CAPTION_CONDENSE <= w }?.let { Triple(t, floor, it) }
+                    }
+                }
+                if (fit != null) Text(
+                    fit.first, color = color, style = base.copy(fontSize = fit.second.sp), maxLines = 1, softWrap = false,
+                    overflow = TextOverflow.Clip, textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().then(if (fit.third > w) Modifier.condensedTo(fit.third) else Modifier)
+                ) else FullText(
+                    line, color = color, fontSize = 8.sp, style = base, lineHeight = lineHeight, fontWeight = FontWeight.SemiBold,
+                    maxLines = 1, autoFit = false, reserve = false, modifier = Modifier.fillMaxWidth()
+                )
+            }
+        }
+    }
+}
+
+/** 825: the largest caption size (9 sp down to [floor], half steps, then [floor] itself) at which [fits]; null when none does. Pure. */
+internal fun tileCaptionSize(floor: Float, fits: (Float) -> Boolean): Float? {
+    var sp = 9f
+    while (sp > floor) { if (fits(sp)) return sp; sp -= 0.5f }
+    return floor.takeIf(fits)
 }
 
 /** Short tile captions: the name, and the current setting on a second line. */

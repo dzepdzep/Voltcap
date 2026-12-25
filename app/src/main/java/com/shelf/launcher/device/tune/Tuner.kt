@@ -222,6 +222,9 @@ object Tuner {
     /** Where a change went. */
     enum class PerfScope { SAVED_PROFILE, SESSION_ONLY, DEVICE_WIDE }
 
+    /** 825: the longest profile name a toast's second line holds ("Saved in " before it). */
+    private const val TOAST_NAME_MAX = 26
+
     /** What a control press changed: [profileName] whose profile, [state] what that control is set to now. */
     data class PerfChange(val scope: PerfScope, val profileName: String, val control: PerfControl, val state: String,
         val autoTdp: Boolean, val mode: AutoTdpMode) {
@@ -229,6 +232,16 @@ object Tuner {
             PerfScope.SAVED_PROFILE -> "$state · saved in $profileName"
             PerfScope.SESSION_ONLY -> "$state · this session only ($profileName unchanged) · save or undo in the quick panel"
             PerfScope.DEVICE_WIDE -> "$state · device-wide"
+        }
+        /**
+         * 825 (D514): the same as a toast - Android cuts a toast after two lines, so [message]'s last part never showed. Two short lines:
+         * what changed and for how long, then where the rest is (holding the control's tile there names the
+         * profile and has Undo and Save).
+         */
+        val toast: String get() = when (scope) {
+            PerfScope.SAVED_PROFILE -> "$state\nSaved in " + (if (profileName.length <= TOAST_NAME_MAX) profileName else "this game's profile")
+            PerfScope.SESSION_ONLY -> "$state · this session only\nSave or undo in the quick panel"
+            PerfScope.DEVICE_WIDE -> message
         }
     }
 
