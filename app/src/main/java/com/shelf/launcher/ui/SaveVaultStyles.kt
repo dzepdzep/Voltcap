@@ -825,18 +825,24 @@ private fun FloatingSaveField(icons: List<String>, modifier: Modifier) {
 
 // ---- Settings (Save Vault's own panel and Settings › Appearance › Save Vault) ----
 
+/** 827: a choice's name, as in every other settings card (over the vault's dark panel in white). */
+@Composable
+private fun VaultLabel(text: String, onDark: Boolean) =
+    if (onDark) Text(text, color = Color.White.copy(alpha = 0.9f), fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp, bottom = 6.dp))
+    else ChoiceLabel(text, bottom = 6.dp)
+
 @Composable
 internal fun SaveVaultSettings(onDark: Boolean = false) {
     val label = if (onDark) Color.White.copy(alpha = 0.6f) else ShelfTheme.textMuted
     Column {
-        Text("Show", color = label, fontSize = 12.sp)
+        VaultLabel("Show", onDark)
         ChipFlow {
             Features.SaveVaultFilter.values().forEach { f ->
                 Chip(f.label, accent = Features.saveVaultFilter.state.value == f) { Features.saveVaultFilter.value = f }
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Style", color = label, fontSize = 12.sp)
+        VaultLabel("Style", onDark)
         ChipFlow {
             SaveVaultStyle.values().forEach { s ->
                 Chip(s.label, accent = Features.saveVaultStyle.state.value == s) { Features.saveVaultStyle.value = s }
@@ -887,7 +893,7 @@ internal fun SaveVaultSettings(onDark: Boolean = false) {
             color = label, fontSize = 11.sp
         )
         Spacer(Modifier.height(6.dp))
-        Text("Motion", color = label, fontSize = 12.sp)
+        VaultLabel("Motion", onDark)
         ChipFlow {
             Chip(if (Features.saveTurn.state.value) "✓ 3D turn" else "3D turn", accent = Features.saveTurn.state.value) {
                 Features.saveTurn.value = !Features.saveTurn.value
@@ -898,7 +904,7 @@ internal fun SaveVaultSettings(onDark: Boolean = false) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        Text("Background", color = label, fontSize = 12.sp)
+        VaultLabel("Background", onDark)
         ChipFlow {
             Features.SaveVaultBackdrop.values().forEach { b ->
                 Chip(b.label, accent = Features.saveVaultBackdrop.state.value == b) { Features.saveVaultBackdrop.value = b }

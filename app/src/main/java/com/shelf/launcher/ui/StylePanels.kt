@@ -403,7 +403,7 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
             Text(PanelNav.NAMES[ch], color = p.ink, fontSize = if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Light, maxLines = 1)
             if (ch == PanelNav.GAMES && CategoryTitle.captionOn(c.state.appearance)) {
                 Spacer(Modifier.width(12.dp))
-                Text(c.categoryLabel + "  ·  " + c.games.size, color = p.sub, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(bottom = 5.dp))
+                FullText(c.categoryLabel + "  ·  " + c.games.size, color = p.sub, fontSize = 14.sp, maxLines = 1, modifier = Modifier.padding(bottom = 5.dp))
             }
         }
         Spacer(Modifier.height(10.dp))
@@ -557,8 +557,11 @@ private fun PanelCaption(c: StyleCtx, p: PanelPalette, ch: Int, focus: Int, comp
             Column {
                 FullText(titles.display(g.name), color = p.ink, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text((if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
-                        color = p.sub, fontSize = 13.sp, maxLines = 1)
+                    // (828, D575 - x1.3: "Super Nintendo Entertainment System · Never", the rest gone.)
+                    val app = g.sourceType == com.shelf.launcher.data.SourceType.APP
+                    val time = "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
+                    FullTextOrShort((if (app) "Android" else titles.console(g.platform)) + time, (if (app) "Android" else titles.consoleShort(g.platform)) + time,
+                        color = p.sub, fontSize = 13.sp, modifier = Modifier.weight(1f, fill = false))
                     c.progress(g)?.let { (e, t) ->
                         Spacer(Modifier.width(14.dp))
                         Icon(Icons.Filled.EmojiEvents, null, tint = p.accent, modifier = Modifier.size(15.dp))
@@ -584,7 +587,7 @@ private fun PanelCaption(c: StyleCtx, p: PanelPalette, ch: Int, focus: Int, comp
             Column {
                 val gg = item.game
                 FullText(gg?.let { titles.display(it.name) } ?: item.label, color = p.ink, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                Text(if (gg != null) titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true) else item.sub, color = p.sub, fontSize = 13.sp, maxLines = 1)
+                FullText(if (gg != null) titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true) else item.sub, color = p.sub, fontSize = 13.sp, maxLines = 1)
             }
         }
     }

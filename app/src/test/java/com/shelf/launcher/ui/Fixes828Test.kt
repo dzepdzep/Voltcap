@@ -1,0 +1,90 @@
+package com.shelf.launcher.ui
+
+import androidx.compose.ui.unit.dp
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/** Update 828: what the look through every layout, window and settings group turned up. */
+class Fixes828Test {
+    private fun src(n: String) = File("src/main/java/com/shelf/launcher/ui/$n").readText()
+
+    @Test fun liveTilesSelectedWordStartsTheLineWhenTheOneBeforeHasNoRoom() { // D567
+        // 640 dp wide: 'Super Nintendo Entertainment System' (570) before 'All' (60) - 'All' stood alone at the far right
+        val ws = intArrayOf(570, 60, 250, 300)
+        val r = LivePivot.rest(ws, first = 0, v = 1, ds = listOf(-1, 0, 1, 2), width = 580, hintRoom = 0)
+        assertEquals(0f, r.xs[1], 0.5f)
+        // a short one before still stands at the left edge, the selected word after it
+        val r2 = LivePivot.rest(intArrayOf(120, 60, 250), first = 0, v = 1, ds = listOf(-1, 0, 1), width = 580, hintRoom = 0)
+        assertEquals(120f, r2.xs[1], 0.5f)
+    }
+
+    @Test fun rentalShopLeavesNoBareWall() { // D568
+        assertEquals("a few cases stand in the middle", 1.5f, shopCamera(col = 0, last = 3, half = 4.4f), 0.001f)
+        assertEquals("and stay put while you move", 1.5f, shopCamera(col = 3, last = 3, half = 4.4f), 0.001f)
+        assertEquals("the first ones at the left edge", 4.4f, shopCamera(col = 0, last = 20, half = 4.4f), 0.001f)
+        assertEquals("the last ones at the right edge", 15.6f, shopCamera(col = 20, last = 20, half = 4.4f), 0.001f)
+        assertEquals("following in between", 9f, shopCamera(col = 9, last = 20, half = 4.4f), 0.001f)
+    }
+
+    @Test fun arcticRailShowsOnlyWholeEntries() { // D569
+        for (h in listOf(360f, 411f, 480f, 540f, 720f)) for (fs in listOf(0.85f, 1f, 1.3f)) for (clock in listOf(true, false)) {
+            val n = arcticRailRows(h.dp, fs, clock)
+            assertTrue("$h x$fs: $n entries", n in 3..9)
+            if (n > 3) assertTrue("$h x$fs: $n entries fit", n * 48f + 22f + (if (clock) 20f * fs else 0f) <= h)
+        }
+        assertEquals("a tall screen keeps its nine", 9, arcticRailRows(720.dp, 1f, true))
+        // Settings is always there, and so is the one you're on
+        for (n in 1..20) for (room in 3..9) for (sel in 0 until n) {
+            val l = arcticRailShown(sel, n, room)
+            assertTrue("$sel of $n in $room: $l", l.size == minOf(n, room) && n - 1 in l && sel in l && l == l.distinct().sorted())
+        }
+    }
+
+    /** D575: a console's or category's name (some are long, some are yours) on one line in a plain Text is cut without a word at large text. */
+    @Test fun aNameOnOneLineIsNeverSilentlyCut() {
+        val names = Regex("titles\\.console|ConsoleNames\\.(display|label)|categoryLabel|current\\.console\\(")
+        val safe = Regex("softWrap = false|[mM]arquee|fs\\(5f\\)") // (its own scaling: the Pocket camera's screen)
+        val bad = (listOf("src/main/java/com/shelf/launcher/ui", "app/src/main/java/com/shelf/launcher/ui").map(::File).first { it.isDirectory }.listFiles()!!)
+            .filter { it.extension == "kt" }.flatMap { f ->
+                val s = f.readText()
+                Regex("(?<![A-Za-z.])Text\\(").findAll(s).mapNotNull { m ->
+                    var i = m.range.last + 1; var depth = 1
+                    while (depth > 0 && i < s.length) { if (s[i] == '(') depth++ else if (s[i] == ')') depth--; i++ }
+                    val call = s.substring(m.range.first, i)
+                    if ("maxLines = 1" in call && names in call && safe !in call) "${f.name}:${s.substring(0, m.range.first).count { it == '\n' } + 1}" else null
+                }.toList()
+            }
+        assertEquals("use FullText", emptyList<String>(), bad)
+    }
+    private operator fun String.contains(r: Regex) = r.containsMatchIn(this)
+
+    /** D577: a console's logo in the app is an SVG; a plain AsyncImage leaves its place empty (Arctic's rail, Art library, Side menu). */
+    @Test fun aConsolesLogoIsDrawnFromTheAppsOwnPictures() {
+        for (f in listOf("StyleArctic.kt", "StyleArtLibrary.kt", "StyleSideMenu.kt")) {
+            assertTrue(f, "StopMark(" in src(f)); assertFalse(f, Regex("(stop|stopNow|stopAt\\(0\\))\\?*\\.logo").containsMatchIn(src(f)))
+        }
+    }
+
+    @Test fun aWideLogoInASmallPlaceBecomesTheShortName() { // D577
+        assertEquals("GBA", markWords("GBA")); assertEquals("Mega\nDrive", markWords("Mega Drive")); assertEquals("PCE\nCD", markWords("PCE CD"))
+        assertEquals(null, markWords("Intellivision")); assertEquals(null, markWords("Neo Geo CD"))
+    }
+
+    @Test fun oneOfSomethingIsNotPlural() { // D572 (Green core said '1 SYSTEMS')
+        assertEquals("1 game", gamesCount(1)); assertEquals("0 games", gamesCount(0)); assertEquals("12 games", gamesCount(12))
+        assertEquals("1 SYSTEM", countOf(1, "SYSTEM")); assertEquals("6 SYSTEMS", countOf(6, "SYSTEM"))
+        assertEquals("1 app", countOf(1, "app")); assertEquals("2 apps", countOf(2, "app"))
+    }
+
+    @Test fun oneSettingOneSwitch() { // D571
+        assertEquals("Arrows between pages: once on Screens", 1,
+            Regex("title = \"Arrows between pages").findAll(src("SettingsDialog.kt") + src("ScreenLayoutsUi.kt")).count())
+        // a group that names itself has no heading saying it again
+        assertFalse(src("FrontendImportCard.kt").contains("SettingsHeading("))
+        assertFalse(src("SettingsExtras.kt").contains("SettingsHeading(\"Your screenshots\")"))
+        assertTrue("the layout's own clock is the one clock", src("StyleCustom.kt").contains("if (\"{time}\" in raw) OwnClock.Mark()"))
+    }
+}

@@ -171,7 +171,8 @@ private fun CrateBody(c: StyleCtx, g: Game, modifier: Modifier) {
             val infoW = (maxWidth * 0.36f).coerceIn(170.dp, 340.dp)
             Row(Modifier.fillMaxSize().padding(pad), horizontalArrangement = Arrangement.spacedBy(pad), verticalAlignment = Alignment.CenterVertically) {
                 CrateStage(c, wood, Modifier.weight(1f).fillMaxHeight())
-                Box(Modifier.width(infoW).fillMaxHeight().editablePart(LayoutParts.id(HomeLayout.CRATE, "info"), "Game info & Play")) {
+                // (828, D576: the info card starts under the status pieces - at large text its first line touched them.)
+                Box(Modifier.width(infoW).fillMaxHeight().padding(top = (LocalStatusLane.current.reach + 6.dp - pad).coerceAtLeast(0.dp)).editablePart(LayoutParts.id(HomeLayout.CRATE, "info"), "Game info & Play")) {
                     CrateInfo(c, g, compact, true, wood, Modifier.fillMaxSize())
                 }
             }
@@ -765,9 +766,9 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                         maxLines = 2, fontWeight = FontWeight.Bold, style = ink
                     )
                     Spacer(Modifier.height(3.dp))
-                    FullText(
-                        titles.console(shown.platform), color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 11.sp else 13.sp,
-                        maxLines = 1, style = ink
+                    FullTextOrShort(
+                        titles.console(shown.platform), titles.consoleShort(shown.platform), color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 11.sp else 13.sp,
+                        style = ink
                     )
                 }
             }

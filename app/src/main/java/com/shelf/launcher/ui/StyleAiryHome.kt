@@ -223,7 +223,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         if (caption) Row(Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(14.dp).clip(CircleShape).border(3.dp, accent, CircleShape))
             Spacer(Modifier.width(10.dp))
-            Text(c.categoryLabel, color = Color(0xFF3B4452), fontSize = 20.sp, fontWeight = FontWeight.Light, maxLines = 1)
+            FullText(c.categoryLabel, color = Color(0xFF3B4452), fontSize = 20.sp, fontWeight = FontWeight.Light, maxLines = 1)
         }
         if (lcdOn) Box(Modifier.align(Alignment.TopEnd).padding(end = AIRY_LCD_END, top = 52.dp)) {
             AiryLcd(c.cover(g), Modifier.size(AIRY_LCD_W, 70.dp), app = g.appPackage)

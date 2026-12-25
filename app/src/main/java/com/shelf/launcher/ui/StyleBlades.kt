@@ -855,7 +855,7 @@ private fun BladeMenu(c: StyleCtx, p: BladePalette, compact: Boolean, b: Int, it
                                 Box(Modifier.fillMaxSize().border(2.dp, Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.85f), Color.White.copy(alpha = 0.2f))), pod))
                                 Column(Modifier.align(Alignment.BottomStart).padding(start = 26.dp, end = 12.dp, top = 12.dp, bottom = 12.dp)) {
                                     FullText(titles.display(gg.name), color = Color.White, fontSize = if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-                                    Text(titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
+                                    FullText(titles.console(gg.platform) + "  ·  " + stylePlaytime(c.playtime(gg), true), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
                                 }
                             }
                         } else Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
@@ -916,7 +916,7 @@ private fun BladeGamerCard(c: StyleCtx, p: BladePalette) {
             FullText(prof?.User ?: c.state.raUsername ?: "Player", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = ink)
             FullText(
                 listOfNotNull(prof?.TotalPoints?.let { "$it points" }, stats.mastered.takeIf { it > 0 }?.let { "$it mastered" }, stylePlaytime(total.takeIf { it > 0 }, true).takeIf { total > 0 }?.let { "$it played" })
-                    .joinToString("  ·  ").ifEmpty { "${libraryCount(c)} games" },
+                    .joinToString("  ·  ").ifEmpty { gamesCount(libraryCount(c)) },
                 color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, maxLines = 1, style = ink
             )
         }

@@ -318,7 +318,8 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(50)).padding(2.dp).clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(col.top), Color(col.bottom)))).padding(horizontal = 16.dp, vertical = 5.dp)
         ) {
-            Text(c.categoryLabel.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, fontStyle = FontStyle.Italic, letterSpacing = 2.sp, maxLines = 1)
+            FullText(c.categoryLabel.uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1,
+                style = androidx.compose.material3.LocalTextStyle.current.copy(fontStyle = FontStyle.Italic))
         }
     }
 }

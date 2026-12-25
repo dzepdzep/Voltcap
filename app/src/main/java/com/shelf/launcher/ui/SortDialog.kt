@@ -114,11 +114,13 @@ internal fun MetacriticFileRow() {
         }
     )
     // 0.6.17: the score itself on the game you're on.
+    FormGap(8f)
     SwitchRow(
         Icons.Filled.Star, "Show the score on the game you're on",
         "A small Metacritic badge on the game you're on — green from 75, yellow from 50, red below. Also in Settings › Game look › Cards.",
         com.shelf.launcher.data.Features.metacriticChip.state.value, { com.shelf.launcher.data.Features.metacriticChip.value = it }
     )
+    FormGap(8f)
     MenuRow(
         Icons.Filled.UploadFile,
         if (n > 0) "Load another Metacritic file" else "Load a Metacritic scores file",

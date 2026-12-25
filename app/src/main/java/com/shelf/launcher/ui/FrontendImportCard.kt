@@ -26,7 +26,6 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
     var found by remember { mutableStateOf<List<FrontendImport.Found>?>(null) }
     var busy by remember { mutableStateOf(false) }
     var result by remember { mutableStateOf<String?>(null) }
-    SettingsHeading("Import from another frontend")
     ShelfCard {
         MutedNote(
             "Brings over favourites, custom collections and last played from ES-DE, Pegasus and Daijisho playlists. " +
@@ -76,7 +75,6 @@ internal fun RegionDuplicatesCard(
     appearance: com.shelf.launcher.data.AppearanceSettings,
     onChange: (com.shelf.launcher.data.AppearanceSettings) -> Unit
 ) {
-    SettingsHeading("Regions & duplicates")
     SwitchRow(
         androidx.compose.material.icons.Icons.Filled.FilterList,
         "Show each game once",

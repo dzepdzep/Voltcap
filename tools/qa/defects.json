@@ -6626,6 +6626,174 @@
     "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
    ],
    "fix": "Achievements > RetroAchievements & Steam; Device > Home app; Overlay > In-game Quick menu; Game look > Cards; Home > Extras; search goes to the new places"
+  },
+  {
+   "id": "D567",
+   "title": "Live tiles 4:3: the selected category stood alone at the far right, the space after it empty",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "livePrevRoom: the previous category only stays in view when it takes no more than half the strip"
+  },
+  {
+   "id": "D568",
+   "title": "Rental shop: with few games the cases stood pushed to one side of the shelf; the shelf slid on a category change",
+   "rule": "R24",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "shopCamera: few cases in the middle, the last ones at the right edge; no slide on a category change"
+  },
+  {
+   "id": "D569",
+   "title": "Arctic 4:3: the side rail had more entries than room - the clock was cut off, Settings out of a finger's reach",
+   "rule": "R26",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "arcticRailRows / arcticRailShown: only whole entries, Settings always the last one, the clock on one line"
+  },
+  {
+   "id": "D570",
+   "title": "Custom layout: two clocks when the owner's own text has {time}",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCustom.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "the status bar leaves its clock out when the layout shows one (OwnClock)"
+  },
+  {
+   "id": "D571",
+   "title": "Settings: headings that repeat their group, \"Arrows between pages\" on one page twice, three label styles, tight gaps",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of Settings with every group open (61 pages)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SaveVaultStyles.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowserSettings.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SettingsExtras.kt",
+    "app/src/main/java/com/shelf/launcher/ui/FrontendImportCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SortDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "second copies removed, one label style, even gaps"
+  },
+  {
+   "id": "D572",
+   "title": "\"1 games\", \"1 SYSTEMS\", \"1 titles\" in about 17 places",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DrawableBitmap.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "countOf / gamesCount"
+  },
+  {
+   "id": "D573",
+   "title": "Circuit board: a disc or loose cartridge lay on a brown box with chip legs",
+   "rule": "R25",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "round glow and no legs for loose media"
+  },
+  {
+   "id": "D574",
+   "title": "BIOS Manager: a doubtful file Voltcap copied earlier blocked the verified one found later ('Left alone, a different file is there')",
+   "rule": "R23",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 code review of the BIOS Manager before the v0.7.2 decision",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/BiosManager.kt",
+    "app/src/main/java/com/shelf/launcher/ui/BiosManagerCard.kt",
+    "app/src/test/java/com/shelf/launcher/data/Bios820Test.kt"
+   ],
+   "fix": "setUp replaces its own unchanged copy (manifest) when its original still exists and the new file is verified; an import with nothing in it says so"
+  },
+  {
+   "id": "D575",
+   "title": "Panels x1.3: \"Super Nintendo Entertainment System \u00b7 Never\" - \"played\" gone without a sign; the same plain one-line Text for console / category names in ~14 other places",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt",
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameWindowBanner.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "FullText / FullTextOrShort; Fixes828Test fails on a plain one-line Text with a console or category name"
+  },
+  {
+   "id": "D576",
+   "title": "Record crate x1.3: the info card began under the status pieces, its first line touched them; the console name slid",
+   "rule": "R26",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleRecordCrate.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "the card starts under the status pieces; the short console name where the long one has no room"
+  },
+  {
+   "id": "D577",
+   "title": "Arctic's rail, Art library's header and Side menu's console emblem: console logos never showed (an SVG in a plain AsyncImage, no SVG reader)",
+   "rule": "R25",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 for the version after v0.7.2 - cloud verified, hardware HW-52 open",
+   "found": "2026-12-25 cloud review of every layout (CLOUD RENDER, 960x640 px gallery at x1.0 / x1.3)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fixes828Test.kt"
+   ],
+   "fix": "StopMark: the app's own one-colour logo, else the category's icon; a logo too wide for the small square is the console's short name (GBA, Genesis)"
   }
  ]
 }

@@ -443,7 +443,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
         Column(Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp)) {
             Text("GREEN CORE", color = Color(0xFFDDF7E1), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, maxLines = 1, softWrap = false)
             Text(
-                "${libraryCount(c)} TITLES ONLINE · ${systemCount} SYSTEMS", color = accent.copy(alpha = 0.7f), fontSize = 9.sp,
+                countOf(libraryCount(c), "TITLE") + " ONLINE · " + countOf(systemCount, "SYSTEM"), color = accent.copy(alpha = 0.7f), fontSize = 9.sp,
                 fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false
             )
         }
@@ -453,7 +453,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
         ) {
             GcItem.values().forEachIndexed { i, item ->
                 val sub = when (item) {
-                    GcItem.GAMES -> "${c.categoryLabel.uppercase()} · ${c.games.size} TITLES"
+                    GcItem.GAMES -> c.categoryLabel.uppercase() + " · " + countOf(c.games.size, "TITLE")
                     GcItem.SYSTEMS -> "$systemCount IN YOUR LIBRARY"
                     GcItem.APPS -> "ANDROID APPLICATIONS"
                     GcItem.SAVES -> "MEMORY · CLOUD SAVES"
@@ -951,7 +951,7 @@ private fun GcSystems(c: StyleCtx, systems: List<Int>, compact: Boolean, reduced
                 Spacer(Modifier.height(6.dp))
                 val count = countOf(cur)
                 Text(
-                    if (count != null) "$count TITLES" else st.label.uppercase(), color = Color(0xFFE6FBEA), fontSize = 11.sp,
+                    if (count != null) com.shelf.launcher.ui.countOf(count, "TITLE") else st.label.uppercase(), color = Color(0xFFE6FBEA), fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, maxLines = 1, softWrap = false
                 )
             }

@@ -36,6 +36,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Timelapse
 import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -887,6 +888,27 @@ internal class StyleStop(val special: SpecialFilter?, val platform: String?, val
         SpecialFilter.TROPHIES -> Icons.Filled.WorkspacePremium
     }
 }
+
+/**
+ * 828 (D577): a stop's mark in one colour - the console's plain logo from the app's own pictures, else its icon. Arctic's rail, Art
+ * library and Side menu asked for the logo as an SVG with a plain AsyncImage, which can't read one: the place stayed empty.
+ */
+@Composable
+internal fun StopMark(stop: StyleStop?, tint: Color, logoSize: Modifier, iconSize: Modifier, wordSize: Modifier = logoSize) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val logo = remember(stop?.platform, stop?.logo) { stop?.platform?.takeIf { stop.logo != null }?.let { PlatformLogos.oneColour(context, it) } }
+    val words = stop?.platform?.takeIf { logo != null && logo.width > logo.height * MARK_WIDE }?.let { markWords(com.shelf.launcher.data.ConsoleNames.short(it)) }
+    if (words != null) androidx.compose.foundation.layout.Box(wordSize, contentAlignment = Alignment.Center) {
+        FitText(words, color = tint, maxSize = 11.sp, minSize = 6.sp, maxLines = words.count { it == '\n' } + 1, fontWeight = FontWeight.Bold, textAlign = androidx.compose.ui.text.style.TextAlign.Center, lineHeightRatio = 1.05f)
+    } else if (logo != null) androidx.compose.foundation.Image(logo, null, logoSize, contentScale = ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(tint))
+    else Icon(stop?.icon ?: Icons.Filled.Apps, null, tint = tint, modifier = iconSize)
+}
+
+/** 828: a logo wider than this many times its height is an unreadable streak in a square place. */
+private const val MARK_WIDE = 2.6f
+
+/** 828 (pure): a console's short name for a small square place, a word a line ("Mega\nDrive"); null when it is too long for one. */
+internal fun markWords(short: String): String? = short.split(' ', '-').filter { it.isNotEmpty() }.takeIf { w -> w.size <= 2 && w.all { it.length <= 7 } }?.joinToString("\n")
 
 /** Everything a style home draws from, read from the home screen's state. */
 internal class StyleCtx(

@@ -889,7 +889,7 @@ private fun BannerConsoleChip(g: Game, modifier: Modifier) {
         // (A wordmark already says the name; a symbol gets it beside it.)
         if (logo == null || symbol) {
             if (logo != null) Spacer(Modifier.width(8.dp))
-            Text(titles.console(g.platform).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, letterSpacing = 1.sp)
+            FullText(titles.console(g.platform).uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold, maxLines = 1, letterSpacing = 1.sp)
         }
     }
 }

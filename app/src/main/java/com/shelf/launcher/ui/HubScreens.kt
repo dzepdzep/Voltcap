@@ -96,7 +96,7 @@ internal fun AchievementsHub(
         subtitle = if (linked.isEmpty()) null else {
             val done = linked.sumOf { it.second.NumAwarded ?: 0 }
             val all = linked.sumOf { it.third }
-            "${linked.size} games · " + achievementProgress(done, all)
+            gamesCount(linked.size) + " · " + achievementProgress(done, all)
         },
         onDismiss = onDismiss,
         widthFraction = 0.92f,

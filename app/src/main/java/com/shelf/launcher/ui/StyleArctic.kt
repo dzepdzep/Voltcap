@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.requiredWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -216,19 +217,19 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
 
 @Composable
 private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: Color, inset: Dp = 0.dp) {
-    val titles = LocalTitleOptions.current
+    val clockOn = Features.arClock.state.value
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier) {
+    val shown = arcticRailRows(maxHeight - inset, androidx.compose.ui.platform.LocalDensity.current.fontScale, clockOn)
     Column(
         // Open, the rail is solid: the game's info under it must not show through its labels.
-        modifier.background(if (open) Brush.horizontalGradient(listOf(Color(0xFF0A1018), Color(0xFF0C141E))) else Brush.horizontalGradient(listOf(Color(0xF20A1018), Color(0xE60A1018), Color(0x990A1018))))
+        Modifier.fillMaxSize().background(if (open) Brush.horizontalGradient(listOf(Color(0xFF0A1018), Color(0xFF0C141E))) else Brush.horizontalGradient(listOf(Color(0xF20A1018), Color(0xE60A1018), Color(0x990A1018))))
             .padding(top = inset + 8.dp, bottom = 14.dp, start = 10.dp, end = 10.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val n = arcticNavCount(c)
         // Keeps the picked entry in view on a long list of consoles: a window around it.
         val sel = if (ArcticNav.nav) ArcticNav.navSel else c.stop.coerceAtLeast(0)
-        val shown = 9
-        val lo = (sel - shown / 2).coerceIn(0, (n - shown).coerceAtLeast(0)); val hi = (lo + shown - 1).coerceAtMost(n - 1)
-        for (i in lo..hi) {
+        for (i in arcticRailShown(sel, n, shown)) {
             val isSettings = i >= c.stops.size
             val stop = c.stops.getOrNull(i)
             val focused = ArcticNav.nav && i == ArcticNav.navSel
@@ -244,10 +245,9 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Box(Modifier.size(28.dp), contentAlignment = Alignment.Center) {
-                    val logo = stop?.logo
-                    if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                    else Icon(if (isSettings) Icons.Filled.Settings else stop?.icon ?: Icons.Filled.SportsEsports, null,
-                        tint = if (focused) Color.Black else Color.White.copy(alpha = if (current) 1f else 0.75f), modifier = Modifier.size(22.dp))
+                    val ink = if (focused) Color.Black else Color.White.copy(alpha = if (current) 1f else 0.75f)
+                    if (isSettings) Icon(Icons.Filled.Settings, null, tint = ink, modifier = Modifier.size(22.dp))
+                    else StopMark(stop, ink, Modifier.fillMaxSize(), Modifier.size(22.dp), Modifier.requiredWidth(38.dp))
                 }
                 if (open) {
                     Spacer(Modifier.width(12.dp))
@@ -259,15 +259,34 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
             }
         }
         Spacer(Modifier.weight(1f))
-        if (Features.arClock.state.value) {
+        if (clockOn) {
             val now = remember { mutableStateOf(System.currentTimeMillis()) }
             LaunchedEffect(Unit) { while (true) { kotlinx.coroutines.delay(20_000); now.value = System.currentTimeMillis() } }
             val ctxA = androidx.compose.ui.platform.LocalContext.current
             val f = remember { java.text.SimpleDateFormat(if (android.text.format.DateFormat.is24HourFormat(ctxA)) "HH:mm" else "h:mm", java.util.Locale.getDefault()) }
-            Text(f.format(java.util.Date(now.value)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light,
-                modifier = Modifier.padding(start = 6.dp))
+            // (828: the time on one line - at large text it broke after "10:4".)
+            FullText(f.format(java.util.Date(now.value)), color = Color.White.copy(alpha = 0.85f), fontSize = if (open) 22.sp else 13.sp, fontWeight = FontWeight.Light, maxLines = 1,
+                modifier = Modifier.padding(start = if (open) 6.dp else 2.dp))
         }
     }
+    }
+}
+
+/** 828 (pure): the entries shown of [n] (the last one is Settings): the consoles around [sel] - and Settings always, a finger can't scroll the rail to it. */
+internal fun arcticRailShown(sel: Int, n: Int, room: Int): List<Int> {
+    if (n <= room) return (0 until n).toList()
+    val w = room - 1; val stops = n - 1
+    val lo = (sel.coerceAtMost(stops - 1) - w / 2).coerceIn(0, stops - w)
+    return (lo until lo + w) + stops
+}
+
+/**
+ * 828 (D569, pure): the entries the rail has room for, all at their full height (nine at most). Always nine, a 480 dp high screen pressed the
+ * last one - Settings - down to a dot and pushed the clock off. Counted with the open rail's two-line names and big clock, so opening it moves nothing.
+ */
+internal fun arcticRailRows(room: androidx.compose.ui.unit.Dp, fontScale: Float, clock: Boolean): Int {
+    val row = maxOf(44f, 36f * fontScale + 8f) + 4f
+    return ((room.value - 22f - (if (clock) 30f * fontScale else 0f)) / row).toInt().coerceIn(3, 9)
 }
 
 @Composable

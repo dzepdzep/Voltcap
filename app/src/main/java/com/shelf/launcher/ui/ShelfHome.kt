@@ -248,7 +248,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             // (Update 315: off for this layout — Categories tile / Settings — no caption.)
             if (CategoryTitle.captionOn(c.state.appearance)) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
-            Text(c.categoryLabel, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW))
+            FullText(c.categoryLabel, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.weight(1f, fill = false), style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW))
             Spacer(Modifier.width(8.dp))
             }
             Text(games.size.toString(), color = ShelfTheme_accent(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
@@ -642,7 +642,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
                     LocalTitleOptions.current.display(gg.name), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold,
                     maxLines = 1, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW)
                 )
-                Text(
+                FullText(
                     listOfNotNull(LocalTitleOptions.current.console(gg.platform), c.playtime(gg)?.let { stylePlaytime(it, c.lastPlayed(gg) != null) }, gamesCount(games.size)).joinToString("  ·  "),
                     color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1
                 )

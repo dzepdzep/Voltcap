@@ -145,7 +145,6 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                         .border(2.dp, trim, CircleShape),
                     contentAlignment = Alignment.Center
                 ) {
-                    val logo = if (Features.sideEmblem.state.value == Features.SideEmblem.CONSOLE) c.stopAt(0)?.logo else null
                     // Your RetroAchievements / Steam picture (as in the status bar), a person icon while there's none.
                     val avatar = if (Features.sideEmblem.state.value == Features.SideEmblem.PROFILE)
                         profilePictureUrl(com.shelf.launcher.data.RaBadges.mediaUrl(c.state.raProfile?.UserPic)) else null
@@ -155,10 +154,9 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                     androidx.compose.runtime.key(if (avatar != null) null else c.state.specialFilter, if (avatar != null) null else c.state.platformFilter) {
                     when {
                         avatar != null -> AsyncImage(avatar, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop, modifier = Modifier.fillMaxSize().clip(CircleShape))
-                        logo != null -> AsyncImage(logo, null, modifier = Modifier.size(size * 0.62f))
                         Features.sideEmblem.state.value == Features.SideEmblem.PROFILE ->
                             Icon(androidx.compose.material.icons.Icons.Filled.Person, null, tint = trim, modifier = Modifier.size(size * 0.56f))
-                        else -> Icon(c.stopAt(0)?.icon ?: androidx.compose.material.icons.Icons.Filled.Apps, null, tint = trim, modifier = Modifier.size(size * 0.5f))
+                        else -> StopMark(c.stopAt(0), trim, Modifier.size(size * 0.62f), Modifier.size(size * 0.5f))
                     }
                     }
                 }

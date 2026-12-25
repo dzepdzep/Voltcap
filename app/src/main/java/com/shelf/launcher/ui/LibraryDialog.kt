@@ -250,7 +250,7 @@ private fun LibraryCheckCard(onMakeM3u: () -> Unit) {
             MutedNote("Each shows as one game and starts from disc 1. To change discs in the emulator it needs a playlist (a small text file listing the discs) beside them.")
             Spacer(Modifier.height(6.dp))
             (if (showAll) missing else missing.take(6)).forEach { set ->
-                Text(
+                FullText(
                     "• ${set.title} · ${com.shelf.launcher.data.ConsoleNames.display(set.platform)} · ${set.discs.size} discs",
                     color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 1
                 )
@@ -279,7 +279,7 @@ private fun LibraryCheckCard(onMakeM3u: () -> Unit) {
                 Text("${apart.size} found in two folders", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold)
                 MutedNote("Both are listed — delete or move the one you don't need:")
                 apart.take(if (showAll) apart.size else 5).forEach { d ->
-                    Text("• ${d.name}", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 1)
+                    FullText("• ${d.name}", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 1)
                     Text("   ${d.kept}\n   ${d.skipped}", color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2)
                 }
             }

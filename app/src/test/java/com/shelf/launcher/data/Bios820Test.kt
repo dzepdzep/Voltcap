@@ -144,6 +144,25 @@ class Bios820Test {
         assertTrue(f.readBytes().contentEquals(bytes(60, 1600)))
     }
 
+    @Test fun aVerifiedFileFoundLaterReplacesVoltcapsDoubtfulCopy() { // D574
+        val st = tmp.newFolder(); val own = File(st, "BIOS"); val mine = File(st, "m")
+        val other = java.io.ByteArrayOutputStream().also { o -> java.util.zip.ZipOutputStream(o).use { it.putNextEntry(java.util.zip.ZipEntry("x")); it.write(1); it.closeEntry() } }.toByteArray()
+        val old = mine.put("old/neogeo.zip", other)
+        fun report() = BiosEngine.report(BiosEmulators.targets(db, listOf("NeoGeo"), emptyMap(), setOf("com.explusalpha.NeoEmu"), st) { null }, look(own, mine))
+        val f = File(own, "NEO.emu/neogeo.zip")
+        BiosEngine.setUp(report(), own); assertTrue(f.readBytes().contentEquals(other))
+        mine.put("new/neogeo.zip", bytes(9, 900))
+        BiosEngine.setUp(report(), own).let { assertEquals(1, it.made); assertTrue(it.kept.isEmpty()) }
+        assertTrue(f.readBytes().contentEquals(bytes(9, 900))); assertTrue("your own file stays", old.readBytes().contentEquals(other))
+        BiosEngine.setUp(report(), own).let { assertEquals(0, it.made); assertEquals(1, it.already) }
+        // Changed by someone else, or the original gone: never replaced.
+        val st2 = File(st, "two"); val own2 = File(st2, "BIOS"); val mine2 = File(st2, "m"); mine2.put("old/neogeo.zip", other)
+        fun report2() = BiosEngine.report(BiosEmulators.targets(db, listOf("NeoGeo"), emptyMap(), setOf("com.explusalpha.NeoEmu"), st2) { null }, look(own2, mine2))
+        BiosEngine.setUp(report2(), own2); File(mine2, "old").deleteRecursively(); mine2.put("new/neogeo.zip", bytes(9, 900))
+        val f2 = File(own2, "NEO.emu/neogeo.zip")
+        assertEquals(listOf(f2.path), BiosEngine.setUp(report2(), own2).kept); assertTrue(f2.readBytes().contentEquals(other))
+    }
+
     @Test fun onlyWhatYouChoseIsDeletedAndNeverTheLastNeededCopy() {
         val st = tmp.newFolder(); val own = File(st, "own"); val m = File(st, "m"); val roms = File(st, "roms"); val sys = File(st, "RetroArch/system")
         val one = m.put("a/gba.bin", gba); val two = m.put("b/gba.bin", gba); val spare = m.put("gb.bin", gb); val wrong = m.put("scph5501.bin", bytes(70, 5120))

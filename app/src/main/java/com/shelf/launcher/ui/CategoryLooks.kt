@@ -857,7 +857,7 @@ internal fun WorldsLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                     FullText(t.label.uppercase(), color = Color(0xFFFFF4D6), fontSize = 18.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(max = w * 0.86f))
                 }
                 Spacer(Modifier.height(6.dp))
-                FullText("${t.count} GAMES" + (lookFacts(t)?.let { "  ·  " + it.uppercase() } ?: ""), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
+                FullText(countOf(t.count, "GAME") + (lookFacts(t)?.let { "  ·  " + it.uppercase() } ?: ""), color = Color.White, fontSize = 12.sp, fontFamily = FontFamily.Monospace,
                     modifier = Modifier.widthIn(max = w * 0.86f).background(Color.Black.copy(alpha = 0.45f)).padding(horizontal = 8.dp, vertical = 2.dp))
             }
         }

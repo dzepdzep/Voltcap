@@ -696,7 +696,7 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
     val logos = remember { HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>() }
     Column(modifier) {
         Text("Systems", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.padding(start = 4.dp))
-        Text("${sys.size} consoles in your library · Ⓐ their games", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
+        Text("${countOf(sys.size, "console")} in your library · Ⓐ their games", color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, modifier = Modifier.padding(start = 4.dp))
         Spacer(Modifier.height(10.dp))
         if (sys.isEmpty()) {
             StyleEmpty(Modifier.fillMaxWidth().weight(1f))
@@ -738,7 +738,7 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
                         else Icon(Icons.Filled.SportsEsports, null, tint = Color.White, modifier = Modifier.size(34.dp).weight(1f))
                         Spacer(Modifier.height(4.dp))
                         FullText(st.label, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold) // (756a, rule 11)
-                        FullText("${counts[p] ?: 0} games", color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
+                        FullText(gamesCount(counts[p] ?: 0), color = Color.White.copy(alpha = 0.65f), fontSize = 10.sp)
                     }
                 }
             }

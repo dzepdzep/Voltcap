@@ -144,7 +144,7 @@ internal fun GameFactsSettings() {
         FactsRow("Details window", Features.factsDetails)
         FactsRow("Second screen", Features.factsSecond)
         Spacer(Modifier.height(6.dp))
-        Text("Detail pane layers (list and grid)", color = ShelfTheme.textMuted, fontSize = 12.sp)
+        ChoiceLabel("Detail pane layers (list and grid)")
         Spacer(Modifier.height(6.dp))
         FeatureSwitch(Icons.Filled.Image, "Cover art", "The game's cover at the back of the pane.", Features.detailLayerCover)
         FeatureSwitch(Icons.Filled.Image, "Screenshots", "Screenshots fading in turn.", Features.detailLayerScreenshots)
@@ -158,7 +158,8 @@ private fun FactsRow(label: String, pref: Features.SetPref) {
     ChoiceLabel(label, bottom = 6.dp)
     ChipFlow {
         Features.GameFact.values().forEach { f ->
-            Chip(f.label, accent = f.name in pref.state.value) { pref.toggle(f.name) }
+            val on = f.name in pref.state.value
+            Chip((if (on) "✓ " else "") + f.label, accent = on) { pref.toggle(f.name) }
         }
     }
     Spacer(Modifier.height(12.dp))

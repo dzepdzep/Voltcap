@@ -528,7 +528,7 @@ private fun CatCard(c: StyleCtx, compact: Boolean, modifier: Modifier) {
             Column(Modifier.fillMaxWidth()) {
                 FullText(s?.label.orEmpty(), color = TrayInk, fontSize = if (compact) 13.sp else 17.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
                 FullText(
-                    if (i == c.stop) "You're here · ${c.games.size} games" else "A: its games · B: back",
+                    if (i == c.stop) "You're here · " + gamesCount(c.games.size) else "A: its games · B: back",
                     color = TrayMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, reserve = false
                 )
             }

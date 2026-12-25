@@ -1,3 +1,19 @@
+# Update 828 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - everything looked through (D567-D577); for the version after v0.7.2
+- **Owner:** "Anything else to fix first? Please check everything thoroughly."
+- **Looked at (CLOUD RENDER):** all 53 home layouts at 640x480 (x1.0, x1.3, Steam discs, apps) and on the wide gallery (x1.0, x1.3); every layout's game window
+  (app x1.0 / x1.3, console game); all 61 Settings pages with every group open. Read again: the BIOS Manager (the only new part of v0.7.2 that writes or deletes files):
+  its delete keeps the last copy your emulators need, checks each file again and always asks; nothing to hold v0.7.2 back.
+- **Fixed, layouts:** console logos that never showed in Arctic's rail, Art library and Side menu (`StopMark`); Arctic's rail shows whole entries only, Settings always
+  there, the clock on one line; Panels lost "played" at large text, and ~14 other one-line names could be cut the same way; Record crate's card clear of the status
+  pieces; Rental shop: few cases in the middle, no slide on a category change; Live tiles: the selected category no longer alone at the far right; Custom: one clock;
+  Circuit board: discs on a glow instead of a brown box; "1 game / 1 system" instead of "1 games" (`countOf`).
+- **Fixed, Settings:** headings that repeat their group, "Arrows between pages" twice, one label style, even gaps.
+- **Fixed, BIOS Manager:** a verified file found later replaces the doubtful copy Voltcap made itself before (your files untouched); an empty import says so.
+- **Fixed, Steam ids:** an AppID typed in while Voltcap was still asking Steam is kept (code review; no test of its own).
+- **Logos in a small square:** one wider than 2.6 times its height shows as the console's short name ("GBA", "Genesis") - as a picture it was a streak.
+- **Rule:** a console's or category's name on one line is never a plain `Text(maxLines = 1)`: `FullText` / `FullTextOrShort` (`Fixes828Test` checks it).
+- **Checked:** `Fixes828Test`, `Bios820Test`, the test classes of every file touched, the heavy layout walks, static checks strict, QA self-tests. **Not tested:** a handheld (HW-52).
+
 # Update 827 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Settings polished and tidied (D564-D566); for the version after v0.7.2
 - **Owner:** "settings need a lot of polishing"; "tidied up in the right categories, for example achievements should show Steam achievements settings as well".
 - **Looks (all pages):** chips equally tall, one style for small labels, even gaps between label, chips, note and card, an icon on every group, a slider's name inside

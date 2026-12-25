@@ -259,7 +259,7 @@ private fun PocketTopBrowse(s: PocketScope, c: StyleCtx, font: androidx.compose.
                 else Icon(st.icon, null, tint = InkC, modifier = Modifier.fillMaxSize(0.6f))
             }
             PocketText(s, st.label, 10f, 140f, 236f, 16f, 10f, InkC, font, TextAlign.Center)
-            PocketText(s, if (cur == c.stop) "You're here · ${c.games.size} games" else "A: its games", 10f, 158f, 236f, 11f, 6.5f, MutedC, font, TextAlign.Center)
+            PocketText(s, if (cur == c.stop) "You're here · " + gamesCount(c.games.size) else "A: its games", 10f, 158f, 236f, 11f, 6.5f, MutedC, font, TextAlign.Center)
         }
     }
 }

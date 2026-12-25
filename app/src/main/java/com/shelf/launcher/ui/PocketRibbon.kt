@@ -289,7 +289,7 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
         RibbonItem(g.stableKey, titles.display(g.name), titles.console(g.platform), g, null)
     } else {
         val s = c.stops[i]
-        RibbonItem("stop:" + pocketStopKey(s), s.label, if (i == c.stop) "${c.games.size} games" else "Category", null, s)
+        RibbonItem("stop:" + pocketStopKey(s), s.label, if (i == c.stop) gamesCount(c.games.size) else "Category", null, s)
     }
     val iconSize = Features.ribbonIcon.state.value.toFloat()
     val gap = Features.ribbonGap.state.value.toFloat()

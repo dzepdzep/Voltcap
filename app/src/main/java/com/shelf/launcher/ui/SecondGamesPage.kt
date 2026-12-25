@@ -371,7 +371,7 @@ private fun FolderPopup(
                 PlatformLogo(folder.platform, folder.name, Modifier.width(120.dp).fillMaxHeight(), textColor = ShelfTheme.colors.textPrimary)
                 Spacer(Modifier.width(10.dp))
                 Text(
-                    "${games.size} GAMES", color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+                    countOf(games.size, "GAME"), color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f)
                 )
                 Box(

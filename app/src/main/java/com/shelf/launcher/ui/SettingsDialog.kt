@@ -1382,8 +1382,7 @@ private fun ThemeContent(
             ShelfCard {
                 MutedNote("Colours, blur and dim are per theme: Theme › Theme look.")
                 Spacer(Modifier.height(6.dp))
-            Text("Background picture · ${bgLayout.label}", color = ShelfTheme.textMuted, fontSize = 12.sp)
-            Spacer(Modifier.height(6.dp))
+            ChoiceLabel("On ${bgLayout.label}", bottom = 6.dp)
             ChipFlow {
                 com.shelf.launcher.data.HeroFit.values().forEach { fit ->
                     Chip(fit.label, accent = bgFit == fit) {
@@ -2061,15 +2060,7 @@ private fun SecondScreenLookCard(appearance: AppearanceSettings, onChange: (Appe
         RowChoice("Details page shows first", arrayOf(true, false), appearance.secondDetailsCase, { if (it) "The case (tap opens it)" else "The cartridge / disc" }) {
             onChange(appearance.copy(secondDetailsCase = it))
         }
-        Spacer(Modifier.height(10.dp))
-        // Also in Settings › Screens (it wasn't easy to find there alone).
-        SwitchRow(
-            icon = androidx.compose.material.icons.Icons.Filled.ViewCarousel,
-            title = "Arrows between pages",
-            subtitle = "Only the current page's name at the top of the second screen, with an arrow on each side to the others.",
-            checked = appearance.secondPageTitleOnly,
-            onChange = { onChange(appearance.copy(secondPageTitleOnly = it)) }
-        )
+        // (827: "Arrows between pages" is at the top of this same page.)
         Spacer(Modifier.height(10.dp))
         PercentSlider(
             "Blur of the artwork behind the second screen",
@@ -2527,7 +2518,7 @@ private fun MetadataContent(
             SectionLabel("Game details")
             Text(
                 if (metadataScrapeTotal > 0) "Downloading: $metadataScrapeDone / $metadataScrapeTotal"
-                else "$savedDetailsCount games saved on this device. Saved details open instantly and work offline.",
+                else "${gamesCount(savedDetailsCount)} saved on this device. Saved details open instantly and work offline.",
                 color = ShelfTheme.textMuted, fontSize = 12.sp
             )
             Spacer(Modifier.height(10.dp))
@@ -4041,6 +4032,7 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
             }
         }
         if (appearance.homeLayout != com.shelf.launcher.data.HomeLayout.HERO && appearance.homeLayout != com.shelf.launcher.data.HomeLayout.TV && !appearance.homeLayout.styleHome) {
+            FormGap(6f)
             RowChoice(
                 if (appearance.homeLayout == com.shelf.launcher.data.HomeLayout.GRID) "Card size (how many fit across)" else "Card size",
                 com.shelf.launcher.data.CardSize.values(), appearance.cardSize, { it.label }
@@ -6185,6 +6177,7 @@ private fun CategoriesContent(
                 }
                 MutedNote("On a layout that doesn't show the category itself (or with its category tabs hidden), its title: clear when you switch, then dimmed but readable; or always clear; or off. Move, size or hide it in Edit Home.")
                 // Console / platform categories only: keep the name in one fixed place (or hide it).
+                FormGap(6f)
                 ChoiceLabel("Console categories", bottom = 6.dp)
                 ChipFlow {
                     com.shelf.launcher.data.Features.ConsoleNamePin.values().forEach { p ->

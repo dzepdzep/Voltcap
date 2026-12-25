@@ -40,7 +40,7 @@ internal fun EsdeMediaCard() {
         busy = true; result = null
         EsdeActions.rescan { hit, miss, bad, names ->
             busy = false; unmatched = names
-            result = "$hit games matched · $miss without ES-DE media" + (if (bad > 0) " · $bad files skipped (not a picture or clip VoltCap shows)" else "") + "."
+            result = "${gamesCount(hit)} matched · $miss without ES-DE media" + (if (bad > 0) " · ${countOf(bad, "file")} skipped (not a picture or clip VoltCap shows)" else "") + "."
         }
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->

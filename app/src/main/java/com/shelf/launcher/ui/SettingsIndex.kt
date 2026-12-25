@@ -462,7 +462,6 @@ internal object SettingsIndex {
         E("Look", "Screens", null, "second_look", "Second screen art & music"),
         E("Art page shows", "Screens", null, "second_look", "Second screen art & music"),
         E("Details page shows first", "Screens", null, "second_look", "Second screen art & music"),
-        E("Arrows between pages", "Screens", null, "second_look", "Second screen art & music"),
         E("Blur of the artwork behind the second screen", "Screens", null, "second_look", "Second screen art & music"),
         E("Music page layout", "Screens", null, "second_look", "Second screen art & music"),
         E("Album cover on the visualizer", "Screens", null, "second_look", "Second screen art & music"),

@@ -140,6 +140,8 @@ object SteamAppIds {
                     val body = search(g.name)
                     if (body == null) { failed += g.stableKey; continue }
                     val id = matchStore(g.name, body)
+                    // (828: typed in while Steam was being asked - yours stays.)
+                    if (parseSaved(prefs(c).getString(g.stableKey, null))?.byHand == true) continue
                     save(c, g.stableKey, id ?: 0, byHand = false)
                     if (id != null) n++
                     kotlinx.coroutines.delay(300)

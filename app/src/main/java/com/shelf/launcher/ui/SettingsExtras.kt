@@ -141,7 +141,6 @@ internal fun ScreenshotSettings(
     onAppearanceChange: (AppearanceSettings) -> Unit
 ) {
     var picking by remember { mutableStateOf(false) }
-    SettingsHeading("Your screenshots")
     SettingsGrid {
         item { m ->
             SwitchRow(

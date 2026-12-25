@@ -75,7 +75,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import coil.compose.AsyncImage
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.SpecialFilter
 import com.shelf.launcher.ui.theme.ShelfTheme
@@ -338,14 +337,12 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
         val stopNow = c.stops.getOrNull(c.stop)
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = if (compact) 8.dp else 14.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(if (compact) 28.dp else 36.dp), contentAlignment = Alignment.Center) {
-                val logo = stopNow?.logo
-                if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit)
-                else Icon(stopNow?.icon ?: Icons.Filled.Apps, null, tint = accent, modifier = Modifier.size(if (compact) 22.dp else 28.dp))
+                StopMark(stopNow, accent, Modifier.fillMaxSize(), Modifier.size(if (compact) 22.dp else 28.dp))
             }
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(c.categoryLabel, color = Color.White, fontSize = if (compact) 14.sp else 17.sp, lineHeight = if (compact) 17.sp else 20.sp, fontWeight = FontWeight.Bold)
-                Text("$count games", color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                FullText(gamesCount(count), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1)
             }
             if (c.stops.size > 1 && c.stop >= 0) {
                 Icon(Icons.Filled.ChevronLeft, "Previous category", tint = Color.White.copy(alpha = 0.75f),

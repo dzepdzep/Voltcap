@@ -24,8 +24,8 @@ class Fixes812Test {
 
     @Test fun livePivotNeverPushesTheSelectedTabOut() { // D489
         assertEquals(300, LivePivot.livePrevRoom(prevW = 300, selW = 200, width = 1000))
-        // 'Nintendo Entertainment System' 979 px before 'PlayStation' 300 px on a 1240 px strip: only what leaves the selected whole
-        assertEquals(940, LivePivot.livePrevRoom(prevW = 979, selW = 300, width = 1240))
+        // (828, D567) 'Nintendo Entertainment System' 979 px before 'PlayStation' 300 px on a 1240 px strip: no room for it, the selected word starts the line
+        assertEquals(0, LivePivot.livePrevRoom(prevW = 979, selW = 300, width = 1240))
         assertEquals(0, LivePivot.livePrevRoom(prevW = 500, selW = 1300, width = 1240))
         // the strip at rest, the 810 hardware case (failed on 810: 'PlayStation' at x 1091 of 1240 - 89 px of 300 shown)
         val ws = intArrayOf(400, 979, 300, 520, 260)

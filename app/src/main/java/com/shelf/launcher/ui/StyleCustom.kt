@@ -312,6 +312,8 @@ private fun SceneText(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
     }
     // (Update 212: a text showing the category is the layout's own category title, CategoryTitle.kt.)
     if ("{category}" in raw) CategoryTitle.Native()
+    // (828, D570: a layout with its own clock shows the time once - the status bar leaves its own out, as on Case stacks.)
+    if ("{time}" in raw) OwnClock.Mark()
     val ticking = "{time}" in raw || "{date}" in raw
     val now = rememberSceneNow(ticking)
     val context = LocalContext.current
@@ -324,7 +326,7 @@ private fun SceneText(c: StyleCtx, p: ScenePart, g: Game, h: Float) {
             "achievements" -> c.progress(g)?.let { (e, t) -> "$e / $t achievements" } ?: ""
             "category" -> c.categoryLabel
             "position" -> "${c.focus + 1} / ${c.games.size}"
-            "count" -> "${c.games.size} games"
+            "count" -> gamesCount(c.games.size)
             "time" -> android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now))
             "date" -> java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(now))
             else -> "{$t}"
