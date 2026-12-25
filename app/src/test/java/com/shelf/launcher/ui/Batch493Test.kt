@@ -18,7 +18,7 @@ class Batch493Test {
         assertTrue(t.contains("if (followArt) delay(SCHEME_SETTLE_MS)"))
         assertTrue(t.contains("val scheme = if (followArt) heldScheme else schemeNow"))
         // MaterialTheme gets the held scheme; Voltcap's own colours still glide at once.
-        assertTrue(t.contains("MaterialTheme(colorScheme = scheme, typography = typography, content = content)"))
+        assertTrue(t.contains("MaterialTheme(colorScheme = scheme, typography = typography) { PlainTextLines(content) }"))
         assertTrue(t.contains("LocalShelfColors provides colors"))
     }
 
