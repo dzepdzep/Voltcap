@@ -1,3 +1,15 @@
+# LOCAL SESSION ON THE OWNER'S PC: Retroid Flip 2 (owner, 25 Dec 2026: "flip 2 is connected", "you check all yourself") - START HERE
+The owner has asked for this check and isn't a coder: do it yourself, explain in plain words, ask only for what needs a hand.
+**LEVEL 1 only** (CLAUDE.md "Hardware QA levels"): the QA app `com.shelf.launcher.qa`, never the owner's Voltcap; USB only; max 15 minutes on the device; put everything back.
+1. `git fetch origin claude/beautiful-edison-au83l0` and use that branch (look at local changes first, never overwrite them).
+2. `adb devices -l`: exactly the Flip 2, on USB (not `ip:port`, not `_adb-tls-connect`). Note its serial, Android version, screen size, free space, battery. "unauthorized": ask the owner to tap Allow on the Flip 2.
+3. QA build: the artifact `qa-device-apk-<sha>` of the newest successful run of `qa-device-apk.yml` on this branch (`gh run list --workflow qa-device-apk.yml --branch claude/beautiful-edison-au83l0`,
+   `gh run download <id>`). Check `SHA256SUMS`, package `com.shelf.launcher.qa` and signer 4d133dde before `adb -s <serial> install -r`. An existing QA app signed otherwise: stop, never uninstall.
+4. Evidence folder, `adb logcat` for the QA app, then `docs/claude/HARDWARE_QA_QUEUE.md`: **HW-55** first, then HW-54, HW-53, HW-52, HW-51, HW-50, HW-49 as far as the 15 minutes go. PASS only with a screenshot or log;
+   everything else NOT TESTED. A real Steam sign-in is the owner's to type; without it mark Steam NOT TESTED.
+5. Also look for anything odd the list doesn't name (jumps, cut words, a press that does nothing, slow scrolling: `dumpsys gfxinfo com.shelf.launcher.qa`).
+6. Write the results under each HW entry, new defects from D593 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
+
 # NOW (25 Dec 2026): v0.7.2 (83) is built, signed and a DRAFT (release 497037232, `main` 05e877a2, run 51650400290) - v0.7.1 is PUBLISHED, everything below this block is history
 **Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-55 (owner connects a Retroid Flip 2).
 Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything, 831 achievements / Steam / R1 tiles, 830 nothing jumps from game to game, 829 no empty pictures and sharp covers). A signed build needs the owner's tap; never approve it for them.
