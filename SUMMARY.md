@@ -10,7 +10,7 @@
 - **Files:** NotificationsPanel, QuickSettings, StyleArctic, StyleArtLibrary, NoArtCover, AppIcons, SmartArt, HeroCarousel, HomeChrome, StyleCircuit, StyleConsoleHomes, StacksArch, CrossTrophies, ScreenSaver,
   SettingsDialog, AchievementListDialog; tests Artless832RoboTest (new), SteadyWide832RoboTest, R1Panel831RoboTest, SettingsExtras486RoboTest. Nothing to copy (edited in `app/`).
 - **Checked:** (CLOUD RENDER, tests) the new tests and their neighbours pass; every layout walked at the Flip 2's size (853 x 480 dp, seven consoles): no button, fact or heading moves with the
-  game; pictures of Artwork library and Arctic without covers looked at; static checks strict. The full suite is running. **Not tested:** the fixes on a handheld (HW-56).
+  game; pictures of Artwork library and Arctic without covers looked at; static checks strict. Full suite: 5775 tests, 0 failed. **Not tested:** the fixes on a handheld (HW-56).
 
 # Update 831 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - achievements, Steam achievements, unlock animations, R1 tiles (D584-D592); for the version after v0.7.2
 - **Owner:** "Check the R1 tiles, that the new settings alignment works well, Steam achievements as well, how the achievements look, and we said to improve those animations."
