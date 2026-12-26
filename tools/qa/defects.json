@@ -7284,11 +7284,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-59.2)",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "still on the games you're not on, the selected one slides"
   },
@@ -8566,10 +8567,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "cards, menu rows, headings and the named buttons are places the search goes to; an entry no control is named after lights its group; else the page takes the focus"
   },
@@ -8579,10 +8581,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "the category name's band on Twin icons keeps its normal height at large text"
   },
@@ -8592,10 +8595,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "in part verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63.2): Voltcap row's lines and Library's tabs readable; open: Library's selected name (2.2 : 1 to its edge, 1.5 : 1 to a white picture)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "orange letters over a picture get the dark edge and are a third lighter; dimmed names keep the whole edge"
   },
@@ -8605,10 +8609,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/GenerationsInfoRoom761aTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/GenerationsInfoRoom761aTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "the three lines step down together to the room there is; the name takes a second line only where it fits; HOME / HANDHELD stay narrow"
   },
@@ -8618,10 +8623,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "a drawer counts as short sooner at large text: three lines"
   },
@@ -8631,10 +8637,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "the covers start under the title's measured lower edge; the shadow lies under the covers"
   },
@@ -8644,10 +8651,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "the name gives a step before a word breaks (WholeWordsText)"
   },
@@ -8657,12 +8665,65 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
+   "status": "in part verified on hardware (Flip 2, qa-841-8c7c3aa, HW-63.4): Okami's icon turns in its place; open: stretched it is cut off flat at the top",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Fixes841RoboTest.kt"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Fixes841RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
    ],
    "fix": "Shadow of the Colossus' icon really is a black figure. A model that stands off its upright (Okami) turns in the middle, its leap stays in the picture"
+  },
+  {
+   "id": "D712",
+   "title": "Cinema, no cover: a name of 80 letters is one cut line on the tile (the console plate's title, not the text 841 changed)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-841-8c7c3aa)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D713",
+   "title": "Artwork & details, Cartridge shell and Guide opened with the pad: nothing is lit until the first Down",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-841-8c7c3aa)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D714",
+   "title": "Cartridge shell x1.3: no room for the list of shells between the filters and the footer",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-841-8c7c3aa)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D715",
+   "title": "Recap: the light stays on Week when R2 turns to month or year; opened by touch Week is lit too",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-841-8c7c3aa)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-841/RESULTS.md"
+   ],
+   "fix": ""
   }
  ]
 }
