@@ -512,7 +512,7 @@ private fun CoverWheel(
                     }
                     .then(if (free) Modifier else Modifier.background(placeholderBrush(g.hue)))
                     .then(if (sel > 0.6f && !free && frameOn) Modifier.border(2.dp, ShelfTheme.accent.copy(alpha = 0.85f * sel), shape) else Modifier)
-                    .pointerInput(i) {
+                    .pointerInput(i, g.stableKey) {
                         detectTapGestures { if (i == latestFocused) latestOpen(g) else latestSelect(i) }
                     }
                     .badgeTile(lane)
@@ -869,7 +869,7 @@ private fun HistoryPage(info: HeroInfo) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(fmt.format(java.util.Date(s.start)), color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp)
                     Spacer(Modifier.width(14.dp))
-                    Text(PlaytimeStore.format(s.ms), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1, modifier = Modifier.width(72.dp))
+                    Text(PlaytimeStore.format(s.ms), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.End, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 72.dp)) // (838: "12 h 35 min" was cut with large text)
                 }
             }
         }
@@ -906,7 +906,7 @@ private fun ScreenshotsPage(info: HeroInfo, onOpen: (Int) -> Unit) {
 @Composable
 private fun StatsPage(info: HeroInfo) {
     val context = LocalContext.current
-    val sessions by produceState<List<PlaytimeStore.Session>>(emptyList(), info.game.stableKey, info.playtimeMs) {
+    val sessions by produceKeyed<List<PlaytimeStore.Session>>(emptyList(), info.game.stableKey, info.game.stableKey, info.playtimeMs) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             runCatching { PlaytimeStore(context).loadSessions().filter { it.key == info.game.stableKey } }.getOrDefault(emptyList())
         }

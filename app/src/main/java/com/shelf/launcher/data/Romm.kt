@@ -112,7 +112,8 @@ object Romm {
         val root = JsonParser.parseString(get(c, q))
         // Newer RomM answers a page object ({items, total}); older ones a plain list.
         val items = (root as? JsonObject)?.getAsJsonArray("items") ?: root.asJsonArrayOrNull() ?: JsonArray()
-        val total = (root as? JsonObject)?.int("total") ?: items.size()
+        // (838, D675: a plain list says no total - it was taken for all there is, and a console stopped at its first 60 games.)
+        val total = (root as? JsonObject)?.int("total") ?: (offset + items.size() + if (items.size() >= limit) 1 else 0)
         RommPage(items.mapNotNull { e -> (e as? JsonObject)?.let(::romOf) }, total)
     }
 

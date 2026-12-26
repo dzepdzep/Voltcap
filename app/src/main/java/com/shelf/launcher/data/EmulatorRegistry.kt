@@ -62,7 +62,7 @@ object EmulatorRegistry {
 
     /** Known emulators that claim support for [platform]. */
     fun suggestionsFor(platform: String): List<KnownEmulator> =
-        known.filter { it.platforms == ALL_PLATFORMS || it.platforms.any { p -> samePlatform(p, platform) } }
+        known.filter { it.platforms == ALL_PLATFORMS || it.platforms.any { p -> samePlatform(p, platform) || samePlatform(p, ConsoleNames.family(platform)) } }
 
     /** (native runtimes: a console kept under its own folder name - "Switch 2", "switch_2" - still gets "Switch2"'s emulators;
      * the game's console itself is never renamed.) */

@@ -170,8 +170,8 @@ internal fun CrossTrophies(
                     val down = e.type == KeyEventType.KeyDown
                     val up = e.type == KeyEventType.KeyUp
                     if (commentsFor != null) when (e.key) {
-                        Key.DirectionUp -> { if (down) scope.launch { commentScroll.animateScrollBy(-180f) }; true }
-                        Key.DirectionDown -> { if (down) scope.launch { commentScroll.animateScrollBy(180f) }; true }
+                        Key.DirectionUp -> { if (down) scope.launch { commentScroll.animateScrollBy(-commentScroll.readStep()) }; true }
+                        Key.DirectionDown -> { if (down) scope.launch { commentScroll.animateScrollBy(commentScroll.readStep()) }; true }
                         Key.DirectionLeft, Key.ButtonB, Key.Back, Key.Escape, Key.DirectionRight, Key.ButtonA, Key.Enter, Key.DirectionCenter -> {
                             if (up) { commentsFor = null; sounds?.play(UiSound.BACK) }
                             true
@@ -458,7 +458,7 @@ private fun trophyMeta(a: RaAchievementDetail): String {
         }.getOrDefault(("Earned " + it.take(10)).trim())
     } ?: "Not earned yet"
     return listOfNotNull(
-        a.points?.let { "$it points" },
+        a.points?.let { countOf(it, "point") },
         earned,
         a.unlockPercent?.let { "${it.toInt().coerceAtLeast(if (it > 0f) 1 else 0)} % of players" }
     ).joinToString("  ·  ")

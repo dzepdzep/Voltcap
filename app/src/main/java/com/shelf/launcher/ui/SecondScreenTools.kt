@@ -286,7 +286,7 @@ internal fun wallGameTiles(
     wide: (com.shelf.launcher.data.Game) -> String?
 ): List<CategoryTile> = games.map { g ->
     CategoryTile(
-        key = g.stableKey, label = g.name, subtitle = null,
+        key = g.stableKey, label = gameDisplayName(g.name), subtitle = null,
         covers = listOfNotNull(cover(g)), hue = g.hue, slides = listOfNotNull(wide(g) ?: cover(g)),
         count = 1, platform = null
     )

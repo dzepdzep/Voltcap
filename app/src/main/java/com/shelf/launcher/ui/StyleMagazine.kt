@@ -603,7 +603,7 @@ private fun MagContents(c: StyleCtx, st: MagStyle, modifier: Modifier, select: (
                         if (i >= n) break
                         val on = i == sel
                         Row(Modifier.fillMaxWidth().background(if (on) st.accent2.copy(alpha = 0.45f) else Color.Transparent)
-                            .pointerInput(i) { detectTapGestures { MagNav.contents = false; if (i != c.focus) { MagNav.dir = if (i > c.focus) 1 else -1; select(i) } } }
+                            .tapOnly { MagNav.contents = false; if (i != c.focus) { MagNav.dir = if (i > c.focus) 1 else -1; select(i) } }
                             .padding(vertical = 3.dp, horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                             Text("${i * 2 + 3}".padStart(3, ' '), color = st.accent, fontFamily = st.head, fontWeight = FontWeight.Black, fontSize = 15.sp, modifier = Modifier.width(38.dp))
                             FullText(titles.display(c.games[i].name), color = st.ink, fontFamily = st.body, fontWeight = if (on) FontWeight.Bold else FontWeight.Normal, fontSize = 13.sp,

@@ -503,7 +503,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
     val clock = rememberGcClock(motion, 1f, 30)
     BoxWithConstraints(Modifier.fillMaxSize().clipToBounds()
         // Swipe up / down: the next / last page.
-        .pointerInput(Unit) {
+        .pointerInput(per) {
             var acc = 0f
             detectVerticalDragGestures(onDragStart = { acc = 0f }) { ch, dy ->
                 ch.consume(); acc += dy
@@ -548,7 +548,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
                 Box(
                     Modifier.size(if (p == page) 9.dp else if (edge) 4.dp else 7.dp).clip(CircleShape)
                         .background(if (p == page) Color.White else Color.White.copy(alpha = if (edge) 0.3f else 0.45f))
-                        .pointerInput(p) { detectTapGestures { select((p * per).coerceAtMost(latestCount - 1)); bbSound(KitSound.PAGE, UiSound.MOVE) } }
+                        .pointerInput(p, per) { detectTapGestures { select((p * per).coerceAtMost(latestCount - 1)); bbSound(KitSound.PAGE, UiSound.MOVE) } }
                 )
             }
             if (pages > BUBBLE_DOTS) Text("$pages", color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold)
@@ -652,7 +652,7 @@ private fun BubbleFolders(c: StyleCtx, cols: Int, systems: List<Int>) {
                     value = if (platform != null && com.shelf.launcher.data.ConsolePhotos.hasPhoto(platform)) runCatching { com.shelf.launcher.data.ConsolePhotos.url(context, platform) }.getOrNull() else null
                 }
                 Box(Modifier.offset { IntOffset((x - dPx / 2f + shiftX).roundToInt(), (y - dPx / 2f).roundToInt()) }.size(d).graphicsLayer { scaleX = grow; scaleY = grow }
-                    .pointerInput(i) { detectTapGestures { if (BubbleNav.folder == i) bubblesPickFolder(c, i) else { BubbleNav.folder = i; bbSound(KitSound.MOVE, UiSound.MOVE) } } }) {
+                    .tapOnly { if (BubbleNav.folder == i) bubblesPickFolder(c, i) else { BubbleNav.folder = i; bbSound(KitSound.MOVE, UiSound.MOVE) } }) {
                     if (on) Canvas(Modifier.fillMaxSize()) { bubbleHalo() }
                     Box(Modifier.fillMaxSize().clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFFF4F8FC), Color(0xFFC9D6E4)))), contentAlignment = Alignment.Center) {
                         when {
@@ -805,7 +805,7 @@ private fun LiveAreaBody(c: StyleCtx, g: Game, compact: Boolean) {
                         .clip(RoundedCornerShape(10.dp))
                         .background(Brush.verticalGradient(listOf(Color.White, Color(0xFFE2E8EF))))
                         .border(if (startOn) 3.dp else 1.dp, if (startOn) Color(0xFF39A9FF) else Color.White.copy(alpha = 0.6f), RoundedCornerShape(10.dp))
-                        .pointerInput(Unit) { detectTapGestures { bubblesLiveAct(c, 0) } }
+                        .tapOnly { bubblesLiveAct(c, 0) }
                         // (Update 467: a button to accessibility and the popup gate too — it was a bare tap area; the lit
                         // one carries the QA focus mark like a focus ring.)
                         .semantics(mergeDescendants = true) { onClick { bubblesLiveAct(c, 0); true }; if (startOn && QaTrace.on) this[QaClip.Ring] = true },
@@ -853,7 +853,7 @@ private fun LiveRound(icon: androidx.compose.ui.graphics.vector.ImageVector, lab
         Modifier.size(if (compact) 40.dp else 50.dp).graphicsLayer { scaleX = s; scaleY = s }.clip(CircleShape)
             .background(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.95f), Color(0xFFCFD9E4))))
             .border(if (on) 3.dp else 1.dp, if (on) Color(0xFF39A9FF) else Color.White, CircleShape)
-            .pointerInput(label) { detectTapGestures { onTap() } }
+            .tapOnly(onTap)
             .semantics { onClick { onTap(); true }; if (on && QaTrace.on) this[QaClip.Ring] = true },
         contentAlignment = Alignment.Center
     ) { Icon(icon, label, tint = Color(0xFF26364A), modifier = Modifier.size(if (compact) 20.dp else 24.dp)) }

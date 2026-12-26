@@ -172,7 +172,8 @@ internal fun <T> PictoChoice(values: Array<T>, current: T, name: (T) -> String, 
             val shape = uiRounded(12.dp)
             Column(
                 Modifier
-                    .width(92.dp)
+                    // (838: the cell grows with the text size - "Screenshots" broke inside the word at 130 %)
+                    .width(92.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f))
                     .voltSurface(shape, alpha = if (on) 1f else 0.75f)
                     .border(if (on) 1.5.dp else 0.dp, if (on) ShelfTheme.accent else Color.Transparent, shape)
                     .shelfClickable(shape) { onPick(v) }

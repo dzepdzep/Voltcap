@@ -226,6 +226,9 @@ internal object AudioReport {
  */
 internal object AudioSessions {
     private const val PREFS = "mixer_sessions"
+    private const val BOOT = "#boot"
+    /** How often the handheld has been started. */
+    private fun boot(c: Context): Int = runCatching { android.provider.Settings.Global.getInt(c.contentResolver, android.provider.Settings.Global.BOOT_COUNT, 0) }.getOrDefault(0)
     /** package → its open sessions. */
     private val open = HashMap<String, MutableSet<Int>>()
     @Volatile private var registered = false
@@ -235,14 +238,18 @@ internal object AudioSessions {
     private fun load(c: Context) {
         if (loaded) return
         loaded = true
-        c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).all.forEach { (pkg, v) ->
+        val p = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // (838, D691: Android counts sessions from the start again after a restart: a remembered number is another app's by then, and that
+        // one was turned down.)
+        if (p.getInt(BOOT, -1) != boot(c)) { p.edit().clear().putInt(BOOT, boot(c)).apply(); return }
+        p.all.forEach { (pkg, v) ->
             (v as? String)?.split(',')?.mapNotNull { it.toIntOrNull() }?.filter { it > 0 }?.let { if (it.isNotEmpty()) open[pkg] = it.toMutableSet() }
         }
     }
 
     @Synchronized
     private fun save(c: Context) {
-        val e = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear()
+        val e = c.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().putInt(BOOT, boot(c))
         open.forEach { (pkg, s) -> if (s.isNotEmpty()) e.putString(pkg, s.joinToString(",")) }
         e.apply()
     }

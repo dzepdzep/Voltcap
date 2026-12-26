@@ -199,7 +199,7 @@ private fun FeedTrophy(ach: com.shelf.launcher.data.RaAchievementDetail, a: Colo
             if (opened) {
                 val facts = listOfNotNull(
                     (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("Earned " + it.take(10)).trim() },
-                    ach.points?.let { "$it points" },
+                    ach.points?.let { countOf(it, "point") },
                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                     ach.type?.takeIf { it.isNotBlank() }
                 )

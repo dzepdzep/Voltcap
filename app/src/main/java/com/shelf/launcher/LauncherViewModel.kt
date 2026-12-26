@@ -417,7 +417,14 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // Into the "recently unlocked" list at once (the Trophy vault and the backdrop badges show them now,
         // not at the next refresh).
         _uiState.update { st ->
-            st.copy(raRecentAchievements = (fresh + st.raRecentAchievements).distinctBy { it.AchievementID ?: it.hashCode() })
+            // (838, D694: and the count on its cards.)
+            val byGame = fresh.groupBy { it.GameID }
+            val counted = st.games.mapNotNull { g ->
+                val mine = g.raGameId?.let { byGame[it] } ?: return@mapNotNull null
+                val p = st.raProgress[g.stableKey] ?: return@mapNotNull null
+                g.stableKey to p.plus(mine, st.raAchievementDetails[g.stableKey]?.takeIf { it.isNotEmpty() }?.filter { it.isUnlocked }?.map { it.id }?.toSet())
+            }
+            st.copy(raRecentAchievements = (fresh + st.raRecentAchievements).distinctBy { it.AchievementID ?: it.hashCode() }, raProgress = st.raProgress + counted)
         }
         // A game these could have just finished: ask RetroAchievements for the award (mastered / completed).
         val completion = _uiState.value.raCompletionById
@@ -3986,7 +3993,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     candidates.filter { game ->
                         if (manual[game.stableKey]?.raGameId != null) return@filter false
                         val path = game.romPath ?: return@filter false
-                        if (RaMatchStore.PLATFORM_TO_RA_CONSOLE[game.platform] == null) return@filter false
+                        if (RaMatchStore.raConsolesFor(game.platform).isEmpty()) return@filter false
                         if (force) return@filter true
                         val entry = saved[game.stableKey] ?: return@filter true
                         val file = java.io.File(path)
@@ -4012,9 +4019,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 // this is noticeably quicker without starving the UI.
                 val hashSlots = kotlinx.coroutines.sync.Semaphore(3)
                 todo.groupBy { it.platform }.forEach { (platform, games) ->
-                    val consoleName = RaMatchStore.PLATFORM_TO_RA_CONSOLE[platform]
-                    val consoleId = consoles.firstOrNull { it.Name.equals(consoleName, ignoreCase = true) }?.ID
-                    val list = consoleId?.let { loadRaGameList(creds.apiKey, it, refresh = force) }
+                    val names = RaMatchStore.raConsolesFor(platform, games.mapNotNull { it.romPath })
+                    val consoleName = names.firstOrNull()
+                    // (838, D693: a second list where RetroAchievements keeps a console's disks or CDs apart.)
+                    val lists = names.map { n -> consoles.firstOrNull { RaMatchStore.sameRaName(it.Name, n) }?.ID?.let { loadRaGameList(creds.apiKey, it, refresh = force) } }
+                    val list = lists.firstOrNull()?.let { lists.filterNotNull().flatten() }
                     if (list == null) {
                         checked += games.size
                         publishRaProgress(checked)
@@ -6287,7 +6296,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     com.shelf.launcher.ui.gameDisplayName(game.name),
                     when (game.platform) {
                         "App" -> "Android"
-                        else -> game.platform
+                        else -> com.shelf.launcher.data.ConsoleNames.display(game.platform) // (838: the name, as in the later status lines)
                     },
                     cover
                 )

@@ -16,7 +16,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,31 +91,44 @@ class QuickMenuActivity : ComponentActivity() {
     }
 
     @Composable
-    private fun Menu(onDone: () -> Unit) {
+    internal fun Menu(onDone: () -> Unit) {
         val ctx = this
+        val screen = screenSizeDp()
+        val scroll = rememberScrollState()
         var tab by remember { mutableIntStateOf(0) }
         Box(
             Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.35f)).pointerInput(Unit) { detectTapGestures { onDone() } },
             contentAlignment = Alignment.Center
         ) {
             Column(
-                Modifier.widthIn(max = 480.dp).padding(16.dp)
+                Modifier.widthIn(max = 480.dp).heightIn(max = screen.height * 0.96f).padding(vertical = 12.dp, horizontal = 16.dp)
                     .voltSurface(uiRounded(18.dp), base = ShelfTheme.colors.surface, alpha = 0.97f)
                     .pointerInput(Unit) { detectTapGestures { } }
-                    .verticalScroll(rememberScrollState())
                     .padding(16.dp)
             ) {
                 Text("Quick menu", color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(8.dp))
                 ChipFlow {
-                    Chip("Achievements", accent = tab == 0) { tab = 0 }
+                    Chip("Achievements", accent = tab == 0, modifier = Modifier.initialFocus()) { tab = 0 }
                     Chip("Bluetooth", accent = tab == 1) { tab = 1 }
                 }
                 Spacer(Modifier.height(10.dp))
-                if (tab == 0) AchievementsTab() else BluetoothTab(ctx)
+                // (838, D681: the list scrolls with the D-pad between the tabs and the buttons; it was jumped over, and they scrolled away with it.)
+                LaunchedEffect(tab) { scroll.scrollTo(0) }
+                Column(Modifier.weight(1f, fill = false).verticalScroll(scroll)) {
+                    if (tab == 0 && scroll.maxValue in 1 until Int.MAX_VALUE) ScrollStop(scroll)
+                    if (tab == 0) AchievementsTab() else BluetoothTab(ctx)
+                }
                 Spacer(Modifier.height(12.dp))
-                ChipFlow {
-                    Chip("Done", accent = true) { onDone() }
+                // (Down from the list lands on Done, not on the one that happens to sit under the middle.)
+                val done = remember { androidx.compose.ui.focus.FocusRequester() }
+                @OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+                ChipFlow(
+                    Modifier.focusProperties {
+                        enter = { if (it == androidx.compose.ui.focus.FocusDirection.Down) done else androidx.compose.ui.focus.FocusRequester.Default }
+                    }.focusGroup()
+                ) {
+                    Chip("Done", accent = true, modifier = Modifier.focusRequester(done)) { onDone() }
                     // (Update 334: change who's playing from a game — Voltcap opens on its profiles; the game keeps running.)
                     Chip("Who's playing…", accent = false) {
                         runCatching {
@@ -172,7 +190,7 @@ class QuickMenuActivity : ComponentActivity() {
             Column(Modifier.weight(1f)) {
                 FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false)
                 if (description.isNotBlank()) FullText(description, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
-                if (!note.isNullOrBlank()) Text(note, color = ShelfTheme.textMuted.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 1)
+                if (!note.isNullOrBlank()) FullText(note, color = ShelfTheme.textMuted.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 2, reserve = false)
             }
         }
     }
@@ -242,6 +260,8 @@ class QuickMenuActivity : ComponentActivity() {
                             message = if (ok) null else "Android didn't let Voltcap do that for ${runCatching { d.name }.getOrNull() ?: "this device"}. Opening Bluetooth settings."
                             if (!ok) runCatching { startActivity(Intent(android.provider.Settings.ACTION_BLUETOOTH_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
                             tick++
+                            // (A headset needs a moment: it still read "Connect" until Refresh.)
+                            if (ok) longArrayOf(1_500L, 4_000L).forEach { ms -> android.os.Handler(android.os.Looper.getMainLooper()).postDelayed({ tick++ }, ms) }
                         }
                     }.start()
                 }

@@ -24,7 +24,7 @@ class LayoutPicker375Test {
 
     @Test fun r1HoldAndCategoryManagerUseThePicker() {
         val qs = src("ui/QuickSettings.kt")
-        val popup = qs.substring(qs.indexOf("private fun LayoutListPopup"), qs.indexOf("private fun GameSizePopup"))
+        val popup = qs.substring(qs.indexOf("fun LayoutListPopup("), qs.indexOf("fun GameSizePopup("))
         assertTrue(popup.contains("LayoutPickerDialog("))
         assertFalse(popup.contains("onDismiss()") && popup.contains("Chip("))
         // R1 single tap still cycles at once.

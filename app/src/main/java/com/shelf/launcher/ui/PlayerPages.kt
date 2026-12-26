@@ -37,7 +37,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.shelf.launcher.data.NowPlaying
-import kotlinx.coroutines.launch
 
 /** Which face a small music player shows: the player, a playlist strip, or the lyrics. */
 enum class PlayerPage { PLAYER, PLAYLISTS, LYRICS }
@@ -97,6 +95,36 @@ private object PlaylistCache {
 }
 
 /**
+ * The playlists (null while they load) and why they couldn't be read. 838 (D679): offline read as "No playlists", for as long as
+ * the page was open; it says so now and tries again. Liked Songs first, like in the Spotify app (the Web API doesn't list it).
+ */
+@Composable
+private fun rememberPlaylists(
+    repo: com.shelf.launcher.spotify.SpotifyRepository, connection: com.shelf.launcher.spotify.SpotifyConnection
+): Pair<List<com.shelf.launcher.spotify.SpPlaylist>?, String?> {
+    val state by produceState(PlaylistCache.items to null as String?, connection) {
+        if (connection != com.shelf.launcher.spotify.SpotifyConnection.CONNECTED || value.first != null) return@produceState
+        var wait = 5_000L
+        while (true) {
+            when (val r = repo.myPlaylistsWithLiked()) {
+                is com.shelf.launcher.spotify.SpotifyResult.Ok -> { PlaylistCache.items = r.value; value = r.value to null; return@produceState }
+                is com.shelf.launcher.spotify.SpotifyResult.Error -> value = null to r.message
+            }
+            kotlinx.coroutines.delay(wait)
+            wait = (wait * 2).coerceAtMost(60_000L)
+        }
+    }
+    return state
+}
+
+/** 838 (D679): starts [p]; a message says so when Spotify doesn't (no device, no Premium, offline). */
+private fun startPlaylist(context: android.content.Context, repo: com.shelf.launcher.spotify.SpotifyRepository, p: com.shelf.launcher.spotify.SpPlaylist) {
+    val uri = p.uri ?: return
+    val app = context.applicationContext
+    repo.startPlaylist(app, uri) { runCatching { android.widget.Toast.makeText(app, it, android.widget.Toast.LENGTH_LONG).show() } }
+}
+
+/**
  * A strip of playlists the size of the player it replaces: tap one to play it (Spotify). Without a
  * Spotify connection it says where to connect.
  */
@@ -110,20 +138,12 @@ internal fun CompactPlaylists(
     val context = LocalContext.current
     val repo = remember { com.shelf.launcher.spotify.SpotifyRepository(context.applicationContext) }
     val connection by repo.connection.collectAsState()
-    val scope = rememberCoroutineScope()
-    val playlists by produceState(PlaylistCache.items, connection) {
-        if (connection == com.shelf.launcher.spotify.SpotifyConnection.CONNECTED && value == null) {
-            // Liked Songs first, like in the Spotify app (the Web API doesn't list it with the playlists).
-            val r = runCatching { repo.myPlaylistsWithLiked() }.getOrNull()
-            value = if (r is com.shelf.launcher.spotify.SpotifyResult.Ok) r.value else emptyList()
-            if (r is com.shelf.launcher.spotify.SpotifyResult.Ok) PlaylistCache.items = value
-        }
-    }
+    val (playlists, problem) = rememberPlaylists(repo, connection)
     // Update 144: the player skin's ink (dark on the light skins), not always white; white outside a skinned player.
     val ink = LocalPlayerInk.current
     fun playIt(p: com.shelf.launcher.spotify.SpPlaylist) {
         if (p.uri == null) return
-        scope.launch { runCatching { repo.playPlaylist(p) } }
+        startPlaylist(context, repo, p)
         onPlayed()
     }
     Box(modifier.height(height).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
@@ -131,12 +151,14 @@ internal fun CompactPlaylists(
             connection != com.shelf.launcher.spotify.SpotifyConnection.CONNECTED ->
                 FullText("Connect Spotify (Settings › Accounts) for playlists", color = ink.copy(alpha = 0.8f),
                     fontSize = textSize, maxLines = 2, modifier = Modifier.padding(horizontal = 4.dp), reserve = false)
+            playlists == null && problem != null ->
+                FullText(problem, color = ink.copy(alpha = 0.8f), fontSize = textSize, maxLines = 2, modifier = Modifier.padding(horizontal = 4.dp), reserve = false)
             playlists == null -> Text("Loading playlists…", color = ink.copy(alpha = 0.8f), fontSize = textSize, modifier = Modifier.padding(horizontal = 4.dp))
-            playlists!!.isEmpty() -> Text("No playlists", color = ink.copy(alpha = 0.8f), fontSize = textSize, modifier = Modifier.padding(horizontal = 4.dp))
+            playlists.isEmpty() -> Text("No playlists", color = ink.copy(alpha = 0.8f), fontSize = textSize, modifier = Modifier.padding(horizontal = 4.dp))
             // A plain scrolling Row (not LazyRow): safe inside any parent measurement.
             // (Update 294: whole playlist chips only, "+N ›" for the rest — WholeChipRow; it follows the D-pad's focus.)
             else -> {
-                val list = playlists!!.distinctBy { it.id ?: it.uri ?: it.name }.take(40)
+                val list = playlists.distinctBy { it.id ?: it.uri ?: it.name }.take(40)
                 WholeChipRow(list.size, -1, Modifier.fillMaxWidth(), spacing = 4.dp, hintColor = ink.copy(alpha = 0.8f)) { pi ->
                     val p = list[pi]
                     Row(
@@ -174,19 +196,13 @@ internal fun BigPlaylists(modifier: Modifier = Modifier, onPlayed: () -> Unit = 
     val context = LocalContext.current
     val repo = remember { com.shelf.launcher.spotify.SpotifyRepository(context.applicationContext) }
     val connection by repo.connection.collectAsState()
-    val scope = rememberCoroutineScope()
-    val playlists by produceState(PlaylistCache.items, connection) {
-        if (connection == com.shelf.launcher.spotify.SpotifyConnection.CONNECTED && value == null) {
-            val r = runCatching { repo.myPlaylistsWithLiked() }.getOrNull()
-            value = if (r is com.shelf.launcher.spotify.SpotifyResult.Ok) r.value else emptyList()
-            if (r is com.shelf.launcher.spotify.SpotifyResult.Ok) PlaylistCache.items = value
-        }
-    }
+    val (playlists, problem) = rememberPlaylists(repo, connection)
     Box(modifier, contentAlignment = Alignment.Center) {
         val list = playlists
         when {
             connection != com.shelf.launcher.spotify.SpotifyConnection.CONNECTED ->
                 Text("Connect Spotify (Settings › Accounts) to see your playlists here.", color = Color.White.copy(alpha = 0.85f), fontSize = 16.sp)
+            list == null && problem != null -> Text(problem, color = Color.White.copy(alpha = 0.85f), fontSize = 16.sp)
             list == null -> Text("Loading playlists…", color = Color.White.copy(alpha = 0.85f), fontSize = 16.sp)
             list.isEmpty() -> Text("No playlists", color = Color.White.copy(alpha = 0.85f), fontSize = 16.sp)
             else -> LazyVerticalGrid(
@@ -203,7 +219,7 @@ internal fun BigPlaylists(modifier: Modifier = Modifier, onPlayed: () -> Unit = 
                             .clip(shape)
                             .shelfClickable(shape) {
                                 if (p.uri != null) {
-                                    scope.launch { runCatching { repo.playPlaylist(p) } }
+                                    startPlaylist(context, repo, p)
                                     onPlayed()
                                 }
                             }
@@ -231,24 +247,17 @@ internal fun BigPlaylists(modifier: Modifier = Modifier, onPlayed: () -> Unit = 
 /** The current and next lyric line, the size of the player it replaces (LRCLIB, if switched on). */
 @Composable
 internal fun CompactLyrics(nowPlaying: NowPlaying, height: Dp, textSize: TextUnit = 10.sp, modifier: Modifier = Modifier) {
-    val title = nowPlaying.title
-    val lyricsOn by com.shelf.launcher.data.LyricsOptIn.enabled.collectAsState()
-    val lyrics by produceState<com.shelf.launcher.data.Lyrics?>(null, title, nowPlaying.artist, lyricsOn) {
-        value = if (title == null || !lyricsOn) null
-        else com.shelf.launcher.data.LyricsRepository.fetch(title, nowPlaying.artist, nowPlaying.album, nowPlaying.durationMs)
-    }
+    val lookup = rememberSongLyrics(nowPlaying)
     val position = rememberPlaybackPosition(nowPlaying)
-    val l = lyrics
     // Update 144: the player skin's ink (dark on the light skins), not always white.
     val ink = LocalPlayerInk.current
-    val (now, next) = when {
-        !lyricsOn -> "Lyrics are off — Settings › Home › Music player" to null
-        l == null -> "No lyrics found" to null
-        l.isSynced -> {
-            val i = l.synced.indexOfLast { it.atMs <= position }
-            (l.synced.getOrNull(i)?.text?.ifBlank { "♪" } ?: "♪") to l.synced.getOrNull(i + 1)?.text
-        }
-        else -> (l.plain.firstOrNull() ?: "♪") to l.plain.getOrNull(1)
+    // (838, D677: "No lyrics found" was also what it said while it looked and when LRCLIB couldn't be reached.)
+    val (now, next) = when (lookup) {
+        is com.shelf.launcher.data.LyricsRepository.Lookup.Found -> lyricLinesAt(lookup.lyrics, position, nowPlaying.durationMs)
+        com.shelf.launcher.data.LyricsRepository.Lookup.Off -> "Lyrics are off — Settings › Home › Music player" to null
+        com.shelf.launcher.data.LyricsRepository.Lookup.NotFound -> "No lyrics found" to null
+        com.shelf.launcher.data.LyricsRepository.Lookup.Failed -> "Couldn't reach the lyrics, trying again" to null
+        null -> "Looking for lyrics" to null
     }
     Column(modifier.height(height).fillMaxWidth().padding(horizontal = 4.dp), verticalArrangement = Arrangement.Center) {
         FullText(now, color = ink, fontSize = textSize, fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false)

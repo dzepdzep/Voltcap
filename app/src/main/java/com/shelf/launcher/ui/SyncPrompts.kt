@@ -332,7 +332,7 @@ fun SyncStatusDialog(
         sync.authProblem != null -> "This build isn't registered with Google (error 10) — see Settings › Sync"
         sync.needsSignIn -> "Google wants you to confirm access again"
         sync.running -> sync.progress ?: "Syncing…"
-        sync.conflicts.isNotEmpty() -> "${sync.conflicts.size} save${if (sync.conflicts.size == 1) "" else "s"} differ"
+        sync.conflicts.isNotEmpty() -> if (sync.conflicts.size == 1) "1 save differs" else "${sync.conflicts.size} saves differ"
         s.lastSyncAt > 0L -> "Last sync ${syncAgo(s.lastSyncAt)}"
         else -> "Connected · not synced yet"
     }
@@ -419,7 +419,7 @@ fun SyncStatusDialog(
  * game's save is counted at the end.
  */
 @Composable
-private fun SyncMovedDialog(
+internal fun SyncMovedDialog(
     result: com.shelf.launcher.data.CloudSync.FullSyncResult,
     games: List<com.shelf.launcher.data.Game>,
     coverFor: (String) -> String?,
@@ -459,7 +459,7 @@ private fun SyncMovedDialog(
         subtitle = listOfNotNull(
             down.values.sum().takeIf { it > 0 }?.let { "$it down" },
             up.values.sum().takeIf { it > 0 }?.let { "$it up" },
-            other.takeIf { it > 0 }?.let { "$it other files" }
+            other.takeIf { it > 0 }?.let { if (it == 1) "1 other file" else "$it other files" }
         ).joinToString(" · ").ifBlank { "Last sync" },
         onDismiss = onDismiss,
         widthFraction = 0.7f

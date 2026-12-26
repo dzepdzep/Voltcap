@@ -142,11 +142,10 @@ internal fun SecondGamesPage(
                 else -> 104.dp to 1.18f
             }
             Column(Modifier.fillMaxSize()) {
-            Row(Modifier.fillMaxWidth().padding(bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ChipFlow(Modifier.padding(bottom = 8.dp)) {
                 com.shelf.launcher.data.Features.FolderLook.values().forEach { l ->
                     val pick = { com.shelf.launcher.data.Features.secondFolderLook.value = l }
                     Chip(l.label, accent = l == look, modifier = Modifier.padTarget("gameslook-" + l.name) { pick() }) { pick() }
-                    Spacer(Modifier.width(6.dp))
                 }
             }
             LazyVerticalGrid(
@@ -383,11 +382,10 @@ private fun FolderPopup(
             }
             // Update 185: how the games inside look — Tiles (default), Covers, Wide or a List — picked right here.
             val look = com.shelf.launcher.data.Features.secondGamesLook.state.value
-            Row(Modifier.fillMaxWidth().padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ChipFlow(Modifier.padding(top = 8.dp)) {
                 com.shelf.launcher.data.Features.FolderGamesLook.values().forEach { l ->
                     val pick = { com.shelf.launcher.data.Features.secondGamesLook.value = l }
                     Chip(l.label, accent = l == look, modifier = Modifier.padTarget("gamelook-" + l.name) { pick() }) { pick() }
-                    Spacer(Modifier.width(6.dp))
                 }
             }
             Spacer(Modifier.height(10.dp))

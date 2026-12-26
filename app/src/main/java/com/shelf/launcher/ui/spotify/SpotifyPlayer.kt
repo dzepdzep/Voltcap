@@ -17,6 +17,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
@@ -126,10 +127,10 @@ internal fun SpotifyPlayerBar(
                 Modifier.weight(1f).clip(RoundedCornerShape(10.dp)).shelfClickable(RoundedCornerShape(10.dp)) { onOpen() }.padding(4.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = item.album?.images.best(128), contentDescription = null, contentScale = ContentScale.Crop,
-                    modifier = Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.08f))
-                )
+                Box(Modifier.size(44.dp).clip(RoundedCornerShape(6.dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                    androidx.compose.material3.Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f), modifier = Modifier.size(22.dp))
+                    AsyncImage(model = item.album?.images.best(128), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     com.shelf.launcher.ui.FullText(item.name ?: "Unknown track", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
@@ -192,15 +193,16 @@ internal fun SpotifyFullPlayer(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 20.dp, vertical = 14.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            AsyncImage(
-                model = cover, contentDescription = null, contentScale = ContentScale.Crop,
-                modifier = Modifier.size(200.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f))
-            )
+            Box(Modifier.size(200.dp).clip(RoundedCornerShape(12.dp)).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+                // (838: a song without a cover - a file of your own - was an empty square.)
+                androidx.compose.material3.Icon(Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f), modifier = Modifier.size(80.dp))
+                AsyncImage(model = cover, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            }
             Spacer(Modifier.height(12.dp))
-            com.shelf.launcher.ui.FullText(item.name ?: "Unknown track", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
+            com.shelf.launcher.ui.FullText(item.name ?: "Unknown track", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             com.shelf.launcher.ui.FullText(
                 listOf(item.artistLine(), item.album?.name.orEmpty()).filter { it.isNotBlank() }.joinToString(" • "),
-                color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, maxLines = 2, reserve = false
+                color = Color.White.copy(alpha = 0.75f), fontSize = 13.sp, maxLines = 2, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center
             )
             Spacer(Modifier.height(10.dp))
             val duration = item.duration_ms ?: 0L

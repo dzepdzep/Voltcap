@@ -459,12 +459,10 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
                                 // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
                                 flatTextFor3d()
                             }
-                            .pointerInput(i, n, loop) {
-                                detectTapGestures {
-                                    if (PanelNav.channel != ch) panelsGo(ch)
-                                    else if (latestFocus == i) panelsActivate(c, ch, real(i))
-                                    else { if (ch == PanelNav.GAMES) select(real(i)) else PanelNav.setColOf(ch, i); pdSound(KitSound.MOVE, UiSound.MOVE) }
-                                }
+                            .tapOnly {
+                                if (PanelNav.channel != ch) panelsGo(ch)
+                                else if (latestFocus == i) panelsActivate(c, ch, real(i))
+                                else { if (ch == PanelNav.GAMES) select(real(i)) else PanelNav.setColOf(ch, i); pdSound(KitSound.MOVE, UiSound.MOVE) }
                             }
                     ) { PanelFace(c, p, ch, real(i), lit) }
                 }

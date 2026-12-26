@@ -61,6 +61,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.shelf.launcher.ui.LauncherScreen
+import com.shelf.launcher.ui.readStep
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
@@ -178,19 +179,7 @@ class MainActivity : ComponentActivity() {
         })
         // Phone web remote (Settings › Controls): its buttons arrive here as key presses.
         com.shelf.launcher.data.WebRemote.onKey = { k ->
-            val code = when (k) {
-                "UP" -> android.view.KeyEvent.KEYCODE_DPAD_UP; "DOWN" -> android.view.KeyEvent.KEYCODE_DPAD_DOWN
-                "LEFT" -> android.view.KeyEvent.KEYCODE_DPAD_LEFT; "RIGHT" -> android.view.KeyEvent.KEYCODE_DPAD_RIGHT
-                "A" -> android.view.KeyEvent.KEYCODE_BUTTON_A; "B" -> android.view.KeyEvent.KEYCODE_BUTTON_B
-                "X" -> android.view.KeyEvent.KEYCODE_BUTTON_X; "Y" -> android.view.KeyEvent.KEYCODE_BUTTON_Y
-                "START" -> android.view.KeyEvent.KEYCODE_BUTTON_START; "SELECT" -> android.view.KeyEvent.KEYCODE_BUTTON_SELECT
-                "L1" -> android.view.KeyEvent.KEYCODE_BUTTON_L1; else -> android.view.KeyEvent.KEYCODE_BUTTON_R1
-            }
-            runOnUiThread {
-                val now = android.os.SystemClock.uptimeMillis()
-                dispatchKeyEvent(android.view.KeyEvent(now, now, android.view.KeyEvent.ACTION_DOWN, code, 0))
-                dispatchKeyEvent(android.view.KeyEvent(now, now + 40, android.view.KeyEvent.ACTION_UP, code, 0))
-            }
+            runOnUiThread { runCatching { com.shelf.launcher.ui.RemoteKeys.press(window.decorView, k) } }
         }
         if (com.shelf.launcher.data.WebRemote.enabled(this)) com.shelf.launcher.data.WebRemote.start(this)
         com.shelf.launcher.data.SystemButtonLayout.init(this)
@@ -512,8 +501,8 @@ private fun CrashReportScreen(report: CrashGuard.Report, onContinue: () -> Unit)
                     .onPreviewKeyEvent { ev ->
                         if (ev.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                         when {
-                            ev.key == Key.DirectionDown && scroll.canScrollForward -> { scope.launch { scroll.animateScrollBy(240f) }; true }
-                            ev.key == Key.DirectionUp && scroll.canScrollBackward -> { scope.launch { scroll.animateScrollBy(-240f) }; true }
+                            ev.key == Key.DirectionDown && scroll.canScrollForward -> { scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true }
+                            ev.key == Key.DirectionUp && scroll.canScrollBackward -> { scope.launch { scroll.animateScrollBy(-scroll.readStep()) }; true }
                             else -> false
                         }
                     }

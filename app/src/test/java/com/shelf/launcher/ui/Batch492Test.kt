@@ -68,7 +68,7 @@ class Batch492Test {
     @Test fun pinnedCommentsReadAsTheListsDo() {
         val o = src("ui/RaOverlayView.kt")
         assertEquals(11f, COMMENT_NAME_SP); assertEquals(12f, COMMENT_TEXT_SP)
-        assertTrue(o.contains("cleanComment(c.CommentText.orEmpty()))")) // (496: through addComment, shared with the QA fixture)
+        assertTrue(o.contains("to cleanComment(c.CommentText.orEmpty())")) // (496: through addComment, shared with the QA fixture; 838: kept once read)
         assertTrue(o.contains("list.sortedByDescending { it.Submitted ?: \"\" }.take(12)"))
         assertTrue(!o.contains("setTextSize(TypedValue.COMPLEX_UNIT_SP, 10f)\n                    setPadding(px(6f), px(3f), 0, px(3f))"))
         // The list's detail view uses the same sizes.

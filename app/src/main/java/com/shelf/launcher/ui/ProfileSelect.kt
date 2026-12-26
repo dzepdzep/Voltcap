@@ -282,9 +282,9 @@ private fun LookStrip(style: PickerStyle, look: Features.PickerLook, onStep: (In
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp),
         modifier = Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.35f))
             .border(1.dp, style.title.copy(alpha = 0.25f), androidx.compose.foundation.shape.RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp)) {
-        Text("◀ L1", color = style.hint, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.pointerInput(Unit) { detectTapGestures { onStep(-1) } })
+        Text("◀ L1", color = style.hint, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.tapOnly { onStep(-1) })
         Text(look.label, color = style.title, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
-        Text("R1 ▶", color = style.hint, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.pointerInput(Unit) { detectTapGestures { onStep(1) } })
+        Text("R1 ▶", color = style.hint, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.tapOnly { onStep(1) })
     }
 }
 
@@ -317,6 +317,9 @@ private fun ProfileBubble(
     val accent = style.accent(hue)
     val stamp = Profiles.pictureStamp.value
     val shape = style.avatarShape
+    // (838, D689: the touch handler kept the profiles as they were when it started - a PIN set since wasn't asked for.)
+    val tapNow by androidx.compose.runtime.rememberUpdatedState(onTap)
+    val holdNow by androidx.compose.runtime.rememberUpdatedState(onLong)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
         modifier = Modifier.width(slot).graphicsLayer {
@@ -326,7 +329,7 @@ private fun ProfileBubble(
             scaleX = k; scaleY = k
             translationY = -size.toPx() * 0.07f * lift + pickedOut * size.toPx() * 0.25f
             alpha = (style.dimOthers + (1f - style.dimOthers) * lift) * (1f - pickedOut)
-        }.pointerInput(p?.id) { detectTapGestures(onTap = { onTap() }, onLongPress = { onLong() }) }
+        }.pointerInput(p?.id) { detectTapGestures(onTap = { tapNow() }, onLongPress = { holdNow() }) }
     ) {
         Box(
             Modifier.then(if (style.card != null) Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(26.dp))

@@ -114,7 +114,24 @@ data class RaGameProgress(
     val ScoreAchieved: Int? = null,
     val NumAchievedHardcore: Int? = null,
     val ScoreAchievedHardcore: Int? = null
-)
+) {
+    /**
+     * 838 (D694): with [fresh] just unlocked, until RetroAchievements is asked again. [earnedIds]: what the game's own list has as unlocked
+     * already (it may have been fetched after them). The numbers stood still while you played: every unlock's card said the same "9 / 80".
+     */
+    fun plus(fresh: List<RaRecentAchievement>, earnedIds: Set<Int>? = null): RaGameProgress {
+        val ids = fresh.mapNotNull { it.AchievementID }.toSet()
+        if (ids.isEmpty()) return this
+        val max = NumPossibleAchievements ?: Int.MAX_VALUE
+        val before = NumAchieved ?: 0
+        val now = (if (earnedIds != null) maxOf(before, (earnedIds + ids).size) else before + ids.size).coerceAtMost(max)
+        if (now == before) return this
+        val hard = fresh.distinctBy { it.AchievementID }.filter { it.HardcoreMode == 1 }
+        fun points(l: List<RaRecentAchievement>) = l.distinctBy { it.AchievementID }.sumOf { it.Points ?: 0 }
+        return copy(NumAchieved = now, ScoreAchieved = (ScoreAchieved ?: 0) + points(fresh),
+            NumAchievedHardcore = ((NumAchievedHardcore ?: 0) + hard.size).coerceAtMost(now), ScoreAchievedHardcore = (ScoreAchievedHardcore ?: 0) + points(hard))
+    }
+}
 
 data class RaGameProgressDetailResponse(
     val Achievements: Map<String, RaProgressAchievement>? = null,

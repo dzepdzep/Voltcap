@@ -265,7 +265,7 @@ internal fun HomeGameGrid(
                             .background(placeholderBrush(g.hue)))
                             // Update 156: a tapped copy is where the selection goes (going round; its place counted from the
                             // middle copy, as rememberLoopPlace counts).
-                            .pointerInput(vi) { detectTapGestures { if (i == GridHome.focus) open() else { if (drawLoop) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } }
+                            .pointerInput(vi, i, n, drawLoop) { detectTapGestures { if (i == GridHome.focus) open() else { if (drawLoop) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } }
                             .badgeTile(lane)
                     ) { ProvidePieceTurn(if (solidCart) PieceTurn({ (spin?.value ?: 0f) * lift }, 12f) else null) {
                         val pick = if (drawnMediaWanted(gArt, typed, g.platform)) mediaFor(g.platform, mixed, cardArtType == CardArtType.DISC && !(mixed && com.shelf.launcher.data.Features.mixedArt.state.value == MixedArt.CARTRIDGE), gameKey = g.stableKey) else null // (Update 229, #31: "All cartridges" in a mixed list no longer forced to a CD by Discs only)

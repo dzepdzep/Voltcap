@@ -8053,6 +8053,414 @@
     "by reading (root only)"
    ],
    "fix": "kept until it is put back"
+  },
+  {
+   "id": "D666",
+   "title": "About 20 consoles have no number for IGDB, RAWG and TheGamesDB: their games are looked up among every console's",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - tests; the RAWG numbers not checked against a source",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/IgdbApi.kt",
+    "app/src/main/java/com/shelf/launcher/data/RawgApi.kt",
+    "app/src/main/java/com/shelf/launcher/data/TheGamesDbApi.kt",
+    "app/src/test/java/com/shelf/launcher/data/Consoles838Test.kt"
+   ],
+   "fix": "the consoles' numbers added; an unknown one still searches everywhere"
+  },
+  {
+   "id": "D667",
+   "title": "A game released on 1 January shows the year before, west of London",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/IgdbApi.kt",
+    "app/src/test/java/com/shelf/launcher/data/Consoles838Test.kt"
+   ],
+   "fix": "the year is read in the same time zone as the date"
+  },
+  {
+   "id": "D668",
+   "title": "The screensaver goes on at full speed behind the black screen it faded to",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - code read only, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ScreenSaver.kt"
+   ],
+   "fix": "nothing is drawn or loaded once it is black"
+  },
+  {
+   "id": "D669",
+   "title": "Screensaver, second-screen wall and game page show the scanner's short console keys and region tags",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified (source test for the game page), rest code read",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ScreenSaver.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreen.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondScreenTools.kt",
+    "app/src/test/java/com/shelf/launcher/ui/LookTabsFullText756aTest.kt"
+   ],
+   "fix": "names as everywhere else"
+  },
+  {
+   "id": "D670",
+   "title": "Saves are not sent while an emulator keeps writing another file in the same folder",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - code read only, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SaveObserver.kt"
+   ],
+   "fix": "looks at the saves after a minute at the latest"
+  },
+  {
+   "id": "D671",
+   "title": "The floating-button tile stays away until a restart when the handheld's service wasn't up yet",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - code read only (root only)",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/device/DeviceControls.kt"
+   ],
+   "fix": "asked again until it answers"
+  },
+  {
+   "id": "D672",
+   "title": "Straight from one game to another: the second game runs without AutoTDP and heat guard",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud (reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/device/tune/TuneService.kt",
+    "app/src/test/java/com/shelf/launcher/device/tune/TuneSwitch838Test.kt"
+   ],
+   "fix": "the loop is stopped a moment later, and not at all when the next game needs it"
+  },
+  {
+   "id": "D673",
+   "title": "RomM browser: many consoles fill the screen, no room for the games",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RommBrowser838RoboTest.kt"
+   ],
+   "fix": "one scrolling row"
+  },
+  {
+   "id": "D674",
+   "title": "RomM browser: a game the server lists twice closes Voltcap (two grid items with one key)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RommBrowser838RoboTest.kt"
+   ],
+   "fix": "each id once"
+  },
+  {
+   "id": "D675",
+   "title": "RomM: a server that sends a plain list without a total shows the first 60 games only",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RommBrowser838RoboTest.kt"
+   ],
+   "fix": "a full page means there may be more"
+  },
+  {
+   "id": "D676",
+   "title": "Settings at 130 % text on a 640 dp screen: buttons squeezed to slivers (5 min, Never, Copy), names cut (Light yellow, Include accounts) or broken inside a word (Achievements, Screenshots)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/NarrowSettings838RoboTest.kt"
+   ],
+   "fix": "rows wrap, names and descriptions take the whole line on a narrow screen (narrowForText, LabelWithActions)"
+  },
+  {
+   "id": "D677",
+   "title": "Music: the chip over games showed the last song until the new one's lyrics were found and long lyrics didn't wrap; opened it could be as wide as the screen; lyrics without times stood on their first line all song (chip, small player, notification card, screensaver); the small player kept the last song's words; 'No lyrics found' while still looking",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/OverlayChip838RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SongWords838Test.kt"
+   ],
+   "fix": "lyrics looked up beside the chip; lines wrap and step down in size; one look-up (rememberSongLyrics) and lyricLinesAt for every player"
+  },
+  {
+   "id": "D678",
+   "title": "The stats box over games changes its width with every number",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/OverlayChip838RoboTest.kt"
+   ],
+   "fix": "keeps its widest width until its settings change"
+  },
+  {
+   "id": "D679",
+   "title": "Playlists on the small and big player: 'No playlists' when Spotify couldn't be reached, and a playlist that didn't start said nothing (the chip over games said 'Playing')",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SongWords838Test.kt"
+   ],
+   "fix": "says why and tries again; started outside the page's own scope, Spotify is woken when nothing plays"
+  },
+  {
+   "id": "D680",
+   "title": "Stats: a week's bars are squeezed at large text; 'save(s) differ' and '1 songs'",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [],
+   "fix": "the bars keep their own room (WEEK_BARS), the words counted"
+  },
+  {
+   "id": "D681",
+   "title": "In-game Quick menu: a long achievement list was jumped over by the D-pad, the buttons scrolled away with it; 'Add to Voltcap' opened with nothing lit",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/QuickMenu838RoboTest.kt"
+   ],
+   "fix": "the list scrolls between the tabs and fixed buttons, Down goes on to Done; Add is lit when it opens"
+  },
+  {
+   "id": "D682",
+   "title": "Windows opened scrolled past their first lines (Overlays over games); the big player's 'Lyrics are off' note was cut and its button gone in little room",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "initialFocus opens a popup at its top; a short note with the button in little room"
+  },
+  {
+   "id": "D683",
+   "title": "Artwork downloads for more than 6 hours in a day close Voltcap on Android 15 and later (a data service's time limit)",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/ArtTimeout838Test.kt"
+   ],
+   "fix": "ArtDownloadService.onTimeout stops the service, the download goes on while Voltcap is on screen"
+  },
+  {
+   "id": "D684",
+   "title": "Wiki guides: 'World 10' before 'World 2'; a guide that lost a page to the connection was kept like that for a week",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/guide/WikiPages838Test.kt"
+   ],
+   "fix": "WikiPages: reading order, four pages at a time, an incomplete guide is fetched again the next time"
+  },
+  {
+   "id": "D685",
+   "title": "RomM browser: the list stopped growing when a page was asked for while another one loaded, or after a dropped connection",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RommBrowser838RoboTest.kt"
+   ],
+   "fix": "the next page is asked for when the last one is in, and again after 5 s when it failed; how far the server was read is counted by itself"
+  },
+  {
+   "id": "D686",
+   "title": "Second screen in a game: every page drawn again each second for the clock in the corner; at large text the page name pushed its arrows off a small screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [],
+   "fix": "only the clock follows the second, the playtime the minute; the name takes what the arrows and the clock leave"
+  },
+  {
+   "id": "D687",
+   "title": "Artwork: a cover saved broken (a dropped download) stayed broken until the art was cleared",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SavedArt838Test.kt"
+   ],
+   "fix": "a saved picture that can't be read is dropped and fetched again"
+  },
+  {
+   "id": "D688",
+   "title": "Phone remote: with a game's window, a Settings page or a menu open its D-pad moved the home behind it and B closed nothing; a wrong code said nothing",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RemoteKeys838RoboTest.kt"
+   ],
+   "fix": "RemoteKeys: the button goes to the window that has the controller; the page asks for the code again"
+  },
+  {
+   "id": "D689",
+   "title": "Touch: a tap acted on the game, category or state from when the touch area first appeared (Play in Cinema started another game, five layouts opened another category, the mixer's speaker only muted, a profile locked since opened without its PIN)",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Taps838RoboTest.kt"
+   ],
+   "fix": "Modifier.tapOnly / keys on every such touch area; new static check TAPSTALE (R29)"
+  },
+  {
+   "id": "D690",
+   "title": "Spotify library: a page of only podcasts or unavailable songs ended the list; a failed page had no way to go on",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/spotify/Pager838Test.kt"
+   ],
+   "fix": "an empty page goes on to the next one; Try again under the list"
+  },
+  {
+   "id": "D691",
+   "title": "Mixer: after a restart of the handheld its effects could go onto another app's sound session",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/MixerSessions838Test.kt"
+   ],
+   "fix": "the remembered sessions are dropped after a restart"
+  },
+  {
+   "id": "D692",
+   "title": "Texts read with the D-pad: a press moved a fixed number of pixels, so lines were skipped in a small window and it crept on a sharp screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/ReadStep838RoboTest.kt"
+   ],
+   "fix": "ScrollState.readStep: two thirds of what you see"
+  },
+  {
+   "id": "D693",
+   "title": "Consoles never looked up on RetroAchievements (Game Gear, 32X, Lynx, 7800, Jaguar, SG-1000, ColecoVision, Intellivision, Vectrex, Pokemon Mini and others; WonderSwan Color, Neo Geo Pocket Color); ES-DE folder names (wonderswancolor, ngpc, atarilynx) got no RetroArch core either",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/RaConsoles838Test.kt"
+   ],
+   "fix": "RaMatchStore.raConsolesFor + RaHasher by RetroAchievements' own rules, ConsoleNames.family for cores, emulators and ScreenScraper's system"
+  },
+  {
+   "id": "D694",
+   "title": "Achievement card on the second screen: every unlock of a session said the same count",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/RaCount838Test.kt"
+   ],
+   "fix": "an unlock counts on the game's cards at once"
+  },
+  {
+   "id": "D695",
+   "title": "Save Vault: the selection jumped to the first save when a sync or look-up ended or one was hidden; a save's details longer than the window weren't reachable with the D-pad; with icons the flat cover flew into the window",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/VaultHeld838Test.kt"
+   ],
+   "fix": "the save you're on stays; the facts scroll with the D-pad; what flies is what is drawn"
+  },
+  {
+   "id": "D696",
+   "title": "Achievements opened over a game: the comments being read closed whenever music paused, a box moved or an unlock came; another list opened halfway down",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/RaOverlay838RoboTest.kt"
+   ],
+   "fix": "the panel is drawn again only when what it shows changed, keeps its place and open comments; another list starts at its top"
   }
  ]
 }

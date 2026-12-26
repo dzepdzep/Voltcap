@@ -185,7 +185,7 @@ fun NotificationsPanel(
                 // QA: (C3) "Details" opens BackgroundWorkDialog (stop one job) with the controller, not only by tapping the status bar.
                 if (onStopTasks != null || onShowWork != null) {
                     Spacer(Modifier.height(10.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ChipFlow {
                         if (onStopTasks != null) Chip("Stop all", accent = false, onClick = onStopTasks)
                         if (onShowWork != null) Chip("Details", accent = false, onClick = onShowWork)
                     }
@@ -209,7 +209,7 @@ fun NotificationsPanel(
                     "This is the compatibility version of Voltcap: it leaves out notification access so it installs on " +
                         "devices where Google Play Protect blocks apps that can read notifications. " +
                         "Showing notifications and controlling other apps' playback needs the full version: " +
-                        "Settings > Updates > Switch to the full version " +
+                        "Settings › Updates & downloads, \"Switch to the full version\" " +
                         "installs it over this one and keeps your games and settings."
                 )
             }

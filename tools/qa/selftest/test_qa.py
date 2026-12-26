@@ -450,6 +450,18 @@ class TestOtherTools(Base):
             code, out = result(bad)
             self.assertEqual(code, 1, bad); self.assertIn("SETPATH", out)
 
+    def test_static_checks_tapstale_flags_a_tap_on_an_old_game(self):
+        os.makedirs(self.p("src"))
+
+        def result(tap, decl="c: StyleCtx, on: Boolean"):
+            self.write("src/A.kt", "package x\n@Composable fun B(" + decl + ") {\n    Box(Modifier" + tap + ")\n}\n")
+            return run("static_checks.py", self.p("src"), "--strict")
+        for ok in (".tapOnly { act(c, 0) }", ".pointerInput(i) { detectTapGestures { c.actions.open() } }", ".pointerInput(i, on) { detectTapGestures { if (on) open() } }"):
+            self.assertEqual(result(ok)[0], 0, ok)
+        for bad in (".pointerInput(Unit) { detectTapGestures { act(c, 0) } }", ".pointerInput(i) { detectTapGestures { if (on) open() else select(i) } }"):
+            code, out = result(bad)
+            self.assertEqual(code, 1, bad); self.assertIn("TAPSTALE", out)
+
 
 class TestRuncheck(Base):
     """A fake pulled sweep: every way it can be broken must be caught; only a complete one passes."""

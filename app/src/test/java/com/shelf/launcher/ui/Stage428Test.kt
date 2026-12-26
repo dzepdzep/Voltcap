@@ -24,7 +24,7 @@ class Stage428Test {
 
     @Test fun cinemaStoryAndArcticPlotAreReachableWithTheDpad() {
         val s = src("WinScenesHomes.kt")
-        assertTrue(s.contains("sceneReadable(s, ctx.accent)"))
-        assertTrue(s.contains("sceneReadable(s2, accent)"))
+        assertTrue(s.contains("sceneReadable(s, ctx.accent, onlyWhenScrolls = true)"))
+        assertTrue(s.contains("sceneReadable(s2, accent, onlyWhenScrolls = true)"))
     }
 }

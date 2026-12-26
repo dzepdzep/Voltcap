@@ -294,7 +294,7 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
             put("romtype", "rom")
             put("romnom", file.name)
             put("romtaille", length.toString())
-            SYSTEM_IDS[game.platform]?.let { put("systemeid", it.toString()) }
+            systemId(game)?.let { put("systemeid", it.toString()) }
             // A checksum makes the match exact. Skipped for big disc images,
             // where reading gigabytes per game would make scraping crawl —
             // name + size already identify those well.
@@ -353,7 +353,7 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
      * when the name matches well (most of its words). Marked, so [isConfidentMatch] checks the name whatever the file's size.
      */
     private suspend fun searchByName(c: ScreenScraperCredentials, game: Game): JsonObject? {
-        val system = SYSTEM_IDS[game.platform] ?: return null
+        val system = systemId(game) ?: return null
         val title = game.name.replace(Regex("[(\\[][^)\\]]*[)\\]]"), " ").replace(Regex("\\s+"), " ").trim()
         if (title.length < 2) return null
         val params = baseParams(c).apply { put("systemeid", system.toString()); put("recherche", title) }
@@ -550,7 +550,7 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
      * Null when the platform is unknown there or the list couldn't be fetched.
      */
     suspend fun platformMedia(c: ScreenScraperCredentials, platform: String): PlatformInfo.PlatformMedia? {
-        val id = SYSTEM_IDS[platform] ?: return null
+        val id = SYSTEM_IDS[platform] ?: SYSTEM_IDS[ConsoleNames.known(platform)] ?: return null
         val list = systemListCache ?: throttled {
             val r = api.systemList(baseParams(c))
             if (!r.isSuccessful) return@throttled null
@@ -601,9 +601,10 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
      */
     /** Update 231 (#39): false when ScreenScraper's game is on another console than [game]'s (when both are known). */
     private fun sameSystem(jeu: JsonObject, game: Game): Boolean {
-        val wanted = SYSTEM_IDS[game.platform] ?: return true
+        val wanted = systemId(game) ?: return true
         val theirs = jeu.obj("systeme")?.str("id")?.toIntOrNull() ?: return true
-        return theirs == wanted
+        // (838, D693: a colour game in the plain console's folder, or the other way round, is no other console's game.)
+        return theirs == wanted || SISTERS.any { wanted in it && theirs in it }
     }
 
     private suspend fun isConfidentMatch(jeu: JsonObject, game: Game): Boolean {
@@ -721,7 +722,21 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
         /** Shelf platform names → ScreenScraper system IDs. The ID narrows
          * the search to the right console; unknown platforms still work by
          * filename, just less precisely. */
+        fun systemId(game: Game): Int? {
+            val key = ConsoleNames.known(game.platform)
+            val color = game.romPath?.substringAfterLast('.', "")?.lowercase()
+            return when {
+                key == "WonderSwan" && color == "wsc" -> SYSTEM_IDS["WonderSwanColor"]
+                key == "NeoGeoPocket" && color == "ngc" -> SYSTEM_IDS["NeoGeoPocketColor"]
+                else -> SYSTEM_IDS[game.platform] ?: SYSTEM_IDS[key] ?: SYSTEM_IDS[ConsoleNames.family(key)]
+            }
+        }
+        /** Systems ScreenScraper splits that Voltcap (or a ROM folder) keeps together. */
+        private val SISTERS = listOf(setOf(45, 46), setOf(25, 82), setOf(9, 10), setOf(3, 106), setOf(31, 105, 114))
+
         val SYSTEM_IDS = mapOf(
+            // (838, D693; the numbers as ES-DE has them from ScreenScraper's own list)
+            "WonderSwanColor" to 46, "NeoGeoPocketColor" to 82, "FDS" to 106, "SG1000" to 109, "Odyssey2" to 104, "ChannelF" to 80, "Supervision" to 207, "MegaDuck" to 90,
             "Genesis" to 1, "MasterSystem" to 2, "NES" to 3, "SNES" to 4,
             "GB" to 9, "GBC" to 10, "VirtualBoy" to 11, "GBA" to 12,
             "GameCube" to 13, "N64" to 14, "NDS" to 15, "Wii" to 16, "3DS" to 17,

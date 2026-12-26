@@ -530,7 +530,7 @@ internal fun RowMotionWindow(
                             if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onKeyEvent false
                             val dir = when (e.key) { androidx.compose.ui.input.key.Key.DirectionDown -> 1; androidx.compose.ui.input.key.Key.DirectionUp -> -1; else -> return@onKeyEvent false }
                             if ((dir > 0 && !sc.canScrollForward) || (dir < 0 && !sc.canScrollBackward)) return@onKeyEvent false
-                            storyScope.launch { sc.animateScrollBy(dir * 180f) }; true
+                            storyScope.launch { sc.animateScrollBy(dir * sc.readStep()) }; true
                         }
                         .focusable().verticalScroll(sc)) {
                         Text(summary ?: "No description yet.", color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, lineHeight = (13 * 1.45f).sp)

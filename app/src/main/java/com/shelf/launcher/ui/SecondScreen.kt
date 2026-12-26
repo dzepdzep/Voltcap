@@ -432,7 +432,7 @@ fun CompanionPanel(
                     Spacer(Modifier.width(18.dp))
                     Column(Modifier.weight(1f)) {
                         FullText( // (756a, rule 11: the name whole)
-                            game.name, color = ShelfTheme.colors.textPrimary, fontSize = 24.sp,
+                            gameDisplayName(game.name), color = ShelfTheme.colors.textPrimary, fontSize = 24.sp,
                             fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
                         )
                         Text(com.shelf.launcher.data.ConsoleNames.display(game.platform), color = ShelfTheme.secondary, fontSize = 14.sp, fontWeight = FontWeight.Bold)

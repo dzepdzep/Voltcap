@@ -137,7 +137,7 @@ fun AchievementDetailDialog(
     ShelfDialog(
         icon = Icons.Filled.EmojiEvents,
         title = achievement.title ?: "Unknown achievement",
-        subtitle = achievement.points?.let { "$it points" },
+        subtitle = achievement.points?.let { countOf(it, "point") },
         onDismiss = onDismiss,
         maxContentHeightFraction = 0.75f,
         layoutAware = true // (Update 497, 1C: the detail / comments window follows the home layout like the list)

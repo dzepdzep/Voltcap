@@ -30,7 +30,7 @@ class PickerGuideFullText754aTest {
     }
 
     @Test fun textsUseFullText() {
-        assertTrue("picker subtitle", source("EmulatorPickerDialog.kt").contains("FullText(subtitle, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2)"))
+        assertTrue("picker subtitle", source("EmulatorPickerDialog.kt").contains("FullText(subtitle, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)"))
         assertTrue("connected mark", source("FirstRunDialog.kt").contains("FullText(\"✓ Connected\""))
         assertTrue("player name", source("WhoIsPlaying.kt").contains("FullText(name, color = Color.White, fontSize = 17.sp"))
         assertTrue("preset name", source("PresetsCard.kt").contains("FullText(c.name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp"))

@@ -139,7 +139,25 @@ class RaMatchStore(context: Context) {
         /** Shelf platform names mapped to RetroAchievements console names, so
          * the right game list gets pulled per system. RA's names are verbose
          * ("Super Nintendo Entertainment System"), ours are short. */
+        fun raConsolesFor(platform: String, files: List<String> = emptyList()): List<String> {
+            val key = ConsoleNames.known(platform)
+            val own = PLATFORM_TO_RA_CONSOLE[platform] ?: PLATFORM_TO_RA_CONSOLE[key] ?: PLATFORM_TO_RA_CONSOLE[ConsoleNames.family(platform)] ?: return emptyList()
+            fun any(vararg ext: String) = files.any { f -> f.substringAfterLast('.', "").lowercase() in ext }
+            // (Voltcap keeps these together, RetroAchievements lists them apart: disks of the Famicom Disk System, PC Engine CDs.)
+            return listOfNotNull(own, FDS_RA.takeIf { own == "NES/Famicom" && (key == "FDS" || any("fds", "zip")) },
+                PCECD_RA.takeIf { own == "PC Engine/TurboGrafx-16" && any("chd", "cue", "iso", "bin", "img", "ccd", "m3u") })
+        }
+        private const val FDS_RA = "Famicom Disk System"
+        private const val PCECD_RA = "PC Engine CD/TurboGrafx-CD"
+        /** Two names of a console the same but for spaces and signs. */
+        fun sameRaName(a: String?, b: String): Boolean = a != null && a.lowercase().filter { it.isLetterOrDigit() } == b.lowercase().filter { it.isLetterOrDigit() }
+
         val PLATFORM_TO_RA_CONSOLE = mapOf(
+            // (838, D693: the consoles below were never looked up, so their games had no achievements at all.)
+            "GameGear" to "Game Gear", "32X" to "32X", "SG1000" to "SG-1000", "Lynx" to "Atari Lynx", "Atari7800" to "Atari 7800", "Jaguar" to "Atari Jaguar",
+            "ColecoVision" to "ColecoVision", "Intellivision" to "Intellivision", "Vectrex" to "Vectrex", "PokemonMini" to "Pokemon Mini",
+            "Odyssey2" to "Magnavox Odyssey 2", "ChannelF" to "Fairchild Channel F", "Supervision" to "Watara Supervision", "MegaDuck" to "Mega Duck",
+            "PCEngineCD" to PCECD_RA, "NeoGeoCD" to "Neo Geo CD", "3DO" to "3DO Interactive Multiplayer", "MSX" to "MSX",
             "NES" to "NES/Famicom",
             "SNES" to "SNES/Super Famicom",
             "N64" to "Nintendo 64",

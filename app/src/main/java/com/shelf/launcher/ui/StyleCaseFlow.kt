@@ -230,11 +230,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
                                     translationY = cy - size.height / 2f - curve * baseHPx * 0.035f * far * far.coerceAtMost(4f) - expand * expandOn * (1f - near) * baseHPx * 0.05f
                                     alpha = (if (short) flowEdgeFade(r, count) else (nSide + 1.3f - a).coerceIn(0f, 1f)) * (1f - 0.35f * expand * near)
                                 }
-                                .pointerInput(idx) {
-                                    detectTapGestures {
-                                        if (on) open() else select(idx)
-                                    }
-                                }
+                                .tapOnly { if (on) open() else select(idx) }
                         ) {
                             MediaFocus(on) {
                                 val spin = if (on && expand < 0.01f) rememberCaseSpin() else null

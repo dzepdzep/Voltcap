@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -61,6 +62,27 @@ internal class Dialogs837RoboTest(private val name: String) {
         private val notes = (1..6).map { i -> ShelfNotification("k$i", "com.example.n$i", listOf("Messages", "Mail", "Calendar")[i % 3], "Notification title $i", "Some text of the notification that is long enough to need a second line on the panel $i.", 1_766_000_000_000L, i % 2 == 0) }
         private val profiles = listOf(Profiles.Profile(0, "Main player"), Profiles.Profile(1, "Second Player With A Long Name", hue = 20f, pinHash = "x"), Profiles.Profile(2, "Guest", hue = 120f))
         private fun nop() {}
+        private fun perfScope(c: com.shelf.launcher.device.tune.Tuner.PerfControl) = show("PerfScope_$c") { PerfScopePopup(c) {} }
+        private val info get() = CompanionInfo(long, "GBA", "art://cover", "art://hero", 12_345_678L, 12, 40, 1_766_000_000_000L, "main screen", g2.stableKey)
+
+        private val tuneOwn = com.shelf.launcher.device.tune.TuneProfile(tier = com.shelf.launcher.device.tune.PowerTier.CUSTOM)
+        private val spotifyNow = com.shelf.launcher.spotify.SpPlaybackState(com.shelf.launcher.spotify.SpDevice("d", "Retroid Pocket Flip 2", "Smartphone", true, false, 60), "off", true, true, 61_000L,
+            com.shelf.launcher.spotify.SpTrack(id = "t", name = "A Song With Quite A Long Title (Remastered Deluxe Version)", uri = "spotify:track:t", duration_ms = 245_000L, is_playable = true, type = "track",
+                artists = listOf(com.shelf.launcher.spotify.SpArtistRef("a", "The Example Band")), album = com.shelf.launcher.spotify.SpAlbum(id = "b", name = "The Album", images = listOf(com.shelf.launcher.spotify.SpImage("art://g1", 640, 640)))))
+        private fun spotifyControls(c: android.content.Context) = com.shelf.launcher.ui.spotify.SpotifyControls(com.shelf.launcher.spotify.SpotifyRepository(c), kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.Unconfined)) { _, _ -> }
+        @Composable private fun VaultShown() {
+            androidx.compose.runtime.DisposableEffect(Unit) { TestHooks.vaultFixture = true; TestHooks.vaultDry = true; onDispose { TestHooks.vaultFixture = false; TestHooks.vaultDry = false; VaultArtIndex.fixture = emptyList() } }
+            val ready = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            androidx.compose.runtime.LaunchedEffect(Unit) { ready.value = true }
+            if (ready.value) SaveExplorerDialog(games, { null }, {}, {})
+        }
+        /** A handheld with three groups of cores and an Adreno, so the tuner shows all it can. */
+        private fun tunerParts() {
+            val t = com.shelf.launcher.device.tune.TuneHardware
+            fun put(n: String, v: Any?) { t.javaClass.getDeclaredField(n).apply { isAccessible = true }.set(t, v) }
+            put("clusterCache", listOf("Little" to 1_804_800, "Big" to 2_419_200, "Prime" to 2_841_600).mapIndexed { i, (n, m) -> com.shelf.launcher.device.tune.TuneHardware.Cluster("policy$i", n, "$i", (3..12).map { m / 12 * it }, m, m / 4, listOf("walt", "schedutil", "performance")) })
+            put("gpuProbed", true); put("gpuCache", com.shelf.launcher.device.tune.TuneHardware.Gpu("/sys/x", listOf(587, 525, 490, 441, 400, 305)))
+        }
 
         private val all = LinkedHashMap<String, @Composable () -> Unit>()
         private fun show(name: String, what: @Composable () -> Unit) { all[name] = what }
@@ -185,6 +207,35 @@ internal class Dialogs837RoboTest(private val name: String) {
             }
             show("SecondNoGame") { SecondScreenHome(SecondHomeGame(null, null, null, null, null, null, null, null, false, null, emptyList()), SecondPage.DETAILS, {}, null, {}, {}, {}, {}, false, {}, {}, true, emptyList(), apps, {}, {}, {}) }
             show("CompanionPanel") { CompanionPanel(g2, "art://cover", "art://hero", 12_345_678L, null, RaGameProgress(NumPossibleAchievements = 40, NumAchieved = 12), now, {}, {}, {}, {}) }
+            // 838: the small windows behind a tile, a chip or a menu line
+            fun r1(l: HomeLayout = HomeLayout.CLASSIC) = R1Home(appearance = AppearanceSettings().copy(homeLayout = l), setAppearance = {}, themeName = "Voltcap", themeAction = null, themeKey = null, scanning = false, onRescan = {},
+                scrapeDone = 0, scrapeTotal = 0, onScrapeMissing = {}, gameKey = g2.stableKey, gameName = g2.name, gamePlatform = "GBA", gameConsole = "Game Boy Advance", consoleSiblings = { emptyList() }, openSettingsAt = { _, _ -> })
+            show("GameProfilePopup") { GameProfilePopup(r1()) {} }
+            show("GameSizePopup") { GameSizePopup(r1()) {} }
+            show("GameSpacingPopup") { GameSpacingPopup(r1(HomeLayout.values().first { R1Spacing.prefFor(it) != null })) {} }
+            show("OverlayLayoutPopup") { OverlayLayoutPopup {} }
+            show("LayoutListPopup") { LayoutListPopup(r1(), {}) }
+            show("R1ChoicePopup") { R1ChoicePopup("Refresh rate", listOf("Automatic", "60 Hz", "90 Hz", "120 Hz", "Follow the game you're on").mapIndexed { i, n -> R1Choice(n, i == 0) {} }) {} }
+            for (c in com.shelf.launcher.device.tune.Tuner.PerfControl.values().take(3)) perfScope(c)
+            show("LightsPopup") { LightsPopup(true, 0xFFE8A33D.toInt(), 70, true, true, listOf("left_joystick", "right_joystick"), { _, _, _ -> }, { _, _ -> }, {}) }
+            show("LightsPopupNone") { LightsPopup(false, 0xFFE8A33D.toInt(), 70, false, false, emptyList(), { _, _, _ -> }, { _, _ -> }, {}) }
+            show("UpdatePromptDialog") { UpdatePromptDialog(AppUpdates.Release("v0.9.0", "Voltcap 0.9.0", (1..14).joinToString("\n") { "- **Point $it:** something that got better in this version, said in a sentence." }, "https://example.com/a.apk", 95_000_000L, "2026-12-26T10:00:00Z")) }
+            show("LayoutEditorDialog") { LayoutEditorDialog(ScreenLayout("own", "My layout for the evening"), ScreenSetup.DUAL, {}, {}) }
+            show("GuidePickDialog") { GuidePickDialog("Chapters", (1..14).map { Triple("$it", if (it == 3) long else "Chapter $it", if (it % 2 == 0) "Page $it" else null) }, "3", {}, {}) }
+            show("RecapAppsDialog") { RecapAppsDialog(YearRecap.period(YearRecap.Kind.YEAR), (games + apps).associateBy { it.stableKey }, { it ?: "Unknown" }, {}, {}) }
+            show("SyncMovedDialog") { SyncMovedDialog(CloudSync.FullSyncResult(1L, mapOf("PPSSPP" to listOf("ULUS10041/DATA.BIN", "ULUS10041/ICON0.PNG"), "RetroArch" to listOf("saves/long.srm")), mapOf("RetroArch" to listOf("saves/long.srm"))), games, { "art://$it" }, {}) }
+            show("SecondScreenAppPicker") { SecondScreenAppPicker(apps, {}, {}) }
+            show("SaverThemePicker") { SaverThemePicker(false, null, {}, {}) }
+            show("SaverThemePickerMusic") { SaverThemePicker(true, null, {}, {}) }
+            show("CompanionScreen") { CompanionScreen(info) {} }
+            show("CompanionPerfScreen") { CompanionPerfScreen(info) {} }
+            show("BigMusicPlayer") { BigMusicPlayer(now, true, 40, true, {}, {}, {}, {}, {}, {}, {}) }
+            show("FolderIconMenu") { FolderIconMenu(GamesFolder("GBA", "Game Boy Advance", 21), true, {}, {}, {}, {}) }
+            show("PackDetailDialog") { PackDetailDialog(CustomPack("own", long, "A person", PackKind.THEME, "", PackReport(listOf("Line 12: a loop has no fixed end", "Too heavy: 140 % of what a handheld draws smoothly"), 140)), {}) }
+            show("TunerEditor") { ShelfDialog(androidx.compose.material.icons.Icons.Filled.Tune, "Tuner", onDismiss = {}) { androidx.compose.foundation.layout.Column(Modifier.dpadScroll(androidx.compose.foundation.rememberScrollState())) { TunerEditor(tuneOwn, null) {} } } }
+            show("SpotifyFullPlayer") { com.shelf.launcher.ui.spotify.SpotifyFullPlayer(spotifyNow, spotifyControls(androidx.compose.ui.platform.LocalContext.current), 40, {}, {}) }
+            show("SaveExplorerConnected") { VaultShown() }
+            show("ConsolePicturesPicker") { ShelfDialog(androidx.compose.material.icons.Icons.Filled.Tune, "Pictures", onDismiss = {}) { ConsolePicturesPicker() } }
             for (v in Features.PlatformView.values()) show("Browser_$v") { PlatformBrowser(tiles, 2, androidx.compose.runtime.remember { PlatformBrowserState() }, v, {}, {}, {}, {}, { _, _ -> }) }
         }
     }
@@ -216,6 +267,7 @@ internal class Dialogs837RoboTest(private val name: String) {
         org.robolectric.RuntimeEnvironment.setFontScale(font)
         org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
         pictures()
+        if (name == "TunerEditor") tunerParts()
         compose.mainClock.autoAdvance = false
         val on = androidx.compose.runtime.mutableStateOf(true)
         lateinit var root: android.view.View
@@ -223,11 +275,13 @@ internal class Dialogs837RoboTest(private val name: String) {
             root = androidx.compose.ui.platform.LocalView.current
             Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background), contentAlignment = Alignment.Center) { if (on.value) all.getValue(name)() } } }
         frames(if (draw) 90 else 20)
+        if (draw && name == "SaveExplorerConnected") repeat(20) { Thread.sleep(100); frames(6) } // (its saves are made on a thread of their own)
         if (draw) {
             val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: root.rootView
             val f = java.io.File("build/dialogs837/${w}x${h}_x$font").apply { mkdirs() }.resolve("$name.png")
             java.io.FileOutputStream(f).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
         compose.runOnUiThread { on.value = false }; frames(10)
+        if (name == "TunerEditor") com.shelf.launcher.device.tune.TuneHardware.resetCaches()
     }
 }

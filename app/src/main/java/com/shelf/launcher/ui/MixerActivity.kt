@@ -164,6 +164,14 @@ internal fun MixerContent() {
     // Update 122: volumes you just moved, kept on screen for a moment over what a look in the background reads (it
     // could still read the old value while the new one was being saved: the slider jumped to 100 % and back).
     val heldUntil = remember { HashMap<String, Long>() }
+    // (838: closed right after a step - Done, B - the volume just picked still goes through; it went with the window.)
+    val unsent = remember { HashMap<String, Pair<Int, Boolean>>() }
+    androidx.compose.runtime.DisposableEffect(Unit) {
+        onDispose {
+            val left = unsent.toMap()
+            if (left.isNotEmpty()) Thread { left.forEach { (pkg, v) -> runCatching { AppMixer.setVolume(context.applicationContext, pkg, v.first, forGame = v.second, ticket = AppMixer.ticket(pkg)) } } }.start()
+        }
+    }
     fun merged(fresh: List<AppMixer.AudioApp>?): List<AppMixer.AudioApp>? {
         val now = android.os.SystemClock.uptimeMillis()
         val local = apps?.associateBy { it.packageName }.orEmpty()
@@ -198,9 +206,11 @@ internal fun MixerContent() {
         // (Update 204: numbered as it's asked, so a slower earlier step finishing last can't put an older volume back.)
         val ticket = AppMixer.ticket(a.packageName)
         pending.remove(a.packageName)?.cancel()
+        unsent[a.packageName] = v to a.gameOnly
         pending[a.packageName] = scope.launch {
             delay(280)
             withContext(Dispatchers.IO) { runCatching { AppMixer.setVolume(context, a.packageName, v, forGame = a.gameOnly, ticket = ticket) } }
+            if (!AppMixer.stale(a.packageName, ticket)) unsent.remove(a.packageName)
             // (Shown a moment longer than it takes to set, so a look in the background reads the new one.)
             if (!AppMixer.stale(a.packageName, ticket)) setLocal(a.packageName, v)
         }
@@ -449,7 +459,7 @@ internal fun VolumeBar(percent: Int, steps: Int, onChange: (Int) -> Unit, onTogg
         Box(
             Modifier.size(30.dp).clip(CircleShape)
                 .background(if (percent == 0) com.shelf.launcher.ui.theme.Ds.danger.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.06f))
-                .pointerInput(Unit) { detectTapGestures { onToggle() } },
+                .tapOnly { onToggle() },
             contentAlignment = Alignment.Center
         ) {
             Icon(

@@ -65,7 +65,7 @@ class PinShortcutActivity : ComponentActivity() {
             // accept() pins it for us (the app sees it as added); then it's a game in the library.
             if (runCatching { req.accept() }.getOrDefault(false)) {
                 PinnedShortcuts.add(this, PinnedShortcuts.Entry(info.`package`, info.id, label))
-            }
+            } else android.widget.Toast.makeText(this, "Android didn't add this shortcut. Try again from $appName.", android.widget.Toast.LENGTH_LONG).show()
             finish()
         }
         setContent {
@@ -104,8 +104,8 @@ class PinShortcutActivity : ComponentActivity() {
                 Text("A shortcut from $appName. It shows up as a game under \"$appName\" and opens that game directly.", color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-                    Chip("Cancel", onClick = onCancel)
-                    Chip("Add", accent = true, onClick = onAdd)
+                    Chip("Cancel", accent = false, onClick = onCancel)
+                    Chip("Add", accent = true, modifier = Modifier.initialFocus(), onClick = onAdd)
                 }
             }
         }

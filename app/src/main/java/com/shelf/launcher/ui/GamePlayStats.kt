@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Schedule
@@ -123,7 +124,7 @@ internal fun GamePlayStatsDialog(
                             Box(Modifier.fillMaxWidth(sess.ms.toFloat() / maxMs).fillMaxHeight().background(ShelfTheme.accent))
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text(PlaytimeStore.format(sess.ms), color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 1, modifier = Modifier.width(64.dp))
+                        Text(PlaytimeStore.format(sess.ms), color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, maxLines = 1, softWrap = false, modifier = Modifier.widthIn(min = 64.dp))
                     }
                 }
             }

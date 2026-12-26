@@ -487,7 +487,7 @@ private fun ShopMap(c: StyleCtx, sc: ShopColors, systems: List<Int>, modifier: M
                                 Column(
                                     Modifier.fillMaxSize().clip(RoundedCornerShape(2.dp)).background(if (on) sc.neon else Color(0xFFE2DCC8))
                                         .border(if (on) 3.dp else 1.dp, Color(0xFF1C1C1C), RoundedCornerShape(2.dp))
-                                        .pointerInput(i) { detectTapGestures { if (ShopNav.mapSel == i) rsWalkTo(c, i) else ShopNav.mapSel = i } }
+                                        .tapOnly { if (ShopNav.mapSel == i) rsWalkTo(c, i) else ShopNav.mapSel = i }
                                         .padding(horizontal = 6.dp, vertical = 3.dp),
                                     verticalArrangement = Arrangement.Center
                                 ) {

@@ -72,7 +72,7 @@ internal class MusicOverlayView(
     }
     private val title = text(11f, bold = true, alpha = 1f)
     private val artist = text(9f, bold = false, alpha = 0.7f)
-    private val lyric = text(9.5f, bold = false, alpha = 0.95f).apply { maxLines = 2 }
+    private val lyric = wrapping(9.5f, alpha = 0.95f).apply { gravity = Gravity.CENTER_VERTICAL }
     private val textCol = LinearLayout(context).apply {
         orientation = LinearLayout.VERTICAL
         addView(title); addView(artist); addView(lyric)
@@ -116,8 +116,7 @@ internal class MusicOverlayView(
         touched()
         scope.launch {
             val (state, error) = MusicShuffle.toggle(context, null)
-            lyric.text = error ?: when (state) { true -> "Shuffle on"; false -> "Shuffle off"; null -> "Shuffle" }
-            lyric.visibility = View.VISIBLE
+            note(error ?: when (state) { true -> "Shuffle on"; false -> "Shuffle off"; null -> "Shuffle" })
         }
     }.apply { visibility = View.GONE }
     private val controls = LinearLayout(context).apply {
@@ -135,7 +134,7 @@ internal class MusicOverlayView(
         addView(tabPlaylists); addView(tabAlbums)
     }
     private val libraryRow = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
-    private val libraryNote = text(10f, bold = false, alpha = 0.75f).apply { maxLines = 2 }
+    private val libraryNote = wrapping(10f, alpha = 0.75f)
     private val libraryScroll = HorizontalScrollView(context).apply {
         isHorizontalScrollBarEnabled = false
         addView(libraryRow)
@@ -153,7 +152,8 @@ internal class MusicOverlayView(
         val pad = px(6f)
         setPadding(pad, pad, pad + pad / 2, pad)
         addView(header)
-        addView(expandedPart)
+        // (838, D677: as wide as the opened chip - the row of playlists stretched the panel across the whole game.)
+        addView(expandedPart, LinearLayout.LayoutParams(px(PANEL_W_DP), ViewGroup.LayoutParams.WRAP_CONTENT))
     }
 
     private var lastArt: android.graphics.Bitmap? = null
@@ -297,39 +297,65 @@ internal class MusicOverlayView(
                 backdrop.visibility = View.VISIBLE
             }
         }
-        title.text = (if (np.isPlaying) "" else "❚❚ ") + (np.title ?: "")
-        artist.text = np.artist ?: ""
+        // (838, D677: the same text set again starts its slide over: the chip is bound every couple of seconds.)
+        val song = "${np.title}|${np.artist}"
+        if (song != boundSong) { boundSong = song; lyric.minLines = LYRIC_LINES }
+        setIfNew(title, (if (np.isPlaying) "" else "❚❚ ") + (np.title ?: ""))
+        setIfNew(artist, np.artist ?: "")
         artist.visibility = if (np.artist.isNullOrBlank()) View.GONE else View.VISIBLE
-        if (lyric.text?.toString() != (line ?: "")) fitLyric(line ?: "")
-        lyric.visibility = if (line.isNullOrBlank()) View.GONE else View.VISIBLE
-        playPause.text = if (np.isPlaying) "⏸" else "▶"
+        if (android.os.SystemClock.uptimeMillis() >= noteUntil) {
+            if (lyric.text?.toString() != (line ?: "")) fitLyric(line ?: "")
+            lyric.visibility = if (line.isNullOrBlank()) View.GONE else View.VISIBLE
+        }
+        showPlaying(np.isPlaying)
         shuffle.visibility = if (MusicShuffle.isSpotify(np.packageName)) View.VISIBLE else View.GONE
-        miniPlay.text = if (np.isPlaying) "⏸" else "▶"
         miniLyrics.alpha = if (com.shelf.launcher.data.perf.PerfSettings.state.value.musicLyrics) 1f else 0.45f
         updateMiniControls()
     }
 
+    /** A message on the lyric's line, for long enough to read (the next look at the song took it away again). */
+    private fun note(text: String) {
+        noteUntil = android.os.SystemClock.uptimeMillis() + NOTE_MS
+        fitLyric(text)
+        lyric.visibility = View.VISIBLE
+    }
+    private var noteUntil = 0L
+    private var boundSong: String? = null
+    private fun setIfNew(v: TextView, s: String) { if (v.text?.toString() != s) v.text = s }
+    private fun showPlaying(on: Boolean) {
+        setIfNew(playPause, if (on) "⏸" else "▶")
+        setIfNew(miniPlay, if (on) "⏸" else "▶")
+    }
+
     /**
-     * A long lyric wraps onto a second line and, if it still doesn't fit, gets a little smaller (down to
-     * 7.5 sp) and a third line — instead of ending in "…" after a few words.
+     * A long lyric wraps onto a second line and, if it still doesn't fit, gets a little smaller (down to 7.5 sp), then takes
+     * the lines it needs. 838 (D677): measured as it's really laid out; it had stayed one sliding line since the texts slide,
+     * and a line of a song is over before it has slid past. The room for [LYRIC_LINES] lines is kept for the whole song (and
+     * what a longer line took), so the chip doesn't change its height with every line.
      */
     private fun fitLyric(line: String) {
-        val avail = px(textColDp) * 2f * 0.96f
         val paint = android.text.TextPaint(lyric.paint)
         val scaled = resources.displayMetrics.scaledDensity
-        var sp = 9.5f
-        while (sp > 7.5f) {
+        fun lines(sp: Float): Int {
             paint.textSize = sp * scaled
-            if (paint.measureText(line) <= avail) break
-            sp -= 0.5f
+            @Suppress("DEPRECATION")
+            return android.text.StaticLayout(line, paint, px(textColDp), android.text.Layout.Alignment.ALIGN_NORMAL, 1f, 0f, true).lineCount
         }
-        paint.textSize = sp * scaled
+        var sp = LYRIC_SP
+        while (sp > LYRIC_MIN_SP && lines(sp) > LYRIC_LINES) sp -= 0.5f
+        val need = lines(sp)
         lyric.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp)
-        lyric.maxLines = if (paint.measureText(line) <= avail) 2 else 3
+        lyric.minLines = maxOf(lyric.minLines, need, LYRIC_LINES)
         lyric.text = line
     }
 
+    /** The lyric line as it's drawn (tests). */
+    internal val lyricView: TextView get() = lyric
+
     // ---- media controls (any player, through its media session) ----
+
+    /** Set by the service: something was pressed, look at the player again soon (838: the chip answered up to 2 s later). */
+    var onPressed: () -> Unit = {}
 
     private fun mediaAction(block: (android.media.session.MediaController, Boolean) -> Unit) {
         touched()
@@ -338,6 +364,7 @@ internal class MusicOverlayView(
             val c = pair.second
             val playing = c.playbackState?.state == android.media.session.PlaybackState.STATE_PLAYING
             block(c, playing)
+            onPressed()
         }
     }
 
@@ -404,15 +431,9 @@ internal class MusicOverlayView(
                 touched()
                 com.shelf.launcher.ui.BackgroundMusicGate.otherMusicStarting()
                 val repo = com.shelf.launcher.spotify.SpotifyRepository(context.applicationContext)
-                scope.launch {
-                    runCatching {
-                        // Liked Songs is the user's collection (or our own id when the account id was unknown).
-                        if (item.uri.endsWith(":collection") || item.uri == com.shelf.launcher.spotify.LIKED_ID) repo.playLiked(item.uri)
-                        else repo.play(contextUri = item.uri)
-                    }
-                }
-                lyric.text = "Playing ${item.name}…"
-                lyric.visibility = View.VISIBLE
+                note("Playing ${item.name}…")
+                // (838, D679: says why when Spotify doesn't start it - it went on saying "Playing".)
+                repo.startPlaylist(context, item.uri) { note(it) }
             }
         }
         val img = ImageView(context).apply {
@@ -486,8 +507,22 @@ internal class MusicOverlayView(
         isSelected = true
     }
 
+    /** A text that shows whole on the lines it needs (the others slide on one line). */
+    private fun wrapping(sp: Float, alpha: Float) = text(sp, bold = false, alpha = alpha).apply {
+        ellipsize = null
+        isSingleLine = false
+        isSelected = false
+    }
+
     override fun onDetachedFromWindow() {
         handler.removeCallbacks(autoCollapse)
         super.onDetachedFromWindow()
     }
 }
+
+/** 838 (D677): the opened chip's width (dp), its lyric's text sizes and the lines kept for it. */
+private const val PANEL_W_DP = 290f
+private const val LYRIC_SP = 9.5f
+private const val NOTE_MS = 4_000L
+private const val LYRIC_MIN_SP = 7.5f
+internal const val LYRIC_LINES = 2

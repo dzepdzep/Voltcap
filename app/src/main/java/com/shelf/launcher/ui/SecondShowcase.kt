@@ -185,39 +185,42 @@ internal fun ShowcaseTopBar(
     val notes by (if (resumed) com.shelf.launcher.data.ShelfNotificationListener.notifications else none).collectAsState()
     val noteCount = notes.count { !it.ongoing }
     Row(modifier.fillMaxWidth().padding(start = 10.dp, end = 10.dp + endInset, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Pill(Modifier.tapOnly(onPageTap)) {
-            Box(Modifier.size(26.dp).clip(CircleShape).background(ShelfTheme.accent), contentAlignment = Alignment.Center) {
-                if (avatarUrl != null) AsyncImage(avatarUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                else InkGlyph("P1", onAccentColor(), 10.dp) // (Batch 521: centred by its ink)
+        // (838: the page's name takes what the arrows and the clock leave, and is whole there: large text pushed them off a small screen.)
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            Pill(Modifier.weight(1f, fill = false).tapOnly(onPageTap)) {
+                Box(Modifier.size(26.dp).clip(CircleShape).background(ShelfTheme.accent), contentAlignment = Alignment.Center) {
+                    if (avatarUrl != null) AsyncImage(avatarUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                    else InkGlyph("P1", onAccentColor(), 10.dp) // (Batch 521: centred by its ink)
+                }
+                if (points != null) {
+                    Spacer(Modifier.width(7.dp))
+                    Text("$points", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                }
+                Spacer(Modifier.width(8.dp))
+                FullText(pageLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false, modifier = Modifier.weight(1f, fill = false))
+                Spacer(Modifier.width(6.dp))
             }
-            if (points != null) {
-                Spacer(Modifier.width(7.dp))
-                Text("$points", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
-            }
-            Spacer(Modifier.width(8.dp))
-            Text(pageLabel, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
-            Spacer(Modifier.width(6.dp))
-        }
-        // Update 193: arrows to step through the pages (swiping still works too).
-        if (onStep != null) {
-            Spacer(Modifier.width(6.dp))
-            Pill {
-                for (dir in intArrayOf(-1, 1)) {
-                    Box(
-                        Modifier.size(30.dp).padTarget(rememberPadId(if (dir < 0) "sc-prev" else "sc-next")) { onStep(dir) }
-                            .clip(CircleShape).tapOnly { onStep(dir) },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            if (dir < 0) androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft
-                            else androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                            if (dir < 0) "Previous page" else "Next page", tint = Color.White, modifier = Modifier.size(22.dp)
-                        )
+            // Update 193: arrows to step through the pages (swiping still works too).
+            if (onStep != null) {
+                Spacer(Modifier.width(6.dp))
+                Pill {
+                    for (dir in intArrayOf(-1, 1)) {
+                        Box(
+                            Modifier.size(30.dp).padTarget(rememberPadId(if (dir < 0) "sc-prev" else "sc-next")) { onStep(dir) }
+                                .clip(CircleShape).tapOnly { onStep(dir) },
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                if (dir < 0) androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowLeft
+                                else androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                if (dir < 0) "Previous page" else "Next page", tint = Color.White, modifier = Modifier.size(22.dp)
+                            )
+                        }
                     }
                 }
             }
         }
-        Spacer(Modifier.weight(1f))
+        Spacer(Modifier.width(6.dp))
         Pill {
             Spacer(Modifier.width(4.dp))
             if (noteCount > 0) {

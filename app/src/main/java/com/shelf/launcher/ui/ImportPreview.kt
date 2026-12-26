@@ -142,8 +142,8 @@ internal fun SettingsShareCard(
             else "Only the look and behaviour travel: never sign-ins, never this device's folders or emulators. You see what changes before anything is applied."
         )
         Spacer(Modifier.height(6.dp))
-        if (!receiveOnly) Chip(if (withAccounts) "✓ Include accounts (RetroAchievements, SteamGridDB, ScreenScraper…)" else "Include accounts (RetroAchievements, SteamGridDB, ScreenScraper…)", accent = withAccounts) { withAccounts = !withAccounts }
-        if (!receiveOnly) MutedNote("Logins and API keys go along so the other device is signed in too (Google Drive, Spotify and Discord sign in on each device). The receiving side can still leave them out in the preview.")
+        if (!receiveOnly) Chip(if (withAccounts) "✓ Include accounts" else "Include accounts", accent = withAccounts) { withAccounts = !withAccounts }
+        if (!receiveOnly) MutedNote("Logins and API keys (RetroAchievements, SteamGridDB, ScreenScraper and the others) go along so the other device is signed in too (Google Drive, Spotify and Discord sign in on each device). The receiving side can still leave them out in the preview.")
         Spacer(Modifier.height(8.dp))
         if (!receiveOnly) FoldGroup("Google Drive", summary = "Uses the Google account set up under Sync", key = "share_drive", startOpen = true) {
             ChipFlow {

@@ -586,7 +586,7 @@ private fun CaseGrid(
             val free = isFreeMedia(artForGame(cardArtType, g.platform, hiddenMedia, mixed, gameKey = g.stableKey), g.platform)
             Column(
                 Modifier.zIndex(if (on) 1f else 0f).fillMaxWidth().aspectRatio(cellAspect)
-                    .pointerInput(vi) { detectTapGestures { if (i == GridHome.focus) open() else { if (looping) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } },
+                    .pointerInput(vi, i, n, looping) { detectTapGestures { if (i == GridHome.focus) open() else { if (looping) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } },
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 if (tiles) {
@@ -710,7 +710,7 @@ private fun SpineShelf(
                         .then(if (on) Modifier.focusedCard() else Modifier)
                         .clip(RoundedCornerShape(3.dp))
                         .border(if (on && frameOn) 2.dp else 0.dp, if (on && frameOn) ShelfTheme.accent else Color.Transparent, RoundedCornerShape(3.dp))
-                        .pointerInput(vi) { detectTapGestures { if (i == GridHome.focus) open() else { if (looping) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } }
+                        .pointerInput(vi, i, n, looping) { detectTapGestures { if (i == GridHome.focus) open() else { if (looping) loopTap.virtual = vi - (LOOP_COPIES / 2) * n; select(i) } } }
                 ) {
                     if (pull > 0.4f) {
                         // Pulled out: the front alone, filling the slot (the spine is only for the shelf, seen from the side).

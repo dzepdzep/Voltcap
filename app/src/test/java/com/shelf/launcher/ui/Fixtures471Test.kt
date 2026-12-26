@@ -28,7 +28,7 @@ class Fixtures471Test {
         assertEquals("Nintendo 64 · 2000 · HAL Laboratory · Simulator, Strategy", coverInfoLine("Nintendo 64", "2000", "HAL Laboratory", "Simulator, Strategy"))
         assertEquals("Nintendo 64", coverInfoLine("Nintendo 64", null, null, " "))
         assertEquals("Never played  ·  0 / 109 trophies", coverPlayedLine("Never played", null, 0, 109))
-        assertEquals("Played 3 h  ·  last Yesterday", coverPlayedLine("3 h", "Yesterday", 0, 0))
+        assertEquals("Played 3 h  ·  last yesterday", coverPlayedLine("3 h", "Yesterday", 0, 0))
     }
 
     @Test fun nothingOmittedMeansEverything() {

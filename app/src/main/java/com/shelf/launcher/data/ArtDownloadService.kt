@@ -32,6 +32,15 @@ class ArtDownloadService : Service() {
         return START_NOT_STICKY
     }
 
+    // (838, D683: from Android 15 a download service may run 6 hours a day; one that doesn't stop then crashes the app. The
+    // download itself goes on while Voltcap is on screen, as it does without the service.)
+    @androidx.annotation.RequiresApi(35)
+    override fun onTimeout(startId: Int, fgsType: Int) {
+        running = false
+        runCatching { androidx.core.app.ServiceCompat.stopForeground(this, androidx.core.app.ServiceCompat.STOP_FOREGROUND_REMOVE) }
+        stopSelf()
+    }
+
     override fun onDestroy() {
         running = false
         super.onDestroy()

@@ -64,15 +64,18 @@ object RommUi {
  * keep going after this closes; when they finish the library is scanned again ([onAdded]).
  */
 @Composable
-fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
+fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.launcher.data.RommCredentials? = null) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val creds = remember { RommCredentialsStore(context).load() }
+    val creds = remember { given ?: RommCredentialsStore(context).load() }
     var platforms by remember { mutableStateOf<List<RommPlatform>?>(null) }
     var picked by remember { mutableStateOf<RommPlatform?>(null) }
     var search by remember { mutableStateOf("") }
     val games = remember { mutableStateListOf<RommRom>() }
     var total by remember { mutableStateOf(0) }
+    /** How far the server's list has been read, and how often a page had to be asked for again (offline for a moment). */
+    var asked by remember { mutableStateOf(0) }
+    var retries by remember { mutableStateOf(0) }
     var loading by remember { mutableStateOf(false) }
     var error by remember { mutableStateOf<String?>(null) }
     var askFor by remember { mutableStateOf<RommRom?>(null) }
@@ -97,16 +100,23 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
         val my = if (reset) ++gen else gen
         loading = true
         try {
-            val page = Romm.roms(c, p.id, search, if (reset) 0 else games.size)
+            val page = Romm.roms(c, p.id, search, if (reset) 0 else asked)
             if (my == gen) {
                 if (reset) games.clear()
-                games.addAll(page.items)
+                // (838, D674: a game already in the list - the server's list changed between two pages - ended Voltcap: two tiles, one key.)
+                val here = games.mapTo(HashSet()) { it.id }
+                games.addAll(page.items.filter { here.add(it.id) })
                 total = page.total
+                // How far the server's list has been read (not games.size: one that came twice would be asked for for ever).
+                asked = if (page.items.isEmpty()) total else (if (reset) 0 else asked) + page.items.size
                 error = null
             }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            if (my == gen) error = "Couldn't load the games: " + e.plain()
+            if (my == gen) {
+                error = "Couldn't load the games: " + e.plain()
+                if (!reset) { loading = false; delay(5_000); retries++ }
+            }
         } finally { if (my == gen) loading = false }
     }
     LaunchedEffect(picked, search) {
@@ -144,13 +154,15 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
                         Spacer(Modifier.height(6.dp))
                     }
                     platforms?.let { list ->
-                        Box(Modifier.fillMaxWidth()) {
-                            ChipFlow { list.forEach { p -> Chip("${p.name} (${p.romCount})", accent = p == picked) {
+                        // (838, D673: one strip that scrolls - every console at once took the whole screen from the games on a big server.)
+                        WholeChipRow(list.size, list.indexOf(picked), Modifier.fillMaxWidth()) { i ->
+                            val p = list[i]
+                            Chip("${p.name} (${p.romCount})", accent = p == picked, modifier = if (p == list.firstOrNull()) Modifier.initialFocus() else Modifier) {
                                 // Update 144: empty the list at once, so paging can't fetch the new console's games at the old list's offset.
                                 // Marked as loading too, so "No games here." doesn't flash before the new console's first page
                                 // (the fresh load that picked starts always runs and clears it).
-                                if (p != picked) { picked = p; games.clear(); total = 0; loading = true }
-                            } } }
+                                if (p != picked) { picked = p; games.clear(); total = 0; asked = 0; loading = true }
+                            }
                         }
                         Spacer(Modifier.height(6.dp))
                     }
@@ -158,8 +170,12 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
                     Spacer(Modifier.height(8.dp))
                     val state = rememberLazyGridState()
                     LaunchedEffect(state, picked) {
-                        snapshotFlow { (state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0) to state.layoutInfo.totalItemsCount }
-                            .collect { (last, count) -> if (count > 0 && last >= count - 8 && games.size < total) loadMore(reset = false) }
+                        // (838: a page asked for while another one loads was dropped, and the list stopped there until you scrolled up again.)
+                        snapshotFlow {
+                            val count = state.layoutInfo.totalItemsCount
+                            val last = state.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0
+                            (if (!loading && count > 0 && last >= count - 8 && asked < total) asked else -1) to retries
+                        }.collect { (from, _) -> if (from >= 0) loadMore(reset = false) }
                     }
                     LazyVerticalGrid(
                         GridCells.Adaptive(118.dp), state = state, modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -169,7 +185,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
                             val p = picked ?: return@items
                             val onDevice = remember(rom.id, rev) { Romm.isOnDevice(context, p, rom) }
                             val pct = progress[rom.id]
-                            RommGameCard(rom, Romm.coverUrl(creds, rom.coverPath), creds.authHeader, onDevice, pct) {
+                            RommGameCard(rom, p.voltcapPlatform ?: p.name, Romm.coverUrl(creds, rom.coverPath), creds.authHeader, onDevice, pct) {
                                 when {
                                     pct != null -> askFor = rom
                                     onDevice -> error = "${rom.name} is already on the handheld."
@@ -178,7 +194,10 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
                             }
                         }
                     }
-                    if (games.isEmpty() && !loading && error == null && platforms != null) MutedNote("No games here.")
+                    if (games.isEmpty() && error == null) {
+                        if (platforms == null || loading) MutedNote("Asking your RomM server…")
+                        else MutedNote(if (platforms?.isEmpty() == true) "Your RomM server has no games yet." else if (search.isNotBlank()) "Nothing on this console matches \"${search.trim()}\"." else "No games here.")
+                    }
                 }
             }
             askFor?.let { rom ->
@@ -203,7 +222,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
 }
 
 @Composable
-private fun RommGameCard(rom: RommRom, cover: String?, auth: String, onDevice: Boolean, progress: Float?, onClick: () -> Unit) {
+private fun RommGameCard(rom: RommRom, console: String, cover: String?, auth: String, onDevice: Boolean, progress: Float?, onClick: () -> Unit) {
     val context = LocalContext.current
     val request = remember(cover) {
         cover?.let { coil.request.ImageRequest.Builder(context).data(it).addHeader("Authorization", auth).crossfade(true).build() }
@@ -212,7 +231,10 @@ private fun RommGameCard(rom: RommRom, cover: String?, auth: String, onDevice: B
         Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).shelfClickable(RoundedCornerShape(12.dp)) { onClick() }.padding(6.dp)
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(0.72f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.08f))) {
-            if (request != null) AsyncImage(request, rom.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            // (838: a game without a cover - or one that can't be loaded - has its console's plate, not a grey field.)
+            var failed by remember(cover) { mutableStateOf(false) }
+            if (request == null || failed) VaultArtPlate(console, rom.name, Modifier.fillMaxSize(), nameSize = 12.sp)
+            else AsyncImage(request, rom.name, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.fillMaxSize())
             if (onDevice) Text(
                 "✓ On device", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.align(Alignment.TopStart).padding(4.dp).clip(RoundedCornerShape(6.dp))

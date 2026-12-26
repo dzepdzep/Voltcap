@@ -344,9 +344,9 @@ internal fun GuideScreen(
                                         if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
                                         when (e.key) {
                                             Key.DirectionDown, Key.PageDown ->
-                                                if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(260f) }; true } else false
+                                                if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true } else false
                                             Key.DirectionUp, Key.PageUp ->
-                                                if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-260f) }; true } else false
+                                                if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-scroll.readStep()) }; true } else false
                                             else -> false
                                         }
                                     }
@@ -370,8 +370,8 @@ internal fun GuideScreen(
                                 }
                                 // Touch scroll helpers; the D-pad and stick do the same.
                                 Column(Modifier.align(Alignment.CenterEnd).padding(end = 6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    ScrollNub("▲") { scope.launch { scroll.animateScrollBy(-360f) } }
-                                    ScrollNub("▼") { scope.launch { scroll.animateScrollBy(360f) } }
+                                    ScrollNub("▲") { scope.launch { scroll.animateScrollBy(-scroll.readStep()) } }
+                                    ScrollNub("▼") { scope.launch { scroll.animateScrollBy(scroll.readStep()) } }
                                 }
                             }
                             Text(
@@ -527,7 +527,7 @@ private fun MissablesBody(report: MissableReport, spoiler: SpoilerLevel) {
 
 /** A tall, scrolling pick list (guides or sections) that a controller can walk through. */
 @Composable
-private fun GuidePickDialog(
+internal fun GuidePickDialog(
     title: String,
     entries: List<Triple<String, String, String?>>,
     currentId: String?,

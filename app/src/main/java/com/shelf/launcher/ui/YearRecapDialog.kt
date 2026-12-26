@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -190,10 +191,10 @@ internal fun YearRecapDialog(
                 .onKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
                     when (e.key) {
-                        Key.DirectionDown -> { if (bar >= 0) bar = -1 else scope.launch { scroll.animateScrollTo(scroll.value + 220) }; true }
+                        Key.DirectionDown -> { if (bar >= 0) bar = -1 else scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true }
                         Key.DirectionUp -> {
                             if (bar < 0 && scroll.value <= 0) bar = current.kind.ordinal
-                            else if (bar < 0) scope.launch { scroll.animateScrollTo((scroll.value - 220).coerceAtLeast(0)) }
+                            else if (bar < 0) scope.launch { scroll.animateScrollBy(-scroll.readStep()) }
                             true
                         }
                         Key.DirectionLeft -> { if (bar >= 0) bar = (bar - 1).coerceAtLeast(0) else step(-1); true }
@@ -352,7 +353,7 @@ internal fun YearRecapDialog(
  * a game; games always count), each one switched in or out of every recap.
  */
 @Composable
-private fun RecapAppsDialog(
+internal fun RecapAppsDialog(
     period: YearRecap.Period,
     byKey: Map<String, Game>,
     nameOf: (String?) -> String,

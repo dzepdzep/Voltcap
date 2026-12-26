@@ -436,7 +436,8 @@ internal fun SwatchRow(label: String, content: @Composable () -> Unit) {
 @Composable
 internal fun SwatchDot(colour: Int, label: String, selected: Boolean, onClick: () -> Unit) {
     androidx.compose.foundation.layout.Column(
-        Modifier.width(58.dp).clip(uiRounded(10)).shelfClickable(uiRounded(10)) { onClick() }.padding(vertical = 4.dp),
+        // (838, rule 11: "Light yellow", "Plain light" were cut at the cell's edge - its width follows the text size and a name takes two lines)
+        Modifier.width(64.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)).clip(uiRounded(10)).shelfClickable(uiRounded(10)) { onClick() }.padding(vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Box(
@@ -447,6 +448,6 @@ internal fun SwatchDot(colour: Int, label: String, selected: Boolean, onClick: (
                 .background(Color(colour))
         )
         Spacer(Modifier.height(3.dp))
-        Text(label, color = if (selected) ShelfTheme.accent else ShelfTheme.colors.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+        Text(label, color = if (selected) ShelfTheme.accent else ShelfTheme.colors.textPrimary, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, lineHeight = 12.sp, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

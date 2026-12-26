@@ -96,9 +96,12 @@ internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
         }
     }
     val count = renderer?.pageCount ?: 0
-    var page by remember(file) { mutableIntStateOf(0) }
+    // (838: opened again, it is where you left it - in a game's middle you look something up more than once.)
+    var page by remember(file) { mutableIntStateOf((manualPageLeft[file.path] ?: 0).coerceIn(0, (count - 1).coerceAtLeast(0))) }
     // Rendered pages, by number (the one shown, the one before, the two after).
     val pages = remember(renderer) { mutableStateMapOf<Int, Bitmap>() }
+    // (838: a page of a damaged file that can't be drawn says so - its spinner turned for ever.)
+    val broken = remember(renderer) { mutableStateMapOf<Int, Boolean>() }
     var zoom by remember { mutableFloatStateOf(1f) }
     var pan by remember { mutableStateOf(Offset.Zero) }
     // The finger's drag of the page (px), and the slide of a page turn (the new page's offset, easing to 0).
@@ -126,7 +129,8 @@ internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
                 pages.keys.filter { it !in keep && it != outgoing }.forEach { pages.remove(it) }
                 for (i in listOf(page, page + 1, page - 1, page + 2)) {
                     if (i !in 0 until count || pages.containsKey(i)) continue
-                    val b = withContext(Dispatchers.IO) { renderManualPage(r, i, boxW, boxH, 1f) } ?: continue
+                    val b = withContext(Dispatchers.IO) { renderManualPage(r, i, boxW, boxH, 1f) }
+                    if (b == null) { broken[i] = true; continue }
                     pages[i] = b
                 }
             }
@@ -161,6 +165,7 @@ internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
                 val d = if (to > page) 1 else -1
                 val startX = slide.value + dragX
                 dir = d; outgoing = page; page = to
+                manualPageLeft[file.path] = to
                 zoom = 1f; pan = Offset.Zero; dragX = 0f
                 sounds?.play(UiSound.MOVE)
                 scope.launch {
@@ -278,6 +283,8 @@ internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
                                 translationY = pan.y
                             }
                         )
+                    } else if (broken[page] == true) {
+                        Text("This page can't be shown.", color = Color.White, modifier = Modifier.align(Alignment.Center))
                     } else {
                         CircularProgressIndicator(Modifier.align(Alignment.Center).size(36.dp), color = ShelfTheme.accent, strokeWidth = 3.dp)
                     }
@@ -306,6 +313,9 @@ internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
         }
     }
 }
+
+/** (838) The page each manual was left at, while Voltcap runs. */
+private val manualPageLeft = HashMap<String, Int>()
 
 /** One page, fitted in the screen. */
 @Composable

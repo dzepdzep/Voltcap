@@ -528,20 +528,11 @@ internal fun MiniLyricLine(
     /** On its own line on the home screen (not under the small player): bigger, and aligned per the lyrics layout. */
     standalone: Boolean = false
 ) {
-    val title = nowPlaying.title ?: return
-    val lyricsOn by com.shelf.launcher.data.LyricsOptIn.enabled.collectAsState()
-    val lyrics by androidx.compose.runtime.produceState<com.shelf.launcher.data.Lyrics?>(null, title, nowPlaying.artist, lyricsOn) {
-        // Lyrics switched off: nothing is looked up (no request to LRCLIB at all).
-        value = if (!lyricsOn) null
-        else com.shelf.launcher.data.LyricsRepository.fetch(title, nowPlaying.artist, nowPlaying.album, nowPlaying.durationMs)
-    }
+    // (838, D677: one look-up for every player: tried again after a failure, and never the last song's words under the new one.
+    // Words without times follow the song roughly, as in the big player; their first line stood here for the whole song.)
+    val found = (rememberSongLyrics(nowPlaying) as? com.shelf.launcher.data.LyricsRepository.Lookup.Found)?.lyrics ?: return
     val position = rememberPlaybackPosition(nowPlaying)
-    val current = lyrics
-    val line = when {
-        current == null -> null
-        current.isSynced -> current.lineAt(position) ?: "♪"
-        else -> current.plain.firstOrNull()
-    } ?: return
+    val line = lyricLinesAt(found, position, nowPlaying.durationMs).first
     androidx.compose.animation.AnimatedContent(
         targetState = line,
         transitionSpec = {

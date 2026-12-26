@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.animation.togetherWith
-import androidx.compose.runtime.produceState
 
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.Animatable
@@ -92,7 +91,7 @@ internal fun saverSlides(state: com.shelf.launcher.LauncherUiState, pool: List<c
         val override = state.artOverrides[g.stableKey]
         val art = state.art[g.stableKey]
         val image = override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl ?: return@mapNotNull null
-        ScreensaverSlide(g.name, g.platform, image, override?.logo ?: art?.logoUrl)
+        ScreensaverSlide(gameDisplayName(g.name), com.shelf.launcher.data.ConsoleNames.display(g.platform), image, override?.logo ?: art?.logoUrl)
     }
     if (!automatic || heroes.size >= SAVER_FILL_BELOW) return heroes.shuffled().take(80)
     val extras = pool.mapNotNull { g ->
@@ -101,9 +100,9 @@ internal fun saverSlides(state: com.shelf.launcher.LauncherUiState, pool: List<c
         if ((override?.hero ?: art?.heroUrl ?: override?.wide ?: art?.wideGridUrl) != null) return@mapNotNull null
         val cover = override?.cover ?: art?.gridUrl
         when {
-            cover != null -> ScreensaverSlide(g.name, g.platform, cover, override?.logo ?: art?.logoUrl, coverOnly = true)
+            cover != null -> ScreensaverSlide(gameDisplayName(g.name), com.shelf.launcher.data.ConsoleNames.display(g.platform), cover, override?.logo ?: art?.logoUrl, coverOnly = true)
             g.sourceType == com.shelf.launcher.data.SourceType.APP && g.packageName != null ->
-                ScreensaverSlide(g.name, g.platform, "app:" + g.packageName, null, packageName = g.packageName)
+                ScreensaverSlide(gameDisplayName(g.name), com.shelf.launcher.data.ConsoleNames.display(g.platform), "app:" + g.packageName, null, packageName = g.packageName)
             else -> null
         }
     }
@@ -141,7 +140,7 @@ private fun heroSlides(context: android.content.Context, given: List<Screensaver
         if (anim == null) continue
         val still = ownHero ?: a?.heroUrl ?: anim
         byStill[still] = anim
-        if (onlyAnimated) pool += ScreensaverSlide(g.name, g.platform, still, o?.logo ?: a?.logoUrl, animatedUrl = anim)
+        if (onlyAnimated) pool += ScreensaverSlide(gameDisplayName(g.name), com.shelf.launcher.data.ConsoleNames.display(g.platform), still, o?.logo ?: a?.logoUrl, animatedUrl = anim)
     }
     if (onlyAnimated && pool.isNotEmpty()) pool.shuffled().take(80)
     else given.map { s -> byStill[s.imageUrl]?.let { s.copy(animatedUrl = it) } ?: s }
@@ -234,6 +233,8 @@ fun ScreenSaver(
         onDispose { view.keepScreenOn = false }
     }
     val contentAlpha by animateFloatAsState(if (blackout) 0f else 1f, tween(4000), label = "blackout")
+    // (838, D668: once it is black nothing runs behind it - the scene, the slides and their pictures went on at full speed.)
+    val allBlack by remember { androidx.compose.runtime.derivedStateOf { contentAlpha <= 0f } }
 
     var driftX by remember { mutableStateOf(0.dp) }
     var driftY by remember { mutableStateOf(0.dp) }
@@ -258,7 +259,7 @@ fun ScreenSaver(
         // Update 125: the screensaver's theme / visualizer always runs at full speed (only Background quality and
         // Background frame rate, which you pick, decide its frame rate — never the idle battery steps).
         androidx.compose.runtime.CompositionLocalProvider(LocalSceneFullSpeed provides true, LocalSceneMinFrameMs provides 0) {
-        Box(Modifier.fillMaxSize().graphicsLayer { alpha = contentAlpha }) {
+        if (!(blackout && allBlack)) Box(Modifier.fillMaxSize().graphicsLayer { alpha = contentAlpha }) {
             if (clockOnly) {
                 BigClockScene(dx, dy)
             } else Crossfade(targetState = music, animationSpec = tween(1200), label = "mode") { showTrack ->
@@ -657,7 +658,7 @@ private fun MusicScene(
 }
 
 /** The line being sung, big, with the one before and after it dimmed.
- * Unsynced lyrics show their first lines. Nothing shows if none are found. */
+ * Words without times follow the song roughly. Nothing shows if none are found. */
 @Composable
 internal fun ScreensaverLyrics(
     nowPlaying: NowPlaying,
@@ -667,13 +668,8 @@ internal fun ScreensaverLyrics(
     /** Update 120: the lyrics already found (the big player's look-up), so they never go missing here. */
     known: com.shelf.launcher.data.Lyrics? = null
 ) {
-    val title = nowPlaying.title ?: return
-    val lyricsOn by com.shelf.launcher.data.LyricsOptIn.enabled.collectAsState()
-    val fetched by produceState<com.shelf.launcher.data.Lyrics?>(null, title, nowPlaying.artist, lyricsOn, known == null) {
-        if (known == null) value = com.shelf.launcher.data.LyricsRepository.fetch(title, nowPlaying.artist, nowPlaying.album, nowPlaying.durationMs)
-    }
-    val lyrics = known ?: fetched
-    val current = lyrics ?: return
+    // (838, D677: the shared look-up: tried again after a failure, and not the last song's words while the new ones load.)
+    val current = known ?: (rememberSongLyrics(nowPlaying) as? com.shelf.launcher.data.LyricsRepository.Lookup.Found)?.lyrics ?: return
     val (before, now, after) = if (current.isSynced) {
         val index = current.synced.indexOfLast { it.atMs <= position }
         Triple(
@@ -682,7 +678,9 @@ internal fun ScreensaverLyrics(
             current.synced.getOrNull(index + 1)?.text
         )
     } else {
-        Triple(null, current.plain.firstOrNull() ?: return, current.plain.getOrNull(1))
+        // (838, D677: spread over the song, as on the home screen; the first line stood here for all of it.)
+        if (current.plain.isEmpty()) return
+        lyricLinesAt(current, position, nowPlaying.durationMs).let { Triple(null, it.first, it.second) }
     }
     val side = if (compact) 12f else 15f
     val main = if (compact) 18f else 22f

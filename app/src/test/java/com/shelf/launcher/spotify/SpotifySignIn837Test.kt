@@ -25,6 +25,8 @@ class SpotifySignIn837Test {
             assertFalse("Spotify said yes" in get("${c.redirectUri}?code=1&state=old"))
             val page = get("${c.redirectUri}?code=2&state=mine")
             assertTrue(page, "Spotify said yes" in page && "package=com.example.app;" in page)
+            // (the page is sent first, then the app is told - on the catcher's own thread)
+            for (i in 1..200) if (seen.size < 2) Thread.sleep(25)
             assertEquals(listOf("old", "mine"), seen.map { it.getQueryParameter("state") })
         } finally { c.close() }
     }

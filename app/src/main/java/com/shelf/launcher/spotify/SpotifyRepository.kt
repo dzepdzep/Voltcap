@@ -104,12 +104,22 @@ class SpotifyRepository(context: Context) {
         return play(uris = uris, deviceId = deviceId)
     }
 
-    /** Plays a playlist entry, Liked Songs included. */
-    suspend fun playPlaylist(p: SpPlaylist, deviceId: String? = null): SpotifyResult<Unit>? {
-        if (p.id == LIKED_ID) return playLiked(p.uri, deviceId)
-        val uri = p.uri ?: return null
-        return play(contextUri = uri, deviceId = deviceId)
+    /**
+     * 838 (D679): a playlist started from a small player. It runs on here when the player's page closes with the tap (its own
+     * scope ended with it, and the request with that), wakes Spotify on this handheld when nothing plays anywhere (the same
+     * setting as the Spotify screen), and [onProblem] says, on the main thread, why it didn't start.
+     */
+    fun startPlaylist(context: Context, uri: String, onProblem: (String) -> Unit) {
+        val app = context.applicationContext
+        Shared.scope.launch {
+            suspend fun go(dev: String?) = if (uri == LIKED_ID || uri.endsWith(":collection")) playLiked(uri, dev) else play(contextUri = uri, deviceId = dev)
+            var r = go(null)
+            if (r is SpotifyResult.Error && r.kind == SpotifyErrorKind.NO_ACTIVE_DEVICE && com.shelf.launcher.data.Features.spotifyQuietWake.value)
+                wakeLocalSpotify(app)?.let { r = go(it) }
+            (r as? SpotifyResult.Error)?.let { e -> kotlinx.coroutines.withContext(Dispatchers.Main) { onProblem(e.message) } }
+        }
     }
+
     /** Cursor paged: pass the previous page's [SpCursorPaging.nextCursor] as [after]. */
     suspend fun followedArtists(after: String? = null, limit: Int = 50): SpotifyResult<SpCursorPaging<SpArtist>> =
         when (val r = call { api.followedArtists(limit.coerceIn(1, 50), after) }) {

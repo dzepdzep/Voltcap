@@ -48,6 +48,8 @@ class TuneService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        // (838, D672: not needed any more by the time it started - it stayed on, with its notification, until the next game ended.)
+        if (intent != null && !wanted) { GameNotification.tunerOn = false; stopSelf(startId); return START_NOT_STICKY }
         running = true
         // (782, owner: "Temporary session overrides cannot be accidentally restored after process death or service restart" - the
         // session's changes live only in memory and die with the process; but the CLOCKS keep what was last written. Android
@@ -273,8 +275,18 @@ class TuneService : Service() {
 
     companion object {
         @Volatile private var running = false
+        /** (838, D672) What was asked for last: [ensure] or [stop]. */
+        @Volatile private var wanted = false
 
+        private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
+        private const val STOP_AFTER_MS = 1_500L
+        @Volatile private var pendingStop: Runnable? = null
+
+        @Synchronized
         fun ensure(context: Context) {
+            wanted = true
+            pendingStop?.let { main.removeCallbacks(it) }
+            pendingStop = null
             if (running) return
             runCatching {
                 androidx.core.content.ContextCompat.startForegroundService(
@@ -283,9 +295,27 @@ class TuneService : Service() {
             }
         }
 
+        /**
+         * No profile needs the loop any more. (838, D672: a moment later, and not at all when [ensure] comes first - switching straight
+         * from one game to another ends the first and starts the next in one go: the start was skipped as "still running" while the
+         * service was on its way out, so the second game had no AutoTDP and no heat guard. Stopping and starting anew is no way
+         * out of it: Android doesn't let an app start such a service from behind a game.)
+         */
+        @Synchronized
         fun stop(context: Context) {
+            wanted = false
             if (!running) return
-            runCatching { context.applicationContext.stopService(Intent(context.applicationContext, TuneService::class.java)) }
+            val app = context.applicationContext
+            pendingStop?.let { main.removeCallbacks(it) }
+            pendingStop = Runnable { stopNow(app) }.also { main.postDelayed(it, STOP_AFTER_MS) }
+        }
+
+        @Synchronized
+        private fun stopNow(app: Context) {
+            pendingStop = null
+            if (wanted || !running) return
+            running = false
+            runCatching { app.stopService(Intent(app, TuneService::class.java)) }
         }
     }
 }

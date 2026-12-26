@@ -1451,7 +1451,7 @@ private fun InlineAchievementRow(
             Column(Modifier.padding(start = 34.dp, top = 4.dp, bottom = 4.dp)) {
                 a.description?.let { Text(it, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp) }
                 val facts = listOfNotNull(
-                    a.points?.let { "$it points" },
+                    a.points?.let { countOf(it, "point") },
                     a.type?.takeIf { it.isNotBlank() }?.replace('_', ' ')?.replaceFirstChar { it.uppercase() },
                     a.unlockPercent?.let { "${"%.1f".format(it)} % of players" },
                     (a.dateEarnedHardcore ?: a.dateEarned)?.let { "Unlocked ${it.take(10)}".trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "" }

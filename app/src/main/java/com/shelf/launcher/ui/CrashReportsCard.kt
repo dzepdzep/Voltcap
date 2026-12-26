@@ -109,7 +109,7 @@ fun CrashReportsCard() {
             entries.forEach { entry ->
                 Spacer(Modifier.height(10.dp))
                 Text(format.format(Date(entry.timeMillis)), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp)
-                Text(entry.summary, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 2)
+                FullText(entry.summary, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 3, reserve = false)
                 Spacer(Modifier.height(6.dp))
                 ChipFlow {
                     Chip("Export") { export(entry.id) }

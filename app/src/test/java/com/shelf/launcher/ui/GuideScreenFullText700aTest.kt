@@ -24,7 +24,7 @@ class GuideScreenFullText700aTest {
     @Test fun everyFormerlyCutTextUsesFullText() {
         val s = source()
         fun count(head: String) = Regex(Regex.escape("FullText($head") + """[\s\S]{0,600}?reserve = false""").findAll(s).count()
-        assertEquals("guide title", 1, count("\n                guide?.title ?: (\"Guide · \""))
+        assertEquals("guide title", 1, count("\n                    guide?.title ?: (\"Guide · \""))
         assertEquals("attribution / source line", 1, count("\n                    listOfNotNull(guide.attribution"))
         assertEquals("contents section title", 1, count("\n                                        (if (isCur) \"● \""))
         assertEquals("guide row title", 1, count("title, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp"))

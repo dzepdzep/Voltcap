@@ -372,7 +372,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         val listLeft = wPx * 0.44f
         Box(
             Modifier.fillMaxSize().graphicsLayer { rotationZ = -4f }
-                .pointerInput(count) {
+                .pointerInput(count, loop, rowH) {
                     var acc = 0f
                     detectVerticalDragGestures(onDragStart = { acc = 0f }) { ch, dy ->
                         ch.consume(); acc += dy

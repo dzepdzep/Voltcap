@@ -1971,7 +1971,7 @@ object QuickControls {
  */
 /** Hold on the Layout tile: every home layout to pick from; the pick is only a candidate until Apply (update 375). */
 @Composable
-private fun LayoutListPopup(home: R1Home, onDismiss: () -> Unit, undoable: (String, () -> Unit) -> Unit = { _, run -> run() }) {
+internal fun LayoutListPopup(home: R1Home, onDismiss: () -> Unit, undoable: (String, () -> Unit) -> Unit = { _, run -> run() }) {
     val a = home.appearance
     LayoutPickerDialog(
         title = "Home layout",
@@ -1994,7 +1994,7 @@ internal fun layoutOptionsTarget(l: com.shelf.launcher.data.HomeLayout): String 
 
 /** Hold on the Size tile: Small / Medium / Large and a % slider, for the layout in use (update 104 / 105). */
 @Composable
-private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
+internal fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
     val a = home.appearance
     val pct = GameSize.pct(a)
     // (837, D634: the shared window - it scrolls and its button always shows; on a small screen with large text the rest was below the edge.)
@@ -2020,7 +2020,7 @@ private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
 
 /** Update 490 (R2): hold on the Game spacing tile — the layout's own spacing slider, the same pref and range as in Settings. */
 @Composable
-private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
+internal fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
     val l = home.appearance.homeLayout
     val sp = R1Spacing.prefFor(l) ?: run { onDismiss(); return }
     ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.SpaceBar, title = "Game spacing", subtitle = l.label, onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
@@ -2036,11 +2036,11 @@ private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
 }
 
 /** One choice of a tile's hold list. */
-private class R1Choice(val label: String, val on: Boolean, val run: () -> Unit)
+internal class R1Choice(val label: String, val on: Boolean, val run: () -> Unit)
 
 /** A tile's hold list (update 104): its choices as chips; picking one does it and closes the list. */
 @Composable
-private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () -> Unit) {
+internal fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () -> Unit) {
     ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.Tune, title = title, onDismiss = onDismiss) {
             val first = remember { FocusRequester() }
             LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
@@ -2056,7 +2056,7 @@ private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () 
 }
 
 @Composable
-private fun OverlayLayoutPopup(onDismiss: () -> Unit) {
+internal fun OverlayLayoutPopup(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val cfg by com.shelf.launcher.data.perf.PerfSettings.state.collectAsState()
     ShelfDialog(icon = Icons.Filled.PictureInPicture, title = "Overlays over games", onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
@@ -2067,13 +2067,11 @@ private fun OverlayLayoutPopup(onDismiss: () -> Unit) {
                 Triple("Music", cfg.musicDuringGames, eff.second),
                 Triple("Trophies", cfg.raDuringGames, eff.third)
             )
-            val first = remember { FocusRequester() }
-            LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
             rows.forEachIndexed { i, (name, on, corner) ->
                 Spacer(Modifier.height(10.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(if (i == 0) Modifier.focusRequester(first) else Modifier) {
-                        Chip((if (on) "✓ " else "") + name, accent = on) {
+                    Box {
+                        Chip((if (on) "✓ " else "") + name, accent = on, modifier = if (i == 0) Modifier.initialFocus() else Modifier) {
                             com.shelf.launcher.data.perf.PerfSettings.update(context) {
                                 when (i) {
                                     0 -> it.copy(showDuringGames = !on)

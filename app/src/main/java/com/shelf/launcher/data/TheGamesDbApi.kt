@@ -166,7 +166,11 @@ object TgdbPlatforms {
         "segacd" to 21, "megacd" to 21, "atari2600" to 22, "arcade" to 23, "mame" to 23, "fbneo" to 23,
         "neogeo" to 24, "3do" to 25, "atari5200" to 26, "atari7800" to 27, "jaguar" to 28, "32x" to 33,
         "pcengine" to 34, "tg16" to 34, "turbografx16" to 34, "mastersystem" to 35, "sms" to 35, "wiiu" to 38,
-        "psvita" to 39, "vita" to 39, "c64" to 40, "gbc" to 41
+        "psvita" to 39, "vita" to 39, "c64" to 40, "gbc" to 41,
+        // (838, D666: the consoles still missing; the numbers ES-DE uses.)
+        "3ds" to 4912, "switch" to 4971, "ps4" to 4919, "lynx" to 4924, "msx" to 4929, "vectrex" to 4939, "virtualboy" to 4918,
+        "wonderswan" to 4925, "neogeopocket" to 4922, "neogeocd" to 4956, "pokemonmini" to 4957, "colecovision" to 31,
+        "intellivision" to 32, "amiga" to 4911, "atomiswave" to 23, "naomi" to 23, "scummvm" to 1, "epic" to 1, "gog" to 1, "amazon" to 1
     )
 
     fun idFor(platform: String?): Int? = platform?.let { ids[it.lowercase().replace(Regex("[^a-z0-9]"), "")] }

@@ -160,7 +160,7 @@ private fun MagnifierPicture(onStop: () -> Unit) {
             )
         }
         // Zoom steps and Stop along the top.
-        Row(Modifier.align(Alignment.TopCenter).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        ChipFlow(Modifier.align(Alignment.TopCenter).padding(8.dp), center = true) {
             ZOOM_STEPS.forEach { z ->
                 val on = kotlin.math.abs(scale * 100f - z) < 4f
                 Chip((if (z == 100) "Fit" else "${z / 100f}×".replace(".0×", "×")), accent = on) { zoomTo(z / 100f) }

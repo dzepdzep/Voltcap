@@ -206,18 +206,15 @@ private fun ArtDropBar(look: ArtPlace.Look, close: () -> Unit) {
         ShelfCard {
             // (Update 200: the 3D models' Art position went with the retired pre-rendered 3D models.)
             SectionLabel("Art position · ${look.label}")
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            LabelWithActions(label = {
+                Column {
                     MutedNote("Drag the picture anywhere on the screen to move it, pinch to resize. D-pad: move · L1 / R1: size · A: Done · Y: Reset.")
                     MutedNote("Left / right $x · Up / down $y · Size $z%")
                 }
-                Spacer(Modifier.width(12.dp))
+            }) {
                 Chip("Smaller", accent = false) { put(nz = ArtPlace.get(look).third - 5) }
-                Spacer(Modifier.width(8.dp))
                 Chip("Bigger", accent = false) { put(nz = ArtPlace.get(look).third + 5) }
-                Spacer(Modifier.width(8.dp))
                 Chip("Reset", accent = false) { ArtPlace.resetLook(look) }
-                Spacer(Modifier.width(8.dp))
                 Chip("Done", onClick = close)
             }
             MutedNote(

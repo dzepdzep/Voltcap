@@ -225,7 +225,8 @@ class IgdbRepository(private val api: IgdbApi) {
                 title = resolved.name,
                 summary = resolved.summary,
                 releaseYear = resolved.first_release_date?.let {
-                    java.util.Calendar.getInstance().apply { timeInMillis = it * 1000L }
+                    java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC")).apply { timeInMillis = it * 1000L } // (838, D667: IGDB's days are UTC - 1 January was the year before, west of London)
+                       
                         .get(java.util.Calendar.YEAR)
                 },
                 criticScore = resolved.aggregated_rating?.let { Math.round(it).toInt() },
@@ -383,7 +384,10 @@ object IgdbPlatforms {
         "dreamcast" to 23, "dc" to 23, "arcade" to 52, "mame" to 52, "fbneo" to 52, "neogeo" to 80,
         "pcengine" to 86, "tg16" to 86, "turbografx16" to 86, "atari2600" to 59, "atari7800" to 60,
         "lynx" to 61, "wonderswan" to 57, "ngp" to 119, "ngpc" to 120, "msx" to 27, "c64" to 15,
-        "dos" to 13, "pc" to 6, "steam" to 6, "app" to 34, "android" to 34, "xbox" to 11
+        "dos" to 13, "pc" to 6, "steam" to 6, "app" to 34, "android" to 34, "xbox" to 11,
+        // (838, D666: the consoles still missing - their games were looked for on every console. Checked against IGDB's own list.)
+        "xbox360" to 12, "ps4" to 48, "3do" to 50, "jaguar" to 62, "intellivision" to 67, "colecovision" to 68, "vectrex" to 70,
+        "neogeocd" to 136, "neogeopocket" to 119, "pokemonmini" to 166, "amiga" to 16, "epic" to 6, "gog" to 6, "amazon" to 6
     )
 
     fun idFor(platform: String): Int? = ids[platform.lowercase().replace(Regex("[^a-z0-9]"), "")]

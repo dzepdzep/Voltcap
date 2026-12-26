@@ -180,10 +180,15 @@ class PerfOverlayService : Service() {
             })
             receiver = screenReceiver
             s.launch {
+                var shownWith: PerfConfig? = null
                 PerfSettings.config(this@PerfOverlayService)
                 kotlinx.coroutines.flow.combine(PerfSampler.snapshot, PerfSettings.state, musicVisible) { snap, cfg, mv -> Triple(snap, cfg, mv) }.collect { (snap, cfg, mv) ->
                     view?.let { v ->
+                        // (838, D678: the box follows its widest line so far - "9 %" → "100 %" changed its width every second.)
+                        if (cfg != shownWith) { shownWith = cfg; v.minWidth = 0 }
                         v.text = overlayText(cfg, snap)
+                        v.measure(View.MeasureSpec.UNSPECIFIED, View.MeasureSpec.UNSPECIFIED)
+                        if (v.measuredWidth > v.minWidth) v.minWidth = v.measuredWidth
                         applyCorner(v, cfg.effectiveCorners(mv).first)
                     }
                 }
@@ -194,6 +199,11 @@ class PerfOverlayService : Service() {
             s.launch {
                 var lyricsKey: String? = null
                 var lyrics: com.shelf.launcher.data.Lyrics? = null
+                // (838, D677: the words are looked up beside the chip, not before it: until LRCLIB answered (up to a minute on
+                // a poor connection) it kept showing the last song. A failed look-up is tried again, a few times.)
+                var lookingUp: kotlinx.coroutines.Job? = null
+                val pressed = kotlinx.coroutines.channels.Channel<Unit>(kotlinx.coroutines.channels.Channel.CONFLATED)
+                musicView?.onPressed = { pressed.trySend(Unit) }
                 val power = getSystemService(Context.POWER_SERVICE) as android.os.PowerManager
                 while (true) {
                     val mv = musicView ?: break
@@ -212,16 +222,22 @@ class PerfOverlayService : Service() {
                             if (cfg.musicLyrics && key != lyricsKey) {
                                 lyricsKey = key
                                 lyrics = null
-                                lyrics = runCatching {
-                                    com.shelf.launcher.data.LyricsRepository.fetch(np.title, np.artist, np.album, np.durationMs)
-                                }.getOrNull()
+                                lookingUp?.cancel()
+                                lookingUp = launch {
+                                    for (attempt in 0 until 3) {
+                                        val r = com.shelf.launcher.data.LyricsRepository.lookup(np.title, np.artist, np.album, np.durationMs)
+                                        if (r is com.shelf.launcher.data.LyricsRepository.Lookup.Found) { lyrics = r.lyrics; pressed.trySend(Unit) }
+                                        if (r !is com.shelf.launcher.data.LyricsRepository.Lookup.Failed) break
+                                        kotlinx.coroutines.delay(30_000L)
+                                    }
+                                }
                             }
                             val pos = np.currentPosition()
                             val l = lyrics
                             val line = when {
                                 !cfg.musicLyrics || l == null -> null
-                                l.isSynced -> l.lineAt(pos)?.ifBlank { "♪" } ?: "♪"
-                                else -> l.plain.firstOrNull()
+                                // (838: words without times follow the song roughly, as at home; their first line stood there to its end.)
+                                else -> lyricLinesAt(l, pos, np.durationMs).first
                             }
                             mv.chipButtons = cfg.musicChipButtons
                             mv.bind(np, line)
@@ -245,7 +261,8 @@ class PerfOverlayService : Service() {
                             if (next != null) (next - pos + 30L).coerceIn(250L, 2_000L) else 2_000L
                         } else 2_000L
                     }
-                    kotlinx.coroutines.delay(wait)
+                    // (838: a button on the chip was pressed, or the words came in: look again now, not up to 2 s later.)
+                    if (kotlinx.coroutines.withTimeoutOrNull(wait) { pressed.receive() } != null) kotlinx.coroutines.delay(150L)
                 }
             }
         }

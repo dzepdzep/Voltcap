@@ -67,7 +67,7 @@ class Batch478Test {
     // o478D: a long name's 2nd line pushed the Blades guide's Back under the blade; Cinema's empty story was a 18 px stop.
     @Test fun bladesNameIsOneLineAndCinemaStoryOnlyAStopWithText() {
         assertTrue(src("WinScenesConsole.kt").contains("fontWeight = FontWeight.Light, maxLines = 1)"))
-        assertTrue(src("WinScenesHomes.kt").contains("if (readable) Modifier.sceneReadable(s, ctx.accent) else Modifier"))
+        assertTrue(src("WinScenesHomes.kt").contains("if (readable) Modifier.sceneReadable(s, ctx.accent, onlyWhenScrolls = true) else Modifier"))
         assertTrue(src("GameWindow.kt").contains("Modifier.heightIn(min = 24.dp).clip(shape)"))
     }
 

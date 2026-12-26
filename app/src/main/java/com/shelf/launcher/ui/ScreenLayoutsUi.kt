@@ -305,7 +305,7 @@ private fun ruleTargetName(rule: ScreenRule, gameNames: Map<String, String>): St
 
 /** Make or change one of your own layouts. */
 @Composable
-private fun LayoutEditorDialog(
+internal fun LayoutEditorDialog(
     initial: ScreenLayout,
     setup: ScreenSetup,
     onSave: (ScreenLayout) -> Unit,
@@ -322,7 +322,8 @@ private fun LayoutEditorDialog(
         onDismiss = onDismiss,
         footer = {
             Chip("Cancel", accent = false, onClick = onDismiss)
-            Chip("Save", enabled = layout.name.isNotBlank()) { onSave(layout) }
+            // (838: "an app" without one picked was saved and showed nothing)
+            Chip("Save", enabled = layout.name.isNotBlank() && (layout.emulatorUsesBoth || layout.other != OtherScreen.APP || !layout.appPackage.isNullOrBlank())) { onSave(layout) }
         }
     ) {
         ShelfTextField(value = layout.name, onValueChange = { layout = layout.copy(name = it) }, label = "Name")

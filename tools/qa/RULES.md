@@ -244,3 +244,9 @@ p2review TV shots with the figure in view. A popup over a figure with no keep-ou
 A text that sends the user somewhere ("Settings › Home › Music player") names a page that exists and a group or setting on it, and
 every setting is found by the Settings search. Checked by `static_checks.py` SETPATH (HIGH) and
 `SettingsTidy827Test.searchFindsEveryRow`: moving or renaming a page, group or row means changing `SettingsIndex.kt` and the texts too.
+
+## R29 A TAP acts on what is on the screen now (permanent, 26 Dec 2026 — update 838)
+`pointerInput(key) { }` keeps every value it read from outside for as long as its key stays the same: Play on Cinema's billboard started the game
+that stood there first, a tap on Arctic's rail counted from an old category, a locked profile opened without its PIN. A tap goes through
+`Modifier.tapOnly { }` (MusicPlayer.kt) or reads `rememberUpdatedState`. Checked by `static_checks.py` TAPSTALE (HIGH: the style homes' context,
+a tile's "on") and `Taps838RoboTest` (every home, tapped after moving).

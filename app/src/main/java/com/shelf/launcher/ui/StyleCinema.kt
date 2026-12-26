@@ -339,7 +339,7 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .clip(RoundedCornerShape(6.dp))
             .background(if (white) Color.White.copy(alpha = if (lit) 1f else 0.88f) else Color(0xFF6D6D6E).copy(alpha = if (lit) 0.9f else 0.6f))
             .then(if (lit) Modifier.border(2.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
-            .pointerInput(Unit) { detectTapGestures { onClick() } }
+            .tapOnly(onClick)
             .padding(horizontal = 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -388,7 +388,7 @@ private fun CinemaRow(
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
                         .width(tileW)
-                        .pointerInput(gi) { detectTapGestures { if (on) open() else select(gi) } }
+                        .tapOnly { if (on) open() else select(gi) }
                 ) {
                     Box(
                         Modifier.size(tileW, tileH).clip(RoundedCornerShape(6.dp)).background(Color(0xFF222226))

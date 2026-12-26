@@ -96,10 +96,10 @@ private class Issue(
     val retry: (suspend (String?) -> SpotifyResult<Unit>)?
 )
 
-private class PageResult<T>(val items: List<T>, val next: Any?, val hasMore: Boolean)
+internal class PageResult<T>(val items: List<T>, val next: Any?, val hasMore: Boolean)
 
 /** Loads a list a page at a time; [loadMore] is a no-op while loading or once everything is in. */
-private class Pager<T>(private val load: suspend (Any?) -> SpotifyResult<PageResult<T>>) {
+internal class Pager<T>(private val load: suspend (Any?) -> SpotifyResult<PageResult<T>>) {
     val items = mutableStateListOf<T>()
     var loading by mutableStateOf(false)
     var done by mutableStateOf(false)
@@ -112,14 +112,22 @@ private class Pager<T>(private val load: suspend (Any?) -> SpotifyResult<PageRes
         // (update 91) Always cleared: a load cancelled by leaving the list (other section, a detail page)
         // used to leave it "loading" for good, so it never loaded again.
         try {
-            when (val r = load(cursor)) {
-                is SpotifyResult.Ok -> { items.addAll(r.value.items); cursor = r.value.next; done = !r.value.hasMore; error = null }
-                is SpotifyResult.Error -> { error = r.message; done = true }
-            }
+            // (838, D690: a page with nothing to show - a playlist's podcast episodes - goes on to the next one: the list, still
+            // at its end, never asked again.)
+            do {
+                val before = items.size; val from = cursor
+                when (val r = load(cursor)) {
+                    is SpotifyResult.Ok -> { items.addAll(r.value.items); cursor = r.value.next; done = !r.value.hasMore || cursor == from; error = null }
+                    is SpotifyResult.Error -> { error = r.message; done = true }
+                }
+            } while (!done && items.size == before)
         } finally {
             loading = false
         }
     }
+
+    /** 838 (D690): after a failed page: the same page once more (the list stayed on its error until the window was closed). */
+    suspend fun retry() { if (loading || error == null) return; error = null; done = false; loadMore() }
 }
 
 private fun <S, T> SpotifyResult<SpPaging<S>>.page(offset: Int, map: (List<S>) -> List<T>): SpotifyResult<PageResult<T>> = when (this) {
@@ -461,7 +469,14 @@ private fun <T> LoadMoreOnScrollEnd(state: LazyGridState, pager: Pager<T>) {
 @Composable
 private fun ListFooter(pager: Pager<*>, emptyText: String) {
     when {
-        pager.error != null -> Text(pager.error ?: "", color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.padding(12.dp))
+        pager.error != null -> {
+            val scope = rememberCoroutineScope()
+            Column(Modifier.padding(12.dp)) {
+                Text(pager.error ?: "", color = ShelfTheme.textMuted, fontSize = 12.sp)
+                Spacer(Modifier.height(6.dp))
+                Chip("Try again", accent = false) { scope.launch { pager.retry() } }
+            }
+        }
         pager.loading -> Text("Loading…", color = ShelfTheme.textMuted, fontSize = 12.sp, modifier = Modifier.padding(12.dp))
         pager.done && pager.items.isEmpty() -> Text(emptyText, color = ShelfTheme.textMuted, fontSize = 13.sp, modifier = Modifier.padding(12.dp))
     }
@@ -609,7 +624,7 @@ private fun PlaylistPage(
         item {
             DetailHeader(
                 playlist.images.best(300), playlist.name ?: "Playlist",
-                listOfNotNull(playlist.owner?.display_name, playlist.tracks?.total?.let { "$it songs" }).joinToString(" · ")
+                listOfNotNull(playlist.owner?.display_name, playlist.tracks?.total?.let { if (it == 1) "1 song" else "$it songs" }).joinToString(" · ")
             ) {
                 Chip("Play") { play(playlist.uri, null, null, playlist.uri) }
                 playlist.uri?.let { u -> Chip("Open in Spotify", accent = false) { repo.openInSpotifyApp(context, u) } }

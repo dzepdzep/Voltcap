@@ -164,7 +164,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     val clock = rememberGcClock(spin, 1f, 30)
     val caption = CategoryTitle.captionOn(c.state.appearance)
     if (caption) CategoryTitle.Native(null)
-    BoxWithConstraints(modifier.fillMaxSize().pointerInput(count) {
+    BoxWithConstraints(modifier.fillMaxSize().pointerInput(count, loop) {
         var acc = 0f
         detectHorizontalDragGestures(onDragStart = { acc = 0f }) { ch, dx ->
             ch.consume(); acc += dx

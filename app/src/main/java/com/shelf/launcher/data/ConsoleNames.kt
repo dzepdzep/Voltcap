@@ -109,6 +109,14 @@ object ConsoleNames {
     }
 
     /**
+     * 838 (D693): the console whose emulators, RetroArch cores and RetroAchievements list go for [platform] too: a folder kept under its own
+     * name ("atarilynx" -> Lynx), and the ones the same machine or core plays (WonderSwan Color -> WonderSwan). Only for look-ups.
+     */
+    internal fun family(platform: String): String = known(platform).let { SAME_MACHINE[it] ?: it }
+    private val SAME_MACHINE = mapOf("WonderSwanColor" to "WonderSwan", "NeoGeoPocketColor" to "NeoGeoPocket", "FDS" to "NES", "Famicom" to "NES",
+        "SFC" to "SNES", "TG16" to "PCEngine", "TGCD" to "PCEngineCD", "MegaDrive" to "Genesis", "Pico8" to "PICO8")
+
+    /**
      * Update 329 (Toni: "on by default the real official names, not GBA, PS2… — those the user can turn on"): the short
      * names people use, for Settings › Home › Name & logo › Short console names. Consoles not listed use their key, which
      * already is their usual short name (PS2, GBA, N64, SNES…).

@@ -238,14 +238,18 @@ private fun tileTime(ms: Long): String = when {
     else -> PlaytimeStore.format(ms)
 }
 
+private val WEEK_BARS = 104.dp
+
 /** One accent series; only this week and the best week carry a number. */
 @Composable
-private fun WeekBars(weeks: List<Pair<String, Long>>) {
+internal fun WeekBars(weeks: List<Pair<String, Long>>) {
     val max = weeks.maxOf { it.second }.coerceAtLeast(1L)
     val best = weeks.indexOfFirst { it.second == max && max > 1L }
+    // (838, D680: every bar in the same room, with a line kept for the number: a week without one stood taller than the best.)
+    val label = with(androidx.compose.ui.platform.LocalDensity.current) { 15.sp.toDp() } + 2.dp
     Spacer(Modifier.height(8.dp))
     Row(
-        Modifier.fillMaxWidth().height(120.dp),
+        Modifier.fillMaxWidth().height(WEEK_BARS + label),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.Bottom
     ) {
@@ -259,7 +263,7 @@ private fun WeekBars(weeks: List<Pair<String, Long>>) {
                 Box(
                     Modifier
                         .fillMaxWidth()
-                        .fillMaxHeight((ms.toFloat() / max).coerceIn(if (ms > 0) 0.03f else 0.01f, 1f))
+                        .height(WEEK_BARS * (ms.toFloat() / max).coerceIn(if (ms > 0) 0.03f else 0.01f, 1f))
                         .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
                         // Update 224 (#02): this week in the full accent, last week a step lighter, earlier weeks quieter —
                         // the current comparison stands out at a glance.

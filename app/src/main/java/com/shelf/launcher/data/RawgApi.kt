@@ -222,7 +222,9 @@ object RawgPlatforms {
         "genesis" to 167, "megadrive" to 167, "md" to 167, "mastersystem" to 74, "sms" to 74, "gamegear" to 77,
         "gg" to 77, "segacd" to 119, "megacd" to 119, "32x" to 117, "saturn" to 107, "dreamcast" to 106, "dc" to 106,
         "neogeo" to 12, "atari2600" to 23, "atari7800" to 28, "lynx" to 46, "pc" to 4, "steam" to 4,
-        "app" to 21, "android" to 21
+        "app" to 21, "android" to 21,
+        "xbox" to 80, "xbox360" to 14, "ps4" to 18, "3do" to 111, "jaguar" to 112, "amiga" to 166, // (838, D666)
+        "epic" to 4, "gog" to 4, "amazon" to 4
     )
 
     fun idFor(platform: String): Int? = ids[platform.lowercase().replace(Regex("[^a-z0-9]"), "")]

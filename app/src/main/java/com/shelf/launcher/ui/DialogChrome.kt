@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -260,12 +261,18 @@ internal fun Modifier.dpadScroll(scrollState: androidx.compose.foundation.Scroll
         }
         if (!focusManager.moveFocus(direction)) {
             scope.launch {
-                scrollState.animateScrollBy(if (direction == FocusDirection.Down) 220f else -220f)
+                scrollState.animateScrollBy(if (direction == FocusDirection.Down) scrollState.readStep() else -scrollState.readStep())
             }
         }
         true
     }
 }
+
+/**
+ * 838 (D692): how far one D-pad press moves a text you read: most of what you see at once, so the next lines follow on from the last ones.
+ * A fixed number of pixels skipped lines in a small box and was only a line or two on a sharp screen.
+ */
+internal fun androidx.compose.foundation.ScrollState.readStep(): Float = if (viewportSize <= 0) 220f else (viewportSize * 0.65f).coerceAtLeast(24f)
 
 /**
  * An invisible focus stop for pages with nothing to select (like Profile):
@@ -283,11 +290,11 @@ internal fun ScrollStop(scrollState: androidx.compose.foundation.ScrollState) {
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (event.key) {
                     Key.DirectionDown -> if (scrollState.value < scrollState.maxValue) {
-                        scope.launch { scrollState.animateScrollBy(220f) }
+                        scope.launch { scrollState.animateScrollBy(scrollState.readStep()) }
                         true
                     } else false
                     Key.DirectionUp -> if (scrollState.value > 0) {
-                        scope.launch { scrollState.animateScrollBy(-220f) }
+                        scope.launch { scrollState.animateScrollBy(-scrollState.readStep()) }
                         true
                     } else false
                     else -> false
@@ -476,9 +483,8 @@ fun ShelfDialog(
                         .fillMaxWidth()
                         .heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f))
                         .then(if (scrollable) Modifier.dpadScroll(bodyScroll).verticalScroll(bodyScroll) else Modifier)
-                        .padding(20.dp),
-                    content = content
-                )
+                        .padding(20.dp)
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current)) { content() } }
                 // Wraps onto a second line (right-aligned) when the buttons don't fit side by side: on a narrow
                 // screen the last ones used to be squeezed to nothing.
                 androidx.compose.foundation.layout.FlowRow(
@@ -569,9 +575,8 @@ fun ShelfMenuDialog(
                         .dpadScroll(menuScroll)
                         .verticalScroll(menuScroll)
                         .padding(16.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = content
-                )
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(menuScroll, androidx.compose.ui.platform.LocalView.current)) { content() } }
             }
         }
     } }
@@ -817,20 +822,65 @@ internal fun SwitchRow(
     ) {
         IconBadge(icon, size = 34.dp)
         Spacer(Modifier.width(12.dp))
+        // (838: on a narrow screen with large text the description ran in a column of three words a line between the icon and the
+        // switch - it takes the row's whole width under both there.)
+        val tight = narrowForText()
         Column(Modifier.weight(1f)) {
-            Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            if (tight) Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+                Spacer(Modifier.width(10.dp))
+                RowSwitch(checked)
+            } else Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            if (tight) Spacer(Modifier.height(4.dp))
             Text(subtitle, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
         }
-        Spacer(Modifier.width(10.dp))
-        if (VoltUi.on) VoltSwitch(checked)
-        else androidx.compose.material3.Switch(
-            checked = checked,
-            onCheckedChange = null,
-            colors = androidx.compose.material3.SwitchDefaults.colors(
-                checkedThumbColor = onAccentColor(),
-                checkedTrackColor = ShelfTheme.accent
-            )
+        if (!tight) {
+            Spacer(Modifier.width(10.dp))
+            RowSwitch(checked)
+        }
+    }
+}
+
+/** The switch of a [SwitchRow]: only the indicator, the row is the button. */
+@Composable
+private fun RowSwitch(checked: Boolean) {
+    if (VoltUi.on) VoltSwitch(checked)
+    else androidx.compose.material3.Switch(
+        checked = checked,
+        onCheckedChange = null,
+        colors = androidx.compose.material3.SwitchDefaults.colors(
+            checkedThumbColor = onAccentColor(),
+            checkedTrackColor = ShelfTheme.accent
         )
+    )
+}
+
+/** 838: how wide the screen is in letters - its dp divided by the text size - below which a label and its buttons don't share a line. */
+internal const val NARROW_TEXT_DP = 540f
+
+/** 838 (pure): [widthPx] at [density] with text at [fontScale] is narrow for text ([NARROW_TEXT_DP]). */
+internal fun isNarrowForText(widthPx: Int, density: Float, fontScale: Float): Boolean =
+    widthPx > 0 && density > 0f && widthPx / density / fontScale.coerceAtLeast(1f) < NARROW_TEXT_DP
+
+/** 838: this screen is narrow for the text size in use (a 640 dp handheld at 130 %, a phone held upright). */
+@Composable
+internal fun narrowForText(): Boolean {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val px = androidx.compose.ui.platform.LocalContext.current.resources.displayMetrics.widthPixels
+    return isNarrowForText(px, d.density, d.fontScale)
+}
+
+/** 838: a setting's name with its buttons at the end of the line; on a narrow screen ([narrowForText]) the buttons under it. */
+@Composable
+internal fun LabelWithActions(modifier: Modifier = Modifier, label: @Composable () -> Unit, actions: @Composable () -> Unit) {
+    if (narrowForText()) Column(modifier.fillMaxWidth()) {
+        label()
+        Spacer(Modifier.height(4.dp))
+        ChipFlow { actions() }
+    } else Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { label() }
+        Spacer(Modifier.width(8.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
     }
 }
 
@@ -870,7 +920,8 @@ internal class SettingsGridScope {
 internal fun SettingsGrid(build: SettingsGridScope.() -> Unit) {
     val items = SettingsGridScope().apply(build).items
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val columns = if (maxWidth >= 520.dp) 2 else 1
+        // (838: two columns only while a line in each still holds a sentence - at 130 % text on an 850 dp screen it held three words.)
+        val columns = if (maxWidth >= 520.dp && maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale >= 460f) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(com.shelf.launcher.ui.theme.Ds.gap(10f))) {
             items.chunked(columns).forEach { row ->
                 // Cards side by side get the same height: each is at least as tall as the tallest one
@@ -1104,14 +1155,26 @@ internal fun EmptyState(text: String) {
 }
 
 
+/** The scroll of the popup around ([initialFocus] opens it at its top); null outside one, or where its body doesn't scroll. */
+internal val LocalPopupScroll = androidx.compose.runtime.staticCompositionLocalOf<PopupScroll?> { null }
+internal class PopupScroll(val state: androidx.compose.foundation.ScrollState, val window: android.view.View)
+
 /**
  * Pass 5 (D59): the control a popup opens on. Without it nothing had the focus when Start's game options or L1's
  * shortcuts opened, and the first D-pad press only put the focus in (QA walks: "focus=-" after opening). Asked a moment
  * after the popup is drawn, once its window takes the keys (as the popups that bring the focus back already do).
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun Modifier.initialFocus(): Modifier {
     val r = remember { FocusRequester() }
+    // (838: Android may light another control first - a slider further down - and the popup scrolled to that one and stayed
+    // there, its first lines out of sight. Once this one has the focus the popup is at its top, or as far down as this one needs.)
+    val scroll = LocalPopupScroll.current
+    val window = androidx.compose.ui.platform.LocalView.current
+    val bring = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    var landed by remember { mutableStateOf(false) }
+    LaunchedEffect(landed) { if (landed && scroll != null && scroll.window === window) { scroll.state.scrollTo(0); runCatching { bring.bringIntoView() } } }
     val got = remember { booleanArrayOf(false) }
     // (Update 361, Thor: its popups can open in touch mode, where a focus request does nothing — the window leaves it
     // first, as a D-pad press would. The menus are opened with buttons, so the focus ring belongs there anyway.)
@@ -1136,7 +1199,7 @@ internal fun Modifier.initialFocus(): Modifier {
         kotlinx.coroutines.delay(30)
         if (!got[0]) ask()
     }
-    return this.focusRequester(r).onFocusChanged { if (it.isFocused) got[0] = true }
+    return this.bringIntoViewRequester(bring).focusRequester(r).onFocusChanged { if (it.isFocused) { got[0] = true; landed = true } }
 }
 
 /** Update 501: the most of the screen's height a menu sheet (ShelfMenuDialog) takes; its list scrolls inside. */

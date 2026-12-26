@@ -31,7 +31,7 @@ class CategoryLooks527Test {
 
     @Test fun drawersShowWholeNamesAndTilesKeepNameAndCountTogether() {
         val looks = src("ui/CategoryLooks.kt")
-        assertTrue(looks.contains("Box(Modifier.fillMaxWidth(if (tight) 0.94f else 0.88f).heightIn(min = cellH * if (tight) 0.3f else 0.36f)"))
+        assertTrue(looks.contains("Box(Modifier.fillMaxWidth(if (slim) 1f else if (tight) 0.94f else 0.88f).heightIn(min = cellH * if (tight) 0.3f else 0.36f)"))
         assertTrue(looks.contains("lineHeight = DRAWER_LINE_EM.em"))
         val cs = src("ui/CategoryScreen.kt")
         assertTrue(cs.contains("textAlign = androidx.compose.ui.text.style.TextAlign.Center, reserve = false"))

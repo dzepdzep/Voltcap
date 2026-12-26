@@ -163,8 +163,9 @@ button:active{background:var(--ac);color:#000}.row{display:flex;gap:8px;justify-
 <script>
 let t=localStorage.getItem('vc_pin')||'';
 async function login(){t=document.getElementById('pin').value.trim();const r=await fetch('/check?t='+t);if(r.ok){localStorage.setItem('vc_pin',t);show()}else document.getElementById('err').textContent=r.status==429?'Too many wrong codes: wait a few minutes':'Wrong code'}
+function out(){document.getElementById('app').hidden=true;document.getElementById('login').hidden=false;document.getElementById('err').textContent='The code has changed: enter the new one'}
 function show(){document.getElementById('login').hidden=true;document.getElementById('app').hidden=false;find()}
-function k(x){fetch('/key?k='+x+'&t='+t);if(navigator.vibrate)navigator.vibrate(15)}
+function k(x){fetch('/key?k='+x+'&t='+t).then(r=>{if(r.status==403)out()}).catch(()=>{});if(navigator.vibrate)navigator.vibrate(15)}
 let timer;function find(){clearTimeout(timer);timer=setTimeout(async()=>{const q=document.getElementById('q').value;const r=await fetch('/games?t='+t+'&q='+encodeURIComponent(q));if(!r.ok)return;const g=await r.json();const l=document.getElementById('list');l.innerHTML='';g.forEach(x=>{const b=document.createElement('button');b.className='g';b.innerHTML='';b.textContent=x.name;const s=document.createElement('small');s.textContent=x.console;b.appendChild(s);b.onclick=()=>{if(confirm('Start '+x.name+'?'))fetch('/launch?id='+encodeURIComponent(x.id)+'&t='+t)};l.appendChild(b)})},200)}
 if(t)fetch('/check?t='+t).then(r=>{if(r.ok)show()});
 </script></body></html>"""

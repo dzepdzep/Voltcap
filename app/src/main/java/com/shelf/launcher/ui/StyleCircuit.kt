@@ -208,7 +208,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
     val labels = Features.circuitLabels.state.value
     val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
     BoxWithConstraints(
-        modifier.pointerInput(count) {
+        modifier.pointerInput(count, loop) {
             var acc = 0f
             detectHorizontalDragGestures(onDragEnd = { acc = 0f }) { change, dx ->
                 change.consume()
@@ -443,7 +443,7 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
             fun Lcdb(label: String, on: Boolean, index: Int, m: Modifier, action: () -> Unit) {
                 Box(
                     m.clip(shape).background(lcd.copy(alpha = 0.9f)).border(if (on) 2.dp else 1.dp, if (on) ink else lcdEdge, shape)
-                        .pointerInput(index) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, index); action() } }
+                        .tapOnly { StyleNav.tapped(StyleNav.Zone.BAR, index); action() }
                         .padding(vertical = 5.dp),
                     contentAlignment = Alignment.Center
                 ) {

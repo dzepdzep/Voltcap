@@ -397,6 +397,7 @@ fun SettingsDialog(
             contentAlignment = Alignment.Center
         ) {
         val compact = maxWidth < 640.dp || maxHeight < 440.dp
+        val narrowHeader = maxWidth < 720.dp || narrowForText()
         val winStyle = WindowLook.current()
         Box(
             Modifier
@@ -434,15 +435,16 @@ fun SettingsDialog(
                             fontSize = if (compact) 17.sp else 19.sp,
                             fontWeight = FontWeight.Bold
                         )
-                        if (!compact) {
+                        // (838: beside the search field on a narrow window the description had room for three words a line and lost its
+                        // last ones - it shows where it has the room to show whole)
+                        if (!compact && !narrowHeader) {
                             Text(
                                 category.blurb,
                                 color = ShelfTheme.textMuted,
                                 fontSize = 12.sp,
-                                lineHeight = 15.sp,
+                                lineHeight = 15.sp
                                 // (Update 424, rule 11: the page's blurb wraps instead of ending in "…" — Home's "…where the games, n…"
-                                // on the Thor needs three lines beside the search field.)
-                                maxLines = 4
+                                // on the Thor needs three lines beside the search field. 838: no line cap - it always ends.)
                             )
                         }
                     }
@@ -818,7 +820,7 @@ private fun HomeContent(
                 "Edit Home lets you drag anything on the home screen and resize it by pulling its corner handle: the music player, " +
                     "the round shortcuts, the whole game header or each piece of it (title, continue line, stat boxes, Play & buttons, " +
                     "console badge), the category name, the game info and news cards, the game row and the game you're on in it, the clock & " +
-                    "battery, the button legend, the Now playing card and the lyrics line (update 202) — and each layout's own parts. " +
+                    "battery, the button legend, the Now playing card and the lyrics line — and each layout's own parts. " +
                     "+ Add brings the news bar and the rest onto any layout. Tap one to pick it. With a controller: D-pad moves, L1 / R1 pick the next one, " +
                     "L2 / R2 resize, X puts one back, Y resets everything, R3 opens Art position for the covers, boxes, cartridges or discs, A or B is done. Settings closes while you edit."
             )
@@ -2167,15 +2169,12 @@ private fun ScreensaverCard(
     if (settings.enabled) {
         Spacer(Modifier.height(10.dp))
         ShelfCard {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    SectionLabel("Start after")
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        listOf(1, 3, 5, 10).forEach { minutes ->
-                            Chip("$minutes min", accent = settings.idleMinutes == minutes) {
-                                onChange(settings.copy(idleMinutes = minutes))
-                            }
-                        }
+            // (838: both rows wrap - at large text "5 min" was a sliver under "Preview now", "Never" an empty pill)
+            SectionLabel("Start after")
+            ChipFlow {
+                listOf(1, 3, 5, 10).forEach { minutes ->
+                    Chip("$minutes min", accent = settings.idleMinutes == minutes) {
+                        onChange(settings.copy(idleMinutes = minutes))
                     }
                 }
                 Chip("Preview now", accent = false, onClick = onPreview)
@@ -2243,7 +2242,7 @@ private fun ScreensaverCard(
             SectionLabel("Fade to black after")
             MutedNote("True black turns OLED pixels off completely — no burn-in, least battery.")
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChipFlow {
                 listOf(5 to "5 min", 10 to "10 min", 30 to "30 min", 0 to "Never").forEach { (minutes, label) ->
                     Chip(label, accent = settings.blackoutMinutes == minutes) {
                         onChange(settings.copy(blackoutMinutes = minutes))
@@ -2793,15 +2792,15 @@ private fun BackupContent(onRunSetup: () -> Unit) {
         )
         Spacer(Modifier.height(10.dp))
         Chip(
-            if (includeDeviceSetup) "✓ Include this device's setup (folders, emulators, screens)"
-            else "Include this device's setup (folders, emulators, screens)",
+            // (838: the button says what it does, its note what goes along - the long one didn't fit a narrow page)
+            if (includeDeviceSetup) "✓ Include this device's setup" else "Include this device's setup",
             accent = includeDeviceSetup
         ) { includeDeviceSetup = !includeDeviceSetup }
         Spacer(Modifier.height(4.dp))
-        MutedNote("Only useful for restoring on this same device; importing on another device skips it.")
+        MutedNote("Its folders, emulators and screens. Only useful for restoring on this same device; importing on another device skips it.")
         Spacer(Modifier.height(10.dp))
         Chip(
-            if (includeAccounts) "✓ Include accounts (logins & API keys)" else "Include accounts (logins & API keys)",
+            if (includeAccounts) "✓ Include accounts" else "Include accounts",
             accent = includeAccounts
         ) { includeAccounts = !includeAccounts }
         Spacer(Modifier.height(4.dp))
@@ -5207,17 +5206,17 @@ private fun BackgroundMusicCard(appearance: AppearanceSettings, onChange: (Appea
         }
         if (appearance.musicMode == com.shelf.launcher.data.BackgroundMusicMode.CUSTOM) {
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            LabelWithActions(label = {
+                Column {
                     Text("Your track", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     FullText(
                         appearance.musicCustomName.ifBlank { "None picked yet" },
                         color = ShelfTheme.textMuted, fontSize = 11.sp, reserve = false
                     )
                 }
+            }) {
                 Chip("Choose…", accent = false) { pick.launch(arrayOf("audio/*")) }
                 if (appearance.musicCustomName.isNotBlank()) {
-                    Spacer(Modifier.width(8.dp))
                     Chip("Remove", accent = false) {
                         BackgroundMusicFiles.clear(context)
                         onChange(appearance.copy(musicCustomName = "", musicCustomStamp = System.currentTimeMillis()))
@@ -5271,19 +5270,18 @@ private fun CustomSoundsCard() {
         UiSound.values().forEach { sound ->
             val custom = remember(version) { CustomSounds.has(context, sound) }
             Spacer(Modifier.height(10.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
+            LabelWithActions(label = {
+                Column {
                     Text(sound.label, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
                     Text(if (custom) "Your sound" else "Voltcap's sound", color = ShelfTheme.textMuted, fontSize = 11.sp)
                 }
+            }) {
                 Chip("Play", accent = false) { sounds?.play(sound) }
-                Spacer(Modifier.width(8.dp))
                 Chip("Choose…", accent = false) {
                     picking = sound
                     pickSound.launch(arrayOf("audio/*"))
                 }
                 if (custom) {
-                    Spacer(Modifier.width(8.dp))
                     Chip("Reset", accent = false) {
                         CustomSounds.clear(context, sound)
                         sounds?.reload(sound)
@@ -5750,21 +5748,17 @@ private fun CategoryOrderCard(
             val hidden = key in categories.hidden
             val up = ups.getOrPut(key) { androidx.compose.ui.focus.FocusRequester() }
             val down = downs.getOrPut(key) { androidx.compose.ui.focus.FocusRequester() }
-            Row(
-                Modifier.fillMaxWidth().padding(vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            // (838: on a narrow screen the buttons stand under the name - "Achievements" broke inside the word beside them)
+            LabelWithActions(Modifier.padding(vertical = 4.dp), label = {
                 Text(
                     "${index + 1}.  ${categoryLabel(key)}",
                     color = if (hidden) ShelfTheme.textMuted else ShelfTheme.colors.textPrimary,
                     fontSize = 13.sp,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(1f)
+                    fontWeight = FontWeight.Medium
                 )
+            }) {
                 Chip("▲", accent = false, enabled = index > 0, modifier = Modifier.focusRequester(up)) { onMove(key, -1); follow = key to -1 }
-                Spacer(Modifier.width(6.dp))
                 Chip("▼", accent = false, enabled = index < order.lastIndex, modifier = Modifier.focusRequester(down)) { onMove(key, 1); follow = key to 1 }
-                Spacer(Modifier.width(6.dp))
                 Chip(if (hidden) "Hidden" else "Shown", accent = !hidden) { onToggleHidden(key) }
             }
         } }
@@ -5995,7 +5989,7 @@ private fun MusicPlayerAppearance(appearance: AppearanceSettings, onChange: (App
 
 /** Pick the screensaver's theme: every animated theme (music themes only for [music]), with its badge. */
 @Composable
-private fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
+internal fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?) -> Unit, onDismiss: () -> Unit) {
     // Update 125: every theme can be the screensaver, the music visualizers too (they move with the music; without
     // music they idle along). The fitting ones come first.
     val themes = remember(music) { AppTheme.values().sortedBy { if (it.motif.reactive == music) 0 else 1 } }

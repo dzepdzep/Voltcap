@@ -90,10 +90,12 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
     LaunchedEffect(key) {
         CompanionBridge.unlocks.collect { if (game != null) vm.retryAchievementDetails(game) }
     }
-    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // (838: the page follows the minute, the clock in the corner the second - every page was drawn again each second for it.)
+    val clock = remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedWhileActive {
-        while (true) { now = System.currentTimeMillis(); delay(1000) }
+        while (true) { clock.longValue = System.currentTimeMillis(); delay(1000) }
     }
+    val minutes by remember(info.startedAt) { androidx.compose.runtime.derivedStateOf { (clock.longValue - info.startedAt).coerceAtLeast(0L) / 60_000L } }
     // The home screen's own media updates stop with MainActivity while the game runs, so the Music page and the
     // Now Playing widget would keep the song from when the game started. MediaController callbacks, no polling.
     NowPlayingUpdates(enabled = true) { vm.refreshNowPlaying() }
@@ -131,7 +133,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                     heroUrl = com.shelf.launcher.data.ArtPick.backdrop(key, state.artOverrides[key], state.art[key], state.screenshots[key])
                         ?.takeIf { it != (state.artOverrides[key]?.cover ?: state.art[key]?.gridUrl) },
                     wideUrl = state.artOverrides[key]?.wide ?: state.art[key]?.wideGridUrl,
-                    playtimeMs = (state.playtime[key] ?: 0L) + (now - info.startedAt).coerceAtLeast(0L),
+                    playtimeMs = (state.playtime[key] ?: 0L) + minutes * 60_000L,
                     award = awards,
                     progress = state.raProgress[key],
                     metadata = state.metadata[key],
@@ -217,7 +219,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                 .padding(horizontal = 10.dp, vertical = 4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("⏱ " + sessionClock(now - info.startedAt), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+            SessionClock(clock, info.startedAt)
             Spacer(Modifier.width(10.dp))
             Text("Voltcap", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 modifier = Modifier.pointerInput(Unit) { detectTapGestures { onBack() } })
@@ -230,6 +232,10 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
         UnlockPopups(game?.raGameId, state.raProgress[key])
     }
 }
+
+@Composable
+private fun SessionClock(clock: androidx.compose.runtime.LongState, startedAt: Long) =
+    Text("⏱ " + sessionClock(clock.longValue - startedAt), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
 
 private fun sessionClock(ms: Long): String {
     val s = (ms / 1000).coerceAtLeast(0)
@@ -334,9 +340,9 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
                 ) {
                     fun pill(t: String) = t
                     listOfNotNull(
-                        a.Points?.let { "$it points" },
+                        a.Points?.let { countOf(it, "point") },
                         if (a.HardcoreMode == 1) "Hardcore" else "Softcore",
-                        a.Type?.takeIf { it.isNotBlank() }?.replaceFirstChar { it.uppercase() },
+                        a.Type?.takeIf { it.isNotBlank() }?.replace('_', ' ')?.replaceFirstChar { it.uppercase() },
                         details?.unlockPercent?.let { "%.1f %% of players".format(it) }
                     ).forEach { t ->
                         Text(
@@ -347,7 +353,9 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
                 }
                 val possible = progress?.NumPossibleAchievements ?: 0
                 if (possible > 0 && (raGameId == null || a.GameID == raGameId)) {
-                    val earned = ((progress?.NumAchieved ?: 0) + 1).coerceAtMost(possible)
+                    // (838, D694: the count has every unlock that came with this one; the ones still waiting for their card are taken off.)
+                    val waiting = queue.value.count { it.GameID == a.GameID && it.AchievementID != a.AchievementID }
+                    val earned = ((progress?.NumAchieved ?: 0) - waiting).coerceIn(1, possible)
                     Spacer(Modifier.height(14.dp))
                     Text("$earned / $possible in ${a.GameTitle ?: "this game"}", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp)
                     Spacer(Modifier.height(6.dp))

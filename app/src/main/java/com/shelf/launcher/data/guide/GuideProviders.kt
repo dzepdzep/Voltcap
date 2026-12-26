@@ -6,6 +6,9 @@ import android.provider.DocumentsContract
 import android.util.Base64
 import com.google.gson.Gson
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -280,6 +283,51 @@ class GuideRegistry(
 
 
 /**
+ * What the two wiki providers share (838, D684): a guide is a page and its sub-pages.
+ *  - in reading order: the wiki lists them by the letter, so "World 10" came before "World 2";
+ *  - four at a time (30 one after another took ten seconds and more);
+ *  - a page that didn't come (offline for a moment) leaves the guide marked as old, so it is fetched whole the next time:
+ *    it was kept with the hole in it for a week.
+ */
+internal object WikiPages {
+    fun titles(json: String?): List<String> = runCatching {
+        val arr = org.json.JSONObject(json ?: "{}").getJSONObject("query").getJSONArray("allpages")
+        (0 until arr.length()).map { arr.getJSONObject(it).getString("title") }
+    }.getOrDefault(emptyList()).sortedWith(READING)
+
+    /** "World 2" before "World 10": numbers by their value, the rest by the letter. */
+    val READING: Comparator<String> = Comparator { a, b ->
+        val x = PART.findAll(a).map { it.value }.toList(); val y = PART.findAll(b).map { it.value }.toList()
+        for (i in 0 until minOf(x.size, y.size)) {
+            val n = x[i].toLongOrNull(); val m = y[i].toLongOrNull()
+            val c = if (n != null && m != null) n.compareTo(m) else x[i].compareTo(y[i], ignoreCase = true)
+            if (c != 0) return@Comparator c
+        }
+        x.size.compareTo(y.size)
+    }
+    private val PART = Regex("[0-9]{1,18}|[^0-9]+")
+
+    /** The pages as one markdown text, and whether every one of them came. [get]: the wiki's answer for a page, or null. */
+    suspend fun markdown(title: String, pages: List<String>, get: (String) -> String?): Pair<String, Boolean> = kotlinx.coroutines.coroutineScope {
+        val gate = kotlinx.coroutines.sync.Semaphore(4)
+        val got = pages.map { page ->
+            async(Dispatchers.IO) { gate.withPermit { get(page) } }
+        }.awaitAll()
+        val md = StringBuilder()
+        pages.forEachIndexed { i, page ->
+            // (A page the wiki answers with an error - renamed, deleted - isn't missing: it has none to give.)
+            val html = got[i]?.let { runCatching { org.json.JSONObject(it).getJSONObject("parse").getJSONObject("text").getString("*") }.getOrNull() } ?: return@forEachIndexed
+            val name = if (page == title) title else page.substringAfter("$title/")
+            md.append("# ").append(name).append("\n\n").append(StrategyWikiGuideProvider.htmlToMarkdown(html)).append("\n\n")
+        }
+        md.toString() to got.none { it == null }
+    }
+
+    /** Now - or, for a guide with a page missing, long ago: it is shown, and fetched again the next time. */
+    fun fetchedAt(whole: Boolean): Long = if (whole) System.currentTimeMillis() else 0L
+}
+
+/**
  * StrategyWiki (strategywiki.org): community walkthroughs under CC BY-SA, read through the wiki's
  * public API (no page scraping). A game's guide is its main page plus its sub-pages
  * ("Game/Walkthrough", "Game/World 1"…), joined into one guide with a heading per page.
@@ -326,25 +374,16 @@ class StrategyWikiGuideProvider(
         if (cached != null && cache.isFresh(cached)) return@withContext cached.copy(gameKey = candidate.gameKey.ifEmpty { cached.gameKey })
         val title = candidate.ref
         val subJson = get("$API?action=query&list=allpages&apnamespace=0&aplimit=60&format=json&apprefix=" + Uri.encode("$title/"))
-        val subs = runCatching {
-            val arr = org.json.JSONObject(subJson ?: "{}").getJSONObject("query").getJSONArray("allpages")
-            (0 until arr.length()).map { arr.getJSONObject(it).getString("title") }
-        }.getOrDefault(emptyList())
-        val pages = (listOf(title) + subs).take(MAX_PAGES)
-        val md = StringBuilder()
-        for (page in pages) {
-            val html = get("$API?action=parse&prop=text&disableeditsection=1&disabletoc=1&format=json&page=" + Uri.encode(page))
-                ?.let { runCatching { org.json.JSONObject(it).getJSONObject("parse").getJSONObject("text").getString("*") }.getOrNull() }
-                ?: continue
-            val name = if (page == title) title else page.substringAfter("$title/")
-            md.append("# ").append(name).append("\n\n").append(htmlToMarkdown(html)).append("\n\n")
+        val subs = WikiPages.titles(subJson)
+        val (md, whole) = WikiPages.markdown(title, (listOf(title) + subs).take(MAX_PAGES)) { page ->
+            get("$API?action=parse&prop=text&disableeditsection=1&disabletoc=1&format=json&page=" + Uri.encode(page))
         }
-        if (md.isBlank()) return@withContext cached
-        val sections = GuideParser.parseMarkdown(md.toString(), title)
+        if (md.isBlank() || (cached != null && !(whole && subJson != null))) return@withContext cached
+        val sections = GuideParser.parseMarkdown(md, title)
         if (sections.isEmpty()) return@withContext cached
         val guide = Guide(
             id = candidate.id, gameKey = candidate.gameKey, title = "$title (StrategyWiki)",
-            source = "strategywiki", sections = sections, fetchedAt = System.currentTimeMillis(),
+            source = "strategywiki", sections = sections, fetchedAt = WikiPages.fetchedAt(whole && subJson != null),
             attribution = "From StrategyWiki (strategywiki.org), CC BY-SA 4.0 — by its contributors",
             sourceUrl = candidate.sourceUrl ?: ("https://strategywiki.org/wiki/" + Uri.encode(title.replace(' ', '_')))
         )
@@ -499,24 +538,16 @@ class FandomGuideProvider(
         val title = candidate.ref.substringAfter('|')
         val api = "https://$wiki.fandom.com/api.php"
         val subJson = get("$api?action=query&list=allpages&apnamespace=0&aplimit=40&format=json&apprefix=" + Uri.encode("$title/"))
-        val subs = runCatching {
-            val arr = org.json.JSONObject(subJson ?: "{}").getJSONObject("query").getJSONArray("allpages")
-            (0 until arr.length()).map { arr.getJSONObject(it).getString("title") }
-        }.getOrDefault(emptyList())
-        val md = StringBuilder()
-        for (page in (listOf(title) + subs).take(25)) {
-            val html = get("$api?action=parse&prop=text&disableeditsection=1&disabletoc=1&format=json&page=" + Uri.encode(page))
-                ?.let { runCatching { org.json.JSONObject(it).getJSONObject("parse").getJSONObject("text").getString("*") }.getOrNull() }
-                ?: continue
-            val name = if (page == title) title else page.substringAfter("$title/")
-            md.append("# ").append(name).append("\n\n").append(StrategyWikiGuideProvider.htmlToMarkdown(html)).append("\n\n")
+        val subs = WikiPages.titles(subJson)
+        val (md, whole) = WikiPages.markdown(title, (listOf(title) + subs).take(25)) { page ->
+            get("$api?action=parse&prop=text&disableeditsection=1&disabletoc=1&format=json&page=" + Uri.encode(page))
         }
-        if (md.isBlank()) return@withContext cached
-        val sections = GuideParser.parseMarkdown(md.toString(), title)
+        if (md.isBlank() || (cached != null && !(whole && subJson != null))) return@withContext cached
+        val sections = GuideParser.parseMarkdown(md, title)
         if (sections.isEmpty()) return@withContext cached
         val guide = Guide(
             id = candidate.id, gameKey = candidate.gameKey, title = "$title ($wiki wiki)",
-            source = "fandom", sections = sections, fetchedAt = System.currentTimeMillis(),
+            source = "fandom", sections = sections, fetchedAt = WikiPages.fetchedAt(whole && subJson != null),
             attribution = "From the $wiki community wiki on Fandom, CC BY-SA — by its contributors",
             sourceUrl = candidate.sourceUrl
         )

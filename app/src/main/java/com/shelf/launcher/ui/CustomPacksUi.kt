@@ -174,7 +174,7 @@ private fun importUri(context: Context, uri: Uri): CustomPacks.Outcome {
 
 /** One pack: how heavy it is, whether it runs here, use / switch back on / copy / delete. */
 @Composable
-private fun PackDetailDialog(pack: CustomPack, onDismiss: () -> Unit) {
+internal fun PackDetailDialog(pack: CustomPack, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val clipboard = LocalClipboardManager.current
     var confirmDelete by remember { mutableStateOf(false) }

@@ -64,6 +64,10 @@ internal class RaOverlayView(
     /** Rows with their comments open: "pin:<id>" for the pinned row, "<id>" in the list (update 91: they shared one
      *  id, so after opening the pinned one's comments the same achievement's list row needed two taps). */
     private val openComments = mutableSetOf<String>()
+    /** 838 (D696): comments read once this session, so a list drawn again has them at once. */
+    private val readComments = HashMap<Int, List<Pair<String, String>>>()
+    /** 838 (D696): what the open panel was last drawn from. */
+    private var drawnFrom: Any? = null
 
     /**
      * Update 496 (QA only, QaOverlayFixture): made-up content drawn by the real overlay inside Voltcap — no game, no
@@ -260,8 +264,12 @@ internal class RaOverlayView(
         if (summaryBadge.visibility != View.VISIBLE && summaryBar.visibility != View.VISIBLE &&
             listOf(sumName, sumDesc, sumTotals, sumLast, sumMissables, sumNext, sumWhy).none { it.visibility == View.VISIBLE }
         ) show(sumTotals, totalsText(st, c))
-        if (expanded) rebuild()
+        // (838, D696: music pausing or a box moving gives this the same data again - the comments being read closed.)
+        if (expanded && drawnFrom != panelKey(st, c)) rebuild()
     }
+
+    private fun panelKey(st: RaOverlayData.State, c: PerfConfig): Any =
+        listOf(st, tab, pinnedOf(st)?.id, c.raProgressBar, c.raPoints, c.raThemed, c.raMissables, c.raUnlockedTab, c.raBadges, accent)
 
     /** Update 202: [v] shows [text], or is gone when there's nothing to show. */
     private fun show(v: TextView, text: CharSequence?) {
@@ -372,6 +380,7 @@ internal class RaOverlayView(
     fun collapse() {
         if (!expanded) return
         expanded = false
+        drawnFrom = null
         panel.visibility = View.GONE
         summaryBox.visibility = View.VISIBLE
         onExpandedChange(false)
@@ -389,8 +398,11 @@ internal class RaOverlayView(
     private fun rebuild() {
         val st = state ?: return
         val c = cfg ?: return
-        // Rows are made anew (closed): forget which ones had comments open, so one tap opens them again.
-        openComments.clear()
+        // (838, D696) Another list starts at its top, with nothing open; the same list drawn again (an unlock, a pin) keeps its
+        // place and the comments being read.
+        val sameList = (drawnFrom as? List<*>)?.getOrNull(1) == tab
+        if (!sameList) { openComments.clear(); scroll.scrollTo(0, 0) }
+        drawnFrom = panelKey(st, c)
         header.text = st.gameTitle
         // How far into the set, on top.
         val p = if (st.total > 0) st.unlocked / st.total.toFloat() else 0f
@@ -522,7 +534,7 @@ internal class RaOverlayView(
                 contentDescription = if (pinned) "Unpin" else "Pin"
                 setOnClickListener {
                     if (fixture != null) return@setOnClickListener // (QA fixture: nothing is pinned for real)
-                    com.shelf.launcher.data.RaPin.toggle(gid, item.id); rebuild(); state?.let { s -> cfg?.let { c2 -> bind(s, c2) } }
+                    com.shelf.launcher.data.RaPin.toggle(gid, item.id); state?.let { s -> cfg?.let { c2 -> bind(s, c2) } }
                 }
             })
         }
@@ -534,7 +546,8 @@ internal class RaOverlayView(
         // (Update 493: the pinned row sits above the scrolling list, outside it. Update 497: its comments scroll with the
         // rest of the pinned section in [pinnedFrame] — one scroll, no box inside a box.)
         box.addView(comments)
-        if (pinnedRow && fixture?.openPinned == true) { openComments += openKey; loadComments(item.id, comments) }
+        if (pinnedRow && fixture?.openPinned == true) openComments += openKey
+        if (openKey in openComments) loadComments(item.id, comments)
         box.setOnClickListener {
             if (openKey in openComments) { openComments -= openKey; comments.removeAllViews() }
             else { openComments += openKey; loadComments(item.id, comments) }
@@ -561,6 +574,7 @@ internal class RaOverlayView(
 
     private fun loadComments(id: Int, into: LinearLayout) {
         into.removeAllViews()
+        readComments[id]?.let { l -> l.forEach { (who, text) -> addComment(into, who, text) }; return }
         val loading = TextView(context).apply {
             text = "Loading comments…"; setTextColor(0x99FFFFFF.toInt()); setTextSize(TypedValue.COMPLEX_UNIT_SP, COMMENT_NAME_SP)
         }
@@ -592,9 +606,11 @@ internal class RaOverlayView(
             // Achievements list — 10 sp, name and text run together. They now read as there: the name and date in 11 sp, the
             // comment in 12 sp on its own lines, newest first, cleaned the same way. Only the opened panel; the pinned
             // summary over the game keeps its size.)
-            list.sortedByDescending { it.Submitted ?: "" }.take(12).forEach { c ->
-                addComment(into, (c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: ""), cleanComment(c.CommentText.orEmpty()))
+            val shown = list.sortedByDescending { it.Submitted ?: "" }.take(12).map { c ->
+                ((c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: "")) to cleanComment(c.CommentText.orEmpty())
             }
+            if (shown.isNotEmpty()) readComments[id] = shown
+            shown.forEach { (who, text) -> addComment(into, who, text) }
         }
     }
 

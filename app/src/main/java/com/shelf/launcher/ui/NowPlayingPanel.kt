@@ -723,7 +723,7 @@ private fun PanelLyric(
     val early = position < 8_000L
     val (line, next, note) = when (lookup) {
         is LyricsRepository.Lookup.Found -> lyricLinesAt(lookup.lyrics, position, playing.durationMs).let { Triple(it.first, it.second, false) }
-        LyricsRepository.Lookup.Off -> if (early) Triple("Lyrics are off \u00B7 Settings \u203A Audio", null, true) else return
+        LyricsRepository.Lookup.Off -> if (early) Triple("Lyrics are off \u00B7 Settings \u203A Home \u203A Music player", null, true) else return
         LyricsRepository.Lookup.NotFound -> if (early) Triple("No lyrics for this song", null, true) else return
         LyricsRepository.Lookup.Failed, null -> if (lookup == null) Triple("\u266A", null, true) else return
     }

@@ -7411,7 +7411,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         if (next != null) {
                             detailsAction = next; sounds?.play(UiSound.MOVE)
                         } else {
-                            detailsScope.launch { detailsScroll.animateScrollBy(if (down) 260f else -260f) }
+                            detailsScope.launch { detailsScroll.animateScrollBy(if (down) detailsScroll.readStep() else -detailsScroll.readStep()) }
                         }
                     }
                     return@onKeyEvent true

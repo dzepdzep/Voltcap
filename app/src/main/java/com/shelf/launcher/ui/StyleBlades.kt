@@ -714,7 +714,7 @@ private fun BladeSystems(c: StyleCtx, p: BladePalette, compact: Boolean, systems
                     val st = c.stops.getOrNull(systems[i]) ?: continue
                     key(i) {
                         BladeRow(i == row, p, rowH, Modifier.graphicsLayer { translationY = (i - scroll.value) * stepPx }
-                            .pointerInput(i) { detectTapGestures { if (BladesNav.sysRow == i) bladesActivate(c, BladesNav.SYSTEMS, i) else { BladesNav.sysRow = i; blSound(KitSound.MOVE, UiSound.MOVE) } } }) { lit ->
+                            .tapOnly { if (BladesNav.sysRow == i) bladesActivate(c, BladesNav.SYSTEMS, i) else { BladesNav.sysRow = i; blSound(KitSound.MOVE, UiSound.MOVE) } }) { lit ->
                             Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val plat = st.platform
                                 if (plat != null) PlatformLogo(plat, st.label, Modifier.width(rowH * 1.4f).fillMaxHeight(0.62f), textColor = if (lit) p.ink else Color.White, textSize = 11.sp, blackToWhite = !lit)
@@ -823,8 +823,8 @@ private fun BladeMenu(c: StyleCtx, p: BladePalette, compact: Boolean, b: Int, it
                     val mid = (items.size - 1) / 2f
                     items.forEachIndexed { i, it ->
                         val bow = if (mid > 0f) ((i - mid) / mid).let { k -> k * k } else 0f
-                        BladeRow(i == row, p, rowH, Modifier.padding(start = (if (compact) 10.dp else 18.dp) * bow).pointerInput(b, i) {
-                            detectTapGestures { if (BladesNav.rowOf(b) == i) bladesActivate(c, b, i) else { BladesNav.setRowOf(b, i); blSound(KitSound.MOVE, UiSound.MOVE) } }
+                        BladeRow(i == row, p, rowH, Modifier.padding(start = (if (compact) 10.dp else 18.dp) * bow).tapOnly {
+                            if (BladesNav.rowOf(b) == i) bladesActivate(c, b, i) else { BladesNav.setRowOf(b, i); blSound(KitSound.MOVE, UiSound.MOVE) }
                         }) { lit ->
                             Row(Modifier.fillMaxSize().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                                 val gg = it.game
@@ -918,7 +918,7 @@ private fun BladeGamerCard(c: StyleCtx, p: BladePalette) {
             val ink = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.45f), Offset(0f, 1.5f), 3f))
             FullText(prof?.User ?: c.state.raUsername ?: "Player", color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = ink)
             FullText(
-                listOfNotNull(prof?.TotalPoints?.let { "$it points" }, stats.mastered.takeIf { it > 0 }?.let { "$it mastered" }, stylePlaytime(total.takeIf { it > 0 }, true).takeIf { total > 0 }?.let { "$it played" })
+                listOfNotNull(prof?.TotalPoints?.let { countOf(it, "point") }, stats.mastered.takeIf { it > 0 }?.let { "$it mastered" }, stylePlaytime(total.takeIf { it > 0 }, true).takeIf { total > 0 }?.let { "$it played" })
                     .joinToString("  ·  ").ifEmpty { gamesCount(libraryCount(c)) },
                 color = Color.White.copy(alpha = 0.9f), fontSize = 12.sp, maxLines = 1, style = ink
             )

@@ -1,3 +1,36 @@
+# Update 838 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - behind the screens, part two, and Settings at large text (D666-D696); for the version after v0.7.2
+- **Tuner (D672):** straight from one game to another, the second one ran without AutoTDP and heat guard: the loop's stop and start came together and the start was skipped. The stop now waits 1.5 s and is dropped when a game needs the loop. Fan behaviour unchanged.
+- **Saves (D670):** sent after a minute at the latest, also when the emulator keeps writing a log or cache beside them.
+- **Screensaver:** nothing runs behind the black it fades to (D668); console and game names as everywhere else, also on the second screen's wall and game page (D669).
+- **Artwork and details:** about 20 consoles' numbers for IGDB, RAWG and TheGamesDB (D666; the RAWG ones not checked against a source: a wrong one only falls back to the search over every console); 1 January releases show their own year (D667).
+- **R1 (D671):** the floating-button tile is looked for again when the handheld's service wasn't up yet.
+- **RomM browser:** a server's many consoles take one row, not the whole screen (D673); a game that comes twice no longer closes Voltcap (D674); servers without a total are read past 60 games (D675). Games without a cover show the console's picture.
+- **Manual:** opens again at the page it was left at, while Voltcap runs.
+- **Settings at large text on a small screen (D676):** every page looked at, 640 dp at 130 %. Rows of buttons wrap (screensaver "5 min" and "Never", Spotify's "Copy", second-screen look, mirror and zoom chips), colour names and "Screenshots" whole,
+  descriptions under the switch over the whole row (`narrowForText`), category order with its buttons under the name (`LabelWithActions`), shorter names on Backup's buttons (the note says the rest), the page's description only where it fits whole.
+- **Over games:** the music chip shows whole lyric lines and keeps its height (D677), the stats box its width (D678). The in-game Quick menu is read with the D-pad to the end of the list, its buttons stay (D681).
+- **Lyrics and playlists:** one look-up for the small and big player, the screensaver and the chip; songs without times follow the song. A playlist that can't start says why, "No playlists" only when Spotify said so (D679).
+- **Second screen in a game (D686):** only the clock in the corner is drawn each second, not every page; the arrows stay at large text.
+- **RomM (D685):** the list goes on after a page that overlapped another or a dropped connection. **Guides (D684):** chapters in reading order, an incomplete one fetched again, four pages at a time.
+- **Achievements over a game (D696):** the comments being read stay open when music pauses or a trophy comes; another list starts at its top.
+- **Artwork downloads (D683):** Android 15's six hours a day no longer close Voltcap.
+- **Spotify's player:** a long title centred like the rest; a song without a cover shows a note, also on the Widget Board.
+- **Windows (D680, D682):** popups open at their first line; the big player's lyrics note and button fit; stats bars, "1 save differs", "1 point"; crash reports' lines whole.
+- **Taps (D689, QA rule R29):** a tap acts on what is on the screen now. The touch areas kept the game, category or state they started with: Play in Cinema could start another game, five layouts could open another category, the mixer's
+  speaker only muted, and a profile locked since the screen came up opened without its PIN. Every home tapped all over (`Taps838RoboTest`), and a new check (TAPSTALE) finds the kind.
+- **Achievements (D693, D694):** Game Gear, 32X, SG-1000, Lynx, Atari 7800, Jaguar, ColecoVision, Intellivision, Vectrex, Pokemon Mini, Odyssey 2, Channel F, Supervision, Mega Duck, MSX, WonderSwan Color, Neo Geo Pocket Color and Famicom disks are looked up on
+  RetroAchievements (never were), by its own rules (docs.retroachievements.org "Game identification"); PC Engine CD, Neo Geo CD and 3DO by the game's name. Unmatched games are looked at once more. An unlock counts on the game's cards at once.
+- **ES-DE's folder names (D693):** "wonderswancolor", "ngpc", "atarilynx" and the like get their RetroArch cores, emulators and ScreenScraper's own system.
+- **Save Vault (D695):** the save you're on stays when a sync ends or one is hidden; a long list of saves is read with the D-pad; with icons or the PS2 look the icon itself flies into the window.
+- **Phone remote (D688):** its buttons go to the window that is open. **Spotify (D690):** lists go on past podcasts, with Try again. **Mixer (D691):** effects never go onto another app after a restart. **Reading (D692):** one D-pad press moves two thirds
+  of what you see. **Artwork (D687):** a cover saved broken is fetched again. A shared look code with wrong values in it changes nothing. A manual's page that can't be drawn says so.
+- **No crash:** every style home with random keys, taps and a library of 0, 1, 2, 3, 9, 40 games changing under it, on four screen shapes, endless on and off (`Monkey838RoboTest`, `VOLTCAP_MONKEY`).
+- Tuner: "back to normal" also stops its stick lights. Screen layouts: Save needs an app first.
+- **Files:** IgdbApi, RawgApi, TheGamesDbApi, Romm, SaveObserver, ShelfNotificationListener, DeviceControls, TuneService, ScreenSaver, SecondScreen, SecondScreenTools, SecondScreenMagnifier, SecondGamesPage, ScreenMirror, RommBrowser, ManualReader, DialogChrome,
+  OptionIcons, SaveVaultLooks, SettingsDialog, ImportPreview, SpotifySettingsCard, BackupProfilesCard, NotificationsPanel, HomeAdjust, SpotifyRepository, PlayerPages, MusicPlayer, BigMusicPlayer, NowPlayingPanel, MusicOverlayView, PerfOverlayService, StatsContent, SyncPrompts, SpotifyScreen, QuickMenuActivity,
+  PinShortcutActivity, QuickSettings, CompanionHub, SecondShowcase, SaveExplorer, RaMatchStore, RaHasher, RetroAchievementsApi, ConsoleNames, CoreRegistry, EmulatorRegistry, ScreenScraper, ConsoleLogos, LayoutPresetStore, RemoteKeys (new), RaOverlayView, WidgetBoard, SpotifyPlayer, MixerEffects, MixerActivity, ProfileSelect, the Style* homes, GridHome, TvRoomHome, LauncherViewModel, ArtDownloadService, GuideProviders, CrashReportsCard, ScreenLayoutsUi, HeroCarousel, GamePlayStats and the achievement windows' points; tests `*838*` (20 new files). Nothing to copy (edited in `app/`).
+- **Checked:** full suite 6056 tests: 2 failures, both checks of the source's wording, updated and passing since; static checks strict PASS; QA self-tests 338 OK; every Settings page and the newest 30 windows looked at at 640 x 480 dp with 130 % text; about 100,000 random steps over all style homes without a crash. CLOUD RENDER only. **Not tested:** on a handheld (HW-61).
+
 # Update 837 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the whole app, window by window and behind the screens (D622-D665); for the version after v0.7.2
 - **Owner:** "Check out the whole [app], every single feature, and polish anything needing polishing and fix anything needing fixing."
 - **How:** every small window, console browser, music page and second-screen page (about 140) drawn at 640 x 480 and 853 x 480 dp, normal and large text (Dialogs837RoboTest, `VOLTCAP_837`); the code behind them read.
@@ -12,7 +45,7 @@
   recap podium (D658), widget board keys (D659), music screen (D660); long names slide instead of ending in dots (D657).
 - **Sources:** 20 more consoles for ScreenScraper (D654), lyrics of the right length (D653), Spotify sign-in (D664), stick lights (D665).
 - **Files:** about 90 under `app/src/main`; tests `*837*` (13 new). Nothing to copy (edited in `app/`).
-- **Checked:** @@CHECKED@@ **Not tested:** on a handheld (HW-60).
+- **Checked:** the window galleries at 640 x 480 and 853 x 480 dp, normal and 130 % text; full suite 5985 tests with 7 outdated wording checks, updated since; static checks and QA self-tests. **Not tested:** on a handheld (HW-60).
 
 # Update 836 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - game windows of every home (D619-D621); for the version after v0.7.2
 - "Never played" stands once (D619), an own console is named once (D620), facts that are whole are no D-pad stop, so the windows open on Play (D621). Tests Windows836RoboTest. (CLOUD RENDER, tests) **Not tested:** on a handheld (HW-60).

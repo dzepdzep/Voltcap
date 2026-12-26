@@ -1382,7 +1382,8 @@ object Tuner {
         currentSourceKey = null
         level = 1f
         ucStep = -1; ucMode = null
-        TuneService.stop(context)
+        // (838: the sticks' battery / temperature light runs in the same loop and isn't a clock - it stood still after Restore)
+        if (ledStatus == LedStatus.OFF) TuneService.stop(context)
         _status.value = _status.value.copy(source = "Device", profile = current, level = 1f, autoUnderclock = null)
     }
 

@@ -25,6 +25,7 @@ import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.DragHandle
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.OpenInFull
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.runtime.collectAsState
@@ -457,6 +458,9 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
         Box((if (size == WidgetSize.EXPANDED) Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true) else Modifier.size(artSize)).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f))) {
             if (art != null) androidx.compose.foundation.Image(
                 bitmap = art.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+            ) else androidx.compose.material3.Icon( // (838: never an empty square)
+                androidx.compose.material.icons.Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f),
+                modifier = Modifier.align(Alignment.Center).fillMaxSize(0.4f)
             )
         }
         Spacer(Modifier.width(12.dp))

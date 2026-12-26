@@ -75,9 +75,8 @@ internal fun SpotifySettingsCard() {
         )
         Spacer(Modifier.height(10.dp))
         SectionLabel("Redirect URI (add exactly this in your Spotify app)")
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(repo.redirectUri, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp)
-            Spacer(Modifier.width(12.dp))
+        // (838: the address took the whole line at large text and left "Copy" an empty sliver)
+        LabelWithActions(label = { Text(repo.redirectUri, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp) }) {
             Chip(if (copied) "Copied" else "Copy", accent = false) {
                 runCatching {
                     (context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager)

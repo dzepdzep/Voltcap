@@ -30,7 +30,7 @@ object RaHasher {
 
     /** Bumped whenever hashing learns something new (e.g. CHD support), so
      * games that didn't match by hash before are re-checked automatically. */
-    const val VERSION = 2
+    const val VERSION = 3
 
     sealed class Result {
         data class Hashed(val md5: String) : Result()
@@ -40,10 +40,17 @@ object RaHasher {
 
     private val cartridgePlatforms = setOf(
         "NES", "SNES", "N64", "GB", "GBC", "GBA", "NDS", "Genesis", "MasterSystem",
-        "PCEngine", "Atari2600", "VirtualBoy", "WonderSwan", "NeoGeoPocket"
+        "PCEngine", "Atari2600", "VirtualBoy", "WonderSwan", "NeoGeoPocket",
+        // (838, D693: docs.retroachievements.org "Game Identification": the whole file, Lynx and 7800 without their header.)
+        "GameGear", "32X", "SG1000", "Lynx", "Atari7800", "Jaguar", "ColecoVision", "Intellivision", "Vectrex", "PokemonMini",
+        "Odyssey2", "ChannelF", "Supervision", "MegaDuck", "MSX"
     )
 
-    fun hash(romPath: String, platform: String): Result {
+    /** A CD's formats: never hashed as a cartridge (a PC Engine folder has both). */
+    private val discFiles = setOf("chd", "cue", "iso", "img", "ccd", "mdf", "nrg")
+
+    fun hash(romPath: String, console: String): Result {
+        val platform = ConsoleNames.family(console)
         return try {
         var file = File(romPath)
         if (file.extension.equals("m3u", true)) {
@@ -66,6 +73,7 @@ object RaHasher {
                 val header = disc.readSector(0).copyOf(512)
                 Result.Hashed(md5(header))
             } ?: Result.Unsupported("Unrecognised disc image")
+            platform in cartridgePlatforms && ext in discFiles -> Result.Unsupported("CDs of this console can't be hashed yet")
             platform in cartridgePlatforms -> hashCartridge(file, platform)
             else -> Result.Unsupported("No hashing rule for ${ConsoleNames.label(platform)} yet")
         }
@@ -110,7 +118,8 @@ object RaHasher {
                 md.update(data, skip, data.size - skip)
             }
             "PCEngine" -> {
-                val skip = if (data.size % 1024 == 512) 512 else 0
+                // (838: as RetroAchievements does it: only beside whole 128 KB pieces.)
+                val skip = if (data.size % 0x20000 == 512) 512 else 0
                 md.update(data, skip, data.size - skip)
             }
             "N64" -> md.update(toBigEndianN64(data))

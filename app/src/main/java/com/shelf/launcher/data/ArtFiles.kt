@@ -261,6 +261,28 @@ object ArtFiles {
         }
     }.getOrNull()
 
+    /** Addresses whose saved picture couldn't be drawn since the start: they load as before, and aren't saved again. */
+    private val broken = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<String, Boolean>())
+    internal fun isBroken(url: String): Boolean = url in broken
+
+    /**
+     * 838 (D687): [f], the saved picture of [url], couldn't be drawn. Taken out of the store when it isn't there any more
+     * (a card that is out) or isn't a picture; true then. A real picture that failed for another reason stays. Blocking.
+     */
+    internal fun dropBroken(url: String, f: File): Boolean {
+        if (f.isFile) {
+            val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+            runCatching { android.graphics.BitmapFactory.decodeFile(f.path, o) }
+            if (o.outWidth > 0 && o.outHeight > 0) return false
+            val size = f.length()
+            if (!f.delete()) return false
+            if (used >= 0L) used = (used - size).coerceAtLeast(0L)
+            broken += url
+        }
+        names.remove(f.name, f)
+        return true
+    }
+
     /** Every saved picture removed (Settings › Metadata › Clear saved art). */
     fun clear() {
         roots.forEach { r -> r.listFiles()?.forEach { it.delete() } }
@@ -311,7 +333,7 @@ internal class SavedArtInterceptor : Interceptor {
             when {
                 f == null -> null
                 f.isFile && f.length() > 0L -> f
-                url !in ArtFiles.wanted || ArtFiles.full() -> null
+                url !in ArtFiles.wanted || ArtFiles.full() || ArtFiles.isBroken(url) -> null
                 ArtFiles.download(url) && f.isFile -> f
                 else -> null
             }
@@ -319,7 +341,12 @@ internal class SavedArtInterceptor : Interceptor {
         if (file == null) return chain.proceed(chain.request)
         // Drawn from the file (its size and any cut-out still apply, as for the address).
         val request = chain.request.newBuilder().data(file).build()
-        return chain.proceed(request)
+        val drawn = chain.proceed(request)
+        if (drawn !is coil.request.ErrorResult || drawn.throwable is OutOfMemoryError) return drawn
+        // (838, D687: a saved file that can't be drawn - a server's error text kept as a picture, a card that is out - stood
+        // for that picture for good. Then the address is asked again, and a broken file is not kept.)
+        val gone = withContext(Dispatchers.IO) { ArtFiles.dropBroken(url, file) }
+        return if (gone) chain.proceed(chain.request) else drawn
     }
 }
 

@@ -31,6 +31,6 @@ class LookTabsFullText756aTest {
         assertTrue("cross progress", Regex("""FullText\([^\n]*\n\s*p\?\.let \{ \(e, t\) -> "\${'$'}e / \${'$'}t achievements""").containsMatchIn(source("StyleCrossMenu.kt")))
         assertTrue("volt tab", Regex("""FullText\([^\n]*\n\s*label,\n\s*color = if \(on\) ShelfTheme\.accent""").containsMatchIn(source("VoltUi.kt")))
         assertTrue("showcase name", Regex("""FullText\([^\n]*\n\s*gameDisplayName\(game\.name\), color = Color\.White, fontSize = 30\.sp""").containsMatchIn(source("SecondShowcase.kt")))
-        assertTrue("second-screen name", Regex("""FullText\([^\n]*\n\s*game\.name, color = ShelfTheme\.colors\.textPrimary, fontSize = 24\.sp""").containsMatchIn(source("SecondScreen.kt")))
+        assertTrue("second-screen name", Regex("""FullText\([^\n]*\n\s*gameDisplayName\(game\.name\), color = ShelfTheme\.colors\.textPrimary, fontSize = 24\.sp""").containsMatchIn(source("SecondScreen.kt")))
     }
 }

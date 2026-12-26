@@ -72,9 +72,20 @@ class LayoutPresetStore(context: Context) {
     /** Puts back a saved preset's every setting; returns the settings now in place (null when it has none saved). */
     private fun restoreAll(d: CustomPresetData): AppearanceSettings? {
         val all = d.appearanceAll ?: return null
-        writeAppearance(all, clearOthers = false)
+        val p = app.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+        // (838: a preset someone sent can carry a setting in another form than this version keeps it in - reading it would end
+        // Voltcap, at every start. Those are left out.)
+        val now = p.all
+        writeAppearance(all.filter { (k, v) -> now[k]?.let { sameKind(it, v) } ?: true }, clearOthers = false)
+        if (runCatching { AppearanceStore(app).load() }.isFailure) {
+            p.edit().apply { all.keys.forEach { k -> if (k !in now && !notLook(k)) remove(k) } }.commit()
+        }
         d.features?.let { f -> Features.restore(f.filterKeys { !notLook(it) }) }
         return AppearanceStore(app).load()
+    }
+
+    private fun sameKind(now: Any, typed: String): Boolean = typed.take(2) == when (now) {
+        is Boolean -> "b:"; is Int -> "i:"; is Long -> "l:"; is Float -> "f:"; is String -> "s:"; else -> "S:"
     }
 
     /** Writes typed look settings ([appearanceNow]'s form) into the "appearance" prefs; [clearOthers] also takes away

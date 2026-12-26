@@ -908,7 +908,7 @@ private fun BoxReveal(keys: List<String>, animate: Boolean, composed: Boolean = 
 private fun BoxArrow(t: String, enabled: Boolean, onTap: () -> Unit) {
     Box(
         Modifier.size(34.dp).clip(CircleShape).background(Color(0xFFF4EFE3).copy(alpha = if (enabled) 0.95f else 0.35f))
-            .pointerInput(enabled) { detectTapGestures { if (enabled) onTap() } },
+            .tapOnly { if (enabled) onTap() },
         contentAlignment = Alignment.Center
     ) { Text(t, color = Color(0xFF2B2620), fontSize = 14.sp, fontWeight = FontWeight.Bold) }
 }

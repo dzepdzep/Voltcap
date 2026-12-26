@@ -256,10 +256,20 @@ internal fun SaveExplorerDialog(
     var jumpTo by remember { mutableStateOf(-1) }
     val firstFocus = remember { FocusRequester() }
     // Endless: start (and restart after a re-sort) in the middle copy, so both directions go on.
-    LaunchedEffect(endless, n, byConsole, byName) {
-        selected = home()
-        if (endless) runCatching { gridState.scrollToItem(headerGridIndex(0, loops / 2)) }
+    // (838, D695: the list changing by itself - the look for saves done, a sync's saves arriving, one hidden - keeps the save you're on.
+    // It threw you back to the first one each time.)
+    val held = remember { VaultHeld() }
+    LaunchedEffect(endless, entries, byConsole, byName) {
+        val keys = entries.map { it.first.stableKey }
+        val at = vaultSelection(held, keys, "$byConsole$byName")
+        held.sort = "$byConsole$byName"
+        if (at <= 0) {
+            selected = home()
+            if (endless) runCatching { gridState.scrollToItem(headerGridIndex(0, loops / 2)) }
+        } else selected = (if (endless) (if (selected / n in 1 until loops - 1) selected / n else loops / 2) * n else 0) + at
+        held.index = loc(selected); held.key = keys.getOrNull(held.index)
     }
+    LaunchedEffect(selected) { held.index = loc(selected); held.key = entries.getOrNull(held.index)?.first?.stableKey }
     // Slots slide in once, staggered, when the browser opens (not again when scrolled back to).
     val entered = remember { HashSet<String>() }
     // Moving onto the first row scrolls all the way up, so its lifted icons stay inside the window.
@@ -637,13 +647,29 @@ internal fun SaveExplorerDialog(
             val from = flightFrom
             val to = targetRect
             if (f != null && from != null && to != null) {
-                FlyingSaveIcon(f.first, iconFor(f.first), from, to, hostOffset, flight.value, outbound = !closing)
+                // (838, D695: what the slot and the details draw - with icons or the PS2 look the flat cover flew between them.)
+                FlyingSaveIcon(
+                    f.first, if (ps2Style) logoFor(f.first) else iconFor(f.first), from, to, hostOffset, flight.value, outbound = !closing, state = f.second.state,
+                    ps2 = when (ps2BrowserFor(Features.saveVaultStyle.state.value, com.shelf.launcher.data.Ps2BrowserStyle.on.value, f.first.platform)) {
+                        true -> ps2RefsOf(capsuleByKey[f.first.stableKey]); false -> emptyList(); null -> null
+                    },
+                    logo = if (ps2Style) logoFor(f.first) else null
+                )
             }
             // (Update 141: the insert / loading moment after a save opened is gone, at your request — the save's
             // details show as soon as it lands.)
         }
         } // (Update 151: CompositionLocalProvider)
     }
+}
+
+/** The save you're on in the vault: its key, its place and the order it was in. */
+internal class VaultHeld(var key: String? = null, var index: Int = 0, var sort: String? = null)
+
+/** Where the selection goes when the vault's list became [keys]: 0 = the first one (just opened, another order, on the first one before). */
+internal fun vaultSelection(held: VaultHeld, keys: List<String>, sort: String): Int = when {
+    keys.isEmpty() || held.sort != sort || held.index == 0 -> 0
+    else -> keys.indexOf(held.key).takeIf { it >= 0 } ?: held.index.coerceAtMost(keys.lastIndex)
 }
 
 /**
@@ -1063,7 +1089,10 @@ private fun SaveDetail(
             // scrolled the title's first lines out of the window on the Thor (k3s: "Compatible)" of "Pokemon Silver Version (GB
             // Compatible)"). The facts scroll in the room the buttons leave; the buttons stay whole under them.)
             Column(Modifier.weight(1f)) {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            val facts = rememberScrollState()
+            Column(Modifier.weight(1f, fill = false).verticalScroll(facts)) {
+                // (838, D695: a save with a lot in it is longer than the window: UP from the buttons, then DOWN / UP read it.)
+                if (facts.maxValue in 1 until Int.MAX_VALUE) ScrollStop(facts)
                 Text(gameDisplayName(game.name), color = Color.White, fontSize = if (compact) 18.sp else 22.sp, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(if (compact) 18.sp else 22.sp), maxFontSize = if (compact) 18.sp else 22.sp), fontWeight = FontWeight.Bold, maxLines = 3)
                 Text(com.shelf.launcher.data.ConsoleNames.display(game.platform), color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
                 Spacer(Modifier.height(12.dp))
@@ -1098,9 +1127,7 @@ private fun SaveDetail(
                         fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp
                     )
                     Spacer(Modifier.height(4.dp))
-                    androidx.compose.foundation.lazy.LazyColumn(Modifier.height((saves.size.coerceAtMost(if (compact) 3 else 4) * 46).dp)) {
-                        items(saves.size) { i -> CapsuleSaveRow(saves[i]) }
-                    }
+                    saves.forEach { CapsuleSaveRow(it) }
                 }
             }
                 Spacer(Modifier.height(if (compact) 12.dp else 18.dp))
@@ -1349,7 +1376,10 @@ private fun FlyingSaveIcon(
     to: androidx.compose.ui.geometry.Rect,
     host: androidx.compose.ui.geometry.Offset,
     p: Float,
-    outbound: Boolean
+    outbound: Boolean,
+    state: SyncState = SyncState.PENDING,
+    ps2: List<Ps2SaveRef>? = null,
+    logo: String? = null
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val w = to.width.coerceAtLeast(1f)
@@ -1362,7 +1392,7 @@ private fun FlyingSaveIcon(
     // Without: upright all the way, the angle only sweeps a light across the face.
     val angle = if (outbound) 360f * p else -360f * (1f - p)
     val flightShape = saveIconShape()
-    val card3d = Features.saveVaultStyle.state.value == Features.SaveVaultStyle.CARD_3D && Models3D.saveCardId() != null
+    val square = ps2 == null && (Features.saveVaultStyle.state.value == Features.SaveVaultStyle.CLASSIC || (Features.saveVaultStyle.state.value == Features.SaveVaultStyle.CARD_3D && Models3D.saveCardId() == null))
     // (Update 236, #42: in the save's colours on the way too.)
     val look = SaveLookStore.look(game.stableKey, game.platform)
     SaveIconCard(
@@ -1375,10 +1405,11 @@ private fun FlyingSaveIcon(
                 scaleX = scale; scaleY = scale
                 // (Update 209: no shadow under a 3D card — the shadow is the square's, not the card's: a dark square flew
                 // with it and stood behind it in the details window.)
-                shadowElevation = if (card3d) 0f else 18.dp.toPx() * kotlin.math.sin(Math.PI * p).toFloat()
+                // (838, D695: nor under any other that isn't square itself.)
+                shadowElevation = if (!square) 0f else 18.dp.toPx() * kotlin.math.sin(Math.PI * p).toFloat()
                 shape = flightShape
             },
-        look = look
+        look = look, state = state, ps2 = ps2, logo = logo
     )
 }
 

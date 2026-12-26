@@ -226,7 +226,7 @@ internal fun ScreenMirrorWidget(modifier: Modifier = Modifier) {
             }
         } else {
             MirrorPicture(mode)
-            Row(Modifier.align(Alignment.TopEnd).padding(8.dp), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.dp)) {
+            ChipFlow(Modifier.align(Alignment.TopEnd).padding(8.dp), center = true) {
                 Features.MirrorMode.values().forEach { m ->
                     Chip(m.label, accent = m == mode) { Features.mirrorMode.value = m }
                 }

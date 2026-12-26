@@ -52,6 +52,7 @@ object SaveObserver {
     private const val POLL_MS = 15_000L
     private const val POLL_ASLEEP_MS = 60_000L
     private const val SETTLE_MS = 4_000L
+    private const val BURST_MS = 60_000L
     private const val AFTER_GAME_MS = 15 * 60_000L
     private const val MAX_MS = 12L * 60 * 60 * 1000
 
@@ -118,7 +119,9 @@ object SaveObserver {
             val wait = if (lastSig != null) SETTLE_MS else if (awake) POLL_MS else POLL_ASLEEP_MS
             val woke = withTimeoutOrNull(wait) { wake.receive() } != null
             // A burst of events (one save written in several steps): wait for it to go quiet first.
-            if (woke) while (withTimeoutOrNull(SETTLE_MS) { wake.receive() } != null) Unit
+            // (838, D670: at most a minute of it - an emulator that keeps writing another file in that folder, a log or a cache, never
+            // went quiet, so its saves were never looked at. What counts as settled is decided by the saves themselves, below.)
+            if (woke) withTimeoutOrNull(BURST_MS) { while (withTimeoutOrNull(SETTLE_MS) { wake.receive() } != null) Unit }
             if (!CloudSync.isActive(app)) continue
             val changed = runCatching { CloudSync.changedSaves(app, g) }.getOrDefault(emptyList())
             if (changed.isEmpty()) { lastSig = null; continue }

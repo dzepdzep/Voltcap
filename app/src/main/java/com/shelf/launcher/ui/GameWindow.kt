@@ -3508,8 +3508,8 @@ internal fun Modifier.storyStop(focus: FocusRequester, scroll: androidx.compose.
     return this.focusRequester(focus).onKeyEvent { e ->
         if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onKeyEvent false
         when (e.key) {
-            androidx.compose.ui.input.key.Key.DirectionDown -> if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(220f) }; true } else false
-            androidx.compose.ui.input.key.Key.DirectionUp -> if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-220f) }; true } else false
+            androidx.compose.ui.input.key.Key.DirectionDown -> if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true } else false
+            androidx.compose.ui.input.key.Key.DirectionUp -> if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-scroll.readStep()) }; true } else false
             else -> false
         }
     }.focusable()

@@ -33,8 +33,8 @@ class Batch488Test {
     @Test fun saveDetailButtonsOutsideTheScroll() {
         val s = src("SaveExplorer.kt")
         val d = s.substring(s.indexOf("private fun SaveDetail("), s.indexOf("internal enum class SaveObjectKind"))
-        assertTrue(d.contains("Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()))"))
-        assertTrue(!d.contains("Column(Modifier.weight(1f).verticalScroll(rememberScrollState()))"))
+        assertTrue(d.contains("Column(Modifier.weight(1f, fill = false).verticalScroll(facts))")) // (838, D695: read with the D-pad, so its scroll has a name)
+        assertTrue(!d.contains("Column(Modifier.weight(1f).verticalScroll("))
     }
 
     @Test fun k4SpinesComingBackKeepTheirName() {

@@ -307,6 +307,27 @@ def check(src):
                 body = s[m.start(): m.start() + 1100]
                 if "tween(0)" not in body and "None togetherWith" not in body and "categoryQuiet()" not in body:
                     add("CATSHELL", "HIGH", m.start(), "AnimatedContent keyed by the category fades / slides its whole content on a category change: swap at once (tween(0) / None) (R24)")
+        # TAPSTALE (R29, update 838, D689): `pointerInput(key) { }` keeps the values it started with while its key stays the same. A tap that
+        # reads the style home's context or a tile's "on" from outside acts on the game / category of back then: tapOnly { }, or rememberUpdatedState.
+        for m in re.finditer(r"pointerInput\(((?:[^()]|\([^()]*\))*)\)\s*\{", s):
+            i, d = m.end() - 1, 0
+            for k in range(i, min(len(s), i + 6000)):
+                d += (s[k] == "{") - (s[k] == "}")
+                if d == 0:
+                    break
+            body = re.sub(r'"[^"\n]*"', '""', strip_comments(s[i:k + 1]))
+            keys = m.group(1)
+            for name in ("c", "on"):
+                if re.search(rf"\b{name}\b", keys) or re.search(rf"\bval {name}\b|\b{name}\s*->", body):
+                    continue
+                # (the home's actions are one object that always calls the latest: `c.actions.open()` is fine.)
+                rest = re.sub(r"\bc\.actions\.\w+\(\s*(?:[-\w.]*)\s*\)", "", body) if name == "c" else body
+                if not re.search(rf"(?<![\w.]){name}\b(?!\s*[=:])", rest):
+                    continue
+                before = s[max(0, m.start() - 9000): m.start()]
+                kinds = [(x.start(), x.group(0)) for x in re.finditer(rf"\bval {name} by [\w.]*\w+|\bval {name} =|\b{name}: (?:StyleCtx|Boolean)\b", before)]
+                if kinds and " by " not in kinds[-1][1]:
+                    add("TAPSTALE", "HIGH", m.start(), f"`{name}` inside pointerInput({keys}) stays what it was when the handler started: tapOnly {{ }} or rememberUpdatedState (R29)")
         # SETPATH (update 837, D644): "Settings › Page › Group" in a text must name a page that is there, and a group / setting of it.
         for m in re.finditer(r'(Settings|Menu) › ([^"\n]{1,90})', strip_comments(s)) if pages else ():
             body = m.group(2)

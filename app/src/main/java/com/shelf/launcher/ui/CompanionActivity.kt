@@ -214,7 +214,7 @@ data class CompanionInfo(
 )
 
 @Composable
-private fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
+internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var music by remember { mutableStateOf<Pair<NowPlaying, android.media.session.MediaController>?>(null) }
@@ -328,7 +328,7 @@ private fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
 
 /** The same live readouts as the second-screen Performance page; the sampler runs only while this activity is resumed. */
 @Composable
-private fun CompanionPerfScreen(info: CompanionInfo, onBack: () -> Unit) {
+internal fun CompanionPerfScreen(info: CompanionInfo, onBack: () -> Unit) {
     Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
         Column(Modifier.fillMaxSize().padding(8.dp)) {
             FullText(

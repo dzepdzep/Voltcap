@@ -237,10 +237,10 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (focused) accent.copy(alpha = 0.9f) else if (current) Color.White.copy(alpha = 0.10f) else Color.Transparent)
-                    .pointerInput(i) { detectTapGestures {
+                    .tapOnly {
                         if (isSettings) c.actions.settings() else if (c.stop >= 0 && i != c.stop) c.actions.category(i - c.stop)
                         ArcticNav.nav = false
-                    } }
+                    }
                     .padding(horizontal = 10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -399,7 +399,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                             translationX = (stride * (k - glide)).toPx(); val s = 1f + 0.05f * lift; scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
-                        .pointerInput(gi) { detectTapGestures { if (on) open() else select(gi) } }
+                        .tapOnly { if (on) open() else select(gi) }
                 ) {
                     Box(
                         Modifier.size(tileW, tileH).clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B2633))

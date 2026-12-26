@@ -90,6 +90,9 @@ object CoreRegistry {
     fun coresFor(platform: String): List<LibretroCore> {
         val mine = byPlatform.entries.firstOrNull { it.key.equals(platform, true) }?.value.orEmpty()
         val more = EmulatorCatalog.cores.entries.firstOrNull { it.key.equals(platform, true) }?.value.orEmpty()
+        // (838, D693: a folder named "wonderswancolor", "ngpc" or "atarilynx" - ES-DE's own names - offered no core at all.)
+        val family = ConsoleNames.family(platform)
+        if (mine.isEmpty() && more.isEmpty() && !family.equals(platform, true)) return coresFor(family)
         return (mine + more.filter { c -> mine.none { it.id == c.id } })
     }
 

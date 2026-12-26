@@ -87,7 +87,7 @@ internal fun UpdatePromptHost(canShow: Boolean) {
 
 /** Update 202: the question itself, in Voltcap's own dialog look. */
 @Composable
-private fun UpdatePromptDialog(release: AppUpdates.Release) {
+internal fun UpdatePromptDialog(release: AppUpdates.Release) {
     val context = LocalContext.current
     val st = AppUpdates.state.value
     val version = release.tag.removePrefix("v").removePrefix("V")
@@ -209,8 +209,8 @@ private fun NotesBox(notes: String) {
             .onKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
                 when (e.key) {
-                    Key.DirectionDown -> if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(120f) }; true } else false
-                    Key.DirectionUp -> if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-120f) }; true } else false
+                    Key.DirectionDown -> if (scroll.value < scroll.maxValue) { scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true } else false
+                    Key.DirectionUp -> if (scroll.value > 0) { scope.launch { scroll.animateScrollBy(-scroll.readStep()) }; true } else false
                     else -> false
                 }
             }

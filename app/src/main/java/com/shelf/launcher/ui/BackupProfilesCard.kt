@@ -98,7 +98,7 @@ internal fun BackupProfilesCard() {
                     color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ChipFlow {
                     Chip("Restore and restart") {
                         confirm = null
                         scope.launch {

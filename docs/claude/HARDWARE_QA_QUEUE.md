@@ -365,6 +365,21 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-61 Behind the screens, part two, and Settings at large text (838, D666-D696, for the version after v0.7.2) - OPEN
+Level 1, QA app, the Retroid Flip 2. Not release blocking.
+1. **Tuner:** heat guard on, AutoTDP on for two app games (no emulator needed). Start one, switch to the other from Recents: within 10 s the in-game notification names the second one and its readings move. Back in Voltcap with both off device-wide: the notification goes.
+2. **Screensaver** (black after 1 minute): once black, the QA app's frames stop (gfxinfo count stands still); a press brings Home back. Its console line reads "PlayStation 2", not "PS2".
+3. **Saves** (owner's account only, else NOT TESTED): a save made in RetroArch with logging on arrives on Drive within two minutes.
+4. **Settings with Voltcap's own Text size on Larger** (restored after): Screensaver, Categories, Backup, Accounts › Spotify, Home › Layout options › Colours for this layout: every button whole, reached with the D-pad, no name cut.
+5. **RomM** (owner's server only, else NOT TESTED): consoles in one row, D-pad down reaches the games, scrolling loads past 60; Wi-Fi off for a moment while scrolling: it goes on by itself.
+6. **Over an app game:** the stats box keeps its width while the numbers change; the music chip (only where music plays, else NOT TESTED) shows whole lines and keeps its height. Quick menu from the notification: D-pad down walks the whole list, then Done.
+7. **Popups:** R1 > overlays, 640 dp wide: its first line is in view when it opens.
+8. **Touch:** Cinema, Arctic, Case flow, Circuit: move two games on, then tap the game in the middle: that one opens. Tap a category after changing it with R2: the one you tapped opens. Two QA profiles, a PIN set on one: a tap on it asks for it.
+9. **Phone remote** (a phone in the same Wi-Fi, else NOT TESTED): with a Settings page open its D-pad moves there and B closes it.
+10. **Achievements** (owner's account only, else NOT TESTED): a Game Gear or Lynx game shows its achievements. A folder "wonderswancolor" or "ngpc": Settings > Emulators offers RetroArch's core.
+11. **Save Vault** (Drive connected, else NOT TESTED): three saves on, press Sync: when it ends you are still on the same save; a PS1 / PS2 game with many saves: UP from its buttons, then DOWN reads to the last one.
+12. **Achievements over a game** (owner's account only, else NOT TESTED): open the box, tap a trophy for its comments, pause the music: they stay open. Another list starts at its top.
+
 ### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - OPEN
 Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3. Not release blocking.
 1. **Windows:** a game's Start menu, Artwork & details, Cartridge shell, Working in the background, Battery saver, Guide (closed by touch), Recap (week / month / year): buttons on the screen, first row lit with the pad, nothing lit after touch.

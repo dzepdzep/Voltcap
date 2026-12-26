@@ -46,7 +46,7 @@ object ConsoleLogos {
         if (platform == null) return null
         val map = icons.value
         if (map.isEmpty()) return null
-        val known = RaMatchStore.PLATFORM_TO_RA_CONSOLE[platform] ?: EXTRA[platform]
+        val known = RaMatchStore.PLATFORM_TO_RA_CONSOLE[platform] ?: EXTRA[platform] ?: RaMatchStore.raConsolesFor(platform).firstOrNull()
         // Consoles we don't know RetroAchievements' name for: only an exact name match (no guessing —
         // "Other apps" must never pick up "Apple II").
         if (known == null) return map[ConsoleNames.display(platform).lowercase()]
