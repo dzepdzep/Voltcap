@@ -1,3 +1,7 @@
+# Update 843 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish after 842, for the version after v0.7.2 (not in the QA build of 842)
+- **Recap podium:** where there is room its steps are wider and a name takes up to three lines, so a name of up to about 60 letters stands whole instead of sliding past in a narrow column (longer ones still slide) (YearRecapDialog.kt).
+- **Looked at (CLOUD RENDERS, 853x480 dp, x1.3):** Cartridge shell, Artwork & details, Guide, Recap, Stats, Achievements, ROM folders: nothing else. **Not tested:** on a handheld.
+
 # Update 842 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the rest of the Flip 2 check of 841 (D706, D711-D715, D137) and smoother homes (D716, D717); for the version after v0.7.2
 - **Smoother moving (D137, D716):** Case stacks, Game shelf, Rental shop, Side menu, Circuit, Spotlight and your own scenes made every game on screen again on every frame of a step. Now only what moves: a third to a sixth of the work (table in D716). They look the same.
 - **Less battery at rest (D717):** Grid and TV room made every game again about 20 times a second while you only looked at them, through the glow of the one you're on; Pocket Ribbon, Side menu, Memory card and Rental shop part of theirs. Nothing now.

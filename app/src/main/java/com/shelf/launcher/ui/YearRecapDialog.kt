@@ -418,6 +418,9 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
         RetroFx.play(context, sounds, RetroSound.LOCK)
     }
     val medal = listOf(Color(0xFFF5C542), Color(0xFFCBD3DC), Color(0xFFD08A4E))
+    // (843: where there is room the steps are wider, so a long name stands in two or three lines instead of sliding past.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val share = maxWidth / slots.size.coerceAtLeast(1)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
         slots.forEach { place ->
             val g = top[place]
@@ -425,7 +428,7 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
             val blockH = when (place) { 0 -> 74.dp; 1 -> 52.dp; else -> 38.dp }
             val drop = drops[place].value
             Column(
-                Modifier.width(coverW + 34.dp).padding(horizontal = 6.dp),
+                Modifier.width(minOf(coverW + 90.dp, share).coerceAtLeast(coverW + 34.dp)).padding(horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(
@@ -453,7 +456,7 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                 }
                 Spacer(Modifier.height(4.dp))
                 FullText(nameOf(g.key), color = Color.White.copy(alpha = 0.9f * drop.coerceIn(0f, 1f)), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 2, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                    maxLines = 3, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 FullText(PlaytimeStore.format(g.ms), color = Color.White.copy(alpha = 0.6f * drop.coerceIn(0f, 1f)), fontSize = 10.sp, reserve = false)
                 Spacer(Modifier.height(4.dp))
                 Box(
@@ -468,6 +471,7 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                 }
             }
         }
+    }
     }
 }
 
