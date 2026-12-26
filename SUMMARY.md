@@ -4,7 +4,7 @@ Every home, one press, each frame compared with the one before (new survey `VOLT
 - **File select (D733):** the block you leave settles instead of standing straight at once. **Bubbles (D734):** the light fades from one bubble to the next. **Cards (D735):** a shine stays on its card.
 - Left as they are: Pocket camera's shutter (meant to blink), pictures that were still loading in the test (Airy, Consoles).
 - Files: StyleConsoleHomes.kt (ContinuousGrid), StyleFileSelect.kt, StyleBubbles.kt, StyleCardBinder.kt.
-- **Checked:** the survey again (Channel, File select, Bubbles and Cards clean), new tests for the grid. **Not tested:** on a handheld (HW-66).
+- **Checked:** the survey again (Channel, File select, Bubbles and Cards clean), new tests for the grid. (Two older tests, AlignSettings774 and ConfirmRoom682k, failed in the first full run: they read what a home drawn earlier in the same worker left behind - TextAlignPrefs.classicDrawn, TvScreen.front. Proven by putting it there; the shared test rule now clears it, `forgetDrawnHomes`.) **Not tested:** on a handheld (HW-66).
 
 # Update 844 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Voltcap row and Hero carousel do far less work while moving (D718, D730, D731); for the version after v0.7.2
 - **Voltcap row:** the cards that grow and shrink are only sized anew on each frame of a step, not made again (1876 -> 437 rebuilt parts a step); in its carousel views the whole row was made again for the cards' order.

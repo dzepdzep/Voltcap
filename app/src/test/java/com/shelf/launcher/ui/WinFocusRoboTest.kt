@@ -50,9 +50,16 @@ internal class RegisterComposeTestActivity : TestRule {
             val pm = shadowOf(app.packageManager)
             pm.addActivityIfNotPresent(cn)
             pm.addIntentFilterForActivity(cn, IntentFilter(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_LAUNCHER) })
+            forgetDrawnHomes()
             base.evaluate()
         }
     }
+}
+
+/** 845: what a home drawn earlier in the same worker left behind: how the Voltcap row placed its names, where the TV room's screen and figure stand. */
+internal fun forgetDrawnHomes() {
+    TextAlignPrefs.classicDrawn = null
+    TvScreen.rect = null; TvScreen.front = null; TvScreen.displayId = -1
 }
 
 /**
