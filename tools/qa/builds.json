@@ -2112,6 +2112,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 34b3d1c",
    "tree_hash": "claude/beautiful-edison-au83l0 34b3d1c",
    "note": "qa-835-daffe10 + updates 836 to 840 (D619 to D703, Peanuts saves); rollback qa-835-daffe10; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-841-8c7c3aa",
+   "apk_sha256": "54d9cb6a1e84b04071f1a8152ea107fd05d964ecbd63da7e2b070c54edd3e406",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 51941189687)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 8c7c3aa",
+   "tree_hash": "claude/beautiful-edison-au83l0 8c7c3aa",
+   "note": "qa-840-34b3d1c + update 841 (D704 to D711); rollback qa-840-34b3d1c; artifact of the run (14 days)"
   }
  ]
 }
