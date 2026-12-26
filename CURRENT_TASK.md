@@ -11,10 +11,9 @@ The owner has asked for this check and isn't a coder: do it yourself, explain in
 5. Also look for anything odd the list doesn't name (jumps, cut words, a press that does nothing, slow scrolling: `dumpsys gfxinfo com.shelf.launcher.qa`).
 6. Write the results under each HW entry, new defects from D619 in `tools/qa/defects.json`, commit and push to this branch, and tell the owner in a few plain lines. No merge, no publishing, no fix pushed without its test.
 
-# NOW (26 Dec 2026): the new v0.7.2 (83) is built, signed and a DRAFT (release 497930633, `main` 7feda0fa, run 51859266381) - v0.7.1 is PUBLISHED, everything below this block is history
+# NOW (26 Dec 2026): **v0.7.2 (83) is PUBLISHED** (owner, 02:43 UTC; tag v0.7.2 = `main` 7feda0fa, release 497930633, run 51859266381); everything below this block is history
 Holds updates 819 to 834 (owner: "Everything in v0.7.2"); 835 is NOT in it, it is for the version after. Checked in the cloud: the seven files match SHA256SUMS.txt, both APKs are com.shelf.launcher 0.7.2 / 83, signer 88ce4b67, not debuggable, 16 KB aligned, service address built in, no credential fields; D597's fix is in the commit. The signed app itself has NOT been started on a device yet (its code passed HW-57 as the QA app).
-**The two OLD v0.7.2 drafts must not be published** (497037232, `main` 05e877a2, has the crash D597; 496268208): the owner deletes them, GitHub refuses it from the cloud.
-**Publishing v0.7.2 waits for the owner's clear yes** (they can't test on a handheld this week). Open hardware checks: HW-44 to HW-55 (owner connects a Retroid Flip 2).
+The public downloads match the checked files. The two old drafts are deleted. The next version (835 and later) is on `claude/beautiful-edison-au83l0`; merging it needs a new OK. Open hardware checks: HW-44 to HW-59.
 Branch `claude/beautiful-edison-au83l0` now carries the NEXT version (825 R1 captions, 826 movement in every home layout, 827 Settings polish and tidy, 828 the look through everything, 831 achievements / Steam / R1 tiles, 830 nothing jumps from game to game, 829 no empty pictures and sharp covers). A signed build needs the owner's tap; never approve it for them.
 
 # RELEASE NOW (owner, 3 Dec, at 99 % usage): ALL FOUR GATES AUTHORIZED, conditional on the mandatory checks below passing
