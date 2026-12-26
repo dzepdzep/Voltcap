@@ -244,10 +244,16 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
         val areaH = (maxHeight - headerH - hintsH).coerceAtLeast(60.dp)
         val cols = (areaW / sizePref.cell.dp).toInt().coerceIn(3, 12)
         SideEffect { MemCardNav.cols = cols }
-        val cellW = areaW / cols
-        val rowH = minOf(cellW * 0.82f, areaH)
-        val visRows = floor(areaH / rowH).toInt().coerceAtLeast(1)
         val rows = (count + cols - 1) / cols
+        val baseH = minOf(areaW / cols * 0.82f, areaH)
+        val visRows = floor(areaH / baseH).toInt().coerceAtLeast(1)
+        // (847: a card with only a few games - its rows stand in the middle, a single row a little bigger; they sat in the top
+        // left corner of an empty card.)
+        val grow = mcFew(count, cols, visRows)
+        val cellW = areaW / cols * grow
+        val rowH = baseH * grow
+        val leadX = if (rows == 1) (areaW - cellW * count) / 2 else 0.dp
+        val leadY = if (rows < visRows) (areaH - rowH * rows) / 2 else 0.dp
         val focusRow = focus / cols
         // The first row in view: moves only as far as needed to keep the icon you're on in view.
         val topHolder = remember { intArrayOf(0) }
@@ -325,7 +331,7 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
                             depth = depth, selMode = selMode, clock = clock, floatOn = floatOn,
                             intro = intro, introDelay = (order * 0.035f).coerceAtMost(0.6f),
                             modifier = Modifier
-                                .offset { IntOffset(((col * cellW.value + dx) * density.density).roundToInt(), (((r - scroll.value) * rowH.value + dy) * density.density + headPx).roundToInt()) }
+                                .offset { IntOffset(((leadX.value + col * cellW.value + dx) * density.density).roundToInt(), ((leadY.value + (r - scroll.value) * rowH.value + dy) * density.density + headPx).roundToInt()) }
                                 .size(cellW, rowH).qaLit(i == focus, g), // (775c: the walk's mark, after the transform so it moves with the piece - QA tests only)
                             onTap = { if (latestFocus == i) open() else select(i) }
                         )
@@ -344,6 +350,10 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
         if (showHints) McHints(Modifier.align(Alignment.BottomCenter).height(hintsH).padding(bottom = 6.dp))
     }
 }
+
+/** 847: how much bigger the icons of a card with one row of [count] games are, where [visRows] rows of [cols] fit. */
+internal fun mcFew(count: Int, cols: Int, visRows: Int): Float =
+    if (count !in 1..cols || visRows < 2) 1f else (cols.toFloat() / count).coerceIn(1f, 1.3f)
 
 @Composable
 private fun McArrowMark(up: Boolean, alpha: androidx.compose.runtime.State<Float>?, modifier: Modifier) {

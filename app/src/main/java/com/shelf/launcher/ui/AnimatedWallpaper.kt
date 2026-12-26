@@ -46,6 +46,8 @@ internal fun UserWallpaper(uri: String, modifier: Modifier = Modifier) {
             else StillWallpaper(uri, modifier)
         WallpaperKind.STILL -> StillWallpaper(uri, modifier)
     }
+    // (847: a video has its own scrims; a bright picture is darkened as the games' art is.)
+    if (kind != WallpaperKind.VIDEO) BrightArtShade(uri)
 }
 
 @Composable

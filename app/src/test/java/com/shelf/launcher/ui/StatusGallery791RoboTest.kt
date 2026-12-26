@@ -82,6 +82,7 @@ internal open class StatusGallery791RoboTest {
         System.getenv("VOLTCAP_SBSTYLEPX")?.toIntOrNull()?.let { TestHooks.styleArtPx = it }
         org.junit.Assume.assumeTrue("real artwork missing: run tools/qa/tools/fetch_realart.py", File(artDir, "box_Chrono_Trigger.png").exists())
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        Features.caseConsoleFront.value = System.getenv("VOLTCAP_CASEFRONT") != null
         // (821: every game's scans are known - none -, as in the app after its first read; else a spine / 3D case stays a dark strip)
         HomeScans.map = games.associate { it.stableKey to emptyList() }
         // (VOLTCAP_SBBIGCACHE: Coil's memory cache at a handheld's size - Robolectric's memory class makes it tiny; diagnosis of the
@@ -95,7 +96,7 @@ internal open class StatusGallery791RoboTest {
     @org.junit.After fun reset() {
         TestHooks.styleArtPx = 0; TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
         for (l in OWN_HEADER_WITH_BAR) setOwnBar(l, false)
-        Features.spineLook.value = false; Features.squareTiles.value = false
+        Features.spineLook.value = false; Features.squareTiles.value = false; Features.caseConsoleFront.value = false
     }
 
     private var host: android.view.View? = null
@@ -185,6 +186,13 @@ internal open class StatusGallery791RoboTest {
         // (noart13: the same at the largest text; noartw: a 16:9 handheld, on a game with a long name)
         if (mode == "noart13") for (l in layouts) list += Shot(l, true, "${l}_noart13", w = 640.dp, h = 480.dp, bare = true, big = true, focus = LONG)
         if (mode == "noartw") for (l in layouts) list += Shot(l, true, "${l}_noartw", w = 960.dp, h = 540.dp, bare = true, focus = LONG)
+        // (847: few = the first three games on a Flip 2 and a 16:9 handheld; VOLTCAP_CASEFRONT=1: cases without a cover show their console)
+        if (mode == "few") for (l in layouts) {
+            list += Shot(l, true, "${l}_few2", w = 853.dp, h = 480.dp, few = 2)
+            list += Shot(l, true, "${l}_few4", w = 853.dp, h = 480.dp, few = 4)
+        }
+        // (847: with VOLTCAP_SBART on a folder of very light pictures: do the names still read?)
+        if (mode == "light") for (l in layouts) list += Shot(l, true, "${l}_light", w = 853.dp, h = 480.dp, focus = "Metroid Fusion")
         if (mode == "hd") for (l in layouts) list += Shot(l, true, "${l}_hd", w = 640.dp, h = 480.dp)
         if (mode == "nova2" || mode == "novaall") for (l in layouts) {
             list += Shot(l, true, "${l}_novamid", w = 640.dp, h = 480.dp, focus = "Metroid Fusion", fake = CROWDED)
@@ -317,7 +325,7 @@ internal open class StatusGallery791RoboTest {
             // The home's Art background: the focused game's art, dimmed (LauncherScreen's backdrop).
             if (l != HomeLayout.HERO) fg?.let { g ->
                 coil.compose.AsyncImage(model = shots[g.stableKey]?.firstOrNull(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
+                if (mode == "light") { BrightArtShade(shots[g.stableKey]?.firstOrNull()); HeroShade() } else Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)))
             }
             if (s.bare && l != HomeLayout.HERO) fg?.let { ArtlessHome(it, artlessReserve(l)) }
             if (s.bare) HomeScans.map = st.physicalMedia

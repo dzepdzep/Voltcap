@@ -183,6 +183,9 @@ internal fun consolePlateBrush(g: Game): Brush {
     return Brush.linearGradient(listOf(Color(top), Color(bottom)))
 }
 
+/** 847: the ground of a case or spine without a picture: its console's colours once that look is picked (caseConsoleFront), else its hue as before. */
+internal fun caseGround(g: Game): Brush = if (com.shelf.launcher.data.Features.caseConsoleFront.state.value && g.appPackage == null && !com.shelf.launcher.data.isCollectionKey(g.platform)) consolePlateBrush(g) else placeholderBrush(g.hue)
+
 /** The console badge's band on a tile [w] wide (StyleNamePlate's sums), 0 under 44 dp. Pure. */
 internal fun noArtBand(w: Dp): Dp = if (w < 44.dp) 0.dp else ((w * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) - 6.dp).coerceAtLeast(0.dp)
 

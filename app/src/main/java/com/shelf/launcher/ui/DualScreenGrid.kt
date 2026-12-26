@@ -20,6 +20,7 @@ internal fun DualGridArt(gameKey: String?, url: String?, modifier: Modifier = Mo
     Box(modifier.fillMaxSize()) {
         // Held, not crossfaded (update 104): no black flash between two games' pictures.
         HeldImage(url, Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork())
+        BrightArtShade(url)
         Box(
             Modifier.fillMaxSize().background(
                 Brush.verticalGradient(0f to Color.Transparent, 0.45f to Color.Black.copy(alpha = 0.08f), 1f to Color.Black.copy(alpha = 0.62f))

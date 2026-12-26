@@ -1634,6 +1634,7 @@ internal fun BackdropArt(
                 motion = motion
             )
         }
+        BrightArtShade(com.shelf.launcher.data.ArtPick.backdrop(focusedGame, state.artOverrides, state.art, state.screenshots))
         // Scrim so the top status bar and bottom dock stay legible (once, over every layer).
         Box(
             Modifier

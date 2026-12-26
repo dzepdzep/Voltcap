@@ -664,7 +664,7 @@ internal fun TileHomeRow(
 }
 
 @Composable
-private fun HomeTile(
+internal fun HomeTile(
     game: Game,
     art: GameArt?,
     override: ArtOverride?,
@@ -683,6 +683,8 @@ private fun HomeTile(
     mixed: Boolean = false,
     /** The layout's card artwork is "Discs only": a cartridge game is drawn as the generic CD. */
     asDisc: Boolean = false,
+    /** Update 847 (Tile home › Big cover): a tall cover sized by [modifier], its art asked for at this height (px); [tile] then only sizes the badges. 0 = a square tile. */
+    tallPx: Int = 0,
     onTap: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -711,7 +713,9 @@ private fun HomeTile(
         wideUrl -> ArtKind.WIDE
         else -> ArtKind.HERO
     }
-    val request = remember(url, kind, px) { url?.let { artRequest(context, it, kind, IntSize(px, px)) } }
+    val request = remember(url, kind, px, tallPx) {
+        url?.let { artRequest(context, it, kind, if (tallPx > 0) IntSize((tallPx * TileBig.ASPECT).toInt().coerceAtLeast(1), tallPx) else IntSize(px, px)) }
+    }
     // Update 358: Tile home › Switch style › Thin focus frame — thin, bright, gently pulsing; no glow or bolts.
     val thin = TileSwitch.frame
     val ringGap = 3.dp
@@ -735,7 +739,7 @@ private fun HomeTile(
     val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
     Box(
         modifier
-            .size(tile)
+            .then(if (tallPx > 0) Modifier.fillMaxSize() else Modifier.size(tile))
             .qaGeom("tile:${game.stableKey}", focused)
             .livingLibrary(living, focused, { accent }, (look.cornerDp.coerceAtLeast(6) * 1.1f))
             // Soft glow: a real blurred halo outside the ring.
@@ -842,7 +846,7 @@ private fun HomeTile(
             Box(Modifier.fillMaxSize().then(if (shineOn) Modifier.masteredShineOverShape(if (focused) 0.55f else 0.32f) else Modifier)) {
                 MediaFocus(focused) { RealMediaPicture(typedArtUrl!!, mediaRound(game.platform), Modifier.fillMaxSize().padding(8.dp), platform = game.platform, gameKey = game.stableKey) }
             }
-        } else if (request != null && url == coverUrl && wideUrl == null && heroUrl == null && ArtFallback.automatic() && !coverFailed) {
+        } else if (request != null && url == coverUrl && (tallPx > 0 || (wideUrl == null && heroUrl == null)) && ArtFallback.automatic() && !coverFailed) {
             // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
             // its printed title. Games with wide / hero art and every other look: as before.)
             SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true, onError = { StyleArtFailed.note(coverUrl) })
@@ -875,6 +879,7 @@ private fun HomeTile(
                 (consoleAt0 == Alignment.BottomEnd || consoleAt0 == Alignment.BottomStart || consoleAt0 == Alignment.BottomCenter))
                 (tile * 0.13f).coerceIn(11.dp, 20.dp) * (BadgeLogos.ART_PILL + 0.6f) else 0.dp
             // (the console takes the room the name leaves: with a three-line name on a small tile it is small, or left out)
+            val side = if (tallPx > 0) 7.dp else 10.dp
             Column(Modifier.fillMaxSize(), verticalArrangement = androidx.compose.foundation.layout.Arrangement.Bottom) {
             if (ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(game.platform)) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
                 if (maxHeight >= 34.dp) ConsolePicture(game.platform, Modifier.padding(top = if (consoleRoom > 0.dp) tile * 0.09f else tile * 0.2f).fillMaxWidth(0.76f).fillMaxHeight())
@@ -886,9 +891,10 @@ private fun HomeTile(
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 3,
                 reserve = false,
+                wholeWords = tallPx > 0, still = tallPx > 0,
                 // (676z2: fixed content in the tile's lane - the count keeps clear of the name, never over it.)
-                modifier = Modifier.padding(start = 10.dp, top = 10.dp, end = 10.dp, bottom = 10.dp + consoleRoom)
-                    .laneContentAt(lane, Alignment.BottomStart, 10.dp, 10.dp + consoleRoom)
+                modifier = Modifier.padding(start = side, top = 10.dp, end = side, bottom = 10.dp + consoleRoom)
+                    .laneContentAt(lane, Alignment.BottomStart, side, 10.dp + consoleRoom)
             )
             }
         }

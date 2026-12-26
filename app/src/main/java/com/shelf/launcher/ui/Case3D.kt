@@ -314,7 +314,16 @@ internal fun Case3D(
     // (an Android game's case had no Android band then), and the app's icon on it.
     val noArt = cover == null && ownFront == null
     val appIcon = if (noArt && g.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(g.packageName) else null
-    val noCover = remember(title, g.hue, noArt, appIcon) { if (noArt) plainFront(title, g.hue, appIcon?.asAndroidBitmap()) else null }
+    // Update 847 (owner's choice pending, R25: off until the side by side is approved): the console on its own colours instead of a plain front.
+    val consoleFront = noArt && Features.caseConsoleFront.state.value && g.sourceType != com.shelf.launcher.data.SourceType.APP && !com.shelf.launcher.data.isCollectionKey(g.platform)
+    val consolePic = if (consoleFront) rememberConsoleBitmap(g.platform) else null
+    // (the console's own printed case edge stays round it: the front is made for the window in it)
+    val frontShape = tplFront?.let { t -> val win = fit?.win ?: t.win; (fit?.aspect ?: t.frontAspect) * (win[2] - win[0]) / (win[3] - win[1]).coerceAtLeast(0.1f) } ?: spec?.aspect ?: aspect
+    val noCover = remember(title, g.hue, noArt, appIcon, consoleFront, consolePic, frontShape) {
+        if (!noArt) null else if (consoleFront) consoleCaseFront(title, consoleColor(g.platform).toArgb(), consolePic, frontShape,
+            logo = if (consolePic == null) PlatformLogos.forMedia(ctx, g.platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(g.platform))
+        else plainFront(title, g.hue, appIcon?.asAndroidBitmap())
+    }
     // Update 188: a scanned front (or a box scan used as the cover) keeps its own shape — the case takes it, within a
     // quarter of the console's case shape — instead of being cut to the template's shape: a PlayStation case lost the
     // right side of its cover (the publisher's logo) that way.
@@ -331,7 +340,8 @@ internal fun Case3D(
     val faceKind = "face|$shape|${band?.let { System.identityHashCode(it) } ?: 0}|${tplFront?.frontRes ?: 0}|${fit?.aspect}|${spec?.shell}|${spec?.tray}|${spec != null}"
     val face = rememberDerived(front ?: noCover, faceKind, alias = true) { f ->
         // (Update 171: not over a box scan used as the cover — it has its own band and logo, they showed twice.)
-        val whole = tplFront != null && isBoxFront(tplFront, f.width.toFloat() / f.height.coerceAtLeast(1))
+        // (847: a front drawn here is never one, whatever its shape: made for the band's window it can be as wide as the box.)
+        val whole = tplFront != null && !noArt && isBoxFront(tplFront, f.width.toFloat() / f.height.coerceAtLeast(1))
         val made = if (band != null && tplFront != null && !whole) (fit?.win ?: tplFront.win).let { win ->
             DerivedArt.of(f, "framed|${System.identityHashCode(band)}|${win.contentToString()}") { framed(f, band, win) }
         } else null
@@ -1179,6 +1189,81 @@ private fun hueFront(hue: Int): android.graphics.Bitmap {
     }
     c.drawRect(0f, 0f, 36f, 50f, p)
     return b
+}
+
+/** 847: [platform]'s own picture for a case's front, decoded once away from the screen's thread; null while it loads or when there is none. */
+@Composable
+private fun rememberConsoleBitmap(platform: String): android.graphics.Bitmap? {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val name = com.shelf.launcher.data.ConsoleArt.nameFor(platform) ?: return null
+    // (one holder per console: a case reused for another game never shows the last one's console)
+    val pic = remember(name) { androidx.compose.runtime.mutableStateOf(CaseBands.cache.get("console|$name")) }
+    androidx.compose.runtime.LaunchedEffect(name) {
+        if (pic.value == null) pic.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+                o.inSampleSize = Integer.highestOneBit((o.outWidth / 560).coerceAtLeast(1)); o.inJustDecodeBounds = false
+                ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+            }.getOrNull()
+        }?.also { CaseBands.cache.put("console|$name", it) }
+    }
+    return pic.value
+}
+
+/** 847: the front of a case whose game has no cover: its console's two tones, the name across the top and the console under it. [aspect] = width / height. */
+internal fun consoleCaseFront(title: String, color: Int, picture: android.graphics.Bitmap?, aspect: Float,
+    /** A console without a picture: its logo in white, else its name. */
+    logo: android.graphics.Bitmap? = null, console: String? = null): android.graphics.Bitmap {
+    val w = 480; val h = (w / aspect.coerceIn(0.5f, 1.9f)).toInt()
+    val b = android.graphics.Bitmap.createBitmap(w, h, android.graphics.Bitmap.Config.ARGB_8888)
+    val c = android.graphics.Canvas(b)
+    val (top, bottom) = plateTones(color)
+    val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG or android.graphics.Paint.FILTER_BITMAP_FLAG)
+    p.shader = android.graphics.LinearGradient(0f, 0f, w * 0.35f, h.toFloat(), top, bottom, android.graphics.Shader.TileMode.CLAMP)
+    c.drawRect(0f, 0f, w.toFloat(), h.toFloat(), p); p.shader = null
+    p.color = 0x10FFFFFF; p.strokeWidth = 2f
+    var x = -h.toFloat(); while (x < w) { c.drawLine(x, h.toFloat(), x + h, 0f, p); x += 30f }
+    // The name: whole words, as big as they fit in the upper part, never cut.
+    val t = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { this.color = android.graphics.Color.WHITE; isFakeBoldText = true; textAlign = android.graphics.Paint.Align.CENTER }
+    val room = w * 0.82f; val nameH = h * (if (picture == null) 0.56f else 0.4f)
+    var size = w * 0.125f; var lines: List<String>
+    while (true) {
+        t.textSize = size; lines = caseLines(title, room) { t.measureText(it) }
+        if (size <= 18f || (lines.size * size * 1.16f <= nameH && lines.all { t.measureText(it) <= room })) break
+        size -= 2f
+    }
+    val block = lines.size * size * 1.16f
+    val from = h * (if (picture == null) 0.1f else 0.08f) + (nameH - block) / 2f
+    t.setShadowLayer(size * 0.12f, 0f, size * 0.04f, 0x80000000.toInt())
+    lines.forEachIndexed { i, l -> c.drawText(l, w / 2f, from + size * 0.93f + i * size * 1.16f, t) }
+    if (picture != null) {
+        val cy = h * 0.72f; val k = minOf(w * 0.74f / picture.width, h * 0.38f / picture.height)
+        val cw = picture.width * k; val ch = picture.height * k
+        p.color = android.graphics.Color.WHITE
+        c.save(); c.scale(1f, 0.62f, w / 2f, cy)
+        p.shader = android.graphics.RadialGradient(w / 2f, cy, w * 0.46f, intArrayOf(0x66FFFFFF, 0x2AFFFFFF, 0), floatArrayOf(0f, 0.55f, 1f), android.graphics.Shader.TileMode.CLAMP)
+        c.drawCircle(w / 2f, cy, w * 0.46f, p); c.restore(); p.shader = null
+        c.drawBitmap(picture, null, android.graphics.RectF(w / 2f - cw / 2f, cy - ch / 2f, w / 2f + cw / 2f, cy + ch / 2f), p)
+    } else if (logo != null && logo.width > 1 && logo.height > 1) {
+        val k = minOf(w * 0.5f / logo.width, h * 0.11f / logo.height); val cy = h * 0.84f
+        p.color = android.graphics.Color.WHITE; p.alpha = 220
+        p.colorFilter = android.graphics.PorterDuffColorFilter(android.graphics.Color.WHITE, android.graphics.PorterDuff.Mode.SRC_IN)
+        c.drawBitmap(logo, null, android.graphics.RectF(w / 2f - logo.width * k / 2f, cy - logo.height * k / 2f, w / 2f + logo.width * k / 2f, cy + logo.height * k / 2f), p)
+    } else if (!console.isNullOrBlank() && !console.equals(title, ignoreCase = true)) {
+        t.isFakeBoldText = false; t.alpha = 215; t.textSize = w * 0.06f
+        while (t.textSize > 14f && t.measureText(console) > room) t.textSize -= 1f
+        c.drawText(console, w / 2f, h * 0.86f, t)
+    }
+    return b
+}
+
+/** [title] in lines of whole words no wider than [room] ([width] measures); a word wider than that stands alone. Pure. */
+internal fun caseLines(title: String, room: Float, width: (String) -> Float): List<String> {
+    val out = ArrayList<String>(); var cur = ""
+    for (word in title.trim().split(Regex("\\s+"))) { val n = if (cur.isEmpty()) word else "$cur $word"; if (cur.isNotEmpty() && width(n) > room) { out += cur; cur = word } else cur = n }
+    if (cur.isNotEmpty()) out += cur
+    return out
 }
 
 private fun plainFront(title: String, hue: Int, icon: android.graphics.Bitmap? = null): android.graphics.Bitmap {

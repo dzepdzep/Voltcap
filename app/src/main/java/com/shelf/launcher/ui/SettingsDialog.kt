@@ -45,6 +45,7 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Contrast
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Album
@@ -1399,6 +1400,12 @@ private fun ThemeContent(
                         valueText = { "$it %" }
                     )
                 }
+                Spacer(Modifier.height(8.dp))
+                SwitchRow(
+                    Icons.Filled.Contrast, "Darken bright pictures",
+                    "White and very light pictures are darkened a little, only as far as the names on them need. Dark pictures stay as they are.",
+                    com.shelf.launcher.data.Features.brightArtShade.state.value, { com.shelf.launcher.data.Features.brightArtShade.value = it }
+                )
                 Spacer(Modifier.height(6.dp))
                 MutedNote("For the full console feel, also try Motion & transitions › \"Quick fade + slow zoom\": the art drifts in slowly, like the PS5's.")
             }
@@ -3717,6 +3724,21 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
         // Update 358 (Toni): Tile home's Switch style, on by default (TileSwitch.kt); off is Tile home as before.
         if (tileLayout) {
             val F = com.shelf.launcher.data.Features
+            // Update 847 (owner's picture): the big tall cover with the name beside it (TileBig.kt).
+            SwitchRow(
+                Icons.Filled.ViewCarousel, "Big cover",
+                "The game you're on as a big tall cover with its name and play time beside it, the others smaller next to it, and your round buttons at the top. Off: square tiles.",
+                F.tileBig.state.value, { F.tileBig.value = it }
+            )
+            FormGap(8f)
+            if (F.tileBig.state.value) {
+                SwitchRow(
+                    Icons.Filled.Folder, "Collections as folders",
+                    "Your own collections stand between the games as folders, in All games. A opens one, B goes back.",
+                    F.tileFolders.state.value, { F.tileFolders.value = it }
+                )
+                FormGap(8f)
+            }
             FoldGroup(
                 "Switch style", key = "lo_tile_switch", startOpen = true,
                 summary = if (F.tileSwitch.state.value) "On" else "Off: Tile home's own look"
@@ -4155,6 +4177,15 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             subtitle = "On (default): Voltcap's Steam and Android cases take the shape of the game's cover — the band on top stays, the window grows or shrinks to the cover, so it fills it with no bars beside it. Off: one case shape for all, the cover fitted into it.",
             checked = com.shelf.launcher.data.Features.ownCaseFit.state.value,
             onChange = { com.shelf.launcher.data.Features.ownCaseFit.value = it }
+        )
+        FormGap(8f)
+        // Update 847 (off until the owner picks it: CLAUDE.md R25).
+        SwitchRow(
+            icon = Icons.Filled.ViewWeek,
+            title = "Console look for games without a cover",
+            subtitle = "On: a case with no cover comes in its console's colours, with the game's name in big letters and a picture of the console. Off (default): one plain colour with the name.",
+            checked = com.shelf.launcher.data.Features.caseConsoleFront.state.value,
+            onChange = { com.shelf.launcher.data.Features.caseConsoleFront.value = it }
         )
         FormGap(8f)
         SwitchRow(

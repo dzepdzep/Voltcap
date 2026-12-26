@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-68 A calmer home (847, for the version after v0.7.2) - OPEN
+LEVEL 1, QA app only. Note the settings first and put them back.
+1. Layouts > Tile home > preset "Big cover": Left / Right single and held 2 s, by pad and by touch (filmed): the big cover, name and small covers glide, nothing jumps or is cut; a folder can be picked, opened with A and left with B; the pill at the top never touches the status bar; L2 / R2 at once; the same at large text and on the second screen's device if there. Janky % from `dumpsys gfxinfo`.
+2. A game with a very light picture (or a white wallpaper) in Voltcap row, Tile home, Hero, Library, Dashboard: every name reads; then a dark one: the picture isn't darker than before. Switch "Darken bright pictures" off and on.
+3. Bubbles and Memory card on a category with 1 to 5 games: in the middle; then L2 / R2 to a full one.
+4. Start a game from Voltcap row, Tile home, Hero and Grid (filmed): the cover flies from its place to the middle, once, without a blink; with animations off it is simply there.
+5. Presets of Arcade, Cinema, Arctic, Coverflow details, Artwork library and the three Pocket homes: each can be picked, looks like its text, undo puts the old look back.
+6. Switch "Console look for games without a cover" on: Case flow, Case stacks, Game shelf, Coverflow details, Rental shop; then off again.
+
 ### HW-67 D719, D736 and rest (846, for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only.
 1. R1 opened with the button, Battery saver held by touch: nothing lit; the first Down lights the first control. The same from Settings and from a game's window. All with the pad: the first control lit as before.

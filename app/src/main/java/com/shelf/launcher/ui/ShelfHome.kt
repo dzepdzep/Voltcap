@@ -924,12 +924,14 @@ internal fun PulledOutCase(
     // (Update 173: an app without art: its icon in the case's window.)
     if (cov != null) androidx.compose.runtime.CompositionLocalProvider(LocalCaseOwner provides if (forAll) g.platform else null) {
         Box(modifier, contentAlignment = Alignment.Center) {
-            CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), placeholderBrush(g.hue), Modifier.fillMaxSize(), hidden = wrapShapePending(cover, g.platform))
+            CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), caseGround(g), Modifier.fillMaxSize(), hidden = wrapShapePending(cover, g.platform))
             // (829: no cover - the game's name in the case's window, as Case stacks and Coverflow show it; the window stood empty)
             if (cover == null && g.appPackage == null) BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val w = minOf(maxWidth, maxHeight * cov.frontAspect); val h = w / cov.frontAspect
                 Box(Modifier.size(w, h)) {
-                    Box(Modifier.offset(w * cov.win[0], h * cov.win[1]).size(w * (cov.win[2] - cov.win[0]), h * (cov.win[3] - cov.win[1]))) { StyleNamePlate(gameDisplayName(g.name), lane = null) }
+                    Box(Modifier.offset(w * cov.win[0], h * cov.win[1]).size(w * (cov.win[2] - cov.win[0]), h * (cov.win[3] - cov.win[1]))) {
+                        if (Features.caseConsoleFront.state.value) NoArtCover(g, gameDisplayName(g.name), lane = null, badge = false, plate = false) else StyleNamePlate(gameDisplayName(g.name), lane = null)
+                    }
                 }
             }
         }
@@ -1065,7 +1067,7 @@ private fun SpineBody(g: Game, physical: List<Pair<String, String>>?, modifier: 
     // Update 119: no real spine (no scan of its own, none for its console in the pack): no drawn stand-in any more —
     // a strip of the game's own cover, with its name up it, until a real spine is there.
     val cover = HomeScans.cover?.invoke(g.stableKey)
-    Box(modifier.clip(RoundedCornerShape(2.dp)).background(placeholderBrush(g.hue)).spineDepth(g.stableKey.hashCode())) {
+    Box(modifier.clip(RoundedCornerShape(2.dp)).background(caseGround(g)).spineDepth(g.stableKey.hashCode())) {
         if (cover != null) AsyncImage(cover, g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         Box(
             Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.15f), Color.Black.copy(alpha = 0.45f)))),

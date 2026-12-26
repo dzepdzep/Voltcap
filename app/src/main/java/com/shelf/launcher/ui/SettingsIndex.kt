@@ -285,6 +285,7 @@ internal object SettingsIndex {
         E("Matching spines", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Steam / Android cases fit the cover", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Console cases fit the cover too", "Game look", "Covers, cases & discs", "look_more", "More look options"),
+        E("Console look for games without a cover", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Printed case backs", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         // Update 210.
         E("Real special editions", "Game look", "Covers, cases & discs", "look_more", "More look options"),
@@ -420,6 +421,7 @@ internal object SettingsIndex {
         E("Shade on the game's art", "Theme", "Background", "bg_shade", "Shade on the game's art"),
         E("Dark corners", "Theme", "Background", "bg_shade", "Shade on the game's art"),
         E("Vignette", "Theme", "Background", "bg_shade", "Shade on the game's art"),
+        E("Darken bright pictures", "Theme", "Background", "bg_shade", "Shade on the game's art"),
         E("Power cells", "Achievements", "Achievement views", null, null),
         E("Trophy list", "Achievements", "Achievement views", null, null),
         E("Scorecards", "Achievements", "Achievement views", null, null),
@@ -898,6 +900,8 @@ internal object SettingsIndex {
         E("Coverflow details: Game spacing", "Home", "Layout options", "style_COVERDETAILS", "Coverflow details options"),
         E("Case stacks: Game spacing", "Home", "Layout options", "style_STACKS", "Case stacks options"),
         E("Tile home: Game spacing", "Home", "Layout options", null, null),
+        E("Big cover", "Home", "Layout options", null, null),
+        E("Collections as folders", "Home", "Layout options", null, null),
         E("Game spacing (room between the games, this layout)", "Home", "Layout options", null, null),
         E("Cover details: Game spacing", "Home", "Layout options", null, null),
         // (Batch 520, K1)

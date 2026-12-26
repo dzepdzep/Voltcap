@@ -201,6 +201,7 @@ object LayoutPresets {
         }
     }
 
+    private fun tileOpts(big: Boolean = false, plain: Boolean = true) = listOf(o(Features.tileBig, big), o(Features.tileSwitchPlain, plain))
     private fun gridOpts(tiles: Boolean = false) = listOf(o(Features.gridTiles, tiles))
     private fun heroOpts(side: Features.HeroSideCovers = Features.HeroSideCovers.ALL) = listOf(o(Features.heroSideCovers, side))
     // (Update 241, #110: every TV room preset sets "the case you're on facing you" — it was only in the Cartridges one,
@@ -306,6 +307,26 @@ object LayoutPresets {
         o(Features.fsPage, page), o(Features.fsSpacing), o(Features.fsBounce), o(Features.fsColors, colors), o(Features.fsSounds), o(Features.fsPattern)
     )
 
+    // (847: the eight layouts that had no preset of their own)
+    private fun arcadeOpts(mode: Features.ArMode = Features.ArMode.SHOWCASE, cab: Features.ArCab = Features.ArCab.UPRIGHT, room: Features.ArRoom = Features.ArRoom.CARPET) = listOf(
+        o(Features.arMode, mode), o(Features.arCab, cab), o(Features.arRoom, room), o(Features.arView), o(Features.arSpacing), o(Features.arScreen), o(Features.arSideArt), o(Features.arCrt), o(Features.arcadeGameColors)
+    )
+    private fun cinemaOpts(hero: Features.CnHero = Features.CnHero.BIG, tiles: Features.CnTiles = Features.CnTiles.WIDE, accent: Features.CnAccent = Features.CnAccent.CINEMA) = listOf(
+        o(Features.cnHero, hero), o(Features.cnTiles, tiles), o(Features.cnAccent, accent), o(Features.cnSpacing), o(Features.cnLogo), o(Features.cnRowContinue), o(Features.cnRowFav), o(Features.cnRowMost), o(Features.cnRowNew)
+    )
+    private fun arcticOpts(nav: Features.ArNav = Features.ArNav.FOLD, art: Features.ArArt = Features.ArArt.FANART, first: Features.ArFirst = Features.ArFirst.SPOTLIGHT) = listOf(
+        o(Features.arNav, nav), o(Features.arArt, art), o(Features.arFirst, first), o(Features.arClock), o(Features.arRowContinue), o(Features.arRowFav), o(Features.arRowMost), o(Features.arRowNew)
+    )
+    private fun questOpts(theme: Features.PqTheme = Features.PqTheme.ISLAND, media: Features.PqMedia = Features.PqMedia.CARTS, size: Features.PqSize = Features.PqSize.MEDIUM) = listOf(
+        o(Features.pqTheme, theme), o(Features.pqBackground), o(Features.pqAccent), o(Features.pqMedia, media), o(Features.pqSize, size), o(Features.pqDescription), o(Features.pqScreenshots)
+    )
+    private fun pocketClassicOpts(accent: String = Features.classicAccent.default, analogue: Boolean = true) = listOf(
+        o(Features.classicAccent, accent), o(Features.classicAnalogue, analogue), o(Features.classicCalendar), o(Features.classicToolbar), o(Features.classicArt), o(Features.classicTopArt)
+    )
+    private fun pocketRibbonOpts(accent: String = Features.ribbonAccent.default, icon: Int = Features.ribbonIcon.default, cart: Boolean = true) = listOf(
+        o(Features.ribbonAccent, accent), o(Features.ribbonTop), o(Features.ribbonIcon, icon), o(Features.ribbonGap), o(Features.ribbonNames), o(Features.ribbonStatus), o(Features.ribbonGlow), o(Features.ribbonCart, cart)
+    )
+
     private val CASES = PresetLook()
 
     /** A few presets for each home layout, made for it (Settings › Home › Layout & presets; update 162: every layout has its own). */
@@ -355,12 +376,19 @@ object LayoutPresets {
         // and the Square tile look stay as they are; the carousel off.)
         preset("tile_home", HomeLayout.TILES, "Tile home",
             "Big square tiles in one row, the name above the one you're on with a ring round it, round shortcut buttons under the row.",
-            look = null, carousel = false),
+            look = null, options = tileOpts(), carousel = false),
         preset("tile_home_big", HomeLayout.TILES, "Big tile home",
             "The same tiles a good deal bigger, in the middle of the screen — easy to read on a small handheld.",
-            look = null, carousel = false) { s ->
+            look = null, options = tileOpts(), carousel = false) { s ->
             s.copy(tileScale = 130, tileDockPosition = DockPosition.MIDDLE)
         },
+        // Update 847 (owner's picture of 26 Dec).
+        preset("tile_home_cover", HomeLayout.TILES, "Big cover",
+            "The game you're on as a big tall cover with its name and play time beside it, over the game's own art; your collections as folders, round buttons at the top.",
+            look = null, options = tileOpts(big = true, plain = false), carousel = false),
+        preset("tile_home_cover_plain", HomeLayout.TILES, "Big cover, calm",
+            "The same big cover on a plain calm grey: only the games stand out.",
+            look = null, options = tileOpts(big = true), carousel = false),
         // Hero carousel (update 162: the whole column of covers, the column standing still).
         preset("l_hero", HomeLayout.HERO, "Hero carousel",
             "The game's art full screen with its logo, a curved column of covers beside it.", options = heroOpts(), carousel = false) { s ->
@@ -804,7 +832,56 @@ object LayoutPresets {
             "The same cube docked in a band along the top while you browse, lilac glass and the faces' names only — more room across for the games.",
             look = null, options = cubeOpts(dock = Features.CubeDock.TOP, tint = Features.CubeTint.LILAC, face = Features.CubeFace.NAME)) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
-        }
+        },
+        // Update 847: presets for the layouts that had none. All keep your game look (each draws its games its own way).
+        preset("arcade_std", HomeLayout.ARCADE, "Arcade cabinets",
+            "The game you're on running on a big upright cabinet in a 1990s arcade, the others as small machines in a row.",
+            look = null, options = arcadeOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("arcade_hall", HomeLayout.ARCADE, "Arcade hall",
+            "Machines standing round a dark neon room, each built for its game's console.",
+            look = null, options = arcadeOpts(Features.ArMode.HALL, Features.ArCab.MIXED, Features.ArRoom.DARK)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("cinema_std", HomeLayout.CINEMA, "Cinema",
+            "The game you're on as a big billboard with its logo and story, rows of wide pictures below it.",
+            look = null, options = cinemaOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("cinema_posters", HomeLayout.CINEMA, "Cinema, posters",
+            "A lower billboard and rows of standing covers in your theme's colour: more games on the screen.",
+            look = null, options = cinemaOpts(Features.CnHero.COMPACT, Features.CnTiles.POSTER, Features.CnAccent.THEME)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("arctic_std", HomeLayout.ARCTIC, "Arctic hub",
+            "A media centre over the game's art: a rail that folds open at the left, a wide spotlight and rows of your games.",
+            look = null, options = arcticOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("arctic_calm", HomeLayout.ARCTIC, "Arctic hub, calm",
+            "Standing covers over a softly blurred picture, the rail as icons only.",
+            look = null, options = arcticOpts(Features.ArNav.ICONS, Features.ArArt.BLURRED, Features.ArFirst.POSTERS)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("coverdetails_std", HomeLayout.COVERDETAILS, "Coverflow details",
+            "The game you're on as a big case with its facts beside it, a shelf of spines gliding along the bottom.",
+            look = null, options = listOf(o(Features.cdSpacing))) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("coverdetails_roomy", HomeLayout.COVERDETAILS, "Coverflow details, roomy shelf",
+            "The same with the spines standing a little apart, so each name is easier to read.",
+            look = null, options = listOf(o(Features.cdSpacing, 200))) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("artlib_std", HomeLayout.ARTLIB, "Artwork library",
+            "The game's art across the whole screen, its logo and facts, and your games as a list on a glass panel.",
+            look = null) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("quest_island", HomeLayout.POCKET, "Pocket Quest",
+            "A handheld adventure menu: blue panels with gold edges, your cartridges along the bottom, a sunny island behind.",
+            look = null, options = questOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("quest_sunset", HomeLayout.POCKET, "Pocket Quest, sunset",
+            "The same over ruins at sunset, with bigger games shown by their covers.",
+            look = null, options = questOpts(Features.PqTheme.SUNSET, Features.PqMedia.COVERS, Features.PqSize.LARGE)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("quest_ocean", HomeLayout.POCKET, "Pocket Quest, ocean",
+            "The same deep under water.",
+            look = null, options = questOpts(Features.PqTheme.OCEAN)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("pclassic_std", HomeLayout.POCKET_CLASSIC, "Pocket classic",
+            "A small two-screen menu: a round clock and a calendar on top, big panels below, in blue.",
+            look = null, options = pocketClassicOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("pclassic_digital", HomeLayout.POCKET_CLASSIC, "Pocket classic, digital",
+            "The same in green with a digital clock.",
+            look = null, options = pocketClassicOpts("GREEN", analogue = false)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("pribbon_std", HomeLayout.POCKET_RIBBON, "Pocket ribbon",
+            "The game's picture on top with its cartridge in front, a ribbon of icons below, in sky blue.",
+            look = null, options = pocketRibbonOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        preset("pribbon_big", HomeLayout.POCKET_RIBBON, "Pocket ribbon, big icons",
+            "Bigger icons and the picture alone on top.",
+            look = null, options = pocketRibbonOpts(icon = 54, cart = false)) { s -> s.copy(focusEffect = FocusEffect.GLOW) }
     )
 
     /** The built-in presets made for [layout]. */

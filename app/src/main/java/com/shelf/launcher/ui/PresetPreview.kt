@@ -444,6 +444,20 @@ private class PreviewPainter(
     }
 
     fun tiles() {
+        if (ob(Features.tileBig)) {
+            // Update 847: the big tall cover, its name beside it, the others on the same floor, a folder, the pill at the top.
+            val bh = 0.46f * tileScale.coerceAtMost(1.2f); val bw = bh * (2f / 3f) * h / w
+            val sh = bh * 0.64f; val sw = bw * 0.64f
+            val top = 0.5f - bh / 2f
+            card(0.05f, top, bw, bh, 1, on = true)
+            line(0.05f + bw + 0.03f, top + 0.03f, 0.3f, Color.White, 0.035f)
+            line(0.05f + bw + 0.03f, top + 0.095f, 0.18f, Color.White.copy(alpha = 0.6f), 0.022f)
+            var x = 0.05f + bw + 0.02f; var i = 2
+            while (x < 1f) { card(x, top + bh - sh, sw, sh, i, on = false); x += sw + 0.014f; i++ }
+            rect(0.34f, 0.045f, 0.32f, 0.085f, Color.White.copy(alpha = 0.18f), 20f)
+            for (d in 0..5) dot(0.375f + d * 0.05f, 0.087f, 3f, Color.White.copy(alpha = 0.8f))
+            return
+        }
         // (Update 241, #110: Tile home's own tile size and the row's place — "Big tile home" drew the standard picture.)
         val s = 0.15f * k * tileScale
         val big = s + 0.03f

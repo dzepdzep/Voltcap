@@ -90,21 +90,39 @@ private fun eOut3(x: Float) = 1f - (1f - x).pow(3)
 private fun eInOut3(x: Float) = if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).pow(3) / 2f
 
 /** Everything that moves, from the time [t] (ms). */
-private class IgnState(t: Float) {
+private class IgnState(t: Float, /** 847: the cover comes from its card's place ([launchFly]). */ val flies: Boolean = false) {
     val rise = eOut3(ph(t, 0f, Ign.RISE_END))
+    /** How far the cover is on its way from the card to the middle. */
+    val fly = if (flies) eInOut3(ph(t, 0f, FLY_END)) else 1f
+    /** The light round the edge waits until the cover has nearly arrived. */
+    val edge = if (flies) ph(t, FLY_END * 0.6f, FLY_END) else rise
     val zoom = ph(t, Ign.ZOOM_FROM, Ign.TOTAL).let { it * it }
     val charge = eInOut3(ph(t, Ign.TRACE_FROM, Ign.HIT))
     val struck = t >= Ign.HIT
     val hitK = if (struck) (1f - ph(t, Ign.HIT, Ign.HIT + 300f)).let { it * it } else 0f
     private val pop = if (struck) sin(PI.toFloat() * ph(t, Ign.HIT, Ign.HIT + 160f)) * 0.035f else 0f
     /** Scale of the cover. */
-    val scale = (0.92f + 0.08f * rise) * (1f + pop) * (1f + 0.55f * zoom)
+    val scale = (if (flies) 1f else 0.92f + 0.08f * rise) * (1f + pop) * (1f + 0.55f * zoom)
     val sweep = ph(t, Ign.HIT, Ign.SWEEP_TO)
     val ring = ph(t, Ign.HIT, Ign.RING_TO)
     val title = eOut3(ph(t, Ign.TITLE_IN, Ign.TITLE_IN_END)) * (1f - ph(t, Ign.TITLE_OUT, Ign.TITLE_OUT_END))
     val flash = if (struck) (1f - ph(t, Ign.HIT, Ign.HIT + 200f)).let { it * it } else 0f
     val scrim = 0.93f * eOut3(ph(t, 0f, 200f)) + 0.07f * zoom
     val black = ph(t, Ign.ZOOM_FROM + 120f, Ign.TOTAL)
+}
+
+/** 847: how long the cover takes from its card to the middle (ms). */
+private const val FLY_END = 340f
+
+/**
+ * Update 847 (owner: one matching motion from picking a game to starting it): the cover doesn't appear in the middle, it goes there from the
+ * card you picked. [from] = the card, [to] = the cover's place in the middle (both in the same pixels), [p] 0..1: its size against [to] and
+ * how far its centre is from it. At 0 it covers the card, at 1 it stands in the middle. Pure.
+ */
+internal fun launchFly(from: androidx.compose.ui.geometry.Rect, to: androidx.compose.ui.geometry.Rect, p: Float): Triple<Float, Float, Float> {
+    val s0 = maxOf(minOf(from.width / to.width, from.height / to.height), 0.05f)
+    val s = s0 + (1f - s0) * p
+    return Triple(s, (from.center.x - to.center.x) * (1f - p), (from.center.y - to.center.y) * (1f - p))
 }
 
 /**
@@ -162,7 +180,9 @@ fun LaunchAnimation(
     aspect: Float? = null,
     crop: Boolean = true,
     /** Update 202: [coverUrl] is the game's cover: its file's flat strips trimmed (TrimMargins.kt), as the cards show it. */
-    trim: Boolean = false
+    trim: Boolean = false,
+    /** 847: where its card stands (window px): the cover starts from there. Null = it rises in the middle, as before. */
+    from: androidx.compose.ui.geometry.Rect? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LaunchAnimation")
     val done by rememberUpdatedState(onDone)
@@ -187,7 +207,9 @@ fun LaunchAnimation(
         val centreY = maxHeight * 0.44f
         val density = LocalDensity.current
         val coverHpx = with(density) { coverH.toPx() }
-        fun state() = IgnState(progress.value * Ign.TOTAL)
+        fun state() = IgnState(progress.value * Ign.TOTAL, from != null)
+        val goal = with(density) { androidx.compose.ui.geometry.Rect(Offset((maxWidth / 2f - coverW / 2f).toPx(), (centreY - coverH / 2f).toPx()), Size(coverW.toPx(), coverH.toPx())) }
+        fun flight(s: IgnState) = if (from == null) Triple(1f, 0f, 0f) else launchFly(from, goal, s.fly)
 
         // The launcher dims away.
         Canvas(Modifier.fillMaxSize()) { drawRect(Color(0xFF040306).copy(alpha = state().scrim.coerceIn(0f, 1f))) }
@@ -231,9 +253,11 @@ fun LaunchAnimation(
                 .size(coverW, coverH)
                 .graphicsLayer {
                     val s = state()
-                    scaleX = s.scale; scaleY = s.scale
-                    translationY = (1f - s.rise) * coverHpx * 0.08f
-                    alpha = s.rise * (1f - s.zoom)
+                    val (fk, fx, fy) = flight(s)
+                    scaleX = s.scale * fk; scaleY = s.scale * fk
+                    translationX = fx
+                    translationY = if (from != null) fy else (1f - s.rise) * coverHpx * 0.08f
+                    alpha = (if (from != null) (s.fly * 12f).coerceAtMost(1f) else s.rise) * (1f - s.zoom)
                     shadowElevation = 24.dp.toPx()
                     shape = coverShape
                     clip = true
@@ -281,12 +305,13 @@ fun LaunchAnimation(
         // The light running round the edge, the flare and the ring.
         Canvas(Modifier.fillMaxSize()) {
             val s = state()
-            val c = Offset(size.width / 2f, centreY.toPx() + (1f - s.rise) * coverHpx * 0.08f)
+            val (fk, fx, fy) = flight(s)
+            val c = Offset(size.width / 2f + fx, centreY.toPx() + if (from != null) fy else (1f - s.rise) * coverHpx * 0.08f)
             val pad = 4.dp.toPx()
-            val hw = (coverW.toPx() / 2f + pad) * s.scale
-            val hh = (coverH.toPx() / 2f + pad) * s.scale
-            val r = (corner.toPx() + pad) * s.scale
-            val fade = s.rise * (1f - s.zoom)
+            val hw = (coverW.toPx() / 2f + pad) * s.scale * fk
+            val hh = (coverH.toPx() / 2f + pad) * s.scale * fk
+            val r = (corner.toPx() + pad) * s.scale * fk
+            val fade = s.edge * (1f - s.zoom)
             if (s.charge > 0f && fade > 0f) {
                 for (dir in floatArrayOf(-1f, 1f)) {
                     path.reset()
@@ -367,7 +392,9 @@ fun LaunchAnimation(
  * Update 200: what the launch animation shows for a game: its picture, the shape to show it at, cut to it or whole.
  * Update 202: [trim]: the picture is the game's cover (its file's flat strips trimmed, as the cards show it).
  */
-internal class LaunchArt(val url: String?, val aspect: Float?, val crop: Boolean, val trim: Boolean = false)
+internal class LaunchArt(val url: String?, val aspect: Float?, val crop: Boolean, val trim: Boolean = false,
+    /** 847: the card's place in the window, when it is known. */
+    val from: androidx.compose.ui.geometry.Rect? = null)
 
 /**
  * Update 200: the picture and shape of the card [game] starts from ([focusedKey]: the game you're on), so the launch
@@ -398,8 +425,8 @@ internal fun launchArtFor(game: com.shelf.launcher.data.Game, state: com.shelf.l
         // A card wider than it's high is the wide art (a capsule, the game you're on opened wide, a hero / screenshot).
         val typed = if (type == CardArtType.SCREENSHOT) state.screenshots[k]?.firstOrNull() else null
         val url = cardArtUrl(type, shape >= 1.2f, cover, wide, hero, typed)
-        if (url != null) return LaunchArt(url, shape, true, trim = url == cover)
+        if (url != null) return LaunchArt(url, shape, true, trim = url == cover, from = rect)
     }
     val url = cover ?: wide ?: hero
-    return LaunchArt(url, CoverAspects.rawOf(url), false, trim = url != null && url == cover)
+    return LaunchArt(url, CoverAspects.rawOf(url), false, trim = url != null && url == cover, from = rect)
 }

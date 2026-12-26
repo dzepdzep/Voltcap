@@ -2732,6 +2732,26 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     SideEffect { GreenCoreHooks.hotkey = { a -> runHotkey(com.shelf.launcher.data.Hotkey(action = a)) } }
     val tileBarLast = remember { intArrayOf(0) }
     LaunchedEffect(tileLayout) { if (!tileLayout) tileBarFocus = null }
+    // Update 847 (Tile home › Big cover): your collections as folders between the games (TileBig.kt).
+    val tileBigHere = tileLayout && TileBig.on
+    val bigFolders = if (!tileBigHere || !com.shelf.launcher.data.Features.tileFolders.state.value) emptyList()
+        else remember(state.collections, state.games, state.platformFilter, state.specialFilter, state.searchQuery, displayArt, state.artOverrides) {
+            tileFolders(state.collections, state.games, state.platformFilter == null && state.specialFilter == null && state.searchQuery.isBlank()) { g ->
+                state.artOverrides[g.stableKey]?.cover ?: displayArt[g.stableKey]?.gridUrl
+            }
+        }
+    SideEffect {
+        TileBig.shown = bigFolders; TileBig.games = visibleGames.size
+        if (TileBig.folder != null && TileBig.folder !in bigFolders.indices) TileBig.folder = null
+        if (TileBig.opened != null && (!tileBigHere || state.platformFilter != TileBig.opened)) TileBig.opened = null
+    }
+    fun openTileFolder(f: TileFolder) {
+        tileBarFocus = null; TileBig.folder = null
+        sounds?.play(UiSound.OPEN)
+        CategorySlide.step(1)
+        viewModel.setPlatformFilter(f.key)
+        TileBig.opened = f.key
+    }
     val tileProfilesNow = tileLayout && TileSwitch.profiles
     SideEffect { if (TileSwitch.hideBarAvatar != tileProfilesNow) TileSwitch.hideBarAvatar = tileProfilesNow }
     val tileShortcuts = listOf(
@@ -3758,6 +3778,23 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 )
             }
         }
+        // Update 847: Tile home › Big cover: the round buttons as a pill in the middle of the top.
+        val tilePillHere = tileBigHere && state.appearance.tileShortcuts && !shortcutsFloating && !screensaverOn && tileShortcuts.isNotEmpty() &&
+            state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW && !HomeWidgets.hidden(HomeWidgets.SHORTCUTS)
+        SideEffect { if (!tilePillHere && TileBig.pillBottomPx != 0f) TileBig.pillBottomPx = 0f }
+        if (tilePillHere) {
+            val pillTop = state.appearance.dockHere != com.shelf.launcher.data.DockPosition.TOP
+            val profiles = TileSwitch.profiles && com.shelf.launcher.data.Profiles.list.value.isNotEmpty()
+            val left = with(androidx.compose.ui.platform.LocalDensity.current) {
+                if (profiles) (22 + 48 * com.shelf.launcher.data.Profiles.list.value.size.coerceAtMost(com.shelf.launcher.data.Profiles.MAX)).dp.toPx() else 0f
+            }
+            TileBigPill(pillTop, left, barClusterRect?.left, maxOf(barClusterRect?.bottom ?: 0f, if (profiles) TileRowEdit.badgeBottomPx else 0f), Modifier.zIndex(4f).rowRevealFade()) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalTileScale provides 0.85f) {
+                    HomeShortcutBar(tileShortcuts, tileBarFocus, themed = state.appearance.tileShortcutTheme, labelOnTop = !pillTop,
+                        highlight = state.appearance.shortcutHighlight, fillWidth = false)
+                }
+            }
+        }
         // Round shortcuts as a small ☰ in a corner (any home style). It steps clear of the status bar,
         // the music player in that corner and the game row (a corner on the row's side flips to the other side).
         val spot = state.appearance.shortcutSpot
@@ -4502,7 +4539,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // 18 dp lower and the game facts strip took their place. Tile home keeps the room they had - exactly their size,
             // nothing drawn there - so the row, chips and name stay where they were; Reset this part puts the bar back into
             // the same room. Only "by the tiles" buttons (not "Anywhere", not taken off with ✕); other layouts unchanged.)
-            val tileBarReserved = state.appearance.tileShortcuts && state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW &&
+            // (Update 847, Big cover: the buttons are a pill at the top, not a row of this stack.)
+            val tileBig = TileBig.on
+            val tileBarReserved = !tileBig && state.appearance.tileShortcuts && state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW &&
                 shortcutsFloating && tileShortcuts.isNotEmpty() && !HomeWidgets.hidden(HomeWidgets.SHORTCUTS)
             // Sprint 527: Tile home's rows are one ordered stack (TileRows; Features.tileRowOrder, empty = the order your settings
             // give). The buttons count as "under the tiles" (centred with them in the middle) only where the order puts them.
@@ -4511,13 +4550,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // (Sprint 527, Flip 2: the buttons moved above the tiles in the middle went up under the clock - a moved order keeps
             // its first row clear of the status bar, like a moved tiles row; the order your settings give is placed as before.)
             val tileOrderMoved = tileOrder != tileOrderDefault
-            val buttonsUnder0 = dockPosition == com.shelf.launcher.data.DockPosition.MIDDLE && state.appearance.tileShortcuts &&
+            val buttonsUnder0 = !tileBig && dockPosition == com.shelf.launcher.data.DockPosition.MIDDLE && state.appearance.tileShortcuts &&
                 state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW && (!shortcutsFloating || tileBarReserved) && tileShortcuts.isNotEmpty() &&
                 tileOrder.indexOf(TileRows.BUTTONS) > tileOrder.indexOf(TileRows.TILES)
             // Update 480 (D257): in the middle with no round buttons under the tiles, the room under them was left empty (~45 %
             // of the screen): the tiles grow a little (LocalTileRoom) and the focused game's facts sit under them, centred
             // with the tiles as one group (as the buttons are).
-            val tileInfoUnder = dockPosition == com.shelf.launcher.data.DockPosition.MIDDLE && !buttonsUnder0 && visibleGames.isNotEmpty() &&
+            val tileInfoUnder = !tileBig && dockPosition == com.shelf.launcher.data.DockPosition.MIDDLE && !buttonsUnder0 && visibleGames.isNotEmpty() &&
                 com.shelf.launcher.data.Features.tileInfoStrip.state.value
             val buttonsUnder = buttonsUnder0 || tileInfoUnder
             // (Sprint 527: the round buttons dragged along the rows in Edit Home: the insertion line where they would go.)
@@ -4564,7 +4603,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             // is a floor for every order now - only where it would collide does anything move.)
                             val badgeFloor = if (TileSwitch.profiles && TileRowEdit.badgeBottomPx > 0f) (TileRowEdit.badgeBottomPx + 8.dp.toPx()).toInt() else 0
                             val musicFloor = if (TileRowEdit.musicBottomPx > 0f) (TileRowEdit.musicBottomPx + 8.dp.toPx()).toInt() else 0
-                            val yFloor = maxOf(if (tileOrderMoved) TileRows.TOP_CLEAR_DP.dp.roundToPx() else 0, badgeFloor, musicFloor)
+                            val pillFloor = if (tileBig && TileBig.pillBottomPx > 0f) TileBig.pillBottomPx.toInt() else 0
+                            val yFloor = maxOf(if (tileOrderMoved) TileRows.TOP_CLEAR_DP.dp.roundToPx() else 0, badgeFloor, maxOf(musicFloor, pillFloor))
                             val y0 = (h / 2f - mid - tileScreenShift.floatValue).toInt().coerceAtLeast(yFloor).coerceIn(0, (h - p.height).coerceAtLeast(0))
                             // (Batch 521: a row moved up / down in Edit Home is still kept whole on the screen - a big move from
                             // before this version must not put the tiles past the edge now that Middle no longer undoes it.)
@@ -4621,7 +4661,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 val showCats = state.appearance.categoryBarHere != com.shelf.launcher.data.CategoryBar.OFF
                 // Sprint 527: the rows shown now, in their order (TileRows). Moving one in Edit Home changes the order: the others
                 // move to make room (animated only while editing - a category change never moves the shell, rule 14).
-                val buttonsRowShown = shortcutsByRow && (!shortcutsFloating || tileBarReserved)
+                val buttonsRowShown = !tileBig && shortcutsByRow && (!shortcutsFloating || tileBarReserved)
                 val infoGame = if (tileInfoUnder) visibleGames.getOrNull(state.focusedIndex.coerceIn(0, visibleGames.lastIndex)) else null
                 val shownRows = buildSet {
                     if (buttonsRowShown) add(TileRows.BUTTONS)
@@ -4653,7 +4693,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         if (gap > 0f) Spacer(Modifier.height(gap.dp))
                         // A one-line name takes one line's room: the second line's room goes up here (above the
                         // category), so the category sits right on the name and the tiles never move.
-                        val nameRoomHere = dockPosition != com.shelf.launcher.data.DockPosition.TOP && tileNameAnchor.nameLines == 1 &&
+                        val nameRoomHere = !tileBig && dockPosition != com.shelf.launcher.data.DockPosition.TOP && tileNameAnchor.nameLines == 1 &&
                             ((rowId == TileRows.CATS && rowsShown.getOrNull(idx + 1) == TileRows.TILES) || (rowId == TileRows.TILES && prev != TileRows.CATS))
                         if (nameRoomHere) Spacer(Modifier.height(22.dp * tileScaleNow))
                         Box(Modifier.fillMaxWidth().tileRowPlacement(rowId)) {
@@ -4687,6 +4727,20 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                             // (QA pass 4, D39: where the tiles are, in dp from the top, for the round buttons' drop check.)
                                             val y = it.positionInRoot().y; val d = android.content.res.Resources.getSystem().displayMetrics.density
                                             TileRowSpan.top = y / d; TileRowSpan.bottom = (y + it.size.height) / d }) {
+                                    if (tileBig) TileBigRow(
+                                        games = visibleGames, folders = bigFolders, art = displayArt, artOverrides = state.artOverrides, focusedIndex = state.focusedIndex,
+                                        raProgress = state.raProgress, favorites = state.favorites, cardArtType = state.appearance.cardArtFor(), cardSize = state.appearance.cardSize,
+                                        dimmed = tileBarFocus != null,
+                                        onFocus = { tileBarFocus = null; viewModel.setFocus(it) },
+                                        onOpen = { tileBarFocus = null; openGame() },
+                                        onOpenFolder = { openTileFolder(it) },
+                                        facts = { g -> tileBigFacts(g, state.playtime[g.stableKey], state.lastPlayedAt[g.stableKey], state.raProgress[g.stableKey]) },
+                                        lastPlayedAt = state.lastPlayedAt, physicalMedia = state.physicalMedia, screenshots = state.screenshots, awards = awardsByKey,
+                                        nameAnchor = tileNameAnchor,
+                                        onTilesTop = { y -> if (kotlin.math.abs(y - artTopPx) > 1f) artTopPx = y },
+                                        onTilesMid = { y -> tileMidRoot[0] = y; measureTileMid() },
+                                        onNeedPhysical = { viewModel.loadPhysicalMedia(it) }, onNeedScreenshots = { viewModel.loadMedia(it) }
+                                    ) else
                                     androidx.compose.runtime.CompositionLocalProvider(LocalTileRoom provides (if (tileInfoUnder) 1.14f else 1f)) {
                                         TileHomeRow(
                                             lastPlayedAt = state.lastPlayedAt,
@@ -5228,6 +5282,11 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         val zoomPinned = LocalPinnedFirstWide.current
         val zoomOrigin: androidx.compose.ui.graphics.TransformOrigin = remember(showDetails) {
             androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation {
+                // (847: the card itself, where it marked its place - the sums below only stand in for a card that didn't.)
+                val card = GameOrigin.rect?.takeIf { r -> showDetails && r.width > 8f && (GameOrigin.key == GameOrigin.FOCUSED || GameOrigin.key == focusedGame?.stableKey) }
+                if (card != null) return@withoutReadObservation with(zoomDensity) {
+                    androidx.compose.ui.graphics.TransformOrigin((card.center.x / zoomScr.width.toPx()).coerceIn(0f, 1f), (card.center.y / zoomScr.height.toPx()).coerceIn(0f, 1f))
+                }
                 val cx: Float = if (tileLayout) {
                     val m = tileNameAnchor.metrics
                     val nx = tileNameAnchor.nameX?.value
@@ -5280,6 +5339,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
 
         launchingGame?.let { game ->
             // Update 200: the picture and shape of the card it starts from (was the cover cut to 2:3 whatever the card).
+            val mainDisplay = androidx.compose.ui.platform.LocalView.current.display?.displayId ?: -1
             val launchArt = remember(game) { launchArtFor(game, state, state.visibleGames.getOrNull(state.focusedIndex)?.stableKey) }
             LaunchAnimation(
                 coverUrl = launchArt.url,
@@ -5287,6 +5347,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 crop = launchArt.crop,
                 // (Update 202: a cover trimmed as the cards show it.)
                 trim = launchArt.trim,
+                // (847: and its place - the cover goes to the middle from the card you picked, unless that card is on the other screen.)
+                from = launchArt.from?.takeIf { GameOrigin.displayId < 0 || GameOrigin.displayId == mainDisplay },
                 title = LocalTitleOptions.current.display(game.name),
                 onDone = {
                     launchingGame = null
@@ -7248,7 +7310,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     val code = event.nativeKeyEvent.keyCode
                     // The buttons sit above the tiles when the tiles are at the bottom: ▲ goes to them there.
                     // (Sprint 527: where the order puts them - above the tiles: ▲ goes to them, under: ▼.)
-                    val buttonsAbove = TileRows.buttonsAbove(
+                    // (Update 847, Big cover: the pill is at the top, at the bottom with the row at the top.)
+                    val buttonsAbove = if (TileBig.on) state.appearance.dockHere != com.shelf.launcher.data.DockPosition.TOP else TileRows.buttonsAbove(
                         com.shelf.launcher.data.Features.tileRowOrder.value,
                         state.appearance.dockHere == com.shelf.launcher.data.DockPosition.BOTTOM, state.appearance.categorySide == com.shelf.launcher.data.RowSide.BELOW
                     )
@@ -7256,6 +7319,31 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     val tileBarLeaveKey = if (buttonsAbove) Key.DirectionDown else Key.DirectionUp
                     if (event.type == KeyEventType.KeyUp && dockKeysDown.remove(code)) return@onKeyEvent true
                     val slot = tileBarFocus
+                    // (Update 847, Big cover: ◀ ▶ onto and off a folder; A opens it, B goes back to the game beside it. The buttons
+                    // that act on a game do nothing on a folder.)
+                    if (slot == null && TileBig.on && event.nativeKeyEvent.downTime > dialogClosedAt) {
+                        if (event.type == KeyEventType.KeyDown && (event.key == Key.DirectionLeft || event.key == Key.DirectionRight) &&
+                            TileBig.step(event.key == Key.DirectionRight, state.focusedIndex, state.appearance.loopRow) { viewModel.setFocus(it) }) {
+                            sounds?.play(UiSound.MOVE)
+                            dockKeysDown += code
+                            return@onKeyEvent true
+                        }
+                        val here = TileBig.folder?.let { bigFolders.getOrNull(it) }
+                        val opens = event.key == Key.ButtonA || event.key == Key.Enter || event.key == Key.DirectionCenter
+                        val back = event.key == Key.ButtonB || event.key == Key.Back
+                        if (here != null && (opens || back || event.key == Key.ButtonX || event.key == Key.ButtonY)) {
+                            if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) {
+                                if (opens) openTileFolder(here) else if (back) { TileBig.folder = null; sounds?.play(UiSound.BACK) }
+                            }
+                            return@onKeyEvent true
+                        }
+                        if (back && TileBig.opened != null && !showSearchBar && state.searchQuery.isBlank()) {
+                            if (event.type == KeyEventType.KeyUp && !event.nativeKeyEvent.isCanceled) {
+                                CategorySlide.step(-1); viewModel.setPlatformFilter(null); sounds?.play(UiSound.BACK)
+                            }
+                            return@onKeyEvent true
+                        }
+                    }
                     if (slot == null) {
                         if (event.type == KeyEventType.KeyDown && event.key == tileBarEnterKey && tileShortcuts.isNotEmpty() && state.appearance.tileShortcuts &&
                             (state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.ROW || state.appearance.shortcutSpot == com.shelf.launcher.data.ShortcutSpot.FREE)) {

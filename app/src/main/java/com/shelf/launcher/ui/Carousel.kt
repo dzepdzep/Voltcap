@@ -181,7 +181,7 @@ internal fun ShelfGameArt(
                     Box3D(box3d, front, isBox, gameDisplayName(g.name), Modifier.fillMaxSize(), spin = false, realSpine = ownSpine)
                 }
             } else CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), // (819: an app without art - its icon; the case stood blank)
-                placeholderBrush(g.hue), Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on), caseModifier = frame, hidden = wrapShapePending(cover, g.platform))
+                caseGround(g), Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on), caseModifier = frame, hidden = wrapShapePending(cover, g.platform))
             // Update 141: on the console's case too. (Update 202: not over the case's own printed band — it read twice.)
             ConsoleBadge(g.platform, packageName = g.packageName, onCase = true)
         }

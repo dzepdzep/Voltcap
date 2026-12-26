@@ -195,6 +195,7 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
                 )
             }
         }
+        BrightArtShade(shown?.first) // (847)
         // Readability: the left (covers) and bottom-right (info) fall to dark; the middle stays clear.
         // (Update 230, #09: covers on the right sat on bright art — the side that darkens follows the covers.)
         val edge = Color.Black.copy(alpha = if (dim) 0.62f else 0.45f)

@@ -470,17 +470,22 @@ internal fun bubbleDotWindow(page: Int, pages: Int): Pair<Int, Int> {
     return from to from + span - 1
 }
 
-/** Where bubble [slot] sits on a page [w] × [h] px of [cols] across: its centre and the diameter. */
-private fun bubbleSpot(slot: Int, cols: Int, w: Float, h: Float, reserve: Float = 0f): Triple<Float, Float, Float> {
+/** Where bubble [slot] sits on a page [w] × [h] px of [cols] across: its centre and the diameter. (847: [count] games on the
+ *  only page - one or two rows of them stand in the middle, a single row a little bigger; they hung at the top of an empty page.) */
+internal fun bubbleSpot(slot: Int, cols: Int, w: Float, h: Float, reserve: Float = 0f, count: Int = Int.MAX_VALUE): Triple<Float, Float, Float> {
     val (row, col) = bubbleSlot(slot, cols)
     val padX = w * 0.06f
     val stepX = (w - padX * 2f) / cols
     // (Update 346: below [reserve] — the name pill at the top; the first row's bubbles ran into it.)
     val top = reserve + (h - reserve) * 0.04f
     val stepY = ((h - reserve) * 0.9f) / 3f
-    val x = padX + (col + 0.5f + if (row == 1) 0.5f else 0f) * stepX
-    val y = top + (row + 0.5f) * stepY
     val d = minOf(stepX * 0.74f, stepY * 0.76f)
+    if (count in 1..cols) {
+        val step = minOf(stepX * cols / count, stepX * 1.3f)
+        return Triple(padX + cols * stepX / 2f + (col - (count - 1) / 2f) * step, top + 1.5f * stepY, minOf(step * 0.74f, d * 1.3f))
+    }
+    val x = padX + (col + 0.5f + if (row == 1) 0.5f else 0f) * stepX
+    val y = top + (row + if (count < 2 * cols) 1f else 0.5f) * stepY
     return Triple(x, y, d)
 }
 
@@ -528,7 +533,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
                 val i = p * per + s
                 if (i >= count) break
                 val gg = c.games[i]
-                val (x, y, d) = bubbleSpot(s, cols, areaW, hPx, reservePx)
+                val (x, y, d) = bubbleSpot(s, cols, areaW, hPx, reservePx, count)
                 key(i) {
                     val on = i == focus
                     BubbleArt(c, gg, on, d, i, clock, Modifier.offset { IntOffset((x - d / 2f + shiftX).roundToInt(), (y - d / 2f + dy).roundToInt()) }.zIndex(if (on) 2f else 1f).qaLit(on)

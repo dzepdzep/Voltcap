@@ -947,6 +947,8 @@ object Features {
     /** Over the game's art when it's the background (update 85): console-style shading (default), dark corners, light corners, off. */
     enum class HeroShade(val label: String) { CONSOLE("Console style"), CORNERS("Dark corners"), LIGHT("Light corners"), OFF("Off") }
     val heroShade = EnumPref("hero_shade", HeroShade.CONSOLE, HeroShade.values())
+    /** Update 847: a bright picture behind the home is darkened just as far as white letters need (BrightArt.kt); dark ones stay as they are. */
+    val brightArtShade = BoolPref("bright_art_shade", true)
     val heroShadeStrength = IntPref("hero_shade_strength", 60, 0..100)
     /** The home game header's parts switched off (title, continue, the stat boxes, Play, the round buttons, source). */
     val homeHeaderHidden = SetPref("home_header_hidden", emptySet())
@@ -1604,6 +1606,12 @@ object Features {
     }
     /** Update 358 (Toni): Tile home › Switch style — on by default; off is Tile home as before. Each part its own switch (TileSwitch.kt). */
     val tileSwitch = BoolPref("tile_switch", true)
+    /** Update 847 (R25: off until the owner picks it from the side by side): a 3D case without a cover shows its console on the console's colours. */
+    val caseConsoleFront = BoolPref("case_console_front", false)
+    /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */
+    val tileBig = BoolPref("tile_big", false)
+    /** Update 847: your collections as folders between the games, among all games (Big cover). */
+    val tileFolders = BoolPref("tile_folders", true)
     val tileSwitchPlain = BoolPref("tile_switch_plain", true)
     val tileSwitchProfiles = BoolPref("tile_switch_profiles", true)
     val tileSwitchFrame = BoolPref("tile_switch_frame", true)
