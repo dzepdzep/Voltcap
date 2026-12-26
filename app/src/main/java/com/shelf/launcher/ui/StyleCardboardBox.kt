@@ -836,7 +836,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                 .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(3.dp))
                 .padding(horizontal = if (roomy) 10.dp else 6.dp, vertical = 6.dp)
         ) {
-            FullText(titles.display(g.name), color = Color(0xFF2B2620), fontSize = if (roomy) 16.sp else 13.sp, lineHeight = if (roomy) 18.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = if (roomy) 3 else 5,
+            FullText(titles.display(g.name), color = Color(0xFF2B2620), fontSize = if (roomy) 16.sp else 13.sp, lineHeight = if (roomy) 18.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = 3, // (848: 5 in the narrow card - half of it stood empty under a short name)
                 wholeWords = true) // (795, D413 - KONKR x1.3: 'Colossu / s' - words stay whole, the size steps down first)
             if (roomy) {
                 Spacer(Modifier.height(3.dp))
@@ -846,7 +846,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                 if (c.anyAchievements && c.progress(g) == null) Text("", fontSize = 12.sp, lineHeight = 15.sp)
                 Spacer(Modifier.height(4.dp))
                 Text("A  pull it out\nY  look at its cover", color = Color(0xFF8A7D69), fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Monospace)
-            }
+            } else FullTextOrShort(titles.console(g.platform), titles.consoleShort(g.platform), color = Color(0xFF5B5246), fontSize = 11.sp)
         }
     }
 }

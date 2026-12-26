@@ -35,6 +35,37 @@ internal object GeneratedLabels {
      */
     fun printed(kind: Kind?): Boolean = kind == Kind.DMG || kind == Kind.CGB
 
+    /**
+     * 848 (D185): a Game Boy Advance cartridge without a label scan, once you turn it on (Features.gbaFullLabel): the sticker keeps the
+     * real one's full size with nothing invented on it - the cover whole in the middle, its own colours, soft, out to both ends.
+     */
+    fun fullSticker(kind: Kind?): Boolean = kind == Kind.AGB && com.shelf.launcher.data.Features.gbaFullLabel.state.value
+
+    /** See [fullSticker]. */
+    fun wholeCover(art: Bitmap, w: Int, h: Int): Bitmap {
+        val b = Bitmap.createBitmap(w.coerceAtLeast(8), h.coerceAtLeast(8), Bitmap.Config.ARGB_8888)
+        val c = Canvas(b)
+        val p = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+        val W = b.width.toFloat(); val H = b.height.toFloat()
+        val pa = art.width.toFloat() / art.height.coerceAtLeast(1)
+        // (Its colours only: a band out of the cover's middle, a few pixels big, drawn up over the whole sticker.)
+        val bandH = (art.width * H / W).toInt().coerceIn(1, art.height)
+        val band = Bitmap.createBitmap(art, 0, (art.height - bandH) / 2, art.width, bandH)
+        var soft = Bitmap.createScaledBitmap(band, 6, 3, true)
+        for (s in listOf(24 to 12, 96 to 48)) soft = Bitmap.createScaledBitmap(soft, s.first, s.second, true)
+        c.drawBitmap(soft, null, RectF(0f, 0f, W, H), p)
+        p.color = 0x38000000; c.drawRect(0f, 0f, W, H, p); p.color = 0xFF000000.toInt()
+        val fw = minOf(W, H * pa); val fh = minOf(H, W / pa)
+        val r = RectF((W - fw) / 2f, (H - fh) / 2f, (W + fw) / 2f, (H + fh) / 2f)
+        // (A soft shadow where the cover ends, so it reads as printed on the sticker.)
+        if (r.left > 2f) for ((x0, x1) in listOf(r.left - H * 0.06f to r.left, r.right + H * 0.06f to r.right)) {
+            p.shader = LinearGradient(x0, 0f, x1, 0f, 0x00000000, 0x55000000, Shader.TileMode.CLAMP)
+            c.drawRect(minOf(x0, x1), 0f, maxOf(x0, x1), H, p); p.shader = null
+        }
+        c.drawBitmap(art, null, r, p)
+        return b
+    }
+
     enum class Kind { DMG, CGB, AGB, N64, NES, FAMICOM, SNES, SFC, VB, MEGA_DRIVE, MASTER_SYSTEM, GAME_GEAR, SEGA_32X, ATARI, CARD, PLAIN }
 
     /** The label design for a drawn shell, or null where the shell keeps its own (DS / 3DS / Switch cards — SwitchLabel). */
@@ -179,6 +210,7 @@ internal object GeneratedLabels {
      * [title]: the game's name (typeset only where the design prints one); [brand]: its console's name (header bands).
      */
     fun compose(kind: Kind, art: Bitmap, w: Int, h: Int, mm: Float, id: com.shelf.launcher.data.LabelIds.Id?, title: String?, brand: String): Bitmap {
+        if (!enabled && fullSticker(kind)) return wholeCover(art, w, h)
         if (!enabled && printed(kind)) return printedGameBoy(art, w, h, mm, colour = kind == Kind.CGB, title = title)
         val b = Bitmap.createBitmap(w.coerceAtLeast(8), h.coerceAtLeast(8), Bitmap.Config.ARGB_8888)
         val c = Canvas(b)

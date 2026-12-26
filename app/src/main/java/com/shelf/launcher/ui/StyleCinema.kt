@@ -340,7 +340,8 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
             .background(if (white) Color.White.copy(alpha = if (lit) 1f else 0.88f) else Color(0xFF6D6D6E).copy(alpha = if (lit) 0.9f else 0.6f))
             .then(if (lit) Modifier.border(2.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
             .tapOnly(onClick)
-            .padding(horizontal = 18.dp, vertical = 8.dp),
+            // (848, D444: narrower sides at larger text - "More info" slid beside a wide "Continue")
+            .padding(horizontal = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f) 11.dp else 18.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         // (830: "Play" is as wide as "Continue" - More info moved 29 dp from game to game)

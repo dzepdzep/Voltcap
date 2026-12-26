@@ -365,6 +365,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-69 Speed, readable badges, presets with parts (848, for the version after v0.7.2) - OPEN
+LEVEL 1, QA app only. Note the settings first and put them back.
+1. Speed, against qa-842 / -847 if there is time (`dumpsys gfxinfo`, held 2 s, three times): Case stacks, Arcade, Hero tiles, Channel, Library, Icon bar, Circuit, Cardboard box. Game shelf too: the cloud counts slightly more work there than before.
+2. Start: `am force-stop` then `am start -W` of the QA package, five times: TotalTime (qa-842 class: 830 to 960 ms). Then accounts, logos and achievements are all still there. Settings from R1 and from the menu: the time to the first picture (film), its controls work at once.
+3. Cardboard box, a category not seen yet: cases there at once (spines first), no empty box (film).
+4. R1, first page and Device page: the first tap on a tile right after the panel opens counts.
+5. Looks: badges beside small covers in every row home (nothing over a title), Rental shop and Icon bar with 2 to 5 games, a picked case on Rental shop's top shelf under the sign, small grey text at arm's length.
+6. Presets: each layout's list once through: parts (logo, achievements, news, description) stand clear of covers, names and status bar; undo puts the old home back; a part you moved yourself stays; Left / Right with a logo part: nothing jumps; L2 / R2 at once.
+7. File select with eight files, Coverflow details, Tile home "Big tiles" with the profile picture, Green core's games page: nothing overlaps.
+8. "Full stickers on Game Boy Advance cartridges" (off): on, a GBA game without a label scan: whole cover on the sticker; one with a scan as before; off again.
+
 ### HW-68 A calmer home (847, for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only. Note the settings first and put them back.
 1. Layouts > Tile home > preset "Big cover": Left / Right single and held 2 s, by pad and by touch (filmed): the big cover, name and small covers glide, nothing jumps or is cut; a folder can be picked, opened with A and left with B; the pill at the top never touches the status bar; L2 / R2 at once; the same at large text and on the second screen's device if there. Janky % from `dumpsys gfxinfo`.

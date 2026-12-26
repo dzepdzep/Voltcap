@@ -412,9 +412,10 @@ private fun IconsCard(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                         titles.display(cg.name), color = TrayInk, fontSize = if (compact) 13.sp else 17.sp, fontWeight = FontWeight.Bold,
                         maxLines = 1, reserve = false
                     )
-                    FullText(
-                        titles.console(cg.platform) + " · " + stylePlaytime(c.playtime(cg), c.lastPlayed(cg) != null),
-                        color = TrayMuted, fontSize = if (compact) 10.sp else 12.sp, maxLines = 1, reserve = false
+                    val rest = " · " + stylePlaytime(c.playtime(cg), c.lastPlayed(cg) != null)
+                    TrackedFitText(
+                        titles.console(cg.platform) + rest, TrayMuted, if (compact) 10.sp else 12.sp, 0.sp,
+                        minSpacing = 0.sp, short = titles.consoleShort(cg.platform) + rest
                     )
                 }
             }

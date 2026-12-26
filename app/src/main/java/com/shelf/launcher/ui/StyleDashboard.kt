@@ -145,8 +145,8 @@ internal fun StyleDashboard(c: StyleCtx, modifier: Modifier) {
                     val both = Features.dashProfile.state.value && Features.dashStatus.state.value
                     // The player takes the bottom of the column; with it the status card needs a taller screen.
                     val statusRoom = if (music) h >= 520.dp else (!both || h >= 270.dp)
-                    if (Features.dashProfile.state.value) DashProfile(c, panel, op, shape)
-                    if (Features.dashStatus.state.value && statusRoom) DashStatus(c, panel, op, shape, tight = h < 330.dp)
+                    if (Features.dashProfile.state.value) DashProfile(c, panel, midOp, shape) // (848: as solid as the middle - small text on a busy picture)
+                    if (Features.dashStatus.state.value && statusRoom) DashStatus(c, panel, midOp, shape, tight = h < 330.dp)
                     if (music) {
                         Spacer(Modifier.weight(1f))
                         val colW = (fullW * 0.24f).coerceIn(180.dp, 290.dp)

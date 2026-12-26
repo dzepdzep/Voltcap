@@ -4192,6 +4192,15 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             onChange = { com.shelf.launcher.data.Features.caseConsoleFront.value = it }
         )
         FormGap(8f)
+        // 848 (D185).
+        SwitchRow(
+            icon = Icons.Filled.ViewWeek,
+            title = "Full stickers on Game Boy Advance cartridges",
+            subtitle = "For games without a picture of their real label. On: the sticker is as big as the real one, the whole cover in its middle and the cover's colours beside it. Off (default): a narrow sticker as wide as the cover.",
+            checked = com.shelf.launcher.data.Features.gbaFullLabel.state.value,
+            onChange = { com.shelf.launcher.data.Features.gbaFullLabel.value = it }
+        )
+        FormGap(8f)
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Console cases fit the cover too",

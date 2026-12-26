@@ -938,7 +938,7 @@ fun GameCard(
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val instead = titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.INSTEAD
                             LogoAndName(
-                                logoUrl = if (titles.showLogos) artOverride?.logo ?: art?.logoUrl else null,
+                                logoUrl = if (titles.rowLogos) artOverride?.logo ?: art?.logoUrl else null,
                                 placement = titles.logoPlacement,
                                 // Logo on its own: noticeably bigger (smaller on a short capsule).
                                 logoHeight = if (instead) (if (tight) 40.dp else 52.dp) else (if (tight) 24.dp else 34.dp),

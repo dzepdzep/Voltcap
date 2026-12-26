@@ -42,8 +42,8 @@ class PresetParts848Test {
         PresetParts.apply("hub_std", home)
         assertEquals(before, Features.snapshot())
         // Another layout's parts have nothing to do with it.
-        assertFalse(PresetParts.keepsYours("l_hero", HomeLayout.HERO))
-        PresetParts.apply("l_hero", HomeLayout.HERO)
+        assertFalse(PresetParts.keepsYours("l_bar", HomeLayout.BAR))
+        PresetParts.apply("l_bar", HomeLayout.BAR)
         assertEquals(listOf(HomeWidgets.INFO), shown())
     }
 
@@ -57,6 +57,17 @@ class PresetParts848Test {
         PresetParts.apply("hub_std", home)
         assertEquals("the same preset again puts it back", PresetParts.of("hub_std").first { it.part == HomeWidgets.LOGO }.x, at(HomeWidgets.LOGO)!!.first, 0.001f)
         assertFalse(PresetParts.changed("hub_std", home))
+    }
+
+    @Test fun theSmallLogoStepsAsideOnlyForAPresetsBigOne() {
+        assertFalse(PresetParts.logoStands(home))
+        Features.toggleOverlayPart(home, HomeWidgets.LOGO)
+        assertFalse("your own logo part changes nothing", PresetParts.logoStands(home))
+        Features.toggleOverlayPart(home, HomeWidgets.LOGO)
+        PresetParts.apply("hub_std", home)
+        assertTrue(PresetParts.logoStands(home))
+        Features.toggleOverlayPart(home, HomeWidgets.LOGO)
+        assertFalse("taken off again", PresetParts.logoStands(home))
     }
 
     @Test fun everyPresetWithPartsExistsAndTheTvRoomHasNone() {

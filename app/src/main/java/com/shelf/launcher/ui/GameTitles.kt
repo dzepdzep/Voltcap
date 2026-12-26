@@ -23,8 +23,12 @@ data class TitleOptions(
     /** Colour of the light sweeping over mastered games. */
     val shimmerStyle: com.shelf.launcher.data.ShimmerStyle = com.shelf.launcher.data.ShimmerStyle.GOLD,
     /** Update 255: names that would look the same as another game's of the same console, with what tells them apart. */
-    val lookAlike: Map<String, String> = emptyMap()
+    val lookAlike: Map<String, String> = emptyMap(),
+    /** 848: a layout preset's big game logo stands on the home (PresetParts.logoStands). */
+    val logoStands: Boolean = false
 ) {
+    /** 848: the small logo in the game row and on its cards: not a second time beside the preset's big one. */
+    val rowLogos: Boolean get() = showLogos && !logoStands
     /** 818: [console]'s standard short form ("SNES") for a place too narrow for it; a collection's or a test's name stays as it is. */
     fun consoleShort(platform: String): String {
         val full = console(platform)

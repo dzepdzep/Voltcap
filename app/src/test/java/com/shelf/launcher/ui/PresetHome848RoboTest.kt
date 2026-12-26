@@ -102,9 +102,12 @@ internal open class PresetHome848RoboTest {
         HomeScans.map = games.associate { it.stableKey to emptyList() }
         for (s in NewsFeed.SOURCES) NewsFeed.seed(s.id, emptyList())
         NewsFeed.seed("timeextension", listOf(NewsItem("A lost handheld prototype has been found and saved after 25 years", "", "Time Extension", System.currentTimeMillis() - 7_200_000)))
-        coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(256 * 1024 * 1024).build() }.components {
+        val loader = coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(256 * 1024 * 1024).build() }.components {
             add(coil.map.Mapper<String, File> { d, _ -> d.takeIf { it.startsWith("https://badges.test/") }?.let { File(part, "badge${it.substringAfterLast('/')}.png") } })
-        }.build())
+        }.build()
+        // (The app puts its own loader in as soon as it starts: this one stands in for it.)
+        com.shelf.launcher.data.ArtStorage::class.java.getDeclaredField("installed").apply { isAccessible = true }.set(null, loader)
+        coil.Coil.setImageLoader(loader)
         val dir = File("build/presets848").apply { mkdirs() }
         val vm = LauncherViewModel(ctx)
         val plain = AppearanceSettings(loopRow = true, introStyle = com.shelf.launcher.data.IntroStyle.OFF)
@@ -120,13 +123,16 @@ internal open class PresetHome848RoboTest {
         settle(); settle()
         val withParts = System.getenv("VOLTCAP_PRESETSHOT") == "parts"
         val list = LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }
-        for (p in list) {
+        for (p in list.take(1) + list) { // (The first one twice: its covers were still loading in the first picture of a run.)
             Features.restore(start)
             val a = p.apply(plain)
             applyPresetExtras(p, a)
             s.value = fill(s.value, a)
             settle(); settle()
-            java.io.FileOutputStream(File(dir, "${size}_${p.id}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            val bare = System.getenv("VOLTCAP_PRESETSHOT") == "bare"
+            if (bare) { Features.overlayParts.value = ""; settle() }
+            hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
+            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 

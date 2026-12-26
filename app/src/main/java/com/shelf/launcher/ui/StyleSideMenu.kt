@@ -230,11 +230,12 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                 maxSize = 10.sp, minSize = 7.sp, maxLines = 2, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().height(28.dp).riseOnChange(g.stableKey, floor = 0.5f, ms = 180).padding(horizontal = 10.dp), slideWhenCut = true
             )
-            FitText(
-                LocalTitleOptions.current.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = trim.copy(alpha = 0.85f),
-                maxSize = 10.5.sp, minSize = 8.sp, maxLines = 1, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 10.dp), slideWhenCut = true
-            )
+            // (848, D444: 'Super Nintendo Entertainment System · Never played' slid at 8 sp - the short name there.)
+            val rest = " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
+            Box(Modifier.fillMaxWidth().height(16.dp).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) { TrackedFitText(
+                LocalTitleOptions.current.console(g.platform) + rest, trim.copy(alpha = 0.85f), 10.5.sp, 0.sp,
+                minSize = 9.sp, minSpacing = 0.sp, short = LocalTitleOptions.current.consoleShort(g.platform) + rest
+            ) }
             Spacer(Modifier.height(6.dp))
         }
     }

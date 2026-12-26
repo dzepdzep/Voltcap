@@ -430,7 +430,7 @@ internal fun TileHomeRow(
             // Tall enough for the lines at the system's font size too (a bigger font pushed the name up
             // over the category label).
             val lineDp = with(LocalDensity.current) { (18.sp * ts).toDp() }
-            val boxH = if (lines == 1) maxOf(24.dp * ts, lineDp + 6.dp) else maxOf(46.dp * ts, lineDp * 2 + 10.dp)
+            val boxH = if (lines == 1) maxOf(24.dp * ts, lineDp + 7.dp) /* (848, x1.3: a pixel short - a whole name slid) */ else maxOf(46.dp * ts, lineDp * 2 + 10.dp)
             val nameBarColor = ShelfTheme.accent
             // (523y: the game's name over the tiles fades with the row under a row-style window - the window shows the name itself.)
             Box(Modifier.fillMaxWidth().height(boxH).then(if (ActiveWinMotion.value != com.shelf.launcher.data.Features.WinMotion.NONE)

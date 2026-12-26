@@ -836,7 +836,7 @@
    "title": "Case stacks / Arcade stay render-bound (25 % / 30 % slow frames) \u2014 mirror, 3D cases and building the new list over several frames made no difference",
    "rule": "PERF",
    "severity": "med",
-   "status": "open",
+   "status": "improved in the cloud (848: less rebuilt per step; mirror / 3D cases make no difference), frames to be measured (HW-69)",
    "found": "2026-10-27 pass 5 runs B7 / A7 / X3 (mirror off) / X4 (3D off): 24.6 / 25.1 / 25.0 / 23.8 %",
    "note": "Main thread ~8.3 ms per frame at 120 Hz (animation 2.9 ms + traversal 5.4 ms, of which ~3.8 ms waiting for the RenderThread). The progressive build was reverted (no gain).",
    "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
@@ -855,7 +855,7 @@
    "title": "Cold start: first frame 830-960 ms; the main thread opens encrypted credential stores behind the prewarm thread",
    "rule": "PERF",
    "severity": "medium",
-   "status": "open",
+   "status": "improved in the cloud (848: keys and accounts opened beside the start), start time to be measured (HW-69)",
    "found": "traces T3-T5; pass 5 am start -W: 889-963 ms",
    "note": "pass 3 (QaSampler stacks): LauncherViewModel's constructor opens TgdbKeyStore / ScreenScraperStore (CS1: 68 + 203 ms). Tried: prewarm in the ViewModel's order (CS2: worse), stores opened in parallel (CS3: 260 ms) \u2014 both reverted. Pass 5: the first UI state built without the account flags, filled from IO (C0 889-963 ms \u2192 C1 877-1034 ms, no measurable change) \u2014 reverted. Next: a new QaSampler run (coldsample.sh) to find where the first frame waits now.",
    "partial": "SecureStore: an already-open store is returned without the lock (compiled, installed)",
@@ -1359,7 +1359,7 @@
    "title": "Cardboard Box cold category shows an empty box first: MEASURED update 416 on the Pocket Classic (60 fps recording, boxload.py): release cold 0.5-1.4 s (GB 0.5, GBC 0.7, GBA 1.0, SNES 1.4), warm revisit 0.2 s; debug cold 1.0-2.6 s, warm 0.4 s. Neighbour-spine prewarm: no measurable benefit in 4 A/B runs (noise +-0.3 s), kept, NOT proven. Cost is Case3D composition (~19 ms / case debug) + spine decode, unchanged",
    "rule": "UX",
    "severity": "medium",
-   "status": "open",
+   "status": "improved in the cloud (848: spines first), to be measured (HW-69)",
    "found": "2026-10-30 update 415 (follow-up of 414)",
    "test": "BoxPack415Test (packing only)",
    "audit_792": "HARDWARE-DEPENDENT (performance) - Box cold load 0.5-1.4 s measured on device; Case3D composition + spine decode - re-measure in S2 before any change"
@@ -1876,7 +1876,7 @@
    "title": "Opening Settings stalls ~170-230 ms on the RP Classic (one long frame before the dialog's first frame, then a ~50 ms composition frame)",
    "rule": "PERF",
    "severity": "low",
-   "status": "open",
+   "status": "improved in the cloud (848: the frame first, rows right after), to be measured (HW-69)",
    "found": "2026-11-02 update 454 perf.sh (RC and staging alike)",
    "note": "FrameMetrics: total 177 ms with small measured phases (anim 2, layout 5, gpu 12) = time before the frame starts \u2014 creating the dialog's own window; next frame anim \u2248 50 ms = composing the Settings content. Same on the 0.6.66 RC. Thor: maxgap 83-183 ms. A fix means restructuring how Settings is hosted (e.g. composed in the home window or prewarmed) \u2014 not attempted without a design decision.",
    "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
@@ -2060,7 +2060,7 @@
    "title": "GBA cartridges without a label scan: tiny portrait cover in a narrow sticker (Emerald Kaizo)",
    "rule": "ART",
    "severity": "low",
-   "status": "open",
+   "status": "open: \"Full stickers\" switch built, OFF (848) - owner decides from the side by side (R25)",
    "found": "2026-11-03 update 461",
    "note": "Needs an owner-approved GBA printed design (the dark field option was rejected for Brown).",
    "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
@@ -4493,7 +4493,7 @@
    "title": "Green core x1.3: the header 'GAMES \u00b7 <console>' slides; RP Classic x1.3 Details key text slides at the panel edge (rule 11 - full text reachable by the slide)",
    "rule": "R18",
    "severity": "low",
-   "status": "open (minor, deferrable)",
+   "status": "fixed in the cloud (848), hardware check pending (HW-69)",
    "found": "2026-11-25",
    "audit_792": "PARTLY FIXED (794): the Green core header shows 'GAMES \u00b7 <category>' whole, or the category alone where that doesn't fit (FullTextOrShort) - it no longer slides. The RP Classic x1.3 Details key text is a rule-11 slide in a window (full text reachable); its exact key isn't in the record - S2's popup gate (pop13) lists every sliding text; fix there if one is found, else keep as the documented slide",
    "hw_20261201": "KONKR x1.3: Green core header 'GREEN CORE / 32 TITLES ONLINE - 19 SYSTEMS' whole (MENU page). RP Classic opens Green core on its GAMES page - its header collides with the status bar (D408). Details key (pop13): Green core not reached in the RP Classic popup gate (blocked by the USB dialog)"
@@ -5016,7 +5016,7 @@
    "rule": "R18",
    "severity": "low",
    "kind": "triage",
-   "status": "open - owner triage (not graded; candidates for TrackedFitText one layout at a time after the release)",
+   "status": "fixed in the cloud (848), hardware check pending (HW-69); left: Pocket Quest's unselected tab at x1.3",
    "found": "2026-12-01 (cloud replay of the S1 / S2 re-run 2 dumps, QA build qa-798-ca32d9a)",
    "evidence": "docs/qa-evidence/hw-20261201-ca32d9a/ (*_on_x13.json / *_off_x13.json dumps; the replay rule is in the D442 audit note)"
   },
@@ -5914,7 +5914,7 @@
    "rule": "R18",
    "severity": "low",
    "release_blocking": false,
-   "status": "partly fixed (825, next version): captions whole, toast in two lines; the ignored first touch is open (not reproduced in the cloud)",
+   "status": "fixed in the cloud (848), hardware check pending (HW-69)",
    "found": "2026-12-03 HW-39 on the RP Classic (test build 5a7eda41, simulator)",
    "evidence": [
     "docs/qa-evidence/hw-20261203-hw40/h39_inherit_toast.png",
@@ -8875,6 +8875,20 @@
     "app/src/test/java/com/shelf/launcher/ui/TermRows845RoboTest.kt"
    ],
    "fix": "the sign is always laid out and only seen on the picked line (termLine)"
+  },
+  {
+   "id": "D737",
+   "title": "Looking through all 126 presets on the real home: File select with eight files cuts names and stars, Coverflow details' facts stand behind the clock, a picked case on Rental shop's top shelf runs into the sign, Tile home big tiles: the profile picture covers 'All', Dashboard's side panels hard to read on a busy picture, Green core names the category twice, Cardboard box's note is half empty, Cube breaks '5 h 15 / min'",
+   "rule": "layout",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (848), hardware check pending (HW-69)",
+   "found": "2026-12-26 update 848, cloud (PresetHome848RoboTest, 1047x589 and 640x480)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/PresetFixes848Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt (VOLTCAP_PRESETS=1)"
+   ],
+   "fix": "fsNameUnder / FsNarrowBlock, facts under the status lane, shopLift, besideBadge, midOp, GREENCORE names it itself, three lines and the console, no-break spaces"
   }
  ]
 }

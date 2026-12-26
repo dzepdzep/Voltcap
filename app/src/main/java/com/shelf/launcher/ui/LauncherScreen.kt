@@ -227,7 +227,9 @@ fun LauncherScreen(viewModel: LauncherViewModel = viewModel()) {
             appearance.fullConsoleNames,
             hideAllBrackets = appearance.hideAllBrackets,
             shimmerStyle = appearance.shimmerStyle,
-            lookAlike = lookAlike
+            lookAlike = lookAlike,
+            logoStands = com.shelf.launcher.data.Features.presetParts.state.value.isNotEmpty() && com.shelf.launcher.data.Features.overlayParts.state.value.isNotEmpty() &&
+                com.shelf.launcher.data.PresetParts.logoStands(appearance.homeLayout)
         ),
         // (Update 141: whatever Endless and "Game you're on" say — see pinnedFirstOn.)
         LocalPinnedFirstWide provides pinnedFirstOn(appearance),
@@ -4708,7 +4710,11 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { TileRowEdit.buttonsCentre = null } }
                                     ReservedRoom { HomeShortcutBar(tileShortcuts, null, themed = state.appearance.tileShortcutTheme, labelOnTop = buttonsAboveTiles, highlight = state.appearance.shortcutHighlight) }
                                 }
-                                TileRows.CATS -> Box(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.TILES, TileRowEdit.CATS_PART), "Categories")) {
+                                TileRows.CATS -> Box(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.TILES, TileRowEdit.CATS_PART), "Categories")
+                                    // (848, Big tile home at Flip 2 size: the tiles leave no room for the chips under the profile picture - "All" lay
+                                    // behind it. They start right of it then; only their left edge moves.)
+                                    .onGloballyPositioned { val b = TileRowEdit.besideBadge(it.boundsInRoot().top, if (TileSwitch.profiles) TileRowEdit.badgeBottomPx else 0f); if (TileRowEdit.catsBesideBadge != b) TileRowEdit.catsBesideBadge = b }
+                                    .padding(start = if (TileRowEdit.catsBesideBadge) with(androidx.compose.ui.platform.LocalDensity.current) { (TileRowEdit.badgeRightPx.toDp() - 6.dp).coerceIn(0.dp, 320.dp) } else 0.dp)) {
                                     // Smaller here: on this layout the bar sits near the music player's lyrics.
                                     androidx.compose.runtime.CompositionLocalProvider(LocalCompactPills provides true) {
                                         CategoriesBar()
@@ -5094,7 +5100,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // native category titles. The old counter can include the other display (or a departing page).
         // On Green Core that toggled the whole category-pill bar over the MENU (visible in Toni's video).
         val nativeOnThisLayout = when (overlayLayout) {
-            com.shelf.launcher.data.HomeLayout.GREENCORE -> GreenCoreNav.page == GreenCoreNav.Page.GAMES
+            com.shelf.launcher.data.HomeLayout.GREENCORE -> true // (848: its menu says it too, on GAMES - the name lay over the globe)
             com.shelf.launcher.data.HomeLayout.TWIN_DESK,
             com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE -> state.appearance.categoryBarHere != com.shelf.launcher.data.CategoryBar.OFF
             com.shelf.launcher.data.HomeLayout.POCKET_CLASSIC,
@@ -5262,7 +5268,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         if (tileLayout && TileSwitch.profiles && !screensaverOn && !HomeEditState.active && !viewModel.categoryScreenOpenState.value) {
             Box(Modifier.align(Alignment.TopStart).padding(start = 22.dp, top = 12.dp).zIndex(5f)
                 // (Sprint 527: its real bottom, so the rows keep clear of it at any text size - it sat on the first pill at x1.3.)
-                .onGloballyPositioned { c -> val b = c.boundsInRoot().bottom; if (TileRowEdit.badgeBottomPx != b) TileRowEdit.badgeBottomPx = b }) {
+                .onGloballyPositioned { c -> val r = c.boundsInRoot(); if (TileRowEdit.badgeBottomPx != r.bottom) TileRowEdit.badgeBottomPx = r.bottom; if (TileRowEdit.badgeRightPx != r.right) TileRowEdit.badgeRightPx = r.right }) {
                 TileSwitchProfiles(state.raAccounts, com.shelf.launcher.data.SteamAchievements.avatarUrl.value)
             }
         }

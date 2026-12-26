@@ -203,7 +203,8 @@ object LayoutPresets {
         }
     }
 
-    /** 848: the Voltcap row's game header (name, stat boxes, Play): off where the game's logo stands in its place (PresetParts). */
+    /** 848: the Voltcap row's game header (name, stat boxes, Play): off where the game's logo stands in its place (PresetParts); there
+     *  the small logo by the name steps aside too (PresetParts.logoStands), so the logo is there once. */
     private fun headerOpts(on: Boolean) = listOf(o(Features.homeHeader, on))
     private fun tileOpts(big: Boolean = false, plain: Boolean = true) = listOf(o(Features.tileBig, big), o(Features.tileSwitchPlain, plain))
     private fun gridOpts(tiles: Boolean = false) = listOf(o(Features.gridTiles, tiles))

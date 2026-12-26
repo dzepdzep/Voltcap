@@ -118,7 +118,9 @@ internal fun StyleConsoleStack(c: StyleCtx, modifier: Modifier = Modifier) {
         val unitH = (pileW * 0.36f).coerceAtMost(maxHeight / 5.2f).coerceAtLeast(34.dp)
         val pull = pileW * 0.16f
         // Room under the row for the game's name and time played; the pulled-out console and the row share one middle line.
-        val infoH = if (compact) 50.dp else 64.dp
+        // (848: at larger text the line under the name stood cut at its foot - the room follows the text size; unchanged at x1.0.)
+        val infoH = maxOf(if (compact) 50.dp else 64.dp, reservedLinesHeight(if (compact) 16.sp else 20.sp, fontWeight = FontWeight.Bold) +
+            reservedLinesHeight(if (compact) 11.sp else 12.sp, sign = "◷") + 14.dp)
         val centreY = (maxHeight - infoH) / 2f + 4.dp
         // The row starts right at the pulled-out console's slot (its scale-up adds 3 % each side), so the games come out of it.
         val rowStart = if (hasPile) 6.dp + pileW * 1.03f + pull + 4.dp else 0.dp
@@ -594,9 +596,10 @@ private fun StackInfo(c: StyleCtx, g: Game, compact: Boolean) {
             fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
         )
         Spacer(Modifier.height(2.dp))
-        FullText(
-            titles.console(g.platform) + "  ·  ◷ " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null) +
-                (c.lastPlayed(g)?.let { "  ·  Last played: " + lastPlayedLabel(it) } ?: ""),
+        // (848, D444: the console's short name where the whole line doesn't fit, before anything slides.)
+        val rest = "  ·  ◷ " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null) + (c.lastPlayed(g)?.let { "  ·  Last played: " + lastPlayedLabel(it) } ?: "")
+        FullTextOrShort(
+            titles.console(g.platform) + rest, titles.consoleShort(g.platform) + rest,
             color = Color.White.copy(alpha = 0.82f), fontSize = if (compact) 11.sp else 12.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)
         )
     }

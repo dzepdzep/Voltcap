@@ -1612,6 +1612,8 @@ object Features {
     val tileSwitch = BoolPref("tile_switch", true)
     /** Update 847 (R25: on since the owner saw the side by side, 26 Dec 2026): a case without a cover shows its console on the console's colours. */
     val caseConsoleFront = BoolPref("case_console_front", true)
+    /** 848 (D185): a GBA cartridge without a label scan wears a full-size sticker, its cover whole in the middle. Off until the owner approves the side by side (R25). */
+    val gbaFullLabel = BoolPref("gba_full_label", false)
     /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */
     val tileBig = BoolPref("tile_big", false)
     /** Update 847: your collections as folders between the games, among all games (Big cover). */

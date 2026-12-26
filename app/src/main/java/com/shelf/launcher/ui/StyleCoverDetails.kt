@@ -215,7 +215,10 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
         )
         // The facts at the upper right, above the shelf.
         // (523t: the facts change with the case flight too, as the title does.)
-        CoverWithFlight(g, Modifier.align(Alignment.TopEnd).padding(top = pad, end = pad).width(rightW).height((h - shelfH - pad * 1.6f).coerceAtLeast(60.dp))) { gm, m ->
+        // (848, Flip 2 size: their headings stood in the clock's row - they start under the status pieces.)
+        val lane = LocalStatusLane.current
+        val factsTop = if (lane.placement == StatusPlacement.BAND || lane.left || lane.width <= 0.dp) pad else maxOf(pad, lane.reach + 6.dp)
+        CoverWithFlight(g, Modifier.align(Alignment.TopEnd).padding(top = factsTop, end = pad).width(rightW).height((h - shelfH - factsTop - pad * 0.6f).coerceAtLeast(60.dp))) { gm, m ->
             CoverDetailsInfo(c, gm, compact, accent, m, head = false)
         }
         // The title and the big case on the left (over everything: it flies to and from the shelf).
@@ -360,7 +363,8 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
         // Update 487 (D281, Thor 1080p): a two-line title and facts wrapped to two rows used the whole column and the story
         // (lines = 0) was dropped. When the column is short and there is a story, the facts go on one line under the console
         // (achievements beside the console) and the title is a little smaller, so the story keeps ≥ 3 whole lines.
-        val tight = !compact && story != null && maxHeight < coverDetailsTightBelow
+        // (848: a short screen too - its facts took two rows of the little room.)
+        val tight = story != null && (compact || maxHeight < coverDetailsTightBelow)
         Column(Modifier.fillMaxSize(), verticalArrangement = if (head) Arrangement.Center else Arrangement.Top) {
             val ach = c.progress(g)
             // (523r: the title and console stand over the big case - CoverDetailsHead - and this column starts with the facts.)
@@ -383,14 +387,13 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
                 meta?.developer?.takeIf { it.isNotBlank() }?.let { add("Developer" to it) }
                 if (!tight) meta?.publisher?.takeIf { it.isNotBlank() && it != meta.developer }?.let { add("Publisher" to it) }
                 meta?.genres?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() }?.let { add("Genre" to it.take(if (tight) 2 else 3).joinToString(", ")) }
-                if (!tight) c.playtime(g)?.let { add("Played" to stylePlaytime(it, true)) }
+                if (!tight || compact) c.playtime(g)?.let { add("Played" to stylePlaytime(it, true)) }
                 if (!tight || !head) ach?.let { (e, t) -> add("Achievements" to "$e / $t") }
             }
             if (tight) {
-                if (facts.isNotEmpty()) Text(
-                    facts.joinToString("  ·  ") { it.second }, color = Color.White.copy(alpha = 0.92f), fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium, lineHeight = 19.sp, maxLines = 1,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis   // qa-ok: TRUNCATE (all facts on Details)
+                if (facts.isNotEmpty()) FullText(
+                    facts.joinToString("  ·  ") { it.second }, color = Color.White.copy(alpha = 0.92f), fontSize = if (compact) 13.sp else 14.sp,
+                    fontWeight = FontWeight.Medium, lineHeight = 19.sp, maxLines = 1
                 )
             } else FlowRow(horizontalArrangement = Arrangement.spacedBy(22.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 for ((label, value) in facts) Column(Modifier.widthIn(max = 260.dp)) {

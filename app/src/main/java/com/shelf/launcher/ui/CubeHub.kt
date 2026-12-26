@@ -517,7 +517,8 @@ private fun HubLibrary(c: StyleCtx, tint: Color, zone: Int, modifier: Modifier) 
                     add(titles.console(g.platform))
                     meta?.releaseYear?.let { add(it.toString()) }
                     meta?.genres?.firstOrNull()?.let { add(it) }
-                    add(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null))
+                    // (848: "5 h 15 / min" - the time stays in one piece on the line it goes to)
+                    add(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).replace(' ', '\u00A0'))
                 }.joinToString("  ·  ")
                 if (lines == 1) FullText(line, Color.White.copy(alpha = 0.72f), 12.sp, Modifier.fillMaxWidth(), maxLines = 1, textAlign = TextAlign.Center)
                 else Text(line, color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = reservedLinesHeight(12.sp, lines = 2)))

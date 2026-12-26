@@ -283,6 +283,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val rowH = shelfArea / rows
         val caseH = rowH * 0.8f
         val asCases = Features.rsCases.state.value == Features.RsCases.CASES
+        // (848: with two tall shelves the case you pick up came up behind the section's sign - it rises as far as there is room, on every shelf.)
+        val liftK = shopLift(caseH, topY + rowH * 0.94f - (hPx * 0.085f + with(density) { 36.dp.toPx() }))
         val caseW = if (asCases) caseH * 0.72f else caseH * lookSlotAspect(c.type).coerceAtMost(1.2f)
         val colW = caseW * 1.12f
         val n = c.games.size
@@ -404,8 +406,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                                     .graphicsLayer {
                                         val x = wPx / 2f + (cc - cam.value) * colW - bw / 2f
                                         translationX = x
-                                        translationY = topY + rowH * (r + 1) - rowH * 0.06f - bh - lift * caseH * 0.13f
-                                        val s = 1f + 0.15f * lift
+                                        translationY = topY + rowH * (r + 1) - rowH * 0.06f - bh - lift * liftK * caseH * 0.13f
+                                        val s = 1f + 0.15f * lift * liftK
                                         scaleX = s; scaleY = s
                                         transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                                         rotationX = -8f * lift
@@ -535,3 +537,6 @@ internal fun RentalShopSettings() {
         Spacer(Modifier.height(6.dp))
     }
 }
+
+/** 848 (pure): how much of its rise (0.13 up, 0.15 bigger) a picked-up case [caseH] high takes under a sign, with [room] from its board to the sign. */
+internal fun shopLift(caseH: Float, room: Float): Float = ((room - caseH) / (caseH * 0.28f).coerceAtLeast(1f)).coerceIn(0.15f, 1f)

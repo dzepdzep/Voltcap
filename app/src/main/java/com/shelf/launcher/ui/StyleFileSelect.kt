@@ -331,7 +331,11 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
             Canvas(Modifier.fillMaxWidth().height(10.dp)) {
                 drawRoundRect(Color.White.copy(alpha = 0.28f), cornerRadius = androidx.compose.ui.geometry.CornerRadius(size.height / 2))
             }
-            Row(Modifier.fillMaxSize().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            // (848: eight blocks on a page are about as wide as they are high - beside the cover there was room for half a word and the
+            // stars stood one figure to a line. There the name goes under both, across the block.)
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(top = 4.dp)) {
+            if (fsNameUnder(maxWidth.value, maxHeight.value)) { FsNarrowBlock(c, g, cover, base, ink, consoleLabel, on); return@BoxWithConstraints }
+            Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
                     Modifier.fillMaxHeight(0.86f).aspectRatio(0.75f).clip(RoundedCornerShape(8.dp))
                         .background(mixC(base, Color.Black, 0.45f)).border(3.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(8.dp)).padding(3.dp)
@@ -386,6 +390,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                 }
                 }
             }
+            }
         }
     }
 }
@@ -427,3 +432,48 @@ internal fun FileSelectSettings() {
 
 /** 523z2: two lines for the name when the block has the room for all five lines, else one (the stars and time stay). */
 internal fun fsTitleLines(availablePx: Float, twoLineNeedPx: Float): Int = if (availablePx >= twoLineNeedPx) 2 else 1
+
+/** 848 (pure): whether a block [w] x [h] dp (inside its edge) has too little room beside its cover for a name: under 84 dp. */
+internal fun fsNameUnder(w: Float, h: Float): Boolean = w - h * 0.86f * 0.75f - 10f < 84f
+
+/** 848 (pure): the cover's width in a narrow block's upper part of [w] x [h] dp: as high as it is, but at most half as wide as the block. */
+internal fun fsCoverWidth(w: Float, h: Float): Float = minOf(h * 0.96f * 0.75f, w * 0.48f)
+
+/** 848: a narrow block (eight on a page): the cover with the console, stars and time beside it, the name under them across the whole block. */
+@Composable
+private fun FsNarrowBlock(c: StyleCtx, g: Game, cover: String?, base: Color, ink: Color, consoleLabel: String, on: Boolean) {
+    val titles = LocalTitleOptions.current
+    val app = g.sourceType == com.shelf.launcher.data.SourceType.APP
+    Column(Modifier.fillMaxSize()) {
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+        // (Never more than half the block: at 4:3 a high cover left no room for the console and the stars.)
+        val coverW = fsCoverWidth(maxWidth.value, maxHeight.value).dp
+        Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                Modifier.width(coverW).aspectRatio(0.75f).clip(RoundedCornerShape(7.dp))
+                    .background(mixC(base, Color.Black, 0.45f)).border(2.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(7.dp)).padding(2.dp)
+                    .clip(RoundedCornerShape(5.dp))
+            ) {
+                if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                else if (app) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+                else NoArtThumb(g)
+            }
+            Spacer(Modifier.width(8.dp))
+            Column(Modifier.weight(1f)) {
+                FullTextOrShort(consoleLabel, if (app) consoleLabel else titles.consoleShort(g.platform).uppercase(), color = ink.copy(alpha = 0.95f), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                Spacer(Modifier.height(4.dp))
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Canvas(Modifier.width(13.dp).height(13.dp)) { fsStar(Color(0xFFFFE04A)) }
+                    Spacer(Modifier.width(4.dp))
+                    val p = c.progress(g)
+                    FullText(if (p != null) "${p.first}/${p.second}" else "0", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1, still = !on)
+                }
+                Spacer(Modifier.height(2.dp))
+                TrackedFitText(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), ink.copy(alpha = 0.95f), 11.sp, 0.sp, minSize = 8.sp, minSpacing = (-0.4).sp)
+            }
+        }
+        }
+        Spacer(Modifier.height(4.dp))
+        FullText(titles.display(g.name), color = ink, fontSize = 14.sp, lineHeight = 16.sp, fontWeight = FontWeight.Black, maxLines = 2, still = !on, wholeWords = true)
+    }
+}

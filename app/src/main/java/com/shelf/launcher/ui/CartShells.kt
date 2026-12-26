@@ -909,7 +909,7 @@ internal object CartShells {
         // (Update 461, owner's option D for Pokémon Brown: a Game Boy / Game Boy Color pak without a label scan wears the
         // printed Game Boy sticker — GeneratedLabels.printed — on the same shell; your own label or a scan still comes first.)
         val kindNow = GeneratedLabels.kindOf(s.id)
-        val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow)) && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
+        val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
         // (Update 468: which parts the clear pak's board has — its ROM header's cartridge type, GbBoard.)
         val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(title)?.cartType else null
         val key = "f13|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
@@ -1747,7 +1747,7 @@ internal fun CartShellArt(
         // carousel, and again when its cover arrived). While the cover comes in the front before stays (no blank piece);
         // a place that changes to another game draws its new one here, as before, so it never shows the old game's.
         // (Update 459: drawn again once the library's label facts are read — LabelIds: a real code / FAN-MADE on the sticker.)
-        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue
+        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue + (if (com.shelf.launcher.data.Features.gbaFullLabel.state.value) 5000 else 0)
         val identity = "$pickPlatform|$title|$maxPx|$labelIsScan|$labelsV"
         val madeFront = remember { androidx.compose.runtime.mutableStateOf<Pair<String, android.graphics.Bitmap>?>(null) }
         val prior = madeFront.value

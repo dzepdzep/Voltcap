@@ -54,7 +54,7 @@ class Labels460Test {
     @Test fun generatedDesignsOffByDefault() {
         assertFalse(GeneratedLabels.enabled)
         val cs = src("CartShells.kt")
-        assertTrue(cs.contains("val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow)) &&"))
+        assertTrue(cs.contains("val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) &&"))
         // ROM-hack status is never printed on a label; only a real header code
         assertTrue(cs.contains("val idText = ids?.code"))
         assertFalse(cs.contains("GeneratedLabels.idLine(ids)"))

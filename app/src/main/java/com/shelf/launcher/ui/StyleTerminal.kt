@@ -326,7 +326,10 @@ internal fun StyleTerminal(c: StyleCtx, modifier: Modifier = Modifier) {
                     // (Update 679d, rule 11 / D353: the path is shown whole - it takes the room the name leaves, right-aligned, and
                     // slides when a long category doesn't fit; one size, so the monospace grid stays.)
                     Text(if (narrow) " VOLTCAP OS " else " VOLTCAP OS  v1.0 ", style = style.copy(color = tc.hiInk, shadow = null), maxLines = 1, softWrap = false)
-                    FullText(termPath(c) + " ", color = tc.hiInk, fontSize = style.fontSize, style = style.copy(shadow = null), textAlign = TextAlign.End, autoFit = false, reserve = false, modifier = Modifier.weight(1f))
+                    // (848, D444: only the folder's name where the path doesn't fit - the listing's first line has the whole path.)
+                    Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                        FullTextOrShort(termPath(c) + " ", termPath(c).substringAfterLast('\\') + " ", color = tc.hiInk, fontSize = style.fontSize, style = style.copy(shadow = null), reserve = false)
+                    }
                 }
                 Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -532,7 +535,9 @@ private fun TermPreview(c: StyleCtx, tc: TermColors, style: TextStyle, compact: 
                 FullText(titles.display(g.name).uppercase(), color = small.color, fontSize = small.fontSize, style = small, maxLines = if (compact) 1 else 2, autoFit = false)
                 // (830: every line keeps its place, so the picture above is as large for every game)
                 Text(TermNav.alias(g) + "." + termExt(g), style = small.copy(color = tc.dim), maxLines = 1)
-                FullText("SYS  " + (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "ANDROID" else titles.console(g.platform).uppercase()), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
+                val app = g.sourceType == com.shelf.launcher.data.SourceType.APP
+                FullTextOrShort("SYS  " + (if (app) "ANDROID" else titles.console(g.platform).uppercase()), "SYS  " + (if (app) "ANDROID" else titles.consoleShort(g.platform).uppercase()),
+                    color = tc.dim, fontSize = small.fontSize, style = small, reserve = false)
                 if (!compact && c.anyStories) Text("YEAR " + (meta?.releaseYear ?: "--"), style = small.copy(color = tc.dim), maxLines = 1)
                 FullText("TIME " + playTimeFact(c.playtime(g), c.lastPlayed(g) != null).uppercase(), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
                 SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {

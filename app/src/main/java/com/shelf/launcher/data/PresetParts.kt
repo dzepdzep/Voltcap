@@ -22,45 +22,30 @@ object PresetParts {
     private fun news(x: Float, y: Float, s: Float = 0.8f) = PresetPart(HomeWidgets.NEWS, x, y, s)
     private fun award(x: Float, y: Float, s: Float = 0.9f) = PresetPart(HomeWidgets.AWARD, x, y, s)
 
+    // (Placed on the app's real home at the Flip 2's size and at 4:3, PresetHome848RoboTest: only where both have the room, and never
+    // what the layout says itself - Hero carousel, Coverflow details, the Dashboard, the shelves, Consoles, Cross menu, Arcade and the rest go without.)
     private val byPreset: Map<String, List<PresetPart>> = mapOf(
         "row_shelf" to listOf(logo(0.5f, 0.10f)),
         "row_discs" to listOf(logo(0f, 0.12f, 0.9f), ach(1f, 0.16f)),
         "tiles_media" to listOf(logo(0.5f, 0.12f)),
         "row_arch" to listOf(logo(0.5f, 0.08f, 0.65f)),
         "row_recede" to listOf(logo(0f, 0.12f), desc(1f, 0.16f)),
-        "tile_home" to listOf(logo(0f, 0.14f), ach(1f, 0.16f)),
-        "l_hero" to listOf(ach(1f, 0.18f)),
-        "hero_boxes" to listOf(news(1f, 0.18f)),
-        "hero_discs" to listOf(bar(1f, 0.18f)),
-        "l_spot" to listOf(desc(0f, 0.72f), ach(1f, 0.72f)),
+        "l_spot" to listOf(ach(1f, 0.72f)),
         "spot_wide" to listOf(news(1f, 0.72f)),
         "l_bar" to listOf(ach(1f, 0.45f)),
         "bar_round" to listOf(news(1f, 0.45f)),
-        "l_side" to listOf(logo(0.42f, 0.16f), ach(1f, 0.18f)),
+        "l_side" to listOf(logo(0.45f, 0.14f, 0.55f), ach(1f, 0.18f)),
         "side_boxes" to listOf(desc(1f, 0.18f)),
         "side_turned" to listOf(logo(0.7f, 0.12f)),
-        "hub_std" to listOf(logo(0f, 0.17f), ach(1f, 0.18f)),
-        "hub_boxes" to listOf(logo(0f, 0.17f), news(1f, 0.18f)),
-        "res_std" to listOf(news(0f, 1f, 0.85f)),
+        "hub_std" to listOf(logo(0.03f, 0.15f, 0.65f), ach(1f, 0.18f)),
+        "hub_boxes" to listOf(logo(0.03f, 0.15f, 0.65f), news(1f, 0.18f)),
         "tl_played" to listOf(ach(1f, 1f)),
-        "tl_released" to listOf(desc(0f, 1f)),
-        "tl_added" to listOf(news(0f, 1f)),
-        "l_circuit" to listOf(bar(0.5f, 0.97f, 0.8f)),
-        "con_std" to listOf(ach(1f, 1f, 0.75f)),
-        "con_drawn" to listOf(desc(1f, 1f, 0.75f)),
-        "coverdetails_std" to listOf(ach(1f, 0.16f)),
-        "l_cross" to listOf(ach(1f, 0.55f)),
-        "cross_discs" to listOf(desc(1f, 0.55f)),
-        "arcade_std" to listOf(ach(1f, 0.3f, 0.75f)),
-        "arctic_std" to listOf(ach(1f, 0.16f)),
-        "arctic_calm" to listOf(news(1f, 0.16f)),
+        "tl_released" to listOf(logo(0.75f, 0.28f, 0.9f), desc(1f, 1f)),
+        "tl_added" to listOf(news(1f, 1f)),
+        "arctic_std" to listOf(ach(1f, 0.14f, 0.75f)),
+        "arctic_calm" to listOf(news(1f, 0.11f, 0.7f)),
         "cinema_std" to listOf(ach(1f, 0.2f)),
-        "artlib_std" to listOf(ach(1f, 0.16f)),
-        "l_shelf" to listOf(ach(1f, 1f, 0.7f)),
-        "shelf_glow" to listOf(desc(1f, 1f, 0.8f)),
-        "panels_std" to listOf(ach(1f, 1f, 0.75f)),
-        "caseflow_std" to listOf(bar(1f, 1f)),
-        "l_dash" to listOf(award(1f, 1f))
+        "cinema_posters" to listOf(news(1f, 0.2f))
     )
 
     fun of(presetId: String): List<PresetPart> = byPreset[presetId].orEmpty()
@@ -118,6 +103,9 @@ object PresetParts {
         val shown = now(layout)
         return placed.parts.any { it.part !in shown || !untouched(layout, it) }
     }
+
+    /** The game's logo stands on [layout] because a preset put it there (still shown, moved or not). */
+    fun logoStands(layout: HomeLayout): Boolean = HomeWidgets.LOGO in now(layout) && read()[layout.name]?.parts.orEmpty().any { it.part == HomeWidgets.LOGO }
 
     /** Puts the preset's parts on [layout] (and takes an earlier preset's off); with a part of your own there, nothing changes. */
     fun apply(presetId: String, layout: HomeLayout, parts: List<PresetPart> = of(presetId)) {

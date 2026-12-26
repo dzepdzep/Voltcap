@@ -58,10 +58,10 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         scanning = false, onRescan = {}, scrapeDone = 0, scrapeTotal = 0, onScrapeMissing = {}, gameKey = "/r/a.sfc", gameName = "Sample", gamePlatform = "SNES", gameConsole = "Super Nintendo",
         consoleSiblings = { emptyList() }, openSettingsAt = { _, _ -> })
 
-    private fun show(settle: Int = 40) {
+    private fun show(settle: Int = 40, page: Int = 0) {
         RuntimeEnvironment.setQualifiers(size); RuntimeEnvironment.setFontScale(scale)
         app.getSharedPreferences("r1_tiles", 0).edit().putBoolean("more_open", true).commit()
-        R1Pages.page = 0
+        R1Pages.page = page
         compose.mainClock.autoAdvance = false
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme {
             androidx.compose.runtime.key(look.homeLayout) {
@@ -91,9 +91,9 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         val was = r1DeviceCache
         try {
             r1DeviceCache = listOf(com.shelf.launcher.device.DeviceControl.AIRPLANE to com.shelf.launcher.device.ControlState(on = false))
-            show(settle = 1)
+            show(settle = 1, page = 1)
             org.junit.Assert.assertTrue("no Airplane tile on the first frame", compose.onAllNodes(tile).fetchSemanticsNodes().any { desc(it).startsWith("Airplane") })
-        } finally { r1DeviceCache = was }
+        } finally { r1DeviceCache = was; R1Pages.page = 0 }
     }
 
     @Test fun everyTileDoesSomethingAndStandsInTheGrid() {

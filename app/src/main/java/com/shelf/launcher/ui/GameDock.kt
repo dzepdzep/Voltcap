@@ -278,7 +278,7 @@ internal fun GameDock(
         val prefetchWide = look.focusedWide
         // QA (logo pop): the name line's logo was never warmed — landing on a game it loaded from storage while the name
         // waited next to an empty slot. The logos of the games ±2 from the focus are warmed too (below).
-        val prefetchLogos = LocalTitleOptions.current.let { it.showLogos && it.placement != com.shelf.launcher.data.TitlePlacement.HIDDEN }
+        val prefetchLogos = LocalTitleOptions.current.let { it.rowLogos && it.placement != com.shelf.launcher.data.TitlePlacement.HIDDEN }
         // Box / disc / screenshot art is looked up lazily: only for the few games
         // around the focus, after the selection has rested a moment, one at a
         // time (the lookups are idempotent and remembered by the view model).
@@ -407,7 +407,7 @@ internal fun GameDock(
             // (Update 249, #119: it fades as the row turns into the game window — RowReveal.)
             androidx.compose.foundation.layout.Box(if (rowMotionOn) Modifier.graphicsLayer { alpha = RowReveal.sharedAlpha() } else Modifier) {
             FocusedLine(
-                logoUrl = if (nameOnLine && LocalTitleOptions.current.showLogos) {
+                logoUrl = if (nameOnLine && LocalTitleOptions.current.rowLogos) {
                     artOverrides[focusedKey]?.logo ?: art[focusedKey]?.logoUrl
                 } else null,
                 name = if (nameOnLine) LocalTitleOptions.current.display(games[focus].name) else null,
@@ -985,10 +985,10 @@ private fun FocusedLine(
     val titles = LocalTitleOptions.current
     // Taller when the logo sits above / under the name — decided by the
     // setting, not by whether this game has a logo, so the row never jumps.
-    val stacked = titles.showLogos && (titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.ABOVE ||
+    val stacked = titles.rowLogos && (titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.ABOVE ||
         titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.BELOW)
     // Logo on its own: noticeably bigger.
-    val instead = titles.showLogos && titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.INSTEAD
+    val instead = titles.rowLogos && titles.logoPlacement == com.shelf.launcher.data.LogoPlacement.INSTEAD
     val backdrop = LocalCardLook.current.nameBackdrop
     val capsule = backdrop != com.shelf.launcher.data.NameBackdrop.NONE &&
         backdrop != com.shelf.launcher.data.NameBackdrop.SHADOW &&

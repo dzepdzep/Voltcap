@@ -286,6 +286,7 @@ internal object SettingsIndex {
         E("Steam / Android cases fit the cover", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Console cases fit the cover too", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Console look for games without a cover", "Game look", "Covers, cases & discs", "look_more", "More look options"),
+        E("Full stickers on Game Boy Advance cartridges", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Printed case backs", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         // Update 210.
         E("Real special editions", "Game look", "Covers, cases & discs", "look_more", "More look options"),
