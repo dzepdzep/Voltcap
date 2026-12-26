@@ -708,7 +708,7 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
             } else listOfNotNull(
                 listOfNotNull(ctx.year, ctx.developer).joinToString("  ·  ").takeIf { it.isNotBlank() },
                 ctx.genres,
-                "Played  " + ctx.played + (ctx.last?.let { "  ·  $it" } ?: ""),
+                ctx.playedWords + (ctx.last?.let { "  ·  $it" } ?: ""),
                 if (ctx.total > 0) "Achievements  ${ctx.earned} / ${ctx.total}" else null,
                 if (save?.mesh != null) (if (save.fromDb) "Icon from PS2IODB" else "Save icon from your memory card") else null
             ).forEach { FullText(it, color = Color.White, fontSize = 13.sp, maxLines = 1, textAlign = TextAlign.End, style = outline) }

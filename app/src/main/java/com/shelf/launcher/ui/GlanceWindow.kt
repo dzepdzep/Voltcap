@@ -353,7 +353,7 @@ internal fun GlanceWindow(
             val ttb = meta?.normallyHours ?: meta?.hastilyHours
             val score = meta?.metacritic ?: meta?.criticScore
             val cards = buildList {
-                add("PLAYED" to stylePlaytime(playMs, resumed))
+                add("PLAYED" to playedFact(playMs, resumed))
                 if (total > 0) add("ACHIEVEMENTS" to "$earned / $total")
                 add("LAST PLAYED" to (lastAt?.let { android.text.format.DateUtils.getRelativeTimeSpanString(it, System.currentTimeMillis(), android.text.format.DateUtils.DAY_IN_MILLIS).toString() } ?: "Never"))
                 if (ttb != null && ttb > 0.0) add("TIME TO BEAT" to "${ttb.toInt().coerceAtLeast(1)} h")

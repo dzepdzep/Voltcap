@@ -608,7 +608,7 @@ internal fun coverInfoLine(console: String, year: String?, developer: String?, g
     listOfNotNull(console, year, developer, genres).filter { it.isNotBlank() }.joinToString(" · ")
 internal fun coverPlayedLine(ctx: WinSceneCtx): String = coverPlayedLine(ctx.played, ctx.last, ctx.earned, ctx.total)
 internal fun coverPlayedLine(played: String, last: String?, earned: Int, total: Int): String =
-    listOfNotNull(if (played.startsWith("Never")) played else "Played $played", last?.let { "last $it" }, if (total > 0) "$earned / $total trophies" else null).joinToString("  ·  ")
+    listOfNotNull(if (played.startsWith("Never")) played else "Played $played", last?.let { "last " + dayInLine(it) }, if (total > 0) "$earned / $total trophies" else null).joinToString("  ·  ")
 
 /** 529r: Cover details' panel share of the window's width - 60 % with large text on a compact window (< 720 dp), else half. */
 internal fun coverPanelShare(maxWdp: Float, bigText: Boolean): Float = if (bigText && maxWdp < 720f) 0.6f else 0.5f

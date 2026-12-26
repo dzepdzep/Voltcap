@@ -895,7 +895,7 @@ private fun LiveInfoPanel(c: StyleCtx, g: Game, compact: Boolean) {
             if (value.isNullOrBlank()) return
             Row { Text(label, color = Color(0xFF5B6B7C), fontSize = 12.sp, modifier = Modifier.width(86.dp)); FullText(value, color = Color(0xFF1A2633), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1) }
         }
-        line("Played", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null))
+        line("Played", playedFact(c.playtime(g), c.lastPlayed(g) != null))
         line("Last played", c.lastPlayed(g)?.let { lastPlayedLabel(it) })
         line("Released", meta?.releaseYear?.toString())
         if (!compact) line("Made by", meta?.developer)

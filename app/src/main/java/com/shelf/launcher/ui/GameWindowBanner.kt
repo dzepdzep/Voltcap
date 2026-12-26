@@ -418,7 +418,7 @@ internal fun BannerGameWindow(
                         Spacer(Modifier.width(if (narrow) 12.dp else 24.dp))
                         BannerStat(look, "LAST PLAYED", lastAt?.let { lastPlayedLabel(it) } ?: "Never", Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
-                        BannerStat(look, "PLAY TIME", stylePlaytime(playMs, played = lastAt != null), Modifier.weight(1f))
+                        BannerStat(look, "PLAY TIME", playTimeFact(playMs, played = lastAt != null), Modifier.weight(1f))
                         Spacer(Modifier.width(8.dp))
                         val round = if (narrow || short) 38.dp else 46.dp
                         val roundMod = Modifier.focusProperties { down = downToTab }
@@ -542,7 +542,7 @@ internal fun BannerGameWindow(
                                             val pct = if (total > 0) "${earned * 100 / total} %" else "None"
                                             val cells = listOf(
                                                 "LAST PLAYED" to (lastAt?.let { lastPlayedLabel(it) } ?: "Never"),
-                                                "PLAY TIME" to stylePlaytime(playMs, played = lastAt != null),
+                                                "PLAY TIME" to playTimeFact(playMs, played = lastAt != null),
                                                 "SESSIONS" to sessions.first.toString(),
                                                 "ACHIEVEMENTS" to pct
                                             )

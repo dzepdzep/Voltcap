@@ -279,7 +279,7 @@ internal fun DashCard(ctx: WinSceneCtx) {
             if (ctx.page == WinPage.MAIN) {
                 // Three stat widgets.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("Played" to ctx.played, "Last played" to (ctx.last ?: "Never"), "Trophies" to (if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else "None")).forEach { (l, v) ->
+                    listOf("Played" to ctx.playedFact, "Last played" to (ctx.last ?: "Never"), "Trophies" to (if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else "None")).forEach { (l, v) ->
                         Column(Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.05f)).padding(8.dp)) {
                             Text(l, color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp)
                             Text(v, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
@@ -722,7 +722,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
         Column(Modifier.padding(14.dp).weight(1f, fill = ctx.page != WinPage.MAIN)) {
             if (ctx.page == WinPage.MAIN) {
                 Row(horizontalArrangement = Arrangement.spacedBy(18.dp)) {
-                    listOf("LAST PLAYED" to (ctx.last ?: "Never"), "PLAY TIME" to ctx.played, "ACHIEVEMENTS" to (if (ctx.total > 0) "${ctx.earned}/${ctx.total}" else "—")).forEach { (l, v) ->
+                    listOf("LAST PLAYED" to (ctx.last ?: "Never"), "PLAY TIME" to ctx.timeFact, "ACHIEVEMENTS" to (if (ctx.total > 0) "${ctx.earned}/${ctx.total}" else "—")).forEach { (l, v) ->
                         Column { Text(l, color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, letterSpacing = 1.sp); Text(v, color = Color.White, fontSize = 13.sp) }
                     }
                 }

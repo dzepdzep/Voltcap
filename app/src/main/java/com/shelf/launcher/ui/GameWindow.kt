@@ -2009,7 +2009,7 @@ private fun WinInfo(
         if (extras.at(WinPart.FACTS, slot)) {
             val facts = listOfNotNull(
                 meta?.releaseYear?.toString(), meta?.developer, meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() },
-                state.lastPlayedAt[g.stableKey]?.let { "Last played " + lastPlayedLabel(it) }
+                state.lastPlayedAt[g.stableKey]?.let { "Last played " + dayInLine(lastPlayedLabel(it)) }
             )
             if (facts.isNotEmpty()) androidx.compose.material3.Text(
                 // (Update 129: two lines, so the year, maker, genres and last played aren't cut off with "…".)
@@ -3449,7 +3449,7 @@ private fun WindowDetails(look: WinLook, g: Game, state: LauncherUiState, cover:
             val earned = if (list.isNotEmpty()) list.count { it.isUnlocked } else p?.NumAchieved ?: 0
             val played = listOfNotNull(
                 state.playtime[g.stableKey]?.takeIf { it > 0L }?.let { "Played " + stylePlaytime(it) },
-                state.lastPlayedAt[g.stableKey]?.let { "Last played " + lastPlayedLabel(it) },
+                state.lastPlayedAt[g.stableKey]?.let { "Last played " + dayInLine(lastPlayedLabel(it)) },
                 if (total > 0) "Achievements $earned / $total" else null
             )
             if (played.isNotEmpty()) {

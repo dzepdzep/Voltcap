@@ -105,15 +105,17 @@ internal fun ConsolePicture(platform: String, modifier: Modifier, light: Boolean
  * [small]: the caller's tile gives the badge's place to the name (StyleHomes' roomy plate). As designed / Crop: only [nameSlot].
  */
 @Composable
-internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Modifier = Modifier.fillMaxSize(), lane: BadgeLane? = LocalBadgeLane.current,
+internal fun NoArtCover(platform: String?, hue: Int, title: String?, modifier: Modifier = Modifier.fillMaxSize(), lane: BadgeLane? = LocalBadgeLane.current,
     badge: Boolean = lane != null, small: Boolean = false, optional: Boolean = false,
     /** False: the caller drew the plate itself (a slanted frame's room for the name is narrower than the plate). */
     plate: Boolean = true,
     /** 834 (D604): told the share of the width the name stands in, left of the picture (0 = the name isn't beside it) - a chip over the tile keeps off it. */
     nameShare: androidx.compose.runtime.MutableFloatState? = null,
-    nameSlot: @Composable () -> Unit = { if (name != null) StyleNamePlate(name, lane = lane, small = small) }) {
+    nameSlot: @Composable () -> Unit = { if (title != null) StyleNamePlate(title, lane = lane, small = small) }) {
     if (!ArtFallback.automatic()) { Box(modifier) { nameSlot() }; return }
     val console = platform?.takeIf { !com.shelf.launcher.data.isCollectionKey(it) }
+    // (836, D620: a console without a picture is its logo or its name in letters - the console's name over that stood there twice.)
+    val name = title.takeUnless { console != null && ConsoleArt.model(console) == null && saysConsole(it, console) }
     BoxWithConstraints(modifier) {
         if (plate) MissingArtPlate(platform, hue, Modifier.fillMaxSize(), logo = false)
         if (console == null) { nameSlot(); return@BoxWithConstraints }
@@ -159,6 +161,10 @@ internal fun NoArtCover(platform: String?, hue: Int, name: String?, modifier: Mo
         }
     }
 }
+
+/** Whether [title] is only [platform]'s name (as a window's plate has it). Pure. */
+internal fun saysConsole(title: String?, platform: String): Boolean = title != null && com.shelf.launcher.data.ConsoleNames.let { n ->
+    listOf(platform, n.display(platform), n.short(platform)).any { it.equals(title.trim(), ignoreCase = true) } }
 
 /** [NoArtCover] for a game. */
 @Composable

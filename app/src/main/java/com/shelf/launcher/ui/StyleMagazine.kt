@@ -570,7 +570,7 @@ private fun MagStats(c: StyleCtx, g: Game, st: MagStyle) {
                 FullText(v, color = st.ink, fontFamily = st.body, fontSize = 10.sp, lineHeight = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
-        line("Played", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null))
+        line("Played", playedFact(c.playtime(g), c.lastPlayed(g) != null))
         line("Last played", c.lastPlayed(g)?.let { lastPlayedLabel(it) })
         line("To beat", meta?.normallyHours?.let { "${it.toInt()} h" })
     }

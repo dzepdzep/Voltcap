@@ -250,7 +250,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                                     Text(value, color = Color.White, fontSize = 14.sp * k, lineHeight = 18.sp * k, maxLines = 3)
                                     Spacer(Modifier.height(6.dp * k))
                                 }
-                                fact("Played", ctx.played)
+                                fact("Played", ctx.playedFact)
                                 fact("Last played", ctx.last)
                                 fact("Released", ctx.year)
                                 fact("Made by", ctx.developer)
@@ -532,7 +532,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                             Text("${ctx.earned} / ${ctx.total}", color = Color(0xFF1A2633), fontSize = 13.sp, fontWeight = FontWeight.Bold)
                         }
                     }
-                    ctx.last?.let { Text("Last played  $it", color = Color(0xFF5B6B7C), fontSize = 11.sp) }
+                    ctx.last?.let { Text("Last played " + dayInLine(it), color = Color(0xFF5B6B7C), fontSize = 11.sp) }
                     ctx.chips.forEach { a ->
                         SceneControl(a, Modifier) { on ->
                             Text(a.label, color = if (on) blueInk else if (a.urgent) Color(0xFFB0630A) else Color(0xFF5B6B7C), fontSize = 11.sp, maxLines = 2,
@@ -566,7 +566,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                         Text(value, color = Color(0xFF1A2633), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 3)
                         Spacer(Modifier.height(5.dp))
                     }
-                    line("Played", ctx.played); line("Last played", ctx.last); line("Released", ctx.year); line("Made by", ctx.developer); line("Kind", ctx.genres)
+                    line("Played", ctx.playedFact); line("Last played", ctx.last); line("Released", ctx.year); line("Made by", ctx.developer); line("Kind", ctx.genres)
                     ctx.summary?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color(0xFF34404D), fontSize = 12.sp, lineHeight = 16.sp); Spacer(Modifier.height(6.dp)) }
                     ctx.chips.forEach { a ->
                         SceneControl(a, Modifier) { on ->
@@ -649,7 +649,7 @@ internal fun CameraMenu(ctx: WinSceneCtx) {
                 WinFullText(ctx.console.uppercase() + (ctx.headYear?.let { "  $it" } ?: ""), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
                 Spacer(Modifier.height(u))
                 // (Update 346: the time on its own line — beside the achievements it was cut to "TROPHIES 0/…".)
-                Text("TIME " + ctx.played.uppercase(), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
+                Text("TIME " + ctx.timeFact.uppercase(), color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 2)
             }
             Spacer(Modifier.width(u * 6))
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -805,7 +805,7 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                                 }
                                 Spacer(Modifier.height(4.dp))
                             }
-                            fact("Played", ctx.played); fact("Last played", ctx.last); fact("Released", ctx.year); fact("Made by", ctx.developer); fact("Kind", ctx.genres)
+                            fact("Played", ctx.playedFact); fact("Last played", ctx.last); fact("Released", ctx.year); fact("Made by", ctx.developer); fact("Kind", ctx.genres)
                             ctx.chips.forEach { a ->
                                 SceneControl(a, Modifier) { on ->
                                     // (795b, D430 - RP Classic x1.3: 'Save sync is not set up' needed a third line in the narrow panel and was cut)
@@ -1090,7 +1090,7 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
             Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(3.dp).background(ink))
             if (ctx.page == WinPage.MAIN) {
                 // (Update 346: the facts two by two, label over value, so the keys below fit on the tag.)
-                val facts = listOfNotNull(ctx.genres?.let { "GENRE" to it }, ctx.developer?.let { "MADE BY" to it }, "PLAYED" to ctx.played,
+                val facts = listOfNotNull(ctx.genres?.let { "GENRE" to it }, ctx.developer?.let { "MADE BY" to it }, "PLAYED" to ctx.playedFact,
                     if (ctx.total > 0) "TROPHIES" to "${ctx.earned} / ${ctx.total}" else null)
                 // (Update 347: on a short tag the facts are one line, so every key fits on the tag without scrolling.)
                 if (short) Text(facts.takeLast(2).joinToString("   ·   ") { (l, v) -> "$l ${v.uppercase()}" }, color = ink, fontSize = 10.sp, fontWeight = FontWeight.Black,
@@ -1286,7 +1286,7 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 // (822, D545, 4:3 x1.3: "SYSTEM   SUPER NINTENDO / ENTERTAINMENT SYSTEM" - a value's second line started under its label, as if it
                 // were another entry. The value keeps its own column; a long one shows whole, it stopped after two lines.)
                 fun line(l: String, v: String?) { if (!v.isNullOrBlank()) Row { Text(l.padEnd(9), style = style, softWrap = false); Text(v.uppercase(), style = style, modifier = Modifier.weight(1f)) } }
-                line("SYSTEM", ctx.console); line("YEAR", ctx.year); line("MAKER", ctx.developer); line("PLAYED", ctx.played); line("LAST", ctx.last)
+                line("SYSTEM", ctx.console); line("YEAR", ctx.year); line("MAKER", ctx.developer); line("PLAYED", ctx.playedFact); line("LAST", ctx.last)
                 if (ctx.total > 0) {
                     val filled = ((ctx.earned.toFloat() / ctx.total) * 12).toInt().coerceIn(0, 12)
                     // (674f, KONKR x1.3 k674e: the line was wider than the info column and cut at one line - its count goes under the

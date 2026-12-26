@@ -627,7 +627,7 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
                 Modifier.fillMaxWidth().clip(RoundedCornerShape(d.corner * 0.5f)).background(p.panel)
                     .padding(horizontal = d.pad, vertical = d.gap)
             ) {
-                StatLine(Icons.Filled.Schedule, "Played", stylePlaytime(f.playtime, played != null), p, d)
+                StatLine(Icons.Filled.Schedule, "Played", playedFact(f.playtime, played != null), p, d)
                 StatLine(Icons.Filled.EmojiEvents, "Achievements", progress?.let { "${it.first} / ${it.second}" } ?: "None", p, d)
                 StatLine(Icons.Filled.History, "Last played", played?.let { lastPlayedLabel(it) } ?: "Never", p, d)
                 RarityStars(progress, p, d)

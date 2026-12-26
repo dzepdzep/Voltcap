@@ -534,7 +534,7 @@ private fun TermPreview(c: StyleCtx, tc: TermColors, style: TextStyle, compact: 
                 Text(TermNav.alias(g) + "." + termExt(g), style = small.copy(color = tc.dim), maxLines = 1)
                 FullText("SYS  " + (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "ANDROID" else titles.console(g.platform).uppercase()), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
                 if (!compact && c.anyStories) Text("YEAR " + (meta?.releaseYear ?: "--"), style = small.copy(color = tc.dim), maxLines = 1)
-                FullText("TIME " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase(), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
+                FullText("TIME " + playTimeFact(c.playtime(g), c.lastPlayed(g) != null).uppercase(), color = tc.dim, fontSize = small.fontSize, style = small, autoFit = false, reserve = false)
                 SteadyPart(c.progress(g) != null, keep = c.anyAchievements) {
                     val (e, t) = c.progress(g) ?: (0 to 1)
                     val filled = ((e.toFloat() / t) * 10).toInt().coerceIn(0, 10)

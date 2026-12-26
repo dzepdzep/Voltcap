@@ -180,13 +180,13 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                         // (Update 478: a focus stop only when there is something to read — with no story / maker / kinds it
                         // was an empty control 18 px wide (T3 meta=none, Odin), under the gate's 24 dp.)
                         val readable = !ctx.summary.isNullOrBlank() || ctx.developer != null || ctx.genres != null
-                        Column(Modifier.weight(1f).fillMaxWidth().then(if (readable) Modifier.sceneReadable(s, ctx.accent) else Modifier).sceneFadeEdges(s).verticalScroll(s)) {
+                        Column(Modifier.weight(1f).fillMaxWidth().then(if (readable) Modifier.sceneReadable(s, ctx.accent, onlyWhenScrolls = true) else Modifier).sceneFadeEdges(s).verticalScroll(s)) {
                             ctx.summary?.takeIf { it.isNotBlank() }?.let { Text(it, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 19.sp) }
                             Spacer(Modifier.height(8.dp))
                             Text(listOfNotNull(ctx.developer?.let { "Developer: $it" }, ctx.genres?.let { "Genres: $it" }).joinToString("\n"),
                                 color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, lineHeight = 17.sp)
                         }
-                        Text("Played " + ctx.played + (ctx.last?.let { "  ·  last $it" } ?: ""), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                        Text(ctx.playedWords + (ctx.last?.let { "  ·  last " + dayInLine(it) } ?: ""), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                         if (ctx.total > 0) {
                             Spacer(Modifier.height(4.dp))
                             Box(Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(Color.White.copy(alpha = 0.18f))) {
@@ -354,10 +354,11 @@ internal fun ArcticDrawer(ctx: WinSceneCtx) {
                         Spacer(Modifier.width(18.dp))
                         // The info list and the plot.
                         val s2 = rememberScrollState()
-                        // (Update 428, D107: the plot reachable with the D-pad — its last rows were cut for a controller.)
+                        // (Update 428, D107: the plot reachable with the D-pad — its last rows were cut for a controller. 836, D621: only when there is
+                        // more to read - three facts in a big empty ring took the D-pad for nothing.)
                         val infoW = totalW - menuW - 18.dp
                         val stack = arcticStackFacts(infoW.value)
-                        Column(Modifier.weight(1f).fillMaxHeight().sceneReadable(s2, accent).sceneFadeEdges(s2).verticalScroll(s2)) {
+                        Column(Modifier.weight(1f).fillMaxHeight().sceneReadable(s2, accent, onlyWhenScrolls = true).sceneFadeEdges(s2).verticalScroll(s2)) {
                             @Composable fun line(k: String, v: String?) {
                                 if (v.isNullOrBlank()) return
                                 if (stack) Column(Modifier.padding(vertical = 2.dp)) {
@@ -372,7 +373,7 @@ internal fun ArcticDrawer(ctx: WinSceneCtx) {
                             line("Released", ctx.year)
                             line("Developer", ctx.developer)
                             line("Genre", ctx.genres)
-                            line("Played", ctx.played)
+                            line("Played", ctx.playedFact)
                             line("Last played", ctx.last)
                             if (ctx.total > 0) line("Achievements", "${ctx.earned} / ${ctx.total}")
                             ctx.summary?.takeIf { it.isNotBlank() }?.let {

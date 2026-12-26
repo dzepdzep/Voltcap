@@ -163,7 +163,7 @@ private fun DiscoverAbout(ctx: WinSceneCtx, live: Boolean, rise: () -> Float, mo
             }
         }
         FeedCard("YOUR PLAY", a, Modifier.feedIn(rise, 2)) {
-            val lines = listOfNotNull(if (ctx.playtime == null) "Not played yet" else "Played " + ctx.played, ctx.last?.let { "Last played $it" },
+            val lines = listOfNotNull(if (ctx.playtime == null) "Not played yet" else "Played " + ctx.played, ctx.last?.let { "Last played " + dayInLine(it) },
                 if (ctx.total > 0) "${ctx.earned} of ${ctx.total} achievements" else null)
             lines.forEach { Text(it, color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, lineHeight = 17.sp) }
         }

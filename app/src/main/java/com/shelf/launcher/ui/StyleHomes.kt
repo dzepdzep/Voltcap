@@ -972,7 +972,7 @@ internal fun styleStops(state: LauncherUiState, titles: TitleOptions): Pair<List
 /** "Never played", "45 min", "3 h 20 min". [played]: it has been started (a last-played date) — then no time
  *  recorded reads "Under a minute", not "Never played" next to its "Last played" date (update 136). */
 internal fun stylePlaytime(ms: Long?, played: Boolean = false): String {
-    if (ms == null || ms <= 0L) return if (played) "Under a minute" else "Never played"
+    if (ms == null || ms <= 0L) return if (played) "Under a minute" else NEVER_PLAYED
     val min = (ms / 60_000L).toInt()
     return when {
         min < 1 -> "Under a minute"
@@ -980,6 +980,16 @@ internal fun stylePlaytime(ms: Long?, played: Boolean = false): String {
         else -> "${min / 60} h" + if (min % 60 > 0) " ${min % 60} min" else ""
     }
 }
+
+/** 836 (D619): [stylePlaytime] as the value beside a "Played" label: "Never" - "Played  Never played" said it twice. */
+internal fun playedFact(ms: Long?, played: Boolean): String = stylePlaytime(ms, played).let { if (it == NEVER_PLAYED) "Never" else it }
+/** 836: the value beside a "Time" / "Play time" label: "0 min" for a game never played. */
+internal fun playTimeFact(ms: Long?, played: Boolean): String = stylePlaytime(ms, played).let { if (it == NEVER_PLAYED) "0 min" else it }
+/** 836: "Played 9 h 5 min" / "Never played" on one line. */
+internal fun playedWords(ms: Long?, played: Boolean): String = stylePlaytime(ms, played).let { if (it == NEVER_PLAYED) it else "Played $it" }
+/** 836: a last-played day inside a line: "last today", "last yesterday" (dates stay as they are). */
+internal fun dayInLine(day: String): String = if (day == "Today" || day == "Yesterday") day.lowercase() else day
+private const val NEVER_PLAYED = "Never played"
 
 /** Width / height of a card for an artwork type (style homes). */
 internal fun styleAspect(type: CardArtType): Float = if (type == CardArtType.COVER && Features.spineLook.state.value) SPINE_ASPECT

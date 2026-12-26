@@ -318,7 +318,7 @@ private fun SpotCards(c: StyleCtx, g: Game) {
     val p = c.progress(g)
     val cards = listOf(
         "Achievements" to (p?.let { (e, t) -> "$e/$t · ${(e * 100) / t} %" } ?: "Game details") ,
-        "Time played" to stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),
+        "Time played" to playTimeFact(c.playtime(g), c.lastPlayed(g) != null),
         "Last played" to (c.lastPlayed(g)?.let { lastPlayedLabel(it) } ?: "Not yet")
     )
     val heads = listOf(if (p != null) "Trophies" else "Activity", "Activity", "Activity")
@@ -497,7 +497,7 @@ private fun SpotTopBar(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean)
 private fun SpotOverview(c: StyleCtx, g: Game, compact: Boolean) {
     val p = c.progress(g)
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        SpotInfoCard("Time played", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), compact)
+        SpotInfoCard("Time played", playTimeFact(c.playtime(g), c.lastPlayed(g) != null), compact)
         SpotInfoCard("Last played", c.lastPlayed(g)?.let { lastPlayedLabel(it) } ?: "Not yet", compact)
         if (p != null) SpotInfoCard("Achievements", "${p.first}/${p.second} · ${(p.first * 100) / p.second} %", compact, p.first.toFloat() / p.second)
         SpotInfoCard("Console", LocalTitleOptions.current.console(g.platform), compact)

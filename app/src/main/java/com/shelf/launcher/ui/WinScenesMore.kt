@@ -88,7 +88,7 @@ internal fun sceneFacts(ctx: WinSceneCtx): List<Pair<String, String>> = listOfNo
     ctx.year?.let { "Year" to it },
     ctx.developer?.let { "Made by" to it },
     ctx.genres?.let { "Genre" to it },
-    "Played" to ctx.played,
+    "Played" to ctx.playedFact,
     ctx.last?.let { "Last played" to it },
     if (ctx.total > 0) "Trophies" to "${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "Trophies" to WIN_NO_FACT else null
 )

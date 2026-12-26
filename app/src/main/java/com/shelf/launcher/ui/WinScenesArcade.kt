@@ -177,7 +177,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                 Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
                 // The bottom line: what's known about you and the game, like the high-score line.
                 Text(
-                    listOfNotNull("PLAYED " + ctx.played.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null, ctx.last?.let { "LAST " + it.uppercase() })
+                    listOfNotNull(ctx.playedWords.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null, ctx.last?.let { "LAST " + it.uppercase() })
                         .joinToString("   "),
                     // (682ag: the pixel glyphs need their own line height - the two lines ran into each other at x1.3)
                     color = ArcInk, fontSize = small, maxLines = 2, style = glow, lineHeight = small * ARCADE_LINE

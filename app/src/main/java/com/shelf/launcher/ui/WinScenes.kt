@@ -325,6 +325,10 @@ internal class WinSceneCtx(
     /** The share earned, 0 with nothing to earn. */
     val earnedShare: Float get() = if (total > 0) (earned.toFloat() / total).coerceIn(0f, 1f) else 0f
     val played: String get() = stylePlaytime(playtime, lastPlayed != null)
+    /** 836 (D619): beside a "Played" label, beside a "Time" label, and with its word on one line. */
+    val playedFact: String get() = playedFact(playtime, lastPlayed != null)
+    val timeFact: String get() = playTimeFact(playtime, lastPlayed != null)
+    val playedWords: String get() = playedWords(playtime, lastPlayed != null)
     val last: String? get() = lastPlayed?.let { lastPlayedLabel(it) }
 }
 
@@ -589,7 +593,7 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                 line("Released", ctx.year)
                 line("Made by", ctx.developer)
                 line("Kind", ctx.genres)
-                line("Played", ctx.played)
+                line("Played", ctx.playedFact)
                 line("Last played", ctx.last)
                 if (ctx.total > 0) line("Achievements", "${ctx.earned} / ${ctx.total}") else if (ctx.trophiesRoom) line("Achievements", WIN_NO_FACT)
                 if (!shortSheet) story(true)
@@ -744,7 +748,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("TIME  ", color = yellow, fontSize = 13.sp, fontWeight = FontWeight.Black)
-                                Text(ctx.played, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                                Text(ctx.timeFact, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                                 ctx.last?.let { Text("   ·   $it", color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, maxLines = 1) }
                             }
                             if (ctx.total > 0) {
@@ -1104,7 +1108,7 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                         cell("Released", ctx.year)
                         cell("Made by", ctx.developer)
                         cell("Kind", ctx.genres)
-                        cell("Played", ctx.played)
+                        cell("Played", ctx.playedFact)
                         cell("Last played", ctx.last)
                         if (ctx.total > 0 || ctx.trophiesRoom) Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             Box(Modifier.width(118.dp).clip(CutCornerShape(4.dp)).background(RecBand).padding(horizontal = 8.dp, vertical = 3.dp)) {
@@ -1524,7 +1528,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
             // The facts as small glass chips.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 // (831: the genre last - it may come in a moment later, and pushed the others along.)
-                listOfNotNull("Played " + ctx.played, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres).forEach {
+                listOfNotNull(ctx.playedWords, ctx.last, if (ctx.total > 0) "★ ${ctx.earned} / ${ctx.total}" else if (ctx.trophiesRoom) "★ $WIN_NO_FACT" else null, ctx.genres).forEach {
                     Box(Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(50))
                         .padding(horizontal = 10.dp, vertical = 3.dp)) { Text(it, color = Color(0xFFD5D9E2), fontSize = 12.sp, maxLines = 1) }
                 }
@@ -1916,7 +1920,7 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
                         )
                 }
             }
-            readout("TIME", ctx.played)
+            readout("TIME", ctx.timeFact)
             // (674e, KONKR x1.3 k674c: "LAST —" for a game never played repeated TIME's "Never played" and took the row the genre
             // needed at the readout's foot (cut 22 of 56 px). Shown when there is a last time.)
             readout("LAST", ctx.last)
@@ -2319,7 +2323,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
                             }
                             }
                         }
-                        stat("PLAY TIME", ctx.played)
+                        stat("PLAY TIME", ctx.timeFact)
                         stat("LAST", ctx.last)
                         if (ctx.total > 0 || ctx.trophiesRoom) {
                             stat("ACHIEVED", if (ctx.total > 0) "${ctx.earned} / ${ctx.total}" else WIN_NO_FACT)
