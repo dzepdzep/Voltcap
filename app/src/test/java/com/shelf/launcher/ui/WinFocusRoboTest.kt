@@ -56,9 +56,9 @@ internal class RegisterComposeTestActivity : TestRule {
     }
 }
 
-/** 845: what a home drawn earlier in the same worker left behind: how the Voltcap row placed its names, where the TV room's screen and figure stand. */
+/** 845: what a home drawn earlier in the same worker left behind: how the Voltcap row placed its names, where the TV room's screen and figure stand; and whether a button came last. */
 internal fun forgetDrawnHomes() {
-    TextAlignPrefs.classicDrawn = null
+    TextAlignPrefs.classicDrawn = null; KeyInput.lastWasKey = false
     TvScreen.rect = null; TvScreen.front = null; TvScreen.displayId = -1
 }
 

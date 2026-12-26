@@ -146,6 +146,16 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
     }
     private fun lit(): String = compose.onAllNodes(androidx.compose.ui.test.isFocused(), useUnmergedTree = false).fetchSemanticsNodes(atLeastOneRootRequired = false).joinToString("|") { desc(it) }
 
+    /** 846 (D719, Flip 2): a touch on the sheet counts, so what is opened from it by touch has nothing lit; a button counts again. */
+    @Test fun aTouchOnTheSheetCounts() {
+        KeyInput.lastWasKey = true; show()
+        val w = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
+        val t = android.os.SystemClock.uptimeMillis()
+        for (a in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_CANCEL)) w.dispatchTouchEvent(android.view.MotionEvent.obtain(t, t, a, w.width - 60f, 60f, 0)); frames(3)
+        org.junit.Assert.assertFalse("a touch", KeyInput.lastWasKey)
+        press(android.view.KeyEvent.KEYCODE_DPAD_DOWN); assertTrue("a button", KeyInput.lastWasKey)
+    }
+
     /** 833 (D598, Flip 2): opened by the pad, the first tile is lit and the D-pad moves on from it - without a page turned first. */
     @Test fun theDpadMovesAsSoonAsThePanelIsOpen() {
         KeyInput.lastWasKey = true // (R1 opened it; its window is in touch mode all the same, as on the handheld)

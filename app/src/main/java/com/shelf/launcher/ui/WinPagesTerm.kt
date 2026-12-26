@@ -101,7 +101,7 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
         WholeWordsText(termKeepTokens(" DIRECTORY OF C:\\ACHIEVE"), color = dim, fontSize = style.fontSize, fontFamily = style.fontFamily, lineHeight = style.fontSize * 1.3f)
         // The sort switch, as the command's own /O: - A steps it.
         NativeItem(onClick = t.nextOrder, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
-            Text((if (on) "► " else "  ") + "/O:" + t.order.afterOrder.uppercase(), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
+            Text(termLine(on, "/O:" + t.order.afterOrder.uppercase()), style = if (on) style.copy(color = hiInk, shadow = null) else style.copy(color = accent),
                 modifier = Modifier.fillMaxWidth().background(if (on) hi else Color.Transparent).padding(horizontal = 2.dp, vertical = 2.dp))
         }
         NativeRows(fg, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
@@ -160,7 +160,7 @@ private fun TermSetup(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Col
                     bring.bringIntoView(androidx.compose.ui.geometry.Rect(0f, 0f, rowSize.value.width.toFloat(), rowSize.value.height + roomPx)) } }
                 Column(Modifier.fillMaxWidth().onSizeChanged { rowSize.value = it }.bringIntoViewRequester(bring).background(if (on) hi else Color.Transparent).padding(horizontal = 2.dp, vertical = 3.dp)) {
                     Row(Modifier.fillMaxWidth()) {
-                        Text((if (on) "► " else "  ") + "${i + 1}. ", style = style.copy(color = ink, shadow = if (on) null else style.shadow), softWrap = false,
+                        Text(termLine(on, "${i + 1}. "), style = style.copy(color = ink, shadow = if (on) null else style.shadow), softWrap = false,
                             lineHeight = style.fontSize * 1.3f)
                         WholeWordsText(o.label.uppercase(), color = ink, fontSize = style.fontSize, fontFamily = style.fontFamily,
                             lineHeight = style.fontSize * 1.3f, modifier = Modifier.weight(1f))
@@ -185,3 +185,12 @@ internal val TERM_INDENT = 28.dp
 
 /** 682ag (pure): the destructive confirmation, one short line each - never a break inside "(Y/N)". */
 internal fun termConfirmLines(): List<String> = listOf("ARE YOU SURE? (Y/N)", "A AGAIN = YES", "MOVE AWAY = NO")
+
+/**
+ * 846 (D736): a command's line with the ► before it, seen only on the one you are on. The ► comes from a taller, wider fallback font: drawn
+ * only there, every row of the menu grew 2 to 3 px and its words moved sideways as soon as one was picked.
+ */
+internal fun termLine(on: Boolean, text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
+    pushStyle(if (on) androidx.compose.ui.text.SpanStyle() else androidx.compose.ui.text.SpanStyle(color = Color.Transparent, shadow = androidx.compose.ui.graphics.Shadow.None))
+    append("► "); pop(); append(text)
+}

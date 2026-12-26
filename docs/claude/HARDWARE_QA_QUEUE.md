@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-67 D719, D736 and rest (846, for the version after v0.7.2) - OPEN
+LEVEL 1, QA app only.
+1. R1 opened with the button, Battery saver held by touch: nothing lit; the first Down lights the first control. The same from Settings and from a game's window. All with the pad: the first control lit as before.
+2. Terminal: its game window opened by touch, then Down: the commands keep their size and place, only the picked one shows its sign. The same in Terminal's own list.
+3. At rest (D717): 45 s without a press, then `top` for 5 s on Grid, TV room, Voltcap row, Arctic: the moving background calms down after 10 to 30 s, so 5 s after a press all four still draw 60 a second as meant.
+
 ### HW-66 Nothing jumps (845, D732-D735, for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only, filmed. Channel grid and Hero tiles: Right past the last column in view, single and held: the grid glides, the picked tile stays whole; a category change is there at once. File select, Bubbles, Cards: move on quickly, five steps: nothing blinks or snaps.
 
@@ -375,7 +381,7 @@ LEVEL 1, Flip 2 (or any handheld), QA app only.
 3. A mastered game, golden frame (Achievements), 5 s without a press: the light runs over the frame, `top` CPU low.
 4. Recap, a long name on the podium: whole in up to three lines.
 
-### HW-64 The rest of the check of 841, and smoother homes (842, D137, D706, D711-D717, for the version after v0.7.2) - OPEN
+### HW-64 The rest of the check of 841, and smoother homes (842, D137, D706, D711-D717, for the version after v0.7.2) - RUN 26 Dec 2026 (qa-842-9f9ea6f): 3 to 6 PASS, 0 crashes; 1 Case stacks 14 / 8 / 2 % janky (was 21 to 24 %, D137), the other homes 0.6 to 5.8 %; 2 measured, not compared with 841 (D717). docs/qa-evidence/hw-20261226-842/RESULTS.md
 LEVEL 1, Flip 2 (or any handheld), QA app only. `dumpsys gfxinfo com.shelf.launcher.qa reset` before, `gfxinfo` after each run.
 1. Case stacks: Right held 2 s, three times (was 21 to 24 % janky on qa-841). The same once each on Game shelf, Rental shop, Side menu, Circuit, Spotlight, Grid, TV room. Note janky % and p99.
 2. Grid and TV room, no press for 5 s (before the idle rest at 10 s): `top` CPU of the QA app; with qa-841 as comparison only if there is time.
@@ -415,7 +421,7 @@ Level 1, QA app, the Retroid Flip 2. Not release blocking.
 11. **Save Vault** (Drive connected, else NOT TESTED): three saves on, press Sync: when it ends you are still on the same save; a PS1 / PS2 game with many saves: UP from its buttons, then DOWN reads to the last one.
 12. **Achievements over a game** (owner's account only, else NOT TESTED): open the box, tap a trophy for its comments, pause the music: they stay open. Another list starts at its top.
 
-### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840, qa-841-8c7c3aa): 2 and 5 PASS; 1 in part (D713 to D715); 3, 4, 6 OPEN. docs/qa-evidence/hw-20261226-841/RESULTS.md
+### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840, qa-841, qa-842-9f9ea6f): 2 and 5 PASS; 1 PASS but for D719, OPEN there: Working in the background; 3, 4, 6 OPEN. docs/qa-evidence/hw-20261226-842/RESULTS.md
 Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3. Not release blocking.
 1. **Windows:** a game's Start menu, Artwork & details, Cartridge shell, Working in the background, Battery saver, Guide (closed by touch), Recap (week / month / year): buttons on the screen, first row lit with the pad, nothing lit after touch.
 2. **Console browsers:** Blades, Generations, Channel, Drawers, Slides: names whole, turning quick left and right.
@@ -424,7 +430,7 @@ Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3
 5. **Settings search:** "ROM folders", "RetroAchievements", "Clock": found, A opens the place.
 6. **Cloud sync** (owner's account only, else NOT TESTED): a star set while it runs is there afterwards.
 
-### HW-59 What the look through every home found (835, D607-D618, for the version after v0.7.2) - RUN 26 Dec 2026 (qa-840, qa-841-8c7c3aa): 1, 4, 5 PASS, Library PASS; a very long name in Cinema FAIL (D712), PS2 save icons in part (D711); OPEN: a 4:3 handheld. docs/qa-evidence/hw-20261226-841/RESULTS.md
+### HW-59 What the look through every home found (835, D607-D618, for the version after v0.7.2) - RUN 26 Dec 2026 (qa-840, qa-841, qa-842-9f9ea6f): 1 to 5 PASS (D711, D712 verified); OPEN: a 4:3 handheld. docs/qa-evidence/hw-20261226-842/RESULTS.md
 Level 1, QA app, any 16:9 handheld and a 4:3 one, x1.0, then x1.3. Not release blocking. Games without a cover, one with a long name.
 1. **Pocket Quest:** category names in line with their icons; the name printed on a cartridge without a scan is free of the console badge.
 2. **Library:** long names under the tiles stand still, the selected one slides. **Cinema:** the name on a coverless tile whole.
@@ -432,7 +438,7 @@ Level 1, QA app, any 16:9 handheld and a 4:3 one, x1.0, then x1.3. Not release b
 4. **x1.3:** Channel and Twin icons names in whole lines, Twin desk's console line under a long name, File select's two-line names together. An N-Gage folder reads "N-Gage".
 5. **File select** on the first game: its corner stays clear of "SELECT FILE" for ten seconds. **Cover details** with a two-line name: the console's line is free of the case.
 
-### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - RUN 26 Dec 2026 (qa-840, qa-841-8c7c3aa): 1 to 3 PASS (D601 to D605), 0 crashes; 4 Case stacks FAIL, 21 to 24 % janky (D137). docs/qa-evidence/hw-20261226-841/RESULTS.md
+### HW-58 The third Flip 2 findings again (834, D601-D605, `claude/beautiful-edison-au83l0`) - RUN 26 Dec 2026 (qa-840, qa-841, qa-842-9f9ea6f): 1 to 3 PASS (D601 to D605), 0 crashes; 4 Case stacks better, 14 / 8 / 2 % janky (D137). docs/qa-evidence/hw-20261226-842/RESULTS.md
 Level 1, QA app, the Retroid Flip 2 (16:9), x1.0, then x1.3. Not release blocking.
 1. **Text fields:** Settings search opened by touch, a word typed, B; again with the keyboard's tick: the field's box is lit, Down goes to the results. A profile's name opened by touch: the cursor stands behind it.
 2. **Dashboard x1.3:** "Library", "Network", "On this device" whole, the right column's lines in one size.

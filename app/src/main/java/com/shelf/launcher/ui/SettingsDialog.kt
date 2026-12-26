@@ -406,6 +406,7 @@ fun SettingsDialog(
         val winStyle = WindowLook.current()
         Box(
             Modifier
+                .noteInput() // (845, D719)
                 // (839: a finger on the window ends the search for the controller's focus - for its first five seconds it kept pulling the
                 // focus, and the side list with it, to the section you came from, also under a tap.)
                 .pointerInput(Unit) { awaitPointerEventScope {

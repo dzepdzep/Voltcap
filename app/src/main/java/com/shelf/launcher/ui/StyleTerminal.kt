@@ -488,7 +488,7 @@ private fun TermListing(c: StyleCtx, tc: TermColors, style: TextStyle, lineH: an
                             }
                     ) {
                         // (Update 346: a ► on the line you're on as well as the reverse video — it reads on the white and four-colour monitors too.)
-                        Text(if (on) "►" else " ", style = if (on) style.copy(color = tc.hiInk, shadow = null) else style, maxLines = 1)
+                        Text("►", style = if (on) style.copy(color = tc.hiInk, shadow = null) else style.copy(color = Color.Transparent, shadow = null), maxLines = 1) // (845, D736: always there, or the line grew)
                         Text(
                             line, style = if (on) style.copy(color = tc.hiInk, shadow = null) else style.copy(color = if (isDir) tc.accent else tc.fg),
                             maxLines = 1, overflow = TextOverflow.Clip, softWrap = false,

@@ -109,7 +109,8 @@ internal fun rememberPadStart(): PadStart {
     }
 }
 
-/** 842: a button press or a touch inside a window of its own (the activity never sees those) also counts for [KeyInput.lastWasKey]. */
+/** 842: a button press or a touch inside a window of its own (the activity never sees those) also counts for [KeyInput.lastWasKey].
+ *  (845, D719: the R1 sheet, Settings and the game window too - a window opened from there by touch had its first button lit.) */
 internal fun androidx.compose.ui.Modifier.noteInput(): androidx.compose.ui.Modifier = this
     .onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) KeyInput.lastWasKey = true; false }
     .pointerInput(Unit) {

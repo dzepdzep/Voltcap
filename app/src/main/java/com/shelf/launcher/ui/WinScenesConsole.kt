@@ -1304,7 +1304,7 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 // (674e, owner brief 15 Nov - vertical menus: identical rows - a label that takes two lines makes every row that tall.)
                 UniformKeyColumn(rows, 0.dp, fill = true) { a ->
                     SceneControl(a, Modifier.fillMaxWidth()) { on ->
-                        Text((if (on) "► " else "  ") + a.label.uppercase(), style = if (on) style.copy(color = tc.hiInk, shadow = null) else style.copy(color = if (a.urgent) tc.accent else tc.fg),
+                        Text(termLine(on, a.label.uppercase()), style = if (on) style.copy(color = tc.hiInk, shadow = null) else style.copy(color = if (a.urgent) tc.accent else tc.fg),
                             // (Update 467, popup gate: 2 dp rows were 20 dp tall — under the 24 dp touch size; 4 dp now.)
                             maxLines = 2, modifier = Modifier.uniformFill().fillMaxWidth().background(if (on) tc.hi else Color.Transparent).padding(horizontal = 4.dp, vertical = 4.dp))
                     }

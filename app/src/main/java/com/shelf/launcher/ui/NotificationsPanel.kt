@@ -467,6 +467,7 @@ internal fun QuickSheet(
         androidx.compose.foundation.layout.BoxWithConstraints(
             Modifier
                 .fillMaxSize()
+                .noteInput() // (845, D719)
                 .onFocusChanged { sheetHas = it.hasFocus; sheetAlone[0] = it.isFocused }
                 .onPreviewKeyEvent { e ->
                     if (!sheetAlone[0] || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || e.nativeKeyEvent.keyCode !in NAV_KEYS) return@onPreviewKeyEvent false
