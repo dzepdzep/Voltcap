@@ -79,7 +79,7 @@ class TileRowsTest {
         val ls = src("ui/LauncherScreen.kt")
         // The tiles' column draws its rows in the order; the D-pad reaches the buttons the way the order puts them.
         assertTrue(ls.contains("rowsShown.forEachIndexed { idx, rowId ->"))
-        assertTrue(ls.contains("val buttonsAbove = TileRows.buttonsAbove("))
+        assertTrue(ls.contains("val buttonsAbove = if (TileBig.on) state.appearance.dockHere != com.shelf.launcher.data.DockPosition.TOP else TileRows.buttonsAbove("))
         // Nothing animates outside Edit Home (rule 14).
         assertTrue(src("ui/TileRows.kt").contains("if (!editing || target.isNaN()) { at[1] = target; at[2] = 0f; at[4] = 0f; put(0f); return@layout }"))
     }
@@ -87,7 +87,7 @@ class TileRowsTest {
     @Test fun aMovedOrderStaysClearOfTheStatusBarInTheMiddle() {
         val ls = src("ui/LauncherScreen.kt")
         assertTrue(ls.contains("val tileOrderMoved = tileOrder != tileOrderDefault"))
-        assertTrue(ls.contains("badgeFloor, musicFloor)"))
+        assertTrue(ls.contains("badgeFloor, maxOf(musicFloor, pillFloor))")) // (847: and Big cover's pill, the same way)
         // (KONKR x1.3: the profile pictures' bottom is a floor for the order your settings give too.)
         assertTrue(ls.contains("val badgeFloor = if (TileSwitch.profiles && TileRowEdit.badgeBottomPx > 0f) (TileRowEdit.badgeBottomPx + 8.dp.toPx()).toInt() else 0"))
         assertTrue(ls.contains("badgeBottomDp = TileRowEdit.badgeBottomPx.toDp().value"))
@@ -157,6 +157,6 @@ class TileRowsTest {
         assertTrue(12 + 2 * 2 + 20 < TileRows.TOP_CLEAR_DP)
         // Where Home shows it in a top corner the rows' floor includes it; only then (preview = Home).
         assertTrue(ls.contains("val musicTopCorner = !bottom && !statusHolds && HomeWidgets.position(HomeWidgets.MUSIC) == null && playerElsewhere != null"))
-        assertTrue(ls.contains("val yFloor = maxOf(if (tileOrderMoved) TileRows.TOP_CLEAR_DP.dp.roundToPx() else 0, badgeFloor, musicFloor)"))
+        assertTrue(ls.contains("val yFloor = maxOf(if (tileOrderMoved) TileRows.TOP_CLEAR_DP.dp.roundToPx() else 0, badgeFloor, maxOf(musicFloor, pillFloor))"))
     }
 }

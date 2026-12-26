@@ -116,8 +116,17 @@ class TileBig847RoboTest {
     private val games = List(24) { i -> val (n, p) = lib[i % 12]; Game(if (i < 12) n else "$n 2", p, 1, SourceType.ROM, romPath = "/r/$i.rom") }
     private fun file(kind: String, n: String): String? {
         val stem = (if (n.startsWith("The Legend")) "Legend of Zelda, The - The Minish Cap" else n).removeSuffix(" 2").let { if (it == "Sonic The Hedgehog") "Sonic The Hedgehog 2" else it }.replace(":", " -").replace(",", "").replace(' ', '_')
-        return File("build/realart", "${kind}_$stem.png").takeIf { it.exists() }?.absolutePath
+        return File("build/realart", "${kind}_$stem.png").takeIf { it.exists() }?.absolutePath ?: madeArt(kind)
     }
+    /** Where the real covers aren't there (GitHub): a drawn one, so every game still has a cover (without one its card names it too). */
+    private fun madeArt(kind: String): String = File("build/tmp/big847_$kind.png").apply {
+        if (!exists()) {
+            parentFile?.mkdirs()
+            val b = android.graphics.Bitmap.createBitmap(600, if (kind == "box") 840 else 400, android.graphics.Bitmap.Config.ARGB_8888)
+            for (y in 0 until b.height) for (x in 0 until b.width) b.setPixel(x, y, android.graphics.Color.rgb(x * 255 / b.width, y * 255 / b.height, (x xor y) and 255))
+            outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }.absolutePath
     private var focus by mutableIntStateOf(0)
     private var bare by mutableStateOf(false)
     private var folders by mutableStateOf<List<TileFolder>>(emptyList())

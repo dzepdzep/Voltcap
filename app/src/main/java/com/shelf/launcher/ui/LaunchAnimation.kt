@@ -90,10 +90,12 @@ private fun eOut3(x: Float) = 1f - (1f - x).pow(3)
 private fun eInOut3(x: Float) = if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).pow(3) / 2f
 
 /** Everything that moves, from the time [t] (ms). */
-private class IgnState(t: Float, /** 847: the cover comes from its card's place ([launchFly]). */ val flies: Boolean = false) {
+internal class IgnState(t: Float, /** 847: the cover comes from its card's place ([launchFly]). */ val flies: Boolean = false) {
     val rise = eOut3(ph(t, 0f, Ign.RISE_END))
     /** How far the cover is on its way from the card to the middle. */
     val fly = if (flies) eInOut3(ph(t, 0f, FLY_END)) else 1f
+    /** How solid the cover is: whole over its card before the home dims, so it never goes dark on the way out. */
+    val seen = if (flies) ph(t, 16f, 64f) else rise
     /** The light round the edge waits until the cover has nearly arrived. */
     val edge = if (flies) ph(t, FLY_END * 0.6f, FLY_END) else rise
     val zoom = ph(t, Ign.ZOOM_FROM, Ign.TOTAL).let { it * it }
@@ -107,7 +109,7 @@ private class IgnState(t: Float, /** 847: the cover comes from its card's place 
     val ring = ph(t, Ign.HIT, Ign.RING_TO)
     val title = eOut3(ph(t, Ign.TITLE_IN, Ign.TITLE_IN_END)) * (1f - ph(t, Ign.TITLE_OUT, Ign.TITLE_OUT_END))
     val flash = if (struck) (1f - ph(t, Ign.HIT, Ign.HIT + 200f)).let { it * it } else 0f
-    val scrim = 0.93f * eOut3(ph(t, 0f, 200f)) + 0.07f * zoom
+    val scrim = 0.93f * eOut3(if (flies) ph(t, 56f, 240f) else ph(t, 0f, 200f)) + 0.07f * zoom
     val black = ph(t, Ign.ZOOM_FROM + 120f, Ign.TOTAL)
 }
 
@@ -257,7 +259,7 @@ fun LaunchAnimation(
                     scaleX = s.scale * fk; scaleY = s.scale * fk
                     translationX = fx
                     translationY = if (from != null) fy else (1f - s.rise) * coverHpx * 0.08f
-                    alpha = (if (from != null) (s.fly * 12f).coerceAtMost(1f) else s.rise) * (1f - s.zoom)
+                    alpha = s.seen * (1f - s.zoom)
                     shadowElevation = 24.dp.toPx()
                     shape = coverShape
                     clip = true

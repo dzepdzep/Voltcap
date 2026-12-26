@@ -7,6 +7,12 @@ import org.junit.Test
 
 /** 847: the cover that starts a game leaves from the card you picked and lands in the middle, without a jump on the way. */
 class Launch847Test {
+    /** The cover lies over its own card: what is seen of it (through both) never gets darker before it lands. */
+    @Test fun theCoverNeverGoesDarkOnTheWayOut() {
+        for (t in 0..340 step 4) { val s = IgnState(t.toFloat(), true); val light = s.seen + (1f - s.seen) * (1f - s.scrim); assertTrue("$t ms: $light", light > 0.97f) }
+        assertEquals("without a card's place it rises as before", IgnState(100f).rise, IgnState(100f).seen, 0f)
+    }
+
     private val goal = Rect(300f, 80f, 500f, 380f)
 
     @Test fun itStartsOnTheCardAndEndsInTheMiddle() {

@@ -126,7 +126,8 @@ class NameUnderBadge676zTest {
 class TilesNameLane676z2Test {
     private fun src(n: String) = listOf("src/main/java/com/shelf/launcher/ui/$n", "app/src/main/java/com/shelf/launcher/ui/$n").map { File(it) }.first { it.exists() }.readText()
     @Test fun wired() {
-        assertTrue(src("TileHome.kt").contains(".laneContentAt(lane, Alignment.BottomStart, 10.dp, 10.dp + consoleRoom)"))
+        assertTrue(src("TileHome.kt").contains(".laneContentAt(lane, Alignment.BottomStart, side, 10.dp + consoleRoom)"))
+        assertTrue(src("TileHome.kt").contains("val side = if (tallPx > 0) 7.dp else 10.dp")) // (847: a square tile as before, Big cover's tall ones 7)
         assertTrue(src("PlatformLogos.kt").split("name.contains(\"app\", ignoreCase = true)").size == 3)
     }
 }

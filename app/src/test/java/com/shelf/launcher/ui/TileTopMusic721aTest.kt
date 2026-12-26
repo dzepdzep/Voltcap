@@ -36,6 +36,6 @@ class TileTopMusic721aTest {
         assertTrue(ls.contains("TileRows.topPadDp("))
         assertTrue(ls.contains("musicBottomDp = TileRowEdit.musicBottomPx.toDp().value"))
         // Middle keeps both floors as before.
-        assertTrue(ls.contains("badgeFloor, musicFloor)"))
+        assertTrue(ls.contains("badgeFloor, maxOf(musicFloor, pillFloor))"))
     }
 }
