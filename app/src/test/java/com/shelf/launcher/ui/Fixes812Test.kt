@@ -142,7 +142,7 @@ class Fixes812Test {
 
     @Test fun searchJumpAsksUntilTheFocusIsInside() { // D485
         assertTrue(JUMP_FOCUS_TRIES >= 3)
-        assertTrue(src("SettingsJump.kt").contains("if (!inside.value) runCatching { focusReq.requestFocus() }"))
+        assertTrue(src("SettingsJump.kt").contains("if (!inside.value && !runCatching { focusReq.requestFocus("))
     }
 
     @Test fun memoryCardPointsTakeTheHeadersInk() { // D473

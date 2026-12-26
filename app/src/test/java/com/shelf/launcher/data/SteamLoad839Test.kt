@@ -71,13 +71,14 @@ class SteamLoad839Test {
     @Test fun theListDoesNotWaitForTheShares() {
         steam { u, _ -> if ("Percentages" in u) { Thread.sleep(3_500); Reply(200, shares) } else Reply(200, page("ach_one", "ach_two")) }
         val t = System.nanoTime()
-        val r = look(you, 588650)
+        val r = look(you, 588777)
         assertTrue("took ${(System.nanoTime() - t) / 1_000_000} ms", (System.nanoTime() - t) / 1_000_000 < 3_000)
         assertTrue(r.percentsLate); assertNull(r.list[0].percent)
-        val late = runBlocking { SteamAchievements.percentsOf(588650) }!!
+        val late = runBlocking { SteamAchievements.percentsOf(588777) }!!
         val d = SteamAchievements.detailsWithPercents(SteamAchievements.asDetails(r.list), r.list, late)
         assertEquals(listOf(81.5f, 12.5f), d.map { it.unlockPercent })
-        assertEquals("asked for once", 1, asked.count { "Percentages" in it })
+        // (842: this game's own requests - one an earlier test left on its way came through here too.)
+        assertEquals("asked for once", 1, asked.count { "Percentages" in it && "588777" in it })
     }
 
     /** A key Steam refuses no longer means no achievements while your profile is public. */

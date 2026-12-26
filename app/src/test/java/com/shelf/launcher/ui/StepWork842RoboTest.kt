@@ -109,7 +109,8 @@ class StepWork842RoboTest {
         val times = if (rest) 1 else 5
         for (l in layouts) {
             compose.runOnUiThread { layout = l; focus = 20 }; frames(if (rest) 120 else 50); seen.clear(); on = true
-            if (rest) frames(100) else repeat(5) { compose.runOnUiThread { focus++ }; frames(40) }
+            // (At rest: a cover that comes in late is made once, so the quieter of two looks counts; what never stops shows in both.)
+            if (rest) { frames(100); val first = HashMap(seen); seen.clear(); frames(100); if (first.values.sum() < seen.values.sum()) { seen.clear(); seen.putAll(first) } } else repeat(5) { compose.runOnUiThread { focus++ }; frames(40) }
             on = false; val own = seen.filterKeys { "shelf.launcher" in it }
             rows += Triple(l, own.values.sum() / times, own.entries.sortedByDescending { it.value }.take(9).joinToString("  ") { "${it.key.substringAfterLast("launcher.").substringBefore('@').removePrefix("ui.")}(${it.key.substringAfter('@')})=${it.value / times}" }.let { "$l: ${seen.values.sum() / times} all, $it" })
         }
