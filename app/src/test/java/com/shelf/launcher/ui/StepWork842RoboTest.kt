@@ -19,6 +19,7 @@ import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.RaAward
 import com.shelf.launcher.data.SourceType
 import com.shelf.launcher.data.cardArtFor
 import org.junit.Assume.assumeTrue
@@ -48,7 +49,7 @@ class StepWork842RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var focus by mutableIntStateOf(20)
     private var layout by mutableStateOf(HomeLayout.STACKS)
-    private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
+    private fun frames(n: Int) = repeat(n) { if (shimmer) EffectClock.shimmer.floatValue += 0.016f; androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 
     @Test fun survey() {
         assumeTrue(System.getenv("VOLTCAP_STEPS") != null)
@@ -60,7 +61,8 @@ class StepWork842RoboTest {
     }
 
     @Test fun aStepRebuildsOnlyWhatMoves() {
-        val most = mapOf(HomeLayout.GRID to 500, HomeLayout.TV to 500, HomeLayout.SHELF to 1100, HomeLayout.SHOP to 800, HomeLayout.SIDE to 600, HomeLayout.CIRCUIT to 600, HomeLayout.CUSTOM to 650)
+        val most = mapOf(HomeLayout.GRID to 500, HomeLayout.TV to 500, HomeLayout.SHELF to 1100, HomeLayout.SHOP to 800, HomeLayout.SIDE to 600, HomeLayout.CIRCUIT to 600, HomeLayout.CUSTOM to 650,
+            HomeLayout.CLASSIC to 900, HomeLayout.HERO to 700)
         val over = steps(most.keys.toList()).filter { it.second > most.getValue(it.first) }
         org.junit.Assert.assertTrue("rebuilt per step: " + over.joinToString("\n") { "${it.second} ${it.third}" }, over.isEmpty())
     }
@@ -70,7 +72,7 @@ class StepWork842RoboTest {
         when (layout) {
             HomeLayout.CLASSIC -> androidx.compose.runtime.CompositionLocalProvider(LocalCardLook provides CardLook(loopRow = true)) {
                 GameDock(games = g, art = emptyMap(), focusedIndex = focus, lastPlayedAt = emptyMap(), raProgress = emptyMap(), onFocus = {}, onLaunch = {}, onOpenOptions = {},
-                    onViewAchievements = {}, favorites = emptySet(), onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS,
+                    onViewAchievements = {}, awards = awards, favorites = emptySet(), onToggleFavorite = {}, artOverrides = emptyMap(), badgeMode = com.shelf.launcher.AchievementBadgeMode.PROGRESS,
                     badgeNextToTitle = false, recentUnlocks = emptyList(), onCycleBadgeMode = {}, loopTick = 0, loopStep = 0, cardArtType = art)
             }
             HomeLayout.TILES -> TileHomeRow(games = g, art = emptyMap(), artOverrides = emptyMap(), focusedIndex = focus, raProgress = emptyMap(), favorites = emptySet(), cardArtType = art,
@@ -91,8 +93,28 @@ class StepWork842RoboTest {
         org.junit.Assert.assertTrue("rebuilt in 1.6 s at rest: " + over.joinToString("\n") { "${it.second} ${it.third}" }, over.isEmpty())
     }
 
+    private var awards by mutableStateOf<Map<String, RaAward>>(emptyMap())
+    /** 844 (D730): a mastered game's golden frame made its whole card again ~24 times a second while you only looked at it. */
+    @Test fun aMasteredGameIsNotRebuiltByItsShimmer() {
+        awards = (1..60).associate { "/r/$it.iso" to RaAward.MASTERED } + (1..60).associate { Game("Game number $it", "PS2", it, SourceType.ROM, romPath = "/r/$it.iso").stableKey to RaAward.MASTERED }
+        shimmer = true
+        val r = steps(listOf(HomeLayout.CLASSIC), rest = true).single()
+        org.junit.Assert.assertTrue("rebuilt in 1.6 s with the shimmer running: ${r.second} ${r.third}", r.second <= QUIET)
+    }
+    private var shimmer = false
+    private var host: android.view.View? = null
+
+    /** Pictures along a step, to look at: VOLTCAP_FILM=1 -> app/build/film844. */
+    @Test fun film() {
+        assumeTrue(System.getenv("VOLTCAP_FILM") != null)
+        val dir = java.io.File("build/film844").apply { mkdirs() }
+        steps(listOf(HomeLayout.CLASSIC, HomeLayout.HERO)) { l, step, f ->
+            if (step == 2 && f in listOf(0, 3, 6, 9, 13, 20, 49)) hardwareShot(host!!).let { b -> java.io.File(dir, "${l.name}_%02d.png".format(f)).outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) } }
+        }
+    }
+
     /** What each home makes again for one step; [rest]: in 1.6 s without a press. */
-    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false): List<Triple<HomeLayout, Int, String>> {
+    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false, look: ((HomeLayout, Int, Int) -> Unit)? = null): List<Triple<HomeLayout, Int, String>> {
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         val games = (1..60).map { Game("Game number $it", "PS2", it, SourceType.ROM, romPath = "/r/$it.iso") }
         val media = games.associate { it.stableKey to emptyList<Pair<String, String>>() }
@@ -106,7 +128,10 @@ class StepWork842RoboTest {
         compose.mainClock.autoAdvance = false
         compose.setContent {
             val st = LauncherUiState(games = games, focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout))
-            com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) { Home(st, actions) } } }
+            com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) {
+                host = androidx.compose.ui.platform.LocalView.current.rootView
+                androidx.compose.runtime.CompositionLocalProvider(LocalTitleOptions provides LocalTitleOptions.current.copy(masteredStyle = com.shelf.launcher.data.MasteredStyle.BORDER)) { Home(st, actions) }
+            } } }
         }
         val rows = mutableListOf<Triple<HomeLayout, Int, String>>()
         val times = if (rest) 1 else 5
@@ -119,7 +144,7 @@ class StepWork842RoboTest {
                 val looks = mutableListOf<Int>()
                 do { if (looks.isNotEmpty()) Thread.sleep(100); seen.clear(); frames(100); looks += seen.filterKeys { "shelf.launcher" in it }.values.sum() } while (looks.last() > QUIET && looks.size < 12)
                 java.io.File("build/quiet842.txt").appendText("$l $looks\n")
-            } else repeat(5) { compose.runOnUiThread { focus++ }; frames(40) }
+            } else repeat(5) { n -> compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(50) { frames(1); look(l, n, it) } }
             on = false; val own = seen.filterKeys { "shelf.launcher" in it }
             rows += Triple(l, own.values.sum() / times, own.entries.sortedByDescending { it.value }.take(9).joinToString("  ") { "${it.key.substringAfterLast("launcher.").substringBefore('@').removePrefix("ui.")}(${it.key.substringAfter('@')})=${it.value / times}" }.let { "$l: ${seen.values.sum() / times} all, $it" })
         }

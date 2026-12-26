@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-65 Voltcap row and Hero carousel (843, 844, D718, D730, D731, for the version after v0.7.2) - OPEN
+LEVEL 1, Flip 2 (or any handheld), QA app only.
+1. Voltcap row (wide capsule, covers only, one carousel view) and Hero: Right / Down held 2 s, three times; janky % and p99 from `dumpsys gfxinfo` (compare with qa-841 / -842 if there is time).
+2. Slow single steps, filmed: covers, names, frame and badges in place, nothing jumps or blinks; Hero's names never cut at the end of a step. A game without a cover: its console glides.
+3. A mastered game, golden frame (Achievements), 5 s without a press: the light runs over the frame, `top` CPU low.
+4. Recap, a long name on the podium: whole in up to three lines.
+
 ### HW-64 The rest of the check of 841, and smoother homes (842, D137, D706, D711-D717, for the version after v0.7.2) - OPEN
 LEVEL 1, Flip 2 (or any handheld), QA app only. `dumpsys gfxinfo com.shelf.launcher.qa reset` before, `gfxinfo` after each run.
 1. Case stacks: Right held 2 s, three times (was 21 to 24 % janky on qa-841). The same once each on Game shelf, Rental shop, Side menu, Circuit, Spotlight, Grid, TV room. Note janky % and p99.

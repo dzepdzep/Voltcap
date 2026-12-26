@@ -47,6 +47,7 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -350,7 +351,9 @@ private fun CoverWheel(
         Features.HeroCarouselMotion.FADE -> androidx.compose.animation.core.snap()
         Features.HeroCarouselMotion.ZOOM -> glideSpring(dampingRatio = 0.6f, stiffness = 320f)
     }
-    val pos by animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel")
+    // (844, D718: where the column is, read while placing and drawing only. Every cover and name was made again on every frame of a step,
+    // each name's size and lines tried anew. Now each is laid out once, for where it comes to rest, and glides and grows as a layer.)
+    val posNow = animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel")
     val change = remember { Animatable(1f) }
     LaunchedEffect(focused) {
         if (motion == Features.HeroCarouselMotion.FADE || motion == Features.HeroCarouselMotion.FLIP || motion == Features.HeroCarouselMotion.ZOOM) {
@@ -403,11 +406,11 @@ private fun CoverWheel(
         val range = 7
         val first = if (looping) loopFocus - range else (focused - range).coerceAtLeast(0)
         val last = if (looping) loopFocus + range else (focused + range).coerceAtMost(games.lastIndex)
-        // Far ones first so the selected cover is drawn on top.
+        // The nearest to the one you're on is drawn on top (its z below).
         // (Update 218, #105: going round a short list, each game once — no copies of the same game in the arc.)
         // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
-        val once = rememberOnceGlide(games.size, looping, last - first + 1) { pos }
-        val order = (first..last).filter { !looping || once.built(it, loopFocus) }.sortedByDescending { abs(it - pos) }
+        val once = rememberOnceGlide(games.size, looping, last - first + 1) { posNow.value }
+        val order = (first..last).filter { !looping || once.built(it, loopFocus) }
         // One decode size for every cover in the arc (the selected one's), so a cover keeps its bitmap while it
         // grows / shrinks and a cover already decoded shows at once when this screen comes back.
         val coverPx = with(density) { androidx.compose.ui.unit.IntSize((baseW * 1.6f).roundToPx(), (baseH * 1.6f).roundToPx()) }
@@ -431,68 +434,77 @@ private fun CoverWheel(
             Features.HeroSideCovers.NONE -> emptyList()
         }
         val nameFontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-        for (v in shownOrder) key(if (looping) "${games[v.mod(games.size)].stableKey}#${Math.floorDiv(v, games.size)}" else games[v].stableKey) {
-            // [v]: the place on the (endless) column; [i]: the game's own index.
-            val i = if (looping) v.mod(games.size) else v
-            val d = v - pos
-            val ad = abs(d)
-            // The arc: further from the selection = further left and further apart, smaller and dimmer.
-            val sel = (1f - ad).coerceIn(0f, 1f)
-            val pop = if (motion == Features.HeroCarouselMotion.ZOOM) 0.5f + 0.12f * (1f - change.value) else 0.5f
-            val scale = if (flat) 1f + 0.25f * sel else 1f + pop * sel - 0.05f * ad.coerceAtMost(6f)
-            val y = centerY + spacing * d + if (flat) 0.dp else spacing * ((if (d > 0) 1f else -1f) * 0.55f * ad.coerceAtMost(1f))
-            val bend = if (flat) 0.dp else 14.dp * ad * ad.coerceAtMost(3f) * 0.6f
-            val x = if (mirrored) centerX + bend else centerX - bend
-            val fade = if (motion == Features.HeroCarouselMotion.FADE) 0.35f + 0.65f * change.value else 1f
-            val alpha = (1f - 0.13f * ad).coerceIn(0f, 1f) * fade * once.alpha(v)
-            val g = games[i]
-            val w = baseW * scale
-            val hh = baseH * scale
+        val sideAll = sideCovers == Features.HeroSideCovers.ALL
+        /** Place [v] with the column at [p]. The arc: further from the selection = further left and further apart, smaller and dimmer. */
+        fun placeAt(v: Int, p: Float, pop: Float): WheelPlace {
+            fun cover(at: Int): WheelPlace {
+                val d = at - p; val ad = abs(d); val sel = (1f - ad).coerceIn(0f, 1f)
+                val scale = if (flat) 1f + 0.25f * sel else 1f + pop * sel - 0.05f * ad.coerceAtMost(6f)
+                val bend = if (flat) 0.dp else 14.dp * ad * ad.coerceAtMost(3f) * 0.6f
+                return WheelPlace(d, ad, sel, (1f - 0.13f * ad).coerceIn(0f, 1f), if (mirrored) centerX + bend else centerX - bend,
+                    centerY + spacing * d + if (flat) 0.dp else spacing * ((if (d > 0) 1f else -1f) * 0.55f * ad.coerceAtMost(1f)), baseW * scale, baseH * scale)
+            }
+            val c = cover(v)
             // Its name, to the left of the cover (right when mirrored) — only as wide as the room between the cover
             // and the column's edge, so it wraps onto two lines / slides instead of running off the screen (small
             // screens like the Retroid Pocket Classic cut the start off). No room at all: no name.
             // (800, D436 - KONKR x1.3: 'Sonic The / Hedgehog' ran under the 3DS chip of the cover one row down - that cover sits
             // further out on the arc than this row's. Where the name's lines reach down beside it, the room ends at that cover too.)
-            val nameLineDp = ((10 + 3 * sel) * 1.2f * nameFontScale).dp
-            val nameBottom = y - 9.dp + nameLineDp * heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
-            val below = v + 1
-            val belowShown = sideCovers == Features.HeroSideCovers.ALL && below <= last && (looping || below <= games.lastIndex)
-            val (edge, nextEdge) = run {
-                val dn = below - pos; val adn = abs(dn); val seln = (1f - adn).coerceIn(0f, 1f)
-                val scalen = if (flat) 1f + 0.25f * seln else 1f + pop * seln - 0.05f * adn.coerceAtMost(6f)
-                val yn = centerY + spacing * dn + if (flat) 0.dp else spacing * ((if (dn > 0) 1f else -1f) * 0.55f * adn.coerceAtMost(1f))
-                val bendn = if (flat) 0.dp else 14.dp * adn * adn.coerceAtMost(3f) * 0.6f
-                val xn = if (mirrored) centerX + bendn else centerX - bendn
-                val own = if (mirrored) x + w / 2 else x - w / 2
-                val next = if (mirrored) xn + baseW * scalen / 2 else xn - baseW * scalen / 2
-                own to (if (belowShown && yn - baseH * scalen / 2 < nameBottom) next else own)
-            }
-            val nameEdge = if (mirrored) maxOf(edge, nextEdge) else minOf(edge, nextEdge)
-            val nameRoom = if (mirrored) maxWidth - (nameEdge + 12.dp) - 8.dp else nameEdge - 12.dp - 8.dp
+            val line = (10 + 3 * c.sel) * 1.2f * nameFontScale
+            val nameBottom = c.y - 9.dp + line.dp * heroWheelNameLines(spacing.value, line)
+            val belowShown = sideAll && v + 1 <= last && (looping || v + 1 <= games.lastIndex)
+            val own = if (mirrored) c.x + c.w / 2 else c.x - c.w / 2
+            val n = if (belowShown) cover(v + 1) else null
+            val next = if (n == null || n.y - n.h / 2 >= nameBottom) own else if (mirrored) n.x + n.w / 2 else n.x - n.w / 2
+            c.nameEdge = if (mirrored) maxOf(own, next) else minOf(own, next)
+            return c
+        }
+        fun popNow() = if (motion == Features.HeroCarouselMotion.ZOOM) 0.5f + 0.12f * (1f - change.value) else 0.5f
+        for (v in shownOrder) key(if (looping) "${games[v.mod(games.size)].stableKey}#${Math.floorDiv(v, games.size)}" else games[v].stableKey) {
+            // [v]: the place on the (endless) column; [i]: the game's own index.
+            val i = if (looping) v.mod(games.size) else v
+            val rest = placeAt(v, loopFocus.toFloat(), 0.5f)
+            fun now() = placeAt(v, posNow.value, popNow())
+            fun shown(c: WheelPlace) = c.alpha * (if (motion == Features.HeroCarouselMotion.FADE) 0.35f + 0.65f * change.value else 1f) * once.alpha(v)
+            val g = games[i]
+            val nameRoom = if (mirrored) maxWidth - (rest.nameEdge + 12.dp) - 8.dp else rest.nameEdge - 12.dp - 8.dp
             // (Update 505, rule 11: the names beside the wheel ended in "…" after two lines ("Super Mario World 2 Yoshi'…", "The
             // Legend …" on the GT78 / Thor). A third line where the rows leave room for it — the step between rows is far more than
             // three lines at this size — so a long name is whole; the one you're on still slides when even that isn't enough.)
-            val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * sel) * 1.2f * nameFontScale)
+            val nameLines = heroWheelNameLines(spacing.value, (10 + 3 * rest.sel) * 1.2f * nameFontScale)
             if (nameRoom >= 36.dp) ScrollingName(
                 // (797, D436 - KONKR / RP Classic x1.3: 'Pokemo / n Silver', 'EarthBound' broke inside a word in the narrow room)
                 // (812, D469 - KONKR x1.3 on 810: the name you're on slid in its 54 dp beside the wheel and, with Lite effects, came to rest
                 // after its runs as 'Super Mar'. The big title on the right shows that name whole, so the side list keeps every name still:
                 // whole lines, condensed to fit them (FullText's still form), never a slide that stops cut.)
                 gameDisplayName(g.name), scrolling = false, lines = nameLines, wholeWords = true,
-                color = Color.White.copy(alpha = alpha * (if (sel > 0.5f) 1f else 0.72f)),
-                fontSize = (10 + 3 * sel).sp, fontWeight = if (sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
+                color = Color.White.copy(alpha = rest.alpha * (if (rest.sel > 0.5f) 1f else 0.72f)),
+                fontSize = (10 + 3 * rest.sel).sp, fontWeight = if (rest.sel > 0.5f) FontWeight.Bold else FontWeight.Medium,
                 textAlign = if (mirrored) TextAlign.Start else TextAlign.End,
                 modifier = Modifier
-                    .offset(x = if (mirrored) nameEdge + 12.dp else 8.dp, y = y - 9.dp)
-                    .width(nameRoom)
-                    .graphicsLayer { this.alpha = if (ad > 6f) 0f else 1f }
+                    .layout { m, k ->
+                        val n = now(); val room = nameRoom.roundToPx()
+                        val p = m.measure(k.copy(minWidth = room, maxWidth = room))
+                        layout(p.width, p.height) {
+                            p.place(if (mirrored) (n.nameEdge + 12.dp).roundToPx() else 8.dp.roundToPx() + (n.nameEdge - rest.nameEdge).roundToPx(), (n.y - 9.dp).roundToPx(), -n.ad)
+                        }
+                    }
+                    .graphicsLayer {
+                        val n = now()
+                        this.alpha = if (n.ad > 6f) 0f else (shown(n) / rest.alpha.coerceAtLeast(0.05f)).coerceIn(0f, 1f)
+                        val grow = (10 + 3 * n.sel) / (10 + 3 * rest.sel)
+                        scaleX = grow; scaleY = grow
+                        transformOrigin = androidx.compose.ui.graphics.TransformOrigin(if (mirrored) 0f else 1f, 0f)
+                    }
             )
             val shape = when (style) {
-                Features.HeroCardStyle.ROUNDED -> RoundedCornerShape(6.dp + 3.dp * sel)
+                Features.HeroCardStyle.ROUNDED -> RoundedCornerShape(6.dp + 3.dp * rest.sel)
                 Features.HeroCardStyle.WIDE -> RoundedCornerShape(8.dp)
                 else -> RoundedCornerShape(2.dp)
             }
-            val flip = if (motion == Features.HeroCarouselMotion.FLIP && sel > 0.5f) 90f * (1f - change.value) else 0f
+            fun flip() = if (motion == Features.HeroCarouselMotion.FLIP && now().sel > 0.5f) 90f * (1f - change.value) else 0f
+            // Lit: the one you're on, or as good as (its frame, its mark).
+            val lit by remember(v) { androidx.compose.runtime.derivedStateOf { 1f - abs(v - posNow.value) > 0.6f } }
             // Box art / cartridge / disc art as the real object, free-standing (no card behind it, no frame).
             val gArt = if (wide) com.shelf.launcher.data.CardArtType.COVER else artForGame(cardArtType, g.platform, hiddenMedia, mixed, gameKey = g.stableKey)
             val free = isFreeMedia(gArt, g.platform)
@@ -501,17 +513,22 @@ private fun CoverWheel(
             val solidCart = free && motion == Features.HeroCarouselMotion.FLIP && gArt == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC
             Box(
                 Modifier
-                    .offset(x = x - w / 2, y = y - hh / 2)
-                    .size(w, hh)
+                    .layout { m, _ ->
+                        val n = now()
+                        val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(rest.w.roundToPx(), rest.h.roundToPx()))
+                        layout(p.width, p.height) { p.place((n.x - rest.w / 2).roundToPx(), (n.y - rest.h / 2).roundToPx(), -n.ad) }
+                    }
                     .graphicsLayer {
-                        this.alpha = alpha; shadowElevation = if (free) 0f else 18f * sel; this.shape = shape; clip = !free
-                        rotationY = if (solidCart) 0f else flip; cameraDistance = 10f * this.density
+                        val n = now()
+                        this.alpha = shown(n); shadowElevation = if (free) 0f else 18f * n.sel; this.shape = shape; clip = !free
+                        scaleX = n.w / rest.w; scaleY = scaleX
+                        rotationY = if (solidCart) 0f else flip(); cameraDistance = 10f * this.density
                         // "Carousel look": the covers above and below turned away from the selected one, like pages.
-                        if (heroCarousel) rotationX = kotlin.math.sign(d) * Carousel.TILT_DEG * abs(d).coerceAtMost(1f)
+                        if (heroCarousel) rotationX = kotlin.math.sign(n.d) * Carousel.TILT_DEG * n.ad.coerceAtMost(1f)
                         flatTextFor3d()
                     }
                     .then(if (free) Modifier else Modifier.background(placeholderBrush(g.hue)))
-                    .then(if (sel > 0.6f && !free && frameOn) Modifier.border(2.dp, ShelfTheme.accent.copy(alpha = 0.85f * sel), shape) else Modifier)
+                    .then(if (lit && !free && frameOn) Modifier.fadeBorder(2.dp, ShelfTheme.accent, shape) { 0.85f * now().sel } else Modifier)
                     .pointerInput(i, g.stableKey) {
                         detectTapGestures { if (i == latestFocused) latestOpen(g) else latestSelect(i) }
                     }
@@ -523,7 +540,7 @@ private fun CoverWheel(
                     // (Update 205: the drawn piece wears its real label scan when it has one.)
                     val labelScan = if (typed == null) drawnLabelScan(physicalMedia[g.stableKey], g.platform) else null
                     val pick = if (gArt == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) mediaFor(g.platform, mixed, cardArtType == com.shelf.launcher.data.CardArtType.DISC, gameKey = g.stableKey) else null
-                    Box(Modifier.fillMaxSize().awardShine(g.stableKey, sel > 0.6f)) { ProvidePieceTurn(if (solidCart) PieceTurn({ flip }, 10f) else null) {
+                    Box(Modifier.fillMaxSize().awardShine(g.stableKey, lit)) { ProvidePieceTurn(if (solidCart) PieceTurn({ flip() }, 10f) else null) {
                         // Update 129: "Real discs": the game's own scan (not a drawn shell with the scan as its label).
                         // (Update 200: the 3D cartridges looks drew their drawn piece whatever the scans. Update 202: "The
                         // game's own photo" decides in every cartridge look, see drawnMediaWanted.)
@@ -536,7 +553,7 @@ private fun CoverWheel(
                         else if (pick != null) MediaFocus(v == loopFocus) { PhysicalMedia(pick.shell, typed ?: labelScan ?: art, Modifier.fillMaxSize().padding(2.dp), platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = art, title = g.name) }
                         else MediaFocus(v == loopFocus) { CaseArt(
                             g.platform, art, typed, Modifier.fillMaxSize().padding(2.dp), title = gameDisplayName(g.name), detail = 240, real = realRef,
-                            caseModifier = Modifier.laneArt(lane).then(if (sel > 0.6f && frameOn) Modifier.border(2.dp, ShelfTheme.accent.copy(alpha = 0.85f * sel), RoundedCornerShape(2.dp)) else Modifier),
+                            caseModifier = Modifier.laneArt(lane).then(if (lit && frameOn) Modifier.fadeBorder(2.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) { 0.85f * now().sel } else Modifier),
                             // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                             spine = BoxTexture.realSpine(physicalMedia[g.stableKey], g.platform), game = g, physical = physicalMedia[g.stableKey]
                         ) }
@@ -552,7 +569,7 @@ private fun CoverWheel(
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).
-                if (sel > 0.5f) GameStates.byKey[g.stableKey]?.let { gs ->
+                if (lit) GameStates.byKey[g.stableKey]?.let { gs ->
                     GameStateTag(gs, Modifier.align(Alignment.BottomCenter).padding(3.dp), compact = true)
                 }
             }
@@ -1027,6 +1044,9 @@ internal fun HeroCarouselSettings() {
     Spacer(Modifier.height(8.dp))
     OverlayPartsChoice(com.shelf.launcher.data.HomeLayout.HERO)
 }
+
+/** 844: where a cover of the Hero column stands: [d] places from the middle ([ad] without its sign), [sel] 1 = in it; its middle, size and dimming; [nameEdge]: where the room for its name ends. */
+internal class WheelPlace(val d: Float, val ad: Float, val sel: Float, val alpha: Float, val x: Dp, val y: Dp, val w: Dp, val h: Dp) { var nameEdge: Dp = 0.dp }
 
 /** Update 505: how many lines a name beside the Hero wheel may take — 3 when the step between rows [stepDp] holds three lines
  *  of [lineDp] (and a little air), else 2 (pure; Batch505Test). */

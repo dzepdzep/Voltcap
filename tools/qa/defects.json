@@ -8757,12 +8757,38 @@
    "rule": "PERF",
    "severity": "low",
    "release_blocking": false,
-   "status": "open: by design of their growing covers; look at it only if a handheld shows janky frames there",
+   "status": "fixed in the cloud (844), hardware check pending (HW-65)",
    "found": "2026-12-26 update 842, cloud survey (StepWork842RoboTest, VOLTCAP_STEPS=1)",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "844: the cards' and covers' moving size, place and layer are read while measuring, placing and drawing: Voltcap row 1876 -> 437, Hero carousel 1335 -> 228 rebuilt parts a step; Hero lays each cover and name out once for where it comes to rest and glides it as a layer"
+  },
+  {
+   "id": "D730",
+   "title": "Voltcap row: a mastered game with the golden frame makes its whole card again about 24 times a second at rest",
+   "rule": "PERF",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in the cloud (844), hardware check pending (HW-65)",
+   "found": "2026-12-26 update 844, cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+   ],
+   "fix": "the frame is drawn from its clock (awardBorder)"
+  },
+  {
+   "id": "D731",
+   "title": "Voltcap row, a game without a cover: its console jumps from the middle of the card to the right (and back) the moment you move",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (844), hardware check pending (HW-65)",
+   "found": "2026-12-26 update 844, cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+   ],
+   "fix": "one picture for both cards, gliding and growing with the card (consoleOnCard)"
   }
  ]
 }

@@ -39,6 +39,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.text.font.FontWeight
@@ -177,11 +180,13 @@ fun GameCard(
     val bigCover = if (look.focusedWide) sizes.bigCover else sizes.focused
     val sizeSpec: androidx.compose.animation.core.AnimationSpec<androidx.compose.ui.unit.Dp> =
         if (pinnedWide || fixedSlot) androidx.compose.animation.core.snap() else dockMotion()
-    val width by animateDpAsState(
+    // (844, D718: States, read while the card is measured and drawn only - read here, both cards that change size were made again on
+    // every frame of a step. What does depend on the size below asks through derivedStateOf / rememberBySize.)
+    val widthNow = animateDpAsState(
         targetValue = when { banner -> sizes.focused.width; focused -> bigCover.width; else -> sizes.cover.width },
         animationSpec = sizeSpec, label = "cardWidth"
     )
-    val height by animateDpAsState(
+    val heightNow = animateDpAsState(
         targetValue = when { banner -> sizes.focused.height; focused -> bigCover.height; else -> sizes.cover.height },
         animationSpec = sizeSpec, label = "cardHeight"
     )
@@ -210,7 +215,7 @@ fun GameCard(
     else rememberFocusPulseState(animate = !lite)
     val pulse: () -> Float = { pulseState?.value ?: 0f }
 
-    Column(modifier.width(width)) {
+    Column(modifier.liveSize({ widthNow.value })) {
     // Latest values for the tap handler, so it never has to restart (a restart mid-tap loses the tap).
     val latestFocused = androidx.compose.runtime.rememberUpdatedState(focused)
     val latestLaunch = androidx.compose.runtime.rememberUpdatedState(onLaunch)
@@ -220,8 +225,7 @@ fun GameCard(
     val lane = rememberBadgeLane() // (676a: the card's badges never overlap - BadgeLane.kt)
     Box(
         modifier = Modifier
-            .width(width)
-            .height(height)
+            .liveSize({ widthNow.value }) { heightNow.value }
             // (Update 113: the game window grows out of the game you're on.)
             .gameOrigin(game.stableKey, focused)
             // pointerInput rather than clickable: clickable would register a
@@ -274,11 +278,8 @@ fun GameCard(
                     // Metallic frame: dark edges keep it visible on light
                     // themes, the bright middle on dark ones; optionally a
                     // light sweeps across it.
-                    Modifier.border(
-                        width = if (focused) 3.5.dp else 2.5.dp,
-                        brush = awardBrush(awardFrame, titles.masteredShimmer && focused, width, height),
-                        shape = cardShape
-                    )
+                    // (844, D730: drawn from its clock; the brush made here rebuilt the whole card ~24 times a second.)
+                    Modifier.awardBorder(if (focused) 3.5.dp else 2.5.dp, awardFrame, titles.masteredShimmer && focused, look.cornerDp.dp)
                 } else if (effect == com.shelf.launcher.data.FocusEffect.ELECTRIC) {
                     // Crackling arcs that jump around the frame (drawn below) —
                     // on purpose nothing like the mastered frame's smooth sweep.
@@ -365,8 +366,10 @@ fun GameCard(
         // small enough, with the same room above, so it stays centred next to cartridges and covers.
         val discChipNeed = if (focused) 26.dp else 20.dp
         // (A wide tile — Wide capsules — has room for the chip beside the disc: nothing changes there either.)
-        val discChipRoom = if (!discChips || width - height >= 80.dp) 0.dp
-            else (discChipNeed - (height - width).coerceAtLeast(0.dp) / 2 - 6.dp).coerceAtLeast(0.dp)
+        val discChipRoom = if (!discChips) 0.dp else rememberBySize(discChipNeed) {
+            val w = widthNow.value; val h = heightNow.value
+            if (w - h >= 80.dp) 0.dp else (discChipNeed - (h - w).coerceAtLeast(0.dp) / 2 - 6.dp).coerceAtLeast(0.dp)
+        }
         // Update 144: a case, cartridge or disc fills its place now — room is kept at its top for the trophy count when
         // that sits at the top (it used to be drawn over the case's banner). The same room on every such card, with
         // or without a count, so they all stay one size.
@@ -564,15 +567,18 @@ fun GameCard(
         }
         // (777, tier D - no picture at all, Missing wide artwork › Automatic: the wide card's plate in the game's hue with its
         // console's logo faint on the right; the banner prints the name on the left as before.)
-        if (banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && ArtFallback.automatic()) {
-            MissingArtPlate(game.platform, game.hue, Modifier.matchParentSize())
-        }
         // (829: the other cards too - the console above the name strip, not a bare dark card)
-        else if (!banner && artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && !freeMedia && ArtFallback.automatic()) {
+        // (844, D731: one picture for both, gliding and growing with the card - it jumped from the middle to the right the moment you moved on.)
+        if (artUrl == null && game.sourceType != SourceType.APP && pick == null && box3d == null && !freeMedia && ArtFallback.automatic()) {
+            val wide = androidx.compose.animation.core.animateFloatAsState(if (banner) 1f else 0f,
+                if (pinnedWide || fixedSlot) androidx.compose.animation.core.snap() else dockMotion(), label = "consolePlace")
             Box(Modifier.matchParentSize()) {
                 MissingArtPlate(game.platform, game.hue, Modifier.fillMaxSize(), logo = false)
-                if (!com.shelf.launcher.data.isCollectionKey(game.platform)) ConsolePicture(game.platform,
-                    Modifier.align(Alignment.TopCenter).padding(top = height * 0.17f).fillMaxWidth(0.86f).height(height * 0.42f))
+                if (!com.shelf.launcher.data.isCollectionKey(game.platform)) ConsolePicture(game.platform, Modifier.layout { m, c ->
+                    val at = consoleOnCard(wide.value)
+                    val p = m.measure(androidx.compose.ui.unit.Constraints.fixed((c.maxWidth * at.width).roundToInt().coerceAtLeast(0), (c.maxHeight * at.height).roundToInt().coerceAtLeast(0)))
+                    layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth * at.left).roundToInt(), (c.maxHeight * at.top).roundToInt()) }
+                })
             }
         }
         // The games you're not on, dimmed or greyed (Appearance › Game row).
@@ -615,7 +621,7 @@ fun GameCard(
         }
         val badgeTop = badgeCorner == Alignment.TopStart
         // Just under a top-left badge (its pill is about 1.6 × its height down, as ConsoleBadge sizes it).
-        val belowBadge = (width * 0.13f).coerceIn(11.dp, 20.dp) * 1.6f + 2.dp
+        val belowBadge by remember { androidx.compose.runtime.derivedStateOf { (widthNow.value * 0.13f).coerceIn(11.dp, 20.dp) * 1.6f + 2.dp } }
 
         // Mastered / completed: a soft light glides across the game you're on (Achievements › Shimmer).
         // With the golden-frame style the frame itself carries the sweep instead.
@@ -690,7 +696,7 @@ fun GameCard(
                         // (676a: clear of the console badge - BadgeLane.kt)
                         .laneBadge(lane, BadgeKind.PROGRESS, trophyAlign, if (discChips && trophyAlign == Alignment.BottomEnd) 2.dp else 4.dp)
                         // (Update 211: never wider than the card — the text shrinks / ends with … instead of being cut off.)
-                        .widthIn(max = (if (discChips && GameStates.byKey[game.stableKey] != null) width / 2 - 4.dp else width - 12.dp).coerceAtLeast(24.dp))
+                        .run { val half = discChips && GameStates.byKey[game.stableKey] != null; liveMaxWidth { (if (half) widthNow.value / 2 - 4.dp else widthNow.value - 12.dp).coerceAtLeast(24.dp) } }
                         .clip(RoundedCornerShape(50))
                         .background(Color.Black.copy(alpha = 0.65f))
                         .padding(horizontal = 5.dp, vertical = 2.dp)
@@ -716,7 +722,7 @@ fun GameCard(
                             // was cut to "107/1": there the percentage instead, which always fits.)
                             // (Update 317ar, Toni: "I don't want the trophy count to get bigger when I'm on that game": the same
                             // count, size and padding on every card — no percentage joining it on the one you're on.)
-                            if ("$earned/$possible".length * 4.6f > (width - 40.dp).value)
+                            if (rememberBySize("$earned/$possible".length) { "$earned/$possible".length * 4.6f > (widthNow.value - 40.dp).value })
                                 "${(earned * 100 / possible).coerceIn(0, 100)}%"
                             else "$earned/$possible",
                             color = Color.White,
@@ -811,7 +817,7 @@ fun GameCard(
             val onStrip = discChips && (stateAlign == Alignment.BottomEnd || stateAlign == Alignment.BottomStart)
             if (stateAlign != null) GameStateTag(
                 gs, Modifier.align(stateAlign).padding(if (onStrip) 2.dp else if (focused) 8.dp else 4.dp)
-                    .then(if (onStrip) Modifier.widthIn(max = (width / 2 - 4.dp).coerceAtLeast(24.dp)) else Modifier),
+                    .then(if (onStrip) Modifier.liveMaxWidth { (widthNow.value / 2 - 4.dp).coerceAtLeast(24.dp) } else Modifier),
                 compact = !focused
             )
         }
@@ -862,12 +868,12 @@ fun GameCard(
             exit = fadeOut(tween(90)),
             modifier = Modifier.matchParentSize()
         ) {
-            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            Box(Modifier.fillMaxSize()) {
                 // How much height the text column has above the Play row: on a short capsule (small screen,
                 // small cards) the extra lines go, so the name never runs into the buttons or the corners.
-                val room = maxHeight - (if (look.bannerButtons) 50.dp else 0.dp)
-                val tight = room < 84.dp
-                val veryTight = room < 60.dp
+                val under = if (look.bannerButtons) 50.dp else 0.dp
+                val tight = rememberBySize(under) { heightNow.value - under < 84.dp }
+                val veryTight = rememberBySize(under) { heightNow.value - under < 60.dp }
                 Box(
                     Modifier
                         .fillMaxSize()
@@ -1043,6 +1049,28 @@ fun GameCard(
         }
     }
     }
+}
+
+/** 844 (D731): where a coverless card's console stands, in shares of the card: over the name strip on a cover ([wide] 0), right on a wide card (1). Pure. */
+internal fun consoleOnCard(wide: Float): androidx.compose.ui.geometry.Rect =
+    androidx.compose.ui.geometry.lerp(androidx.compose.ui.geometry.Rect(0.07f, 0.17f, 0.93f, 0.59f), androidx.compose.ui.geometry.Rect(0.57f, 0.14f, 0.95f, 0.86f), wide.coerceIn(0f, 1f))
+
+/** 844 (D718): something that depends on the card's moving size: the card is made again when the answer changes, not on every frame of it. */
+@Composable
+private fun <T> rememberBySize(key: Any?, of: () -> T): T = remember(key) { androidx.compose.runtime.derivedStateOf(of) }.value
+
+/** 844 (D718): Modifier.width / height with a size that moves, read while measuring. */
+internal fun Modifier.liveSize(width: () -> androidx.compose.ui.unit.Dp, height: (() -> androidx.compose.ui.unit.Dp)? = null): Modifier = layout { m, c ->
+    val w = c.constrainWidth(width().roundToPx())
+    val h = height?.let { c.constrainHeight(it().roundToPx()) }
+    val p = m.measure(c.copy(minWidth = w, maxWidth = w, minHeight = h ?: c.minHeight, maxHeight = h ?: c.maxHeight))
+    layout(p.width, p.height) { p.placeRelative(0, 0) }
+}
+
+/** 844 (D718): Modifier.widthIn(max) with a size that moves, read while measuring. */
+internal fun Modifier.liveMaxWidth(max: () -> androidx.compose.ui.unit.Dp): Modifier = layout { m, c ->
+    val p = m.measure(c.copy(maxWidth = max().roundToPx().coerceIn(c.minWidth, c.maxWidth)))
+    layout(p.width, p.height) { p.placeRelative(0, 0) }
 }
 
 /**
@@ -1384,11 +1412,7 @@ private fun relativeTimeLabel(timestampMillis: Long): String {
  * The mastered frame's paint: the award colour with darker edges, and — when
  * [shimmer] is on — a white highlight gliding diagonally across every ~2.4 s.
  */
-@Composable
-private fun awardBrush(tint: Color, shimmer: Boolean, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp): Brush {
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val w = with(density) { width.toPx() }
-    val h = with(density) { height.toPx() }
+private fun awardBrush(tint: Color, shimmer: Boolean, w: Float, h: Float): Brush {
     val dark = androidx.compose.ui.graphics.lerp(tint, Color.Black, 0.45f)
     if (!shimmer) return Brush.linearGradient(listOf(dark, tint, dark), start = Offset.Zero, end = Offset(w, h))
     // The shared slow clock (EffectClock): ~24 updates a second, still while idle.
@@ -1399,6 +1423,18 @@ private fun awardBrush(tint: Color, shimmer: Boolean, width: androidx.compose.ui
         listOf(dark, tint, Color.White, tint, dark),
         start = Offset(x - span, x - span - w),
         end = Offset(x + span, x + span - w)
+    )
+}
+
+/** 844 (D730): the mastered / completed frame over the card, its brush made while drawing (Modifier.border's place and corners). */
+private fun Modifier.awardBorder(width: androidx.compose.ui.unit.Dp, tint: Color, shimmer: Boolean, corner: androidx.compose.ui.unit.Dp): Modifier = drawWithContent {
+    drawContent()
+    val s = width.toPx(); val half = s / 2f
+    drawRoundRect(
+        awardBrush(tint, shimmer, size.width, size.height), topLeft = Offset(half, half),
+        size = androidx.compose.ui.geometry.Size((size.width - s).coerceAtLeast(0f), (size.height - s).coerceAtLeast(0f)),
+        cornerRadius = androidx.compose.ui.geometry.CornerRadius((corner.toPx() - half).coerceAtLeast(0f)),
+        style = androidx.compose.ui.graphics.drawscope.Stroke(s)
     )
 }
 

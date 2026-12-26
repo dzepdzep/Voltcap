@@ -1,3 +1,11 @@
+# Update 844 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Voltcap row and Hero carousel do far less work while moving (D718, D730, D731); for the version after v0.7.2
+- **Voltcap row:** the cards that grow and shrink are only sized anew on each frame of a step, not made again (1876 -> 437 rebuilt parts a step); in its carousel views the whole row was made again for the cards' order.
+- **Hero carousel:** each cover and name is laid out once, for where it comes to rest, and glides and grows as a layer (1335 -> 228). Names no longer try new sizes and lines on the way.
+- **Golden frame (D730):** a mastered game made its whole card again about 24 times a second at rest. The frame is drawn from its clock now.
+- **No cover (D731):** the console on the card glides and grows with it instead of jumping from the middle to the right.
+- Files: GameCard.kt, GameDock.kt, HeroCarousel.kt, AppIcons.kt (MissingArtPlate).
+- **Checked:** new tests (StepWork842: limits for both homes, the shimmer at rest); every home before / after at rest as CLOUD RENDERS (only clocks and sliding names differ); frames along a step looked at. **Not tested:** on a handheld (HW-65).
+
 # Update 843 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish after 842, for the version after v0.7.2 (not in the QA build of 842)
 - **Recap podium:** where there is room its steps are wider and a name takes up to three lines, so a name of up to about 60 letters stands whole instead of sliding past in a narrow column (longer ones still slide) (YearRecapDialog.kt).
 - **Test at rest (842):** in a full run the Rental shop counted as working at rest: each case was made once, in both looks the test took. It looks until a home is quiet now (12 looks at most) and keeps the counts in app/build/quiet842.txt; a home that never stops still fails.

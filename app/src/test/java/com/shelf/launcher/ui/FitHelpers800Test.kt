@@ -57,8 +57,8 @@ internal class FitHelpers800Test {
         assertTrue("header path", gc.contains("minSpacing = 0.sp, short = short, shortest = shortest, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)"))
         assertFalse("no FullTextOrShort left in the header", gc.contains("FullTextOrShort("))
         val hero = src("HeroCarousel.kt")
-        assertTrue("the name room ends at the cover one row down too", hero.contains("val nameEdge = if (mirrored) maxOf(edge, nextEdge) else minOf(edge, nextEdge)"))
-        assertTrue(hero.contains(".offset(x = if (mirrored) nameEdge + 12.dp else 8.dp"))
+        assertTrue("the name room ends at the cover one row down too", hero.contains("c.nameEdge = if (mirrored) maxOf(own, next) else minOf(own, next)"))
+        assertTrue(hero.contains("p.place(if (mirrored) (n.nameEdge + 12.dp).roundToPx() else 8.dp.roundToPx()"))
         assertTrue(src("ScrollingName.kt").contains("WholeWordsFitAutoSize(fontSize.value, min.value, words)"))
         assertTrue("plates and labels are marked for homecut (D442)", src("StyleHomes.kt").contains("this[QaClip.Plate] = true") &&
             src("FitText.kt").contains("this[QaClip.Label] = true"))

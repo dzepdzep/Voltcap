@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.zIndex
 
 import androidx.compose.animation.core.animateDpAsState
@@ -686,7 +687,9 @@ internal fun GameDock(
                         modifier = Modifier
                             .align(androidx.compose.ui.Alignment.CenterStart)
                             // The focused card's frame / bolts reach past its edge: keep it above its neighbours.
-                            .zIndex(if (carousel) Carousel.placeFlat(relAnim, Carousel.side).z else if (rel == 0) 1f else 0f)
+                            // (844, D718: its layer in a carousel is asked while placing - read here it made the whole row again on every frame.)
+                            .then(if (carousel) Modifier.layout { m, k -> val p = m.measure(k); layout(p.width, p.height) { p.place(0, 0, Carousel.placeFlat(relAnim, Carousel.side).z) } }
+                            else Modifier.zIndex(if (rel == 0) 1f else 0f))
                             .offset {
                                 // The card's place for where the row is now (between two games while it glides).
                                 // (Update 237, #30: alone in the row it sits where the game you're on always settles.)

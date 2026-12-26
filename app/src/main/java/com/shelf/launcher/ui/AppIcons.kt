@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import kotlin.math.roundToInt
+import androidx.compose.ui.layout.layout
 import android.content.Context
 import android.util.LruCache
 import androidx.compose.foundation.Image
@@ -730,7 +732,8 @@ internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, ti
     logoWidth: Float = 0.4f) {
     val base = if (platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) consoleColor(platform).toArgb() else Color.hsl(hue.toFloat(), 0.5f, 0.4f).toArgb()
     val (top, bottom) = androidx.compose.runtime.remember(base) { plateTones(base) }
-    BoxWithConstraints(modifier.clipToBounds().background(Brush.linearGradient(listOf(Color(top), Color(bottom))))) {
+    // (844: a plain Box - a card that grows made its plate again on every frame.)
+    Box(modifier.clipToBounds().background(Brush.linearGradient(listOf(Color(top), Color(bottom))))) {
         androidx.compose.foundation.Canvas(Modifier.fillMaxSize()) {
             val step = 14.dp.toPx(); val w = 1.dp.toPx()
             var x = -size.height
@@ -747,9 +750,13 @@ internal fun MissingArtPlate(platform: String?, hue: Int, modifier: Modifier, ti
         if (logo && platform != null && !com.shelf.launcher.data.isCollectionKey(platform)) Box(
             // (829: the console itself - Voltcap's picture of it, else its logo - whole and clear, not a faint mark)
             Modifier.fillMaxWidth().fillMaxHeight(1f - reserveBottom), contentAlignment = Alignment.CenterEnd
-        ) { ConsolePicture(platform, Modifier.padding(end = this@BoxWithConstraints.maxWidth * 0.05f).fillMaxWidth(logoWidth).fillMaxHeight(0.72f)) }
-        if (title != null) StyledTitle(title, Modifier.align(Alignment.BottomStart).padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f)
-            .fillMaxWidth(0.56f), maxHeight)
+        ) { ConsolePicture(platform, Modifier.layout { m, c ->
+            val gap = (c.maxWidth * 0.05f).roundToInt() // (clear of the right edge)
+            val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(((c.maxWidth - gap) * logoWidth).roundToInt(), (c.maxHeight * 0.72f).roundToInt()))
+            layout(p.width + gap, p.height) { p.place(0, 0) }
+        }) }
+        if (title != null) BoxWithConstraints(Modifier.fillMaxSize()) { StyledTitle(title, Modifier.align(Alignment.BottomStart).padding(start = maxWidth * 0.05f, bottom = maxHeight * 0.1f)
+            .fillMaxWidth(0.56f), maxHeight) }
     }
 }
 
