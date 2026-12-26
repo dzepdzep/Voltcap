@@ -58,6 +58,8 @@ internal object SettingsJump {
             .filter { it.length >= 4 && wordsIn(w, it) }
             .sortedWith(compareByDescending<String> { it.length }.thenBy { it })
             .firstOrNull()
+            // (841, D704: an entry no control on the page is named after lands on its group, never nowhere.)
+            ?: SettingsIndex.all.firstOrNull { it.label.equals(want, ignoreCase = true) }?.foldTitle?.lowercase()?.takeIf { shown.containsKey(it) }
     }
 
     private fun wordsIn(text: String, part: String): Boolean {

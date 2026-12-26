@@ -137,7 +137,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
             if (missing.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 ChipFlow {
-                    Chip(if (busy) "Allowing…" else "Allow everything", enabled = !busy) { allowEverything() }
+                    Chip(if (busy) "Allowing…" else "Allow everything", enabled = !busy, modifier = jumpAnchor("Allow everything")) { allowEverything() }
                 }
             }
             note?.let { Spacer(Modifier.height(6.dp)); MutedNote(it) }

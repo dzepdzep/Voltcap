@@ -5141,6 +5141,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                         CategoryNamePart(
                                             CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop,
                                             maxWidth = roomPx?.let { with(nameDensity) { it.toDp() } } ?: 420.dp,
+                                            lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS,
                                             modifier = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
                                         )
                                     }

@@ -707,6 +707,7 @@ internal fun ActionCard(icon: ImageVector, title: String, subtitle: String, onCl
     Row(
         modifier
             .fillMaxWidth()
+            .then(jumpAnchor(title)) // (841, D704: the search lands on it - "ROM folders" lit the side list's first entry)
             .voltSurface(uiRounded(16.dp))
             .shelfClickable(uiRounded(16.dp)) { onClick() }
             .padding(16.dp),
@@ -727,6 +728,7 @@ internal fun ConnectionCard(name: String, subtitle: String, connected: Boolean, 
     Row(
         modifier
             .fillMaxWidth()
+            .then(jumpAnchor(name)) // (841, D704)
             .voltSurface(uiRounded(16.dp))
             .shelfClickable(uiRounded(16.dp)) { onClick() }
             .padding(16.dp),
@@ -735,7 +737,8 @@ internal fun ConnectionCard(name: String, subtitle: String, connected: Boolean, 
         StatusDot(connected)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+            // (841, D710: 'RetroAchievement / s' at the largest text size - the name gives a step before a word breaks)
+            WholeWordsText(name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
             RowSubtitle(subtitle, 12.sp, 16.sp)
         }
         Spacer(Modifier.width(10.dp)) // (827: a long line ran right up to the button)
@@ -766,6 +769,7 @@ internal fun MenuRow(icon: ImageVector, title: String, subtitle: String? = null,
     Row(
         Modifier
             .fillMaxWidth()
+            .then(jumpAnchor(title)) // (841, D704)
             .then(if (focusFirst) Modifier.initialFocus() else Modifier)
             .voltSurface(shape)
             .shelfClickable(shape) { onClick() }
@@ -887,9 +891,10 @@ internal fun LabelWithActions(modifier: Modifier = Modifier, label: @Composable 
 /** Small accent heading that groups related settings. */
 @Composable
 internal fun SettingsHeading(text: String) {
-    if (text == LocalPageTitle.current) return // (827: the page's own title already says it)
+    // (841, D704: a heading is a place the search goes to, as SectionLabel is)
+    if (text == LocalPageTitle.current) { Spacer(jumpAnchor(text)); return } // (827: the page's own title already says it)
     if (VoltUi.on) {
-        VoltHeading(text, Modifier.padding(start = 4.dp, top = com.shelf.launcher.ui.theme.Ds.gap(18f), bottom = com.shelf.launcher.ui.theme.Ds.gap(8f)))
+        VoltHeading(text, jumpAnchor(text).padding(start = 4.dp, top = com.shelf.launcher.ui.theme.Ds.gap(18f), bottom = com.shelf.launcher.ui.theme.Ds.gap(8f)))
         return
     }
     Text(
@@ -899,7 +904,7 @@ internal fun SettingsHeading(text: String) {
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.4.sp,
         fontFamily = headingFont(),
-        modifier = Modifier.padding(start = 4.dp, top = com.shelf.launcher.ui.theme.Ds.gap(18f), bottom = com.shelf.launcher.ui.theme.Ds.gap(8f))
+        modifier = jumpAnchor(text).padding(start = 4.dp, top = com.shelf.launcher.ui.theme.Ds.gap(18f), bottom = com.shelf.launcher.ui.theme.Ds.gap(8f))
     )
 }
 
@@ -1107,9 +1112,9 @@ internal fun FormGap(dp: Float) = Spacer(Modifier.height(com.shelf.launcher.ui.t
  */
 @Composable
 internal fun ChoiceLabel(text: String, bottom: androidx.compose.ui.unit.Dp = 0.dp) {
-    if (text.equals(LocalPageTitle.current, ignoreCase = true)) return
+    if (text.equals(LocalPageTitle.current, ignoreCase = true)) { Spacer(jumpAnchor(text)); return }
     Text(text, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
-        modifier = Modifier.padding(top = 4.dp, bottom = bottom))
+        modifier = jumpAnchor(text).padding(top = 4.dp, bottom = bottom))
 }
 
 @Composable

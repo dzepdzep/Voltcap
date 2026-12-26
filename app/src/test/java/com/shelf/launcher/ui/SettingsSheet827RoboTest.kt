@@ -184,15 +184,20 @@ class SettingsSheet827RoboTest {
         SettingsIndex.all.mapNotNull { it.foldKey }.distinct().forEach { openFold(it) }
         show()
         val seen = SettingsJump::class.java.getDeclaredField("shown").apply { isAccessible = true }.get(SettingsJump) as Map<*, *>
-        val missing = ArrayList<String>()
+        val missing = ArrayList<String>(); val lost = ArrayList<String>()
         for ((s, sub) in SettingsIndex.all.map { it.section to it.subpage }.distinct()) {
             open(s, sub)
             val known = SettingsIndex.all.filter { it.section == s }.map { it.label.lowercase() }
+            // (841, D704 - "ROM folders" opened Library and lit nothing: what a jump to each entry would light on its page.)
+            for (e in SettingsIndex.all) if (e.section == s && e.subpage == sub && e.label.lowercase() !in seen.keys && SettingsJump.bestFor(e.label) == null) lost += "$s | $sub | ${e.foldTitle} | ${e.label}"
             // (Titles that carry the layout's, theme's or category's name change with it; "Save changes for" stands on every Home page.)
             val moving = Regex("voltcap|save changes for|this category:|^added \\(")
             for (t in seen.keys.map { it as String }.sorted()) if (!moving.containsMatchIn(t) && known.none { t in it }) missing += "$s | $sub | $t"
         }
         java.io.File("build/search839.txt").writeText(missing.joinToString("\n"))
+        java.io.File("build/jump841.txt").writeText(lost.joinToString("\n"))
+        for (want in listOf("ROM folders", "Steam games", "RetroAchievements", "Rediscover", "Over other apps", "Performance overlay", "Connected now", "Check for updates", "Allow everything", "Check new games"))
+            assertTrue("the search doesn't reach '$want'", lost.none { it.endsWith("| $want") })
         // (every group was opened for this: closed again, the other tests here walk the page as it comes)
         (Class.forName("com.shelf.launcher.ui.FoldGroupKt").getDeclaredField("foldOpen").apply { isAccessible = true }.get(null) as MutableMap<*, *>).clear()
         assertTrue(missing.joinToString("\n"), missing.isEmpty())

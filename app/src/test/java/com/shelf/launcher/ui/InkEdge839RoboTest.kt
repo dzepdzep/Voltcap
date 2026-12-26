@@ -34,6 +34,8 @@ class InkEdge839RoboTest {
 
     @Test fun lightLettersNeedItDarkOnesAndStyledOnesDont() {
         assertTrue(needsInkEdge(Color.White, TextStyle.Default)); assertTrue(needsInkEdge(Color.White.copy(alpha = 0.72f), TextStyle.Default))
+        // (841, D706: the accent's orange read 1.2 : 1 on a light picture)
+        assertTrue("the orange accent", needsInkEdge(Color(0xFFE8A54B), TextStyle.Default))
         assertFalse("dark ink on paper", needsInkEdge(Color(0xFF202020), TextStyle.Default))
         assertFalse("its own glow stays", needsInkEdge(Color.White, TextStyle(shadow = Shadow(Color.Red, blurRadius = 4f))))
         assertFalse("hollow letters", needsInkEdge(Color.White, TextStyle(drawStyle = Stroke(2f))))
@@ -60,6 +62,6 @@ class InkEdge839RoboTest {
         for (t in listOf("full", "stable", "win", "fit")) assertNotNull(t, shadowOf(t))
         assertNull("dark letters", shadowOf("dark")); assertNull("a window's text isn't over a picture", shadowOf("window"))
         assertNotNull("the name with no style", none[0]!!.shadow)
-        assertEquals(Color.Black.copy(alpha = 0.85f), shadowOf("full")!!.color)
+        assertEquals(Color.Black.copy(alpha = 0.9f), shadowOf("full")!!.color)
     }
 }

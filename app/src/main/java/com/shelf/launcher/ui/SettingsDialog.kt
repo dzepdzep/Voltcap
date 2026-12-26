@@ -326,8 +326,13 @@ fun SettingsDialog(
         TestHooks.settingsSearch.value?.let { searchQuery = it; TestHooks.settingsSearch.value = null }
     }
     // (Update 148: a search jump that finds nothing on the page gives up after a moment, so the groups close again.)
+    var jumpLost by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     LaunchedEffect(SettingsJump.pending) {
-        if (SettingsJump.pending != null) { kotlinx.coroutines.delay(2_000); SettingsJump.pending = null }
+        if (SettingsJump.pending != null) {
+            kotlinx.coroutines.delay(2_000); SettingsJump.pending = null
+            // (841, D704: nothing found - the page itself takes the light, not the side list's first entry.)
+            jumpLost++
+        }
     }
     LaunchedEffect(category) {
         onSectionChange(category.label)
@@ -350,6 +355,7 @@ fun SettingsDialog(
     // only moved focus into the menu, so every button seemed to need pressing twice.
     val openFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val paneFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    LaunchedEffect(jumpLost) { if (jumpLost > 0) runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) } }
     // (Update 261, #120 Thor: opened straight at a page — Settings › Sync from a game, the Audio page… — the one try at
     // 50 ms came before the dialog could take focus, so the first D-pad press lit Home at the top of the list and A
     // opened Home instead of staying on the page. It tries again until the page's own entry has the focus.)
@@ -2008,8 +2014,8 @@ private fun AchievementsContent(
                 Text("Matching in the background…", color = ShelfTheme.textMuted, fontSize = 12.sp)
             } else {
                 ChipFlow {
-                    Chip("Check new games", onClick = onAutoMatchAchievements)
-                    Chip("Re-check everything", accent = false, onClick = onRehashAchievements)
+                    Chip("Check new games", modifier = jumpAnchor("Check new games"), onClick = onAutoMatchAchievements)
+                    Chip("Re-check everything", accent = false, modifier = jumpAnchor("Re-check everything"), onClick = onRehashAchievements)
                 }
             }
             Spacer(Modifier.height(12.dp))
@@ -2391,7 +2397,7 @@ private fun EverythingAtOnceCard() {
         val E = com.shelf.launcher.data.EverythingScrape
         val running = E.stage != null
         var parts by remember { mutableStateOf(com.shelf.launcher.data.EverythingScrape.Part.values().toSet()) }
-        Text("Fetch everything that's missing", color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
+        Text("Fetch everything that's missing", modifier = jumpAnchor("Fetch everything that's missing"), color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold)
         MutedNote(
             "For every game, whatever it doesn't have yet: artwork (the kinds ticked under Scraping), details (ticked under " +
                 "Game details), its real case, disc, cartridge and spine scans, screenshots and a video clip for Video previews. " +
@@ -2661,8 +2667,8 @@ private fun ManualsBulkRow() {
         )
         Spacer(Modifier.height(6.dp))
         ChipFlow {
-            Chip("Find manuals", accent = false) { L.runAll?.invoke(false) }
-            Chip("Download all manuals", accent = false) { L.runAll?.invoke(true) }
+            Chip("Find manuals", accent = false, modifier = jumpAnchor("Find manuals")) { L.runAll?.invoke(false) }
+            Chip("Download all manuals", accent = false, modifier = jumpAnchor("Download all manuals")) { L.runAll?.invoke(true) }
         }
         FormGap(4f)
         MutedNote(
@@ -4888,7 +4894,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
         Spacer(Modifier.height(10.dp))
         // Moving them: Edit Home (they float where you put them from then on).
         if (!ownMenu) ChipFlow {
-            Chip("Move them (Edit Home)…", accent = false) {
+            Chip("Move them (Edit Home)…", accent = false, modifier = jumpAnchor("Move them (Edit Home)…")) {
                 if (!shown) onChange(appearance.copy(tileShortcuts = true, shortcutSpot = com.shelf.launcher.data.ShortcutSpot.FREE))
                 HomeEditState.open(); HomeEditState.selected = HomeWidgets.SHORTCUTS
             }

@@ -8566,12 +8566,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "cards, menu rows, headings and the named buttons are places the search goes to; an entry no control is named after lights its group; else the page takes the focus"
   },
   {
    "id": "D705",
@@ -8579,12 +8579,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
     "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "the category name's band on Twin icons keeps its normal height at large text"
   },
   {
    "id": "D706",
@@ -8592,12 +8592,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "orange letters over a picture get the dark edge and are a third lighter; dimmed names keep the whole edge"
   },
   {
    "id": "D707",
@@ -8605,12 +8605,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/GenerationsInfoRoom761aTest.kt"
    ],
-   "fix": ""
+   "fix": "the three lines step down together to the room there is; the name takes a second line only where it fits; HOME / HANDHELD stay narrow"
   },
   {
    "id": "D708",
@@ -8618,12 +8618,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "a drawer counts as short sooner at large text: three lines"
   },
   {
    "id": "D709",
@@ -8631,12 +8631,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "the covers start under the title's measured lower edge; the shadow lies under the covers"
   },
   {
    "id": "D710",
@@ -8644,12 +8644,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
     "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "the name gives a step before a word breaks (WholeWordsText)"
   },
   {
    "id": "D711",
@@ -8657,12 +8657,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (841) - to verify on hardware (HW-63)",
    "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
    "evidence": [
-    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md", "app/src/test/java/com/shelf/launcher/ui/Fixes841RoboTest.kt"
    ],
-   "fix": ""
+   "fix": "Shadow of the Colossus' icon really is a black figure. A model that stands off its upright (Okami) turns in the middle, its leap stays in the picture"
   }
  ]
 }

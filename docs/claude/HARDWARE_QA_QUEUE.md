@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-63 The fixes of the Flip 2 check of 840 (841, D704-D711, for the version after v0.7.2) - OPEN
+Level 1, QA app, the Retroid Flip 2. Not release blocking. Text x1.3 = Voltcap's own Text size, restored after.
+1. **Settings search:** "ROM folders", "Steam games", "Over other apps", "Check for updates", "Rediscover": A opens the page with that setting lit and the D-pad on it (a heading: on the first control under it).
+2. **Orange on a nearly white picture** (Name & logo > Style > Nothing): Voltcap row's category and "New" lines, Library's selected name, count and other tabs: readable, contrast measured.
+3. **x1.3, status bar on:** console browser Generations (Dreamcast, a long name), Drawers ("Nintendo Entertainment System" in whole lines, not sliding), Slides (cover clear of "Platforms 14 / 24"); Twin icons: "All games" clear of the left panel; Accounts: "RetroAchievements" in one piece. x1.0 once each: as before.
+4. **PS2 saves:** Okami's icon turns in the middle of its place and stays in the picture; two other icons as before.
+5. Cinema: a game without a cover and an 80-letter name: whole at x1.0.
+
 ### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1 and 3 PASS, 4 PASS but for the orange category line (D706), 0 crashes; OPEN: 2 (Steam), 5 (Peanuts). docs/qa-evidence/hw-20261226-840/RESULTS.md
 Level 1, QA app, the Retroid Flip 2. Not release blocking.
 1. **Achievement lists:** a game with 60+ achievements, full list and three layouts' own lists (Disc station, Camera, Arcade): D-pad down one press at a time to the end and back up: one trophy per press, the lit one always in view. Locked / Unlocked / Next up change it with one press.

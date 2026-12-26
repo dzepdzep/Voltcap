@@ -902,7 +902,9 @@ private fun nameTextStyleOwn(backdrop: com.shelf.launcher.data.NameBackdrop): an
     com.shelf.launcher.data.NameBackdrop.SHADOW, com.shelf.launcher.data.NameBackdrop.EDGE_FADE, com.shelf.launcher.data.NameBackdrop.RULE ->
         if (com.shelf.launcher.data.Features.nameContrast.state.value != com.shelf.launcher.data.Features.NameContrast.SOFT) androidx.compose.ui.text.TextStyle(
             shadow = androidx.compose.ui.graphics.Shadow(
-                color = androidx.compose.ui.graphics.Color.Black,
+                // (841, D706: not quite opaque - Android draws an opaque shadow only as strong as the letters, so the dimmed names of
+                // the other categories had the weakest edge of all: grey on light grey.)
+                color = androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.98f),
                 offset = androidx.compose.ui.geometry.Offset(0f, 1f),
                 // (0.6.17: 4 px was a hair on today's sharp screens — an orange name over a yellow picture in Tile
                 // home couldn't be read. About 2.5 dp now, the same on every screen.)

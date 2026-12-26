@@ -32,6 +32,16 @@ class GenerationsInfoRoom761aTest {
         assertTrue(room - (11f + 12f) * 1.3f * 1.35f >= 10f * 1.3f * 1.35f)
     }
 
+    /** 841 (D707): Flip 2 (853 x 480, 40 dp of it the status bar's) at x1.3: the three lines fit whole; at x1.0 nothing changes. */
+    @Test fun largeTextStepsDownInsteadOfCuttingTheName() {
+        val room = generationsInfoRoom(853.dp, 440.dp).value
+        val k = generationsInfoScale(room, 1.3f)
+        assertTrue("$k", k in 1f / 1.3f..1f && need(1.3f * k * 1.3f / 1.35f, 1, 1) <= room + 0.1f)
+        assertEquals("two lines have no room there", 1, generationsNameLines(room, 1.3f * k))
+        assertEquals(1f, generationsInfoScale(room, 1f), 0f); assertEquals(1f, generationsInfoScale(56f, 1f), 0f)
+        assertEquals(2, generationsNameLines(150f, 1.3f))
+    }
+
     @Test fun aShortScreenKeepsTheMinimum() {
         // a 20:9 phone in landscape: the lane leaves less than the minimum - the block keeps its three lines
         assertEquals(GEN_INFO_MIN.value, generationsInfoRoom(820.dp, 360.dp).value, 0.01f)
@@ -40,7 +50,7 @@ class GenerationsInfoRoom761aTest {
     @Test fun theBlockIsBoundedAndTheNameGivesWayFirst() {
         val l = src("ui/CategoryLooks.kt")
         assertTrue(l.contains(".padding(bottom = GEN_INFO_BOTTOM).width(w * 0.6f)\n                    .heightIn(max = generationsInfoRoom(w, h)),"))
-        assertTrue(l.contains("maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))\n                FullText(listOfNotNull(lookFacts(t), lookCount(t))"))
+        assertTrue(l.contains("maxLines = generationsNameLines(generationsInfoRoom(w, h).value, fs * infoK), reserve = false, modifier = Modifier.weight(1f, fill = false))\n                FullText(listOfNotNull(lookFacts(t), lookCount(t))"))
         assertTrue(l.contains("val yearW = w * GEN_YEAR_W") && l.contains("val axisY = h * GEN_AXIS"))
     }
 }

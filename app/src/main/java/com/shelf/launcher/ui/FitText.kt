@@ -216,9 +216,9 @@ internal fun uiFontStyle(): TextStyle = TextStyle(fontFamily = androidx.compose.
  */
 internal val LocalInkEdge = androidx.compose.runtime.staticCompositionLocalOf { false }
 
-/** 839 (pure): letters that need the edge: light ones that are really drawn (not a style's hollow or see-through lettering). */
+/** 839 (pure; 841, D706: the accent's orange too, about 2 : 1 on a white picture): letters that need the edge: light ones that are really drawn (not a style's hollow or see-through lettering). */
 internal fun needsInkEdge(color: Color, style: TextStyle): Boolean =
-    color != Color.Unspecified && color.alpha > 0.3f && color.luminance() > 0.45f && style.shadow == null && style.drawStyle == null
+    color != Color.Unspecified && color.alpha > 0.3f && color.luminance() > 0.3f && style.shadow == null && style.drawStyle == null
 
 /** 839: [style] with a thin dark edge when [color] needs one over a home's pictures. A style with its own shadow, glow or outline stays as it is. */
 @Composable
@@ -227,12 +227,18 @@ internal fun withInkEdge(style: TextStyle, color: Color): TextStyle {
     val k = com.shelf.launcher.data.Features.nameBlur.state.value / 100f // (Settings › "Blur behind the names": 0 = none, there as well)
     if (k <= 0f) return style
     val px = androidx.compose.ui.platform.LocalDensity.current.density
-    return remember(style, color.alpha, k, px) { style.copy(shadow = inkEdge(px, color.alpha)) }
+    return remember(style, k, px) { style.copy(shadow = inkEdge(px)) } // (841: dimmed letters keep the whole edge, they need it most)
 }
 
+/**
+ * 841 (D706, Flip 2: the orange category line and Library's selected name on a light picture): the accent as small letters straight on a
+ * home's picture - a third of the way to white, so its dark edge carries it on a light one; still the theme's colour.
+ */
+internal fun accentOnPicture(accent: Color): Color = androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
+
 /** 839: the edge itself: about 2.5 dp of dark round the letters. */
-internal fun inkEdge(density: Float, alpha: Float = 1f) =
-    androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.85f * alpha), androidx.compose.ui.geometry.Offset(0f, 0.5f * density), 2.5f * density)
+internal fun inkEdge(density: Float) =
+    androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.9f), androidx.compose.ui.geometry.Offset(0f, 0.5f * density), 2.5f * density)
 
 /** 839: a layout's own plain label (counts, button hints, small facts) with that edge where it needs one: Material's Text otherwise. */
 @Composable

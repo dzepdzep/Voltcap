@@ -407,10 +407,12 @@ fun PlatformBrowser(
                 }
             }
         } else Modifier
+        val pbTitlePx = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         val pbBarBottomPx = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
         Box(Modifier.fillMaxSize().padding(top = topInset).then(swipe)) {
         when (view) {
-            Features.PlatformView.SLIDES -> SlidesView(tiles, selectedIndex, state, onFocus, onPick)
+            // (841, D709: the covers start under the title, whatever its size.)
+            Features.PlatformView.SLIDES -> SlidesView(tiles, selectedIndex, state, with(LocalDensity.current) { ((pbBarBottomPx.floatValue + pbTitlePx.floatValue) / 2f).toDp() } + 4.dp, onFocus, onPick)
             // (Sprint 528, owner: the header sat on the slices' cover titles - Flip 2 and KONKR. The slices start under the
             // action bar's measured bottom; the black above them is the wall's own ground.)
             Features.PlatformView.WALL -> WallView(tiles, selectedIndex, state.direction, Features.pbAnimate.value, onFocus, onPick,
@@ -441,7 +443,7 @@ fun PlatformBrowser(
             label = "pbActionBar",
             modifier = Modifier.align(Alignment.TopCenter).onSizeChanged { pbBarBottomPx.floatValue = it.height.toFloat() }
         ) { v ->
-            PlatformActionBar(tile, selectedIndex, tiles.size, v, onRandom, onClose)
+            PlatformActionBar(tile, selectedIndex, tiles.size, v, { pbTitlePx.floatValue = it }, onRandom, onClose)
         }
         if (Features.pbShowLegend.value && !state.editing) {
             Row(
@@ -475,14 +477,14 @@ private fun LegendItem(button: String, label: String) {
 }
 
 @Composable
-private fun PlatformActionBar(tile: CategoryTile?, index: Int, total: Int, view: Features.PlatformView, onRandom: () -> Unit, onClose: () -> Unit) {
+private fun PlatformActionBar(tile: CategoryTile?, index: Int, total: Int, view: Features.PlatformView, onTitleHeight: (Float) -> Unit, onRandom: () -> Unit, onClose: () -> Unit) {
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
             when (view) { Features.PlatformView.SLIDES -> "Platforms"; Features.PlatformView.WALL -> "Wall"; Features.PlatformView.TILES, Features.PlatformView.GRID -> "All platforms"; else -> view.label },
-            color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold
+            color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, modifier = Modifier.onSizeChanged { onTitleHeight(it.height.toFloat()) }
         )
         Spacer(Modifier.width(12.dp))
         if (tile != null) Text("${index + 1} / $total", color = Color.White.copy(alpha = 0.6f), fontSize = 13.sp)
@@ -508,7 +510,7 @@ private fun PlatformActionBar(tile: CategoryTile?, index: Int, total: Int, view:
 
 @Composable
 private fun SlidesView(
-    tiles: List<CategoryTile>, selected: Int, state: PlatformBrowserState,
+    tiles: List<CategoryTile>, selected: Int, state: PlatformBrowserState, titleBottom: androidx.compose.ui.unit.Dp,
     onFocus: (Int) -> Unit, onPick: (Int) -> Unit
 ) {
     val animate = Features.pbAnimate.value
@@ -542,7 +544,7 @@ private fun SlidesView(
             modifier = Modifier.fillMaxSize()
         ) { idx ->
             val tile = tiles.getOrNull(idx)
-            if (tile != null) PlatformSlide(tile, state, Modifier.fillMaxSize(), onTap = { if (!state.editing) onPick(idx) })
+            if (tile != null) PlatformSlide(tile, state, Modifier.fillMaxSize(), titleBottom = titleBottom, onTap = { if (!state.editing) onPick(idx) })
         }
     }
 }
@@ -554,6 +556,8 @@ internal fun PlatformSlide(
     state: PlatformBrowserState,
     modifier: Modifier = Modifier,
     layout: Map<String, FRect> = state.layout,
+    /** 841 (D709): the bar's title ends here; the covers never start above it (the editor shows them as placed). */
+    titleBottom: androidx.compose.ui.unit.Dp = 0.dp,
     onTap: () -> Unit = {}
 ) {
     val art = rememberTileArt(tile)
@@ -582,16 +586,18 @@ internal fun PlatformSlide(
         // (Sprint 528, owner's audit "Slides: duplicate names": without a logo picture the logo part writes the name in big
         // letters - the name line under it said it again. The name line stays out then; the editor still shows it.)
         val nameTwice = art.logo == null && SlideLayout.shown(SlideEl.LOGO.name)
-        SlideEl.values().filter { it != SlideEl.ICON }.forEach { el ->
+        // (841: the shadow lies under the covers - it was drawn after them, a dark spot on the front one.)
+        SlideEl.values().filter { it != SlideEl.ICON }.sortedBy { if (it == SlideEl.SHADOW) 0 else 1 }.forEach { el ->
             val r = layout[el.name]
             val on = SlideLayout.shown(el.name) && !(el == SlideEl.NAME && nameTwice)
             // In the editor a switched-off part stays visible, faint, so it can still be found and switched on.
             if (r != null && (on || editing)) {
                 val selectedEl = editing && state.editEl == el.name
+                val low = if (el == SlideEl.COVERS && !editing) (titleBottom - h * r.y).coerceIn(0.dp, h * r.h / 3) else 0.dp
                 Box(
                     Modifier
-                        .offset(w * r.x, h * r.y)
-                        .size(w * r.w, h * r.h)
+                        .offset(w * r.x, h * r.y + low)
+                        .size(w * r.w, h * r.h - low)
                         .graphicsLayer { alpha = if (on) 1f else 0.3f }
                         .then(
                             if (editing) Modifier

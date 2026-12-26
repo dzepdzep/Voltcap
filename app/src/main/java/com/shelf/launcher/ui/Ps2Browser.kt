@@ -70,6 +70,16 @@ internal fun ps2RefsOf(capsule: SaveCapsules.Capsule?): List<Ps2SaveRef> =
     capsule?.saves.orEmpty().filter { it.kind == SaveCapsules.Kind.MEMORY_CARD }.sortedByDescending { it.modified }
         .map { Ps2SaveRef(Ps2Icons.idOf(it.where, it.sizeBytes, it.modified), it.title, it.sizeBytes) }
 
+/** 841 (pure): the middle and half the size of [n] points of [p] along [axis] (0 x, 1 y, 2 z). */
+internal fun ps2Mid(p: FloatArray, n: Int, axis: Int): Pair<Float, Float> {
+    var a = Float.MAX_VALUE; var b = -Float.MAX_VALUE
+    for (i in 0 until n) { val v = p[i * 3 + axis]; if (v < a) a = v; if (v > b) b = v }
+    return if (n <= 0) 0f to 0f else (a + b) / 2f to (b - a) / 2f
+}
+
+/** 841 (pure, D711): how far the model stands off its upright along [axis]; 0 when the upright runs through it. */
+internal fun ps2AxisOffset(p: FloatArray, n: Int, axis: Int): Float = ps2Mid(p, n, axis).let { (mid, half) -> if (kotlin.math.abs(mid) > half) mid else 0f }
+
 /**
  * (Update 239, #112: a PS2 icon ready to draw — shape 0 as textured triangles (android.graphics.Canvas.drawVertices with
  * the icon's texture as a BitmapShader), turned about the Y axis with perspective and drawn back to front (no depth
@@ -80,11 +90,34 @@ internal class Ps2IconMesh(icon: Ps2Icons.Icon) {
     private val tris = n / 3
     /** Update 330: the icon's own animation (its shapes blended), when it has one; positions drawn from [pos]. */
     private val anim = icon.anim
-    private val pos = if (anim != null) icon.positions.copyOf() else icon.positions
+    /**
+     * 841 (D711, Flip 2: Okami's save icon was a small shape circling beside the light): a model that stands clear of its own upright
+     * turned round it like a moon and was drawn small to fit that circle. It turns in its own place now; one that has the upright
+     * inside it (nearly all) stays exactly as the game placed it.
+     */
+    private val offX = ps2AxisOffset(icon.positions, n, 0)
+    private val offZ = ps2AxisOffset(icon.positions, n, 2)
+    private val moved = offX != 0f || offZ != 0f
+    private val pos = (if (anim != null || moved) icon.positions.copyOf() else icon.positions).also { place(it) }
     val animated: Boolean get() = anim != null
+    /** 841: and one that then leaps many times its own height (that ball again) leaps within about its own height, or it left the picture. */
+    private val leap: Float = if (!moved || anim == null) 1f else {
+        val mids = anim.frameShapes.map { ps2Mid(it, n, 1) }
+        val rest = ps2Mid(icon.positions, n, 1); val far = mids.maxOfOrNull { kotlin.math.abs(it.first - rest.first) } ?: 0f
+        if (far <= rest.second) 1f else rest.second / far
+    }
+
+    private fun place(p: FloatArray) { if (moved) for (i in 0 until n) { p[i * 3] -= offX; p[i * 3 + 2] -= offZ } }
 
     /** Update 330: sets the shape to [seconds] into the icon's animation (call before drawing). */
-    fun animate(seconds: Float) { anim?.blend(seconds, pos) }
+    fun animate(seconds: Float) {
+        anim?.blend(seconds, pos) ?: return
+        place(pos)
+        if (leap < 1f) {
+            val by = (ps2Mid(pos, n, 1).first - yMid) * (1f - leap)
+            for (i in 0 until n) pos[i * 3 + 1] -= by
+        }
+    }
     private val texture: Bitmap? = icon.texture?.let { px ->
         runCatching { Bitmap.createBitmap(px, 128, 128, Bitmap.Config.ARGB_8888) }.getOrNull()
     }

@@ -1,3 +1,12 @@
+# Update 841 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of 840 found (D704-D711); for the version after v0.7.2
+- **Settings search (D704):** a result that is a card, a menu row, a heading or a button now lights up on its page. Before, "ROM folders" or "Over other apps" opened the page and the light stayed on the side list. About 30 titles it didn't know are in it.
+- **Orange on light pictures (D706):** Voltcap row's category and "New" lines, Library's selected name and count: a dark edge and a lighter orange. Dimmed names (Library's other tabs) have the whole edge and are brighter.
+- **Large text in the console browser:** Generations keeps the console's name whole (D707), Drawers show long names in three lines (D708), Slides' covers start under the title (D709). Slides' shadow was drawn over the front cover, at every text size: under it now.
+- **Twin icons at large text (D705):** the category's name keeps off the left panel. **Accounts (D710):** "RetroAchievements" in one piece.
+- **PS2 save icons (D711):** a figure that stands beside its own axis (Okami) turns in the middle of its place. Shadow of the Colossus' icon really is all black.
+- **Cinema:** a very long name on a tile without a cover takes four lines at the normal text size.
+- **Checked:** all 6163 unit tests, static checks, QA self-tests; console browser and Library looked at as CLOUD RENDERS. **Not tested:** on a handheld (HW-63).
+
 # Update 840 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Peanuts Native saves in the Google Drive sync; for the version after v0.7.2
 - Opening `.nup` and `.nutshell` games was there already (813). New: their saves, in the existing sync (`SaveKind.SWITCH`, `data/SwitchSaves.kt`): the same Drive folder, conflicts, backups and Save Vault as every other emulator.
 - **Folder:** found by its content on internal storage or the SD card, else "+ Peanuts Native saves…" in Settings › Sync; "Change" moves it. Peanuts' own private folder can't be read on Android 11+: a note says how to pick a shared one in its settings.

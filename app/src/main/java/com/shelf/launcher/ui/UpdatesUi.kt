@@ -73,7 +73,7 @@ private fun VersionCard() {
                 else -> Unit
             }
             if (st !is AppUpdates.State.Checking && st !is AppUpdates.State.Downloading) {
-                Chip("Check for updates", accent = st !is AppUpdates.State.Available) { AppUpdates.check(context) }
+                Chip("Check for updates", accent = st !is AppUpdates.State.Available, modifier = jumpAnchor("Check for updates")) { AppUpdates.check(context) }
             }
         }
         // Update 410: the two variants (same package and signing key). Updates keep the installed one; only this switch changes it.

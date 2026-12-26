@@ -48,7 +48,7 @@ internal fun DiagnosticsContent(games: List<Game>, emulatorPlatforms: Set<String
         Spacer(Modifier.height(8.dp))
         ChipFlow {
             Chip("Check again", accent = false) { run++ }
-            Chip("Share report") { shareScope.launch {
+            Chip("Share report", modifier = jumpAnchor("Share report")) { shareScope.launch {
                 // (Update 149: with the newest crash report and this run's recent log, personal details taken out.)
                 val text = report(context, c) + withContext(Dispatchers.IO) {
                     runCatching {

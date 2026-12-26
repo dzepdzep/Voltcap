@@ -254,14 +254,14 @@ private fun LibraryTabs(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                         Icon(icon, null, tint = if (here) accent else Color.White.copy(alpha = 0.6f), modifier = Modifier.size(if (compact) 12.dp else 14.dp))
                         Spacer(Modifier.width(5.dp))
                         Text(
-                            label, color = Color.White.copy(alpha = if (here || dpad) 1f else 0.62f), fontSize = if (compact) 12.sp else 14.sp,
+                            label, color = Color.White.copy(alpha = if (here || dpad) 1f else 0.8f), fontSize = if (compact) 12.sp else 14.sp,
                             fontWeight = if (here) FontWeight.Bold else FontWeight.Medium, maxLines = 1, softWrap = false,
                             style = nameTextStyle(NameBackdrop.SHADOW)
                         )
                         if (here) {
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                c.games.size.toString(), color = accent, fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold,
+                                c.games.size.toString(), color = accentOnPicture(accent), fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold,
                                 maxLines = 1, softWrap = false
                             )
                         }
@@ -644,7 +644,7 @@ private fun LibraryTile(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val narrow = maxWidth < LIB_NARROW_TILE
             FullText(
-                titles.display(g.name), color = if (on) ShelfTheme.accent else Color.White.copy(alpha = 0.85f), fontSize = 11.sp,
+                titles.display(g.name), color = if (on) accentOnPicture(ShelfTheme.accent) else Color.White.copy(alpha = 0.92f), fontSize = 11.sp,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (narrow) 2 else 1,
                 lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = !on,
                 style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()

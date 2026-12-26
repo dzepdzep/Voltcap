@@ -624,7 +624,9 @@ internal fun DrawersLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                         // (Sprint 527, KONKR 960 x 640: a drawer front is ~55 dp tall there - 8 dp margins, a 12 dp pull and two
                         // 12.5 sp lines did not fit, so the long names slid on one line again. On a short drawer the margins and
                         // the pull shrink, and the lines are em-high so they shrink with the type.)
-                        val tight = cellH < DRAWER_TIGHT_DP.dp
+                        // (841, D708 - Flip 2 x1.3: 'Nintendo Entertainment System' slid on one line, on the closed drawers too. Larger letters make
+                        // a drawer short sooner: a third line, slimmer margins.)
+                        val tight = cellH < DRAWER_TIGHT_DP.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
                         val slim = cellW < 140.dp // (837, D637: on a narrow screen the card takes the drawer's width - "PlayStati / on")
                         Column(Modifier.fillMaxSize().padding(horizontal = if (tight || slim) 5.dp else 10.dp, vertical = if (tight) 2.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                             // (Sprint 527, owner: "Sega Mega Drive / Genesis" showed as "a Drive / Genesi" - the card was a fixed
@@ -1086,6 +1088,15 @@ internal fun generationsInfoRoom(w: Dp, h: Dp): Dp {
     return maxOf(h - GEN_INFO_BOTTOM - handFoot, GEN_INFO_MIN)
 }
 
+/**
+ * 841 (pure, D707 - Flip 2 x1.3 under the status bar: the lower third of the console's name was cut): the three lines (11 + 24 + 12 sp)
+ * step down together until they fit [roomDp], at most back to their normal size - the name is never the one that is cut.
+ */
+internal fun generationsInfoScale(roomDp: Float, fontScale: Float): Float = (roomDp / (47f * 1.3f * fontScale)).coerceIn(1f / fontScale.coerceAtLeast(1f), 1f)
+
+/** 841 (pure, D707): the name wraps onto a second line only where that line has room; else it stays on one (and steps down to it). */
+internal fun generationsNameLines(roomDp: Float, scale: Float): Int = if (roomDp >= 71f * 1.3f * scale) 2 else 1
+
 private fun ordinal(n: Int) = n.toString() + when { n % 100 in 11..13 -> "th"; n % 10 == 1 -> "st"; n % 10 == 2 -> "nd"; n % 10 == 3 -> "rd"; else -> "th" }
 
 @Composable
@@ -1206,15 +1217,19 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
         // Lane names at the left.
         @Composable fun lane(text: String, y: Dp) = Text(text, color = Color.White.copy(alpha = 0.55f), fontSize = 9.sp, letterSpacing = 3.sp,
             modifier = Modifier.offset(0.dp, y).clip(RoundedCornerShape(4.dp)).background(Color(0xFF101318)).padding(horizontal = 6.dp, vertical = 2.dp))
+        // (841, D707: their strip is as narrow as the letters at the normal size - larger ones reached the first handheld.)
+        val laneSp = 9.sp / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
         // (The lanes named down the left edge, clear of the systems and the generation names.)
-        Text("HOME", color = Color.White.copy(alpha = 0.4f), fontSize = 9.sp, letterSpacing = 3.sp, softWrap = false,
+        Text("HOME", color = Color.White.copy(alpha = 0.4f), fontSize = laneSp, letterSpacing = 3.sp, softWrap = false,
             modifier = Modifier.align(Alignment.TopStart).offset(x = (-14).dp, y = axisY - 60.dp).graphicsLayer { rotationZ = -90f })
-        Text("HANDHELD", color = Color.White.copy(alpha = 0.4f), fontSize = 9.sp, letterSpacing = 3.sp, softWrap = false,
+        Text("HANDHELD", color = Color.White.copy(alpha = 0.4f), fontSize = laneSp, letterSpacing = 3.sp, softWrap = false,
             modifier = Modifier.align(Alignment.TopStart).offset(x = (-26).dp, y = axisY + 46.dp).graphicsLayer { rotationZ = -90f })
         // The system you're on, at the top: its generation (or lane), name and facts.
         tiles.getOrNull(selected)?.let { t ->
             // (761a: bounded under the handheld lane (generationsInfoRoom); the name gives way first - shrinks to its readable
             // minimum, then slides; the generation line and the facts are measured first and stay whole.)
+            val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+            val infoK = generationsInfoScale(generationsInfoRoom(w, h).value, fs)
             Column(
                 Modifier.align(Alignment.BottomCenter).padding(bottom = GEN_INFO_BOTTOM).width(w * 0.6f)
                     .heightIn(max = generationsInfoRoom(w, h)),
@@ -1223,12 +1238,12 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
                 val g = generationOf(t)
                 FullText(
                     when { g != null -> "${ordinal(g)} generation · home"; handheldOf(t) -> "Handheld"; else -> "Other systems & lists" }.uppercase(),
-                    color = accent, fontSize = 11.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, reserve = false
+                    color = accent, fontSize = 11.sp * infoK, letterSpacing = 2.sp, textAlign = TextAlign.Center, reserve = false
                 )
-                FullText(t.label, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
-                    maxLines = 2, reserve = false, modifier = Modifier.weight(1f, fill = false))
-                FullText(listOfNotNull(lookFacts(t), lookCount(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp,
-                    textAlign = TextAlign.Center, maxLines = 2, reserve = false)
+                FullText(t.label, color = Color.White, fontSize = 24.sp * infoK, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
+                    maxLines = generationsNameLines(generationsInfoRoom(w, h).value, fs * infoK), reserve = false, modifier = Modifier.weight(1f, fill = false))
+                FullText(listOfNotNull(lookFacts(t), lookCount(t)).joinToString("  ·  "), color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp * infoK,
+                    textAlign = TextAlign.Center, maxLines = if (infoK < 1f) 1 else 2, reserve = false)
             }
         }
     }

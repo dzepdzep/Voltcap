@@ -106,11 +106,14 @@ internal fun HomeRaLogoPart(name: String, icon: String?) {
  * sizes or removes it.
  */
 @Composable
-internal fun CategoryNamePart(label: String, backdrop: NameBackdrop, maxWidth: androidx.compose.ui.unit.Dp = 420.dp, modifier: Modifier = Modifier) {
+internal fun CategoryNamePart(label: String, backdrop: NameBackdrop, maxWidth: androidx.compose.ui.unit.Dp = 420.dp, modifier: Modifier = Modifier,
+    /** 841 (D705, Flip 2 x1.3): its band is only as tall as the name at the normal text size (Twin icons: the panels start right under it). */
+    lowBand: Boolean = false) {
+    val size = if (lowBand) 18.sp / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f) else 18.sp
     // (Update 212: a long name ends in "…" instead of running over the screen.)
     // (523z2, KONKR text x1.3: [maxWidth] stops it short of the status bar's clock - see categoryNameRoomPx.)
     FullText(
-        label, color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(backdrop),
+        label, color = Color.White, fontSize = size, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(backdrop),
         modifier = modifier.widthIn(max = minOf(420.dp, maxWidth))
     )
 }
