@@ -690,6 +690,12 @@ internal fun GameLookPicker(appearance: AppearanceSettings, onChange: (Appearanc
             Chip(b.label, accent = st == b) { F.consoleBadges.value = true; F.consoleBadgeStyle.value = b }
         }
     }
+    // 848: a wordmark across the top of a small cover hid the game's own title.
+    if (F.consoleBadges.state.value && F.consoleBadgeStyle.state.value == com.shelf.launcher.data.Features.BadgeStyle.LOGO) {
+        FormGap(8f)
+        SwitchRow(Icons.Filled.Style, "Short badges on small covers", "Small covers show the console's symbol or short name, so the badge doesn't hide the game's title. Off: the whole logo wherever it fits.",
+            F.badgeCompact.state.value, { F.badgeCompact.value = it })
+    }
     FormGap(8f)
     // (Update 317ao: where the badge sits — Auto keeps each layout's own place, clear of the trophy count.)
     ChipFlow {

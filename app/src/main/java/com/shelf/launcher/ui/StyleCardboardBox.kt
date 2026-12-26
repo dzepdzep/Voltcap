@@ -784,7 +784,8 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                         val g = c.games[i]
                         key(g.stableKey) {
                             BoxCase(
-                                c, g, i, sl, cam, on = i == focus, liftK = liftK, messy = messy, speed = speed, tilt = tilt, animate = animate,
+                                // (848, D61: the cases you're not on aren't made again for a step.)
+                                c.still ?: c, g, i, sl, cam, on = i == focus, near = kotlin.math.abs(i - focus) <= 2, liftK = liftK, messy = messy, speed = speed, tilt = tilt, animate = animate,
                                 onTap = { if (latestFocus == i) BoxNav.pullAsk?.invoke() else if (BoxNav.pull == null) select(i) },
                                 needPhysical = needPhysical, onReady = { ready(g.stableKey) }
                             )
@@ -920,7 +921,7 @@ private fun BoxArrow(t: String, enabled: Boolean, onTap: () -> Unit) {
  */
 @Composable
 private fun BoxCase(
-    c: StyleCtx, g: Game, index: Int, sl: BoxSlot, cam: BoxCam, on: Boolean, liftK: Float, messy: Boolean, speed: Float, tilt: Float,
+    c: StyleCtx, g: Game, index: Int, sl: BoxSlot, cam: BoxCam, on: Boolean, near: Boolean, liftK: Float, messy: Boolean, speed: Float, tilt: Float,
     animate: Boolean, onTap: () -> Unit, needPhysical: (Game) -> Unit, onReady: () -> Unit = {}
 ) {
     val k = g.stableKey
@@ -945,13 +946,15 @@ private fun BoxCase(
     var whole by remember(k) { mutableStateOf(false) }
     // (Its front / back pictures only matter once it can be picked up: the case you are on and its neighbours, then any seen before.)
     var wanted by remember(k) { mutableStateOf(k in BoxReady.faces) }
-    val faces = wanted || on || pulled || kotlin.math.abs(index - c.focus) <= 2
+    val faces = wanted || on || pulled || near
     LaunchedEffect(faces) { if (faces) { wanted = true; BoxReady.faces.add(k) } }
     // Update 424 (owner: "an artificial dark / brown wash over the cases"): no dimming of the cases you are not on — every case keeps
     // its own colours; the one you are on is marked by a fine neutral edge only.
     val flip by animateFloatAsState(if (flippedNow) 1f else 0f, if (animate) tween((520 / speed).toInt(), delayMillis = (500 / speed).toInt()) else tween(0), label = "boxFlip")
     var warm by remember(k) { mutableStateOf(false) }
     LaunchedEffect(on) { if (on) { kotlinx.coroutines.delay(220); warm = true } else warm = false }
+    val out by remember { androidx.compose.runtime.derivedStateOf { rise.value > 0.0005f } }
+    val solid = flippedNow || pulled || warm || out || k == MediaInspect.key
     val jr = if (messy) boxJitter(k, 1) * 1.6f else 0f
     // Its spine, from above: the top face of the case at its standing height.
     val z = sl.stand
@@ -1037,6 +1040,8 @@ private fun BoxCase(
             Case3D(g, cover, physical, 0f, aspect, Modifier.fillMaxSize(), pitch = -3f * tilt,
                 yawOf = { 90f - BoxNav.OUT_TURN * smoothTurn(rise.value) - 55f * flip }, shadeOf = { 0f },
                 realFront = true, back = back, fill = 1f, onReady = { whole = true; onReady() }, readyNeedsFront = false, faces = faces,
+                // (848, D109: the whole case only for the one you rest on or have picked up - resting, its top is drawn above.)
+                spineOnly = !solid,
                 onSpine = { b -> spineBmp = b; if (BoxTones.map[k] == null) BoxTones.map[k] = BoxCaseDraw.average(b) })
         }
         // Update 417 / 424: the case you are on: a fine neutral lit edge round its top (no warm sheen over its art, no fill), visible

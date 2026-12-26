@@ -56,7 +56,7 @@ internal fun PresetsCard(
     @Suppress("UNUSED_EXPRESSION") rev
     val presets = store.all()
     val active = store.find(store.activeId())
-    val modified = active != null && store.isModified(appearance, theme)
+    val modified = active != null && (store.isModified(appearance, theme) || com.shelf.launcher.data.PresetParts.changed(active.id, active.layout))
     val customs = store.customs()
 
     fun push(r: Pair<AppearanceSettings, AppTheme?>) {
@@ -301,7 +301,8 @@ private fun PresetDetails(
                 focusedWide = after.focusedCardStyle != com.shelf.launcher.data.FocusedCardStyle.COVER,
                 dimOthers = after.otherGamesLook != com.shelf.launcher.data.OtherGamesLook.NORMAL,
                 tiltOthers = after.tiltOthers,
-                tileScale = after.tileScale / 100f
+                tileScale = after.tileScale / 100f,
+                parts = if (p.layout != null && com.shelf.launcher.data.PresetParts.keepsYours(p.id, p.layout)) emptyList() else p.parts
             )
         }
         // Lists with games from several consoles (Recently played, Favourites…): the same look, or plain covers.
@@ -424,7 +425,7 @@ internal fun layoutBlurb(l: com.shelf.launcher.data.HomeLayout): String = when (
  * sets them), the layout's own options and its carousel. Called right after the store took its undo point, so Undo
  * puts all of it back too.
  */
-private fun applyPresetExtras(p: com.shelf.launcher.data.LayoutPreset, after: AppearanceSettings) {
+internal fun applyPresetExtras(p: com.shelf.launcher.data.LayoutPreset, after: AppearanceSettings) {
     val f = com.shelf.launcher.data.Features
     p.look?.let { l ->
         val type = after.cardArtType
@@ -454,6 +455,8 @@ private fun applyPresetExtras(p: com.shelf.launcher.data.LayoutPreset, after: Ap
         val set = f.carouselLayouts.value
         if (on != (layout.name in set)) f.carouselLayouts.value = if (on) set + layout.name else set - layout.name
     }
+    // 848: the Edit Home parts that come with it (never touching ones you placed yourself).
+    if (p.builtIn && layout != null) com.shelf.launcher.data.PresetParts.apply(p.id, layout, p.parts)
 }
 
 /** Update 162: the game look's switches already as [l] says, for the card artwork [type]. */
@@ -523,6 +526,12 @@ private fun presetChanges(
     if (opts.isNotEmpty()) {
         val cur = f.snapshot { it !in opts }
         if (opts.any { (k, v) -> cur[k] != null && cur[k] != v }) parts += "${after.homeLayout.label} options"
+    }
+    // 848: the Edit Home parts it brings.
+    if (p.builtIn && p.layout != null) {
+        val yours = com.shelf.launcher.data.PresetParts.keepsYours(p.id, p.layout)
+        if (yours) parts += "keeps the Edit Home parts you placed"
+        else if (p.parts.isNotEmpty()) parts += "adds " + p.parts.joinToString(" and ") { HomeWidgets.label(it.part).lowercase() }
     }
     parts += p.theme?.let { if (it != theme) "theme: ${it.label}" else null } ?: "keeps your theme"
     return parts.joinToString(" · ")

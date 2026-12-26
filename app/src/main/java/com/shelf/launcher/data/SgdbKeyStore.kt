@@ -17,8 +17,9 @@ import android.content.SharedPreferences
 class SgdbKeyStore(context: Context) {
     private val app = context.applicationContext
     // The old plain-text file (sgdb_settings) is migrated into the encrypted store by SecureStore.
-    private val opened = SecureStore.open(app, ENCRYPTED_PREFS_NAME, "SteamGridDB", listOf(LEGACY_PREFS_NAME))
-    private val prefs: SharedPreferences = opened.prefs
+    // (848, D24: opened when first asked for - the main thread made all seven stores before the first frame.)
+    private val opened by lazy { SecureStore.open(app, ENCRYPTED_PREFS_NAME, "SteamGridDB", listOf(LEGACY_PREFS_NAME)) }
+    private val prefs: SharedPreferences get() = opened.prefs
 
     fun loadKey(): String? = prefs.getString(KEY_API_KEY, null)
 

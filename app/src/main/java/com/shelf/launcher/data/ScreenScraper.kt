@@ -66,7 +66,7 @@ object ScreenScraperDevKey {
 
 class ScreenScraperStore(context: Context) {
     private val app = context.applicationContext
-    private val prefs: SharedPreferences = SecureStore.open(app, ENCRYPTED, "ScreenScraper", listOf(FALLBACK)).prefs
+    private val prefs: SharedPreferences by lazy { SecureStore.open(app, ENCRYPTED, "ScreenScraper", listOf(FALLBACK)).prefs } // (848, D24)
 
     fun load(): ScreenScraperCredentials? {
         // (Connected = something was saved. Update 516: a blank developer key there means the one built into the app.)

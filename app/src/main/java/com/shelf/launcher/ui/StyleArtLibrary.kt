@@ -272,7 +272,7 @@ internal fun artLibRailLabelAlpha(widthDp: Float): Float = ((widthDp - 110f) / 6
 private fun ArtLibRail(c: StyleCtx, items: List<RailAction>, accent: Color, modifier: Modifier) {
     val on = ArtLibNav.zone == ArtLibNav.Zone.RAIL
     val width by animateDpAsState(if (on) ART_RAIL_OPEN_DP.dp else ART_RAIL_CLOSED_DP.dp, tween(220, easing = FastOutSlowInEasing), label = "alRail")
-    val ink = if (accent.luminance() > 0.5f) Color.Black else Color.White
+    val ink = com.shelf.launcher.ui.theme.textOn(accent, Color.White)
     Column(
         modifier.width(width).clip(RoundedCornerShape(26.dp)).background(themeDark(Color(0xFF080B11), 0.5f).copy(alpha = if (on) 0.94f else 0.55f))
             .border(1.dp, accent.copy(alpha = if (on) 0.4f else 0.14f), RoundedCornerShape(26.dp))
@@ -334,7 +334,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
     val posFn: () -> Float = remember(pos) { { pos.value } }
     val shape = RoundedCornerShape(24.dp)
     val glass = themeDark(Color(0xFF0A0E15), 0.5f)
-    val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.textOn(accent, Color.White) // (848: white on the amber accent read at 2.1 : 1)
     Column(modifier.clip(shape).background(glass.copy(alpha = 0.78f)).border(1.dp, accent.copy(alpha = 0.18f), shape)) {
         // The category: its logo or symbol, its name, how many games; ◀ ▶ step through the categories like L2 / R2.
         val stopNow = c.stops.getOrNull(c.stop)
@@ -429,7 +429,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                                     minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier, slideWhenCut = sel, stillWhenCut = !sel
                                 )
-                                if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = 0.6f), maxSize = 10.sp, minSize = 8.sp,
+                                if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = if (sel) 0.8f else 0.66f), maxSize = 11.sp, minSize = 8.sp,
                                     maxLines = 1, lineHeightRatio = 1.2f, extraLine = false, slideWhenCut = true)
                             }
                         }
@@ -446,7 +446,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
 private fun ArtLibShowcase(c: StyleCtx, g: Game, accent: Color, compact: Boolean, modifier: Modifier) {
     val titles = LocalTitleOptions.current
     val meta = c.state.metadata[g.stableKey]
-    val onAccent = if (accent.luminance() > 0.5f) Color.Black else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.textOn(accent, Color.White) // (848: white on the amber accent read at 2.1 : 1)
     // (830: this block stands on its foot, so every line one game has and the next hasn't moved the name up or down - by up to
     // 128 dp. Two rows of facts, the achievements and the story keep their room; a narrow block takes the console's short name.)
     val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 800

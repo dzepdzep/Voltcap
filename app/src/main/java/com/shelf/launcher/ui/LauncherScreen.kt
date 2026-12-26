@@ -412,6 +412,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // Manual: none found for this game (a window with what to do next).
     var manualMissing by remember { mutableStateOf<com.shelf.launcher.data.Game?>(null) }
     val recapContext = androidx.compose.ui.platform.LocalContext.current
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(4_000); warmR1Tiles(recapContext) } // (848, D514)
     LaunchedEffect(Unit) {
         // After start-up has settled (intro, first scan), once.
         kotlinx.coroutines.delay(8_000)
@@ -635,7 +636,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             if (!viewModel.categoryScreenOpenState.value) openDetails()
         }
     }
-    LaunchedEffect(showDetails, focusedGame?.stableKey) {
+    // (848: also once the saved sources are read, a moment after a start that comes back to an open game.)
+    LaunchedEffect(showDetails, focusedGame?.stableKey, state.metadataReady) {
         val game = focusedGame
         if (showDetails && game == null) showDetails = false
         if (showDetails && game != null) {
@@ -5135,18 +5137,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 // in Next to the row after adding it — is shown once: in the layout.)
                 partsHere.filter { !(overlayLayout == com.shelf.launcher.data.HomeLayout.CLASSIC && it in HomeWidgets.present) }.forEachIndexed { idx, part ->
                     val id = HomeWidgets.overlayId(overlayLayout, part)
-                    androidx.compose.runtime.key(id) {
-                        val w = HomeWidgets.width(id) ?: when (part) {
-                            HomeWidgets.INFO -> 420.dp
-                            HomeWidgets.NEWS -> 380.dp
-                            HomeWidgets.DESC -> 380.dp
-                            HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB -> 300.dp
-                            HomeWidgets.LOGO_RA -> 120.dp
-                            HomeWidgets.ACH -> 300.dp
-                            HomeWidgets.PROGRESS -> 260.dp
-                            HomeWidgets.CATEGORY, HomeWidgets.H_BADGE, HomeWidgets.H_ACTIONS, HomeWidgets.H_PLAY, HomeWidgets.H_BUTTONS, HomeWidgets.AWARD -> null
-                            else -> 360.dp
-                        }
+                    // (848: a part with nothing to say for this game isn't drawn - partHasSomething; the others keep their places.)
+                    val hasSomething = focusedGame.let { g ->
+                        partHasSomething(part, g, g?.let { state.metadata[it.stableKey]?.summary }, g?.let { state.raAchievementDetails[it.stableKey] }.orEmpty(),
+                            g?.let { state.raProgress[it.stableKey] }, g?.let { awardsByKey[it.stableKey] })
+                    }
+                    if (hasSomething || HomeEditState.active) androidx.compose.runtime.key(id) {
+                        val w = HomeWidgets.width(id) ?: overlayPartWidth(part)
                         MovableWidget(
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
                             // The logo starts top left (over the art), the rest stacked on the right.

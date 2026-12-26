@@ -577,7 +577,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             romRootPath = libraryStore.loadRootPath(),
             romRootPaths = libraryStore.loadRootPaths(),
             deepSearch = libraryStore.loadDeepSearch(),
-            isArtKeyEncrypted = sgdbKeyStore.isEncrypted(),
             gameNativeConfig = gameNativeStore.load(),
             lastPlayedAt = recentlyPlayedStore.loadVisible(), // (Update 244: without games taken off Continue playing)
             playtime = playtimeStore.loadTotals(),
@@ -601,25 +600,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             specialFilter = startSpecialFilter(),
             searchQuery = restoreCtx?.searchQuery ?: "",
             focusedIndex = restoreCtx?.focusedIndex?.coerceAtLeast(0) ?: 0,
-            igdbConnected = igdbCredentialsStore.load() != null,
-            rawgConnected = rawgKeyStore.load() != null,
-            artSource = tgdbKeyStore.loadSource(),
-            tgdbConnected = tgdbKeyStore.loadKey() != null,
-            screenScraperConnected = screenScraperStore.load() != null,
-            screenScraperUsername = screenScraperStore.load()?.username,
-            metadataSource = metadataSourceStore.loadSource(),
+            // (The art and details sources - which are connected - come from readConnections() a moment later: six encrypted stores
+            // opened here held up the first frame. 848, D24)
             // Loaded in the background right after start (see init) — reading
             // hundreds of saved entries here held up the first frame.
             metadata = emptyMap(),
             scrapeOptions = scrapeOptionsStore.load(),
-            metadataReady = when (metadataSourceStore.loadSource()) {
-                MetadataSource.IGDB -> igdbCredentialsStore.load() != null
-                MetadataSource.SCREENSCRAPER -> screenScraperStore.load() != null
-                MetadataSource.RAWG -> rawgKeyStore.load() != null
-                MetadataSource.COMBINED -> igdbCredentialsStore.load() != null || rawgKeyStore.load() != null ||
-                    screenScraperStore.load() != null
-                MetadataSource.NONE -> false
-            },
             isRaKeyEncrypted = raCredentialsStore.isEncrypted(),
             raMatches = raMatchStore.loadEntries(),
             raCustomHashes = raMatchStore.loadCustomHashes(),
@@ -627,6 +613,32 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         )
     )
     val uiState: StateFlow<LauncherUiState> = _uiState.asStateFlow()
+
+    /**
+     * 848 (D24): which art and details sources are connected, read in the background right after start. Each lives in its own
+     * encrypted store, and the main thread opened all six of them before the first frame. The saved SteamGridDB key comes with it.
+     */
+    private fun readConnections() {
+        viewModelScope.launch {
+            val (read, sgdbKey) = withContext(Dispatchers.IO) { // both read off the main thread
+                val ss = screenScraperStore.load()
+                com.shelf.launcher.data.SavedConnections(
+                    igdb = igdbCredentialsStore.load() != null, rawg = rawgKeyStore.load() != null, tgdb = tgdbKeyStore.loadKey() != null,
+                    screenScraper = ss != null, screenScraperUser = ss?.username, artSource = tgdbKeyStore.loadSource(),
+                    metadataSource = metadataSourceStore.loadSource(), sgdbEncrypted = sgdbKeyStore.isEncrypted()
+                ) to sgdbKeyStore.loadKey()
+            }
+            _uiState.update { read.onto(it) }
+            com.shelf.launcher.data.MetacriticFile.rawgConnected.value = read.rawg
+            if (sgdbKey != null && SgdbAuth.apiKey.isNullOrBlank()) {
+                SgdbAuth.apiKey = sgdbKey
+                _uiState.update { it.copy(artState = ArtConnectionState.CONNECTING) }
+                // Network + many list updates: wait until the start-up animation has handed over.
+                com.shelf.launcher.ui.StartupGate.awaitIntro()
+                fetchAllArt(persistOnSuccess = false, savedKeyRestore = true)
+            }
+        }
+    }
 
     /** Shows what was saved from RetroAchievements last time straight away,
      * before (or without) a network round-trip. */
@@ -7373,7 +7385,6 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         }
         // 0.6.15: Metacritic scores from your file (Sort › Metacritic score): read once, and the lists sorted again when they change.
         com.shelf.launcher.data.MetacriticFile.onChange = { _uiState.update { it.copy(scoresVersion = it.scoresVersion + 1) } }
-        com.shelf.launcher.data.MetacriticFile.rawgConnected.value = rawgKeyStore.load() != null
         run {
             val app = getApplication<Application>()
             Thread { runCatching { com.shelf.launcher.data.MetacriticFile.load(app) } }.start()
@@ -7530,15 +7541,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             }
         }
 
-        sgdbKeyStore.loadKey()?.let { savedKey ->
-            SgdbAuth.apiKey = savedKey
-            _uiState.update { it.copy(artState = ArtConnectionState.CONNECTING) }
-            viewModelScope.launch {
-                // Network + many list updates: wait until the start-up animation has handed over.
-                com.shelf.launcher.ui.StartupGate.awaitIntro()
-                fetchAllArt(persistOnSuccess = false, savedKeyRestore = true)
-            }
-        }
+        readConnections()
 
         syncRaAccounts()
         raCredentialsStore.load()?.let { creds ->

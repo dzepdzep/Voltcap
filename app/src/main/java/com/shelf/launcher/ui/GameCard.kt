@@ -882,6 +882,8 @@ fun GameCard(
                             drawRect(Brush.verticalGradient(colors = listOf(Color.Transparent, liveColors.value.background.copy(alpha = 0.75f))))
                         }
                 )
+                // 848: a very light picture made the white name vanish: darkened as the pictures behind the homes are.
+                BrightArtShade(artUrl)
                 // The default progress bar ("under") sits in the button row,
                 // next to Play, so the two can never overlap.
                 val progressInButtons = look.bannerButtons && look.achievementsOnCards && !badgeNextToTitle &&
@@ -979,7 +981,7 @@ fun GameCard(
                     if (look.lastPlayedOnBanner && !tight) SteadyPart(lastPlayedAt != null) {
                         FullText(
                             text = "Played ${relativeTimeLabel(lastPlayedAt ?: 0L)}",
-                            color = Color.White.copy(alpha = 0.6f),
+                            color = Color.White.copy(alpha = 0.8f),
                             fontSize = 12.sp,
                             maxLines = 1, reserve = false,
                             modifier = Modifier.padding(top = 2.dp)

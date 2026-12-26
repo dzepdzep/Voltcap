@@ -1084,6 +1084,7 @@ internal object SettingsIndex {
         E("Its disc / cartridge (game window)", "Home", "Layout options", "lo_window", "Game window"),
         E("Options, trophies & sync buttons (game window)", "Home", "Layout options", "lo_window", "Game window"),
         E("Console badges", "Game look", "Covers, cases & discs", null, null),
+        E("Short badges on small covers", "Game look", "Covers, cases & discs", null, null),
         E("Cover art (game header)", "Home", "Next to the row", "home_header", "Game header"),
         E("Preview video (game header)", "Home", "Next to the row", "home_header", "Game header"),
         E("Screenshots (game header)", "Home", "Next to the row", "home_header", "Game header"),

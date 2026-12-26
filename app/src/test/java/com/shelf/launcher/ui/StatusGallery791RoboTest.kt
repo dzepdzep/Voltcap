@@ -265,6 +265,27 @@ internal open class StatusGallery791RoboTest {
         val w = (s.w.value * d).toInt().coerceAtMost(full.width); val h = (s.h.value * d).toInt().coerceAtMost(full.height)
         val b = android.graphics.Bitmap.createBitmap(full, 0, 0, w, h)
         java.io.FileOutputStream(File(dir, "$name.png")).use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        if (System.getenv("VOLTCAP_SBTEXT") != null) saveTexts(dir, name)
+    }
+
+    /** 848 (VOLTCAP_SBTEXT): every text on the picture with its size and place, for the reading check (textread848.py). */
+    private fun saveTexts(dir: File, name: String) {
+        val out = StringBuilder()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+            val get = n.config.getOrElseNullable(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { null }
+            if (get != null) {
+                val res = ArrayList<androidx.compose.ui.text.TextLayoutResult>()
+                get.action?.invoke(res)
+                val r = n.boundsInRoot
+                res.firstOrNull()?.let { t ->
+                    val px = with(t.layoutInput.density) { t.layoutInput.style.fontSize.let { f -> if (f.isSp) f.toPx() else 0f } }
+                    out.append("${px}\t${r.left.toInt()}\t${r.top.toInt()}\t${r.right.toInt()}\t${r.bottom.toInt()}\t${if (n.config.getOrElseNullable(QaClip.Slides) { null } == true) "SLIDES" else ""}\t${t.layoutInput.text.text.replace('\n', ' ')}\n")
+                }
+            }
+            n.children.forEach { walk(it) }
+        }
+        compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach { walk(it) }
+        File(dir, "$name.texts").writeText(out.toString())
     }
 
     @androidx.compose.runtime.Composable

@@ -394,7 +394,7 @@ internal fun StatusBar(
                         // (Update 332: the playing profile's initial.)
                         Text(
                             com.shelf.launcher.data.Profiles.active()?.name?.trim()?.take(1)?.uppercase() ?: "P1",
-                            color = if (barAccent.luminance() > 0.55f) Color(0xFF14171C) else Color.White,
+                            color = if (com.shelf.launcher.ui.theme.contrastRatio(Color.White, barAccent) < 3.5f) Color(0xFF14171C) else Color.White, // (848: white on amber, 2.3 : 1)
                             fontWeight = FontWeight.Bold, fontSize = if (look.avatarSize < 24.dp) 11.sp else 13.sp, style = look.textStyle(uiFontStyle().merge(CenteredLine)).merge(androidx.compose.ui.text.TextStyle(shadow = null, letterSpacing = androidx.compose.ui.unit.TextUnit.Unspecified))
                         )
                     }

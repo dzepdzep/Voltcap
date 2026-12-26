@@ -456,7 +456,7 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
                     // edge-on), so a game coming in doesn't stall the glide or pop in while its front is built.)
                     val front = near || abs(i - lo) <= 2
                     StacksItem(
-                        c.games[real], c.state.physicalMedia[c.games[real].stableKey], if (front) c else null, i, geo, posFn, near = near,
+                        c.games[real], c.state.physicalMedia[c.games[real].stableKey], if (!front) null else if (i == vFocus) c else c.still ?: c, i, geo, posFn, near = near,
                         // Edge-on exactly in the middle the spine is a sliver: it takes no taps then (the case does).
                         spineTaps = !(i == lo && !between),
                         mirror = mirror && (near || (!lite && dist <= 12) || (lite && dist <= 3)),

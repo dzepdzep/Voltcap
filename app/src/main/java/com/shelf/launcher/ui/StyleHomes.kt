@@ -927,6 +927,10 @@ internal class StyleCtx(
     val categoryLabel: String
 ) {
     val game: Game? get() = games.getOrNull(focus)
+    /** 848 (D61): the same home without a game you're on - one object that stays while only that changes ([stillCtx]). */
+    var still: StyleCtx? = null
+    /** What a game's picture is drawn from: this for the game you're on, [still] for the rest, so a step makes only the two that change again. */
+    fun forGame(g: Game): StyleCtx = if (g.stableKey == game?.stableKey) this else still ?: this
     fun cover(g: Game): String? = state.artOverrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl
     fun wide(g: Game): String? = state.artOverrides[g.stableKey]?.wide ?: art[g.stableKey]?.wideGridUrl
         ?: state.artOverrides[g.stableKey]?.hero ?: art[g.stableKey]?.heroUrl ?: cover(g)
@@ -948,6 +952,20 @@ internal class StyleCtx(
     }
     /** The stop [d] steps away from the one you're in, wrapping round. */
     fun stopAt(d: Int): StyleStop? = if (stops.isEmpty() || stop < 0) null else stops[(stop + d).mod(stops.size)]
+}
+
+/**
+ * 848 (pure): the [StyleCtx.still] for [now]: [was] itself when nothing but the game you're on changed. Every step makes a new state, and
+ * with it every picture on screen was made again, though only the game you left and the one you came to look any different. Its
+ * actions are never used by a picture. The comparison is cheap: unchanged lists and maps are the same objects.
+ */
+internal fun stillCtx(now: StyleCtx, was: StyleCtx?): StyleCtx {
+    val s = now.state.copy(focusedIndex = 0)
+    // (The shown games are listed anew for every state: the same games in the same places is the same list.)
+    val sameGames = was != null && (was.games === now.games || (was.games.size == now.games.size && was.games.indices.all { was.games[it] === now.games[it] }))
+    return if (was != null && sameGames && was.art === now.art && was.type == now.type && was.mixed == now.mixed &&
+        was.stop == now.stop && was.categoryLabel == now.categoryLabel && was.state == s) was
+    else StyleCtx(s, now.games, -1, now.art, now.shortcuts, now.actions, now.type, now.mixed, now.stops, now.stop, now.categoryLabel)
 }
 
 /** The category cycle (what L2 / R2 step through), the same order the view model uses. */
@@ -1096,6 +1114,13 @@ internal fun StyleArt(
     /** 821 (D530): the layout has a floor the games stand on (Case stacks, the Cube's games with their mirror): a cartridge, disc or
      *  case smaller than its place stands on the place's foot instead of hanging in its middle. */
     stand: Boolean = false
+) = StyleArtBody(c.forGame(g), g, modifier, square, wide, corner, focused, fx, ring, outline, focusAlpha, smallTile, nameBeside, badgeOnPrint, showPlate, stand) // (848, D61)
+
+/** [StyleArt], skipped while nothing it draws changed: [c] is [StyleCtx.still] for a game you're not on. */
+@Composable
+private fun StyleArtBody(
+    c: StyleCtx, g: Game, modifier: Modifier, square: Boolean, wide: Boolean, corner: Dp, focused: Boolean, fx: androidx.compose.runtime.State<Float>?,
+    ring: Color, outline: Dp, focusAlpha: (() -> Float)?, smallTile: Boolean, nameBeside: Boolean, badgeOnPrint: Boolean, showPlate: Boolean, stand: Boolean
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1587,6 +1612,8 @@ internal fun StyleHome(
     }
     val label = state.specialFilter?.label ?: state.platformFilter?.let { titles.console(it) } ?: "All"
     val c = StyleCtx(state, games, focus, art, shortcuts, actions, type, mixed, stopsPair.first, stopsPair.second, label)
+    val stillBox = remember { arrayOfNulls<StyleCtx>(1) }
+    c.still = stillCtx(c, stillBox[0]).also { stillBox[0] = it }
     // (Update 147: the Disc station always shows discs, so it wants the disc scans whatever the game look is.)
     val needsLookup = type.wantsMedia() || type == CardArtType.SCREENSHOT || layout == HomeLayout.DISCS ||
         // (Update 330: Orbit deck draws each game's own disc when it has one.)

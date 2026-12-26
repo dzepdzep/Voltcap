@@ -51,6 +51,10 @@ object NewsFeed {
     private data class Cached(val at: Long, val items: List<NewsItem>)
     private val cache = java.util.concurrent.ConcurrentHashMap<String, Cached>()
 
+    /** Tests: these headlines, without asking the network. */
+    internal fun seed(sourceId: String, items: List<NewsItem>) { cache[sourceId] = Cached(System.currentTimeMillis(), items) }
+    internal fun forget(sourceId: String) { cache.remove(sourceId) }
+
     /** Newest first, up to [limit], from the feeds in [sourceIds]. Never throws. */
     suspend fun load(sourceIds: Set<String>, limit: Int = 20): List<NewsItem> = coroutineScope {
         SOURCES.filter { it.id in sourceIds }

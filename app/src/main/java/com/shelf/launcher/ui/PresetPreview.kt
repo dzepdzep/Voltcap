@@ -55,7 +55,9 @@ internal fun PresetPreview(
     focusedWide: Boolean = true,
     dimOthers: Boolean = false,
     tiltOthers: Boolean = false,
-    tileScale: Float = 1f
+    tileScale: Float = 1f,
+    /** 848: the Edit Home parts the preset brings. */
+    parts: List<com.shelf.launcher.data.PresetPart> = emptyList()
 ) {
     val accent = ShelfTheme.accent
     val bg = ShelfTheme.colors.background
@@ -130,6 +132,7 @@ internal fun PresetPreview(
             HomeLayout.COVERDETAILS -> p.coverDetails()
             HomeLayout.ARTLIB -> p.artLib()
         }
+        parts.forEach { p.homePart(it) }
         p.statusBar(layout, showLegend)
         if (showLegend) p.legend()
     }
@@ -397,6 +400,40 @@ private class PreviewPainter(
         val y = PreviewDock.statusY(PreviewDock.statusAtBottom(layout, dock), legend)
         for (i in 0..3) dot(0.74f + i * 0.045f, y + 0.01f, 2.2f, ink.copy(alpha = 0.75f))
         line(0.92f, y, 0.05f, ink.copy(alpha = 0.75f), 0.02f)
+    }
+
+    /** 848: an Edit Home part, where and about as big as the preset puts it (a 700 dp wide home). */
+    fun homePart(p: com.shelf.launcher.data.PresetPart) {
+        val (dw, dh) = when (p.part) {
+            HomeWidgets.LOGO -> 300f to 140f
+            HomeWidgets.ACH -> 300f to 128f
+            HomeWidgets.PROGRESS -> 260f to 34f
+            HomeWidgets.DESC -> 380f to 124f
+            HomeWidgets.NEWS -> 380f to 84f
+            else -> 170f to 52f
+        }
+        val ww = dw * p.scale / 700f; val hh = dh * p.scale / 394f
+        val x = 0.03f + p.x * (0.94f - ww); val y = 0.05f + p.y * (0.92f - hh)
+        val ink = Color.White.copy(alpha = 0.9f); val soft = Color.White.copy(alpha = 0.55f)
+        if (p.part == HomeWidgets.LOGO) {
+            // Two bold strokes of a drawn title, no backing.
+            rect(x + ww * 0.14f, y + hh * 0.24f, ww * 0.72f, hh * 0.27f, ink, 3f)
+            rect(x + ww * 0.28f, y + hh * 0.58f, ww * 0.44f, hh * 0.17f, accent, 2f)
+            return
+        }
+        rect(x, y, ww, hh, Color.Black.copy(alpha = 0.55f), 4f)
+        val inX = x + ww * 0.06f; val inW = ww * 0.88f
+        when (p.part) {
+            HomeWidgets.ACH -> {
+                line(inX, y + hh * 0.14f, inW * 0.4f, accent, 0.02f)
+                rect(inX, y + hh * 0.34f, inW, hh * 0.07f, soft, 2f); rect(inX, y + hh * 0.34f, inW * 0.6f, hh * 0.07f, accent, 2f)
+                for (i in 0..5) rect(inX + inW * i / 6f, y + hh * 0.54f, inW / 7.6f, hh * 0.32f, if (i < 2) cover(i) else soft, 2f)
+            }
+            HomeWidgets.PROGRESS -> { dot(inX + ww * 0.03f, y + hh / 2f, 3f, accent); rect(inX + inW * 0.16f, y + hh * 0.4f, inW * 0.84f, hh * 0.2f, soft, 2f); rect(inX + inW * 0.16f, y + hh * 0.4f, inW * 0.5f, hh * 0.2f, accent, 2f) }
+            HomeWidgets.NEWS -> { line(inX, y + hh * 0.2f, inW * 0.18f, accent, 0.02f); line(inX, y + hh * 0.48f, inW, ink, 0.022f); line(inX, y + hh * 0.7f, inW * 0.7f, ink, 0.022f) }
+            HomeWidgets.DESC -> for (i in 0..4) line(inX, y + hh * (0.14f + i * 0.17f), inW * (if (i == 4) 0.6f else 1f), ink.copy(alpha = 0.75f), 0.018f)
+            else -> { rect(inX, y + hh * 0.18f, hh * 0.64f * h / w, hh * 0.64f, Color(0xFFFFC83D), 3f); line(inX + ww * 0.32f, y + hh * 0.44f, inW * 0.55f, ink, 0.022f) }
+        }
     }
 
     fun legend() {

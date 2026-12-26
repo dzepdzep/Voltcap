@@ -23,12 +23,13 @@ enum class MetadataSource(val label: String, val blurb: String) {
 /** Which metadata source is used. Encrypted at rest, same approach as the
  * other credential stores. */
 class MetadataSourceStore(context: Context) {
-    private val prefs: SharedPreferences =
-        SecureStore.open(context, ENCRYPTED, "Metadata source", listOf(FALLBACK)).prefs
-
-    init {
-        // The RAWG key now lives in RawgKeyStore — drop any copy left here.
-        if (prefs.contains(LEGACY_KEY_RAWG)) prefs.edit().remove(LEGACY_KEY_RAWG).apply()
+    private val app = context.applicationContext
+    // (848, D24: opened when first asked for.)
+    private val prefs: SharedPreferences by lazy {
+        SecureStore.open(app, ENCRYPTED, "Metadata source", listOf(FALLBACK)).prefs.also { p ->
+            // The RAWG key now lives in RawgKeyStore — drop any copy left here.
+            if (p.contains(LEGACY_KEY_RAWG)) p.edit().remove(LEGACY_KEY_RAWG).apply()
+        }
     }
 
     /** Defaults to IGDB. */

@@ -17,7 +17,7 @@ enum class ArtSource(val label: String) {
  * remembers which source is currently selected. */
 class TgdbKeyStore(context: Context) {
     private val app = context.applicationContext
-    private val prefs: SharedPreferences = SecureStore.open(app, ENCRYPTED, "TheGamesDB", listOf(FALLBACK)).prefs
+    private val prefs: SharedPreferences by lazy { SecureStore.open(app, ENCRYPTED, "TheGamesDB", listOf(FALLBACK)).prefs } // (848, D24)
 
     fun loadKey(): String? = prefs.getString(KEY_API, null)
     fun saveKey(key: String) {

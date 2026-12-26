@@ -452,6 +452,8 @@ object Features {
      * logo switch ([consoleBadgeLogos], kept only so old presets still read): both were logo looks, so LOGO is the default.
      */
     enum class BadgeStyle(val label: String) { TEXT("Text"), SYMBOL("Symbol"), LOGO("Logo") }
+    /** 848: on a small cover the Logo look shows its short form (the console's symbol, else its short name): a wordmark's pill ran over the game's title. */
+    val badgeCompact = BoolPref("console_badge_compact", true)
     val consoleBadgeStyle = EnumPref("console_badge_style", BadgeStyle.LOGO, BadgeStyle.values())
     /** Update 317ao: which corner of a game's tile the console badge takes (Auto: where each layout puts it, clear of the rest). */
     enum class BadgeCorner(val label: String) { AUTO("Auto"), TOP_LEFT("Top left"), TOP_RIGHT("Top right"), BOTTOM_LEFT("Bottom left"), BOTTOM_RIGHT("Bottom right") }
@@ -890,6 +892,8 @@ object Features {
      * "HERO=h_title,h_stats,info;SPOT=news". Each part floats on its own and is moved / resized in Edit Home.
      */
     val overlayParts = StringPref("overlay_parts", "")
+    /** 848: the parts a built-in preset put on each layout, and where (PresetParts) - so the next preset takes away its own and never yours. */
+    val presetParts = StringPref("preset_parts", "")
     /** Update 104: every layout (the Voltcap row: the logo and description only, it has the rest built in). */
     val overlayLayouts: Set<com.shelf.launcher.data.HomeLayout> = com.shelf.launcher.data.HomeLayout.values().toSet()
     /** Parts taken off the home screen with their ✕ in Edit Home (update 104). */
@@ -2372,7 +2376,8 @@ object Features {
     enum class RsCases(val label: String) { CASES("Store cases (3D)"), LOOK("Your game look") }
     val rsCases = EnumPref("rs_cases", RsCases.CASES, RsCases.values())
     enum class RsRows(val label: String, val n: Int) { TWO("Two shelves", 2), THREE("Three shelves", 3) }
-    val rsRows = EnumPref("rs_rows", RsRows.THREE, RsRows.values())
+    // (848: two shelves unless you picked otherwise - with three the cases were so small that their covers could not be read.)
+    val rsRows = EnumPref("rs_rows", RsRows.TWO, RsRows.values())
     enum class RsWall(val label: String) { PURPLE("Purple"), TEAL("Teal"), BLUE("Midnight blue") }
     val rsWall = EnumPref("rs_wall", RsWall.PURPLE, RsWall.values())
     val rsNeon = BoolPref("rs_neon", true)

@@ -28,8 +28,8 @@ object IgdbBuiltInKey {
  * stores, with the same honest fallback if the Keystore is unavailable. */
 class IgdbCredentialsStore(context: Context) {
     private val app = context.applicationContext
-    private val opened = SecureStore.open(app, ENCRYPTED, "IGDB", listOf(FALLBACK))
-    private val prefs: SharedPreferences = opened.prefs
+    private val opened by lazy { SecureStore.open(app, ENCRYPTED, "IGDB", listOf(FALLBACK)) } // (848, D24)
+    private val prefs: SharedPreferences get() = opened.prefs
 
     fun isEncrypted(): Boolean = opened.encrypted
 

@@ -17,10 +17,12 @@ object StartupPrewarm {
         started = true
         val app = context.applicationContext
         Thread({
-            listOf<(Context) -> Any>(
-                ::SgdbKeyStore, ::RaCredentialsStore, ::MetadataSourceStore, ::TgdbKeyStore,
-                ::IgdbCredentialsStore, ::ScreenScraperStore, ::RawgKeyStore
-            ).forEach { make -> runCatching { make(app) } }
+            // The RetroAchievements login first: the home's first frame shows it. The others are read by the view model in the
+            // background (848, D24: LauncherViewModel.readConnections), so nothing on the main thread waits for them.
+            listOf<() -> Any?>(
+                { RaCredentialsStore(app).warm() }, { MetadataSourceStore(app).loadSource() }, { SgdbKeyStore(app).loadKey() },
+                { TgdbKeyStore(app).loadKey() }, { IgdbCredentialsStore(app).load() }, { ScreenScraperStore(app).load() }, { RawgKeyStore(app).load() }
+            ).forEach { open -> runCatching { open() } }
         }, "voltcap-prewarm").start()
     }
 }

@@ -1,0 +1,151 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.test.junit4.createComposeRule
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.LauncherViewModel
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.GameArt
+import com.shelf.launcher.data.GameMetadata
+import com.shelf.launcher.data.LayoutPresets
+import com.shelf.launcher.data.NewsFeed
+import com.shelf.launcher.data.NewsItem
+import com.shelf.launcher.data.RaAchievementDetail
+import com.shelf.launcher.data.RaGameProgress
+import com.shelf.launcher.data.SourceType
+import com.shelf.launcher.ui.theme.ShelfLauncherTheme
+import org.junit.Assume.assumeTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.io.File
+import java.time.Duration
+
+/**
+ * 848: the built-in layout presets on the REAL, whole home (LauncherScreen with the app's own view model, a 12-game library put into
+ * its state), each applied as Settings applies it - parts, options and all. Pictures: app/build/presets848/<size>_<preset>.png.
+ *
+ * VOLTCAP_PRESETS=1 (every preset) or a comma list of ids / layouts ("l_hero,HUB"); VOLTCAP_PRESETSHOT=parts: only those with parts.
+ * Box art and screenshots are real (tools/qa/tools/fetch_realart.py, never committed); logos and badges are plain stand-ins from
+ * app/build/partart. CLOUD RENDER - not hardware evidence.
+ */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w698dp-h393dp-land-hdpi", shadows = [AllFiles848::class])
+internal open class PresetHome848RoboTest {
+    protected open val size = "flip2"
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    private val want = System.getenv("VOLTCAP_PRESETS")?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }?.toSet()
+    private val art = File("build/realart")
+    private val part = File("build/partart")
+
+    private val lib = listOf(
+        Triple("Chrono Trigger", "SNES", "Chrono_Trigger"), Triple("Super Metroid", "SNES", "Super_Metroid"),
+        Triple("Super Mario World", "SNES", "Super_Mario_World"), Triple("Metroid Fusion", "GBA", "Metroid_Fusion"),
+        Triple("Golden Sun", "GBA", "Golden_Sun"), Triple("Advance Wars", "GBA", "Advance_Wars"),
+        Triple("The Legend of Zelda: The Minish Cap", "GBA", "Legend_of_Zelda_The_-_The_Minish_Cap"),
+        Triple("Castlevania: Symphony of the Night", "PS1", "Castlevania_-_Symphony_of_the_Night"),
+        Triple("Final Fantasy VII", "PS1", "Final_Fantasy_VII"), Triple("Metal Gear Solid", "PS1", "Metal_Gear_Solid"),
+        Triple("Super Mario 64", "N64", "Super_Mario_64"), Triple("Sonic the Hedgehog 2", "Genesis", "Sonic_The_Hedgehog_2")
+    )
+    private val games = lib.mapIndexed { i, (n, p, _) -> Game(n, p, 1, SourceType.ROM, romPath = "/r/$i.rom", raGameId = 100 + i) }
+    private fun <T> each(f: (Int) -> T): Map<String, T> = games.indices.associate { games[it].stableKey to f(it) }
+
+    private var view: android.view.View? = null
+    private var shown by mutableStateOf(true)
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+    private fun settle() { frames(40); repeat(10) { Thread.sleep(30); frames(3) }; frames(20) }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun flow(vm: LauncherViewModel) = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as
+        kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
+
+    private fun fill(st: LauncherUiState, a: AppearanceSettings): LauncherUiState {
+        val list = games.indices.associate { i -> games[i].stableKey to (0 until 24).map { n ->
+            val got = n < 6 + i
+            RaAchievementDetail(i * 100 + n, NAMES[n % NAMES.size], "", 10, "https://badges.test/${(n + i) % 12}", null, if (got) "2026-12-01 10:00:00" else null, null, 40f - n, n)
+        } }
+        return st.copy(
+            games = games, libraryLoaded = true, appearance = a, focusedIndex = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == FOCUS },
+            art = each { GameArt(gridUrl = File(art, "box_${lib[it].third}.png").absolutePath, heroUrl = File(art, "sna_${lib[it].third}.png").absolutePath,
+                logoUrl = File(part, "logo_${lib[it].third}.png").absolutePath) },
+            screenshots = each { listOf(File(art, "sna_${lib[it].third}.png").absolutePath) },
+            physicalMedia = each { emptyList() }, metadataReady = false,
+            metadata = each { GameMetadata(games[it].name, STORY, 1994 + it % 9, 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
+            playtime = each { 3_600_000L * (2 + it) + 900_000L }, lastPlayedAt = each { System.currentTimeMillis() - 86_400_000L * (1 + it) },
+            raProgress = each { RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 6 + it, PossibleScore = 240, ScoreAchieved = 60 + it * 10) },
+            raAchievementDetails = list
+        )
+    }
+
+    @Test fun gallery() {
+        assumeTrue(want != null); assumeTrue(File(art, "box_Chrono_Trigger.png").exists())
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        com.shelf.launcher.data.FirstRun.markDone(ctx)
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        TestHooks.previewOnly = true
+        TestHooks.statusFake.value = mapOf("batt" to 76, "wifi" to 1)
+        HomeScans.map = games.associate { it.stableKey to emptyList() }
+        for (s in NewsFeed.SOURCES) NewsFeed.seed(s.id, emptyList())
+        NewsFeed.seed("timeextension", listOf(NewsItem("A lost handheld prototype has been found and saved after 25 years", "", "Time Extension", System.currentTimeMillis() - 7_200_000)))
+        coil.Coil.setImageLoader(coil.ImageLoader.Builder(ctx).memoryCache { coil.memory.MemoryCache.Builder(ctx).maxSizeBytes(256 * 1024 * 1024).build() }.components {
+            add(coil.map.Mapper<String, File> { d, _ -> d.takeIf { it.startsWith("https://badges.test/") }?.let { File(part, "badge${it.substringAfterLast('/')}.png") } })
+        }.build())
+        val dir = File("build/presets848").apply { mkdirs() }
+        val vm = LauncherViewModel(ctx)
+        val plain = AppearanceSettings(loopRow = true, introStyle = com.shelf.launcher.data.IntroStyle.OFF)
+        val s = flow(vm)
+        compose.mainClock.autoAdvance = false
+        s.value = fill(s.value, plain)
+        val start = Features.snapshot().mapValues { it.value.toString() }
+        compose.setContent {
+            view = androidx.compose.ui.platform.LocalView.current.rootView
+            val a = s.value.appearance
+            ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) { LauncherScreen(vm) }
+        }
+        settle(); settle()
+        val withParts = System.getenv("VOLTCAP_PRESETSHOT") == "parts"
+        val list = LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }
+        for (p in list) {
+            Features.restore(start)
+            val a = p.apply(plain)
+            applyPresetExtras(p, a)
+            s.value = fill(s.value, a)
+            settle(); settle()
+            java.io.FileOutputStream(File(dir, "${size}_${p.id}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
+    @org.junit.After fun reset() { TestHooks.previewOnly = false; TestHooks.statusFake.value = null; for (x in NewsFeed.SOURCES) NewsFeed.forget(x.id) }
+
+    private companion object {
+        const val FOCUS = "Metroid Fusion"
+        val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")
+        const val STORY = "A research station high above a quiet planet stops answering. You are sent in alone, with half your gear gone, to find out what " +
+            "woke up inside - and why it looks so much like you."
+    }
+}
+
+/** "All files access" is on: the view model asks at once, and Robolectric has no storage to answer about. */
+@org.robolectric.annotation.Implements(android.os.Environment::class)
+internal class AllFiles848 : org.robolectric.shadows.ShadowEnvironment() {
+    companion object { @org.robolectric.annotation.Implementation @JvmStatic fun isExternalStorageManager(): Boolean = true }
+}
+
+/** The same at a 4:3 handheld's screen (640 x 480 dp). */
+@Config(qualifiers = "w640dp-h480dp-land-hdpi", shadows = [AllFiles848::class])
+internal class PresetHome848bRoboTest : PresetHome848RoboTest() { override val size = "nova" }

@@ -425,14 +425,14 @@ private fun DashQuick(quick: List<HomeShortcut>, panel: Features.PanelLook, op: 
 @Composable
 private fun StatBar(label: String, fraction: Float, color: Color, right: String, ink: Color) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(label, color = ink.copy(alpha = 0.8f), fontSize = 9.sp, fontWeight = FontWeight.Bold,
+        Text(label, color = ink.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
             // (833: grows with the text size - at x1.3 the fixed 26 dp broke it into "PW / R".)
-            modifier = Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { 28.sp.toDp() }))
+            modifier = Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { 31.sp.toDp() }))
         Box(Modifier.weight(1f).height(7.dp).clip(uiRounded(2.dp)).background(ink.copy(alpha = 0.12f))) {
             Box(Modifier.fillMaxHeight().fillMaxWidth(fraction.coerceIn(0f, 1f)).background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.7f), color))))
         }
         Spacer(Modifier.width(6.dp))
-        Text(right, color = ink.copy(alpha = 0.75f), fontSize = 9.sp, maxLines = 1)
+        Text(right, color = ink.copy(alpha = 0.92f), fontSize = 10.sp, maxLines = 1)
     }
 }
 
@@ -460,7 +460,7 @@ private fun DashProfile(c: StyleCtx, panel: Features.PanelLook, op: Float, shape
                     // (834, D603: "On this" at x1.3)
                     FitText(
                         if (online) profile?.TotalPoints?.let { "Online · $it pts" } ?: "Online" else "On this device",
-                        ink.copy(alpha = 0.75f), maxSize = 10.sp, minSize = 8.sp, maxLines = 2, wholeWords = true
+                        ink.copy(alpha = 0.92f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, wholeWords = true
                     )
                 }
             }

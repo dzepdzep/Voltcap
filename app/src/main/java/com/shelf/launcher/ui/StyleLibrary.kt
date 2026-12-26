@@ -408,7 +408,7 @@ private fun LibraryStatBox(label: String, value: String, progress: Pair<Int, Int
         modifier.clip(RoundedCornerShape(8.dp)).background(Color.White.copy(alpha = 0.07f))
             .padding(horizontal = 7.dp, vertical = if (compact) 4.dp else 6.dp)
     ) {
-        FullText(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+        FullText(label, color = Color.White.copy(alpha = 0.72f), fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1)
         Spacer(Modifier.height(2.dp))
         // (810, D474 - KONKR / RP Classic x1.3 on 808: 'Never played' slid in its stat box (127 px of 143). Two whole-word lines
         // before any slide.)
@@ -424,7 +424,7 @@ private fun LibraryStatLine(label: String, value: String) {
     // else the value takes the next line, whole.)
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        Text(label, color = Color.White.copy(alpha = 0.55f), fontSize = 8.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
+        Text(label, color = Color.White.copy(alpha = 0.72f), fontSize = 9.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
             modifier = Modifier.padding(end = 6.dp).align(Alignment.CenterVertically))
         FullText(value, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, textAlign = TextAlign.End)
     }

@@ -76,7 +76,7 @@ private val RLower = Color(0xFFE9EBEE)
 private val RLowerStripe = Color(0xFFE1E4E8)
 private val REdge = Color(0xFFAAB0B8)
 private val RInk = Color(0xFF3A3F46)
-private val RMuted = Color(0xFF8A9099)
+private val RMuted = Color(0xFF5F6670) // (848: as Pocket classic)
 private val RFrame = Color(0xFFFFFFFF)
 /** Update 455: the share of the picture panel under the piece that holds the game's name and its line (RibbonCaption). */
 private const val RIBBON_CAPTION = 0.24f

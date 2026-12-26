@@ -86,6 +86,7 @@ internal fun StyleIconBar(c: StyleCtx, modifier: Modifier) {
     BoxWithConstraints(modifier.padding(horizontal = 12.dp)) {
         val compact = maxHeight < 380.dp
         val roomy = maxHeight >= 430.dp
+        val lineW = maxWidth.value
         Column(Modifier.fillMaxSize()) {
             if (currentOnly) {
                 BarCategoryTab(c, compact)
@@ -100,7 +101,7 @@ internal fun StyleIconBar(c: StyleCtx, modifier: Modifier) {
                 StyleEmpty(Modifier.weight(1f))
             } else {
                 val k = Features.barTile.state.value / 100f * if (compact) 0.82f else 1f
-                val small = 50.dp * k
+                val small = 50.dp * k * barFewScale(c.games.size, lineW, 50f * k, Features.barGrow.state.value / 100f, compact, loopRowOn(c) && Features.endlessFill.state.value)
                 val pop = Features.barGrow.state.value / 100f
                 // (Update 235, #08: Games sit at the Bottom — free room under the tabs, then the title & Start, then the
                 // tiles along the bottom; Top keeps the tiles under the tabs and the title lower down, as before.)
@@ -120,6 +121,16 @@ internal fun StyleIconBar(c: StyleCtx, modifier: Modifier) {
             }
         }
     }
+}
+
+/**
+ * 848 (pure): how much bigger the tiles stand in a category with few games, so its row fills a good part of the line instead of
+ * a small bunch in the corner. Never smaller than set, at most 1.5 x (1.2 x on a low screen); 1 with the row filled by repeats.
+ */
+internal fun barFewScale(count: Int, width: Float, small: Float, pop: Float, compact: Boolean, filled: Boolean): Float {
+    if (filled || count <= 0) return 1f
+    val row = small * pop + (count - 1) * (small + 6f)
+    return (width * 0.6f / row).coerceIn(1f, if (compact) 1.2f else 1.5f)
 }
 
 /** The one tab: the category you're in, white and bold, with ◀ ▶ (tap, or A on the tab) to step through the categories. */

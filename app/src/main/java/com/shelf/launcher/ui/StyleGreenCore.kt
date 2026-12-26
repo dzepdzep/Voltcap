@@ -443,7 +443,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
         Column(Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp)) {
             Text("GREEN CORE", color = Color(0xFFDDF7E1), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, maxLines = 1, softWrap = false)
             Text(
-                countOf(libraryCount(c), "TITLE") + " ONLINE · " + countOf(systemCount, "SYSTEM"), color = accent.copy(alpha = 0.7f), fontSize = 9.sp,
+                countOf(libraryCount(c), "TITLE") + " ONLINE · " + countOf(systemCount, "SYSTEM"), color = accent.copy(alpha = 0.9f), fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false
             )
         }
@@ -466,7 +466,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
             }
         }
         Text(
-            "Ⓐ SELECT   START OPTIONS   R1 QUICK MENU   SELECT SETTINGS", color = accent.copy(alpha = 0.55f), fontSize = 9.sp,
+            "Ⓐ SELECT   START OPTIONS   R1 QUICK MENU   SELECT SETTINGS", color = accent.copy(alpha = 0.85f), fontSize = 10.sp,
             fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, maxLines = 1, softWrap = false,
             modifier = Modifier.align(Alignment.BottomStart).padding(start = 4.dp, bottom = 2.dp)
         )
@@ -520,7 +520,7 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
                 // (795, D422 - KONKR / RP Classic x1.3: 'SYSTEM CONFIGUR' - the 9 sp line slid and, resting, read as hard-clipped.
                 // It steps down to fit first, sliding only at its smallest size.)
                 FitText(
-                    sub, accent.copy(alpha = if (on) 0.95f else 0.5f), maxSize = 9.sp, minSize = 6.sp, maxLines = 1,
+                    sub, accent.copy(alpha = if (on) 1f else 0.82f), maxSize = 10.sp, minSize = 6.sp, maxLines = 1,
                     // (797, D422: still 'SYSTEM CONFIGURAT' on the RP Classic x1.3 at 6.5 sp - a little smaller and tighter spaced)
                     style = androidx.compose.ui.text.TextStyle(fontFamily = FontFamily.Monospace, letterSpacing = 0.8.sp), extraLine = false, slideWhenCut = true
                 )
@@ -691,7 +691,7 @@ private fun GcGameRow(c: StyleCtx, i: Int, on: Boolean, rowH: Dp, compact: Boole
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1
             )
             FullText(
-                titles.console(g.platform).uppercase(), color = accent.copy(alpha = if (on) 0.95f else 0.5f), fontSize = 9.sp,
+                titles.console(g.platform).uppercase(), color = accent.copy(alpha = if (on) 1f else 0.8f), fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, maxLines = 1
             )
         }

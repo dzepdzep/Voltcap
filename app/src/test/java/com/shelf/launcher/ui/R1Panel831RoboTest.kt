@@ -58,7 +58,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
         scanning = false, onRescan = {}, scrapeDone = 0, scrapeTotal = 0, onScrapeMissing = {}, gameKey = "/r/a.sfc", gameName = "Sample", gamePlatform = "SNES", gameConsole = "Super Nintendo",
         consoleSiblings = { emptyList() }, openSettingsAt = { _, _ -> })
 
-    private fun show() {
+    private fun show(settle: Int = 40) {
         RuntimeEnvironment.setQualifiers(size); RuntimeEnvironment.setFontScale(scale)
         app.getSharedPreferences("r1_tiles", 0).edit().putBoolean("more_open", true).commit()
         R1Pages.page = 0
@@ -69,7 +69,7 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
                     onDismissNotification = {}, onOpenNotificationApp = {}, onDismiss = {}, sortLabel = "Sort\nA–Z", onSort = {}, gameLook = "Covers", onCycleGameLook = {}, home = home())
             }
         } }
-        frames(40)
+        frames(settle)
     }
     private fun shot(name: String) {
         if (System.getenv("VOLTCAP_R1831") == null) return
@@ -82,6 +82,19 @@ class R1Panel831RoboTest(private val size: String, private val scale: Float) {
     @org.junit.After fun putBack() { com.shelf.launcher.data.Features.restore(before); R1Undo.clear() }
     private fun state(): String = look.toString() + "|" + com.shelf.launcher.data.Features.snapshot() + "|" + compose.onAllNodes(tile).fetchSemanticsNodes().map { desc(it) } + "|" + java.io.File(app.applicationInfo.dataDir, "shared_prefs").list().orEmpty().map { it.removeSuffix(".xml") }.plus("voltcap_features")
         .distinct().filter { it != "r1_tiles" }.sorted().joinToString { it + app.getSharedPreferences(it, 0).all.toSortedMap() }
+
+    /**
+     * 848 (D514): the handheld's own tiles stand there from the panel's first frame, as last read. They came in later and pushed the tiles
+     * after them into other rows, under a finger that was already down.
+     */
+    @Test fun theHandheldsTilesAreThereFromTheFirstFrame() {
+        val was = r1DeviceCache
+        try {
+            r1DeviceCache = listOf(com.shelf.launcher.device.DeviceControl.AIRPLANE to com.shelf.launcher.device.ControlState(on = false))
+            show(settle = 1)
+            org.junit.Assert.assertTrue("no Airplane tile on the first frame", compose.onAllNodes(tile).fetchSemanticsNodes().any { desc(it).startsWith("Airplane") })
+        } finally { r1DeviceCache = was }
+    }
 
     @Test fun everyTileDoesSomethingAndStandsInTheGrid() {
         show()

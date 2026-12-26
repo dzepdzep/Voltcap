@@ -56,6 +56,8 @@ internal fun Case3D(
     readyNeedsFront: Boolean = true,
     /** Update 414: false = the front and back pictures are not decoded yet (a case standing edge-on in a crowded box shows its spine only); true once it is wanted. */
     faces: Boolean = true,
+    /** 848 (D109): only makes the spine picture ([onSpine], [onReady]) and draws nothing: a case resting in the Cardboard box, which draws it itself. */
+    spineOnly: Boolean = false,
     /** Update 424: the spine picture once it is made (the Cardboard box draws a resting case's top itself, through its own camera). */
     onSpine: ((android.graphics.Bitmap) -> Unit)? = null,
     /**
@@ -286,6 +288,7 @@ internal fun Case3D(
         val wholeNow = spine !== SpineCache.WAITING && (!readyNeedsFront || (cover == null && ownFront == null) || front != null)
         androidx.compose.runtime.LaunchedEffect(wholeNow) { if (wholeNow) onReady() }
     }
+    if (spineOnly) return // (848: the front, its band, the six sides and their mirror are the most of what a case costs to make)
     // Update 166: a Steam / Android game's case front is Voltcap's own: the game's art in its window, the band on top.
     // Update 169: and with Settings › Cover templates on, every console's case front is its template too (the band, the
     // printed border) with the cover in its window — as the flat case shows it; the 3D cases had the bare cover. Not on

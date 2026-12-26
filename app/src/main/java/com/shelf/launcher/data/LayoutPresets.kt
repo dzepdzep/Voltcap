@@ -32,7 +32,9 @@ data class LayoutPreset(
     /** Update 162: the layout's own options and the carousel's view, as Features key -> value text (Features.restore). */
     val features: Map<String, String> = emptyMap(),
     /** Update 162: the carousel on (true) or off (false) for [layout]; null = left as it is. */
-    val carousel: Boolean? = null
+    val carousel: Boolean? = null,
+    /** 848: the Edit Home parts (logo, achievements, news, description...) it puts on [layout] (PresetParts); your own are never touched. */
+    val parts: List<PresetPart> = emptyList()
 )
 
 /**
@@ -175,7 +177,7 @@ object LayoutPresets {
         return LayoutPreset(id, name, description, true, null, { cur ->
             val std = PresetFields.read(AppearanceSettings()).filterKeys { it in keys }
             tweak(PresetFields.write(cur, std).copy(homeLayout = layout))
-        }, layout, keys, look = look, features = options.toMap(), carousel = carousel)
+        }, layout, keys, look = look, features = options.toMap(), carousel = carousel, parts = PresetParts.of(id))
     }
 
     // ---- Update 162: each layout's own options as its presets set them (the defaults are Voltcap's own) ----
@@ -201,6 +203,8 @@ object LayoutPresets {
         }
     }
 
+    /** 848: the Voltcap row's game header (name, stat boxes, Play): off where the game's logo stands in its place (PresetParts). */
+    private fun headerOpts(on: Boolean) = listOf(o(Features.homeHeader, on))
     private fun tileOpts(big: Boolean = false, plain: Boolean = true) = listOf(o(Features.tileBig, big), o(Features.tileSwitchPlain, plain))
     private fun gridOpts(tiles: Boolean = false) = listOf(o(Features.gridTiles, tiles))
     private fun heroOpts(side: Features.HeroSideCovers = Features.HeroSideCovers.ALL) = listOf(o(Features.heroSideCovers, side))
@@ -333,15 +337,15 @@ object LayoutPresets {
     val builtIns: List<LayoutPreset> = listOf(
         // Voltcap row (update 162: the carousel off in the row presets, on in the carousel ones).
         preset("row_std", HomeLayout.CLASSIC, "Voltcap standard",
-            "The row along the bottom, the game you're on unfolded into a wide capsule at the left, covers after it.", carousel = false),
+            "The row along the bottom, the game you're on unfolded into a wide capsule at the left, covers after it.", options = headerOpts(true), carousel = false),
         preset("row_shelf", HomeLayout.CLASSIC, "Cover shelf",
-            "Big covers with the one you're on in the middle; the others dimmed and tilting away as you scroll.", carousel = false) { s ->
+            "Big covers with the one you're on in the middle; the others dimmed and tilting away as you scroll.", options = headerOpts(false), carousel = false) { s ->
             s.copy(focusedCardStyle = FocusedCardStyle.COVER, focusPosition = FocusPosition.CENTER, cardSize = CardSize.LARGE,
                 otherGamesLook = OtherGamesLook.DIMMED, tiltOthers = true, focusEffect = FocusEffect.GLOW)
         },
         // (Update 162: "Disc collection" is the Disc station's own preset now; this one is the row of discs.)
         preset("row_discs", HomeLayout.CLASSIC, "Disc row",
-            "Every game as its disc in a centred row (cartridge games on a plain CD with their label), a soft glow on the one you're on.", carousel = false) { s ->
+            "Every game as its disc in a centred row (cartridge games on a plain CD with their label), a soft glow on the one you're on.", options = headerOpts(false), carousel = false) { s ->
             s.copy(cardArtType = CardArtType.DISC, focusedCardStyle = FocusedCardStyle.COVER, focusPosition = FocusPosition.CENTER,
                 focusEffect = FocusEffect.GLOW)
         },
@@ -349,27 +353,27 @@ object LayoutPresets {
         // (Update 235, #15/#16: Tile home is a layout again — its own presets are further down; these stay the row
         // with the Square tile look.)
         preset("l_tiles", HomeLayout.CLASSIC, "Tile row",
-            "Big rounded square covers in one row, the name above the one you're on.", look = PresetLook(tiles = true), carousel = false) { s ->
+            "Big rounded square covers in one row, the name above the one you're on.", look = PresetLook(tiles = true), options = headerOpts(true), carousel = false) { s ->
             s.copy(cardCorners = CardCorners.ROUND, focusEffect = FocusEffect.GLOW)
         },
         preset("tiles_big", HomeLayout.CLASSIC, "Big tiles",
-            "The same tiles a good deal bigger, in the middle of the screen — easy to read on a small handheld.", look = PresetLook(tiles = true), carousel = false) { s ->
+            "The same tiles a good deal bigger, in the middle of the screen — easy to read on a small handheld.", look = PresetLook(tiles = true), options = headerOpts(true), carousel = false) { s ->
             s.copy(cardCorners = CardCorners.ROUND, focusEffect = FocusEffect.GLOW, cardSize = CardSize.LARGE, dockPosition = DockPosition.MIDDLE)
         },
         preset("tiles_media", HomeLayout.CLASSIC, "Cartridges & discs",
-            "Each game as the real thing — its cartridge, card or disc — standing in the row, the one you're on in the middle.", carousel = false) { s ->
+            "Each game as the real thing — its cartridge, card or disc — standing in the row, the one you're on in the middle.", options = headerOpts(false), carousel = false) { s ->
             s.copy(cardArtType = CardArtType.CARTRIDGE_DISC, focusedCardStyle = FocusedCardStyle.COVER, focusPosition = FocusPosition.CENTER,
                 focusEffect = FocusEffect.GLOW)
         },
         // Update 162: the carousel views on the row.
         preset("row_arch", HomeLayout.CLASSIC, "Arch row",
             "The games fanned in an arch across the screen: the one you're on raised and bigger in front, each step out lower, smaller and leaning outward.",
-            options = view(com.shelf.launcher.ui.CarouselView.ARCH), carousel = true) { s ->
+            options = headerOpts(false) + view(com.shelf.launcher.ui.CarouselView.ARCH), carousel = true) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         preset("row_recede", HomeLayout.CLASSIC, "Receding row",
             "The game you're on big near the left edge, the next ones smaller and turned a little away, stepping back into the distance.",
-            options = view(com.shelf.launcher.ui.CarouselView.RECEDE), carousel = true) { s ->
+            options = headerOpts(false) + view(com.shelf.launcher.ui.CarouselView.RECEDE), carousel = true) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         // (Update 235, #15/#16: Tile home's own presets. It draws its games as square tiles itself, so your game look

@@ -67,6 +67,7 @@ object SecureStore {
             if (prefs == null) {
                 // The master key itself is the problem (invalidated / broken):
                 // drop it and let every store re-key itself on its next open.
+                masterKey = null
                 runCatching {
                     java.security.KeyStore.getInstance("AndroidKeyStore").apply { load(null) }.deleteEntry(MASTER_ALIAS)
                 }
@@ -86,9 +87,13 @@ object SecureStore {
         return Opened(prefs, true)
     }
 
+    /** Only touched inside [openLocked], one store at a time. */
+    private var masterKey: MasterKey? = null
+
     /** Opens and proves every value decrypts; null when anything is broken. */
     private fun tryOpen(app: Context, name: String): SharedPreferences? = try {
-        val key = MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build()
+        // (848, D24: the one master key they all share, looked up in the Keystore once per run, not once per store.)
+        val key = masterKey ?: MasterKey.Builder(app).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build().also { masterKey = it }
         val prefs = EncryptedSharedPreferences.create(
             app, name, key,
             EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,

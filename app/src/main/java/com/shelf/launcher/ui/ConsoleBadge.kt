@@ -98,6 +98,10 @@ internal fun badgeCornerOr(auto: Alignment): Alignment = when (Features.consoleB
     Features.BadgeCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
 }
 
+/** 848 (pure): the Logo look takes its short form on a tile narrower than this ([on]: Settings, "Short badges on small covers"). */
+internal const val BADGE_SHORT_DP = 150f
+internal fun badgeShortForm(tileDp: Float, on: Boolean): Boolean = on && tileDp < BADGE_SHORT_DP
+
 @Composable
 internal fun BoxScope.ConsoleBadge(
     platform: String, cornerAuto: Alignment = Alignment.TopStart, packageName: String? = null,
@@ -191,10 +195,12 @@ internal fun BoxScope.ConsoleBadge(
         // LOGO: the console's own wordmark. One too wide for this tile's pill (GBA 11 : 1, Lynx, Genesis…: drawn at under
         // 90 % of its size in the pill), or whose words would be smaller than the Text look's letters here (Batch 523), shows
         // the compact form here - its symbol, else its name - and the whole wordmark on tiles with room for it.
+        // 848: a small cover takes the short form: "SUPER NINTENDO" or "PlayStation" across its top hid the game's own title.
+        val short = badgeShortForm(maxWidth.value, Features.badgeCompact.state.value)
         val mark = BadgeLogos.wordmark(platform)
         if (mark != null) {
             val lettering = BadgeLogos.lettering(platform)
-            if (BadgeLogos.showsWordmark(mark.second, lettering, h.value, cap.value)) setArt(mark.first, mark.second, false, lettering)
+            if (!short && BadgeLogos.showsWordmark(mark.second, lettering, h.value, cap.value)) setArt(mark.first, mark.second, false, lettering)
             else symbolArt()
             return@BoxWithConstraints
         }
@@ -202,7 +208,7 @@ internal fun BoxScope.ConsoleBadge(
         // sized and checked like a wordmark (Batch 523: it sat in a fixed 3.4 x pill, so TurboGrafx / NGPC came out tiny).
         val logo = SystemLogos.bundled(platform)?.takeUnless { SystemLogos.silhouetteUnreadable(platform) }
         val form = logo?.let { BadgeLogos.esdeForm(it) }
-        if (logo != null && form != null && BadgeLogos.showsWordmark(form.first, form.second, h.value, cap.value)) {
+        if (!short && logo != null && form != null && BadgeLogos.showsWordmark(form.first, form.second, h.value, cap.value)) {
             setArt(logo, form.first, false, form.second)
         } else nameText()
     }

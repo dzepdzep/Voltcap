@@ -343,6 +343,10 @@ fun SettingsDialog(
         lastSubpage = openSubpage
     }
 
+    // 848 (D165): the window - its frame, header and section list - is drawn first, the page in it a frame later. Made together they
+    // held the first frame for about 0.2 s on the Pocket Classic: you pressed and nothing happened.
+    var pageIn by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) { androidx.compose.runtime.withFrameNanos { }; pageIn = true }
     val sounds = LocalUiSounds.current
     LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
     // A setting can close the window (e.g. "Open the library view now").
@@ -578,7 +582,7 @@ fun SettingsDialog(
                                 .verticalScroll(paneScroll)
                                 .padding(if (compact) 12.dp else 20.dp)
                         ) {
-                            CompositionLocalProviderSection(cat.label) {
+                            if (pageIn) CompositionLocalProviderSection(cat.label) {
                             if (isTarget && searchQuery.isNotBlank()) SettingsSearchResults(searchQuery) { hit ->
                                 // Straight to it: its section, its sub-page, its group opened.
                                 searchQuery = ""

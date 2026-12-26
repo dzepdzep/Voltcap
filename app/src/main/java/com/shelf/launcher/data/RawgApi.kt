@@ -234,7 +234,7 @@ object RawgPlatforms {
 class RawgKeyStore(context: android.content.Context) {
     private val app = context.applicationContext
     // Encrypted at rest; the old plain "rawg" file is migrated in once by SecureStore.
-    private val prefs = SecureStore.open(app, "rawg_encrypted", "RAWG", listOf("rawg")).prefs
+    private val prefs by lazy { SecureStore.open(app, "rawg_encrypted", "RAWG", listOf("rawg")).prefs } // (848, D24)
     fun load(): String? = prefs.getString("key", null)?.takeIf { it.isNotBlank() }
     fun save(key: String) {
         prefs.edit().putString("key", key).apply()

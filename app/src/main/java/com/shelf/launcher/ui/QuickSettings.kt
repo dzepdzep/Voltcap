@@ -158,6 +158,23 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 @Volatile private var r1LightsCache: List<String>? = null
 
 /**
+ * 848 (D514): the handheld's own switches as last read. The panel opened without them and they came in a moment later, which moved the tiles
+ * after them into other rows - under a finger that was already down, so the first tap did nothing. They stand there from the first frame now.
+ */
+@Volatile internal var r1DeviceCache: List<Pair<com.shelf.launcher.device.DeviceControl, com.shelf.launcher.device.ControlState>>? = null
+
+private suspend fun readDeviceTiles(context: android.content.Context) = withContext(Dispatchers.IO) {
+    runCatching {
+        // (0.6.18: looked up here, off the main thread — the Controller tile's hold opens it.)
+        com.shelf.launcher.device.DeviceControls.handheldSettingsIntent(context)
+        com.shelf.launcher.device.DeviceControls.available(context).map { it to com.shelf.launcher.device.DeviceControls.read(context, it) }
+    }.getOrNull()?.also { r1DeviceCache = it } ?: r1DeviceCache.orEmpty()
+}
+
+/** 848 (D514): read once a while after the app starts, so the very first opening has them too. */
+internal suspend fun warmR1Tiles(context: android.content.Context) { if (r1DeviceCache == null) readDeviceTiles(context) }
+
+/**
  * The quick-settings strip at the top of the R1 panel, like Android's own
  * pull-down: Wi-Fi, Bluetooth, Do Not Disturb, single/dual screen, Android
  * settings, and a brightness control.
@@ -262,15 +279,7 @@ fun QuickSettingsCard(
     // The handheld's own switches (80% limit, fan, performance…): read off the main thread.
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var deviceRefresh by remember { mutableStateOf(0) }
-    val deviceTiles by produceState(initialValue = emptyList<Pair<com.shelf.launcher.device.DeviceControl, com.shelf.launcher.device.ControlState>>(), deviceRefresh, refresh, sync) {
-        value = withContext(Dispatchers.IO) {
-            runCatching {
-                // (0.6.18: looked up here, off the main thread — the Controller tile's hold opens it.)
-                com.shelf.launcher.device.DeviceControls.handheldSettingsIntent(context)
-                com.shelf.launcher.device.DeviceControls.available(context).map { it to com.shelf.launcher.device.DeviceControls.read(context, it) }
-            }.getOrDefault(emptyList())
-        }
-    }
+    val deviceTiles by produceState(initialValue = r1DeviceCache.orEmpty(), deviceRefresh, refresh, sync) { value = readDeviceTiles(context) }
 
     val perfCfg by com.shelf.launcher.data.perf.PerfSettings.state.collectAsState()
     remember { com.shelf.launcher.data.perf.PerfSettings.config(context) }

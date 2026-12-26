@@ -617,7 +617,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
                 val b = cabBuildFor(pick, gg.platform)
                 val col = arcadeColorOf(gg)
                 vcTraceC("VC:arcMini") { ArcadeMachine(
-                    c, gg, b, { col }, miniW, miniH, { small }, { if (on) 0.9f else 0.25f }, { if (on) 0f else 0.25f }, live = false, detail = false,
+                    (if (on) c else c.still ?: c), gg, b, { col }, miniW, miniH, { small }, { if (on) 0.9f else 0.25f }, { if (on) 0f else 0.25f }, live = false, detail = false,
                     cache = !on,
                     modifier = Modifier
                         .offset { IntOffset((anchorX.toPx() + step.toPx() * (i - pos.value) - miniW.toPx() / 2f).roundToInt(), (floorY - miniH).roundToPx()) }
@@ -773,7 +773,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                 val lit = remember { Animatable(if (on) 1f else 0.2f) }
                 LaunchedEffect(on, glow) { lit.animateTo(if (on && glow) 1f else if (on) 0.45f else 0.2f, tween(450)) }
                 ArcadeMachine(
-                    c, gg, b, col, boxWdp, boxHdp, viewOf, { lit.value },
+                    if (on) c else c.still ?: c, gg, b, col, boxWdp, boxHdp, viewOf, { lit.value },
                     { (abs(i - pos.value) / (fits + 1f) * 0.6f + if (on) 0f else 0.12f).coerceIn(0f, 0.8f) },
                     live = on, detail = on || abs(i - vf) <= 1,
                     modifier = Modifier

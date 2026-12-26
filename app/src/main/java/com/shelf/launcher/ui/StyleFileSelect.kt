@@ -371,7 +371,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                 }.onSizeChanged { if (nameLines == 2 && it.height > with(fsd) { boxH.toPx() } + 1f) overflowed = true }) {
                     // (818, RP Nova: the console's short name where the official one doesn't fit the block, instead of a slide.)
                     FullTextOrShort(consoleLabel, if (g.sourceType == com.shelf.launcher.data.SourceType.APP) consoleLabel else titles.consoleShort(g.platform).uppercase(),
-                        color = ink.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Black)
+                        color = ink.copy(alpha = 0.95f), fontSize = 12.sp, fontWeight = FontWeight.Black)
                     FullText(titles.display(g.name), color = ink, fontSize = 17.sp, lineHeight = 19.sp, fontWeight = FontWeight.Black, maxLines = nameLines, still = !on, style = if (ink == Color.White) TextStyle(shadow = FsShadow) else TextStyle())
                     Spacer(Modifier.height(4.dp))
                     val p = c.progress(g)
@@ -382,7 +382,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                             color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold
                         )
                     }
-                    Text(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = ink.copy(alpha = 0.85f), fontSize = 12.sp, maxLines = 1)
+                    Text(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = ink.copy(alpha = 0.95f), fontSize = 12.sp, maxLines = 1)
                 }
                 }
             }

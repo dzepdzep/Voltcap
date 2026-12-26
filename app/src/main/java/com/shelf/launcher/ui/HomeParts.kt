@@ -99,6 +99,31 @@ internal fun HomeRaLogoPart(name: String, icon: String?) {
     }
 }
 
+/** 848: how wide each added part is laid out until you resize it (unscaled); null: as wide as what's in it. */
+internal fun overlayPartWidth(part: String): androidx.compose.ui.unit.Dp? = when (part) {
+    HomeWidgets.INFO -> 420.dp
+    HomeWidgets.NEWS, HomeWidgets.DESC -> 380.dp
+    HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.ACH -> 300.dp
+    HomeWidgets.LOGO_RA -> 120.dp
+    HomeWidgets.PROGRESS -> 260.dp
+    HomeWidgets.CATEGORY, HomeWidgets.H_BADGE, HomeWidgets.H_ACTIONS, HomeWidgets.H_PLAY, HomeWidgets.H_BUTTONS, HomeWidgets.AWARD -> null
+    else -> 360.dp
+}
+
+/**
+ * 848: whether [part] has anything to show for [game]. Without, it isn't drawn (in Edit Home it always is): an app or a game without
+ * achievements had an empty card saying so, a game whose details were still being read "No description yet".
+ */
+internal fun partHasSomething(
+    part: String, game: com.shelf.launcher.data.Game?, summary: String?, list: List<com.shelf.launcher.data.RaAchievementDetail>,
+    progress: com.shelf.launcher.data.RaGameProgress?, award: com.shelf.launcher.data.RaAward?
+): Boolean = when (part) {
+    HomeWidgets.DESC -> !summary.isNullOrBlank()
+    HomeWidgets.ACH, HomeWidgets.PROGRESS -> game?.hasAchievements == true && (list.isNotEmpty() || (progress?.NumPossibleAchievements ?: 0) > 0)
+    HomeWidgets.AWARD -> award != null || game?.hasAchievements == true
+    else -> true
+}
+
 /** The game's description (its summary), a few lines. */
 /**
  * Update 204: the Category name part on a layout that doesn't draw the category itself — just the name, in the
