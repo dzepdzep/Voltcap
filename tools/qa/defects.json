@@ -7269,11 +7269,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59) for N-Gage; the other names cloud only",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/data/ConsoleNames.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "the nine consoles Voltcap draws a cartridge for have their names; START > Categories offers the same consoles as before"
   },
@@ -7311,11 +7312,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59)",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "FullText's line height follows its size, everywhere"
   },
@@ -7325,11 +7327,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59)",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "one px spare in the shared measure"
   },
@@ -7339,11 +7342,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59)",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "every line counted when the size steps down; a word's own punctuation belongs to it"
   },
@@ -7367,7 +7371,7 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open (26 Dec 2026: the name fitted one line)",
    "found": "2026-12-25 cloud renders of every home (853 x 480 and 640 x 480 dp, x1.0 and x1.3)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/TwinDesk.kt",
@@ -7381,11 +7385,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59)",
    "found": "2026-12-25 cloud renders with one game (853 x 480 dp, x1.0)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "the top row's block rocks without the lift"
   },
@@ -7395,11 +7400,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (835) - cloud verified, hardware HW-59 open",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-59)",
    "found": "2026-12-25 cloud renders with one game (853 x 480 dp, x1.0)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleCoverDetails.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "the case starts lower by that line, the same for every game; off with the category title"
   },
@@ -8533,10 +8539,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open (not shown in the 26 Dec 2026 Flip 2 run)",
+   "status": "verified on hardware (Flip 2, qa-840-34b3d1c, HW-62.4) for the white names; the orange lines: D706",
    "found": "2026-12-26 owner",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt",
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
    ],
    "fix": "over a home screen light letters always have a thin dark edge (withInkEdge, inkEdge)"
   },
@@ -8555,7 +8562,7 @@
   },
   {
    "id": "D704",
-   "title": "Settings search: \"ROM folders\" opens Library, but Home stays lit in the side list instead of the setting",
+   "title": "Settings search: \"ROM folders\" and \"Steam games\" open Library, but Home stays lit in the side list instead of the setting",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
@@ -8569,6 +8576,84 @@
   {
    "id": "D705",
    "title": "Twin icons x1.3: the \"All games\" pill lies over the top edge of the left panel",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D706",
+   "title": "On a light picture the orange category line (Voltcap row) and the selected name (Library) are hard to read, about 1.2 : 1 and 2 : 1",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D707",
+   "title": "Console browser Generations x1.3: the console's name is cut off by the line under it",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D708",
+   "title": "Console browser Drawers x1.3: long console names are one sliding line, also on drawers not selected",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D709",
+   "title": "Console browser Slides x1.3: the cover lies over the title and the counter",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D710",
+   "title": "Settings, Accounts, Text size Larger: 'RetroAchievements' breaks inside the word",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "2026-12-26 hardware (Flip 2, qa-840-34b3d1c)",
+   "evidence": [
+    "docs/qa-evidence/hw-20261226-840/RESULTS.md"
+   ],
+   "fix": ""
+  },
+  {
+   "id": "D711",
+   "title": "Memory card, PS2 save icons: Okami a small flat green shape beside the light, Shadow of the Colossus flat black (to be looked at)",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,

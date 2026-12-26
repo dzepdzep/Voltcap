@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1 and 3 PASS, 0 crashes; OPEN: 2 (Steam), 4 (names on a light picture; its search PASS), 5. docs/qa-evidence/hw-20261226-840/RESULTS.md
+### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1 and 3 PASS, 4 PASS but for the orange category line (D706), 0 crashes; OPEN: 2 (Steam), 5 (Peanuts). docs/qa-evidence/hw-20261226-840/RESULTS.md
 Level 1, QA app, the Retroid Flip 2. Not release blocking.
 1. **Achievement lists:** a game with 60+ achievements, full list and three layouts' own lists (Disc station, Camera, Arcade): D-pad down one press at a time to the end and back up: one trophy per press, the lit one always in view. Locked / Unlocked / Next up change it with one press.
 2. **Steam** (owner's account only, else NOT TESTED): two games after each other, one of them Dead Cells: both lists within a few seconds, unlock rates a moment later.
@@ -373,7 +373,7 @@ Level 1, QA app, the Retroid Flip 2. Not release blocking.
 4. **Names:** Name & logo > Style > Nothing, a game with a nearly white picture, Voltcap row, Tiles, Arctic, Case flow: name and category readable. Search "hard to read": it opens Name & logo.
 5. **Peanuts Native** (only where it is installed with a game the owner owns and Drive is connected, else NOT TESTED; never touch real saves without the owner's OK, Level 3): Settings > Sync offers "+ Peanuts Native saves" or finds the folder; a save made in a game goes up only after coming back; Save Vault lists it under the game.
 
-### HW-61 Behind the screens, part two, and Settings at large text (838, D666-D697, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 8 PASS on Case flow only; the rest OPEN. docs/qa-evidence/hw-20261226-840/RESULTS.md
+### HW-61 Behind the screens, part two, and Settings at large text (838, D666-D697, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 7 and 8 PASS; 4 PASS but for D710, Spotify and Colours OPEN; 2's console line seen; the rest OPEN. docs/qa-evidence/hw-20261226-840/RESULTS.md
 Level 1, QA app, the Retroid Flip 2. Not release blocking.
 1. **Tuner:** heat guard on, AutoTDP on for two app games (no emulator needed). Start one, switch to the other from Recents: within 10 s the in-game notification names the second one and its readings move. Back in Voltcap with both off device-wide: the notification goes.
 2. **Screensaver** (black after 1 minute): once black, the QA app's frames stop (gfxinfo count stands still); a press brings Home back. Its console line reads "PlayStation 2", not "PS2".
@@ -388,7 +388,7 @@ Level 1, QA app, the Retroid Flip 2. Not release blocking.
 11. **Save Vault** (Drive connected, else NOT TESTED): three saves on, press Sync: when it ends you are still on the same save; a PS1 / PS2 game with many saves: UP from its buttons, then DOWN reads to the last one.
 12. **Achievements over a game** (owner's account only, else NOT TESTED): open the box, tap a trophy for its comments, pause the music: they stay open. Another list starts at its top.
 
-### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 5 PASS but for D704; the rest OPEN. docs/qa-evidence/hw-20261226-840/RESULTS.md
+### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 5 PASS but for D704; 2 PASS at x1.0, x1.3 D707 to D709; 1 in part; 3, 4, 6 OPEN. docs/qa-evidence/hw-20261226-840/RESULTS.md
 Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3. Not release blocking.
 1. **Windows:** a game's Start menu, Artwork & details, Cartridge shell, Working in the background, Battery saver, Guide (closed by touch), Recap (week / month / year): buttons on the screen, first row lit with the pad, nothing lit after touch.
 2. **Console browsers:** Blades, Generations, Channel, Drawers, Slides: names whole, turning quick left and right.
@@ -397,7 +397,7 @@ Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3
 5. **Settings search:** "ROM folders", "RetroAchievements", "Clock": found, A opens the place.
 6. **Cloud sync** (owner's account only, else NOT TESTED): a star set while it runs is there afterwards.
 
-### HW-59 What the look through every home found (835, D607-D618, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): short names whole; long names, N-Gage, PS2 icon, File select, Cover details OPEN. docs/qa-evidence/hw-20261226-840/RESULTS.md
+### HW-59 What the look through every home found (835, D607-D618, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1, 4, 5 PASS; OPEN: Library's selected name sliding, a very long name in Cinema, PS2 save icons (D711), a 4:3 handheld. docs/qa-evidence/hw-20261226-840/RESULTS.md
 Level 1, QA app, any 16:9 handheld and a 4:3 one, x1.0, then x1.3. Not release blocking. Games without a cover, one with a long name.
 1. **Pocket Quest:** category names in line with their icons; the name printed on a cartridge without a scan is free of the console badge.
 2. **Library:** long names under the tiles stand still, the selected one slides. **Cinema:** the name on a coverless tile whole.
