@@ -148,12 +148,14 @@ internal class NovaWindow819RoboTest {
     @Test fun windows() {
         val want = System.getenv("VOLTCAP_NOVAWIN")
         assumeTrue("review sheet: only when VOLTCAP_NOVAWIN is set", want != null)
+        System.getenv("VOLTCAP_NOVAWIN_AT")?.let { org.robolectric.RuntimeEnvironment.setQualifiers(it) } // (another handheld's screen)
         val layouts = HomeLayout.values().filter { want == "ALL" || it.name in want!!.split(',') }
         TestApps.all.forEach(TestApps::install)
         val app = TestApps.all[0].game
         val rom = Game("Castlevania: Symphony of the Night", "PS1", 1, SourceType.ROM, romPath = "/r/c.bin")
+        val long = Game("Pokemon Mystery Dungeon: Explorers of Sky", "Super Nintendo", 1, SourceType.ROM, romPath = "/r/p.nds")
         val now = System.currentTimeMillis()
-        val state = LauncherUiState().copy(physicalMedia = mapOf(app.stableKey to emptyList(), rom.stableKey to emptyList()), playtime = mapOf(app.stableKey to 32_700_000L, rom.stableKey to 32_700_000L),
+        val state = LauncherUiState().copy(physicalMedia = mapOf(app.stableKey to emptyList(), rom.stableKey to emptyList(), long.stableKey to emptyList()), playtime = mapOf(app.stableKey to 32_700_000L, rom.stableKey to 32_700_000L),
             lastPlayedAt = mapOf(app.stableKey to now, rom.stableKey to now))
         val before = com.shelf.launcher.data.Features.winScenes.state.value
         com.shelf.launcher.data.Features.winScenes.state.value = true
@@ -167,7 +169,7 @@ internal class NovaWindow819RoboTest {
                     GameWindow(t.first, t.second, state, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
                         options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {})) } }
             }
-            for (l in layouts) for ((tag, g, big) in listOf(Triple("app10", app, false), Triple("app13", app, true), Triple("rom10", rom, false))) {
+            for (l in layouts) for ((tag, g, big) in listOf(Triple("app10", app, false), Triple("app13", app, true), Triple("rom10", rom, false), Triple("long13", long, true))) {
                 TestHooks.scale.value = if (big) 1.3f to 1.15f else null
                 now3.value = Triple(l, g, if (big) 1 else 0)
                 // (icons load off the main thread: a little real time, as a handheld would)
