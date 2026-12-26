@@ -372,7 +372,7 @@ LEVEL 1, QA app only. Note the settings first and put them back.
 3. Bubbles and Memory card on a category with 1 to 5 games: in the middle; then L2 / R2 to a full one.
 4. Start a game from Voltcap row, Tile home, Hero and Grid (filmed): the cover flies from its place to the middle, once, without a blink; with animations off it is simply there.
 5. Presets of Arcade, Cinema, Arctic, Coverflow details, Artwork library and the three Pocket homes: each can be picked, looks like its text, undo puts the old look back.
-6. Switch "Console look for games without a cover" on: Case flow, Case stacks, Game shelf, Coverflow details, Rental shop; then off again.
+6. Games without a cover in Case flow, Case stacks, Game shelf, Coverflow details, Rental shop: the console's colours, a whole name, the console's picture; a game with a cover or a real spine as before. "Console look for games without a cover" off, then on again.
 
 ### HW-67 D719, D736 and rest (846, for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only.

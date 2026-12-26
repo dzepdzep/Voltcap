@@ -4,7 +4,7 @@
 - **Names on white pictures:** a very light background picture is measured once and darkened only as far as white names need; dark ones stay as they are. Theme > Background > "Darken bright pictures", on (BrightArt.kt).
 - **Few games:** Bubbles and Memory card show a few games in the middle, a single row a little bigger, not in the top left corner. The Rental shop's shelves stay: their number must not depend on the category (rule 14).
 - **Starting a game:** the cover flies from its place on the home to the middle of the starting screen; the classic details window grows out of the card too (LaunchAnimation.kt).
-- **Cases without a cover, console look (OFF, the owner decides - R25):** the console's colours, a big name and the console's picture. Game look > More look options > "Console look for games without a cover" (Case3D.kt, NoArtCover.kt, ShelfHome.kt, Carousel.kt). Covers, real scans, own pictures and custom models are untouched.
+- **Cases without a cover, console look (on; the owner saw the side by side and left the choice to us, R25):** the console's colours, a big name and the console's picture. Game look > More look options > "Console look for games without a cover" (Case3D.kt, NoArtCover.kt, ShelfHome.kt, Carousel.kt). Covers, real scans, own pictures and custom models are untouched.
 - Four new switches in Features.kt: tile_big, tile_folders, bright_art_shade, case_console_front.
 - **Checked:** new tests (TileBig847, BrightArt847, Launch847, Presets847, FewGames847), static checks and QA self-tests pass; every home looked at with nearly white pictures and with 2 and 4 games, cases before / after (CLOUD RENDERS); the full unit test run was still going when this was written. **Not tested:** on a handheld (HW-68).
 

@@ -4179,11 +4179,11 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             onChange = { com.shelf.launcher.data.Features.ownCaseFit.value = it }
         )
         FormGap(8f)
-        // Update 847 (off until the owner picks it: CLAUDE.md R25).
+        // Update 847 (on since the owner saw the side by side: CLAUDE.md R25).
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Console look for games without a cover",
-            subtitle = "On: a case with no cover comes in its console's colours, with the game's name in big letters and a picture of the console. Off (default): one plain colour with the name.",
+            subtitle = "On (default): a case with no cover comes in its console's colours, with the game's name in big letters and a picture of the console. Off: one plain colour with the name.",
             checked = com.shelf.launcher.data.Features.caseConsoleFront.state.value,
             onChange = { com.shelf.launcher.data.Features.caseConsoleFront.value = it }
         )

@@ -82,7 +82,7 @@ internal open class StatusGallery791RoboTest {
         System.getenv("VOLTCAP_SBSTYLEPX")?.toIntOrNull()?.let { TestHooks.styleArtPx = it }
         org.junit.Assume.assumeTrue("real artwork missing: run tools/qa/tools/fetch_realart.py", File(artDir, "box_Chrono_Trigger.png").exists())
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
-        Features.caseConsoleFront.value = System.getenv("VOLTCAP_CASEFRONT") != null
+        Features.caseConsoleFront.value = System.getenv("VOLTCAP_CASEFRONT") != "0"
         // (821: every game's scans are known - none -, as in the app after its first read; else a spine / 3D case stays a dark strip)
         HomeScans.map = games.associate { it.stableKey to emptyList() }
         // (VOLTCAP_SBBIGCACHE: Coil's memory cache at a handheld's size - Robolectric's memory class makes it tiny; diagnosis of the
@@ -96,7 +96,7 @@ internal open class StatusGallery791RoboTest {
     @org.junit.After fun reset() {
         TestHooks.styleArtPx = 0; TestHooks.statusFake.value = null; StatusV2Prefs.resetForTest(); Features.statusMode.value = Features.StatusMode.FOLLOW
         for (l in OWN_HEADER_WITH_BAR) setOwnBar(l, false)
-        Features.spineLook.value = false; Features.squareTiles.value = false; Features.caseConsoleFront.value = false
+        Features.spineLook.value = false; Features.squareTiles.value = false; Features.caseConsoleFront.value = true
     }
 
     private var host: android.view.View? = null

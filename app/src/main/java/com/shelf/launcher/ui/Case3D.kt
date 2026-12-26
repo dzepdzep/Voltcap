@@ -314,7 +314,7 @@ internal fun Case3D(
     // (an Android game's case had no Android band then), and the app's icon on it.
     val noArt = cover == null && ownFront == null
     val appIcon = if (noArt && g.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(g.packageName) else null
-    // Update 847 (owner's choice pending, R25: off until the side by side is approved): the console on its own colours instead of a plain front.
+    // Update 847 (the owner's go-ahead on the side by side, 26 Dec 2026, R25): the console on its own colours instead of a plain front.
     val consoleFront = noArt && Features.caseConsoleFront.state.value && g.sourceType != com.shelf.launcher.data.SourceType.APP && !com.shelf.launcher.data.isCollectionKey(g.platform)
     val consolePic = if (consoleFront) rememberConsoleBitmap(g.platform) else null
     // (the console's own printed case edge stays round it: the front is made for the window in it)
