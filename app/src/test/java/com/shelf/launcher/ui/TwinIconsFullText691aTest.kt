@@ -20,8 +20,10 @@ class TwinIconsFullText691aTest {
     @Test fun twinIconsShowsTextWhole() {
         val s = source("TwinIcons.kt")
         assertFalse("no text ends in an ellipsis", s.contains("TextOverflow.Ellipsis"))
-        assertEquals("FullText uses (0 before + 7)", 7, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("every FullText keeps the tray's layout (reserve = false)", 7, Regex("""reserve = false""").findAll(s).count())
+        // (848, D399: the console / playtime line shrinks, then says the console's short name - it slid for a long console.)
+        assertEquals("FullText uses (0 before + 7, one of them a TrackedFitText since 848)", 6, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
+        assertEquals("the console line fits, with the short name to fall back on", 1, Regex("""(?<![A-Za-z])TrackedFitText\(\s*titles\.console\(cg\.platform\) \+ rest,[^\n]*\n\s*minSpacing = 0\.sp, short = titles\.consoleShort\(cg\.platform\) \+ rest""").findAll(s).count())
+        assertEquals("every FullText keeps the tray's layout (reserve = false)", 6, Regex("""reserve = false""").findAll(s).count())
     }
 
     @Test fun openBarNameIsBoundedSoItCanSlide() {

@@ -57,7 +57,9 @@ class Batch487Test {
         val c = src("StyleCoverDetails.kt")
         assertTrue(c.contains("PagedStory("))
         assertFalse(c.contains("RollingStory(story"))
-        assertTrue(c.contains("val tight = !compact && story != null && maxHeight < coverDetailsTightBelow"))
+        // (848: a short screen counts as tight too - its facts took two rows of the little room - and keeps its play time there.)
+        assertTrue(c.contains("val tight = story != null && (compact || maxHeight < coverDetailsTightBelow)"))
+        assertTrue(c.contains("if (!tight || compact) c.playtime(g)?.let"))
     }
 
     @Test fun twinStoryTurnsByHandWithFactsPinned() {

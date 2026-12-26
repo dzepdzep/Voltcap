@@ -22,8 +22,10 @@ class TerminalFullText679dTest {
     @Test fun terminalShowsTextWhole() {
         val s = source("StyleTerminal.kt")
         assertEquals("no text cut with an ellipsis overflow", 0, Regex("""TextOverflow\.Ellipsis""").findAll(s).count())
-        assertEquals("FullText uses (0 before + 9)", 9, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("one size everywhere (no shrink in the monospace grid)", 9, Regex("""autoFit = false""").findAll(s).count())
+        // (848, D444: the title bar's path and the SYS line say their short form where the whole one doesn't fit - they slid.)
+        assertEquals("FullText uses (0 before + 9, two of them FullTextOrShort since 848)", 7, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
+        assertEquals("the two with a short form", 2, Regex("""(?<![A-Za-z])FullTextOrShort\(""").findAll(s).count())
+        assertEquals("one size everywhere (no shrink in the monospace grid)", 7, Regex("""autoFit = false""").findAll(s).count())
         // (830, owner "I don't like stuff jumping around and in size": the preview's title keeps the room of its lines, so the picture above is
         // as large for every game; the other eight as before.)
         assertEquals("boxes keep their sizes", 8, Regex("""reserve = false""").findAll(s).count())
@@ -32,7 +34,8 @@ class TerminalFullText679dTest {
         assertTrue("the header path is whole", s.contains("""FullText(" Directory of " + termPath(c), color = tc.dim"""))
         assertTrue("the header is no longer cut to the listing's columns", !s.contains("""termFit(" Directory of """))
         assertTrue("the title-bar path takes the room the name leaves, right-aligned",
-            s.contains("FullText(termPath(c) + \" \", color = tc.hiInk, fontSize = style.fontSize, style = style.copy(shadow = null), textAlign = TextAlign.End, autoFit = false, reserve = false, modifier = Modifier.weight(1f))"))
+            s.contains("Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {") &&
+                s.contains("FullTextOrShort(termPath(c) + \" \", termPath(c).substringAfterLast('\\\\') + \" \", color = tc.hiInk, fontSize = style.fontSize, style = style.copy(shadow = null), reserve = false)"))
         assertTrue("root lines slide whole when you're on them", s.contains("if (on && marquee && full.length > cols) { cut = true; full } else termFit(full, cols)"))
         assertTrue("system lines slide whole when you're on them", s.contains("head + (if (cut) termWhole(label, room) else termFit(label, room))"))
     }

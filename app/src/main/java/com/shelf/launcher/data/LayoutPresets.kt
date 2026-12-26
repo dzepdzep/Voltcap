@@ -206,6 +206,8 @@ object LayoutPresets {
     /** 848: the Voltcap row's game header (name, stat boxes, Play): off where the game's logo stands in its place (PresetParts); there
      *  the small logo by the name steps aside too (PresetParts.logoStands), so the logo is there once. */
     private fun headerOpts(on: Boolean) = listOf(o(Features.homeHeader, on))
+    /** 848: firmer glass (the slider's own start is 62): small dark text on it was grey on grey over a dark picture. */
+    private fun dashOpts() = listOf(o(Features.dashOpacity, 95))
     private fun tileOpts(big: Boolean = false, plain: Boolean = true) = listOf(o(Features.tileBig, big), o(Features.tileSwitchPlain, plain))
     private fun gridOpts(tiles: Boolean = false) = listOf(o(Features.gridTiles, tiles))
     private fun heroOpts(side: Features.HeroSideCovers = Features.HeroSideCovers.ALL) = listOf(o(Features.heroSideCovers, side))
@@ -458,11 +460,11 @@ object LayoutPresets {
         },
         // Dashboard
         preset("l_dash", HomeLayout.DASH, "Dashboard",
-            "Glass panels: a round-button menu, the game big in Now playing, Quick access as covers.") { s ->
+            "Glass panels: a round-button menu, the game big in Now playing, Quick access as covers.", options = dashOpts()) { s ->
             s.copy(cardCorners = CardCorners.ROUNDED, focusEffect = FocusEffect.GLOW)
         },
         preset("dash_wide", HomeLayout.DASH, "Dashboard · wide art",
-            "The same panels with every game as its wide capsule art.") { s ->
+            "The same panels with every game as its wide capsule art.", options = dashOpts()) { s ->
             s.copy(cardArtType = CardArtType.CAPSULE, cardCorners = CardCorners.ROUNDED, focusEffect = FocusEffect.GLOW)
         },
         // Live tiles
