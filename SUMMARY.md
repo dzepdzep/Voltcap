@@ -1,7 +1,7 @@
 # Update 846 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of 842 left, and Terminal's menu (D719, D736); for the version after v0.7.2
 - **Flip 2, qa-842 (docs/qa-evidence/hw-20261226-842):** 0 crashes, HW-64 PASS; Case stacks 14 / 8 / 2 % janky (21 to 24 % on qa-841).
 - **Opened by touch, nothing lit (D719):** a window opened by touch from R1, Settings or the game window had its first button lit if you had opened those with a button. They notice a touch now (`noteInput`).
-- **Terminal window and list (D736):** the commands grew 2 to 3 px and their words moved sideways as soon as one was picked: its ► comes from a taller, wider font. It is always laid out now, seen only on the picked line (`termLine`).
+- **Terminal window and list (D736):** the commands grew 2 to 3 px and their words moved sideways as soon as one was picked: its ► comes from a taller, wider font. It is always laid out now, a little smaller so it stays inside the line, and seen only on the picked one (`termLine`).
 - Files: KeyInput.kt, NotificationsPanel.kt, SettingsDialog.kt, GameWindow.kt, WinScenesConsole.kt, WinPagesTerm.kt, StyleTerminal.kt.
 - **Checked:** new tests (TermRows845, R1Panel831 `aTouchOnTheSheetCounts`). **Not tested:** on a handheld (HW-67).
 

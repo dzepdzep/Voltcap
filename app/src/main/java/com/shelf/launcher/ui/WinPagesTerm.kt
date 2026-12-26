@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.unit.em
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.LinearEasing
@@ -191,6 +192,11 @@ internal fun termConfirmLines(): List<String> = listOf("ARE YOU SURE? (Y/N)", "A
  * only there, every row of the menu grew 2 to 3 px and its words moved sideways as soon as one was picked.
  */
 internal fun termLine(on: Boolean, text: String): androidx.compose.ui.text.AnnotatedString = androidx.compose.ui.text.buildAnnotatedString {
-    pushStyle(if (on) androidx.compose.ui.text.SpanStyle() else androidx.compose.ui.text.SpanStyle(color = Color.Transparent, shadow = androidx.compose.ui.graphics.Shadow.None))
+    // (Smaller too, so the taller font stays inside the line: at full size every row was as tall as the picked one, and the last was cut at x1.3.)
+    pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = TERM_SIGN, color = if (on) Color.Unspecified else Color.Transparent,
+        shadow = if (on) null else androidx.compose.ui.graphics.Shadow.None))
     append("► "); pop(); append(text)
 }
+
+/** 846 (D736): the ► beside a command, in shares of its text. */
+internal val TERM_SIGN = 0.8f.em
