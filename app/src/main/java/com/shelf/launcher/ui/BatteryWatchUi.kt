@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.BatteryFull
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.heightIn
@@ -33,7 +35,7 @@ import kotlinx.coroutines.withContext
  * (Settings › Device, the R1 tile and L1 shortcut). The measuring is [BatteryWatch].
  */
 @Composable
-internal fun BatteryWatchCard() {
+internal fun BatteryWatchCard(titled: Boolean = true) {
     val context = LocalContext.current
     val on = Features.batteryWatch.state.value
     var rev by remember { mutableIntStateOf(0) }
@@ -42,7 +44,7 @@ internal fun BatteryWatchCard() {
         value = withContext(Dispatchers.IO) { runCatching { BatteryWatch.report(context) }.getOrNull() }
     }
     ShelfCard {
-        SectionLabel("Battery watcher")
+        if (titled) SectionLabel("Battery watcher") // (837: not under a window's own title)
         MutedNote(
             "Once a minute, while Voltcap runs, it notes how busy it keeps the processor and how fast the battery falls, " +
                 "in front, behind a game and with the screen off. Nothing is sent anywhere. The numbers restart every week."
@@ -94,14 +96,5 @@ internal fun BatteryWatchCard() {
 /** The battery watcher in a window (R1 tile and L1 shortcut). */
 @Composable
 internal fun BatteryWatchPopup(onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            Column(Modifier.heightIn(max = 560.dp).verticalScroll(rememberScrollState()).padding(2.dp)) {
-                BatteryWatchCard()
-                Spacer(Modifier.height(8.dp))
-                Chip("Done", onClick = onDismiss)
-            }
-        }
-    }
+    ShelfDialog(icon = Icons.Filled.BatteryFull, title = "Battery watcher", onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) { BatteryWatchCard(titled = false) }
 }

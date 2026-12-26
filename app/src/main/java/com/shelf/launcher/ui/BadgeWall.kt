@@ -246,7 +246,7 @@ private fun BadgeTile(
             FitText(
                 item.title, color = if (item.unlocked) style.text else ShelfTheme.textMuted,
                 maxSize = 11.sp, minSize = 8.sp, maxLines = 3, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 26.dp), style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font))
+                modifier = Modifier.fillMaxWidth().heightIn(min = 26.dp), style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true
             )
         }
         // Percentage (share of players) and the count / points line, each switchable.

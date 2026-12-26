@@ -43,7 +43,7 @@ object PlaySuggest {
                     reasons += (1f + pct / 50f) to "$pct % of the achievements done"
                 }
                 if (last != null) {
-                    val ago = (now - last) / day
+                    val ago = daysAgo(last, now)
                     when {
                         ago < 1 -> reasons += (-1.5f) to "Played today"
                         ago in 3..21 -> reasons += 1.6f to "Last played $ago days ago"

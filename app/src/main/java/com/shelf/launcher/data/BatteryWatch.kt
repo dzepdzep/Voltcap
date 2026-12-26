@@ -192,12 +192,12 @@ object BatteryWatch {
             findings += "With Voltcap in front it keeps about %.0f %% of one processor core busy (%.1f %% of all %d cores).".format(front.cpuPercent, front.wholeCpuPercent, CORES)
             if (front.cpuPercent >= 35) {
                 level = maxOf(level, 2)
-                tips += "Use Lite effects: Settings › Performance. Animated backgrounds, glows and live scenes redraw the screen all the time."
+                tips += "Use Lite effects: Settings › Theme › Effects & battery. Animated backgrounds, glows and live scenes redraw the screen all the time."
                 tips += "Pick a still or simpler theme, and turn video previews and animated game art off (Settings › Theme, Settings › Home)."
                 tips += "Lower the blur strength or switch blur off in the music player and details window."
             } else if (front.cpuPercent >= 18) {
                 level = maxOf(level, 1)
-                tips += "A little lighter: switch to Lite effects (Settings › Performance) or a theme without animated scenes."
+                tips += "A little lighter: switch to Lite effects (Settings › Theme › Effects & battery) or a theme without animated scenes."
             }
         }
         if (other.hours >= 0.05) {

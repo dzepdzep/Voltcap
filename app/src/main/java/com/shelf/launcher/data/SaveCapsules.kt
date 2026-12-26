@@ -307,7 +307,9 @@ object SaveCapsules {
                 SaveItem(sv.getString("t"), sv.getString("w"), sv.optLong("s"), sv.optLong("m"),
                     runCatching { Kind.valueOf(sv.getString("k")) }.getOrDefault(Kind.SAVE_FILE))
             }
-            Capsule(game, saves, statuses[key], o.optBoolean("here"), onDevice)
+            // (837, D656: a save without a game's name stays left out - the kept list forgot that, so those showed when the vault opened
+            // and went a moment later.)
+            Capsule(game, saves, statuses[key], o.optBoolean("here"), onDevice, named = onDevice || isNamedStray(game))
         }
     }
 

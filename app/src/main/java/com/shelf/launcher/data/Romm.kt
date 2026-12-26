@@ -140,7 +140,7 @@ object Romm {
     }
 
     /** True when the server answers with these sign-in details. */
-    suspend fun test(c: RommCredentials): String? = runCatching { platforms(c); null }.getOrElse { it.message ?: "Couldn't reach RomM." }
+    suspend fun test(c: RommCredentials): String? = runCatching { platforms(c); null }.getOrElse { "Couldn't reach RomM: " + it.plain() }
 
     /**
      * Update 336: signing in with a pairing code (RomM 5: Settings › Client API Tokens › a token › Pair shows 8 letters and
@@ -220,7 +220,7 @@ object Romm {
             prefs.edit().putString(id.toString(), "${rom.id}\t${target.absolutePath}\t${rom.multi}").apply()
             _progress.value = _progress.value + (rom.id to 0f)
             null
-        }.getOrElse { "Couldn't start the download: ${it.message}" }
+        }.getOrElse { "Couldn't start the download: ${it.plain()}" }
     }
 
     fun cancel(context: Context, romId: Int) {
@@ -240,7 +240,11 @@ object Romm {
      * Checks the running downloads: updates their progress, moves finished ones into the ROM folder (unpacking games
      * of several files) and forgets failed ones. Returns how many games were added. Call off the main thread.
      */
-    fun poll(context: Context): Int {
+    // (837, D636: one at a time - RomM's own page and the home screen both ask, and could move the same game at once.)
+    fun poll(context: Context): Int = synchronized(pollLock) { pollNow(context) }
+    private val pollLock = Any()
+
+    private fun pollNow(context: Context): Int {
         val app = context.applicationContext
         val prefs = pending(app)
         val all = prefs.all
@@ -274,7 +278,7 @@ object Romm {
                     prefs.edit().remove(key).apply()
                 }
                 DownloadManager.STATUS_FAILED -> {
-                    message.value = "A RomM download failed" + (if (reason == 401 || reason == 403) ": RomM refused the sign-in." else " (error $reason).")
+                    message.value = "A RomM download failed: ${failure(reason)}."
                     runCatching { dm.remove(id) }
                     prefs.edit().remove(key).apply()
                 }
@@ -286,32 +290,64 @@ object Romm {
         return added
     }
 
-    /** Moves the downloaded [file] to [target] (a folder for a zip of several files, unpacked there). */
-    private fun place(file: File, target: File, multi: Boolean): Boolean {
-        target.parentFile?.mkdirs()
-        if (!multi) {
-            if (target.exists()) target.delete()
-            if (file.renameTo(target)) return true
-            file.copyTo(target, overwrite = true)
-            file.delete()
-            return target.length() > 0
-        }
-        target.mkdirs()
-        val canon = target.canonicalPath + File.separator
-        java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
-            while (true) {
-                val e = zip.nextEntry ?: break
-                val out = File(target, e.name)
-                // Never outside the game's folder (a "../" entry).
-                if (!out.canonicalPath.startsWith(canon)) continue
-                if (e.isDirectory) out.mkdirs() else {
-                    out.parentFile?.mkdirs()
-                    out.outputStream().use { zip.copyTo(it) }
+    /**
+     * Moves the downloaded [file] to [target] (a folder for a zip of several files, unpacked there).
+     * (837, D636: next to its place first, under a hidden name, and swapped in when it is whole. Copied straight to its place, a full card left
+     * half a game in the ROM folder - in the library like any other - and the copy you had was deleted before it.)
+     */
+    internal fun place(file: File, target: File, multi: Boolean): Boolean {
+        val home = target.parentFile ?: return false
+        home.mkdirs()
+        val part = File(home, ".voltcap-part-${target.name}")
+        try {
+            part.deleteRecursively()
+            if (!multi) {
+                if (!file.renameTo(part)) { file.copyTo(part, overwrite = true); if (part.length() != file.length()) return false }
+                if (part.length() <= 0L) return false
+                if (!swapIn(part, target)) return false
+            } else {
+                part.mkdirs()
+                val canon = part.canonicalPath + File.separator
+                var files = 0
+                java.util.zip.ZipInputStream(file.inputStream().buffered()).use { zip ->
+                    while (true) {
+                        val e = zip.nextEntry ?: break
+                        val out = File(part, e.name)
+                        // Never outside the game's folder (a "../" entry).
+                        if (!out.canonicalPath.startsWith(canon)) continue
+                        if (e.isDirectory) out.mkdirs() else {
+                            out.parentFile?.mkdirs()
+                            out.outputStream().use { zip.copyTo(it) }
+                            files++
+                        }
+                    }
+                }
+                if (files == 0) return false
+                // (Into the folder that may be there already, file by file: what else you keep in it stays.)
+                for (f in part.walkTopDown().filter { it.isFile }.toList()) {
+                    val to = File(target, f.relativeTo(part).path)
+                    to.parentFile?.mkdirs()
+                    if (!swapIn(f, to)) return false
                 }
             }
-        }
-        file.delete()
-        return true
+            file.delete()
+            return true
+        } finally { part.deleteRecursively() }
+    }
+
+    /** [from] in [to]'s place, on the same storage (rename replaces a file there; where it doesn't, the old one goes first). */
+    private fun swapIn(from: File, to: File): Boolean = from.renameTo(to) || (to.isFile && to.delete() && from.renameTo(to))
+
+    /** Why Android's download manager gave up, in words. */
+    internal fun failure(reason: Int): String = when (reason) {
+        401, 403 -> "RomM refused the sign-in"
+        404 -> "RomM doesn't have the file any more"
+        in 500..599 -> "RomM has a problem just now ($reason)"
+        DownloadManager.ERROR_INSUFFICIENT_SPACE -> "there isn't enough free space"
+        DownloadManager.ERROR_DEVICE_NOT_FOUND -> "the storage isn't there"
+        DownloadManager.ERROR_CANNOT_RESUME, DownloadManager.ERROR_HTTP_DATA_ERROR -> "the connection was lost"
+        DownloadManager.ERROR_TOO_MANY_REDIRECTS -> "RomM's address leads round in circles"
+        else -> "Android reported error $reason"
     }
 
     // ---- JSON helpers ----

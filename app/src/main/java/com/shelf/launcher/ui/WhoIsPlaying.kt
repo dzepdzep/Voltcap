@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,14 +53,14 @@ internal fun WhoIsPlayingScreen(names: List<String?>, active: Int, onPick: (Int)
                 Spacer(Modifier.height(26.dp))
                 val first = remember { FocusRequester() }
                 LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
-                Row(horizontalArrangement = Arrangement.spacedBy(22.dp)) {
+                Row(Modifier.height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                     names.forEachIndexed { slot, name ->
                         if (name == null) return@forEachIndexed
                         val shape = uiRounded(20.dp)
                         Column(
                             Modifier
                                 .then(if (slot == active) Modifier.focusRequester(first) else Modifier)
-                                .width(170.dp)
+                                .width(170.dp).fillMaxHeight() // (837: both cards as tall as the one with "Last played")
                                 .clip(shape)
                                 .background(Color.White.copy(alpha = if (slot == active) 0.14f else 0.08f))
                                 .shelfClickable(shape) { onPick(slot) }

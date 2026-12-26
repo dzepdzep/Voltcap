@@ -48,6 +48,14 @@ class SettingsTidy827Test {
         assertTrue("pages search opens that no longer exist: $missing", missing.isEmpty())
     }
 
+    /** 837 (D645): "ROM folders", "RetroAchievements" and 60 more were nowhere in the search. Every row of the settings pages is. */
+    @Test fun searchFindsEveryRow() {
+        val known = SettingsIndex.all.map { it.label.lowercase() }.toSet()
+        val rows = Regex("""\b(?:SwitchRow|ActionCard|ConnectionCard)\((?:[^"()]|\([^()]*\)){0,120}?"([^"$]{3,60})"""")
+        val missing = rows.findAll(src.getValue("SettingsDialog.kt")).map { it.groupValues[1] }.distinct().filter { it.lowercase() !in known }.toList()
+        assertTrue("rows the settings search doesn't know (add them to SettingsIndex): $missing", missing.isEmpty())
+    }
+
     /** A tick comes from another font with a taller line: that chip stood taller than its neighbours. */
     @Test fun chipsInARowAreEquallyTall() {
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Row { for (t in listOf("Title", "✓ Title", "★ Favorites", "▶ Preview")) Chip(t) { } } } }

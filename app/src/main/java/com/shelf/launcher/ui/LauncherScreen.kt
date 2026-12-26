@@ -7813,7 +7813,7 @@ internal fun raDetailsNote(state: com.shelf.launcher.LauncherUiState, stableKey:
 
 /** The single contextual milestone line for a game (hero carousel overview). */
 internal fun heroMilestone(playtimeMs: Long, lastPlayed: Long?, earned: Int, total: Int): String? {
-    val days = lastPlayed?.let { ((System.currentTimeMillis() - it) / 86_400_000L).toInt() }
+    val days = lastPlayed?.let { com.shelf.launcher.data.daysAgo(it) }
     return when {
         total > 0 && earned >= total -> "Mastered"
         total > 0 && total - earned == 1 -> "1 achievement remaining"

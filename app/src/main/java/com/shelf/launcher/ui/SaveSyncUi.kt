@@ -130,9 +130,10 @@ fun SaveSyncDialog(
         onDismiss = onDismiss,
         footer = {
             // (Update 213: says what it syncs — this game only, not everything.)
-            Chip(if (busy) "Syncing…" else "Sync this game", enabled = !busy) { onSyncNow() }
-            if (conflict) Chip("Resolve conflict", accent = false) { onResolveConflict() }
+            // (837: the main one last, at the right, as in every other window.)
             Chip("Open Sync settings", accent = false) { onOpenSettings() }
+            if (conflict) Chip("Resolve conflict", accent = false) { onResolveConflict() }
+            Chip(if (busy) "Syncing…" else "Sync this game", enabled = !busy) { onSyncNow() }
         }
     ) {
         ShelfCard {
@@ -149,6 +150,7 @@ fun SaveSyncDialog(
         }
         val last = status?.lastSuccessAt?.takeIf { it > 0L }
         if (last != null) {
+            Spacer(Modifier.height(10.dp))
             ShelfCard {
                 SectionLabel("Last successful sync")
                 val stamp = java.text.DateFormat.getDateTimeInstance(java.text.DateFormat.SHORT, java.text.DateFormat.SHORT)
@@ -164,6 +166,7 @@ fun SaveSyncDialog(
             }
         }
         if (!detailLine.isNullOrBlank()) {
+            Spacer(Modifier.height(10.dp))
             ShelfCard { MutedNote(detailLine) }
         }
     }

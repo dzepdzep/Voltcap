@@ -102,7 +102,6 @@ fun SteamImportDialog(
         onDismiss = onDismiss,
         footer = {
             Chip("Close", accent = false, onClick = onDismiss)
-            Spacer(Modifier.width(8.dp))
             Chip("Import $count game${if (count == 1) "" else "s"}", enabled = count > 0 && !scanning, onClick = {
                 val entries = pickable.filter { it.appId in selected }.map { SteamGameEntry(it.name, it.appId) }
                 val added = onImport(entries)

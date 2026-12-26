@@ -314,6 +314,7 @@ fun CategoryScreen(
                         )
                         Spacer(Modifier.height(4.dp))
                     }
+                    Spacer(Modifier.width(12.dp))
                     // (Update 208: the Reorder button in the corner. Update 212: and the tile's Options.)
                     // (Update 348: each a controller stop — CategoryHeader.)
                     CategoryHeader.buttons = buildList { if (!reorder && onAdd != null) add("add"); if (!reorder) add("options"); add("reorder") }
@@ -433,7 +434,8 @@ private fun Tile(
         Box(
             Modifier
                 .fillMaxWidth()
-                .aspectRatio(16f / 10f)
+                // (837, D638: with larger text the name's two lines and the count need a little more height - the count was cut.)
+                .aspectRatio(16f / (10f * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.2f)))
                 .clip(shape)
                 .background(
                     Brush.linearGradient(
@@ -459,14 +461,14 @@ private fun Tile(
                 Modifier
                     .align(Alignment.BottomStart)
                     .then(if (fan) Modifier.fillMaxWidth(0.58f) else Modifier)
-                    .padding(12.dp)
+                    .padding(horizontal = 12.dp, vertical = 9.dp)
             ) {
                 FullText(
                     tile.label,
                     color = Color.White,
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
+                    maxLines = 2, reserve = false, // (the tile keeps its size; the name sits right over its count)
                     lineHeight = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Em)
                 )
                 tile.subtitle?.let {

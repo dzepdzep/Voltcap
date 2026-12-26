@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.SettingsTransfer
 import com.shelf.launcher.ui.theme.ShelfTheme
 import kotlinx.coroutines.Dispatchers
@@ -150,7 +151,7 @@ internal fun SettingsShareCard(
                     busy = true; status = "Sending…"
                     scope.launch {
                         status = runCatching { withContext(Dispatchers.IO) { SettingsTransfer.sendToDrive(context, withAccounts) } }
-                            .fold({ "Sent. On the other device: Settings › Backup › Get settings from Drive." }, { "Couldn't send: ${(it.message ?: "unknown error")}" })
+                            .fold({ "Sent. On the other device: Settings › Backup › Get settings from Drive." }, { "Couldn't send: ${it.plain()}" })
                         busy = false
                     }
                 }
@@ -159,7 +160,7 @@ internal fun SettingsShareCard(
                     scope.launch {
                         runCatching { withContext(Dispatchers.IO) { SettingsTransfer.fetchFromDrive(context) } }
                             .onSuccess { status = null; onReceived(it) }
-                            .onFailure { status = "Couldn't get them: ${(it.message ?: "unknown error")}" }
+                            .onFailure { status = "Couldn't get them: ${it.plain()}" }
                         busy = false
                     }
                 }
@@ -213,7 +214,7 @@ internal fun SettingsShareCard(
                             val text = com.shelf.launcher.data.LocalTransfer.receive(context, o, pinText)
                             com.shelf.launcher.data.Backup.readDocument(text)
                         }.onSuccess { status = null; offers = null; picked = null; pinText = ""; onReceived(it) }
-                            .onFailure { status = "Couldn't receive: ${it.message}" }
+                            .onFailure { status = "Couldn't receive: ${it.plain()}" }
                         busy = false
                     }
                 }
@@ -249,7 +250,7 @@ private fun QrTransferSection(withAccounts: Boolean, receiveOnly: Boolean, onSta
         scope.launch {
             runCatching { com.shelf.launcher.data.Backup.readDocument(com.shelf.launcher.data.LocalTransfer.fetch(t.host, t.port, t.pin)) }
                 .onSuccess { onStatus(null); code = ""; pin = ""; onReceived(it) }
-                .onFailure { onStatus("Couldn't receive from ${t.name}: ${it.message ?: "no answer"}. Both on the same Wi-Fi, and the code still showing?") }
+                .onFailure { onStatus("Couldn't receive from ${t.name}: ${it.plain()}. Both on the same Wi-Fi, and the code still showing?") }
             busy = false
         }
     }

@@ -839,10 +839,10 @@ object CloudSync {
             _state.update { it.copy(needsSignIn = true) }
             SyncOutcome(false, if (e is DriveNotRegistered) e.message ?: DriveErrors.NOT_REGISTERED else "Google Drive needs connecting again (Settings › Sync).", needsSignIn = true)
         } catch (e: DriveRetryable) {
-            SyncOutcome(false, e.message ?: "Couldn't reach Google Drive.", retry = true)
+            SyncOutcome(false, e.plainSentence(), retry = true)
         } catch (e: Exception) {
             DriveClient.forgetFolders()
-            SyncOutcome(false, "Couldn't check Drive: ${e.message ?: e.javaClass.simpleName}")
+            SyncOutcome(false, "Couldn't check Drive: ${e.plain()}")
         }
         _state.update { it.copy(running = false, progress = null, needsSignIn = DriveAuth.needsSignIn(context), authProblem = DriveAuth.problem(context)) }
         // Stopped: the status was already put back above; don't turn it into an error (update 91).
@@ -907,7 +907,9 @@ object CloudSync {
                         val (changes, next) = drive.changes(token)
                         token = next
                         val fromElsewhere = changes.any { !it.removed && it.install != null && it.install != me }
-                        if (fromElsewhere && !mutex.isLocked) sync(app)
+                        // (837, D648: also while a sync runs - it waits its turn. That one may have been past the save already, and
+                        // the feed doesn't name it twice.)
+                        if (fromElsewhere) sync(app)
                     }
                     prefs.edit().putString("changes_token", token).apply()
                 } catch (e: kotlinx.coroutines.CancellationException) {
@@ -965,6 +967,9 @@ object CloudSync {
         var signIn = false
         val summary = try {
             withContext(Dispatchers.IO) {
+                // (837, D649: the folders are looked up afresh. Remembered ones went on being used after they were deleted in
+                // Drive: every save was then uploaded into the bin.)
+                DriveClient.forgetFolders()
                 val drive = DriveClient(context)
                 // (Update 208: which Google account this is, for Settings › Sync.)
                 if (DriveAuth.driveAccount(context) == null) runCatching { drive.accountEmail() }.getOrNull()?.let {
@@ -1009,7 +1014,7 @@ object CloudSync {
             SyncOutcome(false, "Google Drive needs connecting again (Settings › Sync).")
         } catch (e: Exception) {
             offline = e is DriveRetryable || e is java.io.IOException
-            SyncOutcome(false, "Sync failed: ${e.message ?: e.javaClass.simpleName}")
+            SyncOutcome(false, "Sync failed: ${e.plain()}")
         }
         _lastFullSync.value = FullSyncResult(
             serial = _lastFullSync.value.serial + 1,
@@ -1069,7 +1074,9 @@ object CloudSync {
                                 copy.parentFile?.mkdirs()
                                 tree.open(rel).use { input -> copy.outputStream().use { input.copyTo(it) } }
                             }
-                            pull(context, drive, tree, rel, c.remoteId, c.remoteModified, null, state, c.remoteDevice)
+                            // (837: with Drive's checksum - it was the one download nothing checked.)
+                            val now = drive.file(c.remoteId)
+                            pull(context, drive, tree, rel, c.remoteId, now?.modifiedTime ?: c.remoteModified, now?.md5, state, now?.device ?: c.remoteDevice)
                         } else {
                             // Park Drive's version first.
                             val tag = c.remoteDevice?.replace(Regex("[^A-Za-z0-9]+"), "-") ?: "drive"
@@ -1087,7 +1094,7 @@ object CloudSync {
             _state.update { it.copy(needsSignIn = true) }
             SyncOutcome(false, "Google Drive needs connecting again (Settings › Sync).")
         } catch (e: Exception) {
-            SyncOutcome(false, "Couldn't finish: ${e.message ?: e.javaClass.simpleName}")
+            SyncOutcome(false, "Couldn't finish: ${e.plain()}")
         }
         // Whatever wasn't settled comes up again at the next sync.
         _state.update {
@@ -1107,7 +1114,7 @@ object CloudSync {
         return when {
             minutes < 1 -> "just now"
             minutes < 60 -> "$minutes min ago"
-            minutes < 60 * 24 -> "${minutes / 60} h ago"
+            minutes < 60 * 48 -> "${minutes / 60} h ago"
             else -> "${minutes / (60 * 24)} days ago"
         }
     }
@@ -1224,7 +1231,7 @@ object CloudSync {
             _state.update { it.copy(needsSignIn = true) }
             SyncOutcome(false, "Google Drive needs connecting again (Settings › Sync).")
         } catch (e: Exception) {
-            SyncOutcome(false, "Couldn't clean up: ${e.message ?: e.javaClass.simpleName}")
+            SyncOutcome(false, "Couldn't clean up: ${e.plain()}")
         }
         _state.update { it.copy(running = false, progress = null, needsSignIn = DriveAuth.needsSignIn(context), authProblem = DriveAuth.problem(context)) }
         outcome
@@ -1414,6 +1421,11 @@ object CloudSync {
         return File(base, folder)
     }
 
+    private const val EMPTY_MD5 = "d41d8cd98f00b204e9800998ecf8427e"
+
+    /** 837 (D650): one of the two versions of a save has nothing in it, the other has. */
+    internal fun emptied(a: String?, b: String?): Boolean = (a == EMPTY_MD5) != (b == EMPTY_MD5)
+
     private fun conflictCopy(context: Context, folder: String, rel: String, tag: String): File {
         val stamp = SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())
         return File(conflictsDir(context, folder), "$rel.$tag-$stamp")
@@ -1511,6 +1523,8 @@ object CloudSync {
                                 ?: Base(l, r.id, System.currentTimeMillis(), r.device)
                         }
                         b == null -> conflict()                  // both have it, never synced before
+                        // (837, D650: a save that is suddenly empty is an accident more often than not - it asks first, both ways.)
+                        emptied(l, r.md5) -> conflict()
                         r.md5 == b.md5 -> upload()               // only changed here
                         l == b.md5 -> if (!uploadOnly) download() // only changed on the other device
                         else -> conflict()                       // changed on both
@@ -1746,7 +1760,7 @@ object CloudSync {
 
     /** Per-game data in a device-independent shape. Objects are kept as
      * canonical JSON strings so two devices compare them the same way. */
-    private data class LauncherData(
+    internal data class LauncherData(
         val favorites: Set<String> = emptySet(),
         val playtime: Map<String, Long> = emptyMap(),
         val recent: Map<String, Long> = emptyMap(),
@@ -1769,7 +1783,7 @@ object CloudSync {
      * can't inflate it again. Older versions drop "playtimeV2" when they upload; each device keeps a copy in its sync
      * base (launcher-base.json) and puts it back on its next sync.
      */
-    private data class PlaytimeV2(
+    internal data class PlaytimeV2(
         val since: Long = 0L,
         val legacy: Map<String, Long> = emptyMap(),
         val devices: Map<String, Map<String, Long>> = emptyMap()
@@ -1959,7 +1973,7 @@ object CloudSync {
      * - recently played: the latest time from either side.
      * - artwork picks and manual IDs: an entry changed here wins, otherwise Drive's.
      */
-    private fun mergeLauncherData(base: LauncherData?, local: LauncherData, remote: LauncherData): LauncherData {
+    internal fun mergeLauncherData(base: LauncherData?, local: LauncherData, remote: LauncherData): LauncherData {
         val favorites = if (base == null) local.favorites + remote.favorites
         else (remote.favorites - (base.favorites - local.favorites)) + (local.favorites - base.favorites)
 
@@ -2200,6 +2214,15 @@ object CloudSync {
     /** Drive's launcher-data file is there but couldn't be read this time. */
     private class LauncherDataUnreadable : Exception("Couldn't read favourites and playtime from Google Drive")
 
+    /**
+     * 837 (D647): [synced] with what the player did while the sync ran on top: a star, a cover or an ID set between reading
+     * ([before]) and writing back (an upload lies in between) was overwritten with the state from before. [now]: as it is
+     * stored at this moment. It goes to Drive with the next sync. (Play time: PlaytimeStore.replaceTotals does the same.)
+     */
+    internal fun withLateChanges(before: LauncherData, now: LauncherData, synced: LauncherData): LauncherData =
+        if (now.copy(devices = before.devices) == before) synced
+        else mergeLauncherData(before, now, synced).copy(playtime = synced.playtime, devices = synced.devices, pt = synced.pt)
+
     /** True when this device's data changed. */
     private fun syncLauncherData(context: Context, drive: DriveClient, root: String): Boolean {
         val baseFile = File(File(context.filesDir, "cloud_sync"), "launcher-base.json")
@@ -2240,9 +2263,12 @@ object CloudSync {
         val mine = localized(context, merged, rawLocal)
         // (Update 202: the per-device play data is Drive's / the base's, not compared with this device's prefs.)
         val changedHere = mine.copy(devices = emptyMap(), pt = null) != rawLocal.copy(devices = emptyMap(), pt = null)
-        if (changedHere) writeLocal(context, mine, play.ownSeen)
+        if (changedHere) writeLocal(context, withLateChanges(rawLocal, readLocal(context), mine), play.ownSeen)
         baseFile.parentFile?.mkdirs()
-        baseFile.writeText(toJson(merged))
+        // (837: in one step - cut off halfway, the next sync counted as the first and removed favourites came back.)
+        val tmp = File(baseFile.parentFile, baseFile.name + ".tmp")
+        tmp.writeText(toJson(merged))
+        if (!tmp.renameTo(baseFile)) { baseFile.delete(); tmp.renameTo(baseFile) }
         if (changedHere) _launcherDataChanged.tryEmit(Unit)
         return changedHere
     }

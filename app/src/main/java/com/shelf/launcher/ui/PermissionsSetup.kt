@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Security
@@ -151,7 +152,7 @@ fun PermissionsSetup(modifier: Modifier = Modifier, showAll: Boolean = false) {
                         if (ok) "✓" else "•",
                         color = if (ok) ShelfTheme.accent else ShelfTheme.textMuted,
                         fontSize = 15.sp, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.width(20.dp)
+                        modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp)
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -290,7 +291,7 @@ private fun AllPermissionsCard(refresh: Int) {
                 Spacer(Modifier.height(8.dp))
                 Row(verticalAlignment = Alignment.Top) {
                     Text(if (granted) "✓" else "•", color = if (granted) ShelfTheme.accent else ShelfTheme.textMuted,
-                        fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(20.dp))
+                        fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.widthIn(min = 20.dp).padding(end = 8.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
                             name.substringAfterLast('.').replace('_', ' ').lowercase().replaceFirstChar { it.uppercase() },

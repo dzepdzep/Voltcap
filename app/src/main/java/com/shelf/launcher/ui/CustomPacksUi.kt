@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.data.plain
 import android.content.Context
 import android.net.Uri
 import android.os.Build
@@ -62,7 +63,7 @@ internal fun CustomPacksCard() {
         busy = true
         scope.launch {
             val out = withContext(Dispatchers.Default) {
-                try { job() } catch (e: Throwable) { listOf(CustomPacks.Outcome("", false, "Something went wrong: ${e.message}")) }
+                try { job() } catch (e: Throwable) { listOf(CustomPacks.Outcome("", false, "Something went wrong: ${e.plain()}")) }
             }
             CustomPacks.lastMessages = out.map { o ->
                 (if (o.ok) "✓ " else "✗ ") + (if (!o.ok && o.file.isNotBlank()) o.file + ": " else "") + o.message

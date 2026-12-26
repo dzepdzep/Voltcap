@@ -1,3 +1,22 @@
+# Update 837 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the whole app, window by window and behind the screens (D622-D665); for the version after v0.7.2
+- **Owner:** "Check out the whole [app], every single feature, and polish anything needing polishing and fix anything needing fixing."
+- **How:** every small window, console browser, music page and second-screen page (about 140) drawn at 640 x 480 and 853 x 480 dp, normal and large text (Dialogs837RoboTest, `VOLTCAP_837`); the code behind them read.
+- **Freeze (D635):** a sliding label in a full window was measured narrow and wide in turns for ever.
+- **Nothing lost:** cloud sync keeps a star, cover or link set while it runs (D647), waits its turn (D648), looks its folders up afresh (D649) and asks before an empty save replaces a good one (D650); a RomM download on a full card no
+  longer leaves half a game or takes the old copy (D636); an own picture that can't be read keeps the old one (D641); Wi-Fi / Bluetooth come back after sleep even when Android ended Voltcap (D655).
+- **"None" only when the source said so (D662, D663):** logos, clips, screenshots and disc numbers looked up without a connection were remembered as "has none" for good. The doubtful ones from before are asked once more.
+- **Starting a game (D625, D642):** a missing file or a card that is out is said, before the emulator opens on a black screen; an emulator by its name.
+- **Words:** no raw errors (D622, `PlainErrors`), days by the calendar (D623), "1 game" (D624), about 40 texts pointed to Settings places that are gone (D644, new check SETPATH, QA rule R28), names keep their hyphens (D652).
+- **Settings search (D645):** 74 settings it didn't know; a test reads every page's rows now.
+- **Windows:** the shared window everywhere, so buttons are always on the screen (D630, D634, D661); a touch way out of guides (D631); shell picker (D632), console browsers (D627 - D629, D637, D639), category tiles and looks (D638, D640),
+  recap podium (D658), widget board keys (D659), music screen (D660); long names slide instead of ending in dots (D657).
+- **Sources:** 20 more consoles for ScreenScraper (D654), lyrics of the right length (D653), Spotify sign-in (D664), stick lights (D665).
+- **Files:** about 90 under `app/src/main`; tests `*837*` (13 new). Nothing to copy (edited in `app/`).
+- **Checked:** @@CHECKED@@ **Not tested:** on a handheld (HW-60).
+
+# Update 836 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - game windows of every home (D619-D621); for the version after v0.7.2
+- "Never played" stands once (D619), an own console is named once (D620), facts that are whole are no D-pad stop, so the windows open on Play (D621). Tests Windows836RoboTest. (CLOUD RENDER, tests) **Not tested:** on a handheld (HW-60).
+
 # Update 835 (25 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a look through every home for more bugs (D607-D618); for the version after v0.7.2
 - **How:** every home with ten consoles' games without covers, at 853 x 480 and 640 x 480 dp, normal and large text (Look835RoboTest, `VOLTCAP_835=1` writes the pictures to app/build/look835).
 - **Names whole:** Cinema's coverless tiles take three lines (D608); Channel (D613), Twin icons (D614) and Twin desk's console line (D616) with large text; a word is no longer parted from its ":" or ",".

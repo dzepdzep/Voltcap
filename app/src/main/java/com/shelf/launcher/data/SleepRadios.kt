@@ -162,12 +162,17 @@ object SleepRadios {
         if (musicPlaying(app)) return true
         var retry = (s.wifi && CloudSync.busy) || (s.bluetooth && audioDeviceConnected(app))
         val turnedOff = mutableListOf<String>()
+        // (837, D655: noted before the command, not after the check behind it - Android ending Voltcap in those seconds left
+        // Wi-Fi off for good, with nothing remembering to switch it on.)
+        fun note(radio: String) { state(app).let { p -> p.edit().putStringSet("off", p.getStringSet("off", emptySet()).orEmpty() + radio).commit() } }
         if (s.wifi && !CloudSync.busy && wifiOn(app)) {
+            note("wifi")
             // (Update 125: the other command when the first one isn't there, and a second go below if it's still on.)
             val ok = RootShell.exec("svc wifi disable") ?: RootShell.exec("cmd wifi set-wifi-enabled disabled")
             if (ok != null) turnedOff += "wifi"
         }
         if (s.bluetooth && bluetoothOn() && !audioDeviceConnected(app)) {
+            note("bluetooth")
             val ok = RootShell.exec("svc bluetooth disable") ?: RootShell.exec("cmd bluetooth_manager disable")
             if (ok != null) turnedOff += "bluetooth"
         }

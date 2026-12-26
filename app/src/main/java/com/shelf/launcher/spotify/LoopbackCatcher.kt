@@ -12,7 +12,14 @@ import java.net.SocketTimeoutException
  * device). It answers exactly one request, hands the redirect to [onRedirect], shows a "back to Voltcap"
  * page, and closes. Gives up after [TIMEOUT_MS].
  */
-internal class LoopbackCatcher(private val onRedirect: (Uri) -> Unit, private val onTimeout: () -> Unit = {}) {
+internal class LoopbackCatcher(
+    /** This sign-in's own `state`: only the redirect that carries it ends the wait (837, D664: an old tab loaded again did, and "connecting" never ended). */
+    private val state: String,
+    /** The app to come back to (the QA app has its own name). */
+    private val packageName: String,
+    private val onRedirect: (Uri) -> Unit,
+    private val onTimeout: () -> Unit = {}
+) {
     // A fixed port: Spotify's dashboard rejects a loopback address without one, so the exact
     // address (with this port) is what gets registered there.
     private val server = ServerSocket().apply {
@@ -36,7 +43,9 @@ internal class LoopbackCatcher(private val onRedirect: (Uri) -> Unit, private va
                         val line = s.getInputStream().bufferedReader().readLine().orEmpty() // "GET /callback?code=… HTTP/1.1"
                         val path = line.split(' ').getOrNull(1).orEmpty()
                         val isCallback = path.startsWith("/callback")
-                        val body = if (isCallback) PAGE else "Not found"
+                        val uri = Uri.parse("http://127.0.0.1:$port$path")
+                        val ours = isCallback && uri.getQueryParameter("state") == state
+                        val body = if (isCallback) page(ours && uri.getQueryParameter("code") != null, packageName) else "Not found"
                         val out = s.getOutputStream()
                         out.write(
                             ("HTTP/1.1 ${if (isCallback) "200 OK" else "404 Not Found"}\r\n" +
@@ -45,8 +54,8 @@ internal class LoopbackCatcher(private val onRedirect: (Uri) -> Unit, private va
                         )
                         out.flush()
                         if (isCallback) {
-                            onRedirect(Uri.parse("http://127.0.0.1:$port$path"))
-                            server.close()
+                            onRedirect(uri)
+                            if (ours) server.close()
                         }
                     } } catch (e: java.io.IOException) {
                         if (server.isClosed) throw e
@@ -69,14 +78,16 @@ internal class LoopbackCatcher(private val onRedirect: (Uri) -> Unit, private va
         const val TIMEOUT_MS = 10 * 60_000
         const val PORT = 43821
         // Brings Voltcap back to the front (the voltcap:// link is handled by SpotifyAuthActivity).
-        private const val BACK = "intent://spotify-callback?done=1#Intent;scheme=voltcap;package=com.shelf.launcher;end"
-        private val PAGE = """
+        private fun back(packageName: String) = "intent://spotify-callback?done=1#Intent;scheme=voltcap;package=$packageName;end"
+
+        /** [done]: Spotify said yes; else the page says the sign-in did not finish. */
+        internal fun page(done: Boolean, packageName: String) = """
             <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
             <title>Voltcap</title></head>
             <body style="background:#111;color:#eee;font-family:sans-serif;text-align:center;padding-top:20vh">
-            <h2>Spotify is connected</h2><p>You can go back to Voltcap.</p>
-            <p><a style="color:#ffd84a;font-size:1.3em" href="$BACK">Back to Voltcap</a></p>
-            <script>setTimeout(function(){location.href="$BACK";},300);</script>
+            <h2>${if (done) "Spotify said yes" else "Spotify isn't connected"}</h2><p>${if (done) "Voltcap finishes the sign-in now." else "Go back to Voltcap and choose Connect again."}</p>
+            <p><a style="color:#ffd84a;font-size:1.3em" href="${back(packageName)}">Back to Voltcap</a></p>
+            <script>setTimeout(function(){location.href="${back(packageName)}";},300);</script>
             </body></html>
         """.trimIndent()
     }

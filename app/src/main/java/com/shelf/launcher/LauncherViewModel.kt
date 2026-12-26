@@ -5,6 +5,7 @@ import android.os.Build
 import android.os.Environment
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.AppScanner
 import com.shelf.launcher.data.EmulatorConfig
 import com.shelf.launcher.data.DefaultEmulators
@@ -554,7 +555,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             _uiState.update {
                 it.copy(
                     statusMessage = if (unlocked.size == 1) "🏆 Unlocked: $names"
-                    else "🏆 ${unlocked.size} achievements unlocked: $names" + if (unlocked.size > 3) "…" else ""
+                    else "🏆 ${unlocked.size} achievements unlocked: $names" + if (unlocked.size > titles.size) " and ${unlocked.size - titles.size} more" else ""
                 )
             }
             celebrateUnlock()
@@ -1004,6 +1005,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     @Volatile private var physicalRecheckSeen = 0L
     private val raIconPrefs = application.getSharedPreferences("ra_icons", android.content.Context.MODE_PRIVATE)
     /** Update 113: SteamGridDB logos found for the big logos (stableKey → url, "" = none), kept for good. */
+    /** 837 (D662): kept in sgdb_logos for a game SteamGridDB really has no logo for. */
+    private val NO_LOGO = "none"
     private val sgdbLogoPrefs = application.getSharedPreferences("sgdb_logos", android.content.Context.MODE_PRIVATE)
     private val sgdbLogoLoading = java.util.Collections.synchronizedSet(HashSet<String>())
     private val raIconLoading = mutableSetOf<Int>()
@@ -1328,8 +1331,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun loadSgdbLogo(game: Game) {
         val key = game.stableKey
         if (_uiState.value.sgdbLogos.containsKey(key) || key in sgdbLogoLoading) return
-        sgdbLogoPrefs.getString(key, null)?.let { url ->
-            _uiState.update { it.copy(sgdbLogos = it.sgdbLogos + (key to url)) }
+        // (837, D662: "" from before could also mean the network was off - those are asked once more; a real "none" is NO_LOGO now.)
+        sgdbLogoPrefs.getString(key, null)?.takeIf { it.isNotEmpty() }?.let { kept ->
+            _uiState.update { it.copy(sgdbLogos = it.sgdbLogos + (key to if (kept == NO_LOGO) "" else kept)) }
             return
         }
         if (com.shelf.launcher.data.SgdbAuth.apiKey.isNullOrBlank()) return
@@ -1339,7 +1343,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             // Only a definite answer is kept ("" = SteamGridDB has no logo for it); a failed look-up is tried next run.
             // (A failed one stays in sgdbLogoLoading, so it isn't asked again until the next start.)
             if (url != null) {
-                sgdbLogoPrefs.edit().putString(key, url).apply()
+                sgdbLogoPrefs.edit().putString(key, url.ifEmpty { NO_LOGO }).apply()
                 _uiState.update { it.copy(sgdbLogos = it.sgdbLogos + (key to url)) }
                 sgdbLogoLoading -= key
             }
@@ -1370,7 +1374,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun loadMedia(game: Game) {
         val key = game.stableKey
         if (_uiState.value.screenshots.containsKey(key) || key in screenshotsLoading) return
-        screenshotPrefs.getString(key, null)?.let { saved ->
+        // (837, D663: an empty entry from before could also mean the network was off - asked once more; a real "none" is a blank line now.)
+        screenshotPrefs.getString(key, null)?.takeIf { it.isNotEmpty() }?.let { saved ->
             val list = saved.split('\n').filter { it.isNotBlank() }
             _uiState.update { it.copy(screenshots = it.screenshots + (key to list)) }
             return
@@ -1392,11 +1397,12 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 (fromSs + fromIgdb + fromRawg).distinct().take(12)
             }
             screenshotsLoading -= key
-            // Nothing found is remembered too, unless no source was connected.
-            if (list.isNotEmpty() || screenScraperStore.load() != null || igdbCredentialsStore.load() != null ||
-                rawgKeyStore.load() != null
+            // Nothing found is remembered too, unless no source was connected - or none could answer (837, D663).
+            if (list.isNotEmpty() || (deviceOnline() &&
+                    com.shelf.launcher.data.screenScraperFailureNote(screenScraperRepository.lookupOutcome[key]) == null &&
+                    (screenScraperStore.load() != null || igdbCredentialsStore.load() != null || rawgKeyStore.load() != null))
             ) {
-                screenshotPrefs.edit().putString(key, list.joinToString("\n")).apply()
+                screenshotPrefs.edit().putString(key, list.joinToString("\n").ifEmpty { "\n" }).apply()
             }
             _uiState.update { it.copy(screenshots = it.screenshots + (key to list)) }
         }
@@ -1733,7 +1739,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 if (MissingInfo.VIDEO in missing && source == MissingSource.SCREENSCRAPER) {
                     val creds = screenScraperStore.load()
                     val url = creds?.let { runCatching { screenScraperRepository.videoUrl(it, game) }.getOrNull() }
-                    if (creds != null) videoUrlStore.put(key, url)
+                    if (creds != null) videoUrlStore.put(key, url, screenScraperRepository.lookupOutcome[key])
                     if (url != null) {
                         found += MissingInfo.VIDEO
                         _uiState.update { it.copy(videoUrls = it.videoUrls + (key to url)) }
@@ -1825,7 +1831,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 if (MissingInfo.VIDEO in missing) {
                     val creds = screenScraperStore.load()
                     val url = creds?.let { runCatching { screenScraperRepository.videoUrl(it, game) }.getOrNull() }
-                    if (creds != null) videoUrlStore.put(key, url)
+                    if (creds != null) videoUrlStore.put(key, url, screenScraperRepository.lookupOutcome[key])
                     if (url != null) {
                         found += MissingInfo.VIDEO
                         _uiState.update { it.copy(videoUrls = it.videoUrls + (key to url)) }
@@ -1899,8 +1905,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 }
                 if (game.sourceType != SourceType.ROM) return@launch
                 val creds = withContext(Dispatchers.IO) { screenScraperStore.load() } ?: return@launch
+                if (!videoAsked.add(game.stableKey)) return@launch // (one that failed: the next start tries again)
                 val url = runCatching { screenScraperRepository.videoUrl(creds, game) }.getOrNull()
-                videoUrlStore.put(game.stableKey, url)
+                videoUrlStore.put(game.stableKey, url, screenScraperRepository.lookupOutcome[game.stableKey])
                 if (url != null) _uiState.update { it.copy(videoUrls = it.videoUrls + (game.stableKey to url)) }
                 if (url != null && com.shelf.launcher.data.Features.clipsOffline.value) saveClipLater(game.stableKey, url)
             } finally {
@@ -1911,6 +1918,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     /** (Update 231, #59) Games whose clip is being looked up right now (main thread only), so a look-up isn't started twice. */
     private val videoLookups = mutableSetOf<String>()
+    /** 837 (D663): games asked for in this run. */
+    private val videoAsked = mutableSetOf<String>()
 
     /** Update 148: clips waiting to be saved on the device, one at a time in the background. */
     private val clipQueue = kotlinx.coroutines.channels.Channel<Pair<String, String>>(kotlinx.coroutines.channels.Channel.UNLIMITED)
@@ -2724,8 +2733,9 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             } else {
                 _uiState.update {
                     it.copy(
-                        igdbConnected = false,
-                        statusMessage = "Couldn't authenticate with IGDB — check the Client ID and Secret."
+                        // (837, D644: a try that fails takes nothing away - a key saved before still works.)
+                        igdbConnected = it.igdbConnected && igdbCredentialsStore.load() != null,
+                        statusMessage = "Couldn't connect to IGDB: ${igdbRepository.lastProblem ?: "check the Client ID and Secret"}."
                     )
                 }
             }
@@ -2746,7 +2756,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     rawgConnected = ok || it.rawgConnected,
                     metadataReady = it.metadataReady || (ok && it.metadataSource == MetadataSource.RAWG),
                     statusMessage = if (ok) "Connected to RAWG — Metacritic scores will show in game details."
-                    else "Couldn't reach RAWG with that key."
+                    else "Couldn't connect to RAWG: ${rawgRepository.lastProblem ?: "check the key"}."
                 )
             }
         }
@@ -3103,8 +3113,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             } else {
                 _uiState.update {
                     it.copy(
-                        tgdbConnected = false,
-                        statusMessage = "Couldn't reach TheGamesDB — check the API key."
+                        tgdbConnected = it.tgdbConnected && !tgdbKeyStore.loadKey().isNullOrBlank(),
+                        statusMessage = "Couldn't connect to TheGamesDB: ${tgdbRepository.lastProblem ?: "check the API key"}."
                     )
                 }
             }
@@ -3534,7 +3544,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     hasNotificationAccess = false,
                     notifications = emptyList(),
                     nowPlaying = null,
-                    notificationError = "${t::class.java.simpleName}: ${t.message ?: "no message"}"
+                    notificationError = t.plain()
                 )
             }
         }
@@ -4692,7 +4702,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 if (guideJob === kotlin.coroutines.coroutineContext[Job]) _guideState.update { it?.copy(loading = false) }
                 throw e
             } catch (e: Exception) {
-                _guideState.update { it?.copy(loading = false, error = "Couldn't load the guide: ${e.message}") }
+                _guideState.update { it?.copy(loading = false, error = "Couldn't load the guide: ${e.plain()}") }
             }
         }
     }
@@ -5150,7 +5160,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch {
             val r = raRepository.fetchProfileResult(username, apiKey)
             if (r is com.shelf.launcher.data.ra.RaResult.Error) {
-                _uiState.update { it.copy(statusMessage = "Couldn't connect that account — check the username and web API key.") }
+                _uiState.update { it.copy(statusMessage = "Couldn't connect that account. ${r.error.message}") }
                 return@launch
             }
             raCredentialsStore.saveSlot(slot, RaCredentials(username, apiKey))
@@ -5276,7 +5286,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 applyDefaultEmulators()
                 pruneSecondDock(apps)
                 if (!silent) {
-                    _uiState.update { it.copy(statusMessage = "Found ${currentAppGames.size} apps.") }
+                    _uiState.update { it.copy(statusMessage = "Found ${com.shelf.launcher.ui.countOf(currentAppGames.size, "app")}.") }
                 }
             }
         }
@@ -6158,7 +6168,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // (Update 185: Continue playing starts again at its newest game next time.)
         categoryFocus.remove("S:" + SpecialFilter.RECENT.name)
         // Performance tuner: the game's own profile (or the device-wide one) before the game starts.
-        run {
+        val preparing = run {
             val tunePkg = com.shelf.launcher.data.perf.PerfSampler.gamePackage
             val app = getApplication<Application>()
             // ROM games: their console's profile applies when they have none of their own.
@@ -6171,7 +6181,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 runCatching { com.shelf.launcher.device.tune.Tuner.onGameLaunch(app, game.stableKey, game.name, tunePkg, tunePlatform, tuneConsole) }
                 // Volume per app: the saved volumes again, and this game's own one for its emulator / app.
                 runCatching { com.shelf.launcher.device.audio.AppMixer.onGameLaunch(app, game.stableKey, game.name, tunePkg) }
-            }.start()
+            }.also { it.start() }
         }
         // The resolver already falls back to the global "show during games" default, so a per-game/console Off wins.
         val wantsPerfOverlay = effectiveProfile(game).perfOverlay.value
@@ -6245,6 +6255,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             com.shelf.launcher.data.RaOverlayData.clear()
             val failedApp = getApplication<Application>()
             Thread {
+                // (837, D642: after the preparing is through - it could finish second, and the game's own speed and volume stayed on.)
+                runCatching { preparing.join(15_000) }
                 runCatching { com.shelf.launcher.device.tune.Tuner.onGameEnded(failedApp) }
                 runCatching { com.shelf.launcher.device.audio.AppMixer.onGameEnded(failedApp) }
             }.start()
@@ -6302,12 +6314,18 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             // (Batch 522: GameNative / DroidDeck aren't "the emulator set for Steam" - say which app is missing.)
             is LaunchOutcome.EmulatorNotFound -> when {
                 game.sourceType == SourceType.STEAM ->
-                    "GameNative (${outcome.packageName}) isn't installed or didn't accept the launch. Install GameNative, or check its package under Settings › Steam games."
+                    "GameNative (${outcome.packageName}) isn't installed or didn't accept the launch. Install GameNative, or check its package under Settings › Library › Steam games."
                 outcome.packageName == com.shelf.launcher.data.GameClients.DROIDDECK ->
                     "DroidDeck isn't installed or didn't accept the launch. Install DroidDeck (0.3.1 or newer) and export the game again."
-                else ->
-                    "${outcome.packageName ?: "The emulator"} didn't accept the launch. Check the emulator set for " +
-                        "${com.shelf.launcher.data.ConsoleNames.label(game.platform)} (Start › Emulator), or try a different game path format there."
+                else -> {
+                    // (837, D625: the emulator by its name, not "com.explusalpha.Snes9xPlus" - and one that is gone says so.)
+                    val pkg = outcome.packageName; val pm = getApplication<android.app.Application>().packageManager
+                    val installed = pkg?.let { runCatching { pm.getApplicationLabel(pm.getApplicationInfo(it, 0)).toString() }.getOrNull() }
+                    val name = installed ?: com.shelf.launcher.data.EmulatorRegistry.displayNameFor(pkg) ?: pkg ?: "The emulator"
+                    val console = com.shelf.launcher.data.ConsoleNames.label(game.platform)
+                    if (pkg != null && installed == null) "$name isn't installed any more. Install it again, or pick another emulator for $console (Start › Emulator)."
+                    else "$name didn't accept the launch. Check the emulator set for $console (Start › Emulator), or try a different game path format there."
+                }
             }
             is LaunchOutcome.Error ->
                 "Couldn't launch ${game.name}: ${outcome.message}"
@@ -6375,7 +6393,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 it.copy(
                     artState = ArtConnectionState.FAILED,
                     statusMessage = when {
-                        savedKeyRestore -> "Saved SteamGridDB key stopped working — reconnect from Menu › Scrapers."
+                        savedKeyRestore -> "Saved SteamGridDB key stopped working — connect it again in Settings › Accounts."
                         check == SteamGridDbRepository.KeyCheck.REJECTED ->
                             "SteamGridDB didn't accept the key — check it and try again."
                         else -> "Couldn't reach SteamGridDB — check the key and your connection."
@@ -6881,7 +6899,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun scrapeAllSpines(again: Boolean) {
         if (spineJob?.isActive == true) return
         if (screenScraperStore.load() == null) {
-            if (again) setStatusMessage("Spines come from ScreenScraper: connect it in Settings › Metadata first.")
+            if (again) setStatusMessage("Spines come from ScreenScraper: connect it in Settings › Accounts first.")
             return
         }
         if (again) com.shelf.launcher.data.Features.spineRecheckAt.value = System.currentTimeMillis().toString()
@@ -7069,7 +7087,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                     _uiState.value.physicalMedia[key]?.any { it.first in real } == true ||
                         physicalPrefs.getString(key, null)?.split('\n')?.any { it.substringBefore('\t') in real } == true
                 fun needsScans(g: Game) = scans && g.sourceType == SourceType.ROM && !hasReal(g.stableKey)
-                fun needsShots(g: Game) = shots && !_uiState.value.screenshots.containsKey(g.stableKey) && screenshotPrefs.getString(g.stableKey, null) == null
+                fun needsShots(g: Game) = shots && !_uiState.value.screenshots.containsKey(g.stableKey) && screenshotPrefs.getString(g.stableKey, null).isNullOrEmpty()
                 fun needsClip(g: Game) = clips && g.sourceType == SourceType.ROM && videoUrlStore.get(g.stableKey) == null
                 val pending = _uiState.value.games.filter { needsScans(it) || needsShots(it) || needsClip(it) }
                 if (pending.isNotEmpty()) {
@@ -7095,7 +7113,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         }
                         if (needsClip(g) && creds != null) {
                             val url = withContext(Dispatchers.IO) { runCatching { screenScraperRepository.videoUrl(creds, g) }.getOrNull() }
-                            videoUrlStore.put(g.stableKey, url)
+                            videoUrlStore.put(g.stableKey, url, screenScraperRepository.lookupOutcome[g.stableKey])
                             if (url != null) _uiState.update { it.copy(videoUrls = it.videoUrls + (g.stableKey to url)) }
                             if (url != null && com.shelf.launcher.data.Features.clipsOffline.value) saveClipLater(g.stableKey, url)
                         }
@@ -7391,7 +7409,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 (v as? String)?.let { id to it }
             }.toMap() + st.raIcons,
                 // (Update 113: the SteamGridDB logos found for the big logos, likewise.)
-                sgdbLogos = sgdbLogoPrefs.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap() + st.sgdbLogos)
+                sgdbLogos = sgdbLogoPrefs.all.mapNotNull { (k, v) -> (v as? String)?.takeIf { it.isNotEmpty() }?.let { k to (if (it == NO_LOGO) "" else it) } }.toMap() + st.sgdbLogos)
         }
         viewModelScope.launch {
             kotlinx.coroutines.delay(20_000)

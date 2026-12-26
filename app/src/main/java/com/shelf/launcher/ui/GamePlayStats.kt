@@ -88,7 +88,9 @@ internal fun GamePlayStatsDialog(
             }
             Spacer(Modifier.height(10.dp))
             first?.let { MutedNote("First played ${dateFmt.format(java.util.Date(it))}") }
-            lastPlayedAt?.takeIf { it > 0 }?.let { MutedNote("Last played ${dateFmt.format(java.util.Date(it))} (${syncAgo(it)})") }
+            lastPlayedAt?.takeIf { it > 0 }?.let { // (837: "(373 d ago)" next to the date said nothing more - the day in words only while it's recent.)
+                val days = com.shelf.launcher.data.daysAgo(it, now)
+                MutedNote("Last played ${dateFmt.format(java.util.Date(it))}" + if (days < 7) " (${lastPlayedLabel(it).lowercase()})" else "") }
             val possible = raProgress?.NumPossibleAchievements
             if (possible != null && possible > 0) {
                 val got = raProgress?.NumAchieved ?: 0
@@ -103,9 +105,9 @@ internal fun GamePlayStatsDialog(
                     others.forEach { (where, ms) -> add((if (where == "Older total") "older total (before per-device counting)" else where) + " " + PlaytimeStore.format(ms)) }
                     // Without the shared copy (sync off), the rest of the total just isn't from this device.
                     val rest = total - own - others.sumOf { it.second }
-                    if (others.isEmpty() && rest >= 60_000L) add("from before or other devices ${PlaytimeStore.format(rest)}")
+                    if (others.isEmpty() && rest >= 60_000L) add("earlier or on other devices ${PlaytimeStore.format(rest)}")
                 }
-                if (parts.isNotEmpty()) MutedNote("Time from: " + parts.joinToString(" · "))
+                if (parts.isNotEmpty()) MutedNote("Of that: " + parts.joinToString(" · "))
             }
         }
         if (sessions.isNotEmpty()) {

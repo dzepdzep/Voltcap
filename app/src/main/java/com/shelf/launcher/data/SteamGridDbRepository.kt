@@ -120,8 +120,10 @@ class SteamGridDbRepository(private val api: SteamGridDbApi) {
     suspend fun fetchLogo(game: Game): String? {
         if (SgdbAuth.apiKey.isNullOrBlank()) return null
         return try {
-            val id = resolveGameId(game) ?: return ""
+            val id = gameId(game) ?: return "" // (837, D662: offline is no answer - it was kept as "no logo" for good.)
             api.logos(id).data.firstOrNull()?.url ?: ""
+        } catch (e: retrofit2.HttpException) {
+            if (e.code() == 404) "" else null
         } catch (e: Exception) {
             null
         }
@@ -152,12 +154,15 @@ class SteamGridDbRepository(private val api: SteamGridDbApi) {
     }
 
     suspend fun resolveGameId(game: Game): Int? = try {
-        game.sgdbGameId
-            ?: game.steamAppId?.let { api.gameBySteamId(it).data?.id }
-            ?: searchTerm(game)?.let { (term, strict) -> bestMatch(term, strict)?.id }
+        gameId(game)
     } catch (e: Exception) {
         null
     }
+
+    /** [resolveGameId], but a request that fails throws: null means SteamGridDB really has no such game. */
+    private suspend fun gameId(game: Game): Int? = game.sgdbGameId
+        ?: game.steamAppId?.let { api.gameBySteamId(it).data?.id }
+        ?: searchTerm(game)?.let { (term, strict) -> bestMatch(term, strict)?.id }
 
     /**
      * (Update 238, #111) What a name search for [game] asks SteamGridDB: its name (as before) — or, for a ROM hack

@@ -95,7 +95,7 @@ object PinnedShortcuts {
             LaunchOutcome.EmulatorNotFound(pkg)
         } catch (e: Exception) {
             // Removed or disabled in the app (a game uninstalled from DroidDeck, say).
-            LaunchOutcome.Error("${game.name}: the app no longer has this shortcut (${e.message ?: "it was removed"}). Add it again from the app.")
+            LaunchOutcome.Error("${game.name}: the app no longer has this shortcut (${e.plain()}). Add it again from the app.")
         }
     }
 }

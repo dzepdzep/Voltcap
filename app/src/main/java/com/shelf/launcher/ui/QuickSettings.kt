@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.PictureInPicture
 import com.shelf.launcher.data.categoryBarHere
 import com.shelf.launcher.data.withCategoryBar
 import com.shelf.launcher.data.dockHere
@@ -1996,10 +1997,8 @@ internal fun layoutOptionsTarget(l: com.shelf.launcher.data.HomeLayout): String 
 private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
     val a = home.appearance
     val pct = GameSize.pct(a)
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            SectionLabel("Game size · " + a.homeLayout.label)
+    // (837, D634: the shared window - it scrolls and its button always shows; on a small screen with large text the rest was below the edge.)
+    ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.PhotoSizeSelectLarge, title = "Game size", subtitle = a.homeLayout.label, onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
             MutedNote(
                 if (GameSize.paged(a.homeLayout)) "Small / Medium / Large: how many games fit on a page. The % makes them smaller on it."
                 else "How big the games of this layout are drawn. Each layout keeps its own size."
@@ -2016,9 +2015,6 @@ private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
             }
             Spacer(Modifier.height(12.dp))
             GameSizeSlider(a) { home.setAppearance(it) }
-            Spacer(Modifier.height(10.dp))
-            Chip("Done", onClick = onDismiss)
-        }
     }
 }
 
@@ -2027,10 +2023,7 @@ private fun GameSizePopup(home: R1Home, onDismiss: () -> Unit) {
 private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
     val l = home.appearance.homeLayout
     val sp = R1Spacing.prefFor(l) ?: run { onDismiss(); return }
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            SectionLabel("Game spacing · " + l.label)
+    ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.SpaceBar, title = "Game spacing", subtitle = l.label, onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
             MutedNote("The room between the games of this layout (100 % = as it was). The same as Settings › Home › Layout options › Game spacing; game size stays its own.")
             Spacer(Modifier.height(10.dp))
             val first = remember { FocusRequester() }
@@ -2039,9 +2032,6 @@ private fun GameSpacingPopup(home: R1Home, onDismiss: () -> Unit) {
                 PercentSlider("Game spacing", sp.state.value, { sp.value = it.coerceIn(R1Spacing.minFor(l), R1Spacing.maxFor(l)) },
                     min = R1Spacing.minFor(l), max = R1Spacing.maxFor(l), valueText = { "$it%" })
             }
-            Spacer(Modifier.height(10.dp))
-            Chip("Done", onClick = onDismiss)
-        }
     }
 }
 
@@ -2051,14 +2041,7 @@ private class R1Choice(val label: String, val on: Boolean, val run: () -> Unit)
 /** A tile's hold list (update 104): its choices as chips; picking one does it and closes the list. */
 @Composable
 private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        // Update 182: the list scrolls (on a short screen its last choices were cut off below the edge).
-        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.86f).dp
-        Box(Modifier.heightIn(max = maxH)) { ShelfCard {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-            SectionLabel(title)
-            Spacer(Modifier.height(8.dp))
+    ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.Tune, title = title, onDismiss = onDismiss) {
             val first = remember { FocusRequester() }
             LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { first.requestFocus() } }
             val start = choices.indexOfFirst { it.on }.coerceAtLeast(0)
@@ -2069,10 +2052,6 @@ private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () 
                     }
                 }
             }
-            Spacer(Modifier.height(10.dp))
-            Chip("Close", onClick = onDismiss)
-            }
-        } }
     }
 }
 
@@ -2080,10 +2059,7 @@ private fun R1ChoicePopup(title: String, choices: List<R1Choice>, onDismiss: () 
 private fun OverlayLayoutPopup(onDismiss: () -> Unit) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val cfg by com.shelf.launcher.data.perf.PerfSettings.state.collectAsState()
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            SectionLabel("Overlays over games")
+    ShelfDialog(icon = Icons.Filled.PictureInPicture, title = "Overlays over games", onDismiss = onDismiss, footer = { Chip("Done", onClick = onDismiss) }) {
             MutedNote("Turn each on or off and pick its corner; picking a taken corner swaps the two. In a game you can also drag an overlay to another corner. Changes here apply when you go back to the game.")
             val eff = cfg.effectiveCorners()
             val rows = listOf(
@@ -2144,9 +2120,7 @@ private fun OverlayLayoutPopup(onDismiss: () -> Unit) {
                     com.shelf.launcher.data.Features.overlayArrows.toggle()
                     PerfOverlayService.reconfigure(context)
                 }
-                Chip("Done", accent = false) { onDismiss() }
             }
-        }
     }
 }
 

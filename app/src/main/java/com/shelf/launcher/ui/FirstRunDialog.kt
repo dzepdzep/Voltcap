@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.data.plain
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -116,7 +117,7 @@ fun FirstRunDialog(
                     com.shelf.launcher.data.FirstRun.markDone(context)
                     com.shelf.launcher.data.Backup.restart(context)
                 }
-                .onFailure { importMessage = "Couldn't import: ${it.message}" }
+                .onFailure { importMessage = "Couldn't import: ${it.plain()}" }
         }
     }
     // Update 144: everything back from Google Drive (the backup Settings › Backup › Export to Google Drive put there, or
@@ -138,7 +139,7 @@ fun FirstRunDialog(
                         com.shelf.launcher.data.FirstRun.markDone(context)
                         com.shelf.launcher.data.Backup.restart(context)
                     }
-                    .onFailure { importMessage = "Couldn't get it: ${it.message}"; driveBusy = false }
+                    .onFailure { importMessage = "Couldn't get it: ${it.plain()}"; driveBusy = false }
             }
         }
     }
@@ -248,7 +249,7 @@ fun FirstRunDialog(
                                     com.shelf.launcher.data.FirstRun.markDone(context)
                                     com.shelf.launcher.data.Backup.restart(context)
                                 }
-                                .onFailure { importMessage = "Couldn't import: ${it.message}" }
+                                .onFailure { importMessage = "Couldn't import: ${it.plain()}" }
                         }
                     }
                 }

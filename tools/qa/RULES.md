@@ -239,3 +239,8 @@ away; the popup keeps its text and keys out of the figure's box (TV: `tvFrontKee
 figure, the panel under the set starts past it, the figure drawn in front as in the room). A new figure registers its box
 (as `TvScreen.front`) and the layout's window keeps out of it. Checked by `TvFrontKeepOut682uTest`; evidence on hardware:
 p2review TV shots with the figure in view. A popup over a figure with no keep-out is a FAIL.
+
+## R28 SETTINGS PLACES in a text are real (permanent, 26 Dec 2026 — update 837)
+A text that sends the user somewhere ("Settings › Home › Music player") names a page that exists and a group or setting on it, and
+every setting is found by the Settings search. Checked by `static_checks.py` SETPATH (HIGH) and
+`SettingsTidy827Test.searchFindsEveryRow`: moving or renaming a page, group or row means changing `SettingsIndex.kt` and the texts too.

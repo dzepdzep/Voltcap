@@ -77,7 +77,7 @@ object GameLauncher {
         } catch (e: SecurityException) {
             AppLaunchResult.Failed("Android didn't let $name open on that screen.")
         } catch (e: Exception) {
-            AppLaunchResult.Failed("Couldn't open $name: ${e.message ?: "unknown error"}")
+            AppLaunchResult.Failed("Couldn't open $name: ${e.plain()}")
         }
     }
 
@@ -142,7 +142,7 @@ object GameLauncher {
     private fun launchSteamGame(context: Context, game: Game, config: GameNativeConfig, options: android.os.Bundle?): LaunchOutcome {
         // (Batch 522: a GameNative game from another store - Epic / GOG / Amazon / its own PC games - goes with GameNative's
         // id for it and that store, exactly as GameNative's own export and launch intent pair them.)
-        val appId = game.steamAppId ?: game.storeGameId ?: return LaunchOutcome.Error("Steam entry has no App ID")
+        val appId = game.steamAppId ?: game.storeGameId ?: return LaunchOutcome.Error("this entry has no Steam app number")
         val source = if (game.steamAppId != null) "STEAM" else game.gameNativeSource ?: "STEAM"
         val intent = Intent(config.action).apply {
             setClassName(config.packageName, config.activityClassName)
@@ -161,12 +161,12 @@ object GameLauncher {
         } catch (e: ActivityNotFoundException) {
             LaunchOutcome.EmulatorNotFound(config.packageName)
         } catch (e: Exception) {
-            LaunchOutcome.Error(e.message ?: "Unknown error launching GameNative")
+            LaunchOutcome.Error(e.plain())
         }
     }
 
     private fun launchApp(context: Context, game: Game, options: android.os.Bundle?): LaunchOutcome {
-        val packageName = game.packageName ?: return LaunchOutcome.Error("App entry has no package name")
+        val packageName = game.packageName ?: return LaunchOutcome.Error("this entry names no app")
         val intent = context.packageManager.getLaunchIntentForPackage(packageName)
             ?: return LaunchOutcome.EmulatorNotFound(packageName)
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -176,7 +176,7 @@ object GameLauncher {
         } catch (e: ActivityNotFoundException) {
             LaunchOutcome.EmulatorNotFound(packageName)
         } catch (e: Exception) {
-            LaunchOutcome.Error(e.message ?: "Unknown error launching $packageName")
+            LaunchOutcome.Error(e.plain())
         }
     }
 
@@ -191,7 +191,10 @@ object GameLauncher {
                 if (config != null && NativeRuntimes.isNative(config.packageName) && config.packageName == n.packageName) config else n }, romRoot, options, extras, nutshellRouted = true)
         }
         if (config == null) return LaunchOutcome.NotConfigured
-        val romPath = game.romPath ?: return LaunchOutcome.Error("ROM entry has no file path")
+        val romPath = game.romPath ?: return LaunchOutcome.Error("this entry has no game file")
+        // (837, D642: a game whose file is gone, or on a card that is out, opened the emulator on a black screen or its menu. Only said
+        // when Voltcap may really look - without all files access a file that is there reads as missing.)
+        if (AppStorage.canUseRootFolder()) missingGame(NativeRuntimes.romFor(config.packageName, romPath)) { File(it).exists() }?.let { return LaunchOutcome.Error(it) }
 
         // Tried in order; the first one Android can start wins. Later entries
         // are fallbacks for forks or renamed builds, so a game still opens in
@@ -215,14 +218,25 @@ object GameLauncher {
             } catch (e: SecurityException) {
                 lastError = e
             } catch (e: Exception) {
-                return LaunchOutcome.Error(e.message ?: "Unknown error launching emulator")
+                return LaunchOutcome.Error(e.plain())
             }
         }
         return if (lastError is SecurityException) {
-            LaunchOutcome.Error(lastError.message ?: "The emulator refused the launch")
+            LaunchOutcome.Error("the emulator refused to open it (${lastError.plain()})")
         } else {
             LaunchOutcome.EmulatorNotFound(config.packageName)
         }
+    }
+
+    /**
+     * 837 (D642): why the game file at [path] can't be opened, in words - its card or drive is out, or the file is gone - or null when it is
+     * there. [exists] looks at the device. Pure.
+     */
+    internal fun missingGame(path: String, exists: (String) -> Boolean): String? {
+        if (!path.startsWith("/") || exists(path)) return null
+        val volume = path.split('/').let { p -> if (p.size > 3 && p[1] == "storage" && p[2] != "emulated" && p[2] != "self") "/storage/${p[2]}" else null }
+        return if (volume != null && !exists(volume)) "the SD card or drive it is on isn't connected."
+        else "its file isn't there any more (${path.substringAfterLast('/')}). If you moved or renamed it, rescan the library (R1 menu)."
     }
 
     private fun explicitAttempts(context: Context, romPath0: String, config: EmulatorConfig, shelfRomRoot: String?): List<Intent> {

@@ -274,7 +274,7 @@ private fun AppRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(name, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.Medium)
-            FullText(subtitle, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2)
+            FullText(subtitle, color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
         }
         if (isCurrent) {
             Text("In use", color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold)

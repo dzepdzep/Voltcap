@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Style
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.foundation.background
@@ -1076,16 +1077,7 @@ private fun LookSample(s: Sample, modifier: Modifier) {
 /** Update 202: holding the R1 Look tile — the choices of the main look in use, in a popup. */
 @Composable
 internal fun GameLookPopup(appearance: AppearanceSettings, onChange: (AppearanceSettings) -> Unit, onDismiss: () -> Unit) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        val maxH = (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.9f).dp
-        Box(Modifier.heightIn(max = maxH)) {
-            ShelfCard {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    LookChooser(appearance, onChange, enabled = layoutOwnLook(appearance.homeLayout) == null)
-                    Chip("Close", onClick = onDismiss)
-                }
-            }
-        }
+    ShelfDialog(icon = Icons.Filled.Style, title = "Game look", onDismiss = onDismiss) {
+        LookChooser(appearance, onChange, enabled = layoutOwnLook(appearance.homeLayout) == null)
     }
 }

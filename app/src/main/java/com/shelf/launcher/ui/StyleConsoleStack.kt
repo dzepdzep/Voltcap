@@ -303,7 +303,7 @@ private fun ConsoleUnit(stop: StyleStop, lit: State<Float>, accent: Color, w: Dp
                         // (Update 199: shrinks to fit, then two lines — "Continue playing" was cut to "Continue pla…".)
                         FitText(
                             stop.label, Color.White.copy(alpha = 0.92f), maxSize = if (h < 50.dp) 9.sp else 11.sp, minSize = 7.sp,
-                            maxLines = 2, modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold
+                            maxLines = 2, modifier = Modifier.weight(1f, fill = false), fontWeight = FontWeight.SemiBold, slideWhenCut = true
                         )
                     }
                 }

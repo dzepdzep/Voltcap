@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
@@ -66,7 +68,8 @@ fun FolderBrowserDialog(
             Chip("Use this folder", onClick = { onSelect(currentDir.absolutePath) })
         }
     ) {
-        ShelfCard {
+        // (837: the rows apart, as in the other lists - they touched.)
+        ShelfCard { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             currentDir.parentFile?.let { parent ->
                 MenuRow(Icons.Filled.ArrowUpward, "..", "Up to ${parent.name.ifEmpty { "/" }}") {
                     currentDir = parent
@@ -79,6 +82,6 @@ fun FolderBrowserDialog(
                     MenuRow(Icons.Filled.Folder, dir.name) { currentDir = dir }
                 }
             }
-        }
+        } }
     }
 }

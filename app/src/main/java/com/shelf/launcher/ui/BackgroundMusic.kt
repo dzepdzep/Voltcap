@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.AppearanceSettings
 import com.shelf.launcher.data.BackgroundMusicMode
 import com.shelf.launcher.data.SoundStyle
@@ -781,7 +782,7 @@ object BackgroundMusicFiles {
             if (!temp.renameTo(target)) { temp.copyTo(target, overwrite = true); temp.delete() }
             ImportResult(name, null)
         } catch (e: Exception) {
-            ImportResult(name, "Couldn't use that file: ${e.message}")
+            ImportResult(name, "Couldn't use that file: ${e.plain()}")
         }
     }
 }

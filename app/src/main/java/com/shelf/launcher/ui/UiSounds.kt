@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.data.plain
 import android.content.Context
 import android.media.AudioAttributes
 import android.media.SoundPool
@@ -771,7 +772,7 @@ object CustomSounds {
             target.writeBytes(bytes)
             null
         } catch (e: Exception) {
-            "Couldn't use that file: ${e.message}"
+            "Couldn't use that file: ${e.plain()}"
         }
     }
 

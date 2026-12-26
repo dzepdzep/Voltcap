@@ -7402,6 +7402,657 @@
     "app/src/test/java/com/shelf/launcher/ui/Look835RoboTest.kt"
    ],
    "fix": "the case starts lower by that line, the same for every game; off with the category title"
+  },
+  {
+   "id": "D619",
+   "title": "Game windows: \"Never played\" said twice (as a fact and again in the play line)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (836) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Windows836RoboTest.kt"
+   ],
+   "fix": "once"
+  },
+  {
+   "id": "D620",
+   "title": "Game windows: the console named twice when it is one of your own",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (836) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Windows836RoboTest.kt"
+   ],
+   "fix": "once, by its own name"
+  },
+  {
+   "id": "D621",
+   "title": "Game windows: the D-pad stops on a row of facts that is already whole",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (836) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Windows836RoboTest.kt"
+   ],
+   "fix": "a stop only where there is something to scroll"
+  },
+  {
+   "id": "D622",
+   "title": "Messages with raw technical errors (\"Unable to resolve host...\") in about 30 places",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/PlainErrors.kt",
+    "app/src/test/java/com/shelf/launcher/data/PlainErrors837Test.kt"
+   ],
+   "fix": "one place that says it in words"
+  },
+  {
+   "id": "D623",
+   "title": "Days counted by 24 hours instead of by the calendar (\"today\" for yesterday evening)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/Days.kt",
+    "app/src/test/java/com/shelf/launcher/data/Days837Test.kt"
+   ],
+   "fix": "calendar days"
+  },
+  {
+   "id": "D624",
+   "title": "\"1 games\", \"1 items\" and the like",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/Days.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "countOf"
+  },
+  {
+   "id": "D625",
+   "title": "A failed start names the package instead of the emulator",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/GameLauncher.kt",
+    "app/src/test/java/com/shelf/launcher/data/LaunchMissing837Test.kt"
+   ],
+   "fix": "the name; one that is gone says so"
+  },
+  {
+   "id": "D626",
+   "title": "A window opened by touch puts a focus ring on its first row",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "no focus while touching"
+  },
+  {
+   "id": "D627",
+   "title": "System Blades: names half hidden behind the open blade",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "the right side as the left"
+  },
+  {
+   "id": "D628",
+   "title": "Generations: a band's name runs out of it",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "as wide as its name"
+  },
+  {
+   "id": "D629",
+   "title": "Channel menu: a category without pictures is blank white; Arctic panes touch",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "own colour; a gap"
+  },
+  {
+   "id": "D630",
+   "title": "Working in the background: buttons below the screen with several jobs and large text",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/BackgroundWork.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "the shared window"
+  },
+  {
+   "id": "D631",
+   "title": "Guide screen: no way out by touch",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GuideScreen.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "a close button"
+  },
+  {
+   "id": "D632",
+   "title": "Cartridge shell picker: at 640 x 480 with large text the filters take the whole window",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/CartShellPicker.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "the filters scroll along"
+  },
+  {
+   "id": "D633",
+   "title": "Artwork & details: two sources look the same, their summaries cut to 57 letters",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ArtworkPickerDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "whole summaries"
+  },
+  {
+   "id": "D634",
+   "title": "About a dozen windows with their buttons below the edge on small screens; Delete was the first key in some",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/DialogChrome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "the shared window; Cancel first"
+  },
+  {
+   "id": "D635",
+   "title": "FREEZE: a sliding label in a full window is measured narrow and wide in turns for ever",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextLoop837RoboTest.kt"
+   ],
+   "fix": "a limit on the tries"
+  },
+  {
+   "id": "D636",
+   "title": "RomM: a full card leaves half a game in the ROM folder and the copy that was there is gone; two polls could move the same game",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/Romm.kt",
+    "app/src/test/java/com/shelf/launcher/data/RommPlace837Test.kt"
+   ],
+   "fix": "hidden part file, swapped in whole; one poll at a time"
+  },
+  {
+   "id": "D637",
+   "title": "Names broken inside a word (\"PlayStati / on\") in Collector's Drawers and others",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WholeWords837RoboTest.kt"
+   ],
+   "fix": "whole words, smaller first"
+  },
+  {
+   "id": "D638",
+   "title": "Choose a category: the count cut with large text",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "taller tiles"
+  },
+  {
+   "id": "D639",
+   "title": "Platforms slides on 4:3: the fan of covers under the name",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PlatformBrowser.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "fits its box"
+  },
+  {
+   "id": "D640",
+   "title": "Category looks on 4:3: margins squeeze the text",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/CategoryLooks.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "smaller margins"
+  },
+  {
+   "id": "D641",
+   "title": "Own pictures (Pocket photo, folder art): one that can't be read deletes the old one and says it worked",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/FolderArt.kt",
+    "app/src/test/java/com/shelf/launcher/data/PicturePick837Test.kt"
+   ],
+   "fix": "beside it first, then swapped"
+  },
+  {
+   "id": "D642",
+   "title": "A game whose file or card is gone opens the emulator on a black screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/GameLauncher.kt",
+    "app/src/test/java/com/shelf/launcher/data/LaunchMissing837Test.kt"
+   ],
+   "fix": "says what is missing"
+  },
+  {
+   "id": "D643",
+   "title": "Manuals: a file that is no PDF reported as added when an older manual is there",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/Manuals.kt",
+    "app/src/test/java/com/shelf/launcher/data/LaunchMissing837Test.kt"
+   ],
+   "fix": "reports this file"
+  },
+  {
+   "id": "D644",
+   "title": "About 40 texts name a Settings place that is not there any more; \"check the key\" said without a connection",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/main/java/com/shelf/launcher/data/SteamAchievements.kt",
+    "tools/qa/tools/static_checks.py (SETPATH, rule R28)"
+   ],
+   "fix": "right places, right reason; a check that finds the next one"
+  },
+  {
+   "id": "D645",
+   "title": "74 settings can't be found in the settings search",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsIndex.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SettingsTidy827Test.kt"
+   ],
+   "fix": "every row is in the search; a test reads the pages"
+  },
+  {
+   "id": "D647",
+   "title": "Cloud sync: a star, cover or link set while a sync runs is lost",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/CloudSync.kt",
+    "app/src/test/java/com/shelf/launcher/data/Sync837Test.kt"
+   ],
+   "fix": "put on top of the result"
+  },
+  {
+   "id": "D648",
+   "title": "Cloud sync: a save made while a sync runs waits until the next one",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/CloudSync.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "waits its turn, then goes"
+  },
+  {
+   "id": "D649",
+   "title": "Cloud sync: a folder deleted in Drive goes on being used",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/CloudSync.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "looked up afresh"
+  },
+  {
+   "id": "D650",
+   "title": "Cloud sync: a save that is suddenly empty replaces the good one",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/CloudSync.kt",
+    "app/src/test/java/com/shelf/launcher/data/Sync837Test.kt"
+   ],
+   "fix": "asks first, both ways"
+  },
+  {
+   "id": "D651",
+   "title": "Cloud sync: \"Drive answered 403: { \"error\"...\"",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/DriveClient.kt",
+    "app/src/test/java/com/shelf/launcher/data/Sync837Test.kt"
+   ],
+   "fix": "in words"
+  },
+  {
+   "id": "D652",
+   "title": "\"Spider-Man\" listed as \"Spider Man\", \"F-Zero\" as \"F Zero\"",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/RomScanner.kt",
+    "app/src/test/java/com/shelf/launcher/data/RomNames837Test.kt"
+   ],
+   "fix": "a hyphen inside a word stays"
+  },
+  {
+   "id": "D653",
+   "title": "Lyrics of another version of a song (length not checked for synced ones)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/Lyrics.kt",
+    "app/src/test/java/com/shelf/launcher/data/LyricsPick837Test.kt"
+   ],
+   "fix": "right length first"
+  },
+  {
+   "id": "D654",
+   "title": "ScreenScraper: 20 consoles without their number, so matches were guesses or missing",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/ScreenScraper.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "numbers added (Game Gear, 32X, PS3, PS4, Vita, Xbox, Lynx, Jaguar ...)"
+  },
+  {
+   "id": "D655",
+   "title": "Wi-Fi / Bluetooth stay off after sleep when Android ends Voltcap at the wrong second",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SleepRadios.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "noted before switching"
+  },
+  {
+   "id": "D656",
+   "title": "Save Vault: saves without a game name show for a moment when it opens",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SaveCapsules.kt",
+    "by reading, no test of its own"
+   ],
+   "fix": "the kept list knows too"
+  },
+  {
+   "id": "D657",
+   "title": "Long names end in dots in 9 places (achievements, badge wall, music, homes)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "they slide when they can't fit"
+  },
+  {
+   "id": "D658",
+   "title": "Recap: the podium covers fall through the names",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/YearRecapDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "they bounce up; names centred"
+  },
+  {
+   "id": "D659",
+   "title": "Widget board: the music keys cut on a small screen",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WidgetBoard.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "round keys"
+  },
+  {
+   "id": "D660",
+   "title": "Full music screen: Lyrics / Close lie on \"PLAYING FROM\" with large text",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FullMusicScreen.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "room grows with the text"
+  },
+  {
+   "id": "D661",
+   "title": "Battery saver, Battery watcher, Where's this picture from: titles twice, rows touching",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/BatterySaverUi.kt",
+    "app/src/main/java/com/shelf/launcher/ui/ArtworkPickerDialog.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "the shared window, spacing"
+  },
+  {
+   "id": "D662",
+   "title": "SteamGridDB logos: looked up without a connection, a game is remembered as \"no logo\" for good",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/SteamGridDbRepository.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
+    "app/src/test/java/com/shelf/launcher/data/AskedOffline837Test.kt"
+   ],
+   "fix": "only an answer is remembered; the old entries are asked once more"
+  },
+  {
+   "id": "D663",
+   "title": "The same with video clips, screenshots and disc numbers",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/data/ScreenScraper.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
+    "app/src/main/java/com/shelf/launcher/data/MemoryCards.kt",
+    "app/src/test/java/com/shelf/launcher/data/AskedOffline837Test.kt"
+   ],
+   "fix": "the same"
+  },
+  {
+   "id": "D664",
+   "title": "Spotify sign-in: an old browser tab ends it and \"connecting\" stays; a cancelled one says \"connected\"",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - cloud verified, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/spotify/LoopbackCatcher.kt",
+    "app/src/test/java/com/shelf/launcher/spotify/SpotifySignIn837Test.kt"
+   ],
+   "fix": "only its own answer ends it; the page says what happened"
+  },
+  {
+   "id": "D665",
+   "title": "Stick lights off: what the handheld's own setting was is forgotten when root doesn't answer",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (837) - code read only, hardware HW-60 open",
+   "found": "2026-12-26 whole-app review in the cloud (pictures, tests, reading)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/device/SystemLights.kt",
+    "by reading (root only)"
+   ],
+   "fix": "kept until it is put back"
   }
  ]
 }

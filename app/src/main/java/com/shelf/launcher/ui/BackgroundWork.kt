@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,10 +38,14 @@ internal fun BackgroundWorkDialog(
     onOpenSettings: () -> Unit,
     onDismiss: () -> Unit
 ) {
-    androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            SectionLabel("Working in the background")
+    // (837, D630: the frame every other window has - with four jobs and large text the buttons were below the screen, and nothing scrolled.)
+    ShelfDialog(
+        icon = Icons.Filled.Sync, title = "Working in the background", onDismiss = onDismiss, widthFraction = 0.8f,
+        footer = {
+            Chip("Scraping settings", accent = false) { onDismiss(); onOpenSettings() }
+            Chip("Close", onClick = onDismiss)
+        }
+    ) {
             val artOn = state.scrapeTotal > 0
             val jobs = listOfNotNull(
                 if (artOn) WorkRow("Getting artwork", state.scrapeDone, state.scrapeTotal,
@@ -74,12 +80,6 @@ internal fun BackgroundWorkDialog(
                     }
                 }
             }
-            Spacer(Modifier.height(14.dp))
-            ChipFlow {
-                Chip("Scraping settings", accent = false) { onDismiss(); onOpenSettings() }
-                Chip("Close") { onDismiss() }
-            }
-        }
     }
 }
 

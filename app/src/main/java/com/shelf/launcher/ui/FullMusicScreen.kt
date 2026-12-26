@@ -75,7 +75,6 @@ internal fun FullMusicScreen(
     modifier: Modifier = Modifier
 ) {
     var showBlurSlider by remember { mutableStateOf(false) }
-    val lyricsOptIn by com.shelf.launcher.data.LyricsOptIn.enabled.collectAsState()
     com.shelf.launcher.Breadcrumbs.mark("FullMusicScreen")
     val artColor = rememberArtColor(nowPlaying.art, ShelfTheme.accent)
     val appLabel = rememberAppLabel(nowPlaying.packageName)
@@ -165,7 +164,8 @@ internal fun FullMusicScreen(
                     PlayerInfoColumn(
                         nowPlaying, appLabel, position, showLyrics,
                         onPlayPause, onNext, onPrevious, onSeek,
-                        Modifier.weight(1f).fillMaxHeight().padding(top = 34.dp), compact
+                        // (837, D660: the chips above grow with the text - they lay on "PLAYING FROM".)
+                        Modifier.weight(1f).fillMaxHeight().padding(top = 34.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.4f)), compact
                     )
                 }
             } else {
@@ -203,9 +203,6 @@ internal fun FullMusicScreen(
                 PercentSlider("Album art blur", blurPercent, onBlurChange)
             }
         }
-        if (showLyrics && !lyricsOptIn) {
-            Box(Modifier.align(Alignment.BottomStart).padding(20.dp)) { com.shelf.launcher.ui.spotify.LyricsOffNote() }
-        }
     }
 }
 
@@ -234,7 +231,7 @@ private fun PlayerInfoColumn(
         Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
         FitText(
             nowPlaying.title ?: "Unknown track", Color.White,
-            maxSize = if (compact) 19.sp else 24.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold
+            maxSize = if (compact) 19.sp else 24.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, slideWhenCut = true
         )
         FullText(
             listOfNotNull(nowPlaying.artist, nowPlaying.album).joinToString(" • ").ifEmpty { appLabel },
@@ -276,6 +273,7 @@ private fun PlayerInfoColumn(
         if (showLyrics) {
             // The lyrics take whatever height is left (and shrink / wrap into it), so they never end up
             // below the bottom of the screen.
+            Spacer(Modifier.height(if (compact) 4.dp else 10.dp))
             Column(
                 Modifier.fillMaxWidth().weight(1f, fill = false).clipToBounds(),
                 horizontalAlignment = Alignment.CenterHorizontally

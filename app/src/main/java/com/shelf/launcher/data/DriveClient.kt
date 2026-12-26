@@ -52,6 +52,15 @@ open class DriveRetryable(message: String, cause: Throwable? = null) : Exception
 /** No usable connection to Google right now (offline, timeout, airplane mode). Never means "sign in again". */
 class DriveOffline(cause: Throwable? = null) : DriveRetryable("Couldn't reach Google — check the connection.", cause)
 
+/** 837 (D651): what Drive refused, in words (it was "Drive answered 403: { "error": { "code"…"); the number stays for the change feed. */
+internal fun driveRefused(code: Int, body: String?): String = when {
+    code == 403 && body.orEmpty().contains("storageQuota", true) -> "Your Google Drive is full (403)."
+    code == 429 || code == 403 && body.orEmpty().contains("rateLimit", true) -> "Google Drive asks to slow down ($code) - try again in a few minutes."
+    code == 404 -> "The file or folder isn't on Google Drive any more (404)."
+    code in 500..599 -> "Google Drive has a problem just now ($code) - try again later."
+    else -> "Google Drive refused it ($code)."
+}
+
 /** Plain-words explanations for what Google answers when connecting Drive fails. */
 object DriveErrors {
     const val NOT_REGISTERED =
@@ -86,9 +95,9 @@ object DriveErrors {
             "if it keeps happening, the app's Google Cloud setup (consent screen) is incomplete."
         null -> when (t) {
             is java.util.concurrent.TimeoutException, is java.io.IOException -> "Couldn't reach Google — check the connection and try again."
-            else -> "Couldn't connect Google Drive: ${t.message ?: t.javaClass.simpleName}"
+            else -> "Couldn't connect Google Drive: ${t.plain()}"
         }
-        else -> "Couldn't connect Google Drive (Google error ${statusCode(t)}): ${t.message ?: ""}".trimEnd(' ', ':')
+        else -> "Couldn't connect Google Drive (Google error ${statusCode(t)})" + (t.message.orEmpty().substringAfter(':').trim().takeIf { m -> m.any { it.isLetter() } }?.let { ": $it" } ?: ".")
     }
 }
 
@@ -212,7 +221,7 @@ object DriveAuth {
             }
             t = t.cause?.takeIf { it !== t }
         }
-        return DriveRetryable("Google sign-in failed: ${cause.message ?: cause.javaClass.simpleName}", cause)
+        return DriveRetryable("Google sign-in failed: ${cause.plain()}", cause)
     }
 
     // The "needs connecting again" flag is a plain yes/no in cloud_sync prefs (no secrets), so the
@@ -305,7 +314,8 @@ class DriveClient(private val context: Context) {
         if (!response.isSuccessful) {
             val body = runCatching { response.body?.string()?.take(300) }.getOrNull()
             response.close()
-            error("Drive answered ${response.code}${body?.let { ": $it" } ?: ""}")
+            android.util.Log.w("DriveClient", "Drive answered ${response.code}: $body")
+            error(driveRefused(response.code, body))
         }
         return response
     }
@@ -398,7 +408,7 @@ class DriveClient(private val context: Context) {
         }.use { it.header("Location") } ?: error("Drive didn't start the upload.")
         // The session URL carries its own authorisation.
         return call(Request.Builder().url(session).put(content).build()).use { response ->
-            if (!response.isSuccessful) error("Upload failed (${response.code}).")
+            if (!response.isSuccessful) error(driveRefused(response.code, runCatching { response.peekBody(2048).string() }.getOrNull()))
             parse(JSONObject(response.body?.string() ?: "{}"))
         }
     }

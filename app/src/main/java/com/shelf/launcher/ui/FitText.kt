@@ -154,7 +154,15 @@ internal fun FitText(
                 if (shortLabel && !fitsAt(layoutW)) layoutW = 0
                 else if (shortLabel) return@remember FitPick(s, lines, false, false, layoutW)
             }
-            FitPick(s, lines, slideWhenCut && !fits(s, lines), layoutW == 0, layoutW)
+            val slides = slideWhenCut && !fits(s, lines)
+            // (837, D657: it slides on one line, so as large as the lines it gives up leave room for - a badge's long name slid by in 8 sp
+            // letters under names of 11 sp. With one line as before.)
+            if (slides && lines > 1 && !roomLines) {
+                val oneLine = if (h == Constraints.Infinity || h <= 0) top else measurer.measure("Ag", styled(top), softWrap = false, maxLines = 1).size.height
+                    .let { if (it <= h) top else top * h / it }
+                s = minOf(top, s * maxLines, oneLine).coerceAtLeast(s)
+            }
+            FitPick(s, lines, slides, layoutW == 0, layoutW)
         }
         if (fit.second == 0) return@BoxWithConstraints // (795, roomLines: not one line fits - nothing drawn)
         @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -359,10 +367,13 @@ internal fun FullText(
     // beside an inspected piece, made a name overflow and it then slid for good on one line although its full width had room
     // for the wrapped lines (Pocket Quest, Cover details, Resume). The width it slid at is kept; a wider one tries again.)
     var slideAt by androidx.compose.runtime.remember(text, fontSize, maxLines) { androidx.compose.runtime.mutableIntStateOf(-1) }
+    // (837, D635 - a freeze: in a full window a label was laid out narrow and wide in turns; it slid in the one, tried again in the other, and
+    // each time asked for one more pass, for ever. It tries [SLIDE_TRIES] times, then keeps the slide - where it has room that stands still.)
+    val tries = androidx.compose.runtime.remember(text, fontSize, maxLines) { IntArray(1) }
     val cw = androidx.compose.runtime.remember { IntArray(1) }
     val widthMod = Modifier.layout { m, c ->
         cw[0] = c.maxWidth
-        if (slideAt >= 0 && c.maxWidth > slideAt) slideAt = -1
+        if (slideAt >= 0 && c.maxWidth > slideAt && tries[0] < SLIDE_TRIES) { tries[0]++; slideAt = -1 }
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     val reserveMod = if (reserve) Modifier.heightIn(min = reservedLinesHeight(fontSize, lineHeight, fontWeight, fontFamily, letterSpacing, style, maxLines)) else Modifier
@@ -378,6 +389,7 @@ internal fun FullText(
         if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = lines, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
         autoSize = if (wholeWords) androidx.compose.runtime.remember(fontSize, text) { WholeWordsAutoSize(fontSize.value, fitMin(fontSize).value, longestWholeUnit(text)) }
+            else if (autoFit && maxLines > 1) androidx.compose.runtime.remember(fontSize) { SoftWordsAutoSize(fontSize.value, fitMin(fontSize).value) }
             else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
         onTextLayout = {
             if (it.hasVisualOverflow || (wholeWords && brokenWord(it))) {
@@ -388,6 +400,9 @@ internal fun FullText(
         modifier = modifier.then(widthMod).then(reserveMod)
     )
 }
+
+/** 837 (D635): how often a label that slides tries its wrapped lines again when it gets more room. */
+internal const val SLIDE_TRIES = 8
 
 /** 775a: the narrowest a still text is drawn ([FullText] `still`): 78 % of its width - condensed, every letter still readable. */
 internal const val STILL_CONDENSE_MIN = 0.78f
@@ -579,10 +594,11 @@ private fun StableFitText(
     val ratio = if (lineHeight.isSp && top > 0f) lineHeight.value / top else 1.2f
     val extra = maxLines in 2..3
     var slideAt by androidx.compose.runtime.remember(text, fontSize, maxLines) { androidx.compose.runtime.mutableIntStateOf(-1) }
+    val tries = androidx.compose.runtime.remember(text, fontSize, maxLines) { IntArray(1) } // (837, D635: as in [FullText])
     val cw = androidx.compose.runtime.remember { IntArray(1) }
     val widthMod = Modifier.layout { m, c ->
         cw[0] = c.maxWidth
-        if (slideAt >= 0 && c.maxWidth > slideAt) slideAt = -1
+        if (slideAt >= 0 && c.maxWidth > slideAt && tries[0] < SLIDE_TRIES) { tries[0]++; slideAt = -1 }
         val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
     }
     if (slideAt >= 0) FullTextMarquee(text, color, bottom.sp, modifier.then(widthMod), fontWeight, fontFamily, letterSpacing, (bottom * ratio).sp, textAlign, style)
@@ -670,6 +686,32 @@ internal data class WholeWordsAutoSize(val max: Float, val min: Float, val longe
         }
         performLayout(constraints, text, s.sp)
         return s.sp
+    }
+}
+
+/**
+ * 837 (D637, Collector's Drawers on a 640 x 480 screen: 'PlayStati / on', 'PlayStatio / n Portable'): [FullText]'s own step-down for text
+ * of several lines. The largest size at which the whole text fits and no word is split; where no readable size keeps every word whole,
+ * the largest that fits, as before - so nothing slides that didn't.
+ */
+internal data class SoftWordsAutoSize(val max: Float, val min: Float) : androidx.compose.foundation.text.TextAutoSize {
+    override fun androidx.compose.foundation.text.modifiers.TextAutoSizeLayoutScope.getFontSize(
+        constraints: Constraints, text: androidx.compose.ui.text.AnnotatedString
+    ): TextUnit {
+        var fits = 0f
+        var s = max
+        while (true) {
+            val r = performLayout(constraints, text, s.sp)
+            if (!r.hasVisualOverflow) {
+                if (!brokenWord(r)) return s.sp
+                if (fits == 0f) fits = s
+            }
+            if (s <= min) break
+            s = maxOf(min, s - 0.5f)
+        }
+        val pick = if (fits > 0f) fits else min
+        performLayout(constraints, text, pick.sp)
+        return pick.sp
     }
 }
 

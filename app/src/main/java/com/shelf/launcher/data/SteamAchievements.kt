@@ -154,9 +154,9 @@ object SteamAchievements {
 
     /** Checks the key, turns a profile name into a SteamID64 and saves both; an error message or null. */
     suspend fun connect(context: Context, apiKey: String, profile: String): String? = withContext(Dispatchers.IO) {
-        val before = account(context)?.steamId
+        val before = account(context)
         runCatching { connectOrThrow(context, apiKey, profile) }.getOrElse { "Steam's answer couldn't be read — try again." }
-            .also { if (it == null && account(context)?.steamId != before) accountVersion.value++ }
+            .also { if (it == null && account(context) != before) accountVersion.value++ }
     }
 
     private fun connectOrThrow(context: Context, apiKey: String, profile: String): String? {
@@ -167,18 +167,22 @@ object SteamAchievements {
         if (key.length < 20) return "That doesn't look like a Steam Web API key."
         if (!id.matches(Regex("\\d{17}"))) {
             val r = get("https://api.steampowered.com/ISteamUser/ResolveVanityURL/v1/?key=${enc(key)}&vanityurl=${enc(id)}")
-                ?: return "Steam didn't answer — check the key."
+                ?: return noAnswer()
             val resp = r.getAsJsonObject("response")
             id = resp?.get("steamid")?.asString ?: return "No Steam profile called \"$id\"."
         }
         val check = get("https://api.steampowered.com/ISteamUser/GetPlayerSummaries/v2/?key=${enc(key)}&steamids=$id")
-            ?: return "Steam refused the key."
+            ?: return noAnswer()
         val players = check.getAsJsonObject("response")?.getAsJsonArray("players")
         if (players == null || players.size() == 0) return "Profile not found."
         prefs(context).edit().putString("key", key).putString("id", id).apply()
         saveAvatar(context, players[0].asJsonObject.get("avatarfull")?.asString)
         return null
     }
+
+    /** 837 (D644): "Steam refused the key" was said without a connection too. */
+    private fun noAnswer(): String =
+        if (lastCode.get().let { it == 400 || it == 401 || it == 403 }) "Steam refused the key — check it." else "Steam didn't answer — check the connection and try again."
 
     /** No key: finds the profile on its public page and checks it's public. */
     private fun connectKeyless(context: Context, name: String): String? {

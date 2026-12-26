@@ -113,10 +113,10 @@ object FolderArt {
         else {
             dir.deleteRecursively(); tmp.renameTo(dir); version++
             val (n, def) = packSummary(context)
-            "Pack imported: pictures for $n consoles" + (if (def) ", and a default one." else ".") +
+            "Pack imported: pictures for ${com.shelf.launcher.ui.countOf(n, "console")}" + (if (def) ", and a default one." else ".") +
                 if (total > MAX_BYTES) " (Stopped at ${MAX_BYTES / 1024 / 1024} MB.)" else ""
         }
-    } catch (e: Exception) { "Couldn't import it: ${e.message ?: e::class.java.simpleName}" }
+    } catch (e: Exception) { "Couldn't import it: ${e.plain()}" }
 
     /** Copies the pictures in the Voltcap/Folders folder as the pack. */
     fun importFolder(context: Context): String {
@@ -131,7 +131,7 @@ object FolderArt {
         files.forEach { f -> runCatching { f.copyTo(File(dir, f.name), overwrite = true) } }
         version++
         val (n, def) = packSummary(context)
-        return "Pictures for $n consoles" + (if (def) ", and a default one." else ".")
+        return "Pictures for ${com.shelf.launcher.ui.countOf(n, "console")}" + (if (def) ", and a default one." else ".")
     }
 
     fun removePack(context: Context) {
@@ -142,11 +142,14 @@ object FolderArt {
     /** A picture picked for one console. */
     fun setMine(context: Context, platform: String, uri: Uri): Boolean = try {
         val dir = mineDir(context).apply { mkdirs() }
-        dir.listFiles()?.filter { it.nameWithoutExtension == safe(platform) }?.forEach { it.delete() }
         val ext = context.contentResolver.getType(uri)?.substringAfter('/')?.takeIf { it in PICTURES } ?: "png"
-        context.contentResolver.openInputStream(uri)?.use { input -> File(dir, "${safe(platform)}.$ext").outputStream().use { input.copyTo(it) } }
-        version++
-        true
+        // (837, D641: the new picture is here whole before the old one goes - one that couldn't be read left no picture, and said it had worked.)
+        val part = File(dir, ".new.part")
+        val read = try { context.contentResolver.openInputStream(uri)?.use { input -> part.outputStream().use { input.copyTo(it) } } ?: 0L } catch (e: Exception) { 0L }
+        if (read <= 0L) { part.delete(); false } else {
+            dir.listFiles()?.filter { it.nameWithoutExtension == safe(platform) }?.forEach { it.delete() }
+            part.renameTo(File(dir, "${safe(platform)}.$ext")).also { version++ }
+        }
     } catch (e: Exception) { false }
 
     fun clearMine(context: Context, platform: String) {

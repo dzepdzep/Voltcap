@@ -92,7 +92,7 @@ internal fun GuideSecondScreenPage(game: Game?, state: GuideUiState?, onNeedGuid
 
 @Composable
 private fun GuideNote(text: String) {
-    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center) {
-        Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp, lineHeight = 18.sp)
+    Column(Modifier.fillMaxSize().padding(8.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
+        Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp, lineHeight = 18.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }

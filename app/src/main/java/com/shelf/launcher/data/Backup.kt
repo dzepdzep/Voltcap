@@ -426,7 +426,7 @@ object Backup {
             undo.filter { it.name in done || it.name == editors.getOrNull(done.size)?.first?.name }.forEach { u ->
                 runCatching { edit(context, u).commit() }
             }
-            throw IllegalStateException("Couldn't apply the backup, so nothing was changed. (${e.message})", e)
+            throw IllegalStateException("Couldn't apply the backup, so nothing was changed (${e.plain()}).", e)
         }
     }
 

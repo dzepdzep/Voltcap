@@ -84,10 +84,9 @@ fun AppsLibraryDialog(
         } }
         item { Spacer(Modifier.height(8.dp)) }
         item { MutedNote(
-            "Game or app: Voltcap guesses which apps are games (Android's game category, big game studios, " +
-                "game engines inside the app, gamepad support). Press the Game / App chip to overrule it — " +
-                "games go in the Android games category. Recomp puts a recompiled game or native port (an Android APK, " +
-                "never a Windows build) in its own Recomps category, shown once one is marked."
+            // (837: shorter - on a 480 dp high screen it filled the window and no app was in sight.)
+            "Voltcap guesses which apps are games; press the Game / App chip to overrule it. Recomp puts a recompiled game or " +
+                "native port (an Android APK) in its own Recomps category."
         ) }
         item { Spacer(Modifier.height(12.dp)) }
         item { ShelfTextField(query, { query = it }, "Search apps") }

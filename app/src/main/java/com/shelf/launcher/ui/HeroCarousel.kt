@@ -786,13 +786,13 @@ private fun OverviewPage(info: HeroInfo) {
 }
 
 private fun relativeDays(t: Long): String {
-    val days = ((System.currentTimeMillis() - t) / 86_400_000L).toInt()
+    val days = com.shelf.launcher.data.daysAgo(t)
     return when {
         days <= 0 -> "today"
         days == 1 -> "yesterday"
         days < 30 -> "$days days ago"
-        days < 365 -> "${days / 30} months ago"
-        else -> "${days / 365} years ago"
+        days < 365 -> countOf(days / 30, "month") + " ago"
+        else -> countOf(days / 365, "year") + " ago"
     }
 }
 
@@ -927,7 +927,7 @@ private fun StatsPage(info: HeroInfo) {
         val longest = sessions.maxOfOrNull { it.ms } ?: 0L
         PageText(
             listOfNotNull(
-                "${sessions.size} sessions",
+                countOf(sessions.size, "session"),
                 avg.takeIf { it > 0 }?.let { "avg " + PlaytimeStore.format(it) },
                 longest.takeIf { it > 0 }?.let { "longest " + PlaytimeStore.format(it) }
             ).joinToString(" · "), size = 13, maxLines = 1

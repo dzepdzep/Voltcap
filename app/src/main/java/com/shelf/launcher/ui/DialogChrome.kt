@@ -231,8 +231,12 @@ internal fun Modifier.shelfFocusable(shape: Shape = uiRounded(12.dp)): Modifier 
     val focused by source.collectIsFocusedAsState()
     val sounds = LocalUiSounds.current
     LaunchedEffect(focused) { if (focused) sounds?.play(UiSound.MOVE) }
+    // (837, D626: like everything you can press, no stop while you touch the screen - a window opened by a tap put the focus on its first
+    // read-only row and scrolled down to it: RetroAchievements opened on "Recently unlocked", past the account.)
+    val modes = androidx.compose.ui.platform.LocalInputModeManager.current
     return this
         .focusRing(focused, shape)
+        .focusProperties { canFocus = modes.inputMode != androidx.compose.ui.input.InputMode.Touch }
         .focusable(interactionSource = source)
 }
 

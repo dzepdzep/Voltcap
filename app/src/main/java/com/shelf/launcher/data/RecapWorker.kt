@@ -43,7 +43,7 @@ class RecapWorker(context: Context, params: WorkerParameters) : CoroutineWorker(
         }
         val finished = CollectionsStore(app).loadStatuses().values
             .count { it.status == PlayStatus.FINISHED && it.at >= weekAgo }
-        val days = sessions.map { it.start / (24L * 60 * 60 * 1000) }.distinct().size
+        val days = sessions.map { localDay(it.start) }.distinct().size
 
         val text = buildString {
             append("${PlaytimeStore.format(total)} over $days day${if (days == 1) "" else "s"}")

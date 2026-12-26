@@ -15,6 +15,7 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.SortMode
 
 /**
@@ -42,11 +43,11 @@ fun SortDialog(
     val active: SortMode? = override ?: if (keepsOwnOrder) null else globalMode
     ShelfMenuDialog(
         title = "Sort games",
-        subtitle = "This category: $categoryName",
+        subtitle = categoryName,
         onDismiss = onDismiss,
         icon = Icons.Filled.Sort
     ) {
-        SectionLabel("This category: $categoryName")
+        SectionLabel("This category")
         RadioLine(
             label = "Use default",
             selected = override == null,
@@ -99,7 +100,7 @@ internal fun MetacriticFileRow() {
         scope.launch {
             status = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { com.shelf.launcher.data.MetacriticFile.import(context, uri) }
-                    .fold({ "Loaded: $it games with a score. The list is sorted with them now." }, { "Couldn't read it: ${it.message}" })
+                    .fold({ "Loaded: $it games with a score. The list is sorted with them now." }, { "Couldn't read it: ${it.plain()}" })
             }
         }
     }

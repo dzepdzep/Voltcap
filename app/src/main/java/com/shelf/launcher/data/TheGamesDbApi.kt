@@ -82,9 +82,15 @@ class TheGamesDbRepository(private val api: TheGamesDbApi) {
     /** Update 302: why the last look-up failed (network, HTTP 429 — the key's allowance used up…), else null. */
     @Volatile private var lastFailure: Exception? = null
 
+    /** 837 (D644): why the last [testConnection] failed, in words - "check the key" was said without a connection too. */
+    @Volatile var lastProblem: String? = null
+        private set
+
     suspend fun testConnection(apiKey: String): Boolean = try {
+        lastProblem = null
         api.searchByName(apiKey, "mario").data?.games != null
     } catch (e: Exception) {
+        lastProblem = keyProblem(e)
         false
     }
 

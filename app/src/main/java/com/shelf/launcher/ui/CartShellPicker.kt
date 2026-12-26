@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -82,69 +81,11 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
         // Update 212: an Android game — a disc or a cartridge first (AndroidMedia.kt); the shells below are for the cartridge.
         if (AndroidMedia.isAndroid(platform)) AndroidMediaGameChoice(platform, game.stableKey)
         ShelfTextField(query, { query = it }, "Search shells (NES, Genesis, card…)", leadingIcon = Icons.Filled.Search)
-        Spacer(Modifier.height(8.dp))
-        ChipFlow {
-            Chip("Authentic", accent = tab == 0) { tab = 0 }
-            Chip("Your custom shells", accent = tab == 1) { tab = 1 }
-            // (Update 200: "Your 3D pieces" is gone — the pre-rendered 3D models are retired; the drawn shells here turn
-            // in real 3D themselves.)
-            Chip("For every $brand game", accent = forConsole) {
-                // (Moves the current choice over: from this game to the console, or back.)
-                val v = current
-                store(null)
-                forConsole = !forConsole
-                if (v != null) { if (forConsole) CartShellStore.setConsole(platform, v) else CartShellStore.setGame(game.stableKey, v) }
-            }
-        }
-        if (tab == 0) {
-            Spacer(Modifier.height(6.dp))
-            ChipFlow {
-                Chip("All", accent = group == null) { group = null }
-                ShellGroup.values().forEach { g -> Chip(g.label, accent = group == g) { group = g } }
-            }
-        }
         // Update 210: this game's real editions (MediaEditions) — its own plastic or special shell, with how sure each is.
         val editionsOn = com.shelf.launcher.data.Features.realEditions.state.value
         val editions = remember(platform, game.stableKey) { MediaEditions.forGame(platform, game.stableKey) }
         val autoEdition = remember(platform, game.stableKey, editionsOn) { MediaEditions.auto(platform, game.stableKey) }
-        if (editions.isNotEmpty()) {
-            Spacer(Modifier.height(8.dp))
-            Text("Real editions of this game", color = ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-            Spacer(Modifier.height(4.dp))
-            androidx.compose.foundation.layout.Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
-                horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-            ) {
-                editions.forEach { e ->
-                    val raw = e.raw(platform, game.stableKey)
-                    if (raw != null) EditionCard(e, raw, platform, cover, game, selected = current == raw, picked = autoEdition?.id == e.id && current == null) {
-                        colour = raw.substringAfter('~', ""); store(raw)
-                    }
-                }
-            }
-        }
-        Spacer(Modifier.height(6.dp))
-        // Update 210: the plastics by kind (ShellMaterials) — your own pick is always a custom appearance.
         var kind by remember { mutableStateOf<MaterialKind?>(ShellMaterials.of(colour.removePrefix("m:"))?.kind) }
-        ChipFlow {
-            Chip("Shell's own colour", accent = colour.isEmpty()) { colour = ""; currentId?.let { pick(it) } }
-            MaterialKind.values().forEach { k -> Chip(k.label, accent = kind == k) { kind = if (kind == k) null else k } }
-        }
-        kind?.let { k ->
-            Spacer(Modifier.height(4.dp))
-            ChipFlow {
-                ShellMaterials.ofKind(k).forEach { m -> Chip(m.name, accent = colour == "m:${m.id}") { colour = "m:${m.id}"; currentId?.let { pick(it) } } }
-            }
-        }
-        ShellMaterials.of(colour.removePrefix("m:"))?.takeIf { colour.startsWith("m:") }?.let { m ->
-            val fromEdition = editions.any { it.material == m.id && current == it.raw(platform, game.stableKey) }
-            MutedNote(
-                "${m.name} · ${ShellMaterials.hexOf(m.base)}" + (if (m.back != 0) " front / ${ShellMaterials.hexOf(m.back)} back" else "") +
-                    (if (m.transmission > 0f) " · see-through ${(m.transmission * 100).toInt()} %" else "") +
-                    (if (fromEdition) " · real edition" else " · custom appearance") + ". " + m.note
-            )
-        }
-        Spacer(Modifier.height(8.dp))
         val q = query.trim().lowercase()
         val ids: List<Pair<String, String>> = if (tab == 0) {
             CartShells.all.filter { s -> (group == null || s.group == group) && (q.isEmpty() || s.name.lowercase().contains(q) || s.id.contains(q)) }
@@ -153,13 +94,76 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
         } else if (packHere) {
             CartLook.values().filter { q.isEmpty() || it.label.lowercase().contains(q) }.map { "pack:${it.key}" to "${it.label} (your pack)" }
         } else emptyList()
-        if (tab == 1 && !packHere) MutedNote("Your cartridge pack isn't on this device for $brand: Settings › Game look › Extra art packs. Its shapes show here once it is.")
-        if (ids.isEmpty() && q.isNotEmpty()) MutedNote("Nothing matches \"$query\".")
+        // (837, D632: the filters scroll with the shells - on a 640 x 480 dp screen with large text they took the whole window and not one shell
+        // was in sight, or in reach.)
         LazyVerticalGrid(
-            GridCells.Adaptive(118.dp), Modifier.fillMaxWidth().heightIn(max = 360.dp),
+            GridCells.Adaptive(118.dp), Modifier.fillMaxWidth().weight(1f, fill = false),
             horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
         ) {
+            item(key = "filters", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                Column {
+                Spacer(Modifier.height(8.dp))
+                ChipFlow {
+                    Chip("Authentic", accent = tab == 0) { tab = 0 }
+                    Chip("Your custom shells", accent = tab == 1) { tab = 1 }
+                    // (Update 200: "Your 3D pieces" is gone — the pre-rendered 3D models are retired; the drawn shells here turn
+                    // in real 3D themselves.)
+                    Chip("For every $brand game", accent = forConsole) {
+                        // (Moves the current choice over: from this game to the console, or back.)
+                        val v = current
+                        store(null)
+                        forConsole = !forConsole
+                        if (v != null) { if (forConsole) CartShellStore.setConsole(platform, v) else CartShellStore.setGame(game.stableKey, v) }
+                    }
+                }
+                if (tab == 0) {
+                    Spacer(Modifier.height(6.dp))
+                    ChipFlow {
+                        Chip("All", accent = group == null) { group = null }
+                        ShellGroup.values().forEach { g -> Chip(g.label, accent = group == g) { group = g } }
+                    }
+                }
+                if (editions.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text("Real editions of this game", color = ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    Spacer(Modifier.height(4.dp))
+                    androidx.compose.foundation.layout.Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+                    ) {
+                        editions.forEach { e ->
+                            val raw = e.raw(platform, game.stableKey)
+                            if (raw != null) EditionCard(e, raw, platform, cover, game, selected = current == raw, picked = autoEdition?.id == e.id && current == null) {
+                                colour = raw.substringAfter('~', ""); store(raw)
+                            }
+                        }
+                    }
+                }
+                Spacer(Modifier.height(6.dp))
+                // Update 210: the plastics by kind (ShellMaterials) — your own pick is always a custom appearance.
+                ChipFlow {
+                    Chip("Shell's own colour", accent = colour.isEmpty()) { colour = ""; currentId?.let { pick(it) } }
+                    MaterialKind.values().forEach { k -> Chip(k.label, accent = kind == k) { kind = if (kind == k) null else k } }
+                }
+                kind?.let { k ->
+                    Spacer(Modifier.height(4.dp))
+                    ChipFlow {
+                        ShellMaterials.ofKind(k).forEach { m -> Chip(m.name, accent = colour == "m:${m.id}") { colour = "m:${m.id}"; currentId?.let { pick(it) } } }
+                    }
+                }
+                ShellMaterials.of(colour.removePrefix("m:"))?.takeIf { colour.startsWith("m:") }?.let { m ->
+                    val fromEdition = editions.any { it.material == m.id && current == it.raw(platform, game.stableKey) }
+                    MutedNote(
+                        "${m.name} · ${ShellMaterials.hexOf(m.base)}" + (if (m.back != 0) " front / ${ShellMaterials.hexOf(m.back)} back" else "") +
+                            (if (m.transmission > 0f) " · see-through ${(m.transmission * 100).toInt()} %" else "") +
+                            (if (fromEdition) " · real edition" else " · custom appearance") + ". " + m.note
+                    )
+                }
+                if (tab == 1 && !packHere) MutedNote("Your cartridge pack isn't on this device for $brand: Settings › Game look › Extra art packs. Its shapes show here once it is.")
+                if (ids.isEmpty() && q.isNotEmpty()) MutedNote("Nothing matches \"$query\".")
+                }
+            }
             items(ids, key = { it.first }) { (id, name) ->
                 val selected = id == currentId
                 val shell = CartShells.of(id)
@@ -183,9 +187,10 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
                     if (shell != null) Text(shell.check.label, color = ShelfTheme.textMuted, fontSize = 9.sp, maxLines = 1, textAlign = TextAlign.Center)
                 }
             }
+            item(key = "note", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
+                MutedNote("★ is this game's own console's shell. Sizes and shapes come from measurements where they were found; \"Estimated\" and \"Placeholder\" ones are drawn from photos and memory (CARTRIDGES.md lists them).")
+            }
         }
-        Spacer(Modifier.height(6.dp))
-        MutedNote("★ is this game's own console's shell. Sizes and shapes come from measurements where they were found; \"Estimated\" and \"Placeholder\" ones are drawn from photos and memory (CARTRIDGES.md lists them).")
     }
 }
 

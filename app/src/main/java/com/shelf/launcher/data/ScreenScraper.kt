@@ -246,7 +246,7 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
             else -> explainError(response.code(), body)
         }
     } catch (e: Exception) {
-        "Couldn't reach ScreenScraper: ${e.message ?: e::class.java.simpleName}"
+        "Couldn't reach ScreenScraper: ${e.plain()}"
     }
 
     // Recent lookups, so fetching art and details for the same game costs one
@@ -732,7 +732,12 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
             // (Update 231, #39: Switch and Wii U games were searched by name across every console — big ROMs send no
             // checksum — so a Wii U / 3DS release with the same name was taken, and its box, cartridge and label were drawn
             // on the Switch game.)
-            "Switch" to 225, "WiiU" to 18
+            "Switch" to 225, "WiiU" to 18,
+            // (837, D654: the consoles still missing, the same way. Left out are the ones ScreenScraper splits over several systems -
+            // MSX / MSX2, the Amigas, DOS / Windows, ScummVM: a game filed under the other one would be refused.)
+            "GameGear" to 21, "32X" to 19, "PS3" to 59, "PS4" to 60, "PSVita" to 62, "Xbox" to 32, "Xbox360" to 33,
+            "Lynx" to 28, "Jaguar" to 27, "Atari7800" to 41, "3DO" to 29, "C64" to 66, "NeoGeoCD" to 70, "ColecoVision" to 48,
+            "Intellivision" to 115, "Vectrex" to 102, "PokemonMini" to 211, "PICO8" to 234, "Naomi" to 56, "Atomiswave" to 53
         )
     }
 }
@@ -744,8 +749,16 @@ class ScreenScraperRepository(private val api: ScreenScraperApi) {
 class VideoUrlStore(context: Context) {
     private val prefs = context.getSharedPreferences("video_urls", Context.MODE_PRIVATE)
 
-    fun get(stableKey: String): String? = prefs.getString(stableKey, null)
-    fun put(stableKey: String, url: String?) = prefs.edit().putString(stableKey, url ?: "").apply()
+    // (837, D663: "" from before could also mean the network was off when the game was looked up - those are asked once more.)
+    fun get(stableKey: String): String? = prefs.getString(stableKey, null)?.takeIf { it.isNotEmpty() }?.let { if (it == NONE) "" else it }
+
+    /** What a look-up found. [outcome] ([ScreenScraperRepository.lookupOutcome]): "none" is only kept when ScreenScraper really answered. */
+    fun put(stableKey: String, url: String?, outcome: String?) {
+        if (url == null && outcome !in setOf(OUTCOME_FOUND, OUTCOME_UNKNOWN, OUTCOME_UNSURE)) return
+        prefs.edit().putString(stableKey, url ?: NONE).apply()
+    }
+
+    private companion object { const val NONE = "none" }
     fun clear() = prefs.edit().clear().apply()
 }
 

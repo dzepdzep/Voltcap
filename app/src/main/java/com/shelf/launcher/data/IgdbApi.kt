@@ -178,13 +178,21 @@ class IgdbRepository(private val api: IgdbApi) {
             tokenExpiresAtMillis = now + ((response.expires_in ?: 3600L) - 60L) * 1000L
             token
         } catch (e: Exception) {
+            lastProblem = keyProblem(e)
             null
         }
     }
 
-    suspend fun testConnection(clientId: String, clientSecret: String): Boolean =
-        if (clientId == VoltcapService.SERVICE_ID) runCatching { api.games(clientId, "", "fields id; limit 1;".toRequestBody(textPlain)); true }.getOrDefault(false)
+    /** 837 (D644): why the last [testConnection] failed, in words - "check the key" was said without a connection too. */
+    @Volatile var lastProblem: String? = null
+        private set
+
+    suspend fun testConnection(clientId: String, clientSecret: String): Boolean {
+        lastProblem = null
+        return if (clientId == VoltcapService.SERVICE_ID) runCatching { api.games(clientId, "", "fields id; limit 1;".toRequestBody(textPlain)); true }
+            .onFailure { lastProblem = it.plain() }.getOrDefault(false)
         else bearerToken(clientId, clientSecret) != null
+    }
 
     suspend fun fetchMetadata(
         clientId: String,

@@ -69,7 +69,8 @@ object AppScanner {
         if (android.os.Build.VERSION.SDK_INT < 26) return null to false
         return runCatching {
             val changed = context.packageManager.getChangedPackages(lastSeq ?: 0)
-            if (changed == null) lastSeq to false
+            // (837, D643: "nothing yet" counts as a look too - the first change after a restart was never noticed here.)
+            if (changed == null) (lastSeq ?: 0) to false
             else changed.sequenceNumber to (lastSeq != null && changed.packageNames.isNotEmpty())
         }.getOrDefault(lastSeq to false)
     }

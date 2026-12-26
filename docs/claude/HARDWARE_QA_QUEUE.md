@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-60 The whole app, window by window (836, 837, D619-D665, for the version after v0.7.2) - OPEN
+Level 1, QA app, the Retroid Flip 2 (16:9), then a 4:3 handheld; x1.0, then x1.3. Not release blocking.
+1. **Windows:** a game's Start menu, Artwork & details, Cartridge shell, Working in the background, Battery saver, Guide (closed by touch), Recap (week / month / year): buttons on the screen, first row lit with the pad, nothing lit after touch.
+2. **Console browsers:** Blades, Generations, Channel, Drawers, Slides: names whole, turning quick left and right.
+3. **Starting:** a game whose file was renamed: Voltcap says so, the emulator stays closed. The same with the card out (owner's hand).
+4. **Without Wi-Fi:** five games opened, Wi-Fi back on, Voltcap started again: their logos, clips and screenshots come in.
+5. **Settings search:** "ROM folders", "RetroAchievements", "Clock": found, A opens the place.
+6. **Cloud sync** (owner's account only, else NOT TESTED): a star set while it runs is there afterwards.
+
 ### HW-59 What the look through every home found (835, D607-D618, for the version after v0.7.2) - OPEN
 Level 1, QA app, any 16:9 handheld and a 4:3 one, x1.0, then x1.3. Not release blocking. Games without a cover, one with a long name.
 1. **Pocket Quest:** category names in line with their icons; the name printed on a cartridge without a scan is free of the console badge.

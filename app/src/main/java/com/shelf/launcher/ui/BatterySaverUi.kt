@@ -155,19 +155,14 @@ internal fun SecondDimSettings() {
 /** The R1 tile's popup: the saver and, under it, the battery watcher. Fits the screen; Done always shows. */
 @Composable
 internal fun BatterySaverPopup(onDismiss: () -> Unit) {
-    val maxH = screenSizeDp().height * 0.92f
-    Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 640.dp).fillMaxWidth(0.9f).heightIn(max = maxH)) { ShelfCard {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
-                SectionLabel("Battery saver")
-                BatterySaverSettings()
-                Spacer(Modifier.height(12.dp))
-                BatteryWatchCard()
-            }
-            Spacer(Modifier.height(8.dp))
-            Chip("Done", onClick = onDismiss)
-        } }
+    // (837: the frame every other window has.)
+    ShelfDialog(
+        icon = Icons.Filled.BatterySaver, title = "Battery saver", onDismiss = onDismiss, widthFraction = 0.9f,
+        footer = { Chip("Done", onClick = onDismiss) }
+    ) {
+        BatterySaverSettings()
+        Spacer(Modifier.height(12.dp))
+        BatteryWatchCard()
     }
 }
 
@@ -177,12 +172,14 @@ internal fun BatterySaverPopup(onDismiss: () -> Unit) {
  */
 @Composable
 internal fun BatterySaverIntroDialog(onSettings: () -> Unit, onDismiss: () -> Unit) {
-    val maxH = screenSizeDp().height * 0.92f
-    Dialog(onDismissRequest = onDismiss, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
-        ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 760.dp).fillMaxWidth(0.88f).heightIn(max = maxH)) { ShelfCard {
-            SectionLabel("Voltcap saves your battery")
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+    // (837: the frame every other window has.)
+    ShelfDialog(
+        icon = Icons.Filled.BatterySaver, title = "Voltcap saves your battery", onDismiss = onDismiss, widthFraction = 0.8f,
+        footer = {
+            Chip("Settings", accent = false, onClick = onSettings)
+            Chip("Got it", onClick = onDismiss)
+        }
+    ) {
                 Text(
                     listOf(
                         "While you play, Voltcap rests: the pictures it had loaded are given back to the emulator; your " +
@@ -197,13 +194,5 @@ internal fun BatterySaverIntroDialog(onSettings: () -> Unit, onDismiss: () -> Un
                 )
                 Spacer(Modifier.height(4.dp))
                 MutedNote("Settings › Device › Battery saver, or hold the Battery saver tile in R1.")
-            }
-            Spacer(Modifier.height(10.dp))
-            // (Update 274: the buttons centred under the text.)
-            androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth(), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp, androidx.compose.ui.Alignment.CenterHorizontally)) {
-                Chip("Got it", accent = true) { onDismiss() }
-                Chip("Settings", accent = false) { onSettings() }
-            }
-        } }
     }
 }

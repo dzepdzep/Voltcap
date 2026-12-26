@@ -257,7 +257,10 @@ private fun RibbonShowcase(c: StyleCtx, g: com.shelf.launcher.data.Game, cover: 
 internal object PocketPhoto {
     fun file(context: android.content.Context): java.io.File = java.io.File(context.filesDir, "pocket_photo")
     fun set(context: android.content.Context, uri: android.net.Uri): Boolean = runCatching {
-        context.contentResolver.openInputStream(uri)?.use { input -> file(context).outputStream().use { input.copyTo(it) } } != null
+        // (837, D641: beside it first - a photo that couldn't be read whole took the old one with it.)
+        val part = java.io.File(context.filesDir, "pocket_photo.part")
+        val read = runCatching { context.contentResolver.openInputStream(uri)?.use { input -> part.outputStream().use { input.copyTo(it) } } ?: 0L }.getOrDefault(0L)
+        if (read <= 0L) { part.delete(); false } else part.renameTo(file(context))
     }.getOrDefault(false)
 }
 

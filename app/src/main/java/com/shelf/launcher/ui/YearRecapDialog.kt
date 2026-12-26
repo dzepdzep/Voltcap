@@ -424,9 +424,11 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                 Box(
                     Modifier
                         .graphicsLayer {
-                            translationY = (1f - drop) * -420f
-                            alpha = (drop * 3f).coerceIn(0f, 1f)
-                            val squash = 1f + (drop - 1f).coerceAtLeast(0f) * 0.4f
+                            // (837, D658: it bounces up off its name - the spring ran past its end, so the cover fell through the name.)
+                            val d = drops[place].value
+                            translationY = -kotlin.math.abs(1f - d) * 160.dp.toPx()
+                            alpha = (d * 3f).coerceIn(0f, 1f)
+                            val squash = 1f + (1f - kotlin.math.abs(1f - d) * 12f).coerceAtLeast(0f) * (kotlin.math.abs(drops[place].velocity) / 8f).coerceAtMost(1f) * 0.08f
                             scaleY = 1f / squash; scaleX = squash
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)
                         }
@@ -444,7 +446,7 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                 }
                 Spacer(Modifier.height(4.dp))
                 FullText(nameOf(g.key), color = Color.White.copy(alpha = 0.9f * drop.coerceIn(0f, 1f)), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
-                    maxLines = 2, reserve = false)
+                    maxLines = 2, reserve = false, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                 FullText(PlaytimeStore.format(g.ms), color = Color.White.copy(alpha = 0.6f * drop.coerceIn(0f, 1f)), fontSize = 10.sp, reserve = false)
                 Spacer(Modifier.height(4.dp))
                 Box(

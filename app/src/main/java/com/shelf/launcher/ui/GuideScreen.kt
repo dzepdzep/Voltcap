@@ -187,11 +187,16 @@ internal fun GuideScreen(
                 .padding(horizontal = 20.dp, vertical = 14.dp)
         ) {
             // ---- header ----
-            FullText(
-                guide?.title ?: ("Guide · " + gameDisplayName(game.name)),
-                color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                maxLines = 2, reserve = false
-            )
+            // (837, D631: a way out for a finger - only B or Back closed it.)
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FullText(
+                    guide?.title ?: ("Guide · " + gameDisplayName(game.name)),
+                    color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold,
+                    maxLines = 2, reserve = false, modifier = Modifier.weight(1f)
+                )
+                Spacer(Modifier.width(10.dp))
+                CloseButton(onDismiss)
+            }
             if (guide != null) {
                 FullText(
                     listOfNotNull(guide.attribution.takeIf { it.isNotBlank() }, guide.sourceUrl).joinToString(" · "),
@@ -227,7 +232,7 @@ internal fun GuideScreen(
                 Text("Added by you", color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 ChipFlow {
                     added.forEach { l ->
-                        Chip("🔖 " + l.title.take(36), accent = false) {
+                        Chip("🔖 " + l.title, accent = false) {
                             openGuideInBrowser(context, l.url, game.stableKey, stripRegionTags(game.name))
                         }
                     }
@@ -243,7 +248,7 @@ internal fun GuideScreen(
                 Text("Saved for offline", color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 ChipFlow {
                     saved.forEach { sv ->
-                        Chip("📥 " + sv.title.take(36), accent = false) {
+                        Chip("📥 " + sv.title, accent = false) {
                             GuideWebActivity.open(context, "file://" + sv.file, game.stableKey, stripRegionTags(game.name))
                         }
                     }

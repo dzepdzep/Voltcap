@@ -66,7 +66,7 @@ object MusicOverrides {
             null
         } catch (e: Exception) {
             temp.delete()
-            "Couldn't use that file: ${e.message}"
+            "Couldn't use that file: ${e.plain()}"
         }
     }
 

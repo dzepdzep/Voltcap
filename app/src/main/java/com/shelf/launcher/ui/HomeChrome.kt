@@ -1333,7 +1333,7 @@ internal fun ControlsHelpCard(
                                 what,
                                 color = ShelfTheme.textMuted,
                                 fontSize = 11.sp,
-                                maxLines = 2
+                                maxLines = 3, reserve = false // (837: level with its button; three lines where three columns are narrow)
                             )
                         }
                     }

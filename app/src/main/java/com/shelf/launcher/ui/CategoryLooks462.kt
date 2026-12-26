@@ -85,8 +85,11 @@ internal fun WiiChannelLook(tiles: List<CategoryTile>, selected: Int, animate: B
                             .then(if (t != null) Modifier.tapPick(i, selected, onFocus, onPick) else Modifier)
                     ) {
                         if (t != null) {
-                            CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize().padding(6.dp).clip(RoundedCornerShape(13.dp)))
-                            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White.copy(alpha = 0.88f)).padding(horizontal = 6.dp, vertical = 3.dp)) {
+                            // (837, D629: a category without pictures in its own colour, not a blank white channel.)
+                            Box(Modifier.fillMaxSize().padding(6.dp).clip(RoundedCornerShape(13.dp)).background(Brush.linearGradient(listOf(lookHue(t, 0.7f, 0.45f), lookHue(t, 0.5f, 0.5f))))) {
+                                CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize())
+                            }
+                            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().background(Color.White.copy(alpha = 0.88f)).padding(start = 8.dp, end = 8.dp, top = 3.dp, bottom = 7.dp)) {
                                 FullText(t.label, color = Color(0xFF3A3F45), fontSize = 12.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, modifier = Modifier.fillMaxWidth())
                             }
                         }
@@ -130,13 +133,14 @@ internal fun CinemaLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
         Box(Modifier.fillMaxWidth().fillMaxHeight(0.62f).tapPick(selected, selected, onFocus, onPick)) {
             LookCrossfade(t0, animate) { t ->
                 Box(Modifier.fillMaxSize()) {
+                    // (837: solid up to the art's own left edge, 38 % across - the edge showed as a line.)
                     // (Sprint 527, owner: the game-count chip of the screen's header sat on the art - the art starts under the
                     // header now, with a soft top edge.)
                     Box(Modifier.align(Alignment.CenterEnd).padding(top = CINEMA_ART_TOP_DP.dp).fillMaxHeight().width(w * 0.62f)) {
                         CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize())
                         Box(Modifier.fillMaxWidth().height(28.dp).background(Brush.verticalGradient(listOf(Color(0xFF0B0B0D), Color.Transparent))))
                     }
-                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to Color(0xFF0B0B0D), 0.42f to Color(0xFF0B0B0D).copy(alpha = 0.7f), 0.75f to Color.Transparent)))
+                    Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0.39f to Color(0xFF0B0B0D), 0.56f to Color(0xFF0B0B0D).copy(alpha = 0.55f), 0.78f to Color.Transparent)))
                     Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to Color(0xFF0B0B0D))))
                     Column(Modifier.align(Alignment.CenterStart).padding(start = 32.dp, top = 56.dp).width(w * 0.46f)) {
                         FullText("CATEGORY", color = red, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
@@ -195,7 +199,7 @@ internal fun ArcticLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
         }
         // The panes: a column that glides, the lit one in the middle third.
         val rowH = 54.dp; val gap = 8.dp
-        val listW = w * 0.5f - 56.dp
+        val listW = w * 0.5f - 68.dp // (837, D629: a gap before the art's pane - they touched)
         Box(Modifier.padding(start = 28.dp, top = 62.dp, bottom = 46.dp).width(listW).fillMaxHeight().clipToBounds()) {
             val window = lookWindow(selected, pos, 6, tiles.lastIndex)
             for (i in window) {

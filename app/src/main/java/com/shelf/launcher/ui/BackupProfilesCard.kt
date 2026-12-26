@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.Backup
 import com.shelf.launcher.data.SecureStore
 import com.shelf.launcher.data.SnapshotInfo
@@ -84,7 +85,7 @@ internal fun BackupProfilesCard() {
                     .format(java.util.Date(snap.created))
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(
-                        "$whenText · ${snap.files} files",
+                        "$whenText · ${countOf(snap.files, "file")}",
                         color = ShelfTheme.colors.textPrimary, fontSize = 13.sp
                     )
                     Chip("Restore", accent = false) { confirm = snap }
@@ -103,7 +104,7 @@ internal fun BackupProfilesCard() {
                         scope.launch {
                             val result = withContext(Dispatchers.IO) { runCatching { Backup.restoreSnapshot(context, snap.id) } }
                             result.onSuccess { Backup.restart(context) }
-                                .onFailure { message = "Couldn't restore: ${it.message}" }
+                                .onFailure { message = "Couldn't restore: ${it.plain()}" }
                         }
                     }
                     Chip("Cancel", accent = false) { confirm = null }

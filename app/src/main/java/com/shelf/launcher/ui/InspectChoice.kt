@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -83,14 +84,14 @@ internal fun InspectChoiceDialog(onDone: () -> Unit) {
                     color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 18.sp
                 )
                 Spacer(Modifier.height(10.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     ChoiceCard(
                         "Inspect", "Drag it (or use the right stick) to turn it and look at every side, under it too. Left alone for 2 s it turns back, then sways gently.",
-                        Modifier.weight(1f).focusRequester(first), onFocus = { if (it) lit = true }
+                        Modifier.weight(1f).fillMaxHeight().focusRequester(first), onFocus = { if (it) lit = true }
                     ) { pick(Features.InspectMode.INSPECT) }
                     ChoiceCard(
                         "Wobble", "No turning by hand: it just sways gently left and right, as on the home rows.",
-                        Modifier.weight(1f), onFocus = { if (it) lit = true }
+                        Modifier.weight(1f).fillMaxHeight(), onFocus = { if (it) lit = true }
                     ) { pick(Features.InspectMode.WOBBLE) }
                 }
                 Spacer(Modifier.height(8.dp))

@@ -1011,13 +1011,13 @@ internal fun LyricsStage(
                 val problems = buildList {
                     if (!notifAccess) add(
                         if (ShelfNotificationListener.isBuiltIn(context)) "Music needs Notification access (Settings › Permissions)."
-                        else "Other apps' music isn't in the compatibility version (Settings › Updates: full version)."
+                        else "Other apps' music isn't in the compatibility version (Settings › Updates & downloads has the full version)."
                     )
                     if (react && !hasMic) add("Music reaction needs the Microphone permission: the beat is simulated for now.")
                     else if (react && noShare) add("This device doesn't share its sound: the beat is simulated.")
                     else if (react && deaf) add("No sound reaches Voltcap (the player may send it straight to the hardware): the beat is simulated.")
                     if (np != null && showLyrics) when (lookup) {
-                        is LyricsRepository.Lookup.Off -> add("Lyrics are off (Settings › Music & sound › Lyrics).")
+                        is LyricsRepository.Lookup.Off -> add("Lyrics are off (Settings › Home › Music player).")
                         is LyricsRepository.Lookup.NotFound -> add("No lyrics found for this song.")
                         is LyricsRepository.Lookup.Failed -> add("Couldn't reach the lyrics, trying again.")
                         else -> Unit

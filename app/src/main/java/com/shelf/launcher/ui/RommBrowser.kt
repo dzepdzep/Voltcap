@@ -42,6 +42,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import coil.compose.AsyncImage
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.Romm
 import com.shelf.launcher.data.RommCredentialsStore
 import com.shelf.launcher.data.RommPlatform
@@ -83,7 +84,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
         if (creds == null) return@LaunchedEffect
         runCatching { Romm.platforms(creds) }
             .onSuccess { platforms = it; if (picked == null) picked = it.firstOrNull() }
-            .onFailure { error = it.message ?: "Couldn't reach RomM." }
+            .onFailure { error = "Couldn't reach RomM: " + it.plain() }
     }
     // Update 144: which load is the current one. A new console or search always starts a fresh load (it used to be
     // dropped while an older page was still loading, so the old console's games stayed); older results are thrown away.
@@ -105,7 +106,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit) {
             }
         } catch (e: Exception) {
             if (e is kotlinx.coroutines.CancellationException) throw e
-            if (my == gen) error = e.message ?: "Couldn't load the games."
+            if (my == gen) error = "Couldn't load the games: " + e.plain()
         } finally { if (my == gen) loading = false }
     }
     LaunchedEffect(picked, search) {

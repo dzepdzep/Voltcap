@@ -415,6 +415,7 @@ internal fun ProvenanceDialog(url: String, warning: String?, onRemove: (() -> Un
         warning?.let { MutedNote("⚠ $it"); Spacer(Modifier.height(10.dp)) }
         SectionLabel("Source")
         ChipFlow { com.shelf.launcher.data.ArtProvenance.SOURCES.forEach { s -> Chip((if (source == s) "✓ " else "") + s, accent = source == s) { source = s } } }
+        Spacer(Modifier.height(8.dp))
         ShelfTextField(source, { source = it }, "Or type it (a site, a person, a book…)")
         Spacer(Modifier.height(10.dp))
         SectionLabel("What it is")
@@ -671,7 +672,10 @@ private fun CompareSourcesCard(
                     Spacer(Modifier.height(12.dp))
                     Text(field.label, color = ShelfTheme.textMuted, fontSize = 12.sp)
                     Spacer(Modifier.height(6.dp))
-                    ChipFlow {
+                    // (837, D633, rule 11: the summaries whole, one under the other - cut to 57 letters two sources looked the same.)
+                    if (field == com.shelf.launcher.data.DetailField.SUMMARY) options.forEach { (source, meta, value) ->
+                        RadioLine(source.label, selected = value == inUse, blurb = value) { onApply(field, meta) }
+                    } else ChipFlow {
                         options.forEach { (source, meta, value) ->
                             Chip(
                                 "${source.label}: $value",
@@ -689,7 +693,7 @@ private fun CompareSourcesCard(
 private fun detailValue(field: com.shelf.launcher.data.DetailField, meta: com.shelf.launcher.data.GameMetadata): String? =
     when (field) {
         com.shelf.launcher.data.DetailField.SUMMARY ->
-            meta.summary?.takeIf { it.isNotBlank() }?.let { if (it.length > 60) it.take(57).trimEnd() + "…" else it }
+            meta.summary?.takeIf { it.isNotBlank() }
         com.shelf.launcher.data.DetailField.INFO ->
             listOfNotNull(meta.releaseYear?.toString(), meta.developer, meta.genres.firstOrNull())
                 .takeIf { it.isNotEmpty() }?.joinToString(" · ")

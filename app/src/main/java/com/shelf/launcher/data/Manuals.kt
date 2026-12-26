@@ -40,12 +40,14 @@ object Manuals {
         val dir = ownDir(context, game).apply { mkdirs() }
         val out = File(dir, "$name.pdf")
         val tmp = File(dir, "$name.pdf.part")
+        // (837, D643: whether THIS file went in - with an older manual there, one that isn't a PDF was reported as added.)
+        var took = false
         runCatching {
             context.contentResolver.openInputStream(uri)?.use { input -> tmp.outputStream().use { input.copyTo(it) } }
             val head = tmp.inputStream().use { s -> ByteArray(4).also { s.read(it) } }
-            if (String(head) == "%PDF") { out.delete(); tmp.renameTo(out) } else tmp.delete()
+            if (String(head) == "%PDF") { out.delete(); took = tmp.renameTo(out) } else tmp.delete()
         }.onFailure { tmp.delete() }
-        out.takeIf { it.isFile && it.length() > 1000 }
+        out.takeIf { took && it.isFile && it.length() > 1000 }
     }
 
     /** The manual for [game], downloading it if needed; null when there's none. */

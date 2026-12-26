@@ -171,7 +171,7 @@ object AppUpdates {
                     if (r.tag.isNotBlank()) { lastRelease = r; etag = res.header("ETag") }
                     if (offered(app, r.tag)) (if (r.apkUrl == null) noVariant(r.tag, want) else State.Available(r)) else State.UpToDate(r.tag)
                 }
-            }.getOrElse { State.Failed("Couldn't reach GitHub (${it.javaClass.simpleName}). Check the connection.") }
+            }.getOrElse { State.Failed("Couldn't look for a new version: ${it.plain()}.") }
             val now = System.currentTimeMillis()
             lastChecked.value = now
             // Update 202: an automatic check that failed keeps what Settings showed (it tries again later on its own).
@@ -260,7 +260,7 @@ object AppUpdates {
                     }
                     State.Ready(r, out)
                 }
-            }.getOrElse { out.delete(); State.Failed("Download stopped (${it.javaClass.simpleName}). Try again.") }
+            }.getOrElse { out.delete(); State.Failed("The download stopped: ${it.plain()}. Try again.") }
             (state.value as? State.Ready)?.let { install(app, it.file) }
         }
     }
@@ -288,7 +288,7 @@ object AppUpdates {
             val i = Intent(Intent.ACTION_VIEW).setDataAndType(uri, "application/vnd.android.package-archive")
                 .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
             c.startActivity(i)
-        }.onFailure { state.value = State.Failed("Couldn't open the installer (${it.javaClass.simpleName}).") }
+        }.onFailure { state.value = State.Failed("Couldn't open the installer: ${it.plain()}.") }
     }
 
     private const val STATUS_ACTION = "com.shelf.launcher.UPDATE_INSTALL_STATUS"

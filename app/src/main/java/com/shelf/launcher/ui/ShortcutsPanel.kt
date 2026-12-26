@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -180,10 +181,11 @@ private fun IconGrid(apps: List<Game>, removable: Boolean = false, onClick: (Gam
         val perRow = maxOf(1, (maxWidth / tile).toInt())
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             apps.chunked(perRow).forEach { row ->
-                Row(Modifier.fillMaxWidth()) {
+                // (837: cards of one height - one with a two-line name stood lower than its neighbours.)
+                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
                     row.forEach { app ->
                         // (Pass 5, D59: the popup opens on its first shortcut.)
-                        AppTile(app, removable, Modifier.weight(1f).then(if (app === apps.first()) Modifier.initialFocus() else Modifier)) { onClick(app) }
+                        AppTile(app, removable, Modifier.weight(1f).fillMaxHeight().then(if (app === apps.first()) Modifier.initialFocus() else Modifier)) { onClick(app) }
                     }
                     // Keep a partial last row aligned to the grid.
                     repeat(perRow - row.size) { Spacer(Modifier.weight(1f)) }

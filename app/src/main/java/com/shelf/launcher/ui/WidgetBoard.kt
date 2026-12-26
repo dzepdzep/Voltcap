@@ -7,6 +7,10 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusable
@@ -463,10 +467,21 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
             )
             if (size != WidgetSize.COMPACT) nowPlaying?.artist?.let { FullText(it, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1) }
             Spacer(Modifier.height(if (size == WidgetSize.COMPACT) 4.dp else 8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Chip("◀◀", accent = false, modifier = Modifier.padTarget("wb-np-prev", onPress = onPrevious), onClick = onPrevious)
-                Chip(if (nowPlaying?.isPlaying == true) "Pause" else "Play", modifier = Modifier.padTarget("wb-np-play", onPress = onPlayPause), onClick = onPlayPause)
-                Chip("▶▶", accent = false, modifier = Modifier.padTarget("wb-np-next", onPress = onNext), onClick = onNext)
+            val playing = nowPlaying?.isPlaying == true
+            androidx.compose.foundation.layout.BoxWithConstraints {
+                // (837, D659: on a small screen with large text the last of the three keys was a sliver - round keys there.)
+                val words = maxWidth >= 210.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    if (words) {
+                        Chip("◀◀", accent = false, modifier = Modifier.padTarget("wb-np-prev", onPress = onPrevious), onClick = onPrevious)
+                        Chip(if (playing) "Pause" else "Play", modifier = Modifier.padTarget("wb-np-play", onPress = onPlayPause), onClick = onPlayPause)
+                        Chip("▶▶", accent = false, modifier = Modifier.padTarget("wb-np-next", onPress = onNext), onClick = onNext)
+                    } else {
+                        EditKey(androidx.compose.material.icons.Icons.Filled.SkipPrevious, "Previous", "wb-np-prev", onClick = onPrevious)
+                        EditKey(if (playing) androidx.compose.material.icons.Icons.Filled.Pause else androidx.compose.material.icons.Icons.Filled.PlayArrow, if (playing) "Pause" else "Play", "wb-np-play", onClick = onPlayPause)
+                        EditKey(androidx.compose.material.icons.Icons.Filled.SkipNext, "Next", "wb-np-next", onClick = onNext)
+                    }
+                }
             }
         }
     }

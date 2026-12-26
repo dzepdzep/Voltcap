@@ -210,7 +210,7 @@ private fun BigInfo(
         // a long title used to take it all and the lyrics didn't show.)
         FitText(
             nowPlaying.title ?: "Unknown track", Color.White,
-            maxSize = if (compact) 24.sp else 36.sp, minSize = 16.sp, maxLines = if (showLyrics) 1 else 2, fontWeight = FontWeight.Bold
+            maxSize = if (compact) 24.sp else 36.sp, minSize = 16.sp, maxLines = if (showLyrics) 1 else 2, fontWeight = FontWeight.Bold, slideWhenCut = true
         )
         FullText(
             listOfNotNull(nowPlaying.artist, nowPlaying.album).joinToString(" • ").ifEmpty { appLabel },

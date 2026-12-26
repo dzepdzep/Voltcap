@@ -232,5 +232,5 @@ internal fun PartSizeControls(id: String, first: FocusRequester? = null) {
             Chip("Bottom", accent = cur?.second == 1f) { at(null, 1f) }
         }
     }
-    MutedNote("Dragging snaps to the screen's edges, thirds and middle and to the other parts (a dashed guide shows while it snaps), else to a 2 % grid. The D-pad moves it a grid step; hold A with the D-pad to size it. Everything stays inside the safe zone (Settings › Screens › Safe zone).")
+    MutedNote("Dragging snaps to the screen's edges, thirds and middle and to the other parts (a dashed guide shows while it snaps), else to a 2 % grid. The D-pad moves it a grid step; hold A with the D-pad to size it. Everything stays inside the screen's safe edge.")
 }

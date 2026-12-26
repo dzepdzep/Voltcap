@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.Romm
 import com.shelf.launcher.data.RommCredentials
 import com.shelf.launcher.data.RommCredentialsStore
@@ -59,7 +60,7 @@ internal fun RommSettingsCard() {
                         if (err == null) { store.save(c); connected = true; status = "Paired — connected to RomM." }
                         else { store.save(c); connected = true; status = "Paired. (Test: $err)" }
                     }
-                    .onFailure { status = it.message ?: "Couldn't pair." }
+                    .onFailure { status = "Couldn't pair: " + it.plain() }
             }
         }
         Spacer(Modifier.height(6.dp))

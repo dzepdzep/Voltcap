@@ -121,16 +121,20 @@ object LyricsRepository {
         val candidates = (0 until array.length()).map { array.getJSONObject(it) }
             .filter { artistHint == null || it.optString("artistName").contains(artistHint, ignoreCase = true) ||
                 artistHint.contains(it.optString("artistName"), ignoreCase = true) }
-        // Synced lyrics first, then the closest length.
-        val best = candidates.sortedWith(
-            compareBy<JSONObject>({ it.optString("syncedLyrics", "").let { l -> l.isBlank() || l == "null" } },
-                { if (seconds == null) 0.0 else kotlin.math.abs(it.optDouble("duration", 0.0) - seconds) })
-        ).firstOrNull() ?: return@runCatching null
-        if (seconds != null && kotlin.math.abs(best.optDouble("duration", seconds.toDouble()) - seconds) > 8) {
-            return@runCatching null
-        }
+        val best = bestMatch(candidates, seconds) ?: return@runCatching null
         toLyrics(best)
     }.getOrElse { onFail(); null }
+
+    /**
+     * Synced lyrics first, then the closest length - of those as long as the song (8 s). 837 (D653): the length was checked only on
+     * the one picked: a synced live version of another length won over the right one and the song had "no lyrics".
+     */
+    internal fun bestMatch(candidates: List<JSONObject>, seconds: Long?): JSONObject? {
+        fun off(o: JSONObject) = if (seconds == null) 0.0 else kotlin.math.abs(o.optDouble("duration", seconds.toDouble()) - seconds)
+        return candidates.filter { off(it) <= 8 }.sortedWith(
+            compareBy({ it.optString("syncedLyrics", "").let { l -> l.isBlank() || l == "null" } }, { off(it) })
+        ).firstOrNull()
+    }
 
     private fun get(url: String): String? {
         val request = Request.Builder()

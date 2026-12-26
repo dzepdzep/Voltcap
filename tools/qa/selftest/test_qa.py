@@ -436,6 +436,20 @@ class TestOtherTools(Base):
         self.write("src/A.kt", fade.replace("tween(260)", "tween(0)"))
         self.assertEqual(run("static_checks.py", self.p("src"), "--strict")[0], 0)
 
+    def test_static_checks_setpath_flags_a_settings_place_that_is_not_there(self):
+        os.makedirs(self.p("src/ui"))
+        self.write("src/ui/SettingsDialog.kt", 'package x\nval CATEGORIES = listOf(SettingsCategory("Library", 1), SettingsCategory("Home", 2))\n')
+        self.write("src/ui/SettingsIndex.kt", 'package x\nval all = listOf(E("Steam games", "Library", null, null, "Games"), E("Lyrics", "Home", null, null, "Music player"))\n')
+
+        def result(text):
+            self.write("src/A.kt", 'package x\nval t = "' + text + '"\n')
+            return run("static_checks.py", self.p("src"), "--strict")
+        for ok in ("Turn it on in Settings › Home › Music player.", "See Settings › Library › Steam games.", "Settings › Home", "Settings › Apps › Voltcap"):
+            self.assertEqual(result(ok)[0], 0, ok)
+        for bad in ("Turn it on in Settings › Music.", "Settings › Home › Steam games", "Menu › Scrapers"):
+            code, out = result(bad)
+            self.assertEqual(code, 1, bad); self.assertIn("SETPATH", out)
+
 
 class TestRuncheck(Base):
     """A fake pulled sweep: every way it can be broken must be caught; only a complete one passes."""

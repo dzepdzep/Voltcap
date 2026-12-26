@@ -490,7 +490,7 @@ private fun PlatformActionBar(tile: CategoryTile?, index: Int, total: Int, view:
         if (tile != null && Features.pbBarCount.value) {
             Text(
                 countText(tile), color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold,
-                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.10f)).padding(horizontal = 12.dp, vertical = 6.dp)
+                modifier = Modifier.clip(RoundedCornerShape(50)).background(Color(0xB8101216)).padding(horizontal = 12.dp, vertical = 6.dp) // (837: dark, to read on a light look too)
             )
             Spacer(Modifier.width(10.dp))
         }
@@ -619,7 +619,11 @@ private fun SlidePart(el: SlideEl, tile: CategoryTile, art: TileArt) {
             val covers = tile.covers.take(3)
             if (covers.isEmpty()) {
                 CategoryArt(tile, CardShape.WIDE, Modifier.fillMaxSize().clip(RoundedCornerShape(8.dp)))
-            } else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            } else BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                // (837, D639: on a 4:3 screen the box is tall and narrow - covers as tall as it fanned out under the name beside it and off
+                // the left edge. The fan is never wider than the box and a fifth of it each side.)
+                val fanH = minOf(maxHeight, ((maxWidth * 1.4f - 56.dp) / 0.733f).coerceAtLeast(40.dp))
+                Box(Modifier.fillMaxWidth().height(fanH), contentAlignment = Alignment.Center) {
                 // Back to front: the left and right covers fanned out behind the middle one.
                 val order = covers.withIndex().toList().reversed()
                 order.forEach { (i, url) ->
@@ -634,6 +638,7 @@ private fun SlidePart(el: SlideEl, tile: CategoryTile, art: TileArt) {
                             .rotate(angle)
                             .clip(RoundedCornerShape(8.dp))
                     )
+                }
                 }
             }
         }

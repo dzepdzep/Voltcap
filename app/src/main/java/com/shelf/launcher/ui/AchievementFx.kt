@@ -434,7 +434,7 @@ internal fun StageSlot(
         )
         FitText(
             b.title, color = if (waiting) ShelfTheme.textMuted else style.text, maxSize = 10.sp, minSize = 7.sp,
-            maxLines = 3, textAlign = TextAlign.Center, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font))
+            maxLines = 3, textAlign = TextAlign.Center, style = uiFontStyle().merge(androidx.compose.ui.text.TextStyle(fontFamily = style.font)), slideWhenCut = true
         )
     }
 }

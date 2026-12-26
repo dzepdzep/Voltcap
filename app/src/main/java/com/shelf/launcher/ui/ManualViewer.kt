@@ -89,7 +89,6 @@ internal fun ManualMissingDialog(
                 val q = android.net.Uri.encode("$title $console manual")
                 GuideWebActivity.open(context, "https://archive.org/search?query=$q", game.stableKey, title)
             }
-            Chip("Close", accent = false, onClick = onDismiss)
         }
         androidx.compose.foundation.layout.Spacer(Modifier.padding(top = 6.dp))
         MutedNote("A PDF you pick (or download from the search and then pick) becomes this game's manual: ◀ ▶ turn pages, A zooms.")

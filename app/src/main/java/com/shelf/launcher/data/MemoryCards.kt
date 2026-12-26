@@ -235,6 +235,7 @@ object MemoryCards {
         prefs.getString(cacheKey, null)?.let { serialCache[cacheKey] = it; return it.ifEmpty { null } }
         val p = platform.lowercase()
         val ps2 = p == "ps2" || p.contains("playstation 2")
+        var looked = false
         val found = runCatching {
             var file = f
             if (file.extension.equals("m3u", true)) {
@@ -242,6 +243,7 @@ object MemoryCards {
                     ?.let { File(f.parentFile, it) } ?: return@runCatching null
             }
             DiscImage.open(file)?.use { disc ->
+                looked = true
                 if (p == "psp" || p.contains("portable")) {
                     val sfo = disc.findFile("PSP_GAME\\PARAM.SFO") ?: return@use null
                     return@use SaveCapsules.sfoValue(disc.readFile(sfo, 4096), "DISC_ID")?.let { normaliseCode(it) }
@@ -251,9 +253,10 @@ object MemoryCards {
                 val exe = RaHasher.bootExecutable(text, if (ps2) "BOOT2" else "BOOT", if (ps2) "cdrom0:" else "cdrom:")
                 exe?.let { normaliseCode(it.substringAfterLast('\\')) }
             }
-        }.getOrNull()
+        }.onFailure { looked = false }.getOrNull()
         serialCache[cacheKey] = found ?: ""
-        prefs.edit().putString(cacheKey, found ?: "").apply()
+        // (837, D663: "none" is only kept for good for a disc that could be read - not for one half copied, or a sheet whose files come later.)
+        if (looked) prefs.edit().putString(cacheKey, found ?: "").apply()
         return found
     }
 

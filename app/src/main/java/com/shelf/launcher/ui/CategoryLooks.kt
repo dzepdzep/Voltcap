@@ -466,10 +466,11 @@ internal fun BladesLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                         // at the right, behind, each one blade-edge further away.
                         val openX = (w.toPx() - openW.toPx()) / 2f + 30.dp.toPx()
                         translationX = when {
+                            // (837, D627: the right side as the left - its names were half behind the open blade; and no step where a
+                            // blade arrives at the left: the two halves of its way met 54 dp apart.)
                             r <= -1f -> openX - openW.toPx() + edge.toPx() * (1f + r) - 16.dp.toPx()
-                            r >= 1f -> openX + openW.toPx() - edge.toPx() + (r - 1f) * edge.toPx() + 16.dp.toPx()
-                            r < 0f -> openX + r * (openW.toPx() - edge.toPx() + 16.dp.toPx())
-                            else -> openX + r * (openW.toPx() - edge.toPx() + 16.dp.toPx())
+                            r >= 1f -> openX + openW.toPx() + (r - 1f) * edge.toPx() + 16.dp.toPx()
+                            else -> openX + r * (openW.toPx() + 16.dp.toPx())
                         }
                         translationY = top.toPx()
                         rotationY = (r * 14f).coerceIn(-26f, 26f)
@@ -624,13 +625,14 @@ internal fun DrawersLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                         // 12.5 sp lines did not fit, so the long names slid on one line again. On a short drawer the margins and
                         // the pull shrink, and the lines are em-high so they shrink with the type.)
                         val tight = cellH < DRAWER_TIGHT_DP.dp
-                        Column(Modifier.fillMaxSize().padding(horizontal = if (tight) 5.dp else 10.dp, vertical = if (tight) 2.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
+                        val slim = cellW < 140.dp // (837, D637: on a narrow screen the card takes the drawer's width - "PlayStati / on")
+                        Column(Modifier.fillMaxSize().padding(horizontal = if (tight || slim) 5.dp else 10.dp, vertical = if (tight) 2.dp else 8.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.SpaceEvenly) {
                             // (Sprint 527, owner: "Sega Mega Drive / Genesis" showed as "a Drive / Genesi" - the card was a fixed
                             // 36 % of the drawer, too short for two lines, so the name slid inside it. The card is now at least
                             // two lines tall and wider, the type a little smaller with tight lines: whole names on the card.)
-                            Box(Modifier.fillMaxWidth(if (tight) 0.94f else 0.88f).heightIn(min = cellH * if (tight) 0.3f else 0.36f).clip(RoundedCornerShape(2.dp))
+                            Box(Modifier.fillMaxWidth(if (slim) 1f else if (tight) 0.94f else 0.88f).heightIn(min = cellH * if (tight) 0.3f else 0.36f).clip(RoundedCornerShape(2.dp))
                                 .background(Brush.verticalGradient(listOf(Color(0xFFE8CF8E), brass, Color(0xFF8E6F33))))
-                                .padding(3.dp).background(Color(0xFFF2EAD6)).padding(horizontal = 4.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
+                                .padding(3.dp).background(Color(0xFFF2EAD6)).padding(horizontal = if (slim) 2.dp else 4.dp, vertical = 2.dp), contentAlignment = Alignment.Center) {
                                 // (Two lines before it shrinks or slides: on a narrow screen every label slid at once.)
                                 // (Sprint 528, KONKR: "Nintendo Entertainment System" needs three lines on a short drawer's card - it
                                 // slid slowly on one. A short drawer allows a third line and keeps no empty line room.)
@@ -875,6 +877,7 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
     val titles = LocalTitleOptions.current
     BoxWithConstraints(Modifier.fillMaxSize().background(paper)) {
         val w = maxWidth
+        val narrow = w < 720.dp // (837, D640: on a 4:3 screen the page's margins give way to its text)
         // Masthead and foot in ink (the screen's own title, buttons and legend sit on them, white on dark).
         Box(Modifier.fillMaxWidth().height(64.dp).background(ink).align(Alignment.TopCenter))
         Box(Modifier.fillMaxWidth().height(44.dp).background(ink).align(Alignment.BottomCenter))
@@ -885,21 +888,21 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
             Row(
                 Modifier.fillMaxSize().padding(top = 64.dp, bottom = 44.dp)
                     .graphicsLayer { val r = i - pos.value; translationX = r * w.toPx() * 0.35f; alpha = (1f - abs(r) * 1.6f).coerceIn(0f, 1f) }
-                    .padding(horizontal = 64.dp, vertical = 18.dp).lookTap(i, selected, onFocus, onPick)
+                    .padding(horizontal = if (narrow) 32.dp else 64.dp, vertical = 18.dp).lookTap(i, selected, onFocus, onPick)
             ) {
                 // The plate: the object on a grey ground, its figure caption under it.
                 Column(Modifier.weight(1.15f).fillMaxHeight()) {
-                    Box(Modifier.fillMaxWidth().weight(1f).background(plate).padding(28.dp)) {
+                    Box(Modifier.fillMaxWidth().weight(1f).background(plate).padding(if (narrow) 18.dp else 28.dp)) {
                         LookObject(t, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth()) {
                         Text("Fig. %02d".format(i + 1), color = ink, fontSize = 11.sp, fontFamily = FontFamily.Serif, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.width(10.dp))
-                        FullText(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), color = faint, fontSize = 11.sp, fontFamily = FontFamily.Serif)
+                        FullText(t.label + (lookFacts(t)?.let { ", $it" } ?: ""), color = faint, fontSize = 11.sp, fontFamily = FontFamily.Serif, maxLines = if (narrow) 2 else 1)
                     }
                 }
-                Spacer(Modifier.width(44.dp))
+                Spacer(Modifier.width(if (narrow) 24.dp else 44.dp))
                 Column(Modifier.weight(1f).fillMaxHeight()) {
                     Text("SYSTEM %02d / %02d".format(i + 1, tiles.size), color = faint, fontSize = 11.sp, letterSpacing = 3.sp)
                     Spacer(Modifier.height(10.dp))
@@ -920,10 +923,10 @@ internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Bool
                     }
                     facts.chunked(2).forEach { row ->
                         Box(Modifier.fillMaxWidth().height(0.6.dp).background(ink.copy(alpha = 0.35f)))
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             row.forEach { (k, v) ->
                                 Column(Modifier.weight(1f)) {
-                                    FullText(k.uppercase(), color = faint, fontSize = 9.sp, letterSpacing = 2.sp)
+                                    FullText(k.uppercase(), color = faint, fontSize = 9.sp, letterSpacing = if (narrow) 0.5.sp else 2.sp)
                                     Spacer(Modifier.height(2.dp))
                                     FullText(v, color = ink, fontSize = 14.sp, fontFamily = FontFamily.Serif)
                                 }
@@ -1115,6 +1118,18 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
             val a = slots[k]; val b = slots.getOrElse(k + 1) { a + 1f }
             return a + (b - a) * f
         }
+        // (837, D628: a band is as wide as its name needs - "4TH GENERATION" ran out of its own.)
+        val genStyle = androidx.compose.ui.text.TextStyle(fontSize = 9.sp, letterSpacing = 1.5.sp)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val genNeed = with(androidx.compose.ui.platform.LocalDensity.current) { remember(this) { measurer.measure("8TH GENERATION", genStyle, softWrap = false).size.width + 20.dp.toPx() } }
+        /** Where generation [g]'s band runs (px along the line), from its first to its last system. */
+        fun genBand(g: Int, yw: Float): Pair<Float, Float>? {
+            val xs = order.indices.filter { generationOf(tiles[order[it]]) == g }.map { slots[it] * yw }
+            if (xs.isEmpty()) return null
+            val a = xs.min() - yw * 0.45f; val b = xs.max() + yw * 0.45f
+            val more = ((genNeed - (b - a)) / 2f).coerceAtLeast(0f)
+            return a - more to b + more
+        }
         // The line, a tick per year, a label every 5 years; generation bands above (home), "Handheld" lane below.
         Canvas(Modifier.fillMaxSize()) {
             val y = axisY.toPx(); val cx = size.width / 2f; val yw = yearW.toPx()
@@ -1130,9 +1145,8 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
             }
             // Generation bands (home consoles), from their first to last system on screen.
             GENERATION.values.toSet().forEach { g ->
-                val xs = order.indices.filter { generationOf(tiles[order[it]]) == g }.map { origin + slots[it] * yw }
-                if (xs.isNotEmpty()) {
-                    val x0 = xs.min() - yw * 0.45f; val x1 = xs.max() + yw * 0.45f
+                genBand(g, yw)?.let { (a, b) ->
+                    val x0 = origin + a; val x1 = origin + b
                     drawRoundRect(if (g % 2 == 0) accent.copy(alpha = 0.14f) else Color.White.copy(alpha = 0.07f), Offset(x0, y - 30.dp.toPx()), Size(x1 - x0, 18.dp.toPx()), CornerRadius(9.dp.toPx()))
                 }
             }
@@ -1155,11 +1169,10 @@ internal fun GenerationsLook(tiles: List<CategoryTile>, selected: Int, animate: 
         )
         // Generation names on their bands.
         GENERATION.values.toSet().forEach { g ->
-            val ks = order.indices.filter { generationOf(tiles[order[it]]) == g }
-            if (ks.isNotEmpty()) Text(
-                "${ordinal(g)} generation".uppercase(), color = Color.White.copy(alpha = 0.6f), fontSize = 9.sp, letterSpacing = 1.5.sp, softWrap = false,
+            if (order.any { generationOf(tiles[it]) == g }) Text(
+                "${ordinal(g)} generation".uppercase(), color = Color.White.copy(alpha = 0.6f), style = genStyle, softWrap = false,
                 modifier = Modifier.align(Alignment.TopStart).graphicsLayer {
-                    translationX = w.toPx() / 2f + (slots[ks.first()] - slotX(pos.value) - 0.35f) * yearW.toPx()
+                    translationX = w.toPx() / 2f - slotX(pos.value) * yearW.toPx() + (genBand(g, yearW.toPx())?.first ?: 0f) + 10.dp.toPx()
                     translationY = axisY.toPx() - 27.dp.toPx()
                 }
             )
@@ -1453,7 +1466,7 @@ internal fun VaultLook(tiles: List<CategoryTile>, selected: Int, animate: Boolea
                     Row(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(3.dp)).background(Color(0xFFE9E6DE)), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.width(6.dp).fillMaxHeight().background(lookHue(t, 0.48f, 0.6f)))
                         LookObject(t, Modifier.fillMaxHeight().width(modH * 1.25f).padding(4.dp))
-                        FullText(t.label, color = Color(0xFF22252A), fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f).padding(end = 6.dp))
+                        FullText(t.label, color = Color(0xFF22252A), fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false, lineHeight = 1.1.em, modifier = Modifier.weight(1f).padding(end = 6.dp))
                     }
                     Spacer(Modifier.width(6.dp))
                     // Grip ridges and the gold contacts at its far end.

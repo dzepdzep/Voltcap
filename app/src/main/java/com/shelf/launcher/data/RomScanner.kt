@@ -781,11 +781,21 @@ object RomScanner {
     // Update 341: a second extension left in the name ("WWE All Stars.dec.iso" → "WWE All Stars", not "….dec").
     private val INNER_EXT = Regex("""\.(dec|nkit|trimmed|trim)$""", RegexOption.IGNORE_CASE)
 
-    private fun prettifyName(raw: String): String =
-        raw.replace(INNER_EXT, "").replace('_', ' ').replace('-', ' ')
+    // 837 (D652): "Spider-Man" was listed as "Spider Man", "F-Zero" as "F Zero": every hyphen went, for the names written with
+    // hyphens instead of spaces ("super-mario-world"). One inside a word stays now; a name without spaces has it as a space, unless
+    // it is the only one and a capital or a number follows ("Pac-Man").
+    private val HYPHEN = Regex("""(?<=[\p{L}\p{N}])-(?=[\p{L}\p{N}])""")
+
+    internal fun prettifyName(raw: String): String {
+        val t = raw.replace(INNER_EXT, "").replace('_', ' ')
+        val title = t.replace(TAGS, "").trim()
+        val joined = HYPHEN.findAll(title).toList()
+        val asSpaces = ' ' !in title && (joined.size > 1 || joined.any { title[it.range.first + 1].isLowerCase() })
+        return (if (asSpaces) t.replace('-', ' ') else t.replace(HYPHEN, "\u0000").replace('-', ' ').replace('\u0000', '-'))
             .split(' ')
             .filter { it.isNotBlank() }
             .joinToString(" ") { word -> word.replaceFirstChar { it.uppercase() } }
+    }
 
     /** Deterministic placeholder-gradient hue from the filename, so the same
      * ROM gets the same color across rescans until real art loads. */

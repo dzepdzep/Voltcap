@@ -177,7 +177,7 @@ internal fun PowerStats(list: List<RaAchievementDetail>) {
 private fun PowerStat(label: String, value: String, modifier: Modifier) {
     Column(modifier.clip(uiRounded(10.dp)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 6.dp)) {
         Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
-        FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 16.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+        FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 16.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
     }
 }
 
@@ -196,7 +196,7 @@ internal fun TrophyHeader(icon: String?, title: String, list: List<RaAchievement
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) AsyncImage(icon, null, contentScale = ContentScale.Crop, modifier = Modifier.size(34.dp).clip(uiRounded(6.dp)))
                 Spacer(Modifier.width(10.dp))
-                FitText(title, color = ShelfTheme.colors.textPrimary, maxSize = 22.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Light)
+                FitText(title, color = ShelfTheme.colors.textPrimary, maxSize = 22.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Light, slideWhenCut = true)
             }
         }
         val right: @Composable () -> Unit = {
@@ -280,7 +280,7 @@ internal fun PowerCell(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 FitText(
                     a.title ?: "Achievement", color = if (a.isUnlocked) ShelfTheme.colors.textPrimary else ShelfTheme.colors.textPrimary.copy(alpha = 0.7f),
-                    maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
+                    maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true
                 )
                 if (missable) { Spacer(Modifier.width(6.dp)); MissableIcon(markedMissed) }
             }
@@ -424,7 +424,7 @@ private fun SummaryCard(label: String, value: String, icon: androidx.compose.ui.
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(icon, null, tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
             Spacer(Modifier.width(6.dp))
-            FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold)
+            FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
         }
     }
 }
@@ -443,7 +443,7 @@ internal fun ScorecardTile(g: HubGame, modifier: Modifier = Modifier) {
             if (g.icon != null) AsyncImage(g.icon, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
-            FitText(g.title, color = ShelfTheme.colors.textPrimary, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.SemiBold)
+            FitText(g.title, color = ShelfTheme.colors.textPrimary, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.SemiBold, slideWhenCut = true)
             Spacer(Modifier.weight(1f))
             Row(verticalAlignment = Alignment.CenterVertically) {
                 RingStat(frac, accent, Icons.Filled.EmojiEvents, "${g.earned}/${g.total}")
@@ -491,7 +491,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                FitText(g.title, color = ShelfTheme.colors.textPrimary, maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                FitText(g.title, color = ShelfTheme.colors.textPrimary, maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true)
                 if (g.isNew) {
                     Spacer(Modifier.width(6.dp))
                     Box(Modifier.clip(uiRounded(50)).background(Ds.gold).padding(horizontal = 6.dp, vertical = 1.dp)) {

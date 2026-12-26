@@ -86,8 +86,8 @@ object PlayJournal {
 
     fun milestone(c: Context, key: String, name: String?, text: String) {
         // The same line for the same game on the same day is said once.
-        val day = System.currentTimeMillis() / 86_400_000L
-        if (all(c).any { it.kind == Kind.MILESTONE && it.key == key && it.text == text && it.at / 86_400_000L == day }) return
+        val day = localDay(System.currentTimeMillis())
+        if (all(c).any { it.kind == Kind.MILESTONE && it.key == key && it.text == text && localDay(it.at) == day }) return
         add(c, Entry(Kind.MILESTONE, key, System.currentTimeMillis(), text = text, name = name))
     }
 

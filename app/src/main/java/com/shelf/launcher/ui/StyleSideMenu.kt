@@ -210,7 +210,7 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
                     FitText(
                         if (caps) s.label.uppercase() else s.label, color = if (on) trim else Color.White.copy(alpha = 0.88f),
                         maxSize = if (compact) 10.sp else 12.sp, minSize = 7.sp, maxLines = 1, fontWeight = FontWeight.Bold,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f), slideWhenCut = true
                     )
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).padding(horizontal = 10.dp).background(Color.White.copy(alpha = 0.06f)))

@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.filled.Restore
+import androidx.compose.material.icons.Icons
 import android.app.ActivityManager
 import android.content.Context
 import android.hardware.display.DisplayManager
@@ -88,18 +91,9 @@ internal fun ResetAppCard() {
         }
     }
     if (ask != 0) {
-        Dialog(onDismissRequest = { ask = 0 }) {
-            ImmersiveDialogWindow()
-            ShelfCard {
-                Column(Modifier.padding(4.dp)) {
-                    SectionLabel(if (ask == 1) "Reset all settings?" else "Reset everything?")
-                    MutedNote(
-                        if (ask == 1) "Voltcap restarts with its default look and behaviour. Your library, saves and accounts are kept."
-                        else "This deletes Voltcap's data on this device: settings, play time, favourites, saved art, and sign-ins. " +
-                            "Game files and saves on the device are not touched. It can't be undone."
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    ChipFlow {
+        // (837, D634: Cancel is the first key, as in every window that deletes something: a double press of A wipes nothing.)
+        ShelfDialog(icon = Icons.Filled.Restore, title = if (ask == 1) "Reset all settings?" else "Reset everything?", onDismiss = { ask = 0 }, footer = {
+                        Box(Modifier.initialFocus()) { Chip("Cancel", accent = false) { ask = 0 } }
                         Chip(if (ask == 1) "Reset settings" else "Wipe everything") {
                             val what = ask
                             ask = 0
@@ -112,10 +106,12 @@ internal fun ResetAppCard() {
                                 runCatching { (context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).clearApplicationUserData() }
                             }
                         }
-                        Chip("Cancel", accent = false) { ask = 0 }
-                    }
-                }
-            }
+        }) {
+                    MutedNote(
+                        if (ask == 1) "Voltcap restarts with its default look and behaviour. Your library, saves and accounts are kept."
+                        else "This deletes Voltcap's data on this device: settings, play time, favourites, saved art, and sign-ins. " +
+                            "Game files and saves on the device are not touched. It can't be undone."
+                    )
         }
     }
 }
@@ -150,7 +146,7 @@ internal fun DeviceCompatCard() {
             list.forEach { (name, ok) -> MutedNote((if (ok) "✓  " else "✕  ") + name) }
             if (!list[0].second) {
                 Spacer(Modifier.height(6.dp))
-                MutedNote("This device is better off with Lite effects: pick the quieter themes and keep animated scenes off (Settings › Performance).")
+                MutedNote("This device is better off with Lite effects: pick the quieter themes and keep animated scenes off (Settings › Theme › Effects & battery).")
             }
         }
         Spacer(Modifier.height(10.dp))

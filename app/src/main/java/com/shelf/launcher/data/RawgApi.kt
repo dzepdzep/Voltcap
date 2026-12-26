@@ -86,9 +86,15 @@ class RawgRepository(private val api: RawgApi) {
     // Scraping runs several games at once: both caches are shared between coroutines.
     private val cache = java.util.concurrent.ConcurrentHashMap<String, GameMetadata>()
 
+    /** 837 (D644): why the last [testConnection] failed, in words - "check the key" was said without a connection too. */
+    @Volatile var lastProblem: String? = null
+        private set
+
     suspend fun testConnection(apiKey: String): Boolean = try {
+        lastProblem = null
         api.search(apiKey, "mario").results != null
     } catch (e: Exception) {
+        lastProblem = keyProblem(e)
         false
     }
 

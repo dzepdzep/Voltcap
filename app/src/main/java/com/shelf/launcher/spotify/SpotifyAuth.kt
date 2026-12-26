@@ -96,7 +96,7 @@ class SpotifyAuth private constructor(app: Context) {
             // custom voltcap:// redirects for new apps). Its exact address is kept for the code swap.
             catcher?.close()
             val c = runCatching {
-                LoopbackCatcher(onRedirect = { uri -> handleCallback(uri) }, onTimeout = {
+                LoopbackCatcher(state, appContext.packageName, onRedirect = { uri -> handleCallback(uri) }, onTimeout = {
                     if (connecting) {
                         cancelLogin()
                         _error.value = "Spotify sign-in timed out. Try Connect again."

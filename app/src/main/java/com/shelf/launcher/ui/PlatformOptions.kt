@@ -130,7 +130,7 @@ internal fun PlatformOptionsDialog(
 
 private suspend fun scrapePlatformMedia(context: Context, platform: String): String {
     val creds = withContext(Dispatchers.IO) { ScreenScraperStore(context).load() }
-        ?: return "Set up ScreenScraper first (Settings › Metadata)."
+        ?: return "Connect ScreenScraper first (Settings › Accounts)."
     val media = withContext(Dispatchers.IO) {
         runCatching { ScreenScraperRepository(createScreenScraperApi()).platformMedia(creds, platform) }.getOrNull()
     } ?: return "ScreenScraper has nothing for this platform right now."

@@ -39,7 +39,7 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
             f.isEmpty() -> MutedNote("Nothing found. ES-DE keeps its data in /ES-DE, Pegasus next to the ROMs (metadata.pegasus.txt).")
             else -> f.forEach { s ->
                 MutedNote(
-                    "${s.source}: ${s.favorites.size} favourites · ${s.collections.size} collections" +
+                    "${s.source}: ${countOf(s.favorites.size, "favourite")} · ${countOf(s.collections.size, "collection")}" +
                         (if (s.lastPlayed.isNotEmpty()) " · ${s.lastPlayed.size} last played" else "")
                 )
             }
@@ -60,8 +60,8 @@ internal fun FrontendImportCard(games: List<Game>, romRoots: List<String>) {
                     val r = withContext(Dispatchers.IO) { runCatching { FrontendImport.apply(context, f, games) }.getOrNull() }
                     busy = false
                     result = r?.let {
-                        "Added ${it.favorites} favourites, ${it.inCollections} games into collections (${it.collections} new)" +
-                            (if (it.recent > 0) ", ${it.recent} last-played dates" else "") + "."
+                        "Added ${countOf(it.favorites, "favourite")}, ${countOf(it.inCollections, "game")} into collections (${it.collections} new)" +
+                            (if (it.recent > 0) ", ${countOf(it.recent, "last-played date")}" else "") + "."
                     } ?: "Import failed."
                 }
             }

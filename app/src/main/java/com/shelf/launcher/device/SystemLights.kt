@@ -41,8 +41,10 @@ object SystemLights {
             return
         }
         val e = p.edit()
+        var read = false
         for (table in listOf("system", "secure", "global")) {
             val list = RootShell.exec("settings list $table") ?: continue
+            read = true
             list.lines().forEach { line ->
                 val key = line.substringBefore('=', "").trim()
                 val value = line.substringAfter('=', "").trim()
@@ -56,7 +58,8 @@ object SystemLights {
                 RootShell.exec("settings put $table $key ${offOf(value)}")
             }
         }
-        e.putBoolean("held", true).apply()
+        // (837, D665: root said nothing at all: looked at again next time.)
+        if (read) e.putBoolean("held", true).apply()
     }
 
     /** Puts every key [holdOff] changed back the way it was. Blocking. */
@@ -64,13 +67,13 @@ object SystemLights {
     fun release(c: Context) {
         val p = prefs(c)
         if (!p.getBoolean("held", false)) return
-        if (RootShell.available) {
-            p.all.forEach { (k, v) ->
-                if (!k.contains('/')) return@forEach
-                val (table, key) = k.split('/', limit = 2)
-                val value = (v as? String)?.takeIf { it.matches(NUMS) } ?: return@forEach
-                RootShell.exec("settings put $table $key $value")
-            }
+        // (837, D665: what each one was is only forgotten once it is put back.)
+        if (!RootShell.available) return
+        p.all.forEach { (k, v) ->
+            if (!k.contains('/')) return@forEach
+            val (table, key) = k.split('/', limit = 2)
+            val value = (v as? String)?.takeIf { it.matches(NUMS) } ?: return@forEach
+            RootShell.exec("settings put $table $key $value")
         }
         p.edit().clear().apply()
     }

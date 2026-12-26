@@ -34,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.BiosFound
 import com.shelf.launcher.data.BiosGrade
 import com.shelf.launcher.data.BiosManager
@@ -134,7 +135,7 @@ internal fun BiosManagerCard(platforms: List<String>, romRoot: String) {
         problem = null; looked = 0
         runCatching { withContext(Dispatchers.IO) { BiosManager.check(context, platforms, romRoot) { looked = it } } }
             .onSuccess { report = it }
-            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else problem = "The check stopped: ${it.message ?: it.javaClass.simpleName}" }
+            .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it else problem = "The check stopped: ${it.plain()}" }
     }
 
     /** One job at a time, off the main thread; what came of it is said under the keys, then the files are looked at again. */
@@ -143,7 +144,7 @@ internal fun BiosManagerCard(platforms: List<String>, romRoot: String) {
         if (busy != null) return
         busy = name; message = null
         scope.launch {
-            message = runCatching { withContext(Dispatchers.IO) { work(r) } }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else "That didn't work: ${it.message ?: it.javaClass.simpleName}" }
+            message = runCatching { withContext(Dispatchers.IO) { work(r) } }.getOrElse { if (it is kotlinx.coroutines.CancellationException) throw it else "That didn't work: ${it.plain()}" }
             busy = null; round++
         }
     }
@@ -273,7 +274,6 @@ internal fun BiosDeleteDialog(files: List<BiosFound>, onDelete: () -> Unit, onDi
     ShelfDialog(Icons.Filled.Delete, if (files.size == 1) "Delete this BIOS file?" else "Delete these ${files.size} BIOS files?", "Deleted for good, there is no undo", onDismiss = onDismiss,
         footer = {
             androidx.compose.foundation.layout.Box(Modifier.initialFocus()) { Chip("Keep", accent = false) { onDismiss() } }
-            Spacer(Modifier.width(8.dp))
             Chip(if (files.size == 1) "Delete the file" else "Delete ${files.size} files") { onDelete() }
         }) {
         MutedNote("Another handheld may still need them. Export as a zip first if you are not sure.")

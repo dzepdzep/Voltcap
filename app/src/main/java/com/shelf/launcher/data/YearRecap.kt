@@ -202,7 +202,7 @@ object YearRecap {
             }
             Kind.WEEK -> {
                 val b = LongArray(7)
-                sessions.forEach { s -> b[((s.start - period.from) / 86_400_000L).toInt().coerceIn(0, 6)] += s.ms }
+                sessions.forEach { s -> b[(localDay(s.start) - localDay(period.from)).toInt().coerceIn(0, 6)] += s.ms }
                 val n = (0 until 7).map { d -> java.text.SimpleDateFormat("EEEE", locale).format(java.util.Date(period.from + d * 86_400_000L + 3_600_000L)) }
                 Triple(b, n.map { it.take(2) }, n)
             }

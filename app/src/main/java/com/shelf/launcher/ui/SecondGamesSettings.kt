@@ -150,7 +150,7 @@ internal fun SecondGamesSettings() {
     Spacer(Modifier.height(6.dp))
     MutedNote(
         if (pack.first == 0 && !pack.second) "No pack yet."
-        else "Pack: pictures for ${pack.first} consoles" + if (pack.second) ", and a default one." else "."
+        else "Pack: pictures for ${countOf(pack.first, "console")}" + if (pack.second) ", and a default one." else "."
     )
     Spacer(Modifier.height(6.dp))
     ChipFlow {

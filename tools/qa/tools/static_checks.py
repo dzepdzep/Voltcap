@@ -49,6 +49,31 @@ def split_top(a):
     return parts
 
 
+def strip_comments(s):
+    """Kotlin comments blanked out (same length and lines); strings are kept."""
+    pat = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])\'|//[^\n]*|/\*[\s\S]*?\*/')
+    return pat.sub(lambda m: re.sub(r"[^\n]", " ", m.group(0)) if m.group(0)[:2] in ("//", "/*") else m.group(0), s)
+
+
+# Settings pages of other apps a text may send the user to (Android's, Discord's, RetroAchievements', RomM's own).
+OTHER_SETTINGS = ("Apps", "Notifications", "Display", "Input", "Keys", "Client API Tokens", "Content & Social")
+
+
+def settings_places(src):
+    """Settings page → names of its groups and settings, from SettingsDialog's CATEGORIES and SettingsIndex. None when not there."""
+    try:
+        dialog = open(os.path.join(src, "ui", "SettingsDialog.kt"), encoding="utf-8", errors="replace").read()
+        index = open(os.path.join(src, "ui", "SettingsIndex.kt"), encoding="utf-8", errors="replace").read()
+    except OSError:
+        return None
+    pages = {p: {p.lower()} for p in re.findall(r'SettingsCategory\("([^"]+)"', dialog)}
+    st = r'"((?:[^"\\]|\\.)*)"'
+    for m in re.finditer(r"\bE\(" + st + r', "([^"]*)", (null|"[^"]*"), (null|"[^"]*"), (null|"[^"]*")', index):
+        if m.group(2) in pages:
+            pages[m.group(2)].update(x.strip('"').lower() for x in (m.group(1), m.group(3), m.group(5)) if x != "null")
+    return pages or None
+
+
 def accepted(lines, ln, rule):
     for k in (ln - 1, ln - 2):
         if 0 <= k < len(lines) and f"qa-ok: {rule}" in lines[k]:
@@ -58,6 +83,7 @@ def accepted(lines, ln, rule):
 
 def check(src):
     out = []
+    pages = settings_places(src)
     for path in files(src):
         rel = os.path.relpath(path, src)
         s = open(path, encoding="utf-8", errors="replace").read()
@@ -281,6 +307,19 @@ def check(src):
                 body = s[m.start(): m.start() + 1100]
                 if "tween(0)" not in body and "None togetherWith" not in body and "categoryQuiet()" not in body:
                     add("CATSHELL", "HIGH", m.start(), "AnimatedContent keyed by the category fades / slides its whole content on a category change: swap at once (tween(0) / None) (R24)")
+        # SETPATH (update 837, D644): "Settings › Page › Group" in a text must name a page that is there, and a group / setting of it.
+        for m in re.finditer(r'(Settings|Menu) › ([^"\n]{1,90})', strip_comments(s)) if pages else ():
+            body = m.group(2)
+            page = next((p for p in sorted(pages, key=len, reverse=True) if body.startswith(p)), None)
+            if m.group(1) == "Menu" or page is None:
+                if m.group(1) == "Menu" or not body.startswith(OTHER_SETTINGS):
+                    add("SETPATH", "HIGH", m.start(), "the text sends the user to a Settings page that isn't there (pages: SettingsDialog.CATEGORIES)")
+                continue
+            rest = body[len(page):]
+            if rest.startswith(" › ") and "\\" not in rest[:5]:
+                group = re.split(r"[.),:;(]| › | — | is on| fetches| shows| to | explains| first", rest[3:])[0].strip().lower()
+                if group and not any(e.startswith(group) or group.startswith(e) for e in pages[page]):
+                    add("SETPATH", "HIGH", m.start(), f"no \"{group}\" on the Settings page {page} (SettingsIndex): a wrong place, or an entry missing from the search")
         # SLIDER-COARSE: D-pad stepping fixed at 5 for small ranges.
         for m in re.finditer(r"\(drag / 5f\)\.roundToInt\(\) \+ dir\) \* 5", s):
             if "step == 1" not in s[max(0, m.start() - 400): m.start()]:

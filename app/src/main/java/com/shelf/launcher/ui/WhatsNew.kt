@@ -1,12 +1,7 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
@@ -51,19 +46,12 @@ internal object WhatsNew {
 /** The card itself (shown by the home screen while [WhatsNew.shown] has something). */
 @Composable
 internal fun WhatsNewDialog(version: String, notes: String, onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        Column(Modifier.widthIn(max = 560.dp)) { ShelfCard {
-            SectionLabel("What's new in Voltcap $version")
-            Column(Modifier.heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+    // (837: the frame every other window has; the notes scroll in it, the button always shows.)
+    ShelfDialog(Icons.Filled.AutoAwesome, "What's new", "Voltcap $version", onDismiss, widthFraction = 0.72f, footer = { Chip("OK", onClick = onDismiss) }) {
                 // (Markdown marks from the release notes left out: plain lines read better here.)
                 Text(
                     notes.lines().joinToString("\n") { it.trimStart('#', ' ').replace("**", "").replace(Regex("^[-*] "), "•  ") },
                     color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 19.sp
                 )
-            }
-            Spacer(Modifier.height(10.dp))
-            Chip("OK") { onDismiss() }
-        } }
     }
 }

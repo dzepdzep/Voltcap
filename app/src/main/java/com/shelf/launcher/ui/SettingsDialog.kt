@@ -2,6 +2,7 @@
 
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.data.plain
 import com.shelf.launcher.data.categoryBarHere
 import com.shelf.launcher.data.withCategoryBar
 import androidx.compose.ui.graphics.toArgb
@@ -2766,7 +2767,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
             message = "Saving…"
             message = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                 runCatching { com.shelf.launcher.data.Backup.export(context, uri, includeGameData, includeDeviceSetup, includeAccounts) }
-            }.fold({ "Saved ($it settings files). Copy it to the other device and import it there." }, { "Couldn't save: ${it.message}" })
+            }.fold({ "Saved ($it settings files). Copy it to the other device and import it there." }, { "Couldn't save: ${it.plain()}" })
         }
     }
     val importFile = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -2822,7 +2823,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
                     message = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         runCatching { com.shelf.launcher.data.Backup.exportToSyncFolder(context, includeGameData, includeDeviceSetup, includeAccounts) }
                     }.fold({ syncExists = true; "Saved ($it settings files) to Internal storage › Voltcap › Voltcap settings sync › voltcap-backup.json." },
-                        { "Couldn't save: ${it.message}" })
+                        { "Couldn't save: ${it.plain()}" })
                 } else {
                     message = "To save into Internal storage › Voltcap › Voltcap settings sync, allow \"All files access\" for Voltcap " +
                         "(below), or pick a place with Export to…"
@@ -2838,7 +2839,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
                         message = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                             runCatching { com.shelf.launcher.data.Backup.exportToDrive(context, includeGameData, includeDeviceSetup, includeAccounts) }
                         }.fold({ "Saved ($it settings files) to Google Drive › Voltcap › voltcap-backup.json. A new install takes it back in its first-start setup." },
-                            { "Couldn't save to Google Drive: ${it.message}" })
+                            { "Couldn't save to Google Drive: ${it.plain()}" })
                     }
                 }
             }
@@ -2902,7 +2903,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
             pendingImport = null
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { runCatching { com.shelf.launcher.data.Backup.readDocument(context, uri) } }
                 .onSuccess { incoming = it }
-                .onFailure { message = "Couldn't read it: ${it.message}" }
+                .onFailure { message = "Couldn't read it: ${it.plain()}" }
         }
     }
     Spacer(Modifier.height(12.dp))
@@ -2922,7 +2923,7 @@ private fun BackupContent(onRunSetup: () -> Unit) {
                         runCatching { com.shelf.launcher.data.SettingsTransfer.apply(context, preview, excluded) }
                     }
                         .onSuccess { com.shelf.launcher.data.Backup.restart(context) }
-                        .onFailure { message = "Couldn't import: ${it.message}" }
+                        .onFailure { message = "Couldn't import: ${it.plain()}" }
                 }
             },
             onCancel = { incoming = null }
@@ -5336,14 +5337,14 @@ internal fun RecapsCard(onOpen: (com.shelf.launcher.data.YearRecap.Period) -> Un
             Spacer(Modifier.width(10.dp))
             SectionLabel("Recaps")
         }
-        MutedNote("Total time, a podium of your top three, streaks and a day-by-day chart. Inside one, ◀ ▶ go to earlier weeks, months or years and L1 / R1 switch between them. The year's recap also opens by itself every December and on your Voltcap anniversary.")
+        MutedNote("Total time, a podium of your top three, streaks and a day-by-day chart. Inside one, ◀ ▶ go to earlier weeks, months or years and L2 / R2 switch between them. The year's recap also opens by itself every December and on your Voltcap anniversary.")
         Spacer(Modifier.height(8.dp))
         ChipFlow {
-            Chip("This week") { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK)) }
+            Chip("This week", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK)) }
             Chip("Last week", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK, -1)) }
-            Chip("This month") { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH)) }
+            Chip("This month", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH)) }
             Chip("Last month", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH, -1)) }
-            Chip("This year") { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.YEAR)) }
+            Chip("This year", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.YEAR)) }
         }
     }
 }
@@ -5382,9 +5383,9 @@ internal fun ProfileContent(
                 Text(profile?.User ?: "—", color = ShelfTheme.colors.textPrimary, fontSize = 20.sp, fontWeight = FontWeight.Bold)
                 Text(
                     listOfNotNull(
-                        profile?.TotalPoints?.let { "$it points" },
-                        profile?.TotalTruePoints?.let { "$it RetroPoints" },
-                        profile?.Rank?.let { "rank #$it" }
+                        profile?.TotalPoints?.let { "%,d points".format(it) },
+                        profile?.TotalTruePoints?.let { "%,d RetroPoints".format(it) },
+                        profile?.Rank?.let { "rank #%,d".format(it) }
                     ).joinToString("  ·  "),
                     color = ShelfTheme.textMuted,
                     fontSize = 13.sp
@@ -5998,11 +5999,9 @@ private fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?)
     // Update 125: every theme can be the screensaver, the music visualizers too (they move with the music; without
     // music they idle along). The fitting ones come first.
     val themes = remember(music) { AppTheme.values().sortedBy { if (it.motif.reactive == music) 0 else 1 } }
-    Dialog(onDismissRequest = onDismiss) {
-        ImmersiveDialogWindow()
-        ShelfCard {
-            SectionLabel(if (music) "Music theme for the screensaver" else "Theme for the screensaver")
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.height(420.dp)) {
+    // (837, D634: the shared window - it scrolls and its button always shows; on a small screen with large text the rest was below the edge.)
+    ShelfDialog(icon = androidx.compose.material.icons.Icons.Filled.Palette, title = if (music) "Music theme" else "Theme", subtitle = "For the screensaver", onDismiss = onDismiss, scrollable = false) {
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
                 item {
                     Chip(if (music) "Now playing (default)" else "Your current theme", accent = current == null) { onPick(null) }
                     Spacer(Modifier.height(6.dp))
@@ -6016,7 +6015,6 @@ private fun SaverThemePicker(music: Boolean, current: String?, onPick: (String?)
                     }
                 }
             }
-        }
     }
 }
 

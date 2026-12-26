@@ -324,7 +324,7 @@ internal fun LyricCloudSettings() {
     val F = Features
     Column {
         SectionLabel("Lyric cloud")
-        MutedNote("The song's lyrics appear around the screen in the cover's colours, fading in and out as they're sung. Lyrics need to be on (Settings › Music & sound); Big / Small above sets their size.")
+        MutedNote("The song's lyrics appear around the screen in the cover's colours, fading in and out as they're sung. Lyrics need to be on (Settings › Home › Music player); Big / Small above sets their size.")
         Spacer(Modifier.height(8.dp))
         ChipFlow {
             Features.LyricScatter.values().forEach { m ->

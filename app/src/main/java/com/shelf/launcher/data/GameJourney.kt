@@ -71,7 +71,7 @@ object GameJourney {
                     (if (e.total > 0) achievementProgress(e.unlocked, e.total) else "") + change, e.badges)
             }
         } else if (unlocked.size > 1) {
-            unlocked.drop(1).groupBy { it.first / 86_400_000L }.entries.toList().takeLast(4).forEach { (_, list) ->
+            unlocked.drop(1).groupBy { localDay(it.first) }.entries.toList().takeLast(4).forEach { (_, list) ->
                 steps += Step(Kind.ACHIEVEMENT, list.last().first, "+${list.size} achievement${if (list.size == 1) "" else "s"}",
                     list.mapNotNull { it.second.title }.take(2).joinToString(", "), list.mapNotNull { RaBadges.url(it.second.badgeName) }.take(5))
             }
@@ -113,7 +113,7 @@ object GameJourney {
     ): String? {
         val now = System.currentTimeMillis()
         fun ago(at: Long): String {
-            val d = ((now - at) / 86_400_000L).toInt()
+            val d = daysAgo(at, now)
             return when (d) { 0 -> "today"; 1 -> "yesterday"; in 2..6 -> "$d days ago"; else -> "on " + java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(java.util.Date(at)) }
         }
         val awardAt = parseRa(completion?.HighestAwardDate)

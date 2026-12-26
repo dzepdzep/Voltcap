@@ -345,7 +345,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 // (833, D600: at x1.3 the plain text broke "Entertainment" in the middle: the size steps down until every word is whole.)
-                FitText(c.categoryLabel, Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = 9.sp, maxLines = 3, fontWeight = FontWeight.Bold, wholeWords = true)
+                FitText(c.categoryLabel, Color.White, maxSize = if (compact) 14.sp else 17.sp, minSize = 9.sp, maxLines = 3, fontWeight = FontWeight.Bold, wholeWords = true, slideWhenCut = true)
                 FullText(gamesCount(count), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1)
             }
             if (c.stops.size > 1 && c.stop >= 0) {

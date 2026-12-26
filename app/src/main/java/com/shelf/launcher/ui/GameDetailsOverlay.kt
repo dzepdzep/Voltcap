@@ -1077,7 +1077,7 @@ private fun PageHeading(text: String) {
 
 /** "Today", "Yesterday", "3 days ago", or the date. */
 internal fun lastPlayedLabel(at: Long): String {
-    val days = ((System.currentTimeMillis() - at) / 86_400_000L).toInt()
+    val days = com.shelf.launcher.data.daysAgo(at)
     return when {
         days <= 0 -> "Today"
         days == 1 -> "Yesterday"

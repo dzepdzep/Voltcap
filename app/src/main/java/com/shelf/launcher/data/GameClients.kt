@@ -54,7 +54,7 @@ object GameClients {
         } catch (_: android.content.ActivityNotFoundException) {
             LaunchOutcome.EmulatorNotFound(DROIDDECK)
         } catch (e: Exception) {
-            LaunchOutcome.Error("Couldn't open DroidDeck: ${e.message ?: "Android refused the launch"}")
+            LaunchOutcome.Error("Couldn't open DroidDeck: ${e.plain()}")
         }
     }
 }

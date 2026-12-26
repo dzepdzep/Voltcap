@@ -182,7 +182,7 @@ object CustomLayouts {
         if (bytes == null) Result(null, "Couldn't open that file.")
         else importBytes(context, bytes, uri.lastPathSegment?.substringAfterLast('/')?.substringBeforeLast('.') ?: "Layout")
     } catch (e: Exception) {
-        Result(null, "Couldn't import it: ${e.message ?: e::class.java.simpleName}")
+        Result(null, "Couldn't import it: ${e.plain()}")
     }
 
     /** Imports every layout in the [DROP_FOLDER] folder (a .vclayout, a folder with a layout.json, or a .json file). */
