@@ -560,21 +560,22 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
  * Update 346: a bubble's glass — the bright cap, a small hard glint up on the left, light gathering in the bottom edge
  * (as through a lens) and the white rim; the one you're on with a thicker rim.
  */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.bubbleGloss(on: Boolean) {
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.bubbleGloss(lit: Float) {
     val r = size.width / 2f
     drawOval(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.66f), Color.White.copy(alpha = 0.04f)), startY = size.height * 0.05f, endY = size.height * 0.48f),
         Offset(size.width * 0.17f, size.height * 0.05f), Size(size.width * 0.66f, size.height * 0.42f))
     drawOval(Color.White.copy(alpha = 0.85f), Offset(size.width * 0.24f, size.height * 0.13f), Size(size.width * 0.13f, size.height * 0.07f))
     drawCircle(Brush.radialGradient(0.78f to Color.Transparent, 1f to Color.White.copy(alpha = 0.32f), center = Offset(r, r * 0.86f), radius = r * 1.06f), r)
-    drawCircle(Color.White.copy(alpha = if (on) 0.98f else 0.72f), r - 1.2f, style = Stroke(if (on) 3.4f else 2f))
+    drawCircle(Color.White.copy(alpha = 0.72f + 0.26f * lit), r - 1.2f, style = Stroke(2f + 1.4f * lit))
 }
 
-/** Update 346: the light round the bubble you're on — a soft white bloom and a blue ring of light just outside its rim. */
-internal fun androidx.compose.ui.graphics.drawscope.DrawScope.bubbleHalo() {
+/** Update 346: the light round the bubble you're on — a soft white bloom and a blue ring of light just outside its rim. (845, D734: [lit] 0..1, it fades.) */
+internal fun androidx.compose.ui.graphics.drawscope.DrawScope.bubbleHalo(lit: Float) {
+    if (lit <= 0f) return
     val r = size.width / 2f
-    drawCircle(Brush.radialGradient(0.7f to Color.White.copy(alpha = 0.5f), 1f to Color.White.copy(alpha = 0f), radius = r * 1.34f), r * 1.34f)
-    drawCircle(Color(0xFF6FC3FF).copy(alpha = 0.35f), r * 1.07f, style = Stroke(r * 0.09f))
-    drawCircle(Color(0xFFBFE6FF).copy(alpha = 0.9f), r * 1.035f, style = Stroke(2.4f))
+    drawCircle(Brush.radialGradient(0.7f to Color.White.copy(alpha = 0.5f * lit), 1f to Color.White.copy(alpha = 0f), radius = r * 1.34f), r * 1.34f)
+    drawCircle(Color(0xFF6FC3FF).copy(alpha = 0.35f * lit), r * 1.07f, style = Stroke(r * 0.09f))
+    drawCircle(Color(0xFFBFE6FF).copy(alpha = 0.9f * lit), r * 1.035f, style = Stroke(2.4f))
 }
 
 /** One glossy bubble with the game's art, floating; the one you're on swells and bobs, ringed in light. */
@@ -583,6 +584,7 @@ private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clo
     val density = LocalDensity.current
     val d = with(density) { dPx.toDp() }
     val grow by animateFloatAsState(if (on) 1.16f else 1f, spring(dampingRatio = 0.42f, stiffness = 380f), label = "bvGrow")
+    val lit = animateFloatAsState(if (on) 1f else 0f, tween(180), label = "bvLit")
     Box(modifier.size(d).graphicsLayer {
         val t = clock.floatValue
         translationY = sin(t * 1.3f + i * 0.9f) * (if (on) 4f else 2.5f) * density.density
@@ -592,7 +594,7 @@ private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clo
         Canvas(Modifier.fillMaxSize()) {
             drawOval(Brush.radialGradient(listOf(Color.Black.copy(alpha = 0.28f), Color.Transparent), center = Offset(size.width / 2f, size.height * 1.02f), radius = size.width * 0.5f),
                 Offset(size.width * 0.12f, size.height * 0.9f), Size(size.width * 0.76f, size.height * 0.2f))
-            if (on) bubbleHalo()
+            bubbleHalo(lit.value)
         }
         Box(Modifier.fillMaxSize().clip(CircleShape).background(placeholderBrush(g.hue))) {
             val cv = c.cover(g)
@@ -617,7 +619,7 @@ private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clo
         Canvas(Modifier.fillMaxSize()) {
             val r = size.width / 2f
             drawCircle(Brush.verticalGradient(listOf(Color.Transparent, Color.Transparent, Color.Black.copy(alpha = 0.22f))), r)
-            bubbleGloss(on)
+            bubbleGloss(lit.value)
         }
         if (g.stableKey in c.state.favorites) Icon(Icons.Filled.Star, null, tint = Color(0xFFFFD34A), modifier = Modifier.align(Alignment.TopEnd).size(16.dp))
     }
@@ -647,13 +649,14 @@ private fun BubbleFolders(c: StyleCtx, cols: Int, systems: List<Int>) {
             val on = i == focus
             key(i) {
                 val grow by animateFloatAsState(if (on) 1.14f else 1f, spring(dampingRatio = 0.45f, stiffness = 380f), label = "bvFold")
+                val lit = animateFloatAsState(if (on) 1f else 0f, tween(180), label = "bvFoldLit")
                 val platform = st.platform?.takeIf { st.special == null && !com.shelf.launcher.data.isCollectionKey(it) }
                 val photo by produceKeyed<String?>(null, platform, platform) {
                     value = if (platform != null && com.shelf.launcher.data.ConsolePhotos.hasPhoto(platform)) runCatching { com.shelf.launcher.data.ConsolePhotos.url(context, platform) }.getOrNull() else null
                 }
                 Box(Modifier.offset { IntOffset((x - dPx / 2f + shiftX).roundToInt(), (y - dPx / 2f).roundToInt()) }.size(d).graphicsLayer { scaleX = grow; scaleY = grow }
                     .tapOnly { if (BubbleNav.folder == i) bubblesPickFolder(c, i) else { BubbleNav.folder = i; bbSound(KitSound.MOVE, UiSound.MOVE) } }) {
-                    if (on) Canvas(Modifier.fillMaxSize()) { bubbleHalo() }
+                    Canvas(Modifier.fillMaxSize()) { bubbleHalo(lit.value) }
                     Box(Modifier.fillMaxSize().clip(CircleShape).background(Brush.verticalGradient(listOf(Color(0xFFF4F8FC), Color(0xFFC9D6E4)))), contentAlignment = Alignment.Center) {
                         when {
                             photo != null -> AsyncImage(photo, st.label, Modifier.fillMaxSize(0.78f), contentScale = ContentScale.Fit)
@@ -662,7 +665,7 @@ private fun BubbleFolders(c: StyleCtx, cols: Int, systems: List<Int>) {
                             else -> Icon(st.icon, null, tint = Color(0xFF223040), modifier = Modifier.size(d * 0.4f))
                         }
                     }
-                    Canvas(Modifier.fillMaxSize()) { bubbleGloss(on) }
+                    Canvas(Modifier.fillMaxSize()) { bubbleGloss(lit.value) }
                     // The folder tab and its count.
                     // (Update 346: only with a number — a folder without its count showed an empty tab.)
                     val count = st.platform?.let { counts[it] }

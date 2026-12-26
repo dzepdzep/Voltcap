@@ -289,6 +289,8 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
     val turnAway by animateFloatAsState(if (opened) 1f else 0f, if (animate) tween(if (opened) 150 else 220) else tween(0), label = "fsTurn")
     val run = on && animate && bounceK > 0f && rememberIsActive() && !HomeIdle.calm && GamePopup.game == null
     val clock = rememberGcClock(run, 1f, 45)
+    // (845, D733: how much it rocks - it settles; the block you left stood straight in one frame.)
+    val rock by animateFloatAsState(if (run) 1f else 0f, if (animate) tween(220) else tween(0), label = "fsRock")
     // (Toni: "replace File A / B / C / D with the console the game belongs to": the block's label is its console's name.)
     val consoleLabel = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "ANDROID" else titles.console(g.platform).uppercase()
     Box(
@@ -300,11 +302,11 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
             .graphicsLayer {
                 transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, (size.height - BLOCK_DEPTH.toPx()) / 2f / size.height.coerceAtLeast(1f))
                 val t = clock.floatValue
-                val bob = if (run) sin(t * 5.5f) * 4.dp.toPx() * bounceK else 0f
+                val bob = sin(t * 5.5f) * 4.dp.toPx() * bounceK * rock
                 // (835, D617: in the top row it rocks where it is - lifted as well, its corner came over the foot of "SELECT FILE")
                 translationY = (if (slot < FileSelectNav.cols) 0f else -lit * 6.dp.toPx() * bounceK) + bob * lit
-                rotationZ = if (run) sin(t * 2.6f) * 2.2f * bounceK * lit else 0f
-                rotationY = (if (run) sin(t * 1.8f) * 7f * bounceK * lit else 0f) + 90f * turnAway
+                rotationZ = sin(t * 2.6f) * 2.2f * bounceK * lit * rock
+                rotationY = sin(t * 1.8f) * 7f * bounceK * lit * rock + 90f * turnAway
                 cameraDistance = 16f * density
                 val s = 1f + 0.05f * lit * bounceK.coerceAtMost(1f)
                 scaleX = s; scaleY = s

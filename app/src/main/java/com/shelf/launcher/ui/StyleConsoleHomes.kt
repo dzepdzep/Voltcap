@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import kotlinx.coroutines.launch
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import com.shelf.launcher.data.statusOn
@@ -715,9 +716,18 @@ internal fun ContinuousGrid(
         if (atCol > start + viewCols - 1) start = atCol - viewCols + 1
         if (!looping) start = start.coerceIn(0, (totalCols - viewCols).coerceAtLeast(0))
         startHolder[0] = start
+        // (845, D732: it glides, as "Scroll on continuously" says - the "Pages: just change" default stopped it, so the whole grid jumped
+        // a column. Picked for this layout itself, "just changes" still counts. Launched apart so a held D-pad carries its speed on.)
+        val animate = rememberAnimationsEnabled()
+        val glide = Features.rowGlide.state.value
+        val glideScope = androidx.compose.runtime.rememberCoroutineScope()
         LaunchedEffect(start) {
-            if (kotlin.math.abs(scroll.value - start) > viewCols * 2f || MotionPrefs.page() == com.shelf.launcher.data.Features.PageAnim.NONE) scroll.snapTo(start.toFloat())
-            else scroll.animateTo(start.toFloat(), androidx.compose.animation.core.tween(280, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+            val to = start.toFloat()
+            if (!animate || CategorySlide.justChanged() || kotlin.math.abs(scroll.value - start) > viewCols * 2f ||
+                MotionPrefs.override(MotionPrefs.layout, "page") == com.shelf.launcher.data.Features.PageAnim.NONE.name) scroll.snapTo(to)
+            else if (scroll.value != to || scroll.targetValue != to) glideScope.launch {
+                scroll.animateTo(to, glideSpring(androidx.compose.animation.core.Spring.DampingRatioNoBouncy, glide.stiffness))
+            }
         }
         // Square cells: the block of columns in the middle (like the paged grid).
         val left = if (spread != null) spread.first.dp else if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
@@ -725,7 +735,8 @@ internal fun ContinuousGrid(
         val shownCols = if (fill) maxOf(totalCols, viewCols) else totalCols
         // (Update 156: going round, the columns before the first / after the last are the games again, [col] counted
         // on round; each keeps its own key so nothing already on screen is drawn anew.)
-        val from = (kotlin.math.floor(scroll.value).toInt() - 1).let { if (looping) it else it.coerceAtLeast(0) }
+        val firstCol by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { kotlin.math.floor(scroll.value).toInt() } }
+        val from = (firstCol - 1).let { if (looping) it else it.coerceAtLeast(0) }
         val to = (from + viewCols + 2).let { if (looping) it else it.coerceAtMost(shownCols - 1) }
         // (Update 246, #60: the cells picked before the loop — a `continue` in it made Compose give each pass its own
         // group, so a scroll by a column threw every cell away and built it again.)

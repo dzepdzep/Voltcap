@@ -365,6 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-66 Nothing jumps (845, D732-D735, for the version after v0.7.2) - OPEN
+LEVEL 1, QA app only, filmed. Channel grid and Hero tiles: Right past the last column in view, single and held: the grid glides, the picked tile stays whole; a category change is there at once. File select, Bubbles, Cards: move on quickly, five steps: nothing blinks or snaps.
+
 ### HW-65 Voltcap row and Hero carousel (843, 844, D718, D730, D731, for the version after v0.7.2) - OPEN
 LEVEL 1, Flip 2 (or any handheld), QA app only.
 1. Voltcap row (wide capsule, covers only, one carousel view) and Hero: Right / Down held 2 s, three times; janky % and p99 from `dumpsys gfxinfo` (compare with qa-841 / -842 if there is time).

@@ -374,9 +374,12 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
 
     // The shiny sheen: one sweep across the card you land on (a moment after the glide), never a loop.
     val sheen = remember { Animatable(1f) }
+    var sheenOf by remember { mutableStateOf("") }
     LaunchedEffect(g.stableKey, sheenOn) {
         if (sheenOn) {
-            sheen.snapTo(0f)
+            // (845, D735: a sweep still under way runs out quickly on its own card - it hopped over to the next one when you moved on.)
+            if (sheen.value > 0f && sheen.value < 1f) sheen.animateTo(1f, tween(120, easing = LinearEasing))
+            sheen.snapTo(0f); sheenOf = g.stableKey
             kotlinx.coroutines.delay(170)
             sheen.animateTo(1f, tween(900, easing = LinearEasing))
         } else sheen.snapTo(1f)
@@ -472,7 +475,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
                     HandCard(
                         c, i, real, geo, dims, posRead, centre = centre, focused = centre && inGames,
                         flip = if (centre && flipFor == g.stableKey) flipRead else null,
-                        sheen = if (centre) sheenRead else null, tap = tap, hold = hold, shown = { once.alpha(i) },
+                        sheen = if (c.games.getOrNull(real)?.stableKey == sheenOf) sheenRead else null, tap = tap, hold = hold, shown = { once.alpha(i) },
                         modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()).qaLit(centre && inGames)
                     )
                 }

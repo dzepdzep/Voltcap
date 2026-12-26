@@ -113,8 +113,69 @@ class StepWork842RoboTest {
         }
     }
 
+    /**
+     * 845 (D732): the grid that scrolls on glides a column over (it jumped: "Pages: just change" is the default). The tiles look alike, so
+     * a jump shows next to no change and a glide shows them on the way.
+     */
+    @Test fun theGridGlides() = org.junit.Assert.assertTrue("the grid jumps: ${onTheWay()}", onTheWay().max() > 0.08f)
+
+    /** ... unless "just changes" is picked for the layout itself. */
+    @Test fun theGridJumpsWhenPicked() {
+        val was = Features.layoutAnims.value; val home = MotionPrefs.layout
+        try { MotionPrefs.layout = HomeLayout.CHAN; Features.layoutAnims.value = "CHAN.page=NONE"; val seen = onTheWay(); org.junit.Assert.assertTrue("it glides: $seen", seen.max() < 0.05f) }
+        finally { Features.layoutAnims.value = was; MotionPrefs.layout = home }
+    }
+
+    private var seenOnTheWay: List<Float>? = null
+    /** The most of the grid that differs from before the press at any moment of a step, for five steps. */
+    private fun onTheWay(): List<Float> = seenOnTheWay ?: run {
+        fun shot(): IntArray { val b = hardwareShot(host!!); val k = android.graphics.Bitmap.createScaledBitmap(b, 160, 90, true); return IntArray(160 * 90).also { k.getPixels(it, 0, 160, 0, 0, 160, 90) } }
+        var before = IntArray(0); val most = FloatArray(5)
+        steps(listOf(HomeLayout.CHAN), start = { before = shot() }) { _, n, f ->
+            if (f < 24 && f % 3 == 1) { val now = shot(); most[n] = maxOf(most[n], now.indices.count { kotlin.math.abs((now[it] and 255) - (before[it] and 255)) > 24 } / now.size.toFloat()) }
+            if (f == 49) before = shot()
+        }
+        println("grid, seen on the way: ${most.toList()}"); most.toList().also { seenOnTheWay = it }
+    }
+
+    /**
+     * 845: where something pops instead of moving. One press on every home, each frame against the one before, in tiles: a tile that gets
+     * most of its whole change in one frame, and a big one, popped. VOLTCAP_POPS=1 -> app/build/pops845 (the list, and before / after pictures).
+     */
+    @Test fun pops() {
+        assumeTrue(System.getenv("VOLTCAP_POPS") != null)
+        val dir = java.io.File("build/pops845").apply { deleteRecursively(); mkdirs() }
+        val want = System.getenv("VOLTCAP_POPS").orEmpty().split(Regex("[ ,]+")); val layouts = HomeLayout.pickable.filter { want == listOf("1") || it.name in want }
+        val w = 427; val h = 240; val cols = 32; val rows = 18
+        var before = IntArray(0); var film = ArrayList<IntArray>()
+        fun shot(): IntArray { val b = hardwareShot(host!!); val k = android.graphics.Bitmap.createScaledBitmap(b, w, h, true); return IntArray(w * h).also { k.getPixels(it, 0, w, 0, 0, w, h) } }
+        fun lum(c: Int) = (c shr 16 and 255) * 3 + (c shr 8 and 255) * 6 + (c and 255)
+        steps(layouts, start = { before = shot() }) { l, step, f ->
+            if (step != 0 || f > 30) return@steps
+            if (f == 0) film = arrayListOf(before)
+            film += shot()
+            if (f == 30) {
+                val hits = ArrayList<Triple<Int, Int, Float>>()
+                for (t in 0 until cols * rows) {
+                    val x0 = t % cols * w / cols; val y0 = t / cols * h / rows; val x1 = x0 + w / cols; val y1 = y0 + h / rows
+                    val d = (1 until film.size).map { n -> var q = 0L; for (y in y0 until y1) for (x in x0 until x1) q += kotlin.math.abs(lum(film[n][y * w + x]) - lum(film[n - 1][y * w + x])); q / 10f / ((x1 - x0) * (y1 - y0)) }
+                    val top = d.indices.maxBy { d[it] }
+                    if (d[top] > 22f && d[top] > 0.6f * d.sum()) hits += Triple(t, top + 1, d[top])
+                }
+                val byFrame = hits.groupBy { it.second }.maxByOrNull { it.value.size }
+                java.io.File(dir, "list.txt").appendText("${hits.size} ${l.name} worst frame ${byFrame?.key} (${byFrame?.value?.size} tiles)\n")
+                if (byFrame != null && byFrame.value.size >= 3) {
+                    val n = byFrame.key; val o = android.graphics.Bitmap.createBitmap(w * 4, h, android.graphics.Bitmap.Config.ARGB_8888)
+                    val marked = film[n].copyOf(); for (q in byFrame.value) { val x0 = q.first % cols * w / cols; val y0 = q.first / cols * h / rows; for (x in x0 until x0 + w / cols) { marked[y0 * w + x] = -0xff01 }; for (y in y0 until y0 + h / rows) marked[y * w + x0] = -0xff01 }
+                    listOf(film[n - 1], film[n], marked, film.last()).forEachIndexed { i, p -> o.setPixels(p, 0, w, i * w, 0, w, h) }
+                    java.io.File(dir, "${l.name}.png").outputStream().use { o.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+                }
+            }
+        }
+    }
+
     /** What each home makes again for one step; [rest]: in 1.6 s without a press. */
-    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false, look: ((HomeLayout, Int, Int) -> Unit)? = null): List<Triple<HomeLayout, Int, String>> {
+    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false, start: () -> Unit = {}, look: ((HomeLayout, Int, Int) -> Unit)? = null): List<Triple<HomeLayout, Int, String>> {
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         val games = (1..60).map { Game("Game number $it", "PS2", it, SourceType.ROM, romPath = "/r/$it.iso") }
         val media = games.associate { it.stableKey to emptyList<Pair<String, String>>() }
@@ -144,7 +205,7 @@ class StepWork842RoboTest {
                 val looks = mutableListOf<Int>()
                 do { if (looks.isNotEmpty()) Thread.sleep(100); seen.clear(); frames(100); looks += seen.filterKeys { "shelf.launcher" in it }.values.sum() } while (looks.last() > QUIET && looks.size < 12)
                 java.io.File("build/quiet842.txt").appendText("$l $looks\n")
-            } else repeat(5) { n -> compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(50) { frames(1); look(l, n, it) } }
+            } else repeat(5) { n -> if (n == 0) start(); compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(50) { frames(1); look(l, n, it) } }
             on = false; val own = seen.filterKeys { "shelf.launcher" in it }
             rows += Triple(l, own.values.sum() / times, own.entries.sortedByDescending { it.value }.take(9).joinToString("  ") { "${it.key.substringAfterLast("launcher.").substringBefore('@').removePrefix("ui.")}(${it.key.substringAfter('@')})=${it.value / times}" }.let { "$l: ${seen.values.sum() / times} all, $it" })
         }

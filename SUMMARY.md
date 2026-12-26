@@ -1,3 +1,11 @@
+# Update 845 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what still jumped instead of moving (D732-D735); for the version after v0.7.2
+Every home, one press, each frame compared with the one before (new survey `VOLTCAP_POPS=1`, StepWork842 `pops`): 47 of 53 clean, four real jumps fixed.
+- **Channel grid, Hero tiles (D732):** the grid glides a column over, as "Scroll on continuously" says; it jumped, because "Pages: just change" (the default) stopped it too. Picked for the layout itself, "just changes" still counts; a new category is there at once (rule 14).
+- **File select (D733):** the block you leave settles instead of standing straight at once. **Bubbles (D734):** the light fades from one bubble to the next. **Cards (D735):** a shine stays on its card.
+- Left as they are: Pocket camera's shutter (meant to blink), pictures that were still loading in the test (Airy, Consoles).
+- Files: StyleConsoleHomes.kt (ContinuousGrid), StyleFileSelect.kt, StyleBubbles.kt, StyleCardBinder.kt.
+- **Checked:** the survey again (Channel, File select, Bubbles and Cards clean), new tests for the grid. **Not tested:** on a handheld (HW-66).
+
 # Update 844 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Voltcap row and Hero carousel do far less work while moving (D718, D730, D731); for the version after v0.7.2
 - **Voltcap row:** the cards that grow and shrink are only sized anew on each frame of a step, not made again (1876 -> 437 rebuilt parts a step); in its carousel views the whole row was made again for the cards' order.
 - **Hero carousel:** each cover and name is laid out once, for where it comes to rest, and glides and grows as a layer (1335 -> 228). Names no longer try new sizes and lines on the way.

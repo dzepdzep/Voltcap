@@ -8789,6 +8789,58 @@
     "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
    "fix": "one picture for both cards, gliding and growing with the card (consoleOnCard)"
+  },
+  {
+   "id": "D732",
+   "title": "Channel grid and Hero tiles: the whole grid jumps a column over instead of gliding (Pages: just change, the default, also stopped the grid that scrolls on)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in the cloud (845), hardware check pending (HW-66)",
+   "found": "2026-12-26 update 845, cloud (every home, each frame of a step against the one before)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt theGridGlides"
+   ],
+   "fix": "ContinuousGrid glides at the Moving between games speed; a category change, no animations, a far jump or just changes picked for the layout itself still set it at once"
+  },
+  {
+   "id": "D733",
+   "title": "File select: the block you leave stands straight in one frame in the middle of its rocking",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (845), hardware check pending (HW-66)",
+   "found": "2026-12-26 update 845, cloud (every home, each frame of a step against the one before)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt pops (VOLTCAP_POPS)"
+   ],
+   "fix": "its rocking settles in 220 ms"
+  },
+  {
+   "id": "D734",
+   "title": "Bubbles: the light round the bubble you leave is gone in one frame",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (845), hardware check pending (HW-66)",
+   "found": "2026-12-26 update 845, cloud (every home, each frame of a step against the one before)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt pops (VOLTCAP_POPS)"
+   ],
+   "fix": "the light and the bright rim fade"
+  },
+  {
+   "id": "D735",
+   "title": "Cards: a shine still sweeping hops over to the next card when you move on",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (845), hardware check pending (HW-66)",
+   "found": "2026-12-26 update 845, cloud (every home, each frame of a step against the one before)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt pops (VOLTCAP_POPS)"
+   ],
+   "fix": "a sweep belongs to its card and runs out there quickly"
   }
  ]
 }
