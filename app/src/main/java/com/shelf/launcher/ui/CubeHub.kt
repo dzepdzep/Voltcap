@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.filled.Storage
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import com.shelf.launcher.ui.InkText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -502,7 +502,7 @@ private fun HubLibrary(c: StyleCtx, tint: Color, zone: Int, modifier: Modifier) 
                 if (lines == 1) FullText(
                     titles.display(g.name), Color.White, 19.sp, Modifier.fillMaxWidth().riseOnChange(g.stableKey, floor = 0.5f, ms = 180),
                     maxLines = 1, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, style = nameStyle
-                ) else Text(
+                ) else androidx.compose.material3.Text(
                     // (Update 424, rule 11: at 1280×720 "Pokemon Silver Version (G…" — the name now shrinks a step, then wraps.)
                     titles.display(g.name), color = Color.White, fontSize = 19.sp, fontWeight = FontWeight.Bold, maxLines = 2,
                     autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(15.sp), maxFontSize = 19.sp),

@@ -68,6 +68,10 @@ object SteamTrophies {
         }
     }
 
+    /** 839: the list this already holds for a game and when it was read: shown at once while the page asks again. */
+    fun known(appId: Int): Pair<List<SteamAchievements.Achievement>, Long>? =
+        cache[appId]?.takeIf { it.list.isNotEmpty() }?.let { it.list to it.at }
+
     private suspend fun fetch(context: Context, appId: Int): List<SteamAchievements.Achievement>? {
         val list = SteamAchievements.forGame(context, appId, percents = false) ?: return null
         cache[appId] = Entry(list, System.currentTimeMillis())

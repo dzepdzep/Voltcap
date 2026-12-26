@@ -101,6 +101,9 @@ internal fun cameraOrderWord(o: com.shelf.launcher.data.Features.TrophyOrder): S
     com.shelf.launcher.data.Features.TrophyOrder.LATEST -> "LATEST"
     com.shelf.launcher.data.Features.TrophyOrder.POINTS -> "POINTS"
     com.shelf.launcher.data.Features.TrophyOrder.RARE -> "RAREST"
+    com.shelf.launcher.data.Features.TrophyOrder.LOCKED -> "LOCKED"
+    com.shelf.launcher.data.Features.TrophyOrder.UNLOCKED -> "DONE"
+    com.shelf.launcher.data.Features.TrophyOrder.NEXT -> "NEXT"
 }
 
 /** The width the order key may take in the count row of [rowW] px (770a): what it needs, but the meter keeps [meterMin]. Pure. */

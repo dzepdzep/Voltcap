@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -174,7 +175,7 @@ internal fun FitText(
         ) else Text(
             text, color = color,
             fontSize = fit.first.sp, lineHeight = (fit.first * lineHeightRatio).sp,
-            fontWeight = fontWeight, textAlign = textAlign, style = style,
+            fontWeight = fontWeight, textAlign = textAlign, style = withInkEdge(style, color),
             // qa-ok: TRUNCATE (lyrics / song titles in a fixed box: only after the smallest readable size AND an extra line)
             maxLines = fit.second, overflow = if (stillWhenCut) TextOverflow.Clip else TextOverflow.Ellipsis,
             // (682as: a word wider than the line even at the smallest size is never split: the lines are laid out as wide as that
@@ -208,6 +209,44 @@ internal fun shortLabelCondenses(text: String): Boolean {
  */
 @Composable
 internal fun uiFontStyle(): TextStyle = TextStyle(fontFamily = androidx.compose.material3.LocalTextStyle.current.fontFamily)
+
+/**
+ * 839 (owner: "the letters are almost always white and the background white or light colored"): true over a home screen, where
+ * a name can stand on any picture. Light letters then always have at least a thin dark edge ([withInkEdge]).
+ */
+internal val LocalInkEdge = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/** 839 (pure): letters that need the edge: light ones that are really drawn (not a style's hollow or see-through lettering). */
+internal fun needsInkEdge(color: Color, style: TextStyle): Boolean =
+    color != Color.Unspecified && color.alpha > 0.3f && color.luminance() > 0.45f && style.shadow == null && style.drawStyle == null
+
+/** 839: [style] with a thin dark edge when [color] needs one over a home's pictures. A style with its own shadow, glow or outline stays as it is. */
+@Composable
+internal fun withInkEdge(style: TextStyle, color: Color): TextStyle {
+    if (!LocalInkEdge.current || !needsInkEdge(color, style)) return style
+    val k = com.shelf.launcher.data.Features.nameBlur.state.value / 100f // (Settings › "Blur behind the names": 0 = none, there as well)
+    if (k <= 0f) return style
+    val px = androidx.compose.ui.platform.LocalDensity.current.density
+    return remember(style, color.alpha, k, px) { style.copy(shadow = inkEdge(px, color.alpha)) }
+}
+
+/** 839: the edge itself: about 2.5 dp of dark round the letters. */
+internal fun inkEdge(density: Float, alpha: Float = 1f) =
+    androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.85f * alpha), androidx.compose.ui.geometry.Offset(0f, 0.5f * density), 2.5f * density)
+
+/** 839: a layout's own plain label (counts, button hints, small facts) with that edge where it needs one: Material's Text otherwise. */
+@Composable
+internal fun InkText(
+    text: String, modifier: Modifier = Modifier, color: Color = Color.Unspecified, fontSize: TextUnit = TextUnit.Unspecified,
+    fontStyle: androidx.compose.ui.text.font.FontStyle? = null, fontWeight: FontWeight? = null, fontFamily: androidx.compose.ui.text.font.FontFamily? = null,
+    letterSpacing: TextUnit = TextUnit.Unspecified, textDecoration: androidx.compose.ui.text.style.TextDecoration? = null,
+    textAlign: TextAlign? = null, lineHeight: TextUnit = TextUnit.Unspecified, overflow: TextOverflow = TextOverflow.Clip, softWrap: Boolean = true, maxLines: Int = Int.MAX_VALUE, minLines: Int = 1,
+    onTextLayout: ((androidx.compose.ui.text.TextLayoutResult) -> Unit)? = null, style: TextStyle = androidx.compose.material3.LocalTextStyle.current
+) = Text(
+    text, modifier, color = color, fontSize = fontSize, fontStyle = fontStyle, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
+    textDecoration = textDecoration, textAlign = textAlign, lineHeight = lineHeight, overflow = overflow, softWrap = softWrap, maxLines = maxLines, minLines = minLines,
+    onTextLayout = onTextLayout, style = withInkEdge(style, color)
+)
 
 /**
  * Update 136: the smallest size a text that shrinks to fit may reach — 60 % of [size], but never under 10 sp (or
@@ -313,7 +352,7 @@ private fun FullTextMarquee(
 ) {
     Text(
         text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-        lineHeight = lineHeight, textAlign = textAlign, style = style, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
+        lineHeight = lineHeight, textAlign = textAlign, style = withInkEdge(style, color), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
         // (RP Classic QA: a slide never stops, so a home screen with long names redrew forever. It rests with the home
         // screen — 30 s without input, HomeIdle.calm — and starts again with the first press.)
         // (Update 477: marked as sliding for the QA gate — QaClip.Slides — whether it moves now or rests.)
@@ -387,7 +426,7 @@ internal fun FullText(
     else if (slideAt >= 0) FullTextMarquee(text, color, fontSize, modifier.then(widthMod).then(reserveMod), fontWeight, fontFamily, letterSpacing, lineHeight, textAlign, style)
     else Text(
         if (wholeWords) wholeWordsShown(text) else text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-        lineHeight = lines, textAlign = textAlign, style = style, maxLines = maxLines, overflow = TextOverflow.Clip,
+        lineHeight = lines, textAlign = textAlign, style = withInkEdge(style, color), maxLines = maxLines, overflow = TextOverflow.Clip,
         autoSize = if (wholeWords) androidx.compose.runtime.remember(fontSize, text) { WholeWordsAutoSize(fontSize.value, fitMin(fontSize).value, longestWholeUnit(text)) }
             else if (autoFit && maxLines > 1) androidx.compose.runtime.remember(fontSize) { SoftWordsAutoSize(fontSize.value, fitMin(fontSize).value) }
             else if (autoFit) androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = fitMin(fontSize), maxFontSize = fontSize) else null,
@@ -604,7 +643,7 @@ private fun StableFitText(
     if (slideAt >= 0) FullTextMarquee(text, color, bottom.sp, modifier.then(widthMod), fontWeight, fontFamily, letterSpacing, (bottom * ratio).sp, textAlign, style)
     else Text(
         text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-        lineHeight = ratio.em, textAlign = textAlign, style = style, maxLines = if (extra) maxLines + 1 else maxLines, overflow = TextOverflow.Clip,
+        lineHeight = ratio.em, textAlign = textAlign, style = withInkEdge(style, color), maxLines = if (extra) maxLines + 1 else maxLines, overflow = TextOverflow.Clip,
         autoSize = StableFitAutoSize(top, bottom, maxLines),
         onTextLayout = { if (it.hasVisualOverflow) slideAt = cw[0].coerceAtLeast(0) },
         modifier = modifier.then(widthMod)

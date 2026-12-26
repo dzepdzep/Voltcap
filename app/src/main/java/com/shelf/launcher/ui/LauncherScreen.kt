@@ -4985,7 +4985,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // (Update 249, #119: Row reveal's shade over the art, under the rows — RowRevealWindow.kt.)
             if (ActiveWinMotion.value == com.shelf.launcher.data.Features.WinMotion.ROW_REVEAL)
                 RowRevealShade(Modifier.matchParentSize())
-            GameRows()
+            androidx.compose.runtime.CompositionLocalProvider(LocalInkEdge provides true) { GameRows() }
         }
         // Hero carousel / Spotlight / Icon bar (update 93): the game header's pieces, the category name and the game info
         // and news cards picked in that layout's options, each floating on its own (right side, stacked, until moved in

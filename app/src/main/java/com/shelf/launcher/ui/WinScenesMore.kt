@@ -294,10 +294,12 @@ internal fun UniformKeyRow(keysIn: List<WinAction>, gap: Dp, twoLine: Boolean = 
         val g = geom
         if (g != null && g.scrolls) scope.launch { offset.snapTo((offset.value - d).coerceIn(0f, g.maxOffset.toFloat())) }
     }
-    val keyW = remember { IntArray(2) }
+    val keyW = remember { IntArray(3) }
     val mainFit = remember { BooleanArray(1) }
     val pageRef = slots == PAGE_SLOTS
-    val inner = remember(gapPx, pageRef) { uniformKeysPolicy(gapPx, keyW, { pageRef }) { offset.value } }
+    val pinAt = remember { intArrayOf(-1) }
+    val inner = remember(gapPx, pageRef) { uniformKeysPolicy(gapPx, keyW, { pageRef }, { pinAt[0] }) { offset.value } }
+    pinAt[0] = if (pin < 0) -1 else if (pageRef) pin + 1 else pin
     androidx.compose.ui.layout.Layout(
         content = {
             // (The row says it scrolls, as a scrolling list does - accessibility, and the popup gate, which counts a key scrolled
@@ -351,7 +353,8 @@ internal fun UniformKeyRow(keysIn: List<WinAction>, gap: Dp, twoLine: Boolean = 
         val need2 = if (!twoLine) 0 else runCatching { box.minIntrinsicWidth(androidx.compose.ui.unit.Constraints.Infinity) }.getOrElse { 0 }
         val g = (if (slots == PAGE_SLOTS) pageRowGeom(n, need, need2, width, gapPx) else uniformSlotGeom(n, slots, need, width, gapPx, mainFit[0])) ?: uniformRowPick(n, need, need2, width, gapPx, gutterPx, onlyWhenAlone = twoLineOnlyWhenAlone)
         // (682x: the main page's row - all its [slots] keys - showed them all whole, unscrolled: its pages may keep Play's slot)
-        if (!shortPin && g.scrolls && pin >= g.visible) shortPin = true
+        // (838, Flip 2 size, Tiles and Grid: with Achievements in view the row still slid More away, where "Trophies" lets every key stand.)
+        if (!shortPin && g.scrolls && pin >= 0 && (pin >= g.visible || !uniformRowGeom(n, keyW[2], width, gapPx, gutterPx).scrolls)) shortPin = true
         if (slots > 0 && n == slots) mainFit[0] = !g.scrolls && g.visible >= n
         val h = runCatching { box.maxIntrinsicHeight(g.keyW) }.getOrElse { if (c.hasBoundedHeight) c.maxHeight.coerceAtMost(with(density) { 48.dp.roundToPx() }) else with(density) { 48.dp.roundToPx() } }
             .coerceAtMost(if (c.hasBoundedHeight) c.maxHeight else Int.MAX_VALUE)
@@ -403,7 +406,7 @@ internal fun UniformKeyColumn(keys: List<WinAction>, gap: Dp, fill: Boolean = fa
  * ([offset], read while placing only). Its intrinsic width is the widest key's, its intrinsic height the tallest key's at
  * the width asked (what UniformKeyRow sizes the group by).
  */
-private fun uniformKeysPolicy(gap: Int, keyW: IntArray, refFirst: () -> Boolean = { false }, offset: () -> Float) = object : androidx.compose.ui.layout.MeasurePolicy {
+private fun uniformKeysPolicy(gap: Int, keyW: IntArray, refFirst: () -> Boolean = { false }, pinAt: () -> Int = { -1 }, offset: () -> Float) = object : androidx.compose.ui.layout.MeasurePolicy {
     override fun androidx.compose.ui.layout.MeasureScope.measure(
         measurables: List<androidx.compose.ui.layout.Measurable>, constraints: androidx.compose.ui.unit.Constraints
     ): androidx.compose.ui.layout.MeasureResult {
@@ -424,7 +427,13 @@ private fun uniformKeysPolicy(gap: Int, keyW: IntArray, refFirst: () -> Boolean 
         }
     }
     override fun androidx.compose.ui.layout.IntrinsicMeasureScope.maxIntrinsicWidth(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, height: Int) =
-        measurables.maxOfOrNull { it.maxIntrinsicWidth(height) } ?: 0
+        run {
+            val ws = measurables.map { it.maxIntrinsicWidth(height) }
+            // (838: about what the widest key asks once the pinned one says the short word - see UniformKeyRow)
+            val at = pinAt()
+            if (keyW.size > 2) keyW[2] = ws.withIndex().maxOfOrNull { (i, w) -> if (i == at) (w * PIN_SHORT_SHARE).toInt() else w } ?: 0
+            ws.maxOrNull() ?: 0
+        }
     // (674c: the width at which every key's word fits on two lines - UniformKeyRow's narrow fallback. A key that doesn't grow
     // a line when narrowed (its word is single-line, or its drawing isn't text) keeps the group at the one-line width: no
     // word is ever cut to make room.)
@@ -441,6 +450,9 @@ private fun uniformKeysPolicy(gap: Int, keyW: IntArray, refFirst: () -> Boolean 
     override fun androidx.compose.ui.layout.IntrinsicMeasureScope.minIntrinsicHeight(measurables: List<androidx.compose.ui.layout.IntrinsicMeasurable>, width: Int) =
         measurables.maxOfOrNull { it.maxIntrinsicHeight(width) } ?: 0
 }
+
+/** 838: "Trophies" with its icon and padding, of "Achievements" with the same (0.66 in the device font, up to 0.78 in the pixel ones). */
+private const val PIN_SHORT_SHARE = 0.78f
 
 /** 673g: ‹ › in the gutters of a scrolling key row - a small dark disc with a light chevron, readable on any window; dim where the row can't go. */
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawKeyRowChevrons(g: UniformRowGeom, offset: Float) {

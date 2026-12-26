@@ -1678,7 +1678,7 @@ internal fun StyleHome(
     }
     // Tap handlers read this (a tap on the game you're on opens it), whatever zone the D-pad is in.
     SideEffect { GridHome.focus = focus }
-    androidx.compose.runtime.CompositionLocalProvider(LocalStyleTopInset provides statusInset) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalStyleTopInset provides statusInset, LocalInkEdge provides true) {
     when (layout) {
         HomeLayout.DASH -> StyleDashboard(c, modifier)
         HomeLayout.LIVE -> StyleLiveTiles(c, modifier)

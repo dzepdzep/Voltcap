@@ -59,7 +59,7 @@ class Look835RoboTest {
         compose.setContent { host = androidx.compose.ui.platform.LocalView.current.rootView
             val st = LauncherUiState(games = games, platformFilter = filter, focusedIndex = focus, physicalMedia = games.associate { it.stableKey to emptyList() }, appearance = AppearanceSettings().copy(homeLayout = layout),
                 raProgress = games.associate { it.stableKey to com.shelf.launcher.data.RaGameProgress(10, 100, 8, 80) })
-            com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(Color(0xFF2A3450)).padding(top = 34.dp)) {
+            com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(System.getenv("VOLTCAP_BG")?.let { Color(android.graphics.Color.parseColor(it)) } ?: Color(0xFF2A3450)).padding(top = 34.dp)) {
                 StyleHome(layout, st, emptyMap(), emptyList(), actions)
             } } } }
     }

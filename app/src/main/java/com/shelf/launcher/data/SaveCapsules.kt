@@ -560,6 +560,30 @@ object SaveCapsules {
             }
         }
 
+        // 2e. Switch (update 840): a runtime's saves folder has one folder per title ID and user, plus device saves. One save per
+        //     folder, matched by the title ID of the game's file; one that isn't in the library is an unassigned Switch save.
+        val switchFiles = loose.mapNotNull { f -> if (f.kind == SaveKind.SWITCH) SwitchSaves.saveOf(f.path)?.let { f to it } else null }
+        if (switchFiles.isNotEmpty()) {
+            val byTitle = HashMap<String, Game>()
+            roms.filter { it.platform.equals("switch", true) }.forEach { g -> SwitchSaves.titleIdOf(g.romPath)?.let { byTitle.putIfAbsent(it, g) } }
+            switchFiles.groupBy { (f, u) -> f.folder to u.folder }.forEach { (key, list) ->
+                val files = list.map { it.first }
+                val save = list.first().second
+                val first = files.first()
+                val item = SaveItem(
+                    title = "${save.label} (${files.size} file${if (files.size == 1) "" else "s"})",
+                    where = key.first + " · title ID ${save.titleId}" + if (!first.onDevice) " · synced from ${first.fromDevice ?: "another device"}" else "",
+                    sizeBytes = files.sumOf { it.size }, modified = files.maxOf { it.modified },
+                    kind = if (files.all { it.onDevice }) Kind.SAVE_FILE else Kind.SYNCED_FROM_OTHER_DEVICE
+                )
+                val g = byTitle[NativeRuntimes.baseTitleId(save.titleId)] ?: strayGames.getOrPut("SWITCH:${save.titleId}") {
+                    Game(name = "Unassigned Switch save (title ID ${save.titleId})", platform = "Switch", hue = (save.titleId.hashCode() and 0x7FFFFFFF) % 360,
+                        sourceType = SourceType.ROM, romPath = "save:switch:${save.titleId.lowercase()}")
+                }
+                add(g, item)
+            }
+        }
+
         // 3. Google Drive moved saves for it (other shared kinds: GameCube, Wii, 3DS, Dreamcast, N64) —
         //    only games played through Voltcap, since those folders hold every game's saves.
         roms.forEach { g ->
@@ -632,7 +656,7 @@ object SaveCapsules {
             }
             // Update 119: GameCube saves are only ever read in step 2b (by their content); update 151: Wii saves in 2c;
             // update 223: 3DS saves in 2d.
-            if (ext == "gci" || f.kind == SaveKind.DOLPHIN_GC || f.kind == SaveKind.DOLPHIN_WII || f.kind == SaveKind.CITRA) return@forEach
+            if (ext == "gci" || f.kind == SaveKind.DOLPHIN_GC || f.kind == SaveKind.DOLPHIN_WII || f.kind == SaveKind.CITRA || f.kind == SaveKind.SWITCH) return@forEach
             // (Update 241: and 3DS / Wii title folders in any other folder, in 2c / 2d — never matched by a file name like "main".)
             if (SaveLayouts.titleUnit(f.path) != null) return@forEach
             // Update 151: the emulator core in front of the name ("Gambatte_Pokemon - Red…") is not part of the game's name.
@@ -768,6 +792,7 @@ object SaveCapsules {
         "pcengine", "tg16" -> "PCEngine"; "neogeo" -> "NeoGeo"; "ngp", "ngpc" -> "NeoGeoPocket"
         "wonderswan", "wonderswancolor" -> "WonderSwan"; "atari2600" -> "Atari2600"; "atari7800" -> "Atari7800"
         "atarilynx" -> "Lynx"; "atarijaguar" -> "Jaguar"; "arcade" -> "Arcade"; "virtualboy" -> "VirtualBoy"
+        "switch" -> "Switch"
         "other" -> "Other saves"
         else -> id
     }
@@ -784,6 +809,7 @@ object SaveCapsules {
             SaveKind.DREAMCAST_VMU -> return "dreamcast"
             SaveKind.DOLPHIN_WII -> return "wii"
             SaveKind.CITRA -> return "n3ds"
+            SaveKind.SWITCH -> return "switch"
             else -> Unit
         }
         val ext = f.path.substringAfterLast('.', "").lowercase()
@@ -956,7 +982,7 @@ object SaveCapsules {
     /** Update 151: the kinds of Drive-only saves that join the loose saves (named after their game, GameCube, Wii). */
     // (Update 241, #72 / #76: and 3DS — a Drive-only Citra / Azahar folder went to "Other saves" as one lump per folder,
     // never under its games.)
-    private val DRIVE_LOOSE_KINDS = setOf(SaveKind.RETROARCH, SaveKind.GENERIC, SaveKind.NDS, SaveKind.N64, SaveKind.DOLPHIN_GC, SaveKind.DOLPHIN_WII, SaveKind.CITRA)
+    private val DRIVE_LOOSE_KINDS = setOf(SaveKind.RETROARCH, SaveKind.GENERIC, SaveKind.NDS, SaveKind.N64, SaveKind.DOLPHIN_GC, SaveKind.DOLPHIN_WII, SaveKind.CITRA, SaveKind.SWITCH)
 
     /** (Update 241) The Wii folder grouping of update 151 ("<type>/<id>/data/…"), for files SaveLayouts.wii doesn't take. */
     private fun legacyWiiUnit(rel: String): SaveLayouts.TitleUnit? {

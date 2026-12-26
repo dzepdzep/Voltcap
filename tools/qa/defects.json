@@ -8461,6 +8461,97 @@
     "app/src/test/java/com/shelf/launcher/ui/RaOverlay838RoboTest.kt"
    ],
    "fix": "the panel is drawn again only when what it shows changed, keeps its place and open comments; another list starts at its top"
+  },
+  {
+   "id": "D697",
+   "title": "Tiles, Grid and Hero game window at 853 x 480 dp: More hidden behind an arrow beside \"Achievements\", where the shorter word lets all four buttons stand",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (838) - cloud verified, hardware HW-61 open",
+   "found": "2026-12-26 whole-app review in the cloud",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/NovaWindow819RoboTest.kt"
+   ],
+   "fix": "the row says Trophies wherever that alone lets every button stand"
+  },
+  {
+   "id": "D698",
+   "title": "Achievement lists: the D-pad jumped several trophies, back to the top or past the end",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchWalk839RoboTest.kt"
+   ],
+   "fix": "the pages scroll by what is laid out and focus follows one trophy at a time (NativePageKit)"
+  },
+  {
+   "id": "D699",
+   "title": "Steam achievements took long to load, the second game often showed none (Dead Cells)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SteamLoad839Test.kt"
+   ],
+   "fix": "both lists asked for at once with short waits and one retry, the public page when the key gets no answer, the known list shown at once, unlock rates added when they come"
+  },
+  {
+   "id": "D700",
+   "title": "No way to show only locked or unlocked achievements, or the next ones, without opening menus",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/TrophyOrders839Test.kt"
+   ],
+   "fix": "All, Locked, Unlocked and Next up as one press, in the full list, the windows' own lists and the Cross menu"
+  },
+  {
+   "id": "D701",
+   "title": "Settings: a tap (or A) on a sub-page did nothing until something else redrew the page",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+   ],
+   "fix": "the open sub-page is kept in one place the screen follows; with a finger the list no longer slides along for the focus after Back (Android takes a tap on a sliding list as stop); a finger ends the search for the controller's focus"
+  },
+  {
+   "id": "D702",
+   "title": "Game and category names in white letters vanish on a light picture (the default style had no edge)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/InkEdge839RoboTest.kt"
+   ],
+   "fix": "over a home screen light letters always have a thin dark edge (withInkEdge, inkEdge)"
+  },
+  {
+   "id": "D703",
+   "title": "Settings that could not be found by search, \"Names over pictures\" on a page nobody looks at",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (839) - cloud verified, hardware HW-62 open",
+   "found": "2026-12-26 owner",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+   ],
+   "fix": "moved to Home > Name & logo; every titled control is in the search, checked page by page"
   }
  ]
 }

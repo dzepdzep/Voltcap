@@ -24,7 +24,7 @@ class PreviewFixes682bbTest {
     }
 
     @Test fun discModeWordsAreShortAndClear() {
-        assertEquals(listOf("IN ORDER", "TO GET FIRST", "EARNED FIRST", "LATEST FIRST", "TOP POINTS", "RAREST FIRST"),
+        assertEquals(listOf("IN ORDER", "TO GET FIRST", "EARNED FIRST", "LATEST FIRST", "TOP POINTS", "RAREST FIRST", "LOCKED ONLY", "GOT ONLY", "NEXT UP"),
             Features.TrophyOrder.values().map(::discModeWord))
         for (o in Features.TrophyOrder.values()) assertTrue(o.name, ("MODE: " + discModeWord(o)).length <= 18)
     }

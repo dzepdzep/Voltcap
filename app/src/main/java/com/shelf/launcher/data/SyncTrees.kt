@@ -57,15 +57,16 @@ fun isStateFolder(path: String): Boolean =
 internal const val MAX_SYNC_FILE_BYTES = 512L * 1024 * 1024
 private val BINARY = "application/octet-stream".toMediaType()
 
-internal class FileTree(private val root: File) : SyncTree {
+/** [stateDirs]: also folders called "states" and names that start with a dot (840: inside a Switch save they're the game's own). */
+internal class FileTree(internal val root: File, private val stateDirs: Boolean = false) : SyncTree {
     override fun exists() = root.isDirectory
 
     override fun list(): Map<String, LocalEntry> {
         val out = mutableMapOf<String, LocalEntry>()
         val rootPath = root.absolutePath.trimEnd('/') + "/"
         root.walkTopDown()
-            .onEnter { it == root || (!it.name.startsWith(".") && it.name.lowercase() !in STATE_DIRS) }
-            .filter { it.isFile && !it.name.startsWith(".") && it.length() <= MAX_SYNC_FILE_BYTES }
+            .onEnter { it == root || stateDirs || (!it.name.startsWith(".") && it.name.lowercase() !in STATE_DIRS) }
+            .filter { it.isFile && (stateDirs || !it.name.startsWith(".")) && it.length() <= MAX_SYNC_FILE_BYTES }
             .forEach { out[it.absolutePath.removePrefix(rootPath)] = LocalEntry(it.length(), it.lastModified()) }
         return out
     }
@@ -118,7 +119,7 @@ internal class FileTree(private val root: File) : SyncTree {
  * (OPEN_DOCUMENT_TREE), e.g. Dolphin's own "Dolphin" entry. [subPath] is the
  * part inside the shared tree ("GC", "Wii/title"), matched ignoring case.
  */
-internal class DocTree(context: Context, private val tree: Uri, private val subPath: String) : SyncTree {
+internal class DocTree(context: Context, private val tree: Uri, private val subPath: String, private val stateDirs: Boolean = false) : SyncTree {
     private val resolver = context.contentResolver
     private val hasPermission = resolver.persistedUriPermissions.any { it.uri == tree && it.isWritePermission }
 
@@ -171,10 +172,10 @@ internal class DocTree(context: Context, private val tree: Uri, private val subP
         val out = mutableMapOf<String, LocalEntry>()
         fun walk(id: String, prefix: String) {
             children(id).forEach { d ->
-                if (d.name.startsWith(".")) return@forEach
+                if (!stateDirs && d.name.startsWith(".")) return@forEach
                 val rel = prefix + d.name
                 if (d.isDir) {
-                    if (d.name.lowercase() in STATE_DIRS) return@forEach
+                    if (!stateDirs && d.name.lowercase() in STATE_DIRS) return@forEach
                     index[rel] = d
                     walk(d.id, "$rel/")
                 } else if (d.size <= MAX_SYNC_FILE_BYTES) {
@@ -297,7 +298,9 @@ enum class SaveKind {
     /** Citra: only title …/data/ save folders, not installed games or DLC. */
     CITRA,
     /** Mupen64Plus: EEPROM, SRAM, FlashRAM, Controller Pak. */
-    N64;
+    N64,
+    /** Update 840: Peanuts Native's saves folder: one folder per title ID and user, plus device saves ([SwitchSaves]). */
+    SWITCH;
 
     companion object {
         fun of(name: String?): SaveKind? = values().firstOrNull { it.name == name }
@@ -327,6 +330,8 @@ private val WII_NOT_SAVES = setOf("tmd", "tik", "app", "cert", "wad")
 
 /** Whether [rel] (a path inside the folder) is a save for this kind of folder. */
 fun SaveKind.accepts(rel: String): Boolean {
+    // (840: a Switch game names its own files: "slot.ss0" is no emulator's save state there. Only the folders and the documented working files decide.)
+    if (this == SaveKind.SWITCH) return SwitchSaves.saveOf(rel) != null
     if (isSaveState(rel)) return false
     val parts = rel.split('/')
     val name = parts.last()
@@ -347,6 +352,7 @@ fun SaveKind.accepts(rel: String): Boolean {
             ext(name) !in WII_NOT_SAVES
         SaveKind.CITRA -> "data" in dirs && "content" !in dirs
         SaveKind.N64 -> ext(name) in N64_SAVES
+        SaveKind.SWITCH -> SwitchSaves.saveOf(rel) != null
         SaveKind.GENERIC -> ext(name) in RETRO_SAVES || ext(name) in PS1_CARDS || VMU_SAVE.matches(name) ||
             ("savedata" in dirs && ext(name) !in PSP_MEDIA) || dirs.any { it.endsWith(".ps2") } ||
             // (Update 241, #72: a folder you picked yourself — Azahar's / Lime3DS's user folder, a Dolphin folder — also
@@ -410,10 +416,20 @@ private val PRESETS = listOf(
         ) + N3DS_PACKAGES.map { "Android/data/$it/files/sdmc/Nintendo 3DS" },
         "azahar", "sdmc/Nintendo 3DS", listOf("lime3ds", "citra")
     ),
-    Preset("M64Plus FZ saves", SaveKind.N64, listOf("mupen64plus/GameData"))
+    Preset("M64Plus FZ saves", SaveKind.N64, listOf("mupen64plus/GameData")),
+    // (840: Peanuts Native's own storage, where the device lets it be read; elsewhere the saves folder picked in its settings
+    // is looked for below. Its first builds' "Switch2/saves" is left out: they moved the saves away from there, what's left is old.)
+    Preset(PEANUTS_SAVES, SaveKind.SWITCH, listOf("Android/data/${NativeRuntimes.PEANUTS_PACKAGE}/files/saves"))
 )
 
 private const val STORAGE = "/storage/emulated/0"
+
+/** 840: the Drive folder of Peanuts Native's saves. Its own, never another Switch emulator's (NATIVE_RUNTIMES.md, "Eden"). */
+internal const val PEANUTS_SAVES = "Peanuts Native saves"
+
+/** Internal storage and the SD cards that can be read. */
+private fun storageRoots(): List<File> = listOf(File(STORAGE)) +
+    File("/storage").listFiles { f -> f.isDirectory && f.name != "emulated" && f.name != "self" }.orEmpty().sortedBy { it.name }
 
 /** "ARMSX2/memcards" finds "Armsx2/memcards" too. */
 private fun resolveIgnoringCase(base: File, rel: String): File? {
@@ -438,7 +454,9 @@ internal fun presetFolders(): List<SyncFolder> {
                         .firstNotNullOfOrNull { resolveIgnoringCase(it, preset.sub) }
                 }
             } else null
-        found?.let { SyncFolder(preset.name, it.absolutePath, kind = preset.kind.name) }
+        // (840: Android's own folder is there but empty when it may not be read: then the saves folder picked in the app counts.)
+        val at = if (preset.kind == SaveKind.SWITCH && found?.list().isNullOrEmpty()) SwitchSaves.find(storageRoots()) else found
+        at?.let { SyncFolder(preset.name, it.absolutePath, kind = preset.kind.name) }
     }
 }
 

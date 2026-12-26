@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.ui.focus.onFocusChanged
@@ -70,12 +71,14 @@ internal class NativeTrophies(
     val list: List<RaAchievementDetail>,
     val order: Features.TrophyOrder,
     val nextOrder: () -> Unit,
-    val all: List<RaAchievementDetail> = list
+    /** Every row of the order in use (839: "Locked only", "Unlocked only" and "Next up" leave some out). */
+    val all: List<RaAchievementDetail> = list,
+    /** 839: the whole set, whatever the order shows - counts and totals are always the set's. */
+    val full: List<RaAchievementDetail> = all
 ) {
-    val earned: Int get() = all.count { it.isUnlocked }
-    val total: Int get() = all.size
-    val gained: List<RaAchievementDetail> get() = all.filter { it.isUnlocked }
-    val toGet: List<RaAchievementDetail> get() = all.filterNot { it.isUnlocked }
+    val earned: Int get() = full.count { it.isUnlocked }
+    val total: Int get() = full.size
+    val gained: List<RaAchievementDetail> get() = full.filter { it.isUnlocked }
 }
 
 /** 682am (D389): rows composed in the page's first frame. */
@@ -116,8 +119,9 @@ internal fun nativeMeterLit(earned: Int, total: Int, cells: Int, round: MeterRou
 
 @Composable
 internal fun rememberNativeTrophies(ctx: WinSceneCtx): NativeTrophies {
-    val order = Features.winTrophyOrder.state.value
     val details = ctx.state.raAchievementDetails[ctx.g.stableKey]
+    val picked = Features.winTrophyOrder.state.value
+    val order = remember(details, picked) { trophyOrderFor(details.orEmpty(), picked) }
     val list = remember(details, order) { trophyOrder(details.orEmpty(), order) }
     // (682am, D389 - KONKR atrace kt_big: a 120-achievement game's Achievements page took one 1031 ms frame in Cinema, 194 ms in
     // Arcade - every row composed at once, each with its badge picture and fitted texts. The first rows come at once, the rest a
@@ -135,9 +139,8 @@ internal fun rememberNativeTrophies(ctx: WinSceneCtx): NativeTrophies {
     }
     val rows = if (n >= list.size) list else list.subList(0, n)
     return NativeTrophies(rows, order, {
-        val all = Features.TrophyOrder.values()
-        Features.winTrophyOrder.value = all[(order.ordinal + 1) % all.size]
-    }, all = list)
+        Features.winTrophyOrder.value = nextTrophyOrder(details.orEmpty(), order)
+    }, all = list, full = details.orEmpty())
 }
 
 /** The pages a native window walks with L1 / R1, in key order - only those the window offers (ctx.pages). Pure. */
@@ -434,27 +437,48 @@ internal fun NativeRows(
     val moves = remember { kotlinx.coroutines.channels.Channel<androidx.compose.ui.focus.FocusDirection>(kotlinx.coroutines.channels.Channel.UNLIMITED) }
     val queued = remember { intArrayOf(0) }
     val ctl = remember { NativeRowsCtl() }
-    LaunchedEffect(moves) {
+    // (839, owner 26 Dec - "going through achievements with the D-pad just keeps jumping around", AchWalk839RoboTest: a row not yet
+    // laid out was put at the list's TOP first and glided back, a whole screen of rows flying by; and each press waited for that
+    // glide, so a held D-pad stood still for 24 frames and then skipped five rows. Now the next row is only nudged into being, the
+    // light moves at once, and the list glides the little that is missing - at once when more presses wait.)
+    val glideOn = rememberAnimationsEnabled()
+    LaunchedEffect(moves, glideOn) {
         val qa = com.shelf.launcher.data.QaVariant.isolatedNow
         for (d in moves) {
             val down = d == androidx.compose.ui.focus.FocusDirection.Down
             val from = ctl.focused
             var settle = 0
             while (state.isScrollInProgress && settle < 30) { androidx.compose.runtime.withFrameNanos { }; settle++ }
-            // (the list's own index of the lit row - a list may have items before its rows, the crate's head line: 682ar)
-            val at = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == ctl.focusedKey }?.index ?: -1
-            if (from >= 0 && at >= 0 && !state.isScrollInProgress)
-                runCatching { nativeRowsReveal(state, if (down) at + 1 else at - 1, down, glide = queued[0] <= 1) }
-            var ok = fm.moveFocus(d); var waited = 0
-            // (a move after the rows were left - the presses past the last row - is made once, as the window would, not retried)
-            while (!ok && from >= 0 && waited < 6) { androidx.compose.runtime.withFrameNanos { }; waited++; ok = fm.moveFocus(d) }
-            queued[0]--
-            if (qa && (waited > 0 || !ok || (ctl.focused >= 0 && from >= 0 && ctl.focused != from + (if (down) 1 else -1))))
-                android.util.Log.e("VoltcapQA", "rows move $d $from->${ctl.focused} ok=$ok frames=$waited settle=$settle queued=${queued[0]}")
+            ctl.driving = true
+            try {
+                // (the list's own index of the lit row - a list may have items before its rows, the crate's head line: 682ar)
+                val at = state.layoutInfo.visibleItemsInfo.firstOrNull { it.key == ctl.focusedKey }?.index ?: -1
+                if (from >= 0 && at >= 0 && !state.isScrollInProgress) nativeRowsNudge(state, if (down) at + 1 else at - 1, down)
+                var ok = fm.moveFocus(d); var waited = 0
+                // (a move after the rows were left - the presses past the last row - is made once, as the window would, not retried)
+                while (!ok && from >= 0 && waited < 6) { androidx.compose.runtime.withFrameNanos { }; waited++; ok = fm.moveFocus(d) }
+                if (qa && (waited > 0 || !ok || (ctl.focused >= 0 && from >= 0 && ctl.focused != from + (if (down) 1 else -1))))
+                    android.util.Log.e("VoltcapQA", "rows move $d $from->${ctl.focused} ok=$ok frames=$waited settle=$settle queued=${queued[0]}")
+                nativeRowsGlide(state, { ctl.focusedKey }) { !glideOn || queued[0] > 1 }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                // (a finger took the list over: this glide ends, the presses to come don't)
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            } finally {
+                queued[0]--
+                if (queued[0] <= 0) ctl.driving = false
+            }
+        }
+    }
+    // (While a press is being followed only the glide above scrolls: the row's own "bring me into view" started a second one.)
+    val outer = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val spec = remember(outer, ctl) {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                if (ctl.driving) 0f else outer.calculateScrollDistance(offset, size, containerSize)
         }
     }
     run {
-    androidx.compose.runtime.CompositionLocalProvider(LocalNativeRows provides ctl) {
+    androidx.compose.runtime.CompositionLocalProvider(LocalNativeRows provides ctl, androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
     androidx.compose.foundation.lazy.LazyColumn(
         modifier.onPreviewKeyEvent { e ->
             val dir = when (e.key) {
@@ -477,7 +501,7 @@ internal fun NativeRows(
 internal val LocalNativeLive = androidx.compose.runtime.compositionLocalOf { true }
 
 /** 682aq7: which row of a [NativeRows] list has the focus (its index; -1 none) - kept by [nativeItems]' rows. */
-internal class NativeRowsCtl { var focused = -1; var focusedKey: Any? = null }
+internal class NativeRowsCtl { var focused = -1; var focusedKey: Any? = null; /** 839: a press is being followed (see [NativeRows]). */ var driving = false }
 internal val LocalNativeRows = androidx.compose.runtime.staticCompositionLocalOf<NativeRowsCtl?> { null }
 
 /** 682aq7: a native page's rows in a [NativeRows] list - each row tells the list when it has the focus. */
@@ -491,24 +515,53 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.nativeItems(
     }) { content(i, list[i]) }
 }
 
-/** 682aq7: puts row [target] whole inside the list's view (nothing when it already is, or past either end). */
-internal suspend fun nativeRowsReveal(state: androidx.compose.foundation.lazy.LazyListState, target: Int, down: Boolean, glide: Boolean) {
-    val info = state.layoutInfo
-    if (target !in 0 until info.totalItemsCount) return
-    val end = info.viewportEndOffset - info.afterContentPadding
-    val t = info.visibleItemsInfo.firstOrNull { it.index == target }
-    val delta = when {
-        t == null -> {
-            state.scrollToItem(target)
-            val n = state.layoutInfo
-            val r = n.visibleItemsInfo.firstOrNull { it.index == target } ?: return
-            if (down) (r.offset + r.size - (n.viewportEndOffset - n.afterContentPadding)).coerceAtMost(0).toFloat() else 0f
-        }
-        down -> (t.offset + t.size - end).coerceAtLeast(0).toFloat()
-        else -> (t.offset - info.viewportStartOffset).coerceAtMost(0).toFloat()
+/** 839: lays row [target] out when it isn't yet, by scrolling only as far as its first edge (nothing when it is, or past either end). */
+internal suspend fun nativeRowsNudge(state: androidx.compose.foundation.lazy.LazyListState, target: Int, down: Boolean) {
+    if (target !in 0 until state.layoutInfo.totalItemsCount) return
+    repeat(3) {
+        val info = state.layoutInfo
+        if (info.visibleItemsInfo.any { it.index == target }) return
+        val edge = (if (down) info.visibleItemsInfo.lastOrNull() else info.visibleItemsInfo.firstOrNull()) ?: return@repeat
+        val by = if (down) (edge.offset + edge.size - (info.viewportEndOffset - info.afterContentPadding) + info.mainAxisItemSpacing + 2).coerceAtLeast(2)
+            else (edge.offset - info.viewportStartOffset - info.mainAxisItemSpacing - 2).coerceAtMost(-2)
+        state.scrollBy(by.toFloat())
     }
-    if (delta == 0f) return
-    if (glide) state.animateScrollBy(delta) else state.scrollBy(delta)
+    if (state.layoutInfo.visibleItemsInfo.none { it.index == target }) state.scrollToItem(target)
+}
+
+/** 839 (pure): how far a list scrolls to show a row whole - [top] / [bottom] in a view from 0 to [view]; a taller row shows its start. */
+internal fun nativeRowsMissing(top: Int, bottom: Int, view: Int): Int = when {
+    bottom - top > view -> top
+    bottom > view -> bottom - view
+    top < 0 -> top
+    else -> 0
+}
+
+/** 839: scrolls the lit row whole into view, smoothly and only by what is missing (a row that grows on the way included); [atOnce]: no glide. */
+internal suspend fun nativeRowsGlide(state: androidx.compose.foundation.lazy.LazyListState, key: () -> Any?, atOnce: () -> Boolean) {
+    fun missing(): Int {
+        val k = key() ?: return 0
+        val info = state.layoutInfo
+        val r = info.visibleItemsInfo.firstOrNull { it.key == k } ?: return 0
+        val end = info.viewportEndOffset - info.afterContentPadding
+        return nativeRowsMissing(r.offset, r.offset + r.size, end)
+    }
+    if (missing() == 0) return
+    state.scroll {
+        var last = 0L
+        var frames = 0
+        while (frames++ < 60) {
+            val left = missing()
+            if (left == 0) break
+            if (atOnce()) { scrollBy(left.toFloat()); break }
+            val now = androidx.compose.runtime.withFrameNanos { it }
+            val ms = if (last == 0L) 16f else ((now - last) / 1_000_000f).coerceIn(1f, 50f)
+            last = now
+            val part = left * (1f - kotlin.math.exp(-ms / 55f))
+            val step = if (kotlin.math.abs(part) < 1f) (if (left > 0) 1f else -1f) else part
+            if (scrollBy(step) == 0f) break
+        }
+    }
 }
 
 /** 682aq: [pageScrollCue] + faded edges for a lazy list - the thumb from the rows laid out so far (their average height). */

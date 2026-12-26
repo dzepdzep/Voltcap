@@ -91,6 +91,9 @@ internal fun discModeWord(o: com.shelf.launcher.data.Features.TrophyOrder): Stri
     com.shelf.launcher.data.Features.TrophyOrder.LATEST -> "LATEST FIRST"
     com.shelf.launcher.data.Features.TrophyOrder.POINTS -> "TOP POINTS"
     com.shelf.launcher.data.Features.TrophyOrder.RARE -> "RAREST FIRST"
+    com.shelf.launcher.data.Features.TrophyOrder.LOCKED -> "LOCKED ONLY"
+    com.shelf.launcher.data.Features.TrophyOrder.UNLOCKED -> "GOT ONLY"
+    com.shelf.launcher.data.Features.TrophyOrder.NEXT -> "NEXT UP"
 }
 
 private val DiscWarn = Color(0xFFFF6A4D)

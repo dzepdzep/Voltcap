@@ -34,7 +34,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Tab
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
+import com.shelf.launcher.ui.InkText as Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect

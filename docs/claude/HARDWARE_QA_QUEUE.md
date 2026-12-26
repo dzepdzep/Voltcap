@@ -365,7 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-61 Behind the screens, part two, and Settings at large text (838, D666-D696, for the version after v0.7.2) - OPEN
+### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - OPEN
+Level 1, QA app, the Retroid Flip 2. Not release blocking.
+1. **Achievement lists:** a game with 60+ achievements, full list and three layouts' own lists (Disc station, Camera, Arcade): D-pad down one press at a time to the end and back up: one trophy per press, the lit one always in view. Locked / Unlocked / Next up change it with one press.
+2. **Steam** (owner's account only, else NOT TESTED): two games after each other, one of them Dead Cells: both lists within a few seconds, unlock rates a moment later.
+3. **Settings by touch:** every section, then each of its sub-pages: the first tap opens it. The same with the D-pad and A.
+4. **Names:** Name & logo > Style > Nothing, a game with a nearly white picture, Voltcap row, Tiles, Arctic, Case flow: name and category readable. Search "hard to read": it opens Name & logo.
+5. **Peanuts Native** (only where it is installed with a game the owner owns and Drive is connected, else NOT TESTED; never touch real saves without the owner's OK, Level 3): Settings > Sync offers "+ Peanuts Native saves" or finds the folder; a save made in a game goes up only after coming back; Save Vault lists it under the game.
+
+### HW-61 Behind the screens, part two, and Settings at large text (838, D666-D697, for the version after v0.7.2) - OPEN
 Level 1, QA app, the Retroid Flip 2. Not release blocking.
 1. **Tuner:** heat guard on, AutoTDP on for two app games (no emulator needed). Start one, switch to the other from Recents: within 10 s the in-game notification names the second one and its readings move. Back in Voltcap with both off device-wide: the notification goes.
 2. **Screensaver** (black after 1 minute): once black, the QA app's frames stop (gfxinfo count stands still); a press brings Home back. Its console line reads "PlayStation 2", not "PS2".

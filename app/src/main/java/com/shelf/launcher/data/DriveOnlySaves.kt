@@ -98,6 +98,8 @@ internal object DriveOnlySaves {
             // (Update 241, #72: a 3DS save folder set up on another device only, under any name — its files are "main",
             // "00000001.metadata"…, no extension: as a plain folder every one of them was dropped.)
             rels.any { SaveLayouts.n3ds(it) != null } -> SaveKind.CITRA
+            // (840: a Switch saves folder set up on another device under its own name.)
+            rels.isNotEmpty() && rels.all { SwitchSaves.saveOf(it) != null } -> SaveKind.SWITCH
             exts.any { it == "ps2" } || dirs.any { d -> d.any { it.endsWith(".ps2") } } -> SaveKind.PS2_MEMCARDS
             names.any { it.equals("PARAM.SFO", true) } -> SaveKind.PSP_SAVEDATA
             exts.isNotEmpty() && exts.all { it in PS1_EXTS } -> SaveKind.PS1_MEMCARDS

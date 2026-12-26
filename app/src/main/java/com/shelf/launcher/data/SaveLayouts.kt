@@ -108,6 +108,8 @@ internal object SaveLayouts {
      * CloudSync's own folder-card rule, unchanged).
      */
     fun unitOf(kind: SaveKind, rel: String): String? {
+        // (840: a Switch save folder - one title, one user or the device.)
+        if (kind == SaveKind.SWITCH) return SwitchSaves.saveOf(rel)?.folder
         titleUnit(rel)?.let { return it.prefix }
         val parts = rel.split('/')
         if (parts.size < 2) return null
@@ -124,6 +126,7 @@ internal object SaveLayouts {
 
     /** What kind of storage [rel] (a path inside a save folder of [kind]) is part of (#70). */
     fun storageOf(kind: SaveKind, rel: String): Storage {
+        if (kind == SaveKind.SWITCH) return if (SwitchSaves.saveOf(rel) != null) Storage.TITLE_FOLDER else Storage.UNKNOWN
         if (isSaveState(rel)) return Storage.SAVE_STATE
         if (titleUnit(rel) != null) return Storage.TITLE_FOLDER
         val parts = rel.split('/')

@@ -650,14 +650,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // cache itself) can't be trusted to carry missable info — don't show them.
         val meta = saved.detailsMeta.orEmpty()
         val details = saved.details.orEmpty().filterKeys { meta[it]?.gameId != null }
+        // (839: a list fetched before the saved ones were read stays: it is the newer one. It was thrown away.)
+        val fresh = raDetailsMeta.filter { (k, m) -> (m.fetchedAt ?: 0L) > (meta[k]?.fetchedAt ?: 0L) && _uiState.value.raAchievementDetails[k] != null }
         raDetailsMeta.clear()
         raDetailsMeta.putAll(meta.filterKeys { it in details })
+        raDetailsMeta.putAll(fresh)
         val now = System.currentTimeMillis()
         _uiState.update {
             it.copy(
                 raProfile = saved.profile ?: it.raProfile,
                 raProgress = saved.progress ?: it.raProgress,
-                raAchievementDetails = if (details.isEmpty()) it.raAchievementDetails else details,
+                raAchievementDetails = if (details.isEmpty()) it.raAchievementDetails else details + it.raAchievementDetails.filterKeys { k -> k in fresh },
                 raDetailsFetchedAt = raDetailsMeta.mapNotNull { (k, m) -> m.fetchedAt?.let { t -> k to t } }.toMap(),
                 raDetailsStale = raDetailsMeta.filter { (_, m) -> now - (m.fetchedAt ?: 0L) > RaDataCache.DETAILS_TTL_MS }.keys,
                 raCompletionById = completion.mapNotNull { e -> e.GameID?.let { id -> id to e } }.toMap(),
@@ -4940,7 +4943,17 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val justFetched = meta?.gameId == -appId && meta.fetchedAt?.let { System.currentTimeMillis() - it < 10 * 60_000L } == true
         if (!force && shown != null && justFetched && key !in _uiState.value.raDetailsError) return
         if (!raDetailsInFlight.add(key)) return
-        if (shown == null) _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading + key) }
+        // 839: a game you played lately has its list already (the Trophy vault read it): it shows at once, the fresh one follows.
+        val known = if (shown == null) com.shelf.launcher.data.SteamTrophies.known(appId) else null
+        if (known != null) {
+            raDetailsMeta[key] = RaDataCache.DetailsMeta(-appId, known.second)
+            _uiState.update {
+                it.copy(
+                    raAchievementDetails = it.raAchievementDetails + (key to com.shelf.launcher.data.SteamAchievements.asDetails(known.first)),
+                    raDetailsFetchedAt = it.raDetailsFetchedAt + (key to known.second)
+                )
+            }
+        } else if (shown == null) _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading + key) }
         val account = com.shelf.launcher.data.SteamAchievements.accountVersion.value
         viewModelScope.launch {
             try {
@@ -4965,9 +4978,20 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         raDetailsError = if (error == null) it.raDetailsError - key else it.raDetailsError + (key to error)
                     )
                 }
-                if (list != null && problem == null) withContext(Dispatchers.IO) {
+                suspend fun keep(l: List<com.shelf.launcher.data.RaAchievementDetail>) = withContext(Dispatchers.IO) {
                     raDataCache.update { saved ->
-                        saved.copy(details = saved.details.orEmpty() + (key to list), detailsMeta = saved.detailsMeta.orEmpty() + (key to newMeta))
+                        saved.copy(details = saved.details.orEmpty() + (key to l), detailsMeta = saved.detailsMeta.orEmpty() + (key to newMeta))
+                    }
+                }
+                if (list != null && problem == null) keep(list)
+                // (839: the list doesn't wait for the shares of players: they come in when Steam gives them)
+                if (list != null && found.percentsLate) {
+                    _uiState.update { it.copy(raAchievementDetailsLoading = it.raAchievementDetailsLoading - key) }
+                    val shares = com.shelf.launcher.data.SteamAchievements.percentsOf(appId)
+                    if (!shares.isNullOrEmpty() && raDetailsMeta[key] == newMeta) {
+                        val full = withContext(Dispatchers.Default) { com.shelf.launcher.data.SteamAchievements.detailsWithPercents(list, found.list, shares) }
+                        _uiState.update { it.copy(raAchievementDetails = it.raAchievementDetails + (key to full)) }
+                        if (problem == null) keep(full)
                     }
                 }
             } finally {
@@ -5076,8 +5100,13 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     private fun clearRaState() {
         // Fetches already under way belong to the account that was in use: they drop their answers (raGen).
         raGen++
-        raDataCache.clear()
-        raDetailsMeta.clear()
+        // (839: Steam's lists have nothing to do with the RetroAchievements account: they stay, on the screen and saved. They went with it.)
+        val steam = raDetailsMeta.filterValues { (it.gameId ?: 0) < 0 }
+        raDataCache.update { saved ->
+            val kept = saved.detailsMeta.orEmpty().filterValues { (it.gameId ?: 0) < 0 }
+            com.shelf.launcher.data.RaDataCache.Saved(details = saved.details.orEmpty().filterKeys { it in kept }, detailsMeta = kept)
+        }
+        raDetailsMeta.clear(); raDetailsMeta.putAll(steam)
         _uiState.update {
             it.copy(
                 raState = RaConnectionState.OFF,
@@ -5086,11 +5115,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                 isRaRecentLoading = false,
                 raRecentAchievements = emptyList(),
                 raProfile = null,
-                raDetailsError = emptyMap(),
-                raDetailsFetchedAt = emptyMap(),
-                raDetailsStale = emptySet(),
+                raDetailsError = it.raDetailsError.filterKeys { k -> k in steam },
+                raDetailsFetchedAt = it.raDetailsFetchedAt.filterKeys { k -> k in steam },
+                raDetailsStale = it.raDetailsStale.filter { k -> k in steam }.toSet(),
                 raGameTipsError = emptyMap(),
-                raAchievementDetails = emptyMap(),
+                raAchievementDetails = it.raAchievementDetails.filterKeys { k -> k in steam },
                 raCompletionById = emptyMap(),
                 raProfileStats = RaProfileStats(),
                 raAccounts = raCredentialsStore.usernames(),
@@ -5976,6 +6005,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         // Steam category now, so the platform no longer says it; the shortcut key does.)
         SourceType.ROM -> if (game.romPath?.endsWith(".droiddeck", ignoreCase = true) == true) com.shelf.launcher.data.GameClients.DROIDDECK
             else if (com.shelf.launcher.data.PinnedShortcuts.isShortcut(game)) com.shelf.launcher.data.PinnedShortcuts.packageOf(game)
+            // (840: a native runtime's own entry always opens in that runtime, so that's the app to wait for before saves are replaced.)
+            else if (com.shelf.launcher.data.NativeRuntimes.isNutshell(game.romPath)) com.shelf.launcher.data.NativeRuntimes.appOf(game.romPath!!)
             else gameEmulatorOverride(game) ?: _uiState.value.emulatorConfigs[game.platform]?.packageName
         SourceType.STEAM -> _uiState.value.gameNativeConfig.packageName
         SourceType.APP -> null

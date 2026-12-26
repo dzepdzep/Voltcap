@@ -300,6 +300,34 @@ object CloudSync {
         }
     }
 
+    /** 840: Peanuts Native is installed and no saves folder of it is added yet (its chip under Save folders). */
+    fun suggestPeanuts(context: Context): Boolean =
+        runCatching { context.packageManager.getPackageInfo(NativeRuntimes.PEANUTS_PACKAGE, 0) }.isSuccess &&
+            _state.value.settings.folders.none { it.saveKind == SaveKind.SWITCH }
+
+    /**
+     * 840: [path] as a new save folder, with the kind its files say: a folder with one folder per Switch title ID is a Switch
+     * runtime's saves ([peanuts]: picked for that, it may still be empty), anything else a folder of any known saves.
+     * Returns what to tell the player when nothing was added.
+     */
+    fun addPickedFolder(context: Context, path: String, peanuts: Boolean = false): String? {
+        val have = _state.value.settings.folders
+        if (isStateFolder(path)) return "That's a save-state folder — states are never synced."
+        if (have.any { it.treeUri == null && it.path == path }) return "That folder is on the list already."
+        val names = File(path).listFiles { f -> f.isDirectory }?.map { it.name }.orEmpty()
+        val switch = SwitchSaves.looksLikeSaves(names)
+        if (peanuts && !switch && File(path).list()?.any { !it.startsWith(".") } == true)
+            return "That isn't Peanuts Native's saves folder: it holds other files. Pick the one set in Peanuts Native's own settings, under Library."
+        val base = if (switch || peanuts) PEANUTS_SAVES else defaultName(path)
+        var name = base
+        var n = 2
+        // Update 144: case doesn't count (as in rename): "saves" and "Saves" would share one Drive folder.
+        while (have.any { it.name.equals(name, ignoreCase = true) }) name = "$base ${n++}"
+        val kind = if (switch || peanuts) SaveKind.SWITCH else SaveKind.GENERIC
+        updateSettings(context) { it.copy(folders = it.folders + SyncFolder(name, path, kind = kind.name)) }
+        return null
+    }
+
     /** Dolphin is installed, keeps its saves in Android/data, and isn't added yet. */
     fun suggestDolphin(context: Context): Boolean {
         val installed = DOLPHIN_PACKAGES.any { pkg ->
@@ -347,6 +375,8 @@ object CloudSync {
             }
         } else if (n3dsPath != null) {
             offer(SyncFolder("Citra saves", n3dsPath, treeUri = uri.toString(), kind = SaveKind.CITRA.name))
+        } else if (SwitchSaves.looksLikeSaves(top)) {
+            offer(SyncFolder(PEANUTS_SAVES, "", treeUri = uri.toString(), kind = SaveKind.SWITCH.name)) // (840)
         } else {
             val name = tree.displayName() ?: "Shared folder"
             if (isStateFolder(name)) return@withContext "That's a save-state folder — states are never synced."
@@ -380,8 +410,8 @@ object CloudSync {
     }.isSuccess
 
     private fun treeFor(context: Context, folder: SyncFolder): SyncTree =
-        if (folder.treeUri != null) DocTree(context, android.net.Uri.parse(folder.treeUri), folder.path)
-        else FileTree(File(folder.path))
+        if (folder.treeUri != null) DocTree(context, android.net.Uri.parse(folder.treeUri), folder.path, stateDirs = folder.saveKind == SaveKind.SWITCH)
+        else FileTree(File(folder.path), stateDirs = folder.saveKind == SaveKind.SWITCH)
 
     /** Whether a folder is reachable right now (for the settings list). */
     fun isReachable(context: Context, folder: SyncFolder): Boolean =
@@ -528,6 +558,12 @@ object CloudSync {
         val shared = kindsForPlatform(game.platform)
         return settings.folders.filter { it.enabled }.mapNotNull { folder ->
             when (folder.saveKind) {
+                // (840: a Switch game's saves by its title ID - every user's and the device's. A file that doesn't say its ID: the
+                // whole folder, as for a shared memory card.)
+                SaveKind.SWITCH -> if (SaveKind.SWITCH !in shared) null else {
+                    val id = SwitchSaves.titleIdOf(game.romPath)
+                    folder to { rel: String -> id == null || SwitchSaves.isOf(rel, id) }
+                }
                 in shared -> folder to { _: String -> true }
                 in PER_GAME_KINDS -> folder to { rel: String ->
                     // (Update 241, #74) Never another title's 3DS / Wii folder file just because it's called like the ROM.
@@ -631,7 +667,8 @@ object CloudSync {
         val out = mutableListOf<LooseSave>()
         // Update 151: Dolphin Wii too (the Save Vault matches its saves by the game code in their folder's name).
         // (Update 223: and Citra / Azahar 3DS saves, matched by the title id in their folder's name.)
-        val kinds = PER_GAME_KINDS + SaveKind.N64 + SaveKind.DOLPHIN_GC + SaveKind.DOLPHIN_WII + SaveKind.CITRA
+        // (840: and a Switch runtime's, matched by the title ID in their folder's name.)
+        val kinds = PER_GAME_KINDS + SaveKind.N64 + SaveKind.DOLPHIN_GC + SaveKind.DOLPHIN_WII + SaveKind.CITRA + SaveKind.SWITCH
         _state.value.settings.folders.filter { it.enabled && it.saveKind in kinds && !isStateFolder(it.path) }.forEach { folder ->
             val kind = folder.saveKind
             fun titleOf(rel: String): String {
@@ -761,8 +798,11 @@ object CloudSync {
         val settings = _state.value.settings
         if (!settings.connected || !settings.syncSaves) return emptyList()
         val out = mutableListOf<ChangedSave>()
+        val playing = PlaySession.isOpen(context)
         scopeFor(settings, game).forEach { (folder, only) ->
             if (isStateFolder(folder.path)) return@forEach
+            // (840: a Switch runtime's saves are left alone while the game is open: they go up when you're back.)
+            if (playing && folder.saveKind == SaveKind.SWITCH) return@forEach
             val tree = treeFor(context, folder)
             if (!tree.exists()) return@forEach
             val state = loadFolderState(context, folder.name)
@@ -799,7 +839,9 @@ object CloudSync {
         load(context)
         val settings = _state.value.settings
         if (!settings.connected) return@withLock SyncOutcome(false, "Google Drive isn't connected.")
-        val scoped = scopeFor(settings, game)
+        // (840: a Switch runtime's folder isn't looked at while its game is open; what is still to be decided there stays.)
+        val playing = PlaySession.isOpen(context)
+        val scoped = scopeFor(settings, game).filterNot { playing && it.first.saveKind == SaveKind.SWITCH }
         if (scoped.isEmpty()) return@withLock SyncOutcome(true, "Nothing to check.")
         stopRequested = false
         val report = Report()
@@ -1038,6 +1080,12 @@ object CloudSync {
     suspend fun resolveConflicts(context: Context, choice: ConflictChoice): SyncOutcome = mutex.withLock {
         val open = _state.value.conflicts
         if (open.isEmpty()) return@withLock SyncOutcome(true, "Nothing to decide.")
+        // (840: a Switch game that may still be running would write its own save over the one just put there.)
+        if (choice != ConflictChoice.KEEP_LOCAL && open.any { it.folder.saveKind == SaveKind.SWITCH }) {
+            withContext(Dispatchers.IO) { EmulatorGuard.downloadsBlocked(context) }?.let {
+                return@withLock SyncOutcome(false, "$it. Close it fully, then choose again.")
+            }
+        }
         _state.update { it.copy(running = true, progress = "Sorting out saves…") }
         var done = 0
         // Settled in folder order, not list order: remember which ones, so the rest stay open (update 91).
@@ -1134,9 +1182,17 @@ object CloudSync {
             p == "dc" || p.contains("dreamcast") -> setOf(SaveKind.DREAMCAST_VMU)
             p == "n64" -> setOf(SaveKind.N64)
             p == "nds" || p == "ds" -> setOf(SaveKind.NDS)
+            p == "switch" -> setOf(SaveKind.SWITCH)
             else -> emptySet()
         }
     }
+
+    private fun switchIdOf(game: Game): String? = if (game.platform.equals("switch", true)) SwitchSaves.titleIdOf(game.romPath) else null
+
+    /** Whether [rel] is a save of the game whose file is called [stem]: by that name, in a Switch folder by the title ID (840). */
+    private fun isOwnSave(folder: SyncFolder, rel: String, stem: String, titleId: String?): Boolean =
+        if (folder.saveKind == SaveKind.SWITCH) titleId != null && SwitchSaves.isOf(rel, titleId)
+        else rel.substringAfterLast('/').substringBeforeLast('.').lowercase() == stem
 
     /**
      * One line for the details window: when this game's save last synced and
@@ -1155,10 +1211,10 @@ object CloudSync {
         if (!s.connected || !s.syncSaves || game.sourceType != SourceType.ROM) return null
         val stem = game.romPath?.substringAfterLast('/')?.substringBeforeLast('.')?.lowercase() ?: return null
         var best: Base? = null
+        val titleId = switchIdOf(game)
         s.folders.filter { it.enabled }.forEach { folder ->
             loadFolderState(context, folder.name).base.forEach { (rel, b) ->
-                val name = rel.substringAfterLast('/').substringBeforeLast('.').lowercase()
-                if (name == stem && b.at > (best?.at ?: 0L)) best = b
+                if (isOwnSave(folder, rel, stem, titleId) && b.at > (best?.at ?: 0L)) best = b
             }
         }
         return best?.let { b -> b.at to b.from?.takeIf { it != Build.MODEL } }
@@ -1176,10 +1232,10 @@ object CloudSync {
                 return "Saves: ${st.message}"
             }
         }
+        val titleId = switchIdOf(game)
         s.folders.filter { it.enabled }.forEach { folder ->
             loadFolderState(context, folder.name).base.forEach { (rel, b) ->
-                val name = rel.substringAfterLast('/').substringBeforeLast('.').lowercase()
-                if (name == stem && b.at > (best?.at ?: 0L)) best = b
+                if (isOwnSave(folder, rel, stem, titleId) && b.at > (best?.at ?: 0L)) best = b
             }
         }
         best?.let { b ->
@@ -1447,6 +1503,9 @@ object CloudSync {
         // Two devices uploading the same new file at once can make twins; the
         // newest one counts.
         val kind = folder.saveKind
+        val switch = kind == SaveKind.SWITCH
+        // (840: "prevent synchronization during gameplay": nothing up, nothing down while a Switch game is open.)
+        if (switch && PlaySession.isOpen(context)) return
         // Only real saves, both ways: anything else an older version uploaded
         // is simply ignored (left in Drive, never downloaded).
         val remote = drive.list(remoteDir).filter { !it.isFolder && kind.accepts(it.name) }
@@ -1461,6 +1520,10 @@ object CloudSync {
         // file changed here and another file of the same save changed there is a conflict, never a mix of two devices'
         // halves. Files only one side has are still copied (that never replaces anything).)
         val mixedUnits = mixedSaveUnits(kind, all, local, remote, state, tree)
+        // (840: a Switch save written this moment waits for the next look; one its game still holds is never replaced.)
+        val unsettled = if (switch) SwitchSaves.unsettled(local, System.currentTimeMillis()) else emptySet()
+        val inUse = HashMap<String, Boolean>()
+        fun heldByGame(unit: String) = tree is FileTree && inUse.getOrPut(unit) { SwitchSaves.inUse(tree.root, unit) }
         // (Update 241, #68: files Drive has and this device doesn't — every file on a new device's first sync — were
         // fetched one after another. They're now fetched a few at a time ahead of the loop, into temporary files; the
         // loop below still decides, checks Drive's checksum and writes each one exactly as before.)
@@ -1508,6 +1571,11 @@ object CloudSync {
                 val card = folderCardOf(rel)
                 val unit = if (card == null) SaveLayouts.unitOf(kind, rel) else null
                 when {
+                    switch && unit in unsettled -> Unit
+                    // (840: a Switch save changed on both sides: its files that only one side has wait for the choice too.)
+                    switch && unit in mixedUnits && (l == null || r == null) -> Unit
+                    switch && l == null && SwitchSaves.removedByGame(rel, b != null, local.keys) -> Unit
+                    switch && l == null && heldByGame(unit!!) -> Unit
                     card != null && card in mixedCards -> if (l != r?.md5) {
                         if (l != null && r != null) conflict()
                         // A file only one side has inside a mixed card: left alone until the card is settled.
@@ -1526,7 +1594,7 @@ object CloudSync {
                         // (837, D650: a save that is suddenly empty is an accident more often than not - it asks first, both ways.)
                         emptied(l, r.md5) -> conflict()
                         r.md5 == b.md5 -> upload()               // only changed here
-                        l == b.md5 -> if (!uploadOnly) download() // only changed on the other device
+                        l == b.md5 -> if (!uploadOnly && !(switch && heldByGame(unit!!))) download() // only changed on the other device
                         else -> conflict()                       // changed on both
                     }
                 }
@@ -1641,18 +1709,26 @@ object CloudSync {
     ): Set<String> {
         val changedHere = mutableSetOf<String>()
         val changedThere = mutableSetOf<String>()
+        val differs = mutableSetOf<String>()
         for (rel in all) {
             if (folderCardOf(rel) != null) continue
             val unit = SaveLayouts.unitOf(kind, rel) ?: continue
-            val entry = local[rel] ?: continue
-            val r = remote[rel] ?: continue
+            val entry = local[rel]
+            val r = remote[rel]
+            if (entry == null || r == null) {
+                // (840: in a Switch save a file that's new on one side counts as a change of that side as well.)
+                if (kind == SaveKind.SWITCH && state.base[rel] == null) (if (entry != null) changedHere else changedThere) += unit
+                continue
+            }
             val l = runCatching { localHash(state, tree, rel, entry) }.getOrNull() ?: continue
             if (l == r.md5) continue
+            differs += unit
             val b = state.base[rel]
             if (b == null || l != b.md5) changedHere += unit
             if (b == null || r.md5 != b.md5) changedThere += unit
         }
-        return changedHere intersect changedThere
+        // (Without a file both sides have in two versions there is nothing to ask: the new files are simply copied.)
+        return changedHere intersect changedThere intersect differs
     }
 
     /** "Mcd001.ps2/…/file" → "Mcd001.ps2" (the folder card it belongs to), else null. */

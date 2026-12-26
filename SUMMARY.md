@@ -1,4 +1,23 @@
-# Update 838 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - behind the screens, part two, and Settings at large text (D666-D696); for the version after v0.7.2
+# Update 840 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Peanuts Native saves in the Google Drive sync; for the version after v0.7.2
+- Opening `.nup` and `.nutshell` games was there already (813). New: their saves, in the existing sync (`SaveKind.SWITCH`, `data/SwitchSaves.kt`): the same Drive folder, conflicts, backups and Save Vault as every other emulator.
+- **Folder:** found by its content on internal storage or the SD card, else "+ Peanuts Native saves…" in Settings › Sync; "Change" moves it. Peanuts' own private folder can't be read on Android 11+: a note says how to pick a shared one in its settings.
+- **Matched by title ID** (file name, `.nutshell` text), never by the title. First user, other users and device saves are three separate saves, all kept. The documented working files are left out.
+- **Not during play:** nothing up or down while the game is open; replaced from Drive only when it is closed and no longer holds its save. Changed on two devices: you choose, the other version is kept in Voltcap/Sync conflicts.
+- **Eden:** looked into, not mixed (docs/claude/NATIVE_RUNTIMES.md, "Eden"): Peanuts can import an Eden save itself; the way back isn't documented and the user IDs differ, so the two never share a Drive folder.
+- A `.nutshell` game's own app is the one waited for before saves are replaced (it was the console's emulator).
+- A game's own files whose names start with a dot are part of its save; only the documented working files are left out.
+- **Checked:** `SwitchSaves840Test`. **Not tested:** on a handheld with Peanuts installed (HW-62).
+
+# Update 839 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - achievements, Settings taps, names on light pictures (D698-D703); for the version after v0.7.2
+- **Achievement lists (D698):** the D-pad goes one trophy at a time in every layout's list, the lit one always whole on the screen.
+- **Steam (D699):** list and names asked for together, short waits, one retry; the public page when the key gets no answer; what is known shows at once; unlock rates come after.
+- **Filters (D700):** All / Locked / Unlocked / Next up with one press, in the full list, the windows' lists and the Cross menu.
+- **Settings (D701):** the first tap on a sub-page opens it. The page was kept in two places and the screen watched the wrong one. And after "back" the list slid along for the focus, and Android takes a tap on a sliding list as "stop": with a finger it stays where it is now.
+- **Names (D702):** light letters over a home screen always have a thin dark edge, whatever the style, also the counts, hints and menu words a layout draws itself (`InkText`); "Blur behind the names" at Crisp takes it away.
+- **Finding options (D703):** "Names over pictures" moved from Theme › Background › Behind the dock to Home › Name & logo; about 60 titled settings the search didn't know (most on Screens) are in it now, checked page by page by a test.
+- **Not tested:** on a handheld (HW-62).
+
+# Update 838 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - behind the screens, part two, and Settings at large text (D666-D697); for the version after v0.7.2
 - **Tuner (D672):** straight from one game to another, the second one ran without AutoTDP and heat guard: the loop's stop and start came together and the start was skipped. The stop now waits 1.5 s and is dropped when a game needs the loop. Fan behaviour unchanged.
 - **Saves (D670):** sent after a minute at the latest, also when the emulator keeps writing a log or cache beside them.
 - **Screensaver:** nothing runs behind the black it fades to (D668); console and game names as everywhere else, also on the second screen's wall and game page (D669).
@@ -15,6 +34,7 @@
 - **Achievements over a game (D696):** the comments being read stay open when music pauses or a trophy comes; another list starts at its top.
 - **Artwork downloads (D683):** Android 15's six hours a day no longer close Voltcap.
 - **Spotify's player:** a long title centred like the rest; a song without a cover shows a note, also on the Widget Board.
+- **Game window (D697):** Tiles, Grid and Hero show all four buttons on the Flip 2: "Trophies" where "Achievements" pushed More behind an arrow.
 - **Windows (D680, D682):** popups open at their first line; the big player's lyrics note and button fit; stats bars, "1 save differs", "1 point"; crash reports' lines whole.
 - **Taps (D689, QA rule R29):** a tap acts on what is on the screen now. The touch areas kept the game, category or state they started with: Play in Cinema could start another game, five layouts could open another category, the mixer's
   speaker only muted, and a profile locked since the screen came up opened without its PIN. Every home tapped all over (`Taps838RoboTest`), and a new check (TAPSTALE) finds the kind.
@@ -28,7 +48,7 @@
 - Tuner: "back to normal" also stops its stick lights. Screen layouts: Save needs an app first.
 - **Files:** IgdbApi, RawgApi, TheGamesDbApi, Romm, SaveObserver, ShelfNotificationListener, DeviceControls, TuneService, ScreenSaver, SecondScreen, SecondScreenTools, SecondScreenMagnifier, SecondGamesPage, ScreenMirror, RommBrowser, ManualReader, DialogChrome,
   OptionIcons, SaveVaultLooks, SettingsDialog, ImportPreview, SpotifySettingsCard, BackupProfilesCard, NotificationsPanel, HomeAdjust, SpotifyRepository, PlayerPages, MusicPlayer, BigMusicPlayer, NowPlayingPanel, MusicOverlayView, PerfOverlayService, StatsContent, SyncPrompts, SpotifyScreen, QuickMenuActivity,
-  PinShortcutActivity, QuickSettings, CompanionHub, SecondShowcase, SaveExplorer, RaMatchStore, RaHasher, RetroAchievementsApi, ConsoleNames, CoreRegistry, EmulatorRegistry, ScreenScraper, ConsoleLogos, LayoutPresetStore, RemoteKeys (new), RaOverlayView, WidgetBoard, SpotifyPlayer, MixerEffects, MixerActivity, ProfileSelect, the Style* homes, GridHome, TvRoomHome, LauncherViewModel, ArtDownloadService, GuideProviders, CrashReportsCard, ScreenLayoutsUi, HeroCarousel, GamePlayStats and the achievement windows' points; tests `*838*` (20 new files). Nothing to copy (edited in `app/`).
+  PinShortcutActivity, QuickSettings, CompanionHub, SecondShowcase, SaveExplorer, RaMatchStore, RaHasher, RetroAchievementsApi, ConsoleNames, CoreRegistry, EmulatorRegistry, ScreenScraper, ConsoleLogos, LayoutPresetStore, RemoteKeys (new), RaOverlayView, WidgetBoard, WinScenesMore, SpotifyPlayer, MixerEffects, MixerActivity, ProfileSelect, the Style* homes, GridHome, TvRoomHome, LauncherViewModel, ArtDownloadService, GuideProviders, CrashReportsCard, ScreenLayoutsUi, HeroCarousel, GamePlayStats and the achievement windows' points; tests `*838*` (20 new files). Nothing to copy (edited in `app/`).
 - **Checked:** full suite 6056 tests: 2 failures, both checks of the source's wording, updated and passing since; static checks strict PASS; QA self-tests 338 OK; every Settings page and the newest 30 windows looked at at 640 x 480 dp with 130 % text; about 100,000 random steps over all style homes without a crash. CLOUD RENDER only. **Not tested:** on a handheld (HW-61).
 
 # Update 837 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the whole app, window by window and behind the screens (D622-D665); for the version after v0.7.2

@@ -334,7 +334,6 @@ fun SettingsDialog(
         if (category.label == "Profile") onOpenProfile()
         // Each section opens where you left it last time (its sub-page, if one was open).
         currentSection = category.label
-        openSubpage = subpageMemory[category.label]
         lastSubpage = openSubpage
     }
 
@@ -401,8 +400,14 @@ fun SettingsDialog(
         val winStyle = WindowLook.current()
         Box(
             Modifier
+                // (839: a finger on the window ends the search for the controller's focus - for its first five seconds it kept pulling the
+                // focus, and the side list with it, to the section you came from, also under a tap.)
+                .pointerInput(Unit) { awaitPointerEventScope {
+                    while (true) if (awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }) { openFocused = true; settingsFinger = true }
+                } }
                 // (Update 261: a D-pad press before the page's entry has the focus goes to that entry, not the list's top.)
                 .onPreviewKeyEvent { e ->
+                    if (e.key != androidx.compose.ui.input.key.Key.Back) settingsFinger = false
                     if (!openFocused && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
                         e.key in setOf(androidx.compose.ui.input.key.Key.DirectionUp, androidx.compose.ui.input.key.Key.DirectionDown,
                             androidx.compose.ui.input.key.Key.DirectionLeft, androidx.compose.ui.input.key.Key.DirectionRight)
@@ -470,7 +475,7 @@ fun SettingsDialog(
                 Row(Modifier.fillMaxSize()) {
                     if (!compact) {
                         // Sidebar.
-                        Column(
+                        SettingsLookAhead(margin = false) { Column(
                             Modifier
                                 .width(220.dp)
                                 .fillMaxHeight()
@@ -500,12 +505,12 @@ fun SettingsDialog(
                                             if (f.hasFocus) groupScope.launch { kotlinx.coroutines.delay(120); runCatching { groupView.bringIntoView() } }
                                         } else Modifier)
                                 ) {
-                                    NavItem(entry, selected = entry == category) { category = entry }
+                                    NavItem(entry, selected = entry == category) { settingsMovedAt = android.os.SystemClock.uptimeMillis(); category = entry }
                                 }
                                 }
                                 Spacer(Modifier.height(4.dp))
                             }
-                        }
+                        } }
 
                         if (VoltUi.on) VoltageLine(Modifier.fillMaxHeight(), vertical = true)
                         else Box(Modifier.fillMaxHeight().width(1.dp).background(inkTint(0.08f)))
@@ -2013,7 +2018,7 @@ private fun AchievementsContent(
         }
     }
     // (827: two more about achievements that live with the settings they belong to)
-    if (openSubpage == null) {
+    if (subpageMemory[LocalSettingsSection.current ?: currentSection] == null) {
         SettingsHeading("Elsewhere")
         MenuRow(Icons.Filled.Layers, "Achievements over a game", "Settings › Overlay") { goTo("Overlay", null, "Achievements over games") }
         FormGap(8f)
@@ -2955,7 +2960,8 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
     val shape = uiRounded(14.dp)
     // (Update 459: a page sliding out keeps its own sub-page while the next one slides in — SettingsPageSlide.)
     val sec = LocalSettingsSection.current
-    val open = if (sec == null || sec == currentSection) openSubpage else subpageMemory[sec]
+    val section = sec ?: currentSection
+    val open = subpageMemory[section]
     when (open) {
         null -> {
             val focus = remember { androidx.compose.ui.focus.FocusRequester() }
@@ -2969,7 +2975,7 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
                     .fillMaxWidth()
                     .focusRequester(focus)
                     .voltSurface(shape, alpha = 0.75f)
-                    .shelfClickable(shape) { lastSubpage = title; setSubpage(title) }
+                    .shelfClickable(shape) { lastSubpage = title; setSubpage(title, section) }
                     .padding(horizontal = 16.dp, vertical = 13.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -2987,7 +2993,7 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
                     .fillMaxWidth()
                     .focusRequester(focus)
                     .clip(shape)
-                    .shelfClickable(shape) { setSubpage(null) }
+                    .shelfClickable(shape) { setSubpage(null, section) }
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
@@ -3058,12 +3064,17 @@ private fun SettingsSearchResults(query: String, onPick: (SettingsIndex.E) -> Un
 private val openSections = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
 
 /** The settings sub-page that is open (null = the section's list of sub-pages). */
-private var openSubpage by androidx.compose.runtime.mutableStateOf<String?>(null)
+private val openSubpage: String? get() = subpageMemory[currentSection]
 /** The sub-page last opened, so its row is focused again on the way back. */
 private var lastSubpage: String? = null
-/** Which sub-page each section had open, so coming back into Settings continues where you were. */
-private val subpageMemory = mutableMapOf<String, String?>()
-private var currentSection: String = ""
+/**
+ * Which sub-page each section has open, so coming back into Settings continues where you were.
+ * (839, owner: "tapping on settings sometimes doesn't open the subcategories": the open sub-page was kept twice - here, unseen by the
+ * screen, and in a state for the section on screen. A page drawn while you were still on your way to it read this one; the tap then
+ * changed the other and nothing opened, until something else redrew the page. One place now, and the screen follows it.)
+ */
+private val subpageMemory = androidx.compose.runtime.mutableStateMapOf<String, String?>()
+private var currentSection by androidx.compose.runtime.mutableStateOf("")
 
 /**
  * Opens Settings straight at a setting (R1 › hold a tile): [section]'s [subpage] and its [foldKey] group open.
@@ -3075,9 +3086,9 @@ internal fun prepareSettingsJump(section: String, subpage: String?, foldKey: Str
     SettingsJump.pending = label
 }
 
-private fun setSubpage(title: String?) {
-    openSubpage = title
-    subpageMemory[currentSection] = title
+private fun setSubpage(title: String?, section: String = currentSection) {
+    settingsMovedAt = android.os.SystemClock.uptimeMillis()
+    subpageMemory[section] = title
 }
 
 /** The theme browser's place: which group is open and the theme you were on (kept while the app runs). */
@@ -4519,8 +4530,14 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
         }
         MutedNote(
             "Like the cards: the cards' colour, corners and frame. Theme colour, Accent bar, Neon sign and Slanted tag follow your theme. " +
-                "Keeps both readable on bright backgrounds."
+                "Every style keeps the names readable on bright pictures with at least a thin dark edge. How soft it is: Theme › Background › Behind the dock, \"Blur behind the names\" (Crisp takes it away)."
         )
+        // (839: from Theme › Background › Behind the dock, where nobody looked for it.)
+        Spacer(Modifier.height(10.dp))
+        RowChoice("Names over pictures", com.shelf.launcher.data.Features.NameContrast.values(), com.shelf.launcher.data.Features.nameContrast.state.value, { it.label }) {
+            com.shelf.launcher.data.Features.nameContrast.value = it
+        }
+        MutedNote("For the styles with a shadow. Soft shadow: a wide, light one. Dark edge: a tight dark edge round the letters. Dark pill: that, and the Icon bar's small name under the tiles sits on a dark pill.")
         Spacer(Modifier.height(14.dp))
         // 774a (owner 29 Nov): name / category alignment - As designed by default (nothing changes until picked).
         NameCategoryAlignment(appearance)
@@ -6535,20 +6552,34 @@ private fun SettingsWindowFlat() {
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
-private fun SettingsLookAhead(content: @Composable () -> Unit) {
-    val on = TestHooks.settingsLookAhead.value
+private fun SettingsLookAhead(margin: Boolean = true, content: @Composable () -> Unit) {
+    val on = margin && TestHooks.settingsLookAhead.value
     val wanted = with(androidx.compose.ui.platform.LocalDensity.current) { 56.dp.toPx() }
     val default = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
     val spec = androidx.compose.runtime.remember(on, wanted, default) {
-        if (!on) default else object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-                lookAheadDistance(offset, size, containerSize, wanted)
+                if (settingsStill()) 0f else if (!on) default.calculateScrollDistance(offset, size, containerSize)
+                else lookAheadDistance(offset, size, containerSize, wanted)
         }
     }
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec, content = content
     )
 }
+
+/** 839: Settings was last used with a finger, not with a controller (read when the focus moves the list). */
+private var settingsFinger = false
+/** 839: when a sub-page or a section was last opened or left. */
+private var settingsMovedAt = 0L
+
+/**
+ * 839: with a finger, no list slides along while a page opens or closes. The focus goes from place to place then (the row that had it is
+ * gone, the one you came from gets it back) and each stop slid the list - and Android takes a tap on a sliding list as "stop", so a tap
+ * right after Back opened nothing. A controller and a jump from the search scroll as before.
+ */
+private fun settingsStill(): Boolean =
+    settingsFinger && SettingsJump.pending == null && android.os.SystemClock.uptimeMillis() - settingsMovedAt < 600L
 
 /** Scroll distance that shows the item at [offset] / [size] with up to [wanted] px of its neighbours (pure, unit-tested). */
 internal fun lookAheadDistance(offset: Float, size: Float, containerSize: Float, wanted: Float): Float {

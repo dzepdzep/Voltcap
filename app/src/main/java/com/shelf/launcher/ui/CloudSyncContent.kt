@@ -52,6 +52,7 @@ internal fun CloudSyncContent() {
     val s = state.settings
     var message by remember { mutableStateOf<String?>(null) }
     var pickingFolder by remember { mutableStateOf(false) }
+    var pickingPeanuts by remember { mutableStateOf(false) }
     var renaming by remember { mutableStateOf<SyncFolder?>(null) }
     var showConflicts by remember { mutableStateOf(false) }
     var showDolphinHelp by remember { mutableStateOf(false) }
@@ -269,6 +270,12 @@ internal fun CloudSyncContent() {
             Spacer(Modifier.height(8.dp))
             MutedNote("⚠ $armsx2Note")
         }
+        // (840: the same for Peanuts Native, with the way to set it up.)
+        val peanutsNote = remember(s.folders) { runCatching { com.shelf.launcher.data.SwitchSaves.problem(context, s.folders) }.getOrNull() }
+        if (peanutsNote != null) {
+            Spacer(Modifier.height(8.dp))
+            MutedNote("⚠ $peanutsNote")
+        }
         Spacer(Modifier.height(10.dp))
         if (s.folders.isEmpty()) EmptyState("No folders yet. Add one below.")
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -295,7 +302,8 @@ internal fun CloudSyncContent() {
         }
         val suggestions = remember(s.folders) { CloudSync.suggestedFolders() }
         val dolphin = remember(s.folders) { CloudSync.suggestDolphin(context) }
-        if (suggestions.isNotEmpty() || dolphin) {
+        val peanuts = remember(s.folders) { CloudSync.suggestPeanuts(context) && suggestions.none { it.saveKind == com.shelf.launcher.data.SaveKind.SWITCH } }
+        if (suggestions.isNotEmpty() || dolphin || peanuts) {
             Spacer(Modifier.height(12.dp))
             Text("Found on this device", color = ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(6.dp))
@@ -306,11 +314,12 @@ internal fun CloudSyncContent() {
                     }
                 }
                 if (dolphin) Chip("+ Dolphin (GameCube & Wii)", accent = false) { showDolphinHelp = true }
+                if (peanuts) Chip("+ Peanuts Native saves…", accent = false) { pickingFolder = true; pickingPeanuts = true }
             }
         }
         Spacer(Modifier.height(12.dp))
         ChipFlow {
-            Chip("Add folder…") { pickingFolder = true }
+            Chip("Add folder…") { pickingPeanuts = false; pickingFolder = true }
             Chip("Add from another app…", accent = false) { pickTree.launch(null) }
         }
         FormGap(4f)
@@ -346,24 +355,12 @@ internal fun CloudSyncContent() {
     if (pickingFolder) {
         FolderBrowserDialog(
             startPath = "/storage/emulated/0",
-            title = "Pick a save folder",
+            title = if (pickingPeanuts) "Pick Peanuts Native's saves folder" else "Pick a save folder",
             // Save-state folders don't even show up.
             showFolder = { !isStateFolder(it.absolutePath) },
             onSelect = { path ->
                 pickingFolder = false
-                when {
-                    isStateFolder(path) -> message = "That's a save-state folder — states are never synced."
-                    s.folders.none { it.path == path } -> {
-                        var name = CloudSync.defaultName(path)
-                        var n = 2
-                        val base = name
-                        // Update 144: case doesn't count (as in rename): "saves" and "Saves" would share one Drive folder.
-                        while (s.folders.any { it.name.equals(name, ignoreCase = true) }) name = "$base ${n++}"
-                        CloudSync.updateSettings(context) {
-                            it.copy(folders = it.folders + SyncFolder(name, path, kind = com.shelf.launcher.data.SaveKind.GENERIC.name))
-                        }
-                    }
-                }
+                CloudSync.addPickedFolder(context, path, peanuts = pickingPeanuts)?.let { message = it }
             },
             onDismiss = { pickingFolder = false }
         )

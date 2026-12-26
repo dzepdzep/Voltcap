@@ -3064,10 +3064,12 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
     val paper = LocalNativePageHost.current?.paper ?: look.paper ?: Color(0xFF15181E) // (529k: a native page draws on its card)
     val light = LocalNativePageHost.current?.let { !it.dark } ?: ((paper.red * 0.3f + paper.green * 0.59f + paper.blue * 0.11f) > 0.6f)
     val ink = if (light) Color(0xFF2E3640) else Color.White
-    val order = Features.winTrophyOrder.state.value
     val details = state.raAchievementDetails[g.stableKey]
+    val picked = Features.winTrophyOrder.state.value
+    val order = remember(details, picked) { trophyOrderFor(details.orEmpty(), picked) }
     val list = remember(details, order) { trophyOrder(details.orEmpty(), order) }
-    val earned = list.count { it.isUnlocked }
+    val earned = details.orEmpty().count { it.isUnlocked }
+    val total = details.orEmpty().size
     var openId by remember(g.stableKey) { mutableStateOf<Int?>(null) }
     // (529o, ×1.3 KONKR: on a native page the card's label already says Achievements - the counter is the count alone, one
     // line, and the card's well is the margin; "Achievements / 8 / 10" took two lines and no achievement row was left in view.)
@@ -3075,8 +3077,7 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
     // The order: A steps to the next one.
     val orderRow: @Composable (Modifier, Boolean) -> Unit = { m, compact ->
         WinRow(look, m.focusRequester(listFocus), onClick = {
-            val all = Features.TrophyOrder.values()
-            Features.winTrophyOrder.value = all[(order.ordinal + 1) % all.size]
+            Features.winTrophyOrder.value = nextTrophyOrder(details.orEmpty(), order)
         }, minHeight = if (compact) 38.dp else 44.dp) { on ->
             val rowInk = if (on) look.btnOnInk else look.btnInk
             androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.SwapVert, null, tint = rowInk, modifier = Modifier.size(20.dp))
@@ -3097,7 +3098,7 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
     }
     val progress: @Composable (Modifier) -> Unit = { m ->
         Box(m.clip(RoundedCornerShape(3.dp)).background(ink.copy(alpha = 0.18f))) {
-            Box(Modifier.fillMaxWidth(if (list.isEmpty()) 0f else earned.toFloat() / list.size).fillMaxHeight().background(look.accent))
+            Box(Modifier.fillMaxWidth(if (total == 0) 0f else earned.toFloat() / total).fillMaxHeight().background(look.accent))
         }
     }
     // (529r, owner P0 "the first achievement must be fully visible": on a short page - a native card, or a shared page under
@@ -3116,7 +3117,7 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
             Spacer(Modifier.width(6.dp))
             androidx.compose.material3.Text(
                 // (on a short page the page's own title says Achievements; the line keeps the count and the order control)
-                (if (native || tight) "" else if (look.caps) "ACHIEVEMENTS  " else "Achievements  ") + "$earned / ${list.size}", color = ink, fontSize = 15.sp,
+                (if (native || tight) "" else if (look.caps) "ACHIEVEMENTS  " else "Achievements  ") + "$earned / $total", color = ink, fontSize = 15.sp,
                 fontWeight = FontWeight.Bold, fontFamily = if (look.mono) FontFamily.Monospace else null, maxLines = 1, lineHeight = 19.sp
             )
             Spacer(Modifier.width(10.dp))
@@ -3184,8 +3185,38 @@ internal fun trophyOrder(all: List<com.shelf.launcher.data.RaAchievementDetail>,
         Features.TrophyOrder.LATEST -> set.filter { it.isUnlocked }.sortedByDescending { earnedAt(it) } + set.filter { !it.isUnlocked }
         Features.TrophyOrder.POINTS -> set.sortedByDescending { it.points ?: 0 }
         Features.TrophyOrder.RARE -> set.sortedBy { it.unlockPercent ?: 101f }
+        Features.TrophyOrder.LOCKED -> set.filter { !it.isUnlocked }
+        Features.TrophyOrder.UNLOCKED -> set.filter { it.isUnlocked }
+        Features.TrophyOrder.NEXT -> set.filter { !it.isUnlocked }.sortedByDescending { it.unlockPercent ?: -1f }
     }
 }
+
+/**
+ * 839: the orders that say something about this set, as A steps through them - the ones that leave achievements out first after the
+ * set's own; no points on Steam, no "Locked only" when nothing is, no "Next up" without players' numbers. Pure.
+ */
+internal fun trophyOrders(all: List<com.shelf.launcher.data.RaAchievementDetail>): List<Features.TrophyOrder> {
+    val got = all.count { it.isUnlocked }
+    val mixed = got in 1 until all.size
+    val rated = all.any { it.unlockPercent != null }
+    return listOf(Features.TrophyOrder.SET, Features.TrophyOrder.LOCKED, Features.TrophyOrder.UNLOCKED, Features.TrophyOrder.NEXT, Features.TrophyOrder.TO_GET,
+        Features.TrophyOrder.EARNED, Features.TrophyOrder.LATEST, Features.TrophyOrder.POINTS, Features.TrophyOrder.RARE).filter { o -> when (o) {
+            Features.TrophyOrder.SET -> true
+            Features.TrophyOrder.NEXT -> rated && got < all.size
+            Features.TrophyOrder.RARE -> rated
+            Features.TrophyOrder.POINTS -> all.any { (it.points ?: 0) > 0 }
+            Features.TrophyOrder.LATEST -> got > 0
+            else -> mixed
+        } }
+}
+
+/** 839: the order a set is shown in: the one you picked, or the set's own where yours would say nothing here. Pure. */
+internal fun trophyOrderFor(all: List<com.shelf.launcher.data.RaAchievementDetail>, picked: Features.TrophyOrder): Features.TrophyOrder =
+    if (picked in trophyOrders(all)) picked else Features.TrophyOrder.SET
+
+/** 839: the order after [now] for this set. Pure. */
+internal fun nextTrophyOrder(all: List<com.shelf.launcher.data.RaAchievementDetail>, now: Features.TrophyOrder): Features.TrophyOrder =
+    trophyOrders(all).let { it[(it.indexOf(now) + 1) % it.size] }
 
 /** Update 132: under an opened achievement — when you earned it, how rare it is, and the comments people left. */
 @Composable

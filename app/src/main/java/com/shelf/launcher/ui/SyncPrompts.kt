@@ -94,7 +94,10 @@ fun SyncConflictDialog(
                 conflicts.take(6).forEach { c ->
                     Column {
                         Text(
-                            c.relativePath.substringAfterLast('/'),
+                            // (840: a Switch save by whose it is and its title ID - its files are all called alike.)
+                            if (c.folder.saveKind == com.shelf.launcher.data.SaveKind.SWITCH) com.shelf.launcher.data.SwitchSaves.saveOf(c.relativePath)
+                                ?.let { "${it.label} · ${it.titleId} · ${c.relativePath.substringAfterLast('/')}" } ?: c.relativePath
+                            else c.relativePath.substringAfterLast('/'),
                             color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
                         )
                         Text(

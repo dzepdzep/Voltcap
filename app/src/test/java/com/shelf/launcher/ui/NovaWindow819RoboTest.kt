@@ -124,6 +124,30 @@ internal class NovaWindow819RoboTest {
         org.junit.Assert.assertTrue(bad.joinToString("\n"), bad.isEmpty())
     }
 
+    /** 838 (D697): at the Flip 2's size the row slid More away beside the long word; "Trophies" lets every key stand. */
+    @Test @org.robolectric.annotation.Config(qualifiers = "w853dp-h480dp-land-hdpi") fun everyKeyStandsOnTheFlip2() {
+        val before = com.shelf.launcher.data.Features.winScenes.state.value
+        com.shelf.launcher.data.Features.winScenes.state.value = true
+        val rom = Game("Castlevania: Symphony of the Night", "PS1", 1, SourceType.ROM, romPath = "/r/c.bin")
+        val shown = androidx.compose.runtime.mutableStateOf<HomeLayout?>(null)
+        fun has(word: String) = listOf(androidx.compose.ui.test.hasText(word, ignoreCase = true), androidx.compose.ui.test.hasContentDescription(word, ignoreCase = true))
+            .any { m -> compose.onAllNodes(m, useUnmergedTree = true).fetchSemanticsNodes().any { it.boundsInRoot.width > 1f && it.boundsInRoot.height > 1f } }
+        val bad = mutableListOf<String>()
+        try {
+            compose.mainClock.autoAdvance = false
+            compose.setContent {
+                shown.value?.let { l -> androidx.compose.runtime.key(l) { com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+                    GameWindow(l, rom, LauncherUiState(), emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {}) } } }
+            }
+            for (l in listOf(HomeLayout.GRID, HomeLayout.TILES, HomeLayout.HERO)) {
+                shown.value = l; frames(60)
+                for (w in listOf("Details", "Trophies", "More")) if (!has(w)) bad += "$l: $w not in view"
+                shown.value = null; frames(20)
+            }
+        } finally { com.shelf.launcher.data.Features.winScenes.state.value = before }
+        org.junit.Assert.assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
     /** A plain two-line note's lines stand together, a big title's apart (the base style's fixed 24 sp line did neither). */
     @Test fun plainTextLinesFollowTheirSize() {
         val h = IntArray(4)

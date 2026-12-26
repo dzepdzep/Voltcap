@@ -126,6 +126,78 @@ class SettingsSheet827RoboTest {
         assertTrue("DOWN never reached: $missed", missed.isEmpty())
     }
 
+    /** 839 (owner: "tapping on settings sometimes doesn't open the subcategories"): a finger on every section, then on each of its sub-pages. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-mdpi") fun aTapOpensEverySubPage() {
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
+        for (s in SETTINGS_CATEGORY_NAMES) prepareSettingsJump(s, null, null)
+        show(); open("Home", null)
+        // (Plain touches on the window: Compose's own test clicks write out the whole page as text each time, seconds each.)
+        var last = ""
+        fun hit(says: (String) -> Boolean): Boolean {
+            val m = androidx.compose.ui.test.SemanticsMatcher("control") { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) && says(label(it).trim()) }
+            fun find() = compose.onAllNodes(m).fetchSemanticsNodes(atLeastOneRootRequired = false).firstOrNull()
+            var n = find() ?: return false
+            var up = n.parent; while (up != null && !up.config.contains(androidx.compose.ui.semantics.SemanticsActions.ScrollBy)) up = up.parent
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            if (up != null) {
+                val by = n.positionInRoot.y + n.size.height / 2f - up.boundsInRoot.center.y
+                if (kotlin.math.abs(by) > up.boundsInRoot.height * 0.35f) {
+                    val scroll = up.config[androidx.compose.ui.semantics.SemanticsActions.ScrollBy].action!!
+                    compose.runOnUiThread { scroll(0f, by) }; frames(70); n = find() ?: return false
+                }
+            }
+            val b = n.boundsInRoot; val t = android.os.SystemClock.uptimeMillis()
+            fun send(a: Int, at: Long) = compose.runOnUiThread { android.view.MotionEvent.obtain(t, at, a, b.center.x, b.center.y, 0).let { e -> d.dispatchTouchEvent(e); e.recycle() } }
+            last = "${label(n).trim()} at $b in ${up?.boundsInRoot}"
+            if (System.getenv("VOLTCAP_TAPLOG") != null) {
+                val ax = up?.config?.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.VerticalScrollAxisRange)
+                val v0 = ax?.value?.invoke(); val list = (0..12).map { if (it > 0) frames(4); ax?.value?.invoke() }
+                println("TAPLOG $last scroll $v0 then $list")
+            }
+            send(android.view.MotionEvent.ACTION_DOWN, t); frames(3); send(android.view.MotionEvent.ACTION_UP, t + 50); return true
+        }
+        fun opened(sub: String) = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("open page") { label(it).trim().let { l -> l.startsWith("‹") && l.endsWith(sub) } }).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        fun rows() = compose.onAllNodes(androidx.compose.ui.test.hasClickAction()).fetchSemanticsNodes(atLeastOneRootRequired = false).map { label(it).trim() }.filter { it.endsWith("›") || it.startsWith("‹") }
+        val bad = ArrayList<String>(); var taps = 0
+        // (backwards and forwards: a section is come to from both sides)
+        for ((k, s) in (SETTINGS_CATEGORY_NAMES.drop(1) + SETTINGS_CATEGORY_NAMES.reversed().drop(1)).withIndex()) {
+            val back = k >= SETTINGS_CATEGORY_NAMES.size - 1
+            if (!hit { it == s }) { bad += "$s: no such section"; continue }
+            frames(45)
+            for (sub in SettingsIndex.all.filter { it.section == s }.mapNotNull { it.subpage }.distinct().let { if (back) it.take(1) else it }) {
+                if (!hit { it.startsWith(sub) && it.endsWith("›") }) { bad += "$s/$sub: no row among ${rows()}"; continue }
+                taps++; frames(8)
+                if (!opened(sub)) bad += "$s/$sub: the tap didn't open it ($last), the page has ${rows()}"
+                else { compose.runOnUiThread { org.robolectric.shadows.ShadowDialog.getLatestDialog().onBackPressed() }; frames(8); if (opened(sub)) bad += "$s/$sub: back didn't close it" }
+                if (!opened(sub).not()) prepareSettingsJump(s, null, null)
+            }
+        }
+        java.io.File("build/taps839.txt").writeText("$taps taps\n" + bad.joinToString("\n"))
+        println("settings taps: $taps, " + bad.joinToString())
+        assertTrue("only $taps taps", taps > 30)
+        assertTrue(bad.joinToString("\n"), bad.isEmpty())
+    }
+
+    /** 839 (owner: "some options are hard to locate"): every control with a title on a page can be found by that title in the Settings search. */
+    @Test @Config(qualifiers = "w960dp-h3600dp-port-mdpi") fun everySettingIsInTheSearch() {
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
+        SettingsIndex.all.mapNotNull { it.foldKey }.distinct().forEach { openFold(it) }
+        show()
+        val seen = SettingsJump::class.java.getDeclaredField("shown").apply { isAccessible = true }.get(SettingsJump) as Map<*, *>
+        val missing = ArrayList<String>()
+        for ((s, sub) in SettingsIndex.all.map { it.section to it.subpage }.distinct()) {
+            open(s, sub)
+            val known = SettingsIndex.all.filter { it.section == s }.map { it.label.lowercase() }
+            // (Titles that carry the layout's, theme's or category's name change with it; "Save changes for" stands on every Home page.)
+            val moving = Regex("voltcap|save changes for|this category:|^added \\(")
+            for (t in seen.keys.map { it as String }.sorted()) if (!moving.containsMatchIn(t) && known.none { t in it }) missing += "$s | $sub | $t"
+        }
+        java.io.File("build/search839.txt").writeText(missing.joinToString("\n"))
+        // (every group was opened for this: closed again, the other tests here walk the page as it comes)
+        (Class.forName("com.shelf.launcher.ui.FoldGroupKt").getDeclaredField("foldOpen").apply { isAccessible = true }.get(null) as MutableMap<*, *>).clear()
+        assertTrue(missing.joinToString("\n"), missing.isEmpty())
+    }
+
     @Test fun pages() {
         // (The simulator has no storage; Backup asks for it.)
         org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")

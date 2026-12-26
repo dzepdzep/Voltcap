@@ -167,13 +167,7 @@ internal fun DockBackingSettings() {
             valueText = { if (it == 0) "Crisp" else "$it %" }
         )
         MutedNote("Behind the games: the soft blur and shade behind the row, its names and the categories. Behind the names: the shadow or glow round the game's name and the category (Home › Name & logo › Style).")
-        Spacer(Modifier.height(8.dp))
-        // Update 112: names that are hard to read on a busy picture.
-        SectionLabel("Names over pictures")
-        ChipFlow {
-            Features.NameContrast.values().forEach { v -> Chip(v.label, accent = F.nameContrast.state.value == v) { F.nameContrast.value = v } }
-        }
-        MutedNote("Soft shadow: as before. Dark edge: a tight dark edge round the letters. Dark pill: that, and the Icon bar's small name under the tiles sits on a dark pill.")
+        // (839: "Names over pictures" is in Home › Name & logo now, with the names' own style.)
         Spacer(Modifier.height(12.dp))
         SectionLabel("Dock backing")
         MutedNote("What sits right behind the row of games: nothing, a solid colour, or your own animated WebP / GIF (loops, pauses when the home screen isn't in view; a still on older Android).")

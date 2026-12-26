@@ -1892,7 +1892,10 @@ object Features {
      */
     enum class TrophyOrder(val label: String) {
         SET("Set order"), TO_GET("Still to get first"), EARNED("Earned first"), LATEST("Latest earned first"),
-        POINTS("Most points first"), RARE("Rarest first");
+        POINTS("Most points first"), RARE("Rarest first"),
+        /** 839 (owner: "can't show locked, unlocked, next"): only the ones still to get, only the ones you have, and what to go for next - the
+         *  ones still to get that most players have, first. */
+        LOCKED("Locked only"), UNLOCKED("Unlocked only"), NEXT("Next up");
         /** 770a: the words after an "Order:" / "Sort:" prefix on a page's order key - "Order: Set order" said order twice. */
         val afterOrder: String get() = if (this == SET) "Set" else label
     }

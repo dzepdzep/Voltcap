@@ -73,7 +73,7 @@ import com.shelf.launcher.data.RaBadges
  * The game you're on sits on the left (the ones before and after it faded beside it, the category's icon above it),
  * the achievements run down a column next to it, the one you're on bigger with what it asks and when you earned it,
  * and a box top right holds earned / total and the time.
- * ▲ ▼ move · L1 / R1 (L2 / R2) a page · X all / missable / still to get / earned · ▶ comments · A the full list · B or ◀ back.
+ * ▲ ▼ move · L1 / R1 (L2 / R2) a page · X all / missable / still to get / next up / earned · ▶ comments · A the full list · B or ◀ back.
  * (Update 182: the Missable filter and the comments panel.)
  * Settings › Home › Layout options › Cross menu options › "Achievements in the menu's style" turns it off (the list popup then).
  */
@@ -86,7 +86,14 @@ internal object CrossTrophyView {
     var full by mutableStateOf(false)
 }
 
-private enum class TrophyFilter(val label: String) { ALL("All"), MISSABLE("Missable"), LOCKED("Still to get"), EARNED("Earned") }
+private enum class TrophyFilter(val label: String) { ALL("All"), MISSABLE("Missable"), LOCKED("Still to get"), NEXT("Next up"), EARNED("Earned") }
+
+/** 839: the filters X steps through for this set: no Missable without any, no "Next up" without players' shares. Pure. */
+private fun trophyFilters(all: List<RaAchievementDetail>): List<TrophyFilter> = TrophyFilter.values().filter { f -> when (f) {
+    TrophyFilter.MISSABLE -> all.any { it.isMissable }
+    TrophyFilter.NEXT -> all.any { !it.isUnlocked && it.unlockPercent != null }
+    else -> true
+} }
 
 @Composable
 internal fun CrossTrophies(
@@ -109,6 +116,7 @@ internal fun CrossTrophies(
             TrophyFilter.ALL -> all
             TrophyFilter.MISSABLE -> all.filter { it.isMissable }
             TrophyFilter.LOCKED -> all.filter { !it.isUnlocked }
+            TrophyFilter.NEXT -> all.filter { !it.isUnlocked }.sortedByDescending { it.unlockPercent ?: -1f }
             TrophyFilter.EARNED -> all.filter { it.isUnlocked }
         }
     }
@@ -116,6 +124,11 @@ internal fun CrossTrophies(
     val sel = index.coerceIn(0, (list.size - 1).coerceAtLeast(0))
     // Read when a key or a drag comes in (the gesture handlers outlive this composition).
     val listNow by rememberUpdatedState(list)
+    val filters = remember(all) { trophyFilters(all) }
+    val nextFilter = filters[(filters.indexOf(filter) + 1) % filters.size]
+    val nextNow by rememberUpdatedState(nextFilter)
+    val steam = all.firstOrNull()?.fromSteam == true // (839: Steam's have no comments: ▶ opened an empty panel)
+    val steamNow by rememberUpdatedState(steam)
     val close by rememberUpdatedState(onDismiss)
     val full by rememberUpdatedState(onFull)
     // Keys pressed before the column opened (the Y that opened it, let go in here) do nothing.
@@ -185,7 +198,7 @@ internal fun CrossTrophies(
                         Key.DirectionLeft, Key.ButtonB, Key.Back, Key.Escape, Key.ButtonY -> { if (up) back(); true }
                         Key.ButtonX -> {
                             if (up) {
-                                filter = TrophyFilter.values()[(filter.ordinal + 1) % TrophyFilter.values().size]
+                                filter = nextNow
                                 index = 0
                                 sounds?.play(UiSound.SELECT)
                             }
@@ -195,7 +208,7 @@ internal fun CrossTrophies(
                             if (up) { sounds?.play(UiSound.OPEN); full() }
                             true
                         }
-                        Key.DirectionRight -> { if (up) openComments(); true }
+                        Key.DirectionRight -> { if (up && !steamNow) openComments(); true }
                         else -> false
                     }
                 }
@@ -236,13 +249,14 @@ internal fun CrossTrophies(
                 ) {
                 CrossTrophyGames(game, state, games, art, listX, anchor + focusH / 2, k)
 
-                val pos by animateFloatAsState(sel.toFloat(), tween(140), label = "crossTrophy")
+                // (839: another filter is another column: it starts at its top - the old place ran back through the new list.)
+                val pos by androidx.compose.runtime.key(filter) { animateFloatAsState(sel.toFloat(), tween(140), label = "crossTrophy") }
                 if (list.isEmpty()) {
                     Text(
                         when {
                             loading && all.isEmpty() -> "Loading achievements…"
                             all.isEmpty() -> "No achievements for this game"
-                            else -> "None here · X: " + TrophyFilter.values()[(filter.ordinal + 1) % TrophyFilter.values().size].label
+                            else -> "None here · X: " + nextFilter.label
                         },
                         color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp * k, style = nameTextStyle(NameBackdrop.SHADOW),
                         modifier = Modifier.offset(x = listX, y = anchor + focusH / 2 - 10.dp * k)
@@ -277,7 +291,7 @@ internal fun CrossTrophies(
                 CrossTrophyBox(all, filter, now, k, Modifier.align(Alignment.TopEnd).padding(top = 14.dp * k))
                 Text(
                     if (commentsFor != null) "▲▼ Read   B Close" else
-                        "▲▼ Move   X " + TrophyFilter.values()[(filter.ordinal + 1) % TrophyFilter.values().size].label + "   ▶ Comments   A Full list   B Back",
+                        "▲▼ Move   X " + nextFilter.label + (if (steam) "" else "   ▶ Comments") + "   A Full list   B Back",
                     color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp * k, maxLines = 1,
                     modifier = Modifier.align(Alignment.BottomEnd).padding(end = 18.dp, bottom = 10.dp)
                 )

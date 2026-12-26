@@ -3,8 +3,15 @@ package com.shelf.launcher.data
 import android.content.Context
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.URLEncoder
@@ -111,42 +118,59 @@ object SteamAchievements {
     /** 818: why a game's list is empty, as far as Steam says. */
     enum class Problem { NOT_CONNECTED, NO_ANSWER, KEY_REFUSED, PRIVATE, NO_ACHIEVEMENTS }
 
-    /** 818: a game's achievements, and what stood in the way ([problem] PRIVATE with a list: its unlocks couldn't be read). */
-    data class Lookup(val list: List<Achievement>, val problem: Problem? = null)
+    /**
+     * 818: a game's achievements, and what stood in the way ([problem] PRIVATE with a list: its unlocks couldn't be read).
+     * 839: [percentsLate] = the list is here before the shares of players ([percentsOf] waits for them).
+     */
+    data class Lookup(val list: List<Achievement>, val problem: Problem? = null, val percentsLate: Boolean = false)
 
-    /** 818: the HTTP code of the last answer on this thread (0: none), for [lookup]. */
+    /** 818: the HTTP code of the last answer on this thread (0: none), for [connect]'s words. */
     private val lastCode = ThreadLocal<Int>()
 
-    private fun get(url: String): JsonObject? = runCatching {
-        lastCode.set(0)
+    /** 839: one answer: its HTTP code (0: none came), the page, and where it points to (a redirect that wasn't followed). */
+    internal class Reply(val code: Int, val body: String? = null, val location: String? = null) {
+        /** No answer, too many questions, or Steam's own trouble: worth asking again. */
+        val silent: Boolean get() = code == 0 || code == 429 || code >= 500
+    }
+
+    /** 839: how Steam is asked - (address, follow redirects). The tests put their own answers here. */
+    @Volatile internal var http: (String, Boolean) -> Reply = ::overHttp
+
+    private fun overHttp(url: String, follow: Boolean): Reply = runCatching {
         val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 12_000; conn.readTimeout = 15_000
+        // (839: they were 12 s and 15 s, one question after another: a slow answer held the page for half a minute.)
+        conn.connectTimeout = 6_000; conn.readTimeout = 10_000
+        conn.instanceFollowRedirects = follow
+        conn.setRequestProperty("Accept-Language", "en")
         try {
-            lastCode.set(conn.responseCode)
-            if (conn.responseCode !in 200..299) return@runCatching null
-            JsonParser.parseString(conn.inputStream.bufferedReader().use { it.readText() }).asJsonObject
+            val code = conn.responseCode
+            Reply(code, if (code in 200..299) conn.inputStream.bufferedReader().use { it.readText() } else null, conn.getHeaderField("Location"))
         } finally {
             conn.disconnect()
         }
-    }.getOrNull()
+    }.getOrElse { Reply(0) }
+
+    /** 839: asks once more, a moment later, when nothing came or Steam was busy. */
+    private suspend fun ask(url: String, follow: Boolean = true): Reply {
+        val first = http(url, follow)
+        if (!first.silent) return first
+        delay(RETRY_MS)
+        return http(url, follow)
+    }
+
+    private fun Reply.json(): JsonObject? = body?.let { b -> runCatching { JsonParser.parseString(b).asJsonObject }.getOrNull() }
+
+    private const val RETRY_MS = 700L
+    /** How long a list waits for the shares of players; later they come after it. */
+    private const val PERCENT_WAIT_MS = 1_500L
+    private const val PERCENT_TTL_MS = 24L * 60 * 60_000L
+
+    private fun get(url: String): JsonObject? = http(url, true).also { lastCode.set(it.code) }.json()
 
     private fun enc(s: String) = URLEncoder.encode(s, "UTF-8")
 
     /** A Steam Community page as text (they follow redirects to the profile's own address). */
-    private fun getText(url: String): String? = runCatching {
-        lastCode.set(0)
-        val conn = URL(url).openConnection() as HttpURLConnection
-        conn.connectTimeout = 12_000; conn.readTimeout = 15_000
-        conn.instanceFollowRedirects = true
-        conn.setRequestProperty("Accept-Language", "en")
-        try {
-            lastCode.set(conn.responseCode)
-            if (conn.responseCode !in 200..299) return@runCatching null
-            conn.inputStream.bufferedReader().use { it.readText() }
-        } finally {
-            conn.disconnect()
-        }
-    }.getOrNull()
+    private fun getText(url: String): String? = http(url, true).also { lastCode.set(it.code) }.body
 
     /** The text of the first <[tag]> in [xml] (CDATA unwrapped), or null. */
     private fun tag(xml: String, tag: String): String? =
@@ -230,7 +254,7 @@ object SteamAchievements {
         }.getOrNull().orEmpty()
     }
 
-    private fun forGameOrThrow(context: Context, appId: Int, percents: Boolean = true): List<Achievement>? =
+    private suspend fun forGameOrThrow(context: Context, appId: Int, percents: Boolean = true): List<Achievement>? =
         lookupOrThrow(context, appId, percents).let { if (it.list.isNotEmpty() || it.problem == Problem.NO_ACHIEVEMENTS) it.list else null }
 
     /** 818: [forGame] with the reason when there's nothing to show - the achievements window says which it is. */
@@ -238,45 +262,61 @@ object SteamAchievements {
         runCatching { lookupOrThrow(context, appId, percents = true) }.getOrElse { Lookup(emptyList(), Problem.NO_ANSWER) }
     }
 
-    private fun lookupOrThrow(context: Context, appId: Int, percents: Boolean): Lookup {
+    private suspend fun lookupOrThrow(context: Context, appId: Int, percents: Boolean): Lookup {
         val a = account(context) ?: return Lookup(emptyList(), Problem.NOT_CONNECTED)
-        if (a.keyless) {
-            val list = forGameKeyless(a, appId, percents)
-            return when {
-                list == null -> Lookup(emptyList(), if (lastCode.get() == 0) Problem.NO_ANSWER else Problem.PRIVATE)
-                list.isEmpty() -> Lookup(list, Problem.NO_ACHIEVEMENTS)
-                else -> Lookup(list).also { noteSeen(context, appId, list) }
-            }
+        val found = lookupFor(a, appId, percents)
+        if (found.list.isNotEmpty() && found.problem == null) noteSeen(context, appId, found.list)
+        return found
+    }
+
+    /** 839: everything a game's list needs, asked at the same time (it was one question after another). */
+    internal suspend fun lookupFor(a: Account, appId: Int, percents: Boolean): Lookup = coroutineScope {
+        if (percents) startPercents(appId)
+        val found = if (a.keyless) keyless(a, appId) else withKey(a, appId).let { keyed ->
+            // (839: a refused key, or a Web API that says nothing, still leaves the public pages.)
+            if (keyed.problem == Problem.KEY_REFUSED || keyed.problem == Problem.NO_ANSWER) keyless(a, appId).takeIf { it.problem == null } ?: keyed
+            else keyed
         }
-        val answer = get("https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${enc(a.apiKey)}&appid=$appId&l=english")
-            ?: return Lookup(emptyList(), when (lastCode.get()) { 401, 403 -> Problem.KEY_REFUSED; 400, 404 -> Problem.NO_ACHIEVEMENTS; else -> Problem.NO_ANSWER })
-        val schema = answer.getAsJsonObject("game")?.getAsJsonObject("availableGameStats")?.getAsJsonArray("achievements")
-            ?: return Lookup(emptyList(), Problem.NO_ACHIEVEMENTS)
-        val player = get("https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?key=${enc(a.apiKey)}&steamid=${a.steamId}&appid=$appId")
-            ?.getAsJsonObject("playerstats")?.getAsJsonArray("achievements")
+        if (!percents || found.list.isEmpty()) return@coroutineScope found
+        val shares = withTimeoutOrNull(PERCENT_WAIT_MS) { startPercents(appId).await() }
+        found.copy(list = withPercents(found.list, shares.orEmpty()), percentsLate = shares == null)
+    }
+
+    private suspend fun withKey(a: Account, appId: Int): Lookup = coroutineScope {
+        val schemaAsk = async { ask("https://api.steampowered.com/ISteamUserStats/GetSchemaForGame/v2/?key=${enc(a.apiKey)}&appid=$appId&l=english") }
+        val playerAsk = async { ask("https://api.steampowered.com/ISteamUserStats/GetPlayerAchievements/v1/?key=${enc(a.apiKey)}&steamid=${a.steamId}&appid=$appId") }
+        val answer = schemaAsk.await()
+        val game = answer.json() ?: return@coroutineScope Lookup(
+            emptyList(), when (answer.code) { 401, 403 -> Problem.KEY_REFUSED; 400, 404 -> Problem.NO_ACHIEVEMENTS; else -> Problem.NO_ANSWER }
+        ).also { playerAsk.cancel() }
+        val schema = game.getAsJsonObject("game")?.getAsJsonObject("availableGameStats")?.getAsJsonArray("achievements")
+            ?: return@coroutineScope Lookup(emptyList(), Problem.NO_ACHIEVEMENTS).also { playerAsk.cancel() }
+        val said = playerAsk.await()
+        val player = said.json()?.getAsJsonObject("playerstats")?.getAsJsonArray("achievements")
         // (Steam answers 403 "Profile is not public" while Game details is private: the list then shows with nothing unlocked.)
-        val hidden = player == null && lastCode.get() == 403
+        val hidden = player == null && said.code == 403
         // (831: no answer at this moment is no answer - the list used to come up with everything locked and not a word.)
-        val silent = player == null && lastCode.get().let { it == 0 || it == 429 || it >= 500 }
+        val silent = player == null && said.silent
         val mine: Map<String, Pair<Boolean, Long>> = player?.associate { e ->
             val o = e.asJsonObject
             val got: Boolean = o.get("achieved").asInt == 1
             val at: Long = (o.get("unlocktime")?.asLong ?: 0L) * 1000L
             o.get("apiname").asString to Pair(got, at)
         }.orEmpty()
-        val global: Map<String, Float> = if (percents) globalPercents(appId) else emptyMap()
         val list = schema.mapIndexed { i, e ->
             val o = e.asJsonObject
             val id = o.get("name").asString
             val (got, at) = mine[id] ?: Pair(false, 0L)
             Achievement(
                 id, o.get("displayName")?.asString ?: id, o.get("description")?.asString.orEmpty(),
-                o.get("icon")?.asString, o.get("icongray")?.asString, got, at, global[id], order = i
+                o.get("icon")?.asString, o.get("icongray")?.asString, got, at, null, order = i
             )
-        }.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
-        if (player != null) noteSeen(context, appId, list)
-        return Lookup(list, if (hidden) Problem.PRIVATE else if (silent) Problem.NO_ANSWER else null)
+        }
+        Lookup(newestFirst(list), if (hidden) Problem.PRIVATE else if (silent) Problem.NO_ANSWER else null)
     }
+
+    private fun newestFirst(list: List<Achievement>) =
+        list.sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
 
     /**
      * 831: what is new since the last look (AchievementSeen, as for RetroAchievements) - only from an answer that really holds your
@@ -288,23 +328,77 @@ object SteamAchievements {
         AchievementSeen.observe(context, AchievementSeen.keySteam(appId), list.filter { it.achieved }.map { ids.getValue(it.id) }.toSet(), list.size)
     }
 
-    /** Global unlock rates (public, no key needed); missing → no percentages. */
-    private fun globalPercents(appId: Int): Map<String, Float> = runCatching {
-        get("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=$appId")
+    /** Global unlock rates (public, no key needed), asked for once a day per game: names in lower case → percent. */
+    private class Percents(val at: Long, val ask: Deferred<Map<String, Float>?>)
+    private val percentAsks = java.util.concurrent.ConcurrentHashMap<Int, Percents>()
+    private val percentScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    private fun startPercents(appId: Int): Deferred<Map<String, Float>?> {
+        val now = System.currentTimeMillis()
+        return percentAsks.compute(appId) { _, had ->
+            // (One that got no answer is asked again the next time.)
+            val failed = had != null && had.ask.isCompleted && runCatching { had.ask.getCompleted() }.getOrNull() == null
+            if (had != null && !failed && now - had.at < PERCENT_TTL_MS) had
+            else Percents(now, percentScope.async { runCatching { globalPercents(appId) }.getOrNull() })
+        }!!.ask
+    }
+
+    /** 839: the shares of players that weren't there with the list ([Lookup.percentsLate]), once they are; null when Steam doesn't give them. */
+    suspend fun percentsOf(appId: Int): Map<String, Float>? = runCatching { startPercents(appId).await() }.getOrNull()
+
+    internal fun forgetPercents() = percentAsks.clear()
+
+    private suspend fun globalPercents(appId: Int): Map<String, Float>? =
+        ask("https://api.steampowered.com/ISteamUserStats/GetGlobalAchievementPercentagesForApp/v0002/?gameid=$appId").json()
             ?.getAsJsonObject("achievementpercentages")?.getAsJsonArray("achievements")
-            ?.associate { e -> val o = e.asJsonObject; o.get("name").asString to o.get("percent").asFloat }
-    }.getOrNull().orEmpty()
+            ?.associate { e -> val o = e.asJsonObject; o.get("name").asString.lowercase() to o.get("percent").asFloat }
 
     /**
-     * No key: the game's public stats page (`/stats/<appid>/achievements/?xml=1`). Each <achievement> has
-     * closed="1" when unlocked, iconClosed (colour) / iconOpen (grey), name, apiname, description and
-     * unlockTimestamp. Null when the page isn't there (private profile, no stats page for the game).
+     * 839: [shares] put on [list]. The public pages write an achievement's name in lower case, the shares as the game does
+     * ("ACH_BOSS"): they never met, so without a key no game had them - and no "Next up". Pure.
      */
-    private fun forGameKeyless(a: Account, appId: Int, percents: Boolean = true): List<Achievement>? {
-        val xml = getText("https://steamcommunity.com/profiles/${a.steamId}/stats/$appId/achievements/?xml=1&l=english") ?: return null
-        if (!xml.contains("<playerstats")) return null
-        val global = if (percents) globalPercents(appId) else emptyMap()
-        return Regex("<achievement\\b([^>]*)>(.*?)</achievement>", RegexOption.DOT_MATCHES_ALL).findAll(xml).mapIndexed { i, m ->
+    fun withPercents(list: List<Achievement>, shares: Map<String, Float>): List<Achievement> =
+        if (shares.isEmpty()) list else list.map { a -> shares[a.id.lowercase()]?.let { a.copy(percent = it) } ?: a }
+
+    /** 839: the same for a list already on the screen ([asDetails]' shape). Pure. */
+    fun detailsWithPercents(details: List<RaAchievementDetail>, list: List<Achievement>, shares: Map<String, Float>): List<RaAchievementDetail> {
+        val ids = detailIds(list.map { it.id })
+        val byId = list.mapNotNull { a -> shares[a.id.lowercase()]?.let { ids.getValue(a.id) to it } }.toMap()
+        return details.map { d -> byId[d.id]?.let { d.copy(unlockPercent = it) } ?: d }
+    }
+
+    /**
+     * No key: the game's public stats page (`/stats/<appid>/achievements/?xml=1`).
+     * 839: a game whose stats page has a name of its own (Portal 2, Team Fortress 2) sends you there - and drops the `xml=1` on the
+     * way, so what came back was a web page and the game counted as private. The name is taken from there and asked for properly.
+     */
+    private suspend fun keyless(a: Account, appId: Int): Lookup {
+        fun page(name: String) = "https://steamcommunity.com/profiles/${a.steamId}/stats/$name/achievements/?xml=1&l=english"
+        var r = ask(page(appId.toString()), follow = false)
+        if (r.code in 300..399) {
+            val name = r.location?.let { statsPageName(it) }
+            r = when {
+                name == null -> return Lookup(emptyList(), Problem.NO_ACHIEVEMENTS) // (sent back to the profile: the game has none)
+                name == appId.toString() -> ask(r.location!!.let { if ("xml=1" in it) it else it + (if ('?' in it) "&" else "?") + "xml=1&l=english" })
+                else -> ask(page(enc(name)))
+            }
+        }
+        val xml = r.body ?: return Lookup(emptyList(), if (r.silent) Problem.NO_ANSWER else Problem.PRIVATE)
+        return parsePage(xml)
+    }
+
+    /** ".../id/you/stats/Portal2?tab=achievements" → "Portal2"; null when it isn't a game's stats page. Pure. */
+    internal fun statsPageName(location: String): String? =
+        Regex("/stats/(?:appid/)?([^/?#]+)").find(location)?.groupValues?.get(1)?.takeIf { it.isNotBlank() }
+
+    /**
+     * Each <achievement> has closed="1" when unlocked, iconClosed (colour) / iconOpen (grey), name, apiname, description and
+     * unlockTimestamp. 839: a page that isn't public says so in it (it counted as "no achievements"). Pure.
+     */
+    internal fun parsePage(xml: String): Lookup {
+        if (!xml.contains("<playerstats")) return Lookup(emptyList(), Problem.PRIVATE)
+        val list = Regex("<achievement\\b([^>]*)>(.*?)</achievement>", RegexOption.DOT_MATCHES_ALL).findAll(xml).mapIndexed { i, m ->
             val attrs = m.groupValues[1]
             val body = m.groupValues[2]
             val apiName = tag(body, "apiname").orEmpty()
@@ -312,8 +406,14 @@ object SteamAchievements {
             val at = (tag(body, "unlockTimestamp")?.toLongOrNull() ?: 0L) * 1000L
             Achievement(
                 apiName.ifBlank { tag(body, "name").orEmpty() }, tag(body, "name") ?: apiName, tag(body, "description").orEmpty(),
-                tag(body, "iconClosed"), tag(body, "iconOpen"), got, at, global[apiName] ?: global[apiName.lowercase()], order = i
+                tag(body, "iconClosed"), tag(body, "iconOpen"), got, at, null, order = i
             )
-        }.toList().sortedWith(compareByDescending<Achievement> { it.achieved }.thenByDescending { it.unlockedAt })
+        }.toList()
+        val privacy = tag(xml, "privacyState")
+        return when {
+            list.isNotEmpty() -> Lookup(newestFirst(list))
+            privacy != null && privacy != "public" -> Lookup(emptyList(), Problem.PRIVATE)
+            else -> Lookup(emptyList(), Problem.NO_ACHIEVEMENTS)
+        }
     }
 }

@@ -130,6 +130,13 @@ object NativeRuntimes {
             romExtraKey = GAME_EXTRA, romFormat = RomFormat.FILE_PATH)
     }
 
+    private val apps = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    /** 840: the app a `.nutshell` entry opens in (its first line, read once; Peanuts Native when the file says nothing). */
+    fun appOf(nutshell: String): String = apps.getOrPut(nutshell) {
+        nutshellApp(runCatching { File(nutshell).bufferedReader().use { it.readLine() } }.getOrNull()) ?: PEANUTS_PACKAGE
+    }
+
     /** 813: a game recorded by its `.nutshell` entry is launched by the entry's own app, whatever emulator its console uses. */
     fun isNutshell(romPath: String?): Boolean = romPath?.endsWith(".$NUTSHELL", ignoreCase = true) == true
 

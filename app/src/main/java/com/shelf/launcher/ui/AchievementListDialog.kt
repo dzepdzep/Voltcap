@@ -1,9 +1,7 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -170,12 +168,14 @@ fun AchievementListDialog(
     // (Stats belongs to Power cells: another view closes it, so B never spends a press on a panel that isn't there.)
     LaunchedEffect(view) { if (panel == AchPanel.STATS && view != com.shelf.launcher.data.Features.AchView.POWER) panel = null }
     // (831: the missable filters only for a set that has some - a filter kept from another game that has none here shows all.)
-    val filters = AchievementFilter.values().filter { f -> !f.missableOnly || achievements.any { it.isMissable } }
+    // (839: "Next up" - what is still locked, what most players have first - only when the players' shares are known.)
+    val filters = AchievementFilter.values().filter { f -> (!f.missableOnly || achievements.any { it.isMissable }) && (f != AchievementFilter.NEXT || hasRarity) }
     val filterNow = if (filter in filters) filter else AchievementFilter.ALL
     val visible = achievements.filter(filterNow.test)
         .filter { filterNow != AchievementFilter.MISSABLE_LEFT || it.missableState(missedMarks) == MissableState.OPEN }
         .let { list ->
         when {
+            filterNow == AchievementFilter.NEXT -> list.sortedWith(compareByDescending<RaAchievementDetail> { it.unlockPercent ?: -1f }.then(com.shelf.launcher.data.RA_DISPLAY_ORDER))
             sort == RaritySort.UNLOCKED_FIRST -> list.sortedWith(
                 compareByDescending<RaAchievementDetail> { it.isUnlocked }.then(com.shelf.launcher.data.RA_DISPLAY_ORDER)
             )
@@ -189,6 +189,12 @@ fun AchievementListDialog(
             else -> list.sortedBy { it.unlockPercent ?: 101f }
         }
     }
+    // 839: a long set (Dead Cells has 121) opens with its first screenful and gets the rest over the next frames - all of its rows at
+    // once held the opening, and every change of filter, for a good part of a second.
+    var laid by remember(filterNow, sort, view) { androidx.compose.runtime.mutableIntStateOf(if (wall) 40 else 10) }
+    val count = visible.size
+    LaunchedEffect(filterNow, sort, view, count) { while (laid < count) { androidx.compose.runtime.withFrameNanos { }; laid += if (wall) 8 else 4 } }
+    val shown = if (count <= laid) visible else visible.take(laid)
     // The locked achievement most players have: a good one to go for next.
     val easiestNext = if (hasRarity) achievements.filter { !it.isUnlocked && it.unlockPercent != null }
         .maxByOrNull { it.unlockPercent ?: 0f }?.id else null
@@ -299,8 +305,12 @@ fun AchievementListDialog(
                 Spacer(Modifier.height(8.dp))
                 AchControlBar(
                     open = panel,
-                    filterLabel = "${filterNow.label} ${filterCount(filterNow)}",
-                    sortLabel = RaritySort.values().filter { hasRarity || !it.needsRarity }.let { opts -> (if (sort in opts) sort else opts.first()).label },
+                    quick = filters.filter { !it.missableOnly }.map { f -> AchQuick(if (f == AchievementFilter.NEXT) f.label else "${f.label} ${filterCount(f)}", f == filterNow) {
+                        filter = f; lastAchievementFilter = f.name; panel = null
+                    } },
+                    missableLabel = if (filters.none { it.missableOnly }) null else if (filterNow.missableOnly) "${filterNow.label} ${filterCount(filterNow)}" else "Missable",
+                    missableOn = filterNow.missableOnly,
+                    sortLabel = if (filterNow == AchievementFilter.NEXT) null else RaritySort.values().filter { hasRarity || !it.needsRarity }.let { opts -> (if (sort in opts) sort else opts.first()).label },
                     hasSession = !richPresence.isNullOrBlank(),
                     hasStats = view == com.shelf.launcher.data.Features.AchView.POWER,
                     focus = panelFocus,
@@ -309,7 +319,7 @@ fun AchievementListDialog(
                 androidx.activity.compose.BackHandler(enabled = panel != null) { val p = panel; panel = null; panelFocus[p]?.let { f -> runCatching { f.requestFocus() } } }
                 AchPanelBody(panel == AchPanel.FILTER) {
                     ChipFlow {
-                        filters.forEach { option ->
+                        filters.filter { it.missableOnly }.forEach { option ->
                             Chip("${option.label} (${filterCount(option)})", accent = option == filterNow, onClick = {
                                 filter = option; lastAchievementFilter = option.name
                                 panel = null; panelFocus[AchPanel.FILTER]?.let { f -> runCatching { f.requestFocus() } }
@@ -357,7 +367,7 @@ fun AchievementListDialog(
                     }
                     if (wall) AchievementArea {
                         BadgeWall(
-                            items = visible.map { a ->
+                            items = shown.map { a ->
                                 BadgeItem(
                                     key = a.id, image = RaBadges.url(a.badgeName), title = a.title ?: "Achievement",
                                     percent = if (hasRarity) a.unlockPercent else null, unlocked = a.isUnlocked,
@@ -393,7 +403,7 @@ fun AchievementListDialog(
                         )
                     } else if (view == com.shelf.launcher.data.Features.AchView.POWER || view == com.shelf.launcher.data.Features.AchView.TROPHY) {
                         Column(verticalArrangement = Arrangement.spacedBy(if (view == com.shelf.launcher.data.Features.AchView.POWER) 8.dp else 10.dp)) {
-                            visible.forEach { a ->
+                            shown.forEach { a ->
                                 val requester = rowFocus.getOrPut(a.id) { FocusRequester() }
                                 val toggle = { detailId = if (detailId == a.id) null else a.id }
                                 if (view == com.shelf.launcher.data.Features.AchView.POWER) PowerCell(
@@ -423,7 +433,7 @@ fun AchievementListDialog(
                         }
                     } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         // (Update 119: each achievement in its own card — they used to share one.)
-                        visible.forEach { a -> ShelfCard {
+                        shown.forEach { a -> ShelfCard {
                             val requester = rowFocus.getOrPut(a.id) { FocusRequester() }
                             AchievementRow(
                                 a, showRarity = hasRarity, easiestNext = a.id == easiestNext,
@@ -545,19 +555,25 @@ internal enum class AchPanel { FILTER, SORT, VIEW, STATS, SESSION }
 /** How long a section takes to open or close (owner: about 150-220 ms); reduced motion / Motion off shorten it (MotionLevel). */
 internal const val ACH_FOLD_MS = 180
 
+/** 839: a filter in the bar that is one press away: its words, whether it is the one in use, and what a press does. */
+private class AchQuick(val label: String, val on: Boolean, val pick: () -> Unit)
+
 /**
- * The achievement list's one-line control bar: the filter in use (with its count), the order in use, View, and - when the game
- * reported one - Last session. Each opens its small panel under the bar; the open one is lit and shows ▴.
+ * The achievement list's control bar. 839 (owner: "can't show locked, unlocked, next"): All / Locked / Unlocked / Next up stand in it,
+ * one press each - they were inside a folded "Show" panel. Missable (only for a set that has some), the order, View, Stats and - when
+ * the game reported one - Last session each open a small panel under the bar; the open one is lit and shows ▴. What doesn't fit
+ * goes onto a second line, always whole (it ran off the side).
  */
 @Composable
 private fun AchControlBar(
-    open: AchPanel?, filterLabel: String, sortLabel: String, hasSession: Boolean, hasStats: Boolean, focus: Map<AchPanel, FocusRequester>,
-    onToggle: (AchPanel) -> Unit
+    open: AchPanel?, quick: List<AchQuick>, missableLabel: String?, missableOn: Boolean, sortLabel: String?, hasSession: Boolean, hasStats: Boolean,
+    focus: Map<AchPanel, FocusRequester>, onToggle: (AchPanel) -> Unit
 ) {
     fun chev(p: AchPanel) = if (open == p) " ▴" else " ▾"
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Chip("Show: $filterLabel" + chev(AchPanel.FILTER), accent = open == AchPanel.FILTER, modifier = Modifier.focusRequester(focus.getValue(AchPanel.FILTER))) { onToggle(AchPanel.FILTER) }
-        Chip("Order: $sortLabel" + chev(AchPanel.SORT), accent = open == AchPanel.SORT, modifier = Modifier.focusRequester(focus.getValue(AchPanel.SORT))) { onToggle(AchPanel.SORT) }
+    ChipFlow {
+        quick.forEach { q -> Chip(q.label, accent = q.on, onClick = q.pick) }
+        if (missableLabel != null) Chip(missableLabel + chev(AchPanel.FILTER), accent = missableOn || open == AchPanel.FILTER, modifier = Modifier.focusRequester(focus.getValue(AchPanel.FILTER))) { onToggle(AchPanel.FILTER) }
+        if (sortLabel != null) Chip("Order: $sortLabel" + chev(AchPanel.SORT), accent = open == AchPanel.SORT, modifier = Modifier.focusRequester(focus.getValue(AchPanel.SORT))) { onToggle(AchPanel.SORT) }
         Chip("View" + chev(AchPanel.VIEW), accent = open == AchPanel.VIEW, modifier = Modifier.focusRequester(focus.getValue(AchPanel.VIEW))) { onToggle(AchPanel.VIEW) }
         if (hasStats) Chip("Stats" + chev(AchPanel.STATS), accent = open == AchPanel.STATS, modifier = Modifier.focusRequester(focus.getValue(AchPanel.STATS))) { onToggle(AchPanel.STATS) }
         if (hasSession) Chip("Last session" + chev(AchPanel.SESSION), accent = open == AchPanel.SESSION, modifier = Modifier.focusRequester(focus.getValue(AchPanel.SESSION))) { onToggle(AchPanel.SESSION) }
@@ -696,6 +712,7 @@ private enum class AchievementFilter(
     ALL("All", "No achievements.", { true }),
     LOCKED("Locked", "Everything's unlocked — nice.", { !it.isUnlocked }),
     UNLOCKED("Unlocked", "Nothing unlocked yet.", { it.isUnlocked }),
+    NEXT("Next up", "Everything's unlocked — nice.", { !it.isUnlocked }),
     MISSABLE("Missable", "No missable achievements for this game.", { it.isMissable }, true),
     /** Only the missables still to get (not unlocked, and not marked "I missed this"). */
     MISSABLE_LEFT("Missables to get", "No missables left to get — none can slip away now.", { it.isMissable && !it.isUnlocked }, true)

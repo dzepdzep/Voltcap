@@ -953,7 +953,8 @@ private fun nameTextStyleOwn(backdrop: com.shelf.launcher.data.NameBackdrop): an
         ),
         letterSpacing = androidx.compose.ui.unit.TextUnit(1.2f, androidx.compose.ui.unit.TextUnitType.Sp)
     )
-    else -> androidx.compose.ui.text.TextStyle.Default
+    // (839: "Nothing" behind the names still means readable: the themes' letters are all light, so a thin dark edge; unseen on a dark picture.)
+    else -> androidx.compose.ui.text.TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density))
 }
 
 /** Side padding for centred text above/under the row. */
