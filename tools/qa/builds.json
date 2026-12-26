@@ -2090,6 +2090,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 328546c",
    "tree_hash": "claude/beautiful-edison-au83l0 328546c",
    "note": "qa-832-292226b + update 833 (D597 crash in text fields, D598 to D600 from the Flip 2); rollback qa-832-292226b; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-835-daffe10",
+   "apk_sha256": "f929f57fe88193637e98a32f4d28bfd1ea388769f53f75e6b68741776d294d5c",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 51864994196)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 daffe10",
+   "tree_hash": "claude/beautiful-edison-au83l0 daffe10",
+   "note": "qa-833-328546c + updates 834 (D601 to D606) and 835 (D607 to D618); rollback qa-833-328546c; artifact of the run (14 days)"
   }
  ]
 }
