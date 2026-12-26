@@ -1,5 +1,6 @@
 # Update 843 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - polish after 842, for the version after v0.7.2 (not in the QA build of 842)
 - **Recap podium:** where there is room its steps are wider and a name takes up to three lines, so a name of up to about 60 letters stands whole instead of sliding past in a narrow column (longer ones still slide) (YearRecapDialog.kt).
+- **Test at rest (842):** in a full run the Rental shop counted as working at rest: each case was made once, in both looks the test took. It looks until a home is quiet now (12 looks at most) and keeps the counts in app/build/quiet842.txt; a home that never stops still fails.
 - **Looked at (CLOUD RENDERS, 853x480 dp, x1.3):** Cartridge shell, Artwork & details, Guide, Recap, Stats, Achievements, ROM folders: nothing else. **Not tested:** on a handheld.
 
 # Update 842 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the rest of the Flip 2 check of 841 (D706, D711-D715, D137) and smoother homes (D716, D717); for the version after v0.7.2
