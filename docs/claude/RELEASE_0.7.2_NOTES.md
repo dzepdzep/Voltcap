@@ -1,8 +1,9 @@
-# Voltcap 0.7.2 - release notes and path (PREPARED, not merged, tagged or published - waits for the owner's approval)
+# Voltcap 0.7.2 - release notes and path (merged and a signed DRAFT; not tagged or published - waits for the owner's approval)
 
 Branch `claude/beautiful-edison-au83l0` (v0.7.1 + updates 818 - 834). Version 0.7.2 / 83.
 **25 Dec 2026, owner: "Everything in v0.7.2"** - the first draft (release 497037232, `main` 05e877a2, updates to 824) has a crash in every text field (D597) and is replaced, never published:
 updates 825 - 834 go in too. HW-57 on the Flip 2 PASSED on 25 Dec 2026 (0 crashes). Order: pull request to `main`, merged with a merge commit -> signed build (the owner's tap) -> new draft -> the owner's clear yes to publish.
+**26 Dec 2026: the new draft is release 497930633** (`main` 7feda0fa, run 51859266381; Voltcap-0.7.2.apk SHA-256 90a5e3908e2c2955df2be09f2eca58c201ffea53279a826695c851fa21737160). Files, signer 88ce4b67, 0.7.2 / 83 and the service address checked. Open: step 4 below on a handheld, then the owner's yes.
 
 ## Release notes (user-facing)
 
