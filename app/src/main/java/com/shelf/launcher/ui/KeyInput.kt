@@ -1,5 +1,10 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.createLifecycleAwareWindowRecomposer
 
 /**
@@ -71,3 +76,47 @@ internal fun androidx.activity.ComponentActivity.setKeyRootContent(c: @androidx.
     v.setContent(c)
     setContentView(v, android.view.ViewGroup.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.MATCH_PARENT))
 }
+
+/**
+ * 842 (D713, Flip 2: Artwork & details, Cartridge shell and Guide opened with the pad and nothing was lit until the first Down): a
+ * window opened with a button starts on its first control. [window] goes on the whole window, [first] on the part whose first control
+ * that is. It only steps in while nothing in the window has the focus, so a window that places its own keeps it; content that
+ * arrives a moment later is waited for. Opened by touch nothing is lit, as everywhere.
+ */
+internal class PadStart(val window: androidx.compose.ui.Modifier, val first: androidx.compose.ui.Modifier)
+
+/** Whether the last thing done was a button press, seen from [view]'s window. */
+internal fun openedByPad(view: android.view.View): Boolean = KeyInput.lastWasKey || !view.isInTouchMode
+
+@androidx.compose.runtime.Composable
+internal fun rememberPadStart(): PadStart {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val focus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
+    val has = androidx.compose.runtime.remember { booleanArrayOf(false) }
+    val byPad = androidx.compose.runtime.remember { openedByPad(view) }
+    if (byPad) androidx.compose.runtime.LaunchedEffect(Unit) {
+        // (Later than the windows that ask for the focus themselves: 50 to 120 ms.)
+        for (d in longArrayOf(200, 150, 250, 400, 600, 900)) {
+            kotlinx.coroutines.delay(d)
+            if (has[0]) break
+            KeyInput.leaveTouchMode(view)
+            runCatching { focus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }
+        }
+    }
+    return androidx.compose.runtime.remember {
+        PadStart(androidx.compose.ui.Modifier.onFocusChanged { if (it.hasFocus) has[0] = true }.noteInput(),
+            androidx.compose.ui.Modifier.focusRequester(focus))
+    }
+}
+
+/** 842: a button press or a touch inside a window of its own (the activity never sees those) also counts for [KeyInput.lastWasKey]. */
+internal fun androidx.compose.ui.Modifier.noteInput(): androidx.compose.ui.Modifier = this
+    .onPreviewKeyEvent { if (it.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) KeyInput.lastWasKey = true; false }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                if (e.type == androidx.compose.ui.input.pointer.PointerEventType.Press) KeyInput.lastWasKey = false
+            }
+        }
+    }

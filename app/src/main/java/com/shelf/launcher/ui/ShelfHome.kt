@@ -630,7 +630,8 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             }
             for ((b, k, idx) in pulled) {
                 key(k) {
-                    Pulled(idx, if (b == null) ({ focusPull() }) else ({ b.a.value }), resting = b == null, vrow = if (b == null) focusVRow else backVRow(b))
+                    // (842, D716: in its own scope - it reads the pull and the scroll every frame, and as an inner function it made the shelf again with it.)
+                    OwnScope { Pulled(idx, if (b == null) ({ focusPull() }) else ({ b.a.value }), resting = b == null, vrow = if (b == null) focusVRow else backVRow(b)) }
                 }
             }
         }

@@ -264,14 +264,20 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val wPx = with(density) { maxWidth.toPx() }
         val hPx = with(density) { maxHeight.toPx() }
         // The neon over everything, the section's sign under it.
-        val flick = clock.floatValue
-        val on = if (Features.rsNeon.state.value) (if (sin(flick * 7.3f) > 0.97f) 0.45f else 1f) else 1f
+        // (842, D716: only the change between lit and dim - the clock itself, read here, made the whole shop again 20 times a second.)
+        val neon = Features.rsNeon.state.value
+        // Asked while drawing the sign and its box only: the cases don't blink.
+        val dim by remember(clock) { androidx.compose.runtime.derivedStateOf { sin(clock.floatValue * 7.3f) > 0.97f } }
+        fun lit(): Float = if (neon && dim) 0.45f else 1f
+        val signSize = if (maxHeight < 380.dp) 22.sp else 30.sp
+        Box(Modifier.align(Alignment.TopCenter).padding(top = 2.dp)) { OwnScope {
+        val on = lit()
         Text(
-            "GAME RENTALS", color = lerp(Color.White, sc.neon, 0.35f).copy(alpha = on), fontSize = if (maxHeight < 380.dp) 22.sp else 30.sp,
+            "GAME RENTALS", color = lerp(Color.White, sc.neon, 0.35f).copy(alpha = on), fontSize = signSize,
             fontWeight = FontWeight.Black, letterSpacing = 4.sp,
-            style = TextStyle(shadow = Shadow(sc.neon.copy(alpha = 0.95f * on), Offset.Zero, 28f)),
-            modifier = Modifier.align(Alignment.TopCenter).padding(top = 2.dp)
+            style = TextStyle(shadow = Shadow(sc.neon.copy(alpha = 0.95f * on), Offset.Zero, 28f))
         )
+        } }
         val topY = hPx * 0.17f
         val shelfArea = hPx * 0.66f
         val rowH = shelfArea / rows
@@ -298,7 +304,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         Box(Modifier.align(Alignment.TopCenter).zIndex(5f).offset { IntOffset(0, (hPx * 0.085f).roundToInt()) }.graphicsLayer { translationX = walk.value * wPx * 0.6f; alpha = 1f - abs(walk.value) }
             .shadow(14.dp, RoundedCornerShape(4.dp), ambientColor = sc.neon2, spotColor = sc.neon2)
             .clip(RoundedCornerShape(4.dp)).background(Brush.verticalGradient(listOf(Color(0xFF2A2A30), Color(0xFF111114))))
-            .border(2.dp, lerp(sc.neon2, Color.White, 0.25f).copy(alpha = 0.6f + 0.4f * on), RoundedCornerShape(4.dp))
+            .fadeBorder(2.dp, lerp(sc.neon2, Color.White, 0.25f), RoundedCornerShape(4.dp)) { 0.6f + 0.4f * lit() }
             .drawBehind {
                 // The lamp behind the panel, brightest in the middle.
                 drawRect(Brush.radialGradient(listOf(Color.White.copy(alpha = 0.16f), Color.Transparent), center = center, radius = size.width * 0.55f))
@@ -366,10 +372,11 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             if (n == 0) {
                 Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, modifier = Modifier.align(Alignment.Center))
             } else {
-                val camX = cam.value
+                // (842, D716: the column the wall has reached, not where it is on every frame - every case was made again ~40 times a step.)
+                val camCol by remember { androidx.compose.runtime.derivedStateOf { cam.value.toInt() } }
                 val half = (wPx / colW / 2f).toInt() + 2
                 // (826, D563: by column - as the wall slid a column on, every case on it was made again.)
-                for (cc in (camX.toInt() - half).coerceAtLeast(0)..(camX.toInt() + half)) key(cc) {
+                for (cc in (camCol - half).coerceAtLeast(0)..(camCol + half)) key(cc) {
                     for (r in 0 until rows) {
                         val i = cc * rows + r
                         if (i >= n) break
@@ -377,12 +384,13 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                         key(i) {
                             val isOn = i == focus
                             val lift by animateFloatAsState(if (isOn) 1f else 0f, spring(dampingRatio = 0.6f, stiffness = 420f), label = "rsLift")
+                            val lifted by remember { androidx.compose.runtime.derivedStateOf { lift > 0.01f } }
                             // Each case at its own real shape, standing on the board (a wide box is lower, never wider than its slot).
                             val a = if (asCases) case3dAspect(g, false) else caseW / caseH
                             val bh = minOf(caseH, colW * 0.92f / a)
                             val bw = bh * a
                             // (Update 346: picked up — its shadow left on the board as it comes forward.)
-                            if (lift > 0.01f) Box(
+                            if (lifted) Box(
                                 Modifier.size(with(density) { (bw * 1.15f).toDp() }, with(density) { (rowH * 0.08f).toDp() }).zIndex(2f)
                                     .graphicsLayer {
                                         translationX = wPx / 2f + (cc - cam.value) * colW - bw * 0.575f
@@ -414,7 +422,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                                 if (asCases) {
                                     Case3D(g, c.cover(g), c.state.physicalMedia[g.stableKey], 0f, a, Modifier.fillMaxSize().gameOrigin(g.stableKey, isOn),
                                         pitch = 2f, realFront = c.state.artOverrides[g.stableKey]?.cover == null, fill = 1f)
-                                } else StyleArt(c, g, Modifier.fillMaxSize(), focused = isOn, fx = if (isOn) 0f else null, ring = sc.neon2)
+                                } else StyleArt(c, g, Modifier.fillMaxSize(), focused = isOn, fx = if (isOn) StillPulse(0f) else null, ring = sc.neon2)
                             }
                             // The shelf tag under the case you're on.
                             if (isOn) Text(

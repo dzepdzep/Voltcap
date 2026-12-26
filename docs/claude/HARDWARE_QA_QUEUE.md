@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-64 The rest of the check of 841, and smoother homes (842, D137, D706, D711-D717, for the version after v0.7.2) - OPEN
+LEVEL 1, Flip 2 (or any handheld), QA app only. `dumpsys gfxinfo com.shelf.launcher.qa reset` before, `gfxinfo` after each run.
+1. Case stacks: Right held 2 s, three times (was 21 to 24 % janky on qa-841). The same once each on Game shelf, Rental shop, Side menu, Circuit, Spotlight, Grid, TV room. Note janky % and p99.
+2. Grid and TV room, no press for 5 s (before the idle rest at 10 s): `top` CPU of the QA app; with qa-841 as comparison only if there is time.
+3. Each of those homes: the selected game's glow / frame / lift as before, spines and cases in their places while moving, nothing blinks.
+4. With the pad: Artwork & details, Cartridge shell, Guide open with the first control lit; by touch nothing lit. Cartridge shell x1.3: a whole row of shells beside the filters.
+5. Recap: R2 / L2 week, month, year: the light goes along. Library on a light picture: the selected name. Cinema, no cover: the 80-letter name.
+6. Memory card, Okami's save: whole at its tallest, a small figure in the ball of light.
+
 ### HW-63 The fixes of the Flip 2 check of 840 (841, D704-D711, for the version after v0.7.2) - RUN 26 Dec 2026 (qa-841-8c7c3aa): 1 and 3 PASS, 0 crashes; 2 PASS but for Library's selected name (D706); 4 in part (D711: Okami's icon cut at the top); 5 FAIL (D712). docs/qa-evidence/hw-20261226-841/RESULTS.md
 Level 1, QA app, the Retroid Flip 2. Not release blocking. Text x1.3 = Voltcap's own Text size, restored after.
 1. **Settings search:** "ROM folders", "Steam games", "Over other apps", "Check for updates", "Rediscover": A opens the page with that setting lit and the D-pad on it (a heading: on the first control under it).

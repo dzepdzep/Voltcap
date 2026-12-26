@@ -613,7 +613,7 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
             val gg = c.games[real]
             val on = i == vf
             androidx.compose.runtime.key(if (loop) "${gg.stableKey}#${Math.floorDiv(i, count)}" else gg.stableKey) {
-                val lift = styleLift(on && inGames)
+                val lift by styleLiftState(on && inGames)
                 val b = cabBuildFor(pick, gg.platform)
                 val col = arcadeColorOf(gg)
                 vcTraceC("VC:arcMini") { ArcadeMachine(

@@ -130,8 +130,11 @@ internal fun jumpAnchor(label: String, onHit: (() -> Unit)? = null): Modifier {
                 // (812, D485 - KONKR on 810: one request, and the page's own back row / the closing search took the focus after it -
                 // the D-pad sat on the off-screen back arrow, the setting 6+ presses away. It asks again until the focus really is
                 // inside the result (jumpFocusTries), then brings it into view.)
-                repeat(JUMP_FOCUS_TRIES) {
-                    if (!inside.value) runCatching { focusReq.requestFocus() }
+                // (842: a heading has nothing to focus, so asking five times only kept you waiting - twice nothing there is enough.)
+                var none = 0
+                for (t in 1..JUMP_FOCUS_TRIES) {
+                    if (!inside.value && !runCatching { focusReq.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false)) none++
+                    if (none >= 2) break
                     kotlinx.coroutines.delay(JUMP_FOCUS_STEP_MS)
                 }
                 // (815, D485 - KONKR on 812, 'Alignment': the found place was the section's heading (a text), the request found nothing

@@ -731,7 +731,7 @@ private fun CubeBrowser(c: StyleCtx, chip: Boolean, chipOn: Boolean, homeOn: Boo
             } else {
                 val keys = remember(c.games) { gameKeys(c.games) }
                 // A steady focus look (no pulse): the row recomposes only when you move.
-                val pulse = rememberFocusPulse(animate = false)
+                val pulse = rememberFocusPulseState(animate = false)
                 AnchoredStrip(
                     count = c.games.size, focus = rememberLoopFocus(c), keyOf = { keys[it] }, small = small, big = big,
                     widthFor = { it * aspect }, gap = 12.dp, startPad = 10.dp, anchorSlots = 1, alignTop = false,

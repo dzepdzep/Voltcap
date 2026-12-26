@@ -318,22 +318,22 @@ private fun HeroTile(c: StyleCtx, i: Int, lightUi: Boolean, modifier: Modifier, 
     } else {
         val on = i == c.focus
         val sel = on && StyleNav.zone == StyleNav.Zone.GAMES
-        val lift = styleLift(on).coerceIn(0f, 1f)
+        val lift by styleLiftState(on)
         val lite = LocalLiteEffects.current
         val corner = 16.dp
         val shape = RoundedCornerShape(corner)
         val frame = if (lightUi) Color.White else themeDark(Color(0xFF1D222B))
         // (Only the selected tile reads the pulse, so only it redraws while it glows; still when idle.)
-        val pulse = if (sel) rememberFocusPulse(animate = !lite && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE) else 0f
+        val pulse = if (sel) rememberFocusPulseState(animate = !lite && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE) else null
         Box(
             modifier.pointerInput(i) { detectTapGestures { tap(i) } },
             contentAlignment = Alignment.Center
         ) {
             Box(
                 Modifier.fillMaxSize()
-                    .graphicsLayer { val s = HERO_TILE_REST + (1f - HERO_TILE_REST) * lift; scaleX = s; scaleY = s }
+                    .graphicsLayer { val s = HERO_TILE_REST + (1f - HERO_TILE_REST) * lift.coerceIn(0f, 1f); scaleX = s; scaleY = s }
                     .alignEdgeTag("tile") // (815, D496: aligncheck grades the frame as drawn, inside the layer's scale)
-                    .then(if (sel) Modifier.styleFocus(true, corner, pulse, ShelfTheme.accent, 3.dp) else Modifier)
+                    .then(if (sel) Modifier.styleFocus(true, corner, { pulse?.value ?: 0f }, ShelfTheme.accent, 3.dp) else Modifier)
                     .then(if (!lite) Modifier.shadow(if (on) 8.dp else 3.dp, shape, clip = false) else Modifier)
                     .clip(shape)
                     .background(frame)

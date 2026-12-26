@@ -281,6 +281,20 @@ internal fun EffectClockDriver(hold: Boolean = false) {
 internal fun rememberFocusPulse(animate: Boolean): Float = rememberFocusPulseState(animate).value
 
 /**
+ * 842 (D716): [content] in its own restart scope: a value it reads every frame makes only it again. A @Composable declared inside another has
+ * none of its own - Compose hands its reads to the one around it, so Game shelf's whole bookcase was made again on every frame of a pull-out.
+ */
+@Composable
+internal fun OwnScope(content: @Composable () -> Unit) = content()
+
+/** 842 (D716): a glow that holds still, where a card's glow is wanted as a State ([StyleArt]'s fx). */
+@androidx.compose.runtime.Stable
+internal class StillPulse(override val value: Float) : androidx.compose.runtime.State<Float> {
+    override fun equals(other: Any?) = other is StillPulse && other.value == value
+    override fun hashCode() = value.hashCode()
+}
+
+/**
  * QA (P1): the same pulse as a State, to be read only inside drawing (draw / graphicsLayer lambdas) — reading the value in
  * composition rebuilt the whole focused card ~20 times a second while you just looked at it.
  */

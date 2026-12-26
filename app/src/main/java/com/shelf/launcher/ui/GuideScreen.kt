@@ -171,8 +171,10 @@ internal fun GuideScreen(
         LaunchedEffect(guide?.id) {
             if (guide != null) { kotlinx.coroutines.delay(50); runCatching { readerFocus.requestFocus() } }
         }
+        val pad = rememberPadStart() // (842, D713: no guide yet - the first button, not nothing)
         Column(
             Modifier
+                .then(pad.window)
                 .fillMaxSize()
                 .background(ShelfTheme.colors.background)
                 .onKeyEvent { e ->
@@ -204,7 +206,7 @@ internal fun GuideScreen(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            ChipFlow {
+            ChipFlow(pad.first) {
                 if (pos != null) {
                     Chip("Continue guide") { onContinue(); viewId = curId }
                     if (game.raGameId != null) Chip(if (state?.locating == true) "Locating…" else "Locate now", accent = false, enabled = state?.locating != true) { onLocate() }

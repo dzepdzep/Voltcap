@@ -693,12 +693,22 @@ internal const val STYLED_ICON_X = 0.74f
  *  never under 32 dp - the icon is a mark, not artwork; never blown up. Pure. */
 internal fun styledIconSide(w: Float, h: Float): Float = minOf(h * 0.58f, w * 0.30f, 176f).coerceAtLeast(minOf(32f, h * 0.9f))
 
+/** 842 (pure, D712): the lines a plate's name may take: three (two on a low card) as before; a very long name as many as fit ([room]), six at most. */
+internal fun styledTitleLines(length: Int, tall: Boolean, room: Int): Int = when {
+    !tall -> 2
+    length > STYLED_TITLE_LONG -> room.coerceIn(3, 6)
+    else -> 3
+}
+private const val STYLED_TITLE_LONG = 44
+
 /** 777: a name on a styled / plain card's calm side - bold, white, shadowed, whole (FullText: wraps, steps down, never "…"). */
 @Composable
 internal fun StyledTitle(title: String, modifier: Modifier, cardH: androidx.compose.ui.unit.Dp) {
     val size = with(androidx.compose.ui.platform.LocalDensity.current) { (cardH * 0.13f).coerceIn(14.dp, 30.dp).toSp() }
     // (835, D608: "The Legend O" slid on Cinema's tile with room above it - a third line where the card is tall enough.)
-    FullText(title, Color.White, size, modifier, maxLines = if (cardH >= 70.dp) 3 else 2, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+    // (842, D712 - Flip 2, Cinema: a name of 80 letters slid on one line. One longer than three lines hold takes the lines the card has room for.)
+    val room = with(androidx.compose.ui.platform.LocalDensity.current) { (cardH * 0.8f / (fitMin(size).toDp() * 1.15f)).toInt() }
+    FullText(title, Color.White, size, modifier, maxLines = styledTitleLines(title.length, cardH >= 70.dp, room), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
         lineHeight = androidx.compose.ui.unit.TextUnit(1.15f, androidx.compose.ui.unit.TextUnitType.Em), reserve = false, wholeWords = true,
         style = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.6f),
             androidx.compose.ui.geometry.Offset(0f, 2f), 6f)))

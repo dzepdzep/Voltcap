@@ -368,7 +368,7 @@ private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, 
                 StyleArt(
                     c, g,
                     Modifier.width(if (tile) w * 0.58f else w).height(w * 0.58f).then(if (on) Modifier.focusedCard() else Modifier),
-                    square = tile, wide = !tile, corner = if (tile) 8.dp else 4.dp, focused = on, fx = 0.4f, ring = Color.White, outline = 1.5.dp
+                    square = tile, wide = !tile, corner = if (tile) 8.dp else 4.dp, focused = on, fx = StillPulse(0.4f), ring = Color.White, outline = 1.5.dp
                 )
                 Spacer(Modifier.width(gapX))
                 Column(Modifier.widthIn(max = textMax)) {

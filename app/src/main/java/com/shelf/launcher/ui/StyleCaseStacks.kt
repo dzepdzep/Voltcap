@@ -54,6 +54,7 @@ import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.layer.CompositingStrategy
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -356,6 +357,11 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
     val past by remember { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
     // (Update 230, #20: one reader of the glide for all the games, so a step doesn't rebuild every game on the stage.)
     val posFn: () -> Float = remember(pos) { { pos.value } }
+    // (842, D137 - Flip 2, 21-24 % of the frames late with Right held: which game is drawn over which changed for every game on each
+    // step, and was handed to each as it was built - so every spine in both stacks was built again per step. Read where they are placed.)
+    val order: (Int) -> Float = remember {
+        { i: Int -> if (i == lo || (between && i == lo + 1)) 1000f - (if ((i == lo) == !past) 0 else 1) else -abs(i - lo).toFloat() }
+    }
     // A tap brings the D-pad back to the games too (as on the Library), then picks / opens the game.
     val tap: (Int) -> Unit = remember {
         { i: Int ->
@@ -444,17 +450,17 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
                     // The front only for the game(s) in the middle: the one there, and the one coming in while it glides.
                     val near = i == lo || (between && i == lo + 1)
                     // In the middle the nearer of the two (going / coming) is on top; the stacks behind, the far spines last.
-                    val dist = if (near) (if ((i == lo) == !past) 0 else 1) else abs(i - lo)
+                    // (842: that is [order], read as they are placed; here only how far from the middle, for the reflections.)
+                    val dist = if (near) 0 else abs(i - lo)
                     // (Update 230, #20: the fronts of the games a step or two from the middle are made ahead (hidden while
                     // edge-on), so a game coming in doesn't stall the glide or pop in while its front is built.)
                     val front = near || abs(i - lo) <= 2
                     StacksItem(
-                        c, i, geo, posFn, near = near, front = front,
+                        c.games[real], c.state.physicalMedia[c.games[real].stableKey], if (front) c else null, i, geo, posFn, near = near,
                         // Edge-on exactly in the middle the spine is a sliver: it takes no taps then (the case does).
                         spineTaps = !(i == lo && !between),
                         mirror = mirror && (near || (!lite && dist <= 12) || (lite && dist <= 3)),
-                        focused = i == vFocus && inGames, tap = tap,
-                        modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()),
+                        focused = i == vFocus && inGames, tap = tap, order = order,
                         game = real, centre = i == vFocus, shown = { once.alpha(i) }
                     )
                 }
@@ -473,20 +479,23 @@ internal fun stacksCaseLook(type: CardArtType): Boolean =
  */
 @Composable
 private fun StacksItem(
-    c: StyleCtx, i: Int, geo: StacksGeo, pos: () -> Float, near: Boolean, front: Boolean, spineTaps: Boolean, mirror: Boolean,
-    focused: Boolean, tap: (Int) -> Unit, modifier: Modifier,
+    g: Game, physical: List<Pair<String, String>>?,
+    // 842 (D137): only for a game whose front is made (null: a spine, nothing else). The home's state is a new object on every step;
+    // handed to every spine it had all of them built again.
+    c: StyleCtx?, i: Int, geo: StacksGeo, pos: () -> Float, near: Boolean, spineTaps: Boolean, mirror: Boolean,
+    focused: Boolean, tap: (Int) -> Unit, order: (Int) -> Float,
     // Update 156: [i] is the place on the stage (it keeps counting on the endless row), [game] the game standing there,
     // [centre] whether it is the place you're on.
-    game: Int = i, centre: Boolean = i == c.focus, shown: () -> Float = { 1f }
+    game: Int, centre: Boolean, shown: () -> Float
 ) {
     androidx.compose.runtime.SideEffect { if (QaTrace.on) QaTrace.count("StkItem") } // (Update 492, D137: rebuilds per move)
-    val g = c.games[game]
     val onTap by rememberUpdatedState(tap)
     Box(
         // (Update 826, D561: the layer reaches down over the reflection. A turned layer is drawn into its own buffer, cut to its
         // size (flatTextFor3d) - the reflection, under it, was cut off: it went out for every move and popped back in at the end,
         // and the spines at the sides, always turned, never had one.)
-        modifier
+        Modifier
+            .layout { m, c0 -> val p = m.measure(c0); layout(p.width, p.height) { p.place(0, 0, order(i)) } }
             .size(geo.caseW, geo.caseH)
             .layerRoomBelow(geo.caseH * (if (mirror) STACKS_MIRROR else 0f))
             .graphicsLayer {
@@ -535,11 +544,11 @@ private fun StacksItem(
             // (Update 503: lit like the Game shelf's spines — Settings › Game shelf › Spine depth, the same draw (SpineDepth.kt):
             // bevelled edges, the case's rounded back, a per-game tone so a packed stack doesn't look stamped. Off = as before.
             // Drawn once into the spine's own layer; the stack's movement only moves that layer.)
-            GameSpine(g, c.state.physicalMedia[g.stableKey], Modifier.fillMaxSize().spineDepth(g.stableKey.hashCode()))
+            GameSpine(g, physical, Modifier.fillMaxSize().spineDepth(g.stableKey.hashCode()))
         }
         // The front face: shown only while it is in (or coming into / leaving) the middle (edge-on its alpha is 0 below).
-        // (Update 230, #20: made a step or two ahead ([front]); it takes taps and reports itself only once [near].)
-        if (front) Box(
+        // (Update 230, #20: made a step or two ahead ([c] is given); it takes taps and reports itself only once [near].)
+        if (c != null) Box(
             Modifier
                 .size(geo.caseW, geo.caseH)
                 .graphicsLayer {
@@ -654,7 +663,7 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
         }
     } else {
         // Cartridges / discs, wide capsules, screenshots: the layout's own artwork, with its focus effect.
-        val pulse = rememberFocusPulse(animate = focused && !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
+        val pulse = rememberFocusPulseState(animate = focused && !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
         StyleArt(c, g, modifier, focused = focused, fx = if (focused) pulse else null, stand = true)
     }
 }

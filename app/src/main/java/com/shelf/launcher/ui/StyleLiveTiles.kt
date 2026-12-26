@@ -399,7 +399,7 @@ private fun LivePageTiles(c: StyleCtx, start: Int, page: Features.LivePage, gap:
 private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint: Color, modifier: Modifier) {
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
-    val lift = styleLift(on)
+    val lift by styleLiftState(on)
     Box(
         modifier
             .graphicsLayer { val k = 1f + 0.025f * lift; scaleX = k; scaleY = k }

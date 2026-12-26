@@ -1023,7 +1023,12 @@ internal fun Modifier.stylePanel(look: Features.PanelLook, opacity: Float, shape
 
 /** The focus look on a style home's card: the layout's own effect (soft glow / electric) and an outline. */
 @Composable
-internal fun Modifier.styleFocus(on: Boolean, corner: Dp, pulse: Float, color: Color = ShelfTheme.accent, outline: Dp = 2.dp, alpha: (() -> Float)? = null): Modifier {
+internal fun Modifier.styleFocus(on: Boolean, corner: Dp, pulse: Float, color: Color = ShelfTheme.accent, outline: Dp = 2.dp, alpha: (() -> Float)? = null): Modifier =
+    styleFocus(on, corner, { pulse }, color, outline, alpha)
+
+/** 842 (D716): the same with the breathing glow read while drawing - read any earlier, the card (or its whole layout) was made again ~20 times a second. */
+@Composable
+internal fun Modifier.styleFocus(on: Boolean, corner: Dp, pulse: () -> Float, color: Color = ShelfTheme.accent, outline: Dp = 2.dp, alpha: (() -> Float)? = null): Modifier {
     if (!on) return this
     val look = LocalCardLook.current
     val lite = LocalLiteEffects.current
@@ -1034,8 +1039,8 @@ internal fun Modifier.styleFocus(on: Boolean, corner: Dp, pulse: Float, color: C
     return this.qaLit(true) // (Sprint 525: the lit game, for the Fill-the-row test)
         .then(
             when (effect) {
-                FocusEffect.GLOW -> Modifier.softGlow(color, corner, { (0.55f + 0.6f * pulse) * fade() })
-                FocusEffect.ELECTRIC -> Modifier.softGlow(color, corner, { (0.3f + 0.2f * pulse) * fade() }).electricFrame(color, corner, pulse = pulse)
+                FocusEffect.GLOW -> Modifier.softGlow(color, corner, { (0.55f + 0.6f * pulse()) * fade() })
+                FocusEffect.ELECTRIC -> Modifier.softGlow(color, corner, { (0.3f + 0.2f * pulse()) * fade() }).electricFrame(color, corner)
                 else -> Modifier
             }
         )
@@ -1072,7 +1077,7 @@ internal fun StyleArt(
     focused: Boolean = false,
     /** The focus pulse: with [focused], the layout's focus effect is drawn (a pool of light under a free-standing
      *  cartridge / disc / box, the glow / electric frame and an outline round a card). Null: no effect. */
-    fx: Float? = null,
+    fx: androidx.compose.runtime.State<Float>? = null, // (842, D716: a State, read while drawing)
     ring: Color = ShelfTheme.accent,
     outline: Dp = 2.dp,
     /** Update 389: the highlight's strength 0..1, read while drawing (a followed row: it fades with the row's glide). Null: full. */
@@ -1107,7 +1112,7 @@ internal fun StyleArt(
         val url = (if (wide) c.wide(g) else cover ?: c.wide(g))?.takeUnless { StyleArtFailed.has(it) }
         // (Update 113: the game you're on reports where it is, so the game window grows out of it.)
         val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
-        androidx.compose.foundation.layout.BoxWithConstraints(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
+        androidx.compose.foundation.layout.BoxWithConstraints(modifier.gameOrigin(k, k == c.game?.stableKey).then(if (lit) Modifier.styleFocus(true, corner, { fx?.value ?: 0f }, ring, outline, focusAlpha) else Modifier).qaLitGame(lit, g).clip(shape).background(placeholderBrush(g.hue)).badgeTile(lane, LocalBadgeOverlayBottom.current)) {
             // (801, D418 - the owner's choice 1 Dec, "More room": the 800 small plate (3 dp, 7.5 sp) still left the name only the room
             // under the console badge's band - two lines at x1.3 on the KONKR's ~48 dp Twin tile. A small square tile WITHOUT art
             // drops the console badge, so its name has the whole tile (no band); the Open bar and the game window name the game and
@@ -1180,7 +1185,7 @@ internal fun StyleArt(
         // Consoles and the Cube, whose places are wider than a spine.)
         Box(modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g)) {
             GameSpine(g, c.state.physicalMedia[k], Modifier.fillMaxSize(), fit = true,
-                body = if (lit) Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha) else Modifier)
+                body = if (lit) Modifier.styleFocus(true, corner, { fx?.value ?: 0f }, ring, outline, focusAlpha) else Modifier)
         }
         return
     }
@@ -1198,7 +1203,7 @@ internal fun StyleArt(
         rememberOwnAppIcon(g.packageName)?.let { androidx.compose.runtime.remember(it) { it.asAndroidBitmap() } }
     } else null
     // Free-standing media get the pool of light under them, never a frame round their slot.
-    val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring, fx ?: 0f) else Modifier.styleFocus(true, corner, fx ?: 0f, ring, outline, focusAlpha)
+    val fxMod = if (!lit) Modifier else if (free) Modifier.mediaFloorGlow(true, ring) else Modifier.styleFocus(true, corner, { fx?.value ?: 0f }, ring, outline, focusAlpha)
     val here = modifier.gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
     // (821, D530: on a layout with a floor the piece is lowered onto it, its badges with it)
@@ -1544,14 +1549,17 @@ internal fun tinyPlateMin(fontScale: Float): Float =
 
 /** A smooth 0 → 1 while [on] (the focus lift of a card). */
 @Composable
-internal fun styleLift(on: Boolean): Float {
+internal fun styleLift(on: Boolean): Float = styleLiftState(on).value
+
+/** 842 (D716): the lift as a State, for a layer to read while drawing: read in a row's loop it made every card in it again on each frame of a step. */
+@Composable
+internal fun styleLiftState(on: Boolean): androidx.compose.runtime.State<Float> {
     // Update 116: inside a part set to stay still, nothing lifts.
-    if (LocalStillPart.current) return 0f
+    if (LocalStillPart.current) return StillPulse(0f)
     // Update 112: how far the game you're on stands out (Home › Animations, per layout too): a share of the layout's own lift.
     MotionPrefs.observe()
     val pop = MotionPrefs.pop()
-    val lift by animateFloatAsState(if (on) pop else 0f, tween(if (on) 120 else 170), label = "styleLift")
-    return lift
+    return animateFloatAsState(if (on) pop else 0f, tween(if (on) 120 else 170), label = "styleLift")
 }
 
 /**

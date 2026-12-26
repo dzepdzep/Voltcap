@@ -1,3 +1,14 @@
+# Update 842 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the rest of the Flip 2 check of 841 (D706, D711-D715, D137) and smoother homes (D716, D717); for the version after v0.7.2
+- **Smoother moving (D137, D716):** Case stacks, Game shelf, Rental shop, Side menu, Circuit, Spotlight and your own scenes made every game on screen again on every frame of a step. Now only what moves: a third to a sixth of the work (table in D716). They look the same.
+- **Less battery at rest (D717):** Grid and TV room made every game again about 20 times a second while you only looked at them, through the glow of the one you're on; Pocket Ribbon, Side menu, Memory card and Rental shop part of theirs. Nothing now.
+- **Windows opened with the pad (D713):** Artwork & details, Cartridge shell and Guide start with their first control lit; opened by touch nothing is.
+- **Cartridge shell (D714):** on a low screen the search and filters stand beside the shells, so there is room for them at large text.
+- **Recap (D715):** the light goes along with L2 / R2 from week to month to year.
+- **Names:** Library's selected name is plain white (D706); a very long name without a cover takes up to six lines (D712).
+- **PS2 save icons (D711):** one that stretches or leaps stays in the picture; the little figure in Okami's ball of light shows.
+- **For developers:** `OwnScope` (PowerSaver.kt): a @Composable declared inside another has no restart scope of its own. `StyleArt`'s `fx` is a State now, `styleLiftState` beside `styleLift`. Survey of every home, a step and at rest: `VOLTCAP_STEPS=1`, `*StepWork842*` -> app/build/steps842.txt, rest842.txt.
+- **Checked:** the new tests (Fixes842, StepWork842), static checks and QA self-tests pass; every home compared before / after as CLOUD RENDERS (only the clock differs); the full unit test run was still going at this commit. **Not tested:** on a handheld (HW-64); the cloud counts rebuilt parts, not dropped frames.
+
 # Update 841 (26 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of 840 found (D704-D711); for the version after v0.7.2
 - **Settings search (D704):** a result that is a card, a menu row, a heading or a button now lights up on its page. Before, "ROM folders" or "Over other apps" opened the page and the light stayed on the side list. About 30 titles it didn't know are in it.
 - **Orange on light pictures (D706):** Voltcap row's category and "New" lines, Library's selected name and count: a dark edge and a lighter orange. Dimmed names (Library's other tabs) have the whole edge and are brighter.

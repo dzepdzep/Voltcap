@@ -150,6 +150,10 @@ internal fun YearRecapDialog(
         val hs = warmUrls.filter { it.startsWith("http") }.map { loader.enqueue(coil.request.ImageRequest.Builder(artCtx).data(it).build()) }
         try { kotlinx.coroutines.awaitCancellation() } finally { hs.forEach { h -> h.dispose() } }
     }
+    var bar by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(current.kind.ordinal) }
+    // (842, D715: opened or used by touch nothing is lit; the first button press lights it.)
+    val hostView = androidx.compose.ui.platform.LocalView.current
+    var lit by remember { mutableStateOf(openedByPad(hostView)) }
     fun switchTo(p: YearRecap.Period) { if (p.id != current.id) { current = p; sounds?.play(UiSound.MOVE) } }
     fun step(delta: Int) {
         val next = (current.offset + delta).coerceAtMost(0)
@@ -157,13 +161,14 @@ internal fun YearRecapDialog(
     }
     fun cycleKind(delta: Int) {
         val all = YearRecap.Kind.values()
-        switchTo(YearRecap.period(all[(current.kind.ordinal + delta + all.size) % all.size]))
+        val to = all[(current.kind.ordinal + delta + all.size) % all.size]
+        if (bar in all.indices) bar = to.ordinal // (842, D715: the light stayed on "Week" while R2 went on to the month and the year)
+        switchTo(YearRecap.period(to))
     }
 
     // Update 418: which control the D-pad is on: 0..2 = Week / Month / Year, 3 = prev, 4 = next, -1 = the page below (scrolls).
     // Starts on the period shown, so left / right move between the buttons and A picks one; the selected period (filled) and
     // the controller-focused button (white ring) are drawn differently.
-    var bar by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(current.kind.ordinal) }
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val focus = remember { FocusRequester() }
@@ -190,6 +195,7 @@ internal fun YearRecapDialog(
                 .focusable()
                 .onKeyEvent { e ->
                     if (e.type != KeyEventType.KeyDown) return@onKeyEvent false
+                    lit = true; KeyInput.lastWasKey = true
                     when (e.key) {
                         Key.DirectionDown -> { if (bar >= 0) bar = -1 else scope.launch { scroll.animateScrollBy(scroll.readStep()) }; true }
                         Key.DirectionUp -> {
@@ -232,11 +238,11 @@ internal fun YearRecapDialog(
                 // Week / Month / Year, and ◀ ▶ through earlier ones.
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Ds.s2)) {
                     YearRecap.Kind.values().forEach { k ->
-                        RecapPill(k.label, selected = current.kind == k && !current.id.startsWith("anniv"), focused = bar == k.ordinal) { bar = k.ordinal; switchTo(YearRecap.period(k)) }
+                        RecapPill(k.label, selected = current.kind == k && !current.id.startsWith("anniv"), focused = lit && bar == k.ordinal) { lit = false; bar = k.ordinal; switchTo(YearRecap.period(k)) }
                     }
                     Spacer(Modifier.weight(1f))
-                    RecapPill("◀", selected = false, focused = bar == 3) { bar = 3; step(-1) }
-                    RecapPill("▶", selected = false, focused = bar == 4, enabled = current.offset < 0 || current.id.startsWith("anniv")) { step(1) }
+                    RecapPill("◀", selected = false, focused = lit && bar == 3) { lit = false; bar = 3; step(-1) }
+                    RecapPill("▶", selected = false, focused = lit && bar == 4, enabled = current.offset < 0 || current.id.startsWith("anniv")) { lit = false; step(1) }
                 }
                 Text(current.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
                 if (r == null) {

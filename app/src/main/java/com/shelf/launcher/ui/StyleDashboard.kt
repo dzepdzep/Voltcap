@@ -359,9 +359,9 @@ private fun DashRow(c: StyleCtx, panel: Features.PanelLook, op: Float, shape: Sh
                     // While a menu has the D-pad, the game keeps its place but loses the highlight.
                     val games = StyleNav.zone == StyleNav.Zone.GAMES
                     val sel = near && games
-                    val lift = styleLift(games)
+                    val lift by styleLiftState(games)
                     // (Update 221: only the highlighted card pulses, so only it is redrawn by the pulse.)
-                    val pulse = if (on && games) rememberFocusPulse(animate = pulseOn) else 0.75f
+                    val pulse = if (on && games) rememberFocusPulseState(animate = pulseOn) else StillPulse(0.75f)
                     StyleArt(
                         c, g,
                         Modifier

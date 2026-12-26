@@ -206,7 +206,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
     val moving = !LocalLiteEffects.current && rememberAnimationsEnabled() && !calmHere() && Features.circuitCurrent.state.value
     val clock = MediaClock.rememberFrameTime(running = moving)
     val labels = Features.circuitLabels.state.value
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != com.shelf.launcher.data.FocusEffect.NONE)
     BoxWithConstraints(
         modifier.pointerInput(count, loop) {
             var acc = 0f
@@ -278,8 +278,8 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                     if (loosePiece(c, vf)) {
                         val r = maxOf(chipW.toPx(), chipHPx) * 0.68f
                         val mid = Offset(x, top + chipHPx / 2)
-                        drawCircle(Brush.radialGradient(0.6f to ink.copy(alpha = 0.34f + 0.14f * pulse), 1f to Color.Transparent, center = mid, radius = r), r, mid)
-                    } else drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse), Offset(x - chipW.toPx() / 2 - 6.dp.toPx(), top - 6.dp.toPx()),
+                        drawCircle(Brush.radialGradient(0.6f to ink.copy(alpha = 0.34f + 0.14f * pulse.value), 1f to Color.Transparent, center = mid, radius = r), r, mid)
+                    } else drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse.value), Offset(x - chipW.toPx() / 2 - 6.dp.toPx(), top - 6.dp.toPx()),
                         androidx.compose.ui.geometry.Size(chipW.toPx() + 12.dp.toPx(), chipHPx + 12.dp.toPx()))
                 }
             }
@@ -311,7 +311,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
             val on = i == vf
             val sel = on && StyleNav.zone == StyleNav.Zone.GAMES
             androidx.compose.runtime.key(if (loop) "${g.stableKey}#${Math.floorDiv(i, count)}" else g.stableKey) {
-                val lift = styleLift(sel)
+                val lift by styleLiftState(sel)
                 // (Placed in the layout step, so the glide moves the chip without composing it again.)
                 fun xNow() = anchorX + step * (i - pos.value) - chipW / 2
                 val y = if (up) busY - lead - chipH else busY + lead

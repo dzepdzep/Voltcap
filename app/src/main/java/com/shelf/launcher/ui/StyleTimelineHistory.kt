@@ -392,7 +392,7 @@ private fun HistoryTile(
         if (here) 1f else 0f, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness), label = "historyGrow"
     )
     // The focus pulse only on the game you're on, so resting re-draws that one card alone.
-    val pulse: Float? = if (sel) rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE) else null
+    val pulse = if (sel) rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE) else null
     Column(Modifier.width(cardW).zIndex(if (here) 2f else 1f), horizontalAlignment = Alignment.CenterHorizontally) {
         Box(
             Modifier

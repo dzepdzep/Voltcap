@@ -83,7 +83,7 @@ internal fun StyleSideMenu(c: StyleCtx, modifier: Modifier) {
         // Update 151: with Endless on, ◀ on the first game goes round to the last (▲ is the way into the menu).
         StyleNav.sideLoops = loops
     }
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
     BoxWithConstraints(modifier) {
         val compact = maxHeight < 380.dp
         val sideW = Features.sideWidth.state.value.dp.coerceAtMost(maxWidth * 0.36f)
@@ -247,14 +247,16 @@ private fun SidePanel(c: StyleCtx, width: androidx.compose.ui.unit.Dp, compact: 
 @Composable
 private fun SideCapsule(trim: Color) {
     val still = LocalLiteEffects.current || HomeIdle.calm
-    val turn = if (still) 0.15f else {
+    // (842, D717: read while drawing - it made this panel again on every frame, at rest too.)
+    val turning = if (still) null else {
         val t = rememberInfiniteTransition(label = "capsule")
-        t.animateFloat(0f, 1f, infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart), label = "capsuleTurn").value
+        t.animateFloat(0f, 1f, infiniteRepeatable(tween(7000, easing = LinearEasing), RepeatMode.Restart), label = "capsuleTurn")
     }
     // Update 151: with the theme's colour as trim (Gold trim off), the charge is the theme's accent too.
     val charge = if (Features.sideGold.state.value) Color(0xFF6FC8FF) else ShelfTheme.accent
     val chargeDeep = androidx.compose.ui.graphics.lerp(charge, Color.Black, 0.5f)
     Canvas(Modifier.size(96.dp)) {
+        val turn = turning?.value ?: 0.15f
         val u = size.minDimension
         val cx = size.width / 2f
         val bw = u * 0.34f; val bh = u * 0.62f
@@ -320,7 +322,7 @@ private fun SideCapsule(trim: Color) {
 
 /** The row of games along the bottom, the one you're on lifted with a trim-coloured frame. */
 @Composable
-private fun SideRow(c: StyleCtx, pulse: Float, modifier: Modifier) {
+private fun SideRow(c: StyleCtx, pulse: androidx.compose.runtime.State<Float>, modifier: Modifier) {
     val trim = sideTrim()
     // Update 125: the row goes round with Endless on (EndlessRow.kt) — the last game slides on to the first.
     val fits = remember { RowFits() }
@@ -349,7 +351,7 @@ private fun SideRow(c: StyleCtx, pulse: Float, modifier: Modifier) {
                 val near by remember(v, follow) { androidx.compose.runtime.derivedStateOf { follow.strength(v) > 0f } }
                 val games = StyleNav.zone == StyleNav.Zone.GAMES
                 val on = near && games
-                val lift = styleLift(games)
+                val lift by styleLiftState(games)
                 StyleArt(
                     c, g,
                     Modifier

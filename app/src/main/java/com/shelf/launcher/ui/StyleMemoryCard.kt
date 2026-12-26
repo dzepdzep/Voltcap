@@ -337,7 +337,7 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
             val moreBelow = top + visRows < rows
             val pulse = if (animate && !lite) rememberInfiniteTransition(label = "mcArrow").animateFloat(
                 0.55f, 1f, infiniteRepeatable(tween(900), androidx.compose.animation.core.RepeatMode.Reverse), label = "mcArrowA"
-            ).value else 1f
+            ) else null // (842, D717: read while drawing)
             if (moreAbove) McArrowMark(true, pulse, Modifier.align(Alignment.TopCenter).padding(top = 2.dp))
             if (moreBelow) McArrowMark(false, pulse, Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
         }
@@ -346,8 +346,8 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
 }
 
 @Composable
-private fun McArrowMark(up: Boolean, alpha: Float, modifier: Modifier) {
-    Canvas(modifier.size(22.dp, 13.dp).graphicsLayer { this.alpha = alpha }) {
+private fun McArrowMark(up: Boolean, alpha: androidx.compose.runtime.State<Float>?, modifier: Modifier) {
+    Canvas(modifier.size(22.dp, 13.dp).graphicsLayer { this.alpha = alpha?.value ?: 1f }) {
         val p = Path().apply {
             if (up) { moveTo(size.width / 2f, 0f); lineTo(size.width, size.height); lineTo(0f, size.height) }
             else { moveTo(0f, 0f); lineTo(size.width, 0f); lineTo(size.width / 2f, size.height) }

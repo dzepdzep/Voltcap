@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -80,12 +81,15 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
     ) {
         // Update 212: an Android game — a disc or a cartridge first (AndroidMedia.kt); the shells below are for the cartridge.
         if (AndroidMedia.isAndroid(platform)) AndroidMediaGameChoice(platform, game.stableKey)
-        ShelfTextField(query, { query = it }, "Search shells (NES, Genesis, card…)", leadingIcon = Icons.Filled.Search)
         // Update 210: this game's real editions (MediaEditions) — its own plastic or special shell, with how sure each is.
         val editionsOn = com.shelf.launcher.data.Features.realEditions.state.value
         val editions = remember(platform, game.stableKey) { MediaEditions.forGame(platform, game.stableKey) }
         val autoEdition = remember(platform, game.stableKey, editionsOn) { MediaEditions.auto(platform, game.stableKey) }
         var kind by remember { mutableStateOf<MaterialKind?>(ShellMaterials.of(colour.removePrefix("m:"))?.kind) }
+        // (842, D714 - Flip 2, 480 dp high, letters x1.3: the search and the filters took the whole height and no shell was in sight until you
+        // scrolled past them. A short, wide screen has them beside the shells: RIGHT goes from them to the shells.)
+        val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        val beside = screenSizeDp().let { it.height <= 480.dp * fontScale && it.width >= 600.dp }
         val q = query.trim().lowercase()
         val ids: List<Pair<String, String>> = if (tab == 0) {
             CartShells.all.filter { s -> (group == null || s.group == group) && (q.isEmpty() || s.name.lowercase().contains(q) || s.id.contains(q)) }
@@ -94,17 +98,13 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
         } else if (packHere) {
             CartLook.values().filter { q.isEmpty() || it.label.lowercase().contains(q) }.map { "pack:${it.key}" to "${it.label} (your pack)" }
         } else emptyList()
-        // (837, D632: the filters scroll with the shells - on a 640 x 480 dp screen with large text they took the whole window and not one shell
-        // was in sight, or in reach.)
-        LazyVerticalGrid(
-            GridCells.Adaptive(118.dp), Modifier.fillMaxWidth().weight(1f, fill = false),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
-            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-        ) {
-            item(key = "filters", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
-                Column {
+        val search: @Composable () -> Unit = {
+            ShelfTextField(query, { query = it }, "Search shells (NES, Genesis, card…)", leadingIcon = Icons.Filled.Search)
+        }
+        val filters: @Composable () -> Unit = {
+            Column {
                 Spacer(Modifier.height(8.dp))
-                ChipFlow {
+                ChipFlow(rightOut = beside) {
                     Chip("Authentic", accent = tab == 0) { tab = 0 }
                     Chip("Your custom shells", accent = tab == 1) { tab = 1 }
                     // (Update 200: "Your 3D pieces" is gone — the pre-rendered 3D models are retired; the drawn shells here turn
@@ -119,7 +119,7 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
                 }
                 if (tab == 0) {
                     Spacer(Modifier.height(6.dp))
-                    ChipFlow {
+                    ChipFlow(rightOut = beside) {
                         Chip("All", accent = group == null) { group = null }
                         ShellGroup.values().forEach { g -> Chip(g.label, accent = group == g) { group = g } }
                     }
@@ -142,13 +142,13 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
                 }
                 Spacer(Modifier.height(6.dp))
                 // Update 210: the plastics by kind (ShellMaterials) — your own pick is always a custom appearance.
-                ChipFlow {
+                ChipFlow(rightOut = beside) {
                     Chip("Shell's own colour", accent = colour.isEmpty()) { colour = ""; currentId?.let { pick(it) } }
                     MaterialKind.values().forEach { k -> Chip(k.label, accent = kind == k) { kind = if (kind == k) null else k } }
                 }
                 kind?.let { k ->
                     Spacer(Modifier.height(4.dp))
-                    ChipFlow {
+                    ChipFlow(rightOut = beside) {
                         ShellMaterials.ofKind(k).forEach { m -> Chip(m.name, accent = colour == "m:${m.id}") { colour = "m:${m.id}"; currentId?.let { pick(it) } } }
                     }
                 }
@@ -162,8 +162,17 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
                 }
                 if (tab == 1 && !packHere) MutedNote("Your cartridge pack isn't on this device for $brand: Settings › Game look › Extra art packs. Its shapes show here once it is.")
                 if (ids.isEmpty() && q.isNotEmpty()) MutedNote("Nothing matches \"$query\".")
-                }
             }
+        }
+        val shells: @Composable (Modifier, Boolean) -> Unit = { mod, withFilters ->
+        LazyVerticalGrid(
+            GridCells.Adaptive(118.dp), mod,
+            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp),
+            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
+        ) {
+            // (837, D632: the filters scroll with the shells - on a 640 x 480 dp screen with large text they took the whole window and not one
+            // shell was in sight, or in reach.)
+            if (withFilters) item(key = "filters", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) { filters() }
             items(ids, key = { it.first }) { (id, name) ->
                 val selected = id == currentId
                 val shell = CartShells.of(id)
@@ -190,6 +199,15 @@ internal fun CartShellPicker(game: Game, cover: Any?, onDismiss: () -> Unit) {
             item(key = "note", span = { androidx.compose.foundation.lazy.grid.GridItemSpan(maxLineSpan) }) {
                 MutedNote("★ is this game's own console's shell. Sizes and shapes come from measurements where they were found; \"Estimated\" and \"Placeholder\" ones are drawn from photos and memory (CARTRIDGES.md lists them).")
             }
+        }
+        }
+        if (beside) androidx.compose.foundation.layout.Row(Modifier.fillMaxWidth().weight(1f, fill = false), horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(14.dp)) {
+            val side = rememberScrollState()
+            Column(Modifier.width((210.dp * fontScale).coerceAtMost(280.dp)).verticalScroll(side)) { search(); filters() }
+            shells(Modifier.weight(1f), false)
+        } else {
+            search()
+            shells(Modifier.fillMaxWidth().weight(1f, fill = false), true)
         }
     }
 }

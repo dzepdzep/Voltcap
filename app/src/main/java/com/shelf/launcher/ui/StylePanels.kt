@@ -498,7 +498,7 @@ private fun PanelFace(c: StyleCtx, p: PanelPalette, ch: Int, i: Int, lit: Boolea
                 BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
                     val aspect = lookSlotAspect(c.type)
                     val h = minOf(maxHeight, maxWidth / aspect)
-                    StyleArt(c, g, Modifier.size(h * aspect, h), focused = lit, fx = if (lit) 0f else null, ring = p.accent)
+                    StyleArt(c, g, Modifier.size(h * aspect, h), focused = lit, fx = if (lit) StillPulse(0f) else null, ring = p.accent)
                 }
             }
             PanelNav.SYSTEMS -> c.stops.getOrNull(PanelNav.systems.getOrNull(i) ?: -1)?.let { st -> PanelSystemFace(st, p) }

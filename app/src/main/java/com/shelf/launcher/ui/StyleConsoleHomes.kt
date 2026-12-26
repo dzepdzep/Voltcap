@@ -621,7 +621,7 @@ private fun ChanTile(c: StyleCtx, i: Int, light: Boolean, modifier: Modifier, se
     val g = c.games.getOrNull(i) ?: return
     val on = i == c.focus
     val sel = on && StyleNav.zone == StyleNav.Zone.GAMES
-    val lift = styleLift(sel)
+    val lift by styleLiftState(sel)
     val shape = RoundedCornerShape(16.dp)
     Box(
         modifier.qaLit(on)

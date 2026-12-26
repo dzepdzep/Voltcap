@@ -115,7 +115,8 @@ internal fun HomeGameGrid(
     val titles = LocalTitleOptions.current
     val lite = LocalLiteEffects.current
     val hiddenMedia = LocalHiddenMedia.current
-    val pulse = rememberFocusPulse(animate = !lite && look.focusEffect != FocusEffect.NONE)
+    // (842, D717: read while drawing only - read here, every game in the grid was made again ~20 times a second, at rest too.)
+    val pulse = rememberFocusPulseState(animate = !lite && look.focusEffect != FocusEffect.NONE)
     // Games from several consoles: box art is the plain cover, the same size in every cell.
     val mixed = androidx.compose.runtime.remember(games) { mixedConsoles(games) }
     // "Box art · real sizes": every case against the biggest one in the grid.
@@ -252,11 +253,11 @@ internal fun HomeGameGrid(
                                 flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
                             }
                             .then(if (on && !secondScreen) Modifier.focusedCard() else Modifier)
-                            .then(if (free) Modifier.mediaFloorGlow(on, ShelfTheme.accent, pulse) else Modifier
+                            .then(if (free) Modifier.mediaFloorGlow(on, ShelfTheme.accent) else Modifier
                             .then(
                                 when (effect) {
-                                    FocusEffect.GLOW -> Modifier.softGlow(ShelfTheme.accent, corner, 0.55f + 0.6f * pulse)
-                                    FocusEffect.ELECTRIC -> Modifier.softGlow(ShelfTheme.accent, corner, 0.3f + 0.2f * pulse).electricFrame(ShelfTheme.accent, corner, pulse = pulse)
+                                    FocusEffect.GLOW -> Modifier.softGlow(ShelfTheme.accent, corner, { 0.55f + 0.6f * pulse.value })
+                                    FocusEffect.ELECTRIC -> Modifier.softGlow(ShelfTheme.accent, corner, { 0.3f + 0.2f * pulse.value }).electricFrame(ShelfTheme.accent, corner)
                                     else -> Modifier
                                 }
                             )

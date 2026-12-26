@@ -567,7 +567,8 @@ private fun CaseGrid(
     val select by rememberUpdatedState(onSelect)
     val open by rememberUpdatedState(onOpen)
     val look = LocalCardLook.current
-    val pulse = rememberFocusPulse(animate = look.focusEffect != com.shelf.launcher.data.FocusEffect.NONE && !LocalLiteEffects.current)
+    // (842, D717: as the Grid - every case was made again ~20 times a second.)
+    val pulse = rememberFocusPulseState(animate = look.focusEffect != com.shelf.launcher.data.FocusEffect.NONE && !LocalLiteEffects.current)
     val keys = androidx.compose.runtime.remember(games) { gameKeys(games) }
     // Games from several consoles: "Box art" is the plain cover, all the same size.
     val mixed = androidx.compose.runtime.remember(games) { mixedConsoles(games) }
@@ -605,7 +606,7 @@ private fun CaseGrid(
                         ConsoleBadge(g.platform, packageName = g.packageName)
                     }
                 } else ShelfGameArt(
-                    g, on, cardArtType, art, overrides, physicalMedia, screenshots, spines, mixed, realRef, pulse,
+                    g, on, cardArtType, art, overrides, physicalMedia, screenshots, spines, mixed, realRef, pulse = 0.75f, pulseState = pulse, modifier =
                     Modifier.fillMaxWidth().weight(1f)
                         .graphicsLayer { val sc = 1f + (if (free) 0.1f else 0.06f) * lift; scaleX = sc; scaleY = sc; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) } // grows from its bottom edge: never over its own name
                         .then(if (on) Modifier.focusedCard() else Modifier)

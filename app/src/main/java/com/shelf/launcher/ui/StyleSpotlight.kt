@@ -89,7 +89,7 @@ internal fun StyleSpotlight(c: StyleCtx, modifier: Modifier) {
 private fun SpotCinema(c: StyleCtx, modifier: Modifier) {
     val g = c.game
     val actions = c.actions
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
     // The shade over the art is drawn across the whole screen by StyleBackLayer.
     BoxWithConstraints(modifier.padding(horizontal = 20.dp, vertical = 4.dp)) {
         val compact = maxHeight < 380.dp
@@ -185,7 +185,7 @@ private fun SpotCinema(c: StyleCtx, modifier: Modifier) {
 
 /** The small square tiles along the top: the one you're on framed and bigger, its name beside it. */
 @Composable
-private fun SpotTiles(c: StyleCtx, pulse: Float, compact: Boolean) {
+private fun SpotTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Float>, compact: Boolean) {
     // One glide moves and resizes the row (AnchoredStrip): no running past and settling back.
     val keys = remember(c.games) { gameKeys(c.games) }
     val select by rememberUpdatedState(c.actions.select)
@@ -362,7 +362,7 @@ private fun SpotCards(c: StyleCtx, g: Game) {
 private fun SpotRowMenu(c: StyleCtx, modifier: Modifier) {
     val g = c.game
     val actions = c.actions
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
     val icons = c.shortcuts.take(8)
     val related = remember(c.games, g?.stableKey) { if (g == null) emptyList() else c.games.filter { it.platform == g.platform && it.stableKey != g.stableKey }.take(8) }
     val barOff = LayoutParts.off(com.shelf.launcher.data.HomeLayout.SPOT, "title")
@@ -576,7 +576,7 @@ private class SpotHint(val glyph: String, val label: String, val run: () -> Unit
 private fun SpotHomeMenu(c: StyleCtx, modifier: Modifier) {
     val g = c.game
     val actions = c.actions
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
     val icons = c.shortcuts.take(8)
     val hintsOn = Features.spotHints.state.value && !LayoutParts.off(com.shelf.launcher.data.HomeLayout.SPOT, "title")
     // What A does on the game (the same as the home screen's A): the game window, the classic details, or straight in.
@@ -721,7 +721,7 @@ private fun SpotMenuTop(c: StyleCtx, icons: List<HomeShortcut>, compact: Boolean
 
 /** The row of big tiles: the one you're on bigger and framed, its name in capitals centred under it. */
 @Composable
-private fun SpotMenuTiles(c: StyleCtx, pulse: Float, compact: Boolean) {
+private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Float>, compact: Boolean) {
     val keys = remember(c.games) { gameKeys(c.games) }
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
@@ -753,14 +753,13 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: Float, compact: Boolean) {
             Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
                 .onGloballyPositioned { tileX.floatValue = it.positionInWindow().x }
         ) {
-            StyleArt(
-                c, g,
+            // (842, D716: the growing size on a box round it, so the picture itself isn't made again on every frame of the growth.)
+            Box(
                 Modifier
                     .width(w).height(h)
                     .then(if (here) Modifier.focusedCard() else Modifier)
-                    .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } },
-                square = squares, wide = wideTiles, corner = 4.dp, focused = sel, fx = pulse, ring = Color.White, outline = 3.dp
-            )
+                    .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
+            ) { StyleArt(c, g, Modifier.fillMaxSize(), square = squares, wide = wideTiles, corner = 4.dp, focused = sel, fx = pulse, ring = Color.White, outline = 3.dp) }
             if (here || grow > 0.3f) {
                 // Update 136: drawn straight under the tile (measured here, at a fixed width) instead of as a Text laid out
                 // past the tile's own box — long names that needed two lines never showed up that way.

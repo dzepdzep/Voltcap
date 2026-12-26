@@ -726,8 +726,9 @@ private fun HomeTile(
         else -> look.focusEffect
     }
     // ~20 updates a second (not every display frame), and still while the handheld sits idle.
-    val pulse = rememberFocusPulse(animate = (effect != com.shelf.launcher.data.FocusEffect.NONE || (thin && focused && !dimmed)) && !lite)
-    val glowBoost = if (effect == com.shelf.launcher.data.FocusEffect.GLOW) 0.6f + 0.8f * pulse else 1f
+    val pulseNow = rememberFocusPulseState(animate = (effect != com.shelf.launcher.data.FocusEffect.NONE || (thin && focused && !dimmed)) && !lite)
+    // (842, D717: read while drawing only)
+    fun glowBoost() = if (effect == com.shelf.launcher.data.FocusEffect.GLOW) 0.6f + 0.8f * pulseNow.value else 1f
     // Cartridge / disc / box drawn as the real thing: it stands free in the tile's place (no square behind it, no
     // ring round the square — no empty bands next to the object); a light pool under the one you're on.
     val free = isFreeMedia(cardArtType, game.platform)
@@ -738,12 +739,12 @@ private fun HomeTile(
             .qaGeom("tile:${game.stableKey}", focused)
             .livingLibrary(living, focused, { accent }, (look.cornerDp.coerceAtLeast(6) * 1.1f))
             // Soft glow: a real blurred halo outside the ring.
-            .then(if (free) Modifier.mediaFloorGlow(focused && !dimmed, accent, pulse) else Modifier)
+            .then(if (free) Modifier.mediaFloorGlow(focused && !dimmed, accent) else Modifier)
             .then(
                 if (!free && (effect == com.shelf.launcher.data.FocusEffect.GLOW || effect == com.shelf.launcher.data.FocusEffect.ELECTRIC))
                     Modifier.softGlow(
                         accent, corner + ringGap + ringWidth / 2,
-                        (if (effect == com.shelf.launcher.data.FocusEffect.GLOW) 0.5f + 0.6f * pulse else 0.3f + 0.2f * pulse) * ring,
+                        { (if (effect == com.shelf.launcher.data.FocusEffect.GLOW) 0.5f + 0.6f * pulseNow.value else 0.3f + 0.2f * pulseNow.value) * ring },
                         outset = ringGap + ringWidth / 2
                     )
                 else Modifier
@@ -761,7 +762,7 @@ private fun HomeTile(
                     val w = ringWidth.toPx()
                     val out = gap + w / 2f
                     drawRoundRect(
-                        color = lerp(accent, Color.White, 0.25f + 0.45f * pulse),
+                        color = lerp(accent, Color.White, 0.25f + 0.45f * pulseNow.value),
                         topLeft = Offset(-out, -out),
                         size = Size(size.width + 2 * out, size.height + 2 * out),
                         cornerRadius = CornerRadius(corner.toPx() + out),
@@ -775,7 +776,7 @@ private fun HomeTile(
                     val r = corner.toPx() + out
                     // Soft glow first, then the ring itself: accent, lighter at the top.
                     drawRoundRect(
-                        color = accent.copy(alpha = (0.28f * ring * glowBoost).coerceAtMost(1f)),
+                        color = accent.copy(alpha = (0.28f * ring * glowBoost()).coerceAtMost(1f)),
                         topLeft = Offset(-out - w, -out - w),
                         size = Size(size.width + 2 * (out + w), size.height + 2 * (out + w)),
                         cornerRadius = CornerRadius(r + w),
@@ -797,7 +798,7 @@ private fun HomeTile(
             .then(
                 if (effect == com.shelf.launcher.data.FocusEffect.ELECTRIC && !free) {
                     // Around the ring (gap + half its width out), on top of the art, never clipped.
-                    Modifier.electricFrame(accent, corner + ringGap + ringWidth / 2, outset = ringGap + ringWidth / 2, pulse = pulse)
+                    Modifier.electricFrame(accent, corner + ringGap + ringWidth / 2, outset = ringGap + ringWidth / 2)
                 } else Modifier
             )
             .runningGlow(game.stableKey in com.shelf.launcher.data.RunningGames.keys, corner)

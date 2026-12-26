@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
@@ -60,7 +61,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.zIndex
 import coil.compose.AsyncImage
 import com.shelf.launcher.data.CustomLayouts
 import com.shelf.launcher.data.CustomScene
@@ -393,7 +393,9 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
         if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }
         else faAnim.animateTo(place.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 380f))
     }
-    val fa = if (seenCat[0] != c.categoryLabel) place.toFloat() else faAnim.value
+    // (842, D716: where the row is, asked only where things are placed and drawn - read here, every card was made again on each frame of a step.)
+    val category = c.categoryLabel
+    fun fa(): Float = if (seenCat[0] != category) place.toFloat() else faAnim.value
     val column = p.direction == "column"
     val arc = p.direction == "arc"
     val aspect = when (p.art) { "square" -> 1f; "wide" -> 1.78f; else -> styleAspect(c.type) }
@@ -407,40 +409,44 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val step = cardMain + p.gap * mainLen
     val focusMain = cardMain * k
     val anchorPx = (p.anchor * mainLen).coerceIn(minOf(focusMain / 2f, mainLen / 2f), maxOf(mainLen - focusMain / 2f, mainLen / 2f))
-    val pulse by rememberInfiniteTransition(label = "scenePulse").animateFloat(0f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "scenePulseV")
+    val pulse = rememberInfiniteTransition(label = "scenePulse").animateFloat(0f, 1f, infiniteRepeatable(tween(1200), RepeatMode.Reverse), label = "scenePulseV")
     val each = ceil(mainLen / step).toInt() + 2
-    val from = (floor(fa).toInt() - each).let { if (loop) it else it.coerceAtLeast(0) }
-    val to = (ceil(fa).toInt() + each).let { if (loop) it else it.coerceAtMost(n - 1) }
+    val drawn by remember(place, category, each, loop, n) {
+        androidx.compose.runtime.derivedStateOf {
+            val from = (floor(fa()).toInt() - each).let { if (loop) it else it.coerceAtLeast(0) }
+            val to = (ceil(fa()).toInt() + each).let { if (loop) it else it.coerceAtMost(n - 1) }
+            from..to
+        }
+    }
     // As many before the one you're on as there is room for; the rest after it (OnceGlide: each game once, handed over as it glides).
     val onceBefore = minOf((anchorPx / step).toInt(), (n - 1) / 2)
-    val once = rememberOnceGlide(n, loop, 2 * each + 1) { fa }
+    val once = rememberOnceGlide(n, loop, 2 * each + 1) { fa() }
     val cwDp = with(density) { (if (column) cardCross else cardMain).toDp() }
     val chDp = with(density) { (if (column) cardMain else cardCross).toDp() }
     val titles = LocalTitleOptions.current
     Box(Modifier.fillMaxSize()) {
-        for (i in (from..to).filter { once.built(it, place, onceBefore) }) {
+        for (i in drawn.filter { once.built(it, place, onceBefore) }) {
             val real = if (loop) i.mod(n) else i
             val g = c.games[real]
             key(g.stableKey, if (loop) Math.floorDiv(i, n) else 0) {
-                val d = i - fa
-                val near = abs(d).coerceAtMost(1f)
-                val scale = k + (1f - k) * near
-                val centre = anchorPx + d * step + d.coerceIn(-1f, 1f) * (k - 1f) * cardMain / 2f
-                val crossCentre = cross / 2f - (if (names) cross * 0.08f else 0f) +
-                    if (arc) p.curve * cross * (1f - cos(d.coerceIn(-3f, 3f) * 0.45f)) * 2f else 0f
-                val left = if (column) crossCentre - cardCross / 2f else centre - cardMain / 2f
-                val top = if (column) centre - cardMain / 2f else crossCentre - cardCross / 2f
-                val edgeFade = if (p.fadeEdges) {
-                    val e = minOf(centre, mainLen - centre) / (mainLen * 0.12f)
-                    e.coerceIn(0f, 1f)
-                } else 1f
+                fun away() = i - fa()
+                fun centre(): Float { val d = away(); return anchorPx + d * step + d.coerceIn(-1f, 1f) * (k - 1f) * cardMain / 2f }
+                fun crossCentre() = cross / 2f - (if (names) cross * 0.08f else 0f) +
+                    if (arc) p.curve * cross * (1f - cos(away().coerceIn(-3f, 3f) * 0.45f)) * 2f else 0f
+                fun left() = if (column) crossCentre() - cardCross / 2f else centre() - cardMain / 2f
+                fun top() = if (column) centre() - cardMain / 2f else crossCentre() - cardCross / 2f
                 val focused = i == place
                 Box(
                     Modifier
-                        .offset { IntOffset(left.roundToInt(), top.roundToInt()) }
+                        .layout { m, cons ->
+                            val pl = m.measure(cons)
+                            layout(pl.width, pl.height) { pl.place(left().roundToInt(), top().roundToInt(), -abs(away())) }
+                        }
                         .size(cwDp, chDp)
-                        .zIndex(-abs(d))
                         .graphicsLayer {
+                            val d = away()
+                            val scale = k + (1f - k) * abs(d).coerceAtMost(1f)
+                            val edgeFade = if (p.fadeEdges) centre().let { (minOf(it, mainLen - it) / (mainLen * 0.12f)).coerceIn(0f, 1f) } else 1f
                             scaleX = scale; scaleY = scale
                             alpha = edgeFade * once.alpha(i, onceBefore)
                             if (arc) rotationZ = (d * p.curve * 14f).coerceIn(-30f, 30f)
@@ -457,10 +463,9 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
                     )
                 }
                 if (names && focused) {
-                    val nameTop = top + cardCross * (1f + (k - 1f) / 2f) + cross * 0.03f
                     val nameW = with(density) { (cardMain * 2.4f).toDp() }
                     Box(
-                        Modifier.offset { IntOffset((centre - cardMain * 1.2f).roundToInt(), nameTop.roundToInt()) }.size(nameW, with(density) { (cross * 0.14f).toDp() }),
+                        Modifier.offset { IntOffset((centre() - cardMain * 1.2f).roundToInt(), (top() + cardCross * (1f + (k - 1f) / 2f) + cross * 0.03f).roundToInt()) }.size(nameW, with(density) { (cross * 0.14f).toDp() }),
                         contentAlignment = Alignment.TopCenter
                     ) {
                         FullText(

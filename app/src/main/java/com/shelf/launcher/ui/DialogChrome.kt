@@ -467,8 +467,10 @@ fun ShelfDialog(
         // The popup is capped to the screen, and the body — not the header or
         // the buttons — is what shrinks and scrolls. Before, a tall popup on a
         // short landscape screen pushed the bottom-right buttons out of view.
+        val pad = rememberPadStart() // (842, D713)
         Box(
             Modifier
+                .then(pad.window)
                 .fillMaxWidth(widthFraction)
                 .heightIn(max = screen.height * 0.94f)
                 .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value)))
@@ -480,6 +482,7 @@ fun ShelfDialog(
                 Column(
                     Modifier
                         .weight(1f, fill = false)
+                        .then(pad.first)
                         .fillMaxWidth()
                         .heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f))
                         .then(if (scrollable) Modifier.dpadScroll(bodyScroll).verticalScroll(bodyScroll) else Modifier)
@@ -527,8 +530,10 @@ fun ShelfMenuDialog(
     ) { WithTestScale { // (682ax: QA only - a Dialog window provides its own density again; null in production -> as before)
         ImmersiveDialogWindow()
         // Same look as the Select menu: icon badge header, rows as cards.
+        val pad = rememberPadStart() // (842, D713)
         Box(
             Modifier
+                .then(pad.window)
                 // (Update 514, RP Nova 640 × 480 dp: at 62 % of a narrow screen the sheet was 397 dp wide, the question's
                 // explanation ran to six lines and "Not now" of "Download extra art?" sat below the sheet's edge, reachable
                 // only by scrolling. Under 720 dp wide the sheet takes 80 % — fewer lines, every choice in view.)
@@ -571,6 +576,7 @@ fun ShelfMenuDialog(
                 Column(
                     Modifier
                         .weight(1f, fill = false)
+                        .then(pad.first)
                         .heightIn(max = screen.height * 0.66f)
                         .dpadScroll(menuScroll)
                         .verticalScroll(menuScroll)
@@ -1043,6 +1049,8 @@ internal fun ChipFlow(
     modifier: Modifier = Modifier,
     /** Update 274: the chips centred in their row (a popup's own buttons). */
     center: Boolean = false,
+    /** 842 (D714): something lies to the right of the chips (the shells beside their filters): RIGHT at a line's end goes on to it. */
+    rightOut: Boolean = false,
     content: @Composable () -> Unit
 ) {
     androidx.compose.foundation.layout.FlowRow(
@@ -1052,7 +1060,7 @@ internal fun ChipFlow(
         // (812, D455 - KONKR on 810: the cancel never held - after focusGroup() the properties applied to the chips, which never
         // 'exit'; before it they are the group's own (SettingsFocus812RoboTest reproduced RIGHT -> 'Date next to the clock').)
         modifier = modifier.fillMaxWidth().focusProperties {
-            onExit = { if (requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Right) cancelFocusChange() }
+            onExit = { if (!rightOut && requestedFocusDirection == androidx.compose.ui.focus.FocusDirection.Right) cancelFocusChange() }
         }.focusGroup(),
         horizontalArrangement = if (center) Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally) else Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1060,13 +1068,13 @@ internal fun ChipFlow(
         // (812, D455 - a wrapped row: RIGHT on the second line's last chip went up-right to the first line ('Hidden' -> 'Always'). The
         // flow's chips know their lines (ChipLines): LEFT / RIGHT move along the line; RIGHT at a line's end stays; LEFT at its start
         // moves on as before; UP / DOWN unchanged.)
-        val lines = remember { ChipLines() }
+        val lines = remember(rightOut) { ChipLines(rightOut) }
         androidx.compose.runtime.CompositionLocalProvider(LocalChipLines provides lines) { content() }
     }
 }
 
 /** 812 (D455): the chips of one [ChipFlow] and where each sits, so LEFT / RIGHT keep to a chip's own line. */
-internal class ChipLines {
+internal class ChipLines(val rightOut: Boolean = false) {
     private val at = LinkedHashMap<androidx.compose.ui.focus.FocusRequester, androidx.compose.ui.geometry.Offset>()
     fun place(r: androidx.compose.ui.focus.FocusRequester, o: androidx.compose.ui.geometry.Offset) { at[r] = o }
     fun gone(r: androidx.compose.ui.focus.FocusRequester) { at.remove(r) }
@@ -1094,7 +1102,7 @@ private fun Modifier.chipLineNav(): Modifier {
         .onGloballyPositioned { lines.place(me, it.positionInRoot()) }
         .focusRequester(me)
         .focusProperties {
-            right = lines.next(me, 1) ?: androidx.compose.ui.focus.FocusRequester.Cancel
+            right = lines.next(me, 1) ?: if (lines.rightOut) androidx.compose.ui.focus.FocusRequester.Default else androidx.compose.ui.focus.FocusRequester.Cancel
             lines.next(me, -1)?.let { left = it }
         }
 }

@@ -673,7 +673,7 @@ private fun TrayGrid(c: StyleCtx, keys: List<String>, tap: LoopTap, loop: Boolea
 private fun TrayIcon(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, modifier: Modifier, onTap: () -> Unit) {
     val g = c.games[i]
     val accent = ShelfTheme.accent
-    val lift = styleLift(on && inGames)
+    val lift by styleLiftState(on && inGames)
     // (Update 307: the ring fades onto the next icon and off the last one instead of jumping across.)
     val ring by androidx.compose.animation.core.animateFloatAsState(if (on) 1f else 0f, tween(if (on) 140 else 180), label = "twinRing")
     val shape = RoundedCornerShape(18)

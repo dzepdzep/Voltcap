@@ -77,8 +77,32 @@ internal fun ps2Mid(p: FloatArray, n: Int, axis: Int): Pair<Float, Float> {
     return if (n <= 0) 0f to 0f else (a + b) / 2f to (b - a) / 2f
 }
 
+/** 842: how much larger than its shape at rest an icon can grow before it leaves the picture (0.48 of it / 0.3). */
+private const val PS2_GROW = 1.6f
+
 /** 841 (pure, D711): how far the model stands off its upright along [axis]; 0 when the upright runs through it. */
 internal fun ps2AxisOffset(p: FloatArray, n: Int, axis: Int): Float = ps2Mid(p, n, axis).let { (mid, half) -> if (kotlin.math.abs(mid) > half) mid else 0f }
+
+/** 842 (D711): how much of the light a [ps2Shell] lets through is left: a quarter of its own colour, on its near and its far side. */
+private const val PS2_GLASS = 0x40FFFFFF
+
+/**
+ * 842 (D711, pure): the triangles that make a shell round everything else: each a single point of the picture ([texs], pixels), all the
+ * same point, and in every direction reaching past the rest. Null: this icon has none (nearly all).
+ */
+internal fun ps2Shell(p: FloatArray, texs: FloatArray, tris: Int): BooleanArray? {
+    fun plain(t: Int): Boolean { val o = t * 6; return (1..2).all { kotlin.math.abs(texs[o + it * 2] - texs[o]) < 0.01f && kotlin.math.abs(texs[o + it * 2 + 1] - texs[o + 1]) < 0.01f } }
+    val spots = (0 until tris).filter { plain(it) }.groupBy { (texs[it * 6] * 10f).toInt() to (texs[it * 6 + 1] * 10f).toInt() }
+    val most = spots.values.maxByOrNull { it.size } ?: return null
+    if (most.size < 20 || tris - most.size < 4) return null
+    val shell = BooleanArray(tris); for (t in most) shell[t] = true
+    for (axis in 0..2) {
+        fun span(of: Boolean): Pair<Float, Float> { val v = (0 until tris).filter { shell[it] == of }.flatMap { t -> (0..2).map { p[(t * 3 + it) * 3 + axis] } }; return v.min() to v.max() }
+        val out = span(true); val inn = span(false)
+        if (inn.first < out.first || inn.second > out.second) return null
+    }
+    return shell
+}
 
 /**
  * (Update 239, #112: a PS2 icon ready to draw — shape 0 as textured triangles (android.graphics.Canvas.drawVertices with
@@ -114,8 +138,16 @@ internal class Ps2IconMesh(icon: Ps2Icons.Icon) {
         anim?.blend(seconds, pos) ?: return
         place(pos)
         if (leap < 1f) {
-            val by = (ps2Mid(pos, n, 1).first - yMid) * (1f - leap)
+            val by = (ps2Mid(pos, n, 1).first - restMid) * (1f - leap)
             for (i in 0 until n) pos[i * 3 + 1] -= by
+        }
+    }
+    /** 842: every point the icon passes through in its animation, as drawn: its y and how far it is from the upright. */
+    private inline fun eachPoint(rest: Float, visit: (y: Float, away: Float) -> Unit) {
+        for (shape in anim?.frameShapes.orEmpty()) {
+            if (shape.size < n * 3) continue
+            val up = if (leap < 1f) (ps2Mid(shape, n, 1).first - rest) * (1f - leap) else 0f
+            for (i in 0 until n) { val x = shape[i * 3] - offX; val z = shape[i * 3 + 2] - offZ; visit(shape[i * 3 + 1] - up, sqrt(x * x + z * z)) }
         }
     }
     private val texture: Bitmap? = icon.texture?.let { px ->
@@ -126,8 +158,16 @@ internal class Ps2IconMesh(icon: Ps2Icons.Icon) {
     }
     /** The texture's pixel coordinates per vertex (the shader's space). */
     private val texs = FloatArray(n * 2).also { t -> for (i in 0 until n * 2) t[i] = (icon.uvs[i] * 128f).coerceIn(-128f, 256f) }
-    /** Untextured icons: their vertex colours. */
-    private val colors: IntArray? = if (texture == null) icon.colors.copyOf(n) else null
+    /**
+     * Untextured icons: their vertex colours. 842 (D711): and see-through white over a shell in one plain colour round all the rest - Okami's
+     * save is a little figure in a ball of light, and only the ball was to be seen. The file doesn't say how much shows through.
+     */
+    private val colors: IntArray? = if (texture == null) icon.colors.copyOf(n) else ps2Shell(icon.positions, texs, tris)?.let { shell ->
+        IntArray(n) { if (shell[it / 3]) PS2_GLASS else -1 }.also {
+            // (A triangle whose three corners are one point of the picture isn't drawn at all by some renderers: a hair apart.)
+            for (t in 0 until tris) if (shell[t]) { texs[t * 6 + 2] += 0.02f; texs[t * 6 + 5] += 0.02f }
+        }
+    }
     private val verts = FloatArray(n * 2)
     private val rz = FloatArray(n)
     private val depth = FloatArray(tris)
@@ -137,6 +177,8 @@ internal class Ps2IconMesh(icon: Ps2Icons.Icon) {
     private val radius: Float
     private val yMid: Float
     private val yHalf: Float
+    /** 842: the middle of the shape at rest ([yMid] sits higher for an icon that grows upwards). */
+    private val restMid: Float
     /** (Update 241, #49: the icon's radius about its middle in every direction — the free viewer fits it by this.) */
     private val radius3: Float
 
@@ -149,15 +191,30 @@ internal class Ps2IconMesh(icon: Ps2Icons.Icon) {
             r = max(r, sqrt(x * x + z * z))
             y0 = min(y0, y); y1 = max(y1, y)
         }
-        radius = r.coerceAtLeast(0.01f)
-        yMid = if (n > 0) (y0 + y1) / 2f else 0f
-        yHalf = if (n > 0) ((y1 - y0) / 2f).coerceAtLeast(0.01f) else 1f
+        restMid = if (n > 0) (y0 + y1) / 2f else 0f
+        var mid = restMid
+        var half = if (n > 0) ((y1 - y0) / 2f).coerceAtLeast(0.01f) else 1f
+        r = r.coerceAtLeast(0.01f)
+        // 842 (D711, Flip 2: Okami's ball stretches to twice its height and was cut flat at the top): sized by its shape at rest (drawn at 0.3
+        // of the picture, half is 0.5) an icon can grow PS2_GROW times before it leaves the picture. One whose animation goes past that,
+        // its near side drawn larger included, is sized by all of it; the others stay as they were.
+        var all3 = 0f
+        if (anim != null && n > 0) {
+            var wide = 0f; var lo = Float.MAX_VALUE; var hi = -Float.MAX_VALUE
+            eachPoint(restMid) { y, away -> wide = max(wide, away); lo = min(lo, y); hi = max(hi, y) }
+            r = max(r, wide * 1.05f / PS2_GROW)
+            fun tall(about: Float): Float { var t = 0f; eachPoint(restMid) { y, away -> t = max(t, kotlin.math.abs(y - about) * r * 3.5f / (r * 3.5f - away).coerceAtLeast(r)) }; return t }
+            if (tall(mid) > half * PS2_GROW) { mid = (lo + hi) / 2f; half = max(half, tall(mid) / PS2_GROW) }
+            eachPoint(restMid) { y, away -> all3 = max(all3, sqrt(away * away + (y - mid) * (y - mid))) }
+            all3 *= 1.11f / PS2_GROW
+        }
+        radius = r; yMid = mid; yHalf = half
         var r3 = 0f
         for (i in 0 until n) {
             val x = pos[i * 3]; val y = pos[i * 3 + 1] - yMid; val z = pos[i * 3 + 2]
             r3 = max(r3, sqrt(x * x + y * y + z * z))
         }
-        radius3 = r3.coerceAtLeast(0.01f)
+        radius3 = max(r3, all3).coerceAtLeast(0.01f)
     }
 
     val ok: Boolean get() = tris > 0

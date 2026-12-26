@@ -600,7 +600,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
         place.animateTo(t, glideSpring(dampingRatio = 0.86f, stiffness = 300f))
     }
     val aspect = styleAspect(c.type).coerceIn(0.55f, 1.8f)
-    val pulse = rememberFocusPulse(animate = false)
+    val pulse = rememberFocusPulseState(animate = false)
     BoxWithConstraints(modifier) {
         val ch = maxHeight
         val cw = maxWidth

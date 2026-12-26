@@ -635,7 +635,7 @@ private fun DeskPanel(c: StyleCtx, i: Int, on: Boolean, inGames: Boolean, compac
     val titles = LocalTitleOptions.current
     val accent = ShelfTheme.accent
     val shape = RoundedCornerShape(if (compact) 8.dp else 11.dp)
-    val lift = styleLift(on && inGames)
+    val lift by styleLiftState(on && inGames)
     val handles = Features.twinDeskHandles.state.value
     val playIcon = Features.twinDeskPlayIcon.state.value
     Row(

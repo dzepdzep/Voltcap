@@ -360,12 +360,12 @@ internal fun PocketRibbonBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
             ) {
                 // Update 187: a soft glow round the one you're on (gently breathing; still while idle or saving battery).
                 if (Features.ribbonGlow.state.value && n > 0) {
-                    val pulse = rememberFocusPulse(true)
+                    val pulse = rememberFocusPulseState(true) // (842, D717: read in the Canvas - the whole ribbon was made again ~20 times a second)
                     val gw = iconSize * 2.4f
                     val gh = iconSize + 34f
                     val gx = mid + (cur - pos) * pitch + drag + bump.value
                     Canvas(Modifier.atScreen(gx - gw / 2f, 8f + (iconSize + 6f) / 2f - gh / 2f, gw, gh)) {
-                        val a = (0.2f + 0.2f * pulse) * (1f + 0.6f * launch)
+                        val a = (0.2f + 0.2f * pulse.value) * (1f + 0.6f * launch)
                         val r = size.width / 2f
                         scale(1f, size.height / size.width, pivot = center) {
                             drawCircle(

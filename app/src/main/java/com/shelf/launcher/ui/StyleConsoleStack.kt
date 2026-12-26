@@ -427,7 +427,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         out.snapTo(0f)
         out.animateTo(1f, tween(glide.carouselMs + 260, easing = FastOutSlowInEasing))
     }
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)
     val inGames = StyleNav.zone == StyleNav.Zone.GAMES
     BoxWithConstraints(
         modifier.pointerInput(Unit) {

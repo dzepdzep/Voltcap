@@ -608,9 +608,9 @@ private fun LibraryTile(
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
     val pick by rememberUpdatedState(onPick) // (Update 156)
-    val lift = styleLift(sel)
+    val lift by styleLiftState(sel)
     // Only the game you're on runs the focus pulse, so the rest of the grid stays still.
-    val pulse = if (sel) rememberFocusPulse(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE) else null
+    val pulse = if (sel) rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE) else null
     val titles = LocalTitleOptions.current
     // (Update 329, seen on the AYN Thor: with Case + media each disc sticks out of its case to the right and was drawn over
     // the next game's case — each game now sits a little above the one on its left, the one you're on above all.)
@@ -644,7 +644,9 @@ private fun LibraryTile(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val narrow = maxWidth < LIB_NARROW_TILE
             FullText(
-                titles.display(g.name), color = if (on) accentOnPicture(ShelfTheme.accent) else Color.White.copy(alpha = 0.92f), fontSize = 11.sp,
+                // (842, D706 - Flip 2, a nearly white picture: the paler orange was 1.5 : 1 on it. The one you're on is told by its frame, bold
+                // and full white, whose dark edge reads on any picture.)
+                titles.display(g.name), color = if (on) Color.White else Color.White.copy(alpha = 0.92f), fontSize = 11.sp,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (narrow) 2 else 1,
                 lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = !on,
                 style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()

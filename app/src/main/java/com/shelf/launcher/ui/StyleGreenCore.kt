@@ -583,7 +583,7 @@ private fun GcPreview(c: StyleCtx, g: Game, cx: Dp, cy: Dp, maxW: Dp, maxH: Dp, 
     val h = minOf(maxH, maxW / aspect)
     val w = h * aspect
     val open by rememberUpdatedState(c.actions.open)
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current)
     Box(
         Modifier.offset(x = cx - w / 2, y = cy - h / 2).size(w, h)
             .pointerInput(Unit) { detectTapGestures { open() } }
@@ -787,7 +787,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
         else pos.animateTo(target, tween(260, easing = FastOutSlowInEasing))
     }
     val live by rememberUpdatedState(c)
-    val pulse = rememberFocusPulse(animate = !LocalLiteEffects.current)
+    val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current)
     val density = LocalDensity.current
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val w = maxWidth
