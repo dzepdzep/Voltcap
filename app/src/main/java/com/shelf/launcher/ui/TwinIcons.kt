@@ -358,7 +358,7 @@ private fun IconsSlot(c: StyleCtx, slot: Dp) {
             .tapOnly { if (c.game != null) open() },
         contentAlignment = Alignment.Center
     ) {
-        Crossfade(targetState = c.game, animationSpec = tween(160), label = "twinIcon") { g ->
+        Crossfade(targetState = c.game, animationSpec = swapFade(160), label = "twinIcon") { g ->
             if (g != null) StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = slot * 0.1f)
         }
     }
@@ -374,7 +374,7 @@ private fun IconsNeighbour(c: StyleCtx, d: Int, size: Dp) {
     // game after are the same one - it shows on the right only, the left place stays empty.)
     val g = c.games.getOrNull(i)?.takeIf { i != c.focus && !(loop && d < 0 && n <= -2 * d) }
     // (Update 307: the side games change with the same short crossfade as the big icon — they used to swap at once.)
-    Crossfade(targetState = g, animationSpec = tween(160), label = "twinSide", modifier = Modifier.size(size)) { sg ->
+    Crossfade(targetState = g, animationSpec = swapFade(160), label = "twinSide", modifier = Modifier.size(size)) { sg ->
         if (sg != null) {
             Box(
                 Modifier.fillMaxSize().graphicsLayer { alpha = 0.45f }.tapOnly {
@@ -406,7 +406,7 @@ private fun IconsCard(c: StyleCtx, compact: Boolean, modifier: Modifier) {
             Text(EmptyShelf.text, color = TrayMuted, fontSize = if (compact) 12.sp else 14.sp)
         } else {
             // (Update 307: the name and console fade over with the big icon instead of jumping to the next game's.)
-            Crossfade(targetState = g, animationSpec = tween(160), label = "twinCard", modifier = Modifier.weight(1f)) { cg ->
+            Crossfade(targetState = g, animationSpec = swapFade(160), label = "twinCard", modifier = Modifier.weight(1f)) { cg ->
                 Column(Modifier.fillMaxWidth()) {
                     FullText(
                         titles.display(cg.name), color = TrayInk, fontSize = if (compact) 13.sp else 17.sp, fontWeight = FontWeight.Bold,

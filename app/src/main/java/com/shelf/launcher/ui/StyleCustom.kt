@@ -521,7 +521,10 @@ private fun Modifier.sceneEnterOn(enter: SceneEnter, trigger: Any, w: Float, h: 
     // (QA pass 3, D33: the frame in which [trigger] changes is drawn at the entrance's start — the effect snaps to 0 only
     // a frame later, so that frame showed the new game's part fully, then it vanished and came in: Layout Studio flash.)
     val seen = remember { arrayOf<Any?>(trigger) }
+    // (851, D741: a button held - each game's name started over from nothing and none was ever seen; it is simply there.)
+    if (seen[0] != trigger && StepPace.held()) seen[0] = trigger
     LaunchedEffect(trigger) {
+        if (seen[0] == trigger && StepPace.held()) { e.snapTo(1f); return@LaunchedEffect }
         e.snapTo(0f)
         seen[0] = trigger
         if (enter.delay > 0) kotlinx.coroutines.delay(enter.delay.toLong())

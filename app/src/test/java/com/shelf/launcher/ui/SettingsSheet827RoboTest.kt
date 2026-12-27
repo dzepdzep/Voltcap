@@ -126,6 +126,34 @@ class SettingsSheet827RoboTest {
         assertTrue("DOWN never reached: $missed", missed.isEmpty())
     }
 
+    /**
+     * 851 (D744, Flip 2): a page opened with a finger - the first ▼ after it lights the page's own first setting; it went to "Home", the top of the
+     * side list, or nowhere.
+     */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-mdpi") fun afterATouchTheFirstPressIsOnThePage() {
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
+        show()
+        for (section in listOf("Achievements", "Library", "Device")) {
+            open(section, null); controllerFocus()
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog().window!!.decorView
+            compose.runOnUiThread { clearComposeFocus(d) }
+            val t = android.os.SystemClock.uptimeMillis()
+            // (on the section's own row in the side list, as a finger opens it)
+            val b = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("row") { it.config.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick) && label(it).trim() == section }).fetchSemanticsNodes().first().boundsInRoot
+            for (a in listOf(android.view.MotionEvent.ACTION_DOWN, android.view.MotionEvent.ACTION_UP)) {
+                compose.runOnUiThread { android.view.MotionEvent.obtain(t, t + a * 50L, a, b.center.x, b.center.y, 0).let { e -> d.dispatchTouchEvent(e); e.recycle() } }; frames(4)
+            }
+            frames(20)
+            key(KeyEvent.KEYCODE_DPAD_DOWN); frames(10)
+            val lit = focused()
+            assertTrue("$section: the first press lit '$lit'", lit.isNotBlank() && lit.trim() !in SETTINGS_CATEGORY_NAMES && !lit.startsWith("Search"))
+        }
+    }
+    private fun clearComposeFocus(v: android.view.View) {
+        if (v is androidx.compose.ui.platform.ViewRootForTest) (v as android.view.View).clearFocus()
+        if (v is android.view.ViewGroup) for (i in 0 until v.childCount) clearComposeFocus(v.getChildAt(i))
+    }
+
     /** 839 (owner: "tapping on settings sometimes doesn't open the subcategories"): a finger on every section, then on each of its sub-pages. */
     @Test @Config(qualifiers = "w853dp-h480dp-land-mdpi") fun aTapOpensEverySubPage() {
         org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")

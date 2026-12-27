@@ -207,6 +207,12 @@ internal object TestHooks {
     }
 
     /**
+     * 851: only in the isolated QA app, while <external files>/qa_start_animation exists: Play runs the animation of a game's start. Nothing
+     * starts: what follows the animation is LauncherViewModel.launch, blocked there and in GameLauncher as ever.
+     */
+    fun playsStart(): Boolean = com.shelf.launcher.data.QaVariant.isolatedNow && QaClip.startAnimationFile()
+
+    /**
      * Update 489b (D287, a game started during a QA tap: a finished sweep had switched the block off and removed its file).
      * With the test hooks on, launching is now blocked by default — whatever a script switched off or deleted — and only
      * <external files>/qa_allow_launch (written for a run the owner approved) lets a game start. The test hooks are QA-only:

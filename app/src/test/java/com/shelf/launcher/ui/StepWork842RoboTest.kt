@@ -49,6 +49,7 @@ class StepWork842RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private var focus by mutableIntStateOf(20)
     private var layout by mutableStateOf(HomeLayout.STACKS)
+    private var category by mutableStateOf<String?>(null)
     private fun frames(n: Int) = repeat(n) { if (shimmer) EffectClock.shimmer.floatValue += 0.016f; androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 
     @Test fun survey() {
@@ -182,11 +183,44 @@ class StepWork842RoboTest {
         assumeTrue(System.getenv("VOLTCAP_HELD") != null)
         val want = System.getenv("VOLTCAP_HELD").orEmpty().split(Regex("[ ,]+"))
         val dir = java.io.File("build/held851").apply { mkdirs() }
+        Features.tileBig.value = "BIG" in want // (TILES BIG = Tile home's Big cover)
         heldShots(HomeLayout.pickable.filter { want == listOf("1") || it.name in want }) { l, shots ->
             val w = shots[0].width / 2; val h = shots[0].height / 2; val o = android.graphics.Bitmap.createBitmap(w * 2, h * 2, android.graphics.Bitmap.Config.ARGB_8888)
             shots.forEachIndexed { i, b -> android.graphics.Canvas(o).drawBitmap(android.graphics.Bitmap.createScaledBitmap(b, w, h, true), (i % 2 * w).toFloat(), (i / 2 * h).toFloat(), null) }
             java.io.File(dir, "${l.name}${if (TileBig.on) "_BIG" else ""}.png").outputStream().use { o.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
         }
+    }
+
+    /** How much of a picture is cover (the test's covers are blue on a grey ground). */
+    private fun covers(b: android.graphics.Bitmap): Float {
+        val k = android.graphics.Bitmap.createScaledBitmap(b, 160, 90, true); val p = IntArray(160 * 90).also { k.getPixels(it, 0, 160, 0, 0, 160, 90) }
+        return p.count { val u = it and 255; u > (it shr 16 and 255) + 22 && u > (it shr 8 and 255) + 14 } / p.size.toFloat()
+    }
+
+    /**
+     * 851 (D741, Flip 2): Right held down, the covers were gone - Cinema's and Resume's rows stood empty (0.67, 0.73 of the covers at rest), Blades had no
+     * big cover (0.17), Cover details none (0.46), the Voltcap row's wide place was a hole (0.65).
+     */
+    @Test fun heldKeepsItsCovers() = heldCovers(HomeLayout.CLASSIC, HomeLayout.CINEMA, HomeLayout.ARCTIC, HomeLayout.RESUME, HomeLayout.BLADES, HomeLayout.COVERDETAILS, HomeLayout.CUBE)
+    @Test fun heldKeepsTheBigCover() { val was = Features.tileBig.value; try { Features.tileBig.value = true; heldCovers(HomeLayout.TILES) } finally { Features.tileBig.value = was } }
+    private fun heldCovers(vararg layouts: HomeLayout) {
+        val thin = ArrayList<String>()
+        heldShots(layouts.toList()) { l, shots ->
+            val rest = covers(shots[3]); val held = shots.take(3).map { covers(it) / rest }
+            println("held $l $held of $rest"); if (rest < 0.02f || held.min() < 0.8f) thin += "$l $held of $rest"
+        }
+        org.junit.Assert.assertTrue("covers missing while Right is held: $thin", thin.isEmpty())
+    }
+
+    /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */
+    @Test fun consolesChangesItsCategoryAtOnce() {
+        var rest = 0f; val seen = ArrayList<Float>()
+        steps(listOf(HomeLayout.CONSOLES), start = { frames(60); rest = covers(hardwareShot(host!!)) }, presses = 1, every = 1) { _, _, _ ->
+            compose.runOnUiThread { CategorySlide.markChange(); category = "PS2" }
+            repeat(14) { frames(1); seen += covers(hardwareShot(host!!)) / rest }
+        }
+        println("consoles $seen of $rest")
+        org.junit.Assert.assertTrue("the games go away: $seen of $rest", rest > 0.05f && seen.drop(1).min() > 0.75f)
     }
 
     /** Three pictures while Right is held (16 presses, one every three frames) and one at rest, for each home. */
@@ -212,7 +246,7 @@ class StepWork842RoboTest {
         })
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            val st = LauncherUiState(games = games, focusedIndex = focus, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout))
+            val st = LauncherUiState(games = games, focusedIndex = focus, platformFilter = category, physicalMedia = media, appearance = AppearanceSettings().copy(homeLayout = layout))
             com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) {
                 host = androidx.compose.ui.platform.LocalView.current.rootView
                 androidx.compose.runtime.CompositionLocalProvider(LocalTitleOptions provides LocalTitleOptions.current.copy(masteredStyle = com.shelf.launcher.data.MasteredStyle.BORDER)) { Home(st, actions) }
@@ -229,7 +263,7 @@ class StepWork842RoboTest {
                 val looks = mutableListOf<Int>()
                 do { if (looks.isNotEmpty()) Thread.sleep(100); seen.clear(); frames(100); looks += seen.filterKeys { "shelf.launcher" in it }.values.sum() } while (looks.last() > QUIET && looks.size < 12)
                 java.io.File("build/quiet842.txt").appendText("$l $looks\n")
-            } else repeat(presses) { n -> if (n == 0) start(); compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(every) { frames(1); look(l, n, it) } }
+            } else repeat(presses) { n -> if (n == 0) start(); compose.runOnUiThread { if (every < 10) StepPace.mark(); focus++ }; if (look == null) frames(40) else repeat(every) { frames(1); look(l, n, it) } }
             on = false; val own = seen.filterKeys { "shelf.launcher" in it }
             rows += Triple(l, own.values.sum() / times, own.entries.sortedByDescending { it.value }.take(9).joinToString("  ") { "${it.key.substringAfterLast("launcher.").substringBefore('@').removePrefix("ui.")}(${it.key.substringAfter('@')})=${it.value / times}" }.let { "$l: ${seen.values.sum() / times} all, $it" })
         }

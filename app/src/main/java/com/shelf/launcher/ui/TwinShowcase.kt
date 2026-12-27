@@ -353,9 +353,9 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
         Box(
             Modifier.align(if (bare) Alignment.BottomCenter else Alignment.Center).fillMaxWidth(0.6f).fillMaxHeight(if (bare) 0.36f else 0.46f)
                 .animateEnterExit(
-                    enter = fadeIn(tween(SHOW_MS, delayMillis = SHOW_MS / 5, easing = ShowEase)) +
+                    enter = if (StepPace.held()) androidx.compose.animation.EnterTransition.None else fadeIn(tween(SHOW_MS, delayMillis = SHOW_MS / 5, easing = ShowEase)) +
                         scaleIn(tween(SHOW_MS, delayMillis = SHOW_MS / 5, easing = ShowEase), initialScale = 0.95f),
-                    exit = fadeOut(tween(SHOW_MS / 3)) + scaleOut(tween(SHOW_MS / 2), targetScale = 1.02f)
+                    exit = if (StepPace.held()) androidx.compose.animation.ExitTransition.None else fadeOut(tween(SHOW_MS / 3)) + scaleOut(tween(SHOW_MS / 2), targetScale = 1.02f)
                 ),
             contentAlignment = Alignment.Center
         ) {
@@ -443,7 +443,7 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
             // The game you're on, under the grid.
             val g = c.game
             Box(Modifier.fillMaxWidth().height(headH), contentAlignment = Alignment.Center) {
-                if (g != null) androidx.compose.animation.Crossfade(g.stableKey, animationSpec = tween(SHOW_MS / 2), label = "showName") { _ ->
+                if (g != null) androidx.compose.animation.Crossfade(g.stableKey, animationSpec = swapFade(SHOW_MS / 2), label = "showName") { _ ->
                     // (752a, rule 11: the whole name under the grid)
                     StableFullText(
                         titles.display(g.name), color = ShowInk, fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.SemiBold,
@@ -489,12 +489,14 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
         LaunchedEffect(target, fCol, fRow, n, rows) {
             val fresh = seen[0] != n || seen[1] != rows
             seen[0] = n; seen[1] = rows
-            if (fresh) {
-                scroll.snapTo(target); frame.snapTo(Offset(fCol.toFloat(), fRow.toFloat()))
+            if (fresh || StepPace.held()) {
+                // (851, D741: the frame goes up and down with every step: held down it hung between four games. It stands on the game now, the grid glides.)
+                frame.snapTo(Offset(fCol.toFloat(), fRow.toFloat()))
+                if (fresh) scroll.snapTo(target) else scroll.animateTo(target, stepSpring(SHOW_MS))
             } else {
                 kotlinx.coroutines.coroutineScope {
-                    launch { scroll.animateTo(target, tween(SHOW_MS, easing = ShowEase)) }
-                    launch { frame.animateTo(Offset(fCol.toFloat(), fRow.toFloat()), tween(SHOW_MS, easing = ShowEase)) }
+                    launch { scroll.animateTo(target, stepSpring(SHOW_MS)) }
+                    launch { frame.animateTo(Offset(fCol.toFloat(), fRow.toFloat()), androidx.compose.animation.core.spring(1f, stepStiffness(SHOW_MS), Offset(GLIDE_THERE, GLIDE_THERE))) }
                 }
             }
         }

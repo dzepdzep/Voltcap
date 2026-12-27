@@ -435,7 +435,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     fun startGame(game: com.shelf.launcher.data.Game, askIfOthersOpen: Boolean = true) {
         // Update 151: a game already being thrown in starts when its animation ends (a second tap would start it twice).
         if (LaunchThrow.plan != null) return
-        if (TestHooks.interceptLaunch("startGame", game.stableKey)) return
+        // (851, HW-70.6: the isolated QA app may play the start animation; the start itself stays blocked behind it - vm.launch.)
+        if (TestHooks.interceptLaunch("startGame", game.stableKey) && !TestHooks.playsStart()) return
         val alreadyOpen = game.stableKey in com.shelf.launcher.data.RunningGames.confirmed
         if (askIfOthersOpen && !alreadyOpen) {
             val others = viewModel.otherOpenGames(game)
@@ -4440,7 +4441,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             ) } }
         } else if (tvLayout) {
             // TV room (TvRoomHome.kt): the game on an old TV, the games beside it, its story under it.
-            if (visibleGames.isEmpty()) Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.align(Alignment.Center))
+            if (visibleGames.isEmpty()) EmptyShelfLine(Modifier.align(Alignment.Center))
             // (529s: the case you pick flies into the set - TvCaseFlyer flies the picture the room drew.)
             else androidx.compose.runtime.CompositionLocalProvider(LocalPickupSnapshot provides true) { TvRoomHome(
                 games = visibleGames, focus = state.focusedIndex, art = displayArt, overrides = state.artOverrides,
@@ -4489,7 +4490,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     Spacer(Modifier.height(4.dp))
                 }
                 if (visibleGames.isEmpty()) {
-                    Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp, modifier = Modifier.padding(24.dp))
+                    EmptyShelfLine(Modifier.padding(24.dp))
                 } else if (com.shelf.launcher.data.HomeLayout.GRID.name in com.shelf.launcher.data.Features.carouselLayouts.state.value) GameCarousel(
                     // Grid › Carousel look: one game big in the middle, the next ones each side behind it, its name under it.
                     games = visibleGames, focus = state.focusedIndex, art = displayArt, overrides = state.artOverrides,
@@ -4729,12 +4730,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     }
                                 }
                                 TileRows.TILES -> if (visibleGames.isEmpty()) {
-                                    Text(
-                                        EmptyShelf.text,
-                                        color = Color.White.copy(alpha = 0.7f),
-                                        fontSize = 14.sp,
-                                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                                    )
+                                    EmptyShelfLine(Modifier.padding(horizontal = 24.dp, vertical = 24.dp))
                                 } else {
                                     // (Update 235, #15/#16: the tiles are moved / resized / taken off in Edit Home like the Voltcap row's
                                     // Game row (update 202) — Tile home was out of the list when that came.)
@@ -4882,12 +4878,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     }
                 }
                 if (visibleGames.isEmpty()) {
-                    Text(
-                        EmptyShelf.text,
-                        color = Color.White.copy(alpha = 0.7f),
-                        fontSize = 14.sp,
-                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 24.dp)
-                    )
+                    EmptyShelfLine(Modifier.padding(horizontal = 24.dp, vertical = 24.dp))
                 } else {
                     // GameDock lives in GameDock.kt. With the game header on, the header already shows the name
                     // and the play time: the row's own name / play-time line stays out (it said the same twice).

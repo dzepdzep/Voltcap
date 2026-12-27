@@ -1262,7 +1262,7 @@ internal const val CardAnimMillis = 150
 internal const val DockStiffness = 1100f
 internal fun <T> dockMotion(): androidx.compose.animation.core.SpringSpec<T> =
     // (Update 141: as quick as Settings › Home › Animations › Moving between games says; Quick is the old one.)
-    androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = com.shelf.launcher.data.Features.rowGlide.value.stiffness)
+    androidx.compose.animation.core.spring(dampingRatio = 1f, stiffness = com.shelf.launcher.data.Features.rowGlide.value.stiffness.let { if (StepPace.held()) maxOf(it, HELD_PULL) else it })
 
 /**
  * QA pass 2 (D22): an icon in the theme's accent that reads the accent in its own small scope, so the colour glide

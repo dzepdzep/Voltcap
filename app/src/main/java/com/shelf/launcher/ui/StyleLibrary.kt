@@ -546,7 +546,7 @@ private fun LibraryGrid(c: StyleCtx, modifier: Modifier) {
                 state.scrollToItem((row - 1).coerceAtLeast(0) * cols)
                 return@LaunchedEffect
             }
-            val spec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness)
+            val spec = spring<Float>(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = if (StepPace.held()) maxOf(glide.stiffness, HELD_PULL) else glide.stiffness)
             val h = (item ?: near).size.height
             val step = h + gapPx
             // A game just off the screen (a held ▲ ▼ outrunning the glide): where it is worked out from the first game

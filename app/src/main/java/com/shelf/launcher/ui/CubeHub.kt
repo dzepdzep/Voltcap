@@ -65,6 +65,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.painter.Painter
@@ -614,16 +615,17 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
         val keys = remember(c.games) { gameKeys(c.games) }
         val once = rememberOnceGlide(n, loop, 9) { place.value }
         // (826, D563: picked before the loop - an `if` / `continue` around a key gives every pass its own group, and Compose made them all again.)
-        for (v in ((vf - 4)..(vf + 4)).filter { v -> if (loop) once.built(v, vf) else v in 0 until n }) {
+        val reach = trailing(vf) { place.value } // (851, D741)
+        for (v in ((reach.first - 4)..(reach.last + 4)).filter { v -> if (loop) once.built(v, vf) else v in 0 until n }) {
             val idx = if (loop) v.mod(n) else v
             // (Batch 524, owner: "three games should look like three games": going round with fewer games than the fan
             // holds, each game once - drawnOnce - not the same box on both sides.)
             // (824, D557: OnceGlide - the leaving copy fades out as its next one fades in.)
             val gg = c.games[idx]
             key("${keys[idx]}#${if (loop) Math.floorDiv(v, n) else 0}") {
-                val dist = abs(v - vf)
                 Box(
-                    Modifier.zIndex(10f - dist)
+                    // (851: the nearest to the middle on top - by where the row is, so a cover on its way never lies over the big one)
+                    Modifier.layout { m, k -> val p = m.measure(k); layout(p.width, p.height) { p.place(0, 0, 10f - abs(v - place.value)) } }
                         .offset(x = (cw - bigW) / 2, y = baseY - bigH)
                         .size(bigW, bigH)
                         .graphicsLayer {
@@ -650,7 +652,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
                         stand = true // (821, D530)
                     )
                     // The mirror on the floor (not on Lite): the same picture upside down, fading out.
-                    if (!lite && dist <= 2) {
+                    if (!lite && v in reach.first - 2..reach.last + 2) {
                         Box(
                             Modifier.fillMaxSize()
                                 .graphicsLayer {

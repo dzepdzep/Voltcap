@@ -2208,6 +2208,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     fun moveFocus(requested: Int) {
         // (QA self-test: TestHooks voltcap_test_fault focus_skip — a deliberate wrong step; nothing otherwise.)
         com.shelf.launcher.ui.CategorySlide.endChange()
+        com.shelf.launcher.ui.StepPace.mark()
         val delta = com.shelf.launcher.ui.QaFault.focusDelta(requested)
         val s = _uiState.value
         val size = s.visibleGames.size

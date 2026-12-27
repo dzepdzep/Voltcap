@@ -27,10 +27,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -479,21 +475,29 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                         // (index in the list, game): the same game twice keeps its own place, and the keys stay unique.
                         // Update 125: with Endless on the row goes on round to the first games.
                         val loop = loopRowOn(c)
-                        val next = remember(c.games, c.focus, loop) {
-                            if (loop) (1 until minOf(25, c.games.size)).map { k -> (c.focus + k).mod(c.games.size).let { IndexedValue(it, c.games[it]) } }
-                                .distinctBy { it.value.stableKey }
-                            else c.games.withIndex().drop(c.focus + 1).take(24).distinctBy { it.value.stableKey }
-                        }
-                        val state = rememberLazyListState()
-                        LaunchedEffect(c.focus) { state.scrollToItem(0) }
-                        LazyRow(Modifier.fillMaxWidth().height(rowH).onGloballyPositioned { nextRect.value = it.boundsInRoot() }.categorySlide(), state = state, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            // Keyed by game (update 112): as the next one goes up into the big spot, the rest glide along.
-                            items(next, key = { it.value.stableKey }) { iv ->
-                                val i = iv.index
-                                val gg = iv.value
-                                Box(Modifier.animateItem().size(rowH).pointerInput(i) { detectTapGestures { select(i) } }) {
-                                    StyleArt(c, gg, Modifier.fillMaxSize(), square = true, corner = 2.dp)
+                        // (851, D741: one place gliding along, as the other homes. Each tile used to slide on its own and with Right held the
+                        // first two or three stood empty.)
+                        val n = c.games.size
+                        val vf = rememberLoopFocus(c)
+                        val keys = remember(c.games) { gameKeys(c.games) }
+                        val at = rememberGlidePos(vf, n, keys, loop)
+                        BoxWithConstraints(Modifier.fillMaxWidth().height(rowH).onGloballyPositioned { nextRect.value = it.boundsInRoot() }.clipToBounds()) {
+                            val stride = rowH + 4.dp
+                            val fit = (maxWidth / stride).toInt() + 2
+                            val reach = trailing(vf) { at.value }
+                            // (Endless: on round to the game before yours, each game once.)
+                            Box(Modifier.fillMaxSize().categorySlide()) {
+                            for (v in reach.first + 1..minOf(reach.last + fit, if (loop) vf + n - 1 else n - 1)) {
+                                val i = if (loop) v.mod(n) else v
+                                androidx.compose.runtime.key("${keys[i]}#${if (loop) Math.floorDiv(v, n) else 0}") {
+                                    Box(
+                                        Modifier.offset { androidx.compose.ui.unit.IntOffset((stride.toPx() * (v - 1 - at.value)).roundToInt(), 0) }.size(rowH)
+                                            // (the one that goes up into the big place fades on its way out)
+                                            .graphicsLayer { alpha = (v - at.value).coerceIn(0f, 1f) }
+                                            .pointerInput(i) { detectTapGestures { select(i) } }
+                                    ) { StyleArt(c, c.games[i], Modifier.fillMaxSize(), square = true, corner = 2.dp) }
                                 }
+                            }
                             }
                         }
                         Spacer(Modifier.height(10.dp))
@@ -734,7 +738,7 @@ internal fun ContinuousGrid(
             if (!animate || CategorySlide.justChanged() || kotlin.math.abs(scroll.value - start) > viewCols * 2f ||
                 MotionPrefs.override(MotionPrefs.layout, "page") == com.shelf.launcher.data.Features.PageAnim.NONE.name) scroll.snapTo(to)
             else if (scroll.value != to || scroll.targetValue != to) glideScope.launch {
-                scroll.animateTo(to, glideSpring(androidx.compose.animation.core.Spring.DampingRatioNoBouncy, glide.stiffness))
+                scroll.animateTo(to, glideSpring(androidx.compose.animation.core.Spring.DampingRatioNoBouncy, glide.stiffness)) // (851, D741: the game picked was off the edge)
             }
         }
         // Square cells: the block of columns in the middle (like the paged grid).

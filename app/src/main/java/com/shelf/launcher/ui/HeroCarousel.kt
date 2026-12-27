@@ -345,8 +345,8 @@ private fun CoverWheel(
     val speed = Features.transitionSpeed.state.value.ms
     val style = Features.heroCardStyle.state.value
     val motion = Features.heroCarouselMotion.state.value
-    // How the column moves between games (Hero settings › Transition); Glide is the original.
-    val spec: androidx.compose.animation.core.AnimationSpec<Float> = when (motion) {
+    // How the column moves between games (Hero settings › Transition); Glide is the original. (851: a tween begun again 20 times a second hardly moved.)
+    val spec: androidx.compose.animation.core.AnimationSpec<Float> = if (StepPace.held() && motion != Features.HeroCarouselMotion.FADE) stepSpring(speed) else when (motion) {
         Features.HeroCarouselMotion.GLIDE, Features.HeroCarouselMotion.FLIP -> tween((speed * 0.9f).toInt().coerceIn(140, 420), easing = FastOutSlowInEasing)
         Features.HeroCarouselMotion.SLIDE -> tween((speed * 0.6f).toInt().coerceIn(100, 300), easing = androidx.compose.animation.core.LinearOutSlowInEasing)
         Features.HeroCarouselMotion.FADE -> androidx.compose.animation.core.snap()

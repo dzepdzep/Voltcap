@@ -332,6 +332,8 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
     val latestLoop by rememberUpdatedState(loop)
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
     val posFn: () -> Float = remember(pos) { { pos.value } }
+    // (851: the name in dark letters is the one the light bar is on; with Right held the bar is a row behind and the game picked was dark on dark.)
+    val barOn by remember { derivedStateOf { kotlin.math.round(pos.value).toInt() } }
     val shape = RoundedCornerShape(24.dp)
     val glass = themeDark(Color(0xFF0A0E15), 0.5f)
     val onAccent = com.shelf.launcher.ui.theme.textOn(accent, Color.White) // (848: white on the amber accent read at 2.1 : 1)
@@ -425,11 +427,11 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                             // name - cut in height. Its line is measured first and fitted; the name fits in what the row leaves.)
                             Column(Modifier.qaLit(sel), verticalArrangement = Arrangement.Center) {
                                 FitText(
-                                    titles.display(gm.name), if (sel) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
+                                    titles.display(gm.name), if (barOn == i) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
                                     minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,
                                     modifier = if (c.mixed) Modifier.weight(1f, fill = false) else Modifier, slideWhenCut = sel, stillWhenCut = !sel
                                 )
-                                if (c.mixed) FitText(titles.console(gm.platform), (if (sel) onAccent else Color.White).copy(alpha = if (sel) 0.8f else 0.66f), maxSize = 11.sp, minSize = 8.sp,
+                                if (c.mixed) FitText(titles.console(gm.platform), (if (barOn == i) onAccent else Color.White).copy(alpha = if (barOn == i) 0.8f else 0.66f), maxSize = 11.sp, minSize = 8.sp,
                                     maxLines = 1, lineHeightRatio = 1.2f, extraLine = false, slideWhenCut = true)
                             }
                         }

@@ -1,3 +1,14 @@
+# Update 851 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of 849 found: nothing goes missing while Right is held (D741 to D746); for the version after v0.7.2
+- **Right held down (D741):** all 53 homes filmed while it is held. Cinema's, Arctic's and Resume's rows stood empty, Blades and Coverflow details had no big cover, the Voltcap row had a hole at its wide place, names were faint or in each other, the picked game ran out of view (Timeline, Twin homes). Cause: glides that began from a standstill at every step, covers made only round the newest game, fades begun again 20 times a second. One rule for all now (`StepPace.held`, `glideSpring`, `stepSpring`, `trailing`, `glideToItem`, GlidePos.kt): glides keep their speed and pull harder while held, covers reach back to where the row still is, names and pictures are simply there. Single presses move as before.
+- **Consoles (D742):** the games come out of the console once, as the home opens; L2 / R2 swaps them at once (rule 14).
+- **Settings opened by touch (D744):** the first press on the pad lights the page's own first setting.
+- **Pale themes (D745, D746):** "No games match" stands on its own dark plate in every home; the rarity in achievement lists reads at 4.5 : 1 on every theme.
+- **Tile home's badge and count (D743)** stay where they are: the owner wanted it so.
+- **Artwork library:** the name in dark letters is always the one the light bar is on.
+- **For testing only:** a file `qa_start_animation` in the QA app's external files folder lets a planned launch play its start animation without starting the game; it does nothing outside `com.shelf.launcher.qa`.
+- Files: GlidePos.kt, Motion.kt, HomeExtras.kt, LauncherViewModel.kt (one line), GameDock.kt, GameCard.kt, AnchoredStrip.kt, EndlessRow.kt, TileBig.kt, HeroCarousel.kt, CubeHub.kt, Twin*.kt, SettingsDialog.kt, AchievementViews.kt, LauncherScreen.kt, QaClip.kt, TestHooks.kt and the Style* files of the homes. No new setting.
+- **Checked:** static checks strict PASS, QA self-tests 338 OK; the new tests, the film of all homes and the full suite are still running (this line is updated when they are done). **Not tested:** on a handheld (HW-71).
+
 # Update 850 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - "Details" as bright as its neighbours, no plain apps in the screensaver (owner, 27 Dec); for the version after v0.7.2
 - **Game window, Details (D739):** batch 523 drew Details as an outline only, so it looked darker than Trophies and More beside it. Every key but Play has the same fill now (`SceneKey`; Museum's own copy of the rule too).
 - **Screensaver (D740):** it picked from every installed app, in the library or not, so Gallery and the like came up. It takes the library's games only now (`saverPool`), on both screens and for "Only animated heroes". Android games, Steam games and recomps stay; "Android game" set by hand on an app counts.

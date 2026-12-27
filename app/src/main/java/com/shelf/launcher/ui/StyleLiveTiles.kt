@@ -231,7 +231,7 @@ private fun LiveTabsPivot(c: StyleCtx, ink: Color, compact: Boolean, tabs: List<
     val pv = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(target.toFloat()) }
     androidx.compose.runtime.LaunchedEffect(target) {
         if (!anim || kotlin.math.abs(pv.value - target) > 3f) pv.snapTo(target.toFloat())
-        else pv.animateTo(target.toFloat(), tween(LivePivot.MS, easing = androidx.compose.animation.core.FastOutSlowInEasing))
+        else pv.animateTo(target.toFloat(), stepSpring(LivePivot.MS)) // (851, D741)
         track.settle(target)
     }
     val js = (track.lo + dMin..track.hi + dMax).toList()

@@ -316,7 +316,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 // (Update 529: a category change shows the new game's cover in the same frame - rule 14 - never a crossfade from the
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
-                    animationSpec = tween(if (animate && !CategorySlide.justChanged()) 200 else 0)) { cv ->
+                    animationSpec = swapFade(if (animate) 200 else 0)) { cv ->
                     if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                         onError = { StyleArtFailed.note(cv) })
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())

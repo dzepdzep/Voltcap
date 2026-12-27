@@ -218,9 +218,11 @@ private fun SpotTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Float>,
         val g = c.games[i]
         val on = here
         val sel = on && StyleNav.zone == StyleNav.Zone.GAMES
+        // (851: with a button held only the game you are on is named - two half faded names stood in each other.)
+        val held = StepPace.held(); val said = on || (!held && grow > 0.3f)
         val nameText: @Composable (Modifier) -> Unit = { mod ->
             FullText(
-                LocalTitleOptions.current.display(g.name), color = Color.White.copy(alpha = grow.coerceIn(0f, 1f)), fontSize = if (compact) 14.sp else 17.sp,
+                LocalTitleOptions.current.display(g.name), color = Color.White.copy(alpha = if (held && on) 1f else grow.coerceIn(0f, 1f)), fontSize = if (compact) 14.sp else 17.sp,
                 maxLines = if (beside) 2 else 1, style = nameTextStyle(NameBackdrop.SHADOW), modifier = mod
             )
         }
@@ -240,12 +242,12 @@ private fun SpotTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Float>,
             // content overflow), above the tile or under it, at the tile's left edge, so it never squashes the art.
             Box(Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)) {
                 Box(Modifier.offset(y = if (above) lineRoom else 0.dp)) { art() }
-                if (on || grow > 0.3f) nameText(Modifier.offset(y = if (above) 0.dp else h + 4.dp).width(nameRoom))
+                if (said) nameText(Modifier.offset(y = if (above) 0.dp else h + 4.dp).width(nameRoom))
             }
         } else {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 art()
-                if (beside && (on || grow > 0.3f)) {
+                if (beside && said) {
                     Spacer(Modifier.width(14.dp))
                     nameText(Modifier.widthIn(max = nameRoom - 30.dp).padding(end = 16.dp))
                 }
@@ -760,7 +762,7 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
                     .then(if (here) Modifier.focusedCard() else Modifier)
                     .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
             ) { StyleArt(c, g, Modifier.fillMaxSize(), square = squares, wide = wideTiles, corner = 4.dp, focused = sel, fx = pulse, ring = Color.White, outline = 3.dp) }
-            if (here || grow > 0.3f) {
+            if (here || (grow > 0.3f && !StepPace.held())) { // (851: held down, two half faded names stood in each other)
                 // Update 136: drawn straight under the tile (measured here, at a fixed width) instead of as a Text laid out
                 // past the tile's own box — long names that needed two lines never showed up that way.
                 val nameW = maxOf(w + 60.dp, 160.dp)

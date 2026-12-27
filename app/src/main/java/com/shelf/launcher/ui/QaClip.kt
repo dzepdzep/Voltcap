@@ -84,6 +84,9 @@ internal object QaClip {
     @Volatile private var allowFile: java.io.File? = null
     /** Update 489b (D287): launching allowed during QA only while <external files>/qa_allow_launch exists. */
     fun allowLaunchFile(): Boolean = allowFile?.exists() == true
+    @Volatile private var startFile: java.io.File? = null
+    /** 851: <external files>/qa_start_animation ([TestHooks.playsStart]). */
+    fun startAnimationFile(): Boolean = startFile?.exists() == true
 
     @Volatile private var watching = false
     fun watch(context: android.content.Context) {
@@ -95,6 +98,7 @@ internal object QaClip {
         val more = java.io.File(app.getExternalFilesDir(null), "qa_winmore_req")
         nlFile = java.io.File(app.getExternalFilesDir(null), "qa_nolaunch")
         allowFile = java.io.File(app.getExternalFilesDir(null), "qa_allow_launch")
+        startFile = java.io.File(app.getExternalFilesDir(null), "qa_start_animation")
         // (Update 489b, D287: a QA script asks whether a tap on Play would start a game — answered in qa_launch_state.)
         val launchCheck = java.io.File(app.getExternalFilesDir(null), "qa_launch_check")
         val launchState = java.io.File(app.getExternalFilesDir(null), "qa_launch_state")

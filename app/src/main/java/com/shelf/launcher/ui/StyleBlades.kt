@@ -638,7 +638,7 @@ private fun BladeGamePreview(c: StyleCtx, g: Game, p: BladePalette, compact: Boo
         val artHFit = artW / aspect
         Column(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxWidth().height(artH), contentAlignment = Alignment.Center) {
-                androidx.compose.animation.Crossfade(targetState = g, label = "blArt", animationSpec = tween(if (rememberAnimationsEnabled()) 200 else 0)) { gg ->
+                androidx.compose.animation.Crossfade(targetState = g, label = "blArt", animationSpec = swapFade(if (rememberAnimationsEnabled()) 200 else 0)) { gg ->
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                         StyleArt(c, gg, Modifier.size(artW, artHFit).pointerInput(gg.stableKey) { detectTapGestures { open() } }, focused = true, fx = StillPulse(0f), ring = p.glow)
                     }

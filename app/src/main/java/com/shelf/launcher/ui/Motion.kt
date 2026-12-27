@@ -275,7 +275,7 @@ internal fun HeldImage(
  * the one before fades away quicker — instead of just appearing.
  */
 internal fun <S> AnimatedContentTransitionScope<S>.gameSwap(): ContentTransform =
-    if (CategorySlide.justChanged()) quietSwap()
+    if (CategorySlide.justChanged() || StepPace.held()) quietSwap() // (851: held down, each name faded in from nothing 20 times a second)
     else when (MotionPrefs.info()) {
         com.shelf.launcher.data.Features.InfoAnim.NONE -> androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
         com.shelf.launcher.data.Features.InfoAnim.FADE -> fadeIn(tween(260)) togetherWith fadeOut(tween(160)) using SizeTransform(clip = false)
@@ -295,9 +295,9 @@ internal fun Modifier.riseOnChange(key: Any?, floor: Float = 0f, ms: Int = 320):
     val p = remember { Animatable(1f) }
     val seen = remember { arrayOf<Any?>(key) }
     // Update 394: the game changed because the category did: the new info is simply there (no rise, no fade, no frame at 0).
-    if (seen[0] != key && CategorySlide.justChanged()) seen[0] = key
+    if (seen[0] != key && (CategorySlide.justChanged() || StepPace.held())) seen[0] = key // (851: held down too)
     LaunchedEffect(key) {
-        if (seen[0] == key) return@LaunchedEffect
+        if (seen[0] == key) { if (p.value != 1f) p.snapTo(1f); return@LaunchedEffect } // (851: a rise cut off on its way stayed half there)
         seen[0] = key
         if (MotionPrefs.info() == com.shelf.launcher.data.Features.InfoAnim.NONE) return@LaunchedEffect
         p.snapTo(0f)

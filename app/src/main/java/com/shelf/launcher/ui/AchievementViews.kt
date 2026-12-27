@@ -51,6 +51,7 @@ import com.shelf.launcher.data.RaAchievementDetail
 import com.shelf.launcher.data.RaBadges
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.legibleOn
 
 /*
  * The achievement views (update 84). Per game: "Power cells" (Voltcap's own, the default), "Trophy list" (in the
@@ -90,6 +91,11 @@ internal enum class AchRarity(val label: String, val color: Color) {
         }
     }
 }
+
+/** 851 (D746, Flip 2: grey "Common" on beige, 1.7 : 1): the rarity's colour as letters on this theme's panels - darker on a light one, itself on a dark one. */
+@Composable
+internal fun rarityInk(r: AchRarity): Color = ShelfTheme.colors.let { t -> androidx.compose.runtime.remember(r, t.surface, t.surfaceRaised) { rarityInkOn(r, t.surface, t.surfaceRaised) } }
+internal fun rarityInkOn(r: AchRarity, surface: Color, raised: Color): Color = r.color.legibleOn(4.5f, listOf(surface, raised))
 
 private fun pctText(p: Float): String = when {
     p <= 0f -> "0%"
@@ -295,9 +301,10 @@ internal fun PowerCell(
                     Spacer(Modifier.width(10.dp))
                 }
                 if (rarity != null) {
-                    VoltageBar(a.unlockPercent ?: 100f, rarity.color)
+                    val ink = rarityInk(rarity)
+                    VoltageBar(a.unlockPercent ?: 100f, ink)
                     Spacer(Modifier.width(5.dp))
-                    Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = rarity.color, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
+                    Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = ink, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
                 }
                 Spacer(Modifier.weight(1f))
                 earnedText(a)?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 10.sp, maxLines = 1, softWrap = false) }

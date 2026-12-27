@@ -2,6 +2,7 @@ package com.shelf.launcher.ui
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -16,7 +17,10 @@ import kotlin.math.abs
  * pixels (Case stacks, Console stack, Night menu, Panels, Orbit, Coverflow, Bubbles' pages ...). Here "there" is a fraction of a pixel.
  */
 internal fun glideSpring(dampingRatio: Float, stiffness: Float): androidx.compose.animation.core.SpringSpec<Float> =
-    androidx.compose.animation.core.spring(dampingRatio, stiffness, GLIDE_THERE)
+    if (StepPace.held()) androidx.compose.animation.core.spring(Spring.DampingRatioNoBouncy, maxOf(stiffness, HELD_PULL), GLIDE_THERE)
+    else androidx.compose.animation.core.spring(dampingRatio, stiffness, GLIDE_THERE)
+/** 851 (D741): what every such glide pulls with at the least while a button is held: 20 games a second leave it about a game behind, not three to five. */
+internal const val HELD_PULL = 2400f
 internal const val GLIDE_THERE = 0.0005f
 
 /**
@@ -56,4 +60,49 @@ internal fun rememberGlidePos(vFocus: Int, count: Int, keys: List<String>, loop:
         }
     }
     return pos
+}
+
+/**
+ * 851 (D741, Flip 2: Right held down, the covers were missing on the left / the row stood empty): how fast you go through the games.
+ * [mark] is called for every step; a held D-pad repeats about every 50 ms, a quick hand taps no faster than every 150.
+ */
+internal object StepPace {
+    private const val QUICK = 130L
+    @Volatile private var last = Long.MIN_VALUE / 2
+    @Volatile private var running = false
+    fun mark(now: Long = android.os.SystemClock.uptimeMillis()) { running = now - last in 0..QUICK; last = now }
+    /** The games run past (a button held): names and facts are simply there - faded in from nothing 20 times a second they were never seen. */
+    fun held(now: Long = android.os.SystemClock.uptimeMillis()): Boolean = running && now - last in 0..QUICK
+}
+
+/**
+ * 851 (D741): the spring for a place that moves a step at a time, as quick as a tween of [ms]. A tween starts from a standstill at every
+ * new step, so with the button held the row hardly moved and its games were gone; a spring carries its speed on. While the button is held it pulls
+ * harder, so the game picked stays in view.
+ */
+internal fun stepSpring(ms: Int): androidx.compose.animation.core.SpringSpec<Float> = glideSpring(Spring.DampingRatioNoBouncy, stepStiffness(ms))
+internal fun stepStiffness(ms: Int): Float {
+    val k = 6200f / ms.coerceAtLeast(60)
+    return if (StepPace.held()) maxOf(k * k, HELD_PULL) else k * k
+}
+
+/**
+ * 851 (D741): the places a row has to make covers around: [target], and back to where it still is ([now], read without following it) - a held
+ * button leaves the row two or three games behind, and it stood empty there. Further back than [most] it is a jump: the target alone.
+ */
+internal fun trailing(target: Int, most: Int = TRAIL, now: () -> Float): IntRange {
+    val p = androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { now() }
+    if (abs(p - target) > most) return target..target
+    return minOf(target, kotlin.math.floor(p).toInt())..maxOf(target, kotlin.math.ceil(p).toInt())
+}
+internal const val TRAIL = 8
+
+/** 851 (D741): a lazy row on to [target]: Compose's own glide, or while a button is held a quicker one (its own fell behind until the game picked was out of view). */
+internal suspend fun androidx.compose.foundation.lazy.LazyListState.glideToItem(target: Int) {
+    val info = layoutInfo; val a = info.visibleItemsInfo.firstOrNull()
+    if (StepPace.held() && a != null) {
+        val by = (target - a.index) * (a.size + info.mainAxisItemSpacing).toFloat() - (firstVisibleItemScrollOffset + (firstVisibleItemIndex - a.index) * (a.size + info.mainAxisItemSpacing))
+        animateScrollBy(by, androidx.compose.animation.core.spring(Spring.DampingRatioNoBouncy, HELD_PULL))
+    }
+    animateScrollToItem(target)
 }

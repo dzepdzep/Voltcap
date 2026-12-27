@@ -111,10 +111,7 @@ internal fun StyleCrossMenu(c: StyleCtx, modifier: Modifier) {
             val slideNow = if (CategorySlide.tick != seenTick) CategorySlide.dir.toFloat() else slide.value
             CrossIcons(c, baseX, iconTop, spacing, iconBig, iconSmall, slideNow, labels, k, maxWidth)
             if (c.game == null) {
-                Text(
-                    EmptyShelf.text, color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp,
-                    modifier = Modifier.offset(x = baseX - iconBig / 2, y = anchor)
-                )
+                EmptyShelfLine(Modifier.offset(x = baseX - iconBig / 2, y = anchor))
             } else {
                 // The new category's games glide in from the side you went to and fade up (the icons move with them).
                 val s = slideNow

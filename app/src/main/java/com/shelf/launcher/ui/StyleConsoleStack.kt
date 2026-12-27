@@ -427,9 +427,9 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
     // even while it trails a fast hold.)
     val glideAt by remember { derivedStateOf { pos.value.roundToInt() } }
     // 0 → 1: the games coming out of the slot (each one a little after the one before).
+    // (851, D742 / rule 14: once, as the home opens. After L2 / R2 the new games stood there for a frame, vanished and came out again.)
     val out = remember { Animatable(0f) }
-    LaunchedEffect(catKey) {
-        out.snapTo(0f)
+    LaunchedEffect(Unit) {
         out.animateTo(1f, tween(glide.carouselMs + 260, easing = FastOutSlowInEasing))
     }
     val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current && LocalCardLook.current.focusEffect != FocusEffect.NONE)

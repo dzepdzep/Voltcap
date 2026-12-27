@@ -268,16 +268,22 @@ private fun HistoryRow(
     LaunchedEffect(col, on) {
         if (!on) return@LaunchedEffect
         // (One frame first, so a row that has just grown is measured at its new size.)
-        androidx.compose.runtime.withFrameNanos { }
+        val held = StepPace.held()
+        if (!held) androidx.compose.runtime.withFrameNanos { }
         val info = rowState.layoutInfo
         val item = info.visibleItemsInfo.firstOrNull { it.index == col }
-        if (item == null) {
+        val near = info.visibleItemsInfo.lastOrNull()
+        if (item == null && held && near != null && abs(col - near.index) <= TRAIL) {
+            // (851, D741: held down, the game picked had run out of view)
+            rowState.animateScrollBy(near.offset + near.size / 2f + (col - near.index) * (near.size + info.mainAxisItemSpacing) - (info.viewportStartOffset + info.viewportEndOffset) / 2f,
+                spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = HELD_PULL))
+        } else if (item == null) {
             if (abs(col - rowState.firstVisibleItemIndex) > 6) rowState.scrollToItem((col - 1).coerceAtLeast(0))
             else rowState.animateScrollToItem((col - 1).coerceAtLeast(0))
         } else {
             val mid = (info.viewportStartOffset + info.viewportEndOffset) / 2f
             val delta = item.offset + item.size / 2f - mid
-            if (abs(delta) > 1f) rowState.animateScrollBy(delta, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+            if (abs(delta) > 1f) rowState.animateScrollBy(delta, spring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = if (held) maxOf(glide.stiffness, HELD_PULL) else glide.stiffness))
         }
     }
     val cardW = if (on) geo.bigW else geo.smallW

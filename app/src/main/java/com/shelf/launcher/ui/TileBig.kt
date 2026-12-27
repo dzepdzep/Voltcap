@@ -256,7 +256,7 @@ internal fun TileBigRow(
     val place = remember { Animatable(v.toFloat()) }
     LaunchedEffect(v, n, looping) {
         // A category change, a long way or another list: simply there (rule 14).
-        if (CategorySlide.justChanged() || abs(v - place.value) > ceil(rowW / geo.stride)) place.snapTo(v.toFloat())
+        if (CategorySlide.justChanged() || abs(v - place.value) > maxOf(TRAIL.toFloat(), ceil(rowW / geo.stride))) place.snapTo(v.toFloat())
         else place.animateTo(v.toFloat(), dockMotion())
     }
 
@@ -319,10 +319,11 @@ internal fun TileBigRow(
     ) {
         // The row's own fade under a row-style game window, as the square tiles do.
         val faded = ActiveWinMotion.value != Features.WinMotion.NONE
-        val settled = geo.visible(v.toFloat())
+        // (851, D741: and back to where the row still is - with Right held it runs two or three games behind.)
+        val reach = trailing(v) { place.value }
+        val settled = minOf(geo.visible(reach.first.toFloat()).first, geo.visible(v.toFloat()).first)..maxOf(geo.visible(reach.last.toFloat()).last, geo.visible(v.toFloat()).last)
         // One step's worth on both sides, so nothing pops in at the edges on the way.
-        for (i in (settled.first - 1)..(settled.last + 1)) {
-            if (!looping && i !in 0 until n) continue
+        for (i in ((settled.first - 1)..(settled.last + 1)).filter { looping || it in 0 until n }) {
             val what = places[i.mod(n)]
             val on = i == v
             val at = Modifier.layout { m, _ ->

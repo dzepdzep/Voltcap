@@ -74,15 +74,19 @@ internal object CategorySlide {
     fun justChanged(): Boolean = System.nanoTime() / 1_000_000L - changedAt < 600L
 }
 
-/** For a hand-written transitionSpec (`spec@{ categoryQuiet()?.let { return@spec it }; ... }`): None while a category change swaps the games. */
+/** For a hand-written transitionSpec (`spec@{ categoryQuiet()?.let { return@spec it }; ... }`): None while a category change swaps the games, or a button is held (851). */
 internal fun <S> androidx.compose.animation.AnimatedContentTransitionScope<S>.categoryQuiet(): androidx.compose.animation.ContentTransform? =
-    if (CategorySlide.justChanged()) quietSwap() else null
+    if (CategorySlide.justChanged() || StepPace.held()) quietSwap() else null
 
 /** A game-info transition that is None while a category change is swapping the games in, [spec] otherwise (update 394). */
 internal fun <S> androidx.compose.animation.AnimatedContentTransitionScope<S>.unlessCategoryChange(
     spec: androidx.compose.animation.AnimatedContentTransitionScope<S>.() -> androidx.compose.animation.ContentTransform
 ): androidx.compose.animation.ContentTransform =
-    if (CategorySlide.justChanged()) quietSwap() else spec()
+    if (CategorySlide.justChanged() || StepPace.held()) quietSwap() else spec()
+
+/** 851: a fade of [ms] between two games' names or pictures; at once while a category change swaps them (rule 14) or a button is held. */
+internal fun swapFade(ms: Int): androidx.compose.animation.core.FiniteAnimationSpec<Float> =
+    if (CategorySlide.justChanged() || StepPace.held()) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(ms)
 
 /**
  * The games slide in from the side the category change came from (Appearance › Game row › Slide between

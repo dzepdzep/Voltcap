@@ -1994,9 +1994,19 @@ internal object EmptyShelf {
 @Composable
 internal fun StyleEmpty(modifier: Modifier = Modifier) {
     Box(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.75f), fontSize = 14.sp)
+        EmptyShelfLine()
     }
 }
+
+/**
+ * 851 (D745, Flip 2: white letters on a pale theme, "No games match ..." could not be read): [EmptyShelf]'s line on a dark plate of its own,
+ * as the home's other small labels over pictures - readable on every theme, wallpaper and scene.
+ */
+@Composable
+internal fun EmptyShelfLine(modifier: Modifier = Modifier) = Text(
+    EmptyShelf.text, color = Color.White, fontSize = 14.sp, lineHeight = 19.sp,
+    modifier = modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF14171C).copy(alpha = 0.78f)).padding(horizontal = 14.dp, vertical = 8.dp)
+)
 
 
 /** 0.6.17: a game's Metacritic score — its details (RAWG), else your scores file; null when neither has one. */

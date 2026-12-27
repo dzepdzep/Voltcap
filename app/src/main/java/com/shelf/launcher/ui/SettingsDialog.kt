@@ -366,6 +366,9 @@ fun SettingsDialog(
     // opened Home instead of staying on the page. It tries again until the page's own entry has the focus.)
     var openFocused by remember { mutableStateOf(false) }
     val windowView = remember { arrayOfNulls<android.view.View>(1) }
+    val windowFocus = remember { androidx.compose.ui.focus.FocusRequester() }
+    val windowHas = remember { booleanArrayOf(false) }; val windowAlone = remember { booleanArrayOf(false) }
+    val windowScope = androidx.compose.runtime.rememberCoroutineScope()
     val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
     LaunchedEffect(Unit) {
         // (Measured on the Thor: the dialog's window takes focus only ~3 s after it opens there, so it keeps asking for
@@ -415,8 +418,24 @@ fun SettingsDialog(
                 // (839: a finger on the window ends the search for the controller's focus - for its first five seconds it kept pulling the
                 // focus, and the side list with it, to the section you came from, also under a tap.)
                 .pointerInput(Unit) { awaitPointerEventScope {
-                    while (true) if (awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }) { openFocused = true; settingsFinger = true }
+                    while (true) if (awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial).changes.any { it.pressed }) {
+                        openFocused = true; settingsFinger = true
+                        if (!windowHas[0]) runCatching { windowFocus.requestFocus() }
+                    }
                 } }
+                // (851, D744, Flip 2: after a tap nothing had the focus, and the first ▼ went to "Home" at the top of the side list. The window
+                // itself holds it then - the way of the R1 sheet, 832 - and the first D-pad press goes to the open page's first setting.)
+                .onFocusChanged {
+                    windowHas[0] = it.hasFocus; windowAlone[0] = it.isFocused
+                    if (!it.hasFocus && settingsFinger) windowScope.launch { if (settingsFinger && !windowHas[0]) runCatching { windowFocus.requestFocus() } }
+                }
+                .onPreviewKeyEvent { e ->
+                    if (!windowAlone[0] || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || e.nativeKeyEvent.keyCode !in NAV_KEYS) return@onPreviewKeyEvent false
+                    windowView[0]?.let { v -> if (v.isInTouchMode) runCatching { v.requestFocusFromTouch() } }
+                    settingsFinger = false
+                    runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false) || runCatching { openFocus.requestFocus() }.isSuccess
+                }
+                .focusRequester(windowFocus).focusable()
                 // (Update 261: a D-pad press before the page's entry has the focus goes to that entry, not the list's top.)
                 .onPreviewKeyEvent { e ->
                     if (e.key != androidx.compose.ui.input.key.Key.Back) settingsFinger = false

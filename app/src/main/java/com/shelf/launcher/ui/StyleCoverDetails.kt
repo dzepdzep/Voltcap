@@ -628,7 +628,7 @@ private fun CoverBigCases(c: StyleCtx, g: Game, depth: com.shelf.launcher.data.F
     var tick by remember { mutableStateOf(0) }
     if (hold.cur?.game?.stableKey != g.stableKey) {
         val old = hold.cur
-        val quick = !animate || old == null || CategorySlide.justChanged()
+        val quick = !animate || old == null || CategorySlide.justChanged() || StepPace.held() // (851: held down, no case ever got out)
         val back = hold.leaving.firstOrNull { it.game.stableKey == g.stableKey }
         if (back != null) { hold.leaving.remove(back); hold.cur = back }
         else hold.cur = CoverOut(g, if (quick) 1f else 0f)

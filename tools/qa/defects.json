@@ -8940,12 +8940,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (851) - cloud verified, hardware HW-71 open",
    "found": "2026-12-27 hardware (Flip 2, qa-849-0958137)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "851: rows glide with springs that keep their speed (pulling harder while a button is held) and make covers from the game picked back to where the row still is; names, pictures and big cases are simply there while held. All 53 homes filmed held, before and after (CLOUD RENDERS). Tests StepWork842RoboTest.heldKeepsItsCovers / heldKeepsTheBigCover, Held851RoboTest."
   },
   {
    "id": "D742",
@@ -8953,12 +8953,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (851) - cloud verified, hardware HW-71 open",
    "found": "2026-12-27 hardware (Flip 2, qa-849-0958137)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "851: the games come out of the console once, as the home opens; L2 / R2 swaps them at once (StyleConsoleStack). Test StepWork842RoboTest.consolesChangesItsCategoryAtOnce."
   },
   {
    "id": "D743",
@@ -8966,12 +8966,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "deliberate",
    "found": "2026-12-27 hardware (Flip 2, qa-849-0958137)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "The owner wanted Tile home's badge and count left where they are (update 849: \"Tile home as it was\"); a corner can be picked in Settings."
   },
   {
    "id": "D744",
@@ -8979,12 +8979,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (851) - cloud verified, hardware HW-71 open",
    "found": "2026-12-27 hardware (Flip 2, qa-849-0958137)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "851: after a touch the Settings window itself holds the focus, and the first press lights the page's own first setting. Test SettingsSheet827RoboTest.afterATouchTheFirstPressIsOnThePage."
   },
   {
    "id": "D745",
@@ -8992,12 +8992,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (851) - cloud verified, hardware HW-71 open",
    "found": "2026-12-27 hardware (Flip 2, the owner's 0.7.2; same code in 849)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "851: the line stands on a dark plate of its own in every home (EmptyShelfLine). Test Held851RoboTest.theEmptyShelfIsReadableOnAPaleTheme."
   },
   {
    "id": "D746",
@@ -9005,12 +9005,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (851) - cloud verified, hardware HW-71 open",
    "found": "2026-12-27 hardware (Flip 2, the owner's 0.7.2; same code in 849)",
    "evidence": [
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
-   "fix": ""
+   "fix": "851: the rarity colours are darkened as far as the theme's panels need, 4.5 : 1 (rarityInkOn). Test Held851RoboTest.raritiesAreReadableOnEveryTheme."
   }
  ]
 }

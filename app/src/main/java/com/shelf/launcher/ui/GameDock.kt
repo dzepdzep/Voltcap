@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
@@ -152,11 +153,16 @@ internal fun GameDock(
         // keeps the row continuous: the next game is already in the row, so it slides along and widens where it stands, and the
         // one you leave narrows and slides off to the left; no card vanishes and comes back as the big one (Toni: "it looks like
         // a card is being replaced instead of moving into focus").
-        val fixedSlot = fixedSlotWanted(
-            carousel, pinnedFirst, look.focusedWide, bannerFree,
-            look.focusPosition == com.shelf.launcher.data.FocusPosition.LEFT,
-            com.shelf.launcher.data.Features.capsuleSwap.state.value
-        )
+        // (851, D741, Flip 2: with Right held the covers ran through the wide place as narrow ones and left a hole in it. While it is held, and until
+        // the row stands again, the place is a fixed one showing the game you're on; then the row's own wide card takes over, at the same spot.)
+        var holding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        LaunchedEffect(focus, loopTick) {
+            if (StepPace.held()) holding = true
+            if (holding) { kotlinx.coroutines.delay(HOLD_REST_MS); holding = false }
+        }
+        val atLeft = look.focusPosition == com.shelf.launcher.data.FocusPosition.LEFT
+        val fixedSlot = fixedSlotWanted(carousel, pinnedFirst, look.focusedWide, bannerFree, atLeft, com.shelf.launcher.data.Features.capsuleSwap.state.value) ||
+            ((holding || StepPace.held()) && fixedSlotWanted(carousel, pinnedFirst, look.focusedWide, bannerFree, atLeft, com.shelf.launcher.data.Features.CapsuleSwap.NONE))
         // (Update 129: the game you're on grows as much as "stands out" says; 15 % at 100 %.)
         val grow = sizes.bigCover.height / sizes.cover.height
         val bannerWidth = if ((bannerFree || carousel) && look.focusedWide) coverWidth * grow else sizes.focused.width
@@ -246,11 +252,16 @@ internal fun GameDock(
         val rowPos = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(virtualFocus.toFloat()) }
         val rowList = androidx.compose.runtime.remember { arrayOfNulls<List<Game>>(1) }
         val rowSpec = glideSpring(dampingRatio = 1f, stiffness = com.shelf.launcher.data.Features.rowGlide.value.stiffness) // (Update 826: rowPos is in games)
+        // (851, D741, Flip 2: with Right held the row runs two or three games behind, more on Slow, where it jumped every few games. A jump is a
+        // step of more than four at once, or a row left [TRAIL] behind; else it keeps gliding.)
+        val rowAt = androidx.compose.runtime.remember { intArrayOf(virtualFocus) }
+        fun rowJumps(t: Int) = kotlin.math.abs(t - rowAt[0]) > 4 || kotlin.math.abs(rowPos.value - t) > TRAIL
         LaunchedEffect(virtualFocus, games) {
             val target = virtualFocus.toFloat()
             val newList = rowList[0] != null && rowList[0] != games
             rowList[0] = games
-            if (newList || kotlin.math.abs(rowPos.value - target) > 4f) rowPos.snapTo(target)
+            val jump = rowJumps(virtualFocus); rowAt[0] = virtualFocus
+            if (newList || jump) rowPos.snapTo(target)
             else rowPos.animateTo(target, rowSpec)
         }
         // QA (D17): the snap above runs after the frame where the list changed — that frame drew the new category's games
@@ -259,10 +270,11 @@ internal fun GameDock(
         val rowPosNow: () -> Float = {
             val t = virtualFocus.toFloat()
             val l = rowList[0]
-            if ((l != null && l !== games && l != games) || kotlin.math.abs(rowPos.value - t) > 4f) t else rowPos.value
+            if ((l != null && l !== games && l != games) || rowJumps(virtualFocus)) t else rowPos.value
         }
-        val firstIndex = if (loop) virtualFocus - coversBefore else (focus - coversBefore).coerceAtLeast(0)
-        val lastIndex = if (loop) virtualFocus + coversAfter else (focus + coversAfter).coerceAtMost(games.lastIndex)
+        val reach = trailing(virtualFocus, now = rowPosNow)
+        val firstIndex = if (loop) reach.first - coversBefore else (reach.first - coversBefore).coerceAtLeast(0)
+        val lastIndex = if (loop) reach.last + coversAfter else (reach.last + coversAfter).coerceAtMost(games.lastIndex)
         // With the fixed first capsule the cover you're on is a bit taller than the capsule: room for both.
         val rowHeight = maxOf(sizes.focused.height, sizes.cover.height * (if (pinnedFirst) grow else 1f))
 
@@ -496,7 +508,7 @@ internal fun GameDock(
             // (824, D557, owner: "still somewhat weird when it's only 2 or a bit more games": OnceGlide - the game you leave slides
             // off while its next copy comes in at the right (it vanished at the press). With the game you're on at the left, none
             // stands before it: the one kept there was off-screen, so three games showed as two.)
-            val once = rememberOnceGlide(games.size, loop, lastIndex - firstIndex + 1, rowPosNow)
+            val once = rememberOnceGlide(games.size, loop, coversBefore + coversAfter + 1, rowPosNow)
             val onceBefore = if (once.short && !carousel && look.focusPosition != com.shelf.launcher.data.FocusPosition.CENTER) 0 else minOf(seenBefore, (games.size - 1) / 2)
             val slots = (firstIndex..lastIndex).filter { !loop || once.built(it, virtualFocus, onceBefore) }
             // Update 136: the fixed wide place (see [fixedSlot]) holds the game you're on; the row only draws the ones after it.
@@ -585,13 +597,15 @@ internal fun GameDock(
             // group, so a step that moved every card one slot along threw them all away and built them again.)
             val drawn = slots.filter { slot ->
                 val rel = slot - (if (loop) virtualFocus else focus)
-                !(fixedSlot && rel <= 0) && !(noCards || (onlyFocused && rel != 0))
+                // (851: the ones the row still has to pass on its way under the wide place)
+                !(fixedSlot && rel <= 0 && slot <= reach.first + 1) && !(noCards || (onlyFocused && rel != 0))
             }
             for (slot in drawn) {
                 // In a looping row [slot] runs past the ends and wraps around.
                 val index = if (loop) slot.mod(games.size) else slot
                 val game = games[index]
                 val rel = slot - (if (loop) virtualFocus else focus)
+                val under = fixedSlot && rel <= 0; val lit = rel == 0 && !under // (851: on its way under the wide place, which is the game you're on)
                 key(if (loop) "loop:$slot:${game.stableKey}" else game.stableKey) { // (QA V5: a new category no longer reuses the old games' places on an endless row)
                     // (Update 237, #30: alone in the row, the game you're on stays in its place and fades in as you move,
                     // instead of sliding in across an empty row.)
@@ -628,13 +642,13 @@ internal fun GameDock(
                         i >= 1 -> focusX + stride * (i - at)
                         else -> focusX + stride * (1 - at) - spacing - bannerWidth
                     }
-                    val popLift by androidx.compose.animation.core.animateFloatAsState(if (rel == 0) 1f else 0f, androidx.compose.animation.core.tween(160), label = "dockPop")
+                    val popLift by androidx.compose.animation.core.animateFloatAsState(if (lit) 1f else 0f, androidx.compose.animation.core.tween(160), label = "dockPop")
                     // Carousel: distance from the game you're on, gliding with the cards.
                     val relAnim by androidx.compose.animation.core.animateFloatAsState(rel.toFloat(), dockMotion(), label = "dockRel")
                     // Lean away from the game you're on (Game row › Tilt).
                     val tilt by androidx.compose.animation.core.animateFloatAsState(
                         targetValue = when {
-                            !look.tiltOthers || rel == 0 -> 0f
+                            !look.tiltOthers || lit -> 0f
                             rel < 0 -> 24f
                             else -> -24f
                         },
@@ -649,7 +663,7 @@ internal fun GameDock(
                     GameCard(
                         game = game,
                         art = art[game.stableKey],
-                        focused = rel == 0,
+                        focused = lit,
                         lastPlayedAt = lastPlayedAt[game.stableKey],
                         raProgress = raProgress[game.stableKey],
                         onFocused = { onFocus(index) },
@@ -675,7 +689,7 @@ internal fun GameDock(
                             ?.Title,
                         onCycleBadgeMode = onCycleBadgeMode,
                         award = awards[game.stableKey],
-                        onArtTop = if (rel == 0) onArtTop else null,
+                        onArtTop = if (lit) onArtTop else null,
                         living = livingLook(
                             lastPlayed = lastPlayedAt[game.stableKey], progress = raProgress[game.stableKey],
                             gameKey = game.stableKey,
@@ -689,7 +703,7 @@ internal fun GameDock(
                             // The focused card's frame / bolts reach past its edge: keep it above its neighbours.
                             // (844, D718: its layer in a carousel is asked while placing - read here it made the whole row again on every frame.)
                             .then(if (carousel) Modifier.layout { m, k -> val p = m.measure(k); layout(p.width, p.height) { p.place(0, 0, Carousel.placeFlat(relAnim, Carousel.side).z) } }
-                            else Modifier.zIndex(if (rel == 0) 1f else 0f))
+                            else Modifier.zIndex(if (lit) 1f else 0f))
                             .offset {
                                 // The card's place for where the row is now (between two games while it glides).
                                 // (Update 237, #30: alone in the row it sits where the game you're on always settles.)
@@ -705,18 +719,19 @@ internal fun GameDock(
                                 IntOffset(xd.roundToPx(), 0)
                             }
                             .then(if (once.short && !onlyFocused && !carousel) Modifier.graphicsLayer { alpha = once.alpha(slot, onceBefore, startOpen = onceBefore == 0) } else Modifier)
+                            .then(if (under) Modifier.graphicsLayer { alpha = (slotF - rowPosNow()).coerceIn(0f, 1f) } else Modifier)
                             // (Update 237, #30: the fade-in of the game you're on alone in the row.)
                             .then(if (onlyFocused) Modifier.graphicsLayer { alpha = appear.value } else Modifier)
                             // (Update 249, #119: the game window as a move of the row — the other games fade, RowReveal.)
                             .then(if (rowMotionOn) Modifier.graphicsLayer {
-                                alpha = RowReveal.alphaFor(rel == 0)
+                                alpha = RowReveal.alphaFor(lit)
                                 // (Update 250, Shared move: the row drops a little as it leaves.)
                                 translationY = RowReveal.drop.floatValue * RowReveal.DROP_DP * density
                             } else Modifier)
                             // The game you're on reports where it is (cover light, game window; no layout change).
-                            .then(if (rel == 0) Modifier.focusedCard() else Modifier)
+                            .then(if (lit) Modifier.focusedCard() else Modifier)
                             // Update 202: the game you're on (its cover, box, cartridge or disc) moved / resized in Edit Home.
-                            .then(if (rel == 0) Modifier.editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.CLASSIC, "media"), HomeWidgets.mediaLabel()) else Modifier)
+                            .then(if (lit) Modifier.editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.CLASSIC, "media"), HomeWidgets.mediaLabel()) else Modifier)
                             // Update 112: "How far the game you're on stands out" (Home › Animations): above 100 % it grows
                             // a little out of the row (from its middle, so a wide capsule grows evenly too).
                             .then(if (!carousel) Modifier.graphicsLayer {
@@ -728,7 +743,7 @@ internal fun GameDock(
                                     val pl = Carousel.placeFlat(relAnim, carouselSide)
                                     // Smaller the further out (against the middle cover), turned / leaning / lower as the view
                                     // places it, and only a few each side.
-                                    val sc = if (rel == 0) pl.scale else bannerWidth.value * pl.scale / coverWidth.value
+                                    val sc = if (lit) pl.scale else bannerWidth.value * pl.scale / coverWidth.value
                                     scaleX = sc; scaleY = sc
                                     alpha = pl.alpha * once.alpha(slot, onceBefore)
                                     translationY = pl.y * size.height
@@ -1067,6 +1082,9 @@ private fun FocusedLine(
     }
     }
 }
+
+/** 851: how long after the last step of a held button the Voltcap row stands still again. */
+private const val HOLD_REST_MS = 400L
 
 /**
  * Update 373: whether the Voltcap row keeps a fixed wide place at its left end (the game you're on is swapped into it) instead

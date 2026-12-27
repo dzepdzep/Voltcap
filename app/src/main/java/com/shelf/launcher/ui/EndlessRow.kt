@@ -210,7 +210,7 @@ internal fun FollowFocus(list: LazyListState, row: LoopRow, before: Int = 1): Fo
         gliding.intValue++
         try {
             if (moved || kotlin.math.abs(list.firstVisibleItemIndex - target) > 12) runCatching { list.scrollToItem(target) }
-            else runCatching { list.animateScrollToItem(target) }
+            else runCatching { list.glideToItem(target) }
             if (coroutineContext.isActive) settledFor.intValue = row.focusItem // (a newer press cancels this effect: it stays unsettled)
         } finally { gliding.intValue-- }
     }

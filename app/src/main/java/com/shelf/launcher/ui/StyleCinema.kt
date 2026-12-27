@@ -367,14 +367,16 @@ private fun CinemaRow(
     val gap = 8.dp * (Features.cnSpacing.state.value / 100f)
     val stride = tileW + gap
     val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
-    val glide by animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) tween(320, easing = FastOutSlowInEasing) else tween(0), label = "cnGlide")
+    val glideS = animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) stepSpring(320) else tween(0), label = "cnGlide") // (851, D741)
+    val glide by glideS
     val visible = ((screenW / stride).toInt() + 2)
     // (824, D557: a row that shows all its games stands still and the frame walks along it - it slid under the frame, hiding a game on
     // the left with empty room on the right, forward and back with two games.)
     val still = 40.dp + stride * r.games.size - gap <= screenW - 24.dp
     val shift: () -> Float = { if (still) 0f else glide }
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
-        val lo = if (still) 0 else (col - 2).coerceAtLeast(0); val hi = (col + visible).coerceAtMost(r.games.lastIndex)
+        val reach = trailing(col) { glideS.value }
+        val lo = if (still) 0 else (reach.first - 2).coerceAtLeast(0); val hi = (reach.last + visible).coerceAtMost(r.games.lastIndex)
         for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
             val game = c.games[gi]
