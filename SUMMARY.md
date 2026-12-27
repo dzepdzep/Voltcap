@@ -1,3 +1,9 @@
+# Update 850 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - "Details" as bright as its neighbours, no plain apps in the screensaver (owner, 27 Dec); for the version after v0.7.2
+- **Game window, Details (D739):** batch 523 drew Details as an outline only, so it looked darker than Trophies and More beside it. Every key but Play has the same fill now (`SceneKey`; Museum's own copy of the rule too).
+- **Screensaver (D740):** it picked from every installed app, in the library or not, so Gallery and the like came up. It takes the library's games only now (`saverPool`), on both screens and for "Only animated heroes". Android games, Steam games and recomps stay; "Android game" set by hand on an app counts.
+- Files: WinScenesMore.kt, ScreenSaver.kt, LauncherScreen.kt; tests Owner850RoboTest (new), SmartArt812RoboTest.
+- **Checked:** new tests; all 53 layouts' windows at the Flip 2's size looked at (CLOUD RENDERS); static checks strict PASS (793 files). Full suite: see the next commit. **Not tested:** on a handheld (HW-70, 6).
+
 # Update 849 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a calmer, tidier look in every home (owner: "work on the UI"); for the version after v0.7.2
 - **Calm picture behind lists and grids:** Grid, Library, Timeline, Consoles, Dashboard, Disc station, Hero tiles, the Twin homes, Record crate and Cards write on the game's picture; it stayed sharp there, so names ran into it. The existing "Blur behind the games" (Theme > Background, 0 = off) reaches them now. Blurred once per picture, nothing per frame (`calmArtLayout`, `calmArtLook`, HomeChrome.kt). Homes that show the picture itself keep it sharp.
 - **Achievement count off the title:** new place "Automatic", the default: a cover's foot, else the top right (wide pictures, cartridges, cases). A corner picked before stays. Tile home as it was (Features.AchPlace, `achCorner`).

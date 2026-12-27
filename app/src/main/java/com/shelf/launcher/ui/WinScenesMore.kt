@@ -493,13 +493,14 @@ internal fun SceneKey(
     // every key alike gets Play tinted with its lit colour (and a firm edge) while another key is lit; a lit key's word is
     // always readable on it (≥ 4.5 : 1: Tiles wrote white on lilac at 2.9 : 1), and a lit Play keeps a ring that shows.
     val k = sceneKeyColors(a.primary, primaryStyled, fill, onFill, ink, onInk, edge, onEdge)
-    val lab = PopupLab.active.actions // (523t: approved - everyone)
     // (673g, owner brief 15 Nov: a status line is not a key - under the key row, in the window's ink, still a D-pad stop.)
     if (LocalKeyAsStatus.current) { SceneStatusLine(a, k, font, size); return }
     // (673g, owner brief 15 Nov: "One MORE button, never MORE plus three dots" - batch 523's round ••• key is gone: More /
     // Less is a key like the others, its word and its icon, the last of the row, open (Less) with a lit edge.)
     val less = PopupLab.isMore(a) && a.label == "Less"
     val uniform = LocalUniformKey.current
+    // (850, owner: "why are Details on the window shown in a darker colour" - batch 523 left Details without its fill, an outline
+    // beside filled keys; every key that isn't Play is drawn alike now.)
     // (Update 487, E7 tiny controls: no taller layout box — a 48 dp box grew the key rows and cut the keys of the tight Cover
     // details window on the KONKR (popclip k487). Compose already widens a small clickable's touch area to 48 dp
     // (ViewConfiguration.minimumTouchTargetSize) where nothing else is under the finger.)
@@ -508,7 +509,7 @@ internal fun SceneKey(
             // (673g: in a uniform group the key fills the size the group gives every key, its icon and word centred.)
             Modifier.then(if (uniform) Modifier.fillMaxSize() else if (wide) Modifier.fillMaxWidth() else Modifier)
                 .then(if (minWidth.isSpecified && !wide && !uniform) Modifier.widthIn(min = minWidth) else Modifier)
-                .heightIn(min = height).clip(shape).background(if (on) k.onFill else if (lab && PopupLab.isDetails(a)) Color.Transparent else k.fill)
+                .heightIn(min = height).clip(shape).background(if (on) k.onFill else k.fill)
                 .border(if (on || less) 2.dp else if (k.firmEdge) 1.5.dp else 1.dp, if (on) k.onEdge else if (less) onFill.copy(alpha = 1f) else k.edge, shape).padding(horizontal = pad, vertical = padV),
             horizontalArrangement = if ((minWidth.isSpecified || uniform) && !wide) Arrangement.Center else Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
@@ -1248,8 +1249,8 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         }
         Spacer(Modifier.height(8.dp))
         KeyRow(sceneKeys(ctx), slots = if (ctx.page == WinPage.MAIN) 0 else PAGE_SLOTS) { a ->
-            // (819: Details is an outline on the dark wall, the status line has no ground at all - the placard's dark ink couldn't be read there)
-            val onWall = LocalKeyAsStatus.current || (PopupLab.active.actions && PopupLab.isDetails(a))
+            // (819: the status line has no ground at all on the dark wall - the placard's dark ink couldn't be read there)
+            val onWall = LocalKeyAsStatus.current
             SceneKey(a, if (a.primary) lit else if (onWall) Color.Transparent else Color.White, lit, if (a.primary) com.shelf.launcher.ui.theme.textOn(lit, Color.White) else if (onWall) Color.White else ink, com.shelf.launcher.ui.theme.textOn(lit, Color.White),
                 Color.White.copy(alpha = 0.3f), Color.White, RoundedCornerShape(2.dp))
         }

@@ -167,10 +167,11 @@ internal class SmartArt812RoboTest {
         val games = listOf(
             Game("Hero Game", "PS2", 1, SourceType.ROM, romPath = "/r/a.iso"),
             Game("Cover Game", "SNES", 1, SourceType.ROM, romPath = "/r/b.sfc"),
-            Game("Tool", "Android", 1, SourceType.APP, packageName = "com.example.tool"),
-            Game("Nothing", "GBA", 1, SourceType.ROM, romPath = "/r/c.gba"))
+            Game("Tool", "App", 1, SourceType.APP, packageName = "com.example.tool"), // (an Android game the detector knows, see gameAppPackages)
+            Game("Nothing", "GBA", 1, SourceType.ROM, romPath = "/r/c.gba"),
+            Game("Gallery", "App", 1, SourceType.APP, packageName = "com.example.gallery")) // (850: a plain app)
         val art = mapOf(games[0].stableKey to GameArt(gridUrl = "c0", heroUrl = "h0"), games[1].stableKey to GameArt(gridUrl = "c1", heroUrl = null))
-        val st = LauncherUiState(games = games, art = art)
+        val st = LauncherUiState(games = games, art = art, gameAppPackages = setOf("com.example.tool"))
         val before = saverSlides(st, games, automatic = false)
         assertEquals(listOf("h0"), before.map { it.imageUrl })
         val after = saverSlides(st, games, automatic = true).sortedBy { it.title }

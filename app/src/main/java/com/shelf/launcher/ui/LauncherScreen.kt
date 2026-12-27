@@ -2275,14 +2275,15 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.BLACK &&
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.CLOCK
     val secondSaverAuto = ArtFallback.automatic()
-    val secondSaverSlides = remember(screensaverOn, secondSaverMode, state.games, state.art, state.artOverrides, state.lastPlayedAt, secondSaverAuto) {
+    val secondSaverSlides = remember(screensaverOn, secondSaverMode, state.games, state.libraryApps, state.gameAppPackages, state.art, state.artOverrides, state.lastPlayedAt, secondSaverAuto) {
         if (screensaverOn && secondSaverShowsArt) {
+            val games = saverPool(state) // (850: the library's games, no plain apps)
             val recentFirst = secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.RECOMMENDED &&
-                state.games.any { state.lastPlayedAt.containsKey(it.stableKey) }
+                games.any { state.lastPlayedAt.containsKey(it.stableKey) }
             val pool = if (recentFirst) {
-                state.games.filter { state.lastPlayedAt.containsKey(it.stableKey) }
+                games.filter { state.lastPlayedAt.containsKey(it.stableKey) }
                     .sortedByDescending { state.lastPlayedAt[it.stableKey] ?: 0L }.take(40)
-            } else state.games
+            } else games
             saverSlides(state, pool, secondSaverAuto) // (812: Automatic fills a hero-poor slideshow - saverSlides)
         } else {
             emptyList()
@@ -5528,8 +5529,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             modifier = Modifier.zIndex(SCREENSAVER_Z)
         ) {
             val saverAuto = ArtFallback.automatic()
-            val slides = remember(state.games, state.art, state.artOverrides, saverAuto) {
-                saverSlides(state, state.games, saverAuto) // (812: Automatic fills a hero-poor slideshow - saverSlides)
+            val slides = remember(state.games, state.libraryApps, state.gameAppPackages, state.art, state.artOverrides, saverAuto) {
+                saverSlides(state, saverPool(state), saverAuto) // (812: Automatic fills a hero-poor slideshow - saverSlides)
             }
             ScreenSaver(
                 slides = slides,

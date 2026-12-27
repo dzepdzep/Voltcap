@@ -8903,6 +8903,26 @@
     "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt (VOLTCAP_PRESETS=1)"
    ],
    "fix": "calmArtLayout, AchPlace.AUTO, STACK_SHADE, one frame in HomeAchievementsPart, whiteOnDark, names once"
+  },
+  {
+   "id": "D739",
+   "title": "Game window: Details drawn without a fill, darker than Trophies and More beside it",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (850), hardware check pending (HW-70)",
+   "found": "2026-12-27 owner; cloud renders NovaWindow819RoboTest (VOLTCAP_NOVAWIN)",
+   "evidence": ["app/src/test/java/com/shelf/launcher/ui/Owner850RoboTest.kt"],
+   "fix": "SceneKey: no exception for Details (batch 523's outline); Museum's placard keys too"
+  },
+  {
+   "id": "D740",
+   "title": "Screensaver showed plain apps (Gallery and others), even ones not in the library",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (850), hardware check pending (HW-70)",
+   "found": "2026-12-27 owner",
+   "evidence": ["app/src/test/java/com/shelf/launcher/ui/Owner850RoboTest.kt"],
+   "fix": "saverPool: the library's games without plain apps, for both screens and the animated heroes"
   }
  ]
 }

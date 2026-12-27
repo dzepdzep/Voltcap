@@ -73,20 +73,28 @@ data class ScreensaverSlide(
     val animatedUrl: String? = null,
     /** 812 (Missing artwork › Automatic): [imageUrl] is the game's cover - shown whole over its soft colours, never cropped. */
     val coverOnly: Boolean = false,
-    /** 812: an app's slide - its icon scene (AppArtScene); [imageUrl] is then only a key. */
+    /** 812: an Android game without pictures - its icon scene (AppArtScene); [imageUrl] is then only a key. */
     val packageName: String? = null
 )
 
-/** 812: with fewer hero slides than this, Automatic fills the slideshow with cover-only games and apps (a small library looped
+/** 812: with fewer hero slides than this, Automatic fills the slideshow with cover-only games (a small library looped
  *  the same few heroes, or showed none at all). */
 internal const val SAVER_FILL_BELOW = 24
 
 /**
- * The slideshow's slides from [pool]: each game with a hero or wide picture (as before), shuffled, at most 80. 812 - with Missing
- * artwork › Automatic and fewer than [SAVER_FILL_BELOW] such games: also the cover-only games (their cover presented whole) and the
- * apps without pictures (their icon scene); games with nothing at all stay out (nothing to show). As designed: as before.
+ * 850 (owner: "apps like Gallery shouldn't show up on the screensaver"): what the slideshow may pick from - the library as it is
+ * shown ("All games"), without plain apps. It took every installed app before, in the library or not. Android games, Steam games
+ * and apps marked as recomps stay.
  */
-internal fun saverSlides(state: com.shelf.launcher.LauncherUiState, pool: List<com.shelf.launcher.data.Game>, automatic: Boolean): List<ScreensaverSlide> {
+internal fun saverPool(state: com.shelf.launcher.LauncherUiState): List<com.shelf.launcher.data.Game> = state.libraryGames().filterNot(state::isOtherApp)
+
+/**
+ * The slideshow's slides from [pool], never a plain app (850): each game with a hero or wide picture (as before), shuffled, at most 80. 812 - with Missing
+ * artwork › Automatic and fewer than [SAVER_FILL_BELOW] such games: also the cover-only games (their cover presented whole) and the
+ * Android games without pictures (their icon scene); games with nothing at all stay out (nothing to show). As designed: as before.
+ */
+internal fun saverSlides(state: com.shelf.launcher.LauncherUiState, from: List<com.shelf.launcher.data.Game>, automatic: Boolean): List<ScreensaverSlide> {
+    val pool = from.filterNot(state::isOtherApp)
     val heroes = pool.mapNotNull { g ->
         val override = state.artOverrides[g.stableKey]
         val art = state.art[g.stableKey]
@@ -127,7 +135,7 @@ private fun heroSlides(context: android.content.Context, given: List<Screensaver
     }
     val byStill = HashMap<String, String>()
     val pool = ArrayList<ScreensaverSlide>()
-    for (g in state.games) {
+    for (g in saverPool(state)) {
         val k = g.stableKey
         val look = com.shelf.launcher.data.GameLooks.of(k).animateArt
         // Only animated heroes: everything but "Still"; All heroes: as animated artwork plays for this game (ArtPick.animates).
