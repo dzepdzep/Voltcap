@@ -207,6 +207,8 @@ class StepWork842RoboTest {
     @Test fun heldKeepsTheBigCover() { val was = Features.tileBig.value; try { Features.tileBig.value = true; plainCovers { heldCovers(HomeLayout.TILES) } } finally { Features.tileBig.value = was } }
     private fun heldCovers(vararg layouts: HomeLayout) {
         val thin = ArrayList<String>()
+        // (852: Cinema keeps the row you were on. Left on "Not played yet" - thirty games - by another test, the row came to its end and the home went over to "All" halfway.)
+        CinemaNav.cursor.row = 0; CinemaNav.cursor.cols.clear(); CinemaNav.hero = -1
         heldShots(layouts.toList()) { l, shots ->
             val rest = covers(shots[3]); val held = shots.take(3).map { covers(it) / rest }
             println("held $l $held of $rest"); if (rest < 0.02f || held.min() < 0.85f) thin += "$l $held of $rest"
