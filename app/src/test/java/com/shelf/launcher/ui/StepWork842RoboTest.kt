@@ -191,6 +191,8 @@ class StepWork842RoboTest {
         }
     }
 
+    /** The covers as they come (other tests leave the setting for missing pictures changed: their stand-ins aren't blue). */
+    private fun <T> plainCovers(run: () -> T): T { val was = Features.missingArt.value; Features.missingArt.value = Features.MissingArt.AUTOMATIC; try { return run() } finally { Features.missingArt.value = was } }
     /** How much of a picture is cover (the test's covers are blue on a grey ground). */
     private fun covers(b: android.graphics.Bitmap): Float {
         val k = android.graphics.Bitmap.createScaledBitmap(b, 160, 90, true); val p = IntArray(160 * 90).also { k.getPixels(it, 0, 160, 0, 0, 160, 90) }
@@ -201,8 +203,8 @@ class StepWork842RoboTest {
      * 851 (D741, Flip 2): Right held down, the covers were gone - Cinema's and Resume's rows stood empty (0.67, 0.73 of the covers at rest), Blades had no
      * big cover (0.17), Cover details none (0.46), the Voltcap row's wide place was a hole (0.65).
      */
-    @Test fun heldKeepsItsCovers() = heldCovers(HomeLayout.CLASSIC, HomeLayout.CINEMA, HomeLayout.ARCTIC, HomeLayout.RESUME, HomeLayout.BLADES, HomeLayout.COVERDETAILS, HomeLayout.CUBE)
-    @Test fun heldKeepsTheBigCover() { val was = Features.tileBig.value; try { Features.tileBig.value = true; heldCovers(HomeLayout.TILES) } finally { Features.tileBig.value = was } }
+    @Test fun heldKeepsItsCovers() = plainCovers { heldCovers(HomeLayout.CLASSIC, HomeLayout.CINEMA, HomeLayout.ARCTIC, HomeLayout.RESUME, HomeLayout.BLADES, HomeLayout.COVERDETAILS, HomeLayout.CUBE) }
+    @Test fun heldKeepsTheBigCover() { val was = Features.tileBig.value; try { Features.tileBig.value = true; plainCovers { heldCovers(HomeLayout.TILES) } } finally { Features.tileBig.value = was } }
     private fun heldCovers(vararg layouts: HomeLayout) {
         val thin = ArrayList<String>()
         heldShots(layouts.toList()) { l, shots ->
@@ -213,13 +215,14 @@ class StepWork842RoboTest {
     }
 
     /** 851: let go, the Voltcap row's fixed wide place hands over to the row's own wide card: at the same spot, no frame looks different. */
-    @Test fun lettingGoDoesNotBlink() {
+    @Test fun lettingGoDoesNotBlink() = plainCovers {
         val moved = ArrayList<Float>()
         steps(listOf(HomeLayout.CLASSIC), presses = 17, every = 3) { _, n, f ->
             if (n == 16 && f == 2) {
                 frames(16); var last: IntArray? = null
                 repeat(40) {
                     frames(1); val k = android.graphics.Bitmap.createScaledBitmap(hardwareShot(host!!), 320, 180, true); val now = IntArray(320 * 180).also { p -> k.getPixels(p, 0, 320, 0, 0, 320, 180) }
+                    if (System.getenv("VOLTCAP_HELD") != null) java.io.File("build/letgo").apply { mkdirs() }.resolve("%02d.png".format(it)).outputStream().use { o -> hardwareShot(host!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 90, o) }
                     last?.let { b -> moved += now.indices.count { i -> kotlin.math.abs((now[i] and 255) - (b[i] and 255)) > 20 } / now.size.toFloat() }
                     last = now
                 }
@@ -229,7 +232,7 @@ class StepWork842RoboTest {
     }
 
     /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */
-    @Test fun consolesChangesItsCategoryAtOnce() {
+    @Test fun consolesChangesItsCategoryAtOnce() = plainCovers {
         var rest = 0f; val seen = ArrayList<Float>()
         steps(listOf(HomeLayout.CONSOLES), start = { frames(60); rest = covers(hardwareShot(host!!)) }, presses = 1, every = 1) { _, _, _ ->
             compose.runOnUiThread { CategorySlide.markChange(); category = "PS2" }

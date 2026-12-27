@@ -600,13 +600,18 @@ internal fun GameDock(
                 // (851: the ones the row still has to pass on its way under the wide place)
                 !(fixedSlot && rel <= 0 && slot <= reach.first + 1) && !(noCards || (onlyFocused && rel != 0))
             }
+            // (851: as the held button's fixed wide place goes, the row's own card of that game stands there anew, wide from its first frame - the
+            // narrow one that had run in under the place grew out of the row again.)
+            val hand = androidx.compose.runtime.remember { arrayOf<Any?>(false, null) }
+            if (hand[0] == true && !fixedSlot) hand[1] = if (loop) virtualFocus else focus
+            hand[0] = fixedSlot
             for (slot in drawn) {
                 // In a looping row [slot] runs past the ends and wraps around.
                 val index = if (loop) slot.mod(games.size) else slot
                 val game = games[index]
                 val rel = slot - (if (loop) virtualFocus else focus)
                 val under = fixedSlot && rel <= 0; val lit = rel == 0 && !under // (851: on its way under the wide place, which is the game you're on)
-                key(if (loop) "loop:$slot:${game.stableKey}" else game.stableKey) { // (QA V5: a new category no longer reuses the old games' places on an endless row)
+                key(if (loop) "loop:$slot:${game.stableKey}" else game.stableKey, !fixedSlot && hand[1] == slot) { // (QA V5: a new category no longer reuses the old games' places on an endless row)
                     // (Update 237, #30: alone in the row, the game you're on stays in its place and fades in as you move,
                     // instead of sliding in across an empty row.)
                     val appear = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (onlyFocused) 0f else 1f) }

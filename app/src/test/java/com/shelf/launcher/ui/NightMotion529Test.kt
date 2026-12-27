@@ -45,7 +45,9 @@ class NightMotion529Test {
     /** Permanent rule 14: a category change moves the games only - the frame's cover, the name and the tag change at once. */
     @Test fun aCategoryChangeOnlyMovesTheGames() {
         val s = src("StyleNightMenu.kt")
-        assertTrue(s.contains("tween(if (animate && !CategorySlide.justChanged()) 200 else 0)"))
+        // (851: the shared fade, which is at once on a category change)
+        assertTrue(s.contains("animationSpec = swapFade(if (animate) 200 else 0)"))
+        assertTrue(Regex("fun swapFade\\([^\n]*\n\\s*if \\(CategorySlide\\.justChanged\\(\\) \\|\\| StepPace\\.held\\(\\)\\) androidx\\.compose\\.animation\\.core\\.snap\\(\\)").containsMatchIn(src("HomeExtras.kt")))
         assertTrue(s.contains("if (step == 0 || !animate || CategorySlide.justChanged()) { kick.snapTo(0f)"))
         // The sweep is the games' own (in the bars' graphicsLayer), and drawn at its start in the frame the category changes.
         assertTrue(s.contains("if (catOn && CategorySlide.tick != catSeen) 0f else v"))
