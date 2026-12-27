@@ -4,7 +4,10 @@ import com.shelf.launcher.ui.HomeWidgets
 import com.shelf.launcher.ui.PartStyles
 
 /** 848: one Edit Home part a built-in preset puts on its layout: [part] as in HomeWidgets, its place (fractions, as Edit Home keeps it) and size. */
-data class PresetPart(val part: String, val x: Float, val y: Float, val scale: Float = 1f)
+data class PresetPart(val part: String, val x: Float, val y: Float, val scale: Float = 1f) {
+    /** 860: no place of its own: it finds a free one on the layout itself (ui/PartSpots). */
+    val auto: Boolean get() = x < 0f
+}
 
 /**
  * 848 (owner 26 Dec: "put the Edit Home stuff like achievements, logos, news into the fitting presets"): the parts that come with
@@ -21,6 +24,9 @@ object PresetParts {
     private fun desc(x: Float, y: Float, s: Float = 0.85f) = PresetPart(HomeWidgets.DESC, x, y, s)
     private fun news(x: Float, y: Float, s: Float = 0.8f) = PresetPart(HomeWidgets.NEWS, x, y, s)
     private fun award(x: Float, y: Float, s: Float = 0.9f) = PresetPart(HomeWidgets.AWARD, x, y, s)
+
+    /** 860: in a free place of the layout, out of the way of the others. */
+    private fun free(vararg parts: String) = parts.map { PresetPart(it, -1f, -1f) }
 
     // (Placed on the app's real home at the Flip 2's size and at 4:3, PresetHome848RoboTest: only where both have the room, and never
     // what the layout says itself - Hero carousel, Coverflow details, the Dashboard, the shelves, Consoles, Cross menu, Arcade and the rest go without.)
@@ -45,7 +51,44 @@ object PresetParts {
         "arctic_std" to listOf(ach(1f, 0.14f, 0.75f)),
         "arctic_calm" to listOf(news(1f, 0.11f, 0.7f)),
         "cinema_std" to listOf(ach(1f, 0.2f)),
-        "cinema_posters" to listOf(news(1f, 0.2f))
+        "cinema_posters" to listOf(news(1f, 0.2f)),
+        // 860: in the layout's free place, one to three that go with what the preset is about.
+        "l_tiles" to free(HomeWidgets.NEWS, HomeWidgets.PLAYER),
+        "row_many" to free(HomeWidgets.PLAYER, HomeWidgets.NEWS),
+        "row_even" to free(HomeWidgets.CLIP, HomeWidgets.ACH),
+        "row_deck" to free(HomeWidgets.CLIP, HomeWidgets.DESC),
+        "row_flip" to free(HomeWidgets.PLAYER, HomeWidgets.NEWS),
+        "spot_row" to free(HomeWidgets.NEWS, HomeWidgets.PLAYER),
+        "spot_cinema" to free(HomeWidgets.ACH, HomeWidgets.PLAYER),
+        "bar_low" to free(HomeWidgets.CLIP, HomeWidgets.PLAYER),
+        "side_carts" to free(HomeWidgets.CLIP, HomeWidgets.PLAYER),
+        "l_circuit" to free(HomeWidgets.PLAYER, HomeWidgets.PROGRESS),
+        "circuit_green" to free(HomeWidgets.NEWS),
+        "circuit_dark" to free(HomeWidgets.CLIP),
+        "con_std" to free(HomeWidgets.PLAYER, HomeWidgets.PROGRESS),
+        "con_drawn" to free(HomeWidgets.NEWS),
+        "crate_std" to free(HomeWidgets.PLAYER),
+        "crate_shop" to free(HomeWidgets.PLAYER, HomeWidgets.AWARD),
+        "l_cross" to free(HomeWidgets.CLIP, HomeWidgets.PLAYER),
+        "cross_discs" to free(HomeWidgets.PLAYER),
+        "cross_ocean" to free(HomeWidgets.CLIP),
+        "cross_ember" to free(HomeWidgets.ACH, HomeWidgets.PLAYER),
+        "memcard_std" to free(HomeWidgets.PLAYER, HomeWidgets.PROGRESS),
+        "memcard_blue" to free(HomeWidgets.NEWS),
+        "memcard_rows" to free(HomeWidgets.ACH),
+        "l_shelf" to free(HomeWidgets.PROGRESS),
+        "shelf_glow" to free(HomeWidgets.PROGRESS),
+        "shelf_glass" to free(HomeWidgets.PROGRESS),
+        "caseflow_std" to free(HomeWidgets.PLAYER),
+        "caseflow_deep" to free(HomeWidgets.PLAYER, HomeWidgets.AWARD),
+        "cards_std" to free(HomeWidgets.AWARD),
+        "cards_collector" to free(HomeWidgets.PLAYER),
+        "cinema_mixed" to free(HomeWidgets.CLIP),
+        "arctic_open" to free(HomeWidgets.PLAYER, HomeWidgets.AWARD),
+        "coverdetails_std" to free(HomeWidgets.PLAYER),
+        "coverdetails_roomy" to free(HomeWidgets.NEWS),
+        "artlib_std" to free(HomeWidgets.PLAYER),
+        "night_std" to free(HomeWidgets.PROGRESS)
     )
 
     fun of(presetId: String): List<PresetPart> = byPreset[presetId].orEmpty()
@@ -76,7 +119,10 @@ object PresetParts {
     /** Still exactly where and as the preset put it: not moved, resized, stretched or restyled since. */
     private fun untouched(layout: HomeLayout, p: PresetPart): Boolean {
         val id = HomeWidgets.overlayId(layout, p.part)
-        val at = HomeWidgets.parse(Features.widgetPositions.value)[id] ?: return false
+        val at = HomeWidgets.parse(Features.widgetPositions.value)[id]
+        if (p.auto) return at == null && id in Features.autoParts.value && id !in HomeWidgets.parseScales(Features.widgetScales.value) &&
+            id !in HomeWidgets.parseStretch(Features.widgetStretch.value) && id !in PartStyles.parse(Features.partStyles.value)
+        if (at == null) return false
         val s = HomeWidgets.parseScales(Features.widgetScales.value)[id] ?: 1f
         return kotlin.math.abs(at.first - p.x) < 0.001f && kotlin.math.abs(at.second - p.y) < 0.001f && kotlin.math.abs(s - p.scale) < 0.011f &&
             id !in HomeWidgets.parseStretch(Features.widgetStretch.value) && id !in PartStyles.parse(Features.partStyles.value)
@@ -115,20 +161,23 @@ object PresetParts {
         val scales = HomeWidgets.parseScales(Features.widgetScales.value).toMutableMap()
         val stretch = HomeWidgets.parseStretch(Features.widgetStretch.value).toMutableMap()
         val styles = PartStyles.parse(Features.partStyles.value).toMutableMap()
+        val auto = Features.autoParts.value.toMutableSet()
         val old = all[layout.name]?.parts.orEmpty()
         val shown = now(layout)
         old.forEach { p ->
             val id = HomeWidgets.overlayId(layout, p.part)
-            pos -= id; scales -= id; stretch -= id; styles -= id
+            pos -= id; scales -= id; stretch -= id; styles -= id; auto -= id
             if (p.part in shown) Features.toggleOverlayPart(layout, p.part)
         }
         val left = now(layout)
         parts.forEach { p ->
             val id = HomeWidgets.overlayId(layout, p.part)
-            pos[id] = p.x to p.y; scales[id] = p.scale; stretch -= id; styles -= id // (852: its look too, or it stayed "modified" for good)
+            if (p.auto) { pos -= id; scales -= id; auto += id } else { pos[id] = p.x to p.y; scales[id] = p.scale; auto -= id }
+            stretch -= id; styles -= id // (852: its look too, or it stayed "modified" for good)
             if (p.part !in left) Features.toggleOverlayPart(layout, p.part)
         }
         if (old.isEmpty() && parts.isEmpty()) return
+        if (Features.autoParts.value != auto) Features.autoParts.value = auto
         Features.widgetPositions.value = HomeWidgets.format(pos)
         Features.widgetScales.value = HomeWidgets.formatScales(scales)
         Features.widgetStretch.value = HomeWidgets.formatStretch(stretch)

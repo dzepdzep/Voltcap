@@ -365,7 +365,21 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-74 Update 858 (for the version after v0.7.2) - OPEN, build qa-858-e44a5ab
+### HW-75 Updates 859 to 863 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
+1. What part 1 of 27 Dec found (D760 to D766), filmed: Right held 3 s, Left held 3 s in Tile home Big cover, Spotlight, File select, Channel grid, Arctic, Record flip, Deck row; a game started from its window (no bright flash, no profile picture over it); Settings search "Collections as folders" from another layout; Grid pills with a pale theme.
+2. D767: "Apply with this background" on another layout's preset, by pad and by touch, five times each. If a press does nothing: film and logcat.
+3. The row that climbs to the upper right (861): games get smaller all the way, none grows again.
+4. One-press parts (860), R1 > Home parts and Settings > Home > Layout & presets > "On your home screen": News, Achievements, Game clip, Music player on and off, each in one press, in Side menu, Hub, Spotlight, Icon bar, Cross menu, Voltcap row. Nothing over anything else (screenshot each, also at the large text size). B closes the window.
+5. Game clip: after a short wait the game's video plays on the card, not behind the home too; no video: its picture; without either: no empty card. It stops with a window open. `dumpsys gfxinfo` with it on and off.
+6. Music playing: one player only, in its place; Previous / Play / Next / the bar with the pad and by touch; "Music player colours": all five.
+7. Presets with parts, one screenshot each: side_carts, row_even, row_deck, row_flip, bar_low, l_circuit, con_std, crate_shop, l_cross, cross_ember, memcard_rows, cinema_mixed, arctic_open. The next preset takes them away; a part you placed yourself stays.
+8. Several backgrounds (862): "more backgrounds" opens the row, each one press, "Back to my background".
+9. Settings > Game look > More look options > "Realistic cartridge shapes" (off by default): on, then Side menu cartridges and a cartridge in the game window, turned round: front, sides, back fit together; pictures of real cartridges unchanged. Off again.
+10. Speed (863): Voltcap row, Right held, `dumpsys gfxinfo` with "Whole covers" on and off (27 Dec: 26 % and 9 % janky); the soft edges beside a cover look as before, none missing.
+11. Still open from HW-71 to HW-74: 72.6, 74.1 by pad, the presets of 74.3 / 74.4 not reached, all of HW-73, screensaver, golden frame, podium name.
+
+### HW-74 Update 858 (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab, Android 13, part 1, 0 crashes): 1 by touch, 2, 5, 6 PASS (D757 to D759); 3 and 4 partly; rest in HW-75
 LEVEL 1, QA app only. Write down the layout, theme and background first and put them back. PASS only with a screenshot, film or log.
 1. Settings > Home > Layout & presets, with the pad and by touch, also at the large text size: every preset's strip "Goes well with it" shows its picture, whole words and its button; Down reaches the button and goes on.
 2. "Use this background" on a preset of the layout in use: only the background changes; "Back to my background" puts yours back exactly (also after two different ones, and after closing Settings). "Apply with this background" on another layout, then Undo: layout, look and background as before. Plain "Apply" never changes the background.
@@ -384,7 +398,7 @@ LEVEL 1, QA app only. Note the settings first and put them back. PASS only with 
 6. The preset "Rummaged box" (put your layout back after): crooked, no box through another; Right held 2 s.
 7. Empty windows: App drawer search "zzz", L1 with no shortcuts, a game without achievements: icon and line in the middle; B closes. Settings > Controls > What the buttons do; Library and Accounts: every folded group has its line.
 
-### HW-72 Updates 853 and 854 (for the version after v0.7.2) - OPEN, build qa-858-e44a5ab
+### HW-72 Updates 853 and 854 (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab): 1, 3, 4, 5 PASS; 2 measured (Voltcap row 25.8 % janky with, 8.6 % without; Library 19.6 %); 6 not run
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Whole covers, screenshot each: Grid, Voltcap row, Library, Timeline, Consoles: square covers (GBA, PlayStation) whole with their title, the soft ground calm, the badge readable. Settings > Home > Layout options > "Whole covers" off: as before; put it back on.
 2. The same homes with Right held 2 s (`dumpsys gfxinfo`, against the switch off): not slower, no cover changes its size after it came in.
@@ -393,7 +407,7 @@ LEVEL 1, QA app only. Note the settings first and put them back. PASS only with 
 5. 854, Settings with the pad and by touch: every section's list has its lines, nothing cut (also at the large text size); Down goes card by card; Home > "Extras on the home screen": "Save changes for" is one line, picking "Only ..." shows its words, back to All layouts.
 6. 854, Grid with the preset "Box collection" (put your layout back after): the boxes fill the rows; L2 / R2 at once.
 
-### HW-71 Updates 851 and 852 and what HW-70 left open (for the version after v0.7.2) - OPEN
+### HW-71 Updates 851 and 852 and what HW-70 left open (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab): 2 to 5, 7 PASS (D742, D744 to D746, D749), 1 found D760 / D761, 7 found D762; D750 needs Android 12 or older
 LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat). Note the settings first and put them back. PASS only with a screenshot, film or log. Install only the newest build, it holds 843 to 852.
 1. Right held 3 s, then Left held 3 s, filmed, in Voltcap row, Tile home "Big cover", Cinema, Arctic, Resume, Cube, Blades, Coverflow details, Spotlight, Timeline, Hero, Twin homes (D741): covers all the way across, the picked game in view, its name readable the whole time; on letting go nothing jumps. Then single presses: they glide as before. `dumpsys gfxinfo` for Voltcap row (849: 26 / 25 / 9 / 11 % janky).
 2. Voltcap row: on letting go the wide place stands still, no blink (film, frame by frame); then one press: it slides as before.

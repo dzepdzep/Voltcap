@@ -330,7 +330,7 @@ internal fun TileHomeRow(
             val resized = abs(rowWidth.value - lastRowWidth[0]) > 0.5f
             lastRowWidth[0] = rowWidth.value
             if (tileScrollSnaps(target, scroll.value, strideDpValue, m.visible, resized)) scroll.snapTo(target)
-            else scroll.animateTo(target, dockMotion())
+            else scroll.glideOn(target, dockMotion())
         }
         // The name follows the ring with the same motion as the row.
         // (Update 156: on the endless row's place, so going round glides one tile like any step.)
@@ -338,7 +338,7 @@ internal fun TileHomeRow(
         LaunchedEffect(vFocus, strideDpValue) {
             val target = vFocus * strideDpValue
             if (abs(target - nameX.value) > strideDpValue * (m.visible + 1)) nameX.snapTo(target)
-            else nameX.animateTo(target, dockMotion())
+            else nameX.glideOn(target, dockMotion())
         }
 
         if (nameAnchor != null) {
@@ -849,7 +849,9 @@ internal fun HomeTile(
         } else if (request != null && url == coverUrl && (tallPx > 0 || (wideUrl == null && heroUrl == null)) && ArtFallback.automatic() && !coverFailed) {
             // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
             // its printed title. Games with wide / hero art and every other look: as before.)
-            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true, onError = { StyleArtFailed.note(coverUrl) })
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true,
+                // (863: Big cover's tall cards: a cover a little wider than the card lost up to a tenth of each side, letters with it.)
+                maxCrop = if (tallPx > 0 && ArtFallback.wholeCovers()) 0.07f else SmartFill.MAX_CROP, onError = { StyleArtFailed.note(coverUrl) })
         } else if (request != null && !coverFailed) {
             AsyncImage(
                 model = request,

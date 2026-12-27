@@ -34,8 +34,24 @@ internal class PlayerSkin(
 /** What the player's text and controls are drawn in (white, unless the skin is light). */
 internal val LocalPlayerInk = compositionLocalOf { Color.White }
 
+/** 860: the layout's skin in the colours you picked (Features.playerColour): its shape, its font and its buttons' places stay. */
 @Composable
 internal fun playerSkinFor(layout: HomeLayout): PlayerSkin {
+    val skin = layoutSkin(layout)
+    fun solid(c: Color) = Brush.verticalGradient(listOf(c, c))
+    fun with(back: Brush?, border: Color?, ink: Color, button: Color, buttonInk: Color, art: Boolean = false) =
+        PlayerSkin(back, skin.shape, border, ink, button, buttonInk, art, skin.mono)
+    return when (Features.playerColour.state.value) {
+        Features.PlayerColour.OWN -> skin
+        Features.PlayerColour.COVER -> with(null, null, Color.White, Color.White, Color.Black, art = true)
+        Features.PlayerColour.THEME -> ShelfTheme.accent.let { a -> onAccentColor().let { on -> with(solid(a), null, on, on, a) } }
+        Features.PlayerColour.DARK -> with(solid(Color(0xF216181D)), Color.White.copy(alpha = 0.16f), Color.White, ShelfTheme.accent, onAccentColor())
+        Features.PlayerColour.LIGHT -> with(solid(Color(0xFFF4F5F7)), Color.Black.copy(alpha = 0.12f), Color(0xFF1E2228), Color(0xFF1E2228), Color.White)
+    }
+}
+
+@Composable
+private fun layoutSkin(layout: HomeLayout): PlayerSkin {
     val acc = ShelfTheme.accent
     val t = ShelfTheme.colors
     val default = PlayerSkin(null, RoundedCornerShape(8.dp), null, Color.White, Color.White, Color.Black, artBehind = true)

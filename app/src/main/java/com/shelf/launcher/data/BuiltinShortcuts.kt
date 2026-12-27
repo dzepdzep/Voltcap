@@ -12,7 +12,7 @@ object BuiltinShortcuts {
     /** Every R1 tile that can be pinned to L1 (id → name): tapping one presses it in the R1 panel. */
     val R1_TILES = listOf(
         "wifi" to "Wi-Fi", "bt" to "Bluetooth", "dnd" to "Do not disturb", "lights" to "Lights",
-        "music" to "Play / pause music", "musicspot" to "Music player position", "edithome" to "Edit home",
+        "music" to "Play / pause music", "musicspot" to "Music player position", "edithome" to "Edit home", "homeparts" to "Home parts (news, clip, player)",
         "dual" to "Dual screen", "navbar" to "Hide nav bar",
         "fps" to "Overlay", "sort" to "Sort", "gamelook" to "Game look", "media" to "Cartridges & discs", "badges" to "Console badges", "layout" to "Layout", "endless" to "Endless row",
         "roundshort" to "Round shortcuts", "progressbar" to "Achievements place", "gamesize" to "Game size", "corners" to "Cover corners", "categories" to "Category names", "rowpos" to "Row position", "focuspos" to "Focus position",

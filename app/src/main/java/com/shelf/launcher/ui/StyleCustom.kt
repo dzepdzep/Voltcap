@@ -391,7 +391,7 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val seenCat = remember { arrayOf(c.categoryLabel) }
     LaunchedEffect(place, c.categoryLabel) {
         if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }
-        else faAnim.animateTo(place.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 380f))
+        else faAnim.glideOn(place.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 380f))
     }
     // (842, D716: where the row is, asked only where things are placed and drawn - read here, every card was made again on each frame of a step.)
     val category = c.categoryLabel

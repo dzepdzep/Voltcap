@@ -25,6 +25,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -85,7 +86,8 @@ internal fun FoldGroup(
             )
         }
         AnimatedVisibility(open, enter = expandVertically() + fadeIn(), exit = shrinkVertically() + fadeOut()) {
-            Column(Modifier.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp)) {
+            // (863, D763: while a search jump looks for its setting every group is open; the light walked into one stood in nothing when it folded.)
+            Column(Modifier.onFocusChanged { if (it.hasFocus && SettingsJump.pending != null) foldOpen[key] = true }.fillMaxWidth().padding(top = 8.dp, start = 2.dp, end = 2.dp)) {
                 androidx.compose.runtime.CompositionLocalProvider(LocalFoldKeys provides (parents + key), LocalPageTitle provides title) { content() }
                 Spacer(Modifier.height(4.dp))
             }

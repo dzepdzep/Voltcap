@@ -81,6 +81,6 @@ class PresetParts848Test {
     @Test fun everyPresetWithPartsExistsAndTheTvRoomHasNone() {
         assertEquals(emptySet<String>(), PresetParts.presetIds - LayoutPresets.builtIns.map { it.id }.toSet())
         assertTrue(LayoutPresets.forLayout(HomeLayout.TV).all { it.parts.isEmpty() })
-        for (p in LayoutPresets.builtIns) { assertTrue(p.id, p.parts.size <= 2); for (x in p.parts) assertTrue(p.id, x.x in 0f..1f && x.y in 0f..1f && x.scale in HomeWidgets.SCALE_MIN..HomeWidgets.SCALE_MAX) }
+        for (p in LayoutPresets.builtIns) { assertTrue(p.id, p.parts.size <= 2); for (x in p.parts) assertTrue(p.id, (x.auto || x.x in 0f..1f && x.y in 0f..1f) && x.scale in HomeWidgets.SCALE_MIN..HomeWidgets.SCALE_MAX) }
     }
 }

@@ -1067,7 +1067,7 @@ private fun PqCollection(
         shownList[0] = firstKey
         shownList[1] = n
         if (reduced || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
-        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
+        else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
     val live by rememberUpdatedState(c)

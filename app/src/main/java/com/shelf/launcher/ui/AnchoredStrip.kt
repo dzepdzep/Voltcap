@@ -62,7 +62,7 @@ internal fun AnchoredStrip(
         val target = (if (looping) focus else focus.coerceIn(0, (count - 1).coerceAtLeast(0))).toFloat()
         // A long jump (a letter, the other end of a looping list): start right next to it.
         if (abs(pos.value - target) > 3f) pos.snapTo(target + if (pos.value < target) -1f else 1f)
-        pos.animateTo(target, if (StepPace.held()) stepSpring(210) else tween(210, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)))
+        pos.glideOn(target, edgeSpring(tween(210, easing = CubicBezierEasing(0.2f, 0f, 0f, 1f))))
     }
     BoxWithConstraints(modifier) {
         if (count <= 0) return@BoxWithConstraints

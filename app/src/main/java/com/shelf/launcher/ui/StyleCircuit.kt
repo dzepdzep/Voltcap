@@ -201,7 +201,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
     LaunchedEffect(vf) {
         // A long jump (a new category, the first / last game): straight there, no spark racing across the board.
         if (kotlin.math.abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
-        else pos.animateTo(vf.toFloat(), stepSpring(320)) // (851, D741)
+        else pos.glideOn(vf.toFloat(), stepSpring(320)) // (851, D741)
     }
     val moving = !LocalLiteEffects.current && rememberAnimationsEnabled() && !calmHere() && Features.circuitCurrent.state.value
     val clock = MediaClock.rememberFrameTime(running = moving)

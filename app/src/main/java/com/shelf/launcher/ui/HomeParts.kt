@@ -106,6 +106,8 @@ internal fun overlayPartWidth(part: String): androidx.compose.ui.unit.Dp? = when
     HomeWidgets.LOGO, HomeWidgets.LOGO_SGDB, HomeWidgets.ACH -> 300.dp
     HomeWidgets.LOGO_RA -> 120.dp
     HomeWidgets.PROGRESS -> 260.dp
+    HomeWidgets.CLIP -> PartSpots.CLIP_W.dp
+    HomeWidgets.PLAYER -> PartSpots.PLAYER_W.dp
     HomeWidgets.CATEGORY, HomeWidgets.H_BADGE, HomeWidgets.H_ACTIONS, HomeWidgets.H_PLAY, HomeWidgets.H_BUTTONS, HomeWidgets.AWARD -> null
     else -> 360.dp
 }
@@ -116,8 +118,11 @@ internal fun overlayPartWidth(part: String): androidx.compose.ui.unit.Dp? = when
  */
 internal fun partHasSomething(
     part: String, game: com.shelf.launcher.data.Game?, summary: String?, list: List<com.shelf.launcher.data.RaAchievementDetail>,
-    progress: com.shelf.launcher.data.RaGameProgress?, award: com.shelf.launcher.data.RaAward?
+    progress: com.shelf.launcher.data.RaGameProgress?, award: com.shelf.launcher.data.RaAward?,
+    clip: Boolean = true, music: Boolean = true
 ): Boolean = when (part) {
+    HomeWidgets.CLIP -> clip
+    HomeWidgets.PLAYER -> music
     HomeWidgets.DESC -> !summary.isNullOrBlank()
     HomeWidgets.ACH, HomeWidgets.PROGRESS -> game?.hasAchievements == true && (list.isNotEmpty() || (progress?.NumPossibleAchievements ?: 0) > 0)
     HomeWidgets.AWARD -> award != null || game?.hasAchievements == true
@@ -335,6 +340,22 @@ internal fun HomeAwardPart(game: com.shelf.launcher.data.Game, award: com.shelf.
             color = if (award != null) ring else Color.White.copy(alpha = 0.75f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
             style = nameTextStyle(NameBackdrop.SHADOW)
         )
+    }
+}
+
+/**
+ * 860 (owner: "maybe add an edit home video trailer or gameplay"): the game's clip on a card of its own, always without sound - its
+ * screenshot until the clip plays, or when it has none.
+ */
+@Composable
+internal fun HomeClipPart(game: com.shelf.launcher.data.Game, shot: String?, url: String?, paused: Boolean) {
+    val shape = LocalPartLook.current?.shape ?: RoundedCornerShape(14.dp)
+    Box(
+        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Color.Black)
+            .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
+    ) {
+        if (shot != null) AsyncImage(shot, game.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        VideoCrossfade(url, withSound = false, Modifier.fillMaxSize(), paused = paused, shade = false)
     }
 }
 

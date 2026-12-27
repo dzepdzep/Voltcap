@@ -606,7 +606,10 @@ fun SettingsDialog(
                                 .padding(if (compact) 12.dp else 20.dp)
                         ) {
                             if (pageIn) CompositionLocalProviderSection(cat.label) {
-                            if (isTarget && searchQuery.isNotBlank()) SettingsSearchResults(searchQuery) { hit ->
+                            if (isTarget && searchQuery.isNotBlank()) SettingsSearchResults(searchQuery, appearance.homeLayout) { picked ->
+                                // (863, D763: an option of another layout: to that layout, where it can be switched on.)
+                                val other = SettingsIndex.layoutOf(picked)?.takeIf { it != appearance.homeLayout }
+                                val hit = if (other == null) picked else SettingsIndex.E(other.label, "Home", "Layout & presets", null, null).also { presetsBrowse = other }
                                 // Straight to it: its section, its sub-page, its group opened.
                                 searchQuery = ""
                                 subpageMemory[hit.section] = hit.subpage
@@ -3063,10 +3066,10 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
  * first, each with where it lives. Picking one jumps there (see [SettingsIndex], made by tools/settings_index/gen.py).
  */
 @Composable
-private fun SettingsSearchResults(query: String, onPick: (SettingsIndex.E) -> Unit) {
+private fun SettingsSearchResults(query: String, layout: com.shelf.launcher.data.HomeLayout, onPick: (SettingsIndex.E) -> Unit) {
     val sections = remember { CATEGORIES.map { it.label }.toSet() }
     val words = query.lowercase().split(Regex("\\s+")).filter { it.isNotBlank() }
-    val hits = remember(query) {
+    val hits = remember(query, layout) {
         SettingsIndex.all.asSequence()
             .filter { it.section in sections }
             .mapNotNull { e ->
@@ -3082,6 +3085,7 @@ private fun SettingsSearchResults(query: String, onPick: (SettingsIndex.E) -> Un
             }
             .sortedBy { it.first }
             .map { it.second }
+            .sortedBy { e -> SettingsIndex.layoutOf(e).let { it != null && it != layout } } // (863: what the layout in use has comes first)
             .take(60)
             .toList()
     }
@@ -3103,6 +3107,9 @@ private fun SettingsSearchResults(query: String, onPick: (SettingsIndex.E) -> Un
                     listOfNotNull(e.section, e.subpage, e.foldTitle?.takeIf { it != e.label && it != e.subpage }).distinct().joinToString(" › "),
                     color = ShelfTheme.textMuted, fontSize = 11.sp, reserve = false
                 )
+                SettingsIndex.layoutOf(e)?.takeIf { it != layout }?.let {
+                    FullText("Only in ${it.label}. This opens that layout's page, where you can switch to it.", color = ShelfTheme.textMuted, fontSize = 11.sp, reserve = false)
+                }
             }
         }
     }
@@ -3504,7 +3511,7 @@ internal fun SceneStill(theme: AppTheme, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun ScenePickerTile(label: String, selected: Boolean, theme: AppTheme?, onClick: () -> Unit) {
+internal fun ScenePickerTile(label: String, selected: Boolean, theme: AppTheme?, /** 862: colours to show instead (top, bottom). */ swatch: List<Color> = emptyList(), onClick: () -> Unit) {
     val shape = uiRounded(10.dp)
     Column(
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -3525,6 +3532,8 @@ private fun ScenePickerTile(label: String, selected: Boolean, theme: AppTheme?, 
             if (theme != null) {
                 SceneStill(theme, Modifier.fillMaxSize())
                 ThemeBadge(theme, 20.dp, Modifier.align(Alignment.BottomStart).padding(3.dp))
+            } else if (swatch.size > 1) {
+                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(swatch)))
             } else {
                 Icon(Icons.Filled.Palette, null, tint = ShelfTheme.textMuted, modifier = Modifier.size(20.dp))
             }
@@ -4235,6 +4244,15 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             subtitle = "For games without a picture of their real label. On: the sticker is as big as the real one, the whole cover in its middle and the cover's colours beside it. Off (default): a narrow sticker as wide as the cover.",
             checked = com.shelf.launcher.data.Features.gbaFullLabel.state.value,
             onChange = { com.shelf.launcher.data.Features.gbaFullLabel.value = it }
+        )
+        FormGap(8f)
+        // 859.
+        SwitchRow(
+            icon = Icons.Filled.ViewWeek,
+            title = "Realistic cartridge shapes",
+            subtitle = "On: the cartridges Voltcap draws have the real ones' shape, grooves and light. Off (default): the simpler drawings. Pictures of real cartridges stay as they are.",
+            checked = com.shelf.launcher.data.Features.litCarts.state.value,
+            onChange = { com.shelf.launcher.data.Features.litCarts.value = it }
         )
         FormGap(8f)
         SwitchRow(
@@ -4997,7 +5015,7 @@ private fun RoundShortcutsContent(appearance: AppearanceSettings, onChange: (App
 
 /** One labelled row of choices, as wrapping chips. */
 @Composable
-private fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
+internal fun <T> RowChoice(label: String, values: Array<T>, current: T, name: (T) -> String, onPick: (T) -> Unit) {
     // (815, D485: the anchor holds the label AND its choices - a search jump lands the D-pad on the choices, not nowhere)
     Column(jumpAnchor(label)) {
     ChoiceLabel(label, bottom = 6.dp)
@@ -6575,7 +6593,7 @@ internal fun OverlayPartsChoice(layout: com.shelf.launcher.data.HomeLayout) {
         // Update 104: the game's logo and description too, on every layout.
         overlayChoices(layout).forEach { (id, label) ->
             val sel = id in on
-            Chip((if (sel) "✓ " else "") + label, accent = sel) { f.toggleOverlayPart(layout, id) }
+            Chip((if (sel) "✓ " else "") + label, accent = sel) { HomePartsQuick.turn(layout, id) }
         }
     }
     Spacer(Modifier.height(6.dp))
@@ -6588,8 +6606,8 @@ internal fun OverlayPartsChoice(layout: com.shelf.launcher.data.HomeLayout) {
     }
     Spacer(Modifier.height(4.dp))
     MutedNote(
-        "The same parts as the Voltcap row's game header, info and news, floating on this layout (stacked on the right until " +
-            "you move them). Which stat boxes and buttons show: Settings › Home › Next to the row › Game header. Drag and resize them in Edit Home."
+        "One press puts a part on this layout, in a free place where there is one; drag it anywhere in Edit Home. They are " +
+            "the same parts as the Voltcap row's game header, info and news. Which stat boxes and buttons show: Settings › Home › Next to the row › Game header."
     )
     if (on.isNotEmpty()) {
         Spacer(Modifier.height(6.dp))

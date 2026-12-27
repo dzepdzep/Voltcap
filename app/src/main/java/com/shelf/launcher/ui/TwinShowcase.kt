@@ -492,7 +492,7 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
             if (fresh || StepPace.held()) {
                 // (851, D741: the frame goes up and down with every step: held down it hung between four games. It stands on the game now, the grid glides.)
                 frame.snapTo(Offset(fCol.toFloat(), fRow.toFloat()))
-                if (fresh) scroll.snapTo(target) else scroll.animateTo(target, stepSpring(SHOW_MS))
+                if (fresh) scroll.snapTo(target) else scroll.glideOn(target, stepSpring(SHOW_MS))
             } else {
                 kotlinx.coroutines.coroutineScope {
                     launch { scroll.animateTo(target, stepSpring(SHOW_MS)) }

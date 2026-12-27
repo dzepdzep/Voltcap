@@ -258,7 +258,7 @@ internal fun TileBigRow(
     LaunchedEffect(v, n, looping) {
         // A category change, a long way or another list: simply there (rule 14).
         if (CategorySlide.justChanged() || abs(v - place.value) > maxOf(TRAIL.toFloat(), ceil(rowW / geo.stride))) place.snapTo(v.toFloat())
-        else place.animateTo(v.toFloat(), dockMotion())
+        else place.glideOn(v.toFloat(), edgeSpring(dockMotion()))
     }
 
     if (nameAnchor != null) {
@@ -285,7 +285,7 @@ internal fun TileBigRow(
     val context = LocalContext.current
     fun coverOf(g: Game) = artOverrides[g.stableKey]?.cover ?: art[g.stableKey]?.gridUrl
     LaunchedEffect(focus / 6, games.size) {
-        val handles = prefetchThumbs(context, ((focus - 6)..(focus + 16)).mapNotNull { games.getOrNull(if (looping) it.mod(games.size) else it)?.let(::coverOf) })
+        val handles = prefetchThumbs(context, ((focus - 14)..(focus + 16)).mapNotNull { games.getOrNull(if (looping) it.mod(games.size) else it)?.let(::coverOf) })
         try { kotlinx.coroutines.awaitCancellation() } finally {
             kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { kotlinx.coroutines.delay(1500) }
             handles.forEach { it.dispose() }

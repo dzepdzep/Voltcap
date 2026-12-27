@@ -273,7 +273,7 @@ private fun lerp(a: Float, b: Float, k: Float) = a + (b - a) * k
  * can't play here (system animations off, the game was picked on the other screen).
  */
 @Composable
-internal fun LaunchThrowOverlay(plan: ThrowPlan, onDone: () -> Unit) {
+internal fun LaunchThrowOverlay(plan: ThrowPlan, /** 863 (D762): see [LAUNCH_VEIL]. */ veil: Float = 0f, onDone: () -> Unit) {
     com.shelf.launcher.Breadcrumbs.mark("LaunchThrow")
     val done by rememberUpdatedState(onDone)
     val view = LocalView.current
@@ -287,7 +287,7 @@ internal fun LaunchThrowOverlay(plan: ThrowPlan, onDone: () -> Unit) {
         if (run) clock.animateTo(plan.totalMs.toFloat(), tween(plan.totalMs, easing = LinearEasing))
         done()
     }
-    if (run) ThrowScene(plan, clock)
+    if (run) ThrowScene(plan, clock, veil)
 }
 
 /** The piece as the card draws it, alone (a disc never in its case here: it's the disc that goes in). */
@@ -308,7 +308,7 @@ private fun ThrownPiece(p: ThrowPlan, pick: MediaPick?, label: Any?, labelIsScan
 }
 
 @Composable
-private fun ThrowScene(p: ThrowPlan, clock: Animatable<Float, AnimationVector1D>) {
+private fun ThrowScene(p: ThrowPlan, clock: Animatable<Float, AnimationVector1D>, veil: Float) {
     val density = LocalDensity.current
     val accent = com.shelf.launcher.ui.theme.ShelfTheme.accent
     // Where this overlay sits in the window (the game's place is in window px).
@@ -322,7 +322,7 @@ private fun ThrowScene(p: ThrowPlan, clock: Animatable<Float, AnimationVector1D>
         val px = density.density
         // The home screen dims behind the piece.
         Canvas(Modifier.fillMaxSize()) {
-            drawRect(Color.Black, alpha = 0.62f * eOut3(ph(clock.value, 0f, 220f)))
+            drawRect(Color.Black, alpha = maxOf(veil, 0.62f * eOut3(ph(clock.value, 0f, 220f))))
         }
         val w = p.from.width
         val h = p.from.height

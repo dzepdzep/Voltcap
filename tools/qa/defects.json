@@ -9180,6 +9180,110 @@
     "app/src/test/java/com/shelf/launcher/ui/Artless832RoboTest.kt"
    ],
    "fix": "StyleCinema.cinemaTileRoom: the cards leave room for a two-line name; the same size for every game."
+  },
+  {
+   "id": "D760",
+   "title": "Tile home Big cover, Spotlight and Arctic: with Left or Right held the row fell behind or left empty places",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt"
+   ],
+   "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still."
+  },
+  {
+   "id": "D761",
+   "title": "File select and Channel grid: pages slid over each other while Left or Right was held",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Motion.kt"
+   ],
+   "fix": "pageSlide / StyleFileSelect: a held step changes the page at once."
+  },
+  {
+   "id": "D762",
+   "title": "Starting a game from its window: the bright home flashed up as the window closed, the profile picture stood over the animation",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt"
+   ],
+   "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts."
+  },
+  {
+   "id": "D763",
+   "title": "Settings search: the light was lost when the group it jumped into folded; hits for another layout's options opened a page without them",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SearchLayouts863Test.kt"
+   ],
+   "fix": "FoldGroup keeps the group open the jump went into; SettingsIndex.layoutOf: such a hit says so and opens that layout's page."
+  },
+  {
+   "id": "D764",
+   "title": "Deck row: the pile lay over the category names",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/Carousel.kt"
+   ],
+   "fix": "The pile stays under the row's top."
+  },
+  {
+   "id": "D765",
+   "title": "Grid with a pale theme: the category pills could hardly be read",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+   ],
+   "fix": "FilterPill: a mid grey ground and an edge on pale themes."
+  },
+  {
+   "id": "D766",
+   "title": "Tile home Big cover: covers a little wider than the tall card lost a sliver of both sides, letters with it",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt"
+   ],
+   "fix": "At most 7 % may be cut there, else the whole cover stands in its band."
+  },
+  {
+   "id": "D767",
+   "title": "\"Apply with this background\" did nothing at the first press (reported once)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "NOT REPRODUCED in the cloud (one press works in PresetsTap862RoboTest); to be tried again on the Flip 2",
+   "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/PresetsTap862RoboTest.kt"
+   ],
+   "fix": "none yet"
   }
  ]
 }

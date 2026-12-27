@@ -357,13 +357,13 @@ private fun StyleCubeClassic(c: StyleCtx, modifier: Modifier = Modifier) {
         val t = ringTarget.toFloat()
         if (reduced) { ringAnim.snapTo(t); return@LaunchedEffect }
         if (abs(ringAnim.value - t) > 1.5f) ringAnim.snapTo(t + if (ringAnim.value < t) -1f else 1f)
-        ringAnim.animateTo(t, glideSpring(dampingRatio = 0.86f, stiffness = 240f))
+        ringAnim.glideOn(t, glideSpring(dampingRatio = 0.86f, stiffness = 240f))
     }
     val tipAnim = remember { Animatable(CubeNav.tip.toFloat()) }
     val tipTarget = CubeNav.tip
     LaunchedEffect(tipTarget, reduced) {
         if (reduced) tipAnim.snapTo(tipTarget.toFloat())
-        else tipAnim.animateTo(tipTarget.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 240f))
+        else tipAnim.glideOn(tipTarget.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 240f))
     }
     val pageAnim = remember { Animatable(if (page == CubeNav.Page.LIBRARY) 1f else 0f) }
     LaunchedEffect(page, reduced) {

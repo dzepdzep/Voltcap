@@ -143,7 +143,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
         shown[0] = firstKey; shown[1] = count
         // A new category or a long jump goes straight there instead of racing past dozens of cases.
         if (!animate || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
-        else pos.animateTo(target, glideSpring(dampingRatio = 0.86f, stiffness = glide.stiffness * speed.k))
+        else pos.glideOn(target, glideSpring(dampingRatio = 0.86f, stiffness = glide.stiffness * speed.k))
     }
     // The window for the case you're on: the case comes forward while it's open, and goes back after.
     val g0 = c.game

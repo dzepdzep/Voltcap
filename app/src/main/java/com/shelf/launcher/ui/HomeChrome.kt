@@ -1141,7 +1141,9 @@ internal fun FilterPill(label: String, isSelected: Boolean, onClick: () -> Unit,
         Modifier
             .clip(RoundedCornerShape(50))
             // (Sprint 527: over a background clip the other pills take a dark backing - a local scrim, the clip stays as it is.)
-            .background(if (isSelected) ShelfTheme.accent else if (ClipBackdrop.on) Color.Black.copy(alpha = 0.46f) else Color.White.copy(alpha = 0.08f))
+            .background(if (isSelected) ShelfTheme.accent else if (ClipBackdrop.on) Color.Black.copy(alpha = 0.46f)
+                // (863: the same on a dark home as the 8 % white it was; on a pale one a grey the white names can be read on.)
+                else Color(0xFF30343C).copy(alpha = 0.42f))
             .tapOnly(onClick)
             // (Update 308: a little smaller — 12 / 5 dp padding, 12 sp, a 15 dp logo; were 14 / 7, 13 sp, 17 dp.)
             .padding(horizontal = (if (compact) 10.dp else 12.dp) * ps, vertical = (if (compact) 4.dp else 5.dp) * ps)
@@ -1163,6 +1165,7 @@ internal fun FilterPill(label: String, isSelected: Boolean, onClick: () -> Unit,
             Text(
                 label,
                 color = if (isSelected) onAccentColor() else Color.White,
+                style = if (isSelected) androidx.compose.material3.LocalTextStyle.current else withInkEdge(androidx.compose.material3.LocalTextStyle.current, Color.White),
                 fontSize = fit.first.sp, lineHeight = (fit.first * 1.08f).sp,
                 fontWeight = FontWeight.SemiBold, maxLines = fit.second, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = if (fit.second > 1) Modifier.widthIn(max = PILL_MAX_W_DP.dp * ps) else Modifier

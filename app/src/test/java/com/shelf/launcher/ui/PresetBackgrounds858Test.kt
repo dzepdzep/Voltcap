@@ -95,6 +95,34 @@ class PresetBackgrounds858Test {
         assertFalse(PresetBackgrounds.canGoBack(back))
     }
 
+    /** 862: more than one to pick from, each different, each taken and given back like the first. */
+    @Test fun severalToPickFrom() {
+        val mine = mine.copy(sceneTheme = AppTheme.VOLTCAP_PIXELS.name) // (never one of the suggested)
+        for (p in LayoutPresets.builtIns) {
+            Features.restore(start); Features.presetBackBefore.value = ""
+            val all = PresetBackgrounds.all(p.id)
+            assertEquals(p.id, PresetBackgrounds.of(p.id), all.first())
+            if (!all.first().pickable) { assertEquals(p.id, 1, all.size); continue }
+            // (A layout that is its own background has only its own colours to offer: two at the least.)
+            assertTrue("${p.id}: ${all.size}", all.size >= if (all.first().scene == null && all.first().style == null) 2 else 3)
+            assertEquals("${p.id}: names ${all.map { it.name }}", all.size, all.map { it.name }.toSet().size)
+            for (i in all.indices) {
+                Features.restore(start); Features.presetBackBefore.value = ""
+                val own = p.apply(mine); Features.restore(p.features)
+                val was = snap(); val b = all[i]; val id = "${p.id} $i ${b.name}"
+                b.scene?.let { assertFalse(id, it.motif.reactive || it.motif.lyrics || it.motif.custom || it.motif.showcase) }
+                assertEquals(id, emptySet<String>(), b.options.keys - start.keys)
+                assertFalse("$id shows already", PresetBackgrounds.isOn(b, own))
+                val with = PresetBackgrounds.use(p.id, own, i)
+                assertTrue(id, PresetBackgrounds.isOn(b, with) && PresetBackgrounds.canGoBack(with))
+                // (From this one to the next: "back" is still your own.)
+                val next = PresetBackgrounds.use(p.id, with, (i + 1) % all.size)
+                assertEquals(id, own, PresetBackgrounds.back(next))
+                assertEquals(id, was, snap())
+            }
+        }
+    }
+
     @Test fun aRemovedSceneIsNoScene() {
         assertEquals(null, PresetFields.write(mine, mapOf("sceneTheme" to "GONE")).sceneTheme)
         assertEquals(null, PresetFields.write(mine, mapOf("sceneTheme" to "")).sceneTheme)

@@ -206,7 +206,7 @@ internal object CustomCarts {
         peek: Boolean = false
     ): android.graphics.Bitmap? = runCatching {
         val argb = tone.copy(alpha = 1f).toArgb()
-        val key = "${real.id}|$argb|$clear|$platform|${file?.path}|${art?.let { System.identityHashCode(it) } ?: 0}|$scan|${title ?: ""}|$px"
+        val key = "${real.id}|${real.relief}|$argb|$clear|$platform|${file?.path}|${art?.let { System.identityHashCode(it) } ?: 0}|$scan|${title ?: ""}|$px"
         fronts.get(key)?.let { return@runCatching it }
         if (peek) return@runCatching null
         val colour = ShellColour("pack:$argb${if (clear) "c" else ""}", "Pack", argb, if (clear) 0.6f else 1f)
@@ -367,7 +367,7 @@ internal fun PackCart(
     // Update 307: a shape modelled on a real cartridge is drawn as that cartridge's front (its own outline, panels, label
     // recess and sticker), in your pack's plastic and with its console plaque — AuthenticPackCart. The PS Vita and HuCard
     // shapes (no real cartridge) keep the pack picture.
-    val real = androidx.compose.runtime.remember(look) { CustomCarts.authenticShell(look) }
+    val real = androidx.compose.runtime.remember(look, com.shelf.launcher.data.Features.litCarts.state.value) { CustomCarts.authenticShell(look) }
     val fit = androidx.compose.runtime.remember(look) { CartUndersides.packFit(look) }
     if (real != null && fit != null && id != null) {
         AuthenticPackCart(platform, id, art, modifier, look, clear, real, fit.frame, labelIsScan, title, solid, motionSeed)
@@ -422,17 +422,17 @@ private fun AuthenticPackCart(
     // thread (rememberCustomPieceTone; it was read from the file here), and the front — 640 px, the plaque and the label —
     // used at once when it's made, else drawn away from the screen's thread, the one before staying meanwhile.
     val tone = rememberCustomPieceTone(pick) ?: Color(0xFF7C7D82)
-    val identity = "$pick|${file?.path}|$scan|$title"
+    val identity = "$pick|${file?.path}|$scan|$title|${real.relief}"
     val madeFront = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Pair<String, androidx.compose.ui.graphics.ImageBitmap>?>(null) }
     val prior = madeFront.value
-    val cachedFront = androidx.compose.runtime.remember(file?.path, bmpArt, clear, platform, scan, title, tone) {
+    val cachedFront = androidx.compose.runtime.remember(file?.path, bmpArt, clear, platform, scan, title, tone, real) {
         runCatching {
             CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640, peek = true)
                 // (A place that changes to another game draws its own here, as before — never the old game's for a moment.)
                 ?: if (prior != null && prior.first != identity) CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640) else null
         }.getOrNull()?.asImageBitmap()
     }
-    androidx.compose.runtime.LaunchedEffect(file?.path, bmpArt, clear, platform, scan, title, tone) {
+    androidx.compose.runtime.LaunchedEffect(file?.path, bmpArt, clear, platform, scan, title, tone, real) {
         if (cachedFront != null) { madeFront.value = identity to cachedFront; return@LaunchedEffect }
         val made = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640)?.asImageBitmap() }.getOrNull()

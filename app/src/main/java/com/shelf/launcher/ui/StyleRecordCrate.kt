@@ -57,6 +57,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -281,7 +282,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
         shownList[0] = firstKey
         shownList[1] = count
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read while drawing, not while composing: a flip moves the sleeves without rebuilding them every frame.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
@@ -754,11 +755,13 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
         .clip(shape)
         .background(Brush.verticalGradient(listOf(Color(0xFF22170E).copy(alpha = 0.66f), Color(0xFF110B06).copy(alpha = 0.8f))))
         .border(1.dp, wood.light.copy(alpha = 0.35f), shape)
+    // (860: the wood's own colour, light enough to read - on the dark wood it was brown on brown.)
+    val woodInk = androidx.compose.ui.graphics.lerp(wood.light, Color(0xFFFFE9CC), if (wood.light.luminance() < 0.3f) 0.55f else 0f)
     val playLabel = if (played) "Continue" else "Play"
     if (wide) {
         Column(modifier.then(panel).padding(horizontal = if (compact) 12.dp else 16.dp, vertical = if (compact) 10.dp else 14.dp)) {
             Text(
-                "FROM THE CRATE", color = wood.light.copy(alpha = 0.9f), fontSize = if (compact) 10.sp else 11.sp,
+                "FROM THE CRATE", color = woodInk, fontSize = if (compact) 10.sp else 11.sp,
                 fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, maxLines = 1, style = ink
             )
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
@@ -820,7 +823,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                     FullText(
                         stylePlaytime(c.playtime(shown), c.lastPlayed(shown) != null) +
                             (if (shownAch != null) "  ·  ${shownAch.first} / ${shownAch.second} achievements" else ""),
-                        color = wood.light.copy(alpha = 0.95f), fontSize = if (compact) 10.sp else 12.sp,
+                        color = woodInk, fontSize = if (compact) 10.sp else 12.sp,
                         maxLines = 1, style = ink
                     )
                 }

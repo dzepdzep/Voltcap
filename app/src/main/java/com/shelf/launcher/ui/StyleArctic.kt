@@ -400,7 +400,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
     val first = remember(r.key) { intArrayOf(0) }
     if (col < first[0]) first[0] = col
     if (col > first[0] + perView - 1) first[0] = col - perView + 1
-    val glideS = animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) stepSpring(300) else tween(0), label = "arGlide") // (851, D741)
+    val glideS = animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) edgeSpring(stepSpring(300)) else tween(0), label = "arGlide") // (851, D741)
     val glide by glideS
     Box(Modifier.fillMaxWidth().height(tileH + ArcticNameH)) {
         val reach = trailing(first[0]) { glideS.value }

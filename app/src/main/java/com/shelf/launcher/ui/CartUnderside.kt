@@ -389,7 +389,7 @@ internal object CartUndersides {
      */
     val opticalFit = PackFit("genesis", floatArrayOf(0f, 0f, 1f, 1f))
 
-    fun geo(s: CartShell): Geo? = synchronized(geos) { geos.getOrPut(s.id) { runCatching { build(s) }.getOrNull() } }
+    fun geo(s: CartShell): Geo? = synchronized(geos) { geos.getOrPut("${s.id}|${s.relief}") { runCatching { build(s) }.getOrNull() } }
 
     private fun build(s: CartShell): Geo? {
         val b = of(s) ?: return null
@@ -398,7 +398,8 @@ internal object CartUndersides {
         val footL = sp[0]; val footR = sp[1]
         val o = b.open
         val shift = when {
-            b.centre -> (footL + footR) / 2f - (o[0] + o[1] / 2f)
+            // (859: a lit shell measured wider or narrower than the drawn one: its connector in the middle of its foot.)
+            b.centre || CartShells.resized(s) -> (footL + footR) / 2f - (o[0] + o[1] / 2f)
             b.foot -> footL
             else -> 0f
         }

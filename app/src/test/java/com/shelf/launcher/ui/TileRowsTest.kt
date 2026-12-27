@@ -123,8 +123,8 @@ class TileRowsTest {
         val ls = src("ui/LauncherScreen.kt")
         assertTrue(ls.contains("defaultCentre = if (tileLayout && HomeEditState.active) TileRowEdit.buttonsCentre else null"))
         assertTrue(ls.contains("if (TileRowEdit.buttonsCentre != it) TileRowEdit.buttonsCentre = it"))
-        // (815, D496: the same order; a category title with a layout edge then moves only sideways, onto that edge)
-        assertTrue(src("ui/HomeEdit.kt").contains("val fBase = stored ?: clearOf ?: centreFrac ?: defaultFrac ?: defaultFractions(defaultAlign)"))
+        // (860: a part in a free place of its layout, inSpot, only for those.) (815, D496: the same order; a category title with a layout edge then moves only sideways, onto that edge)
+        assertTrue(src("ui/HomeEdit.kt").contains("val fBase = stored ?: clearOf ?: centreFrac ?: inSpot ?: defaultFrac ?: defaultFractions(defaultAlign)"))
     }
 
     @Test fun aDroppedRowGlidesFromWhereTheFingerLeftIt() {

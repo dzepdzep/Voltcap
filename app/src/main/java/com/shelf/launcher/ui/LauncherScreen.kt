@@ -432,7 +432,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         } else null
         if (video != null) introVideo = game to video else viewModel.launch(game)
     }
-    fun startGame(game: com.shelf.launcher.data.Game, askIfOthersOpen: Boolean = true) {
+    // 863 (D762): how dark the home already was when the game was started ([LAUNCH_VEIL] from its window, else not at all).
+    var launchVeil by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    fun startGame(game: com.shelf.launcher.data.Game, askIfOthersOpen: Boolean = true, /** 863 (D762) */ fromWindow: Boolean = false) {
+        launchVeil = if (fromWindow) LAUNCH_VEIL else 0f
         // Update 151: a game already being thrown in starts when its animation ends (a second tap would start it twice).
         if (LaunchThrow.plan != null) return
         // (851, HW-70.6: the isolated QA app may play the start animation; the start itself stays blocked behind it - vm.launch.)
@@ -1485,7 +1488,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
 
     fun runDetailsAction(action: DetailsAction, game: com.shelf.launcher.data.Game) {
         when (action) {
-            DetailsAction.PLAY -> { showDetails = false; startGame(game) }
+            DetailsAction.PLAY -> { showDetails = false; startGame(game, fromWindow = !(SecondScreenShown.value && state.appearance.secondDetails)) }
             DetailsAction.FAVORITE -> viewModel.toggleFavorite(game)
             DetailsAction.ACHIEVEMENTS ->
                 // Opens / closes the compact list right under the bar (Y opens the full window).
@@ -2827,10 +2830,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         val inStatusBar = pos == com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT && a.statusOn && moved == null
         // The music theme's Now playing panel replaces the small player (its buttons, when shown, are reached the same way).
         val panelOn = HomeReach.musicPanel && state.nowPlaying != null && com.shelf.launcher.data.Features.musicShowControls.state.value
-        val playerOn = panelOn || (a.miniPlayer && state.nowPlaying != null && !HomeReach.musicPanel &&
-            (inStatusBar || moved != null || !styleLayout))
+        // (860: with its own place on this layout, it is there and nowhere else.)
+        val playerPart = HomePartsQuick.on(a.homeLayout, HomeWidgets.PLAYER)
+        val playerOn = panelOn || ((a.miniPlayer || playerPart) && state.nowPlaying != null && !HomeReach.musicPanel &&
+            (playerPart || inStatusBar || moved != null || !styleLayout))
         val playerUp = when {
             panelOn -> HomeReach.musicPanelUp
+            playerPart -> (PartRects.frac[HomeWidgets.overlayId(a.homeLayout, HomeWidgets.PLAYER)]?.second ?: 0f) < 0.5f
             moved != null -> moved.second < 0.5f
             inStatusBar -> !(dock == com.shelf.launcher.data.DockPosition.TOP && !gridLayout && !tvLayout && !styleLayout)
             else -> pos == com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT || pos == com.shelf.launcher.data.MusicPlayerPosition.TOP_RIGHT
@@ -2839,7 +2845,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // Update 109: a part taken off with its ✕ in Edit Home is skipped by the D-pad.
         HomeReach.counts = mapOf(
             HomeReach.Zone.SHORTCUTS to if (scOn && !HomeWidgets.hidden(HomeWidgets.SHORTCUTS)) tileShortcuts.size else 0,
-            HomeReach.Zone.MUSIC to if (playerOn && (panelOn || !HomeWidgets.hidden(HomeWidgets.MUSIC))) 3 else 0
+            HomeReach.Zone.MUSIC to if (playerOn && (panelOn || playerPart || !HomeWidgets.hidden(HomeWidgets.MUSIC))) 3 else 0
         )
         HomeReach.up = all.filter { it.second }.map { it.first }
         HomeReach.down = all.filter { !it.second }.map { it.first }
@@ -2872,7 +2878,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         com.shelf.launcher.data.Features.overlayParts.state.value, state.appearance.homeLayout
     ) {
         HomeWidgets.present = buildSet {
-            add(HomeWidgets.MUSIC)
+            // (860: not the one for every layout while this layout has a player of its own.)
+            if (!HomePartsQuick.on(state.appearance.homeLayout, HomeWidgets.PLAYER)) add(HomeWidgets.MUSIC)
             if (shortcutsMovable) add(HomeWidgets.SHORTCUTS)
             val classic = !tileLayout && !heroLayout && !gridLayout && !tvLayout && !styleLayout
             val headerOn = com.shelf.launcher.data.Features.homeHeader.state.value
@@ -3077,6 +3084,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // Update 359 (D67): the row's top for the parts that keep clear of it (the game logo).
         val rowTopDpNow = if (rowTopPx > 0f) rowTopPx / androidx.compose.ui.platform.LocalDensity.current.density else 0f
         SideEffect { if (kotlin.math.abs(DockClear.topDp - rowTopDpNow) > 0.5f) DockClear.topDp = rowTopDpNow }
+        RowFreeBand(rowTopPx, rowBottomPx, homeHeightPx, state.appearance, on = !tileLayout && !heroLayout && !gridLayout && !tvLayout && !styleLayout)
         // This game's own look (Game settings › Look for this game): its theme plays as the animated
         // background while it's the one you're on, whatever "Behind the dock" is set to.
         val focusedLook = com.shelf.launcher.data.GameLooks.of(focusedGame?.stableKey)
@@ -3582,18 +3590,22 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (Update 187: not while the battery saver rests — low battery, or a game / another app has the controller.)
         val videoRest = com.shelf.launcher.data.BatterySaver.resting
         val qaNoVideo = TestHooks.noVideo.value
-        LaunchedEffect(focusedGame?.stableKey, state.appearance.videoPreviews, videoRest, qaNoVideo) {
+        val clipWanted = state.appearance.videoPreviews || HomePartsQuick.on(state.appearance.homeLayout, HomeWidgets.CLIP)
+        LaunchedEffect(focusedGame?.stableKey, clipWanted, videoRest, qaNoVideo) {
             videoReadyFor = null
             val game = focusedGame ?: return@LaunchedEffect
-            if (!state.appearance.videoPreviews || videoRest || qaNoVideo || com.shelf.launcher.CrashGuard.safeMode) return@LaunchedEffect
+            if (!clipWanted || videoRest || qaNoVideo || com.shelf.launcher.CrashGuard.safeMode) return@LaunchedEffect
             // (Update 231, #59: the clip is looked up only once you've stayed on the game 0.4 s, not on every game passed —
             // the look-up and the state change it makes cost a frame each step. Still fades in 2 s after you stop.)
             kotlinx.coroutines.delay(400)
-            viewModel.loadVideoUrl(game)
+            viewModel.loadVideoUrl(game, force = !state.appearance.videoPreviews)
             kotlinx.coroutines.delay(1600)
             videoReadyFor = game.stableKey
         }
-        val videoUrl = TestHooks.video.value?.takeIf { focusedGame != null } ?: focusedGame?.stableKey?.let { key -> state.videoUrls[key]?.takeIf { videoReadyFor == key } }
+        // (860: with the Game clip part on, the clip plays on its card - never there and behind the games at once.)
+        val clipPart = HomePartsQuick.on(state.appearance.homeLayout, HomeWidgets.CLIP)
+        val clipUrl = TestHooks.video.value?.takeIf { focusedGame != null } ?: focusedGame?.stableKey?.let { key -> state.videoUrls[key]?.takeIf { videoReadyFor == key } }
+        val videoUrl = clipUrl.takeIf { !clipPart }
         // The Gaming room plays the clip on its monitor instead of across the whole screen.
         val roomClip = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ANIMATED &&
             (pickedScene?.motif ?: state.appTheme.motif) == com.shelf.launcher.ui.theme.ThemeMotif.GAMING_ROOM &&
@@ -3731,6 +3743,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (791: Grid and TV room - their covers fill the top; under 2.0 they start just under the measured cluster, not a 46 dp band)
         val gridTvBand = if (place2 == StatusPlacement.BAND) maxOf(46.dp, statusBarDp + 4.dp) else statusLane.height + 4.dp
         SideEffect { if (HomeMenuSlot.want != menuInOwnSlot) { HomeMenuSlot.want = menuInOwnSlot; if (!menuInOwnSlot) HomeMenuSlot.rect = null } }
+        // 860: the music player has a place of its own on this layout (an Edit Home part): not in the status bar or a corner too.
+        val playerPart = HomePartsQuick.on(state.appearance.homeLayout, HomeWidgets.PLAYER)
         if (barHere) vcTraceC("VC:statusBar") { HomeStatusBar(
             menuSlot = menuInBarSlot,
             // The player sits in the status bar when it's top left; other
@@ -3739,7 +3753,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 state.appearance.miniPlayer && musicPanelFor == null &&
                     state.appearance.musicPlayerPosition == com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT &&
                     // Moved in Edit Home: it sits where it was put instead of in the status bar.
-                    HomeWidgets.position(HomeWidgets.MUSIC) == null && !HomeEditState.active
+                    HomeWidgets.position(HomeWidgets.MUSIC) == null && !HomeEditState.active && !playerPart
             },
             // With the games at the top, clock / battery / Wi-Fi go to the bottom.
             atBottom = state.appearance.dockHere == com.shelf.launcher.data.DockPosition.TOP && !gridLayout && !tvLayout && !styleLayout,
@@ -3895,7 +3909,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (Not in a style home's corner: it sat on the Side menu's row title and the Spotlight / Icon bar text. Moved by
         // hand in Edit Home it still shows where it was put.)
         val playerElsewhere = state.nowPlaying?.takeIf {
-            !(styleLayout && HomeWidgets.position(HomeWidgets.MUSIC) == null && !HomeEditState.active) &&
+            !playerPart && !(styleLayout && HomeWidgets.position(HomeWidgets.MUSIC) == null && !HomeEditState.active) &&
             state.appearance.miniPlayer && musicPanelFor == null &&
                 (state.appearance.musicPlayerPosition != com.shelf.launcher.data.MusicPlayerPosition.TOP_LEFT ||
                     !state.appearance.statusOn || HomeWidgets.position(HomeWidgets.MUSIC) != null || HomeEditState.active)
@@ -3940,7 +3954,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 }
             }
         }
-        if (playerElsewhere != null || HomeEditState.active) {
+        if (playerElsewhere != null || (HomeEditState.active && !playerPart)) {
             val pos = state.appearance.musicPlayerPosition
             val bottom = pos == com.shelf.launcher.data.MusicPlayerPosition.BOTTOM_LEFT ||
                 pos == com.shelf.launcher.data.MusicPlayerPosition.BOTTOM_RIGHT
@@ -5135,7 +5149,22 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // part in its parts list. One label only: a layout that names the category itself never also draws the part.)
         val partsHere = (if (catFallback) overlayParts + HomeWidgets.CATEGORY else overlayParts)
             .filter { categoryPartDrawn(it == HomeWidgets.CATEGORY, nativeOnThisLayout) }
-            .filter { focusedGame != null || it == HomeWidgets.CATEGORY }
+            .filter { focusedGame != null || it == HomeWidgets.CATEGORY || it == HomeWidgets.PLAYER }
+        // 860: the parts that find a free place themselves, and where.
+        val partScreen = screenSizeDp()
+        // (The Voltcap row's free band is known one frame after the row: until then they aren't drawn, or they would jump.)
+        val spots = if (overlayLayout == null || (overlayLayout == com.shelf.launcher.data.HomeLayout.CLASSIC && PartSpots.rowFree.second <= 0f)) emptyMap() else HomePartsQuick.places(overlayLayout, partScreen.width.value, partScreen.height.value,
+            androidx.compose.ui.platform.LocalConfiguration.current.fontScale, state.appearance.dockHere == com.shelf.launcher.data.DockPosition.TOP)
+        val autoHere = if (overlayLayout == null) emptyList() else HomePartsQuick.auto(overlayLayout)
+        val wantsShots = HomeWidgets.CLIP in overlayParts
+        LaunchedEffect(wantsShots, focusedGame?.stableKey) {
+            val g = focusedGame ?: return@LaunchedEffect
+            if (!wantsShots) return@LaunchedEffect
+            kotlinx.coroutines.delay(500)
+            viewModel.loadMedia(g)
+        }
+        val clipShot = focusedGame?.stableKey?.let { state.screenshots[it] }?.firstOrNull()
+        val partPlayer = state.nowPlaying?.takeIf { musicPanelFor == null }
         if (overlayLayout != null && partsHere.isNotEmpty()) {
             // (Update 125: over the games, always.)
             Box(Modifier.matchParentSize().zIndex(PartsLayer.z)) {
@@ -5146,9 +5175,12 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     // (848: a part with nothing to say for this game isn't drawn - partHasSomething; the others keep their places.)
                     val hasSomething = focusedGame.let { g ->
                         partHasSomething(part, g, g?.let { state.metadata[it.stableKey]?.summary }, g?.let { state.raAchievementDetails[it.stableKey] }.orEmpty(),
-                            g?.let { state.raProgress[it.stableKey] }, g?.let { awardsByKey[it.stableKey] })
+                            g?.let { state.raProgress[it.stableKey] }, g?.let { awardsByKey[it.stableKey] },
+                            clip = clipShot != null || clipUrl != null, music = partPlayer != null)
                     }
-                    if (hasSomething || HomeEditState.active) androidx.compose.runtime.key(id) {
+                    // (860: no room left for it on this screen - a square one, very large text: not drawn, rather than over something.)
+                    val room = part !in autoHere || part in spots
+                    if ((hasSomething && room) || HomeEditState.active) androidx.compose.runtime.key(id) {
                         val w = HomeWidgets.width(id) ?: overlayPartWidth(part)
                         MovableWidget(
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
@@ -5170,7 +5202,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             clearOfDock = part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA,
                             // (815, D496 - KONKR / RP Classic: Console hub's category title sat 9-12 dp left of the profile, the tiles and the
                             // cards, which share one edge. Not moved, it starts on that edge - the profile row's left.)
-                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null
+                            defaultLeftRootPx = if (part == HomeWidgets.CATEGORY) categoryTitleEdgePx(overlayLayout) else null,
+                            spot = spots[part]
                         ) {
                             // Update 204: the category's name on its own (all the categories with "All categories").
                             // (Update 212: the category title — the category or filter you're in, with or without a
@@ -5204,7 +5237,17 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                     }
                                 }
                             }
+                            // 860: the small player, in this layout's own look (or the colours you picked), and the game's clip.
+                            else if (part == HomeWidgets.PLAYER) {
+                                if (partPlayer == null) MusicPlayerPlaceholder(compact = true) else MiniMusicPlayer(
+                                    partPlayer, onPlayPause = { viewModel.mediaPlayPause() }, onNext = { viewModel.mediaNext() }, onPrevious = { viewModel.mediaPrevious() },
+                                    focusedSlot = miniFocus ?: HomeReach.index.takeIf { HomeReach.zone == HomeReach.Zone.MUSIC },
+                                    onSeek = { viewModel.mediaSeekTo(it) }, width = w ?: PartSpots.PLAYER_W.dp
+                                )
+                            }
                             else if (focusedGame == null) Unit
+                            else if (part == HomeWidgets.CLIP) HomeClipPart(focusedGame, clipShot, clipUrl,
+                                paused = com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest || panelHold || clipCovered || homeCovered || HomeEditState.active)
                             // Update 104: the logo sits straight on the art; the others on the backing picked in
                             // Layout options › Game info on screen (the layout's colours by default).
                             else if (part == HomeWidgets.LOGO) HomeLogoPart(focusedGame.name, bigLogo(focusedGame, state))
@@ -5344,7 +5387,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             // Update 200: the picture and shape of the card it starts from (was the cover cut to 2:3 whatever the card).
             val mainDisplay = androidx.compose.ui.platform.LocalView.current.display?.displayId ?: -1
             val launchArt = remember(game) { launchArtFor(game, state, state.visibleGames.getOrNull(state.focusedIndex)?.stableKey) }
-            LaunchAnimation(
+            // (863, D762: over the home's own pieces too - Tile home's round profile picture stood bright on the black end.)
+            Box(Modifier.matchParentSize().zIndex(LAUNCH_Z)) { LaunchAnimation(
+                veil = launchVeil,
                 coverUrl = launchArt.url,
                 aspect = launchArt.aspect,
                 crop = launchArt.crop,
@@ -5360,7 +5405,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 heroUrl = state.artOverrides[game.stableKey]?.hero ?: state.art[game.stableKey]?.heroUrl,
                 subtitle = if (game.sourceType == com.shelf.launcher.data.SourceType.APP) null
                 else LocalTitleOptions.current.console(game.platform)
-            )
+            ) }
         }
 
         if (showWork) BackgroundWorkDialog(
@@ -5384,16 +5429,16 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         }
         // Update 151: the case opens / the cartridge or disc is thrown in; the game starts when it ends.
         LaunchThrow.plan?.let { plan ->
-            LaunchThrowOverlay(plan) {
+            Box(Modifier.matchParentSize().zIndex(LAUNCH_Z)) { LaunchThrowOverlay(plan, launchVeil) {
                 if (LaunchThrow.plan === plan) { LaunchThrow.plan = null; launchAfterIntro(plan.game, false) }
-            }
+            } }
         }
 
         introVideo?.let { (game, address) ->
-            PlatformIntroVideo(address) {
+            Box(Modifier.matchParentSize().zIndex(LAUNCH_Z)) { PlatformIntroVideo(address) {
                 // Both the end of the clip and a skip land here; only the first one starts the game.
                 if (introVideo != null) { introVideo = null; viewModel.launch(game) }
-            }
+            } }
         }
 
         // R3: every control on one wide, low card along the bottom (three
@@ -6016,7 +6061,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         PopupType { GameWindow(  // (523t: the popups' approved type - PopupLab.kt)
             layout = state.appearance.homeLayout, g = g, state = state, art = displayArt,
             onClose = { GamePopup.closed(g) },
-            onPlay = { GamePopup.game = null; startGame(g) },
+            onPlay = { GamePopup.game = null; startGame(g, fromWindow = true) },
             onFullDetails = { GamePopup.game = null; openDetails() },
             onNeedMedia = { gg -> viewModel.loadMedia(gg); viewModel.loadVideoUrl(gg); viewModel.loadMetadata(gg); viewModel.loadPhysicalMedia(gg); viewModel.loadAchievementDetails(gg) },
             // Update 119: the game's options, its achievements and its save sync, from the window.

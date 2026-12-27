@@ -72,11 +72,11 @@ internal fun PresetsCard(
     // on top. Undo goes back to [pendingBefore], the settings from before the first step.
     var pending by remember { mutableStateOf<com.shelf.launcher.data.LayoutPreset?>(null) }
     var pendingBefore by remember { mutableStateOf<AppearanceSettings?>(null) }
-    var pendingBack by remember { mutableStateOf(false) }
+    var pendingBack by remember { androidx.compose.runtime.mutableIntStateOf(-1) } // (862: which of the suggested ones, -1 none)
     // (858: with its suggested background too, only when you pressed that button.)
-    fun withBack(p: com.shelf.launcher.data.LayoutPreset, r: Pair<AppearanceSettings, AppTheme?>, back: Boolean) =
-        if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, r.first) to r.second else r
-    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset, back: Boolean = false) {
+    fun withBack(p: com.shelf.launcher.data.LayoutPreset, r: Pair<AppearanceSettings, AppTheme?>, back: Int) =
+        if (back >= 0) com.shelf.launcher.data.PresetBackgrounds.use(p.id, r.first, back) to r.second else r
+    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset, back: Int = -1) {
         notice = null
         val target = p.apply(appearance).homeLayout
         if (target != appearance.homeLayout) {
@@ -104,7 +104,9 @@ internal fun PresetsCard(
     }
 
     // The layout whose presets are shown (starts on the one in use; picking another doesn't switch to it yet).
-    var browse by remember { mutableStateOf(appearance.homeLayout) }
+    // (863: or the one a settings search asked for)
+    var browse by remember { mutableStateOf(presetsBrowse ?: appearance.homeLayout) }
+    androidx.compose.runtime.SideEffect { presetsBrowse = null }
     // Your own preset picked in its list: shown (preview + what it does) until you press Apply.
     var chosenId by remember { mutableStateOf(active?.id?.takeIf { id -> customs.any { it.id == id } }) }
     val chosen = presets.firstOrNull { it.id == chosenId && !it.builtIn }
@@ -145,18 +147,24 @@ internal fun PresetsCard(
             MutedNote("Switches the layout and keeps your game look. Or pick one of its presets below.")
             Spacer(Modifier.height(10.dp))
         }
+        // 860: the parts of the layout you're using - news, achievements, the game's clip, the music player - one press each.
+        if (browse == appearance.homeLayout) {
+            SectionLabel("On your home screen")
+            Spacer(Modifier.height(6.dp))
+            PartSwitches(appearance) { HomeEditState.open() }
+            Spacer(Modifier.height(12.dp))
+        }
         SectionLabel("Presets for ${browse.label}")
         Spacer(Modifier.height(6.dp))
         val builtIns = com.shelf.launcher.data.LayoutPresets.forLayout(browse)
         builtIns.forEach { p ->
             PresetDetails(p, appearance, theme, isActive = p.id == active?.id, modified = modified, applying = pending != null,
                 onApply = { applyPreset(p) }, background = { wide, settle ->
-                    com.shelf.launcher.data.PresetBackgrounds.of(p.id)?.let { b ->
-                        SuggestedBackground(b, appearance, here = p.layout == appearance.homeLayout, applying = pending != null, wide = wide,
-                            onUse = { notice = null; onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.use(p.id, appearance)); rev++ },
-                            onApplyWith = { settle(); applyPreset(p, back = true) },
-                            onBack = { onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.back(appearance)); rev++ })
-                    }
+                    val all = com.shelf.launcher.data.PresetBackgrounds.all(p.id)
+                    if (all.isNotEmpty()) SuggestedBackgrounds(all, appearance, here = p.layout == appearance.homeLayout, applying = pending != null, wide = wide,
+                        onUse = { i -> notice = null; onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.use(p.id, appearance, i)); rev++ },
+                        onApplyWith = { i -> settle(); applyPreset(p, back = i) },
+                        onBack = { onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.back(appearance)); rev++ })
                 })
             Spacer(Modifier.height(8.dp))
         }
@@ -270,6 +278,9 @@ internal fun PresetsCard(
     }
 }
 
+/** 863: the layout Layout & presets opens on next (a settings search for an option of a layout you aren't using), else the one in use. */
+internal var presetsBrowse: com.shelf.launcher.data.HomeLayout? = null
+
 /** The chosen preset: a drawn preview, its explanation, what it changes, and Apply. */
 @Composable
 private fun PresetDetails(
@@ -375,25 +386,31 @@ private fun PresetDetails(
 }
 
 /**
- * 858: the background that goes well with a preset - its picture, its name and why, and a button of its own. [here]: the preset's layout
- * is the one in use, so the background can change right away; else the button applies the preset with it. Without a button when the
- * layout's own background is part of it.
+ * 858 / 862: the backgrounds that go well with a preset - the one shown with its picture, its name and why, and a button of its own; the
+ * others behind "N more". [here]: the preset's layout is the one in use, so a press on a picture changes the background right away; else it
+ * picks the one the button applies with the preset. Without a button when the layout's own background is part of it.
  */
 @Composable
-private fun SuggestedBackground(
-    b: com.shelf.launcher.data.PresetBackground, appearance: AppearanceSettings, here: Boolean, applying: Boolean, wide: Boolean,
-    onUse: () -> Unit, onApplyWith: () -> Unit, onBack: () -> Unit
+private fun SuggestedBackgrounds(
+    all: List<com.shelf.launcher.data.PresetBackground>, appearance: AppearanceSettings, here: Boolean, applying: Boolean, wide: Boolean,
+    onUse: (Int) -> Unit, onApplyWith: (Int) -> Unit, onBack: () -> Unit
 ) {
-    val on = here && com.shelf.launcher.data.PresetBackgrounds.isOn(b, appearance)
+    val P = com.shelf.launcher.data.PresetBackgrounds
+    val onAt = if (here) all.indexOfFirst { P.isOn(it, appearance) } else -1
+    var picked by remember(all) { androidx.compose.runtime.mutableIntStateOf(0) }
+    var open by remember(all) { mutableStateOf(false) }
+    val at = if (onAt >= 0) onAt else picked.coerceIn(0, all.lastIndex)
+    val b = all[at]
     val buttons: @Composable () -> Unit = {
         when {
-            on -> {
+            onAt >= 0 -> {
                 Chip("✓ This background", accent = false, enabled = false) {}
-                if (com.shelf.launcher.data.PresetBackgrounds.canGoBack(appearance)) Chip("Back to my background", accent = false) { onBack() }
+                if (P.canGoBack(appearance)) Chip("Back to my background", accent = false) { onBack() }
             }
-            here -> Chip("Use this background", accent = false, enabled = !applying) { onUse() }
-            else -> Chip("Apply with this background", accent = false, enabled = !applying) { onApplyWith() }
+            here -> Chip("Use this background", accent = false, enabled = !applying) { onUse(at) }
+            else -> Chip("Apply with this background", accent = false, enabled = !applying) { onApplyWith(at) }
         }
+        if (all.size > 1) Chip(if (open) "Show less" else "${all.size - 1} more backgrounds", accent = false) { open = !open }
     }
     Spacer(Modifier.height(10.dp))
     androidx.compose.material3.HorizontalDivider(color = ShelfTheme.colors.textPrimary.copy(alpha = 0.10f))
@@ -411,6 +428,25 @@ private fun SuggestedBackground(
     if (b.pickable && !wide) {
         Spacer(Modifier.height(6.dp))
         ChipFlow { buttons() }
+    }
+    if (open) {
+        Spacer(Modifier.height(10.dp))
+        @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            all.forEachIndexed { i, s ->
+                val colours = when {
+                    s.swatch.isNotEmpty() -> s.swatch.map { androidx.compose.ui.graphics.Color(it) }
+                    s.style == com.shelf.launcher.data.BackgroundStyle.BLACK -> List(2) { androidx.compose.ui.graphics.Color.Black }
+                    s.scene == null -> listOf(ShelfTheme.colors.accent.copy(alpha = 0.7f), ShelfTheme.colors.secondary.copy(alpha = 0.5f))
+                    else -> emptyList()
+                }
+                ScenePickerTile(s.name, selected = i == at, theme = s.scene, swatch = colours) {
+                    picked = i
+                    if (here && i != onAt && !applying) onUse(i)
+                }
+            }
+        }
+        MutedNote(if (here) "One press puts it on. Your own background is one press away again." else "Pick one, then \"Apply with this background\".")
     }
 }
 

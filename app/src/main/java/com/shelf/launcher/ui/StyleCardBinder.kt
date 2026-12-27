@@ -352,7 +352,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
         shownList[1] = count
         // A new category or a long jump goes straight there instead of racing past dozens of cards.
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
-        else pos.animateTo(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
+        else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read where things are drawn, not while composing: only these change the cards' order during a glide.
     val lo by remember { derivedStateOf { floor(pos.value).toInt() } }

@@ -607,7 +607,7 @@ private fun GcList(c: StyleCtx, compact: Boolean, reduced: Boolean, accent: Colo
     LaunchedEffect(c.focus, n) {
         val target = c.focus.toFloat()
         if (reduced || abs(pos.value - target) > 8f) pos.snapTo(target)
-        else pos.animateTo(target, stepSpring(170)) // (851, D741)
+        else pos.glideOn(target, stepSpring(170)) // (851, D741)
     }
     val live by rememberUpdatedState(c)
     val density = LocalDensity.current
@@ -784,7 +784,7 @@ private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
     LaunchedEffect(c.focus, n) {
         val target = c.focus.toFloat()
         if (reduced || abs(pos.value - target) > 6f) pos.snapTo(target)
-        else pos.animateTo(target, stepSpring(260)) // (851, D741)
+        else pos.glideOn(target, stepSpring(260)) // (851, D741)
     }
     val live by rememberUpdatedState(c)
     val pulse = rememberFocusPulseState(animate = !LocalLiteEffects.current)
@@ -922,7 +922,7 @@ private fun GcSystems(c: StyleCtx, systems: List<Int>, compact: Boolean, reduced
     val pos = remember { Animatable(cur.toFloat()) }
     LaunchedEffect(cur) {
         if (reduced || abs(pos.value - cur) > 8f) pos.snapTo(cur.toFloat())
-        else pos.animateTo(cur.toFloat(), stepSpring(200)) // (851, D741)
+        else pos.glideOn(cur.toFloat(), stepSpring(200)) // (851, D741)
     }
     val live by rememberUpdatedState(c)
     val density = LocalDensity.current

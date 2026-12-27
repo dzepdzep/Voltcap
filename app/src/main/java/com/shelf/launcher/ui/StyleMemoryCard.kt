@@ -264,7 +264,7 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
         topHolder[0] = top
         val scroll = remember { Animatable(top.toFloat()) }
         LaunchedEffect(top, animate) {
-            if (animate && kotlin.math.abs(scroll.value - top) < 6f) scroll.animateTo(top.toFloat(), stepSpring(280)) // (851, D741)
+            if (animate && kotlin.math.abs(scroll.value - top) < 6f) scroll.glideOn(top.toFloat(), stepSpring(280)) // (851, D741)
             else scroll.snapTo(top.toFloat())
         }
         // A new card (category): the icons come in one after another.

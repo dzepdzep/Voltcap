@@ -224,7 +224,7 @@ internal fun rememberLookGlide(selected: Int, animate: Boolean, stiffness: Float
     val pos = remember { Animatable(selected.toFloat()) }
     LaunchedEffect(selected) {
         if (!animate || abs(pos.value - selected) > 6f) pos.snapTo(selected.toFloat())
-        else pos.animateTo(selected.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
+        else pos.glideOn(selected.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
     return pos
 }

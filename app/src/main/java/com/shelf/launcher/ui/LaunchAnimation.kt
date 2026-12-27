@@ -90,7 +90,7 @@ private fun eOut3(x: Float) = 1f - (1f - x).pow(3)
 private fun eInOut3(x: Float) = if (x < 0.5f) 4f * x * x * x else 1f - (-2f * x + 2f).pow(3) / 2f
 
 /** Everything that moves, from the time [t] (ms). */
-internal class IgnState(t: Float, /** 847: the cover comes from its card's place ([launchFly]). */ val flies: Boolean = false) {
+internal class IgnState(t: Float, /** 847: the cover comes from its card's place ([launchFly]). */ val flies: Boolean = false, /** 863: how dark the game's window left the home ([LAUNCH_VEIL]): it goes on from there. */ veil: Float = 0f) {
     val rise = eOut3(ph(t, 0f, Ign.RISE_END))
     /** How far the cover is on its way from the card to the middle. */
     val fly = if (flies) eInOut3(ph(t, 0f, FLY_END)) else 1f
@@ -109,9 +109,12 @@ internal class IgnState(t: Float, /** 847: the cover comes from its card's place
     val ring = ph(t, Ign.HIT, Ign.RING_TO)
     val title = eOut3(ph(t, Ign.TITLE_IN, Ign.TITLE_IN_END)) * (1f - ph(t, Ign.TITLE_OUT, Ign.TITLE_OUT_END))
     val flash = if (struck) (1f - ph(t, Ign.HIT, Ign.HIT + 200f)).let { it * it } else 0f
-    val scrim = 0.93f * eOut3(if (flies) ph(t, 56f, 240f) else ph(t, 0f, 200f)) + 0.07f * zoom
+    val scrim = veil + (0.93f - veil) * eOut3(if (flies) ph(t, 56f, 240f) else ph(t, 0f, 200f)) + 0.07f * zoom
     val black = ph(t, Ign.ZOOM_FROM + 120f, Ign.TOTAL)
 }
+
+/** 863 (D762): how dark the home stands behind a game's window (0.62-0.88, one value between). */
+internal const val LAUNCH_VEIL = 0.72f
 
 /** 847: how long the cover takes from its card to the middle (ms). */
 private const val FLY_END = 340f
@@ -184,7 +187,9 @@ fun LaunchAnimation(
     /** Update 202: [coverUrl] is the game's cover: its file's flat strips trimmed (TrimMargins.kt), as the cards show it. */
     trim: Boolean = false,
     /** 847: where its card stands (window px): the cover starts from there. Null = it rises in the middle, as before. */
-    from: androidx.compose.ui.geometry.Rect? = null
+    from: androidx.compose.ui.geometry.Rect? = null,
+    /** 863 (D762, Flip 2: the full bright home flashed up as the window closed): started from the game's window, the home stays as dark as it was. */
+    veil: Float = 0f
 ) {
     com.shelf.launcher.Breadcrumbs.mark("LaunchAnimation")
     val done by rememberUpdatedState(onDone)
@@ -209,7 +214,7 @@ fun LaunchAnimation(
         val centreY = maxHeight * 0.44f
         val density = LocalDensity.current
         val coverHpx = with(density) { coverH.toPx() }
-        fun state() = IgnState(progress.value * Ign.TOTAL, from != null)
+        fun state() = IgnState(progress.value * Ign.TOTAL, from != null, veil)
         val goal = with(density) { androidx.compose.ui.geometry.Rect(Offset((maxWidth / 2f - coverW / 2f).toPx(), (centreY - coverH / 2f).toPx()), Size(coverW.toPx(), coverH.toPx())) }
         fun flight(s: IgnState) = if (from == null) Triple(1f, 0f, 0f) else launchFly(from, goal, s.fly)
 

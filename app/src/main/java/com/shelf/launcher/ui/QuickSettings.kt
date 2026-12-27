@@ -256,6 +256,7 @@ fun QuickSettingsCard(
     // Update 202: holding the Look tile — the choices of the main look in use (GameLookPopup).
     var showLookChoices by remember { mutableStateOf(false) }
     // A tile's hold list (update 104: the Player and Round shortcuts tiles): title and the choices.
+    var showHomeParts by remember { mutableStateOf(false) }
     var choiceSheet by remember { mutableStateOf<Pair<String, List<R1Choice>>?>(null) }
     // Update 185: presses that change the look can be undone for a few seconds (R1Undo).
     val undoScope = androidx.compose.runtime.rememberCoroutineScope()
@@ -357,6 +358,8 @@ fun QuickSettingsCard(
         add(R1Tile("saves", Icons.Filled.SdCard, com.shelf.launcher.data.SAVES_NAME, false) { SaveExplorerHook.request() })
         // Edit Home: drag and resize the music player, round shortcuts and the other home parts (the panel steps aside).
         add(R1Tile("edithome", Icons.Filled.OpenWith, "Edit\nhome", false) { HomeEditState.open() })
+        // 860: one switch per Edit Home part of this layout (news, achievements, the game's clip, the music player…).
+        add(R1Tile("homeparts", Icons.Filled.Dashboard, "Home\nparts", false) { showHomeParts = true })
         add(R1Tile("dual", Icons.Filled.Smartphone, if (dualScreen) "Dual screen" else "One screen", dualScreen) { onToggleDualScreen() })
         // Hide the navigation bar / gesture pill (same switch as Settings › Device › Gesture hint).
         run {
@@ -1483,6 +1486,7 @@ fun QuickSettingsCard(
     choiceSheet?.let { (title, choices) ->
         R1ChoicePopup(title, choices.map { c -> R1Choice(c.label, c.on) { undoable(title.substringBefore(" ·")) { c.run() } } }, onDismiss = { choiceSheet = null })
     }
+    if (showHomeParts && home != null) HomePartsPopup(home, onDismiss = { showHomeParts = false })
     if (showLayoutList && home != null) LayoutListPopup(home, onDismiss = { showLayoutList = false }, undoable = undoable)
     if (showSpacing && home != null) GameSpacingPopup(home, onDismiss = { showSpacing = false })
     if (showBatteryWatch) BatteryWatchPopup(onDismiss = { showBatteryWatch = false })

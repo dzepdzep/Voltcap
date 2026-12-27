@@ -280,7 +280,9 @@ private const val CLIP_FADE_OUT_MS = 450
 @Composable
 fun VideoCrossfade(
     url: String?, withSound: Boolean, modifier: Modifier = Modifier, paused: Boolean = false,
-    clipModifier: Modifier = Modifier.fillMaxSize()
+    clipModifier: Modifier = Modifier.fillMaxSize(),
+    /** (860: false for a clip on a card: the home's own shading only follows one behind the games.) */
+    shade: Boolean = true
 ) {
     val clips = remember { androidx.compose.runtime.mutableStateListOf<String>() }
     androidx.compose.runtime.LaunchedEffect(url) {
@@ -290,7 +292,7 @@ fun VideoCrossfade(
     Box(modifier) {
         for (c in clips.toList()) androidx.compose.runtime.key(c) {
             val shown = c == url
-            VideoBackdrop(c, withSound && shown, clipModifier, paused, show = shown, onHidden = { if (c != url) clips.remove(c) })
+            VideoBackdrop(c, withSound && shown, clipModifier, paused, show = shown, onHidden = { if (c != url) clips.remove(c) }, shade = shade)
         }
     }
 }

@@ -7,6 +7,18 @@ package com.shelf.launcher.ui
 internal object SettingsIndex {
     class E(val label: String, val section: String, val subpage: String?, val foldKey: String?, val foldTitle: String?)
 
+    /**
+     * 863 (D763): the layout whose page alone has [e], null when every layout's has it. Layout options shows the layout in use: a search hit
+     * of another one opened a page without it.
+     */
+    fun layoutOf(e: E): com.shelf.launcher.data.HomeLayout? {
+        if (e.subpage != "Layout options") return null
+        val all = com.shelf.launcher.data.HomeLayout.entries
+        e.foldKey?.takeIf { it.startsWith("style_") }?.let { k -> return all.firstOrNull { "style_" + it.name == k } }
+        if (e.foldKey == "lo_tile_switch" || e.label == "Big cover" || e.label == "Collections as folders") return com.shelf.launcher.data.HomeLayout.TILES
+        return all.firstOrNull { e.label.startsWith(it.label + ":") }
+    }
+
     val all: List<E> = listOf(
         E("Categories", "Categories", null, null, null),
         E("Which categories", "Categories", null, "cat_which", "Which categories"),
@@ -44,6 +56,7 @@ internal object SettingsIndex {
         E("Fade between music overrides", "Categories", null, "cat_platform", "Per platform"),
         E("Platform media scraping", "Categories", null, "cat_platform", "Per platform"),
         E("Presets", "Home", "Layout & presets", null, null),
+        E("On your home screen (news, achievements, game clip, music player: on and off)", "Home", "Layout & presets", null, null),
         E("Interface style", "Theme", "Interface style", null, null),
         E("Font", "Theme", "Interface style", null, null),
         E("32-bit details", "Theme", "Interface style", null, null),
@@ -287,6 +300,7 @@ internal object SettingsIndex {
         E("Console cases fit the cover too", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Console look for games without a cover", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Full stickers on Game Boy Advance cartridges", "Game look", "Covers, cases & discs", "look_more", "More look options"),
+        E("Realistic cartridge shapes", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         E("Printed case backs", "Game look", "Covers, cases & discs", "look_more", "More look options"),
         // Update 210.
         E("Real special editions", "Game look", "Covers, cases & discs", "look_more", "More look options"),

@@ -161,7 +161,7 @@ internal fun rememberShellSolid(pickPlatform: String): SolidSpec? {
     // and back — it was grey, whatever its colour.)
     val packTone = rememberCustomPieceTone(pickPlatform)
     // (Update 462b: a photo-made front's sides and back in its photo's plastic — PhotoShells.sideTone.)
-    val photoV = PhotoShells.version.intValue
+    val photoV = PhotoShells.version.intValue + (if (Features.litCarts.state.value) 7000 else 0)
     return remember(pickPlatform, backStyle, packTone, photoV) {
         val (choice, console) = CartShells.split(pickPlatform)
         val sh = choice?.shell

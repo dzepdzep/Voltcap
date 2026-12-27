@@ -297,7 +297,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val cam = remember { Animatable(camTarget) }
         LaunchedEffect(camTarget) {
             if (reduced || CategorySlide.justChanged() || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
-            else cam.animateTo(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
+            else cam.glideOn(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
         }
         // The section's sign, hanging over the shelves.
         val st = c.stops.getOrNull(c.stop)

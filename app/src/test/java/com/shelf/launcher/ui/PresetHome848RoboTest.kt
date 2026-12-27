@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.LauncherViewModel
@@ -88,7 +89,7 @@ internal open class PresetHome848RoboTest {
             metadata = each { GameMetadata(games[it].name, STORY, 1994 + it % 9, 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
             playtime = each { 3_600_000L * (2 + it) + 900_000L }, lastPlayedAt = each { System.currentTimeMillis() - 86_400_000L * (1 + it) },
             raProgress = each { RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 6 + it, PossibleScore = 240, ScoreAchieved = 60 + it * 10) },
-            raAchievementDetails = list
+            raAchievementDetails = list, nowPlaying = com.shelf.launcher.data.NowPlaying("Quiet Orbit", "The Night Shift", "music.test", true, durationMs = 214_000)
         )
     }
 
@@ -134,6 +135,27 @@ internal open class PresetHome848RoboTest {
             val cut = System.getenv("VOLTCAP_PRESETSHOT") == "cut" // (853: the covers cut to fill their cards, to compare)
             if (cut) { Features.wholeCovers.value = false; settle() }
             if (bare) { Features.overlayParts.value = ""; settle() }
+            // (860: what's free on each layout: no parts, a black background, and where everything with words or a press on it is - tools/qa/tools/partspots.py.)
+            if (System.getenv("VOLTCAP_PRESETSHOT") == "free") {
+                Features.overlayParts.value = ""
+                com.shelf.launcher.data.PresetBackgrounds.all(p.id).firstOrNull { it.scene != null || it.style != null }?.let { Features.restore(it.options) }
+                s.value = fill(s.value, a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)); settle(); settle()
+                hardwareShot(view!!); settle()
+                val d = view!!.resources.displayMetrics.density
+                File(dir, "${size}_${p.id}_free.txt").printWriter().use { w ->
+                    fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
+                        val c = n.config; val b = n.boundsInRoot
+                        val what = c.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text }
+                            ?: c.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.ContentDescription)?.joinToString(" ")
+                            ?: if (c.contains(androidx.compose.ui.semantics.SemanticsActions.OnClick)) "press" else null
+                        if (what != null && b.width > 0 && b.height > 0) w.println("%.1f %.1f %.1f %.1f %s".format(java.util.Locale.US, b.left / d, b.top / d, b.right / d, b.bottom / d, what.replace('\n', ' ')))
+                        n.children.forEach(::walk)
+                    }
+                    compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+                }
+                java.io.FileOutputStream(File(dir, "${size}_${p.id}_free.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                continue
+            }
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
             java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }

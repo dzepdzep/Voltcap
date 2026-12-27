@@ -132,7 +132,10 @@ internal fun PresetPreview(
             HomeLayout.COVERDETAILS -> p.coverDetails()
             HomeLayout.ARTLIB -> p.artLib()
         }
-        parts.forEach { p.homePart(it) }
+        // (860: the ones without a place of their own where the home puts them.)
+        val places = PartSpots.place(layout, parts.filter { it.auto }.map { it.part }, 698f, 393f, dockTop = dock == com.shelf.launcher.data.DockPosition.TOP,
+            spots = PartSpots.of(layout, 698f, 393f) { options[it.key] ?: it.state.value.toString() })
+        parts.forEach { p.homePart(it, places[it.part]) }
         p.statusBar(layout, showLegend)
         if (showLegend) p.legend()
     }
@@ -403,17 +406,19 @@ private class PreviewPainter(
     }
 
     /** 848: an Edit Home part, where and about as big as the preset puts it (a 700 dp wide home). */
-    fun homePart(p: com.shelf.launcher.data.PresetPart) {
+    fun homePart(p: com.shelf.launcher.data.PresetPart, place: PartSpots.Place? = null) {
+        if (p.auto && place == null) return
         val (dw, dh) = when (p.part) {
             HomeWidgets.LOGO -> 300f to 140f
             HomeWidgets.ACH -> 300f to 128f
             HomeWidgets.PROGRESS -> 260f to 34f
             HomeWidgets.DESC -> 380f to 124f
             HomeWidgets.NEWS -> 380f to 84f
+            HomeWidgets.CLIP, HomeWidgets.PLAYER -> PartSpots.natural(p.part)
             else -> 170f to 52f
         }
-        val ww = dw * p.scale / 700f; val hh = dh * p.scale / 394f
-        val x = 0.03f + p.x * (0.94f - ww); val y = 0.05f + p.y * (0.92f - hh)
+        val ww = dw * (place?.scale ?: p.scale) / 700f; val hh = dh * (place?.scale ?: p.scale) / 394f
+        val x = if (place != null) place.room.left / 698f else 0.03f + p.x * (0.94f - ww); val y = if (place != null) place.room.top / 393f else 0.05f + p.y * (0.92f - hh)
         val ink = Color.White.copy(alpha = 0.9f); val soft = Color.White.copy(alpha = 0.55f)
         if (p.part == HomeWidgets.LOGO) {
             // Two bold strokes of a drawn title, no backing.
@@ -423,6 +428,14 @@ private class PreviewPainter(
         }
         rect(x, y, ww, hh, Color.Black.copy(alpha = 0.55f), 4f)
         val inX = x + ww * 0.06f; val inW = ww * 0.88f
+        if (p.part == HomeWidgets.CLIP) { rect(x + ww * 0.02f, y + hh * 0.03f, ww * 0.96f, hh * 0.94f, cover(2), 4f); dot(x + ww / 2f, y + hh / 2f, 7f, Color.Black.copy(alpha = 0.55f)); dot(x + ww / 2f, y + hh / 2f, 3f, ink); return }
+        if (p.part == HomeWidgets.PLAYER) {
+            rect(inX, y + hh * 0.16f, hh * 0.5f * h / w, hh * 0.5f, accent, 2f)
+            line(inX + ww * 0.2f, y + hh * 0.2f, inW * 0.4f, ink, 0.022f); line(inX + ww * 0.2f, y + hh * 0.46f, inW * 0.28f, soft, 0.018f)
+            for (i in 0..2) dot(x + ww * (0.74f + i * 0.08f), y + hh * 0.42f, if (i == 1) 4f else 2.4f, ink)
+            rect(inX, y + hh * 0.8f, inW, hh * 0.05f, soft, 1f); rect(inX, y + hh * 0.8f, inW * 0.4f, hh * 0.05f, accent, 1f)
+            return
+        }
         when (p.part) {
             HomeWidgets.ACH -> {
                 line(inX, y + hh * 0.14f, inW * 0.4f, accent, 0.02f)

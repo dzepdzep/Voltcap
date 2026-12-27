@@ -96,6 +96,12 @@ object HomeWidgets {
     /** Update 125: the game's logo from one source only — SteamGridDB's logo, or RetroAchievements' game icon. */
     const val LOGO_SGDB = "logo_sgdb"
     const val LOGO_RA = "logo_ra"
+    /** 860: the game's trailer / gameplay clip on a card of its own, and the music player with its own place on a layout. */
+    const val CLIP = "clip"
+    const val PLAYER = "player"
+
+    /** 860: the size of a part in a free place it found itself (PartSpots); a size of your own comes first. */
+    internal val autoScale = mutableStateMapOf<String, Float>()
 
     /** The header's own parts (moved on their own, or with the header while they stay in it). */
     val headerParts = listOf(H_TITLE, H_LINE, H_STATS, H_ACTIONS, H_BADGE)
@@ -122,7 +128,7 @@ object HomeWidgets {
 
     /** The size of [id] (1 = normal; reads Compose state). While editing, the live value. */
     fun scale(id: String): Float =
-        if (HomeEditState.active) HomeEditState.liveScale[id] ?: 1f else parseScales(Features.widgetScales.state.value)[id] ?: 1f
+        (if (HomeEditState.active) HomeEditState.liveScale[id] else parseScales(Features.widgetScales.state.value)[id]) ?: autoScale[id] ?: 1f
 
     // Update 133: stretched wider / taller on its own (the side and bottom handles), what's inside stretching with it.
     const val STRETCH_MIN = 0.5f
@@ -179,6 +185,8 @@ object HomeWidgets {
         H_BUTTONS -> "Round buttons"
         ACH -> "Achievements"
         PROGRESS -> "Achievement progress bar"
+        CLIP -> "Game clip"
+        PLAYER -> "Music player (its own place)"
         AWARD -> "Award badge"
         LOGO_SGDB -> "Logo (SteamGridDB)"
         LOGO_RA -> "Logo (RetroAchievements)"
@@ -269,6 +277,8 @@ object HomeWidgets {
 internal const val SCREENSAVER_Z = 20f
 /** Update 487 (K2): the classic details window's layer — above the home's pieces (≤ 6.5), under Edit Home's tools (9). */
 internal const val DETAILS_Z = 8f
+/** 863: a game starting: over everything of the home and its window. */
+internal const val LAUNCH_Z = 19f
 
 internal object PartsLayer {
     var z by androidx.compose.runtime.mutableFloatStateOf(6f)
@@ -422,6 +432,8 @@ object HomeEditState {
         val widths = HomeWidgets.parseScales(Features.widgetWidths.value, clamp = false).toMutableMap()
         live.keys.forEach { id -> flowWidth[id]?.let { widths[id] = it.value } }
         Features.widgetWidths.value = widths.entries.joinToString(";") { "${it.key}=${"%.1f".format(java.util.Locale.US, it.value)}" }
+        // (860: a part that had found its place and size itself keeps that size once it's moved.)
+        live.keys.forEach { id -> HomeWidgets.autoScale[id]?.let { if (id !in liveScale) liveScale[id] = it } }
         Features.widgetPositions.value = HomeWidgets.format(live.toMap())
         Features.widgetScales.value = HomeWidgets.formatScales(liveScale.toMap())
         Features.widgetStretch.value = HomeWidgets.formatStretch(liveStretch.toMap())
@@ -575,6 +587,8 @@ internal fun BoxScope.MovableWidget(
      * layout's own content edge (Console hub's profile row), not the safe zone's edge ~17 dp further out. Its height is [defaultFrac]'s.
      */
     defaultLeftRootPx: Float? = null,
+    /** 860: while it hasn't been moved, inside this free place of the layout (PartSpots) - never bigger than it, whatever it says. */
+    spot: PartSpots.Place? = null,
     content: @Composable () -> Unit
 ) {
     val editing = HomeEditState.active
@@ -582,6 +596,10 @@ internal fun BoxScope.MovableWidget(
     if (HomeWidgets.hidden(id)) return
     val stored = if (editing) HomeEditState.live[id] else HomeWidgets.position(id)
     var size by remember { mutableStateOf(IntSize.Zero) }
+    /** The scale [size] was measured at. */
+    var sizeAt by remember { androidx.compose.runtime.mutableFloatStateOf(1f) }
+    // (860: only ever smaller while it's here - a longer text shrinks it once, and it doesn't change size from game to game.)
+    remember(id, spot) { if (spot != null && stored == null) HomeWidgets.autoScale[id] = spot.scale else if (stored == null) HomeWidgets.autoScale.remove(id); 0 }
     val zone = safeZone()
     val density = LocalDensity.current
     val scale = HomeWidgets.scale(id)
@@ -612,7 +630,14 @@ internal fun BoxScope.MovableWidget(
         val o = origin ?: androidx.compose.ui.geometry.Offset.Zero
         zone.fractionOf((defaultCentre.x - o.x).toDp() - w / 2, (defaultCentre.y - o.y).toDp() - h / 2, w, h)
     } else null
-    val fBase = stored ?: clearOf ?: centreFrac ?: defaultFrac ?: defaultFractions(defaultAlign)
+    val inSpot = if (spot == null || stored != null || size == IntSize.Zero) null else {
+        val s = HomeWidgets.autoScale[id] ?: 1f
+        // (From the size it was measured at, not the one it is asked for now: that shrank it twice before it was measured again.)
+        val fit = sizeAt * minOf(spot.room.width / w.value, spot.room.height / h.value)
+        if (fit < s * 0.985f) androidx.compose.runtime.SideEffect { HomeWidgets.autoScale[id] = fit.coerceAtLeast(HomeWidgets.SCALE_MIN) }
+        zone.fractionOf((spot.room.left + (spot.room.width - w.value) * spot.ax).dp, (spot.room.top + (spot.room.height - h.value) * spot.ay).dp, w, h)
+    }
+    val fBase = stored ?: clearOf ?: centreFrac ?: inSpot ?: defaultFrac ?: defaultFractions(defaultAlign)
     // (815, D496: not moved - its left edge on the layout's content edge)
     val leftAt = origin
     val f = if (stored == null && nestedAt == null && defaultLeftRootPx != null && leftAt != null && size != IntSize.Zero) with(density) {
@@ -681,7 +706,7 @@ internal fun BoxScope.MovableWidget(
             .zIndex(if (PartsLayer.z > 0f && selected) PartsLayer.z + 2f else PartsLayer.z)
             .offset(pos.x, pos.y)
             .then(if (editing) Modifier else Modifier.rowRevealFade())
-            .onSizeChanged { size = it; HomeEditState.sizes[id] = it }
+            .onSizeChanged { size = it; sizeAt = scale; HomeEditState.sizes[id] = it }
             .onGloballyPositioned { c ->
                 if (editing) HomeEditState.bounds[id] = c.boundsInRoot()
                 // (Update 241, #06: written only when it changed.)
@@ -994,8 +1019,8 @@ internal fun HomeAddSheet(layout: com.shelf.launcher.data.HomeLayout, onDismiss:
                         Chip((if (sel) "✓ " else "+ ") + label, accent = sel) {
                             // (Update 212: one step of Undo; a category title taken off before comes back with it.)
                             HomeEditSession.push("add")
-                            Features.toggleOverlayPart(layout, id)
-                            if (!sel) HomeWidgets.restore(HomeWidgets.overlayId(layout, id))
+                            // (860: to a free place of the layout, where there is one.)
+                            HomePartsQuick.turn(layout, id)
                         }
                     }
                 }
@@ -1019,7 +1044,9 @@ internal fun overlayChoices(layout: com.shelf.launcher.data.HomeLayout): List<Pa
         // Update 116.
         HomeWidgets.H_PLAY to "Play / Continue", HomeWidgets.H_BUTTONS to "Round buttons", HomeWidgets.ACH to "Achievements",
         // Update 119.
-        HomeWidgets.PROGRESS to "Achievement progress bar", HomeWidgets.AWARD to "Award badge"
+        HomeWidgets.PROGRESS to "Achievement progress bar", HomeWidgets.AWARD to "Award badge",
+        // 860.
+        HomeWidgets.CLIP to "Game clip", HomeWidgets.PLAYER to "Music player (its own place)"
     )
     val rest = listOf(
         HomeWidgets.H_TITLE to "Title", HomeWidgets.H_LINE to "Continue line", HomeWidgets.H_STATS to "Stat boxes",

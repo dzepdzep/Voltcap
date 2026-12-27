@@ -27,7 +27,7 @@ internal object TileCheck {
         "gamelook", "badges", "outline", "cartlook", "discstyle", "casestyle", "spinestyle", "popupstyle", "twingap",
         "shelflook", "spotlight", "bartabs", "crosscut", "headertight", "pqtheme", "magnifier", "musicspot", "endless",
         "roundshort", "progressbar", "gamesize", "artdrop", "corners", "categories", "rowpos", "focuspos", "carousel", "background",
-        "herofit", "sort", "edithome"
+        "herofit", "sort", "edithome", "homeparts"
     )
 
     // (Update 329, second pass: 480 × 270 and 0.04 % — at 192 × 108 / 0.15 % a small change such as the corner ☰ of the
@@ -241,8 +241,8 @@ internal object TileCheck {
         delay(1500)
         for (id in tiles) {
             HomeIdle.holdForTest(true)
-            if (id == "edithome") {
-                out(h, "tile $tag id=edithome parts=${HomeWidgets.present.size} verdict=OPENS")
+            if (id == "edithome" || id == "homeparts") {
+                out(h, "tile $tag id=$id parts=${HomeWidgets.present.size} verdict=OPENS")
                 continue
             }
             if (id == "musicspot" && HomeWidgets.position(HomeWidgets.MUSIC) != null) {

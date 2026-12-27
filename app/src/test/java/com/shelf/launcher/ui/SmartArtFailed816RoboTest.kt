@@ -59,7 +59,7 @@ internal class SmartArtFailed816RoboTest {
         val src = listOf(File("src/main/java/com/shelf/launcher/ui/TileHome.kt"), File("app/src/main/java/com/shelf/launcher/ui/TileHome.kt"))
             .first { it.exists() }.readText()
         assertTrue(src.contains("val coverFailed = ArtFallback.automatic() && coverUrl != null && url == coverUrl && StyleArtFailed.has(coverUrl)"))
-        assertTrue(src.contains("tile = true, onError = { StyleArtFailed.note(coverUrl) })"))
+        assertTrue(src.contains(Regex("""tile = true,[^}]*onError = \{ StyleArtFailed\.note\(coverUrl\) \}\)""")))
         assertTrue(src.contains("} else if (request != null && !coverFailed) {"))
     }
 }

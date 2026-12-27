@@ -1,6 +1,7 @@
 package com.shelf.launcher.data
 
 import com.shelf.launcher.ui.theme.AppTheme
+import com.shelf.launcher.ui.theme.AppTheme.*
 
 /**
  * 858 (owner 27 Dec: "add some recommendations that you see fit for the backgrounds for all the presets" - "but don't force it, just a
@@ -14,7 +15,9 @@ import com.shelf.launcher.ui.theme.AppTheme
 data class PresetBackground(
     val name: String, val why: String,
     val style: BackgroundStyle? = null, val scene: AppTheme? = null,
-    val options: Map<String, String> = emptyMap()
+    val options: Map<String, String> = emptyMap(),
+    /** 862: its colours where there's no scene to show (top, bottom). */
+    val swatch: List<Long> = emptyList()
 ) {
     val pickable: Boolean get() = style != null || options.isNotEmpty()
 }
@@ -208,9 +211,107 @@ object PresetBackgrounds {
         )
     }
 
+    /** 862: a scene in a few words, whichever layout it stands behind. */
+    private val lines: Map<AppTheme, String> = mapOf(
+        AppTheme.CHILL_MOON to "The sea at night, quiet and dark.", AppTheme.CONSTELLATION to "A starry sky, nothing in the way.",
+        AppTheme.CHILL_POLAR to "Northern lights over the dark.", AppTheme.AURORA to "A green sky over a still lake.",
+        AppTheme.NEBULA to "A dim cloud in space.", AppTheme.CHILL_PLANET to "The edge of a planet at sunrise.",
+        AppTheme.ORBIT_STATION to "A ringed planet, far away.", AppTheme.CHILL_MESH to "Soft colours running into each other.",
+        AppTheme.CHILL_SILK to "Folds of light in the corners.", AppTheme.STILL_GLOW to "Dark, with a little colour. It stands still.",
+        AppTheme.CALM_DRIFT to "Nearly black, with quiet dust in it.", AppTheme.CALM_RIBBON to "One thin ribbon of light.",
+        AppTheme.STILL_DUSK to "An evening sky that stands still.", AppTheme.STILL_HORIZON to "Nearly plain: only a far horizon.",
+        AppTheme.CHILL_ORBS to "Glass bubbles in the corners.", AppTheme.CHILL_HEX to "Dark, a pattern only in the corners.",
+        AppTheme.CHILL_BLADES to "Dark green glass and two arcs of light.", AppTheme.CHILL_RAIN to "Lights behind a rainy window.",
+        AppTheme.CHILL_CITY to "A city at dusk.", AppTheme.CHILL_GLADE to "A dark wood with fireflies.",
+        AppTheme.CHILL_PEAKS to "A snowy night and a lit cabin.", AppTheme.CHILL_DUNES to "Dunes at sunset, warm and red.",
+        AppTheme.CHILL_CLOUDS to "A wide sky above the clouds.", AppTheme.CAMPFIRE to "A fire at night.",
+        AppTheme.CHILL_LIGHT to "Morning light on a wall.", AppTheme.CHILL_SHADE to "Leaf shadows on warm paper.",
+        AppTheme.DEEP_SEA to "Light falling through deep water.", AppTheme.SHALLOWS to "Sunlight on shallow water.",
+        AppTheme.CHILL_KOI to "A dark pond with fish at its edges.", AppTheme.CHILL_JELLY to "Jellyfish drifting in the dark.",
+        AppTheme.PIXEL_VALLEY to "A 16-bit valley.", AppTheme.PIXEL_WORLD to "A whole pixel world.", AppTheme.PIXEL_FLOW to "Small flat squares at the edges.",
+        AppTheme.SYNTHWAVE to "Pink light on black.", AppTheme.VECTOR to "Thin glowing lines on black.", AppTheme.PS2_HAZE to "Columns in blue haze.",
+        AppTheme.CIRCUIT to "Traces with current running through them.", AppTheme.HOLO_FOIL to "The shine of a disc turned in the light.",
+        AppTheme.PRISM_ATRIUM to "Frames of light going into the distance.", AppTheme.ENERGY_CORE to "A core of light in the dark.",
+        AppTheme.BOLD_BANDS to "Flat bands of colour. It stands still.", AppTheme.XMB_WAVE to "One slow wave.", AppTheme.PLAZA to "Grey-blue with glass bubbles."
+    )
+
+    /** 862: what else goes where a scene goes: two of its own kind and one of another mood. */
+    private val kin: Map<AppTheme, List<AppTheme>> = mapOf(
+        CHILL_MOON to listOf(CONSTELLATION, CHILL_POLAR, CHILL_DUNES), CHILL_SILK to listOf(CHILL_MESH, CALM_RIBBON, CHILL_CITY), HOLO_FOIL to listOf(PRISM_ATRIUM, CHILL_SILK, CALM_DRIFT),
+        CHILL_MESH to listOf(CHILL_SILK, STILL_GLOW, CHILL_CLOUDS), CHILL_CLOUDS to listOf(CHILL_LIGHT, CHILL_DUNES, CHILL_MOON), CHILL_BLADES to listOf(CHILL_HEX, CHILL_SILK, AURORA),
+        CHILL_PLANET to listOf(ORBIT_STATION, NEBULA, CHILL_CLOUDS), PRISM_ATRIUM to listOf(HOLO_FOIL, VECTOR, CHILL_HEX), CHILL_SHADE to listOf(CHILL_LIGHT, CAMPFIRE, STILL_DUSK),
+        ORBIT_STATION to listOf(CHILL_PLANET, CONSTELLATION, CALM_DRIFT), CALM_RIBBON to listOf(XMB_WAVE, CALM_DRIFT, CHILL_POLAR), CONSTELLATION to listOf(NEBULA, CHILL_MOON, CHILL_HEX),
+        STILL_GLOW to listOf(CHILL_MESH, STILL_DUSK, CHILL_ORBS), CHILL_ORBS to listOf(PLAZA, CHILL_JELLY, CHILL_MESH), STILL_HORIZON to listOf(STILL_DUSK, CALM_DRIFT, CHILL_MOON),
+        CHILL_PEAKS to listOf(CHILL_POLAR, CHILL_GLADE, CHILL_CITY), CHILL_HEX to listOf(CALM_DRIFT, CHILL_BLADES, CONSTELLATION), CHILL_RAIN to listOf(CHILL_CITY, CHILL_KOI, CHILL_LIGHT),
+        CHILL_LIGHT to listOf(CHILL_SHADE, CHILL_CLOUDS, CHILL_RAIN), PIXEL_VALLEY to listOf(PIXEL_WORLD, PIXEL_FLOW, SYNTHWAVE), PS2_HAZE to listOf(PRISM_ATRIUM, NEBULA, CALM_RIBBON),
+        CHILL_CITY to listOf(CHILL_RAIN, SYNTHWAVE, CHILL_DUNES), CHILL_GLADE to listOf(CAMPFIRE, CHILL_PEAKS, CHILL_KOI), PIXEL_FLOW to listOf(BOLD_BANDS, PIXEL_VALLEY, CHILL_MESH),
+        CHILL_DUNES to listOf(CAMPFIRE, CHILL_CLOUDS, CHILL_MOON), CAMPFIRE to listOf(CHILL_GLADE, CHILL_DUNES, CHILL_PEAKS), XMB_WAVE to listOf(CALM_RIBBON, DEEP_SEA, CHILL_SILK),
+        DEEP_SEA to listOf(SHALLOWS, CHILL_JELLY, CHILL_MOON), CHILL_POLAR to listOf(AURORA, CHILL_PEAKS, STILL_DUSK), AURORA to listOf(CHILL_POLAR, CHILL_GLADE, CONSTELLATION),
+        STILL_DUSK to listOf(STILL_HORIZON, CHILL_DUNES, CHILL_MOON), CHILL_KOI to listOf(CHILL_JELLY, SHALLOWS, CHILL_GLADE), CALM_DRIFT to listOf(CONSTELLATION, STILL_HORIZON, NEBULA),
+        CHILL_JELLY to listOf(DEEP_SEA, CHILL_KOI, CHILL_ORBS), NEBULA to listOf(CONSTELLATION, CHILL_PLANET, CHILL_RAIN), PLAZA to listOf(CHILL_ORBS, CHILL_CLOUDS, SHALLOWS),
+        SHALLOWS to listOf(DEEP_SEA, CHILL_KOI, CHILL_CLOUDS), CIRCUIT to listOf(VECTOR, CHILL_HEX, ENERGY_CORE), VECTOR to listOf(SYNTHWAVE, CIRCUIT, CONSTELLATION),
+        BOLD_BANDS to listOf(PIXEL_FLOW, STILL_GLOW, STILL_HORIZON), SYNTHWAVE to listOf(VECTOR, CHILL_CITY, PIXEL_VALLEY), PIXEL_WORLD to listOf(PIXEL_VALLEY, CHILL_GLADE, CHILL_CLOUDS),
+        ENERGY_CORE to listOf(CIRCUIT, NEBULA, VECTOR)
+    )
+
+    private fun <E : Enum<E>> others(p: Features.EnumPref<E>, values: Array<E>, label: (E) -> String) = p.key to values.map { Triple(it.name, label(it), swatch(it)) }
+    /** The layouts' own colours a suggestion may name (the preset's own one is left out where they're offered). */
+    private val palettes: Map<String, List<Triple<String, String, List<Long>>>> by lazy {
+        val f = Features
+        mapOf(
+            others(f.gcAccent, Features.GcAccent.values()) { it.label }, others(f.odColor, Features.OdColor.values()) { it.label }, others(f.nmColor, Features.NmColor.values()) { it.label },
+            others(f.blColor, Features.BlColor.values()) { it.label }, others(f.bvWall, Features.BvWall.values()) { it.label }, others(f.pcPalette, Features.PcPalette.values()) { it.label },
+            others(f.pdColor, Features.PdColor.values()) { it.label }, others(f.rsWall, Features.RsWall.values()) { it.label }, others(f.arArt, Features.ArArt.values()) { it.label },
+            others(f.arRoom, Features.ArRoom.values()) { it.label }, others(f.boxCardboard, Features.BoxCardboard.values()) { it.label }, others(f.stWallpaper, Features.StWallpaper.values()) { it.label }
+        )
+    }
+    /** Where the layout's own backdrop has to go for a scene, on presets whose first suggestion is the game's art. */
+    private val clear: Map<String, Map<String, String>> by lazy {
+        mapOf("tile_home_cover" to off(Features.tileSwitchPlain), "chan_wide" to off(Features.chanLight), "live_soft" to off(Features.liveLight), "disc_art" to off(Features.discCalm))
+    }
+
+    private fun swatch(v: Enum<*>): List<Long> = when (v) {
+        is Features.GcAccent -> listOf(v.argb, 0xFF0A120AL)
+        is Features.OdColor -> listOf(v.glow, v.top)
+        is Features.NmColor -> listOf(v.hi, v.top)
+        is Features.PcPalette -> listOf(v.shades[2], v.shades[1])
+        is Features.BoxCardboard -> listOf(v.top, v.deep)
+        else -> when (v.name) {
+            "GREEN", "MINT" -> listOf(0xFF7CC84AL, 0xFF3A7A28L); "SILVER" -> listOf(0xFFE4E7EBL, 0xFF9AA0A8L); "BLUE", "SKY" -> listOf(0xFF6FB4F0L, 0xFF1F4E96L)
+            "ORANGE", "SUNSET" -> listOf(0xFFF6B25AL, 0xFFC0503AL); "GRAPHITE", "NIGHT", "DARK", "PLAIN" -> listOf(0xFF3A3F48L, 0xFF14161AL)
+            "PURPLE", "NEON" -> listOf(0xFF9A5CE0L, 0xFF2B1650L); "TEAL" -> listOf(0xFF38B2AAL, 0xFF0E4A4AL)
+            else -> emptyList()
+        }
+    }
+
+    private val lists = java.util.concurrent.ConcurrentHashMap<String, List<PresetBackground>>()
+
+    /**
+     * 862 (owner 27 Dec: "add more background recommendations, not just one"): every background suggested with a preset, the hand-picked one
+     * first. Three to five; one where the layout's own background is part of it and there is nothing to pick.
+     */
+    fun all(presetId: String): List<PresetBackground> = lists.getOrPut(presetId) {
+        val b = byPreset[presetId] ?: return emptyList()
+        fun scenes(vararg t: AppTheme, o: Map<String, String> = b.options) = t.map { scene(it, lines.getValue(it), o) }
+        val soft = PresetBackground(BackgroundStyle.BLURRED.label, "The game's own colours, soft.", BackgroundStyle.BLURRED, options = b.options)
+        val more = when {
+            !b.pickable -> emptyList()
+            b.scene != null -> scenes(*kin.getValue(b.scene).toTypedArray()) + soft
+            b.style == BackgroundStyle.ART -> listOf(soft) + scenes(AppTheme.CHILL_SILK, AppTheme.CHILL_MOON, AppTheme.CHILL_RAIN)
+            b.style == BackgroundStyle.BLURRED -> scenes(AppTheme.CHILL_MESH, AppTheme.CHILL_MOON, AppTheme.CHILL_CITY, o = clear[presetId].orEmpty())
+            b.style == BackgroundStyle.BLACK -> scenes(AppTheme.CALM_DRIFT, AppTheme.STILL_HORIZON, AppTheme.CHILL_HEX)
+            else -> {
+                val (key, taken) = b.options.entries.single().toPair()
+                val own = LayoutPresets.builtIns.firstOrNull { it.id == presetId }?.features?.get(key) ?: Features.defaultOf(key)
+                palettes[key].orEmpty().filter { it.first != taken && it.first != own }.take(4).map { (v, l, sw) -> PresetBackground(l, "One of this layout's own looks.", options = mapOf(key to v), swatch = sw) }
+            }
+        }
+        listOf(b) + more
+    }
+
     val presetIds: Set<String> get() = byPreset.keys
 
-    fun of(presetId: String): PresetBackground? = byPreset[presetId]
+    fun of(presetId: String, which: Int = 0): PresetBackground? = if (which == 0) byPreset[presetId] else all(presetId).getOrNull(which)
 
     /** The background is [b] right now. */
     fun isOn(b: PresetBackground, a: AppearanceSettings): Boolean {
@@ -222,24 +323,25 @@ object PresetBackgrounds {
         return b.options.all { (k, v) -> now[k] == v }
     }
 
-    // What was there before you took a suggestion, so one press brings it back: "presetId|STYLE|scene|key=value|...".
+    // What was there before you took a suggestion, so one press brings it back: "presetId#which|STYLE|scene|key=value|..." (858: no #which, the first).
 
     /** Your own background is remembered, and what shows now is still a suggestion you took (not something you picked since). */
     fun canGoBack(a: AppearanceSettings): Boolean {
-        val b = of(Features.presetBackBefore.value.substringBefore('|')) ?: return false
+        val at = Features.presetBackBefore.value.substringBefore('|')
+        val b = of(at.substringBefore('#'), at.substringAfter('#', "").toIntOrNull() ?: 0) ?: return false
         return if (b.style == null) isOn(b, a) else a.backgroundStyle == b.style && (b.scene == null || a.sceneTheme == b.scene.name)
     }
 
     /** You chose the suggestion of [presetId]: the settings with it (its layout options are set right away). */
-    fun use(presetId: String, a: AppearanceSettings): AppearanceSettings {
-        val b = of(presetId)?.takeIf { it.pickable } ?: return a
+    fun use(presetId: String, a: AppearanceSettings, which: Int = 0): AppearanceSettings {
+        val b = of(presetId, which)?.takeIf { it.pickable } ?: return a
         // (From one suggestion to another: "back" still means your own.)
         val was = Features.presetBackBefore.value
         val old = if (canGoBack(a)) read(was) else null
         val opts = Features.snapshot { it !in b.options } + (old?.third?.filterKeys { it in b.options } ?: emptyMap())
         // (Options an earlier suggestion turned that this one doesn't touch go back at once.)
         old?.third?.filterKeys { it !in b.options }?.takeIf { it.isNotEmpty() }?.let { Features.restore(it) }
-        Features.presetBackBefore.value = (listOf(presetId, old?.first ?: a.backgroundStyle.name, (if (old != null) old.second else a.sceneTheme).orEmpty()) +
+        Features.presetBackBefore.value = (listOf(if (which == 0) presetId else "$presetId#$which", old?.first ?: a.backgroundStyle.name, (if (old != null) old.second else a.sceneTheme).orEmpty()) +
             opts.map { "${it.key}=${it.value}" }).joinToString("|")
         Features.restore(b.options)
         return if (b.style == null) a else a.copy(backgroundStyle = b.style, sceneTheme = b.scene?.name ?: a.sceneTheme)

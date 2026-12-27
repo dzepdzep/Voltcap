@@ -556,7 +556,8 @@ internal object Carousel {
                 )
             }
             CarouselView.DECK -> if (rel >= 0f) out.set(
-                0.09f * rel * g, -0.045f * rel, 1f - 0.07f * rel, 0f, 0f,
+                // (863, D764: they rose behind it - the far end of the stack stood over the category names. Each a little lower than the one before it.)
+                0.09f * rel * g, -0.02f * rel, 1f - 0.07f * rel, 0f, 0f,
                 alpha(d, side), shade(d), z(d)
             ) else out.set(
                 // Past ones slide off to the left and fade.
@@ -608,10 +609,11 @@ internal object Carousel {
                 // Update 146: each next game a step further back: smaller by the same share each step, its left edge just
                 // under the one before (a little overlap), centred a bit higher so the row runs off to a point above the
                 // middle, and turned a little away like a wall seen from its left end.
-                val sc = if (d <= 1f) 1f - (1f - RECEDE_NEXT) * d else RECEDE_NEXT * Math.pow(RECEDE_SHRINK.toDouble(), far.toDouble()).toFloat()
-                val back = RECEDE_NEXT * 0.82f * (1f - Math.pow(RECEDE_SHRINK.toDouble(), far.toDouble()).toFloat()) / (1f - RECEDE_SHRINK)
+                val sc = recedeScale(d)
+                // (861: the steps of games one width; the carousel itself places them by their own widths - [recedeLeft].)
+                val back = RECEDE_NEXT * 0.86f * (1f - Math.pow(RECEDE_SHRINK.toDouble(), far.toDouble()).toFloat()) / (1f - RECEDE_SHRINK)
                 out.set(
-                    (0.76f * near + back) * g, -(1f - sc) * 0.3f, sc,
+                    (0.86f * near + back) * g, -(1f - sc) * 0.3f, sc,
                     24f * near, 0f, alpha(d, side), shade(d) * 0.8f, z(d)
                 )
             } else out.set(
@@ -700,9 +702,35 @@ internal object Carousel {
     }
 
     /** Update 146, Receding row: the first game after the one you're on, against it. */
-    const val RECEDE_NEXT = 0.62f
+    const val RECEDE_NEXT = 0.74f
     /** Update 146, Receding row: each game after that this much smaller than the one before. */
-    const val RECEDE_SHRINK = 0.86f
+    const val RECEDE_SHRINK = 0.85f
+
+    /** 861: the Receding row's size at [d] games past the one you're on: always smaller the further out. Pure. */
+    fun recedeScale(d: Float): Float =
+        if (d <= 0f) 1f else if (d <= 1f) 1f - (1f - RECEDE_NEXT) * d else RECEDE_NEXT * Math.pow(RECEDE_SHRINK.toDouble(), (d - 1f).toDouble()).toFloat()
+
+    /**
+     * 861 (owner 27 Dec: "they go to a certain point and then go bigger from there"): the Receding row's covers stand like one
+     * wall seen from its end: all as tall as each other before the distance makes them smaller, each beginning where the one
+     * before ends, by its own width. They were fitted into one box by their shape and spaced alike, so a tall cover after two
+     * wide ones came out bigger than the ones nearer to you.
+     * Where the game at place [i] starts, from the start of the one you're on; [rel]: its games from it, [widthOf]: a place's
+     * width at full size. Goes on evenly while the row moves. Pure.
+     */
+    inline fun recedeLeft(i: Int, rel: Float, gapK: Float, widthOf: (Int) -> Float): Float {
+        if (rel <= 0f) return rel * widthOf(i) * 1.1f
+        val pos = i - rel
+        val b = kotlin.math.floor(pos + 0.0005f).toInt()
+        val p = (pos - b).coerceIn(0f, 1f)
+        if (i <= b) return 0f
+        var x = (1f - p) * widthOf(b) * gapK
+        for (j in b + 1 until i) x += widthOf(j) * recedeScale(j - pos) * (1f - (1f - RECEDE_STEP) * (j - pos).coerceIn(0f, 1f)) * gapK
+        return x
+    }
+
+    /** 861: a turned cover's step to the next one against its width (it's turned a little away, so it looks narrower). */
+    const val RECEDE_STEP = 0.93f
 }
 
 /**
@@ -897,7 +925,7 @@ internal fun GameCarousel(
             // A long jump (a letter, a tap far off): only the last step glides, not dozens of games racing past.
             else if (kotlin.math.abs(vFocus - from) > reachNow + 2) glide.pos.snapTo(t - kotlin.math.sign((vFocus - from).toFloat()))
             if (glide.pos.value != t || glide.pos.targetValue != t) scope.launch {
-                glide.pos.animateTo(t, androidx.compose.animation.core.spring(1f, glideSpeed.stiffness, 0.0005f))
+                glide.pos.animateTo(t, glideSpring(1f, glideSpeed.stiffness)) // (863: quicker with a button held - Record flip's middle stood empty)
             }
         }
     }
@@ -1090,7 +1118,7 @@ internal fun GameCarousel(
             // (Update 171: with the room for its cartridge / disc beside it, so the neighbours stand clear of it.)
             val media = if (cases3d) caseMediaFor(fg, cardArtType, mixed)?.room(realCaseMm(fg.platform)) ?: 0f else 0f
             val a = if (cases3d) case3dAspect(fg, mixed) else if (carouselWideOn(cardArtType)) CAPSULE_ASPECT else shelfArtAspect(fg, cardArtType, hidden, mixed, physical = physicalMedia[fg.stableKey] ?: HomeScans.map[fg.stableKey])
-            val sh = carouselSlotH(a, bigW, bigH, mixed)
+            val sh = if (recede) recedeSlotH(a, bigW, bigH) else carouselSlotH(a, bigW, bigH, mixed)
             ((sh * (a + media)) / bigW).coerceIn(0.6f, 2.4f)
         } ?: 1f
         // (Update 162: on the same spring as the carousel, and read only while placing.)
@@ -1115,6 +1143,7 @@ internal fun GameCarousel(
             for (k in nowK.indices) if (prevK[k] != null && prevK[k] != nowK[k]) QaTrace.count("CtxK_" + nm[k])
             for (k in nowK.indices) prevK[k] = nowK[k]
         }
+        val recedeWidths = remember { HashMap<Int, androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>>() }
         val ctx = remember(
             view, side, bigW, bigH, recede, recedeLeft, maxWidth, unitState, cases3d, modelLook, spines, spinesAside, spinesRight,
             // (Update 208: not the scans' map — each scan looked up made a new one and rebuilt every game in the row; each
@@ -1130,6 +1159,7 @@ internal fun GameCarousel(
         ctx.caseRefMm = caseRefMm
         ctx.physicalMedia = physicalMedia
         ctx.viewport = viewport
+        ctx.widths = recedeWidths
         ctx.moving = movingNow
         // Update 162: while a category change slides, the collection that was here goes on along the path (layer 1)
         // and the new one comes in after it from the side the change came from (layer 0), each fading as it goes.
@@ -1362,6 +1392,9 @@ private class CarouselCtx(
     /** Update 314: the carousel's box width (set each composition). */
     var viewport: CarouselViewport? = null
 
+    /** 861: each place's width at full size now (dp) by place, for the Receding row (set by its games, read while placing). */
+    var widths: HashMap<Int, androidx.compose.runtime.State<androidx.compose.ui.unit.Dp>>? = null
+
     /** Update 317: the carousel is gliding (read while drawing — a state, so the pieces draw again when it stops). */
     var moving: (() -> Boolean)? = null
 
@@ -1369,7 +1402,7 @@ private class CarouselCtx(
     fun place(p: Carousel.Place, rel: Float): Carousel.Place = Carousel.placeInto(p, rel, side, view, unit.value)
 
     /** Where the game at [rel] is drawn: [p] gets its offset from the middle in pixels (x, y) and its final size. */
-    fun locate(p: Carousel.Place, rel: Float, spineHere: Boolean, noModel: Boolean, px: androidx.compose.ui.unit.Density) {
+    fun locate(p: Carousel.Place, rel: Float, spineHere: Boolean, noModel: Boolean, px: androidx.compose.ui.unit.Density, at: Int = Int.MIN_VALUE, set: Int = 0) {
         val u = unit.value
         place(p, rel)
         val d = kotlin.math.abs(rel)
@@ -1391,6 +1424,12 @@ private class CarouselCtx(
             val firstX = bw * unitK * (0.5f + 0.07f * Carousel.gap) + spineW / 2
             val stepX = spineW + bw * 0.03f * Carousel.gap
             anchor + (firstX * near + stepX * far) * sign
+        } else if (recedeLeft != null && at != Int.MIN_VALUE) {
+            // (861: by the games' own widths, from the row's start)
+            val w = widths
+            fun wide(j: Int): Float = w?.get(widthKey(j, set))?.value?.let { with(px) { it.toPx() } } ?: bw
+            val left = Carousel.recedeLeft(at, rel, 1f + (Carousel.gap - 1f) * 0.6f) { wide(it) }
+            with(px) { recedeLeft.toPx() } + left + wide(at) * scale / 2f
         } else anchor + bw * unitK * p.x * (if (spines && !cases3d && !recede && view != CarouselView.SPINE_WALL && view != CarouselView.BOX_FLOW) 0.62f else 1f)
         // (Update 146: the Receding row's spines step up towards its vanishing point like its covers do.)
         val yK = if (recedeSpine) -(1f - scale) * 0.3f else p.y
@@ -1399,6 +1438,13 @@ private class CarouselCtx(
         p.scale = scale
     }
 }
+
+/** 861: the key of place [i] in the collection on screen ([set] 0) or the leaving one (1). */
+private fun widthKey(i: Int, set: Int): Int = i * 2 + set
+
+/** 861: the Receding row's slot height: every cover as tall as the others; only the wide looks (capsules, hero art) lower, to fit. */
+internal fun recedeSlotH(aspect: Float, bigW: androidx.compose.ui.unit.Dp, bigH: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    minOf(bigH, bigW * 2f / aspect.coerceAtLeast(0.05f))
 
 /**
  * Update 162: a game's slot height for its shape ([aspect]: width / height) against the middle game's box. In a list
@@ -1509,6 +1555,7 @@ private fun CarouselItem(
         else if (wideHere) CAPSULE_ASPECT else shelfArtAspect(g, c.cardArtType, c.hidden, c.mixed, cover, physical)
     val aspect by androidx.compose.animation.core.animateFloatAsState(aspect0, androidx.compose.animation.core.tween(220), label = "carouselWide")
     val hFull = if (model != null || spineHere) minOf(c.bigH, if (aspect > 1f) c.bigW / aspect * 1.25f else c.bigH)
+        else if (c.recede) recedeSlotH(aspect, c.bigW, c.bigH)
         else carouselSlotH(aspect, c.bigW, c.bigH, c.mixed)
     // Update 166: a 3D case at its real size against the biggest case here (Box flow, Cases · real sizes) — a Game Boy box
     // shorter than a DVD case — standing on the same floor (moved down by what it lost). Softened so the small ones
@@ -1550,15 +1597,22 @@ private fun CarouselItem(
     val pieceDens = androidx.compose.ui.platform.LocalDensity.current
     val slotW = rememberUpdatedState(w0)
     val slotH = rememberUpdatedState(h0)
+    // (861: the Receding row places its games by each other's widths.)
+    val set = if (interactive) 0 else 1
+    if (c.recede) {
+        val all = c.widths
+        all?.put(widthKey(i, set), slotW)
+        androidx.compose.runtime.DisposableEffect(all, i, set) { onDispose { if (all?.get(widthKey(i, set)) === slotW) all.remove(widthKey(i, set)) } }
+    }
     val spineNow = rememberUpdatedState(spineHere)
-    val culled = remember {
+    val culled = remember(i, set) {
         androidx.compose.runtime.derivedStateOf {
             val cc = ctxNow.value
             val boxW = cc.viewport?.boxW?.floatValue ?: 0f
             if (boxW <= 0f) false
             else {
                 val rel = relNow.value()
-                cc.locate(ps.v, rel, spineNow.value, true, pieceDens)
+                cc.locate(ps.v, rel, spineNow.value, true, pieceDens, i, set)
                 // (A game opened to inspect parts the others a little — MediaInspect.)
                 val inspectShift = MediaInspect.amount.floatValue * 0.16f * with(pieceDens) { cc.bigW.toPx() }
                 // (The slot's half width plus its height either side: room for a turned piece's sides, its media and lean.)
@@ -1619,7 +1673,7 @@ private fun CarouselItem(
             .size(w0, h0)
             .graphicsLayer {
                 val rel = relNow.value()
-                c.locate(ps.p, rel, spineHere, model == null, this)
+                c.locate(ps.p, rel, spineHere, model == null, this, i, set)
                 var a = ps.p.alpha * fadeNow.value()
                 var s = ps.p.scale
                 var tx = ps.p.x

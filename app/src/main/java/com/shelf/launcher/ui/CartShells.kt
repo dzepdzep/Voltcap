@@ -102,7 +102,11 @@ internal class CartShell(
     // [label] is only the part on the front; a label scan of the whole sticker has this much cut off its top (it's on
     // the top face) instead of being squashed into the front window. 0: no fold.)
     /** How much of the sticker (mm) folds over the top edge, beyond the front part [label]. */
-    val labelFold: Float = 0f
+    val labelFold: Float = 0f,
+    /** Update 859: its lit front picture (CartReliefs, tools/carts), laid over the plastic instead of the drawn rim, ridges and parts; 0: none. */
+    val relief: Int = 0,
+    /** Update 859: the lit front's parts with a colour of their own (gold pads, a yellow tab); 0: none. */
+    val reliefParts: Int = 0
 ) {
     val aspect: Float get() = w / h
     /** Thickness against the longest side (the solid piece's depth). */
@@ -412,7 +416,71 @@ internal object CartShells {
     )
 
     private val byId: Map<String, CartShell> = all.associateBy { it.id }
-    fun of(id: String?): CartShell? = id?.let { byId[it] }
+    fun of(id: String?): CartShell? = id?.let { (if (com.shelf.launcher.data.Features.litCarts.state.value) lit[it] else null) ?: byId[it] }
+
+    /** Update 859: every shell with a lit front of its own (tools/carts), its outline and sticker place as measured there. */
+    val lit: Map<String, CartShell> by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        CartReliefs.all.mapNotNull { (id, r) -> byId[id]?.let { id to litOf(it, r) } }.toMap()
+    }
+
+    /** The plastic the real one has where the drawn one was guessed (tools/carts: seen on the photographs); any colour you picked stays. */
+    private val litColour = mapOf(
+        "vb" to "Grey", "hucard" to "White", "sms_jp" to "Ivory", "evercade" to "White", "gx4000" to "Light grey", "supervision" to "Grey", "megaduck" to "Dark grey",
+        "pv1000" to "Dark blue", "loopy" to "Blue grey", "microvision" to "Beige", "scv" to "Red", "gb" to "Grey", "famicom" to "Off-white", "gb_camera" to "Navy",
+        "ereader" to "Indigo", "fds" to "Yellow", "drill_dozer" to "Brown", "ngp" to "Dark grey", "64dd" to "Grey"
+    )
+    /** Where a Game Boy pak's branding is moulded on the lit fronts (x, y, w, h in mm): the panel is in the picture, the words are written on it. */
+    private val litName = mapOf(
+        "gb" to lab(10.9f, 8.1f, 35.3f, 4.3f), "gbc_dual" to lab(10.9f, 8.1f, 35.3f, 4.3f), "np_gb" to lab(10.9f, 8.1f, 35.3f, 4.3f), "gbc" to lab(10.5f, 8.4f, 36f, 4.4f)
+    )
+
+    private fun litOf(s: CartShell, r: CartRelief): CartShell {
+        val own = litColour[s.id]?.let { n -> ShellColour("v:$n", n, r.colour, 1f) }
+        val name = litName[s.id]?.let { n -> listOf(ShellExtra(ShellExtra.RECESS, n[0], n[1], n[2], n[3])) } ?: emptyList()
+        return CartShell(
+            s.id, s.name, s.group, r.w, r.h, s.t, r.outline, r.label, emptyList(), s.screws, if (own == null) s.colours else listOf(own) + s.colours.filter { it.key != own.key },
+            name, s.contactsBack, null, s.check, s.note, r.labelRadius, 0f, r.labelRadiusBottom, r.labelTopArc, r.labelFold, r.res, r.parts
+        )
+    }
+
+    /** [s] is a lit shell of another size than the drawn one: what CartBacks / CartUndersides say in mm is moved to fit. */
+    fun resized(s: CartShell): Boolean = s.relief != 0 && byId[s.id]?.let { kotlin.math.abs(it.w - s.w) > 0.4f || kotlin.math.abs(it.h - s.h) > 0.4f } == true
+
+    /** The app's pictures, given at the start (Features.init); without them the drawn front is used. */
+    @Volatile var resources: android.content.res.Resources? = null
+    private val reliefs = android.util.LruCache<Int, Bitmap>(5)
+    private fun reliefFile(res: Int): Bitmap? = runCatching {
+        resources?.let { android.graphics.BitmapFactory.decodeResource(it, res, android.graphics.BitmapFactory.Options().apply { inScaled = false }) }
+    }.getOrNull()
+
+    /**
+     * [s]'s light as a picture to lay over its plastic: black where it's in shadow, white where it shines, its coloured parts on it.
+     * Made from the small grey picture of tools/carts (shadow in its upper half, shine in the lower) once and kept a while; null
+     * when it can't be read (the drawn front is used then).
+     */
+    private fun reliefPic(s: CartShell): Bitmap? {
+        reliefs.get(s.relief)?.let { return it }
+        val g = reliefFile(s.relief) ?: return null
+        val w = g.width; val h = g.height / 2
+        if (w < 2 || h < 2) return null
+        val px = IntArray(w * h * 2); g.getPixels(px, 0, w, 0, 0, w, h * 2)
+        val out = IntArray(w * h)
+        for (i in out.indices) {
+            val mul = ((px[i] shr 8) and 255) / 255f * 1.5f
+            val a0 = ((px[i + w * h] shr 8) and 255) / 255f
+            val add = a0 * a0
+            val dark = (1f - mul).coerceIn(0f, 1f)
+            val white = 1f - (1f - ((mul - 1f) * 0.45f).coerceIn(0f, 1f)) * (1f - add)
+            val a = 1f - (1f - dark) * (1f - white)
+            val v = if (a <= 0.002f) 0 else (white / a * 255f + 0.5f).toInt().coerceIn(0, 255)
+            out[i] = ((a * 255f + 0.5f).toInt() shl 24) or (v shl 16) or (v shl 8) or v
+        }
+        val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        b.setPixels(out, 0, w, 0, 0, w, h)
+        if (s.reliefParts != 0) reliefFile(s.reliefParts)?.let { Canvas(b).drawBitmap(it, null, RectF(0f, 0f, w.toFloat(), h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG)) }
+        reliefs.put(s.relief, b)
+        return b
+    }
 
     /** Colours any shell can take (besides its own). */
     val presets: List<ShellColour> = listOf(
@@ -632,6 +700,21 @@ internal object CartShells {
      * Update 215: the average colour along [b]'s top and bottom edges ([topBottom]) or its left and right edges — what
      * fills the label round a cover fitted inside it. The label's paper colour when the pixels can't be read.
      */
+    /** Update 859: [pic] itself, enlarged to fill [r] and out of focus, a little darker: what stands beside a cover that isn't the sticker's shape. */
+    private fun softCover(c: Canvas, pic: Bitmap, r: RectF, p: Paint) {
+        val small = runCatching {
+            // (Shrunk in steps and enlarged again: a soft blur on every Android version.)
+            val a = Bitmap.createScaledBitmap(pic, 48, 48, true); val b = Bitmap.createScaledBitmap(a, 12, 12, true)
+            Bitmap.createScaledBitmap(b, 96, 96, true)
+        }.getOrNull() ?: return
+        val over = maxOf(r.width() * pic.height / pic.width.coerceAtLeast(1), r.height()) // as tall as the whole cover would be at this width
+        c.save(); c.clipRect(r)
+        val w = maxOf(r.width(), over * pic.width / pic.height.coerceAtLeast(1)); val h = w * pic.height / pic.width.coerceAtLeast(1)
+        c.drawBitmap(small, null, RectF(r.centerX() - w / 2f, r.centerY() - h / 2f, r.centerX() + w / 2f, r.centerY() + h / 2f), p)
+        val was = p.color; p.color = 0x2E000000; c.drawRect(r, p); p.color = was
+        c.restore()
+    }
+
     private fun edgeColour(b: Bitmap, topBottom: Boolean): Int = runCatching {
         val soft = if (b.isHardwareBitmap()) b.copy(Bitmap.Config.ARGB_8888, false) else b
         var r = 0L; var g = 0L; var bl = 0L; var n = 0
@@ -912,7 +995,7 @@ internal object CartShells {
         val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
         // (Update 468: which parts the clear pak's board has — its ROM header's cartridge type, GbBoard.)
         val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(title)?.cartType else null
-        val key = "f13|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
+        val key = "f14|${s.relief}|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
         cache.get(key)?.let { return it }
         if (peek) return null
         val k = maxPx / maxOf(s.w, s.h)
@@ -937,7 +1020,9 @@ internal object CartShells {
             p.alpha = 235; c.drawBitmap(pcb, null, rf, p); p.alpha = 255
             c.restore()
         }
-        p.shader = LinearGradient(0f, 0f, 0f, bh.toFloat(), withAlpha(shade(base, 0.08f), if (measuredBoard != null) op * 0.5f else op), withAlpha(shade(base, -0.12f), if (measuredBoard != null) op * 0.5f else op), Shader.TileMode.CLAMP)
+        val relief = if (s.relief != 0) reliefPic(s) else null
+        if (relief != null) p.color = withAlpha(base, if (measuredBoard != null) op * 0.5f else op)
+        else p.shader = LinearGradient(0f, 0f, 0f, bh.toFloat(), withAlpha(shade(base, 0.08f), if (measuredBoard != null) op * 0.5f else op), withAlpha(shade(base, -0.12f), if (measuredBoard != null) op * 0.5f else op), Shader.TileMode.CLAMP)
         c.drawPath(path, p)
         p.shader = null
         c.save(); c.clipPath(path)
@@ -955,6 +1040,7 @@ internal object CartShells {
         }
         // (Update 210: a metallic-looking plastic's sheen and a glittering one's speckles — ShellMaterials.)
         finish(c, s, colour, k, bw, bh, p, front = true)
+        if (relief != null) { p.color = 0xFF000000.toInt(); c.drawBitmap(relief, null, RectF(0f, 0f, bw.toFloat(), bh.toFloat()), p) } else {
         // The rim: the moulded edge, a touch darker, lit along the top.
         p.style = Paint.Style.STROKE
         p.strokeWidth = 1.4f * k
@@ -985,6 +1071,7 @@ internal object CartShells {
             }
         }
         for (e in s.extras) drawExtra(c, e, k, base, p)
+        }
         // Update 458 / 459 (D174): the real pak's top panel has its branding moulded in it ("Nintendo GAME BOY™"; "GAME BOY
         // COLOR" on the clear pak); the drawn one was empty.
         if (mould != null) s.extras.firstOrNull { it.kind == ShellExtra.RECESS }?.let { e -> mouldedTop(c, mould, RectF(e.x * k, e.y * k, (e.x + e.w) * k, (e.y + e.h) * k), k, base, op) }
@@ -1000,7 +1087,10 @@ internal object CartShells {
         // (Update 307: a pack plaque header runs across the whole sticker too.)
         // (Update 459, D174: a generated label — GeneratedLabels — is always the real sticker's full size and shape: its width
         // used to follow the cover's, the plastic showing either side like a sticker that didn't fit.)
-        val lr = if (head != null || frame != null || labelKind != null) lr0 else coverPic?.let { pic ->
+        // (859: a lit cartridge wears the real sticker's whole size, like every real one: the cover whole in its middle on its own soft
+        // colours. Not the Game Boy Advance's - that is the owner's own switch, Features.gbaFullLabel.)
+        val whole = relief != null && s.id != "gba"
+        val lr = if (head != null || frame != null || labelKind != null || whole) lr0 else coverPic?.let { pic ->
             val pa = pic.width.toFloat() / pic.height.coerceAtLeast(1)
             val want = maxOf(lr0.height() * pa, lr0.width() * 0.45f)
             if (want < lr0.width() * 0.96f) RectF(lr0.centerX() - want / 2f, lr0.top, lr0.centerX() + want / 2f, lr0.bottom) else null
@@ -1008,7 +1098,7 @@ internal object CartShells {
         // (Update 239, #40: the label's own outline — labelPath: its top and bottom corners and an arched top where the
         // real sticker has one, the N64's. Other shells' labels are the same round rectangles as before.)
         p.color = withAlpha(shade(base, -0.4f), maxOf(op, 0.7f))
-        c.drawPath(labelPath(s, RectF(lr.left - 0.7f * k, lr.top - 0.7f * k, lr.right + 0.5f * k, lr.bottom + 0.5f * k), k), p)
+        if (relief == null) c.drawPath(labelPath(s, RectF(lr.left - 0.7f * k, lr.top - 0.7f * k, lr.right + 0.5f * k, lr.bottom + 0.5f * k), k), p)
         c.save()
         c.clipPath(labelPath(s, lr, k))
         p.color = 0xFFE9E6DF.toInt(); c.drawRect(lr, p)
@@ -1094,8 +1184,14 @@ internal object CartShells {
                     } else {
                     val fit = if (pa > la) RectF(artRect.left, artRect.centerY() - artRect.width() / pa / 2f, artRect.right, artRect.centerY() + artRect.width() / pa / 2f)
                         else RectF(artRect.centerX() - artRect.height() * pa / 2f, artRect.top, artRect.centerX() + artRect.height() * pa / 2f, artRect.bottom)
-                    if (kotlin.math.abs(pa - la) > 0.02f) { p.color = edgeColour(pic, pa > la); c.drawRect(artRect, p) }
-                    c.drawBitmap(pic, null, fit, p)
+                    if (kotlin.math.abs(pa - la) > 0.02f) { if (whole) softCover(c, pic, artRect, p) else { p.color = edgeColour(pic, pa > la); c.drawRect(artRect, p) } }
+                    // (859: a sticker as thin as a Master System's or Intellivision's: the cover small at its left and the game's
+                    // name beside it, as the real ones print it - a cover in its middle was a postage stamp.)
+                    if (whole && la > 3.6f && !title.isNullOrBlank()) {
+                        p.color = 0x8C000000.toInt(); c.drawRect(artRect, p)
+                        c.drawBitmap(pic, null, RectF(artRect.left, artRect.top, artRect.left + fit.width(), artRect.bottom), p)
+                        text(c, title, RectF(artRect.left + fit.width() + 1.5f * k, artRect.top, artRect.right - 1.5f * k, artRect.bottom), 0xFFF7F7F7.toInt(), p, bold = true, maxLines = 1)
+                    } else c.drawBitmap(pic, null, fit, p)
                     }
                 }
             }
@@ -1110,12 +1206,13 @@ internal object CartShells {
         c.drawRect(lr, p); p.shader = null
         // Update 422 (owner: the drawn Pokémon Brown pak looked like flat grey geometry next to the Silver scan): the
         // sticker sits in a recess — its top and left edges in the recess's shadow, the bottom lip catching light.
-        val rec = 0.9f * k
+        val rec = (if (relief != null) 0.35f else 0.9f) * k
         p.shader = LinearGradient(lr.left, lr.top, lr.left, lr.top + rec, 0x40000000, 0x00000000, Shader.TileMode.CLAMP)
         c.drawRect(RectF(lr.left, lr.top, lr.right, lr.top + rec), p)
         p.shader = LinearGradient(lr.left, lr.top, lr.left + rec, lr.top, 0x30000000, 0x00000000, Shader.TileMode.CLAMP)
         c.drawRect(RectF(lr.left, lr.top, lr.left + rec, lr.bottom), p); p.shader = null
         c.restore()
+        if (relief != null) { c.restore(); cache.put(key, b); return b } // (859: its light is in the picture)
         // Update 422: the moulded shell lit like the photographed ones — a broad soft light from the upper left over the
         // plastic and the sticker, falling off to the lower right; a rounded bevel along the edge (lit top / left, shaded
         // bottom / right) instead of one flat outline. Drawn in the shell's own outline, so nothing spills outside it.
@@ -1194,7 +1291,7 @@ internal object CartShells {
         // (Update 306: [brand] — the game's own console, on another console's shell: the maker's name and model numbers
         // moulded on the back become that console's name; the rest of the shell — screws, panels, stickers — stays.)
         val rebrand = brand?.takeIf { !plainText && data != null && !belongsTo(s.id, it) }
-        val key = "b2|${s.id}|${colour.key}|$maxPx|$plainText|${rebrand ?: ""}|${boardType ?: ""}"
+        val key = "b3|${s.relief}|${s.id}|${colour.key}|$maxPx|$plainText|${rebrand ?: ""}|${boardType ?: ""}"
         cache.get(key)?.let { return it }
         val k = maxPx / maxOf(s.w, s.h)
         val bw = (s.w * k).toInt().coerceAtLeast(8); val bh = (s.h * k).toInt().coerceAtLeast(8)
@@ -1240,6 +1337,8 @@ internal object CartShells {
         val inset = android.graphics.Matrix().apply { setScale(1f - 1.6f / s.w, 1f - 1.6f / s.h, bw / 2f, bh / 2f) }
         c.drawPath(Path(path).apply { transform(inset) }, p)
         p.style = Paint.Style.FILL
+        // (859: the back's parts were measured on the drawn size)
+        if (resized(s)) byId.getValue(s.id).let { o -> c.scale(s.w / o.w, s.h / o.h) }
         if (data == null) {
             for (sc in s.screws) screw(c, (s.w - sc[0]) * k, sc[1] * k, 3.8f * k, 4.8f * k, 0, base, p)
             s.contactsBack?.let { ct -> contacts(c, floatArrayOf(s.w - ct[0] - ct[2], ct[1], ct[2], ct[3]), k, p) }
@@ -1715,7 +1814,8 @@ internal fun CartShellArt(
 ) {
     // (Update 308: a pack shape with a real cartridge is drawn as that cartridge — CartShells.authentic — in the picker
     // previews too, the same piece the home screen shows.)
-    val (choice, console) = remember(pickPlatform) { CartShells.split(pickPlatform).let { (c, con) -> (c?.let { CartShells.authentic(it, con) } ?: c) to con } }
+    val lit = com.shelf.launcher.data.Features.litCarts.state.value
+    val (choice, console) = remember(pickPlatform, lit) { CartShells.split(pickPlatform).let { (c, con) -> (c?.let { CartShells.authentic(it, con) } ?: c) to con } }
     val packLook = choice?.pack
     // (Update 200: a retired 3D piece comes here as its console's authentic shell — CartShells.split — never the
     // pre-rendered pictures.)
@@ -1747,7 +1847,7 @@ internal fun CartShellArt(
         // carousel, and again when its cover arrived). While the cover comes in the front before stays (no blank piece);
         // a place that changes to another game draws its new one here, as before, so it never shows the old game's.
         // (Update 459: drawn again once the library's label facts are read — LabelIds: a real code / FAN-MADE on the sticker.)
-        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue + (if (com.shelf.launcher.data.Features.gbaFullLabel.state.value) 5000 else 0)
+        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue + (if (com.shelf.launcher.data.Features.gbaFullLabel.state.value) 5000 else 0) + (if (lit) 7000 else 0)
         val identity = "$pickPlatform|$title|$maxPx|$labelIsScan|$labelsV"
         val madeFront = remember { androidx.compose.runtime.mutableStateOf<Pair<String, android.graphics.Bitmap>?>(null) }
         val prior = madeFront.value

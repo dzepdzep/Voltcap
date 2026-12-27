@@ -263,7 +263,7 @@ internal fun GameDock(
             rowList[0] = games
             val jump = rowJumps(virtualFocus); rowAt[0] = virtualFocus
             if (newList || jump) rowPos.snapTo(target)
-            else rowPos.animateTo(target, rowSpec)
+            else rowPos.glideOn(target, rowSpec)
         }
         // QA (D17): the snap above runs after the frame where the list changed — that frame drew the new category's games
         // at the OLD row position (often many places away, so off-screen): one empty frame before the category slide.

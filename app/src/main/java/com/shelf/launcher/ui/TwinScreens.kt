@@ -423,7 +423,7 @@ internal fun rememberTwinScroll(target: Float, far: Float, size: Int): Animatabl
         val fresh = seen[0] != size
         seen[0] = size
         if (fresh || kotlin.math.abs(anim.value - target) > far) anim.snapTo(target)
-        else anim.animateTo(target, stepSpring(200)) // (851, D741)
+        else anim.glideOn(target, stepSpring(200)) // (851, D741)
     }
     return anim
 }

@@ -88,6 +88,9 @@ object Features {
         }
     }
 
+    /** 862: what [key] is when nothing was set, as [snapshot] writes it. */
+    fun defaultOf(key: String): String? = all.firstOrNull { it.key == key }?.default?.let { if (it is Enum<*>) it.name else it.toString() }
+
     /** Puts back a [snapshot] (keys it doesn't have stay as they are; unknown ones are skipped). */
     fun restore(map: Map<String, String>) {
         all.forEach { p ->
@@ -126,6 +129,7 @@ object Features {
     }
 
     fun init(context: Context) {
+        runCatching { com.shelf.launcher.ui.CartShells.resources = context.applicationContext.resources }
         if (prefs != null) return
         val p = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         prefs = p
@@ -901,6 +905,11 @@ object Features {
     val overlayParts = StringPref("overlay_parts", "")
     /** 848: the parts a built-in preset put on each layout, and where (PresetParts) - so the next preset takes away its own and never yours. */
     val presetParts = StringPref("preset_parts", "")
+    /** 860: the parts switched on with one press (or by a preset) that find a free place themselves: "HERO:news" (ui/PartSpots). */
+    val autoParts = SetPref("auto_parts")
+    /** 860: the small music player's colours ("In the layout's style" and the album cover's stay as they are; its shape too). */
+    enum class PlayerColour(val label: String) { OWN("As it is"), COVER("Album cover"), THEME("Theme colour"), DARK("Dark"), LIGHT("Light") }
+    val playerColour = EnumPref("player_colour", PlayerColour.OWN, PlayerColour.values())
     /** 858: the background from before you took a preset's suggested one (PresetBackgrounds), for "Back to my background". */
     val presetBackBefore = StringPref("preset_back_before", "")
     /** Update 104: every layout (the Voltcap row: the logo and description only, it has the rest built in). */
@@ -1623,6 +1632,9 @@ object Features {
     val caseConsoleFront = BoolPref("case_console_front", true)
     /** 848 (D185): a GBA cartridge without a label scan wears a full-size sticker, its cover whole in the middle. Off until the owner approves the side by side (R25). */
     val gbaFullLabel = BoolPref("gba_full_label", false)
+
+    /** 859: the drawn cartridges shaped and lit like the real ones (tools/carts). Off until the owner has seen the side by side (CLAUDE.md R25). */
+    val litCarts = BoolPref("lit_carts", false)
     /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */
     val tileBig = BoolPref("tile_big", false)
     /** Update 847: your collections as folders between the games, among all games (Big cover). */

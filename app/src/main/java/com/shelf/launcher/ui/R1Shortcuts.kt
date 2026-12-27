@@ -66,6 +66,7 @@ internal object R1Shortcut {
         "musicspot" -> Icons.Filled.MusicNote
         "saves" -> Icons.Filled.SdCard
         "edithome" -> Icons.Filled.OpenWith
+        "homeparts" -> Icons.Filled.Dashboard
         "dual" -> Icons.Filled.Smartphone
         "rowpos" -> Icons.Filled.SwapVert
         "focuspos" -> Icons.Filled.CenterFocusStrong // (723a)

@@ -21,6 +21,8 @@ internal fun glideSpring(dampingRatio: Float, stiffness: Float): androidx.compos
     else androidx.compose.animation.core.spring(dampingRatio, stiffness, GLIDE_THERE)
 /** 851 (D741): what every such glide pulls with at the least while a button is held: 20 games a second leave it about a game behind, not three to five. */
 internal const val HELD_PULL = 2400f
+/** 863: the same for the rows whose picked game stands at the left edge (Tile home's Big cover, Spotlight, Arctic): a game behind is a game off the screen there. */
+internal const val HELD_EDGE = 10000f
 internal const val GLIDE_THERE = 0.0005f
 
 /**
@@ -76,6 +78,20 @@ internal object StepPace {
     /** The games run past (a button held): names and facts are simply there - faded in from nothing 20 times a second they were never seen. */
     fun held(now: Long = android.os.SystemClock.uptimeMillis()): Boolean = running && now - last in 0..QUICK
 }
+
+/**
+ * 863 (D760, Flip 2, Left held in Tile home's Big cover and Spotlight: the row stood still for 0.4 s while the names ran on): [animateTo]
+ * for a glide started from a LaunchedEffect. Each step ends the effect, and with it the glide: its speed was gone and the next one
+ * didn't move in its first frame - with a step in every frame the row never moved at all. The glide outlives its effect here, so the next one
+ * takes it over as it is (Animatable's own hand-over: same clock, same speed); a snap or a new target still stops it.
+ */
+internal suspend fun Animatable<Float, androidx.compose.animation.core.AnimationVector1D>.glideOn(target: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
+    kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { animateTo(target, spec) }
+}
+
+/** 863: [spec], or with a button held the quick one of the rows whose picked game stands at the left edge. */
+internal fun edgeSpring(spec: androidx.compose.animation.core.AnimationSpec<Float>): androidx.compose.animation.core.AnimationSpec<Float> =
+    if (StepPace.held()) androidx.compose.animation.core.spring(Spring.DampingRatioNoBouncy, HELD_EDGE, GLIDE_THERE) else spec
 
 /**
  * 851 (D741): the spring for a place that moves a step at a time, as quick as a tween of [ms]. A tween starts from a standstill at every

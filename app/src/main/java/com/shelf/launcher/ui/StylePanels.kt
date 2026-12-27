@@ -392,7 +392,7 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
     val scroll = remember { Animatable(focus.toFloat()) }
     LaunchedEffect(focus) {
         if (reduced || abs(scroll.value - focus) > 6f) scroll.snapTo(focus.toFloat())
-        else scroll.animateTo(focus.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 300f))
+        else scroll.glideOn(focus.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 300f))
     }
     val density = LocalDensity.current
     val select by rememberUpdatedState(c.actions.select)

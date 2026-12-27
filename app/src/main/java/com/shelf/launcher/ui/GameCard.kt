@@ -464,7 +464,7 @@ fun GameCard(
             val room = sizes.cover.width / sizes.cover.height
             val band = if (banner || cardArtType != CardArtType.COVER || url != coverUrl || ArtPlace.get(ArtPlace.Look.COVER) != Triple(0, 0, 100)) null
                 else ArtFallback.coverBand(ArtFallback.wholeCovers(), CoverAspects.rawOf(url), room)
-            if (band != null) SoftCoverGround(url, Modifier.matchParentSize().graphicsLayer { alpha = if (reveal.value >= 0.5f) 0f else 1f })
+            if (band != null) SoftCoverGround(url, Modifier.matchParentSize()) { reveal.value < 0.5f }
             AsyncImage(
                 model = rememberCardArtRequest(url, kindOf(url), still = !focused && com.shelf.launcher.data.Features.animatedFocusOnly.state.value && com.shelf.launcher.data.AnimatedArt.looksAnimated(url)),
                 contentDescription = game.name,

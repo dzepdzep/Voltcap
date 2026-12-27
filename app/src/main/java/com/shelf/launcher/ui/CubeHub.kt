@@ -599,7 +599,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
     LaunchedEffect(vf) {
         val t = vf.toFloat()
         if (abs(place.value - t) > 5f) place.snapTo(t + if (place.value < t) -1f else 1f)
-        place.animateTo(t, glideSpring(dampingRatio = 0.86f, stiffness = 300f))
+        place.glideOn(t, glideSpring(dampingRatio = 0.86f, stiffness = 300f))
     }
     val aspect = styleAspect(c.type).coerceIn(0.55f, 1.8f)
     val pulse = rememberFocusPulseState(animate = false)

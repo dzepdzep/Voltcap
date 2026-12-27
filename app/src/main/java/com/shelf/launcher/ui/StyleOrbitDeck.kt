@@ -159,7 +159,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             target = focus + k * count
         }
         if (!animate || abs(cur - target) > ringN * 1.5f) scroll.snapTo(target)
-        else scroll.animateTo(target, glideSpring(dampingRatio = 0.9f, stiffness = 150f))
+        else scroll.glideOn(target, glideSpring(dampingRatio = 0.9f, stiffness = 150f))
     }
     val clock = rememberGcClock(spin, 1f, 30)
     val caption = CategoryTitle.captionOn(c.state.appearance)

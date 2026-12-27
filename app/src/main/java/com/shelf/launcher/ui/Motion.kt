@@ -115,7 +115,8 @@ internal fun MediaFocus(on: Boolean, content: @Composable () -> Unit) =
 /** A page of games turning: the new page slides in from the side it lies on (right for the next one), the old one out. */
 internal fun AnimatedContentTransitionScope<Int>.pageSlide(): ContentTransform {
     // Off (Home › Animations): the page just changes; Fade: it fades over (update 112, per layout too).
-    if (CategorySlide.justChanged()) return quietSwap()
+    // (863, D761: with a button held a page has turned again before it has slid in - the game picked was never on the screen. It is simply there.)
+    if (CategorySlide.justChanged() || StepPace.held()) return quietSwap()
     when (MotionPrefs.page()) {
         com.shelf.launcher.data.Features.PageAnim.NONE -> return androidx.compose.animation.EnterTransition.None togetherWith androidx.compose.animation.ExitTransition.None
         com.shelf.launcher.data.Features.PageAnim.FADE -> return fadeIn(tween(260)) togetherWith fadeOut(tween(200))

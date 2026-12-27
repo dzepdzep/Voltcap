@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -250,14 +254,45 @@ internal fun CoverOnCard(url: String, contentDescription: String?, request: Any?
     else SlotImage(request, contentDescription, modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { onError() })
 }
 
-/** 853: the soft copy of a cover behind its band, dimmed so the cover reads as the subject. Fills its place, cut to it. */
+/**
+ * 853: the soft colours of a cover behind its band, dimmed so the cover reads as the subject. Fills its place.
+ * (863, Flip 2: the Voltcap row stuttered with it - a second picture on every card, smoothed anew and dimmed by a layer of its own in each
+ * frame. One tiny ready picture per cover now ([CoverWash]), drawn with one plain stroke; [shown] is asked while drawing.)
+ */
 @Composable
-internal fun SoftCoverGround(url: String, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxSize().drawWithContent { clipRect { this@drawWithContent.drawContent() }; drawRect(Color.Black.copy(alpha = 0.5f)) }) {
-        val context = LocalContext.current
-        // (eight pixels wide: a wash of the cover's colours - at 28 its blocks were seen)
-        val wash = remember(url, context) { ImageRequest.Builder(context).data(url).size(8, 8).memoryCacheKey("$url|wash8").allowHardware(true).build() }
-        AsyncImage(wash, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }, contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
+internal fun SoftCoverGround(url: String, modifier: Modifier = Modifier, shown: () -> Boolean = { true }) {
+    val context = LocalContext.current
+    var wash by remember(url) { mutableStateOf(CoverWash.ready(url)) }
+    if (wash == null) LaunchedEffect(url) { wash = CoverWash.load(context, url) }
+    Spacer(modifier.fillMaxSize().drawBehind {
+        val w = wash
+        if (w != null && shown()) drawImage(w, dstSize = androidx.compose.ui.unit.IntSize(kotlin.math.ceil(size.width).toInt(), kotlin.math.ceil(size.height).toInt()), filterQuality = FilterQuality.Low)
+    })
+}
+
+/** 863: the soft grounds, made once per cover: its colours at eight pixels, smoothed up to [PX] and dimmed by half. */
+internal object CoverWash {
+    private const val PX = 48
+    private val made = android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(300)
+    fun ready(url: String): androidx.compose.ui.graphics.ImageBitmap? = made.get(url)
+
+    suspend fun load(context: android.content.Context, url: String): androidx.compose.ui.graphics.ImageBitmap? = ready(url) ?: run {
+        val r = coil.Coil.imageLoader(context).execute(ImageRequest.Builder(context).data(url).size(8, 8).memoryCacheKey("$url|wash$PX").allowHardware(false).transformations(Smooth).build())
+        (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.asImageBitmap()?.also { made.put(url, it) }
+    }
+
+    private object Smooth : coil.transform.Transformation {
+        override val cacheKey = "wash$PX"
+        override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap = smooth(input)
+    }
+
+    /** Eight pixels, then twice as many in steps: each one softens the blocks of the last. */
+    fun smooth(input: android.graphics.Bitmap): android.graphics.Bitmap {
+        var b = android.graphics.Bitmap.createScaledBitmap(input, 6, 6, true)
+        for (n in intArrayOf(12, 24, PX)) b = android.graphics.Bitmap.createScaledBitmap(b, n, n, true)
+        val out = android.graphics.Bitmap.createBitmap(PX, PX, android.graphics.Bitmap.Config.ARGB_8888)
+        android.graphics.Canvas(out).apply { drawBitmap(b, 0f, 0f, null); drawColor(0x80000000.toInt()) }
+        return out
     }
 }
 

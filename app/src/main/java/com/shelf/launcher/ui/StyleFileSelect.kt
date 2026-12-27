@@ -218,7 +218,7 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
         AnimatedContent(
             targetState = c.categoryLabel to page, label = "fsPage",
             transitionSpec = {
-                if (!animate) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
+                if (!animate || StepPace.held()) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) // (863, D761: a button held)
                 else if (targetState.first != initialState.first) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) // (394: a new category swaps at once)
                 else {
                     val dir = if (targetState.second >= initialState.second) 1 else -1
