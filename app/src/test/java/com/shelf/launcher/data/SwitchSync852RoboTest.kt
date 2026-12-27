@@ -138,7 +138,7 @@ class SwitchSync852RoboTest {
         if (i != null) { i.data = t.toByteArray(); i.at = at; i.device = "Other" }
         else items["o${++serial}"] = Item("o$serial", "$id/$n", items.values.first { it.folder && it.name == "Peanuts" }.id, false, t.toByteArray(), at, "Other")
     }
-    private fun sync(): SyncOutcome = runBlocking { CloudSync.sync(app) }
+    private fun sync(): SyncOutcome = runBlocking { CloudSync.sync(app) }.also { println("SYNC852 $it settings ${CloudSync.state.value.settings} files ${SwitchSaves.saveOf("$id/main")} drive ${items.values.map { i -> i.name }}"); assertTrue("$it", it.ok) }
     private fun open() = CloudSync.state.value.conflicts
     private fun choose(c: ConflictChoice): SyncOutcome = runBlocking { CloudSync.resolveConflicts(app, c) }
     private fun aside(): List<String> = listOf(File(android.os.Environment.getExternalStorageDirectory(), "Voltcap/Sync conflicts"), File(app.getExternalFilesDir(null), "Sync conflicts"))

@@ -255,7 +255,7 @@ object CloudSync {
      */
     fun qaPaused(context: Context): Boolean =
         // (Update 500: the isolated QA app never syncs, hooks file or not.)
-        (QaVariant.isolated(context) || runCatching { com.shelf.launcher.ui.TestHooks.enabled(context.applicationContext) }.getOrDefault(false)).also {
+        (DriveClient.pretend == null) && (QaVariant.isolated(context) || runCatching { com.shelf.launcher.ui.TestHooks.enabled(context.applicationContext) }.getOrDefault(false)).also {
             if (it) android.util.Log.e("VoltcapQA", "sync paused (QA session)")
         }
 

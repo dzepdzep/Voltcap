@@ -156,16 +156,18 @@ internal object SwitchSaves {
         val changedThere = files.values.any { it.drive != null && it.here != it.drive && it.drive != it.last }
         // (837: a save that is suddenly empty asks first, both ways.)
         val emptied = files.values.any { it.here != null && it.drive != null && CloudSync.emptied(it.here, it.drive) }
-        val ask = emptied || changedHere && changedThere
-        return files.filterValues { it.here != null || it.drive != null }.mapValues { (_, f) ->
-            when {
-                f.here == f.drive -> Do.SAME
-                ask -> Do.ASK
-                f.here == null -> if (f.drive == f.last) Do.AWAY else Do.FETCH
-                f.drive == null || f.drive == f.last -> Do.SEND
-                else -> Do.FETCH
-            }
+        fun of(f: Sides, ask: Boolean) = when {
+            f.here == f.drive -> Do.SAME
+            ask -> Do.ASK
+            f.here == null -> if (f.drive == f.last) Do.AWAY else Do.FETCH
+            f.drive == null || f.drive == f.last -> Do.SEND
+            else -> Do.FETCH
         }
+        val known = files.filterValues { it.here != null || it.drive != null }
+        // (Some up and some down is a mixture too: a file that went missing in Drive beside a newer one there.)
+        val both = known.values.map { of(it, false) }.let { Do.SEND in it && Do.FETCH in it }
+        val ask = emptied || both || changedHere && changedThere
+        return known.mapValues { (_, f) -> of(f, ask) }
     }
 
     /** What settling a save does with one file. The version that isn't kept is put aside first (PARK_...); [AWAY]: Drive keeps it, this save goes without it. */

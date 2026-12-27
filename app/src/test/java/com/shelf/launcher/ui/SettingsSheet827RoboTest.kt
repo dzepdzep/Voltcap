@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.focusable
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.onFocusChanged
 import android.os.Looper
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
@@ -163,6 +166,28 @@ class SettingsSheet827RoboTest {
         }
         frames(30)
         assertTrue("one B with '$lit' lit did nothing", !onSubPage())
+    }
+    /** 852 (D750): why: a window that can always take the focus takes the B key of the control in it; one that can't while a control has it doesn't. */
+    @Test @Config(sdk = [31]) fun aWindowThatTakesTheFocusSwallowsBack() {
+        var guarded by mutableStateOf(false); var closed = 0
+        compose.setContent { androidx.compose.runtime.key(guarded) { androidx.compose.ui.window.Dialog(onDismissRequest = { closed++ }) {
+            val has = androidx.compose.runtime.remember { booleanArrayOf(false, false) }
+            androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.onFocusChanged { has[0] = it.hasFocus; has[1] = it.isFocused }
+                .focusProperties { canFocus = !guarded || !has[0] || has[1] }.focusable()) {
+                Chip("OK", modifier = androidx.compose.ui.Modifier.initialFocus()) {}
+            }
+        } } }
+        compose.mainClock.autoAdvance = false
+        fun back(): Int {
+            frames(30); controllerFocus(); frames(30); assertTrue("lit: ${focused()}", "OK" in focused())
+            val d = org.robolectric.shadows.ShadowDialog.getLatestDialog(); closed = 0
+            for (a in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) compose.runOnUiThread {
+                val e = KeyEvent(a, KeyEvent.KEYCODE_BACK); if (!d.window!!.decorView.dispatchKeyEvent(e)) e.dispatch(d, d.window!!.decorView.keyDispatcherState, d)
+            }
+            frames(5); return closed
+        }
+        val open = back(); compose.runOnUiThread { guarded = true }; val shut = back()
+        println("BACK852 always focusable: $open, guarded: $shut"); org.junit.Assert.assertEquals("0 then 1", 0 to 1, open to shut)
     }
     private fun clearComposeFocus(v: android.view.View) {
         if (v is androidx.compose.ui.platform.ViewRootForTest) (v as android.view.View).clearFocus()
