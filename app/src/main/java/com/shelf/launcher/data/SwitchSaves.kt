@@ -165,9 +165,10 @@ internal object SwitchSaves {
         }
         val known = files.filterValues { it.here != null || it.drive != null }
         // (Some up and some down is a mixture too: a file that went missing in Drive beside a newer one there.)
-        val both = known.values.map { of(it, false) }.let { Do.SEND in it && Do.FETCH in it }
-        val ask = emptied || both || changedHere && changedThere
-        return known.mapValues { (_, f) -> of(f, ask) }
+        val steps = known.values.map { of(it, false) }.toSet()
+        val ask = emptied || changedHere && changedThere || Do.SEND in steps && Do.FETCH in steps
+        // (A newer save from Drive comes with all of its files, also one that went away here before: over there it is part of it.)
+        return known.mapValues { (_, f) -> of(f, ask).let { if (it == Do.AWAY && Do.FETCH in steps) Do.FETCH else it } }
     }
 
     /** What settling a save does with one file. The version that isn't kept is put aside first (PARK_...); [AWAY]: Drive keeps it, this save goes without it. */

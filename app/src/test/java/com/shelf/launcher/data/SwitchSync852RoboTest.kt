@@ -63,6 +63,8 @@ class SwitchSync852RoboTest {
             assertTrue("$f: $p", !(Do.SEND in p && Do.FETCH in p) && !(Do.ASK in p && (Do.SEND in p || Do.FETCH in p || Do.AWAY in p)))
             // Fetching leaves exactly Drive's save here.
             if (Do.FETCH in p) for ((rel, x) in f) assertEquals("$f", x.drive, if (SwitchSaves.plan(f)[rel] == Do.FETCH) x.drive else x.here)
+            // Sending changes nothing here, and every file here is in Drive after it.
+            if (Do.SEND in p) for ((rel, x) in f) if (x.here != null) assertTrue("$f", SwitchSaves.plan(f)[rel] in setOf(Do.SEND, Do.SAME))
             if (Do.ASK in p) asked++
             for (drive in listOf(true, false)) for ((rel, s) in SwitchSaves.settle(f, drive)) {
                 val x = f.getValue(rel)
@@ -138,7 +140,7 @@ class SwitchSync852RoboTest {
         if (i != null) { i.data = t.toByteArray(); i.at = at; i.device = "Other" }
         else items["o${++serial}"] = Item("o$serial", "$id/$n", items.values.first { it.folder && it.name == "Peanuts" }.id, false, t.toByteArray(), at, "Other")
     }
-    private fun sync(): SyncOutcome = runBlocking { CloudSync.sync(app) }.also { println("SYNC852 $it settings ${CloudSync.state.value.settings} files ${SwitchSaves.saveOf("$id/main")} drive ${items.values.map { i -> i.name }}"); assertTrue("$it", it.ok) }
+    private fun sync(): SyncOutcome = runBlocking { CloudSync.sync(app) }.also { assertTrue("$it", it.ok) }
     private fun open() = CloudSync.state.value.conflicts
     private fun choose(c: ConflictChoice): SyncOutcome = runBlocking { CloudSync.resolveConflicts(app, c) }
     private fun aside(): List<String> = listOf(File(android.os.Environment.getExternalStorageDirectory(), "Voltcap/Sync conflicts"), File(app.getExternalFilesDir(null), "Sync conflicts"))
