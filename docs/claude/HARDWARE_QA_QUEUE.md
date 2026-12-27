@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-70 ONE LIST for everything since qa-842 (updates 843 to 850, for the version after v0.7.2) - OPEN, START HERE
+### HW-70 ONE LIST for everything since qa-842 (updates 843 to 850, for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-849-0958137): 0 crashes; A 1, 2, 4 PASS, 3 FAIL when held (D741) and D742, 5 but for Tile home (D743), 6 can't be seen in the QA app; B 7, 9, 10, 11 PASS, 8 65 of 126 presets PASS. New also D744. OPEN: what is new in 850. docs/qa-evidence/hw-20261227-849/RESULTS.md
 The owner tested neither qa-847 nor qa-848 (27 Dec 2026): install only the newest build, it holds all of it. This list replaces HW-65 to HW-69 as the order of work; their entries below keep the details.
 LEVEL 1, QA app only, max 15 minutes a sitting: A first, B another time. Note the settings first and put them back. PASS only with a screenshot, film or log.
 **A - must work**
@@ -383,7 +383,7 @@ LEVEL 1, QA app only, max 15 minutes a sitting: A first, B another time. Note th
 10. White pictures, few games, games without a cover, eight files in File select (HW-68 2, 3, 6; HW-69 5, 7).
 11. Terminal's lists, moving backgrounds at rest (HW-67 2, 3); full Game Boy Advance stickers on, then off (HW-69 8).
 
-### HW-69 Speed, readable badges, presets with parts (848, for the version after v0.7.2) - OPEN
+### HW-69 Speed, readable badges, presets with parts (848, for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-849-0958137) as part of HW-70: 1 to 4, 7, 8 PASS; 5 but for D743; 6 65 of 126 presets. docs/qa-evidence/hw-20261227-849/RESULTS.md
 LEVEL 1, QA app only. Note the settings first and put them back.
 1. Speed, against qa-842 / -847 if there is time (`dumpsys gfxinfo`, held 2 s, three times): Case stacks, Arcade, Hero tiles, Channel, Library, Icon bar, Circuit, Cardboard box. Game shelf too: the cloud counts slightly more work there than before.
 2. Start: `am force-stop` then `am start -W` of the QA package, five times: TotalTime (qa-842 class: 830 to 960 ms). Then accounts, logos and achievements are all still there. Settings from R1 and from the menu: the time to the first picture (film), its controls work at once.
@@ -394,7 +394,7 @@ LEVEL 1, QA app only. Note the settings first and put them back.
 7. File select with eight files, Coverflow details, Tile home "Big tiles" with the profile picture, Green core's games page: nothing overlaps.
 8. "Full stickers on Game Boy Advance cartridges" (off): on, a GBA game without a label scan: whole cover on the sticker; one with a scan as before; off again.
 
-### HW-68 A calmer home (847, for the version after v0.7.2) - OPEN
+### HW-68 A calmer home (847, for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-849-0958137) as part of HW-70: 2, 3, 5, 6 PASS; 1 but for held (D741) and a folder; 4 can't be seen in the QA app. docs/qa-evidence/hw-20261227-849/RESULTS.md
 LEVEL 1, QA app only. Note the settings first and put them back.
 1. Layouts > Tile home > preset "Big cover": Left / Right single and held 2 s, by pad and by touch (filmed): the big cover, name and small covers glide, nothing jumps or is cut; a folder can be picked, opened with A and left with B; the pill at the top never touches the status bar; L2 / R2 at once; the same at large text and on the second screen's device if there. Janky % from `dumpsys gfxinfo`.
 2. A game with a very light picture (or a white wallpaper) in Voltcap row, Tile home, Hero, Library, Dashboard: every name reads; then a dark one: the picture isn't darker than before. Switch "Darken bright pictures" off and on.
@@ -403,16 +403,16 @@ LEVEL 1, QA app only. Note the settings first and put them back.
 5. Presets of Arcade, Cinema, Arctic, Coverflow details, Artwork library and the three Pocket homes: each can be picked, looks like its text, undo puts the old look back.
 6. Games without a cover in Case flow, Case stacks, Game shelf, Coverflow details, Rental shop: the console's colours, a whole name, the console's picture; a game with a cover or a real spine as before. "Console look for games without a cover" off, then on again.
 
-### HW-67 D719, D736 and rest (846, for the version after v0.7.2) - OPEN
+### HW-67 D719, D736 and rest (846, for the version after v0.7.2) - RUN 27 Dec 2026 (qa-849-0958137) as part of HW-70: 1 PASS (new: D744), 2 PASS by pad, 3 PASS. docs/qa-evidence/hw-20261227-849/RESULTS.md
 LEVEL 1, QA app only.
 1. R1 opened with the button, Battery saver held by touch: nothing lit; the first Down lights the first control. The same from Settings and from a game's window. All with the pad: the first control lit as before.
 2. Terminal: its game window opened by touch, then Down: the commands keep their size and place, only the picked one shows its sign. The same in Terminal's own list.
 3. At rest (D717): 45 s without a press, then `top` for 5 s on Grid, TV room, Voltcap row, Arctic: the moving background calms down after 10 to 30 s, so 5 s after a press all four still draw 60 a second as meant.
 
-### HW-66 Nothing jumps (845, D732-D735, for the version after v0.7.2) - OPEN
+### HW-66 Nothing jumps (845, D732-D735, for the version after v0.7.2) - RUN 27 Dec 2026 (qa-849-0958137) as part of HW-70: PASS. docs/qa-evidence/hw-20261227-849/RESULTS.md
 LEVEL 1, QA app only, filmed. Channel grid and Hero tiles: Right past the last column in view, single and held: the grid glides, the picked tile stays whole; a category change is there at once. File select, Bubbles, Cards: move on quickly, five steps: nothing blinks or snaps.
 
-### HW-65 Voltcap row and Hero carousel (843, 844, D718, D730, D731, for the version after v0.7.2) - OPEN
+### HW-65 Voltcap row and Hero carousel (843, 844, D718, D730, D731, for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-849-0958137) as part of HW-70: 1 Hero 0 %, Voltcap row 26 / 25 / 9 / 11 % janky and D741; 2 PASS; OPEN: 3 golden frame, 4 podium name. docs/qa-evidence/hw-20261227-849/RESULTS.md
 LEVEL 1, Flip 2 (or any handheld), QA app only.
 1. Voltcap row (wide capsule, covers only, one carousel view) and Hero: Right / Down held 2 s, three times; janky % and p99 from `dumpsys gfxinfo` (compare with qa-841 / -842 if there is time).
 2. Slow single steps, filmed: covers, names, frame and badges in place, nothing jumps or blinks; Hero's names never cut at the end of a step. A game without a cover: its console glides.
@@ -436,7 +436,7 @@ Level 1, QA app, the Retroid Flip 2. Not release blocking. Text x1.3 = Voltcap's
 4. **PS2 saves:** Okami's icon turns in the middle of its place and stays in the picture; two other icons as before.
 5. Cinema: a game without a cover and an 80-letter name: whole at x1.0.
 
-### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1 and 3 PASS, 4 PASS but for the orange category line (D706), 0 crashes; OPEN: 2 (Steam), 5 (Peanuts). docs/qa-evidence/hw-20261226-840/RESULTS.md
+### HW-62 Achievements, Settings taps, names on light pictures, Peanuts saves (839, 840, D698-D703, for the version after v0.7.2) - PARTLY RUN 26 Dec 2026 (qa-840-34b3d1c): 1 and 3 PASS, 4 PASS but for the orange category line (D706), 0 crashes; OPEN: 2 (Steam; 27 Dec 2026 only seen in the owner's 0.7.2: two lists in 1.5 s each, to compare with), 5 (Peanuts). docs/qa-evidence/hw-20261226-840/RESULTS.md, docs/qa-evidence/hw-20261227-849/RESULTS.md
 Level 1, QA app, the Retroid Flip 2. Not release blocking.
 1. **Achievement lists:** a game with 60+ achievements, full list and three layouts' own lists (Disc station, Camera, Arcade): D-pad down one press at a time to the end and back up: one trophy per press, the lit one always in view. Locked / Unlocked / Next up change it with one press.
 2. **Steam** (owner's account only, else NOT TESTED): two games after each other, one of them Dead Cells: both lists within a few seconds, unlock rates a moment later.

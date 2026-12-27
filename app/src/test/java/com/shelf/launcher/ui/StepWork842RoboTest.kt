@@ -174,8 +174,32 @@ class StepWork842RoboTest {
         }
     }
 
+    /**
+     * 851 (D741): Right held down, a press every 50 ms as Android repeats it - the row runs behind the game picked. To look at: VOLTCAP_HELD=1 (or homes) ->
+     * app/build/held851, each home while it runs (three moments) and at rest.
+     */
+    @Test fun held() {
+        assumeTrue(System.getenv("VOLTCAP_HELD") != null)
+        val want = System.getenv("VOLTCAP_HELD").orEmpty().split(Regex("[ ,]+"))
+        val dir = java.io.File("build/held851").apply { mkdirs() }
+        heldShots(HomeLayout.pickable.filter { want == listOf("1") || it.name in want }) { l, shots ->
+            val w = shots[0].width / 2; val h = shots[0].height / 2; val o = android.graphics.Bitmap.createBitmap(w * 2, h * 2, android.graphics.Bitmap.Config.ARGB_8888)
+            shots.forEachIndexed { i, b -> android.graphics.Canvas(o).drawBitmap(android.graphics.Bitmap.createScaledBitmap(b, w, h, true), (i % 2 * w).toFloat(), (i / 2 * h).toFloat(), null) }
+            java.io.File(dir, "${l.name}${if (TileBig.on) "_BIG" else ""}.png").outputStream().use { o.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+        }
+    }
+
+    /** Three pictures while Right is held (16 presses, one every three frames) and one at rest, for each home. */
+    private fun heldShots(layouts: List<HomeLayout>, done: (HomeLayout, List<android.graphics.Bitmap>) -> Unit) {
+        val shots = ArrayList<android.graphics.Bitmap>()
+        steps(layouts, start = { shots.clear() }, presses = 17, every = 3) { l, n, f ->
+            if (n in listOf(7, 11, 15) && f == 2) shots += hardwareShot(host!!).copy(android.graphics.Bitmap.Config.ARGB_8888, false)
+            if (n == 16 && f == 2) { frames(70); shots += hardwareShot(host!!).copy(android.graphics.Bitmap.Config.ARGB_8888, false); done(l, shots.toList()) }
+        }
+    }
+
     /** What each home makes again for one step; [rest]: in 1.6 s without a press. */
-    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false, start: () -> Unit = {}, look: ((HomeLayout, Int, Int) -> Unit)? = null): List<Triple<HomeLayout, Int, String>> {
+    private fun steps(layouts: List<HomeLayout>, rest: Boolean = false, start: () -> Unit = {}, presses: Int = 5, every: Int = 50, look: ((HomeLayout, Int, Int) -> Unit)? = null): List<Triple<HomeLayout, Int, String>> {
         Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
         val games = (1..60).map { Game("Game number $it", "PS2", it, SourceType.ROM, romPath = "/r/$it.iso") }
         val media = games.associate { it.stableKey to emptyList<Pair<String, String>>() }
@@ -205,7 +229,7 @@ class StepWork842RoboTest {
                 val looks = mutableListOf<Int>()
                 do { if (looks.isNotEmpty()) Thread.sleep(100); seen.clear(); frames(100); looks += seen.filterKeys { "shelf.launcher" in it }.values.sum() } while (looks.last() > QUIET && looks.size < 12)
                 java.io.File("build/quiet842.txt").appendText("$l $looks\n")
-            } else repeat(5) { n -> if (n == 0) start(); compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(50) { frames(1); look(l, n, it) } }
+            } else repeat(presses) { n -> if (n == 0) start(); compose.runOnUiThread { focus++ }; if (look == null) frames(40) else repeat(every) { frames(1); look(l, n, it) } }
             on = false; val own = seen.filterKeys { "shelf.launcher" in it }
             rows += Triple(l, own.values.sum() / times, own.entries.sortedByDescending { it.value }.take(9).joinToString("  ") { "${it.key.substringAfterLast("launcher.").substringBefore('@').removePrefix("ui.")}(${it.key.substringAfter('@')})=${it.value / times}" }.let { "$l: ${seen.values.sum() / times} all, $it" })
         }
