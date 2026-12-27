@@ -112,6 +112,8 @@ object PresetFields {
         b("showLegend", { it.showLegend }, { s, v -> s.copy(showLegend = v) }),
         b("showStatusBar", { it.showStatusBar }, { s, v -> s.copy(showStatusBar = v) }),
         e("backgroundStyle", { it.backgroundStyle }, { s, v -> s.copy(backgroundStyle = v) }),
+        // (858: with the background goes its scene - Undo put the style back and left the scene of a suggested background there.)
+        F("sceneTheme", { it.sceneTheme.orEmpty() }, { s, v -> s.copy(sceneTheme = v.takeIf { n -> AppTheme.values().any { it.name == n } }) }),
         e("heroFit", { it.heroFit }, { s, v -> s.copy(heroFit = v) }),
         b("sharpHeroes", { it.sharpHeroes }, { s, v -> s.copy(sharpHeroes = v) }),
         e("rowInfo", { it.rowInfo }, { s, v -> s.copy(rowInfo = v) }),
@@ -209,6 +211,10 @@ object LayoutPresets {
     /** 848: firmer glass (the slider's own start is 62): small dark text on it was grey on grey over a dark picture. */
     private fun dashOpts() = listOf(o(Features.dashOpacity, 95))
     private fun tileOpts(big: Boolean = false, plain: Boolean = true) = listOf(o(Features.tileBig, big), o(Features.tileSwitchPlain, plain))
+    private fun crossOpts(tint: Features.CrossTint = Features.CrossTint.THEME) = listOf(o(Features.crossTint, tint))
+    private fun gcOpts(browse: Features.GcBrowse, accent: Features.GcAccent, glow: Int = Features.gcGlow.default) = listOf(
+        o(Features.gcBrowse, browse), o(Features.gcAccent, accent), o(Features.gcGlow, glow), o(Features.gcSphereSpeed), o(Features.gcBgMotion), o(Features.gcReducedMotion)
+    )
     private fun gridOpts(tiles: Boolean = false) = listOf(o(Features.gridTiles, tiles))
     private fun heroOpts(side: Features.HeroSideCovers = Features.HeroSideCovers.ALL) = listOf(o(Features.heroSideCovers, side))
     // (Update 241, #110: every TV room preset sets "the case you're on facing you" — it was only in the Cartridges one,
@@ -217,18 +223,18 @@ object LayoutPresets {
         listOf(o(Features.tvRoomGames, games), o(Features.pickedFaces, true))
     // (Update 241, #110: the options the Live tiles, Spotlight and Icon bar presets differ by — those layouts draw their
     // tiles with fixed corners and (Live, Icon bar) no focus glow, so corners / glow alone never told their presets apart.)
-    private fun liveOpts(art: Boolean = false) =
-        listOf(o(Features.liveLight, !art), o(Features.liveArt, art), o(Features.livePage, Features.LivePage.BIG_FOUR))
-    private fun spotOpts(shape: Features.TileShape = Features.TileShape.SQUARE) =
-        listOf(o(Features.spotShape, shape), o(Features.spotTilesAt, Features.SpotSide.TOP))
-    private fun barOpts(art: Boolean = false) =
-        listOf(o(Features.barSquares, true), o(Features.barArt, art), o(Features.barGamesAt, Features.SpotSide.TOP))
+    private fun liveOpts(art: Boolean = false, page: Features.LivePage = Features.LivePage.BIG_FOUR) =
+        listOf(o(Features.liveLight, !art), o(Features.liveArt, art), o(Features.livePage, page))
+    private fun spotOpts(shape: Features.TileShape = Features.TileShape.SQUARE, look: Features.SpotLook = Features.SpotLook.HOME_MENU) =
+        listOf(o(Features.spotLook, look), o(Features.spotShape, shape), o(Features.spotTilesAt, Features.SpotSide.TOP))
+    private fun barOpts(art: Boolean = false, at: Features.SpotSide = Features.SpotSide.TOP) =
+        listOf(o(Features.barSquares, true), o(Features.barArt, art), o(Features.barGamesAt, at))
     private fun shelfOpts(stand: Features.ShelfStand = Features.ShelfStand.SPINES, wood: Features.ShelfLook = Features.ShelfLook.DARK) =
         listOf(o(Features.shelfStand, stand), o(Features.shelfLook, wood))
     private fun hubOpts(art: Boolean = true) = listOf(o(Features.hubArt, art), o(Features.resNextAch))
     private fun resumeOpts(art: Boolean = true) = listOf(o(Features.resArt, art), o(Features.resNextAch))
-    private fun chanOpts(cols: Int = Features.chanCols.default, pale: Boolean = true, art: Boolean = false) =
-        listOf(o(Features.chanCols, cols), o(Features.chanLight, pale), o(Features.chanArt, art))
+    private fun chanOpts(cols: Int = Features.chanCols.default, pale: Boolean = true, art: Boolean = false, palette: Features.ChanPalette = Features.ChanPalette.PALE) =
+        listOf(o(Features.chanPalette, palette.name), o(Features.chanDark, palette == Features.ChanPalette.OLED), o(Features.chanCols, cols), o(Features.chanLight, pale), o(Features.chanArt, art))
     private fun circuitOpts(colors: Features.CircuitColors = Features.CircuitColors.THEME) =
         listOf(o(Features.circuitColors, colors), o(Features.circuitCurrent), o(Features.circuitLabels), o(Features.circuitBackdrop))
     private fun libOpts(cols: Int = Features.libCols.default, panel: Boolean = true) =
@@ -260,8 +266,9 @@ object LayoutPresets {
     )
 
     /** Update 330: Memory card's options. */
-    private fun memCardOpts(back: Features.McBack = Features.McBack.GREY, size: Features.McSize = Features.McSize.MEDIUM) = listOf(
-        o(Features.mcSize, size), o(Features.mcSpacing), o(Features.mcArrange), o(Features.mcDepth), o(Features.mcSelected),
+    private fun memCardOpts(back: Features.McBack = Features.McBack.GREY, size: Features.McSize = Features.McSize.MEDIUM,
+                            arrange: Features.McArrange = Features.McArrange.LOOSE) = listOf(
+        o(Features.mcSize, size), o(Features.mcSpacing), o(Features.mcArrange, arrange), o(Features.mcDepth), o(Features.mcSelected),
         o(Features.mcBack, back), o(Features.mcSaveIcons), o(Features.mcTitle), o(Features.mcHints), o(Features.mcFloat)
     )
 
@@ -494,13 +501,13 @@ object LayoutPresets {
         },
         // Cross menu
         preset("l_cross", HomeLayout.CROSS, "Cross menu",
-            "Categories as icons across the screen, the games as a list going down, with their covers.") { s ->
+            "Categories as icons across the screen, the games as a list going down, with their covers.", options = crossOpts()) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         // (Update 241, #110: was "Cross menu with discs" — the Cross menu's list always shows wide art (or square tiles
         // with the Tile look), never discs, so it looked exactly like "Cross menu". Now the list's square tiles; id kept.)
         preset("cross_discs", HomeLayout.CROSS, "Cross menu · square tiles",
-            "The same list with each game as a rounded square tile instead of its wide art.", look = PresetLook(tiles = true)) { s ->
+            "The same list with each game as a rounded square tile instead of its wide art.", look = PresetLook(tiles = true), options = crossOpts()) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         // Spotlight
@@ -577,18 +584,12 @@ object LayoutPresets {
         // Update 202: Green Core (2001). Keeps your game look (cases, cartridges, discs show by the sphere).
         preset("gc_std", HomeLayout.GREENCORE, "Green Core",
             "A dark green machine dashboard: a living sphere of light on the left, angled menu panels on the right, your games as a list beside the sphere.",
-            look = null, options = listOf(
-                o(Features.gcBrowse, Features.GcBrowse.LIST), o(Features.gcAccent, Features.GcAccent.GREEN), o(Features.gcGlow),
-                o(Features.gcSphereSpeed), o(Features.gcBgMotion), o(Features.gcReducedMotion)
-            )) { s ->
+            look = null, options = gcOpts(Features.GcBrowse.LIST, Features.GcAccent.GREEN)) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         preset("gc_carousel", HomeLayout.GREENCORE, "Green Core carousel",
             "The same machine dashboard with your games on a curved carousel in front of the sphere, a softer glow.",
-            look = null, options = listOf(
-                o(Features.gcBrowse, Features.GcBrowse.CAROUSEL), o(Features.gcAccent, Features.GcAccent.GREEN), o(Features.gcGlow, 55),
-                o(Features.gcSphereSpeed), o(Features.gcBgMotion), o(Features.gcReducedMotion)
-            )) { s ->
+            look = null, options = gcOpts(Features.GcBrowse.CAROUSEL, Features.GcAccent.GREEN, 55)) { s ->
             s.copy(focusEffect = FocusEffect.GLOW)
         },
         // Update 162: Library panel.
@@ -888,7 +889,243 @@ object LayoutPresets {
             look = null, options = pocketRibbonOpts()) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
         preset("pribbon_big", HomeLayout.POCKET_RIBBON, "Pocket ribbon, big icons",
             "Bigger icons and the picture alone on top.",
-            look = null, options = pocketRibbonOpts(icon = 54, cart = false)) { s -> s.copy(focusEffect = FocusEffect.GLOW) }
+            look = null, options = pocketRibbonOpts(icon = 54, cart = false)) { s -> s.copy(focusEffect = FocusEffect.GLOW) },
+        // 858: more of them (owner 27 Dec), each from options its layout already has.
+        preset("row_flip", HomeLayout.CLASSIC, "Record flip",
+            "The games aside packed close and turned to the middle, like flicking through records; the one you're on facing you.",
+            look = PresetLook(), options = headerOpts(false) + view(com.shelf.launcher.ui.CarouselView.FLIP), carousel = true) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("row_deck", HomeLayout.CLASSIC, "Deck row",
+            "The next games stacked just behind the one you're on, like a deck of cards; the ones before slide off to the left.",
+            look = PresetLook(), options = headerOpts(false) + view(com.shelf.launcher.ui.CarouselView.DECK), carousel = true) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("row_even", HomeLayout.CLASSIC, "Even row",
+            "Every cover the same size side by side, edge to edge; the one you're on only pops out a little.",
+            look = PresetLook(), options = headerOpts(false) + view(com.shelf.launcher.ui.CarouselView.POP), carousel = true) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("row_many", HomeLayout.CLASSIC, "Many small covers",
+            "Small covers, so more of your games are on the screen at once.",
+            look = PresetLook(), options = headerOpts(true), carousel = false) { s ->
+            s.copy(cardSize = CardSize.SMALL, focusedCardStyle = FocusedCardStyle.COVER, focusEffect = FocusEffect.GLOW)
+        },
+        preset("tile_home_small", HomeLayout.TILES, "Small tile home",
+            "The same tiles smaller: more games at once, more of the background to see.",
+            look = null, options = tileOpts(), carousel = false) { s ->
+            s.copy(tileScale = 80, focusEffect = FocusEffect.GLOW)
+        },
+        preset("hero_carts", HomeLayout.HERO, "Hero with cartridges",
+            "Each game as the real thing down the column: its cartridge, card or disc.",
+            look = PresetLook(), options = heroOpts(), carousel = false) { s ->
+            s.copy(cardArtType = CardArtType.CARTRIDGE_DISC, showGameLogos = true, focusEffect = FocusEffect.GLOW)
+        },
+        preset("grid_dense", HomeLayout.GRID, "Dense wall",
+            "Small covers packed close: as many of your games as fit on one screen.",
+            look = PresetLook(), options = gridOpts(), carousel = false) { s ->
+            s.copy(cardSize = CardSize.SMALL, cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.GLOW)
+        },
+        preset("dash_boxes", HomeLayout.DASH, "Dashboard · boxes",
+            "The same glass panels with the games' real cases in Quick access.",
+            look = PresetLook(), options = dashOpts()) { s ->
+            s.copy(cardArtType = CardArtType.CASE, cardCorners = CardCorners.ROUNDED, focusEffect = FocusEffect.GLOW)
+        },
+        preset("live_six", HomeLayout.LIVE, "Six even tiles",
+            "Six tiles of one size to a page instead of one big and four small: more games, no favourite.",
+            look = PresetLook(), options = liveOpts(page = Features.LivePage.SIX)) { s ->
+            s.copy(cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.NONE)
+        },
+        preset("side_carts", HomeLayout.SIDE, "Side menu · cartridges",
+            "The same menu with each game as its cartridge, card or disc along the bottom.",
+            look = PresetLook(), carousel = false) { s ->
+            s.copy(cardArtType = CardArtType.CARTRIDGE_DISC, cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.GLOW)
+        },
+        preset("cross_ocean", HomeLayout.CROSS, "Cross menu, ocean",
+            "The same menu in deep ocean blue.",
+            look = PresetLook(), options = crossOpts(Features.CrossTint.OCEAN)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("cross_ember", HomeLayout.CROSS, "Cross menu, ember",
+            "The same menu in a warm ember red.",
+            look = PresetLook(), options = crossOpts(Features.CrossTint.EMBER)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("spot_row", HomeLayout.SPOT, "Spotlight · row & menu",
+            "A bar of round buttons with your profile on top, the tiles under it, then what the game is about and what you did last.",
+            look = PresetLook(), options = spotOpts(look = Features.SpotLook.ROW_MENU)) { s ->
+            s.copy(cardCorners = CardCorners.ROUNDED, showGameLogos = true, focusEffect = FocusEffect.GLOW)
+        },
+        preset("spot_cinema", HomeLayout.SPOT, "Spotlight · big picture",
+            "The game's art with its logo big, Play and the activity cards; the tiles small on top.",
+            look = PresetLook(), options = spotOpts(look = Features.SpotLook.CINEMA)) { s ->
+            s.copy(cardCorners = CardCorners.ROUNDED, showGameLogos = true, focusEffect = FocusEffect.GLOW)
+        },
+        preset("bar_low", HomeLayout.BAR, "Low icon bar",
+            "The same bar with its games along the bottom, the background free above them.",
+            look = PresetLook(), options = barOpts(at = Features.SpotSide.BOTTOM)) { s ->
+            s.copy(cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.NONE)
+        },
+        preset("shelf_glass", HomeLayout.SHELF, "Display cabinet",
+            "Glass shelves with every case facing you, like a cabinet in a shop.",
+            look = null, options = shelfOpts(Features.ShelfStand.FRONTS, Features.ShelfLook.GLASS)) { s ->
+            s.copy(cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.GLOW)
+        },
+        preset("res_boxes", HomeLayout.RESUME, "Resume with boxes",
+            "The same home with the games' real cases in the row.",
+            look = PresetLook(), options = resumeOpts()) { s ->
+            s.copy(cardArtType = CardArtType.CASE, focusEffect = FocusEffect.GLOW)
+        },
+        preset("chan_dark", HomeLayout.CHAN, "Night channels",
+            "The same pages in black and dark grey: easy on the eyes, light on an OLED screen.",
+            look = PresetLook(), options = chanOpts(palette = Features.ChanPalette.OLED)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("chan_many", HomeLayout.CHAN, "Many channels",
+            "Five small channels to a row, on light blue.",
+            look = PresetLook(), options = chanOpts(cols = 5, palette = Features.ChanPalette.BLUE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("circuit_dark", HomeLayout.CIRCUIT, "Black board",
+            "The same chips on a nearly black board, the line in your theme's colour.",
+            options = circuitOpts(Features.CircuitColors.DARK)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("gc_ice", HomeLayout.GREENCORE, "Ice core",
+            "The same machine dashboard round an ice-blue sphere, your games as a list beside it.",
+            look = null, options = gcOpts(Features.GcBrowse.LIST, Features.GcAccent.CYAN)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("gc_amber", HomeLayout.GREENCORE, "Amber core",
+            "The same machine dashboard in amber, your games on the curved carousel in front of the sphere.",
+            look = null, options = gcOpts(Features.GcBrowse.CAROUSEL, Features.GcAccent.AMBER)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("ht_dark", HomeLayout.HERO_TILES, "Hero tiles on your theme",
+            "The game's picture and two rows of tiles, on your theme's background instead of the pale one.",
+            look = null, options = heroTilesOpts(pale = false)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("cards_straight", HomeLayout.CARDS, "Straight cards",
+            "The same cards standing side by side, no fan: every one straight and easy to read.",
+            look = null, options = cardsOpts(fan = 0)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("cube_smoke", HomeLayout.CUBE, "Smoke cube",
+            "The same cube in smoky grey glass, only the names on its faces.",
+            look = null, options = cubeOpts(tint = Features.CubeTint.SMOKE, face = Features.CubeFace.NAME)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("memcard_rows", HomeLayout.MEMCARD, "Memory card, straight rows",
+            "Small save icons in straight rows, the way a full card looked.",
+            look = null, options = memCardOpts(size = Features.McSize.SMALL, arrange = Features.McArrange.ROWS)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("caseflow_deep", HomeLayout.CASEFLOW, "Case flow, deep curve",
+            "The cases on a much deeper curve: the far ones turn away and step back into the dark.",
+            look = null, options = caseFlowOpts(curve = 90)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("box_dark", HomeLayout.BOX, "Dark box",
+            "A dark box with small cases: more games to a row, the covers brighter against it.",
+            look = null, options = boxOpts(board = Features.BoxCardboard.DARK, size = Features.BoxCaseSize.SMALL)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("orbit_graphite", HomeLayout.ORBIT, "Orbit deck, graphite",
+            "A small ring of seven big discs in plain grey space.",
+            look = null, options = orbitOpts(Features.OdColor.GRAPHITE, Features.OdRing.SMALL)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("airy_green", HomeLayout.AIRY, "Airy home, green",
+            "The same with smaller tiles ringed in green: more of them in the air.",
+            look = null, options = airyOpts(Features.AhAccent.GREEN, Features.AhSize.SMALL)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("night_emerald", HomeLayout.NIGHT, "Night menu, emerald",
+            "The same under a green sky, nine slim bars to a screen.",
+            look = null, options = nightOpts(Features.NmColor.EMERALD, Features.NmRows.NINE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("blades_blue", HomeLayout.BLADES, "Blades, blue",
+            "The same blades in blue, the Games blade open.",
+            look = null, options = bladesOpts(Features.BlColor.BLUE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("bubbles_sunset", HomeLayout.BUBBLES, "Bubble home, sunset",
+            "The same bubbles in front of an evening sky.",
+            look = null, options = bubblesOpts(Features.BvWall.SUNSET)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("bubbles_night", HomeLayout.BUBBLES, "Bubble home, night",
+            "The same bubbles in the dark: easy on the eyes.",
+            look = null, options = bubblesOpts(Features.BvWall.NIGHT)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("camera_sepia", HomeLayout.CAMERA, "Pocket camera, sepia",
+            "The same photos as old brown prints, the shutter snapping as you move.",
+            look = null, options = cameraOpts(Features.PcPalette.SEPIA)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("panels_graphite", HomeLayout.PANELS, "Panel dashboard, graphite",
+            "The same panels in dark grey.",
+            look = null, options = panelsOpts(Features.PdColor.GRAPHITE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("shop_midnight", HomeLayout.SHOP, "Rental shop, midnight",
+            "The same shop with midnight-blue walls, shortly before it closes.",
+            look = null, options = shopOpts(Features.RsWall.BLUE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("terminal_white", HomeLayout.TERMINAL, "Terminal, paper white",
+            "White on black with a light CRT: the easiest one to read.",
+            look = null, options = terminalOpts(Features.TmTheme.WHITE)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("files_six", HomeLayout.FILESELECT, "File select, six files",
+            "Six blocks to a page in softer colours.",
+            look = null, options = fileOpts(Features.FsPage.SIX, Features.FsColors.SOFT)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("arcade_candy", HomeLayout.ARCADE, "Candy cabinets",
+            "White sit-down machines in a bright game centre.",
+            look = null, options = arcadeOpts(Features.ArMode.SHOWCASE, Features.ArCab.CANDY, Features.ArRoom.CENTER)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("arcade_bartop", HomeLayout.ARCADE, "Bartop machines",
+            "Small bartop machines in a clean showroom.",
+            look = null, options = arcadeOpts(Features.ArMode.SHOWCASE, Features.ArCab.BARTOP, Features.ArRoom.SHOWROOM)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("cinema_mixed", HomeLayout.CINEMA, "Cinema, mixed rows",
+            "The big billboard, posters in the first row and wide pictures in the rest.",
+            look = null, options = cinemaOpts(tiles = Features.CnTiles.MIXED)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("arctic_open", HomeLayout.ARCTIC, "Arctic hub, open rail",
+            "The rail always open with every category's name, posters first.",
+            look = null, options = arcticOpts(Features.ArNav.OPEN, Features.ArArt.FANART, Features.ArFirst.POSTERS)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("coverdetails_tight", HomeLayout.COVERDETAILS, "Coverflow details, tight shelf",
+            "The same with the spines packed close: more games on the shelf.",
+            look = null, options = listOf(o(Features.cdSpacing, 60))) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("quest_lab", HomeLayout.POCKET, "Pocket Quest, lab",
+            "The same in a deep laboratory, with small cartridges: more to a row.",
+            look = null, options = questOpts(Features.PqTheme.LAB, size = Features.PqSize.SMALL)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("pclassic_pink", HomeLayout.POCKET_CLASSIC, "Pocket classic, pink",
+            "The same in pink with the round clock.",
+            look = null, options = pocketClassicOpts("PINK")) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        },
+        preset("pribbon_purple", HomeLayout.POCKET_RIBBON, "Pocket ribbon, purple",
+            "The same ribbon in purple with small icons: more games beside each other.",
+            look = null, options = pocketRibbonOpts("PURPLE", 34)) { s ->
+            s.copy(focusEffect = FocusEffect.GLOW)
+        }
     )
 
     /** The built-in presets made for [layout]. */

@@ -193,7 +193,7 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         val textTop = inset + if (compact) 6.dp else 14.dp
         // Where the billboard's words end (a two-line name or a long fact line can run past the art): the rows start
         // below them, never over the buttons. Until measured: the block's own fixed heights.
-        var textBottom by remember(compact, inset) { mutableStateOf(textTop + if (compact) 150.dp else 242.dp) }
+        var textBottom by remember(compact, inset) { mutableStateOf(textTop + cinemaWordsH(compact)) }
         // The billboard is as tall as its words need (never under 38 % of the room, never over 60 %): no reserved empty band.
         val heroH = (textBottom - inset + 22.dp).coerceIn(h * 0.38f, h * (if (compact) 0.50f else 0.60f))
         CinemaBillboard(c, g, Modifier.fillMaxWidth().height(inset + heroH + 40.dp), inset + heroH, w, accent, compact, textTop, onTextBottom = { textBottom = it })
@@ -206,10 +206,13 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         val rowGap = 14.dp
         val titleH = if (compact) 26.dp else 30.dp
         val nameH = 38.dp
+        // (858, D759: no taller than leaves the name under the card on the screen - at 480 dp of height it was cut by the edge. From the
+        // billboard's own fixed heights, not from the game's words: a card's size never changes from game to game.)
+        val roomForTile = cinemaTileRoom(maxHeight, textTop, compact, titleH, androidx.compose.ui.platform.LocalDensity.current.fontScale)
         fun tileH(r: Int): Dp = when {
             tiles == Features.CnTiles.POSTER || (tiles == Features.CnTiles.MIXED && r == 0) -> (h * 0.28f).coerceIn(96.dp, 210.dp)
             else -> (h * 0.21f).coerceIn(70.dp, 160.dp)
-        }
+        }.coerceAtMost(roomForTile)
         val shift by animateFloatAsState(rowNow.toFloat(), if (rememberAnimationsEnabled()) tween(420, easing = FastOutSlowInEasing) else tween(0), label = "cnRows")
         // Each row's top, from the first one's (poster rows are taller); the glide runs between them.
         val tops = remember(rows.size, tiles, h) { FloatArray(rows.size + 1).also { a -> for (i in rows.indices) a[i + 1] = a[i] + (titleH + tileH(i) + nameH + rowGap).value } }
@@ -239,6 +242,13 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** The billboard words' own height for a game with all of them. */
+private fun cinemaWordsH(compact: Boolean): Dp = if (compact) 150.dp else 242.dp
+
+/** 858 (D759, pure): how tall a card may be so that the row under the billboard, with its title and a two-line name, ends on the screen. */
+internal fun cinemaTileRoom(screenH: Dp, textTop: Dp, compact: Boolean, titleH: Dp, fontScale: Float): Dp =
+    ((screenH - (textTop + cinemaWordsH(compact) + 14.dp) - titleH - 6.dp - 30.dp * fontScale) / 1.04f).coerceAtLeast(70.dp)
 
 /** The billboard: the game's art (and clip), its logo or name, facts, story and the two buttons. */
 @Composable
@@ -421,17 +431,9 @@ private fun CinemaRow(
         if (here) {
             val game = c.games.getOrNull(c.focus)
             if (game != null && r.games.getOrNull(col) == c.focus) {
-                // (Update 363: the width is the one the name has where the row settles (the tile's end of the glide) and the
-                // position is read in layout, so the name keeps its wrapping for the whole glide instead of re-wrapping — one
-                // line, two, one — as the room beside it changed every frame, and the row doesn't recompose per frame.)
-                val xMax = (screenW - 280.dp).coerceAtLeast(40.dp)
-                val xRest = if (still) (40.dp + stride * col).coerceAtMost(xMax) else 40.dp
-                Text(
-                    titles(game), color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
-                    modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset((40.dp + stride * (if (still) glide else col - glide)).coerceIn(40.dp, xMax).roundToPx(), (tileH * 1.04f + 6.dp).roundToPx()) }
-                        .width((screenW - xRest - 24.dp).coerceAtLeast(120.dp))
-                )
+                NameUnderCard(titles(game), restX = if (still) 40.dp + stride * col else 40.dp, cardW = tileW * 1.04f, rowW = screenW, y = tileH * 1.04f + 6.dp, start = 40.dp, endPad = 24.dp) {
+                    40.dp + stride * (if (still) glide else col - glide)
+                }
             }
         }
     }

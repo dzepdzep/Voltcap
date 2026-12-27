@@ -170,7 +170,7 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
     val accent = ShelfTheme.accent
     val navMode = Features.arNav.state.value
     val railOpen = navMode == Features.ArNav.OPEN || (navMode == Features.ArNav.FOLD && ArcticNav.nav)
-    val railW by animateDpAsState(if (railOpen) 230.dp else 68.dp, tween(260, easing = FastOutSlowInEasing), label = "arRail")
+    val railW by animateDpAsState(if (railOpen) ARCTIC_RAIL_OPEN else 68.dp, tween(260, easing = FastOutSlowInEasing), label = "arRail")
     BoxWithConstraints(modifier.fillMaxSize()) {
         val w = maxWidth
         // Update 392: the fanart and the rail run to the top of the screen (the status bar floats over them); the words and
@@ -188,7 +188,7 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
                     HeldImage(c.backdrop(g), Modifier.fillMaxSize(), fadeMs = 450, shared = true,
                         imageModifier = if (art == Features.ArArt.BLURRED && !LocalLiteEffects.current) Modifier.blur(18.dp) else Modifier)
                 }
-                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, artlessWidth = 0.28f, held = held)
+                if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, artlessWidth = arcticConsoleWidth(navMode == Features.ArNav.OPEN), held = held)
                 else {
                     if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
                     held()
@@ -199,7 +199,10 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.45f to ArcticSlate.copy(alpha = 0.35f), 1f to ArcticSlate.copy(alpha = 0.96f))))
         // (The status bar now floats over the art: a soft shade at the very top keeps its clock and icons readable.)
         Box(Modifier.fillMaxWidth().height(inset + 24.dp).background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.55f), 1f to Color.Transparent)))
-        val contentStart = 68.dp + 22.dp
+        // (858, D757: with the rail always open the words and the widgets start beside it - it covered the game's name and facts.
+        // Opened for a moment it still lies over them, as before.)
+        val alwaysOpen = navMode == Features.ArNav.OPEN
+        val contentStart = (if (alwaysOpen) ARCTIC_RAIL_OPEN else 68.dp) + 22.dp
         if (g == null || rows.isEmpty()) StyleEmpty(Modifier.fillMaxSize().padding(start = contentStart))
         else {
             // The widgets start under the info block's last line (a two-line name or wrapped facts push them down).
@@ -207,13 +210,24 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
             var infoBottom by remember(compactInfo, inset) { mutableStateOf(inset + 10.dp + if (compactInfo) 72.dp else 158.dp) }
             val dens = androidx.compose.ui.platform.LocalDensity.current
             ArcticInfo(c, g, Modifier.onGloballyPositioned { infoBottom = with(dens) { (it.positionInParent().y + it.size.height).toDp() } }
-                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = (w - contentStart) * 0.62f), accent, compact = h < 420.dp)
+                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen)), accent, compact = h < 420.dp)
             ArcticWidgets(c, rows, Modifier.fillMaxSize().padding(start = contentStart), h, w - contentStart, accent, top = infoBottom + 14.dp)
         }
         // The rail, over the widgets when it folds open (a soft shadow at its edge).
         ArcticRail(c, Modifier.zIndex(5f).width(railW).fillMaxHeight(), railOpen, accent, inset)
     }
 }
+
+/** How wide the words may be: with the rail always open to where a console without a picture starts ([arcticConsoleWidth]), the same for
+ *  every game (830: nothing moves from game to game); else 0.62 of the room beside the rail. */
+internal fun arcticWordsWidth(w: Dp, contentStart: Dp, alwaysOpen: Boolean): Dp =
+    if (alwaysOpen) w * (1f - 0.05f - arcticConsoleWidth(true)) - contentStart else (w - contentStart) * 0.62f
+
+/** The part of the screen a console may take that stands for a game without a picture. */
+internal fun arcticConsoleWidth(alwaysOpen: Boolean): Float = if (alwaysOpen) 0.2f else 0.28f
+
+/** The navigation rail folded open. */
+internal val ARCTIC_RAIL_OPEN = 230.dp
 
 @Composable
 private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: Color, inset: Dp = 0.dp) {
@@ -308,7 +322,9 @@ private fun ArcticInfo(c: StyleCtx, g: com.shelf.launcher.data.Game, modifier: M
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val line = reservedLinesHeight(12.sp, fontWeight = FontWeight.Medium)
         val two = arcticFactsWrap(c.anyStories, maxWidth.value, androidx.compose.ui.platform.LocalDensity.current.fontScale)
-        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = if (two) maxOf(18.dp, line * 2 + 4.dp) else 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        // (858: beside a rail that is always open there's room for two facts a line.)
+        val three = two && maxWidth.value < 300f * androidx.compose.ui.platform.LocalDensity.current.fontScale
+        androidx.compose.foundation.layout.FlowRow(Modifier.heightIn(min = if (three) maxOf(18.dp, line * 3 + 8.dp) else if (two) maxOf(18.dp, line * 2 + 4.dp) else 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             @Composable fun info(icon: ImageVector, text: String?, short: String? = null) {
                 if (text.isNullOrBlank()) return
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -425,15 +441,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
             val k = r.games.indexOf(c.focus).takeIf { it == col } ?: -1
             val game = c.games.getOrNull(c.focus)
             if (k >= 0 && game != null) {
-                // (Update 363: as Cinema — the width is the one where the row settles (first[0]), the position is read in layout.)
-                val xMax = (screenW - 280.dp).coerceAtLeast(0.dp)
-                val xRest = (stride * (k - first[0])).coerceIn(0.dp, xMax)
-                Text(
-                    titles.display(game.name), color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
-                    modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset((stride * (k - glide)).coerceIn(0.dp, xMax).roundToPx(), (tileH + 6.dp).roundToPx()) }
-                        .width((screenW - xRest - 16.dp).coerceAtLeast(120.dp))
-                )
+                NameUnderCard(titles.display(game.name), restX = stride * (k - first[0]), cardW = tileW * 1.05f, rowW = screenW, y = tileH + 6.dp) { stride * (k - glideS.value) }
             }
         }
     }

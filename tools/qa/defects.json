@@ -9141,6 +9141,45 @@
     "app/src/test/java/com/shelf/launcher/data/SwitchSync852RoboTest.kt"
    ],
    "fix": "Known and left: nothing is ever deleted on the other handheld by itself. Its old version is in Sync backups there and in Sync conflicts here."
+  },
+  {
+   "id": "D757",
+   "title": "Arctic with \"Navigation rail: Always open\": the rail covered the picked game's name, its facts and the first covers",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 858 (cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 looking at the new presets (cloud render); in v0.7.2 too for who picked that option",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt"
+   ],
+   "fix": "StyleArctic: with the rail always open the words and the widgets start beside it; opened for a moment it still lies over them."
+  },
+  {
+   "id": "D758",
+   "title": "Arctic and Cinema (rows that stand still): near the right edge the name of the picked game stood left of its card",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 858 (cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 looking at the new presets (cloud render)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Artless832RoboTest.kt"
+   ],
+   "fix": "StyleHomes.NameUnderCard, used by both: there the name ends where its card ends."
+  },
+  {
+   "id": "D759",
+   "title": "Cinema on screens 480 dp tall (640x480, 853x480): the name under the picked card was cut by the bottom of the screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 858 (cloud render; not yet checked on a handheld)",
+   "found": "2026-12-27 looking at the new presets (cloud render)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Artless832RoboTest.kt"
+   ],
+   "fix": "StyleCinema.cinemaTileRoom: the cards leave room for a two-line name; the same size for every game."
   }
  ]
 }

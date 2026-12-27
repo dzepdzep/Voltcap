@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-74 Update 858 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
+LEVEL 1, QA app only. Write down the layout, theme and background first and put them back. PASS only with a screenshot, film or log.
+1. Settings > Home > Layout & presets, with the pad and by touch, also at the large text size: every preset's strip "Goes well with it" shows its picture, whole words and its button; Down reaches the button and goes on.
+2. "Use this background" on a preset of the layout in use: only the background changes; "Back to my background" puts yours back exactly (also after two different ones, and after closing Settings). "Apply with this background" on another layout, then Undo: layout, look and background as before. Plain "Apply" never changes the background.
+3. Suggested scenes on the real screen, one screenshot per home (Voltcap row, Tile home, Dashboard, Live tiles, Side menu, Cross menu, Spotlight, Icon bar, Shelf, Hub, Resume, Channels, Library, Timeline, Consoles, Hero tiles, Trading cards, Cube, Memory card, Case flow, Arcade, Pocket Quest): names and small text readable, nothing flickers. (The cloud can't draw every scene, so this is the first real look.)
+4. The new presets, one screenshot each: at least Record flip, Deck row, Many channels, Arctic hub open rail, File select six files, Bartop machines; Right held 2 s in the first two.
+5. Arctic with the menu always open (D757): name, facts and covers stand beside the menu, none under it; L2 / R2 changes the games at once.
+6. Cinema and Arctic: the name under the picked card whole at the bottom, under its own card also at the right edge (D758, D759); a game without a cover too.
+
 ### HW-73 Updates 855 to 857 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Recap (Stats > This week, This month, This year), screenshot each: the first screen whole (time, comparison, four numbers, podium), then scrolled to the end with the pad: calendar / bars, Most played with covers, consoles; nothing cut, also at the large text size.

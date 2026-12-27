@@ -901,6 +901,8 @@ object Features {
     val overlayParts = StringPref("overlay_parts", "")
     /** 848: the parts a built-in preset put on each layout, and where (PresetParts) - so the next preset takes away its own and never yours. */
     val presetParts = StringPref("preset_parts", "")
+    /** 858: the background from before you took a preset's suggested one (PresetBackgrounds), for "Back to my background". */
+    val presetBackBefore = StringPref("preset_back_before", "")
     /** Update 104: every layout (the Voltcap row: the logo and description only, it has the rest built in). */
     val overlayLayouts: Set<com.shelf.launcher.data.HomeLayout> = com.shelf.launcher.data.HomeLayout.values().toSet()
     /** Parts taken off the home screen with their ✕ in Edit Home (update 104). */

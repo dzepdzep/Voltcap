@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.text.font.FontWeight
 import kotlin.math.roundToInt
@@ -2045,3 +2046,31 @@ internal fun MetacriticChip(score: Int, modifier: Modifier = Modifier) {
 
 /** 0.6.17: true inside a mirror image of a game (the Cube hub's floor): no badges or chips drawn there (they'd read backwards). */
 internal val LocalArtMirror = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+/**
+ * The name of the game you're on under its card in a row (Cinema, Arctic): as wide as the row leaves it and on up to two lines, so the
+ * whole name shows (R18). [restX]: where the card stands once the row has settled, [x]: where it is now - the width and side are the
+ * settled ones and the position is read in layout, so the name keeps its wrapping for the whole glide (update 363).
+ * 858 (D758): near the right edge the name ends where its card ends. It used to stand still 280 dp from the edge, left of its card.
+ */
+@Composable
+internal fun NameUnderCard(name: String, restX: Dp, cardW: Dp, rowW: Dp, y: Dp, start: Dp = 0.dp, endPad: Dp = 16.dp, x: () -> Dp) {
+    val place = nameUnderCard(restX, cardW, rowW, start, endPad)
+    Text(
+        name, color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 2,
+        textAlign = if (place.atEnd) androidx.compose.ui.text.style.TextAlign.End else androidx.compose.ui.text.style.TextAlign.Start,
+        modifier = Modifier
+            .offset {
+                val at = if (place.atEnd) (x() + cardW - place.width).coerceIn(0.dp, start) else x().coerceIn(start, (rowW - 280.dp).coerceAtLeast(start))
+                androidx.compose.ui.unit.IntOffset(at.roundToPx(), y.roundToPx())
+            }
+            .width(place.width)
+    )
+}
+
+internal data class NamePlace(val atEnd: Boolean, val width: Dp)
+
+/** (Pure: on which side of the card's name its room is, and how wide it is there.) */
+internal fun nameUnderCard(restX: Dp, cardW: Dp, rowW: Dp, start: Dp, endPad: Dp): NamePlace =
+    if (restX > (rowW - 280.dp).coerceAtLeast(start)) NamePlace(true, (restX + cardW - start).coerceAtLeast(120.dp))
+    else NamePlace(false, (rowW - restX - endPad).coerceAtLeast(120.dp))

@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -36,7 +37,8 @@ import com.shelf.launcher.ui.theme.ShelfTheme
  * Settings › Home › Layout & presets: pick the home layout, with two or three presets made for each one (a drawn
  * preview, what it is and what it changes, then Apply), and your own saved presets. Built-in presets set only the
  * layout, the game look and where things sit — never the theme. Applying never locks anything; the active preset
- * shows "(modified)" once any field it sets changes.
+ * shows "(modified)" once any field it sets changes. 858: beside each built-in one a background that goes well with it
+ * (PresetBackgrounds): a suggestion with its own button, never part of Apply.
  */
 @Composable
 internal fun PresetsCard(
@@ -70,18 +72,23 @@ internal fun PresetsCard(
     // on top. Undo goes back to [pendingBefore], the settings from before the first step.
     var pending by remember { mutableStateOf<com.shelf.launcher.data.LayoutPreset?>(null) }
     var pendingBefore by remember { mutableStateOf<AppearanceSettings?>(null) }
-    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset) {
+    var pendingBack by remember { mutableStateOf(false) }
+    // (858: with its suggested background too, only when you pressed that button.)
+    fun withBack(p: com.shelf.launcher.data.LayoutPreset, r: Pair<AppearanceSettings, AppTheme?>, back: Boolean) =
+        if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, r.first) to r.second else r
+    fun applyPreset(p: com.shelf.launcher.data.LayoutPreset, back: Boolean = false) {
         notice = null
         val target = p.apply(appearance).homeLayout
         if (target != appearance.homeLayout) {
             pending = p
             pendingBefore = appearance
+            pendingBack = back
             onAppearanceChange(appearance.copy(homeLayout = target))
         } else {
             // Update 162: the game look's switches, the layout's options and its carousel, after the undo point is taken.
             val r = store.apply(p, appearance, theme)
             applyPresetExtras(p, r.first)
-            push(r)
+            push(withBack(p, r, back))
         }
     }
     androidx.compose.runtime.LaunchedEffect(appearance.homeLayout, pending) {
@@ -93,7 +100,7 @@ internal fun PresetsCard(
         // Update 162: as above, the preset's game look switches, layout options and carousel too.
         val r = store.apply(p, appearance, theme, before)
         applyPresetExtras(p, r.first)
-        push(r)
+        push(withBack(p, r, pendingBack))
     }
 
     // The layout whose presets are shown (starts on the one in use; picking another doesn't switch to it yet).
@@ -143,7 +150,14 @@ internal fun PresetsCard(
         val builtIns = com.shelf.launcher.data.LayoutPresets.forLayout(browse)
         builtIns.forEach { p ->
             PresetDetails(p, appearance, theme, isActive = p.id == active?.id, modified = modified, applying = pending != null,
-                onApply = { applyPreset(p) })
+                onApply = { applyPreset(p) }, background = { wide, settle ->
+                    com.shelf.launcher.data.PresetBackgrounds.of(p.id)?.let { b ->
+                        SuggestedBackground(b, appearance, here = p.layout == appearance.homeLayout, applying = pending != null, wide = wide,
+                            onUse = { notice = null; onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.use(p.id, appearance)); rev++ },
+                            onApplyWith = { settle(); applyPreset(p, back = true) },
+                            onBack = { onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.back(appearance)); rev++ })
+                    }
+                })
             Spacer(Modifier.height(8.dp))
         }
         // (Update 241, #110: Custom layout and the Pocket layouts have no presets of their own — say so, the heading stood alone.)
@@ -174,6 +188,10 @@ internal fun PresetsCard(
         ChipFlow {
             Chip("Undo", accent = false, enabled = store.hasUndo()) {
                 store.undo(appearance)?.let { push(it) }
+            }
+            // (858: also here, so it is found whichever layout's presets are open.)
+            if (com.shelf.launcher.data.PresetBackgrounds.canGoBack(appearance)) Chip("Back to my background", accent = false) {
+                onAppearanceChange(com.shelf.launcher.data.PresetBackgrounds.back(appearance)); rev++
             }
             Chip("Save as my preset…", accent = true, enabled = customs.size < LayoutPresetStore.MAX_CUSTOM) { naming = "" }
             Chip("Manage", accent = false, enabled = customs.isNotEmpty()) { managing = true }
@@ -261,7 +279,9 @@ private fun PresetDetails(
     isActive: Boolean,
     modified: Boolean,
     applying: Boolean,
-    onApply: () -> Unit
+    onApply: () -> Unit,
+    // (Told whether there's room beside the text, and what the preset's own Apply settles first.)
+    background: @Composable (wide: Boolean, settle: () -> Unit) -> Unit = { _, _ -> }
 ) {
     // What the screen would look like: the preset applied to your settings (nothing is changed yet).
     val after = remember(p.id, appearance) { p.apply(appearance) }
@@ -308,6 +328,10 @@ private fun PresetDetails(
         // Lists with games from several consoles (Recently played, Favourites…): the same look, or plain covers.
         val media = after.cardArtType.wantsMedia()
         var mixToo by remember(p.id) { mutableStateOf(true) }
+        val settle = {
+            if (media) com.shelf.launcher.data.Features.mixedArt.value =
+                if (mixToo) com.shelf.launcher.ui.MixedArt.AS_CHOSEN else com.shelf.launcher.ui.MixedArt.COVER
+        }
         val text: @Composable () -> Unit = {
             Text(p.name, color = ShelfTheme.colors.textPrimary, fontSize = 16.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
             Spacer(Modifier.height(2.dp))
@@ -325,11 +349,7 @@ private fun PresetDetails(
                 )
             }
             Spacer(Modifier.height(8.dp))
-            val apply = {
-                if (media) com.shelf.launcher.data.Features.mixedArt.value =
-                    if (mixToo) com.shelf.launcher.ui.MixedArt.AS_CHOSEN else com.shelf.launcher.ui.MixedArt.COVER
-                onApply()
-            }
+            val apply = { settle(); onApply() }
             when {
                 applying -> Chip("Applying…", enabled = false) {}
                 isActive && !modified -> Chip("✓ In use", accent = false, enabled = false) {}
@@ -338,14 +358,59 @@ private fun PresetDetails(
             }
         }
         val box = Modifier.fillMaxWidth().voltSurface(uiRounded(14.dp), alpha = 0.85f).padding(12.dp)
-        if (wide) Row(box, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            preview(Modifier.width(220.dp))
-            Column(Modifier.weight(1f)) { text() }
+        // (The suggested background runs under both: beside the picture it left the room under it empty.)
+        if (wide) Column(box) {
+            Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                preview(Modifier.width(220.dp))
+                Column(Modifier.weight(1f)) { text() }
+            }
+            background(true, settle)
         } else Column(box) {
             preview(Modifier.widthIn(max = 420.dp))
             Spacer(Modifier.height(10.dp))
             text()
+            background(false, settle)
         }
+    }
+}
+
+/**
+ * 858: the background that goes well with a preset - its picture, its name and why, and a button of its own. [here]: the preset's layout
+ * is the one in use, so the background can change right away; else the button applies the preset with it. Without a button when the
+ * layout's own background is part of it.
+ */
+@Composable
+private fun SuggestedBackground(
+    b: com.shelf.launcher.data.PresetBackground, appearance: AppearanceSettings, here: Boolean, applying: Boolean, wide: Boolean,
+    onUse: () -> Unit, onApplyWith: () -> Unit, onBack: () -> Unit
+) {
+    val on = here && com.shelf.launcher.data.PresetBackgrounds.isOn(b, appearance)
+    val buttons: @Composable () -> Unit = {
+        when {
+            on -> {
+                Chip("✓ This background", accent = false, enabled = false) {}
+                if (com.shelf.launcher.data.PresetBackgrounds.canGoBack(appearance)) Chip("Back to my background", accent = false) { onBack() }
+            }
+            here -> Chip("Use this background", accent = false, enabled = !applying) { onUse() }
+            else -> Chip("Apply with this background", accent = false, enabled = !applying) { onApplyWith() }
+        }
+    }
+    Spacer(Modifier.height(10.dp))
+    androidx.compose.material3.HorizontalDivider(color = ShelfTheme.colors.textPrimary.copy(alpha = 0.10f))
+    Spacer(Modifier.height(10.dp))
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        b.scene?.let { t -> SceneStill(t, Modifier.width(80.dp).height(46.dp).clip(uiRounded(8.dp))) }
+        Column(Modifier.weight(1f)) {
+            Text((if (b.pickable) "Goes well with it: " else "Background: ") + b.name, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp,
+                lineHeight = 17.sp, fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
+            MutedNote(b.why)
+        }
+        // (Two buttons one over the other: beside the words they'd leave no room for them.)
+        if (b.pickable && wide) Column(Modifier.widthIn(max = 220.dp), horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) { buttons() }
+    }
+    if (b.pickable && !wide) {
+        Spacer(Modifier.height(6.dp))
+        ChipFlow { buttons() }
     }
 }
 

@@ -127,14 +127,15 @@ internal open class PresetHome848RoboTest {
             Features.restore(start)
             val a = p.apply(plain)
             applyPresetExtras(p, a)
-            s.value = fill(s.value, a)
+            val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
+            s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a) else a)
             settle(); settle()
             val bare = System.getenv("VOLTCAP_PRESETSHOT") == "bare"
             val cut = System.getenv("VOLTCAP_PRESETSHOT") == "cut" // (853: the covers cut to fill their cards, to compare)
             if (cut) { Features.wholeCovers.value = false; settle() }
             if (bare) { Features.overlayParts.value = ""; settle() }
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
-            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 

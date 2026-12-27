@@ -3491,6 +3491,18 @@ private fun ScenePicker(selected: String?, onPick: (String?) -> Unit) {
     }
 }
 
+/** A scene's still picture, the same as in the theme browser (no live shader per tile); its colours until it is there. */
+@Composable
+internal fun SceneStill(theme: AppTheme, modifier: Modifier = Modifier) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val thumb by produceKeyed(ThemeThumbs.cached(theme), theme, theme) {
+        if (value == null) value = ThemeThumbs.get(context, theme)
+    }
+    Box(modifier.background(Brush.linearGradient(listOf(theme.colors.background, theme.colors.accent.copy(alpha = 0.6f))))) {
+        thumb?.let { androidx.compose.foundation.Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+    }
+}
+
 @Composable
 private fun ScenePickerTile(label: String, selected: Boolean, theme: AppTheme?, onClick: () -> Unit) {
     val shape = uiRounded(10.dp)
@@ -3511,13 +3523,7 @@ private fun ScenePickerTile(label: String, selected: Boolean, theme: AppTheme?, 
             contentAlignment = Alignment.Center
         ) {
             if (theme != null) {
-                // The same still pictures as the theme browser (no live shader per tile).
-                val context = androidx.compose.ui.platform.LocalContext.current
-                val thumb by produceKeyed(ThemeThumbs.cached(theme), theme, theme) {
-                    if (value == null) value = ThemeThumbs.get(context, theme)
-                }
-                Box(Modifier.fillMaxSize().background(Brush.linearGradient(listOf(theme.colors.background, theme.colors.accent.copy(alpha = 0.6f)))))
-                thumb?.let { androidx.compose.foundation.Image(it, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+                SceneStill(theme, Modifier.fillMaxSize())
                 ThemeBadge(theme, 20.dp, Modifier.align(Alignment.BottomStart).padding(3.dp))
             } else {
                 Icon(Icons.Filled.Palette, null, tint = ShelfTheme.textMuted, modifier = Modifier.size(20.dp))
