@@ -1285,6 +1285,8 @@ private fun StyleArtBody(
             // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
             url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+            // (853, Whole covers: a cover of another shape than the card - square ones in tall cards lost the sides of their title)
+            url != null && url == cover && ArtFallback.wholeCovers() -> WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
             url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())

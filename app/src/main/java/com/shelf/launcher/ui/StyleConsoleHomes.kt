@@ -139,7 +139,8 @@ private fun ConsoleStatus(ink: Color = Color.White) {
 /** What a wide card shows and does. [next]: the achievements still to earn, sliding past behind it (update 104). */
 private class CardSpec(
     val title: String, val sub: String?, val icon: ImageVector, val tint: Color, val art: String?,
-    val next: List<com.shelf.launcher.data.RaAchievementDetail> = emptyList(), /** 830: [sub] is a fact, not a name. */ val fact: Boolean = false, val act: () -> Unit
+    val next: List<com.shelf.launcher.data.RaAchievementDetail> = emptyList(), /** 830: [sub] is a fact, not a name. */ val fact: Boolean = false,
+    /** 853: a line or two at the head of a tall card (Details: year, kind, maker). */ val head: String? = null, val act: () -> Unit
 )
 
 /** The achievements still to earn, the most earned by other players first (the likeliest next ones). */
@@ -155,8 +156,13 @@ private fun consoleCards(c: StyleCtx, g: Game, titles: TitleOptions): List<CardS
         CardSpec(if (c.lastPlayed(g) != null) "Continue" else "Play", titles.display(g.name), Icons.Filled.PlayArrow, Color.White, c.wide(g)) { c.actions.play(g) },
         CardSpec("Achievements", progress?.let { "${it.first} / ${it.second}" } ?: "Game details", Icons.Filled.EmojiEvents, Color(0xFFFFC83D), null,
             next = if (Features.resNextAch.state.value) nextAchievements(c, g) else emptyList(), fact = true) { c.actions.achievements(g) },
-        CardSpec("Details", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), Icons.Filled.Schedule, Color.White, null, fact = true) { c.actions.open() }
+        CardSpec("Details", stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), Icons.Filled.Schedule, Color.White, null, fact = true, head = detailsHead(c, g)) { c.actions.open() }
     )
+}
+
+/** 853: "2002 · Adventure, Action · Studio" - what is known of it; null: nothing. */
+private fun detailsHead(c: StyleCtx, g: Game): String? = c.state.metadata[g.stableKey]?.let { m ->
+    listOfNotNull(m.releaseYear?.toString(), @Suppress("USELESS_ELVIS") (m.genres ?: emptyList()).take(2).joinToString(", ").takeIf { it.isNotBlank() }, m.developer?.takeIf { it.isNotBlank() }).joinToString("  ·  ").takeIf { it.isNotBlank() }
 }
 
 /**
@@ -178,7 +184,7 @@ private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievem
     // Update 136: fades out above the card's title, so the names sliding past never run through "Achievements 0 / 128".
     Box(
         modifier.clipToBounds()
-            .graphicsLayer { alpha = 0.3f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+            .graphicsLayer { alpha = 0.72f; compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
             .drawWithContent {
                 drawContent()
                 drawRect(
@@ -234,6 +240,9 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
         // (849: only in a card with room for two rows of them over its title - on the Hub's low cards one grey line stood right on "Achievements")
         if (spec.next.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
             if (tickerFits(maxHeight)) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
+        }
+        if (spec.head != null) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (tickerFits(maxHeight)) FitText(spec.head, Color.White.copy(alpha = 0.72f), maxSize = 12.sp, minSize = 9.sp, maxLines = 3, wholeWords = true, slideWhenCut = true, modifier = Modifier.fillMaxWidth().padding(10.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
         // (810, D467 - Resume x1.3: 'Achievements' slid as 'Achieveme' in a third of the width beside the 22 dp icon. A card too
@@ -463,7 +472,6 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                                             contentAlignment = Alignment.Center
                                         ) { Icon(s.icon, s.label, tint = Color.White, modifier = Modifier.size(22.dp)) }
                                     }
-                                    if (cc == 0) Spacer(Modifier.width(0.dp))
                                 }
                             }
                             Spacer(Modifier.height(4.dp))
@@ -508,7 +516,9 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                         Spacer(Modifier.height(10.dp))
                         Text("Discover", color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false, style = nameTextStyle(NameBackdrop.SHADOW))
                         Spacer(Modifier.height(6.dp))
-                        Row(Modifier.fillMaxWidth().height((this@BoxWithConstraints.maxHeight * 0.3f).coerceIn(70.dp, 160.dp)).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "cards"), "Discover cards").riseOnChange(g.stableKey), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        // (853: the cards end where the four small keys on the left end - there was a step and an empty band under them)
+                        val foot = tile + cellH * 2 + 12.dp + with(androidx.compose.ui.platform.LocalDensity.current) { (4.sp * 1.17f).toDp() } - rowH - 16.dp
+                        Row(Modifier.fillMaxWidth().height(foot.coerceIn((this@BoxWithConstraints.maxHeight * 0.3f).coerceIn(70.dp, 160.dp), (this@BoxWithConstraints.maxHeight * 0.44f).coerceAtLeast(70.dp))).editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.RESUME, "cards"), "Discover cards").riseOnChange(g.stableKey), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             specs.forEachIndexed { i, s -> WideCard(Modifier.weight(1f).fillMaxHeight(), StyleNav.on(StyleNav.Zone.BAR, i), s, i) }
                         }
                     }

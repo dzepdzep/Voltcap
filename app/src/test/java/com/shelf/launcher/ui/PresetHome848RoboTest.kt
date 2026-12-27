@@ -130,9 +130,11 @@ internal open class PresetHome848RoboTest {
             s.value = fill(s.value, a)
             settle(); settle()
             val bare = System.getenv("VOLTCAP_PRESETSHOT") == "bare"
+            val cut = System.getenv("VOLTCAP_PRESETSHOT") == "cut" // (853: the covers cut to fill their cards, to compare)
+            if (cut) { Features.wholeCovers.value = false; settle() }
             if (bare) { Features.overlayParts.value = ""; settle() }
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
-            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 

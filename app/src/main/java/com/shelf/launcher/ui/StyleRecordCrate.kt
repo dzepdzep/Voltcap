@@ -779,7 +779,13 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
             CrateFact(Icons.Filled.Timelapse, "Time played", time, compact, ink)
             Spacer(Modifier.height(if (compact) 4.dp else 6.dp))
             CrateFact(Icons.Filled.EmojiEvents, "Achievements", achText, compact, ink)
-            Spacer(Modifier.weight(1f))
+            // (853: what the game is about, in as many whole lines as the panel has free - half of it stood empty. It takes the free room only: nothing else moves.)
+            val story = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }
+            BoxWithConstraints(Modifier.fillMaxWidth().weight(1f).padding(vertical = if (compact) 8.dp else 12.dp)) {
+                val lh = if (compact) 15.sp else 18.sp
+                val lines = with(androidx.compose.ui.platform.LocalDensity.current) { (maxHeight.toPx() / lh.toPx()).toInt() }.coerceAtMost(8)
+                if (story != null && lines >= 2) FullText(story, color = Color.White.copy(alpha = 0.78f), fontSize = if (compact) 11.sp else 13.sp, lineHeight = lh, maxLines = lines, style = ink)
+            }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CratePill(playLabel, StyleNav.on(StyleNav.Zone.BAR, 0), compact, Modifier.weight(1f)) { c.actions.play(g) }
                 CrateRound(Icons.Filled.Info, "Details", StyleNav.on(StyleNav.Zone.BAR, 1), compact) { c.actions.open() }

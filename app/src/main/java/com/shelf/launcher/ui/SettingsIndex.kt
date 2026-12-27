@@ -1082,6 +1082,7 @@ internal object SettingsIndex {
         E("Placement here (status bar)", "Home", "Extras on the home screen", null, null),
         E("Game size (fine)", "Home", "Layout options", null, null),
         E("Missing wide artwork", "Home", "Layout options", null, null),
+        E("Whole covers", "Home", "Layout options", null, null),
         E("Its disc / cartridge (game window)", "Home", "Layout options", "lo_window", "Game window"),
         E("Options, trophies & sync buttons (game window)", "Home", "Layout options", "lo_window", "Game window"),
         E("Console badges", "Game look", "Covers, cases & discs", null, null),

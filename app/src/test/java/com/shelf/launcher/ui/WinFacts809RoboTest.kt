@@ -36,7 +36,7 @@ import java.time.Duration
  * 809 (D447 / D448, owner 2 Dec: "preserve Night's MAKER metadata when very long game names are displayed", "preserve Storage's Save
  * Sync status message regardless of game-name length"; "investigate related layouts"). Every layout's game window on the JVM at the
  * KONKR (640 x 427 dp) and RP Classic (620 x 540 dp) with x1.3 as the handhelds set it (display x1.15, font x1.3), the long271 fixture's
- * very long Unicode name, 48 / 120 achievements and the save line ("Save sync is not set up", as on the QA app). The device graders'
+ * very long Unicode name, 48 / 120 achievements and the save line ("Save sync off for this game"). The device graders'
  * two rules, applied to the main page:
  *  - readcheck "facts": a window text laid out with no room (0 width or height) or never placed by its row / column is not shown
  *    (unless it gives way by design, QaClip.GivesWay);
@@ -60,7 +60,11 @@ class WinFacts809RoboTest(private val layout: HomeLayout, private val screen: St
 
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
-    @org.junit.Before fun warm() { Features.warmUiStores() }
+    // (853: a save line there is something to tell in - without save sync set up the window has none; this one is longer than that was)
+    private val sync = com.shelf.launcher.data.CloudSync
+    private var before: com.shelf.launcher.data.CloudSyncSettings? = null
+    @org.junit.Before fun warm() { Features.warmUiStores(); val app = org.robolectric.RuntimeEnvironment.getApplication(); sync.load(app); before = sync.state.value.settings; sync.updateSettings(app) { it.copy(connected = true, syncSaves = true) } }
+    @org.junit.After fun back() { before?.let { b -> sync.updateSettings(org.robolectric.RuntimeEnvironment.getApplication()) { b } } }
 
     private var host: android.view.View? = null
     private fun frames(n: Int) = repeat(n) {
@@ -86,7 +90,7 @@ class WinFacts809RoboTest(private val layout: HomeLayout, private val screen: St
         compose.mainClock.autoAdvance = false
         compose.setContent {
             host = androidx.compose.ui.platform.LocalView.current.rootView
-            GameWindow(layout, g, state, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {})
+            GameWindow(layout, g, state, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {}, syncOn = false)
         }
         frames(180)
         val scene = Rect(0f, 0f, w.toFloat(), h.toFloat())
@@ -145,7 +149,7 @@ class WinFacts809RoboTest(private val layout: HomeLayout, private val screen: St
                 maker.up().none { it.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange)?.let { r -> r.maxValue() > 0f } == true })
                 problems += "MAKER out of view and not in a scroll list"
         }
-        if (layout == HomeLayout.STORAGE) inView("Save sync is not set up")?.let { problems += it }
+        if (layout == HomeLayout.STORAGE) inView("Save sync off for this game")?.let { problems += it }
         if (problems.isNotEmpty() || System.getenv("WINFACTS809_SHOTS") != null) runCatching {
             val dir = java.io.File("build/winfacts809").apply { mkdirs() }
             val views = listOfNotNull(host, org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView)

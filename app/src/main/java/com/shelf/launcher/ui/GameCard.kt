@@ -460,16 +460,21 @@ fun GameCard(
                 filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
                 modifier = Modifier.matchParentSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }
             )
+            // (853, Whole covers: a cover of another shape than the row's cards in its band over its own soft colours - not where you moved it yourself)
+            val room = sizes.cover.width / sizes.cover.height
+            val band = if (banner || cardArtType != CardArtType.COVER || url != coverUrl || ArtPlace.get(ArtPlace.Look.COVER) != Triple(0, 0, 100)) null
+                else ArtFallback.coverBand(ArtFallback.wholeCovers(), CoverAspects.rawOf(url), room)
+            if (band != null) SoftCoverGround(url, Modifier.matchParentSize().graphicsLayer { alpha = if (reveal.value >= 0.5f) 0f else 1f })
             AsyncImage(
                 model = rememberCardArtRequest(url, kindOf(url), still = !focused && com.shelf.launcher.data.Features.animatedFocusOnly.state.value && com.shelf.launcher.data.AnimatedArt.looksAnimated(url)),
                 contentDescription = game.name,
-                onSuccess = { baseLoaded = true },
+                onSuccess = { s -> baseLoaded = true; if (url == coverUrl) CoverAspects.note(url, s.painter.intrinsicSize.width, s.painter.intrinsicSize.height) },
                 contentScale = if (portraitInWide) ContentScale.Fit else ContentScale.Crop,
                 // (777, Automatic: the whole cover on the wide card's right side - centred, its own printed title ran into the
                 // card's name line at the top left. As designed: centred, as before.)
                 alignment = if (portraitInWide && banner && ArtFallback.automatic()) androidx.compose.ui.BiasAlignment(0.8f, 0f) else Alignment.Center,
                 colorFilter = if (greyOut) GreyFilter else null,
-                modifier = Modifier.matchParentSize().pixelArtwork()
+                modifier = (if (band == null) Modifier.matchParentSize() else Modifier.align(Alignment.Center).coverBand(band, room)).pixelArtwork()
                     // Update 202: Art position for the covers (moved and sized in the card, which cuts it off), not the wide capsule.
                     .artPosition(if (!banner && cardArtType == CardArtType.COVER) ArtPlace.Look.COVER else null)
                     // Flip: the cover turns away (first half of the turn), the wide art comes round on the other side.

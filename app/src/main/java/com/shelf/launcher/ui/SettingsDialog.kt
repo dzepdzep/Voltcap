@@ -6485,6 +6485,8 @@ internal fun MissingArtChoice() {
             com.shelf.launcher.data.Features.MissingArt.CROP -> "The cover fills a wide card, cropped to it (its top and bottom are cut off)."
         }
     )
+    FormGap(6f)
+    SwitchRow(Icons.Filled.Image, "Whole covers", "A square cover on a tall card is shown whole, its own soft colours above and below. Off: it fills the card and its sides are cut off.", f.wholeCovers.state.value, { f.wholeCovers.value = it })
 }
 
 /** Cover → wide capsule (Home › Animations, Home › Layout options, Game look › Cards): how the game you're on opens wide. */

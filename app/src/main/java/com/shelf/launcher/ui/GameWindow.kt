@@ -1075,7 +1075,7 @@ internal fun GameWindow(
     if (presentation == WinPresentation.BANNER || (presentation == WinPresentation.ROW_MOTION && PopupStyle.banner(layout.name))) {
         BannerGameWindow(
             layout, g, state, art, onClose, onPlay, onFullDetails, onNeedMedia, onOptions, onAchievements, onSync, options, onLoadComments,
-            perf = perfState, sync = syncView, hasFan = hasFan, onPerfAdvanced = onPerfAdvanced, onSyncSetUp = onSyncSetUp,
+            perf = perfState, sync = syncView.takeUnless { it.quiet }, hasFan = hasFan, onPerfAdvanced = onPerfAdvanced, onSyncSetUp = onSyncSetUp,
             onInspect = inspectOther
         )
         return
@@ -2694,7 +2694,7 @@ private fun SceneBody(
         status?.let { st ->
             val sv = st.sync
             // (673g: status lines, not keys - KeyRow puts them under the window's keys.)
-            add(WinAction(savesLabel(sv.text), sv.icon, if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync, urgent = sv.urgent, status = true))
+            if (!sv.quiet) add(WinAction(savesLabel(sv.text), sv.icon, if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync, urgent = sv.urgent, status = true))
             st.perf?.let { p -> add(WinAction(p.perf.summary, I.Speed, st.onPerf, status = true)) }
         }
     }
@@ -2904,12 +2904,13 @@ private fun ExpandedWinPage(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 private fun WinStatusLine(look: WinLook) {
     val st = LocalWinStatus.current ?: return
+    if (st.sync.quiet && st.perf == null) return // (853)
     Spacer(Modifier.height(6.dp))
     // (Update 285, Toni: "make sure everything is to be seen": the chips go onto a second line when they don't fit beside
     // each other, each in full — they were cut with "…" and, on the Thor's top screen, cut off by the window's edge.)
     androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         val sv = st.sync
-        WinStatusChip(look, sv.icon, savesLabel(sv.text), urgent = sv.urgent, onClick = if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync)
+        if (!sv.quiet) WinStatusChip(look, sv.icon, savesLabel(sv.text), urgent = sv.urgent, onClick = if (sv.inert) ({}) else if (sv.setUp) st.onSyncSetUp else st.onSync)
         st.perf?.let { p ->
             WinStatusChip(look, androidx.compose.material.icons.Icons.Filled.Speed, p.perf.summary, urgent = false, onClick = st.onPerf)
         }

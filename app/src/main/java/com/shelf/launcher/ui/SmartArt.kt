@@ -119,6 +119,16 @@ internal object ArtFallback {
     /** 777: Missing wide artwork is Automatic (reads state). Every new 776/777 look is drawn only then. */
     fun automatic(): Boolean = com.shelf.launcher.data.Features.missingArt.state.value == com.shelf.launcher.data.Features.MissingArt.AUTOMATIC
 
+    /** 853: Whole covers is on (reads state). */
+    fun wholeCovers(): Boolean = com.shelf.launcher.data.Features.wholeCovers.state.value
+
+    /** 853 (pure): the shape of the band a cover ([art] w / h, null: not measured yet) stands in on a card of shape [room]; null: it fills the card. */
+    fun coverBand(on: Boolean, art: Float?, room: Float): Float? =
+        if (!on || art == null || SmartFill.fills(art, room)) null else SmartFill.tileBand(art, room, EDGE)
+
+    /** 853: what a whole cover may lose at its edge (its frame, no lettering). */
+    const val EDGE = 0.05f
+
     /**
      * 777 (owner: "expand the fallback to other relevant wide artwork slots"): a landscape slot ([room] w / h > 1.05) of any
      * layout drawing [url] that is the game's portrait cover ([cover]) - shown whole over its soft copy (SmartArt) instead of
@@ -214,6 +224,36 @@ internal fun SmartArt(
     }
 }
 
+/**
+ * 853, Whole covers: a cover on a card of another shape. Where filling the card would cut more than [SmartFill.MAX_CROP] of it, it stands in its
+ * band ([SmartFill.tileBand]) across its own soft colours; else it fills the card exactly as before. One and the same picture either way, so
+ * nothing loads or blinks again when its shape becomes known.
+ */
+@Composable
+internal fun WholeCover(url: String, contentDescription: String?, request: Any?, modifier: Modifier = Modifier, onError: () -> Unit = {}) {
+    BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        val room = if (maxHeight.value > 0f && maxHeight.value.isFinite() && maxWidth.value.isFinite()) maxWidth / maxHeight else 0.72f
+        val band = ArtFallback.coverBand(true, CoverAspects.rawOf(url), room)
+        if (band != null) SoftCoverGround(url)
+        SlotImage(request, contentDescription, Modifier.coverBand(band, room).pixelArtwork(), contentScale = ContentScale.Crop,
+            onSuccess = { s -> CoverAspects.note(url, s.painter.intrinsicSize.width, s.painter.intrinsicSize.height) }, onError = { onError() })
+    }
+}
+
+/** 853: the soft copy of a cover behind its band, dimmed so the cover reads as the subject. Fills its place, cut to it. */
+@Composable
+internal fun SoftCoverGround(url: String, modifier: Modifier = Modifier) {
+    Box(modifier.fillMaxSize().drawWithContent { clipRect { this@drawWithContent.drawContent() }; drawRect(Color.Black.copy(alpha = 0.5f)) }) {
+        val context = LocalContext.current
+        // (eight pixels wide: a wash of the cover's colours - at 28 its blocks were seen)
+        val wash = remember(url, context) { ImageRequest.Builder(context).data(url).size(8, 8).memoryCacheKey("$url|wash8").allowHardware(true).build() }
+        AsyncImage(wash, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }, contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
+    }
+}
+
+/** 853: the place of a cover's [band] (w / h) in a card of shape [room]; null: the whole card. */
+internal fun Modifier.coverBand(band: Float?, room: Float): Modifier =
+    if (band == null) fillMaxSize() else (if (band >= room) fillMaxWidth() else fillMaxHeight()).aspectRatio(band, matchHeightConstraintsFirst = band < room)
 
 /**
  * 779 (owner review of 778: "cover-only portrait artwork sometimes looks pasted into an unrelated wide card"; "narrow Channel

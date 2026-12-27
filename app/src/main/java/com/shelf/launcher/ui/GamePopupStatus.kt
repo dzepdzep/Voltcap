@@ -254,7 +254,9 @@ internal enum class SyncLook { OK, BUSY, WAIT, ATTENTION, FAIL, OFFLINE, UNKNOWN
 internal class GameSyncView(
     val text: String, val kind: SyncLook, val setUp: Boolean = false,
     /** Update 225: nothing to open (an Android app: its saves can't be synced) — a tap does nothing. */
-    val inert: Boolean = false
+    val inert: Boolean = false,
+    /** 853: nothing to tell - you don't use save sync, or it is an app: the window leaves the line out (its Save sync key stays). */
+    val quiet: Boolean = false
 ) {
     val icon: ImageVector get() = when (kind) {
         SyncLook.OK -> Icons.Filled.CloudDone
@@ -296,9 +298,9 @@ internal fun rememberGameSyncView(g: Game, syncOn: Boolean?): GameSyncView {
     val unsent = (probe?.first ?: 0) > 0
     val sending = if (com.shelf.launcher.data.SaveObserver.watchingKey() == g.stableKey) " · sending soon" else ""
     // (529m, owner #15: "Save sync is not set up" - complete and plain; the line no longer repeats "Saves:" before it.)
-    if (!s.connected) return GameSyncView("Save sync is not set up", SyncLook.OFF, setUp = true)
+    if (!s.connected) return GameSyncView("Save sync is not set up", SyncLook.OFF, setUp = true, quiet = true)
     if (!s.syncSaves) return GameSyncView("Save sync is off", SyncLook.OFF, setUp = true)
-    if (g.sourceType != SourceType.ROM) return GameSyncView("No save sync for apps", SyncLook.OFF, inert = true)
+    if (g.sourceType != SourceType.ROM) return GameSyncView("No save sync for apps", SyncLook.OFF, inert = true, quiet = true)
     if (syncOn == false) return GameSyncView("Save sync off for this game", SyncLook.OFF)
     if (sync.needsSignIn) return GameSyncView("Sign in to Google Drive again", SyncLook.ATTENTION, setUp = true)
     val st = all[g.stableKey]
