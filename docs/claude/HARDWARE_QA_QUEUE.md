@@ -365,12 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-72 Update 853 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
+### HW-72 Updates 853 and 854 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Whole covers, screenshot each: Grid, Voltcap row, Library, Timeline, Consoles: square covers (GBA, PlayStation) whole with their title, the soft ground calm, the badge readable. Settings > Home > Layout options > "Whole covers" off: as before; put it back on.
 2. The same homes with Right held 2 s (`dumpsys gfxinfo`, against the switch off): not slower, no cover changes its size after it came in.
 3. A game window without save sync set up: no line about it; with an app: none either.
 4. Record crate: the description in the panel, nothing cut. Resume: Details and the achievements readable, the cards end level with the four keys.
+5. 854, Settings with the pad and by touch: every section's list has its lines, nothing cut (also at the large text size); Down goes card by card; Home > "Extras on the home screen": "Save changes for" is one line, picking "Only ..." shows its words, back to All layouts.
+6. 854, Grid with the preset "Box collection" (put your layout back after): the boxes fill the rows; L2 / R2 at once.
 
 ### HW-71 Updates 851 and 852 and what HW-70 left open (for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat). Note the settings first and put them back. PASS only with a screenshot, film or log. Install only the newest build, it holds 843 to 852.

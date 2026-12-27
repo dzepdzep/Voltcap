@@ -420,7 +420,7 @@ object LayoutPresets {
         },
         preset("grid_boxes", HomeLayout.GRID, "Box collection",
             "Lots of small cases at their real sizes side by side, like a shelf seen from the front.", options = gridOpts(), carousel = false) { s ->
-            s.copy(cardArtType = CardArtType.CASE_REAL, cardSize = CardSize.SMALL, cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.GLOW)
+            s.copy(cardArtType = CardArtType.CASE_REAL, cardSize = CardSize.MEDIUM, cardCorners = CardCorners.SQUARE, focusEffect = FocusEffect.GLOW)
         },
         // Update 162.
         preset("grid_carts", HomeLayout.GRID, "Cartridge wall",

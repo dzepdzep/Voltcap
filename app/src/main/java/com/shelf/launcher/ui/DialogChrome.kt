@@ -928,11 +928,17 @@ internal class SettingsGridScope {
  * modifier to apply to its card.
  */
 @Composable
-internal fun SettingsGrid(build: SettingsGridScope.() -> Unit) {
+internal fun SettingsGrid(
+    /** From this width on (dp at normal text) two cards stand side by side. */
+    twoFrom: Float = 700f,
+    build: SettingsGridScope.() -> Unit
+) {
     val items = SettingsGridScope().apply(build).items
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         // (838: two columns only while a line in each still holds a sentence - at 130 % text on an 850 dp screen it held three words.)
-        val columns = if (maxWidth >= 520.dp && maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale >= 460f) 2 else 1
+        // (854: and side by side only on a big screen: on every handheld a switch beside another had 120 - 160 dp for its words, up to nine lines of
+        // three words; one under the other they are two or three whole lines and the page isn't longer.)
+        val columns = if (maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale >= twoFrom) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(com.shelf.launcher.ui.theme.Ds.gap(10f))) {
             items.chunked(columns).forEach { row ->
                 // Cards side by side get the same height: each is at least as tall as the tallest one

@@ -3020,12 +3020,16 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
                     .focusRequester(focus)
                     .voltSurface(shape, alpha = 0.75f)
                     .shelfClickable(shape) { lastSubpage = title; setSubpage(title, section) }
-                    .padding(horizontal = 16.dp, vertical = 13.dp),
+                    .padding(horizontal = 16.dp, vertical = 9.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 IconBadge(groupIconFor(title), size = 30.dp)
                 Spacer(Modifier.width(12.dp))
-                Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                Column(Modifier.weight(1f)) {
+                    Text(title, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)
+                    SettingsHints.of(title)?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp) }
+                }
+                Spacer(Modifier.width(10.dp))
                 Text("›", color = if (VoltUi.on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 20.sp)
             }
         }
@@ -5877,12 +5881,16 @@ private fun LayoutOnlyCard(appearance: AppearanceSettings, onAppearanceChange: (
     }
     val only = com.shelf.launcher.data.LayoutOnly.onlyThis.value
     val own = com.shelf.launcher.data.LayoutOnly.count(context, layout)
+    // (854: on a sub-page one line - with its explanation it took the top quarter of a handheld's screen on every page of Home. "Only" keeps
+    // its words everywhere: it changes what the page does.)
+    val inPage = subpageMemory[LocalSettingsSection.current ?: currentSection] != null
     ShelfCard {
-        SectionLabel("Save changes for")
+        if (inPage) MutedNote("Save changes for") else SectionLabel("Save changes for")
         ChipFlow {
             Chip("All layouts", accent = !only) { com.shelf.launcher.data.LayoutOnly.setOnlyThis(context, false) }
             Chip("Only " + layout.label, accent = only) { com.shelf.launcher.data.LayoutOnly.setOnlyThis(context, true) }
         }
+        if (inPage && !only) return@ShelfCard
         Spacer(Modifier.height(4.dp))
         MutedNote(
             if (only) "What you change in Settings › Home now is kept for ${layout.label} only; the other layouts keep theirs. Back to All layouts when you leave Settings › Home."

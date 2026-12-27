@@ -29,6 +29,6 @@ class RollReveal76Test {
         val src = listOf(java.io.File("../src_copy/ui/GameCard.kt"), java.io.File("src/main/java/com/shelf/launcher/ui/GameCard.kt"),
             java.io.File("app/src/main/java/com/shelf/launcher/ui/GameCard.kt")).first { it.exists() }.readText()
         assertTrue(src.contains("alpha = if (r <= 0f && baseLoaded) 0f else 1f"))
-        assertTrue(src.contains("onSuccess = { baseLoaded = true }"))
+        assertTrue(Regex("onSuccess = \\{ (s -> )?baseLoaded = true").containsMatchIn(src)) // (853: the cover's shape is noted there too)
     }
 }

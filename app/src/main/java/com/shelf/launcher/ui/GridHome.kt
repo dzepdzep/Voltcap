@@ -71,6 +71,9 @@ private fun gridAspect(type: CardArtType, tiles: Boolean = false, spines: Boolea
     CardArtType.CARTRIDGE_DISC -> 1f
 }
 
+/** 854: the cell of "Cases, real sizes": as tall as its biggest case needs - in a cover's tall cell the boxes stood in a third of the screen. Pure. */
+internal fun realCaseAspect(ref: RealCaseRef?): Float = if (ref == null || ref.wMm <= 0f || ref.hMm <= 0f) 0.7f else (ref.wMm / ref.hMm).coerceIn(0.6f, 1.4f)
+
 private fun gridCellWidth(type: CardArtType, compact: Boolean = false, tiles: Boolean = false, spines: Boolean = false): Dp = if (tiles) (if (compact) 88.dp else 126.dp) else if (spines) (if (compact) 30.dp else 40.dp) else when (type) {
     CardArtType.COVER, CardArtType.CASE, CardArtType.CASE_REAL, CardArtType.DISC -> if (compact) 78.dp else 112.dp
     CardArtType.CARTRIDGE_DISC -> if (compact) 88.dp else 126.dp
@@ -127,6 +130,7 @@ internal fun HomeGameGrid(
     val tiles = com.shelf.launcher.data.Features.gridTiles.state.value || (cardArtType == CardArtType.COVER && carouselTiles())
     // Update 113: the Spines look — a wall of spines, like a bookcase.
     val spines = !tiles && spinesOn(cardArtType)
+    val cellAspect = if (cardArtType == CardArtType.CASE_REAL && !tiles && !spines) realCaseAspect(realRef) else gridAspect(cardArtType, tiles, spines) // (854)
     val needsLookup = !tiles && (cardArtType.wantsMedia() || cardArtType == CardArtType.SCREENSHOT)
     LaunchedEffect(focus, cardArtType, games.size) {
         if (!needsLookup) return@LaunchedEffect
@@ -156,7 +160,7 @@ internal fun HomeGameGrid(
         // (Update 226, #105: as many rows as the screen really shows — three rows weren't enough on a tall screen or with
         // wide pictures, and copies showed under the first round.)
         val gridCellH = (maxWidth + gap) / cols - gap
-        val shownRows = ((maxHeight + gap) / (gridCellH / gridAspect(cardArtType, tiles, spines) + 24.dp + gap)).toInt() + 2
+        val shownRows = ((maxHeight + gap) / (gridCellH / cellAspect + 24.dp + gap)).toInt() + 2
         val drawLoop = looping && games.size > maxOf(cols * maxOf(3, shownRows), LAZY_LOOP_MIN)
         // Update 156: going round, the games repeat as copies and the grid starts in the middle copy; the selection is
         // on its endless virtual place, so last -> first is one more step (the grid scrolls on a row at most).
@@ -236,7 +240,7 @@ internal fun HomeGameGrid(
                     Box(
                         Modifier
                             .fillMaxWidth()
-                            .aspectRatio(gridAspect(cardArtType, tiles, spines))
+                            .aspectRatio(cellAspect)
                             // Grows from its bottom edge (up and sideways), so the bigger card never covers its own name underneath.
                             .graphicsLayer {
                                 if (focusStyle == com.shelf.launcher.data.Features.GridFocus.LIFT) {

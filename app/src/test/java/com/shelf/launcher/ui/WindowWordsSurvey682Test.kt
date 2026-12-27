@@ -191,6 +191,9 @@ class WindowWordsSurvey682Test(private val layout: HomeLayout, private val scale
         assertTrue("$layout x$scale H16 parent-clip findings:\n" + found.joinToString("\n"), found.isEmpty())
     }
 
+    private fun iconNames(): Set<String> = compose.onAllNodes(SemanticsMatcher("any picture's name") { it.config.getOrNull(SemanticsProperties.ContentDescription) != null }, useUnmergedTree = true)
+        .fetchSemanticsNodes().flatMap { it.config[SemanticsProperties.ContentDescription] }.toSet()
+
     private fun clipFindings(): List<String> {
         val nodes = compose.onAllNodes(SemanticsMatcher("any text") { it.config.getOrNull(SemanticsProperties.Text) != null }, useUnmergedTree = true)
             .fetchSemanticsNodes()
@@ -212,10 +215,12 @@ class WindowWordsSurvey682Test(private val layout: HomeLayout, private val scale
         TestHooks.scale.value = scale to (if (scale > 1f) 1.15f else 1f)
         val found = try {
             open()
-            val before = texts().map { it.layoutInput.text.text }.toSet()
+            // (853: File select's tools are round keys with a picture each, no word - they count by the name they carry; its only new word was
+            // "Save sync is not set up", which a window no longer says to who has none.)
+            val before = texts().map { it.layoutInput.text.text }.toSet() + iconNames()
             TestHooks.winMore.value = true
             frames(120)
-            val revealed = texts().map { it.layoutInput.text.text }.toSet() - before
+            val revealed = texts().map { it.layoutInput.text.text }.toSet() + iconNames() - before - "Less"
             assertTrue("$layout x$scale: More did not open (no new text revealed; first page: $before)", revealed.isNotEmpty())
             println("H16 MORE $layout x$scale revealed: $revealed")
             wordFindings().map { "words: $it" } + clipFindings().map { "parent: $it" }

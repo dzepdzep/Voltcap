@@ -71,6 +71,8 @@ class SettingsFocus812RoboTest {
     }
 
     private var spacerH = 0
+    /** 854: side by side only from 700 dp on; these tests are about the two columns, so they ask for them at the pane's 640. */
+    private var twoFrom = 460f
 
     private fun page() {
         compose.setContent {
@@ -82,7 +84,7 @@ class SettingsFocus812RoboTest {
                     Box(Modifier.fillMaxWidth().height(40.dp).shelfClickable(uiRounded(8.dp)) { }) { Text("Search settings") }
                     // (the page as on the KONKR: the Status bar card ends near the bottom of the pane, the next card below the fold)
                     Box(Modifier.fillMaxWidth().height(spacerH.dp))
-                    SettingsGrid {
+                    SettingsGrid(twoFrom) {
                         item { m -> SwitchRow(Icons.Filled.Palette, "Buttons on the wide capsule", "Play, favourite.", true, {}, m) }
                         item { m -> SwitchRow(Icons.Filled.Palette, "Played ago on the wide capsule", "When you last played.", true, {}, m) }
                         item { m ->
@@ -122,6 +124,20 @@ class SettingsFocus812RoboTest {
         key(KeyEvent.KEYCODE_DPAD_DOWN); frames(30)
         val f = focused()
         assertTrue("DOWN from 'Hidden' went to '$f' (810 hardware: up to the search box)", "Search" !in f && f.isNotBlank())
+    }
+
+    /** 854: one card under the other on a handheld: DOWN goes to the very next card. */
+    @Test fun oneColumnGoesDownCardByCard() {
+        twoFrom = 700f
+        compose.mainClock.autoAdvance = false
+        page()
+        frames(20)
+        compose.runOnUiThread { modes!!.requestInputMode(androidx.compose.ui.input.InputMode.Keyboard) }; frames(2)
+        focusChip("Hidden")
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("DOWN from 'Hidden' went to '${focused()}'", "Status bar matches the layout" in focused())
+        key(KeyEvent.KEYCODE_DPAD_DOWN)
+        assertTrue("then to '${focused()}'", "Layout's design" in focused())
     }
 
     @Test fun chipRowsKeepTheDpadInTheirCard() {
