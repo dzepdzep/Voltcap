@@ -149,6 +149,21 @@ class SettingsSheet827RoboTest {
             assertTrue("$section: the first press lit '$lit'", lit.isNotBlank() && lit.trim() !in SETTINGS_CATEGORY_NAMES && !lit.startsWith("Search"))
         }
     }
+    /** 852 (D750, Android 12 and older: B comes as a key): with a setting lit the first B already goes back - 851's window took it to light itself. */
+    @Test @Config(qualifiers = "w853dp-h480dp-land-mdpi", sdk = [31]) fun theFirstBackGoesBack() {
+        org.robolectric.shadows.ShadowEnvironment.addExternalDir("storage")
+        show(); open("Achievements", ACH_SOURCES); controllerFocus(); key(KeyEvent.KEYCODE_DPAD_DOWN); key(KeyEvent.KEYCODE_DPAD_RIGHT); key(KeyEvent.KEYCODE_DPAD_DOWN)
+        val lit = focused(); assertTrue("nothing lit", lit.isNotBlank())
+        fun onSubPage() = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("open page") { label(it).trim().let { l -> l.startsWith("\u2039") && l.endsWith(ACH_SOURCES) } }).fetchSemanticsNodes(atLeastOneRootRequired = false).isNotEmpty()
+        assertTrue(onSubPage())
+        // (as the system hands it over: through the window's views, the dialog itself last)
+        val d = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        for (a in listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) compose.runOnUiThread {
+            val e = KeyEvent(a, KeyEvent.KEYCODE_BACK); if (!d.window!!.decorView.dispatchKeyEvent(e)) e.dispatch(d, d.window!!.decorView.keyDispatcherState, d)
+        }
+        frames(30)
+        assertTrue("one B with '$lit' lit did nothing", !onSubPage())
+    }
     private fun clearComposeFocus(v: android.view.View) {
         if (v is androidx.compose.ui.platform.ViewRootForTest) (v as android.view.View).clearFocus()
         if (v is android.view.ViewGroup) for (i in 0 until v.childCount) clearComposeFocus(v.getChildAt(i))

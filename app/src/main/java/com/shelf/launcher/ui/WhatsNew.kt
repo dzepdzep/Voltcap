@@ -47,7 +47,8 @@ internal object WhatsNew {
 @Composable
 internal fun WhatsNewDialog(version: String, notes: String, onDismiss: () -> Unit) {
     // (837: the frame every other window has; the notes scroll in it, the button always shows.)
-    ShelfDialog(Icons.Filled.AutoAwesome, "What's new", "Voltcap $version", onDismiss, widthFraction = 0.72f, footer = { Chip("OK", onClick = onDismiss) }) {
+    ShelfDialog(Icons.Filled.AutoAwesome, "What's new", "Voltcap $version", onDismiss, widthFraction = 0.72f, footer = { Chip("OK", modifier = Modifier.initialFocus(), onClick = onDismiss) }) {
+                ReadStop()
                 // (Markdown marks from the release notes left out: plain lines read better here.)
                 Text(
                     notes.lines().joinToString("\n") { it.trimStart('#', ' ').replace("**", "").replace(Regex("^[-*] "), "•  ") },

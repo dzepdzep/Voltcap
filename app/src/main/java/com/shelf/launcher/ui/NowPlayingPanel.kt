@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import kotlinx.coroutines.flow.first
 import android.os.SystemClock
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.tween
@@ -641,6 +642,7 @@ private fun PanelTimeline(playing: NowPlaying, colors: ShelfColors, onSeek: (Lon
 internal fun rememberSongLyrics(playing: NowPlaying): LyricsRepository.Lookup? {
     val lyricsOn by LyricsOptIn.enabled.collectAsState()
     val title = playing.title
+    val inUse = androidx.compose.runtime.rememberUpdatedState(rememberIsActive()) // (852: a failed look-up isn't tried again behind a game or with the screen off)
     val result by produceState<LyricsRepository.Lookup?>(null, title, playing.artist, lyricsOn) {
         if (title == null) { value = LyricsRepository.Lookup.NotFound; return@produceState }
         if (!lyricsOn) { value = LyricsRepository.Lookup.Off; return@produceState }
@@ -652,6 +654,7 @@ internal fun rememberSongLyrics(playing: NowPlaying): LyricsRepository.Lookup? {
             if (r !is LyricsRepository.Lookup.Failed) break
             // Offline (Wi-Fi still waking up after a game, a hiccup at LRCLIB): try again, less often each time.
             delay(wait)
+            androidx.compose.runtime.snapshotFlow { inUse.value }.first { it }
             wait = (wait * 2).coerceAtMost(120_000L)
         }
     }

@@ -47,6 +47,14 @@ class PresetParts848Test {
         assertEquals(listOf(HomeWidgets.INFO), shown())
     }
 
+    /** 852: a part you gave a look of its own kept the preset "modified" for good, also after Reset. */
+    @Test fun resetTakesAPartsOwnLookOffToo() {
+        PresetParts.apply("hub_std", home)
+        com.shelf.launcher.ui.PartStyles.set(id(HomeWidgets.LOGO), com.shelf.launcher.ui.PartStyle(still = true))
+        assertTrue(PresetParts.changed("hub_std", home))
+        PresetParts.apply("hub_std", home); assertFalse(PresetParts.changed("hub_std", home)); assertEquals("", Features.partStyles.value)
+    }
+
     @Test fun aPartYouMovedIsYoursAndResetPutsItBack() {
         PresetParts.apply("hub_std", home)
         assertFalse(PresetParts.changed("hub_std", home))

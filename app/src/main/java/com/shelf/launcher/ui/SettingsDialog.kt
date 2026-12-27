@@ -360,7 +360,6 @@ fun SettingsDialog(
     // only moved focus into the menu, so every button seemed to need pressing twice.
     val openFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val paneFocus = remember { androidx.compose.ui.focus.FocusRequester() }
-    LaunchedEffect(jumpLost) { if (jumpLost > 0) runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) } }
     // (Update 261, #120 Thor: opened straight at a page — Settings › Sync from a game, the Audio page… — the one try at
     // 50 ms came before the dialog could take focus, so the first D-pad press lit Home at the top of the list and A
     // opened Home instead of staying on the page. It tries again until the page's own entry has the focus.)
@@ -368,6 +367,8 @@ fun SettingsDialog(
     val windowView = remember { arrayOfNulls<android.view.View>(1) }
     val windowFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     val windowHas = remember { booleanArrayOf(false) }; val windowAlone = remember { booleanArrayOf(false) }
+    // (852, D751: only when nothing has the light - you may be walking down the page, or typing, by then.)
+    LaunchedEffect(jumpLost) { if (jumpLost > 0 && (!windowHas[0] || windowAlone[0])) runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) } }
     val windowScope = androidx.compose.runtime.rememberCoroutineScope()
     val inputModes = androidx.compose.ui.platform.LocalInputModeManager.current
     LaunchedEffect(Unit) {
@@ -435,6 +436,9 @@ fun SettingsDialog(
                     settingsFinger = false
                     runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }.getOrDefault(false) || runCatching { openFocus.requestFocus() }.isSuccess
                 }
+                // (852, D750: only while none of its controls has it. Before Android 13 B goes to "the focusable thing around" first, and this was one:
+                // the first B put the light out and closed nothing.)
+                .focusProperties { canFocus = !windowHas[0] || windowAlone[0] }
                 .focusRequester(windowFocus).focusable()
                 // (Update 261: a D-pad press before the page's entry has the focus goes to that entry, not the list's top.)
                 .onPreviewKeyEvent { e ->

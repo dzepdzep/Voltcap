@@ -121,8 +121,9 @@ object SteamAchievements {
     /**
      * 818: a game's achievements, and what stood in the way ([problem] PRIVATE with a list: its unlocks couldn't be read).
      * 839: [percentsLate] = the list is here before the shares of players ([percentsOf] waits for them).
+     * 852 (D752): [otherWay] = you have a key, but the list is the public page's: it writes the achievements' names differently.
      */
-    data class Lookup(val list: List<Achievement>, val problem: Problem? = null, val percentsLate: Boolean = false)
+    data class Lookup(val list: List<Achievement>, val problem: Problem? = null, val percentsLate: Boolean = false, val otherWay: Boolean = false)
 
     /** 818: the HTTP code of the last answer on this thread (0: none), for [connect]'s words. */
     private val lastCode = ThreadLocal<Int>()
@@ -265,7 +266,8 @@ object SteamAchievements {
     private suspend fun lookupOrThrow(context: Context, appId: Int, percents: Boolean): Lookup {
         val a = account(context) ?: return Lookup(emptyList(), Problem.NOT_CONNECTED)
         val found = lookupFor(a, appId, percents)
-        if (found.list.isNotEmpty() && found.problem == null) noteSeen(context, appId, found.list)
+        // (852, D752: not from the page that stood in for the Web API - under its spelling every old unlock was a new one, and again on the way back.)
+        if (found.list.isNotEmpty() && found.problem == null && !found.otherWay) noteSeen(context, appId, found.list)
         return found
     }
 
@@ -274,7 +276,7 @@ object SteamAchievements {
         if (percents) startPercents(appId)
         val found = if (a.keyless) keyless(a, appId) else withKey(a, appId).let { keyed ->
             // (839: a refused key, or a Web API that says nothing, still leaves the public pages.)
-            if (keyed.problem == Problem.KEY_REFUSED || keyed.problem == Problem.NO_ANSWER) keyless(a, appId).takeIf { it.problem == null } ?: keyed
+            if (keyed.problem == Problem.KEY_REFUSED || keyed.problem == Problem.NO_ANSWER) keyless(a, appId).takeIf { it.problem == null }?.copy(otherWay = true) ?: keyed
             else keyed
         }
         if (!percents || found.list.isEmpty()) return@coroutineScope found

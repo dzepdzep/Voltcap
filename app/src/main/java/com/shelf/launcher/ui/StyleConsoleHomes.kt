@@ -480,20 +480,25 @@ internal fun StyleConsoleResume(c: StyleCtx, modifier: Modifier) {
                         val n = c.games.size
                         val vf = rememberLoopFocus(c)
                         val keys = remember(c.games) { gameKeys(c.games) }
-                        val at = rememberGlidePos(vf, n, keys, loop)
+                        val glide = rememberGlidePos(vf, n, keys, loop)
+                        // (852, D749: a new list stands at its place from its first frame - the glide goes there only after it: an empty row for a
+                        // frame, and with one game left after going round to the left, a place before the first.)
+                        val listNow = remember { arrayOfNulls<Any>(1) }
+                        LaunchedEffect(vf, keys, loop) { listNow[0] = keys to loop }
+                        val at: () -> Float = { if (listNow[0] == null || listNow[0] == (keys to loop)) glide.value else vf.toFloat() }
                         BoxWithConstraints(Modifier.fillMaxWidth().height(rowH).onGloballyPositioned { nextRect.value = it.boundsInRoot() }.clipToBounds()) {
                             val stride = rowH + 4.dp
                             val fit = (maxWidth / stride).toInt() + 2
-                            val reach = trailing(vf) { at.value }
+                            val reach = trailing(vf, now = at)
                             // (Endless: on round to the game before yours, each game once.)
                             Box(Modifier.fillMaxSize().categorySlide()) {
-                            for (v in reach.first + 1..minOf(reach.last + fit, if (loop) vf + n - 1 else n - 1)) {
+                            for (v in (if (loop) reach.first + 1 else maxOf(reach.first + 1, 0))..minOf(reach.last + fit, if (loop) vf + n - 1 else n - 1)) {
                                 val i = if (loop) v.mod(n) else v
                                 androidx.compose.runtime.key("${keys[i]}#${if (loop) Math.floorDiv(v, n) else 0}") {
                                     Box(
-                                        Modifier.offset { androidx.compose.ui.unit.IntOffset((stride.toPx() * (v - 1 - at.value)).roundToInt(), 0) }.size(rowH)
+                                        Modifier.offset { androidx.compose.ui.unit.IntOffset((stride.toPx() * (v - 1 - at())).roundToInt(), 0) }.size(rowH)
                                             // (the one that goes up into the big place fades on its way out)
-                                            .graphicsLayer { alpha = (v - at.value).coerceIn(0f, 1f) }
+                                            .graphicsLayer { alpha = (v - at()).coerceIn(0f, 1f) }
                                             .pointerInput(i) { detectTapGestures { select(i) } }
                                     ) { StyleArt(c, c.games[i], Modifier.fillMaxSize(), square = true, corner = 2.dp) }
                                 }

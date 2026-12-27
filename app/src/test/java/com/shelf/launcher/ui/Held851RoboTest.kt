@@ -39,6 +39,15 @@ internal class Held851RoboTest {
         StepPace.mark(10_700); StepPace.mark(10_900); assertFalse("quick taps", StepPace.held(10_900))
     }
 
+    /** 852 (D748): every way a home steps says so, also those with keys of their own - and a step told twice is one. */
+    @Test fun everyWayToStepIsCounted() {
+        StepPace.mark(20_000); StepPace.mark(20_003); assertFalse("one press", StepPace.held(20_003))
+        StepPace.mark(20_050); StepPace.mark(20_052); assertTrue(StepPace.held(20_060))
+        val s = java.io.File("src/main/java/com/shelf/launcher/ui/LauncherScreen.kt").readText()
+        for (way in listOf("select = { StepPace.mark(); viewModel.setFocus(it)", "setFocus = { StepPace.mark(); viewModel.setFocus(it) }", "StepPace.mark(); viewModel.setFocus(next)")) assertTrue(way, way in s)
+        assertTrue("onto a folder and off it", "StepPace.mark()" in java.io.File("src/main/java/com/shelf/launcher/ui/TileBig.kt").readText().substringAfter("fun step("))
+    }
+
     /** The covers made reach from the game picked back to where the row still is. */
     @Test fun theRowReachesBackToWhereItIs() {
         assertEquals(10..10, trailing(10) { 10f })

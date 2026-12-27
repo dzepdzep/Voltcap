@@ -9011,6 +9011,136 @@
     "docs/qa-evidence/hw-20261227-849/RESULTS.md"
    ],
    "fix": "851: the rarity colours are darkened as far as the theme's panels need, 4.5 : 1 (rarityInkOn). Test Held851RoboTest.raritiesAreReadableOnEveryTheme."
+  },
+  {
+   "id": "D747",
+   "title": "Peanuts (Switch) saves: a sync could leave a save made of files from two handhelds (a file the game had taken away here and that changed there; the files only one side had, after picking a side)",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-62 5 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SwitchSync852RoboTest.kt"
+   ],
+   "fix": "852: a save is judged and settled as a whole (SwitchSaves.plan / settle, CloudSync.settleSwitchSave): one side's save, or one question; everything is fetched and the other version put aside before the first file changes. Test SwitchSync852RoboTest (every small save there can be; the real sync against a pretend Drive)."
+  },
+  {
+   "id": "D748",
+   "title": "851's \"while Right is held\" never took effect in about twenty homes that step through their own keys (Blades, Cinema, Arctic, Night menu, Library, Memory card and others)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Held851RoboTest.kt"
+   ],
+   "fix": "852: every way to step tells StepPace, a step told twice counts once. 851's film told it itself and so hid this. Test Held851RoboTest.everyWayToStepIsCounted."
+  },
+  {
+   "id": "D749",
+   "title": "Resume (851): Endless on, round to the left past the first game, then a category with one game ends the app; a new category's row was empty for one frame",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+   ],
+   "fix": "852: the row stands at its place from its first frame and never before the first game. Test StepWork842RoboTest.resumeStandsAtOnceInANewCategory."
+  },
+  {
+   "id": "D750",
+   "title": "Settings (851) and the R1 sheet (832) before Android 13: the first B only puts the light out, the second one goes back",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SettingsSheet827RoboTest.kt"
+   ],
+   "fix": "852: the window can take the focus only while none of its controls has it. Test SettingsSheet827RoboTest.theFirstBackGoesBack (Android 12). The Flip 2 and the Thor run 13 and can't show it: check on the GT78 (Android 12)."
+  },
+  {
+   "id": "D751",
+   "title": "Settings search: two seconds after a hit whose control isn't on the page the light jumps back to the page's top",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SettingsDialog.kt"
+   ],
+   "fix": "852: only when nothing has the light by then (SettingsDialog, jumpLost)."
+  },
+  {
+   "id": "D752",
+   "title": "Steam: when the Web API gives no answer the public page stands in, spells the names differently, and every old unlock counts as new",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SteamLoad839Test.kt"
+   ],
+   "fix": "852: that list marks nothing as seen or new, and new unlocks are compared whatever the case (SteamAchievements.Lookup.otherWay, SteamTrophies.fresh). Test SteamLoad839Test.theOtherSpellingIsNoNewUnlock."
+  },
+  {
+   "id": "D753",
+   "title": "Phone remote: B while a game is in front could close Voltcap behind it (Category screen \"Off\")",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/MainActivity.kt"
+   ],
+   "fix": "852: a home behind a game gets no remote keys; the quick menu over the game still does (MainActivity)."
+  },
+  {
+   "id": "D754",
+   "title": "Changing or removing a RetroAchievements account reads and writes the whole achievement file on the main thread (since 839)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/RaDrop852RoboTest.kt"
+   ],
+   "fix": "852: dropped at once in memory, written in the background; without room to write, the old account's file is deleted as before (RaDataCache.dropAccount). Test RaDrop852RoboTest."
+  },
+  {
+   "id": "D755",
+   "title": "Small ones of the same review: \"What's new\" and the battery note open with nothing lit and can't be read on with the pad; \"Reset to preset\" keeps a part's own look and stays \"modified\"; Voltcap row with only the game you're on: it goes and comes back after a held button; lyrics and playlists asked for again behind a game; the first game's SteamGridDB logo missed; RomM pages asked for ever",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (852) - cloud verified, hardware HW-71 open",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/PresetParts848Test.kt"
+   ],
+   "fix": "852: each put right where it is (WhatsNew, BatterySaverUi, PresetParts, GameDock, NowPlayingPanel, PlayerPages, LauncherScreen, RommBrowser)."
+  },
+  {
+   "id": "D756",
+   "title": "Peanuts saves: after \"keep this device\" the other handheld gets this save but keeps files of its own that this one doesn't have",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open (known limit)",
+   "found": "2026-12-27 code review of everything since v0.7.2 (not in v0.7.2 unless said)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/data/SwitchSync852RoboTest.kt"
+   ],
+   "fix": "Known and left: nothing is ever deleted on the other handheld by itself. Its old version is in Sync backups there and in Sync conflicts here."
   }
  ]
 }

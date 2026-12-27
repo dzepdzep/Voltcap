@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import kotlinx.coroutines.flow.first
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -102,15 +103,21 @@ private object PlaylistCache {
 private fun rememberPlaylists(
     repo: com.shelf.launcher.spotify.SpotifyRepository, connection: com.shelf.launcher.spotify.SpotifyConnection
 ): Pair<List<com.shelf.launcher.spotify.SpPlaylist>?, String?> {
+    val inUse = androidx.compose.runtime.rememberUpdatedState(rememberIsActive())
     val state by produceState(PlaylistCache.items to null as String?, connection) {
         if (connection != com.shelf.launcher.spotify.SpotifyConnection.CONNECTED || value.first != null) return@produceState
         var wait = 5_000L
         while (true) {
             when (val r = repo.myPlaylistsWithLiked()) {
                 is com.shelf.launcher.spotify.SpotifyResult.Ok -> { PlaylistCache.items = r.value; value = r.value to null; return@produceState }
-                is com.shelf.launcher.spotify.SpotifyResult.Error -> value = null to r.message
+                is com.shelf.launcher.spotify.SpotifyResult.Error -> {
+                    value = null to r.message
+                    // (852: only what can come right by itself is asked again, and only while you look.)
+                    if (r.kind != com.shelf.launcher.spotify.SpotifyErrorKind.NETWORK && r.kind != com.shelf.launcher.spotify.SpotifyErrorKind.RATE_LIMIT) return@produceState
+                }
             }
             kotlinx.coroutines.delay(wait)
+            androidx.compose.runtime.snapshotFlow { inUse.value }.first { it }
             wait = (wait * 2).coerceAtMost(60_000L)
         }
     }

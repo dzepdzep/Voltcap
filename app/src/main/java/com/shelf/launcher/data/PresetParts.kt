@@ -114,23 +114,25 @@ object PresetParts {
         val pos = HomeWidgets.parse(Features.widgetPositions.value).toMutableMap()
         val scales = HomeWidgets.parseScales(Features.widgetScales.value).toMutableMap()
         val stretch = HomeWidgets.parseStretch(Features.widgetStretch.value).toMutableMap()
+        val styles = PartStyles.parse(Features.partStyles.value).toMutableMap()
         val old = all[layout.name]?.parts.orEmpty()
         val shown = now(layout)
         old.forEach { p ->
             val id = HomeWidgets.overlayId(layout, p.part)
-            pos -= id; scales -= id; stretch -= id
+            pos -= id; scales -= id; stretch -= id; styles -= id
             if (p.part in shown) Features.toggleOverlayPart(layout, p.part)
         }
         val left = now(layout)
         parts.forEach { p ->
             val id = HomeWidgets.overlayId(layout, p.part)
-            pos[id] = p.x to p.y; scales[id] = p.scale; stretch -= id
+            pos[id] = p.x to p.y; scales[id] = p.scale; stretch -= id; styles -= id // (852: its look too, or it stayed "modified" for good)
             if (p.part !in left) Features.toggleOverlayPart(layout, p.part)
         }
         if (old.isEmpty() && parts.isEmpty()) return
         Features.widgetPositions.value = HomeWidgets.format(pos)
         Features.widgetScales.value = HomeWidgets.formatScales(scales)
         Features.widgetStretch.value = HomeWidgets.formatStretch(stretch)
+        PartStyles.format(styles).let { if (it != Features.partStyles.value) Features.partStyles.value = it }
         if (parts.isEmpty()) all -= layout.name else all[layout.name] = Placed(presetId, parts)
         write(all)
     }

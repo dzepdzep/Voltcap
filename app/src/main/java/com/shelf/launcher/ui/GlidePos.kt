@@ -64,13 +64,15 @@ internal fun rememberGlidePos(vFocus: Int, count: Int, keys: List<String>, loop:
 
 /**
  * 851 (D741, Flip 2: Right held down, the covers were missing on the left / the row stood empty): how fast you go through the games.
- * [mark] is called for every step; a held D-pad repeats about every 50 ms, a quick hand taps no faster than every 150.
+ * [mark] is called for every step, whichever way a layout takes it (852, D748: about twenty homes step through their own keys and never
+ * said so; a step told twice counts once); a held D-pad repeats about every 50 ms, a quick hand taps no faster than every 150.
  */
 internal object StepPace {
     private const val QUICK = 130L
+    private const val SAME = 12L
     @Volatile private var last = Long.MIN_VALUE / 2
     @Volatile private var running = false
-    fun mark(now: Long = android.os.SystemClock.uptimeMillis()) { running = now - last in 0..QUICK; last = now }
+    fun mark(now: Long = android.os.SystemClock.uptimeMillis()) { if (now - last in 0..SAME) return; running = now - last in 0..QUICK; last = now }
     /** The games run past (a button held): names and facts are simply there - faded in from nothing 20 times a second they were never seen. */
     fun held(now: Long = android.os.SystemClock.uptimeMillis()): Boolean = running && now - last in 0..QUICK
 }

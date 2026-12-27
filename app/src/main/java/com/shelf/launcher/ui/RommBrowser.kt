@@ -105,8 +105,10 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.lau
                 if (reset) games.clear()
                 // (838, D674: a game already in the list - the server's list changed between two pages - ended Voltcap: two tiles, one key.)
                 val here = games.mapTo(HashSet()) { it.id }
-                games.addAll(page.items.filter { here.add(it.id) })
-                total = page.total
+                val new = page.items.filter { here.add(it.id) }
+                games.addAll(new)
+                // (852: a server that answers every page with the same games has no more of them.)
+                total = if (new.isEmpty() && !reset) asked + page.items.size else page.total
                 // How far the server's list has been read (not games.size: one that came twice would be asked for for ever).
                 asked = if (page.items.isEmpty()) total else (if (reset) 0 else asked) + page.items.size
                 error = null

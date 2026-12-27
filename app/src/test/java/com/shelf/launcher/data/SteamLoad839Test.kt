@@ -111,4 +111,12 @@ class SteamLoad839Test {
         assertEquals("440", SteamAchievements.statsPageName("https://steamcommunity.com/id/you/stats/appid/440/achievements"))
         assertNull(SteamAchievements.statsPageName("https://steamcommunity.com/id/you"))
     }
+
+    /** 852 (D752): the public page stands in when the Web API is silent and writes the names in lower case: nothing is new for that. */
+    @Test fun theOtherSpellingIsNoNewUnlock() {
+        fun a(id: String, got: Boolean) = SteamAchievements.Achievement(id, id, "", null, null, got, 0L, null)
+        val api = listOf(a("ACH_ONE", true), a("ACH_TWO", false)); val page = listOf(a("ach_one", true), a("ach_two", true))
+        org.junit.Assert.assertEquals(listOf("ach_two"), SteamTrophies.fresh(api, page).map { it.id })
+        org.junit.Assert.assertEquals(emptyList<String>(), SteamTrophies.fresh(page, api).map { it.id })
+    }
 }

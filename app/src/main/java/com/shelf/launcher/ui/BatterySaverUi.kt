@@ -177,9 +177,10 @@ internal fun BatterySaverIntroDialog(onSettings: () -> Unit, onDismiss: () -> Un
         icon = Icons.Filled.BatterySaver, title = "Voltcap saves your battery", onDismiss = onDismiss, widthFraction = 0.8f,
         footer = {
             Chip("Settings", accent = false, onClick = onSettings)
-            Chip("Got it", onClick = onDismiss)
+            Chip("Got it", modifier = Modifier.initialFocus(), onClick = onDismiss)
         }
     ) {
+                ReadStop()
                 Text(
                     listOf(
                         "While you play, Voltcap rests: the pictures it had loaded are given back to the emulator; your " +

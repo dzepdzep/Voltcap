@@ -570,7 +570,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // logo came from somewhere else (once per game, remembered).
     // (Update 125: also whenever the "Logo (SteamGridDB)" part is on this layout.)
     val sgdbPart = HomeWidgets.LOGO_SGDB in com.shelf.launcher.data.Features.overlayPartsFor(state.appearance.homeLayout)
-    LaunchedEffect(focusedGame?.stableKey, com.shelf.launcher.data.Features.bigLogoSgdb.state.value, sgdbPart) {
+    // (852: and again once the SteamGridDB key has been read - the first game after a start could miss its logo.)
+    LaunchedEffect(focusedGame?.stableKey, com.shelf.launcher.data.Features.bigLogoSgdb.state.value, sgdbPart, state.artState) {
         val g = focusedGame ?: return@LaunchedEffect
         if (sgdbPart) { kotlinx.coroutines.delay(400); viewModel.loadSgdbLogo(g); return@LaunchedEffect }
         if (!com.shelf.launcher.data.Features.bigLogoSgdb.value || state.artOverrides[g.stableKey]?.logo != null) return@LaunchedEffect
@@ -4343,7 +4344,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 layout = state.appearance.homeLayout, state = state, art = displayArt, shortcuts = tileShortcuts,
                 actions = run {
                     val freshActions = StyleActions(
-                        select = { viewModel.setFocus(it); StyleNav.reset() },
+                        select = { StepPace.mark(); viewModel.setFocus(it); StyleNav.reset() },
                         open = { StyleNav.reset(); sounds?.play(UiSound.SELECT); openGame() },
                         details = { StyleNav.reset(); GamePopup.game = null; openDetails() },
                         needAchievements = { g -> if (g.hasAchievements) viewModel.loadAchievementDetails(g) },
@@ -7300,7 +7301,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     event.nativeKeyEvent.downTime > dialogClosedAt &&
                     styleHomeKey(
                         event, state.appearance.homeLayout, visibleGames.size, state.focusedIndex,
-                        setFocus = { viewModel.setFocus(it) },
+                        setFocus = { StepPace.mark(); viewModel.setFocus(it) },
                         category = { forward -> viewModel.cycleCategory(forward); CategorySlide.step(if (forward) 1 else -1) },
                         sound = { sounds?.play(it) },
                         reach = { up -> reach(up) }
@@ -7416,7 +7417,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         // (Batch 520: not when every game fits in one row — a row's step wrapped round the few games and landed on
                         // whichever one cols mod n gave; there is no other row, so ▲ ▼ stay on the game, as without Endless.)
                         if (state.appearance.loopRow && gridLoopRowMoves(n, cols)) { viewModel.moveFocus(if (down) cols else -cols); sounds?.play(UiSound.MOVE) }
-                        else if (next in visibleGames.indices) { viewModel.setFocus(next); sounds?.play(UiSound.MOVE) }
+                        else if (next in visibleGames.indices) { StepPace.mark(); viewModel.setFocus(next); sounds?.play(UiSound.MOVE) }
                         // (Update 166: the last row shorter than the others: ▼ from above its end lands on the last game.)
                         else if (down && state.focusedIndex / cols < (n - 1) / cols) { viewModel.setFocus(n - 1); sounds?.play(UiSound.MOVE) }
                     }

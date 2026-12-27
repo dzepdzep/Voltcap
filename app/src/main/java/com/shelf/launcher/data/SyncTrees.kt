@@ -32,6 +32,8 @@ internal interface SyncTree {
     fun write(rel: String, from: File, modified: Long)
     /** Fresh size/date after [write] — the SAF kind can't choose its own date. */
     fun entry(rel: String): LocalEntry?
+    /** Takes [rel] away (852: only after a copy of it was put aside); fails when it's still there. */
+    fun remove(rel: String)
 }
 
 /** Folders emulators keep save states in — never synced. */
@@ -112,6 +114,8 @@ internal class FileTree(internal val root: File, private val stateDirs: Boolean 
 
     override fun entry(rel: String): LocalEntry? =
         File(root, rel).takeIf { it.isFile }?.let { LocalEntry(it.length(), it.lastModified()) }
+
+    override fun remove(rel: String) { val f = File(root, rel); if (f.isFile && !f.delete()) error("Couldn't take ${f.name} away.") }
 }
 
 /**
@@ -257,6 +261,12 @@ internal class DocTree(context: Context, private val tree: Uri, private val subP
             backup?.delete()
         }
         single(DocumentsContract.getDocumentId(target))?.let { index[rel] = it }
+    }
+
+    override fun remove(rel: String) {
+        val doc = index[rel]?.takeIf { !it.isDir } ?: return
+        if (!DocumentsContract.deleteDocument(resolver, uri(doc.id))) error("Couldn't take ${doc.name} away.")
+        index -= rel
     }
 
     override fun entry(rel: String): LocalEntry? = index[rel]?.let { LocalEntry(it.size, it.modified) }

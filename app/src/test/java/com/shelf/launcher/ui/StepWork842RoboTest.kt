@@ -231,6 +231,22 @@ class StepWork842RoboTest {
         println("letting go: $moved"); org.junit.Assert.assertTrue("something blinks as the button is let go: $moved", moved.size == 39 && moved.max() < 0.01f)
     }
 
+    /** 852 (D749): Endless, round to the left past the first game, then a category with one game: Resume ended Voltcap; and a new category's row stands at once. */
+    @Test fun resumeStandsAtOnceInANewCategory() = plainCovers {
+        var st by mutableStateOf(LauncherUiState(games = (1..40).map { Game("Game number $it", "PS2", it, SourceType.ROM, romPath = "/r/$it.iso") }, focusedIndex = 0, appearance = AppearanceSettings().copy(homeLayout = HomeLayout.RESUME, loopRow = true)))
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        compose.mainClock.autoAdvance = false
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) { host = androidx.compose.ui.platform.LocalView.current.rootView; StyleHome(HomeLayout.RESUME, st, emptyMap(), emptyList(), actions) } } }
+        frames(50); val all = st.games
+        repeat(3) { compose.runOnUiThread { st = st.copy(focusedIndex = (st.focusedIndex - 1).mod(40), loopTick = st.loopTick + 1, loopStep = -1) }; frames(30) }
+        compose.runOnUiThread { CategorySlide.markChange(); st = st.copy(games = all.take(1), focusedIndex = 0) }; frames(20)
+        compose.runOnUiThread { CategorySlide.markChange(); st = st.copy(games = all, focusedIndex = 20) }; frames(60); val rest = covers(hardwareShot(host!!))
+        val seen = ArrayList<Float>(); compose.runOnUiThread { CategorySlide.markChange(); st = st.copy(games = all.drop(2), focusedIndex = 0) }
+        repeat(4) { frames(1); seen += covers(hardwareShot(host!!)) / rest }
+        println("resume new category $seen of $rest"); org.junit.Assert.assertTrue("the row is empty: $seen of $rest", rest > 0.1f && seen.min() > 0.9f)
+    }
+
     /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */
     @Test fun consolesChangesItsCategoryAtOnce() = plainCovers {
         var rest = 0f; val seen = ArrayList<Float>()

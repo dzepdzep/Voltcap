@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -457,7 +458,7 @@ internal fun QuickSheet(
         val sheetFocus = androidx.compose.runtime.remember { androidx.compose.ui.focus.FocusRequester() }
         var sheetHas by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
         // (833, D598: the focus is on the sheet itself, on none of its buttons. It lies around them, so the D-pad finds nothing beside it.)
-        val sheetAlone = androidx.compose.runtime.remember { booleanArrayOf(false) }
+        val sheetAlone = androidx.compose.runtime.remember { booleanArrayOf(false) }; val sheetHasNow = androidx.compose.runtime.remember { booleanArrayOf(false) }
         val sheetView = androidx.compose.ui.platform.LocalView.current
         val focusMover = androidx.compose.ui.platform.LocalFocusManager.current
         androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -468,7 +469,7 @@ internal fun QuickSheet(
             Modifier
                 .fillMaxSize()
                 .noteInput() // (845, D719)
-                .onFocusChanged { sheetHas = it.hasFocus; sheetAlone[0] = it.isFocused }
+                .onFocusChanged { sheetHas = it.hasFocus; sheetHasNow[0] = it.hasFocus; sheetAlone[0] = it.isFocused }
                 .onPreviewKeyEvent { e ->
                     if (!sheetAlone[0] || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown || e.nativeKeyEvent.keyCode !in NAV_KEYS) return@onPreviewKeyEvent false
                     if (sheetView.isInTouchMode) runCatching { sheetView.requestFocusFromTouch() }
@@ -486,6 +487,8 @@ internal fun QuickSheet(
                         else -> false
                     }
                 }
+                // (852, D750: not while one of its buttons has it, or the first B before Android 13 only puts the light out.)
+                .focusProperties { canFocus = !sheetHasNow[0] || sheetAlone[0] }
                 .focusRequester(sheetFocus).focusable()
                 .pointerInput(Unit) { detectTapGestures { onDismiss() } },
             contentAlignment = Alignment.TopEnd

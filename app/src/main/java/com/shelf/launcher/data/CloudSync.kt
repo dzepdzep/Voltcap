@@ -1107,7 +1107,13 @@ object CloudSync {
                     val cardUsesDrive = items.groupBy { unitOf(it.relativePath) }
                         .filterKeys { it != null }
                         .mapValues { (_, cs) -> cs.maxOf { it.remoteModified } > cs.maxOf { it.localModified } }
-                    items.forEach { c ->
+                    // (852, D747: a Switch save is settled as a whole, with the files only one side has.)
+                    if (unitKind == SaveKind.SWITCH) items.groupBy { unitOf(it.relativePath) }.forEach { (save, cs) ->
+                        if (save == null) return@forEach
+                        val useDrive = when (choice) { ConflictChoice.USE_DRIVE -> true; ConflictChoice.KEEP_LOCAL -> false; ConflictChoice.NEWEST -> cardUsesDrive[save] == true }
+                        try { settleSwitchSave(context, drive, tree, folderName, remoteDir, save, useDrive, state, device) } finally { saveFolderState(context, folderName, state) }
+                        done++; settled += cs
+                    } else items.forEach { c ->
                         val rel = c.relativePath
                         val entry = local[rel]
                         val useDrive = when (choice) {
@@ -1323,7 +1329,11 @@ object CloudSync {
     /** What a file was when this device last synced it. */
     /** [at]: when this device last synced the file; [from]: the device whose
      * version it is now (for "Saves synced 5 min ago · from AYN Odin 2"). */
-    private data class Base(val md5: String, val remoteId: String, val at: Long = 0L, val from: String? = null)
+    private data class Base(
+        val md5: String, val remoteId: String, val at: Long = 0L, val from: String? = null,
+        /** 852 (Switch saves): Drive has this version, this device's save is without the file ([SwitchSaves.Sides.gone]). */
+        val gone: Boolean = false
+    )
     /** A file's hash, reused while its size and date stay the same. */
     private data class Hashed(val size: Long, val modified: Long, val md5: String)
     private data class FolderState(
@@ -1524,11 +1534,17 @@ object CloudSync {
         val unsettled = if (switch) SwitchSaves.unsettled(local, System.currentTimeMillis()) else emptySet()
         val inUse = HashMap<String, Boolean>()
         fun heldByGame(unit: String) = tree is FileTree && inUse.getOrPut(unit) { SwitchSaves.inUse(tree.root, unit) }
+        // (852, D747: a Switch save is judged as a whole, before any of its files moves. One that can't be read is left alone this time.)
+        val switchPlan = HashMap<String, SwitchSaves.Do>()
+        if (switch) for ((_, rels) in all.groupBy { SwitchSaves.saveOf(it)?.folder }) runCatching {
+            switchPlan += SwitchSaves.plan(rels.associateWith { switchSides(state, tree, it, local[it], remote[it]) })
+        }.onFailure { report.failed++ }
+        val asked = HashSet<String>()
         // (Update 241, #68: files Drive has and this device doesn't — every file on a new device's first sync — were
         // fetched one after another. They're now fetched a few at a time ahead of the loop, into temporary files; the
         // loop below still decides, checks Drive's checksum and writes each one exactly as before.)
         val prefetch = if (uploadOnly) null else Prefetch(context, drive, all.filter { rel ->
-            rel !in local && remote[rel] != null && folderCardOf(rel).let { it == null || it !in mixedCards }
+            rel !in local && remote[rel] != null && (!switch || switchPlan[rel] == SwitchSaves.Do.FETCH) && folderCardOf(rel).let { it == null || it !in mixedCards }
         }.map { it to remote.getValue(it) })
         try {
         all.forEachIndexed { index, rel ->
@@ -1572,10 +1588,21 @@ object CloudSync {
                 val unit = if (card == null) SaveLayouts.unitOf(kind, rel) else null
                 when {
                     switch && unit in unsettled -> Unit
-                    // (840: a Switch save changed on both sides: its files that only one side has wait for the choice too.)
-                    switch && unit in mixedUnits && (l == null || r == null) -> Unit
-                    switch && l == null && SwitchSaves.removedByGame(rel, b != null, local.keys) -> Unit
-                    switch && l == null && heldByGame(unit!!) -> Unit
+                    switch -> when (switchPlan[rel]) {
+                        SwitchSaves.Do.SAME -> state.base[rel] = b?.takeIf { it.md5 == l && it.remoteId == r!!.id && it.at > 0L && !it.gone }
+                            ?: Base(l!!, r!!.id, System.currentTimeMillis(), r.device)
+                        SwitchSaves.Do.SEND -> upload()
+                        SwitchSaves.Do.FETCH -> if (!uploadOnly && !heldByGame(unit!!)) download()
+                        // (Drive keeps the file; from now on it only comes back with a newer save.)
+                        SwitchSaves.Do.AWAY -> state.base[rel] = b!!.copy(gone = true)
+                        // One question for the save, whatever number of files it has.
+                        SwitchSaves.Do.ASK -> if (asked.add(unit!!)) {
+                            val mine = local.filterKeys { SwitchSaves.saveOf(it)?.folder == unit }.maxByOrNull { it.value.modified }!!
+                            val theirs = remote.filterKeys { SwitchSaves.saveOf(it)?.folder == unit }.maxByOrNull { it.value.modifiedTime }!!.value
+                            report.conflictList += SyncConflict(folder.name, folder, mine.key, mine.value.modified, theirs.id, theirs.modifiedTime, theirs.device)
+                        }
+                        null -> Unit
+                    }
                     card != null && card in mixedCards -> if (l != r?.md5) {
                         if (l != null && r != null) conflict()
                         // A file only one side has inside a mixed card: left alone until the card is settled.
@@ -1594,7 +1621,7 @@ object CloudSync {
                         // (837, D650: a save that is suddenly empty is an accident more often than not - it asks first, both ways.)
                         emptied(l, r.md5) -> conflict()
                         r.md5 == b.md5 -> upload()               // only changed here
-                        l == b.md5 -> if (!uploadOnly && !(switch && heldByGame(unit!!))) download() // only changed on the other device
+                        l == b.md5 -> if (!uploadOnly) download() // only changed on the other device
                         else -> conflict()                       // changed on both
                     }
                 }
@@ -1707,6 +1734,7 @@ object CloudSync {
     private fun mixedSaveUnits(
         kind: SaveKind, all: List<String>, local: Map<String, LocalEntry>, remote: Map<String, DriveFile>, state: FolderState, tree: SyncTree
     ): Set<String> {
+        if (kind == SaveKind.SWITCH) return emptySet() // (852: [SwitchSaves.plan] judges those)
         val changedHere = mutableSetOf<String>()
         val changedThere = mutableSetOf<String>()
         val differs = mutableSetOf<String>()
@@ -1716,8 +1744,6 @@ object CloudSync {
             val entry = local[rel]
             val r = remote[rel]
             if (entry == null || r == null) {
-                // (840: in a Switch save a file that's new on one side counts as a change of that side as well.)
-                if (kind == SaveKind.SWITCH && state.base[rel] == null) (if (entry != null) changedHere else changedThere) += unit
                 continue
             }
             val l = runCatching { localHash(state, tree, rel, entry) }.getOrNull() ?: continue
@@ -1729,6 +1755,53 @@ object CloudSync {
         }
         // (Without a file both sides have in two versions there is nothing to ask: the new files are simply copied.)
         return changedHere intersect changedThere intersect differs
+    }
+
+    private fun switchSides(state: FolderState, tree: SyncTree, rel: String, entry: LocalEntry?, r: DriveFile?): SwitchSaves.Sides =
+        SwitchSaves.Sides(entry?.let { localHash(state, tree, rel, it) }, r?.let { it.md5 ?: "?" }, state.base[rel]?.md5, state.base[rel]?.gone == true)
+
+    /**
+     * 852 (D747): the player's choice for the Switch save [save], carried out on the whole of it ([SwitchSaves.settle]). Everything is
+     * fetched and the version not kept put aside before the first file of the save changes, so a lost connection leaves it as it was.
+     */
+    private fun settleSwitchSave(
+        context: Context, drive: DriveClient, tree: SyncTree, folderName: String, remoteDir: String, save: String, useDrive: Boolean, state: FolderState, device: String
+    ) {
+        fun ofIt(rel: String) = SaveKind.SWITCH.accepts(rel) && SwitchSaves.saveOf(rel)?.folder == save
+        if (useDrive && tree is FileTree && SwitchSaves.inUse(tree.root, save)) error("The game still has this save open")
+        val here = tree.list().filterKeys(::ofIt)
+        val there = drive.list(remoteDir).filter { !it.isFolder && ofIt(it.name) }.groupBy { it.name }.mapValues { (_, same) -> same.maxByOrNull { it.modifiedTime }!! }
+        val sides = (here.keys + there.keys).associateWith { switchSides(state, tree, it, here[it], there[it]) }
+        val steps = SwitchSaves.settle(sides, useDrive)
+        val fetched = HashMap<String, File>()
+        try {
+            for ((rel, step) in steps) {
+                val r = there[rel]
+                if (step == SwitchSaves.Settle.FETCH || step == SwitchSaves.Settle.PARK_FETCH) {
+                    val tmp = tempFile(context); fetched[rel] = tmp
+                    drive.download(r!!.id, tmp, r.modifiedTime)
+                    if (r.md5 != null && md5(tmp) != r.md5) error("Download of $rel was incomplete")
+                }
+                if (step == SwitchSaves.Settle.PARK_FETCH || step == SwitchSaves.Settle.PARK_REMOVE) {
+                    val copy = conflictCopy(context, folderName, rel, device); copy.parentFile?.mkdirs()
+                    tree.open(rel).use { input -> copy.outputStream().use { input.copyTo(it) } }
+                    if (md5(copy) != sides.getValue(rel).here) error("Couldn't put this device's $rel aside")
+                } else if (step == SwitchSaves.Settle.PARK_SEND || step == SwitchSaves.Settle.PARK_AWAY) {
+                    val tag = r!!.device?.replace(Regex("[^A-Za-z0-9]+"), "-") ?: "drive"
+                    drive.download(r.id, conflictCopy(context, folderName, rel, tag), r.modifiedTime)
+                }
+            }
+            for ((rel, step) in steps) {
+                val r = there[rel]
+                when (step) {
+                    SwitchSaves.Settle.SAME -> state.base[rel] = Base(sides.getValue(rel).here!!, r!!.id, System.currentTimeMillis(), r.device)
+                    SwitchSaves.Settle.FETCH, SwitchSaves.Settle.PARK_FETCH -> pull(context, drive, tree, rel, r!!.id, r.modifiedTime, r.md5, state, r.device, pre = fetched.getValue(rel))
+                    SwitchSaves.Settle.PARK_REMOVE -> { tree.remove(rel); state.base -= rel; state.hashes -= rel }
+                    SwitchSaves.Settle.SEND, SwitchSaves.Settle.PARK_SEND -> push(context, drive, tree, rel, here.getValue(rel), sides.getValue(rel).here!!, remoteDir, r?.id, state)
+                    SwitchSaves.Settle.PARK_AWAY -> state.base[rel] = Base(r!!.md5 ?: "?", r.id, System.currentTimeMillis(), r.device, gone = true)
+                }
+            }
+        } finally { fetched.values.forEach { it.delete() } }
     }
 
     /** "Mcd001.ps2/…/file" → "Mcd001.ps2" (the folder card it belongs to), else null. */

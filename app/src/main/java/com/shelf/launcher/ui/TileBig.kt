@@ -108,6 +108,7 @@ internal object TileBig {
         if (here < 0) return false
         val next = (here + if (right) 1 else -1).let { if (loop) it.mod(p.size) else it.coerceIn(0, p.lastIndex) }
         if (folder == null && p[next] >= 0) return false
+        StepPace.mark() // (852: a held button runs over the folders at the same pace)
         if (p[next] < 0) folder = -1 - p[next] else { folder = null; toGame(p[next]) }
         return true
     }

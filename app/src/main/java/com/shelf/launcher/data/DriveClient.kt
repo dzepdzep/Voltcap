@@ -300,7 +300,7 @@ class DriveClient(private val context: Context) {
 
     /** Runs the request with a token; a 401 gets one retry with a new token. */
     private fun execute(build: () -> Request.Builder): Response {
-        var response = call(build().header("Authorization", "Bearer ${DriveAuth.token(context)}").build())
+        var response = call(build().header("Authorization", "Bearer ${if (pretend != null) "test" else DriveAuth.token(context)}").build())
         if (response.code == 401) {
             response.close()
             val fresh = DriveAuth.token(context, forceRefresh = true)
@@ -324,7 +324,7 @@ class DriveClient(private val context: Context) {
      * One request. A dropped connection (no network, timeout) is [DriveOffline], so a sync stops at once and is
      * retried later instead of failing file after file (update 91).
      */
-    private fun call(request: Request): Response = try {
+    private fun call(request: Request): Response = pretend?.invoke(request) ?: try {
         http.newCall(request).execute()
     } catch (e: java.io.IOException) {
         throw DriveOffline(e)
@@ -511,6 +511,9 @@ class DriveClient(private val context: Context) {
     )
 
     companion object {
+        /** (Set by its tests only: a pretend Drive answers instead of Google, and nobody signs in.) */
+        internal var pretend: ((Request) -> Response)? = null
+
         private val sharedFolderIds = java.util.concurrent.ConcurrentHashMap<String, String>()
 
         private val sharedHttp: OkHttpClient by lazy {

@@ -79,12 +79,6 @@ class SwitchSaves840Test {
         assertTrue("a clock in the future doesn't hold it for ever", SwitchSaves.unsettled(mapOf("$id/a" to LocalEntry(1, now + 9_000)), now).isEmpty())
     }
 
-    @Test fun aFileTheGameRemovedStaysAwayAWipedSaveComesBack() {
-        assertTrue(SwitchSaves.removedByGame("$id/old_slot", knownBefore = true, local = setOf("$id/main")))
-        assertFalse("new from the other handheld", SwitchSaves.removedByGame("$id/new_slot", knownBefore = false, local = setOf("$id/main")))
-        assertFalse("the app was installed again", SwitchSaves.removedByGame("$id/main", knownBefore = true, local = setOf("${id}_device/main")))
-    }
-
     @Test fun onlySwitchGamesUseTheFolder() {
         assertEquals(setOf(SaveKind.SWITCH), CloudSync.kindsForPlatform("Switch"))
         assertTrue(SaveKind.SWITCH !in CloudSync.kindsForPlatform("Switch2"))

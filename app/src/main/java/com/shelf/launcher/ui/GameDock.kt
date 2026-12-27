@@ -156,13 +156,14 @@ internal fun GameDock(
         // (851, D741, Flip 2: with Right held the covers ran through the wide place as narrow ones and left a hole in it. While it is held, and until
         // the row stands again, the place is a fixed one showing the game you're on; then the row's own wide card takes over, at the same spot.)
         var holding by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        val heldNow = StepPace.held()
         LaunchedEffect(focus, loopTick) {
-            if (StepPace.held()) holding = true
+            if (heldNow) holding = true // (852: as this frame saw it - asked again after a slow frame the place could stay for good)
             if (holding) { kotlinx.coroutines.delay(HOLD_REST_MS); holding = false }
         }
         val atLeft = look.focusPosition == com.shelf.launcher.data.FocusPosition.LEFT
         val fixedSlot = fixedSlotWanted(carousel, pinnedFirst, look.focusedWide, bannerFree, atLeft, com.shelf.launcher.data.Features.capsuleSwap.state.value) ||
-            ((holding || StepPace.held()) && fixedSlotWanted(carousel, pinnedFirst, look.focusedWide, bannerFree, atLeft, com.shelf.launcher.data.Features.CapsuleSwap.NONE))
+            ((holding || heldNow) && fixedSlotWanted(carousel, pinnedFirst, look.focusedWide, bannerFree, atLeft, com.shelf.launcher.data.Features.CapsuleSwap.NONE))
         // (Update 129: the game you're on grows as much as "stands out" says; 15 % at 100 %.)
         val grow = sizes.bigCover.height / sizes.cover.height
         val bannerWidth = if ((bannerFree || carousel) && look.focusedWide) coverWidth * grow else sizes.focused.width
@@ -614,7 +615,7 @@ internal fun GameDock(
                 key(if (loop) "loop:$slot:${game.stableKey}" else game.stableKey, !fixedSlot && hand[1] == slot) { // (QA V5: a new category no longer reuses the old games' places on an endless row)
                     // (Update 237, #30: alone in the row, the game you're on stays in its place and fades in as you move,
                     // instead of sliding in across an empty row.)
-                    val appear = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (onlyFocused) 0f else 1f) }
+                    val appear = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (onlyFocused && hand[1] != slot) 0f else 1f) } // (852: the one taking over from the wide place is there)
                     if (onlyFocused) LaunchedEffect(Unit) { appear.animateTo(1f, tween(160)) }
                     val carouselSide = Carousel.side
                     // Update 144: where a card stands [r] places from the game you're on; the row glides between them with

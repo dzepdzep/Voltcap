@@ -68,8 +68,24 @@ class RaDataCache(context: Context) {
         val detailsMeta: Map<String, DetailsMeta>? = null
     )
 
+    /** 852: [dropAccount] was asked for and isn't in the file yet: whatever is read meanwhile goes without the account's part. */
+    @Volatile private var dropPending = false
+
+    /**
+     * 852 (D754): the account is changed or taken off: its progress is gone from here on (Steam's lists stay, 839). Costs nothing - reading and
+     * writing the whole file held the screen still; [update] (in the background) writes it.
+     */
+    fun dropAccount() { dropPending = true }
+
     @Synchronized
     fun load(): Saved {
+        val all = read()
+        if (!dropPending) return all
+        val steam = all.detailsMeta.orEmpty().filterValues { (it.gameId ?: 0) < 0 }
+        return Saved(details = all.details.orEmpty().filterKeys { it in steam }, detailsMeta = steam, schemaVersion = SCHEMA)
+    }
+
+    private fun read(): Saved {
         val saved = runCatching { gson.fromJson(file.readText(), Saved::class.java) }.getOrNull() ?: return Saved(schemaVersion = SCHEMA)
         // Lists saved by an older build (before the `type` field / fetch times
         // existed) have no missable info; keeping them would hide missables until
@@ -105,11 +121,13 @@ class RaDataCache(context: Context) {
             val tmp = File(file.parentFile, file.name + ".tmp")
             tmp.writeText(json)
             if (!tmp.renameTo(file)) { file.writeText(json); tmp.delete() }
-        }
+            dropPending = false
+        }.onFailure { if (dropPending) { file.delete(); dropPending = false } } // (no room to write: the old account's data doesn't stay for that)
     }
 
     @Synchronized
     fun clear() {
+        dropPending = false
         file.delete()
     }
 

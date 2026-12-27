@@ -5115,10 +5115,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         raGen++
         // (839: Steam's lists have nothing to do with the RetroAchievements account: they stay, on the screen and saved. They went with it.)
         val steam = raDetailsMeta.filterValues { (it.gameId ?: 0) < 0 }
-        raDataCache.update { saved ->
-            val kept = saved.detailsMeta.orEmpty().filterValues { (it.gameId ?: 0) < 0 }
-            com.shelf.launcher.data.RaDataCache.Saved(details = saved.details.orEmpty().filterKeys { it in kept }, detailsMeta = kept)
-        }
+        raDataCache.dropAccount()
+        viewModelScope.launch(Dispatchers.IO) { raDataCache.update { it } }
         raDetailsMeta.clear(); raDetailsMeta.putAll(steam)
         _uiState.update {
             it.copy(

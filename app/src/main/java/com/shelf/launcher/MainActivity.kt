@@ -179,7 +179,12 @@ class MainActivity : ComponentActivity() {
         })
         // Phone web remote (Settings › Controls): its buttons arrive here as key presses.
         com.shelf.launcher.data.WebRemote.onKey = { k ->
-            runOnUiThread { runCatching { com.shelf.launcher.ui.RemoteKeys.press(window.decorView, k) } }
+            runOnUiThread { runCatching {
+                // (852, D753: not to a home that's behind a game - its B ended Voltcap there. The quick menu over the game still gets them.)
+                val home = window.decorView
+                if (lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED) || com.shelf.launcher.ui.RemoteKeys.target(home) !== home)
+                    com.shelf.launcher.ui.RemoteKeys.press(home, k)
+            } }
         }
         if (com.shelf.launcher.data.WebRemote.enabled(this)) com.shelf.launcher.data.WebRemote.start(this)
         com.shelf.launcher.data.SystemButtonLayout.init(this)

@@ -63,9 +63,14 @@ object SteamTrophies {
         publish()
         if (before == null) emptyList()
         else {
-            val had = before.filter { it.achieved }.map { it.id }.toSet()
-            after.filter { it.achieved && it.id !in had }
+            fresh(before, after)
         }
+    }
+
+    /** What [after] has unlocked and [before] hadn't. (852, D752: whatever the case of the names: the Web API says ACH_ONE, the public page ach_one.) */
+    internal fun fresh(before: List<SteamAchievements.Achievement>, after: List<SteamAchievements.Achievement>): List<SteamAchievements.Achievement> {
+        val had = before.filter { it.achieved }.map { it.id.lowercase() }.toSet()
+        return after.filter { it.achieved && it.id.lowercase() !in had }
     }
 
     /** 839: the list this already holds for a game and when it was read: shown at once while the page asks again. */

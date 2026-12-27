@@ -1170,6 +1170,10 @@ internal fun EmptyState(text: String) {
 
 /** The scroll of the popup around ([initialFocus] opens it at its top); null outside one, or where its body doesn't scroll. */
 internal val LocalPopupScroll = androidx.compose.runtime.staticCompositionLocalOf<PopupScroll?> { null }
+
+/** 852 (D755): at the top of a popup that is only text: when it is longer than the popup, the D-pad reads on through it. */
+@Composable
+internal fun ReadStop() { LocalPopupScroll.current?.state?.let { if (it.maxValue in 1 until Int.MAX_VALUE) ScrollStop(it) } }
 internal class PopupScroll(val state: androidx.compose.foundation.ScrollState, val window: android.view.View)
 
 /**

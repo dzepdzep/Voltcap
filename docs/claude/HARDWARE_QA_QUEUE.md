@@ -365,8 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-71 Update 851 and what HW-70 left open (for the version after v0.7.2) - OPEN
-LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat). Note the settings first and put them back. PASS only with a screenshot, film or log. Install only the newest build, it holds 843 to 851.
+### HW-71 Updates 851 and 852 and what HW-70 left open (for the version after v0.7.2) - OPEN
+LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat). Note the settings first and put them back. PASS only with a screenshot, film or log. Install only the newest build, it holds 843 to 852.
 1. Right held 3 s, then Left held 3 s, filmed, in Voltcap row, Tile home "Big cover", Cinema, Arctic, Resume, Cube, Blades, Coverflow details, Spotlight, Timeline, Hero, Twin homes (D741): covers all the way across, the picked game in view, its name readable the whole time; on letting go nothing jumps. Then single presses: they glide as before. `dumpsys gfxinfo` for Voltcap row (849: 26 / 25 / 9 / 11 % janky).
 2. Voltcap row: on letting go the wide place stands still, no blink (film, frame by frame); then one press: it slides as before.
 3. Consoles, L2 / R2 ten times (D742): the new games are there at once, never gone for a frame.
@@ -375,7 +375,8 @@ LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat)
 6. 850: Details as bright as Trophies and More in the game windows of Voltcap row, Tile home, Hero, Library; the screensaver, ten pictures: games only.
 7. The start animation: `adb shell touch /sdcard/Android/data/com.shelf.launcher.qa/files/qa_start_animation`, start a game from Voltcap row, Tile home and Grid (filmed): the cover flies once to the middle, no blink, no game starts. Delete the file afterwards.
 8. The 61 presets HW-70 didn't reach (HW-69 6); golden frame and podium name (HW-65 3, 4).
-9. Owner's hands: their Steam profile name in the QA app (Settings > Achievements), then a Steam game's list (time to the first line; locked / unlocked / next); Peanuts (HW-62): pick a game, connect Google Drive.
+   New in 852: item 1 also in Night menu, Library, Memory card, File select, Channel, Magazine, Terminal (D748: they have keys of their own). Resume with Endless on: Left three times from the first game, then a category or search with one game (D749): no crash. Settings opened with the pad, a sub-page, B: one press goes back (D750; the fault itself shows only before Android 13: GT78 if it is connected by USB). Settings search "Collections as folders" outside Tile home, A, then Down three times and wait (D751): the light stays where you are.
+9. Owner's hands: their Steam profile name in the QA app (Settings > Achievements), then a Steam game's list (time to the first line; locked / unlocked / next); Peanuts (HW-62): pick a game, connect Google Drive. Only with 852 or newer (D747), and with a game whose save doesn't matter first.
 
 ### HW-70 ONE LIST for everything since qa-842 (updates 843 to 850, for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-849-0958137): 0 crashes; A 1, 2, 4 PASS, 3 FAIL when held (D741) and D742, 5 but for Tile home (D743), 6 can't be seen in the QA app; B 7, 9, 10, 11 PASS, 8 65 of 126 presets PASS. New also D744. OPEN: what is new in 850. docs/qa-evidence/hw-20261227-849/RESULTS.md
 The owner tested neither qa-847 nor qa-848 (27 Dec 2026): install only the newest build, it holds all of it. This list replaces HW-65 to HW-69 as the order of work; their entries below keep the details.

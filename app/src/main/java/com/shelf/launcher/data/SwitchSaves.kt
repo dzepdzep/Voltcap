@@ -133,13 +133,51 @@ internal object SwitchSaves {
         local.entries.filter { now - it.value.modified in 0 until SETTLE_MS }.mapNotNullTo(HashSet()) { saveOf(it.key)?.folder }
 
     /**
-     * A file this device had at the last sync and that's gone here while its save isn't: the game took it away. Fetched back
-     * it would be a file of an older save among the newer ones, so it stays away (Drive keeps it). A save that's gone
-     * as a whole (the app was installed again) does come back.
+     * 852 (D747): one file of a save as this device has it ([here]), as Drive has it ([drive]) and as both had it at the last sync ([last]),
+     * as checksums; null = no such file. [gone]: it was already away here at the last sync (the game took it away, or your choice left it out).
      */
-    fun removedByGame(rel: String, knownBefore: Boolean, local: Set<String>): Boolean {
-        val save = saveOf(rel)?.folder ?: return false
-        return knownBefore && rel !in local && local.any { it.startsWith("$save/") }
+    data class Sides(val here: String?, val drive: String?, val last: String?, val gone: Boolean = false)
+
+    /** What the sync does with one file. [AWAY]: Drive has it, this save doesn't any more, and it isn't fetched. [ASK]: the whole save waits for the player. */
+    enum class Do { SAME, SEND, FETCH, AWAY, ASK }
+
+    /**
+     * 852 (D747): what to do with a save, judged on all its files at once ([files]: every file either side has, or had). A game's save is one
+     * thing: it comes from one device whole, or the player is asked - never some files from here and some from there. Judged file by
+     * file, a file the game had taken away here and that changed there was skipped while the rest came down, and one only one side had
+     * was copied after the player had picked the other side's save. Pure.
+     */
+    fun plan(files: Map<String, Sides>): Map<String, Do> {
+        val here = files.values.any { it.here != null }; val there = files.values.any { it.drive != null }
+        // (Not one file here - a new device, the app installed again - or none in Drive: all of it comes, or goes.)
+        if (!here) return files.filterValues { it.drive != null }.mapValues { Do.FETCH }
+        if (!there) return files.filterValues { it.here != null }.mapValues { Do.SEND }
+        val changedHere = files.values.any { it.here != it.drive && (if (it.here == null) it.last != null && !it.gone else it.gone || it.here != it.last) }
+        val changedThere = files.values.any { it.drive != null && it.here != it.drive && it.drive != it.last }
+        // (837: a save that is suddenly empty asks first, both ways.)
+        val emptied = files.values.any { it.here != null && it.drive != null && CloudSync.emptied(it.here, it.drive) }
+        val ask = emptied || changedHere && changedThere
+        return files.filterValues { it.here != null || it.drive != null }.mapValues { (_, f) ->
+            when {
+                f.here == f.drive -> Do.SAME
+                ask -> Do.ASK
+                f.here == null -> if (f.drive == f.last) Do.AWAY else Do.FETCH
+                f.drive == null || f.drive == f.last -> Do.SEND
+                else -> Do.FETCH
+            }
+        }
+    }
+
+    /** What settling a save does with one file. The version that isn't kept is put aside first (PARK_...); [AWAY]: Drive keeps it, this save goes without it. */
+    enum class Settle { SAME, FETCH, PARK_FETCH, PARK_REMOVE, SEND, PARK_SEND, PARK_AWAY }
+
+    /** 852 (D747): the player picked Drive's save ([useDrive]) or this device's: every file of it, also those only one side has. Pure. */
+    fun settle(files: Map<String, Sides>, useDrive: Boolean): Map<String, Settle> = files.filterValues { it.here != null || it.drive != null }.mapValues { (_, f) ->
+        when {
+            f.here == f.drive -> Settle.SAME
+            useDrive -> if (f.drive == null) Settle.PARK_REMOVE else if (f.here == null) Settle.FETCH else Settle.PARK_FETCH
+            else -> if (f.here == null) Settle.PARK_AWAY else if (f.drive == null) Settle.SEND else Settle.PARK_SEND
+        }
     }
 
     /** What to tell the player when Peanuts Native is installed but its saves can't be reached from here; null when all is well. */
