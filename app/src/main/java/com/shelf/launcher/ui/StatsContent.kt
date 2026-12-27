@@ -1,5 +1,8 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,9 +49,12 @@ internal fun StatsContent(
     weeklyRecap: Boolean = false,
     onWeeklyRecap: (Boolean) -> Unit = {},
     /** Play statuses (empty when that feature is off). */
-    statuses: Map<String, com.shelf.launcher.data.StatusEntry> = emptyMap()
+    statuses: Map<String, com.shelf.launcher.data.StatusEntry> = emptyMap(),
+    /** 857: a game's cover, for the most played games (null: names only). */
+    coverFor: ((Game) -> String?)? = null
 ) {
     val context = LocalContext.current
+    val byKey = remember(games) { games.associateBy { it.stableKey } }
     // (update 91) The session log is read off the main thread (it was parsed during composition).
     val sessions by androidx.compose.runtime.produceState(emptyList<PlaytimeStore.Session>()) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -63,24 +69,29 @@ internal fun StatsContent(
     }
 
     // Headline numbers.
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Tile("This week", tileTime(stats.week), Modifier.weight(1f))
-        Tile("This month", tileTime(stats.month), Modifier.weight(1f))
-        Tile("All time", tileTime(stats.total), Modifier.weight(1f))
-    }
-    Spacer(Modifier.height(10.dp))
-    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        Tile("Daily streak", if (stats.streak == 1) "1 day" else "${stats.streak} days", Modifier.weight(1f))
-        Tile("Games played", stats.gamesPlayed.toString(), Modifier.weight(1f))
-        Tile("Mastered", mastered.toString(), Modifier.weight(1f))
+    // (857: this week and this month stand on the recap cards right above.)
+    val tiles = buildList {
+        add("All time" to tileTime(stats.total))
+        add("Daily streak" to if (stats.streak == 1) "1 day" else "${stats.streak} days")
+        add("Games played" to stats.gamesPlayed.toString())
+        add("Mastered" to mastered.toString())
         if (statuses.isNotEmpty()) {
             val monthStart = Calendar.getInstance().apply { timeInMillis = startOfDay(now); set(Calendar.DAY_OF_MONTH, 1) }.timeInMillis
-            val finished = statuses.values.count { it.status == com.shelf.launcher.data.PlayStatus.FINISHED && it.at >= monthStart }
-            Tile("Finished this month", finished.toString(), Modifier.weight(1f))
+            add("Finished this month" to statuses.values.count { it.status == com.shelf.launcher.data.PlayStatus.FINISHED && it.at >= monthStart }.toString())
         }
     }
+    // (Two rows where five beside each other would break a word: a narrow screen, or large text.)
+    val room = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale }
+    tiles.chunked(if (room >= 660f) tiles.size else 3).forEachIndexed { r, line ->
+        if (r > 0) Spacer(Modifier.height(10.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { (label, value) -> Tile(label, value, Modifier.weight(1f)) } }
+    }
 
+    // Nothing played: said once, in the middle, not in three empty cards (857).
+    val nothing = sessions.isEmpty() && stats.topGames.isEmpty()
+    if (nothing) ShelfCard { EmptyState("Play something and it shows up here: week by week, by console and by game.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports) }
     // Last 8 weeks.
+    if (!nothing) {
     Spacer(Modifier.height(12.dp))
     ShelfCard {
         SectionLabel("Last 8 weeks")
@@ -102,7 +113,13 @@ internal fun StatsContent(
     ShelfCard {
         SectionLabel("Most played games")
         if (stats.topGames.isEmpty()) MutedNote("Nothing played yet.")
-        stats.topGames.forEach { (name, ms) -> BarLine(name, ms, stats.topGames.first().second) }
+        stats.topGames.forEach { (key, ms) ->
+            val g = byKey[key]
+            BarLine(g?.name?.let { gameDisplayName(it) } ?: key.substringAfterLast('/'), ms, stats.topGames.first().second) {
+                if (coverFor != null && g != null) StatsCover(g, coverFor(g))
+            }
+        }
+    }
     }
     Spacer(Modifier.height(12.dp))
     SwitchRow(
@@ -135,8 +152,6 @@ internal fun StatsContent(
 }
 
 private data class Stats(
-    val week: Long,
-    val month: Long,
     val total: Long,
     val streak: Int,
     val gamesPlayed: Int,
@@ -165,10 +180,6 @@ private fun computeStats(
     now: Long
 ): Stats {
     val weekStart = startOfWeek(now)
-    val monthStart = Calendar.getInstance().apply {
-        timeInMillis = startOfDay(now); set(Calendar.DAY_OF_MONTH, 1)
-    }.timeInMillis
-
     val weeks = (7 downTo 0).map { back ->
         val from = Calendar.getInstance().apply { timeInMillis = weekStart; add(Calendar.WEEK_OF_YEAR, -back) }.timeInMillis
         val to = Calendar.getInstance().apply { timeInMillis = from; add(Calendar.WEEK_OF_YEAR, 1) }.timeInMillis
@@ -197,11 +208,9 @@ private fun computeStats(
         .entries.sortedByDescending { it.value }.take(5).map { it.key to it.value }
     val topGames = playtime.entries.filter { it.value > 0 }
         .sortedByDescending { it.value }.take(5)
-        .map { (key, ms) -> (byKey[key]?.name?.let { gameDisplayName(it) } ?: key.substringAfterLast('/')) to ms }
+        .map { (key, ms) -> key to ms }
 
     return Stats(
-        week = sessions.filter { it.start >= weekStart }.sumOf { it.ms },
-        month = sessions.filter { it.start >= monthStart }.sumOf { it.ms },
         total = playtime.values.sum(),
         streak = streak,
         gamesPlayed = playtime.count { it.value > 0 },
@@ -290,10 +299,22 @@ internal fun WeekBars(weeks: List<Pair<String, Long>>) {
     }
 }
 
+/** 857: a game's small cover in a list: its own, an app's icon, else its console's plate. */
+@Composable
+internal fun StatsCover(g: Game, cover: String?, width: androidx.compose.ui.unit.Dp = 30.dp, height: androidx.compose.ui.unit.Dp = 40.dp) {
+    androidx.compose.foundation.layout.Box(Modifier.size(width, height).clip(RoundedCornerShape(6.dp)).background(ShelfTheme.accent.copy(alpha = 0.18f))) {
+        if (cover != null) CoverOnCard(cover, null, cover)
+        else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
+        else NoArtThumb(g)
+    }
+    Spacer(Modifier.width(10.dp))
+}
+
 /** Name, a bar relative to the top entry, and the time. */
 @Composable
-private fun BarLine(name: String, ms: Long, max: Long) {
+private fun BarLine(name: String, ms: Long, max: Long, lead: @Composable () -> Unit = {}) {
     Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        lead()
         FullText(name, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, maxLines = 2, reserve = false, modifier = Modifier.width(170.dp))
         Box(Modifier.weight(1f).height(8.dp).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.08f))) {
             Box(

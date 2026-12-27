@@ -103,7 +103,7 @@ internal fun AchievementsHub(
         maxContentHeightFraction = 0.74f
     ) {
         if (!connected) {
-            EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.")
+            EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
             return@ShelfDialog
         }
         ChipFlow {
@@ -299,7 +299,8 @@ internal fun StatsScreen(
     statuses: Map<String, com.shelf.launcher.data.StatusEntry>,
     onOpenRecap: (com.shelf.launcher.data.YearRecap.Period) -> Unit,
     onDismiss: () -> Unit,
-    onShown: () -> Unit = {}
+    onShown: () -> Unit = {},
+    coverFor: ((Game) -> String?)? = null
 ) {
     androidx.compose.runtime.LaunchedEffect(Unit) { onShown() }
     ShelfDialog(
@@ -312,7 +313,7 @@ internal fun StatsScreen(
             games, playtime, completion,
             weeklyRecap = appearance.weeklyRecap,
             onWeeklyRecap = { onAppearanceChange(appearance.copy(weeklyRecap = it)) },
-            statuses = if (appearance.playStatus) statuses else emptyMap()
+            statuses = if (appearance.playStatus) statuses else emptyMap(), coverFor = coverFor
         )
     }
 }

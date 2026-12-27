@@ -230,7 +230,7 @@ internal fun ConnectedDevicesDialog(onDismiss: () -> Unit) {
             Spacer(Modifier.height(10.dp))
         }
         if (accessories.isEmpty()) {
-            EmptyState("No controllers or accessories connected.")
+            EmptyState("No controllers or accessories connected.", icon = androidx.compose.material.icons.Icons.Filled.SportsEsports)
         } else {
             accessories.forEachIndexed { i, a ->
                 if (i > 0) Spacer(Modifier.height(10.dp))

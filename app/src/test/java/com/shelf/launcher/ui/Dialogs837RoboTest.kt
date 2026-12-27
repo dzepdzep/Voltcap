@@ -74,7 +74,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             androidx.compose.runtime.DisposableEffect(Unit) { TestHooks.vaultFixture = true; TestHooks.vaultDry = true; onDispose { TestHooks.vaultFixture = false; TestHooks.vaultDry = false; VaultArtIndex.fixture = emptyList() } }
             val ready = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
             androidx.compose.runtime.LaunchedEffect(Unit) { ready.value = true }
-            if (ready.value) SaveExplorerDialog(games, { null }, {}, {})
+            if (ready.value) SaveExplorerDialog(games, { g -> if (g.name.length % 2 == 0) "art://${g.stableKey}" else null }, {}, {})
         }
         /** A handheld with three groups of cores and an Adreno, so the tuner shows all it can. */
         private fun tunerParts() {
@@ -148,7 +148,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("MusicOverrideDialog") { MusicOverrideDialog("p:PS2", "PlayStation 2", {}) }
             show("PlatformOptionsDialog") { PlatformOptionsDialog(tiles[2], {}, {}, {}, {}, {}) }
             show("PackTutorialDialog") { PackTutorialDialog({}) }
-            show("WhatToPlayDialog") { WhatToPlayDialog({ games.take(3).map { PlaySuggest.Pick(it, "You played it 3 weeks ago and it is 60 % done") } }, {}, {}) }
+            show("WhatToPlayDialog") { WhatToPlayDialog({ games.take(3).map { PlaySuggest.Pick(it, "You played it 3 weeks ago and it is 60 % done") } }, {}, {}, { "art://${it.stableKey}" }) }
             show("WhatToPlayEmpty") { WhatToPlayDialog({ emptyList() }, {}, {}) }
             show("WhatsNewDialog") { WhatsNewDialog("0.7.2", "## Highlights\n- **BIOS Manager**: finds, checks and tidies your BIOS files.\n- Steam achievements in every window.\n\n## Fixes\n- Rows with few games no longer jump.\n- Whole names everywhere.", {}) }
             show("VoltHubDialog") { VoltHubDialog() }
@@ -168,7 +168,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("AchievementsHubOff") { AchievementsHub(games, emptyMap(), emptyList(), false, {}, {}, {}) }
             show("ProfileScreen") { ProfileScreen(true, RaUserProfile("ExamplePlayer", null, 12345, 34567, 4321), RaProfileStats(24, 2, 6, 310, 960), completion, recent, {}, {}, {}, {}) }
             show("ProfileScreenOff") { ProfileScreen(false, null, RaProfileStats(), emptyList(), emptyList(), {}, {}, {}, {}) }
-            show("StatsScreen") { StatsScreen(games, games.associate { it.stableKey to 3_600_000L * (1 + it.hue % 9) }, completion, AppearanceSettings(), {}, mapOf(g.stableKey to StatusEntry(PlayStatus.FINISHED, 1_766_000_000_000L)), {}, {}) }
+            show("StatsScreen") { StatsScreen(games, games.associate { it.stableKey to 3_600_000L * (1 + it.hue % 9) }, completion, AppearanceSettings(), {}, mapOf(g.stableKey to StatusEntry(PlayStatus.FINISHED, 1_766_000_000_000L)), {}, {}, coverFor = { "art://${it.stableKey}" }) }
             show("StatsScreenEmpty") { StatsScreen(emptyList(), emptyMap(), emptyList(), AppearanceSettings(), {}, emptyMap(), {}, {}) }
             show("CategoryScreen") { CategoryScreen(tiles, 2, {}) }
             show("ProfileSelectScreen") { ProfileSelectScreen(profiles, 0, listOf("ExamplePlayer", null), null, true, {}, {}) }

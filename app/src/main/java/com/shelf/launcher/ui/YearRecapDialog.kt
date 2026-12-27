@@ -1,5 +1,12 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.TrendingFlat
+import androidx.compose.material.icons.filled.TrendingDown
+import androidx.compose.material.icons.filled.TrendingUp
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -98,17 +105,18 @@ internal fun YearRecapDialog(
     // Bumped when an app is removed from / put back into recaps, so the recap is added up again.
     var hiddenVersion by remember { mutableStateOf(0) }
     var pickApps by remember { mutableStateOf(false) }
+    // (856: the page shown stays until the next one is added up, then title, numbers and pictures change together - it went blank in between.)
     val recap by produceState<YearRecap.Recap?>(null, current, hiddenVersion) {
-        value = null
         value = withContext(Dispatchers.IO) {
             runCatching { YearRecap.build(context, current) { k -> byKey[k]?.platform } }.getOrNull()
         }
     }
     // Achievements of the period: unlocks, count + %, completion changes, milestones.
-    val ach by produceState<com.shelf.launcher.data.RecapAchievements.Result?>(null, current) {
-        value = null
-        value = runCatching { com.shelf.launcher.data.RecapAchievements.build(context, current, games, completion) }.getOrNull()
+    val achOf by produceState<Pair<String, com.shelf.launcher.data.RecapAchievements.Result?>?>(null, current) {
+        value = current.id to runCatching { com.shelf.launcher.data.RecapAchievements.build(context, current, games, completion) }.getOrNull()
     }
+    val shown = recap?.period ?: current
+    val ach = achOf?.takeIf { it.first == shown.id }?.second
     LaunchedEffect(period) { YearRecap.markShown(context, period) }
     // Update 117: games played on your other devices that aren't on this one — their name, and their cover (looked up
     // by name) or a disc of their console (Stats › "Recaps include your other devices").
@@ -231,117 +239,62 @@ internal fun YearRecapDialog(
                 badges = ach?.badges.orEmpty(),
                 heroes = r?.topGames.orEmpty().mapNotNull { heroFor(it.key) ?: coverFor(it.key) }.distinct().take(5)
             )
+            androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val wide = maxWidth >= RECAP_WIDE
+            val titleBeside = maxWidth / androidx.compose.ui.platform.LocalDensity.current.fontScale >= RECAP_TITLE
             Column(
                 Modifier.fillMaxSize().verticalScroll(scroll).padding(Ds.s5),
                 verticalArrangement = Arrangement.spacedBy(Ds.s4)
             ) {
-                // Week / Month / Year, and ◀ ▶ through earlier ones.
+                // Week / Month / Year, and ◀ ▶ through earlier ones (856: the title between them where there is room, so the page starts higher).
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Ds.s2)) {
                     YearRecap.Kind.values().forEach { k ->
                         RecapPill(k.label, selected = current.kind == k && !current.id.startsWith("anniv"), focused = lit && bar == k.ordinal) { lit = false; bar = k.ordinal; switchTo(YearRecap.period(k)) }
                     }
-                    Spacer(Modifier.weight(1f))
+                    if (titleBeside) FullText(shown.title, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Black, reserve = false,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f).padding(horizontal = Ds.s3))
+                    else Spacer(Modifier.weight(1f))
                     RecapPill("◀", selected = false, focused = lit && bar == 3) { lit = false; bar = 3; step(-1) }
                     RecapPill("▶", selected = false, focused = lit && bar == 4, enabled = current.offset < 0 || current.id.startsWith("anniv")) { lit = false; step(1) }
                 }
-                Text(current.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Black)
+                if (!titleBeside) FullText(shown.title, color = Color.White, fontSize = 24.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false)
                 if (r == null) {
                     Text("Adding it all up…", color = Color.White.copy(alpha = 0.7f), fontSize = 14.sp)
+                } else if (r.totalMs <= 0L) {
+                    RecapNothing(shown)
                 } else {
-                if (r.totalMs <= 0L) {
-                    Text("Nothing played in this ${current.kind.label.lowercase()} yet.", color = Color.White.copy(alpha = 0.75f), fontSize = 15.sp)
-                    Text("◀ ▶ earlier / later · L2 R2 week, month, year · B closes", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp)
-                } else {
-                // The big number.
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Text(PlaytimeStore.format(r.totalMs), color = ShelfTheme.accent, fontSize = 44.sp, fontWeight = FontWeight.Black)
-                    Spacer(Modifier.width(Ds.s3))
-                    Text("played over ${r.days} day${if (r.days == 1) "" else "s"}", color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp,
-                        modifier = Modifier.padding(bottom = 8.dp))
+                val podium: @Composable () -> Unit = {
+                    if (r.topGames.isNotEmpty()) key(shown.id, hiddenVersion) { RecapPodium(r.topGames.take(3), coverFor, ::nameOf, gameOf) }
                 }
-                // The podium: the top three, covers dropping in.
-                if (r.topGames.isNotEmpty()) {
-                    key(current.id, hiddenVersion) {
-                        RecapPodium(r.topGames.take(3), coverFor, ::nameOf, gameOf)
-                    }
-                }
-                // Stat tiles.
-                Row(horizontalArrangement = Arrangement.spacedBy(Ds.s2), modifier = Modifier.fillMaxWidth()) {
-                    RecapTile("Games", r.gamesPlayed.toString(), Modifier.weight(1f))
-                    RecapTile("Sessions", r.sessions.toString(), Modifier.weight(1f))
-                    RecapTile("Best streak", "${r.longestStreakDays} day${if (r.longestStreakDays == 1) "" else "s"}", Modifier.weight(1f))
-                    RecapTile("Finished", r.finished.toString(), Modifier.weight(1f))
-                }
-                // Top games.
+                // The first screen: how much, against the time before, and the top three.
+                if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Ds.s4), verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(0.44f), verticalArrangement = Arrangement.spacedBy(Ds.s3)) { RecapTotal(r); RecapTiles(r, twoRows = true) }
+                    Box(Modifier.weight(0.56f)) { podium() }
+                } else { RecapTotal(r); podium(); RecapTiles(r, twoRows = false) }
+                // When: a week's days, a month's calendar, a year's months - and what stood out beside it.
+                if (wide) Row(horizontalArrangement = Arrangement.spacedBy(Ds.s3)) {
+                    RecapWhen(r, Modifier.weight(0.56f))
+                    RecapHighlights(r, coverFor, ::nameOf, gameOf, Modifier.weight(0.44f))
+                } else { RecapWhen(r, Modifier.fillMaxWidth()); RecapHighlights(r, coverFor, ::nameOf, gameOf, Modifier.fillMaxWidth()) }
+                // Top games: a card each, two beside each other where there is room.
                 if (r.topGames.isNotEmpty()) {
                     RecapHeading("Most played")
-                    val max = r.topGames.first().ms.coerceAtLeast(1L)
-                    r.topGames.forEachIndexed { i, g ->
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Text("${i + 1}", color = if (i == 0) ShelfTheme.accent else Color.White.copy(alpha = 0.6f),
-                                fontSize = 18.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(26.dp))
-                            val cover = coverFor(g.key)
-                            if (cover != null) {
-                                AsyncImage(cover, null, contentScale = ContentScale.Crop,
-                                    modifier = Modifier.size(width = 40.dp, height = 54.dp).clip(RoundedCornerShape(Ds.rSmall)))
-                            } else {
-                                Box(Modifier.size(width = 40.dp, height = 54.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f))) { RecapNoArt(gameOf(g.key)) }
-                            }
-                            Spacer(Modifier.width(Ds.s3))
-                            Column(Modifier.weight(1f)) {
-                                FullText(nameOf(g.key), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                                    maxLines = 2, reserve = false)
-                                Spacer(Modifier.height(4.dp))
-                                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.1f))) {
-                                    Box(Modifier.fillMaxWidth((g.ms.toFloat() / max).coerceIn(0.03f, 1f)).fillMaxHeight().background(ShelfTheme.accent))
-                                }
-                            }
-                            Spacer(Modifier.width(Ds.s3))
-                            Text(PlaytimeStore.format(g.ms), color = Color.White.copy(alpha = 0.85f), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                    r.topGames.withIndex().chunked(if (wide) 2 else 1).forEach { line ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(Ds.s3)) {
+                            line.forEach { (i, g) -> RecapGameCard(i, g, r, coverFor(g.key), heroFor(g.key), nameOf(g.key), gameOf(g.key), Modifier.weight(1f)) }
+                            if (wide && line.size == 1) Spacer(Modifier.weight(1f))
                         }
                     }
                 }
+                if (r.topPlatforms.isNotEmpty()) RecapConsoles(r) { names.console(it) }
                 // Achievements: unlocks, per game count + %, completion changes, milestones.
                 ach?.takeIf { !it.isEmpty }?.let { a -> RecapAchievementsSection(a, coverFor, gameOf) }
-                // Day by day (week, month) or month by month (year).
-                RecapHeading(
-                    (if (current.kind == YearRecap.Kind.YEAR) "Month by month" else "Day by day") + " · busiest: ${r.busiestLabel}"
-                )
-                val maxBar = r.buckets.maxOrNull()?.coerceAtLeast(1L) ?: 1L
-                Row(Modifier.fillMaxWidth().height(96.dp), horizontalArrangement = Arrangement.spacedBy(if (r.buckets.size > 12) 2.dp else 6.dp), verticalAlignment = Alignment.Bottom) {
-                    r.buckets.forEachIndexed { m, ms ->
-                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Box(
-                                Modifier.fillMaxWidth().height((72f * ms / maxBar).coerceAtLeast(2f).dp)
-                                    .clip(RoundedCornerShape(topStart = 4.dp, topEnd = 4.dp))
-                                    .background(if (m == r.busiest) ShelfTheme.accent else ShelfTheme.accent.copy(alpha = 0.4f))
-                            )
-                            Spacer(Modifier.height(4.dp))
-                            FullText(r.bucketLabels.getOrElse(m) { "" }, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp, reserve = false)
-                        }
-                    }
-                }
-                // Consoles.
-                if (r.topPlatforms.isNotEmpty()) {
-                    RecapHeading("Consoles")
-                    Row(horizontalArrangement = Arrangement.spacedBy(Ds.s2), modifier = Modifier.fillMaxWidth()) {
-                        r.topPlatforms.forEach { (p, ms) ->
-                            RecapTile(names.console(p), PlaytimeStore.format(ms), Modifier.weight(1f))
-                        }
-                        repeat(4 - r.topPlatforms.size) { Spacer(Modifier.weight(1f)) }
-                    }
-                }
-                // Little facts.
-                RecapHeading("And also")
-                Fact("Longest session", "${PlaytimeStore.format(r.longestSessionMs)} of ${nameOf(r.longestSessionKey)}")
-                Fact("First game of the ${current.kind.label.lowercase()}", nameOf(r.firstKey))
-                Spacer(Modifier.height(Ds.s2))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("◀ ▶ earlier / later · L2 R2 week, month, year · B closes", color = Color.White.copy(alpha = 0.5f), fontSize = 11.sp, modifier = Modifier.weight(1f))
+                    Text(RECAP_KEYS, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, modifier = Modifier.weight(1f))
                     RecapPill("X  Remove apps", selected = false) { pickApps = true }
                 }
-                    }
                 }
+            }
             }
         }
     }
@@ -378,7 +331,7 @@ internal fun RecapAppsDialog(
         val apps = k?.filter { g -> byKey[g.key]?.sourceType == com.shelf.launcher.data.SourceType.APP || (byKey[g.key] == null && !g.key.contains('/') && g.key.contains('.') && !g.key.startsWith("steam:")) }
         when {
             apps == null -> MutedNote("Loading…")
-            apps.isEmpty() -> MutedNote("No apps were played in this stretch — only games, and those always count.")
+            apps.isEmpty() -> EmptyState("No apps were played in this stretch — only games, and those always count.", icon = androidx.compose.material.icons.Icons.Filled.Apps)
             else -> apps.forEach { g ->
                 val off = g.key in hidden
                 MenuRow(
@@ -394,6 +347,245 @@ internal fun RecapAppsDialog(
         }
     }
 }
+
+/** 856: from here on the recap stands in two columns. */
+private val RECAP_WIDE = 560.dp
+
+/** From here on (at the normal text size) its title fits between Week / Month / Year and the two arrows. */
+private val RECAP_TITLE = 620.dp
+private const val RECAP_KEYS = "◀ ▶ earlier / later · L2 R2 week, month, year · B closes"
+
+/** "week", "month", "year" - for a sentence. */
+private fun recapNoun(p: YearRecap.Period) = p.kind.label.lowercase()
+
+/** 856: a stretch with no play: said in the middle, with what to press for another one. */
+@Composable
+private fun RecapNothing(p: YearRecap.Period) {
+    Column(Modifier.fillMaxWidth().padding(vertical = 48.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Box(Modifier.size(64.dp).clip(androidx.compose.foundation.shape.CircleShape).background(Color.White.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+            androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.SportsEsports, null, tint = ShelfTheme.accent, modifier = Modifier.size(32.dp))
+        }
+        Spacer(Modifier.height(Ds.s3))
+        Text("Nothing played in this ${recapNoun(p)} yet", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+        Spacer(Modifier.height(4.dp))
+        Text(RECAP_KEYS, color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    }
+}
+
+/**
+ * 856: how a stretch compares with the one before ([YearRecap.before] - as far as this one has come): the sentence, and whether it is
+ * more (true), less (false) or about the same (null). Pure.
+ */
+internal fun recapCompare(ms: Long, before: Long, noun: String, running: Boolean, format: (Long) -> String): Pair<String, Boolean?> {
+    val than = if (running) "at this point last $noun" else "the $noun before"
+    val diff = ms - before
+    return when {
+        kotlin.math.abs(diff) < maxOf(5 * 60_000L, before / 20) -> "About as much as $than" to null
+        diff > 0 -> "${format(diff)} more than $than" to true
+        else -> "${format(-diff)} less than $than" to false
+    }
+}
+
+/** The big number, the days, and the comparison. */
+@Composable
+private fun RecapTotal(r: YearRecap.Recap) {
+    Column {
+        FullText(PlaytimeStore.format(r.totalMs), color = ShelfTheme.accent, fontSize = 46.sp, fontWeight = FontWeight.Black, reserve = false)
+        FullText("played over ${r.days} day${if (r.days == 1) "" else "s"}", color = Color.White.copy(alpha = 0.85f), fontSize = 15.sp, reserve = false)
+        val b = r.beforeMs ?: return@Column
+        val (text, more) = recapCompare(r.totalMs, b, recapNoun(r.period), running = r.period.offset == 0) { PlaytimeStore.format(it) }
+        Spacer(Modifier.height(Ds.s2))
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 5.dp)) {
+            androidx.compose.material3.Icon(
+                when (more) { true -> androidx.compose.material.icons.Icons.Filled.TrendingUp; false -> androidx.compose.material.icons.Icons.Filled.TrendingDown; else -> androidx.compose.material.icons.Icons.Filled.TrendingFlat },
+                null, tint = ShelfTheme.accent, modifier = Modifier.size(16.dp)
+            )
+            Spacer(Modifier.width(6.dp))
+            FullText(text, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
+        }
+    }
+}
+
+@Composable
+private fun RecapTiles(r: YearRecap.Recap, twoRows: Boolean) {
+    val tiles = listOf("Games" to "${r.gamesPlayed}", "Sessions" to "${r.sessions}", "Best streak" to "${r.longestStreakDays} day${if (r.longestStreakDays == 1) "" else "s"}", "Finished" to "${r.finished}")
+    Column(verticalArrangement = Arrangement.spacedBy(Ds.s2)) {
+        tiles.chunked(if (twoRows) 2 else 4).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(Ds.s2)) { row.forEach { (l, v) -> RecapTile(l, v, Modifier.weight(1f)) } }
+        }
+    }
+}
+
+/** The card every part of the recap stands on. */
+private fun Modifier.recapCard() = clip(RoundedCornerShape(Ds.rMedium)).background(Color(0xFF0B0C12).copy(alpha = 0.55f))
+    .border(1.dp, Color.White.copy(alpha = 0.09f), RoundedCornerShape(Ds.rMedium)).padding(Ds.s3)
+
+/** 856: when it was played: bars for a week or a year, a calendar for a month (31 thin bars said little). They grow in once. */
+@Composable
+private fun RecapWhen(r: YearRecap.Recap, modifier: Modifier) {
+    val lite = LocalLiteEffects.current
+    val grow = remember(r.period.id) { Animatable(if (lite) 1f else 0f) }
+    LaunchedEffect(r.period.id) { grow.animateTo(1f, tween(650, easing = FastOutSlowInEasing)) }
+    Column(modifier.recapCard(), verticalArrangement = Arrangement.spacedBy(Ds.s2)) {
+        FullText(when (r.period.kind) { YearRecap.Kind.YEAR -> "Month by month"; else -> "Day by day" }, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, reserve = false)
+        val max = (r.buckets.maxOrNull() ?: 1L).coerceAtLeast(1L)
+        if (r.period.kind == YearRecap.Kind.MONTH) RecapCalendar(r, max, grow)
+        else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (r.buckets.size > 7) 4.dp else 8.dp), verticalAlignment = Alignment.Bottom) {
+            r.buckets.forEachIndexed { i, ms ->
+                val top = i == r.busiest
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    // (The time over the bar: every one in a week; over a year's twelve only the busiest has the room.)
+                    Box(Modifier.height(with(androidx.compose.ui.platform.LocalDensity.current) { 14.sp.toDp() })) { FullText(if (ms > 0 && (top || r.buckets.size <= 7)) recapShort(ms) else "", color = Color.White.copy(alpha = if (top) 1f else 0.75f), fontSize = 10.sp,
+                        fontWeight = if (top) FontWeight.Bold else FontWeight.Medium, reserve = false) }
+                    Spacer(Modifier.height(3.dp))
+                    Box(Modifier.fillMaxWidth().height(128.dp), contentAlignment = Alignment.BottomCenter) {
+                        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = 0.05f)))
+                        if (ms > 0) Box(
+                            Modifier.fillMaxWidth().fillMaxHeight((ms.toFloat() / max).coerceAtLeast(0.04f))
+                                .graphicsLayer { scaleY = grow.value; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) }
+                                .clip(RoundedCornerShape(5.dp)).background(ShelfTheme.accent.copy(alpha = if (top) 1f else 0.5f))
+                        )
+                    }
+                    Spacer(Modifier.height(4.dp))
+                    FullText(r.bucketLabels.getOrElse(i) { "" }, color = Color.White.copy(alpha = if (top) 1f else 0.7f), fontSize = 11.sp, reserve = false)
+                }
+            }
+        }
+    }
+}
+
+/** 856: a bar's time in the few letters over it: "45m", "2.5h", "31h". Pure. */
+internal fun recapShort(ms: Long): String {
+    val min = ms / 60_000L
+    return when { min < 1 -> "<1m"; min < 60 -> "${min}m"; min < 600 -> Math.round(ms / 360_000.0).let { "${it / 10}" + (if (it % 10 == 0L) "" else ".${it % 10}") + "h" }; else -> "${min / 60}h" }
+}
+
+/** 856: how many empty places stand before the 1st in a calendar whose weeks start on Monday. Pure. */
+internal fun recapLead(from: Long): Int =
+    (java.util.Calendar.getInstance().apply { timeInMillis = from }.get(java.util.Calendar.DAY_OF_WEEK) - java.util.Calendar.MONDAY + 7) % 7
+
+/** A month as its calendar: each day the stronger the more was played, the busiest ringed. */
+@Composable
+private fun RecapCalendar(r: YearRecap.Recap, max: Long, grow: Animatable<Float, *>) {
+    val lead = remember(r.period.from) { recapLead(r.period.from) }
+    val names = remember { (0..6).map { d -> java.text.SimpleDateFormat("EE", java.util.Locale.getDefault()).format(java.util.Calendar.getInstance().apply { clear(); set(2024, 0, 1 + d) }.time).take(2) } }
+    val today = if (r.period.offset == 0) java.util.Calendar.getInstance().get(java.util.Calendar.DAY_OF_MONTH) else Int.MAX_VALUE
+    val accent = ShelfTheme.accent
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            names.forEach { FullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center, reserve = false, modifier = Modifier.weight(1f)) }
+        }
+        (0 until lead + r.buckets.size).chunked(7).forEach { week ->
+            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                (0 until 7).forEach { col ->
+                    val day = week.getOrNull(col)?.minus(lead)?.takeIf { it >= 0 }
+                    if (day == null) Spacer(Modifier.weight(1f)) else {
+                        val k = r.buckets[day].toFloat() / max
+                        val strong = if (k > 0f) 0.24f + 0.76f * k else 0f
+                        Box(
+                            Modifier.weight(1f).height(26.dp).clip(RoundedCornerShape(5.dp)).background(Color.White.copy(alpha = if (day < today) 0.06f else 0.02f))
+                                .drawBehind { drawRect(accent.copy(alpha = strong * grow.value)) }
+                                .then(if (day == r.busiest && k > 0f) Modifier.border(1.5.dp, Color.White, RoundedCornerShape(5.dp)) else Modifier),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("${day + 1}", fontSize = 11.sp, fontWeight = if (k > 0f) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
+                                color = if (strong * accent.luminance() > 0.26f) Color(0xFF101114) else Color.White.copy(alpha = if (k > 0f) 1f else if (day < today) 0.6f else 0.3f))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** 856: what stood out, each with its game's cover: the longest session, the first game, the busiest day. */
+@Composable
+private fun RecapHighlights(r: YearRecap.Recap, coverFor: (String) -> String?, nameOf: (String?) -> String, gameOf: (String?) -> Game?, modifier: Modifier) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(Ds.s2)) {
+        RecapHighlight("Longest session", nameOf(r.longestSessionKey), PlaytimeStore.format(r.longestSessionMs), r.longestSessionKey?.let(coverFor), gameOf(r.longestSessionKey), null)
+        RecapHighlight("First game of the ${recapNoun(r.period)}", nameOf(r.firstKey), null, r.firstKey?.let(coverFor), gameOf(r.firstKey), null)
+        RecapHighlight(if (r.period.kind == YearRecap.Kind.YEAR) "Busiest month" else "Busiest day", r.busiestLabel.replaceFirstChar { it.uppercase() },
+            PlaytimeStore.format(r.buckets.getOrElse(r.busiest) { 0L }), null, null, androidx.compose.material.icons.Icons.Filled.LocalFireDepartment)
+    }
+}
+
+@Composable
+private fun RecapHighlight(label: String, value: String, extra: String?, cover: String?, game: Game?, icon: androidx.compose.ui.graphics.vector.ImageVector?) {
+    Row(Modifier.fillMaxWidth().recapCard(), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.size(width = 34.dp, height = 44.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.22f)), contentAlignment = Alignment.Center) {
+            if (icon != null) androidx.compose.material3.Icon(icon, null, tint = ShelfTheme.accent, modifier = Modifier.size(20.dp))
+            else if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            else RecapNoArt(game)
+        }
+        Spacer(Modifier.width(Ds.s3))
+        Column(Modifier.weight(1f)) {
+            FullText(label, color = Color.White.copy(alpha = 0.68f), fontSize = 11.sp, maxLines = 2, reserve = false)
+            FullText(value, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
+        }
+        if (extra != null) { Spacer(Modifier.width(Ds.s2)); Text(extra, color = ShelfTheme.accent, fontSize = 14.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false) }
+    }
+}
+
+/** 856: one of the most played: its cover over its own picture, the time, and how much of the whole it was. */
+@Composable
+private fun RecapGameCard(i: Int, g: YearRecap.GameTime, r: YearRecap.Recap, cover: String?, hero: String?, name: String, game: Game?, modifier: Modifier) {
+    Box(modifier.height(76.dp).clip(RoundedCornerShape(Ds.rMedium)).background(Color(0xFF0B0C12).copy(alpha = 0.62f))) {
+        if (hero != null) {
+            AsyncImage(hero, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.42f })
+            Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(listOf(Color(0xE60B0C12), Color(0x990B0C12)))))
+        }
+        Box(Modifier.fillMaxSize().border(1.dp, if (i == 0) ShelfTheme.accent.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.09f), RoundedCornerShape(Ds.rMedium)))
+        Row(Modifier.fillMaxSize().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.fillMaxHeight().width(44.dp).clip(RoundedCornerShape(Ds.rSmall)).background(ShelfTheme.accent.copy(alpha = 0.25f))) {
+                if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) else RecapNoArt(game)
+            }
+            Spacer(Modifier.width(Ds.s3))
+            Column(Modifier.weight(1f)) {
+                FullText("${i + 1}. $name", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
+                Spacer(Modifier.height(5.dp))
+                Box(Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.14f))) {
+                    Box(Modifier.fillMaxWidth((g.ms.toFloat() / r.totalMs).coerceIn(0.02f, 1f)).fillMaxHeight().background(ShelfTheme.accent))
+                }
+            }
+            Spacer(Modifier.width(Ds.s3))
+            Column(horizontalAlignment = Alignment.End) {
+                Text(PlaytimeStore.format(g.ms), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
+                Text("${g.sessions} session${if (g.sessions == 1) "" else "s"}", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1, softWrap = false)
+            }
+        }
+    }
+}
+
+/** 856: the consoles as one bar of the whole time, each named under it with its time and share. */
+@Composable
+private fun RecapConsoles(r: YearRecap.Recap, label: (String) -> String) {
+    val rest = (r.totalMs - r.topPlatforms.sumOf { it.second }).coerceAtLeast(0L)
+    val parts = r.topPlatforms.map { label(it.first) to it.second } + (if (rest * 100 >= r.totalMs) listOf("Others" to rest) else emptyList())
+    // (One colour, stronger to fainter in the order of the time; the names stand under it in the same order.)
+    val accent = ShelfTheme.accent
+    fun shade(i: Int) = if (i >= r.topPlatforms.size) Color.White.copy(alpha = 0.25f) else accent.copy(alpha = listOf(1f, 0.68f, 0.46f, 0.3f)[i.coerceIn(0, 3)])
+    Column(Modifier.fillMaxWidth().recapCard(), verticalArrangement = Arrangement.spacedBy(Ds.s3)) {
+        FullText("Consoles", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, reserve = false)
+        Row(Modifier.fillMaxWidth().height(14.dp).clip(RoundedCornerShape(50)), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            parts.forEachIndexed { i, (_, ms) -> Box(Modifier.weight((ms.toFloat() / r.totalMs).coerceAtLeast(0.012f)).fillMaxHeight().background(shade(i))) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(Ds.s3)) {
+            parts.forEachIndexed { i, (name, ms) ->
+                Row(Modifier.weight(1f)) {
+                    Box(Modifier.padding(top = 4.dp).size(9.dp).clip(androidx.compose.foundation.shape.CircleShape).background(shade(i)))
+                    Spacer(Modifier.width(6.dp))
+                    Column {
+                        FullText(name, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, reserve = false)
+                        FullText("${PlaytimeStore.format(ms)} · ${recapShare(ms, r.totalMs)}", color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, reserve = false)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** "38 %", and "<1 %" rather than nothing. Pure. */
+internal fun recapShare(ms: Long, total: Long): String = (ms * 100.0 / total.coerceAtLeast(1L)).let { if (it < 1.0) "<1 %" else "${Math.round(it)} %" }
 
 /** 1st in the middle (tallest), 2nd on the left, 3rd on the right. The blocks rise, then the covers drop in and bounce, 3rd first. */
 @Composable
@@ -421,14 +613,16 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
     // (843: where there is room the steps are wider, so a long name stands in two or three lines instead of sliding past.)
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
     val share = maxWidth / slots.size.coerceAtLeast(1)
+    // (856: in a narrow half all three get smaller together - the third had what the first two left it.)
+    val k = (maxWidth / 344.dp).coerceIn(0.6f, 1f)
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.Bottom) {
         slots.forEach { place ->
             val g = top[place]
-            val coverW = when (place) { 0 -> 92.dp; 1 -> 76.dp; else -> 70.dp }
+            val coverW = when (place) { 0 -> 92.dp; 1 -> 76.dp; else -> 70.dp } * k
             val blockH = when (place) { 0 -> 74.dp; 1 -> 52.dp; else -> 38.dp }
             val drop = drops[place].value
             Column(
-                Modifier.width(minOf(coverW + 90.dp, share).coerceAtLeast(coverW + 34.dp)).padding(horizontal = 6.dp),
+                Modifier.width(minOf(coverW + 90.dp, share).coerceAtLeast(coverW + 34.dp * k)).padding(horizontal = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Box(

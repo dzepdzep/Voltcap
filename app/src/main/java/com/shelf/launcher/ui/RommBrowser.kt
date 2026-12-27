@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -148,7 +149,7 @@ fun RommBrowser(onDismiss: () -> Unit, onAdded: () -> Unit, given: com.shelf.lau
                 Spacer(Modifier.height(8.dp))
                 // Update 144: if / else instead of an early return out of the Column (that crashes this Compose compiler).
                 if (creds == null) {
-                    MutedNote("RomM isn't set up yet: Settings › Accounts › RomM (your server's address and a Client API token).")
+                    EmptyState("RomM isn't set up yet: Settings › Accounts › RomM (your server's address and a Client API token).", icon = androidx.compose.material.icons.Icons.Filled.CloudOff)
                 } else {
                     (message ?: error)?.let {
                         Text(it, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp,

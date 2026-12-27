@@ -1269,14 +1269,8 @@ private fun LegendThree(left: @Composable () -> Unit, center: @Composable () -> 
     }
 }
 
-/** Every control on one card — opened with R3, closed with any button. */
-@Composable
-internal fun ControlsHelpCard(
-    hotkeys: List<com.shelf.launcher.data.Hotkey> = emptyList(),
-    musicButtons: Map<com.shelf.launcher.data.MusicAction, com.shelf.launcher.data.MusicButton> = emptyMap(),
-    modifier: Modifier = Modifier
-) {
-    val rows = listOf(
+/** What each button does on the home screen (the help card; 855: and Settings › Controls › What the buttons do). */
+internal fun homeButtonRows(): List<Pair<String, String>> = listOf(
         "◀ ▶" to "Move through games",
         "A" to "Open a game's details",
         "B" to "Every category",
@@ -1289,7 +1283,47 @@ internal fun ControlsHelpCard(
         "L3" to "Jump by letter",
         "Right stick" to "Letters (home) · scroll (details)",
         "▲" to "Into the music player"
-    ) +
+)
+
+/** 855: button and what it does, in [columns] columns filled top to bottom, then left to right. */
+@Composable
+private fun ButtonColumns(rows: List<Pair<String, String>>, columns: Int) {
+    val perColumn = (rows.size + columns - 1) / columns
+    Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+        rows.chunked(perColumn.coerceAtLeast(1)).forEach { column ->
+            Column(Modifier.weight(1f)) {
+                column.forEach { (button, what) ->
+                    Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) { GlyphPill(button) }
+                        FullText(
+                            what,
+                            color = ShelfTheme.textMuted,
+                            fontSize = 11.sp,
+                            maxLines = 3, reserve = false // (837: level with its button; three lines where three columns are narrow)
+                        )
+                    }
+                }
+            }
+        }
+        // Keeps columns the same width when there are fewer than three.
+        repeat(columns - rows.chunked(perColumn.coerceAtLeast(1)).size) { Spacer(Modifier.weight(1f)) }
+    }
+}
+
+/** 855: the same list inside a settings card: two columns where they fit. */
+@Composable
+internal fun ButtonList(rows: List<Pair<String, String>>) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) { ButtonColumns(rows, if (maxWidth < 380.dp) 1 else 2) }
+}
+
+/** Every control on one card — opened with R3, closed with any button. */
+@Composable
+internal fun ControlsHelpCard(
+    hotkeys: List<com.shelf.launcher.data.Hotkey> = emptyList(),
+    musicButtons: Map<com.shelf.launcher.data.MusicAction, com.shelf.launcher.data.MusicButton> = emptyMap(),
+    modifier: Modifier = Modifier
+) {
+    val rows = homeButtonRows() +
         // Your own hotkeys and music buttons (Settings › Controls).
         hotkeys.filter { it.button != com.shelf.launcher.data.MusicButton.NONE && it.action != com.shelf.launcher.data.HotkeyAction.OFF }
             .map { hk ->
@@ -1308,7 +1342,6 @@ internal fun ControlsHelpCard(
         maxWidth < 600.dp -> 2
         else -> 3
     }
-    val perColumn = (rows.size + columns - 1) / columns
     Column(
         Modifier
             .fillMaxWidth()
@@ -1323,25 +1356,7 @@ internal fun ControlsHelpCard(
             Text("Any button closes this", color = ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
         }
         Spacer(Modifier.height(6.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-            rows.chunked(perColumn.coerceAtLeast(1)).forEach { column ->
-                Column(Modifier.weight(1f)) {
-                    column.forEach { (button, what) ->
-                        Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Box(Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) { GlyphPill(button) }
-                            FullText(
-                                what,
-                                color = ShelfTheme.textMuted,
-                                fontSize = 11.sp,
-                                maxLines = 3, reserve = false // (837: level with its button; three lines where three columns are narrow)
-                            )
-                        }
-                    }
-                }
-            }
-            // Keeps columns the same width when there are fewer than three.
-            repeat(columns - rows.chunked(perColumn.coerceAtLeast(1)).size) { Spacer(Modifier.weight(1f)) }
-        }
+        ButtonColumns(rows, columns)
     }
     }
 }

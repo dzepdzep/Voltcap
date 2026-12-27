@@ -228,7 +228,8 @@ fun AchievementListDialog(
             achievements.isEmpty() -> EmptyState(
                 if (emptyText != null) emptyText
                 else if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
-                else "Nothing saved yet for this game. Open it again when you're online."
+                else "Nothing saved yet for this game. Open it again when you're online.",
+                icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents
             )
             else -> {
                 // New unlocks since the last look: their own stage, one after another, then the summary.

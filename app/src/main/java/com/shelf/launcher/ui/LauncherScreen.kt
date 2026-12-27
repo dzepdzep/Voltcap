@@ -5761,6 +5761,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
 
     if (showWhatToPlay) {
         WhatToPlayDialog(
+            coverFor = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
             suggest = { exclude ->
                 com.shelf.launcher.data.PlaySuggest.pick(
                     state.visibleGames, state.lastPlayedAt, state.playtime, state.favorites,
@@ -6337,6 +6338,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         HubScreen.STATS -> StatsScreen(
             // (Update 318) Opening Stats also fetches the missing covers of games no longer here, for its recaps.
             onShown = { viewModel.prefetchStatsArt() },
+            coverFor = { g -> state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl },
             games = state.games, playtime = state.playtime, completion = state.raCompletionById.values,
             appearance = state.appearance, onAppearanceChange = { viewModel.setAppearance(it) },
             statuses = state.playStatuses, onOpenRecap = { yearRecap = it },

@@ -39,6 +39,11 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Apps
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Videocam
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.material.icons.filled.FilterAlt
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.HourglassEmpty
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -418,11 +423,11 @@ fun SecondScreenHome(
                     SecondPage.LIBRARY -> if (gamesPage != null) gamesPage()
                         else ArtPage(info, nowPlaying, onPlayPause, onNext, onPrevious, onSeek, options) { bigPlayer = true }
                     SecondPage.WALKTHROUGH ->
-                        if (walkthroughContent != null) walkthroughContent(game) else Placeholder("Not available yet.")
+                        if (walkthroughContent != null) walkthroughContent(game) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.PERFORMANCE ->
-                        if (performanceContent != null) performanceContent() else Placeholder("Not available yet.")
+                        if (performanceContent != null) performanceContent() else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.WIDGETS, SecondPage.WALL, SecondPage.MAGNIFIER ->
-                        if (extraPage != null) extraPage(page) else Placeholder("Not available yet.")
+                        if (extraPage != null) extraPage(page) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                 }
         }
 
@@ -695,9 +700,10 @@ private fun NoGame() {
 }
 
 @Composable
-private fun Placeholder(text: String) {
+private fun Placeholder(text: String, icon: androidx.compose.ui.graphics.vector.ImageVector? = null) {
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-        Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp)
+        // (857: a page with nothing on it yet says so with its icon, like the main screen's lists.)
+        if (icon != null) EmptyState(text, icon = icon) else Text(text, color = ShelfTheme.textMuted, fontSize = 13.sp)
     }
 }
 
@@ -860,7 +866,7 @@ private fun VideoPage(info: SecondHomeGame, withSound: Boolean) {
     if (game == null) {
         NoGame()
     } else if (url == null) {
-        Placeholder("No video clip for this game (clips come from ScreenScraper).")
+        Placeholder("No video clip for this game (clips come from ScreenScraper).", Icons.Filled.Videocam)
     } else {
         Box(
             Modifier
@@ -881,7 +887,7 @@ private fun AchievementsPage(info: SecondHomeGame) {
     if (game == null) {
         NoGame()
     } else if (!game.hasAchievements) {
-        Placeholder("Not linked to RetroAchievements (Start › Achievement matching).")
+        Placeholder("Not linked to RetroAchievements (Start › Achievement matching).", Icons.Filled.EmojiEvents)
     } else {
         val list = info.achievements
         val earned = info.progress?.NumAchieved ?: if (game.raGameId == null) list.count { it.isUnlocked } else 0
@@ -979,7 +985,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
         }
         Spacer(Modifier.height(8.dp))
         if (shown.isEmpty()) {
-            Placeholder("Nothing in this filter.")
+            Placeholder("Nothing in this filter.", Icons.Filled.FilterAlt)
         } else {
             androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize()) {
                 items(shown, key = { it.id }) { a ->
@@ -1022,7 +1028,7 @@ private fun MusicPage(
     onOpenPlayer: () -> Unit = {}
 ) {
     if (nowPlaying == null) {
-        Placeholder("Nothing playing. Start music in any app and it shows up here.")
+        Placeholder("Nothing playing. Start music in any app and it shows up here.", Icons.Filled.MusicNote)
     } else {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
             MusicPlayer(nowPlaying, onPlayPause, onNext, onPrevious, onSeek, modifier = Modifier.tapOnly(onOpenPlayer), artBackdrop = false)

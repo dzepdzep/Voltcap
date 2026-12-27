@@ -156,7 +156,7 @@ internal fun RaLeaderboardsDialog(game: Game, onDismiss: () -> Unit) {
         when {
             b == null -> MutedNote("Loading…")
             failed -> MutedNote("Couldn't reach RetroAchievements just now. Reopen this to try again.")
-            b.isEmpty() -> MutedNote("This game has no leaderboards.")
+            b.isEmpty() -> EmptyState("This game has no leaderboards.", icon = Icons.Filled.Leaderboard)
             else -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 b.forEach { lb ->
                     MenuRow(

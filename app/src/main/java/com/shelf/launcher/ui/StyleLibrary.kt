@@ -598,6 +598,9 @@ private val LIB_LOW_PANEL = 200.dp
 /** 818: a Library grid tile narrower than this gives its name two lines. */
 private val LIB_NARROW_TILE = 96.dp
 
+/** 855: a still narrower one (Box library, six to a row) three - "Castlevania: Symphony of the Night" stood cut on one line. */
+private val LIB_TINY_TILE = 74.dp
+
 /** One game in the grid: its card art, lifted and lit when you're on it, its name under it. */
 @Composable
 private fun LibraryTile(
@@ -651,7 +654,7 @@ private fun LibraryTile(
                 // (842, D706 - Flip 2, a nearly white picture: the paler orange was 1.5 : 1 on it. The one you're on is told by its frame, bold
                 // and full white, whose dark edge reads on any picture.)
                 titles.display(g.name), color = if (on) Color.White else Color.White.copy(alpha = 0.92f), fontSize = 11.sp,
-                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (narrow) 2 else 1,
+                fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = if (maxWidth < LIB_TINY_TILE) 3 else if (narrow) 2 else 1,
                 lineHeight = if (narrow) 13.sp else androidx.compose.ui.unit.TextUnit.Unspecified, wholeWords = narrow, still = !on,
                 style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.fillMaxWidth()
             )

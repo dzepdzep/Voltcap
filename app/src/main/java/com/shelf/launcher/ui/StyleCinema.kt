@@ -401,7 +401,8 @@ private fun CinemaRow(
                         // (811, Smart Artwork - Automatic: a cover-only game's wide tile presents its cover, an app its styled card, a game
                         // with nothing the console's plate with its name - instead of a dark box; As designed: exactly as before)
                         SmartTileArt(game, url, c.cover(game), wide = !poster, title = if (url == null) titles(game) else null, modifier = Modifier.fillMaxSize()) {
-                            if (url != null) SlotImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (url != null && poster) CoverOnCard(url, titles(game), rememberStyleArtRequest(url)) // (855: whole)
+                            else if (url != null) SlotImage(rememberStyleArtRequest(url), titles(game), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             // (841: a very long name in four lines at the normal text size - over three it was one line cut by the tile)
                             else Box(Modifier.fillMaxSize()) { FullText(titles(game), color = Color.White, fontSize = 13.sp, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f) 3 else 4, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
                         }

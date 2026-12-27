@@ -76,16 +76,17 @@ internal fun GamePlayStatsDialog(
         onDismiss = onDismiss
     ) {
         ShelfCard {
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatBox("Total", if (total > 0) PlaytimeStore.format(total) else "—", Modifier.weight(1f))
-                StatBox("Last 7 days", if (week > 0) PlaytimeStore.format(week) else "—", Modifier.weight(1f))
-                StatBox("Last 30 days", if (month > 0) PlaytimeStore.format(month) else "—", Modifier.weight(1f))
+            // (857: only what there is to say - a game not started from here yet showed four boxes with a dash.)
+            val boxes = buildList {
+                add("Total" to if (total > 0) PlaytimeStore.format(total) else "0 min")
+                if (week > 0) add("Last 7 days" to PlaytimeStore.format(week))
+                if (month > 0) add("Last 30 days" to PlaytimeStore.format(month))
+                if (sessions.isNotEmpty()) add("Sessions" to sessions.size.toString())
+                if (sessions.size > 1) { add("Average" to PlaytimeStore.format(average)); add("Longest" to PlaytimeStore.format(longest)) }
             }
-            Spacer(Modifier.height(8.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                StatBox("Sessions", sessions.size.toString(), Modifier.weight(1f))
-                StatBox("Average", if (average > 0) PlaytimeStore.format(average) else "—", Modifier.weight(1f))
-                StatBox("Longest", if (longest > 0) PlaytimeStore.format(longest) else "—", Modifier.weight(1f))
+            boxes.chunked(3).forEachIndexed { r, line ->
+                if (r > 0) Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) { line.forEach { (label, value) -> StatBox(label, value, Modifier.weight(1f)) } }
             }
             Spacer(Modifier.height(10.dp))
             first?.let { MutedNote("First played ${dateFmt.format(java.util.Date(it))}") }

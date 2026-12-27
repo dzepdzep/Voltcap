@@ -341,7 +341,7 @@ internal fun caseMm(g: Game, messy: Boolean): CaseMm {
     val stand = (mm?.first ?: 135f).coerceIn(60f, 200f)
     // (Update 393: the thickness the selected 3D case has — CaseThickness — not a per-console spine guess.)
     val thick = (len * CaseThickness.orElse(g, shelfSpineAspect(g.platform)) * (if (messy) 1f + (boxJitter(g.stableKey, 5) + 0.5f) * 0.06f else 1f)).coerceIn(5f, 60f)
-    val extra = if (messy) (boxJitter(g.stableKey, 4) + 0.5f) * 3f else 0f
+    val extra = if (messy) 1f + (boxJitter(g.stableKey, 4) + 0.5f) * 5f else 0f // (855: room for the lean)
     return CaseMm(len, stand, thick, extra)
 }
 
@@ -955,7 +955,7 @@ private fun BoxCase(
     LaunchedEffect(on) { if (on) { kotlinx.coroutines.delay(220); warm = true } else warm = false }
     val out by remember { androidx.compose.runtime.derivedStateOf { rise.value > 0.0005f } }
     val solid = flippedNow || pulled || warm || out || k == MediaInspect.key
-    val jr = if (messy) boxJitter(k, 1) * 1.6f else 0f
+    val jr = if (messy) boxJitter(k, 1) * 5f else 0f // (855: ±2.5°, as far as a rummaged case leans - ±0.8° could not be seen)
     // Its spine, from above: the top face of the case at its standing height.
     val z = sl.stand
     val left = cam.sx(sl.x0, z); val right = cam.sx(sl.x1, z)

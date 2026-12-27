@@ -410,7 +410,8 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                         val url = if (wide) c.wide(game) else c.cover(game)
                         // (811, Smart Artwork - Automatic: as Cinema; As designed: exactly as before)
                         SmartTileArt(game, url, c.cover(game), wide = wide, title = if (url == null) titles.display(game.name) else null, modifier = Modifier.fillMaxSize()) {
-                            if (url != null) SlotImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                            if (url != null && !wide) CoverOnCard(url, titles.display(game.name), rememberStyleArtRequest(url)) // (855: whole)
+                            else if (url != null) SlotImage(rememberStyleArtRequest(url), titles.display(game.name), Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
                             else Box(Modifier.fillMaxSize()) { FullText(titles.display(game.name), color = Color.White, fontSize = 13.sp, maxLines = 3, modifier = Modifier.align(Alignment.Center).padding(8.dp), reserve = false) }
                         }
                         if (game.stableKey in c.state.favorites) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).clip(CircleShape).background(accent))

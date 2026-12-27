@@ -426,9 +426,14 @@ internal fun SaveExplorerDialog(
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(accentBg, vaultFloor(family)))))
                 MemoryCardSky(phase, ShelfTheme.accent, Modifier.matchParentSize())
             }
+            // (857: the saves on the left, the picked one up close on the right - half the window beside a few small saves stood
+            // empty. On a narrower screen its line stays under the grid, as it was.)
+            val side = connected && vaultHasSide(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
+            Row(Modifier.fillMaxSize()) {
             Column(
                 Modifier
-                    .fillMaxSize()
+                    .weight(1f)
+                    .fillMaxHeight()
                     .onKeyEvent { e ->
                         when {
                             detail != null || e.type != KeyEventType.KeyUp -> false
@@ -451,7 +456,7 @@ internal fun SaveExplorerDialog(
             ) {
                 // The vault's buttons (Update 151: one list, beside the title on a wide screen, on their own line under it on
                 // a small one; without Google Drive only Close).
-                val headerChips: @Composable () -> Unit = {
+                val syncChip: @Composable () -> Unit = {
                     Chip(
                         when {
                             cloud.running -> "⟳ Syncing…"
@@ -459,6 +464,9 @@ internal fun SaveExplorerDialog(
                         },
                         accent = cloud.running, onClick = syncNow
                     )
+                }
+                val headerChips: @Composable () -> Unit = {
+                    if (!side) syncChip()
                     Chip(if (showFilters) "Filters & look ▴" else "Filters & look ▾", accent = showFilters) { showFilters = !showFilters }
                     Chip(if (byConsole) "By console (X)" else "All saves (X)", accent = false) {
                         byConsole = !byConsole; selected = home()
@@ -474,20 +482,22 @@ internal fun SaveExplorerDialog(
                             reserve = false
                         )
                         if (connected) FullText(
-                            "${all.size} game${if (all.size == 1) "" else "s"} with saves · " + (if (byName) "A–Z" else "last played first") +
+                            "${all.size} game${if (all.size == 1) "" else "s"}${if (side) "" else " with saves"} · " + (if (byName) "A–Z" else "last played first") +
                                 if (byConsole && consoles.size > 1) " · L1 / R1 console" else "",
                             color = Color.White.copy(alpha = 0.6f), fontSize = 12.sp, maxLines = 2, reserve = false
                         )
                     }
                     VoltHelpButton(VoltTopic.SAVE_VAULT)
-                    if (connected && !compact) {
+                    // (857: beside the panel Sync stands with Close, so the other three keep to one line.)
+                    if (side) { Spacer(Modifier.width(8.dp)); syncChip() }
+                    if (connected && !compact && !side) {
                         Spacer(Modifier.width(8.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { headerChips() }
                     }
                     Spacer(Modifier.width(8.dp))
                     Chip("Close", accent = false, onClick = onDismiss)
                 }
-                if (connected && compact) {
+                if (connected && (compact || side)) {
                     Spacer(Modifier.height(8.dp))
                     ChipFlow { headerChips() }
                 }
@@ -602,9 +612,17 @@ internal fun SaveExplorerDialog(
                           }
                         }
                     }
-                    Spacer(Modifier.height(10.dp))
-                    entries.getOrNull(loc(selected))?.let { (game, st) -> SaveInfoBar(game, st, capsuleByKey[game.stableKey]) }
+                    if (!side) {
+                        Spacer(Modifier.height(10.dp))
+                        entries.getOrNull(loc(selected))?.let { (game, st) -> SaveInfoBar(game, st, capsuleByKey[game.stableKey]) }
+                    }
                 }
+            }
+            if (side) entries.getOrNull(loc(selected))?.let { entry ->
+                val (game, st) = entry
+                VaultSidePanel(game, st, capsuleByKey[game.stableKey], if (ps2Style) logoFor(game) else iconFor(game), onOpen = { if (detail == null) open(entry) },
+                    modifier = Modifier.fillMaxHeight().padding(top = 12.dp, bottom = 12.dp, end = 12.dp))
+            }
             }
             // The picked save, up close. Only fades (no zoom), so the icon's landing spot holds still.
             androidx.compose.animation.AnimatedVisibility(
@@ -1533,11 +1551,6 @@ private fun SaveInfoBar(game: Game, st: GameSyncStatus, capsule: com.shelf.launc
     // Fetched-from-Drive.)
     val line = com.shelf.launcher.data.syncLine(st)
     val last = line?.at?.takeIf { it > 0L } ?: (capsule?.lastSaved ?: st.updatedAt)
-    val synced = st.lastSuccessAt > 0 || st.state != SyncState.PENDING
-    // Update 152: saves that are only on Google Drive (synced from another handheld) said "on this device".
-    val elsewhere = capsule?.saves?.takeIf { it.isNotEmpty() }?.takeIf { list ->
-        list.all { it.where.contains(" · synced from ") || it.kind == com.shelf.launcher.data.SaveCapsules.Kind.DRIVE }
-    }?.let { list -> list.firstNotNullOfOrNull { it.where.substringAfter(" · synced from ", "").takeIf { d -> d.isNotBlank() } } ?: "another device" }
     Row(
         Modifier
             .fillMaxWidth()
@@ -1552,16 +1565,7 @@ private fun SaveInfoBar(game: Game, st: GameSyncStatus, capsule: com.shelf.launc
             FullText(gameDisplayName(game.name), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
             FullText(
                 com.shelf.launcher.data.ConsoleNames.display(game.platform) + " · " +
-                    (capsule?.saves?.size?.takeIf { it > 0 }?.let { n -> "$n save${if (n == 1) "" else "s"} · " } ?: "") + if (elsewhere != null) "on Google Drive, from $elsewhere" else if (!synced) "on this device" else when (st.state) {
-                    SyncState.SYNCED -> "safe on Google Drive"
-                    SyncState.CONFLICT -> "differs on two devices — choose which to keep"
-                    SyncState.UPLOADING -> "uploading…"
-                    SyncState.DOWNLOADING -> "downloading…"
-                    SyncState.NEEDS_SIGN_IN -> "Google wants you to sign in again"
-                    SyncState.OFFLINE -> "offline"
-                    SyncState.ERROR -> st.message ?: "last sync failed"
-                    SyncState.PENDING -> "waiting to sync"
-                },
+                    (capsule?.saves?.size?.takeIf { it > 0 }?.let { n -> "$n save${if (n == 1) "" else "s"} · " } ?: "") + vaultWhere(st, capsule),
                 color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, maxLines = 2, reserve = false
             )
         }

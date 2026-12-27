@@ -19,7 +19,7 @@ class YearRecapFullText678cTest {
     @Test fun yearRecapDoesNotEllipsize() {
         val s = source("YearRecapDialog.kt")
         assertTrue("YearRecapDialog still uses TextOverflow.Ellipsis", !s.contains("TextOverflow.Ellipsis"))
-        assertEquals("FullText uses", 9, Regex("""FullText\(""").findAll(s).count())
+        assertEquals("FullText uses (9, and the 856 cards' 13)", 22, Regex("""FullText\(""").findAll(s).count())
         assertTrue("every FullText keeps today's height (reserve = false)",
             s.split("FullText(").drop(1).all { it.substringBefore("\n\n").substringBefore(")\n").contains("reserve = false") })
     }

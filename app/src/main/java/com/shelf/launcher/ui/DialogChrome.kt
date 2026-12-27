@@ -1161,9 +1161,24 @@ internal fun MutedNote(text: String) {
     Text(text, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(top = 3.dp))
 }
 
+/**
+ * What a list says when there is nothing in it. 855: with an [icon] (a window that holds nothing else) it stands in the middle under
+ * the icon in a soft disc, instead of one small line lost in the corner of an empty window; without one, the plain line it was.
+ */
 @Composable
-internal fun EmptyState(text: String) {
+internal fun EmptyState(text: String, icon: ImageVector? = null) {
     com.shelf.launcher.Breadcrumbs.mark("EmptyState")
+    if (icon != null) {
+        Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.size(52.dp).clip(androidx.compose.foundation.shape.CircleShape).background(ShelfTheme.accent.copy(alpha = 0.12f)), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = ShelfTheme.accent, modifier = Modifier.size(26.dp))
+            }
+            Spacer(Modifier.height(12.dp))
+            Text(text, color = ShelfTheme.colors.textPrimary.copy(alpha = 0.86f), fontSize = 14.sp, lineHeight = 19.sp,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.widthIn(max = 420.dp))
+        }
+        return
+    }
     Text(
         text,
         color = ShelfTheme.textMuted,

@@ -1,3 +1,23 @@
+# Updates 855 to 857 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - better recaps, a better Save Vault, whole covers and empty pages (owner: "improve the weekly recap ... the monthly and stuff as well and ... the look of the save world and ... the other features"); for the version after v0.7.2
+**856, the recaps (week, month, year):**
+- The first screen says it all: total time, days, four numbers and the podium side by side, the title up between the keys (one column under 560 dp, as before).
+- New: how it compares with the time before (`YearRecap.before`): a week still going is compared with last week up to the same weekday and hour, a finished one with the whole one before.
+- A month is a calendar (each day the stronger the more was played), a week and a year are bars with their times; beside it the longest session, the first game and the busiest day, with covers.
+- Most played: a card each on the game's own picture, with its share and sessions. Consoles: one bar of the whole time. An empty week or month says so in the middle, with what to press.
+- Going to another week, month or year no longer blanks the page: the one shown stays until the next is added up, then all of it changes together. Keys and touch as before.
+
+**857, Save Vault and other pages:**
+- Save Vault from 680 dp of width on (Flip 2, Thor, Odin; not 4:3): the picked save up close in a panel on the right (`SaveVaultPanel.kt`): its picture on its own colours, where it is, when it was saved. It takes no focus; a tap opens the save. Narrower screens keep the line under the grid.
+- Stats: the three recaps are cards with their time on them (`YearRecap.totals`), "Last year" is new, most played games have covers, nothing played yet is said once.
+- What should I play?: covers and consoles. A game's play stats: no boxes with a dash. Second screen: empty pages say so with an icon.
+
+**855, small things:**
+- Whole covers (853) in Airy, Night menu, File select, Pocket Quest, and the posters of Cinema and Arctic too (`CoverOnCard`). TV room: the logo stands in its strip, no longer under the name. Library with small boxes: three lines for a name.
+- Windows with nothing in them: an icon and a line in the middle (`EmptyState(icon = )`), 12 places.
+- Settings: 13 folded groups say what is in them; "What the buttons do" is a list with the buttons drawn, not a paragraph. The preset "Rummaged box" really is crooked.
+- Files: data/YearRecap.kt; ui: YearRecapDialog, SaveExplorer, SaveVaultPanel (new), StatsContent, HubScreens, GamePlayStats, WhatToPlayDialog, SecondScreenHome, SettingsDialog, HomeChrome, DialogChrome, LauncherScreen, SmartArt, TvRoomHome, StyleAiryHome, StyleArctic, StyleCardboardBox, StyleCinema, StyleFileSelect, StyleLibrary, StyleNightMenu, StylePocketQuest, and the windows with an empty state (AccessoryStatus, AchievementListDialog, AppDrawer, BackgroundWork, GuideScreen, RaSocialUi, RommBrowser, ShortcutsPanel, SyncPrompts). No new setting. Tests: Recap856Test (new), Dialogs837RoboTest, three text counts.
+- **Checked:** full suite 6106 tests + the 740 heavy ones, 0 failures; static checks strict PASS; QA self-tests 338 OK; CLOUD RENDERS looked at (698x393, 853x480, 853x1500, 640x480 with 1.3 text). **Not tested:** on a handheld (HW-73).
+
 # Update 854 (27 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Settings easier to read, bigger boxes in "Box collection" (owner: "continue working on anything that can improve the app UI wise"); for the version after v0.7.2
 - **Settings, a section's list:** every sub-page says in one line what is inside (`ui/SettingsHints.kt`, all 40).
 - **Settings, cards:** side by side only from 700 dp of page width on (it was 460): on every handheld a switch beside another had room for three words a line, up to nine lines. One under the other each has two or three whole lines (`SettingsGrid(twoFrom)`).

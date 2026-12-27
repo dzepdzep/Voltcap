@@ -22,8 +22,8 @@ class SettingsDialogFullText678hTest {
     @Test fun settingsShowTextWhole() {
         val s = source("SettingsDialog.kt")
         assertEquals("no text cut with an ellipsis", 0, Regex("""TextOverflow\.Ellipsis""").findAll(s).count())
-        assertEquals("FullText uses (0 before + 17)", 17, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
-        assertEquals("16 keep their old heights (reserve = false)", 16, Regex("""reserve = false""").findAll(s).count())
+        assertEquals("FullText uses (0 before + 17, and the 857 recap card's 3)", 20, Regex("""(?<![A-Za-z])FullText\(""").findAll(s).count())
+        assertEquals("16 keep their old heights, and the 3 new ones (reserve = false)", 19, Regex("""reserve = false""").findAll(s).count())
         assertTrue("page title", s.contains("FullText(title, color = ShelfTheme.colors.textPrimary, fontSize = 17.sp, fontWeight = FontWeight.Bold, reserve = false)"))
         assertTrue("search result label", s.contains("FullText(e.label, color = ShelfTheme.colors.textPrimary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, reserve = false)"))
         assertTrue("group title", s.contains("FullText(openGroup.label, color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, reserve = false)"))

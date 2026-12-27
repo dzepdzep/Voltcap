@@ -470,7 +470,7 @@ internal fun SyncMovedDialog(
         when {
             counts == null -> MutedNote("Matching files to games…")
             tooMany -> MutedNote("Your library is too big to match files to games here — the files are counted above.")
-            rows.isEmpty() -> MutedNote("No game saves moved — only Voltcap's own data (favourites, play time, settings).")
+            rows.isEmpty() -> EmptyState("No game saves moved — only Voltcap's own data (favourites, play time, settings).", icon = androidx.compose.material.icons.Icons.Filled.CloudDone)
         }
         rows.forEachIndexed { i, (key, n, isDown) ->
             val p = anims.getOrNull(i)?.value ?: 1f

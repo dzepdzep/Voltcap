@@ -341,7 +341,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                         .background(mixC(base, Color.Black, 0.45f)).border(3.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(8.dp)).padding(3.dp)
                         .clip(RoundedCornerShape(5.dp))
                 ) {
-                    if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                    if (cover != null) CoverOnCard(cover, g.name, rememberStyleArtRequest(cover, trim = true)) // (855: whole)
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     else NoArtThumb(g)
                 }
@@ -454,7 +454,7 @@ private fun FsNarrowBlock(c: StyleCtx, g: Game, cover: String?, base: Color, ink
                     .background(mixC(base, Color.Black, 0.45f)).border(2.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(7.dp)).padding(2.dp)
                     .clip(RoundedCornerShape(5.dp))
             ) {
-                if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                if (cover != null) CoverOnCard(cover, g.name, rememberStyleArtRequest(cover, trim = true)) // (855: whole)
                 else if (app) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                 else NoArtThumb(g)
             }

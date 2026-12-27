@@ -317,8 +317,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
                     animationSpec = swapFade(if (animate) 200 else 0)) { cv ->
-                    if (cv != null) SlotImage(rememberStyleArtRequest(cv, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
-                        onError = { StyleArtFailed.note(cv) })
+                    if (cv != null) CoverOnCard(cv, g.name, rememberStyleArtRequest(cv, trim = true), onError = { StyleArtFailed.note(cv) }) // (855: whole)
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
                     // slant - the frame's skew is 12 % of its height - and wraps there.)

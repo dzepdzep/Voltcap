@@ -251,7 +251,7 @@ private fun AiryTile(c: StyleCtx, g: Game, on: Boolean, lit: Float, accent: Colo
             .border(if (on) 3.dp else 1.dp, if (on) accent else Color(0xFFDDE5EF), RoundedCornerShape(20.dp))
             .padding(5.dp).clip(RoundedCornerShape(15.dp)).gameOrigin(g.stableKey, on)
     ) {
-        if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+        if (cover != null) CoverOnCard(cover, g.name, rememberStyleArtRequest(cover, trim = true)) // (855: whole)
         else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
         // (D298, update 529c: the name of a game without art is drawn in Airy's own dark ink - white on the white mount was invisible.)
         else if (ArtFallback.automatic()) NoArtCover(g, LocalTitleOptions.current.display(g.name))

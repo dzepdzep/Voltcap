@@ -42,8 +42,25 @@ object YearRecap {
         val firstKey: String?,
         val busiest: Int,
         /** Update 117: games played on your other devices: name, console and device (by key). */
-        val otherInfo: Map<String, OtherDevices.Info> = emptyMap()
+        val otherInfo: Map<String, OtherDevices.Info> = emptyMap(),
+        /** 856: play in the stretch before ([before]), or null: nothing recorded there to compare with. */
+        val beforeMs: Long? = null
     )
+
+    /**
+     * 856: the week, month or year before [p], as far as [p] itself has come - on a Wednesday, last week up to Wednesday, so a
+     * week still going is not called less than a whole one. Null for an anniversary (its own twelve months). Pure.
+     */
+    fun before(p: Period): LongRange? {
+        if (p.id.startsWith("anniv")) return null
+        fun moved(n: Int) = Calendar.getInstance().apply {
+            timeInMillis = p.from
+            when (p.kind) { Kind.WEEK -> add(Calendar.DAY_OF_MONTH, 7 * n); Kind.MONTH -> add(Calendar.MONTH, n); Kind.YEAR -> add(Calendar.YEAR, n) }
+        }.timeInMillis
+        val from = moved(-1)
+        val whole = p.to >= moved(1) - 1
+        return from..(if (whole) p.from - 1 else minOf(from + (p.to - p.from), p.from - 1))
+    }
 
     /** Update 117: this device's sessions, plus the other devices' (Features.recapOtherDevices). */
     private fun allSessions(c: Context): List<PlaytimeStore.Session> {
@@ -132,6 +149,13 @@ object YearRecap {
             .groupBy { it.key }.map { (k, s) -> GameTime(k, s.sumOf { it.ms }, s.size) }.sortedByDescending { it.ms }
     }.getOrDefault(emptyList())
 
+    /** 857: the time in each of [periods], as their recaps count it (Stats' week / month / year cards). Blocking. */
+    fun totals(c: Context, periods: List<Period>): List<Long> = runCatching {
+        val hidden = hiddenKeys(c)
+        val all = allSessions(c).filter { it.ms > 0 && it.key !in hidden }
+        periods.map { p -> all.sumOf { if (it.start in p.from..p.to) it.ms else 0L } }
+    }.getOrDefault(periods.map { 0L })
+
     /** The last 12 months, ending on the anniversary [n] years after [first]. */
     private fun anniversary(first: Long, n: Int): Period {
         val end = Calendar.getInstance().apply { timeInMillis = first; add(Calendar.YEAR, n) }.timeInMillis
@@ -172,7 +196,9 @@ object YearRecap {
     /** Builds the recap. [platformOf] maps a game key to its platform (from the library). Blocking: call off the main thread. */
     fun build(c: Context, period: Period, platformOf: (String) -> String?): Recap {
         val hidden = hiddenKeys(c)
-        val sessions = allSessions(c).filter { it.start in period.from..period.to && it.ms > 0 && it.key !in hidden }
+        val all = allSessions(c)
+        val sessions = all.filter { it.start in period.from..period.to && it.ms > 0 && it.key !in hidden }
+        val beforeMs = before(period)?.let { b -> all.sumOf { if (it.start in b && it.key !in hidden) it.ms.coerceAtLeast(0L) else 0L } }?.takeIf { it > 0L }
         val others = if (Features.recapOtherDevices.value) runCatching { OtherDevices.info(c) }.getOrDefault(emptyMap()) else emptyMap()
         val total = sessions.sumOf { it.ms }
         val dayOf = { t: Long -> Calendar.getInstance().apply { timeInMillis = t }.let { it.get(Calendar.YEAR) * 400 + it.get(Calendar.DAY_OF_YEAR) } }
@@ -235,7 +261,8 @@ object YearRecap {
             busiestLabel = names[buckets.indices.maxByOrNull { buckets[it] } ?: 0],
             firstKey = sessions.minByOrNull { it.start }?.key,
             busiest = buckets.indices.maxByOrNull { buckets[it] } ?: 0,
-            otherInfo = others.filterKeys { k -> platformOf(k) == null }
+            otherInfo = others.filterKeys { k -> platformOf(k) == null },
+            beforeMs = beforeMs
         )
     }
 

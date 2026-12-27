@@ -773,16 +773,18 @@ private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, las
     val facts = (listOf(ConsoleNames.label(game.platform)) + rest).joinToString("  ·  ")
     val factsShort = (listOf(ConsoleNames.short(game.platform)) + rest).joinToString("  ·  ")
     // The pane's layers behind the strip (the TV already plays the clip, so no video layer here).
-    DetailLayers(game.stableKey, cover, shots, null, logo, Modifier.fillMaxSize(), video = false) {
+    // (855: the logo stands in the strip itself, in its own place - behind it it was dim and ran under the name.)
+    DetailLayers(game.stableKey, cover, shots, null, null, Modifier.fillMaxSize(), video = false) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
     // Small screens: a narrower column and a shorter strip - the logo gives way, the stars shrink to one, nothing wraps.
     val narrow = maxWidth < 260.dp
     // (Update 341: the line about the game only when all three lines fit: under a short TV its lower half was cut off.)
     val short = maxHeight < 66.dp
     val logoOn = Features.detailLayerLogo.state.value && logo != null && maxWidth >= 230.dp
+    val logoW = minOf(96.dp, maxWidth * 0.24f)
     Column(
         Modifier.fillMaxSize().voltSurface(uiRounded(12.dp), base = ShelfTheme.colors.surface, alpha = 0.72f)
-            .padding(start = if (logoOn) minOf(110.dp, maxWidth * 0.3f) else 14.dp, end = if (narrow) 8.dp else 14.dp, top = 6.dp, bottom = 6.dp),
+            .padding(start = if (logoOn) logoW + 24.dp else 14.dp, end = if (narrow) 8.dp else 14.dp, top = 6.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.Center
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -799,6 +801,7 @@ private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, las
         // (Update 341: own line heights — the default 24 sp line under each small line pushed the story out of the strip.)
         if (!short) meta?.summary?.let { FullText(it, color = ShelfTheme.textMuted.copy(alpha = 0.8f), fontSize = 10.sp, maxLines = 1, lineHeight = 1.25.em) }
     }
+    if (logoOn) AsyncImage(logo, null, contentScale = ContentScale.Fit, modifier = Modifier.align(Alignment.CenterStart).padding(start = 12.dp).width(logoW).fillMaxHeight(0.72f))
     }
     }
 }

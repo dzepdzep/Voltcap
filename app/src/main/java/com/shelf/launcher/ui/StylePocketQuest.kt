@@ -676,7 +676,8 @@ private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
         .clip(PqChamfer(4.dp)).background(placeholderBrush(g.hue))) {
         when {
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the chamfered card.)
-            url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == c.cover(g)), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+            url != null && url == c.cover(g) -> CoverOnCard(url, g.name, rememberStyleArtRequest(url, trim = true)) // (855: whole)
+            url != null -> SlotImage(rememberStyleArtRequest(url), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
             ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), badge = true)
             else -> FullText(

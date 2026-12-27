@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-73 Updates 855 to 857 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
+LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
+1. Recap (Stats > This week, This month, This year), screenshot each: the first screen whole (time, comparison, four numbers, podium), then scrolled to the end with the pad: calendar / bars, Most played with covers, consoles; nothing cut, also at the large text size.
+2. In it, filmed: left arrow to an earlier week, right arrow back, L2 / R2 through week, month, year: the page never goes blank, title and numbers change in one go; an empty week says so in the middle; X opens Remove apps, B closes that, B again the recap.
+3. Save Vault: the QA app never connects to Drive, so open it with the test saves (`voltcap_test_vault_fixture`, TestHooks.kt): the panel on the right follows the pad at once, Down / Right never get stuck in it, A and a tap on the panel open the save, B goes back to the same save; Filters & look; each style (squares, capsule, SD card, memory card, floppy, icons only, PS2 browser): its picture in the panel whole. L1 / R1 by console.
+4. Stats: the three cards, Last week / month / year, covers at most played games. What should I play?: covers, pick one with A. A game's play stats: no box with a dash.
+5. Whole covers in Airy, Night menu, File select, Pocket Quest, Cinema, Arctic; TV room: the logo in its strip, not on the name (nothing else in it changed); Library with small boxes: long names in three lines.
+6. The preset "Rummaged box" (put your layout back after): crooked, no box through another; Right held 2 s.
+7. Empty windows: App drawer search "zzz", L1 with no shortcuts, a game without achievements: icon and line in the middle; B closes. Settings > Controls > What the buttons do; Library and Accounts: every folded group has its line.
+
 ### HW-72 Updates 853 and 854 (for the version after v0.7.2) - OPEN, needs a build newer than qa-852-e7f2f10
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Whole covers, screenshot each: Grid, Voltcap row, Library, Timeline, Consoles: square covers (GBA, PlayStation) whole with their title, the soft ground calm, the badge readable. Settings > Home > Layout options > "Whole covers" off: as before; put it back on.

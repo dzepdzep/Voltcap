@@ -240,6 +240,16 @@ internal fun WholeCover(url: String, contentDescription: String?, request: Any?,
     }
 }
 
+/**
+ * 855: a game's cover in a card of a layout's own (Airy, Night menu, File select, Pocket Quest, Cinema / Arctic posters): with
+ * "Whole covers" ([WholeCover]) a square cover on a tall card keeps the sides of its title; off, it fills the card as before.
+ */
+@Composable
+internal fun CoverOnCard(url: String, contentDescription: String?, request: Any?, modifier: Modifier = Modifier, onError: () -> Unit = {}) {
+    if (ArtFallback.wholeCovers()) WholeCover(url, contentDescription, request, modifier, onError)
+    else SlotImage(request, contentDescription, modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { onError() })
+}
+
 /** 853: the soft copy of a cover behind its band, dimmed so the cover reads as the subject. Fills its place, cut to it. */
 @Composable
 internal fun SoftCoverGround(url: String, modifier: Modifier = Modifier) {

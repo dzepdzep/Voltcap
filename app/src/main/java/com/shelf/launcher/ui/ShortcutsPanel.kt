@@ -125,9 +125,7 @@ fun ShortcutsPanel(
                 }
             }
         } else if (shortcuts.isEmpty()) {
-            ShelfCard {
-                EmptyState("No shortcuts yet. Add apps you want one button away — a browser, a store, a chat app.")
-            }
+            EmptyState("No shortcuts yet. Add apps you want one button away — a browser, a store, a chat app.", icon = androidx.compose.material.icons.Icons.Filled.Apps)
         } else if (editing) {
             EditGrid(
                 apps = order,

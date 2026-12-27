@@ -670,10 +670,10 @@ fun SettingsDialog(
                                     }
                                 // (827: after the folders and apps - it stood above them, first thing on the page.)
                                 FoldGroup("Smart Continue & Living Library", summary = "What you play most and what's unfinished, marks on covers", key = "lib_living") { LivingLibrarySettings() }
-                                FoldGroup("Duplicates & regions", key = "lib_regions") {
+                                FoldGroup("Duplicates & regions", summary = "The same game twice, and which region shows", key = "lib_regions") {
                                 RegionDuplicatesCard(appearance, onAppearanceChange)
                                 }
-                                FoldGroup("Running games & quick resume", key = "lib_running") {
+                                FoldGroup("Running games & quick resume", summary = "Games still open, and going back to them", key = "lib_running") {
                                 QuickResumeRow(appearance, onAppearanceChange)
                                 RunningGamesCard()
                                 }
@@ -683,7 +683,7 @@ fun SettingsDialog(
                                 FoldGroup("ES-DE artwork", summary = "Covers, screenshots, clips ES-DE downloaded (read only)", key = "lib_esde") {
                                 EsdeMediaCard()
                                 }
-                                FoldGroup("Screenshots", key = "lib_shots") {
+                                FoldGroup("Screenshots", summary = "Your own pictures of your games", key = "lib_shots") {
                                 ScreenshotSettings(appearance, onAppearanceChange)
                                 }
                                 FoldGroup("Save Vault", summary = "How it looks, which saves it shows", key = "lib_vault") {
@@ -717,14 +717,14 @@ fun SettingsDialog(
                                         onOpenScreenScraper, onOpenIgdb, rawgConnected, onOpenRawg
                                     )
                                     FormGap(8f)
-                                    FoldGroup("Discord", key = "acc_discord") { DiscordCard(appearance, onAppearanceChange) }
-                                    FoldGroup("Spotify", key = "acc_spotify") { SpotifySettingsCard() }
-                                    FoldGroup("Steam", key = "acc_steam") { SteamAccountCard() }
-                                    FoldGroup("RomM", key = "acc_romm") { RommSettingsCard() }
+                                    FoldGroup("Discord", summary = "What you play, on your profile", key = "acc_discord") { DiscordCard(appearance, onAppearanceChange) }
+                                    FoldGroup("Spotify", summary = "Your playlists and the player", key = "acc_spotify") { SpotifySettingsCard() }
+                                    FoldGroup("Steam", summary = "Your Steam achievements", key = "acc_steam") { SteamAccountCard() }
+                                    FoldGroup("RomM", summary = "Games from your own server", key = "acc_romm") { RommSettingsCard() }
                                 }
                                 "Emulators" -> Column {
                                     FoldGroup("Emulators", key = "emu_list", startOpen = true) { EmulatorsContent(onOpenEmulators) }
-                                    FoldGroup("BIOS Manager", key = "emu_bios") { BiosManagerCard(libraryPlatforms, romRoot) }
+                                    FoldGroup("BIOS Manager", summary = "Finds, checks and tidies your BIOS files", key = "emu_bios") { BiosManagerCard(libraryPlatforms, romRoot) }
                                 }
                                 "Sync" -> CloudSyncContent()
                                 "Screens" -> Column {
@@ -1266,7 +1266,7 @@ private fun GameLookContent(appearance: AppearanceSettings, onChange: (Appearanc
             }
         }
         }
-        FoldGroup("Sharpness", key = "art_sharp") {
+        FoldGroup("Sharpness", summary = "Smooth or crisp pictures", key = "art_sharp") {
             SettingsGrid {
             item { m ->
                 SwitchRow(
@@ -1322,7 +1322,7 @@ private fun ThemeContent(
         FoldGroup("Colours & look", summary = "Colours, blur, dim, motion", key = "theme_look") {
             ThemeLookCard(currentTheme)
         }
-        FoldGroup("Favourites & rotation", key = "theme_rotation") {
+        FoldGroup("Favourites & rotation", summary = "Themes that change by themselves", key = "theme_rotation") {
             ThemeRotationCard()
         }
         // Your own animated themes and music visualizers (a checked, size-capped text file each), and how to make one.
@@ -1503,7 +1503,7 @@ private fun ThemeContent(
             }
         }
         if (appearance.backgroundStyle == BackgroundStyle.ANIMATED) {
-            FoldGroup("Animated scene", key = "bg_scene") {
+            FoldGroup("Animated scene", summary = "A moving picture behind your games", key = "bg_scene") {
                 ShelfCard {
                 ChoiceLabel("Animated scene", bottom = 6.dp)
                 // Everywhere, or only in the category the home screen is showing right now.
@@ -1544,7 +1544,7 @@ private fun ThemeContent(
 
                 }
             }
-            FoldGroup("Scene style", key = "bg_scene_style") {
+            FoldGroup("Scene style", summary = "How that picture is drawn", key = "bg_scene_style") {
                 ShelfCard {
                 // ---- Scene style ----
                 Spacer(Modifier.height(12.dp))
@@ -2078,7 +2078,7 @@ internal const val ACH_SOURCES = "RetroAchievements & Steam"
 private fun SecondScreenExtras(appearance: AppearanceSettings, onChange: (AppearanceSettings) -> Unit, hasSecondScreen: Boolean) {
         // 0.6.17: "Use the second screen" is only at the top of this page now (it was here twice).
         // (827: "Home app" moved to Device - it isn't about the second screen.)
-        FoldGroup("Second screen art & music", key = "second_look") {
+        FoldGroup("Second screen art & music", summary = "What the other screen shows", key = "second_look") {
             // Update 189: the look of the whole second screen.
             ShelfCard {
                 StyleChoice("Look", com.shelf.launcher.data.Features.SecondLook.values(), com.shelf.launcher.data.Features.secondLook.state.value, { it.label }) {
@@ -4835,12 +4835,15 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
     }
     CollapsibleSection("What the buttons do") {
         ShelfCard {
-            MutedNote(
-                "Home: ◀ ▶ move · A details · X favorite · Y achievements · Start options · Select menu · " +
-                    "L1 shortcuts · R1 quick menu · L2 / R2 category · B category screen · L3 jump by letter · " +
-                    "R3 all controls · right stick ◀ ▶ letters (no sticks? give L3 / R3's jobs to a hotkey above).\n" +
-                    "Details window: D-pad or left stick move between the buttons · right stick scrolls · A select · B close."
-            )
+            // (855: a list with the buttons drawn, as on the help card - it was one long paragraph.)
+            Text("On the home screen", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            ButtonList(homeButtonRows() + ("R3" to "This list, on the home screen"))
+            MutedNote("No sticks? Give the jobs of L3 and R3 to a hotkey (Settings › Controls › Hotkeys).")
+            Spacer(Modifier.height(10.dp))
+            Text("In a game's window", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+            Spacer(Modifier.height(4.dp))
+            ButtonList(listOf("◀ ▶" to "Between the buttons", "Right stick" to "Scrolls the text", "A" to "Choose", "B" to "Close"))
         }
     }
 }
@@ -5427,21 +5430,39 @@ private fun ColorDot(argb: Int?, selected: Boolean, onClick: () -> Unit) {
 @Composable
 internal fun RecapsCard(onOpen: (com.shelf.launcher.data.YearRecap.Period) -> Unit) {
     val Y = com.shelf.launcher.data.YearRecap
-    ShelfCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.accent, modifier = Modifier.size(22.dp))
-            Spacer(Modifier.width(10.dp))
-            SectionLabel("Recaps")
-        }
-        MutedNote("Total time, a podium of your top three, streaks and a day-by-day chart. Inside one, ◀ ▶ go to earlier weeks, months or years and L2 / R2 switch between them. The year's recap also opens by itself every December and on your Voltcap anniversary.")
-        Spacer(Modifier.height(8.dp))
-        ChipFlow {
-            Chip("This week", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK)) }
-            Chip("Last week", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK, -1)) }
-            Chip("This month", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH)) }
-            Chip("Last month", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH, -1)) }
-            Chip("This year", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.YEAR)) }
-        }
+    val context = LocalContext.current
+    val now = remember { com.shelf.launcher.data.YearRecap.Kind.values().map { Y.period(it) } }
+    // (857: the three recaps as cards with their time on them - a paragraph and five small buttons told nothing yet.)
+    val times by androidx.compose.runtime.produceState<List<Long>?>(null, com.shelf.launcher.data.Features.recapOtherDevices.state.value) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { Y.totals(context, now) }
+    }
+    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        now.forEachIndexed { i, p -> RecapEntry("This ${p.kind.label.lowercase()}", times?.get(i), Modifier.weight(1f)) { onOpen(p) } }
+    }
+    Spacer(Modifier.height(10.dp))
+    ChipFlow {
+        Chip("Last week", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.WEEK, -1)) }
+        Chip("Last month", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.MONTH, -1)) }
+        Chip("Last year", accent = false) { onOpen(Y.period(com.shelf.launcher.data.YearRecap.Kind.YEAR, -1)) }
+    }
+    Spacer(Modifier.height(6.dp))
+    MutedNote("Your recaps: a podium, streaks and when you played. The year's opens by itself every December and on your Voltcap anniversary.")
+}
+
+/** 857: one recap as a card: which one, the time in it, and that it opens. */
+@Composable
+private fun RecapEntry(label: String, ms: Long?, modifier: Modifier, onClick: () -> Unit) {
+    val shape = uiRounded(16.dp)
+    val accent = ShelfTheme.accent
+    Column(
+        modifier.voltSurface(shape)
+            .background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(accent.copy(alpha = 0.26f), accent.copy(alpha = 0.05f))), shape)
+            .shelfClickable(shape) { onClick() }
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+    ) {
+        FullText(label, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, reserve = false)
+        FullText(ms?.let { if (it <= 0L) "0 min" else com.shelf.launcher.data.PlaytimeStore.format(it) } ?: " ", color = ShelfTheme.colors.textPrimary, fontSize = 24.sp, fontWeight = FontWeight.Black, reserve = false)
+        FullText("Open the recap", color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = false)
     }
 }
 
