@@ -334,7 +334,11 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 m.pointerInput(g.stableKey) { detectTapGestures { open() } }, contentAlignment = Alignment.Center
             ) {
                 val w = minOf(maxWidth, maxHeight * aspect)
-                StyleArt(c, g, Modifier.size(w, w / aspect), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title beside it)
+                // (849: the count is in the panel right under it, and on the game in the grid)
+                val card = LocalCardLook.current
+                androidx.compose.runtime.CompositionLocalProvider(LocalCardLook provides remember(card) { card.copy(achievementsOnCards = false) }) {
+                    StyleArt(c, g, Modifier.size(w, w / aspect), corner = 10.dp, nameBeside = true) // (809, D445: the panel's title beside it)
+                }
             }
             @Composable fun Names() {
                 FitText(

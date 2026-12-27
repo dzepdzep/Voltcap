@@ -288,16 +288,11 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
         // one Bar edge now, BAR_EDGE - the tab, the tiles and this column)
         Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE)) {
             if (logo != null) {
-                // The scraped logo (SteamGridDB), then the game's name under it.
+                // The scraped logo (SteamGridDB). (849: its name stands by its tile above; under the logo it was there a third time.)
                 coil.compose.AsyncImage(
                     logo, titles.display(g.name), contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     alignment = Alignment.CenterStart,
                     modifier = Modifier.height(if (compact) 52.dp else 76.dp).fillMaxWidth()
-                )
-                Spacer(Modifier.height(4.dp))
-                FitText(
-                    titles.display(g.name), color = Color.White, maxSize = if (compact) 14.sp else 18.sp, minSize = 10.sp,
-                    maxLines = 1, fontWeight = FontWeight.Medium, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
                 )
             } else {
                 FitText(

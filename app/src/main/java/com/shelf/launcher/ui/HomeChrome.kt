@@ -1617,7 +1617,9 @@ internal fun BackdropArt(
     rowTopPx: Float = 0f,
     rowFilled: Boolean = true,
     /** Update 329: bottom of the row of games, in pixels — where "Whole picture" starts with the row at the top. */
-    rowBottomPx: Float = 0f
+    rowBottomPx: Float = 0f,
+    /** 849: with [blurred], how strong (1 = Blurred art's own) - the calmer picture behind the layouts that write on it ([calmArtLayout]). */
+    blurK: Float = 1f
 ) {
     com.shelf.launcher.Breadcrumbs.mark("BackdropArt")
     // The game's own transition (Game settings › Look for this game) wins over Background art motion.
@@ -1628,11 +1630,11 @@ internal fun BackdropArt(
         // Update 104: the classic crossfade goes through the held layers too. A plain crossfade faded the old picture
         // out before the new one had loaded (a quick black screen), and dimmed both half way through.
         run {
-            HeroLayers(
+            androidx.compose.runtime.CompositionLocalProvider(LocalHeroBlurK provides blurK) { HeroLayers(
                 focusedGame, state, blurred, rowTopPx, rowFilled, rowBottomPx = rowBottomPx,
                 zoomOn = motion == com.shelf.launcher.data.HeroMotion.QUICK_ZOOM || motion == com.shelf.launcher.data.HeroMotion.KEN_BURNS,
                 motion = motion
-            )
+            ) }
         }
         BrightArtShade(com.shelf.launcher.data.ArtPick.backdrop(focusedGame, state.artOverrides, state.art, state.screenshots))
         // Scrim so the top status bar and bottom dock stay legible (once, over every layer).
@@ -1943,7 +1945,8 @@ private fun BackdropArtLayer(
                 kotlinx.coroutines.delay(if (retry < 2) 1_500L else 4_000L)
                 if (retry < 6) { failed = false; retry++ } else readyNow()
             }
-            val heroRequest = remember(heroUrl, sharpen, perGame, heroW, heroH, heroScale, heroDiv, blurred, animKey, retry) {
+            val blurK = LocalHeroBlurK.current
+            val heroRequest = remember(heroUrl, sharpen, perGame, heroW, heroH, heroScale, heroDiv, blurred, blurK, animKey, retry) {
                 with(com.shelf.launcher.data.ArtPick) {
                     coil.request.ImageRequest.Builder(heroContext).animationFor(game?.stableKey)
                 }
@@ -1951,11 +1954,11 @@ private fun BackdropArtLayer(
                     .size(heroW / heroDiv, heroH / heroDiv)
                     .scale(heroScale)
                     .precision(coil.size.Precision.INEXACT)
-                    .memoryCacheKey("$heroUrl|hero|${heroW / heroDiv}x${heroH / heroDiv}|$heroScale|$sharpen|$perGame|$blurred|$animKey")
+                    .memoryCacheKey("$heroUrl|hero|${heroW / heroDiv}x${heroH / heroDiv}|$heroScale|$sharpen|$perGame|$blurred${if (blurK == 1f) "" else blurK.toString()}|$animKey")
                     // Small heroes are upscaled crisply (see SharpUpscale) —
                     // Settings › Appearance › "Upscale small backgrounds".
                     .apply {
-                        if (blurred) transformations(SmoothBlur(radius = heroBlurRadius(heroW / heroDiv)))
+                        if (blurred) transformations(SmoothBlur(radius = heroBlurRadius(heroW / heroDiv, blurK)))
                         else if (sharpen) transformations(SharpUpscale(factor = perGame?.takeIf { it > 1 }))
                     }
                     .crossfade(false)
@@ -2209,7 +2212,27 @@ internal const val HERO_BLUR_DIV = 2
  * Update 529: the blurred hero's radius at [w] px wide - the old strength (1/45 of an eighth-size copy: 5 px there = ~40 px on a
  * 1920 px screen) kept at the new size. Pure, for the test.
  */
-internal fun heroBlurRadius(w: Int): Int = (w / 45).coerceIn(3, 48)
+internal fun heroBlurRadius(w: Int, k: Float = 1f): Int = (w / 45 * k).toInt().coerceIn(3, 48)
+
+/** 849: [BackdropArt]'s blurK, for its picture layer. */
+private val LocalHeroBlurK = androidx.compose.runtime.staticCompositionLocalOf { 1f }
+
+/**
+ * 849: the layouts that write straight on the game's art, or lay many small covers and panels over it (names under covers, dates, one
+ * line about the game): sharp, the picture ran through the words. "Blur behind the games" (Theme › Background, on by default) reaches
+ * them too now; the Voltcap row and Tile home have it as a band. The homes that show the picture itself (Spotlight, Side menu, Icon bar,
+ * Console hub, Hero, Case stacks...) keep it sharp. Blurred once in the bitmap, so it costs nothing per frame.
+ */
+internal fun calmArtLayout(layout: com.shelf.launcher.data.HomeLayout): Boolean = when (layout) {
+    com.shelf.launcher.data.HomeLayout.GRID, com.shelf.launcher.data.HomeLayout.DASH, com.shelf.launcher.data.HomeLayout.LIBRARY,
+    com.shelf.launcher.data.HomeLayout.TIMELINE, com.shelf.launcher.data.HomeLayout.CONSOLES, com.shelf.launcher.data.HomeLayout.DISCS,
+    com.shelf.launcher.data.HomeLayout.HERO_TILES, com.shelf.launcher.data.HomeLayout.TWIN_DESK, com.shelf.launcher.data.HomeLayout.TWIN_ICONS,
+    com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE, com.shelf.launcher.data.HomeLayout.CRATE, com.shelf.launcher.data.HomeLayout.CARDS -> true
+    else -> false
+}
+
+/** 849 (pure): the calm picture's blur (a share of Blurred art's) and its shade at "Blur behind the games" [strength] 1..100. */
+internal fun calmArtLook(strength: Int): Pair<Float, Float> { val k = strength.coerceIn(0, 100) / 100f; return (0.35f + 0.65f * k) to (0.12f + 0.2f * k) }
 
 /** Update 529: the soft copy behind "Whole picture" - 3 px at a fourteenth (~42 px on the screen) kept at [w] px wide. */
 internal fun softBlurRadius(w: Int): Int = (w / 46).coerceIn(3, 48)

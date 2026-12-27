@@ -42,6 +42,9 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.Color
@@ -182,9 +185,14 @@ private fun DashMenu(menu: List<HomeShortcut>, title: String, subtitle: String, 
     // Update 136: a soft dark shade down the left, behind the title and the menu's white labels, so they read over a
     // bright game picture (a yellow cover made the white words vanish). It fades out to the right.
     Column(
-        Modifier.width(width).fillMaxHeight().background(
-            Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.58f), 0.7f to Color.Black.copy(alpha = 0.34f), 1f to Color.Transparent)
-        )
+        // (849: out to the screen's edges - over a calm picture its cut edge showed as a box behind the menu)
+        Modifier.width(width).fillMaxHeight().drawBehind {
+            drawRect(
+                Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.58f), 0.7f to Color.Black.copy(alpha = 0.34f), 1f to Color.Transparent),
+                topLeft = Offset(-SHADE_OUT.toPx(), -SHADE_OUT.toPx()),
+                size = Size(size.width + SHADE_OUT.toPx(), size.height + 2 * SHADE_OUT.toPx())
+            )
+        }
     ) {
         if (labels && (title.isNotBlank() || subtitle.isNotBlank())) DashTitle(title, subtitle) else Spacer(Modifier.height(4.dp))
         // Update 119: every button always fits, whole — they get smaller to fit the height instead of scrolling (a

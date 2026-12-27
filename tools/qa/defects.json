@@ -8889,6 +8889,20 @@
     "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt (VOLTCAP_PRESETS=1)"
    ],
    "fix": "fsNameUnder / FsNarrowBlock, facts under the status lane, shopLift, besideBadge, midOp, GREENCORE names it itself, three lines and the console, no-break spaces"
+  },
+  {
+   "id": "D738",
+   "title": "Homes at full size: names, dates and lines under covers stand on the sharp game picture (Grid, Library, Timeline, Consoles, Record crate); the achievement count covers the title printed on covers; Consoles' neighbours are see-through; the achievements part is a box in a box; the Game Boy Advance logo is purple on a purple unit; the category or the game is named two or three times (Hero, Icon bar, Hub)",
+   "rule": "layout",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in the cloud (849), hardware check pending (HW-70)",
+   "found": "2026-12-27 update 849, cloud (PresetHome848RoboTest renders looked at full size)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/CalmUi849Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt (VOLTCAP_PRESETS=1)"
+   ],
+   "fix": "calmArtLayout, AchPlace.AUTO, STACK_SHADE, one frame in HomeAchievementsPart, whiteOnDark, names once"
   }
  ]
 }

@@ -861,11 +861,16 @@ object Features {
      * picture (the R1 Achievements tile, Appearance › Achievements › Trophy count). The wide capsule follows the
      * same choice through its own Badge & progress bar settings.
      */
+    // 849: Automatic is what everyone had without choosing (it was Top right, on the title most covers print up there): the cover's foot
+    // where that is free, else the top right. A corner picked before is kept ([achCorner]).
     enum class AchPlace(val label: String, val short: String) {
-        CORNER("In the corner", "Corner"), ABOVE("Above the name", "Above"), NAME("Next to the name", "By name"),
+        AUTO("Automatic", "Automatic"), CORNER("In the corner", "Corner"), ABOVE("Above the name", "Above"), NAME("Next to the name", "By name"),
         UNDER("Under the cover", "Under"), OFF("Off", "Off")
     }
-    val achPlace = EnumPref("ach_place", AchPlace.CORNER, AchPlace.values())
+    val achPlace = EnumPref("ach_place", AchPlace.AUTO, AchPlace.values())
+    /** 849 (pure): the corner the count takes: [picked], but under Automatic a [footFree] cover's bottom right in place of the top right. */
+    fun achCorner(place: AchPlace, picked: CardCorner, footFree: Boolean): CardCorner =
+        if (place == AchPlace.AUTO && picked == CardCorner.TOP_RIGHT && footFree) CardCorner.BOTTOM_RIGHT else picked
     /**
      * (Update 240, #32/#57) On a disc in the game row (Discs, Continue playing…): the trophy count and the game's state on
      * a chip strip below the disc, at the tile's bottom right, instead of over the disc's curve. Off: where Trophy count

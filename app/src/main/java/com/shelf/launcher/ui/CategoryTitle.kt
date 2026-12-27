@@ -28,7 +28,7 @@ import com.shelf.launcher.data.CategoryBars
  *   (categoryPartSpot), moved, sized and styled in Edit Home like any part. Never both, never two.
  * - Hiding a layout's category tabs (navigation) doesn't hide the title: the fallback takes its place.
  * - Settings › Home › Category title: Show, then dim (default — clear when you switch category, then dimmed to a
- *   readable 60 %, never gone), Always clear, or Off (no fallback title; the layouts' own labels stay).
+ *   readable 80 %, never gone), Always clear, or Off (no fallback title; the layouts' own labels stay).
  * - Taken off in Edit Home (its ✕ / Hide) it stays off on that layout ([HomeWidgets.remove] remembers it).
  */
 internal object CategoryTitle {
@@ -71,7 +71,7 @@ internal object CategoryTitle {
 }
 
 /**
- * Update 212: the fallback title's fade — clear when the category changes ([key]), then (Show, then dim) eased to 60 % after
+ * Update 212: the fallback title's fade — clear when the category changes ([key]), then (Show, then dim) eased to 80 % after
  * a few seconds; Always clear stays at 100 %. Never hidden. Still while Edit Home is open (you see it as it is).
  */
 @Composable
@@ -82,6 +82,6 @@ internal fun Modifier.categoryTitleFade(key: String): Modifier {
         bright = true
         if (mode == Features.CategoryTitleMode.SUBTLE) { kotlinx.coroutines.delay(3200); bright = false }
     }
-    val a by animateFloatAsState(if (bright || HomeEditState.active) 1f else 0.6f, tween(if (bright) 180 else 900), label = "catTitle")
+    val a by animateFloatAsState(if (bright || HomeEditState.active) 1f else 0.8f, tween(if (bright) 180 else 900), label = "catTitle")
     return this.graphicsLayer { alpha = a }
 }

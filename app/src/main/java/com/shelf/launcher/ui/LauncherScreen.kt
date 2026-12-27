@@ -3396,9 +3396,15 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             }
                         }
                     }
+                    // (849: calm behind the layouts that write on it - calmArtLayout)
+                    val rowBlurNow = com.shelf.launcher.data.Features.rowBlur.state.value
+                    val calm = rowBlurNow > 0 && backgroundStyle == com.shelf.launcher.data.BackgroundStyle.ART && calmArtLayout(state.appearance.homeLayout) &&
+                        // ("Whole picture" picked for this home shows the picture itself: it stays sharp)
+                        com.shelf.launcher.data.HeroFitPlan.of(state.appearance.homeLayout, state.appearance.heroFit, state.appearance.cardArtType) != com.shelf.launcher.data.HeroFit.WHOLE
                     BackdropArt(
                     focusedGame, state,
-                    blurred = backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED,
+                    blurred = calm || backgroundStyle == com.shelf.launcher.data.BackgroundStyle.BLURRED,
+                    blurK = if (calm) calmArtLook(rowBlurNow).first else 1f,
                     rowTopPx = if (artTopPx > 0f) artTopPx else rowTopPx,
                     rowBottomPx = rowBottomPx,
                     // A lone game leaves the row mostly empty — then the picture
@@ -3409,6 +3415,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                         !(state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CLASSIC &&
                             com.shelf.launcher.data.Features.dockOtherGames.state.value == com.shelf.launcher.data.Features.DockOtherGames.NONE)
                     )
+                    if (calm) Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = calmArtLook(rowBlurNow).second)))
                 }
             }
         }

@@ -66,6 +66,15 @@ object PlatformLogos {
     fun url(platform: String): String? =
         key(platform)?.let { "file:///android_asset/platform_logos/$it.svg" } ?: com.shelf.launcher.data.SystemLogos.bundled(platform)
 
+    /**
+     * 849: colour logos of which half or more is too dark for a dark ground (measured on the baked pictures: under 2.5 : 1 on near-black):
+     * the Game Boy family's navy and purple, PS4's blue, Pokemon mini... Where the ground is dark they are shown in white ([whiteOnDark]).
+     */
+    private val DIM = setOf("GB", "GBC", "GBA", "PS4", "Intellivision", "PICO8", "Atari7800", "PokemonMini", "NeoGeoPocket", "GameGear", "MasterSystem")
+
+    /** 849: [platform]'s logo needs white on a dark ground: drawn in black, or [DIM]. */
+    fun whiteOnDark(platform: String): Boolean = key(platform).let { it in MONO || it in DIM }
+
     /** Whether [platform]'s logo is drawn in black and should be shown in white. */
     fun mono(platform: String): Boolean = key(platform) in MONO
 
@@ -198,7 +207,9 @@ internal fun PlatformLogo(
     /** Black logos in white (for dark backgrounds); off on a light background (the Cross menu's white folders). */
     blackToWhite: Boolean = true,
     /** Update 286: the plain icon (PlatformLogos.plain) in [textColor] — Other apps a grid of apps, Android its robot. */
-    plain: Boolean = false
+    plain: Boolean = false,
+    /** 849: with [tint], the two-line wordmark too where it fills the slot far better (the Game Boy Advance's, white on Console stack). */
+    stackedTint: Boolean = false
 ) {
     val context = LocalContext.current
     if (plain) {
@@ -228,7 +239,9 @@ internal fun PlatformLogo(
     val oneColour = tint ?: (if (blackToWhite && PlatformLogos.mono(platform)) Color.White else null)
     val plainIcon = remember(platform, oneColour != null) { if (oneColour != null) PlatformLogos.plain(context, platform) else null }
     // (… and a very wide wordmark in a squarish slot — GBA's is 8.5 : 1 — gets ES-DE's stacked logo when that fills it far better.)
-    val stacked = remember(platform, oneColour != null) { if (oneColour == null) PlatformLogos.stacked(context, platform) else null }
+    val stacked = remember(platform, oneColour != null, stackedTint) {
+        if (oneColour == null || stackedTint && !com.shelf.launcher.data.SystemLogos.silhouetteUnreadable(platform)) PlatformLogos.stacked(context, platform) else null
+    }
     Box(modifier, contentAlignment = Alignment.Center) {
         // (Batch 521b: an ES-DE logo that turns into a solid block in one colour - Mega Drive, Sega CD, 3DO… - shows the name instead.)
         val oneColourBlock = oneColour != null && plainIcon == null && com.shelf.launcher.data.SystemLogos.silhouetteUnreadable(platform)

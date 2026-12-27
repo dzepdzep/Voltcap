@@ -541,7 +541,7 @@ private fun CrateSleeve(c: StyleCtx, g: Game, focused: Boolean, centre: Boolean,
                 }
             }
         )
-        if (centre) ConsoleBadge(g.platform, packageName = g.packageName)
+        if (centre) ConsoleBadge(g.platform, packageName = g.packageName, compact = true)
         Box(
             Modifier.matchParentSize().border(
                 if (focused) 2.dp else 1.dp, if (focused) accent else Color.White.copy(alpha = 0.2f), shape

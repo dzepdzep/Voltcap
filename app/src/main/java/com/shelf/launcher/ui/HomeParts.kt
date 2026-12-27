@@ -239,10 +239,13 @@ internal fun HomeAchievementsPart(
 ) {
     val total = if (list.isNotEmpty()) list.size else progress?.NumPossibleAchievements ?: 0
     val earned = if (list.isNotEmpty()) list.count { it.isUnlocked } else progress?.NumAchieved ?: 0
+    val backed = LocalPartLook.current?.noBacking != true && Features.partBacking.state.value != PartBacking.NONE
     // Update 426 (Thor, WWE SmackDown: the card's words over a bright face and over the long title): the card on its own
     // soft dark surface — local contrast, the art around it untouched.
     androidx.compose.foundation.layout.Column(
-        Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 8.dp)
+        // (849: only without a backing of its own - on the parts' glass it was a box in a box)
+        if (backed) Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
+        else Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         Text("ACHIEVEMENTS", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
         // Update 144: if / else instead of an early return out of the Column (that crashes this Compose compiler).
@@ -280,7 +283,8 @@ internal fun HomeAchievementsPart(
                     }
                 }
                 next.firstOrNull()?.title?.let { t ->
-                    FullText("Next: $t", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 2, style = nameTextStyle(NameBackdrop.SHADOW))
+                    FullText("Next: $t", color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW),
+                        modifier = Modifier.padding(top = 4.dp)) // (849: two lines' room left an empty strip under nearly every title)
                 }
             }
         }

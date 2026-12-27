@@ -166,7 +166,7 @@ internal fun DockBackingSettings() {
             "Blur behind the names", F.nameBlur.state.value, { F.nameBlur.value = it }, min = 0, max = 100, live = true,
             valueText = { if (it == 0) "Crisp" else "$it %" }
         )
-        MutedNote("Behind the games: the soft blur and shade behind the row, its names and the categories. Behind the names: the shadow or glow round the game's name and the category (Home › Name & logo › Style).")
+        MutedNote("Behind the games: the soft blur and shade behind the row, its names and the categories; in the homes with lists and grids the whole picture behind them. Behind the names: the shadow or glow round the game's name and the category (Home › Name & logo › Style).")
         // (839: "Names over pictures" is in Home › Name & logo now, with the names' own style.)
         Spacer(Modifier.height(12.dp))
         SectionLabel("Dock backing")

@@ -110,7 +110,9 @@ internal fun BoxScope.ConsoleBadge(
     /** Batch 521b / 522 (QA badge gallery): the badge look for this badge only; null = the setting. */
     styleOverride: Features.BadgeStyle? = null,
     /** 676a: the tile's badge lane (BadgeLane.kt) - the console badge is placed first and keeps its corner. */
-    lane: BadgeLane? = LocalBadgeLane.current
+    lane: BadgeLane? = LocalBadgeLane.current,
+    /** 849: the short form however big the tile (the console is named right beside it - Record crate). */
+    compact: Boolean = false
 ) {
     if ((styleOverride == null && !Features.consoleBadges.state.value) || LocalArtMirror.current) return
     // (Update 317ao: the corner picked in Game look › Console badges › Where, else the layout's own.)
@@ -196,7 +198,7 @@ internal fun BoxScope.ConsoleBadge(
         // 90 % of its size in the pill), or whose words would be smaller than the Text look's letters here (Batch 523), shows
         // the compact form here - its symbol, else its name - and the whole wordmark on tiles with room for it.
         // 848: a small cover takes the short form: "SUPER NINTENDO" or "PlayStation" across its top hid the game's own title.
-        val short = badgeShortForm(maxWidth.value, Features.badgeCompact.state.value)
+        val short = compact || badgeShortForm(maxWidth.value, Features.badgeCompact.state.value)
         val mark = BadgeLogos.wordmark(platform)
         if (mark != null) {
             val lettering = BadgeLogos.lettering(platform)

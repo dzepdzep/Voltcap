@@ -315,7 +315,7 @@ internal fun HomeGameGrid(
                         ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null && !spines, lane = lane)
                         // Update 125: the achievement progress on the game you're on (R1 Progress tile).
                         // (Update 129: placed by the R1 Achievements tile.)
-                        val chipAt = achChipAlign(look.trophyCorner)
+                        val chipAt = achChipAlign(look.trophyCorner, footFree = url != null && !realScan && pick == null && box3d == null && gridAspect(cardArtType, tiles) <= 1f)
                         if (on && !spines && chipAt != null && look.achievementsOnCards) progressOf(g)?.let { (e, t) ->
                             GameProgressChip(e, t, Modifier.align(chipAt), at = chipAt, lane = lane)
                         }

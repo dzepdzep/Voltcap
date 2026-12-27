@@ -376,7 +376,7 @@ fun GameCard(
         val pillTopRoom = if (freeMedia && !banner && look.achievementsOnCards && titles.coverAchievements) {
             val place = com.shelf.launcher.data.Features.achPlace.state.value
             val atTop = place == com.shelf.launcher.data.Features.AchPlace.ABOVE ||
-                (!discChips && place == com.shelf.launcher.data.Features.AchPlace.CORNER &&
+                (!discChips && (place == com.shelf.launcher.data.Features.AchPlace.CORNER || place == com.shelf.launcher.data.Features.AchPlace.AUTO) &&
                     (look.trophyCorner == com.shelf.launcher.data.CardCorner.TOP_LEFT || look.trophyCorner == com.shelf.launcher.data.CardCorner.TOP_RIGHT))
             if (atTop) (if (focused) 28.dp else 18.dp) else 0.dp
         } else 0.dp
@@ -605,7 +605,7 @@ fun GameCard(
             // (Update 240, #32/#57: on a disc with the chip strip the count is at the bottom right, so the badge keeps the top
             // left — over the free space above the disc — unless the count sits above.)
             val badgeLow = if (discChips) coverPlace == com.shelf.launcher.data.Features.AchPlace.ABOVE
-            else if (!banner && coverPlace != com.shelf.launcher.data.Features.AchPlace.CORNER) coverPlace == com.shelf.launcher.data.Features.AchPlace.ABOVE
+            else if (!banner && coverPlace != com.shelf.launcher.data.Features.AchPlace.CORNER && coverPlace != com.shelf.launcher.data.Features.AchPlace.AUTO) coverPlace == com.shelf.launcher.data.Features.AchPlace.ABOVE
             else look.trophyCorner == com.shelf.launcher.data.CardCorner.TOP_LEFT
             val corner = badgeCornerOr(if (badgeLow) Alignment.BottomStart else Alignment.TopStart)
             // (Update 202: not over a case — its printed band shows the console already; the corner stays free then.)
@@ -669,7 +669,8 @@ fun GameCard(
         else if (discChips) Alignment.BottomEnd
         else if (!banner && achPlace == com.shelf.launcher.data.Features.AchPlace.NAME) Alignment.BottomStart
         else if (!banner && achPlace == com.shelf.launcher.data.Features.AchPlace.UNDER) Alignment.BottomCenter
-        else when (look.trophyCorner) {
+        // (849, Automatic: a cover's count at its foot, off the title; a blank card has its name strip there, a cartridge / case / disc its own place)
+        else when (com.shelf.launcher.data.Features.achCorner(achPlace, look.trophyCorner, footFree = !banner && !freeMedia && artUrl != null)) {
             com.shelf.launcher.data.CardCorner.TOP_RIGHT -> Alignment.TopEnd
             com.shelf.launcher.data.CardCorner.TOP_LEFT -> Alignment.TopStart
             // The capsule's bottom row holds Play and the round buttons: the pill goes to the top instead.

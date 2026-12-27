@@ -20,6 +20,7 @@ import com.shelf.launcher.data.Features
  * right could not be reached from it). A corner sets the "Where on the game" pref to In the corner plus the corner.
  */
 internal enum class AchSpot(val label: String, val short: String, val place: Features.AchPlace, val corner: CardCorner?) {
+    AUTO("Automatic", "Auto", Features.AchPlace.AUTO, null),
     TOP_LEFT("Top left corner", "Top left", Features.AchPlace.CORNER, CardCorner.TOP_LEFT),
     TOP_RIGHT("Top right corner", "Top right", Features.AchPlace.CORNER, CardCorner.TOP_RIGHT),
     BOTTOM_LEFT("Bottom left corner", "Bottom left", Features.AchPlace.CORNER, CardCorner.BOTTOM_LEFT),
@@ -32,7 +33,7 @@ internal enum class AchSpot(val label: String, val short: String, val place: Fea
     companion object {
         /** The spot for a saved place and corner. */
         fun of(place: Features.AchPlace, corner: CardCorner): AchSpot =
-            if (place == Features.AchPlace.CORNER) values().first { it.corner == corner }
+            if (place == Features.AchPlace.CORNER || place == Features.AchPlace.AUTO && corner != CardCorner.TOP_RIGHT) values().first { it.corner == corner }
             else values().first { it.place == place }
     }
 }

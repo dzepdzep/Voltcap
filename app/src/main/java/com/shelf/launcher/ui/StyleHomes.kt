@@ -1198,7 +1198,7 @@ private fun StyleArtBody(
                 // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
                 // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
                 // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
-                if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f)
+                if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f, wide = wide || noArt)
                 if (!roomy) StyleMetacriticChip(c, g)
             }
         }
@@ -1262,7 +1262,7 @@ private fun StyleArtBody(
             NoArtCover(g, plateName.takeIf { !none && showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
-                StyleProgressChip(c, g, nameShare = nameShare.floatValue)
+                StyleProgressChip(c, g, nameShare = nameShare.floatValue, wide = true)
                 StyleMetacriticChip(c, g)
             }
         }
@@ -1302,7 +1302,7 @@ private fun StyleArtBody(
             val printed = pick != null && labelScan == null && url == null && appIcon == null
             ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
             // (834, D604: a cartridge or disc without its scan has the game's name printed on it - a thin bar along the foot, not a chip over its lines)
-            StyleProgressChip(c, g, printed = printed)
+            StyleProgressChip(c, g, printed = printed, wide = styleAspect(c.type) > 1f || url == null || pick != null || box3d != null || realScanOf(gArt, typed, g.platform) != null)
             StyleMetacriticChip(c, g)
         }
     }
@@ -1316,7 +1316,9 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleMetacriticChip(c: S
     val score = metacriticScore(c.state.metadata[g.stableKey], g) ?: return
     val look = LocalCardLook.current
     val clash = achChipAlign(look.trophyCorner) == Alignment.BottomEnd
-    val at = if (clash) Alignment.TopEnd else Alignment.BottomEnd
+    // (849: under Automatic the count may have the foot's right end - the score takes its left one, off the title)
+    val auto = com.shelf.launcher.data.Features.achPlace.state.value == com.shelf.launcher.data.Features.AchPlace.AUTO && look.achievementsOnCards && c.progress(g) != null
+    val at = if (clash) Alignment.TopEnd else if (auto && look.trophyCorner == com.shelf.launcher.data.CardCorner.TOP_RIGHT) Alignment.BottomStart else Alignment.BottomEnd
     MetacriticChip(score, Modifier.align(at).padding(6.dp).laneBadge(LocalBadgeLane.current, BadgeKind.SCORE, at, 6.dp))
 }
 
@@ -1330,11 +1332,14 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
     /** 834: the share of the tile, from the left, where the name stands (a wide tile without art); the chip keeps to the rest. */
     nameShare: Float = 0f,
     /** 834: the game's name is printed on the piece itself. */
-    printed: Boolean = false) {
+    printed: Boolean = false,
+    /** 849: a landscape tile, or a piece standing free on its own (a case, cartridge, disc): the chip keeps its corner. */
+    wide: Boolean = false) {
     if (LocalArtMirror.current) return
     val look = LocalCardLook.current
     if (!look.achievementsOnCards) return
-    val at = achChipAlign(look.trophyCorner) ?: return
+    // (849: a cover's title stands at its top - Automatic goes to the foot, unless a name lies there (Console hub, Channel) or the tile is a wide picture)
+    val at = achChipAlign(look.trophyCorner, footFree = !wide && LocalBadgeOverlayBottom.current <= 0.dp) ?: return
     if (g.stableKey != c.game?.stableKey || c.state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.CIRCUIT) return
     val (earned, total) = c.progress(g) ?: return
     if (printed) { GameProgressChip(earned, total, Modifier.align(Alignment.BottomCenter), at = Alignment.BottomCenter, slim = true); return }
@@ -1347,12 +1352,15 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
 }
 
 /** Update 129: where the progress chip sits on a picture (R1 Achievements tile); null when it's off. */
-internal fun achChipAlign(corner: com.shelf.launcher.data.CardCorner): Alignment? = when (com.shelf.launcher.data.Features.achPlace.value) {
+internal fun achChipAlign(corner: com.shelf.launcher.data.CardCorner,
+    /** 849: nothing else stands at the picture's foot, so Automatic may put the chip there, off the title. */
+    footFree: Boolean = false): Alignment? = when (com.shelf.launcher.data.Features.achPlace.value) {
     com.shelf.launcher.data.Features.AchPlace.OFF -> null
     com.shelf.launcher.data.Features.AchPlace.ABOVE -> Alignment.TopCenter
     com.shelf.launcher.data.Features.AchPlace.NAME -> Alignment.BottomStart
     com.shelf.launcher.data.Features.AchPlace.UNDER -> Alignment.BottomCenter
-    com.shelf.launcher.data.Features.AchPlace.CORNER -> when (corner) {
+    com.shelf.launcher.data.Features.AchPlace.CORNER, com.shelf.launcher.data.Features.AchPlace.AUTO ->
+        when (com.shelf.launcher.data.Features.achCorner(com.shelf.launcher.data.Features.achPlace.value, corner, footFree)) {
         com.shelf.launcher.data.CardCorner.TOP_LEFT -> Alignment.TopStart
         com.shelf.launcher.data.CardCorner.TOP_RIGHT -> Alignment.TopEnd
         com.shelf.launcher.data.CardCorner.BOTTOM_LEFT -> Alignment.BottomStart

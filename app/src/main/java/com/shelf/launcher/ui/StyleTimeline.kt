@@ -236,7 +236,10 @@ internal fun StyleTimeline(c: StyleCtx, modifier: Modifier = Modifier) {
                         0f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.55f),
                         0.45f to androidx.compose.ui.graphics.Color.Black.copy(alpha = 0.28f),
                         0.8f to androidx.compose.ui.graphics.Color.Transparent
-                    )
+                    ),
+                    // (849: on past this home's own margins to the screen's edges - over a calm picture its cut edge showed as a frame)
+                    topLeft = androidx.compose.ui.geometry.Offset(-SHADE_OUT.toPx(), -SHADE_OUT.toPx()),
+                    size = androidx.compose.ui.geometry.Size(size.width + 2 * SHADE_OUT.toPx(), size.height + 2 * SHADE_OUT.toPx())
                 )
             }
             .padding(horizontal = 12.dp, vertical = 4.dp)
@@ -257,6 +260,9 @@ internal fun StyleTimeline(c: StyleCtx, modifier: Modifier = Modifier) {
     }
 }
 
+/** 849: how far a home's own shade runs past its margins, so it has no edge on the screen. */
+internal val SHADE_OUT = 64.dp
+
 /** Above the history: the category, the game's name and time played; the order button at the right. */
 @Composable
 private fun TimelineHeader(c: StyleCtx, mode: Features.TimelineBy, compact: Boolean) {
@@ -267,7 +273,7 @@ private fun TimelineHeader(c: StyleCtx, mode: Features.TimelineBy, compact: Bool
     // button; else the header takes its whole width under them - clearOfStatusOrBelow.)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
     val dens = androidx.compose.ui.platform.LocalDensity.current
-    val sub = if (g != null) titles.display(g.name) + "  ·  " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null) else ""
+    val sub = if (g != null) stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).let { if (it.firstOrNull()?.isDigit() == true || it.startsWith("<")) "Played $it" else it } else "" // (849: the name is under the game itself)
     val cat = if (CategoryTitle.captionOn(c.state.appearance)) c.categoryLabel else ""
     val need = androidx.compose.runtime.remember(cat, sub, mode, compact, dens) {
         fun w(t: String, sp: Float, weight: FontWeight? = null) = if (t.isEmpty()) 0.dp else with(dens) {

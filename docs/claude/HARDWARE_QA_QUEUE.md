@@ -365,6 +365,23 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-70 ONE LIST for everything since qa-842 (updates 843 to 849, for the version after v0.7.2) - OPEN, START HERE
+The owner tested neither qa-847 nor qa-848 (27 Dec 2026): install only the newest build, it holds all of it. This list replaces HW-65 to HW-69 as the order of work; their entries below keep the details.
+LEVEL 1, QA app only, max 15 minutes a sitting: A first, B another time. Note the settings first and put them back. PASS only with a screenshot, film or log.
+**A - must work**
+1. Start five times (`am start -W`), nothing lost: accounts, logos, achievements, settings (HW-69 2). 0 crashes in the log over the whole session.
+2. R1: the first tap and the first button right after it opens (HW-69 4); opened by touch nothing is lit, the first Down lights the first control (HW-67 1).
+3. Left / Right single and held 2 s in Voltcap row, Hero, Tile home "Big cover", Channel grid, Consoles (filmed, `dumpsys gfxinfo`): nothing jumps, blinks or is cut (HW-65, HW-66, HW-68 1). L2 / R2 at once everywhere.
+4. New in 849, screenshot each: Grid, Library, Timeline, Consoles, Dashboard, Record crate, Cards: the picture behind is soft and every name reads; no frame or box edge in the shade; moving on is as smooth as before (gfxinfo against Spotlight, which has no blur). Theme > Background > "Blur behind the games" 0: the sharp picture is back; 100: softer; put it back.
+5. New in 849: the achievement count is at the foot of covers, off the title; Settings and the R1 Achievements tile offer "Automatic"; a corner picked by hand stays that corner after a restart.
+6. Start a game from Voltcap row, Tile home and Grid: the cover flies once to the middle, no blink (HW-68 4).
+**B - looks and the rest**
+7. New in 849: Consoles: the covers beside the picked one are solid and darker, the Game Boy Advance logo is white on its unit, the units glide as before (gfxinfo); Hub, Side menu, Spotlight: the achievements panel is one frame with no empty strip; Hero names the category once; Icon bar with a logo names the game once.
+8. Presets, each layout's list once through, undo puts the old home back (HW-69 6, HW-68 5).
+9. Speed of Case stacks, Arcade, Hero tiles, Library, Icon bar, Circuit, Cardboard box, Game shelf (HW-69 1, 3).
+10. White pictures, few games, games without a cover, eight files in File select (HW-68 2, 3, 6; HW-69 5, 7).
+11. Terminal's lists, moving backgrounds at rest (HW-67 2, 3); full Game Boy Advance stickers on, then off (HW-69 8).
+
 ### HW-69 Speed, readable badges, presets with parts (848, for the version after v0.7.2) - OPEN
 LEVEL 1, QA app only. Note the settings first and put them back.
 1. Speed, against qa-842 / -847 if there is time (`dumpsys gfxinfo`, held 2 s, three times): Case stacks, Arcade, Hero tiles, Channel, Library, Icon bar, Circuit, Cardboard box. Game shelf too: the cloud counts slightly more work there than before.

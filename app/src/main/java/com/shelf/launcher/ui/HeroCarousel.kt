@@ -693,7 +693,8 @@ private fun InfoRegion(
                 info.title, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, textAlign = infoTextAlign(), lineHeight = androidx.compose.ui.unit.TextUnit(1.154f, androidx.compose.ui.unit.TextUnitType.Em)
             )
         }
-        if (categoryLabel.isNotBlank()) {
+        // (849: only when the category's name isn't on the home already - it stood there twice)
+        if (categoryLabel.isNotBlank() && !CategoryTitle.nativeShown() && !CategoryTitle.fallbackOn(com.shelf.launcher.data.HomeLayout.HERO)) {
             FullText(categoryLabel, color = Color.White.copy(alpha = 0.55f), fontSize = 12.sp, maxLines = 1)
         }
         Spacer(Modifier.height(10.dp))

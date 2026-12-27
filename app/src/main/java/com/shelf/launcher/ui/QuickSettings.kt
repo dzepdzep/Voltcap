@@ -790,6 +790,9 @@ fun QuickSettingsCard(
                         com.shelf.launcher.data.Features.AchPlace.CORNER ->
                             a.copy(achievementsOnCards = true, coverAchievements = true, trophyOnBanner = true, progressOnBanner = false,
                                 trophyCorner = s.corner ?: a.trophyCorner)
+                        // (849: the top right is Automatic's own corner where a cover's foot is taken)
+                        com.shelf.launcher.data.Features.AchPlace.AUTO ->
+                            a.copy(achievementsOnCards = true, coverAchievements = true, trophyCorner = com.shelf.launcher.data.CardCorner.TOP_RIGHT)
                         com.shelf.launcher.data.Features.AchPlace.ABOVE ->
                             a.copy(achievementsOnCards = true, coverAchievements = true, progressOnBanner = true, progressAbove = true)
                         com.shelf.launcher.data.Features.AchPlace.NAME, com.shelf.launcher.data.Features.AchPlace.UNDER ->

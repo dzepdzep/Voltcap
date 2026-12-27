@@ -1921,8 +1921,11 @@ private fun AchievementsContent(
             MutedNote("The small \"🏆 12/40\" pill on the art.")
             Spacer(Modifier.height(10.dp))
             // Update 129: the same choice as the R1 Achievements tile (covers, cartridges, discs, every layout).
-            RowChoice("Where on the game", com.shelf.launcher.data.Features.AchPlace.values(), com.shelf.launcher.data.Features.achPlace.state.value, { it.label }) {
+            RowChoice("Where on the game", com.shelf.launcher.data.Features.AchPlace.values(),
+                // (849: a corner picked before Automatic came is still that corner)
+                com.shelf.launcher.data.Features.achPlace.state.value.let { p -> if (p == com.shelf.launcher.data.Features.AchPlace.AUTO && appearance.trophyCorner != com.shelf.launcher.data.CardCorner.TOP_RIGHT) com.shelf.launcher.data.Features.AchPlace.CORNER else p }, { it.label }) {
                 com.shelf.launcher.data.Features.achPlace.value = it
+                if (it == com.shelf.launcher.data.Features.AchPlace.AUTO) onAppearanceChange(appearance.copy(trophyCorner = com.shelf.launcher.data.CardCorner.TOP_RIGHT))
             }
             RowChoice("Corner", com.shelf.launcher.data.CardCorner.values(), appearance.trophyCorner, { it.label }) {
                 // Update 151: picking a corner also puts the count in the corner (it did nothing while "Where on the

@@ -42,6 +42,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -285,7 +286,8 @@ private fun ConsoleUnit(stop: StyleStop, lit: State<Float>, accent: Color, w: Dp
                 drawRoundRect(lerp(Color.White.copy(alpha = 0.12f), accent, l), cornerRadius = r, style = Stroke((1f + l).dp.toPx()))
             }
             Row(Modifier.fillMaxSize().padding(horizontal = 6.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                PlatformLogo(platform, stop.label, Modifier.weight(0.4f).fillMaxHeight(0.5f), textSize = 11.sp)
+                PlatformLogo(platform, stop.label, Modifier.weight(0.4f).fillMaxHeight(0.5f), textSize = 11.sp,
+                    tint = if (PlatformLogos.whiteOnDark(platform)) Color.White else null, stackedTint = true) // (849: the Game Boy Advance's purple vanished on the plate)
                 Spacer(Modifier.width(6.dp))
                 AsyncImage(
                     shown, stop.label, contentScale = ContentScale.Fit, onError = { failed = true },
@@ -297,7 +299,8 @@ private fun ConsoleUnit(stop: StyleStop, lit: State<Float>, accent: Color, w: Dp
             // The front of the box, left of the slot: the logo (or the stop's symbol and name).
             Box(Modifier.offset(x = w * 0.06f, y = bodyH * 0.27f).size(w * 0.5f, bodyH * 0.58f), contentAlignment = Alignment.CenterStart) {
                 if (platform != null) {
-                    PlatformLogo(platform, stop.label, Modifier.fillMaxSize(), textSize = if (h < 50.dp) 9.sp else 11.sp)
+                    PlatformLogo(platform, stop.label, Modifier.fillMaxSize(), textSize = if (h < 50.dp) 9.sp else 11.sp,
+                        tint = Color.White, stackedTint = true) // (849: printed white on the box - it is in the console's own colour, so the logo was often purple on purple)
                 } else {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(stop.icon, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size((bodyH * 0.4f).coerceAtMost(22.dp)))
@@ -552,7 +555,15 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
                                 i > hiF -> 1f - (i - hiF)
                                 else -> 1f
                             }.coerceIn(0f, 1f)
-                            alpha = win * (0.82f + 0.18f * grow) * (0.35f + 0.65f * e) * once.alpha(i, onceBefore)
+                            alpha = win * (0.35f + 0.65f * e) * once.alpha(i, onceBefore)
+                            // (849: a layer of its own while it stands back - the shade below stays inside the piece's own outline)
+                            if (grow < 1f) compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
+                        }
+                        // (849: the others stand back in shade; see-through, the picture behind and the next cover ran through them)
+                        .drawWithContent {
+                            drawContent()
+                            val back = abs(i - pos.value).coerceIn(0f, 1f)
+                            if (back > 0f) drawRect(Color.Black.copy(alpha = STACK_SHADE * back), blendMode = androidx.compose.ui.graphics.BlendMode.SrcAtop)
                         }
                         // (The game window grows out of the card you're on, like on the other layouts. After the layer, so
                         // it reports where the card really is on screen, not where it sits before it's moved into the row.)
@@ -585,6 +596,9 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         }
     }
 }
+
+/** 849: how dark the games beside the one you're on stand. */
+private const val STACK_SHADE = 0.3f
 
 /** Name, console, time played and last played of [g]. */
 @Composable

@@ -195,7 +195,7 @@ private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievem
         Column(
             // (676y, D342 - Nova x1.3 Resume / Hub: the ticker's rows past the box were squeezed by its height - "4 Q" in 11 px,
             // the rest 0 px - and slid in squashed. The list keeps every row its full height; the box clips what is outside.)
-            Modifier.fillMaxWidth().wrapContentHeight(align = Alignment.Top, unbounded = true).padding(start = 46.dp, end = 8.dp)
+            Modifier.fillMaxWidth().wrapContentHeight(align = Alignment.Top, unbounded = true).padding(start = 10.dp, end = 8.dp) // (849: 46 dp in, a third of the names was cut)
                 .graphicsLayer {
                     val ms = if (moving) (now.longValue - started).coerceAtLeast(0L) / 1_000_000L else 0L
                     val rowPx = rowDp.toPx()
@@ -219,6 +219,9 @@ private fun NextAchievementsTicker(list: List<com.shelf.launcher.data.RaAchievem
     }
 }
 
+/** 849 (pure): whether a card [height] tall shows the next achievements over its title. */
+internal fun tickerFits(height: androidx.compose.ui.unit.Dp): Boolean = height >= 112.dp
+
 @Composable
 private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int) {
     val shape = uiRounded(6.dp)
@@ -232,7 +235,10 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
             .pointerInput(index) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, index); act() } }
     ) {
         if (spec.art != null) AsyncImage(spec.art, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.5f })
-        if (spec.next.isNotEmpty()) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
+        // (849: only in a card with room for two rows of them over its title - on the Hub's low cards one grey line stood right on "Achievements")
+        if (spec.next.isNotEmpty()) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            if (tickerFits(maxHeight)) NextAchievementsTicker(spec.next, Modifier.fillMaxSize())
+        }
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.7f)))))
         // (810, D467 - Resume x1.3: 'Achievements' slid as 'Achieveme' in a third of the width beside the 22 dp icon. A card too
         // narrow for its title's longest word beside the icon at the readable minimum leaves the icon out - the title says what it
@@ -363,14 +369,16 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                 // (795c, D433 - RP Classic x1.0 Console hub: the focused tile's progress pill lay over its name caption
                 // ('Colossus48/120 - 40%'). As Channel's plate (680a, D356): the caption's band - two lines at its largest size and its
                 // padding - is an overlay the tile's badge lane keeps clear of. A fixed band, no reporting back (Compose stays idle).)
-                val captionBand = if (grow < 0.5f) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) { (14.sp * 1.18f * 2f).toDp() } + 12.dp
+                // (849: with the game's big logo on this home (a preset's part) the name over the cover said it a third time)
+                val named = !(LocalTitleOptions.current.logoStands && c.logo(g) != null)
+                val captionBand = if (grow < 0.5f || !named) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) { (14.sp * 1.18f * 2f).toDp() } + 12.dp
                 androidx.compose.runtime.CompositionLocalProvider(LocalBadgeOverlayBottom provides captionBand) {
                     StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
                 }
                 // (Update 151: the frame in the theme's accent, it was always green.)
                 if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 // (810, D463: not over a tile that already shows its name on its picture - the name plate)
-                if (grow >= 0.5f && !c.nameOnPicture(g, wide = false)) Box(
+                if (grow >= 0.5f && named && !c.nameOnPicture(g, wide = false)) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
                         .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                         .padding(horizontal = 8.dp, vertical = 6.dp)
