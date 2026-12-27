@@ -523,7 +523,7 @@ private fun BladeTitle(title: String, sub: String?, p: BladePalette, compact: Bo
 /** A list row: the lit one a bright bar (dark ink), the others white on the blade. */
 @Composable
 private fun BladeRow(on: Boolean, p: BladePalette, h: Dp, modifier: Modifier, content: @Composable (Boolean) -> Unit) {
-    val k by animateFloatAsState(if (on) 1f else 0f, tween(160), label = "blRow")
+    val k by animateFloatAsState(if (on) 1f else 0f, swapFade(160), label = "blRow") // (851: held down, the lit row was dark letters without its bar)
     Box(
         modifier.fillMaxWidth().height(h).clip(RoundedCornerShape(3.dp))
             .background(Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.92f * k), lerp(p.glow, Color.White, 0.5f).copy(alpha = 0.85f * k))))

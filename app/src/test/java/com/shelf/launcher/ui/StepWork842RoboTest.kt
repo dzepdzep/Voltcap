@@ -207,7 +207,7 @@ class StepWork842RoboTest {
         val thin = ArrayList<String>()
         heldShots(layouts.toList()) { l, shots ->
             val rest = covers(shots[3]); val held = shots.take(3).map { covers(it) / rest }
-            println("held $l $held of $rest"); if (rest < 0.02f || held.min() < 0.8f) thin += "$l $held of $rest"
+            println("held $l $held of $rest"); if (rest < 0.02f || held.min() < 0.85f) thin += "$l $held of $rest"
         }
         org.junit.Assert.assertTrue("covers missing while Right is held: $thin", thin.isEmpty())
     }

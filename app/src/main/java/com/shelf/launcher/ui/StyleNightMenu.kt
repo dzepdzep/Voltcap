@@ -406,7 +406,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 val gg = c.games[i]
                 key(slot) {
                     val on = loopLit(loop, fill || once.short, slot, target, i, focus)
-                    val pull by animateFloatAsState(if (on) 1f else 0f, if (animate) spring(dampingRatio = 0.86f, stiffness = 650f) else tween(0), label = "nmPull")
+                    val pull by animateFloatAsState(if (on) 1f else 0f, if (animate && !StepPace.held()) spring(dampingRatio = 0.86f, stiffness = 650f) else tween(0), label = "nmPull")
                     Box(
                         Modifier.size(with(density) { (wPx - listLeft + rowH).toDp() }, with(density) { (rowH * 0.82f).toDp() })
                             .graphicsLayer {

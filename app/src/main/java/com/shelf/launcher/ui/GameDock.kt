@@ -714,12 +714,13 @@ internal fun GameDock(
                                 } else {
                                     val rf = slotF - rowPosNow()
                                     val f0 = kotlin.math.floor(rf).toInt()
-                                    lerp(xAt(f0), xAt(f0 + 1), rf - f0)
+                                    // (851: past a fixed wide place a cover keeps its pace and goes in under it - on to the row's start it left a gap.)
+                                    if (fixedSlot && rf < 1f) xAt(1) + stride * (rf - 1f) else lerp(xAt(f0), xAt(f0 + 1), rf - f0)
                                 }
                                 IntOffset(xd.roundToPx(), 0)
                             }
                             .then(if (once.short && !onlyFocused && !carousel) Modifier.graphicsLayer { alpha = once.alpha(slot, onceBefore, startOpen = onceBefore == 0) } else Modifier)
-                            .then(if (under) Modifier.graphicsLayer { alpha = (slotF - rowPosNow()).coerceIn(0f, 1f) } else Modifier)
+                            .then(if (under) Modifier.graphicsLayer { alpha = ((slotF - rowPosNow()) * 5f).coerceIn(0f, 1f) } else Modifier)
                             // (Update 237, #30: the fade-in of the game you're on alone in the row.)
                             .then(if (onlyFocused) Modifier.graphicsLayer { alpha = appear.value } else Modifier)
                             // (Update 249, #119: the game window as a move of the row — the other games fade, RowReveal.)

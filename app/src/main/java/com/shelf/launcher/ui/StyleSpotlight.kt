@@ -766,6 +766,7 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
                 // Update 136: drawn straight under the tile (measured here, at a fixed width) instead of as a Text laid out
                 // past the tile's own box — long names that needed two lines never showed up that way.
                 val nameW = maxOf(w + 60.dp, 160.dp)
+                val namedNow = here && StepPace.held()
                 val nameText = LocalTitleOptions.current.display(g.name).uppercase()
                 val nameStyle = nameTextStyle(NameBackdrop.SHADOW).merge(
                     androidx.compose.ui.text.TextStyle(
@@ -791,7 +792,7 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
                             val lo = margin - tileX.floatValue
                             val hi = spotView.width - margin - tileX.floatValue - wPx
                             val x = if (spotView.width > 0 && hi >= lo) centred.coerceIn(lo, hi) else centred
-                            layout(0, 0) { pl.placeWithLayer(x.toInt(), (h + 8.dp).roundToPx()) { alpha = grow.coerceIn(0f, 1f) } }
+                            layout(0, 0) { pl.placeWithLayer(x.toInt(), (h + 8.dp).roundToPx()) { alpha = if (namedNow) 1f else grow.coerceIn(0f, 1f) } }
                         }
                 )
             }
