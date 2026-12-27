@@ -212,6 +212,22 @@ class StepWork842RoboTest {
         org.junit.Assert.assertTrue("covers missing while Right is held: $thin", thin.isEmpty())
     }
 
+    /** 851: let go, the Voltcap row's fixed wide place hands over to the row's own wide card: at the same spot, no frame looks different. */
+    @Test fun lettingGoDoesNotBlink() {
+        val moved = ArrayList<Float>()
+        steps(listOf(HomeLayout.CLASSIC), presses = 17, every = 3) { _, n, f ->
+            if (n == 16 && f == 2) {
+                frames(16); var last: IntArray? = null
+                repeat(40) {
+                    frames(1); val k = android.graphics.Bitmap.createScaledBitmap(hardwareShot(host!!), 320, 180, true); val now = IntArray(320 * 180).also { p -> k.getPixels(p, 0, 320, 0, 0, 320, 180) }
+                    last?.let { b -> moved += now.indices.count { i -> kotlin.math.abs((now[i] and 255) - (b[i] and 255)) > 20 } / now.size.toFloat() }
+                    last = now
+                }
+            }
+        }
+        println("letting go: $moved"); org.junit.Assert.assertTrue("something blinks as the button is let go: $moved", moved.size == 39 && moved.max() < 0.01f)
+    }
+
     /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */
     @Test fun consolesChangesItsCategoryAtOnce() {
         var rest = 0f; val seen = ArrayList<Float>()
