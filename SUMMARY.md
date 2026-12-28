@@ -4,7 +4,7 @@
 - **Pocket layouts (D840, D841):** the clock and the music's Next key no longer touch; the achievement count stands at the cartridge's foot instead of over its label (Pocket Quest too).
 - **Music without a cover:** the note shows on light players and in the Pocket strip. **Cardboard box (D842):** the handwriting is on the flap. **Pocket camera:** the clock stands beside its time, the year clear of the console. **Cube:** no dot left at a line's end.
 - Files: ui: BadgeLane, CubeHub, FitText, MusicPlayer, NativePageKit, PocketShared, StyleCardboardBox, StyleDashboard, StylePanels, StylePocketCamera; tests Polish875RoboTest (new), Batch675rTest, CompactX13Fixes672Test.
-- **Checked:** 161 targeted tests, 1256 for texts and the new ones, 13 presets rendered again and looked at (CLOUD RENDER); static checks strict PASS. The full run on 875 is going. **Not tested:** on a handheld (HW-84).
+- **Checked:** 161 targeted tests, 1256 for texts and the new ones, 13 presets rendered again and looked at (CLOUD RENDER); static checks strict PASS. Full unit run on 875: 6478 tests, 1 failure, a check that names a code line changed on purpose (PanelHold456Test, brought up to date; no app change). **Not tested:** on a handheld (HW-84).
 
 # Update 874 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 found on qa-871 (D760, D826 to D836); for the version after v0.7.2
 - **Game windows:** a new Order puts the achievements at their start in every layout (D833); a long story is read to its last line with Down and back up with Up in every layout's Details page (`PageScroller`, NativePageKit.kt; it was the Game shelf's alone, D835); Record crate's keys stay at the foot at Larger (D836).
