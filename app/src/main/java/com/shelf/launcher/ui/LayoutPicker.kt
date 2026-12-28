@@ -53,7 +53,7 @@ internal fun LayoutPickerDialog(
     optionsLabel: String? = null,
     onOptions: () -> Unit = {}
 ) {
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {

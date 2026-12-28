@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -80,8 +81,8 @@ private fun DockInfo(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(Color.White), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(DOCK_GROUP).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            nativeFacts(ctx, setOf("Trophies")).forEachIndexed { i, f ->
-                if (i > 0) Box(Modifier.fillMaxWidth().heightIn(min = 1.dp, max = 1.dp).background(Color.White.copy(alpha = 0.08f)))
+            NativeFactGrid(nativeFacts(ctx, setOf("Trophies")), cell = 214.dp, gap = 10.dp, rowGap = 0.dp, max = 2, ruleLast = false,
+                rule = { Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f))) }) { _, f ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
                     Text(f.label, color = DOCK_MUTED, fontSize = 12.sp, modifier = Modifier.width(96.dp))
                     WholeWordsText(f.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))

@@ -269,20 +269,33 @@ internal fun ClassicPageBar(ctx: WinSceneCtx, bar: Color, on: Color, font: FontF
 @Composable
 private fun RibbonTabs(tabs: List<WinPage>, shown: WinPage, k: PocketInk, short: Boolean) {
     Column(Modifier.fillMaxWidth().padding(bottom = if (short) 4.dp else 6.dp)) {
+        // (870, Flip 2: "Settings" alone went to a second line for a few dp - the words get a little smaller first, 10 sp at the least.)
+        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        val wanted = remember(tabs, k.font, density) {
+            tabs.sumOf { measurer.measure(pocketPageName(PocketFace.RIBBON, it), androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = k.font), softWrap = false).size.width }
+        }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tabSp = ribbonTabSp(wanted, constraints.maxWidth - with(density) { (12.dp * (tabs.size - 1)).roundToPx() })
         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             tabs.forEach { p ->
                 val on = p == shown
                 val mark = k.accent
                 // The shown page underlined in the accent (drawn under the word - no intrinsic measuring).
-                Text(pocketPageName(PocketFace.RIBBON, p), color = if (on) k.accent else k.muted, fontSize = 12.sp, lineHeight = 15.sp,
+                Text(pocketPageName(PocketFace.RIBBON, p), color = if (on) k.accent else k.muted, fontSize = tabSp.sp, lineHeight = 15.sp,
                     fontFamily = k.font, maxLines = 1, softWrap = false, modifier = Modifier.drawBehind {
                         if (on) drawRect(mark, topLeft = Offset(0f, size.height - 2.dp.toPx()), size = androidx.compose.ui.geometry.Size(size.width, 2.dp.toPx()))
                     }.padding(top = if (short) 2.dp else 3.dp, bottom = if (short) 4.dp else 5.dp))
             }
         }
+        }
         Box(Modifier.fillMaxWidth().height(1.dp).background(k.rule))
     }
 }
+
+/** 870 (pure): the tab words' size where [wanted] px at 12 sp have [room] px: as small as one line needs, not under 10 sp (then two lines at 12). */
+internal fun ribbonTabSp(wanted: Int, room: Int): Float =
+    if (wanted <= room || wanted <= 0) 12f else (12f * room / wanted * 0.98f).let { if (it < 10f) 12f else it }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
@@ -378,12 +391,11 @@ private fun ClassicData(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier:
 private fun RibbonDetails(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.accent)) {
-        nativeFacts(ctx).forEach { f ->
-            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                WholeWordsText(f.label, color = k.muted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(0.36f).padding(end = 8.dp))
-                WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(0.64f))
+        NativeFactGrid(nativeFacts(ctx), cell = 120.dp, gap = 8.dp, rule = { Box(Modifier.fillMaxWidth().height(1.dp).background(k.rule)) }) { _, f ->
+            Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+                WholeWordsText(f.label, color = k.muted, fontSize = 12.sp, lineHeight = 16.sp)
+                WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium)
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(k.rule))
         }
         Spacer(Modifier.height(8.dp))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
@@ -404,12 +416,11 @@ private fun QuestStatus(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier:
     val focus = nativeListFocus(ctx, live)
     val divider = Brush.horizontalGradient(listOf(k.accent.copy(alpha = 0.7f), k.accent.copy(alpha = 0f)))
     Column(modifier.nativeScroll(k.accent)) {
-        nativeFacts(ctx).forEach { f ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+        NativeFactGrid(nativeFacts(ctx), cell = 128.dp, gap = 4.dp, rule = { Box(Modifier.fillMaxWidth().height(1.dp).background(divider)) }) { _, f ->
+            Column(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
                 WholeWordsText(f.label.uppercase(), color = k.muted, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold)
                 WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold)
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(divider))
         }
         Spacer(Modifier.height(8.dp))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
@@ -485,7 +496,7 @@ private fun PocketAwards(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier
             else Row(verticalAlignment = Alignment.CenterVertically) {
                 count()
                 Spacer(Modifier.width(10.dp))
-                key(Modifier.weight(1f, fill = false))
+                key(nativeOrderEnd())
             }
         }
         val filled = pocketBlocks(t.earned, t.total)

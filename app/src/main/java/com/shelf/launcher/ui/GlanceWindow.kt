@@ -209,7 +209,7 @@ internal fun GlanceWindow(
     // its type and colours; B / Details again go back to the short page with focus on Details.)
     var showAll by remember(g.stableKey) { mutableStateOf(false) }
     val detailsFocus = remember { FocusRequester() }
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = close,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {

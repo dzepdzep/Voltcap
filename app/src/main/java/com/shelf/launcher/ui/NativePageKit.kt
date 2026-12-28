@@ -22,6 +22,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.rememberScrollState
@@ -63,6 +66,60 @@ internal data class NativeFact(val label: String, val value: String)
 
 internal fun nativeFacts(ctx: WinSceneCtx, omit: Set<String> = emptySet()): List<NativeFact> =
     shownFacts(ctx, omit).map { NativeFact(it.first, it.second) }
+
+/** 870 (pure): how many facts stand side by side in [width] (all in dp): as many [cell]s as fit, at most [max] - and fewer, wider ones
+ *  where that takes no more rows. */
+internal fun nativeFactCols(width: Float, cell: Float, gap: Float, n: Int, max: Int = 3): Int {
+    if (n <= 1 || cell <= 0f) return 1
+    var cols = ((width + gap) / (cell + gap)).toInt().coerceIn(1, minOf(max, n))
+    fun rows(c: Int) = (n + c - 1) / c
+    while (cols > 1 && rows(cols - 1) == rows(cols)) cols--
+    return cols
+}
+
+/**
+ * 870: a Details page's facts side by side where the page is wide enough - in one column they filled it and the game's story lay out of
+ * view under them. Each layout draws its own [content]; a [back] (a card's ground) is as tall as its row; a [rule] stands under each row
+ * ([ruleLast]: under the last too). [cell] is the least a fact needs at normal text (larger text needs more); a short last row takes the
+ * whole width.
+ */
+@Composable
+internal fun NativeFactGrid(
+    facts: List<NativeFact>, cell: Dp, gap: Dp = 4.dp, rowGap: Dp = gap, max: Int = 3,
+    rule: (@Composable () -> Unit)? = null, ruleLast: Boolean = true,
+    back: (@Composable () -> Unit)? = null,
+    content: @Composable (Int, NativeFact) -> Unit
+) {
+    if (facts.isEmpty()) return
+    androidx.compose.ui.layout.Layout(contents = listOf(
+        { facts.forEachIndexed { i, f -> Box(propagateMinConstraints = true) { content(i, f) } } },
+        { if (back != null) repeat(facts.size) { Box(propagateMinConstraints = true) { back() } } },
+        { if (rule != null) repeat(facts.size) { Box(propagateMinConstraints = true) { rule() } } }
+    ), modifier = Modifier.fillMaxWidth()) { (cells, backs, rules), c ->
+        val w = c.maxWidth; val g = gap.roundToPx(); val n = cells.size
+        val cols = nativeFactCols(w.toDp().value, cell.value * fontScale.coerceAtLeast(1f), gap.value, n, max)
+        val at = ArrayList<Triple<androidx.compose.ui.layout.Placeable, Int, Int>>()
+        var y = 0
+        for ((row, idx) in (0 until n).chunked(cols).withIndex()) {
+            if (row > 0) y += rowGap.roundToPx()
+            val inRow = idx.size
+            fun x(i: Int) = (w + g) * i / inRow
+            val ps = idx.mapIndexed { i, k -> cells[k].measure(androidx.compose.ui.unit.Constraints.fixedWidth((x(i + 1) - g - x(i)).coerceAtLeast(0))) }
+            val h = ps.maxOf { it.height }
+            idx.forEachIndexed { i, k ->
+                backs.getOrNull(k)?.let { at += Triple(it.measure(androidx.compose.ui.unit.Constraints.fixed(ps[i].width, h)), x(i), y) }
+                at += Triple(ps[i], x(i), y + if (backs.isEmpty()) 0 else (h - ps[i].height) / 2)
+            }
+            y += h
+            if (rules.isNotEmpty() && (ruleLast || idx.last() < n - 1)) rules[row].measure(androidx.compose.ui.unit.Constraints.fixedWidth(w)).let { at += Triple(it, 0, y); y += it.height }
+        }
+        layout(w, y) { at.forEach { (p, x, py) -> p.place(x, py) } }
+    }
+}
+
+/** 870: a page's order key stands at its line's end - its share of the line kept, its words at the right of it (it hung in mid line). */
+internal fun androidx.compose.foundation.layout.RowScope.nativeOrderEnd(): Modifier =
+    Modifier.weight(1f).wrapContentWidth(Alignment.End)
 
 /** The achievements a native page shows: in the window's chosen order (Features.winTrophyOrder), and how to step that order. */
 internal class NativeTrophies(
@@ -119,7 +176,9 @@ internal fun nativeMeterLit(earned: Int, total: Int, cells: Int, round: MeterRou
 
 @Composable
 internal fun rememberNativeTrophies(ctx: WinSceneCtx): NativeTrophies {
-    val details = ctx.state.raAchievementDetails[ctx.g.stableKey]
+    val given = ctx.state.raAchievementDetails[ctx.g.stableKey]
+    // (870: an empty description is none - it kept an empty line under the name, which then stood at the row's top.)
+    val details = remember(given) { given?.map { if (it.description != null && it.description.isBlank()) it.copy(description = null) else it } }
     val picked = Features.winTrophyOrder.state.value
     val order = remember(details, picked) { trophyOrderFor(details.orEmpty(), picked) }
     val list = remember(details, order) { trophyOrder(details.orEmpty(), order) }
@@ -253,7 +312,9 @@ internal fun NativeItem(
                 pressedAt[0] = android.os.SystemClock.uptimeMillis()
                 sounds?.play(if (back) UiSound.BACK else UiSound.SELECT)
                 onClick()
-            }
+            },
+        // (870: a slim key in its 32 dp touch box stood at the box's top, above the words beside it.)
+        contentAlignment = Alignment.CenterStart
     ) { content(focused) }
 }
 
@@ -261,7 +322,10 @@ internal fun NativeItem(
 @Composable
 internal fun Modifier.nativeScroll(ink: Color): Modifier {
     val state = rememberScrollState()
-    return this.pageScrollCue(state, ink).verticalScroll(state)
+    // (870: a page that scrolls keeps its right edge clear of the bar - it lay over the values and the cards' ends.)
+    var bar by remember { mutableStateOf(false) }
+    if (!bar && state.maxValue in 1 until Int.MAX_VALUE) androidx.compose.runtime.SideEffect { bar = true }
+    return this.pageScrollCue(state, ink).verticalScroll(state).then(if (bar) Modifier.padding(end = 9.dp) else Modifier)
 }
 
 /** Which achievement a page has opened (A on it shows all it asks); one at a time, forgotten with the game. */
@@ -400,7 +464,7 @@ internal fun NativeRows(
     /** For a [head] list: the order - a new one puts the list back at its head, as the eager column was. */
     order: Any? = null,
     /** 831: the rows end in a percent or points at the list's edge: they stay clear of the scroll bar (it stood on them). */
-    barRoom: Boolean = false,
+    barRoom: Boolean = true,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
 ) {
     // (682aq7, NoStrayPlay682jTest CRATE: rememberLazyListState is saved - a page turned away from and back to came back

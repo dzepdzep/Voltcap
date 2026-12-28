@@ -117,8 +117,8 @@ private fun ChanInfo(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Colo
     Column(modifier.nativeScroll(rim)) {
         val facts = nativeFacts(ctx, setOf("Trophies"))
         if (facts.isNotEmpty()) Column(Modifier.fillMaxWidth().clip(card).background(pal.surface).border(1.dp, pal.edge, card).padding(horizontal = 12.dp, vertical = 6.dp)) {
-            facts.forEachIndexed { i, f ->
-                if (i > 0) Spacer(Modifier.fillMaxWidth().height(1.dp).background(pal.edge.copy(alpha = 0.6f)))
+            NativeFactGrid(facts, cell = 106.dp, gap = 10.dp, rowGap = 0.dp, ruleLast = false,
+                rule = { Spacer(Modifier.fillMaxWidth().height(1.dp).background(pal.edge.copy(alpha = 0.6f))) }) { _, f ->
                 Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                     WholeWordsText(f.label, color = pal.muted, fontSize = 11.sp, lineHeight = 14.sp)
                     WholeWordsText(f.value, color = pal.ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp)
@@ -148,7 +148,7 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
             WholeWordsText(chanStampCount(t.earned, t.total), color = pal.muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 15.sp,
                 modifier = Modifier.weight(1f))
             // (the order pill gets at most its share, as the other native pages' order keys - 682r)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 val s = RoundedCornerShape(50)
                 Text("Order: " + t.order.afterOrder, color = pal.ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(s).background(if (on) pal.keyOn else pal.key).border(if (on) 3.dp else 1.dp, if (on) rim else pal.edge, s)

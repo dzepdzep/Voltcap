@@ -161,7 +161,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                 val k = bubbleMeter(t.earned, t.total)
                 if (k > 0f) Box(Modifier.fillMaxWidth(k).height(6.dp).clip(BhKey).background(blue))
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { lit ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { lit ->
                 Box(Modifier.clip(BhKey).background(BhFace).border(if (lit) 3.dp else 1.dp, if (lit) blue else BhLine, BhKey)
                     .padding(horizontal = 12.dp, vertical = 4.dp)) {
                     WinFullText("Order: " + t.order.afterOrder, color = BhInk, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)

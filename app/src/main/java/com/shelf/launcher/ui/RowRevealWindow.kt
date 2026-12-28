@@ -255,7 +255,7 @@ internal fun RowMotionWindow(
         if (anim) p.animateTo(1f, tween(if (opens) 560 else 520, easing = RevealEase)) else p.snapTo(1f)
     }
 
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = close,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {

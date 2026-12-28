@@ -134,7 +134,7 @@ private val CART_COLOURS = listOf(
 internal fun HomeAdjustBar(atTop: Boolean) {
     val t = HomeAdjust.open ?: return
     val close = { HomeAdjust.open = null }
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = close,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {

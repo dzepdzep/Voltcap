@@ -448,7 +448,7 @@ internal fun QuickSheet(
 ) {
     val sounds = LocalUiSounds.current
     androidx.compose.runtime.LaunchedEffect(Unit) { sounds?.play(UiSound.OPEN) }
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = { sounds?.play(UiSound.BACK); onDismiss() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) { WithTestScale { // (26 Nov: QA only - this window provides its own density again; null in production -> as before)

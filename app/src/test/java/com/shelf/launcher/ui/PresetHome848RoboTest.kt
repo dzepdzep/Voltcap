@@ -80,7 +80,7 @@ internal open class PresetHome848RoboTest {
     private fun fill(st: LauncherUiState, a: AppearanceSettings): LauncherUiState {
         val list = games.indices.associate { i -> games[i].stableKey to (0 until 24).map { n ->
             val got = n < 6 + i
-            RaAchievementDetail(i * 100 + n, NAMES[n % NAMES.size], "", 10, "https://badges.test/${(n + i) % 12}", null, if (got) "2026-12-01 10:00:00" else null, null, 40f - n, n)
+            RaAchievementDetail(i * 100 + n, NAMES[n % NAMES.size], if (n % 6 == 3) "" else ABOUT[n % ABOUT.size], 10, "https://badges.test/${(n + i) % 12}", null, if (got) "2026-12-01 10:00:00" else null, null, 40f - n, n)
         } }
         return st.copy(
             games = games, libraryLoaded = true, appearance = a, focusedIndex = games.sortedBy { it.name.lowercase() }.indexOfFirst { it.name == FOCUS },
@@ -218,6 +218,7 @@ internal open class PresetHome848RoboTest {
         const val FOCUS = "Metroid Fusion"
         const val LOOK_BIG = "BIG"
         val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")
+        val ABOUT = listOf("Clear the first area without losing a life", "Beat a rival in under ten seconds", "Bring the whole crew home", "", "Finish a stage without a scratch", "Take every side road there is")
         const val STORY = "A research station high above a quiet planet stops answering. You are sent in alone, with half your gear gone, to find out what " +
             "woke up inside - and why it looks so much like you."
     }

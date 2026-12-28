@@ -611,7 +611,7 @@ internal fun CompletionCelebration(images: List<String?>, title: String, total: 
         delay(2600)
         done()
     }
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = { done() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {

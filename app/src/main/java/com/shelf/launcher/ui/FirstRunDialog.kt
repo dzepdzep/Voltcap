@@ -582,7 +582,7 @@ private fun WhoPlaysSetupStep(raNames: List<String?>, steamAvatar: String?) {
  */
 @Composable
 private fun SetupPeek(onBack: () -> Unit) {
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = onBack,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {

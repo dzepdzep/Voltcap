@@ -124,7 +124,7 @@ private fun DashProgress(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
             }
             Spacer(Modifier.width(10.dp))
             // The filter chip: the list's order, A steps it (682r rule: at most its share of the row).
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text(t.order.label, color = if (on) com.shelf.launcher.ui.theme.textOn(a, Color.Black) else Color.White, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) a else Color.White.copy(alpha = 0.08f)).padding(horizontal = 10.dp, vertical = 4.dp))
             }

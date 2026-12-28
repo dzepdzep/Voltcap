@@ -197,7 +197,7 @@ private fun CrossTrophies(ctx: WinSceneCtx, live: Boolean, k: CrossInk, modifier
             Box(Modifier.weight(1f).padding(horizontal = 8.dp).height(3.dp).background(k.hair, RoundedCornerShape(2.dp))) {
                 if (pc > 0) Box(Modifier.fillMaxWidth(pc / 100f).height(3.dp).background(k.ink, RoundedCornerShape(2.dp)))
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.band else k.rest, CrossBand).border(1.dp, if (on) k.band else k.hair, CrossBand)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
                     WinFullText("Order: " + t.order.afterOrder, color = if (on) k.onBand else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp)

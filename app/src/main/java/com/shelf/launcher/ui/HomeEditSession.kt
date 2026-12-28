@@ -357,7 +357,7 @@ internal fun androidx.compose.foundation.layout.BoxScope.PreviewNote() {
 /** A full-screen, undimmed popup window for Edit Home's panels (the home screen stays in sight behind it). */
 @Composable
 private fun EditPanelWindow(onDismiss: () -> Unit, content: @Composable androidx.compose.foundation.layout.BoxScope.() -> Unit) {
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = onDismiss,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {

@@ -1308,7 +1308,7 @@ internal fun GameWindow(
     }
     // (529o: whether a control inside the window has the focus - read by the controller re-home below, no recomposition.)
     val focusSeen = remember(g.stableKey) { booleanArrayOf(false) }
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = close,
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) { WithTestScale {

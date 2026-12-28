@@ -147,16 +147,16 @@ private fun StudioProperties(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
     val focus = nativeListFocus(ctx, live)
     val guide = k.line
     Column(modifier.nativeScroll(k.accent), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        nativeFacts(ctx).forEach { f ->
+        NativeFactGrid(nativeFacts(ctx), cell = 250.dp, gap = 12.dp, max = 2) { _, f ->
             Row(Modifier.fillMaxWidth().drawBehind {
                 // The inspector's dashed guide line under each row.
                 val y = size.height - 0.5f
                 drawLine(guide, Offset(0f, y), Offset(size.width, y), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f)))
             }.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
                 WholeWordsText(f.label.uppercase(), color = k.accent, fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
-                    modifier = Modifier.weight(0.38f).padding(top = 2.dp, end = 8.dp))
+                    modifier = Modifier.width(92.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f)).padding(top = 2.dp, end = 8.dp))
                 WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium,
-                    modifier = Modifier.weight(0.62f))
+                    modifier = Modifier.weight(1f))
             }
         }
         Spacer(Modifier.height(6.dp))
@@ -187,7 +187,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
             Spacer(Modifier.width(8.dp))
             Text("$pc%", color = k.accent, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(12.dp))
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 val shape = RoundedCornerShape(10.dp)
                 Box(Modifier.background(if (on) k.accent else k.fill, shape).border(1.dp, if (on) k.accent else k.line, shape)
                     .padding(horizontal = 10.dp, vertical = 5.dp)) {

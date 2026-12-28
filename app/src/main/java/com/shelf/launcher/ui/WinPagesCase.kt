@@ -127,9 +127,8 @@ private fun CaseDetails(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier
     val focus = nativeListFocus(ctx, live)
     val facts = nativeFacts(ctx)
     Column(modifier.nativeScroll(Color.White), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        facts.forEach { f ->
-            Row(Modifier.fillMaxWidth().background(CaseGlass, RoundedCornerShape(8.dp)).border(1.dp, CaseRim, RoundedCornerShape(8.dp))
-                .padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+        NativeFactGrid(facts, cell = 250.dp, gap = 6.dp, max = 2, back = { Box(Modifier.background(CaseGlass, RoundedCornerShape(8.dp)).border(1.dp, CaseRim, RoundedCornerShape(8.dp))) }) { _, f ->
+            Row(Modifier.fillMaxWidth().padding(end = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(3.dp).height(26.dp).background(accent.copy(alpha = 0.85f), RoundedCornerShape(2.dp)))
                 Spacer(Modifier.width(10.dp))
                 WholeWordsText(f.label.uppercase(), color = CaseMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
@@ -161,7 +160,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
             WholeWordsText(caseExtrasLine(t.earned, t.total), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp,
                 modifier = Modifier.weight(1f))
             // (the order pill gets at most its share - 682r)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text("Order: " + t.order.afterOrder, color = if (on) onAccent else Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.background(if (on) Brush.verticalGradient(listOf(caseMix(accent, Color.White, 0.3f), accent))
                         else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.05f))), RoundedCornerShape(50))

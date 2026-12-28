@@ -141,9 +141,10 @@ private fun TimeChronicle(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: M
     Column(modifier.nativeScroll(a)) {
         facts.forEachIndexed { i, f ->
             TimeStop(a, first = i == 0, last = false, node = { TimeDot(a, filled = true, size = 10) }) {
-                Column(Modifier.fillMaxWidth().padding(bottom = 6.dp)) {
-                    Text(f.label.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lineHeight = 13.sp)
-                    WholeWordsText(f.value, color = TIME_INK, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.fillMaxWidth())
+                // (870: label and value on one line - a stop took two, and the story so far lay out of view.)
+                Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), verticalAlignment = Alignment.Top) {
+                    WholeWordsText(f.label.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp, modifier = Modifier.width(92.dp).padding(top = 2.dp))
+                    WholeWordsText(f.value, color = TIME_INK, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
                 }
             }
         }
@@ -171,7 +172,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
             Text(timeMilestoneCount(t.earned, t.total), color = TIME_INK.copy(alpha = 0.75f), fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                 lineHeight = 14.sp, modifier = Modifier.weight(1f))
             // (the order pill gets at most its share, as the Classic panel's - 682r: unbounded it took the row)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text("Order: " + t.order.afterOrder, color = if (on) inkOnTime(a) else a, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) a else Color.Transparent)
                         .border(1.dp, a, RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 3.dp))

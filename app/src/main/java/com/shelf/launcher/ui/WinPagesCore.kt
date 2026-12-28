@@ -140,8 +140,8 @@ internal fun AnimatedVisibilityScope.CorePage(ctx: WinSceneCtx, p: WinPage, live
 private fun CoreSpec(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.glow), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        nativeFacts(ctx).forEach { f ->
-            Row(Modifier.fillMaxWidth().background(k.tile, CoreCutSmall)) {
+        NativeFactGrid(nativeFacts(ctx), cell = 150.dp, back = { Box(Modifier.background(k.tile, CoreCutSmall)) }) { _, f ->
+            Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.width(2.dp).height(34.dp).background(k.glow))
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 4.dp)) {
                     WholeWordsText(f.label.uppercase(), color = k.label, fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Monospace)
@@ -179,7 +179,7 @@ private fun CoreUnlocks(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: M
             Row(Modifier.weight(1f).padding(horizontal = 8.dp).height(7.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(CORE_CELLS) { i -> Box(Modifier.weight(1f).fillMaxHeight().background(if (i < lit) k.glow else k.tile).border(0.5.dp, k.line)) }
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else Color.Transparent, CoreCutSmall).border(1.dp, if (on) k.lit else k.line, CoreCutSmall)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
                     WinFullText("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,

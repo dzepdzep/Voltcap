@@ -340,7 +340,7 @@ fun SyncStatusDialog(
         else -> "Connected · not synced yet"
     }
     val shape = androidx.compose.foundation.shape.RoundedCornerShape(18.dp)
-    androidx.compose.ui.window.Dialog(
+    com.shelf.launcher.ui.ScaledDialog(
         onDismissRequest = { sounds?.play(UiSound.BACK); onDismiss() },
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
     ) {

@@ -146,12 +146,11 @@ internal fun AnimatedVisibilityScope.ShopPage(ctx: WinSceneCtx, p: WinPage, live
 private fun ShopBoxBack(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.ink), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        nativeFacts(ctx).forEach { f ->
-            Column(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
+        NativeFactGrid(nativeFacts(ctx), cell = 116.dp, gap = 10.dp, rowGap = 0.dp, rule = { ShopDash(k) }) { _, f ->
+            Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
                 WholeWordsText(f.label.uppercase(), color = k.muted, fontSize = 9.sp, fontWeight = FontWeight.Bold, lineHeight = 12.sp)
                 WholeWordsText(f.value.uppercase(), color = k.ink, fontSize = 12.sp, fontWeight = FontWeight.Black, lineHeight = 15.sp)
             }
-            ShopDash(k)
         }
         Spacer(Modifier.height(4.dp))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
@@ -185,7 +184,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
                 verticalAlignment = Alignment.CenterVertically) {
                 repeat(SHOP_HOLES) { i -> ShopHole(i < punched, k, 7.dp) }
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.neon else k.ink).padding(horizontal = 8.dp, vertical = 3.dp)) {
                     WinFullText("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) k.onNeon else k.paper, fontSize = 10.sp,
                         fontWeight = FontWeight.Black, maxLines = 1, lineHeight = 13.sp)

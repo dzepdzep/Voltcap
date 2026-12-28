@@ -129,13 +129,10 @@ internal fun AnimatedVisibilityScope.AiryPage(ctx: WinSceneCtx, p: WinPage, live
 private fun AiryAbout(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(accent), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        nativeFacts(ctx).forEach { f ->
-            Row(Modifier.fillMaxWidth().background(Color.White, AhPill).border(1.dp, AhLine, AhPill)
-                .padding(horizontal = 14.dp, vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                WholeWordsText(f.label, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
-                    modifier = Modifier.width(88.dp).padding(top = 2.dp))
-                Spacer(Modifier.width(8.dp))
-                WholeWordsText(f.value, color = AhInk, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+        NativeFactGrid(nativeFacts(ctx), cell = 116.dp, gap = 5.dp, back = { Box(Modifier.background(Color.White, AhCard).border(1.dp, AhLine, AhCard)) }) { _, f ->
+            Column(Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
+                WholeWordsText(f.label, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
+                WholeWordsText(f.value, color = AhInk, fontSize = 13.sp, lineHeight = 17.sp)
             }
         }
         Spacer(Modifier.height(4.dp))
@@ -184,7 +181,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                 }
             }
             // (the order pill gets at most its share - 682r; its words slide on one line, rule 11)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { lit ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { lit ->
                 Box(Modifier.background(if (lit) accent else Color.White, AhPill)
                     .border(if (lit) 2.dp else 1.dp, if (lit) accent else AhLine, AhPill)
                     .padding(horizontal = 12.dp, vertical = 4.dp)) {

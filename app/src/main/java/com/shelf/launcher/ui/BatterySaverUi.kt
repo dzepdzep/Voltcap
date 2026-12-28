@@ -25,7 +25,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.shelf.launcher.ui.ScaledDialog as Dialog
 import com.shelf.launcher.data.BatterySaver
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.ui.theme.ShelfTheme

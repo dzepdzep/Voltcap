@@ -5303,7 +5303,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         // (Batch 521b: the QA console badge audit gallery over everything - test hooks only.)
         TestHooks.badgeGallery.value?.let { g ->
             // (Its own full-screen window: over Who's playing and any first-time hint, which are windows too.)
-            androidx.compose.ui.window.Dialog({ TestHooks.badgeGallery.value = null },
+            com.shelf.launcher.ui.ScaledDialog({ TestHooks.badgeGallery.value = null },
                 androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
                 Box(Modifier.fillMaxSize()) { QaBadgeGalleryPage(g.removePrefix("a").toIntOrNull() ?: 0, assetsView = g.startsWith("a")) }
             }
@@ -5989,7 +5989,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     LaunchedEffect(showMusicPopup, popupPlaying == null) { if (showMusicPopup && popupPlaying == null) showMusicPopup = false }
     if (showMusicPopup && popupPlaying != null) {
         // A tap on a small player: the big player in a popup (big cover and buttons; the playlists are one swipe / arrow away).
-        androidx.compose.ui.window.Dialog(
+        com.shelf.launcher.ui.ScaledDialog(
             onDismissRequest = { showMusicPopup = false },
             properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)
         ) {

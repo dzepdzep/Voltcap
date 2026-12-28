@@ -138,12 +138,11 @@ internal fun AnimatedVisibilityScope.GalleryPage(ctx: WinSceneCtx, p: WinPage, l
 private fun GalleryCatalogue(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.lit)) {
-        nativeFacts(ctx).forEach { f ->
+        NativeFactGrid(nativeFacts(ctx), cell = 132.dp, gap = 10.dp, rowGap = 0.dp, rule = { Box(Modifier.fillMaxWidth().height(1.dp).background(k.hair)) }) { _, f ->
             Column(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
                 WholeWordsText(f.label.uppercase(), color = k.label, fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Serif)
                 WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontFamily = FontFamily.Serif)
             }
-            Box(Modifier.fillMaxWidth().height(1.dp).background(k.hair))
         }
         Spacer(Modifier.height(8.dp))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
@@ -178,7 +177,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
                         .background(if (i < hung) k.lit else Color.Transparent))
                 }
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else k.card, GallerySlim).border(1.dp, if (on) k.lit else k.hair, GallerySlim)
                     .padding(horizontal = 10.dp, vertical = 4.dp)) {
                     WinFullText("Order: " + t.order.afterOrder, color = if (on) k.onLit else k.ink, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,

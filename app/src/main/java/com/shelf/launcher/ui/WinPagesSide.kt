@@ -98,7 +98,7 @@ private fun SideAbout(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 Text(ctx.summary ?: "No story for this game yet.", color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 17.sp)
             }
         }
-        nativeFacts(ctx, setOf("Trophies")).forEach { f ->
+        NativeFactGrid(nativeFacts(ctx, setOf("Trophies")), cell = 116.dp, gap = 10.dp, rowGap = 0.dp) { _, f ->
             Column(Modifier.fillMaxWidth().padding(start = 13.dp, top = 6.dp)) {
                 Text(f.label, color = SIDE_MUTED, fontSize = 10.sp)
                 WholeWordsText(f.value, color = Color.White, fontSize = 13.sp, lineHeight = 16.sp)

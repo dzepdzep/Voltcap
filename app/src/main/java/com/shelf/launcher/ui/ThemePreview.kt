@@ -25,7 +25,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
+import com.shelf.launcher.ui.ScaledDialog as Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.shelf.launcher.ui.theme.AppTheme
 

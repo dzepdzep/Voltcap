@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -155,8 +156,8 @@ private fun FileDetails(ctx: WinSceneCtx, live: Boolean, base: Color, modifier: 
     val focus = nativeListFocus(ctx, live)
     val facts = nativeFacts(ctx)
     Column(modifier.nativeScroll(Color.White), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-        facts.forEach { f ->
-            Row(Modifier.fillMaxWidth().fileSlot(false, base).padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        NativeFactGrid(facts, cell = 235.dp, gap = 5.dp, max = 2, back = { Box(Modifier.fileSlot(false, base)) }) { _, f ->
+            Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
                 WholeWordsText(f.label.uppercase(), color = FileYellow, fontSize = 12.sp, fontWeight = FontWeight.Black, lineHeight = 15.sp,
                     modifier = Modifier.widthIn(max = 150.dp))
                 Spacer(Modifier.weight(1f).widthIn(min = 10.dp))
@@ -187,7 +188,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
             WholeWordsText(fileStarsLine(t.earned, t.total), color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Black, lineHeight = 19.sp,
                 modifier = Modifier.weight(1f))
             // (the order button gets at most its share - 682r)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) FileOnYellow else Color.White, fontSize = 12.sp, fontWeight = FontWeight.Black,
                     style = if (on) TextStyle() else FileOutline,
                     modifier = Modifier.fileSlot(on, base).padding(horizontal = 12.dp, vertical = 4.dp))

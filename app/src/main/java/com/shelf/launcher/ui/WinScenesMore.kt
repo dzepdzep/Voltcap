@@ -779,8 +779,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
             // (P2 / 681a: Info and the sleeve's own pages share the room under the rule - NativePages carries one to the next, the
             // paper inner sleeve sliding out sideways (WinPagesCrate.kt); the keys stay below.)
             // (869: with More closed the list keeps its room on Info too - the keys stood in the sleeve's middle over an empty third; at its foot now,
-            // where the sleeve's other pages have them.)
-            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || sceneKeys(ctx).none { it.label == "Less" }).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
+            // where the sleeve's other pages have them. 870: with More open too - they jumped up; only with large text, where the list then shows no row, not.)
+            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || !bigPageText() || sceneKeys(ctx).none { it.label == "Less" }).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) {
                 // The facts as the track list.
                 // (672a, Flip 2 x1.3 popup gate f672e: with More open the keys left the list 2 px - the top of one row, "1. Console",

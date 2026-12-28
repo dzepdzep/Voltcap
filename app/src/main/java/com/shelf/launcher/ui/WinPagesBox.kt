@@ -150,8 +150,8 @@ private fun BoxPackingSlip(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
     val focus = nativeListFocus(ctx, live)
     val facts = nativeFacts(ctx)
     Column(modifier.nativeScroll(BoxInk), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        facts.forEachIndexed { i, f ->
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
+        NativeFactGrid(facts, cell = 230.dp, gap = 18.dp, rowGap = 3.dp, max = 2) { i, f ->
+            Row(Modifier.fillMaxWidth().padding(bottom = 3.dp), verticalAlignment = Alignment.Bottom) {
                 Text(boxItemNo(i), color = BoxMuted, fontSize = 11.sp, fontFamily = BoxMono, softWrap = false, modifier = Modifier.padding(end = 6.dp))
                 WholeWordsText(f.label.uppercase(), color = BoxMuted, fontSize = 12.sp, fontFamily = BoxMono, lineHeight = 15.sp,
                     modifier = Modifier.widthIn(max = 120.dp))
@@ -180,7 +180,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
             WholeWordsText(boxCheckedLine(t.earned, t.total), color = BoxInk, fontSize = 13.sp, fontWeight = FontWeight.Bold, fontFamily = BoxMono,
                 lineHeight = 16.sp, modifier = Modifier.weight(1f))
             // (the order stamp gets at most its share - 682r)
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) BoxPaper else BoxInk, fontSize = 11.sp, fontFamily = BoxMono,
                     fontWeight = FontWeight.Black, modifier = Modifier.boxStamp(on, accent).border(2.dp, if (on) accent else BoxInk)
                         .padding(horizontal = 8.dp, vertical = 3.dp))

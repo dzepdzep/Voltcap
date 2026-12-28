@@ -231,9 +231,11 @@ fun ShelfLauncherTheme(
     // "32-bit everywhere": the pixel font's glyphs are wide, so all text is a step smaller (names used to be cut
     // off or wrap onto two lines).
     val pixelAll = com.shelf.launcher.data.Features.uiFont.value == com.shelf.launcher.data.Features.UiFont.PIXEL
-    val scaled = remember(density, appearance.density, appearance.textScale, pixelAll) {
-        Density(density.density * appearance.density.scale, density.fontScale * appearance.textScale / 100f * (if (pixelAll) 0.84f else 1f))
+    // (870: handed on as [LocalAppScale] too - a popup is a window of its own and starts at the system's size again, see ScaledDialog.)
+    val appScale = remember(appearance.density, appearance.textScale, pixelAll) {
+        com.shelf.launcher.ui.AppScale(appearance.density.scale, appearance.textScale / 100f * (if (pixelAll) 0.84f else 1f))
     }
+    val scaled = remember(density, appScale) { appScale.on(density) }
 
     // Headings only: the 32-bit console style with the normal font (the pixel type where it fits).
     val headings = !pixelAll && com.shelf.launcher.data.Features.uiStyle.value == com.shelf.launcher.data.Features.UiStyle.PIXEL
@@ -289,7 +291,7 @@ fun ShelfLauncherTheme(
 
     // (QA pass 2, D22: the same colours as one stable State, for draw-time readers — see LocalShelfColorsLive.)
     val live = androidx.compose.runtime.rememberUpdatedState(colors)
-    CompositionLocalProvider(LocalShelfColors provides colors, LocalShelfColorsLive provides live, LocalDensity provides scaled) {
+    CompositionLocalProvider(LocalShelfColors provides colors, LocalShelfColorsLive provides live, LocalDensity provides scaled, LocalAppScale provides appScale) {
         MaterialTheme(colorScheme = scheme, typography = typography) { PlainTextLines(content) }
     }
 }
@@ -425,3 +427,6 @@ internal fun describeColorOrigin(
 internal val TRIMMED_LINES = androidx.compose.ui.text.style.LineHeightStyle(
     androidx.compose.ui.text.style.LineHeightStyle.Alignment.Center, androidx.compose.ui.text.style.LineHeightStyle.Trim.Both
 )
+
+/** 870: Voltcap's own Size and Text size, for windows that start at the system's size again (ScaledDialog). */
+internal val LocalAppScale = androidx.compose.runtime.staticCompositionLocalOf { com.shelf.launcher.ui.AppScale() }

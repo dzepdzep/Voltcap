@@ -146,7 +146,7 @@ internal fun AnimatedVisibilityScope.LivePage(ctx: WinSceneCtx, p: WinPage, live
 private fun LiveAbout(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.accent), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        nativeFacts(ctx).forEach { f ->
+        NativeFactGrid(nativeFacts(ctx), cell = 140.dp, gap = 6.dp) { _, f ->
             Column(Modifier.fillMaxWidth()) {
                 WholeWordsText(f.label.lowercase(), color = k.accent, fontSize = 12.sp, lineHeight = 15.sp)
                 WholeWordsText(f.value, color = k.ink, fontSize = 16.sp, lineHeight = 20.sp, fontWeight = FontWeight.Light)
@@ -179,7 +179,7 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
             Text(liveAwardCount(t.earned, t.total), color = k.muted, fontSize = 13.sp, lineHeight = 16.sp, maxLines = 1, softWrap = false,
                 modifier = Modifier.padding(bottom = 4.dp))
             Spacer(Modifier.width(12.dp))
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.accent else k.tile, RectangleShape).padding(horizontal = 10.dp, vertical = 5.dp)) {
                     WinFullText("order: " + t.order.afterOrder.lowercase(), color = if (on) k.onAccent else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
                 }

@@ -128,8 +128,8 @@ internal fun AnimatedVisibilityScope.PanelPage(ctx: WinSceneCtx, p: WinPage, liv
 private fun PanelOverview(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modifier: Modifier) {
     val focus = nativeListFocus(ctx, live)
     Column(modifier.nativeScroll(k.accent), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        nativeFacts(ctx).forEach { f ->
-            Row(Modifier.fillMaxWidth().background(k.tile)) {
+        NativeFactGrid(nativeFacts(ctx), cell = 134.dp, back = { Box(Modifier.background(k.tile)) }) { _, f ->
+            Row(Modifier.fillMaxWidth()) {
                 Box(Modifier.width(3.dp).height(36.dp).background(k.accent))
                 Column(Modifier.weight(1f).padding(horizontal = 8.dp, vertical = 4.dp)) {
                     WholeWordsText(f.label, color = k.muted, fontSize = 11.sp, lineHeight = 14.sp)
@@ -167,7 +167,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
             Row(Modifier.weight(1f).padding(horizontal = 8.dp).height(6.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 repeat(PANEL_SEGMENTS) { i -> Box(Modifier.weight(1f).fillMaxHeight().background(if (i < lit) k.accent else k.line)) }
             }
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Box(Modifier.background(if (on) k.lit else k.tile).padding(horizontal = 10.dp, vertical = 4.dp)) {
                     WinFullText("Order: " + t.order.afterOrder, color = if (on) Color.White else k.ink, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
                 }

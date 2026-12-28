@@ -101,7 +101,7 @@ private fun CardMoves(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${t.earned} / ${t.total} MOVES LEARNED", color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp,
                 modifier = Modifier.weight(1f))
-            NativeItem(onClick = t.nextOrder, Modifier.weight(1f, fill = false), focus = focus, live = live) { on ->
+            NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 Text(t.order.label.uppercase(), color = if (on) star else ink, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp,
                     modifier = Modifier.clip(RoundedCornerShape(50)).background(if (on) Color(0xFF2A2620) else Color.Transparent)
                         .border(1.dp, ink.copy(alpha = 0.5f), RoundedCornerShape(50)).padding(horizontal = 8.dp, vertical = 3.dp))
