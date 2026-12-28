@@ -94,15 +94,9 @@ internal fun StyleSideMenu(c: StyleCtx, modifier: Modifier) {
                 if (c.game == null) {
                     StyleEmpty(Modifier.weight(1f))
                 } else {
-                    // (Update 315: off for this layout — Categories tile / Settings — no caption.)
-                    if (Features.sideRowTitle.state.value && CategoryTitle.captionOn(c.state.appearance)) {
-                        CategoryTitle.Native() // (Update 212: the layout's own category title.)
-                        FullText(
-                            c.categoryLabel.uppercase(), color = Color.White, fontSize = if (compact) 13.sp else 16.sp, fontWeight = FontWeight.Bold,
-                            letterSpacing = 2.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW),
-                            modifier = Modifier.padding(start = 6.dp, bottom = 6.dp)
-                        )
-                    }
+                    // (868: with the name of the game you're on beside it - the row itself says it nowhere, a cartridge or a disc not at all.
+                    // Update 315: the category's name off for this layout — Categories tile / Settings — leaves the game's alone.)
+                    if (Features.sideRowTitle.state.value) SideTitle(c, CategoryTitle.captionOn(c.state.appearance), compact)
                     if (HomeLayout.SIDE.name in Features.carouselLayouts.state.value) GameCarousel(
                         // Carousel look (update 104): the game you're on big in the middle of the row.
                         games = c.games, focus = c.focus, art = c.art, overrides = c.state.artOverrides,
@@ -115,6 +109,27 @@ internal fun StyleSideMenu(c: StyleCtx, modifier: Modifier) {
                 }
             }
         }
+    }
+}
+
+/** The line over the row: the category, then the game you're on. One line, whole: a long name slides. */
+@Composable
+private fun SideTitle(c: StyleCtx, category: Boolean, compact: Boolean) {
+    val g = c.game // (null: an empty category - its name alone)
+    val size = if (compact) 13.sp else 16.sp
+    Row(Modifier.padding(start = 6.dp, end = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (category) {
+            CategoryTitle.Native() // (Update 212: the layout's own category title.)
+            FullText(
+                c.categoryLabel.uppercase(), color = Color.White.copy(alpha = 0.8f), fontSize = size, fontWeight = FontWeight.Bold,
+                letterSpacing = 2.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.weight(1f, fill = false)
+            )
+            if (g != null) Box(Modifier.padding(horizontal = 10.dp).width(2.dp).height(if (compact) 12.dp else 15.dp).background(sideTrim()))
+        }
+        if (g != null) FullText(
+            LocalTitleOptions.current.display(g.name), color = Color.White, fontSize = size, fontWeight = FontWeight.SemiBold,
+            maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.weight(1.6f, fill = false).riseOnChange(g.stableKey, floor = 0.5f, ms = 180)
+        )
     }
 }
 

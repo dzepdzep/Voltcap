@@ -104,9 +104,13 @@ internal fun badgeCornerOr(auto: Alignment): Alignment = when (Features.consoleB
  */
 internal fun badgeAutoAt(cover: Boolean): Alignment = if (cover) Alignment.BottomStart else Alignment.TopStart
 
-/** 867: the width a console badge at the foot of a [cover] takes from the achievement count beside it; 0: none there. */
-internal fun footBadgeRoom(cover: Boolean, count: Alignment?): androidx.compose.ui.unit.Dp =
-    if (count == Alignment.BottomEnd && Features.consoleBadges.value && badgeCornerOr(badgeAutoAt(cover)) == Alignment.BottomStart) 50.dp else 0.dp
+/** 867: the width a console badge takes from the achievement count beside it on the same edge; 0: none there. (868: at the top as well - on Live
+ *  tiles' small tiles the long count went under the badge, across the middle of the picture.) */
+internal fun badgeRoomBeside(cover: Boolean, count: Alignment?): androidx.compose.ui.unit.Dp {
+    if (!Features.consoleBadges.value) return 0.dp
+    val badge = badgeCornerOr(badgeAutoAt(cover))
+    return if (count == Alignment.BottomEnd && badge == Alignment.BottomStart || count == Alignment.TopEnd && badge == Alignment.TopStart) 50.dp else 0.dp
+}
 
 /** 848 (pure): the Logo look takes its short form on a tile narrower than this ([on]: Settings, "Short badges on small covers"). */
 internal const val BADGE_SHORT_DP = 150f

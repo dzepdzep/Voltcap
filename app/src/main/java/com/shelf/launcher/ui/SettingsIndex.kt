@@ -728,7 +728,7 @@ internal object SettingsIndex {
         E("Side menu: Gold trim", "Home", "Layout options", "style_SIDE", "Side menu options"),
         E("Side menu: Capitals", "Home", "Layout options", "style_SIDE", "Side menu options"),
         E("Side menu: Game art behind", "Home", "Layout options", "style_SIDE", "Side menu options"),
-        E("Side menu: Category name above the row", "Home", "Layout options", "style_SIDE", "Side menu options"),
+        E("Side menu: Category and game name above the row", "Home", "Layout options", "style_SIDE", "Side menu options"),
         E("Cross menu: Colour wash", "Home", "Layout options", "style_CROSS", "Cross menu options"),
         E("Cross menu: Ribbons", "Home", "Layout options", "style_CROSS", "Cross menu options"),
         E("Cross menu: Cut-out logos", "Home", "Layout options", "style_CROSS", "Cross menu options"),

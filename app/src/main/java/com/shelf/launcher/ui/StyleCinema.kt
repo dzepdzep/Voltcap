@@ -366,6 +366,9 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
     }
 }
 
+/** How much bigger the tile you're on is. */
+private const val CINEMA_LIFT = 0.08f
+
 /** One row of tiles: the one you're on held near the left edge, the row gliding under it. */
 @Composable
 private fun CinemaRow(
@@ -382,8 +385,10 @@ private fun CinemaRow(
     val visible = ((screenW / stride).toInt() + 2)
     // (824, D557: a row that shows all its games stands still and the frame walks along it - it slid under the frame, hiding a game on
     // the left with empty room on the right, forward and back with two games.)
-    val still = 40.dp + stride * r.games.size - gap <= screenW - 24.dp
+    val still = 40.dp + stride * r.games.size - gap + tileW * CINEMA_LIFT <= screenW - 24.dp
     val shift: () -> Float = { if (still) 0f else glide }
+    // (868: the tile you're on grows to the right and covered the gap and the next tile's edge - the ones after it step aside by as much.)
+    val stepped by animateFloatAsState(if (here) 1f else 0f, tween(220), label = "cnStep")
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
         val reach = trailing(col) { glideS.value }
         val lo = if (still) 0 else (reach.first - 2).coerceAtLeast(0); val hi = (reach.last + visible).coerceAtMost(r.games.lastIndex)
@@ -396,8 +401,8 @@ private fun CinemaRow(
                 Column(
                     Modifier.zIndex(if (on) 2f else 0f)
                         .graphicsLayer {
-                            translationX = (40.dp + stride * (k - shift())).toPx()
-                            val s = 1f + 0.08f * lift; scaleX = s; scaleY = s
+                            translationX = (40.dp + stride * (k - shift()) + tileW * (CINEMA_LIFT * stepped * (k - glide).coerceIn(0f, 1f))).toPx()
+                            val s = 1f + CINEMA_LIFT * lift; scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
                         .width(tileW)

@@ -721,7 +721,8 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
             // (682r: on the other faces the gaps tighten - the face's room goes to the page)
             Spacer(Modifier.height(if (ctx.page == WinPage.MAIN) 8.dp else 4.dp))
             // (682q, P2 batch 2: the cube's other faces - SPECS, CUBES, CONTROLS - WinPagesCube.kt; face 1 is the game.)
-            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "cubePage", move = ::cubeMove) { pg, pageLive ->
+            // (868: the face always fills - with few facts the keys stood in its middle over an empty lower half; they are at its foot now.)
+            NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "cubePage", move = ::cubeMove) { pg, pageLive ->
                 if (pg == WinPage.MAIN) Column { SceneFactsBody(ctx, Color.White.copy(alpha = 0.6f), Color.White, omit = setOf("Console")) }
                 else CubePage(ctx, pg, pageLive, a, faceBottom, Modifier.fillMaxSize())
             }

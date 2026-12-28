@@ -326,7 +326,7 @@ internal fun HomeGameGrid(
                         // (Update 129: placed by the R1 Achievements tile.)
                         val chipAt = achChipAlign(look.trophyCorner, footFree = url != null && !realScan && pick == null && box3d == null && gridAspect(cardArtType, tiles) <= 1f)
                         if (on && !spines && chipAt != null && look.achievementsOnCards) progressOf(g)?.let { (e, t) ->
-                            GameProgressChip(e, t, Modifier.align(chipAt), at = chipAt, lane = lane, beside = footBadgeRoom(flatCover, chipAt))
+                            GameProgressChip(e, t, Modifier.align(chipAt), at = chipAt, lane = lane, beside = badgeRoomBeside(flatCover, chipAt))
                         }
                     } }
                     if (showNames) Spacer(Modifier.height(5.dp))

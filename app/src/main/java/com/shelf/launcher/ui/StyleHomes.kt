@@ -1360,7 +1360,7 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
         Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(1f - nameShare), contentAlignment = Alignment.BottomEnd) { GameProgressChip(earned, total, Modifier, at = Alignment.BottomEnd) }
         return
     }
-    GameProgressChip(earned, total, Modifier.align(at), at = at, beside = footBadgeRoom(cover, at))
+    GameProgressChip(earned, total, Modifier.align(at), at = at, beside = badgeRoomBeside(cover, at))
 }
 
 /** Update 129: where the progress chip sits on a picture (R1 Achievements tile); null when it's off. */

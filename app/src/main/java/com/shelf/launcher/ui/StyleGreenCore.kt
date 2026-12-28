@@ -441,7 +441,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
     val song = c.state.nowPlaying?.title?.takeIf { it.isNotBlank() }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp)) {
-            Text("GREEN CORE", color = Color(0xFFDDF7E1), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, maxLines = 1, softWrap = false)
+            Text("GREEN CORE", color = gcTone(Color(0xFFDDF7E1)), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, maxLines = 1, softWrap = false)
             Text(
                 countOf(libraryCount(c), "TITLE") + " ONLINE · " + countOf(systemCount, "SYSTEM"), color = accent.copy(alpha = 0.9f), fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false
@@ -490,7 +490,7 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
             .graphicsLayer { translationX = -16.dp.toPx() * lit.value }
             .drawWithCache {
                 val outline = shape.createOutline(size, layoutDirection, this)
-                val base = Brush.horizontalGradient(listOf(Color(0xCC08160C), Color(0x8C051008)))
+                val base = Brush.horizontalGradient(listOf(gcTone(Color(0xCC08160C)), gcTone(Color(0x8C051008))))
                 val fill = Brush.horizontalGradient(listOf(accent.copy(alpha = 0.46f), accent.copy(alpha = 0.10f)))
                 val edge = Stroke(1.dp.toPx())
                 val halo = Stroke(7.dp.toPx())
@@ -514,7 +514,7 @@ private fun GcMenuPanel(i: Int, label: String, sub: String, on: Boolean, height:
             Column {
                 // (797, D422 - RP Classic x1.3: the panel's name was clipped ('SETTING') - it steps down to fit, sliding only at its smallest.)
                 FitText(
-                    label, if (on) Color(0xFFF2FFF4) else Color(0xFFB4D6BB), maxSize = if (height < 46.dp) 15.sp else 18.sp, minSize = 10.sp, maxLines = 1,
+                    label, if (on) gcTone(Color(0xFFF2FFF4)) else gcTone(Color(0xFFB4D6BB)), maxSize = if (height < 46.dp) 15.sp else 18.sp, minSize = 10.sp, maxLines = 1,
                     fontWeight = FontWeight.Bold, style = androidx.compose.ui.text.TextStyle(letterSpacing = 3.sp), extraLine = false, slideWhenCut = true
                 )
                 // (795, D422 - KONKR / RP Classic x1.3: 'SYSTEM CONFIGUR' - the 9 sp line slid and, resting, read as hard-clipped.
@@ -666,7 +666,7 @@ private fun GcGameRow(c: StyleCtx, i: Int, on: Boolean, rowH: Dp, compact: Boole
             .clip(shape)
             .background(
                 if (on) Brush.horizontalGradient(listOf(accent.copy(alpha = 0.40f), accent.copy(alpha = 0.10f)))
-                else Brush.horizontalGradient(listOf(Color(0xB308160C), Color(0x7A051008)))
+                else Brush.horizontalGradient(listOf(gcTone(Color(0xB308160C)), gcTone(Color(0x7A051008))))
             )
             .border(1.dp, accent.copy(alpha = if (on) 0.9f else 0.22f), shape)
             .pointerInput(i) {
@@ -687,7 +687,7 @@ private fun GcGameRow(c: StyleCtx, i: Int, on: Boolean, rowH: Dp, compact: Boole
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f)) {
             FullText(
-                titles.display(g.name), color = if (on) Color.White else Color(0xFFC2E2C8), fontSize = if (compact) 12.sp else 14.sp,
+                titles.display(g.name), color = if (on) Color.White else gcTone(Color(0xFFC2E2C8)), fontSize = if (compact) 12.sp else 14.sp,
                 fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, maxLines = 1
             )
             FullText(
@@ -718,7 +718,7 @@ private fun GcInfoPanel(c: StyleCtx, g: Game?, compact: Boolean, accent: Color, 
     val shape = remember { GcPanelShape(14.dp, 0.dp) }
     Box(
         modifier.clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xD9081710), Color(0xCC040C07))))
+            .background(Brush.verticalGradient(listOf(gcTone(Color(0xD9081710)), gcTone(Color(0xCC040C07)))))
             .border(1.dp, accent.copy(alpha = 0.45f), shape)
     ) {
         if (g != null) {
@@ -884,7 +884,7 @@ private fun GcInfoStrip(c: StyleCtx, g: Game, compact: Boolean, accent: Color, m
     val last = c.lastPlayed(g)
     Row(
         modifier.clip(shape)
-            .background(Brush.verticalGradient(listOf(Color(0xD9081710), Color(0xCC040C07))))
+            .background(Brush.verticalGradient(listOf(gcTone(Color(0xD9081710)), gcTone(Color(0xCC040C07)))))
             .border(1.dp, accent.copy(alpha = 0.45f), shape)
             .padding(start = 18.dp, end = 12.dp),
         verticalAlignment = Alignment.CenterVertically
@@ -953,7 +953,7 @@ private fun GcSystems(c: StyleCtx, systems: List<Int>, compact: Boolean, reduced
                 Spacer(Modifier.height(6.dp))
                 val count = countOf(cur)
                 Text(
-                    if (count != null) com.shelf.launcher.ui.countOf(count, "TITLE") else st.label.uppercase(), color = Color(0xFFE6FBEA), fontSize = 11.sp,
+                    if (count != null) com.shelf.launcher.ui.countOf(count, "TITLE") else st.label.uppercase(), color = gcTone(Color(0xFFE6FBEA)), fontSize = 11.sp,
                     fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, maxLines = 1, softWrap = false
                 )
             }
@@ -1017,7 +1017,7 @@ private fun GcSystemRow(st: StyleStop, count: Int?, on: Boolean, rowH: Dp, accen
             .clip(shape)
             .background(
                 if (on) Brush.horizontalGradient(listOf(accent.copy(alpha = 0.42f), accent.copy(alpha = 0.10f)))
-                else Brush.horizontalGradient(listOf(Color(0xB308160C), Color(0x7A051008)))
+                else Brush.horizontalGradient(listOf(gcTone(Color(0xB308160C)), gcTone(Color(0x7A051008))))
             )
             .border(1.dp, accent.copy(alpha = if (on) 0.92f else 0.24f), shape)
             .pointerInput(Unit) { detectTapGestures { tap() } }
@@ -1027,7 +1027,7 @@ private fun GcSystemRow(st: StyleStop, count: Int?, on: Boolean, rowH: Dp, accen
         Box(Modifier.width(rowH * 1.1f).height(rowH * 0.5f), contentAlignment = Alignment.CenterStart) { GcStopLogo(st, accent, Modifier.fillMaxSize(), big = false) }
         Spacer(Modifier.width(10.dp))
         FullText(
-            st.label.uppercase(), color = if (on) Color.White else Color(0xFFC2E2C8), fontSize = if (rowH < 46.dp) 12.sp else 14.sp,
+            st.label.uppercase(), color = if (on) Color.White else gcTone(Color(0xFFC2E2C8)), fontSize = if (rowH < 46.dp) 12.sp else 14.sp,
             fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 1, modifier = Modifier.weight(1f)
         )
         if (count != null) Text(
@@ -1043,7 +1043,7 @@ private fun GcStopLogo(st: StyleStop, accent: Color, modifier: Modifier, big: Bo
     val p = st.platform
     Box(modifier, contentAlignment = if (big) Alignment.Center else Alignment.CenterStart) {
         if (p != null && !com.shelf.launcher.data.isCollectionKey(p)) {
-            PlatformLogo(p, st.label, Modifier.fillMaxSize(), textColor = Color(0xFFE6FBEA), textSize = if (big) 16.sp else 10.sp)
+            PlatformLogo(p, st.label, Modifier.fillMaxSize(), textColor = gcTone(Color(0xFFE6FBEA)), textSize = if (big) 16.sp else 10.sp)
         } else {
             Icon(st.icon, null, tint = accent, modifier = Modifier.size(if (big) 56.dp else 20.dp))
         }
@@ -1075,7 +1075,7 @@ private fun GcHeader(c: StyleCtx, path: String, right: String?, accent: Color, c
             // there and the 159 px clip on 806. Now 10 sp and no extra spacing at the last step (13 sp at x1.3, still bold capitals),
             // then the category alone, then the console's short name ("GBA") - a slide only if even that can't fit.)
             TrackedFitText(
-                path, color = Color(0xFFD9F6DE), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 9.sp else 10.sp,
+                path, color = gcTone(Color(0xFFD9F6DE)), fontSize = if (compact) 11.sp else 13.sp, letterSpacing = 2.sp, minSize = if (compact) 9.sp else 10.sp,
                 minSpacing = 0.sp, short = short, shortest = shortest, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)
             )
             if (right != null) {
@@ -1100,7 +1100,7 @@ private fun GcChip(text: String, accent: Color, onTap: () -> Unit) {
     val tap by rememberUpdatedState(onTap)
     val shape = remember { GcPanelShape(5.dp, 0.dp) }
     Box(
-        Modifier.clip(shape).background(Color(0x99061009)).border(1.dp, accent.copy(alpha = 0.45f), shape)
+        Modifier.clip(shape).background(gcTone(Color(0x99061009))).border(1.dp, accent.copy(alpha = 0.45f), shape)
             .pointerInput(Unit) { detectTapGestures { tap() } }
             .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center
@@ -1117,14 +1117,14 @@ private fun GcButton(text: String, primary: Boolean, accent: Color, modifier: Mo
     val shape = remember { GcPanelShape(7.dp, 6.dp) }
     Box(
         modifier.height(30.dp).clip(shape)
-            .background(if (primary) accent.copy(alpha = 0.88f) else Color(0x99061009))
+            .background(if (primary) accent.copy(alpha = 0.88f) else gcTone(Color(0x99061009)))
             .border(1.dp, accent.copy(alpha = if (primary) 1f else 0.5f), shape)
             .pointerInput(Unit) { detectTapGestures { tap() } },
         contentAlignment = Alignment.Center
     ) {
         // (676r, D340 - RP Nova x1.3: "DETAIL" cut in its fixed width: shrink, then slide - rule 11.)
         // (800, D408 x1.3 - 'DETAI' on both devices: the spacing tightens, then 11 -> 9 sp, before any slide)
-        TrackedFitText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp, fontWeight = FontWeight.Bold)
+        TrackedFitText(text, if (primary) gcTone(Color(0xFF03130A)) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp, fontWeight = FontWeight.Bold)
     }
 }
 
@@ -1152,8 +1152,8 @@ private fun GcStat(label: String, value: String, accent: Color, usual: String = 
     // (A plain layout, not a BoxWithConstraints: this panel is rebuilt on every game change - 682al, D386.)
     androidx.compose.ui.layout.Layout(content = {
         Text(label, color = accent.copy(alpha = 0.7f), style = labelStyle, maxLines = 1, softWrap = false)
-        Text(value, color = Color(0xFFE4FBE8), style = valueStyle, maxLines = 1, softWrap = false, textAlign = TextAlign.End)
-        WholeWordsText(value, color = Color(0xFFE4FBE8), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
+        Text(value, color = gcTone(Color(0xFFE4FBE8)), style = valueStyle, maxLines = 1, softWrap = false, textAlign = TextAlign.End)
+        WholeWordsText(value, color = gcTone(Color(0xFFE4FBE8)), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp,
             textAlign = TextAlign.End, modifier = Modifier.fillMaxWidth())
     }, modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp)) { ms, c ->
         val w = c.maxWidth

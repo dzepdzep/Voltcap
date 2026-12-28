@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-78 Update 868 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
+1. Game window opened and closed (A, then B) in Case flow, Cinema, Library, Panels, Side menu: the picture fills its band, nothing jumps when it comes in late (D789). popclip on Pocket Quest (three buttons beside each other, More reachable, D791), Cube, Studio and Airy (D788).
+2. TV room and one layout with the plain window: the story ends with a whole sentence, no "..." (D790).
+3. Green Core with each light colour (Settings > Home > Layout options): bar, panel, status bar and window in that colour; Green as before (D787).
+4. Side menu: category and game name above the row, with a long name and with the largest text; the name changes with the game at once; L2 / R2: nothing reloads; its switch off and on; News and Achievements parts don't touch it (D792).
+5. Live tiles: the shortcuts' words whole and one size, also with the largest text (D793). Cinema: Right held 3 s, then single steps: the picked game never covers the next one, no jump (D795). Grid with the badge at the top left: badge and count beside each other (D794).
+
 ### HW-77 Update 867, the findings of 28 Dec again (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Filmed, Left held 3 s and Right held 3 s: Tile home Big cover, Spotlight, Arctic, Record flip: the picked game is always the big / framed one and whole on screen (D760). Channel grid: pages change at once, never two over each other (D761). One press at a time: still glides.

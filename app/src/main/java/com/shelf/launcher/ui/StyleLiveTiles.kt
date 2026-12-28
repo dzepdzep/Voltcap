@@ -128,6 +128,18 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                             Modifier.fillMaxWidth().height((fullH * 0.2f).coerceIn(if (music) 92.dp else 52.dp, 110.dp)),
                             horizontalArrangement = Arrangement.spacedBy(gap)
                         ) {
+                            // (868: one size for all of them - the longest word's, each tile on its own gave three sizes in one row.)
+                            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                            val dens = androidx.compose.ui.platform.LocalDensity.current
+                            val base = androidx.compose.material3.LocalTextStyle.current.merge(uiFontStyle())
+                            val padH = if (music) 7.dp else 10.dp
+                            val room = (this@BoxWithConstraints.maxWidth - (if (music) 240.dp + gap else 0.dp) - gap * (bar.size - 1).coerceAtLeast(0)) / bar.size.coerceAtLeast(1) - padH * 2
+                            val labelSize = androidx.compose.runtime.remember(bar.map { it.label }, room, base, dens, compact) {
+                                val roomPx = with(dens) { room.toPx() }
+                                var sp = if (compact) 12f else 15f
+                                while (sp > 9f && bar.any { measurer.measure(it.label, base.copy(fontSize = sp.sp), maxLines = 1, softWrap = false).size.width > roomPx }) sp -= 0.5f
+                                sp.sp
+                            }
                             bar.forEachIndexed { i, s ->
                                 val on = StyleNav.on(StyleNav.Zone.BAR, i)
                                 val click by rememberUpdatedState(s.onClick)
@@ -139,13 +151,14 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                                         .background(liveTileBg(if (i == 0) tint else themeDark(Color(0xFF2E2E2E)))) // (update 151: themed; 770a: white reads on it)
                                         .border(if (on) 3.dp else 0.dp, if (on) (if (light) Color(0xFF1E1E1E) else Color.White) else Color.Transparent, RectangleShape)
                                         .pointerInput(i) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, i); click() } }
-                                        .padding(10.dp)
+                                        .padding(horizontal = padH, vertical = 10.dp)
                                 ) {
                                     Icon(s.icon, null, tint = Color.White, modifier = Modifier.size(if (compact) 18.dp else 24.dp).align(Alignment.TopStart))
-                                    Text(
-                                        // (Update 136: as written — no all-lower-case labels.)
-                                        s.label, color = Color.White, fontSize = if (compact) 12.sp else 15.sp, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = com.shelf.launcher.ui.fitMin(if (compact) 12.sp else 15.sp), maxFontSize = if (compact) 12.sp else 15.sp),
-                                        maxLines = 1, overflow = TextOverflow.Clip, softWrap = false, modifier = Modifier.align(Alignment.BottomStart)
+                                    // (Update 136: as written — no all-lower-case labels. 868: 'Notifications' was cut on a narrow tile - the
+                                    // word steps down until it is whole, and slides only at its smallest.)
+                                    FitText(
+                                        s.label, Color.White, maxSize = labelSize, minSize = 9.sp, maxLines = 1,
+                                        modifier = Modifier.align(Alignment.BottomStart), extraLine = false, slideWhenCut = true, wholeWords = true
                                     )
                                 }
                             }

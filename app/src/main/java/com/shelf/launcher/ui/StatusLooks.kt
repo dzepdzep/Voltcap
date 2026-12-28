@@ -309,7 +309,7 @@ internal fun statusLookFor(layout: HomeLayout, paleBehind: Boolean): StatusLook 
             StatusLook(BarBacking.TOOLBAR, bg = Color(0xE6EEF1F5), ink = Color(0xFF26303C), accent = acc, rim = Color(0x26000000), iconSize = 15.dp, gap = 9.dp, avatarSize = 22.dp)
         else StatusLook(BarBacking.TOOLBAR, bg = Color(0x80161C27), ink = Color.White.copy(alpha = 0.92f), accent = acc, rim = Color.White.copy(alpha = 0.12f), iconSize = 15.dp, gap = 9.dp, avatarSize = 22.dp)
         // Green Core: dark green glass, cut corners, green capitals.
-        HomeLayout.GREENCORE -> StatusLook(BarBacking.CAPSULE, bg = Color(0xB30E2A16), ink = Color(0xFFCFFFD8), accent = Color(0xFF6CF29A), rim = Color(0x9939D27A), corner = 8.dp, cut = true, caps = true, tracking = 0.08f, clockSize = 11.sp, clockWeight = FontWeight.Bold, gap = 8.dp, avatar = AvatarShape.SQUARE, avatarSize = 22.dp)
+        HomeLayout.GREENCORE -> StatusLook(BarBacking.CAPSULE, bg = gcTone(Color(0xB30E2A16)), ink = gcTone(Color(0xFFCFFFD8)), accent = gcTone(Color(0xFF6CF29A)), rim = gcTone(Color(0x9939D27A)), corner = 8.dp, cut = true, caps = true, tracking = 0.08f, clockSize = 11.sp, clockWeight = FontWeight.Bold, gap = 8.dp, avatar = AvatarShape.SQUARE, avatarSize = 22.dp)
         // Pocket Quest (with Voltcap's bar): each group in its own blue window with a gold edge, pixel type.
         HomeLayout.POCKET -> StatusLook(BarBacking.SEGMENTS, bg = Color(0xF21B2766), accent = Color(0xFFFFD34A), rim = Color(0xFFFFD34A), rimWidth = 1.5.dp, corner = 3.dp, font = pixel, clockSize = 12.sp, gap = 5.dp, avatar = AvatarShape.SQUARE, avatarSize = 20.dp)
         // Cube menu: small indigo cubes, one per group.

@@ -2010,7 +2010,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
             .padding(22.dp)
     ) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
-            Box(Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(20.dp)).background(Color(0xFFE6ECF3))) {
+            Box(Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE6ECF3))) /* (868: 20 dp cut the title's letters in the cover's corners) */ {
                 WinCover(ctx, Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(22.dp))

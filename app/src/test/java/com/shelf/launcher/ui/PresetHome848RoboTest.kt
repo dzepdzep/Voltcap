@@ -168,6 +168,47 @@ internal open class PresetHome848RoboTest {
         }
     }
 
+    /**
+     * 868: every layout's own game window with a game's real cover, art, story, achievements and playtime (NovaWindow819's sheet has none of
+     * them). VOLTCAP_PRESETWINS=ALL or layouts, comma separated; VOLTCAP_PRESETLOOK=BIG for large text. CLOUD RENDER - never hardware evidence.
+     */
+    @Test fun windows() {
+        val wins = System.getenv("VOLTCAP_PRESETWINS")?.split(',')
+        assumeTrue(wins != null); assumeTrue(File(art, "box_Chrono_Trigger.png").exists())
+        val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
+        Features.warmUiStores(); TestHooks.previewOnly = true
+        HomeScans.map = games.associate { it.stableKey to emptyList() }
+        val loader = coil.ImageLoader.Builder(ctx).components {
+            add(coil.map.Mapper<String, File> { d, _ -> d.takeIf { it.startsWith("https://badges.test/") }?.let { File(part, "badge${it.substringAfterLast('/')}.png") } })
+        }.build()
+        com.shelf.launcher.data.ArtStorage::class.java.getDeclaredField("installed").apply { isAccessible = true }.set(null, loader)
+        coil.Coil.setImageLoader(loader)
+        val dir = File("build/presetwins").apply { mkdirs() }
+        val plain = AppearanceSettings(textScale = if (LOOK_BIG in look) 130 else 100)
+        val now = mutableStateOf<Pair<com.shelf.launcher.data.HomeLayout, Game>?>(null)
+        compose.mainClock.autoAdvance = false
+        compose.setContent {
+            val t = now.value
+            if (t != null) androidx.compose.runtime.key(t) {
+                val a = plain.copy(homeLayout = t.first)
+                ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) {
+                    val st = fill(LauncherUiState(), a)
+                    GameWindow(t.first, t.second, st, st.art, onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
+                        options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}))
+                }
+            }
+        }
+        for (l in com.shelf.launcher.data.HomeLayout.values().filter { "ALL" in wins!! || it.name in wins }) for ((tag, i) in listOf("square" to 3, "tall" to 11)) {
+            now.value = l to games[i]; settle()
+            runCatching {
+                val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
+                hardwareShot(v); settle()
+                java.io.FileOutputStream(File(dir, "${size}_${l.name}_$tag${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            }.onFailure { println("PRESETWINS $l $tag: $it") }
+            now.value = null; frames(20)
+        }
+    }
+
     @org.junit.After fun reset() { TestHooks.previewOnly = false; TestHooks.statusFake.value = null; for (x in NewsFeed.SOURCES) NewsFeed.forget(x.id) }
 
     private companion object {

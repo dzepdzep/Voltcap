@@ -63,13 +63,21 @@ internal object SmartFill {
     }
 
     /** Whether the picture fills by a crop (true) or shows whole over its soft copy (false). Pure. */
-    fun fills(art: Float, room: Float, maxCrop: Float = MAX_CROP): Boolean = cropLoss(art, room) <= maxCrop
+    fun fills(art: Float, room: Float, maxCrop: Float = MAX_CROP): Boolean =
+        if (maxCrop == SCENERY && art > 0f && room.isFinite() && room >= art) true else cropLoss(art, room) <= share(maxCrop)
+
+    /**
+     * 868: scenery's [maxCrop] ([maxCropFor]): up to 45 % off its sides - and in a room wider than itself as much off its top and foot as the
+     * room asks: in a window's wide band (Case flow, Cinema, Library) a 4:3 screenshot stood small in the middle between two empty fields.
+     */
+    const val SCENERY = 2f
+    private fun share(maxCrop: Float) = if (maxCrop == SCENERY) 0.45f else maxCrop
 
     /**
      * The crop a picture may take in a room: a cover (box art - its title and logo run to its edges) [MAX_CROP]; a
-     * backdrop / screenshot / fan art (scenery, nothing at its edges to lose) up to 45 %. Pure.
+     * backdrop / screenshot / fan art (scenery, nothing at its edges to lose) [SCENERY]. Pure.
      */
-    fun maxCropFor(url: String?, cover: String?): Float = if (url != null && url == cover) MAX_CROP else 0.45f
+    fun maxCropFor(url: String?, cover: String?): Float = if (url != null && url == cover) MAX_CROP else SCENERY
 
     /** Where the crop is anchored: a picture taller than its room keeps its upper part (vertical bias -0.4). Pure. */
     fun cropBias(art: Float, room: Float): Float = if (art < room) -0.4f else 0f
@@ -83,8 +91,8 @@ internal object SmartFill {
      */
     fun tileBand(art: Float, room: Float, maxCrop: Float = MAX_CROP): Float = when {
         art <= 0f || room <= 0f || !art.isFinite() || !room.isFinite() -> room
-        art > room -> maxOf(room, art * (1f - maxCrop))
-        else -> minOf(room, art / (1f - maxCrop))
+        art > room -> maxOf(room, art * (1f - share(maxCrop)))
+        else -> minOf(room, art / (1f - share(maxCrop)))
     }
 }
 

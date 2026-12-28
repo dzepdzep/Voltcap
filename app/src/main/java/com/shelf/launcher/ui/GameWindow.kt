@@ -469,15 +469,15 @@ private fun lookFor(layout: HomeLayout, resumed: Boolean): WinLook {
             val gc = greenCoreAccent()
             WinLook(
                 Arrange.SPLIT, Btn.SQUARE,
-                veil = Brush.verticalGradient(listOf(Color(0xE6020A05), Color(0xF0010402))),
-                panel = Brush.verticalGradient(listOf(Color(0xFF0D1C12), Color(0xFF050D07))), frame = gc.copy(alpha = 0.7f), frameW = 1.5.dp,
+                veil = Brush.verticalGradient(listOf(gcTone(Color(0xE6020A05)), gcTone(Color(0xF0010402)))),
+                panel = Brush.verticalGradient(listOf(gcTone(Color(0xFF0D1C12)), gcTone(Color(0xFF050D07)))), frame = gc.copy(alpha = 0.7f), frameW = 1.5.dp,
                 corner = 3.dp, mediaCorner = 2.dp, mediaFrame = gc.copy(alpha = 0.4f), mediaFrameW = 1.dp,
-                ink = Color(0xFFE4FBE8), muted = Color(0xFF9FC7A8), accent = gc,
-                btnFill = solid(Color(0xFF0F2416)), btnInk = Color(0xFFCDEED4),
-                btnOnFill = Brush.horizontalGradient(listOf(gc.copy(alpha = 0.9f), gc.copy(alpha = 0.6f))), btnOnInk = Color(0xFF02110A),
+                ink = gcTone(Color(0xFFE4FBE8)), muted = gcTone(Color(0xFF9FC7A8)), accent = gc,
+                btnFill = solid(gcTone(Color(0xFF0F2416))), btnInk = gcTone(Color(0xFFCDEED4)),
+                btnOnFill = Brush.horizontalGradient(listOf(gc.copy(alpha = 0.9f), gc.copy(alpha = 0.6f))), btnOnInk = gcTone(Color(0xFF02110A)),
                 btnBorder = gc.copy(alpha = 0.5f),
                 back = "BACK", details = "DETAILS", play = if (resumed) "RESUME" else "PLAY", caps = true,
-                paper = Color(0xFF07120B)
+                paper = gcTone(Color(0xFF07120B))
             )
         }
         // The Cross menu: no panel, a soft wave of colour, the choices as a list of words that glow.
@@ -2049,15 +2049,42 @@ private fun WinInfo(
         val summary = meta?.summary?.takeIf { it.isNotBlank() }
         if (descLines > 0 && extras.at(WinPart.DESCRIPTION, slot) && summary != null) {
             Spacer(Modifier.height(6.dp))
-            androidx.compose.material3.Text(
-                summary, color = ink.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, maxLines = descLines,
-                // (Update 710a, rule 11: a short story preview by design; the Details page - its button / a tap on the window -
-                // shows the whole story, WindowDetails.)
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, // qa-ok: TRUNCATE (story preview; Details page shows it whole)
-                textAlign = align, fontFamily = family
-            )
+            StoryPreview(summary, descLines, ink.copy(alpha = 0.88f), align, family)
         }
     }
+}
+
+/**
+ * 868 (rule 11): the opening of a story in [lines] lines - as many whole sentences as fit, never "…" (it ended in the middle of a sentence: "to
+ * find out what …"). A first sentence longer than that runs on under a soft fade. The Details page - its button / a tap on the window - has it whole.
+ */
+@Composable
+private fun StoryPreview(story: String, lines: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign?, family: androidx.compose.ui.text.font.FontFamily?) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family))
+    androidx.compose.foundation.layout.BoxWithConstraints {
+        val room = constraints.maxWidth
+        val (text, whole) = remember(story, lines, style, room) {
+            wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
+        }
+        androidx.compose.material3.Text(
+            text, color = ink, fontSize = 12.sp, lineHeight = 16.sp, maxLines = lines, textAlign = align, fontFamily = family,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Clip, // qa-ok: TRUNCATE (story preview under a fade; Details page shows it whole)
+            modifier = if (whole) Modifier else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+                drawContent()
+                drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.15f)), startY = size.height - 18.dp.toPx(), endY = size.height),
+                    blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
+            }
+        )
+    }
+}
+
+/** 868 (pure): the longest opening of [story] in whole sentences that [fits], and whether there is one (else the story as it is, to fade out). */
+internal fun wholeSentences(story: String, fits: (String) -> Boolean): Pair<String, Boolean> {
+    val t = story.trim()
+    if (fits(t)) return t to true
+    val ends = Regex("[.!?][\"'”’)]?(?=\\s)").findAll(t).map { it.range.last + 1 }.toList()
+    return ends.lastOrNull { fits(t.substring(0, it)) }?.let { t.substring(0, it) to true } ?: (t to false)
 }
 
 /** A small round button in the window's style: the game's options, its achievements, its save sync (update 119). */
@@ -2884,7 +2911,7 @@ private fun ExpandedWinPage(
                     winPageTitle(page).let { if (look.caps) it.uppercase() else it }, color = look.accent,
                     fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, fontFamily = if (look.mono) FontFamily.Monospace else null
                 )
-                StableFullText(name, color = ink, fontSize = if (compact) 17.sp else 22.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                StableFullText(name, color = ink, fontSize = if (compact) 17.sp else 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
             }
             androidx.compose.material3.Text(console, color = muted, fontSize = if (compact) 12.sp else 14.sp, maxLines = 2)
         }

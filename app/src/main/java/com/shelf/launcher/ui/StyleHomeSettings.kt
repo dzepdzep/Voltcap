@@ -359,7 +359,7 @@ private fun SideSettings() {
     Toggle(Icons.Filled.Style, "Gold trim", "Off: the theme's colour.", Features.sideGold)
     Toggle(Icons.Filled.TextFields, "Capitals", "Menu names in capitals.", Features.sideCaps)
     Toggle(Icons.Filled.Image, "Game art behind", "The game you're on across the whole screen. Off: your theme.", Features.sideArt)
-    Toggle(Icons.Filled.Title, "Category name above the row", "", Features.sideRowTitle)
+    Toggle(Icons.Filled.Title, "Category and game name above the row", "", Features.sideRowTitle)
 }
 
 @Composable

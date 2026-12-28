@@ -166,7 +166,11 @@ class Fixes842RoboTest {
         // (867, D771: it opens in the page - Left goes a week back at once; Up lights the button of the period shown)
         assertTrue("in the page", widthOf(YearRecap.Kind.WEEK) < 1.02f)
         val before = nodes().mapNotNull { text(it)?.layoutInput?.text?.text }
-        press(Key.DirectionLeft); assertTrue("Left: the week before", nodes().mapNotNull { text(it)?.layoutInput?.text?.text } != before)
+        press(Key.DirectionLeft)
+        // (868: the week is added up off the main thread - on a slow computer the page still said this week after 20 frames.)
+        fun moved() = nodes().mapNotNull { text(it)?.layoutInput?.text?.text } != before
+        var wait = 0; while (!moved() && wait++ < 200) { Thread.sleep(10); frames(2) }
+        assertTrue("Left: the week before", moved())
         press(Key.DirectionUp)
         assertTrue("week lit", widthOf(YearRecap.Kind.WEEK) > 1.04f)
         press(Key.ButtonR2)

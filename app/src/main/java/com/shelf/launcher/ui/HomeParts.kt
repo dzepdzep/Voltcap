@@ -232,7 +232,8 @@ internal fun HomeDescriptionPart(game: com.shelf.launcher.data.Game, summary: St
     FullText(
         summary?.takeIf { it.isNotBlank() } ?: "No description for ${gameDisplayName(game.name)} yet.",
         color = Color.White.copy(alpha = if (summary.isNullOrBlank()) 0.6f else 0.92f), fontSize = 13.sp, lineHeight = 18.sp,
-        maxLines = 6, style = nameTextStyle(NameBackdrop.SHADOW)
+        maxLines = 6, style = nameTextStyle(NameBackdrop.SHADOW),
+        reserve = false // (868: a short story stood in a box half empty; nothing else is laid out round this part)
     )
 }
 

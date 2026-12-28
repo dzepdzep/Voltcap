@@ -9554,6 +9554,145 @@
     "app/src/main/java/com/shelf/launcher/ui/SolidPiece.kt"
    ],
    "fix": "24 spots down both edges, the middle one by brightness."
+  },
+  {
+   "id": "D787",
+   "title": "Green Core: with another light colour picked, its bars, panel and plain window stayed green",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GreenCoreSphere.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StatusLooks.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+   ],
+   "fix": "gcTone: the layout's dark colours take the picked colour's hue; green is unchanged."
+  },
+  {
+   "id": "D788",
+   "title": "Game windows: empty lines under a short name (Studio, Pocket ribbon, Magazine and others)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneStudio.kt"
+   ],
+   "fix": "A window's name keeps no reserved lines (reserve = false)."
+  },
+  {
+   "id": "D789",
+   "title": "Game windows with a wide band (Case flow, Cinema, Library, Panels, Side menu): the screenshot stood small in the middle between empty fields",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+   ],
+   "fix": "Scenery fills a room wider than itself (SmartFill.SCENERY); covers stay whole."
+  },
+  {
+   "id": "D790",
+   "title": "The plain game window's story ended in the middle of a sentence with three dots",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+   ],
+   "fix": "Whole sentences (wholeSentences); a first sentence too long for the lines fades out."
+  },
+  {
+   "id": "D791",
+   "title": "Pocket Quest's window on a small handheld showed one button at a time",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt"
+   ],
+   "fix": "The buttons have the panel's whole width below 420 dp."
+  },
+  {
+   "id": "D792",
+   "title": "Side menu: the picked game's name was nowhere on screen when its cover has no readable title",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomeSettings.kt"
+   ],
+   "fix": "Category and game name above the row, with a switch."
+  },
+  {
+   "id": "D793",
+   "title": "Live tiles: the shortcut tiles' words were cut or differed in size",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+   ],
+   "fix": "One size that fits all of them."
+  },
+  {
+   "id": "D794",
+   "title": "The achievement count lay on the console badge on narrow covers when the badge stands at the top left",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ConsoleBadge.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt"
+   ],
+   "fix": "badgeRoomBeside: the count's short form beside it."
+  },
+  {
+   "id": "D795",
+   "title": "Cinema: the picked game covered part of the next one",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+   ],
+   "fix": "The games after it step aside."
+  },
+  {
+   "id": "D796",
+   "title": "Test timing: theRecapsLightFollowsThePeriod and everySettingIsInTheSearch fail now and then on GitHub (run 52266023294)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 868 (tests only)",
+   "found": "2026-12-28 GitHub run 52266023294",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fixes842RoboTest.kt"
+   ],
+   "fix": "The tests wait for the page they look at; the same things are checked."
   }
  ]
 }

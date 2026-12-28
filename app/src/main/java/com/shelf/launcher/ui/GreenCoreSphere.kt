@@ -16,6 +16,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -51,6 +52,18 @@ import kotlin.math.sin
 
 /** Update 202: Green Core's light colour (Layout options › Accent colour). Reads the pref's state (redraws on change). */
 internal fun greenCoreAccent(): Color = Color(Features.gcAccent.state.value.argb)
+
+/**
+ * 868: one of the layout's own dark greens or green-white words in the picked light colour (with Amber the panels, the words and the status
+ * bar stayed green round an amber sphere). Only the hue turns, and it is as strong as the picked colour is: White gives plain greys. Core
+ * green: exactly the colour it always was.
+ */
+internal fun gcTone(base: Color, accent: Features.GcAccent = Features.gcAccent.state.value): Color {
+    if (accent == Features.GcAccent.GREEN) return base
+    val a = FloatArray(3).also { android.graphics.Color.colorToHSV(accent.argb.toInt(), it) }
+    val b = FloatArray(3).also { android.graphics.Color.colorToHSV(base.toArgb(), it) }
+    return Color.hsv(a[0], (b[1] * (a[1] / 0.6f).coerceAtMost(1f)).coerceIn(0f, 1f), b[2], base.alpha)
+}
 
 /** All the clock's periods divide this, so wrapping the time round at it never shows a jump. */
 private const val GC_PERIOD = 3600f
@@ -227,7 +240,7 @@ internal fun GreenCoreSphere(
             val h = size.height
             val r0 = min(w * 0.24f, h * 0.40f).coerceAtLeast(1f)
             val px = density
-            val dark = Color(0xFF031007)
+            val dark = gcTone(Color(0xFF031007))
             val deep = mixGc(accent, Color.Black, 0.72f)
             val halo = Brush.radialGradient(
                 0f to accent.copy(alpha = 0.30f * glow + 0.04f), 0.42f to accent.copy(alpha = 0.10f * glow + 0.02f), 1f to Color.Transparent,
@@ -362,7 +375,7 @@ internal fun GreenCoreBackdrop(modifier: Modifier) {
         Modifier.drawWithCache {
             val w = size.width
             val h = size.height
-            val bg = Brush.verticalGradient(listOf(Color(0xFF030806), Color(0xFF07150B), Color(0xFF020503)))
+            val bg = Brush.verticalGradient(listOf(gcTone(Color(0xFF030806)), gcTone(Color(0xFF07150B)), gcTone(Color(0xFF020503))))
             val wash = Brush.radialGradient(
                 0f to accent.copy(alpha = 0.05f + 0.07f * glow), 1f to Color.Transparent,
                 center = Offset(w * 0.3f, h * 0.52f), radius = max(w, h) * 0.62f
@@ -428,11 +441,11 @@ internal fun greenCorePreview(d: DrawScope, @Suppress("UNUSED_PARAMETER") themeA
         val a = greenCoreAccent()
         val w = size.width
         val h = size.height
-        drawRect(Brush.verticalGradient(listOf(Color(0xFF040A06), Color(0xFF08180D), Color(0xFF020503))))
+        drawRect(Brush.verticalGradient(listOf(gcTone(Color(0xFF040A06)), gcTone(Color(0xFF08180D)), gcTone(Color(0xFF020503)))))
         val c = Offset(w * 0.3f, h * 0.54f)
         val r = h * 0.28f
         drawCircle(Brush.radialGradient(listOf(a.copy(alpha = 0.32f), Color.Transparent), center = c, radius = r * 1.9f), r * 1.9f, c)
-        drawCircle(Color(0xFF06140A), r, c)
+        drawCircle(gcTone(Color(0xFF06140A)), r, c)
         val line = Stroke(maxOf(1f, w / 360f))
         for (j in 1..4) {
             val yy = c.y - r + j * (2f * r / 5f)

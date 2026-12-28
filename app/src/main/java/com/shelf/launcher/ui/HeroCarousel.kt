@@ -631,8 +631,9 @@ private fun InfoRegion(
     // (Update 476, D254: the info text sat straight on the hero picture — a screenshot with its own HUD / title text, the
     // cover's small print — and was hard to read on the KONKR. A soft dark plate behind the text column (layered pane or
     // the screen's own hero picture) keeps every picture as chosen and the text readable; nothing moves.)
-    Column(Modifier.fillMaxWidth().padding(if (layers) 14.dp else 0.dp)
-        .background(heroTextPlate(right), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = 10.dp),
+    // (868: over the layers the plate reaches the pane's own edges - 14 dp inside them it drew a second box. The text stands where it stood.)
+    Column(Modifier.fillMaxWidth()
+        .background(heroTextPlate(right), RoundedCornerShape(14.dp)).padding(if (layers) 14.dp else 0.dp).padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalAlignment = hEnd) {
         // The page: only this part changes when ◀ ▶ are pressed.
         AnimatedContent(
