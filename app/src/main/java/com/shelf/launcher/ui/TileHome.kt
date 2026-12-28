@@ -321,7 +321,7 @@ internal fun TileHomeRow(
 
         // Scroll position in dp. A long jump (wrapping from the last game to the
         // first) snaps instead of racing past the whole library.
-        val scroll = remember { Animatable(anchorFirst * strideDpValue) }
+        val scroll = remember(CategorySlide.changes) { Animatable(anchorFirst * strideDpValue) }
         // Update 369: the row's width is measured after the first frame; the middle anchor moved with it, and the row then
         // glided a few dp from the first guess to the real middle on opening. A new width snaps instead.
         val lastRowWidth = remember { floatArrayOf(rowWidth.value) }
@@ -334,7 +334,7 @@ internal fun TileHomeRow(
         }
         // The name follows the ring with the same motion as the row.
         // (Update 156: on the endless row's place, so going round glides one tile like any step.)
-        val nameX = remember { Animatable(vFocus * strideDpValue) }
+        val nameX = remember(CategorySlide.changes) { Animatable(vFocus * strideDpValue) }
         LaunchedEffect(vFocus, strideDpValue) {
             val target = vFocus * strideDpValue
             if (abs(target - nameX.value) > strideDpValue * (m.visible + 1)) nameX.snapTo(target)
@@ -583,7 +583,7 @@ internal fun TileHomeRow(
                 val rowW = (if (rowWidth > 0.dp) rowWidth else screenSizeDp().width).value
                 val edgeOnce = looping && !onceOnly && !com.shelf.launcher.data.Features.endlessFill.value &&
                     n < tilesTouchingScreen(rowW, m.tile.value, strideDpValue)
-                val onceFirst by remember(edgeOnce, n, vFocus, rowW, strideDpValue) {
+                val onceFirst by remember(scroll, edgeOnce, n, vFocus, rowW, strideDpValue) {
                     androidx.compose.runtime.derivedStateOf {
                         if (!edgeOnce) 0 else tilesOnceFirst(scroll.value / strideDpValue, tilesMiddle(rowW, m.start.value, m.tile.value, strideDpValue), n, vFocus)
                     }

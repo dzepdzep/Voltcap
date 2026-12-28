@@ -168,7 +168,9 @@ internal object PartSpots {
         HomeLayout.COVERDETAILS to listOf(Spot(0.46f, 0.375f, 0.985f, 0.50f)),
         HomeLayout.CROSS to listOf(Spot(0.775f, 0.32f, 0.985f, 0.97f)),
         HomeLayout.MEMCARD to listOf(Spot(MEMCARD_NAME + 0.01f, 0.03f, 0.51f, 0.275f, ax = 0.5f)),
-        HomeLayout.ARCTIC to listOf(Spot(0.605f, 0.095f, 0.985f, 0.365f))
+        HomeLayout.ARCTIC to listOf(Spot(0.605f, 0.095f, 0.985f, 0.365f)),
+        // (871, D822: the key hints take two lines there)
+        HomeLayout.SPOT to listOf(Spot(0.35f, 0.43f, 0.985f, 0.79f))
     ) }
 
     /** 864: a 4:3 handheld with large text (measured at 1.3). */

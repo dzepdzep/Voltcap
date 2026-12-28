@@ -262,19 +262,18 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
         if (focusRow > top + visRows - 1) top = focusRow - visRows + 1
         top = top.coerceIn(0, max(0, rows - visRows))
         topHolder[0] = top
-        val scroll = remember { Animatable(top.toFloat()) }
+        val scroll = remember(CategorySlide.changes) { Animatable(top.toFloat()) }
         LaunchedEffect(top, animate) {
             if (animate && kotlin.math.abs(scroll.value - top) < 6f) scroll.glideOn(top.toFloat(), stepSpring(280)) // (851, D741)
             else scroll.snapTo(top.toFloat())
         }
-        // A new card (category): the icons come in one after another.
+        // As the home opens the icons come in one after another. (871, rule 14: not again for every category - the card stood empty for a moment.)
         val intro = remember { Animatable(if (animate) 0f else 1f) }
-        LaunchedEffect(c.categoryLabel, count, animate) {
+        LaunchedEffect(animate) {
             if (!animate) { intro.snapTo(1f); return@LaunchedEffect }
-            intro.snapTo(0f)
             intro.animateTo(1f, tween(620, easing = LinearEasing))
         }
-        val firstRow by remember(rows) { derivedStateOf { floor(scroll.value).toInt().coerceAtLeast(0) } }
+        val firstRow by remember(scroll, rows) { derivedStateOf { floor(scroll.value).toInt().coerceAtLeast(0) } }
         val iconSize = cellW * spacing.icon
         val rowHPx = with(density) { rowH.toPx() }
 

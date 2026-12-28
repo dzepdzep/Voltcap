@@ -232,9 +232,10 @@ internal fun StyleMagazine(c: StyleCtx, modifier: Modifier = Modifier) {
     if (g == null) { StyleEmpty(modifier); return }
     // The page turn: the spread you were on lifts at the spine and turns over onto the new one.
     val reduced = !rememberAnimationsEnabled()
-    val prevFocus = remember { intArrayOf(c.focus) }
-    val from = remember { mutableIntStateOf(c.focus) }
-    val turn = remember { Animatable(1f) }
+    // (871, D823, rule 14: a new category is simply open at its game - the last page turned over to it.)
+    val prevFocus = remember(CategorySlide.changes) { intArrayOf(c.focus) }
+    val from = remember(CategorySlide.changes) { mutableIntStateOf(c.focus) }
+    val turn = remember(CategorySlide.changes) { Animatable(1f) }
     LaunchedEffect(c.focus) {
         if (prevFocus[0] == c.focus) return@LaunchedEffect
         from.intValue = prevFocus[0]

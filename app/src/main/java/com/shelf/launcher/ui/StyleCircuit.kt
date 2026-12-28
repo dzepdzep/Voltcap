@@ -201,7 +201,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
     val loop = loopRowOn(c)
     val vf = rememberLoopFocus(c)
     // Where the board is (in games): glides between them, and the spark runs while it does.
-    val pos = remember { Animatable(vf.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vf.toFloat()) } // (871, D823)
     LaunchedEffect(vf) {
         // A long jump (a new category, the first / last game): straight there, no spark racing across the board.
         if (kotlin.math.abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
@@ -236,7 +236,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
         // (Pass 5, D57: the chips on screen as a derived range — read raw here, the whole board was re-composed on every
         // frame of a glide; it changes only when a chip comes in or goes out at an edge.)
         val before = (anchorX / step).toInt() + 2; val after = ((maxWidth - anchorX) / step).toInt() + 2
-        val span by remember(loop, count, before, after) {
+        val span by remember(pos, loop, count, before, after) {
             androidx.compose.runtime.derivedStateOf {
                 val f = (kotlin.math.floor(pos.value).toInt() - before).let { if (loop) it else it.coerceAtLeast(0) }
                 val l = (kotlin.math.ceil(pos.value).toInt() + after).let { if (loop) it else it.coerceAtMost(count - 1) }

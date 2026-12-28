@@ -943,7 +943,10 @@ internal fun GameCarousel(
     }
     // (Update 162 (review): the moving values always read first — while a slide was pending they weren't read at all, so
     // the games' layers and posFloor never subscribed to them and stayed frozen through the slide and after it.)
-    val curPos: () -> Float = remember { { val v = glide.pos.value; if (swap.snapPending) swap.snapTo else v } }
+    // (871, D760, Flip 2, Record flip: with a button held the row ran a game behind - the one picked stood among the thin ones at the side.)
+    val run = remember(vFocus) { StepPace.held() }
+    val runAt = androidx.compose.runtime.rememberUpdatedState(if (run) vFocus else null)
+    val curPos: () -> Float = remember { { val v = glide.pos.value; val at = runAt.value; if (swap.snapPending) swap.snapTo else if (at != null) heldNear(v, at.toFloat(), true) else v } }
     // (Update 317: whether the row is gliding — the turned cartridges draw their sides lighter meanwhile, PieceTurn.movingOf.)
     val movingNow: () -> Boolean = remember { { glide.pos.isRunning } }
     // (v0.6.66, D137: the background scene holds still while the 3D row glides — BackdropHold, read by ThemeScene.)

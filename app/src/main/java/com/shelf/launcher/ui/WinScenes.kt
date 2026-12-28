@@ -1574,7 +1574,8 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                             Text(a.label, color = if (lit) inkLit else Color.White, fontSize = if (a.primary) 17.sp else 14.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                         }
                         // Its reflection.
-                        Box(Modifier.width(if (a.primary) 70.dp else 50.dp).height(6.dp).graphicsLayer { alpha = if (on) 0.45f else 0.15f }
+                        Box(Modifier.then(if (LocalUniformKey.current) Modifier.fillMaxWidth().padding(horizontal = 14.dp) else Modifier.width(if (a.primary) 70.dp else 50.dp)).height(6.dp) // (871, D813: as wide as its pill)
+                            .graphicsLayer { alpha = if (on) 0.45f else 0.15f }
                             .background(Brush.verticalGradient(listOf(if (on) accent else Color.White, Color.Transparent)), RoundedCornerShape(50)))
                     }
                 }
@@ -2225,10 +2226,10 @@ private fun NightStatus(ctx: WinSceneCtx) {
             Box(Modifier.fillMaxSize()) {
                 if (p == WinPage.MAIN) {
                 // The cover in its slanted frame.
-                Box(slide(1).padding(start = w * 0.03f, top = h * 0.2f).size(h * 0.52f, h * 0.68f).winCoverShape(ctx, 0.5f, 0.5f).graphicsLayer { rotationZ = -3f }) {
+                Box(slide(1).padding(start = w * 0.03f, top = h * 0.255f).size(h * 0.52f, h * 0.63f).winCoverShape(ctx, 0.5f, 0.5f).graphicsLayer { rotationZ = -3f }) {
                     Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).clip(slantShape(0.12f)).background(hi.copy(alpha = 0.4f)))
                     Box(Modifier.fillMaxSize().clip(slantShape(0.12f)).background(Color.White).padding(5.dp).clip(slantShape(0.12f)).background(Color(col.bottom))) {
-                        WinCover(ctx, Modifier.fillMaxSize()) // (682ag: no picture - the console's plate, an app's icon)
+                        WinCover(ctx, Modifier.fillMaxSize().then(if (ctx.cover != null) Modifier.slanted(NIGHT_FRAME_SKEW) else Modifier)) // (871, D815; 682ag: no picture - the console's plate, an app's icon)
                     }
                 }
                 // The stats panel.

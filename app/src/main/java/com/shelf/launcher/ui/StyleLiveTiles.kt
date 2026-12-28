@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
@@ -109,7 +110,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                     val pageN = page.size
                     val pages = ((c.games.size + pageN - 1) / pageN).coerceAtLeast(1)
                     val first = rememberLivePage(c.focus, pageN, c.games.size, loopRowOn(c), c.state.loopTick, c.state.loopStep) * pageN
-                    AnimatedContent(
+                    androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (871, D823: anew for a new category)
                         targetState = first, label = "livePage",
                         // The next page slides in from the side (update 104), it used to fade.
                         transitionSpec = { pageSlide() },
@@ -120,6 +121,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
                         // The % size (update 105): the page of tiles a little smaller, in the middle.
                         val pageK = GameSize.scale(com.shelf.launcher.data.HomeLayout.LIVE)
                         Box(Modifier.fillMaxSize().graphicsLayer { scaleX = pageK; scaleY = pageK }) { LivePageTiles(c, start, page, gap, ink, tint) }
+                    }
                     }
                     val music = styleMusicShown(c)
                     if (bar.isNotEmpty() || music) {
@@ -408,6 +410,8 @@ private fun LivePageTiles(c: StyleCtx, start: Int, page: Features.LivePage, gap:
     }
 }
 
+private val LIVE_MARK = 12.dp
+
 @Composable
 private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint: Color, modifier: Modifier) {
     val select by rememberUpdatedState(c.actions.select)
@@ -437,7 +441,10 @@ private fun LiveTile(c: StyleCtx, g: Game, i: Int, on: Boolean, ink: Color, tint
                 )
             }
         }
-        if (on) Box(Modifier.align(Alignment.TopEnd).padding(6.dp).size(8.dp).background(tint))
+        // (871, D811: the picked tile's mark is its corner turned down - a square there covered the last figure of the count)
+        if (on) Box(Modifier.align(Alignment.TopEnd).size(LIVE_MARK).drawBehind {
+            drawPath(androidx.compose.ui.graphics.Path().apply { lineTo(size.width, 0f); lineTo(size.width, size.height); close() }, tint)
+        })
     }
 }
 

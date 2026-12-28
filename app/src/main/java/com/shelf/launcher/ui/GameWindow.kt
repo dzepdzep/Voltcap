@@ -124,6 +124,8 @@ internal object GamePopup {
     var reopenRequested = false
     /** The game to open again (set when the closing window finishes with [reopenRequested]). */
     var reopenGame by mutableStateOf<Game?>(null)
+    /** 871 (D808): the closing window has turned away - its game's own place on the home can turn back in under it, not once it is gone. */
+    var turnedAway by mutableStateOf(false)
     /** v0.6.66: the open window's own close (its flight back), for a B the home screen gets while the window flies out. */
     var requestClose: (() -> Unit)? = null
 
@@ -1234,6 +1236,10 @@ internal fun GameWindow(
     var pickupRootAt by remember { mutableStateOf(Offset.Zero) }
     val tvFlight = tvRect != null && piece == null && origin != null && origin.top != Float.MAX_VALUE && originLayer != null && sysAnims && MotionPrefs.popup()
     val closedHandOver = remember { booleanArrayOf(false) }
+    if (scene == WinScene.FILE_CARD) DisposableEffect(Unit) {
+        val watch = inspectScope.launch { androidx.compose.runtime.snapshotFlow { shrinking && grow.value < FILE_TURNED }.collect { GamePopup.turnedAway = it } }
+        onDispose { watch.cancel(); GamePopup.turnedAway = false }
+    }
     if (QaTrace.on) LaunchedEffect(Unit) { android.util.Log.e("VoltcapQA", "pickup layout=$layout scene=$scene sprite=$spriteFlight tv=$tvFlight case=$caseFlight origin=${origin != null} layer=${originLayer != null} anim=$layoutMotion") }
     if (spriteFlight || tvFlight) DisposableEffect(Unit) { PickupStage.clear(); onDispose { PickupStage.clear(); if (originLayer != null) pickupHandBack() } }
     val close: () -> Unit = {
@@ -1758,8 +1764,8 @@ internal fun GameWindow(
                                 // its front away) and its back grows out into this: hidden for the first half, then turning
                                 // in from edge-on.)
                                 if (scene == WinScene.FILE_CARD) {
-                                    val t = ((k - 0.42f) / 0.58f).coerceIn(0f, 1f)
-                                    alpha = if (k < 0.42f) 0f else 1f
+                                    val t = ((k - FILE_TURNED) / (1f - FILE_TURNED)).coerceIn(0f, 1f)
+                                    alpha = if (k < FILE_TURNED) 0f else 1f
                                     rotationY = -90f * (1f - t)
                                     cameraDistance = 18f * density
                                     flatTextFor3d()
@@ -1790,6 +1796,9 @@ internal fun GameWindow(
     }
     } }
 }
+
+/** File select: how far the window is out when its block has turned edge-on (under it the block shows, over it the window). */
+internal const val FILE_TURNED = 0.42f
 
 /** Update 347: how long after the window opens Play starts accepting a press (see GameWindow). */
 internal const val PLAY_GUARD_MS = 450L

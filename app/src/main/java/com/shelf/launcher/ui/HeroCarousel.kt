@@ -354,9 +354,10 @@ private fun CoverWheel(
     }
     // (844, D718: where the column is, read while placing and drawing only. Every cover and name was made again on every frame of a step,
     // each name's size and lines tried anew. Now each is laid out once, for where it comes to rest, and glides and grows as a layer.)
-    val posNow = animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel")
+    val posNow = androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(loopFocus.toFloat(), spec, label = "wheel") } // (871, D823: a new category - the wheel stood empty, then ran to its game)
     val change = remember { Animatable(1f) }
     LaunchedEffect(focused) {
+        if (CategorySlide.justChanged()) { change.snapTo(1f); return@LaunchedEffect } // (871, rule 14)
         if (motion == Features.HeroCarouselMotion.FADE || motion == Features.HeroCarouselMotion.FLIP || motion == Features.HeroCarouselMotion.ZOOM) {
             change.snapTo(0f); change.animateTo(1f, tween(speed.coerceIn(160, 520), easing = FastOutSlowInEasing))
         }
@@ -571,10 +572,10 @@ private fun CoverWheel(
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
                 else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtCover(g, null, lane = lane) }
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
-                ConsoleBadge(g.platform, packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
+                ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(!free && cover != null && !wide), packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).
                 if (lit) GameStates.byKey[g.stableKey]?.let { gs ->
-                    GameStateTag(gs, Modifier.align(Alignment.BottomCenter).padding(3.dp), compact = true)
+                    GameStateTag(gs, Modifier.align(if (free || wide) Alignment.BottomCenter else Alignment.BottomEnd).padding(3.dp), compact = true)
                 }
             }
         }

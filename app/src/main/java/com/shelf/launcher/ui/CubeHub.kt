@@ -595,7 +595,7 @@ private fun HubCoverFlow(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifi
     val n = c.games.size
     val loop = loopRowOn(c)
     val vf = rememberLoopFocus(c)
-    val place = remember { Animatable(vf.toFloat()) }
+    val place = remember(CategorySlide.changes) { Animatable(vf.toFloat()) }
     LaunchedEffect(vf) {
         val t = vf.toFloat()
         if (abs(place.value - t) > 5f) place.snapTo(t + if (place.value < t) -1f else 1f)

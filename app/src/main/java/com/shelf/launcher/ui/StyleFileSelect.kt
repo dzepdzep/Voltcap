@@ -215,7 +215,8 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
         }
         // (821, D528: the block you're on swings 2 degrees and grows - in the top row its corner came over the foot of "SELECT FILE".)
         Spacer(Modifier.height(14.dp))
-        AnimatedContent(
+        // (871, D823: made anew for a new category - the page going out was drawn with the new games once more, its first ones.)
+        androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent(
             targetState = c.categoryLabel to page, label = "fsPage",
             transitionSpec = {
                 if (!animate || StepPace.held()) fadeIn(tween(0)) togetherWith fadeOut(tween(0)) // (863, D761: a button held)
@@ -236,7 +237,7 @@ private fun FileSelectScreen(c: StyleCtx, modifier: Modifier) {
                     if (acc >= 120f) { acc = 0f; val p = latestFocus / per - 1; if (p >= 0) select(p * per) }
                 }
             }
-        ) { (_, pg) -> FilePage(c, pg, page0, focus, animate) }
+        ) { (_, pg) -> FilePage(c, pg, page0, focus, animate) } }
     }
 }
 
@@ -285,7 +286,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
     if (on) SideEffect { FileSelectNav.openColor = base.toArgb().toLong() and 0xFFFFFFFFL }
     // (Its window opened: the block turns over — its back grows out into the window, WinScenes' FileCardBack — and turns
     // back once the window has gone back into it.)
-    val opened = on && Features.winScenes.state.value && GamePopup.game?.stableKey == g.stableKey
+    val opened = on && Features.winScenes.state.value && GamePopup.game?.stableKey == g.stableKey && !GamePopup.turnedAway // (871, D808)
     val turnAway by animateFloatAsState(if (opened) 1f else 0f, if (animate) tween(if (opened) 150 else 220) else tween(0), label = "fsTurn")
     val run = on && animate && bounceK > 0f && rememberIsActive() && !HomeIdle.calm && GamePopup.game == null
     val clock = rememberGcClock(run, 1f, 45)

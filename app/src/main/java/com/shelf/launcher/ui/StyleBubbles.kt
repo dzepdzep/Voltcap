@@ -498,7 +498,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
     val pages = (count + per - 1) / per
     val page = focus / per
     val reduced = !rememberAnimationsEnabled()
-    val pageAnim = remember { Animatable(page.toFloat()) }
+    val pageAnim = remember(CategorySlide.changes) { Animatable(page.toFloat()) }
     LaunchedEffect(page) { if (reduced) pageAnim.snapTo(page.toFloat()) else pageAnim.glideOn(page.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 260f)) }
     val select by rememberUpdatedState(c.actions.select)
     val latestFocus by rememberUpdatedState(focus)

@@ -381,16 +381,21 @@ internal object WideCoverRules {
         if (aspect != null && wDp > 0f && hDp > 0f &&
             SmartFill.fills(aspect, wDp / hDp, if (aspect >= 1f) 0.45f else SmartFill.MAX_CROP)) WideCover.FILL else mode(wDp, hDp)
 
+    /** 871 (D821, pure): [mode] on a home's wide tile with Whole covers on: every cover whole, square and landscape ones too; only one that has the tile's shape fills it. */
+    fun whole(wDp: Float, hDp: Float, aspect: Float?): WideCover =
+        if (aspect != null && wDp > 0f && hDp > 0f && SmartFill.fills(aspect, wDp / hDp, WHOLE_FILL)) WideCover.FILL else WideCover.PRESENTED
+    private const val WHOLE_FILL = 0.08f
+
     /**
      * The presented cover's box in a [wDp] x [hDp] slot: (x, y, w, h) dp, at [bias] (-1 left .. 1 right), clear of the slot's
      * bottom [reserveBottom] share (a card's own buttons along its foot). Pure.
      */
-    fun place(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float = 0f): FloatArray {
+    fun place(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float = 0f, most: Float = 0.5f): FloatArray {
         val a = aspect.takeIf { it.isFinite() && it > 0.2f } ?: (2f / 3f)
         val room = hDp * (1f - reserveBottom.coerceIn(0f, 0.5f))
         var h = room * (if (reserveBottom > 0f) 0.9f else 0.84f)
         var w = h * a
-        if (w > wDp * 0.5f) { w = wDp * 0.5f; h = w / a }
+        if (w > wDp * most) { w = wDp * most; h = w / a }
         val x = (wDp - w) * ((bias.coerceIn(-1f, 1f) + 1f) / 2f)
         return floatArrayOf(x, (room - h) / 2f, w, h)
     }
@@ -399,8 +404,8 @@ internal object WideCoverRules {
      * 821 (D537, 4:3 screens): [place] under a full-bleed ground's status bar ([topDp]): a cover reaching into it (the clock and
      * battery stood on the case at 640 x 480 dp) is made to fit below; one already clear of it stands exactly as before. Pure.
      */
-    fun placeBelow(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float, topDp: Float): FloatArray {
-        val b = place(wDp, hDp, aspect, bias, reserveBottom)
+    fun placeBelow(wDp: Float, hDp: Float, aspect: Float, bias: Float, reserveBottom: Float, topDp: Float, most: Float = 0.5f): FloatArray {
+        val b = place(wDp, hDp, aspect, bias, reserveBottom, most)
         val room = hDp * (1f - reserveBottom.coerceIn(0f, 0.5f)) - topDp
         if (b[1] >= topDp || room < hDp * 0.2f) return b
         val h = minOf(b[3], room * 0.96f)
@@ -424,13 +429,15 @@ internal fun PresentedCover(
     /** 812: false = the cover alone (the caller drew the soft ground under a larger area - the screen saver). */
     ground: Boolean = true,
     /** 821 (D537): the status bar's room over a full-bleed ground, kept clear. */
-    topRoom: androidx.compose.ui.unit.Dp = 0.dp
+    topRoom: androidx.compose.ui.unit.Dp = 0.dp,
+    /** 871: how much of the slot's width a landscape cover may take (a home's tile holds nothing beside it). */
+    most: Float = 0.5f
 ) {
     BoxWithConstraints(modifier.clipToBounds()) {
         var aspect by remember(url) { mutableStateOf(CoverAspects.rawOf(url)) }
         val req = request ?: rememberStyleArtRequest(url)
         if (ground) CoverGround(url, bias)
-        val box = WideCoverRules.placeBelow(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom, topRoom.value)
+        val box = WideCoverRules.placeBelow(maxWidth.value, maxHeight.value, aspect ?: (2f / 3f), bias, reserveBottom, topRoom.value, most)
         val shape = androidx.compose.foundation.shape.RoundedCornerShape(3.dp)
         Box(
             Modifier.offset(box[0].dp, box[1].dp).size(box[2].dp, box[3].dp)
@@ -462,14 +469,17 @@ internal fun CoverGround(url: String, bias: Float) {
 /** 779: a wide slot's cover under Automatic - presented where there is room, else cropped keeping its top (WideCoverRules). */
 @Composable
 internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier: Modifier, request: Any? = null, bias: Float = 0f, reserveBottom: Float = 0f,
-    topRoom: androidx.compose.ui.unit.Dp = 0.dp) {
+    topRoom: androidx.compose.ui.unit.Dp = 0.dp,
+    /** 871: a home's tile, not a full-bleed ground: with Whole covers on every cover stands whole in it. */
+    tile: Boolean = false) {
     BoxWithConstraints(modifier) {
         // (815, D497: the cover's own shape, once any surface has decoded it - CoverAspects is snapshot state, PresentedCover notes it.
         // A landscape cover fills the whole slot - its shape is judged against the slot, not the room left over the card's buttons.)
         val aspect = CoverAspects.rawOf(url)
-        when (WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
+        val whole = tile && ArtFallback.wholeCovers()
+        when (if (whole) WideCoverRules.whole(maxWidth.value, maxHeight.value, aspect) else WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
             ?: WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
-            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom)
+            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom, most = if (whole) 0.9f else 0.5f)
             WideCover.CROP_TOP, WideCover.FILL -> SlotImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop, alignment = Alignment.Center)
         }
@@ -497,7 +507,7 @@ internal fun SmartTileArt(
         when (smartTileChoice(pic != null, pic != null && pic == cov, cov != null, wide, g.sourceType == com.shelf.launcher.data.SourceType.APP)) {
             // (real art: the layout's own drawing, exactly - never a different request or filter for a picture the game has)
             SmartTile.OWN -> asDesigned()
-            SmartTile.COVER_PRESENTED -> CoverInWideSlot(cov!!, title, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cov, trim = true))
+            SmartTile.COVER_PRESENTED -> CoverInWideSlot(cov!!, title, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cov, trim = true), tile = true)
             // (812: a tile whose shape would cut the cover by more than 16 % (a square) shows it whole over its soft copy - SmartArt)
             SmartTile.COVER_CROPPED -> SmartArt(cov!!, title, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(cov, trim = true),
                 onError = { StyleArtFailed.note(cov) }, tile = true)

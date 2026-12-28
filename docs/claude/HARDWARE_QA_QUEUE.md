@@ -365,6 +365,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-81 Update 871 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. The findings of qa-869 again, and the category change in every home. Layout, theme and settings written down first and put back.
+1. **L2 / R2 in every home** (D823 to D825), film 60 fps where possible: go to game 10 or so, R2, L2 back. The row stands at the remembered game from the first frame with the new games: never empty, never at the first games, no run through the list. Hero, TV room, Night menu, Cross menu, Consoles, Memory card, Magazine, Bubbles and Arctic first.
+2. **Left / Right held** 3 s each way: Arctic, Record flip preset, Cinema, Channel grid (continuous): the picked game is whole on screen all the time (D760, D761, D810). Record flip with News on: the News card doesn't move while the row runs (D818).
+3. File select: A, then B: no gap where the block belongs (D808). Library, Hero, Icon bar: a game whose logo can't be loaded shows its name (D809).
+4. Windows: Resume (label off the cover, D812), Case flow (reflection as wide as its pill, D813), Cube opened and closed on film (no empty frame waiting, D814), Record crate at the largest text (whole rows, D816).
+5. Night menu, home and window, with a tall, square and wide cover: the title's first letters whole (D815).
+6. Covers: Hub, Icon bar, Hero tiles with a tall and a wide cover (frame round the cover, D819); Arctic, Cinema, Live with a game that has only a square or wide cover (whole, D821); Hero carousel and Voltcap row's wide card: console badge off the title (D817); Live tiles' corner mark clear of the count (D811).
+7. Largest text: Spotlight with News and Description (hints free, D822), Arctic with News (words end before it, D782).
+8. Save Vault by console: L1 / R1 round both ends: there at once, a save outlined (D820).
+
 ### HW-80 Update 870 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window > Details in Airy, Art library, Bar, Cardboard box, Case flow, Channel, File select, Green Core, Live, Panels, Timeline, Rental shop, Custom, Pocket Quest, Pocket ribbon: facts side by side, story in view or one press down, scroll bar beside the text (D803, D804). Up / Down scrolls the page as before.

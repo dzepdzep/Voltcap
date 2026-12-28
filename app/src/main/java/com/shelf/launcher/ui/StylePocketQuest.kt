@@ -1053,7 +1053,7 @@ private fun PqCollection(
     val aspect = if (covers) 0.72f else styleAspect(c.type).coerceIn(0.55f, 1.8f)
     val loop = loopRowOn(c)
     val vFocus = rememberLoopFocus(c)
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
     val firstKey = keys.firstOrNull()
     val shownList = remember { arrayOfNulls<Any>(2) }
     val stiffness = when (Features.pqSpeed.state.value) {
@@ -1069,7 +1069,7 @@ private fun PqCollection(
         if (reduced || newList || abs(pos.value - target) > 10f) pos.snapTo(target)
         else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = stiffness))
     }
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
     val live by rememberUpdatedState(c)
     val density = LocalDensity.current
     Box(modifier.pqPanel(pal, cut = 12.dp, edge = 1.5.dp, deep = true, alpha = 0.88f)) {

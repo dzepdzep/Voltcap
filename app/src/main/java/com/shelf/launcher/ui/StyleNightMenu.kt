@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -149,6 +150,18 @@ internal fun slantShape(skew: Float) = GenericShape { size, _ ->
     moveTo(s, 0f); lineTo(size.width, 0f); lineTo(size.width - s, size.height); lineTo(0f, size.height); close()
 }
 
+/** 871 (D815): a picture leaning as its [slantShape] frame does - upright in it, the frame cut off its title's first letters. */
+internal fun Modifier.slanted(skew: Float): Modifier = drawWithContent {
+    val s = size.height * skew
+    if (s >= size.width || size.height <= 0f) { drawContent(); return@drawWithContent }
+    val m = androidx.compose.ui.graphics.Matrix().apply {
+        this[0, 0] = (size.width - s) / size.width; this[1, 0] = -skew; this[3, 0] = s
+    }
+    drawContext.canvas.save(); drawContext.canvas.concat(m)
+    this@drawWithContent.drawContent()
+    drawContext.canvas.restore()
+}
+
 /** Update 330: the night: moon, water, slanted light. */
 @Composable
 internal fun NightMenuBackdrop(modifier: Modifier) {
@@ -222,7 +235,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     // shorter way after each one: with two or three games, or fast presses, the selection bounced back and forth.)
     val target = rememberLoopFocus(focus, count, loop && count > 1, StyleLoop.tick, StyleLoop.step, c.games)
     val targetNow by rememberUpdatedState(target)
-    val scroll = remember { Animatable(target.toFloat()) }
+    val scroll = remember(CategorySlide.changes) { Animatable(target.toFloat()) } // (871, D823)
     LaunchedEffect(target, count) {
         if (!animate || abs(scroll.value - target) > rowsN * 3f) scroll.snapTo(target.toFloat())
         else scroll.glideOn(target.toFloat(), glideSpring(dampingRatio = 0.85f, stiffness = 320f))
@@ -319,7 +332,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
                     animationSpec = swapFade(if (animate) 200 else 0)) { cv ->
-                    if (cv != null) CoverOnCard(cv, g.name, rememberStyleArtRequest(cv, trim = true), onError = { StyleArtFailed.note(cv) }) // (855: whole)
+                    if (cv != null) CoverOnCard(cv, g.name, rememberStyleArtRequest(cv, trim = true), Modifier.slanted(NIGHT_FRAME_SKEW), onError = { StyleArtFailed.note(cv) }) // (855: whole)
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
                     // slant - the frame's skew is 12 % of its height - and wraps there.)

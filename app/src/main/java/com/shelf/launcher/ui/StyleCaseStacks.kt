@@ -204,9 +204,9 @@ private fun StacksBody(c: StyleCtx, g: Game, barOn: Boolean, toolsOn: Boolean, m
                     .editablePart(LayoutParts.id(HomeLayout.STACKS, "name"), "Name"),
                 contentAlignment = Alignment.BottomCenter
             ) {
-                androidx.compose.animation.AnimatedContent(
+                androidx.compose.runtime.key(CategorySlide.changes) { androidx.compose.animation.AnimatedContent( // (871, D823: the name in the same frame as the games)
                     targetState = g, label = "stacksName", transitionSpec = { gameSwap() }, contentAlignment = Alignment.BottomCenter
-                ) { shown -> StacksName(c, shown, compact) }
+                ) { shown -> StacksName(c, shown, compact) } }
             }
             // Update 159: Carousel (R1 › Carousel, hold for its views — Arch and Box flow among them) works here too: the
             // games as the carousel in the stage, in any game look; else the stacks of spines.
@@ -315,7 +315,7 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
     val vFocus = rememberLoopFocus(c)
     // Where the stage is (in games): glides from game to game at the Moving between games speed, so the spine coming out,
     // its turn and its growing all follow one smooth motion (a held D-pad carries on from where it is, no restarts).
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
     // Update 146: which list the stage was showing, so a new category (other games, maybe with the game you're on near
     // the old place) jumps straight to its game instead of gliding through the new list's spines.
     val firstKey = keys.firstOrNull()
@@ -352,9 +352,9 @@ private fun StacksStage(c: StyleCtx, modifier: Modifier) {
     // Read where things are drawn, not while composing: a glide moves the spines without rebuilding them every frame.
     // Only these change during a glide: the game left of the middle, whether it is between two games, and which of the
     // two is nearer the middle (that one is drawn on top, so the case coming in isn't hidden behind the one leaving).
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
-    val between by remember { derivedStateOf { pos.value - floor(pos.value) > 0.001f } }
-    val past by remember { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
+    val between by remember(pos) { derivedStateOf { pos.value - floor(pos.value) > 0.001f } }
+    val past by remember(pos) { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
     // (Update 230, #20: one reader of the glide for all the games, so a step doesn't rebuild every game on the stage.)
     val posFn: () -> Float = remember(pos) { { pos.value } }
     // (842, D137 - Flip 2, 21-24 % of the frames late with Right held: which game is drawn over which changed for every game on each

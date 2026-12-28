@@ -443,13 +443,13 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
             // The game you're on, under the grid.
             val g = c.game
             Box(Modifier.fillMaxWidth().height(headH), contentAlignment = Alignment.Center) {
-                if (g != null) androidx.compose.animation.Crossfade(g.stableKey, animationSpec = swapFade(SHOW_MS / 2), label = "showName") { _ ->
+                if (g != null) androidx.compose.runtime.key(CategorySlide.changes) { androidx.compose.animation.Crossfade(g.stableKey, animationSpec = swapFade(SHOW_MS / 2), label = "showName") { _ ->
                     // (752a, rule 11: the whole name under the grid)
                     StableFullText(
                         titles.display(g.name), color = ShowInk, fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 16.dp)
                     )
-                }
+                } }
             }
         }
     }

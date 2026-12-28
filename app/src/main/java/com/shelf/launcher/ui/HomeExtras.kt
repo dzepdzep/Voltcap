@@ -64,7 +64,13 @@ internal object CategorySlide {
      * can tell "the game changed because the category did" and swap at once. Moving between games is unaffected.
      */
     @Volatile var changedAt = Long.MIN_VALUE / 2
-    fun markChange() { changedAt = System.nanoTime() / 1_000_000L }
+    fun markChange() { changedAt = System.nanoTime() / 1_000_000L; changes++ }
+    /**
+     * 871 (D823, D824): counts the category changes ([markChange]). A row's own place is remembered with it (`remember(CategorySlide.changes)`):
+     * the new category's row is made at its game, in the very frame that shows it - it was drawn at the last category's place first.
+     */
+    @Volatile var changes = 0
+        private set
     /**
      * Update 396: the category swap is over as soon as YOU move to another game (`LauncherViewModel.moveFocus`). Before, the
      * 600 ms window below also swallowed the animation of the first presses after L2 / R2; it is now only the upper bound for a slow load.

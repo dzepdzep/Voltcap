@@ -517,7 +517,8 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                     .editablePart(LayoutParts.id(HomeLayout.ARCADE, "cabinet"), "Big cabinet")
                     .pointerInput(Unit) { detectTapGestures { c.actions.open() } }
             ) {
-                vcTraceC("VC:arcBigAC") { AnimatedContent(targetState = g, label = "arcadeBig", transitionSpec = { gameSwap() }) { shown ->
+                vcTraceC("VC:arcBigAC") { androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (871, D823)
+                    targetState = g, label = "arcadeBig", transitionSpec = { gameSwap() }) { shown ->
                     val b = cabBuildFor(pick, shown.platform)
                     val a = cabAspect(cabModel(b), big)
                     val hh = minOf(cabH, cabW / a)
@@ -525,7 +526,7 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
                         vcTraceC("VC:arcBig") { ArcadeMachine(c, shown, b, { color }, hh * a, hh, { big }, { litAnim.value }, { 0f }, live = shown.stableKey == g.stableKey, detail = true,
                             cacheBody = true) }
                     }
-                } }
+                } } }
             }
             Column(
                 Modifier.offset(x = rightX).width(rightW).height(infoH)
@@ -533,11 +534,11 @@ private fun ArcadeShowcase(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
             ) {
                 vcTraceC("VC:arcCat") { ArcadeCategory(c, compact) }
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
-                AnimatedContent(
+                androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent(
                     targetState = g, label = "arcadeInfo", transitionSpec = { gameSwap() },
                     contentAlignment = Alignment.TopStart,
                     modifier = Modifier.weight(1f).fillMaxWidth()
-                ) { shown -> vcTraceC("VC:arcInfo") { ArcadeInfo(c, shown, richArcade(color), compact, plaque = compact) } }   // (short screens: the plaque's 2 lines)
+                ) { shown -> vcTraceC("VC:arcInfo") { ArcadeInfo(c, shown, richArcade(color), compact, plaque = compact) } } }   // (short screens: the plaque's 2 lines)
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                 vcTraceC("VC:arcBtns") { ArcadeButtons(c, g, richArcade(color), compact, launch) }
             }
@@ -566,13 +567,13 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
     val latestLoop by rememberUpdatedState(loop)
     val vf = rememberLoopFocus(c)
     val glide = Features.rowGlide.state.value
-    val pos = remember { Animatable(vf.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vf.toFloat()) }
     val motion = Features.arMotion.state.value
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
         else pos.glideOn(vf.toFloat(), glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness / Features.arSpeed.value.k))
     }
-    val whole by remember { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
+    val whole by remember(pos) { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
     val pick = Features.arCab.state.value
     val view = Features.arView.state.value
     val small = CabView(view.yaw * 0.7f, view.elev)
@@ -652,7 +653,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
     val loop = loopRowOn(c)
     val vf = rememberLoopFocus(c)
     val count = c.games.size
-    val pos = remember { Animatable(vf.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vf.toFloat()) }
     LaunchedEffect(vf) {
         if (!motion || abs(pos.value - vf) > 6f) pos.snapTo(vf.toFloat())
         else pos.glideOn(vf.toFloat(), glideSpring(dampingRatio = 0.92f, stiffness = 90f / speed))
@@ -669,7 +670,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
     val latestFocus by rememberUpdatedState(c.focus)
     val latestCount by rememberUpdatedState(count)
     val latestLoop by rememberUpdatedState(loop)
-    val whole by remember { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
+    val whole by remember(pos) { derivedStateOf { kotlin.math.floor(pos.value).toInt() } }
     val inGames = StyleNav.zone == StyleNav.Zone.GAMES
     BoxWithConstraints(modifier.clipToBounds().pointerInput(Unit) {
         var acc = 0f; var target = -1
@@ -806,7 +807,7 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
             verticalAlignment = Alignment.CenterVertically
         ) {
             Column(Modifier.widthIn(max = hallW * 0.42f)) {
-                AnimatedContent(targetState = g, label = "hallInfo", transitionSpec = { gameSwap() }) { shown -> ArcadeInfo(c, shown, richArcade(color), compact, plaque = true) }
+                androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent(targetState = g, label = "hallInfo", transitionSpec = { gameSwap() }) { shown -> ArcadeInfo(c, shown, richArcade(color), compact, plaque = true) } }
             }
             Spacer(Modifier.width(12.dp))
             ArcadeButtons(c, g, richArcade(color), compact, launch)

@@ -707,7 +707,9 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                 // The game on the face as a square inset, whole.
                 // (682q: on the cube's other faces the inset is a small mark - the face's room goes to the page)
                 val inset = if (ctx.page == WinPage.MAIN) minOf(side * 0.3f, 120.dp) else 52.dp
-                Box(Modifier.size(inset).winCoverShape(ctx).storageFlightSlot(true).clip(RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
+                Box(Modifier.size(inset).winCoverShape(ctx).storageFlightSlot(true)
+                    // (871, D814: its frame comes with the picture that flies in - it stood there empty)
+                    .graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }.clip(RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
                     // (682q: the small mark on the other faces is the picture only - a game without one shows the face's glass,
                     // never its console's name squeezed into 52 dp)
                     // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
@@ -718,7 +720,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                     else SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize().graphicsLayer { if (storageSlotHidden(flying, ctx.reveal())) alpha = 0f }, faceBottom)
                 }
                 Spacer(Modifier.width(12.dp))
-                Column(Modifier.weight(1f)) {
+                Column(Modifier.weight(1f).graphicsLayer { if (flying) alpha = sceneStage(ctx.reveal(), 0.8f, 1f) }) { // (871, D814: once the picture has passed)
                     val facePage = rememberHeadingPage(ctx.page) // (682ag: the face's name turns with the face, not before it)
                     Text(if (facePage == WinPage.MAIN) ctx.console.uppercase() else cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                     StableFullText(ctx.name, color = Color.White, fontSize = if (ctx.page == WinPage.MAIN) 20.sp else 15.sp, maxLines = if (ctx.page == WinPage.MAIN) 3 else 2,

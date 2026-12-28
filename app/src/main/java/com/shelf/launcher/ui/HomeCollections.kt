@@ -138,6 +138,13 @@ internal fun RollingStory(
  * Update 361 (Thor): the game's logo, or [name] drawn by [text] when it has none — or when its "logo" turns out to be a
  * square picture (a cover saved as the logo), which showed as a tiny box where the name belongs.
  */
+/** 871 (D809): [picture] draws [logo] and calls its argument when it can't be loaded; then, or without a logo, the name ([text]) stands there. */
+@Composable
+internal fun LogoElseName(logo: String?, picture: @Composable (url: String, failed: () -> Unit) -> Unit, text: @Composable () -> Unit) {
+    var failed by androidx.compose.runtime.remember(logo) { androidx.compose.runtime.mutableStateOf(logo != null && LogoAspects.isFailed(logo)) }
+    if (logo == null || failed) text() else picture(logo) { LogoAspects.noteFailed(logo); failed = true }
+}
+
 @Composable
 internal fun LogoOrName(logo: String?, name: String, modifier: Modifier, text: @Composable () -> Unit) {
     // (Update 503, Thor + late-art fixture, Arctic: a game whose logo can't be read — or is square, shown as its name — had a

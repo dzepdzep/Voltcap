@@ -232,12 +232,12 @@ private fun DiscPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Update 151: the game's logo (else its name in big letters) above the disc.
-        AnimatedContent(
+        androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (871, D823: the title and disc in the same frame as the panel beside them)
             targetState = g, contentKey = { it.stableKey }, label = "discLogo",
             transitionSpec = { unlessCategoryChange { fadeIn(tween(260, delayMillis = 120)) togetherWith fadeOut(tween(180)) } }
         ) { shown ->
             DiscTitleArt(c, shown, compact, Modifier.fillMaxWidth(0.86f).height(if (compact) 40.dp else 60.dp))
-        }
+        } }
         Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
         BoxWithConstraints(
             Modifier.weight(1f).fillMaxWidth().tapOnly { open() },
@@ -252,7 +252,7 @@ private fun DiscPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier
             if (player) Box(Modifier.size(d).discWell(glow, stationDiscFrac(glowPick, Features.bigGcDiscs.state.value)))
             else Box(Modifier.size(d).discGlow(glow, stationDiscFrac(glowPick, Features.bigGcDiscs.state.value)))
             // Moving on ejects the old disc (down and out) and loads the next one (in from the right).
-            AnimatedContent(
+            androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent(
                 targetState = g,
                 contentKey = { it.stableKey },
                 transitionSpec = spec@{
@@ -267,7 +267,7 @@ private fun DiscPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier
             ) { shown ->
                 // (Update 154: its place on screen, for Starting a game's disc dropping into the tray.)
                 Box(Modifier.size(d).gameOrigin(shown.stableKey, shown.stableKey == g.stableKey), contentAlignment = Alignment.Center) { LoadedDisc(c, shown, d) }
-            }
+            } }
         }
         Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
         // Update 154: the player's LCD and buttons along its front edge.

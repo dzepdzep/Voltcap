@@ -381,9 +381,9 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                     StyleArt(c, g, Modifier.fillMaxSize(), square = true, corner = corner, focused = false, fx = null)
                 }
                 // (Update 151: the frame in the theme's accent, it was always green.)
-                if (sel) Box(Modifier.matchParentSize().border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
+                if (sel) Box(Modifier.matchParentSize().tileCoverShape(c, g).border(3.dp, ShelfTheme.accent.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 // (810, D463: not over a tile that already shows its name on its picture - the name plate)
-                if (grow >= 0.5f && named && !c.nameOnPicture(g, wide = false)) Box(
+                if (grow >= 0.5f && named && !c.nameOnPicture(g, wide = false)) Box(Modifier.matchParentSize().tileCoverShape(c, g)) { Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
                         .nameScrim(end = 0.7f, fade = 12.dp) // 771a: white name readable on any art
                         .padding(horizontal = 8.dp, vertical = 6.dp)
@@ -391,7 +391,7 @@ private fun HubTiles(c: StyleCtx, small: Dp, big: Dp) {
                     // (678k, H8 / D348 - RP Classic Larger text: a long name on the focused Hub tile ended in "(No Glitc…"; FitText's last
                     // resort is now a slide, never "…" - rule 11.)
                     FitText(LocalTitleOptions.current.display(g.name), Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, slideWhenCut = true)
-                }
+                } }
             }
         }
     }
@@ -612,7 +612,7 @@ internal fun StyleChannelGrid(c: StyleCtx, modifier: Modifier) {
                 ) { i, m -> ChanTile(c, i, light, m, select, open) }
             } else {
                 // A new page slides in from the side (update 104), it used to just appear.
-                androidx.compose.animation.AnimatedContent(
+                androidx.compose.runtime.key(CategorySlide.changes) { androidx.compose.animation.AnimatedContent( // (871, D823: anew for a new category)
                     // Update 156: the page counted on round (vPage), so going round slides the same way as a step.
                     targetState = vPage, label = "chanPage", transitionSpec = { pageSlide() },
                     // (Update 112: a new category slides / fades in too — it used to just appear.)
@@ -636,7 +636,7 @@ internal fun StyleChannelGrid(c: StyleCtx, modifier: Modifier) {
                         }
                     }
                 }
-                }
+                } }
             }
             ChannelBar(c, light, barH, page, pages)
         }
@@ -718,7 +718,6 @@ internal fun ContinuousGrid(
     // The first column in view moves only as far as needed to keep the game you're on in view (a plain holder: it's
     // worked out from the focus each time, never a state written while composing).
     val startHolder = androidx.compose.runtime.remember { IntArray(1) }
-    val scroll = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(startHolder[0].toFloat()) }
     // Update 125: cut off at the grid's own edges (a hair outside, for the lifted tile's frame): the games scrolling out
     // used to show in the margin at the screen's left and right edges.
     BoxWithConstraints(modifier.drawWithContent {
@@ -738,11 +737,13 @@ internal fun ContinuousGrid(
         val seenCol = androidx.compose.runtime.remember { intArrayOf(focusCol, loopTick) }
         if (focusCol != seenCol[0]) { seenCol[0] = focusCol; seenCol[1] = loopTick }
         val atCol = rememberLoopPlace(focusCol, totalCols, looping, seenCol[1], loopStep, loopList, loopTap)
-        var start = startHolder[0]
-        if (atCol < start) start = atCol
-        if (atCol > start + viewCols - 1) start = atCol - viewCols + 1
-        if (!looping) start = start.coerceIn(0, (totalCols - viewCols).coerceAtLeast(0))
+        // (871, D761: held down, the strip fell behind and the game picked was off the screen - it keeps a column beside it, and is
+        // drawn no further than a quarter column behind.)
+        val held = StepPace.held()
+        val start = if (looping) firstInView(startHolder[0], atCol, viewCols, held, least = Int.MIN_VALUE)
+            else firstInView(startHolder[0], atCol, viewCols, held, last = totalCols - viewCols)
         startHolder[0] = start
+        val scroll = androidx.compose.runtime.remember(CategorySlide.changes) { androidx.compose.animation.core.Animatable(start.toFloat()) } // (871, D823: a new category stands at its place at once)
         // (845, D732: it glides, as "Scroll on continuously" says - the "Pages: just change" default stopped it, so the whole grid jumped
         // a column. Picked for this layout itself, "just changes" still counts. Launched apart so a held D-pad carries its speed on.)
         val animate = rememberAnimationsEnabled()
@@ -756,13 +757,15 @@ internal fun ContinuousGrid(
                 scroll.animateTo(to, glideSpring(androidx.compose.animation.core.Spring.DampingRatioNoBouncy, glide.stiffness)) // (851, D741: the game picked was off the edge)
             }
         }
+        val run = androidx.compose.runtime.remember(start) { held }
+        val stripAt: () -> Float = { heldView(scroll.value, start, viewCols, run) }
         // Square cells: the block of columns in the middle (like the paged grid).
         val left = if (spread != null) spread.first.dp else if (square) (maxWidth - (w * viewCols + gap * (viewCols - 1))) / 2 else 0.dp
         val top = if (square) (maxHeight - (h * rows + gap * (rows - 1))) / 2 else 0.dp
         val shownCols = if (fill) maxOf(totalCols, viewCols) else totalCols
         // (Update 156: going round, the columns before the first / after the last are the games again, [col] counted
         // on round; each keeps its own key so nothing already on screen is drawn anew.)
-        val firstCol by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { kotlin.math.floor(scroll.value).toInt() } }
+        val firstCol by androidx.compose.runtime.remember(scroll, start, run, viewCols) { androidx.compose.runtime.derivedStateOf { kotlin.math.floor(stripAt()).toInt() } }
         val from = (firstCol - 1).let { if (looping) it else it.coerceAtLeast(0) }
         val to = (from + viewCols + 2).let { if (looping) it else it.coerceAtMost(shownCols - 1) }
         // (Update 246, #60: the cells picked before the loop — a `continue` in it made Compose give each pass its own
@@ -775,7 +778,7 @@ internal fun ContinuousGrid(
                 cell(
                     i,
                     Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(((left + stepX * col).toPx() - stepX.toPx() * scroll.value).roundToInt(), (top + (h + gap) * r).roundToPx()) }
+                        .offset { androidx.compose.ui.unit.IntOffset(((left + stepX * col).toPx() - stepX.toPx() * stripAt()).roundToInt(), (top + (h + gap) * r).roundToPx()) }
                         .size(w, h)
                         // (Update 156, review: going round, a touch notes which copy of the column it was, so a tapped
                         // game is picked where it is instead of the strip running off the shorter way round.)

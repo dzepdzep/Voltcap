@@ -203,6 +203,7 @@ internal fun FollowFocus(list: LazyListState, row: LoopRow, before: Int = 1): Fo
     // (821, D533: the place changes when the row first knows its room, or with the card look / size: the row takes it at once - it kept
     // the old place until the next press, so a wide card stayed cut by the panel's edge.)
     val placedAt = remember { androidx.compose.runtime.mutableIntStateOf(before) }
+    StandAtOnce(list) { followTarget(row.focusItem, before) to 0 }
     LaunchedEffect(row.focusItem, row.count, before) {
         val target = followTarget(row.focusItem, before)
         val moved = placedAt.intValue != before
@@ -226,6 +227,19 @@ internal fun FollowFocus(list: LazyListState, row: LoopRow, before: Int = 1): Fo
         }
     }
     return remember(row.focusItem, slot) { FocusFollow(row.focusItem, slot) }
+}
+
+/** 871 (D823, rule 14): a category change - [list] stands at its new place (item, offset) in the frame that shows the new games, not one or two later. */
+@Composable
+internal fun StandAtOnce(list: LazyListState, at: () -> Pair<Int, Int>) = StandAtOnce(at, list::requestScrollToItem)
+
+@Composable
+internal fun StandAtOnce(at: () -> Pair<Int, Int>, place: (Int, Int) -> Unit) {
+    val seen = remember { intArrayOf(CategorySlide.changes) }
+    if (seen[0] != CategorySlide.changes) androidx.compose.runtime.SideEffect {
+        seen[0] = CategorySlide.changes
+        val (i, off) = at(); if (i >= 0) place(i, off)
+    }
 }
 
 /**

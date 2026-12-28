@@ -525,6 +525,7 @@ private fun LibraryGrid(c: StyleCtx, modifier: Modifier) {
         val half = LOOP_COPIES / 2
         val focusCell = if (loop) ((half + Math.floorDiv(v, n)) * stride + v.mod(n)).coerceIn(0, total - 1) else c.focus
         val state = rememberLazyGridState(initialFirstVisibleItemIndex = ((focusCell / cols) - 1).coerceAtLeast(0) * cols)
+        StandAtOnce({ (focusCell / cols - 1).coerceAtLeast(0) * cols to 0 }, state::requestScrollToItem) // (871, D823)
         // The games and the games per row the grid was last moved for: when either changes (a new category, Small /
         // Large) the positions the grid last laid out belong to the old ones, so they can't be glided from.
         val shownFor = remember { arrayOfNulls<Any>(1) }

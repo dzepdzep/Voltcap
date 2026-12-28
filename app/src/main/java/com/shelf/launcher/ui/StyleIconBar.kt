@@ -239,7 +239,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                     .pointerInput(i) { detectTapGestures { if (i == GridHome.focus) open() else select(i) } }
             ) {
                 StyleArt(c, g, Modifier.fillMaxSize(), square = squares, corner = corner, focused = sel, fx = null)
-                if (sel) Box(Modifier.matchParentSize().border(2.dp, Color.White.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
+                if (sel) Box(Modifier.matchParentSize().tileCoverShape(c, g, squares).border(2.dp, Color.White.copy(alpha = grow.coerceIn(0.4f, 1f)), uiRounded(corner)))
                 if (names && grow < 0.5f) Box(
                     Modifier.fillMaxWidth().align(Alignment.BottomCenter).clip(uiRounded(corner))
                         .nameScrim(end = 0.6f, fade = 6.dp) // 771a: white name readable on any art
@@ -287,14 +287,14 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
         // (815, D496 - KONKR / RP Classic: the title, the platform and Play stood 4 dp right of the first tile and the category tab;
         // one Bar edge now, BAR_EDGE - the tab, the tiles and this column)
         Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE)) {
-            if (logo != null) {
+            LogoElseName(logo, { url, failed ->
                 // The scraped logo (SteamGridDB). (849: its name stands by its tile above; under the logo it was there a third time.)
                 coil.compose.AsyncImage(
-                    logo, titles.display(g.name), contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    url, titles.display(g.name), onError = { failed() }, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
                     alignment = Alignment.CenterStart,
                     modifier = Modifier.height(if (compact) 52.dp else 76.dp).fillMaxWidth()
                 )
-            } else {
+            }) {
                 FitText(
                     titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = 13.sp,
                     maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW),

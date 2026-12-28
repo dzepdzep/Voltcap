@@ -389,7 +389,7 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
     val focus = if (ch == PanelNav.GAMES) (if (loop) gamesV else c.focus) else PanelNav.colOf(ch)
     fun real(i: Int) = if (loop) i.mod(n) else i
     val reduced = !rememberAnimationsEnabled()
-    val scroll = remember { Animatable(focus.toFloat()) }
+    val scroll = remember(CategorySlide.changes) { Animatable(focus.toFloat()) }
     LaunchedEffect(focus) {
         if (reduced || abs(scroll.value - focus) > 6f) scroll.snapTo(focus.toFloat())
         else scroll.glideOn(focus.toFloat(), glideSpring(dampingRatio = 0.86f, stiffness = 300f))
@@ -429,14 +429,14 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
         ) {
             if (n == 0) Text(EmptyShelf.text, color = p.sub, fontSize = 15.sp, modifier = Modifier.align(Alignment.CenterStart))
             // (Pass 5, D57: as above — the panels in view derived, their place read while laid out and drawn.)
-            val shownRange by remember(n, loop) { androidx.compose.runtime.derivedStateOf {
+            val shownRange by remember(scroll, n, loop) { androidx.compose.runtime.derivedStateOf {
                 if (loop) kotlin.math.floor(scroll.value - 1f).toInt()..kotlin.math.floor(scroll.value + 6f).toInt()
                 else (scroll.value - 1.5f).toInt().coerceAtLeast(0)..(scroll.value + 6f).toInt().coerceAtMost(n - 1) } }
             // (none stands before the one you're on: the panel left behind fades on its way out)
             val once = rememberOnceGlide(n, loop, 8) { scroll.value }
             for (i in shownRange.filter { once.built(it, focus, before = 0) }) {
                 fun dNow() = i - scroll.value
-                val zOrder by remember(i) { androidx.compose.runtime.derivedStateOf { 100f - (dNow() * 4f).roundToInt() * 2.5f } }
+                val zOrder by remember(scroll, i) { androidx.compose.runtime.derivedStateOf { 100f - (dNow() * 4f).roundToInt() * 2.5f } }
                 key(i) {
                     val lit = on && i == focus
                     Box(

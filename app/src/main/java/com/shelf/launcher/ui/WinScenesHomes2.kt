@@ -577,8 +577,6 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
             val noArt: @Composable (Modifier) -> Unit = { m -> DiscoverNoArt(ctx, a, m) }
             (ctx.cover ?: ctx.wide)?.let { SmartArt(it, ctx.name, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover), noArt = noArt) }
                 ?: noArt(Modifier.fillMaxSize())
-            Text(if (ctx.lastPlayed != null) "JUMP BACK IN" else "DISCOVER", color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp,
-                modifier = Modifier.align(Alignment.TopStart).padding(8.dp).clip(RoundedCornerShape(50)).background(a.copy(alpha = 0.9f)).padding(horizontal = 8.dp, vertical = 3.dp))
         }
         // The discover card.
         // (P2 / 681e: the card's own pages - the discover feed, WinPagesDiscover.kt - in the room above the pills.)
@@ -586,7 +584,12 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
             NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "discoverPage", move = ::discoverMove) { pg, pageLive ->
                 if (pg == WinPage.MAIN) Column {
                     StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
-                    Text(ctx.console, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    // (871, D812: the word beside the console - on the cover it lay over the game's printed title)
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(ctx.console, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                        Text(if (ctx.lastPlayed != null) "JUMP BACK IN" else "DISCOVER", color = Color.White, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 2.dp))
+                    }
                     Spacer(Modifier.height(8.dp))
                     SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))
                 } else DiscoverPage(ctx, pg, pageLive, Modifier.fillMaxSize())
@@ -706,8 +709,9 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                 ?: NoArtBanner(ctx, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, ground))))
             Box(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(0.6f)) {
-                ctx.logo?.let { SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart) }
-                    ?: StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
+                    StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                }
             }
         }
         // The play bar: the big green Play, then the stats.
@@ -777,9 +781,10 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
             // 0 px for the first achievement with the full-size title and line kept.)
             val heading = rememberHeadingPage(ctx.page)
             val headed = heading != WinPage.MAIN
-            ctx.logo?.let { SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart) }
-                ?: if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
+            LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
+                if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
                 else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = 3, fontWeight = FontWeight.Black, reserve = false)
+            }
             if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading) }
             else Text(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
             NativePages(ctx, Modifier.fillMaxWidth().weight(1f, fill = onPage), label = "heroPage", move = ::heroMove) { pg, pageLive ->

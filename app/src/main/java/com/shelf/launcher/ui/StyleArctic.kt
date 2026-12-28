@@ -210,8 +210,11 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
             val compactInfo = h < 420.dp || alwaysOpen && h < 560.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.12f
             var infoBottom by remember(compactInfo, inset) { mutableStateOf(inset + 10.dp + if (compactInfo) 72.dp else 158.dp) }
             val dens = androidx.compose.ui.platform.LocalDensity.current
+            // (871, D782: an Edit Home part beside the name - the facts and the story end before it, they ran on under it)
+            val partsFrom = if (HomePartsQuick.auto(com.shelf.launcher.data.HomeLayout.ARCTIC).isEmpty()) null
+                else PartSpots.of(com.shelf.launcher.data.HomeLayout.ARCTIC, w.value, h.value, dens.fontScale).firstOrNull()?.let { w * it.l }
             ArcticInfo(c, g, Modifier.onGloballyPositioned { infoBottom = with(dens) { (it.positionInParent().y + it.size.height).toDp() } }
-                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen)), accent, compact = compactInfo)
+                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen, partsFrom)), accent, compact = compactInfo)
             ArcticWidgets(c, rows, Modifier.fillMaxSize().padding(start = contentStart), h, w - contentStart, accent, top = infoBottom + 14.dp)
         }
         // The rail, over the widgets when it folds open (a soft shadow at its edge).
@@ -221,8 +224,10 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
 
 /** How wide the words may be: with the rail always open to where a console without a picture starts ([arcticConsoleWidth]), the same for
  *  every game (830: nothing moves from game to game); else 0.62 of the room beside the rail. */
-internal fun arcticWordsWidth(w: Dp, contentStart: Dp, alwaysOpen: Boolean): Dp =
-    if (alwaysOpen) w * (1f - 0.05f - arcticConsoleWidth(true)) - contentStart else (w - contentStart) * 0.62f
+internal fun arcticWordsWidth(w: Dp, contentStart: Dp, alwaysOpen: Boolean, partsFrom: Dp? = null): Dp {
+    val free = if (alwaysOpen) w * (1f - 0.05f - arcticConsoleWidth(true)) - contentStart else (w - contentStart) * 0.62f
+    return if (partsFrom == null) free else minOf(free, (partsFrom - contentStart - 12.dp).coerceAtLeast(140.dp))
+}
 
 /** The part of the screen a console may take that stands for a game without a picture. */
 internal fun arcticConsoleWidth(alwaysOpen: Boolean): Float = if (alwaysOpen) 0.2f else 0.28f
@@ -399,11 +404,12 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
     // The row moves only when the one you're on would leave the view (Arctic's widgets scroll in steps, not per move).
     val perView = ((screenW - 24.dp) / stride).toInt().coerceAtLeast(1)
     val first = remember(r.key) { intArrayOf(0) }
-    if (col < first[0]) first[0] = col
-    if (col > first[0] + perView - 1) first[0] = col - perView + 1
-    val glideS = animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) edgeSpring(stepSpring(300)) else tween(0), label = "arGlide") // (851, D741)
+    first[0] = firstInView(first[0], col, perView, StepPace.held(), last = r.games.size - perView) // (871, D760)
+    val animate = rememberAnimationsEnabled()
+    // (871, D824: a new category's row stands at its place at once - it glided there from the last one's, empty for 0.3 s.)
+    val glideS = androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(first[0].toFloat(), if (animate) edgeSpring(stepSpring(300)) else tween(0), label = "arGlide") } // (851, D741)
     val run = remember(first[0]) { StepPace.held() }
-    fun glideAt() = heldNear(glideS.value, first[0].toFloat(), run) // (867, D760)
+    fun glideAt() = heldView(glideS.value, first[0], perView, run) // (867, D760)
     Box(Modifier.fillMaxWidth().height(tileH + ArcticNameH)) {
         val reach = trailing(first[0]) { glideAt() }
         val lo = (reach.first - 1).coerceAtLeast(0); val hi = (reach.last + perView + 1).coerceAtMost(r.games.lastIndex)

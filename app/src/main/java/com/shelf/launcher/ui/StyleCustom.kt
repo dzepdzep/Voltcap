@@ -387,7 +387,7 @@ private fun SceneGames(c: StyleCtx, p: ScenePart, pw: Float, ph: Float) {
     val loop = loopRowOn(c) && n >= 2
     val gamesV = rememberLoopFocus(c)
     val place = if (loop) gamesV else c.focus
-    val faAnim = remember { Animatable(place.toFloat()) }
+    val faAnim = remember(CategorySlide.changes) { Animatable(place.toFloat()) }
     val seenCat = remember { arrayOf(c.categoryLabel) }
     LaunchedEffect(place, c.categoryLabel) {
         if (seenCat[0] != c.categoryLabel) { faAnim.snapTo(place.toFloat()); seenCat[0] = c.categoryLabel }

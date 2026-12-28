@@ -330,7 +330,7 @@ private fun HeroTile(c: StyleCtx, i: Int, lightUi: Boolean, modifier: Modifier, 
             contentAlignment = Alignment.Center
         ) {
             Box(
-                Modifier.fillMaxSize()
+                Modifier.fillMaxSize().tileCoverShape(c, g)
                     .graphicsLayer { val s = HERO_TILE_REST + (1f - HERO_TILE_REST) * lift.coerceIn(0f, 1f); scaleX = s; scaleY = s }
                     .alignEdgeTag("tile") // (815, D496: aligncheck grades the frame as drawn, inside the layer's scale)
                     .then(if (sel) Modifier.styleFocus(true, corner, { pulse?.value ?: 0f }, ShelfTheme.accent, 3.dp) else Modifier)

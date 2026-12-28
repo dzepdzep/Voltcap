@@ -330,10 +330,10 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
     val latestFocus by rememberUpdatedState(c.focus)
     val latestCount by rememberUpdatedState(count)
     val latestLoop by rememberUpdatedState(loop)
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
     val posFn: () -> Float = remember(pos) { { pos.value } }
     // (851: the name in dark letters is the one the light bar is on; with Right held the bar is a row behind and the game picked was dark on dark.)
-    val barOn by remember { derivedStateOf { kotlin.math.round(pos.value).toInt() } }
+    val barOn by remember(pos) { derivedStateOf { kotlin.math.round(pos.value).toInt() } }
     val shape = RoundedCornerShape(24.dp)
     val glass = themeDark(Color(0xFF0A0E15), 0.5f)
     val onAccent = com.shelf.launcher.ui.theme.textOn(accent, Color.White) // (848: white on the amber accent read at 2.1 : 1)

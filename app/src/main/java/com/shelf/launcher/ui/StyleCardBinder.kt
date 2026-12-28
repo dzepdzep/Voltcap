@@ -341,8 +341,8 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
     val sheenOn = Features.cardsSheen.state.value && !lite && animate
     val accent = ShelfTheme.accent
     // Where the hand is (in cards): glides from card to card at the Moving between games speed.
-    val pos = remember { Animatable(vFocus.toFloat()) }
-    val posRead = remember { { pos.value } }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
+    val posRead = remember(pos) { { pos.value } }
     val firstKey = keys.firstOrNull()
     val shownList = remember { arrayOfNulls<Any>(2) }
     LaunchedEffect(vFocus, count, firstKey) {
@@ -355,9 +355,9 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
         else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     // Read where things are drawn, not while composing: only these change the cards' order during a glide.
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
-    val between by remember { derivedStateOf { pos.value - floor(pos.value) > 0.001f } }
-    val past by remember { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
+    val between by remember(pos) { derivedStateOf { pos.value - floor(pos.value) > 0.001f } }
+    val past by remember(pos) { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
 
     // Turning the card over: animated on the card you're on; a new card starts on its front at once.
     val flipA = remember { Animatable(0f) }

@@ -246,15 +246,16 @@ internal fun TileBigRow(
     val slot = places.indexOf(folderOn?.let { -1 - it } ?: focus).coerceAtLeast(0)
 
     // The place on the endless row: the nearest copy of the game walked onto. A new list starts over.
-    val turn = remember { intArrayOf(slot, n, 0) }
-    if (turn[1] != n || !looping || turn[2] == 0) { turn[0] = slot; turn[1] = n; turn[2] = if (looping) 1 else 0 }
+    val turn = remember { intArrayOf(slot, n, 0, CategorySlide.changes) }
+    if (turn[1] != n || !looping || turn[2] == 0 || turn[3] != CategorySlide.changes) { turn[0] = slot; turn[1] = n; turn[2] = if (looping) 1 else 0 }
     else {
         var d = slot - turn[0].mod(n)
         if (d > n / 2) d -= n else if (d < -(n / 2)) d += n
         turn[0] += d
     }
+    turn[3] = CategorySlide.changes
     val v = turn[0]
-    val place = remember { Animatable(v.toFloat()) }
+    val place = remember(CategorySlide.changes) { Animatable(v.toFloat()) }
     val run = remember(v) { StepPace.held() }
     fun placeNow() = heldNear(place.value, v.toFloat(), run) // (867, D760)
     LaunchedEffect(v, n, looping) {

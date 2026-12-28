@@ -195,6 +195,7 @@ internal fun TimelineHistory(c: StyleCtx, data: TimelineData, mode: Features.Tim
     val dates = Features.timelineDates.state.value
     val inGames = StyleNav.zone == StyleNav.Zone.GAMES
     val list = rememberLazyListState(initialFirstVisibleItemIndex = focusRow)
+    StandAtOnce(list) { focusRow to 0 }
     // The rows the list last moved for: a new category / order jumps straight to the row instead of gliding.
     val shownRows = remember { arrayOfNulls<Any>(2) }
     LaunchedEffect(focusRow, rows, loop) {
@@ -264,6 +265,9 @@ private fun HistoryRow(
     val glide = Features.rowGlide.state.value
     val col = if (on) (place - row.start).coerceIn(0, (row.size - 1).coerceAtLeast(0)) else 0
     val rowState = rememberLazyListState(initialFirstVisibleItemIndex = if (on) (col - 1).coerceAtLeast(0) else 0)
+    val cardPx = with(androidx.compose.ui.platform.LocalDensity.current) { geo.bigW.roundToPx() }
+    val padPx = with(androidx.compose.ui.platform.LocalDensity.current) { maxOf(8.dp, (geo.capW - geo.bigW) / 2f).roundToPx() }
+    if (on) StandAtOnce(rowState) { col to -((rowState.layoutInfo.viewportSize.width - cardPx) / 2 - padPx).coerceAtLeast(0) }
     // The row you're in keeps the game you're on in its middle (as far as the row's ends allow).
     LaunchedEffect(col, on) {
         if (!on) return@LaunchedEffect

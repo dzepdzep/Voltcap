@@ -33,7 +33,7 @@ internal const val GLIDE_THERE = 0.0005f
  */
 @Composable
 internal fun rememberGlidePos(vFocus: Int, count: Int, keys: List<String>, loop: Boolean): Animatable<Float, androidx.compose.animation.core.AnimationVector1D> {
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) } // (871, D823)
     val animate = rememberAnimationsEnabled()
     val glide = Features.rowGlide.state.value
     val scope = rememberCoroutineScope()
@@ -107,6 +107,18 @@ internal suspend fun Animatable<Float, androidx.compose.animation.core.Animation
  */
 internal fun heldNear(at: Float, target: Float, held: Boolean): Float = if (held) at.coerceIn(target - HELD_NEAR, target + HELD_NEAR) else at
 internal const val HELD_NEAR = 0.25f
+
+/**
+ * 871 (D760, D761, pure): the first place in view of a row that moves only when the game picked would leave it. With a button [held] one more
+ * place is kept beside that game: the row is drawn up to a quarter behind ([heldNear]), and at the very edge that quarter was cut off.
+ */
+internal fun firstInView(first: Int, at: Int, perView: Int, held: Boolean, last: Int = Int.MAX_VALUE, least: Int = 0): Int {
+    val beside = if (held && perView >= 3) 1 else 0
+    val f = if (at - beside < first) at - beside else if (at + beside > first + perView - 1) at + beside - perView + 1 else first
+    return f.coerceIn(least, maxOf(least, last))
+}
+/** 871: [heldNear] for a row of [perView] places ([firstInView]): with no room to spare it stands right at the game picked. */
+internal fun heldView(at: Float, first: Int, perView: Int, held: Boolean): Float = if (held && perView < 3) first.toFloat() else heldNear(at, first.toFloat(), held)
 
 /** 863: [spec], or with a button held the quick one of the rows whose picked game stands at the left edge. */
 internal fun edgeSpring(spec: androidx.compose.animation.core.AnimationSpec<Float>): androidx.compose.animation.core.AnimationSpec<Float> =

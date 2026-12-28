@@ -1119,6 +1119,12 @@ internal fun StyleArt(
     foot: Float = 1f
 ) = StyleArtBody(c.forGame(g), g, modifier, square, wide, corner, focused, fx, ring, outline, focusAlpha, smallTile, nameBeside, badgeOnPrint, showPlate, stand, foot) // (848, D61)
 
+/** 871 (D819): the shape [StyleArt]'s [square] tile takes for [g]'s cover (Whole covers on), for a frame drawn round it; null: the whole tile. */
+internal fun Modifier.tileCoverShape(c: StyleCtx, g: Game, square: Boolean = true): Modifier {
+    val cover = c.cover(g)?.takeUnless { StyleArtFailed.has(it) }
+    return if (!square || cover == null || c.wide(g) != cover || !ArtFallback.automatic()) this else coverShape(wholeShape(cover), up = 0.5f)
+}
+
 /** [StyleArt], skipped while nothing it draws changed: [c] is [StyleCtx.still] for a game you're not on. */
 @Composable
 private fun StyleArtBody(
@@ -1168,7 +1174,7 @@ private fun StyleArtBody(
                 // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)
                 // (777, Missing wide artwork › Automatic: a wide slot with only the portrait cover shows it whole over its soft copy.)
                 url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, if (wide) 2f else 1f) ->
-                    CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+                    CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true), tile = true) // (779: presented where there is room, else top crop)
                 // (812, Automatic: a cover-only game's square tile - the Hub's big tile, Resume, Twin icons - shows the cover whole over its own
                 // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
                 url != null && coverOnly -> // (c.wide falls back to the cover: no wide / hero art)
@@ -1292,7 +1298,7 @@ private fun StyleArtBody(
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the card.)
             // (777, Missing wide artwork › Automatic: a landscape card with only the portrait cover shows it whole over its soft copy.)
             url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
-                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true), tile = true) // (779: presented where there is room, else top crop)
             // (853, Whole covers: a cover of another shape than the card - square ones in tall cards lost the sides of their title)
             url != null && url == cover && ArtFallback.wholeCovers() -> WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
             url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),

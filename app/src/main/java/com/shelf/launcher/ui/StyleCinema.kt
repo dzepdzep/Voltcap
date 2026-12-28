@@ -391,12 +391,17 @@ private fun CinemaRow(
     val still = spare >= 0.dp
     val stride = tileW + gap + if (still) spare else 0.dp
     val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
-    val glideS = animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) stepSpring(320) else tween(0), label = "cnGlide") // (851, D741)
-    val glide by glideS
+    val animate = rememberAnimationsEnabled()
+    val glideS = androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(col.toFloat(), if (animate) stepSpring(320) else tween(0), label = "cnGlide") } // (851, D741; 871, D824)
+    // (871, D810: with a button held the row stays at the game picked - going left, it stood half off the screen's left edge. The room
+    // before the row, 40 dp, is what it may lag by.)
+    val run = remember(col) { StepPace.held() }
+    val ahead = (30.dp / stride).coerceAtMost(HELD_NEAR)
+    fun glideAt() = if (run) glideS.value.coerceIn(col - HELD_NEAR, col + ahead) else glideS.value
     val visible = ((screenW / stride).toInt() + 2)
     // (824, D557: a row that shows all its games stands still and the frame walks along it - it slid under the frame, hiding a game on
     // the left with empty room on the right, forward and back with two games.)
-    val shift: () -> Float = { if (still) 0f else glide }
+    val shift: () -> Float = { if (still) 0f else glideAt() }
     // (868: the tile you're on grows to the right and covered the gap and the next tile's edge - the ones after it step aside by as much.)
     val stepped by animateFloatAsState(if (here && !still) 1f else 0f, tween(220), label = "cnStep")
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
@@ -411,7 +416,7 @@ private fun CinemaRow(
                 Column(
                     Modifier.zIndex(if (on) 2f else 0f)
                         .graphicsLayer {
-                            translationX = (40.dp + stride * (k - shift()) + tileW * (CINEMA_LIFT * stepped * (k - glide).coerceIn(0f, 1f))).toPx()
+                            translationX = (40.dp + stride * (k - shift()) + tileW * (CINEMA_LIFT * stepped * (k - glideAt()).coerceIn(0f, 1f))).toPx()
                             val s = 1f + CINEMA_LIFT * lift; scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
@@ -447,7 +452,7 @@ private fun CinemaRow(
             val game = c.games.getOrNull(c.focus)
             if (game != null && r.games.getOrNull(col) == c.focus) {
                 NameUnderCard(titles(game), restX = if (still) 40.dp + stride * col else 40.dp, cardW = tileW * 1.04f, rowW = screenW, y = tileH * 1.04f + 6.dp, start = 40.dp, endPad = 24.dp) {
-                    40.dp + stride * (if (still) glide else col - glide)
+                    40.dp + stride * (if (still) glideAt() else col - glideAt())
                 }
             }
         }

@@ -249,6 +249,35 @@ class StepWork842RoboTest {
         println("resume new category $seen of $rest"); org.junit.Assert.assertTrue("the row is empty: $seen of $rest", rest > 0.1f && seen.min() > 0.9f)
     }
 
+    /** 871 (D823, D824, rule 14): L2 back to a category with a remembered game - its row stands at that game from the first frame that shows it. */
+    @Test fun aNewCategoryStandsAtItsGameAtOnce() = plainCovers {
+        val homes = listOf(HomeLayout.SIDE, HomeLayout.SPOT, HomeLayout.HUB, HomeLayout.BAR, HomeLayout.CIRCUIT, HomeLayout.HERO_TILES, HomeLayout.LIBRARY, HomeLayout.TIMELINE, HomeLayout.FILESELECT, HomeLayout.ARCTIC,
+            HomeLayout.CINEMA, HomeLayout.LIVE, HomeLayout.CHAN, HomeLayout.DASH, HomeLayout.RESUME, HomeLayout.NIGHT, HomeLayout.COVERDETAILS, HomeLayout.ARTLIB, HomeLayout.CROSS, HomeLayout.CUSTOM, HomeLayout.POCKET, HomeLayout.CUBE, HomeLayout.MEMCARD, HomeLayout.AIRY, HomeLayout.BUBBLES, HomeLayout.MAGAZINE,
+            HomeLayout.CONSOLES, HomeLayout.ORBIT, HomeLayout.PANELS, HomeLayout.CARDS, HomeLayout.HERO, HomeLayout.TV, HomeLayout.TILES, HomeLayout.CLASSIC, HomeLayout.GRID).let { some ->
+            if (System.getenv("VOLTCAP_CATSHOT") == "ALL") HomeLayout.pickable else some }
+        val dir = System.getenv("VOLTCAP_CATSHOT")?.let { java.io.File("build/catstand871").apply { mkdirs() } }
+        fun game(n: Int, sys: String) = Game("$sys game $n", sys, n, SourceType.ROM, romPath = "/$sys/$n.iso")
+        val one = (1..60).map { game(it, "PS2") }; val two = (1..45).map { game(it, "GBA") }
+        ArcticNav.cursor.row = 0; ArcticNav.cursor.cols.clear(); CinemaNav.cursor.row = 0; CinemaNav.cursor.cols.clear(); CinemaNav.hero = -1
+        var st by mutableStateOf(LauncherUiState(games = one, focusedIndex = 1, appearance = AppearanceSettings()))
+        Features.warmUiStores(); com.shelf.launcher.data.Packs.version.intValue
+        val actions = StyleActions(select = {}, open = {}, play = {}, category = {}, achievements = {}, needPhysical = {}, needMedia = {})
+        compose.mainClock.autoAdvance = false; layout = homes[0]
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { androidx.compose.runtime.key(layout) { Box(Modifier.fillMaxSize().background(Color(0xFF101318))) {
+            host = androidx.compose.ui.platform.LocalView.current.rootView; Home(st.copy(appearance = st.appearance.copy(homeLayout = layout)), actions) } } } }
+        fun shot(name: String): IntArray { val b = hardwareShot(host!!); if (dir != null) java.io.File(dir, "$name.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 90, it) }
+            val k = android.graphics.Bitmap.createScaledBitmap(b, 320, 180, true); return IntArray(320 * 180).also { k.getPixels(it, 0, 320, 0, 0, 320, 180) } }
+        val late = ArrayList<String>()
+        for (l in homes) {
+            compose.runOnUiThread { CategorySlide.markChange(); layout = l; focus = 1; st = st.copy(games = one, focusedIndex = 1) }; frames(if (l == HomeLayout.TERMINAL) 200 else 60)
+            compose.runOnUiThread { CategorySlide.markChange(); focus = 22; st = st.copy(games = two, focusedIndex = 22) }
+            val seen = (0..3).map { frames(1); shot("${l.name}_$it") }; frames(80); val rest = shot("${l.name}_rest")
+            val off = seen.map { f -> f.indices.count { kotlin.math.abs((f[it] and 255) - (rest[it] and 255)) > 24 } / f.size.toFloat() }
+            if (dir != null) java.io.File(dir, "list.txt").appendText("$l $off\n"); if (off.drop(2).max() > (if (l == HomeLayout.BUBBLES) 0.12f else 0.05f)) late += "$l $off"
+        }
+        org.junit.Assert.assertTrue("not at its game at once: $late", late.isEmpty())
+    }
+
     /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */
     @Test fun consolesChangesItsCategoryAtOnce() = plainCovers {
         var rest = 0f; val seen = ArrayList<Float>()

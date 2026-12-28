@@ -482,7 +482,7 @@ private fun CoverCaseShelf(c: StyleCtx, bigAspect: Float, accent: Color, modifie
     val latestCount by rememberUpdatedState(count)
     val latestLoop by rememberUpdatedState(loop)
     val density = LocalDensity.current
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
     val depth = com.shelf.launcher.data.Features.spineDepth.state.value
     val lite = LocalLiteEffects.current
     val realFront = c.type == com.shelf.launcher.data.CardArtType.CASE || c.type == com.shelf.launcher.data.CardArtType.CASE_REAL

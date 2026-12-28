@@ -621,7 +621,9 @@ fun GameCard(
                 if (pick != null) LanePickArt(lane, pick, room.padding(if (pick.shell.isDisc) 6.dp else 10.dp))
                 else if (box3d == null && realScanOf(cardArtType, typedArtUrl, game.platform) != null) LaneScanArt(lane, typedArtUrl, game.platform, room.padding(if (mediaRound(game.platform)) 6.dp else 10.dp))
             }
-            ConsoleBadge(game.platform, corner, game.packageName, onCase = onCase, lane = lane)
+            // (871, D817: a landscape cover shown whole on the wide card reaches the long badge's place - its short form there)
+            val coverBeside = banner && ArtFallback.automatic() && wideUrl == null && heroUrl == null && (CoverAspects.rawOf(coverUrl) ?: 0f) > 1.15f
+            ConsoleBadge(game.platform, corner, game.packageName, onCase = onCase, lane = lane, compact = coverBeside)
             if (com.shelf.launcher.data.Features.consoleBadges.state.value && !(onCase && caseShowsConsole(game.platform))) corner else null
         }
         val badgeTop = badgeCorner == Alignment.TopStart

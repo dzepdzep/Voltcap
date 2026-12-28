@@ -142,7 +142,7 @@ private fun AiryRow(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     // (Batch 523: the row's endless place counts every D-pad step - rememberLoopFocus - so fast presses and short lists step on
     // round instead of bouncing back the shorter way.)
     val target = rememberLoopFocus(c)
-    val scroll = remember { Animatable(target.toFloat()) }
+    val scroll = remember(CategorySlide.changes) { Animatable(target.toFloat()) }
     LaunchedEffect(target, count) {
         if (!animate || abs(scroll.value - target) > 30f) scroll.snapTo(target.toFloat())
         else scroll.glideOn(target.toFloat(), glideSpring(dampingRatio = 0.9f, stiffness = 260f))

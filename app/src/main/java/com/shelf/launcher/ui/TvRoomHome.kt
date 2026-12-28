@@ -539,13 +539,14 @@ private fun CaseGrid(
         if (looping) androidx.compose.foundation.lazy.grid.LazyGridState((focusItem / cols) * cols) else null
     }
     val state = loopState ?: plainState
+    StandAtOnce({ (focusItem / cols) * cols to 0 }, state::requestScrollToItem) // (871, D823)
     // The row you're on always sits in the middle: the grid scrolls up / down around it (the padding above and
     // below lets the first and last rows reach the middle too).
     LaunchedEffect(focusItem) {
         val target = (focusItem / cols) * cols
         // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
         runCatching {
-            if (looping && kotlin.math.abs(state.firstVisibleItemIndex - target) > cols * 8) state.scrollToItem(target)
+            if (CategorySlide.justChanged() || looping && kotlin.math.abs(state.firstVisibleItemIndex - target) > cols * 8) state.scrollToItem(target)
             else state.animateScrollToItem(target)
         }
     }
@@ -653,11 +654,12 @@ private fun SpineShelf(
         if (looping) androidx.compose.foundation.lazy.LazyListState((focusItem - 3).coerceAtLeast(0)) else null
     }
     val state = loopState ?: plainState
+    StandAtOnce(state) { (focusItem - 3).coerceAtLeast(0) to 0 } // (871, D823)
     LaunchedEffect(focusItem) {
         val target = (focusItem - 3).coerceAtLeast(0)
         // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
         runCatching {
-            if (looping && kotlin.math.abs(state.firstVisibleItemIndex - target) > 24) state.scrollToItem(target)
+            if (CategorySlide.justChanged() || looping && kotlin.math.abs(state.firstVisibleItemIndex - target) > 24) state.scrollToItem(target)
             else state.animateScrollToItem(target)
         }
     }

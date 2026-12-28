@@ -7,6 +7,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -97,9 +99,25 @@ internal fun RowFreeBand(rowTop: Float, rowBottom: Float, height: Float, a: Appe
             }
         }
     }
-    val now = band.value
+    // 871 (D818, Flip 2, Record flip: with Left or Right held the News card jumped between two places): the band is a little higher or lower
+    // with every game's name or logo, and a part fitted now under, now beside another. It waits until the row stands, and then
+    // only gets smaller - so it fits the tallest name so far, and no part moves for the next game.
+    val seen = band.value
+    var kept by remember(d, dockTop, legend, on, a, height) { androidx.compose.runtime.mutableStateOf<Pair<Float, Float>?>(null) }
+    LaunchedEffect(seen, kept == null) {
+        if (seen == null) { kept = null; return@LaunchedEffect }
+        kotlinx.coroutines.delay(BAND_RESTS_MS)
+        kept = kept?.let { tighter(it, seen) } ?: seen
+    }
+    val now = if (seen == null) null else kept ?: seen
     androidx.compose.runtime.SideEffect { (now ?: if (HomeEditState.active) PartSpots.rowFree else 0f to 0f).let { if (it != PartSpots.rowFree) PartSpots.rowFree = it } }
 }
+
+/** 871: how long the band has to stand before the parts follow it. */
+private const val BAND_RESTS_MS = 260L
+
+/** 871 (pure): the free band (top, bottom) that is free in both. */
+internal fun tighter(a: Pair<Float, Float>, b: Pair<Float, Float>): Pair<Float, Float> = maxOf(a.first, b.first) to minOf(a.second, b.second)
 
 /**
  * One switch per part of [a]'s home (Settings, the R1 tile): lit = on the screen. Only what still fits is offered; the music player's

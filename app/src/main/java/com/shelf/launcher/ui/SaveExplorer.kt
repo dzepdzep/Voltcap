@@ -286,7 +286,9 @@ internal fun SaveExplorerDialog(
     }
     LaunchedEffect(jumpTo) {
         if (jumpTo < 0) return@LaunchedEffect
-        runCatching { gridState.animateScrollToItem(headerGridIndex(jumpTo, copyOf(selected))) }
+        // (871, D820: from the last console round to the first the list walked through all of them, a second and more, nothing outlined)
+        val to = headerGridIndex(jumpTo, copyOf(selected))
+        runCatching { if (kotlin.math.abs(gridState.firstVisibleItemIndex - to) > gridState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(12)) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) }
         jumpTo = -1
         // The section's first save is composed now: focus it (the D-pad carries on from there).
         kotlinx.coroutines.delay(30)

@@ -603,7 +603,7 @@ private fun GcPreview(c: StyleCtx, g: Game, cx: Dp, cy: Dp, maxW: Dp, maxH: Dp, 
 private fun GcList(c: StyleCtx, compact: Boolean, reduced: Boolean, accent: Color, modifier: Modifier) {
     val n = c.games.size
     val rowH = if (compact) 38.dp else 46.dp
-    val pos = remember { Animatable(c.focus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(c.focus.toFloat()) }
     LaunchedEffect(c.focus, n) {
         val target = c.focus.toFloat()
         if (reduced || abs(pos.value - target) > 8f) pos.snapTo(target)
@@ -780,7 +780,7 @@ private fun GcInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Color) {
 private fun GcCarousel(c: StyleCtx, compact: Boolean, reduced: Boolean) {
     val accent = greenCoreAccent()
     val n = c.games.size
-    val pos = remember { Animatable(c.focus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(c.focus.toFloat()) }
     LaunchedEffect(c.focus, n) {
         val target = c.focus.toFloat()
         if (reduced || abs(pos.value - target) > 6f) pos.snapTo(target)

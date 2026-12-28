@@ -134,7 +134,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
     val keys = remember(c.games) { gameKeys(c.games) }
 
     // Where the row is (in cases), gliding from case to case.
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
     val shown = remember { arrayOfNulls<Any>(2) }
     val firstKey = keys.firstOrNull()
     LaunchedEffect(vFocus, count, firstKey) {
@@ -154,8 +154,8 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
     val pickupOwn = LocalPickupSnapshot.current
     val expandOn = if (pickupOwn) 0f else 1f
     // The draw order changes only when the row passes half way between two cases.
-    val centre by remember { derivedStateOf { pos.value.roundToInt() } }
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
+    val centre by remember(pos) { derivedStateOf { pos.value.roundToInt() } }
+    val lo by remember(pos) { derivedStateOf { floor(pos.value).toInt() } }
     val nSide = if (loop) min(5, (count - 1) / 2).coerceAtLeast(1) else 5
     // (Update 460: the cases coming in decoded ahead — no bare plastic blocks while scrolling.)
     WarmCaseNeighbours(c, vFocus, nSide + 4, loop, realFront = true)
@@ -256,7 +256,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
                 val focusIdx = vFocus.mod(count)
                 for (i in 0 until count) key(c.games[i].stableKey) {
                     // (The draw order changes only when a game passes half way, as before - read in composition, not every frame.)
-                    val z = remember(i, count) { derivedStateOf { -abs(flowPlace(i, pos.value, count)).roundToInt().toFloat() } }
+                    val z = remember(pos, i, count) { derivedStateOf { -abs(flowPlace(i, pos.value, count)).roundToInt().toFloat() } }
                     Item(i, i == focusIdx, { flowPlace(i, pos.value, count) }, { z.value })
                 }
             } else {

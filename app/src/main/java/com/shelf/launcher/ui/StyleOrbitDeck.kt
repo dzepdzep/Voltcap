@@ -150,7 +150,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
     val density = LocalDensity.current
     // Where the orbit is turned to (in games). It is never wrapped back: with Endless it glides on to the copy of the
     // game nearest where it is, so going round past the last game is one smooth step and no disc is rebuilt.
-    val scroll = remember { Animatable(focus.toFloat()) }
+    val scroll = remember(CategorySlide.changes) { Animatable(focus.toFloat()) }
     LaunchedEffect(focus, count) {
         val cur = scroll.value
         var target = focus.toFloat()
@@ -212,7 +212,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         val half = ringN / 2
         // (Pass 5, D57: the ring's place as a derived whole number — read raw, every disc was re-composed on every frame
         // of a turn; it changes once per place now.)
-        val base by remember { androidx.compose.runtime.derivedStateOf { scroll.value.roundToInt() } }
+        val base by remember(scroll) { androidx.compose.runtime.derivedStateOf { scroll.value.roundToInt() } }
         val lo = if (smallRing) -((count - 1) / 2) else -half - 1
         val hi = if (smallRing) count / 2 else half + 1
         // Update 418: pictures of the places just beyond the ring decode ahead (cache/local; the very request the disc makes),

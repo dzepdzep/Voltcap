@@ -305,7 +305,7 @@ internal fun HomeGameGrid(
                             // (TrimMargins.kt); other pictures as before.
                             // (777, Missing wide artwork › Automatic: a wide tile with only the portrait cover shows it whole.)
                             url != null && !realScan && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, gridAspect(cardArtType, tiles)) ->
-                                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true)) // (779: presented where there is room, else top crop)
+                                CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true), tile = true) // (779: presented where there is room, else top crop)
                             url != null && !realScan && url == cover && ArtFallback.wholeCovers() -> // (853)
                                 WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true))
                             url != null -> SlotImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())

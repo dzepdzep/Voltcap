@@ -272,7 +272,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
     val loop = loopRowOn(c)
     val loopNow by rememberUpdatedState(loop)
     val vFocus = rememberLoopFocus(c)
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
     // Which list the crate was showing: a new category jumps straight to its game instead of flipping through it.
     val firstKey = keys.firstOrNull()
     val shownList = remember { arrayOfNulls<Any>(2) }
@@ -285,7 +285,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
         else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
     val run = remember(vFocus) { StepPace.held() }
-    val placeNow = remember(vFocus, run) { { heldNear(pos.value, vFocus.toFloat(), run) } } // (867, D760: a held button - the record picked stays in front)
+    val placeNow = remember(pos, vFocus, run) { { heldNear(pos.value, vFocus.toFloat(), run) } } // (867, D760: a held button - the record picked stays in front)
     // Read while drawing, not while composing: a flip moves the sleeves without rebuilding them every frame.
     val lo by remember(placeNow) { derivedStateOf { floor(placeNow()).toInt() } }
     val between by remember(placeNow) { derivedStateOf { placeNow() - floor(placeNow()) > 0.001f } }

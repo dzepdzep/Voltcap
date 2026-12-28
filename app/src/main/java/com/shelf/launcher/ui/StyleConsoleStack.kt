@@ -388,13 +388,13 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
     val glide = Features.rowGlide.state.value
     val wanted = Features.consoleStackGames.state.value.coerceIn(3, 9)
     // The category you're in (the stop alone is -1 for every list outside the cycle, so its name too).
-    val catKey = "${c.stop}|${c.categoryLabel}"
+    val catKey = "${c.stop}|${c.categoryLabel}|${CategorySlide.changes}" // (871, D823: and it stands there in that very frame, below)
     // Update 156: with Endless on the games repeat round the row and the place you're on counts on (EndlessRow.kt), so
     // going past the last game to the first slides one game on, like any step. Off: just the game you're on.
     val loop = loopRowOn(c)
     val vFocus = rememberLoopFocus(c)
     val latestV by rememberUpdatedState(vFocus)
-    val pos = remember { Animatable(vFocus.toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable(vFocus.toFloat()) }
     val lastCat = remember { arrayOf<Any?>(catKey) }
     // (Update 230, #20: holding the D-pad glides the row on smoothly — each step carries the glide's speed on (it runs in
     // its own scope) instead of stopping and starting, and a fast hold no longer jumps; the place and game it last went to
@@ -425,7 +425,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
     }
     // (Update 230, #20: the game the glide is at — the games nearer it are drawn on top, and the ones round it are there
     // even while it trails a fast hold.)
-    val glideAt by remember { derivedStateOf { pos.value.roundToInt() } }
+    val glideAt by remember(pos) { derivedStateOf { pos.value.roundToInt() } }
     // 0 → 1: the games coming out of the slot (each one a little after the one before).
     // (851, D742 / rule 14: once, as the home opens. After L2 / R2 the new games stood there for a frame, vanished and came out again.)
     val out = remember { Animatable(0f) }

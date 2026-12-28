@@ -57,7 +57,7 @@ internal fun AnchoredStrip(
     item: @Composable (i: Int, grow: Float, w: Dp, h: Dp, here: Boolean) -> Unit
 ) {
     val looping = loop && count >= 2
-    val pos = remember { Animatable((if (looping) focus else focus.coerceAtLeast(0)).toFloat()) }
+    val pos = remember(CategorySlide.changes) { Animatable( /* 871, D823 */ (if (looping) focus else focus.coerceAtLeast(0)).toFloat()) }
     LaunchedEffect(focus, count, looping) {
         val target = (if (looping) focus else focus.coerceIn(0, (count - 1).coerceAtLeast(0))).toFloat()
         // A long jump (a letter, the other end of a looping list): start right next to it.
