@@ -9203,16 +9203,18 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "partly fixed (Flip 2, qa-871-2fe4e1b): Arctic verified; open in the Voltcap row's Record flip preset",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "Held, one more place than the picked game stays in view (firstInView / heldView, GlidePos.kt) in Arctic; the carousel of Record flip is held within a quarter of a place.",
    "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left.",
-   "hardware_869": "Tile home Big cover and Spotlight PASS both ways. Arctic: with Left held the picked card is often half cut at the left edge, with Right it stands at the right edge, now and then half in view. Record flip (preset 9): the picked game is a thumbnail or a thin edge while held."
+   "hardware_869": "Tile home Big cover and Spotlight PASS both ways. Arctic: with Left held the picked card is often half cut at the left edge, with Right it stands at the right edge, now and then half in view. Record flip (preset 9): the picked game is a thumbnail or a thin edge while held.",
+   "hardware_871": "Held Left / Right 3 s: in Arctic the picked tile stays in view (going left its left frame line is cut by a few pixels on every other step). In Record flip the picked game now stands in the middle, but only as a miniature (about a sixth of its size) in an otherwise empty gap until the button is let go; the case left behind lies over the row beside it."
   },
   {
    "id": "D761",
@@ -9220,16 +9222,18 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/Motion.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "Channel grid in its scrolling mode takes the same rule; 867 had put right only the paged mode.",
    "hardware_863": "File select: pages full at once, picked file in view. Channel grid: pages still slide while held, the picked channel is out of view in both directions.",
-   "hardware_869": "Channel grid: pages still slide while Left or Right is held, two half pages side by side, the picked channel out of view. One press at a time is fine."
+   "hardware_869": "Channel grid: pages still slide while Left or Right is held, two half pages side by side, the picked channel out of view. One press at a time is fine.",
+   "hardware_871": "Channel grid, Left and Right held 3 s: the picked tile whole all the time."
   },
   {
    "id": "D762",
@@ -9530,14 +9534,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b) for Arctic, the last one open",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
-    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "Arctic: facts and story end before the part beside them.",
-   "hardware_869": "Arctic at the largest text: the News card lies half over \"/ 10\" of the achievements in the facts line; its free place (wideBig ARCTIC, 0.605 from the left, down to 0.365) reaches into that line."
+   "hardware_869": "Arctic at the largest text: the News card lies half over \"/ 10\" of the achievements in the facts line; its free place (wideBig ARCTIC, 0.605 from the left, down to 0.365) reaches into that line.",
+   "hardware_871": "Largest text: Arctic's facts and story end beside the News card."
   },
   {
    "id": "D783",
@@ -9636,13 +9642,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 868; not seen yet with a real screenshot (28 Dec 2026, Flip 2, qa-869-5482981: the made-up games have covers only)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
-    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "Scenery fills a room wider than itself (SmartFill.SCENERY); covers stay whole."
+   "fix": "Scenery fills a room wider than itself (SmartFill.SCENERY); covers stay whole.",
+   "hardware_871": "A made-up 4:3 picture set as the game's background (Details, Artwork, A): it fills the band in all five windows; a picture that is the cover itself stands whole in the middle."
   },
   {
    "id": "D790",
@@ -9837,12 +9845,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinPagesCore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesCore.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "NativeFactGrid: the facts stand side by side, two or three to a row where they fit."
+   "fix": "NativeFactGrid: the facts stand side by side, two or three to a row where they fit.",
+   "hardware_871": "All 15 layouts. A story longer than its box: D835."
   },
   {
    "id": "D804",
@@ -9850,10 +9860,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "A page that scrolls keeps its right edge clear of the bar."
   },
@@ -9863,12 +9874,14 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b) for the Order button in five layouts",
    "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "Order stands at the line's end; such a row is centred."
+   "fix": "Order stands at the line's end; such a row is centred.",
+   "hardware_871": "Reached and changed by pad and touch. A row without a description was not seen (the made-up ones all have one). The list's place after a change of order: D833."
   },
   {
    "id": "D806",
@@ -9876,12 +9889,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/ScaledDialog.kt"
+    "app/src/main/java/com/shelf/launcher/ui/ScaledDialog.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "Every window of Voltcap's own takes both sizes (ScaledDialog); a check keeps plain Dialogs out. The cloud pictures \"with large text\" had shown the windows at normal text."
+   "fix": "Every window of Voltcap's own takes both sizes (ScaledDialog); a check keeps plain Dialogs out. The cloud pictures \"with large text\" had shown the windows at normal text.",
+   "hardware_871": "Size Large and Compact, Text size Larger: Settings, the four game windows, the R1 panel take it at once; vault, Who's playing and R1's choice popups looked at in Larger and Large. popclip at Larger and Large: every action whole and reachable."
   },
   {
    "id": "D807",
@@ -9889,12 +9904,14 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b) at the normal and the Large size",
    "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinPagesPocket.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesPocket.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "The words get a little smaller first (10 sp at least); the keys stay at the foot at normal text."
+   "fix": "The words get a little smaller first (10 sp at least); the keys stay at the foot at normal text.",
+   "hardware_871": "At Text size Larger the keys still jump up with More open: D836."
   },
   {
    "id": "D808",
@@ -9902,13 +9919,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b), a rest",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "The block turns back while the window still shrinks onto it (GamePopup.turnedAway), not after it is gone."
+   "fix": "The block turns back while the window still shrinks onto it (GamePopup.turnedAway), not after it is gone.",
+   "hardware_871": "The empty place after B is now 2 to 3 frames of 30/s (under 0.1 s; it was 0.3 s), filmed twice."
   },
   {
    "id": "D809",
@@ -9916,11 +9935,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "LogoElseName: the name is written when the logo picture fails to load (Library, Hero, Icon bar)."
   },
@@ -9930,11 +9950,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "Cinema's row is held within a quarter of a place of the game picked."
   },
@@ -9944,11 +9965,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The mark is the tile's corner turned down, clear of the count."
   },
@@ -9958,11 +9980,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The label stands beside the console's name in the panel, not on the cover."
   },
@@ -9972,11 +9995,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The reflection is as wide as its pill."
   },
@@ -9986,11 +10010,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The frame appears with the cover that lands in it; the name comes in once the cover has passed."
   },
@@ -10000,11 +10025,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The cover leans with its slanted frame (Modifier.slanted), in the home and in the window."
   },
@@ -10014,11 +10040,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "Put right by the whole rows of 870."
   },
@@ -10028,13 +10055,15 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "The badge stands at the foot of a flat cover in the Hero carousel; on the Voltcap row's wide card it takes its short form beside a wide cover."
+   "fix": "The badge stands at the foot of a flat cover in the Hero carousel; on the Voltcap row's wide card it takes its short form beside a wide cover.",
+   "hardware_871": "Hero carousel and the Voltcap row's wide card. The row's small cards beside it and Live tiles' big tile still have it: D831."
   },
   {
    "id": "D818",
@@ -10042,12 +10071,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
-    "app/src/main/java/com/shelf/launcher/ui/HomePartsQuick.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomePartsQuick.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The free band only gets tighter while names change, and settles after a rest (RowFreeBand)."
   },
@@ -10057,11 +10087,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "The frame (and Hub's name strip) takes the whole cover's shape (tileCoverShape)."
   },
@@ -10071,13 +10102,15 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "A far jump goes straight there."
+   "fix": "A far jump goes straight there.",
+   "hardware_871": "L1 and R1 round the end: there within two frames of 30/s, the right save outlined, filmed; nine presses each way."
   },
   {
    "id": "D821",
@@ -10085,13 +10118,14 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
-    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "With Whole covers on, a wide tile shows square and wide covers whole on its tinted ground too (CoverInWideSlot tile = true)."
   },
@@ -10101,13 +10135,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "Spotlight's free band ends higher at large text."
+   "fix": "Spotlight's free band ends higher at large text.",
+   "hardware_871": "At the largest text the description is left out, News and all hints are whole."
   },
   {
    "id": "D823",
@@ -10115,13 +10151,15 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b) in all nine homes named",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "Every home makes its row anew at the new category's game (CategorySlide.changes), in the frame that shows the new games. Test: StepWork842RoboTest.aNewCategoryStandsAtItsGameAtOnce."
+   "fix": "Every home makes its row anew at the new category's game (CategorySlide.changes), in the frame that shows the new games. Test: StepWork842RoboTest.aNewCategoryStandsAtItsGameAtOnce.",
+   "hardware_871": "All 53 homes filmed at 60 frames/s: leftovers in others are D826 to D830."
   },
   {
    "id": "D824",
@@ -10129,11 +10167,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b)",
    "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
    "fix": "As D823: Arctic's strip glided to its place from the last category's."
   },
@@ -10143,12 +10182,172 @@
    "rule": "R24",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 871 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-871-2fe4e1b) but for Bubbles (D830) and Pocket Quest (D827)",
    "found": "2026-12-28 cloud, every home filmed frame by frame after a category change",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
    ],
-   "fix": "As D823, in every home; Memory card's icons come in one after another only as the home opens."
+   "fix": "As D823, in every home; Memory card's icons come in one after another only as the home opens.",
+   "hardware_871": "Filmed at 60 frames/s, R2 and L2."
+  },
+  {
+   "id": "D826",
+   "title": "Cinema, L2 back to a category with a remembered game: the row stands at its first games for 7 frames (0.12 s at 60 frames/s), then runs to the remembered game; it stands there only 0.5 s after the press (name, story and picture are right at once)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+   ],
+   "fix": "glideS is keyed on CategorySlide.changes, but its target (CinemaNav.cursor.col) is only moved by cursor.follow(rows, c.focus) in a SideEffect, after the frame that made it - so it is made at the old column and glides. Follow the cursor before the rows are composed (or make the glide at c.focus's column)."
+  },
+  {
+   "id": "D827",
+   "title": "Pocket Quest, R2 and L2: the new category's row is drawn at its place for one frame, disappears and slides in from the side while fading in (0.4 s) - a blink on every category step",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt"
+   ],
+   "fix": "swap is set by a LaunchedEffect(catKey), one frame after the new games are drawn. Draw with the slide's start position until the effect has run, as Modifier.categorySlide does with its 'pending', or let the row stand there at once."
+  },
+  {
+   "id": "D828",
+   "title": "Rental shop, R2 and L2: the new section's shelves are drawn at their place first (1 frame going on, 6 frames going back, there with the section's first cases), vanish, and then slide in from the side (0.4 s)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt"
+   ],
+   "fix": "The same as D827: walk.snapTo(dir) runs in LaunchedEffect(c.stop), after the frame that shows the new wall; cam is remembered without CategorySlide.changes, so the wall stands at the old camera first."
+  },
+  {
+   "id": "D829",
+   "title": "Cardboard box, L2 back to All: the box is empty for 12 frames (0.2 s) while its label and the game's card are already there, then all cases stand in it at once",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt"
+   ],
+   "fix": "The cases wait until all are composed (BoxReveal, a few per frame), also when they were all seen before. Perhaps keep the last box's cases until the new ones are ready, or compose the category's box ahead."
+  },
+  {
+   "id": "D830",
+   "title": "L2 back to a category with a remembered game, still a few frames at the first game: Bubbles (the light stands on the first bubble for 6 frames, 0.1 s), Twin showcase (first games for 3 frames, then the row moves), Twin desk (the list one row off for 1 frame, both ways), Storage boxes (the first box of All for 1 frame)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleBubbles.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TwinShowcase.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TwinDesk.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt"
+   ],
+   "fix": "Leftovers of D823: these homes place their row, page or light in an effect after the first frame."
+  },
+  {
+   "id": "D831",
+   "title": "The console badge on a square or wide cover's title, where D817 did not reach: the Voltcap row's small cards beside the wide one (GBA over the first letters of the cover's title) and Live tiles' big tile (the long GAME BOY ADVANCE badge over the top of a wide cover's title)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+   ],
+   "fix": "The rule of D817: the badge at the foot of a flat cover, or its short form beside it."
+  },
+  {
+   "id": "D832",
+   "title": "Blades, Games blade, L2 and R2: going on to a category with few games the list is empty for 0.2 s (11 frames) and then runs in from above; going back it starts at the first games and runs to the remembered one (0.25 s), while title, cover and facts are right at once",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt"
+   ],
+   "fix": "D823 and D824 for the home they left out: line 538, scroll = remember { Animatable(0f) } - remember it with CategorySlide.changes and make it at the picked game."
+  },
+  {
+   "id": "D833",
+   "title": "Game windows, Achievements with a long list: after a change of Order the list stays at the row that was on top instead of going to the new order's start. Panels: 'Earned first' and 'Latest earned first' still show the locked ones (25, 26, 27 ...); Timeline: 'Most points first' shows the ones with 5 points, the last of the list; Grid: 'Still to get first' starts at number 98. It looks as if the press did nothing",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+   ],
+   "fix": "NativeRows puts only a list with head = true back to its start when the order changes (LaunchedEffect(order)); a lazy list holds its place by key. Pass the order for every achievements list and call requestScrollToItem(0) for all of them."
+  },
+  {
+   "id": "D834",
+   "title": "Save Vault, L1 to the console before (8 of 9 presses): the light and the panel are right, but the list stops with the save's row at the top edge, so the console's own heading (name and count) stays out of view above it. With R1 the heading is in view",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+   ],
+   "fix": "Going up, scroll to the console's heading row instead of the save's row, as R1 already does."
+  },
+  {
+   "id": "D835",
+   "title": "Pocket Quest, Details (Status) with a story longer than its box: the story (Lore) shows three lines and the pad can't scroll it. Down goes from the story straight to Back, Up from there stops at Full details and never returns to the story; the rest is only readable on Full details. Channel, Cardboard box and Airy, smaller: the last line opens cut or half faded and Down leaves the story without scrolling; it stands whole only after coming back with Up",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesShelf.kt"
+   ],
+   "fix": "WinPagesShelf's story already takes Up / Down while the page can scroll (onPreviewKeyEvent on NativeItem); give the other native Details pages the same rule. In Pocket Quest also let Up from the keys reach the story."
+  },
+  {
+   "id": "D836",
+   "title": "Record crate, Text size Larger: opening More still moves the keys from the sleeve's foot to its middle (by pad and by touch), although all four facts stay in view; at the normal and the Large size they stay at the foot",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+   ],
+   "fix": "RecordSleeve: the room is given away when bigPageText() and a key 'Less' is there. Give it away only when the list then really shows no whole row (rowH against the room left)."
   }
  ]
 }

@@ -371,7 +371,8 @@ Level 1, QA app only. Restore the layout and the switches afterwards.
 2. Hero layout: tapping the small arrows beside the page names turns the page.
 3. Settings > Game look > More look options: "Realistic cartridge shapes" on, a cartridge look on (All cartridges), categories GBA, GB / GBC, SNES, N64, Genesis, Master System: the sticker is filled (no small cover with blurred sides), the logo is readable, the sticker does not change once it is there (a logo still downloading may change it once), scrolling stays smooth. A game with a real label scan looks as before. Then both switches back as they were.
 
-### HW-81 Update 871 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-81 Update 871 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-871-2fe4e1b, 0 crashes): 3, 4, 5, 7, 8 PASS; 1 PASS but for small leftovers in nine homes (D826 to D830, D832); 2 PASS but for Record flip (D760); 6 PASS but for D831
+Results: docs/qa-evidence/hw-20261228-871/RESULTS.md. D761, D782, D808 to D824 verified, D825 but for Bubbles and Pocket Quest. New: D826 to D832, D834. Still open: D760 in Record flip (the picked game is a miniature while held).
 LEVEL 1, QA app only. The findings of qa-869 again, and the category change in every home. Layout, theme and settings written down first and put back.
 1. **L2 / R2 in every home** (D823 to D825), film 60 fps where possible: go to game 10 or so, R2, L2 back. The row stands at the remembered game from the first frame with the new games: never empty, never at the first games, no run through the list. Hero, TV room, Night menu, Cross menu, Consoles, Memory card, Magazine, Bubbles and Arctic first.
 2. **Left / Right held** 3 s each way: Arctic, Record flip preset, Cinema, Channel grid (continuous): the picked game is whole on screen all the time (D760, D761, D810). Record flip with News on: the News card doesn't move while the row runs (D818).
@@ -382,7 +383,8 @@ LEVEL 1, QA app only. The findings of qa-869 again, and the category change in e
 7. Largest text: Spotlight with News and Description (hints free, D822), Arctic with News (words end before it, D782).
 8. Save Vault by console: L1 / R1 round both ends: there at once, a save outlined (D820).
 
-### HW-80 Update 870 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-80 Update 870 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-871-2fe4e1b, 0 crashes): 1 to 4 PASS for D803 to D807, but for D833 (2), D835 (1) and D836 (4, Text size Larger)
+Results: docs/qa-evidence/hw-20261228-871/RESULTS.md. New: D833 (the list stays where it was after a change of Order), D835 (Pocket Quest's story can't be scrolled). D836 (Record crate at Larger). Not seen: an achievement without a description (the made-up ones all have one).
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window > Details in Airy, Art library, Bar, Cardboard box, Case flow, Channel, File select, Green Core, Live, Panels, Timeline, Rental shop, Custom, Pocket Quest, Pocket ribbon: facts side by side, story in view or one press down, scroll bar beside the text (D803, D804). Up / Down scrolls the page as before.
 2. Game window > Achievements in five layouts with a long list: "Order" at the line's end, reachable with the D-pad and by touch; an achievement without a description is centred (D805).
@@ -397,6 +399,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 3. Terminal: the story under the facts, nothing cut (D798). Record crate: keys at the foot, also after More opened and closed (D799). Storage: the menu's two columns line up (D800). Pocket Quest > Achievements: the first one whole (D801). Cinema with three games in a row: nothing moves when you walk along (D802).
 
 ### HW-78 Update 868 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 2 to 5 PASS but for D810 (Cinema, Left held); 1 in part
+28 Dec 2026 (qa-871-2fe4e1b, docs/qa-evidence/hw-20261228-871/RESULTS.md): 1 PASS, D789 verified with a made-up 4:3 background in all five windows; D809, D811, D813 verified. Nothing left here.
 Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. **Still open:** scenery in the wide band with a real screenshot (D789). D791 (Pocket Quest) has no effect on the Flip 2 (480 dp high, the rule ends at 420). New: D809, D811, D813.
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window opened and closed (A, then B) in Case flow, Cinema, Library, Panels, Side menu: the picture fills its band, nothing jumps when it comes in late (D789). popclip on Pocket Quest (three buttons beside each other, More reachable, D791), Cube, Studio and Airy (D788).
@@ -427,6 +430,7 @@ LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and
 6. Cartridges with "The game's own photo" (865), turned round in the game window: front, sides and back fit together, no board standing out round the photo; a Game Boy Color game that also runs on a Game Boy has a black / grey back, not a see-through one.
 
 ### HW-75 Updates 859 to 863 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-863-29eac42, 0 crashes): 2, 3, 8, 9, 10 PASS; 1, 4, 5, 6, 7 in part
+28 Dec 2026 (qa-871-2fe4e1b, docs/qa-evidence/hw-20261228-871/RESULTS.md): D760 (Arctic) and D761 PASS, Record flip in part. Still open: the player's bar and buttons (6, needs real music); golden frame and podium name (11) need a test hook that adds play time (the QA build is not debuggable, its files can't be filled in from outside).
 28 Dec 2026 (qa-869-5482981, docs/qa-evidence/hw-20261228-869/RESULTS.md): 7 PASS (a part placed by hand stays after two presets), 1: see HW-77 (D760, D761 in part), 5 PASS (D768). Still open: the player's bar and buttons (6, needs real music), golden frame and podium name (11, needs a played game).
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. 1: D763 to D765 and File select PASS; still there in part: D760 (Big cover going Left, Arctic going Right), D761 (Channel grid), D762 (one bright frame), D766 (3.5 % cut each side). 2: D767 is no defect, 10 of 10 first presses. 4: PASS, but large text D772. 5: D768 (clip plays on behind a window), D769. 6: one player, five colours, pad PASS; the bar and pressing the buttons not run. 7: D773, D774. 10: 1.7 to 3.4 % janky with whole covers, 1.7 to 2.9 % without.
 **Still open:** a part placed by hand (7), the player's bar and buttons (6), golden frame and podium name (11).
@@ -454,6 +458,7 @@ LEVEL 1, QA app only. Write down the layout, theme and background first and put 
 6. Cinema and Arctic: the name under the picked card whole at the bottom, under its own card also at the right edge (D758, D759); a game without a cover too.
 
 ### HW-73 Updates 855 to 857 (for the version after v0.7.2) - MOSTLY RUN 28 Dec 2026 (qa-863-29eac42): 2 to 7 PASS but for D771 (recap arrows) and D776 (B in Save Vault); 1 only with empty recaps
+28 Dec 2026 (qa-871-2fe4e1b): the recap with play time not run again, for the same reason: it needs a test hook that adds play time for some games over the last weeks, for the session only.
 28 Dec 2026 (qa-869-5482981): still open, a recap with play time needs a test hook that adds some.
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. **Still open:** recap with play time (podium, calendar, Most played) and covers at most played games: the made-up library has no play time, it needs a test hook that adds some.
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
