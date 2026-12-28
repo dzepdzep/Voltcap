@@ -1061,13 +1061,7 @@ private fun SpineBody(g: Game, physical: List<Pair<String, String>>?, modifier: 
     if (caseSideFor(g)) {
         // (881, Flip 2: with odd, very slim scans beside it the side was a thin strip with tiny letters: near its own shape at least.)
         SpineSlot(caseSideAspect(g).let { own -> RealSpineShape.of(g.platform)?.coerceIn(own * 0.8f, own * 1.25f) ?: own }, modifier, g.stableKey.hashCode()) { inner ->
-            androidx.compose.foundation.layout.BoxWithConstraints(inner.clip(RoundedCornerShape(2.dp))) {
-                val slot = if (maxHeight > 0.dp && maxHeight != androidx.compose.ui.unit.Dp.Infinity) maxWidth / maxHeight else caseSideAspect(g)
-                val side = rememberCaseSide(g, name, kotlin.math.round(slot * 100f) / 100f, true)
-                val pic = remember(side.bitmap) { side.bitmap?.asImageBitmap() }
-                if (pic != null) androidx.compose.foundation.Image(pic, g.name, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
-                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
-            }
+            Box(inner) { SidePicture(g, name) }
         }
         return
     }
@@ -1098,6 +1092,18 @@ private fun SpineBody(g: Game, physical: List<Pair<String, String>>?, modifier: 
     }
 }
 
+/** 879's side of [g]'s case, filling its place. (881: on its own, so a spine gliding along the shelf doesn't work it out again on every frame.) */
+@Composable
+private fun SidePicture(g: Game, name: String) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().clip(RoundedCornerShape(2.dp))) {
+        val slot = if (maxHeight > 0.dp && maxHeight != androidx.compose.ui.unit.Dp.Infinity) maxWidth / maxHeight else caseSideAspect(g)
+        val side = rememberCaseSide(g, name, kotlin.math.round(slot * 100f) / 100f, true)
+        val pic = remember(side.bitmap) { side.bitmap?.asImageBitmap() }
+        if (pic != null) androidx.compose.foundation.Image(pic, g.name, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+        else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+    }
+}
+
 /**
  * Update 147: a spine of shape [aspect] (width / height) in [modifier]'s slot: the slot's full height, as wide as that
  * shape makes it (never wider than the slot), in the middle — a wider slot no longer stretches the picture.
@@ -1123,8 +1129,9 @@ private fun SpineSlot(aspect: Float, modifier: Modifier, seed: Int, content: @Co
 /** Update 501: set by the Game shelf round a standing spine — where the view's middle is, in px from the spine slot's left edge. */
 internal val LocalCaseTopVanish = androidx.compose.runtime.compositionLocalOf<CaseTop?> { null }
 
-/** Update 501: [vanish] in px from the slot's left edge; [cardboard]: the console's games came in cardboard boxes. */
-internal class CaseTop(val vanish: Float, val cardboard: Boolean)
+/** Update 501: [vanish] in px from the slot's left edge; [cardboard]: the console's games came in cardboard boxes.
+ *  (881: a data class - an equal one made again with the shelf no longer rebuilds every spine on it.) */
+internal data class CaseTop(val vanish: Float, val cardboard: Boolean)
 
 /**
  * Update 124: a game's name up its spine — as big as fits (11 sp down to 6 sp), over two lines when it has to, so long

@@ -62,7 +62,7 @@ class StepWork842RoboTest {
     }
 
     @Test fun aStepRebuildsOnlyWhatMoves() {
-        val most = mapOf(HomeLayout.GRID to 500, HomeLayout.TV to 500, HomeLayout.SHELF to 1100, HomeLayout.SHOP to 800, HomeLayout.SIDE to 600, HomeLayout.CIRCUIT to 600, HomeLayout.CUSTOM to 650,
+        val most = mapOf(HomeLayout.GRID to 500, HomeLayout.TV to 500, HomeLayout.SHELF to 950, HomeLayout.SHOP to 800, HomeLayout.SIDE to 600, HomeLayout.CIRCUIT to 600, HomeLayout.CUSTOM to 650,
             HomeLayout.CLASSIC to 900, HomeLayout.HERO to 700)
         val over = steps(most.keys.toList()).filter { it.second > most.getValue(it.first) }
         org.junit.Assert.assertTrue("rebuilt per step: " + over.joinToString("\n") { "${it.second} ${it.third}" }, over.isEmpty())

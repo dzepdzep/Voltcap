@@ -549,7 +549,7 @@ internal suspend fun warmCaseSide(context: android.content.Context, g: Game) {
             .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true).transformations(TrimUniformMargins)
             .memoryCacheKey(coil.memory.MemoryCache.Key(softKey(480, it, true))).build()
         val res = coil.Coil.imageLoader(context).execute(r)
-        (res.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap.also { b -> PartsMissing.note(it, b != null) }
+        (res.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap.also { b -> PartsMissing.note(it, b != null || res !is coil.request.ErrorResult) }
     }
     val cover = pic(coverUrl); val logo = pic(logoUrl)
     key = caseSideKey(g, region, title, w, coverUrl.takeIf { cover != null }, logoUrl.takeIf { logo != null })
