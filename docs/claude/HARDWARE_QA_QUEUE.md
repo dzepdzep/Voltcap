@@ -368,18 +368,21 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 ### HW-86 Update 879 (for the version after v0.7.2) - OPEN, needs a build after qa-878
 LEVEL 1, QA app. Settings > Game look > More look options > "Case sides like the real ones" on: Game shelf, Case flow, Case stacks and Inspect (turned round) show the new sides for games without a side scan, no empty dark side longer than a moment, both sides of a cardboard box alike; games with a scan as before. Left / Right held in Case flow and Case stacks stays smooth (gfxinfo, against the switch off). Off again: as before.
 
-### HW-85 Updates 876 to 878 (for the version after v0.7.2) - OPEN, build: qa-878-f2181fd
+### HW-85 Updates 876 to 878 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-878-f2181fd, 0 crashes): PASS but for D843 (empty sticker for 1.5 s) and D844 (file tags on the name sticker); a fresh QA app NOT TESTED (the switch had been touched in it)
+Results: docs/qa-evidence/hw-20261228-878/RESULTS.md. New shapes on or off: no difference in speed after a restart and in Grid. New: D843 to D845.
 LEVEL 1, QA app. Achievements in the game windows of five layouts (Panels, Orbit, Pocket classic, Pocket ribbon, Live tiles) at the normal and the largest text: each earned one says its day as "Dec 1, 2026", whole, clear of the points. Panels: the name reads on a bright picture. Cube: the little cubes in even rows.
 Update 877: a fresh QA app (or the switch never touched) shows the new cartridges at once: Pocket Quest, a wall of cartridges, the game window and Inspect (turned round); Left / Right held in a row of cartridges stays smooth (gfxinfo, against the switch off).
 
-### HW-84 Update 875 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-84 Update 875 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-878-f2181fd, 0 crashes): 1 to 4 PASS (D837 to D842)
+Results: docs/qa-evidence/hw-20261228-878/RESULTS.md. One rest of D841: Pocket ribbon's wide Nintendo 64 badge touches the top of the title on the label.
 LEVEL 1, QA app. Do it together with HW-83.
 1. TV room, a game's window, Options: Down and Up take one press per row, also held down; the same in two other layouts (D837). A long story still scrolls to its last line (D835).
 2. Panels: plain panel behind each cover (D838). Pocket ribbon / Pocket classic: the sliding facts and song keep the tops of their letters (D839); 24-hour clock with a song playing: the time clears the Next key, a song without a cover shows a note (D840).
 3. Pocket Quest and Pocket ribbon with cartridges: the count is at the cartridge's foot, the label's title free (D841). Preset "white box": the writing is whole on the flap (D842).
 4. A light player with a song without a cover: the note shows. Pocket camera: the clock beside its time. Cube: no dot at a line's end.
 
-### HW-83 Update 874 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-83 Update 874 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-878-f2181fd, 0 crashes): 1 to 4 PASS with small rests (Cardboard box 7 frames, D829), 5 PASS but for D834, 6 PASS for the recap and the podium names; golden frame NOT TESTED
+Results: docs/qa-evidence/hw-20261228-878/RESULTS.md. D760, D826 to D833, D835, D836 verified. Open: D834 (L1 in the Save Vault). The golden frame needs a made-up game with the award 'mastered' (`playfix` adds play time only).
 LEVEL 1, QA app only. The findings of qa-871 again. Layout, preset and settings written down first and put back.
 1. Achievements with a long list (Panels, Timeline, Grid and three more), scrolled down, then a new Order: the list stands at the new order's start (D833).
 2. Details with a long story: Pocket Quest, Channel, Cardboard box, Airy, Coverflow: Down scrolls to the last line before it goes to the keys, Up goes back to the first line (D835).
@@ -388,7 +391,8 @@ LEVEL 1, QA app only. The findings of qa-871 again. Layout, preset and settings 
 5. Badges on square and wide covers: Voltcap row's small cards, Live tiles' big tile (D831). Save Vault, L1 through all consoles: the heading in view (D834). Record crate at Larger: More opens, the keys stay at the foot (D836).
 6. New hook `--es voltcap_test_playfix on` (after voltcap_test_artfix; logs "playfix on sessions=..."; nothing saved, `off` or a restart ends it): recap week / month / year with play time (HW-73.1), podium names and golden frame (HW-75.11). One achievement in seven of the made-up sets has no description now.
 
-### HW-82 Updates 872 / 873 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-82 Updates 872 / 873 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-878-f2181fd, 0 crashes): 2 PASS; 1 PASS but for D846 (a 2:3 cover in square tiles leaves a strip); 3 PASS but for D843, D844, Master System NOT TESTED
+Results: docs/qa-evidence/hw-20261228-878/RESULTS.md. Not seen: Master System (no such game in the made-up library).
 Level 1, QA app only. Restore the layout and the switches afterwards.
 1. Voltcap row, Tiles, Grid, Side menu, Spotlight, Dashboard, Library, Arctic: every game in a row has the same size; nothing blurred behind a cover. Game windows still show the cover whole.
 2. Hero layout: tapping the small arrows beside the page names turns the page.
@@ -453,6 +457,7 @@ LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and
 6. Cartridges with "The game's own photo" (865), turned round in the game window: front, sides and back fit together, no board standing out round the photo; a Game Boy Color game that also runs on a Game Boy has a black / grey back, not a see-through one.
 
 ### HW-75 Updates 859 to 863 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-863-29eac42, 0 crashes): 2, 3, 8, 9, 10 PASS; 1, 4, 5, 6, 7 in part
+28 Dec 2026 (qa-878-f2181fd, docs/qa-evidence/hw-20261228-878/RESULTS.md): 11, podium names whole at normal and Larger text PASS, golden frame NOT TESTED (no made-up game is mastered). Record flip (D760) PASS. Still open: the player's bar and buttons (6, needs real music; owner).
 28 Dec 2026 (qa-871-2fe4e1b, docs/qa-evidence/hw-20261228-871/RESULTS.md): D760 (Arctic) and D761 PASS, Record flip in part. Still open: the player's bar and buttons (6, needs real music); golden frame and podium name (11) need a test hook that adds play time (the QA build is not debuggable, its files can't be filled in from outside).
 28 Dec 2026 (qa-869-5482981, docs/qa-evidence/hw-20261228-869/RESULTS.md): 7 PASS (a part placed by hand stays after two presets), 1: see HW-77 (D760, D761 in part), 5 PASS (D768). Still open: the player's bar and buttons (6, needs real music), golden frame and podium name (11, needs a played game).
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. 1: D763 to D765 and File select PASS; still there in part: D760 (Big cover going Left, Arctic going Right), D761 (Channel grid), D762 (one bright frame), D766 (3.5 % cut each side). 2: D767 is no defect, 10 of 10 first presses. 4: PASS, but large text D772. 5: D768 (clip plays on behind a window), D769. 6: one player, five colours, pad PASS; the bar and pressing the buttons not run. 7: D773, D774. 10: 1.7 to 3.4 % janky with whole covers, 1.7 to 2.9 % without.
@@ -481,6 +486,7 @@ LEVEL 1, QA app only. Write down the layout, theme and background first and put 
 6. Cinema and Arctic: the name under the picked card whole at the bottom, under its own card also at the right edge (D758, D759); a game without a cover too.
 
 ### HW-73 Updates 855 to 857 (for the version after v0.7.2) - MOSTLY RUN 28 Dec 2026 (qa-863-29eac42): 2 to 7 PASS but for D771 (recap arrows) and D776 (B in Save Vault); 1 only with empty recaps
+28 Dec 2026 (qa-878-f2181fd, docs/qa-evidence/hw-20261228-878/RESULTS.md): 1, the recap with play time (hook `playfix`) PASS: week, month, year, first screen to the end, the arrows, L2 / R2, Remove apps, B. Nothing left here.
 28 Dec 2026 (qa-871-2fe4e1b): the recap with play time not run again, for the same reason: it needs a test hook that adds play time for some games over the last weeks, for the session only.
 28 Dec 2026 (qa-869-5482981): still open, a recap with play time needs a test hook that adds some.
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. **Still open:** recap with play time (podium, calendar, Most played) and covers at most played games: the made-up library has no play time, it needs a test hook that adds some.
@@ -503,6 +509,7 @@ LEVEL 1, QA app only. Note the settings first and put them back. PASS only with 
 6. 854, Grid with the preset "Box collection" (put your layout back after): the boxes fill the rows; L2 / R2 at once.
 
 ### HW-71 Updates 851 and 852 and what HW-70 left open (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab): 2 to 5, 7 PASS (D742, D744 to D746, D749), 1 found D760 / D761, 7 found D762; D750 needs Android 12 or older
+28 Dec 2026 (qa-878-f2181fd, docs/qa-evidence/hw-20261228-878/RESULTS.md): 8, 57 more presets of 27 homes, one screenshot each: PASS but for D847 (Magazine). Podium names PASS, golden frame NOT TESTED.
 LEVEL 1, QA app only (the owner may lift the 15 minutes for one sitting in chat). Note the settings first and put them back. PASS only with a screenshot, film or log. Install only the newest build, it holds 843 to 852.
 1. Right held 3 s, then Left held 3 s, filmed, in Voltcap row, Tile home "Big cover", Cinema, Arctic, Resume, Cube, Blades, Coverflow details, Spotlight, Timeline, Hero, Twin homes (D741): covers all the way across, the picked game in view, its name readable the whole time; on letting go nothing jumps. Then single presses: they glide as before. `dumpsys gfxinfo` for Voltcap row (849: 26 / 25 / 9 / 11 % janky).
 2. Voltcap row: on letting go the wide place stands still, no blink (film, frame by frame); then one press: it slides as before.

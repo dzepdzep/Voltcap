@@ -9203,19 +9203,21 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
    "fix": "Held, one more place than the picked game stays in view (firstInView / heldView, GlidePos.kt) in Arctic; the carousel of Record flip is held within a quarter of a place. | 874: the carousel's middle game takes its cover's shape at once when it turns from its spine (Carousel.kt); it widened over 220 ms and never got there with a press every 50 ms.",
    "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left.",
    "hardware_869": "Tile home Big cover and Spotlight PASS both ways. Arctic: with Left held the picked card is often half cut at the left edge, with Right it stands at the right edge, now and then half in view. Record flip (preset 9): the picked game is a thumbnail or a thin edge while held.",
-   "hardware_871": "Held Left / Right 3 s: in Arctic the picked tile stays in view (going left its left frame line is cut by a few pixels on every other step). In Record flip the picked game now stands in the middle, but only as a miniature (about a sixth of its size) in an otherwise empty gap until the button is let go; the case left behind lies over the row beside it."
+   "hardware_871": "Held Left / Right 3 s: in Arctic the picked tile stays in view (going left its left frame line is cut by a few pixels on every other step). In Record flip the picked game now stands in the middle, but only as a miniature (about a sixth of its size) in an otherwise empty gap until the button is let go; the case left behind lies over the row beside it.",
+   "hardware_878": "Record flip, Right 3 s and Left 3 s held: the picked game is full size, framed, in the middle, the whole time; 3.1 % janky (6.6 % with qa-871)."
   },
   {
    "id": "D761",
@@ -10198,14 +10200,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: the row's place is read for the row drawn, not in the last category's rows (StyleCinema.kt)."
+   "fix": "874: the row's place is read for the row drawn, not in the last category's rows (StyleCinema.kt).",
+   "hardware_878": "60 frames/s: right in the first frame."
   },
   {
    "id": "D827",
@@ -10213,13 +10217,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd), a rest",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: rememberCategoryIn (HomeExtras.kt): the slide is at its start in the first frame with the new games."
+   "fix": "874: rememberCategoryIn (HomeExtras.kt): the slide is at its start in the first frame with the new games.",
+   "hardware_878": "60 frames/s: no blink, no slide, the row stands at once. The cartridge of a game not shown before comes after 4 frames, going back 1 frame."
   },
   {
    "id": "D828",
@@ -10227,14 +10233,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd), a rest",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: shelves and sign stand still, only the cases slide in (rule 14); the camera stands at the remembered case at once."
+   "fix": "874: shelves and sign stand still, only the cases slide in (rule 14); the camera stands at the remembered case at once.",
+   "hardware_878": "60 frames/s: shelves and sign stand still, the section is there at once. Covers not in memory come in over 0.4 s."
   },
   {
    "id": "D829",
@@ -10242,14 +10250,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "better (28 Dec 2026, Flip 2, qa-878-f2181fd), not gone",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Flip874Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Flip874Test.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame."
+   "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame.",
+   "hardware_878": "60 frames/s, L2 back to All: 7 frames without a case (12 with qa-871)."
   },
   {
    "id": "D830",
@@ -10257,7 +10267,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd), a rest",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
@@ -10265,9 +10275,11 @@
     "app/src/main/java/com/shelf/launcher/ui/TwinShowcase.kt",
     "app/src/main/java/com/shelf/launcher/ui/TwinDesk.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt",
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: Bubbles, Twin showcase, Twin desk and Storage boxes start anew with CategorySlide.changes."
+   "fix": "874: Bubbles, Twin showcase, Twin desk and Storage boxes start anew with CategorySlide.changes.",
+   "hardware_878": "60 frames/s: Bubbles and Twin desk right at once (Bubbles: the old name for 1 frame); Twin showcase: the row is right, the big picture is the last game's for 2 frames; Storage boxes: the left card's picture for 1 frame."
   },
   {
    "id": "D831",
@@ -10275,14 +10287,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: Voltcap row's small cards: the badge at the foot on square and wide covers; Live tiles' big tile: the short badge on such a cover."
+   "fix": "874: Voltcap row's small cards: the badge at the foot on square and wide covers; Live tiles' big tile: the short badge on such a cover.",
+   "hardware_878": "Voltcap row, small square and wide cards: badge at the foot; Live tiles' big tile: the short badge."
   },
   {
    "id": "D832",
@@ -10290,14 +10304,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt",
-    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: Blades' list is remembered with CategorySlide.changes and starts at the picked game."
+   "fix": "874: Blades' list is remembered with CategorySlide.changes and starts at the picked game.",
+   "hardware_878": "60 frames/s: list, title and cover in one go."
   },
   {
    "id": "D833",
@@ -10305,14 +10321,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
-    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: NativeRows takes the order of every list and goes to its start in the same frame (42 pages)."
+   "fix": "874: NativeRows takes the order of every list and goes to its start in the same frame (42 pages).",
+   "hardware_878": "Panels, Timeline, Grid, Airy, Case flow, Orbit, lists of 10 and 120, three orders each: 36 of 36 stand at the new order's first row."
   },
   {
    "id": "D834",
@@ -10320,13 +10338,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open, not fixed (Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: after the light has come to the save, the console's heading is put back in view (SaveExplorer.kt)."
+   "fix": "874: after the light has come to the save, the console's heading is put back in view (SaveExplorer.kt).",
+   "hardware_878": "L1 with 3 s to settle after each press: the heading in view once in five; on PlayStation 2, GameCube and PSP the save itself is cut at its top as well. L1 every 0.75 s: twice in nine. R1 nine of nine."
   },
   {
    "id": "D835",
@@ -10334,14 +10354,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinPagesShelf.kt",
-    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: every scrolling page of the game windows lets Up / Down scroll first (PageScroller, NativePageKit.kt)."
+   "fix": "874: every scrolling page of the game windows lets Up / Down scroll first (PageScroller, NativePageKit.kt).",
+   "hardware_878": "Pocket Quest, TV room, Channel, Cardboard box, Airy, normal and largest text: Down scrolls to the last whole line before the keys, Up back to the first fact. Cover details shows the story whole."
   },
   {
    "id": "D836",
@@ -10349,13 +10371,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "874: the room is given away only when the fact list really shows no whole row."
+   "fix": "874: the room is given away only when the fact list really shows no whole row.",
+   "hardware_878": "Text size Larger set in Settings and put back: the keys stay at 871 with More open, by pad and by touch."
   },
   {
    "id": "D837",
@@ -10363,13 +10387,15 @@
    "rule": "R23",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, cloud: full unit run on 874 (never on a handheld)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
-    "app/src/test/java/com/shelf/launcher/ui/NativeConfirm681Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/NativeConfirm681Test.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "875: a row barely taller than a one-row panel takes one press; a row still gliding into view under a held button never costs one."
+   "fix": "875: a row barely taller than a one-row panel takes one press; a row still gliding into view under a held button never costs one.",
+   "hardware_878": "TV room, Voltcap row, Panels: nine rows, one press each, down and up; held 2 s it reaches both ends."
   },
   {
    "id": "D838",
@@ -10377,10 +10403,11 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
    "fix": "875: the plain panel behind every game with a cover, whatever that switch says."
   },
@@ -10390,12 +10417,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/FitText.kt"
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "875: the slide clips a little further out; the line keeps its height and place (FullTextMarquee)."
+   "fix": "875: the slide clips a little further out; the line keeps its height and place (FullTextMarquee).",
+   "hardware_878": "On film, Pocket ribbon and Pocket classic."
   },
   {
    "id": "D840",
@@ -10403,11 +10432,12 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PocketShared.kt",
-    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt"
+    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
    "fix": "875: the keys end before the time; the note takes the player's own ink."
   },
@@ -10417,12 +10447,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd), a rest",
    "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/BadgeLane.kt"
+    "app/src/main/java/com/shelf/launcher/ui/BadgeLane.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
-   "fix": "875: it stands at the piece's foot there (countAtTheFoot)."
+   "fix": "875: it stands at the piece's foot there (countAtTheFoot).",
+   "hardware_878": "Pocket Quest and Pocket ribbon, five consoles. Pocket ribbon, Nintendo 64: the wide console badge still touches the top of the title on the label."
   },
   {
    "id": "D842",
@@ -10430,12 +10462,84 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-878-f2181fd)",
    "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt",
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
    ],
    "fix": "875: it is written on the flap; a strip too narrow for it has the sticker."
+  },
+  {
+   "id": "D843",
+   "title": "New cartridge shapes (on by default since 877): a game whose logo picture can't be loaded shows a cartridge with an empty white sticker first, for 1.5 s (four of four, on film), every time it comes on screen (home, game window, Inspect), although its cover is there; then the name and the cover appear. With the switch off the cover is there at once",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/RealLabels.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt"
+   ],
+   "fix": "rememberLabelParts waits 1500 ms ('late') for a logo or wide picture that is not here yet, and a logo that failed to load counts as not here yet. Take a failed load as 'there is none' (as D809 does for names), remember it for the session, and until the parts are there draw the cover on the sticker instead of nothing."
+  },
+  {
+   "id": "D844",
+   "title": "New cartridge shapes: the white name sticker of a game without a cover prints the file's name with its tags: 'Pokemon Emerald (USA)', 'Tetris (World)', 'Mario Kart 64 (USA)', while the name below it and everywhere else has none",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt"
+   ],
+   "fix": "frontOrNull prints title as it comes (lines 1140, 1143, 1217). Pass it through gameDisplayName, as PhysicalMedia.kt (nameLabelPicture) and GeneratedLabels.cleanName do; the ids (LabelIds.of) still need the raw one."
+  },
+  {
+   "id": "D845",
+   "title": "A picture of your own for a game's real cartridge, disc or box, removed again: it stays on the home screen and in the window for a game without scraped scans (seen four minutes later); gone after a restart of the app",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+   ],
+   "fix": "setPhysicalOverride takes physicalRaw[key] ?: uiState.physicalMedia[key] as the scraped list; without a scrape that is the shown list, with the own picture already in it. Remember the list in physicalRaw before the first override (empty when there is none)."
+  },
+  {
+   "id": "D846",
+   "title": "Whole covers off, homes with square tiles (Tiles, Spotlight): an ordinary 2:3 cover does not fill its tile, a dark strip of 2 to 3 % of the width stays on its left and right (Tiles: 10 px each); square and wide covers beside it fill theirs",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+   ],
+   "fix": "ArtFallback.TILE_CUT = 0.3, but a 2:3 cover loses 0.333 in a square. 0.34 fills it; a 16:9 picture (0.44) still stands whole."
+  },
+  {
+   "id": "D847",
+   "title": "Magazine, ACHIEVEMENTS box: the fifth badge is squeezed to a sliver of 7 dp (four whole ones and a quarter of the fifth, all three presets)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleMagazine.kt"
+   ],
+   "fix": "MagAchievements takes 5 badges of 24 dp (132 dp with the gaps) unless compact, but the column is 116 dp wide on 1920x1080 at 360 dpi. Take as many as fit the measured width."
   }
  ]
 }
