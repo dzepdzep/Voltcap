@@ -80,7 +80,7 @@ private fun CardText(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color, 
     Column(modifier.nativeScroll(ink)) {
         nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
-                Text(f.label.uppercase(), color = ink, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, modifier = Modifier.width(84.dp))
+                Text(f.label.uppercase(), color = ink, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, modifier = Modifier.width(factLabelW(84.dp)))
                 WholeWordsText(f.value, color = ink, fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
             }
         }

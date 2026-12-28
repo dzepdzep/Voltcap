@@ -178,7 +178,7 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                 // The bottom line: what's known about you and the game, like the high-score line.
                 Text(
                     listOfNotNull(ctx.playedWords.uppercase(), if (ctx.total > 0) "ACHIEVEMENTS ${ctx.earned}/${ctx.total}" else null, ctx.last?.let { "LAST " + it.uppercase() })
-                        .joinToString("   "),
+                        .joinToString("   ") { it.replace(' ', '\u00A0') }, // (870: a second line starts with a whole fact)
                     // (682ag: the pixel glyphs need their own line height - the two lines ran into each other at x1.3)
                     color = ArcInk, fontSize = small, maxLines = 2, style = glow, lineHeight = small * ARCADE_LINE
                 )

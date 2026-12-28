@@ -1,3 +1,11 @@
+# Update 870 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - game windows: Details and Achievements pages, and Voltcap's own text size in every popup (owner: "keep polishing whatever you can in the meantime"); for the version after v0.7.2
+- **Details (D803, D804):** the facts stand side by side (`NativeFactGrid`), so the game's story is in view in about 15 layouts where it lay below; the scroll bar no longer covers the values.
+- **Achievements (D805):** "Order" stands at its line's end; an achievement without a description is centred in its row.
+- **Size and Text size reach the popups (D806):** Settings promised it, but a popup is a window of its own and started at the system's size again. Every window goes through `ScaledDialog` now (`LocalAppScale` from the theme); at Default / Normal nothing changes. The second screen keeps the system's size, as before.
+- **Large text:** label columns grow with the letters ("Last played" touched its value in Shelf, Case stacks, Consoles). **Pocket ribbon:** the tabs on one line. **Record crate:** the keys stay at the foot with More open (D807).
+- Files: ui: ScaledDialog (new), theme/Theme, NativePageKit, WinPages* (27), WinScenesMore, and one import or call in each of the 35 files that open a window; tests Polish870Test (new), PresetHome848RoboTest, Batch675rTest.
+- **Checked:** CLOUD RENDERS of all 53 game windows (Details, Achievements, the main page and Details at large text) looked at. Full unit run: pending. Not on a handheld yet: HW-80.
+
 # Update 869 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - game windows: frames in the cover's shape (owner: "Keep working on anything else in the meantime"); for the version after v0.7.2
 - **No bars round a cover any more in the game windows (D797):** the frame takes the cover's own shape, as the home screens' tiles do since 866 (`winCoverShape`, WinSceneFamilies.kt; `coverShape` has an `across` now). Its place in the window stays, so nothing moves when a cover comes in late. "Whole covers" off: as before.
 - **Terminal** shows the game's story in its empty lower half (D798). **Record crate**: keys at the sleeve's foot (D799). **Storage**: the menu's columns line up (D800).

@@ -62,7 +62,7 @@ private fun NightFacts(ctx: WinSceneCtx, live: Boolean, hi: Color, modifier: Mod
     Column(modifier.nativeScroll(Color.White), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.width(104.dp).clip(slantShape(0.25f)).background(Color.White).padding(horizontal = 12.dp, vertical = 3.dp)) {
+                Box(Modifier.width(factLabelW(104.dp)).clip(slantShape(0.25f)).background(Color.White).padding(horizontal = 12.dp, vertical = 3.dp)) {
                     Text(f.label.uppercase(), color = NIGHT_INK, fontSize = 11.sp, fontWeight = FontWeight.Black, fontStyle = FontStyle.Italic)
                 }
                 Spacer(Modifier.width(10.dp))

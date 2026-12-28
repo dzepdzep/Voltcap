@@ -67,7 +67,7 @@ private fun BladeFacts(ctx: WinSceneCtx, live: Boolean, glow: Color, ink: Color,
     Column(modifier.nativeScroll(Color.White).padding(8.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
         nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(verticalAlignment = Alignment.Top) {
-                Text(f.label, color = lerp(glow, Color.White, 0.55f), fontSize = 13.sp, fontWeight = FontWeight.Light, modifier = Modifier.width(100.dp))
+                Text(f.label, color = lerp(glow, Color.White, 0.55f), fontSize = 13.sp, fontWeight = FontWeight.Light, modifier = Modifier.width(factLabelW(100.dp)))
                 WholeWordsText(f.value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Normal, lineHeight = 17.sp, modifier = Modifier.weight(1f))
             }
         }

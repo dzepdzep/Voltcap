@@ -117,6 +117,10 @@ internal fun NativeFactGrid(
     }
 }
 
+/** 870: a fact's label column, [base] wide at normal text: it grows with the text ("Last played" broke in two or touched its value at x1.3). */
+@Composable
+internal fun factLabelW(base: Dp): Dp = base * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.4f)
+
 /** 870: a page's order key stands at its line's end - its share of the line kept, its words at the right of it (it hung in mid line). */
 internal fun androidx.compose.foundation.layout.RowScope.nativeOrderEnd(): Modifier =
     Modifier.weight(1f).wrapContentWidth(Alignment.End)

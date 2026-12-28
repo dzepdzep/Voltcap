@@ -143,7 +143,7 @@ private fun TimeChronicle(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: M
             TimeStop(a, first = i == 0, last = false, node = { TimeDot(a, filled = true, size = 10) }) {
                 // (870: label and value on one line - a stop took two, and the story so far lay out of view.)
                 Row(Modifier.fillMaxWidth().padding(bottom = 5.dp), verticalAlignment = Alignment.Top) {
-                    WholeWordsText(f.label.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp, modifier = Modifier.width(92.dp).padding(top = 2.dp))
+                    WholeWordsText(f.label.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, lineHeight = 13.sp, modifier = Modifier.width(factLabelW(92.dp)).padding(top = 2.dp))
                     WholeWordsText(f.value, color = TIME_INK, fontSize = 13.sp, lineHeight = 17.sp, modifier = Modifier.weight(1f))
                 }
             }

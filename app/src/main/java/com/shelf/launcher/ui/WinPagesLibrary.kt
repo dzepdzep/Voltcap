@@ -105,7 +105,7 @@ private fun LibraryAbout(ctx: WinSceneCtx, live: Boolean, panel: Color, lit: Col
         Spacer(Modifier.height(6.dp))
         nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                Text(f.label.uppercase(), color = LIB_MUTED, fontSize = 10.sp, letterSpacing = 1.sp, modifier = Modifier.width(96.dp))
+                Text(f.label.uppercase(), color = LIB_MUTED, fontSize = 10.sp, letterSpacing = 1.sp, modifier = Modifier.width(factLabelW(96.dp)))
                 WholeWordsText(f.value, color = Color.White, fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
             }
         }

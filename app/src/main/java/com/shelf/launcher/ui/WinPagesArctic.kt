@@ -76,7 +76,7 @@ private fun ArcticInfo(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
     Column(modifier.nativeScroll(Color.White)) {
         nativeFacts(ctx, emptySet()).forEach { f ->
             Row(Modifier.padding(vertical = 2.dp)) {
-                Text(f.label, color = ARC_MUTED, fontSize = 12.sp, modifier = Modifier.width(92.dp))
+                Text(f.label, color = ARC_MUTED, fontSize = 12.sp, modifier = Modifier.width(factLabelW(92.dp)))
                 WholeWordsText(f.value, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
             }
         }

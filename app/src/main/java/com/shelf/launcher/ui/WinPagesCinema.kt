@@ -103,7 +103,7 @@ private fun CinemaMoreInfo(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
         // The credits: grey label, white value - the service's "Cast:" / "Genres:" lines.
         nativeFacts(ctx, setOf("Trophies", "Console")).forEach { f ->
             Row(Modifier.fillMaxWidth().padding(vertical = 1.dp)) {
-                Text(f.label + ":", color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.width(110.dp))
+                Text(f.label + ":", color = CINEMA_LABEL, fontSize = 12.sp, modifier = Modifier.width(factLabelW(110.dp)))
                 Text(f.value, color = Color.White, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.weight(1f))
             }
         }

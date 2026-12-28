@@ -109,13 +109,13 @@ private fun ChipCharacteristics(ctx: WinSceneCtx, live: Boolean, trace: Color, s
     Column(modifier.nativeScroll(trace)) {
         ChipRule(trace)
         Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-            Text("PARAMETER", color = trace, fontSize = 10.sp, fontFamily = CHIP_MONO, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.width(118.dp))
+            Text("PARAMETER", color = trace, fontSize = 10.sp, fontFamily = CHIP_MONO, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.width(factLabelW(118.dp)))
             Text("VALUE", color = trace, fontSize = 10.sp, fontFamily = CHIP_MONO, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.weight(1f))
         }
         ChipRule(trace)
         nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
-                Text(f.label.uppercase(), color = silk.copy(alpha = 0.65f), fontSize = 10.sp, fontFamily = CHIP_MONO, lineHeight = 14.sp, modifier = Modifier.width(118.dp))
+                Text(f.label.uppercase(), color = silk.copy(alpha = 0.65f), fontSize = 10.sp, fontFamily = CHIP_MONO, lineHeight = 14.sp, modifier = Modifier.width(factLabelW(118.dp)))
                 WholeWordsText(f.value, color = silk, fontSize = 12.sp, fontFamily = CHIP_MONO, lineHeight = 15.sp, modifier = Modifier.weight(1f))
             }
         }

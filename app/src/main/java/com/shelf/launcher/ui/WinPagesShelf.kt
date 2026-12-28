@@ -101,7 +101,7 @@ private fun ShelfCatalogue(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
         } else nativeFacts(ctx, setOf("Trophies")).forEach { f ->
             Row(Modifier.fillMaxWidth().ruled(ink).padding(start = 14.dp, top = 5.dp, bottom = 5.dp), verticalAlignment = Alignment.Top) {
                 Text(f.label.uppercase(), color = label, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.width(96.dp).padding(top = 2.dp))
+                    modifier = Modifier.width(factLabelW(96.dp)).padding(top = 2.dp))
                 WholeWordsText(f.value, color = ink, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 17.sp, modifier = Modifier.weight(1f))
             }
         }

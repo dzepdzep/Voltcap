@@ -84,7 +84,7 @@ private fun DockInfo(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
             NativeFactGrid(nativeFacts(ctx, setOf("Trophies")), cell = 214.dp, gap = 10.dp, rowGap = 0.dp, max = 2, ruleLast = false,
                 rule = { Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.08f))) }) { _, f ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                    Text(f.label, color = DOCK_MUTED, fontSize = 12.sp, modifier = Modifier.width(96.dp))
+                    Text(f.label, color = DOCK_MUTED, fontSize = 12.sp, modifier = Modifier.width(factLabelW(96.dp)))
                     WholeWordsText(f.value, color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Medium, modifier = Modifier.weight(1f))
                 }
             }

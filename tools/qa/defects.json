@@ -9772,6 +9772,71 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
    ],
    "fix": "Such a row keeps the room the screen leaves free all the time (cinemaSpare); found by FewGames824RoboTest, never in a test app."
+  },
+  {
+   "id": "D803",
+   "title": "Game windows, Details page (about 15 layouts): the facts filled one narrow column and the story lay out of view below, half the page empty",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesCore.kt"
+   ],
+   "fix": "NativeFactGrid: the facts stand side by side, two or three to a row where they fit."
+  },
+  {
+   "id": "D804",
+   "title": "Game windows: the scroll bar lay over the values and the cards' right edge",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+   ],
+   "fix": "A page that scrolls keeps its right edge clear of the bar."
+  },
+  {
+   "id": "D805",
+   "title": "Game windows, Achievements (about 20 layouts): the \"Order\" button hung in the middle of its line; achievements without a description stood at the top of their row",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+   ],
+   "fix": "Order stands at the line's end; such a row is centred."
+  },
+  {
+   "id": "D806",
+   "title": "Settings, Size & text: \"Size\" and \"Text size\" never reached a popup, the game window or Settings itself, only the home screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/ScaledDialog.kt"
+   ],
+   "fix": "Every window of Voltcap's own takes both sizes (ScaledDialog); a check keeps plain Dialogs out. The cloud pictures \"with large text\" had shown the windows at normal text."
+  },
+  {
+   "id": "D807",
+   "title": "Pocket ribbon: the tab line wrapped for a few dp (\"Settings\" alone on a second line); Record crate: with More open its keys jumped to the sleeve's middle",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 870 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all pages of the 53 game windows (698x392)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesPocket.kt"
+   ],
+   "fix": "The words get a little smaller first (10 sp at least); the keys stay at the foot at normal text."
   }
  ]
 }

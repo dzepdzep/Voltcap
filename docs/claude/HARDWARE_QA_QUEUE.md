@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-80 Update 870 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
+1. Game window > Details in Airy, Art library, Bar, Cardboard box, Case flow, Channel, File select, Green Core, Live, Panels, Timeline, Rental shop, Custom, Pocket Quest, Pocket ribbon: facts side by side, story in view or one press down, scroll bar beside the text (D803, D804). Up / Down scrolls the page as before.
+2. Game window > Achievements in five layouts with a long list: "Order" at the line's end, reachable with the D-pad and by touch; an achievement without a description is centred (D805).
+3. Settings > Size & text > Text size "Larger", then Size "Large", then "Compact" (put back after): Settings itself, a game window (Classic, Pocket Quest, Cube, Record crate), the R1 panel's choice popups, Who's playing and the save vault take the size at once; popclip on the game windows: every action whole and reachable (D806). Opening and closing filmed once at "Large": cover flies to its place, no jump.
+4. Pocket ribbon: tabs on one line; Record crate: More opened and closed, keys stay at the foot (D807).
+
 ### HW-79 Update 869 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window with a square, a tall and a wide cover in Airy, Arctic, Classic, Cards, File select, Night menu, Panels, Blades, Green Core, Magazine, Live tiles, Resume, Timeline and Cube: the frame has the cover's shape, no bars; opening and closing filmed once each: nothing jumps, no second frame behind (D797).

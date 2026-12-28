@@ -114,7 +114,7 @@ private fun MagReview(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier: M
                     WholeWordsText(f.value, color = st.ink, fontFamily = st.body, fontSize = 12.sp, lineHeight = 15.sp)
                 } else Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp, vertical = 2.dp), verticalAlignment = Alignment.Top) {
                     Text(f.label.uppercase(), color = st.accent, fontFamily = st.head, fontWeight = FontWeight.Black, fontSize = 10.sp,
-                        letterSpacing = 0.5.sp, modifier = Modifier.width(104.dp).padding(top = 1.dp))
+                        letterSpacing = 0.5.sp, modifier = Modifier.width(factLabelW(104.dp)).padding(top = 1.dp))
                     WholeWordsText(f.value, color = st.ink, fontFamily = st.body, fontSize = 12.sp, lineHeight = 15.sp, modifier = Modifier.weight(1f))
                 }
                 if (i < facts.size - 1) Box(Modifier.fillMaxWidth().padding(horizontal = 6.dp).height(1.dp).background(st.ink.copy(alpha = 0.18f)))
