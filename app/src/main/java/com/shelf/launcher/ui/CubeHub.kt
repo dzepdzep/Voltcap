@@ -514,15 +514,16 @@ private fun HubLibrary(c: StyleCtx, tint: Color, zone: Int, modifier: Modifier) 
                         .riseOnChange(g.stableKey, floor = 0.5f, ms = 180)
                 )
                 val meta = c.state.metadata[g.stableKey]
-                val line = buildList {
+                val bits = buildList {
                     add(titles.console(g.platform))
                     meta?.releaseYear?.let { add(it.toString()) }
                     meta?.genres?.firstOrNull()?.let { add(it) }
                     // (848: "5 h 15 / min" - the time stays in one piece on the line it goes to)
                     add(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).replace(' ', '\u00A0'))
-                }.joinToString("  ·  ")
+                }
+                val line = bits.joinToString("  ·  ")
                 if (lines == 1) FullText(line, Color.White.copy(alpha = 0.72f), 12.sp, Modifier.fillMaxWidth(), maxLines = 1, textAlign = TextAlign.Center)
-                else Text(line, color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().heightIn(min = reservedLinesHeight(12.sp, lines = 2)))
+                else DottedLines(bits, Color.White.copy(alpha = 0.72f), 12.sp, Modifier.fillMaxWidth().heightIn(min = reservedLinesHeight(12.sp, lines = 2)))
                 Spacer(Modifier.height(8.dp))
                 // (676m, owner 16 Nov - Thor x1.3: "Y Achievements" was squeezed to "Achieve" at the panel's edge. The hints keep
                 // their size and right edge; a hint that doesn't fit whole goes to a second line, never cut - rule 11.)

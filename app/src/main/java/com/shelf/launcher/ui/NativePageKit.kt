@@ -348,7 +348,8 @@ internal fun Modifier.nativeScroll(ink: Color): Modifier {
     // (870: a page that scrolls keeps its right edge clear of the bar - it lay over the values and the cards' ends.)
     var bar by remember { mutableStateOf(false) }
     if (!bar && state.maxValue in 1 until Int.MAX_VALUE) androidx.compose.runtime.SideEffect { bar = true }
-    val scroller = remember(state) { PageScroller(state) }
+    val dens = androidx.compose.ui.platform.LocalDensity.current
+    val scroller = remember(state, dens) { with(dens) { PageScroller(state, slack = 16.dp.toPx(), smallView = 96.dp.toPx()) } }
     return this.pageScrollCue(state, ink).modifierLocalProvider(ModifierLocalPageScroller) { scroller }.onPlaced { scroller.view = it }
         .verticalScroll(state).then(if (bar) Modifier.padding(end = 9.dp) else Modifier)
 }
@@ -358,7 +359,9 @@ internal fun Modifier.nativeScroll(ink: Color): Modifier {
  * scrolling page tells its rows ([NativeItem]). A row that reaches past the page's edge, or the last one before facts that do, scrolls the
  * page first; once there is no more that way the press goes on as before. (The shelf's card had this for itself since 682aq8.)
  */
-internal class PageScroller(val state: androidx.compose.foundation.ScrollState) {
+internal class PageScroller(val state: androidx.compose.foundation.ScrollState,
+    /** 875: px a row may reach past a view under [smallView] tall - the TV set's panel shows one row at a time, and its row's last 10 dp cost every row a second press. */
+    val slack: Float = 1f, val smallView: Float = 0f) {
     var view: LayoutCoordinates? = null
     val rows = LinkedHashSet<PageRow>()
     /** How far [dir] (1 down, -1 up) goes first for the row [me]; 0: the press goes to the next row. */
@@ -368,17 +371,20 @@ internal class PageScroller(val state: androidx.compose.foundation.ScrollState) 
         val b = box(me) ?: return 0f
         val left = if (dir > 0) state.maxValue - state.value else state.value
         val more = rows.any { o -> o !== me && box(o)?.let { if (dir > 0) it.top >= b.bottom - 1f else it.bottom <= b.top + 1f } == true }
-        return pageRowStep(b.top, b.bottom, v.size.height.toFloat(), left, more, dir)
+        val view = v.size.height.toFloat()
+        // (a row that fits is still gliding into view under a held button: the press is the next row's, never one more scroll)
+        if (b.height <= view + 1f && state.isScrollInProgress) return 0f
+        return pageRowStep(b.top, b.bottom, view, left, more, dir, if (view < smallView) slack else 1f)
     }
 }
 internal class PageRow { var at: LayoutCoordinates? = null; var page: PageScroller? = null }
 internal val ModifierLocalPageScroller = androidx.compose.ui.modifier.modifierLocalOf<PageScroller?> { null }
 
 /** 874 (pure): [PageScroller.step] for a row from [top] to [bottom] in a page [view] tall that can go on for [left]; [more]: another row stands that way. */
-internal fun pageRowStep(top: Float, bottom: Float, view: Float, left: Int, more: Boolean, dir: Int): Float {
+internal fun pageRowStep(top: Float, bottom: Float, view: Float, left: Int, more: Boolean, dir: Int, slack: Float = 1f): Float {
     if (left <= 0) return 0f
     val out = if (dir > 0) bottom - view else -top
-    val want = if (out > 1f) out else if (!more) left.toFloat() else return 0f
+    val want = if (out > slack) out else if (!more) left.toFloat() else return 0f
     return dir * minOf(want, view * 0.6f, left.toFloat())
 }
 

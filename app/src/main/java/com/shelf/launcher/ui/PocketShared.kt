@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -631,7 +632,7 @@ internal fun PocketHomeStrip(
                 )
             }
         }
-        // The music playing.
+        // The music playing. (875: its keys end before a five-digit time, "17:11" - the last one stood under it.)
         if (np != null) {
             Box(Modifier.at(90f, top, 18f, 18f)) {
                 Canvas(Modifier.fillMaxSize()) { drawRect(Color.White); pocketOutline(uPx, edge) }
@@ -639,13 +640,14 @@ internal fun PocketHomeStrip(
                     val img = androidx.compose.runtime.remember(bmp) { bmp.asImageBitmapSafe() }
                     if (img != null) androidx.compose.foundation.Image(img, null, contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                         modifier = Modifier.fillMaxSize().then(Modifier.padding(d(1f))))
-                }
+                } ?: androidx.compose.material3.Icon( // (875: a song without a cover - it was an empty white box)
+                    androidx.compose.material.icons.Icons.Filled.MusicNote, null, tint = accent, modifier = Modifier.align(Alignment.Center).size(d(11f)))
             }
-            com.shelf.launcher.ui.PocketText(s, np.title ?: "Music", 111f, top, 48f, 10f, 6.5f, ink, font, androidx.compose.ui.text.style.TextAlign.Start)
-            com.shelf.launcher.ui.PocketText(s, np.artist ?: "", 111f, top + 9f, 48f, 9f, 5.5f, muted, font, androidx.compose.ui.text.style.TextAlign.Start)
+            com.shelf.launcher.ui.PocketText(s, np.title ?: "Music", 111f, top, 41f, 10f, 6.5f, ink, font, androidx.compose.ui.text.style.TextAlign.Start)
+            com.shelf.launcher.ui.PocketText(s, np.artist ?: "", 111f, top + 9f, 41f, 9f, 5.5f, muted, font, androidx.compose.ui.text.style.TextAlign.Start)
             listOf(PocketSpot.PREV to PocketIcons.PREV, PocketSpot.PLAY to (if (np.isPlaying) PocketIcons.PAUSE else PocketIcons.PLAY), PocketSpot.NEXT to PocketIcons.NEXT)
                 .forEachIndexed { i, (id, icon) ->
-                    Box(Modifier.at(160f + i * 14f, top + 3f, 12f, 12f).tapOnly { PocketNav.spot = id; pocketShared(live.value, id) }) {
+                    Box(Modifier.at(STRIP_KEYS_X + i * STRIP_KEYS_STEP, top + 3f, 12f, 12f).tapOnly { PocketNav.spot = id; pocketShared(live.value, id) }) {
                         Canvas(Modifier.fillMaxSize()) {
                             pocketIconIn(icon, ink, accent, size)
                             if (lit == id) pocketBrackets(uPx, accent, len = 3f, thick = 1f, out = 1.5f)
@@ -655,7 +657,7 @@ internal fun PocketHomeStrip(
         } else com.shelf.launcher.ui.PocketText(s, "No music playing", 90f, top, 100f, 18f, 6.5f, muted, font, androidx.compose.ui.text.style.TextAlign.Start)
         // The time and the battery. (Update 261, #120 Thor: 42 wide — at 32 the pixel font showed "17:…".)
         val day = com.shelf.launcher.ui.pocketDay(time.longValue, java.util.TimeZone.getDefault())
-        com.shelf.launcher.ui.PocketText(s, "%d:%02d".format(day.hour, day.minute), 192f, top, 42f, 18f, 8f, ink, font, androidx.compose.ui.text.style.TextAlign.End)
+        com.shelf.launcher.ui.PocketText(s, "%d:%02d".format(day.hour, day.minute), STRIP_TIME_X, top, 42f, 18f, 8f, ink, font, androidx.compose.ui.text.style.TextAlign.End)
         Canvas(Modifier.at(237f, top + 5.5f, 14f, 7f)) { pocketBattery(uPx, battery.percent, ink) }
     }
 }
@@ -680,3 +682,8 @@ internal fun pocketRowStep(rows: List<List<Pair<Int, Float>>>, spot: Int, dir: I
         else -> rows.drop(r + 1).firstOrNull { it.isNotEmpty() }?.minByOrNull { kotlin.math.abs(it.second - x) }?.first
     }
 }
+
+// (the strip's places, in design dots)
+internal const val STRIP_KEYS_X = 153f
+internal const val STRIP_KEYS_STEP = 13f
+internal const val STRIP_TIME_X = 192f

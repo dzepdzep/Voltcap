@@ -543,12 +543,12 @@ private fun DashPlayer(c: StyleCtx, ink: Color, focusedSlot: Int?, room: Dp) {
             if (big) {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val side = minOf(maxWidth, room * 0.26f)
-                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { AlbumArt(playing.art, side) }
+                    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) { AlbumArt(playing.art, side, ink) }
                 }
                 Spacer(Modifier.height(8.dp))
                 DashSongText(playing, ink)
             } else Row(verticalAlignment = Alignment.CenterVertically) {
-                AlbumArt(playing.art, 54.dp)
+                AlbumArt(playing.art, 54.dp, ink)
                 Spacer(Modifier.width(10.dp))
                 Box(Modifier.weight(1f)) { DashSongText(playing, ink) }
             }

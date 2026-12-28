@@ -21,7 +21,7 @@ class Batch675rTest {
         assertTrue(body.contains("(if (ctx.page == WinPage.MAIN) 46.dp else 0.dp) + statusRoom"))
         // a list that shows no whole row takes no room (no empty band)
         // (P2 / 681a: the facts list is Info's page inside NativePages - the page area keeps fill = false on Info with More open; 869: closed it fills; 870: at normal text always.)
-        assertTrue(body.contains("NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || !bigPageText() || sceneKeys(ctx).none { it.label == \"Less\" })") && body.contains("Column(Modifier.layout { m, c ->"))
+        assertTrue(body.contains("NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || !noRow.value || !bigPageText() || sceneKeys(ctx).none { it.label == \"Less\" })") && body.contains("Column(Modifier.layout { m, c ->"))
         assertTrue(!body.contains("Column(Modifier.weight(1f).layout { m, c ->"))
     }
 

@@ -808,6 +808,9 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
         val rimL = cam.sx(-cam.wMm / 2f - cam.t, cam.wallH)
         val sideRoom = with(density) { rimL.toDp() }
         val roomy = sideRoom > 190.dp
+        // (875: written by hand it goes on the flap itself - in the corner half of "ALL" stood on the dark floor, black on black; a strip
+        // too narrow to write on has the sticker)
+        val onFlap = !roomy && labelStyle == Features.BoxLabel.MARKER && sideRoom > 104.dp
         val text = buildString {
             if (caption) append(c.categoryLabel.uppercase()).append("\n")
             append("BOX ${box + 1}")
@@ -816,14 +819,14 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
             BoxRows.limitText(decision)?.let { append("\n").append(it) }
         }
         Column(
-            Modifier.align(if (roomy) Alignment.CenterStart else Alignment.TopStart)
-                .then(if (roomy) Modifier.width(sideRoom).padding(horizontal = 14.dp) else Modifier.padding(start = 10.dp, top = 6.dp)),
+            Modifier.align(if (roomy || onFlap) Alignment.CenterStart else Alignment.TopStart)
+                .then(if (roomy) Modifier.width(sideRoom).padding(horizontal = 14.dp) else if (onFlap) Modifier.width(sideRoom).padding(start = sideRoom * 0.16f, end = 4.dp) else Modifier.padding(start = 10.dp, top = 6.dp)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-            if (labelStyle == Features.BoxLabel.MARKER) Text(
-                text, color = Color(0xFF1C140C).copy(alpha = 0.86f), fontSize = 24.sp, lineHeight = 26.sp, fontWeight = FontWeight.Black,
+            if (labelStyle == Features.BoxLabel.MARKER && (onFlap || roomy)) Text(
+                text, color = Color(0xFF1C140C).copy(alpha = 0.86f), fontSize = if (roomy) 24.sp else 20.sp, lineHeight = if (roomy) 26.sp else 22.sp, fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Cursive, textAlign = TextAlign.Center, modifier = Modifier.rotate(-4f)
-            ) else if (labelStyle == Features.BoxLabel.STICKER) Box(
+            ) else if (labelStyle != Features.BoxLabel.NONE) Box(
                 Modifier.rotate(-3f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4EFE3))
                     .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = 14.dp, vertical = 6.dp)
             ) { Text(text, color = Color(0xFF2B2620), fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }

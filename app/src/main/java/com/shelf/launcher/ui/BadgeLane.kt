@@ -174,6 +174,23 @@ internal fun badgeOnArt(b: BadgeBox, tile: IntSize, art: ArtSpot?, dir: LayoutDi
     return b.copy(mx = mx, my = my)
 }
 
+/**
+ * 875 (a cartridge or disc in Pocket Quest and Pocket ribbon): beside a long console badge the count found no room on the piece's
+ * upper edge and stacked under it, straight over the title on the label. It takes the piece's foot on its own side instead;
+ * where the two fit beside each other, nothing changes. Pure.
+ */
+internal fun countAtTheFoot(boxes: List<BadgeBox>, tile: IntSize, art: ArtSpot?, gap: Int, dir: LayoutDirection = LayoutDirection.Ltr): List<BadgeBox> {
+    val console = boxes.firstOrNull { it.kind == BadgeKind.CONSOLE } ?: return boxes
+    val count = boxes.firstOrNull { it.kind == BadgeKind.PROGRESS } ?: return boxes
+    if (art == null || count.align.align(IntSize(0, 0), IntSize(0, 2), dir).y != 0) return boxes
+    fun drawn(b: BadgeBox) = badgeRect(badgeOnArt(b, tile, art, dir), tile, dir).grow(b.reach)
+    if (!badgesTouch(drawn(console), drawn(count), gap)) return boxes
+    val foot = when (count.align) { Alignment.TopStart -> Alignment.BottomStart; Alignment.TopEnd -> Alignment.BottomEnd; else -> Alignment.BottomCenter }
+    val low = count.copy(align = foot)
+    // (a piece too flat for one above and one below, or something else at its foot: as before)
+    return if (boxes.any { it !== count && badgesTouch(drawn(it), drawn(low), gap) }) boxes else boxes.map { if (it === count) low else it }
+}
+
 private fun mirror(a: Alignment): Alignment = when (a) {
     Alignment.TopStart -> Alignment.TopEnd; Alignment.TopEnd -> Alignment.TopStart
     Alignment.BottomStart -> Alignment.BottomEnd; Alignment.BottomEnd -> Alignment.BottomStart
@@ -207,7 +224,7 @@ internal class BadgeLane {
         val a = art
         // (821, D529: on a piece smaller than its tile the badges take the piece's corners - unless one would find no room there)
         if (a != null && boxes[k] != null) {
-            val on = all.map { badgeOnArt(it, t, a, dir) }
+            val on = countAtTheFoot(all, t, a, gap, dir).map { badgeOnArt(it, t, a, dir) }
             val plan = planBadges(t, on, gap, dir)
             if (plan.values.all { it.shown }) {
                 val own = badgeRect(boxes.getValue(k), t, dir)

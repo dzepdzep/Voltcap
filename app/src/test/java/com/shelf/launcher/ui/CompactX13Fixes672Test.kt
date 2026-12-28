@@ -52,7 +52,7 @@ class CompactX13Fixes672Test {
         assertTrue(body.contains("shownFacts(ctx, setOf(\"Console\", \"Year\"))"))
         assertTrue(!body.contains("sceneFacts(ctx).forEachIndexed"))
         // under one whole row's room the list gives its room away
-        assertTrue(body.contains("if (c.hasBoundedHeight && c.maxHeight < minRow) layout(c.minWidth, c.minHeight) {}"))
+        assertTrue(body.contains("noRow.value = c.hasBoundedHeight && c.maxHeight < minRow") && body.contains("if (noRow.value) layout(c.minWidth, c.minHeight) {}"))
         // Play at least as wide as Sleeve notes
         assertTrue(body.contains("minWidth = if (a.primary) playMin else Dp.Unspecified"))
         assertTrue(body.contains("keys.firstOrNull { PopupLab.isDetails(it) }?.let { sceneKeyWidth(it, 11.sp, null, upper = true) }"))

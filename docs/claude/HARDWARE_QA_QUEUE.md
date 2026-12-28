@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-84 Update 875 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app. Do it together with HW-83.
+1. TV room, a game's window, Options: Down and Up take one press per row, also held down; the same in two other layouts (D837). A long story still scrolls to its last line (D835).
+2. Panels: plain panel behind each cover (D838). Pocket ribbon / Pocket classic: the sliding facts and song keep the tops of their letters (D839); 24-hour clock with a song playing: the time clears the Next key, a song without a cover shows a note (D840).
+3. Pocket Quest and Pocket ribbon with cartridges: the count is at the cartridge's foot, the label's title free (D841). Preset "white box": the writing is whole on the flap (D842).
+4. A light player with a song without a cover: the note shows. Pocket camera: the clock beside its time. Cube: no dot at a line's end.
+
 ### HW-83 Update 874 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. The findings of qa-871 again. Layout, preset and settings written down first and put back.
 1. Achievements with a long list (Panels, Timeline, Grid and three more), scrolled down, then a new Order: the list stands at the new order's start (D833).

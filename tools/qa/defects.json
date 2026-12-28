@@ -10356,6 +10356,86 @@
     "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
    ],
    "fix": "874: the room is given away only when the fact list really shows no whole row."
+  },
+  {
+   "id": "D837",
+   "title": "TV room window, Options: Down needed two presses for every row (new in 874: each row is a little taller than the panel under the set, and the press scrolled its last 10 dp first)",
+   "rule": "R23",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: full unit run on 874 (never on a handheld)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
+    "app/src/test/java/com/shelf/launcher/ui/NativeConfirm681Test.kt"
+   ],
+   "fix": "875: a row barely taller than a one-row panel takes one press; a row still gliding into view under a held button never costs one."
+  },
+  {
+   "id": "D838",
+   "title": "Panels: the game's picture stood washed out behind its own cover again (taken away in 866, back since 872 turned Whole covers off)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt"
+   ],
+   "fix": "875: the plain panel behind every game with a cover, whatever that switch says."
+  },
+  {
+   "id": "D839",
+   "title": "A sliding line lost the tops of its letters where they are taller than the line (Pocket ribbon, Pocket classic: the facts and the song)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/FitText.kt"
+   ],
+   "fix": "875: the slide clips a little further out; the line keeps its height and place (FullTextMarquee)."
+  },
+  {
+   "id": "D840",
+   "title": "Pocket layouts' home strip: a five-digit time (17:11) lay over the music's Next key; a song without a cover was an empty white box, on the light players too",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/PocketShared.kt",
+    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt"
+   ],
+   "fix": "875: the keys end before the time; the note takes the player's own ink."
+  },
+  {
+   "id": "D841",
+   "title": "Pocket Quest and Pocket ribbon: beside a long console badge the achievement count lay over the title on the cartridge's label",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/BadgeLane.kt"
+   ],
+   "fix": "875: it stands at the piece's foot there (countAtTheFoot)."
+  },
+  {
+   "id": "D842",
+   "title": "Cardboard box, \"Marker on the cardboard\": half of the writing stood on the dark floor, black on black",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 875 (tests / cloud render; not yet checked on a handheld)",
+   "found": "28 Dec 2026, cloud: every layout preset looked through (CLOUD RENDER)",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt"
+   ],
+   "fix": "875: it is written on the flap; a strip too narrow for it has the sticker."
   }
  ]
 }

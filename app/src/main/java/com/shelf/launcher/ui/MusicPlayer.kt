@@ -266,7 +266,9 @@ internal fun RoundControl(icon: ImageVector, label: String, onClick: () -> Unit)
 }
 
 @Composable
-internal fun AlbumArt(art: Bitmap?, size: Dp) {
+internal fun AlbumArt(art: Bitmap?, size: Dp,
+    /** 875: the player's own ink - a song without a cover showed a white note on the light players, an empty hole. */
+    ink: Color = LocalPlayerInk.current) {
     com.shelf.launcher.Breadcrumbs.mark("AlbumArt")
     val image = remember(art) { art?.let { runCatching { it.asImageBitmap() }.getOrNull() } }
     if (image != null) {
@@ -282,10 +284,10 @@ internal fun AlbumArt(art: Bitmap?, size: Dp) {
             Modifier
                 .size(size)
                 .clip(RoundedCornerShape(8.dp))
-                .background(Color.White.copy(alpha = 0.1f)),
+                .background(ink.copy(alpha = 0.1f)),
             contentAlignment = Alignment.Center
         ) {
-            Icon(Icons.Filled.MusicNote, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(size * 0.4f))
+            Icon(Icons.Filled.MusicNote, null, tint = ink.copy(alpha = 0.6f), modifier = Modifier.size(size * 0.4f))
         }
     }
 }

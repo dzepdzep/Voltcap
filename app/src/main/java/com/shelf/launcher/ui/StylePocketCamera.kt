@@ -361,6 +361,7 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
             FitText(if (full) console else consoleShort, c1, maxSize = fs(4.5f), minSize = 7.sp, maxLines = 1, slideWhenCut = true,
                 style = androidx.compose.ui.text.TextStyle(fontFamily = font))
         }
+        if (year != null) Spacer(Modifier.height(u * 1.5f)) // (875: the year touched the console above it)
         year?.let { Text(it, color = c1, fontFamily = font, fontSize = fs(4.5f), maxLines = 1) }
         Spacer(Modifier.height(u * 4))
         c.progress(g)?.let { (e, t) ->
@@ -372,7 +373,8 @@ private fun CameraFacts(c: StyleCtx, g: Game, pal: IntArray, u: Dp, font: FontFa
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             PixelIcon(PX_CLOCK, u * 0.9f, c0); Spacer(Modifier.width(u * 2))
-            FullText(time, color = c0, fontFamily = font, fontSize = fs(5f), lineHeight = fs(6.5f), maxLines = 2)
+            // (875: no room kept for a second line - "5 H 15 MIN" stood above its clock)
+            FullText(time, color = c0, fontFamily = font, fontSize = fs(5f), lineHeight = fs(6.5f), maxLines = 2, reserve = false)
         }
         if (fav) {
             Spacer(Modifier.height(u * 2))

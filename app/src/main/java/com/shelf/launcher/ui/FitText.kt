@@ -15,6 +15,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
@@ -24,6 +25,7 @@ import androidx.compose.foundation.basicMarquee
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.layout.layout
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
@@ -345,24 +347,64 @@ internal fun TrackedFitText(
     }
 }
 
+/** 875: [bits] as two lines without a dot left hanging at the first one's end: the fullest first line [fits] takes. Pure. */
+internal fun dottedBreak(bits: List<String>, fits: (String) -> Boolean): String {
+    val all = bits.filter { it.isNotBlank() }
+    val whole = all.joinToString(DOT_GAP)
+    if (all.size < 2 || fits(whole)) return whole
+    val n = (all.size - 1 downTo 1).firstOrNull { fits(all.take(it).joinToString(DOT_GAP)) } ?: return whole
+    return all.take(n).joinToString(DOT_GAP) + "\n" + all.drop(n).joinToString(DOT_GAP)
+}
+private const val DOT_GAP = "  \u00B7  "
+
+/** 875: a game's quiet facts ("Game Boy Advance · 1997 · Adventure") centred on up to two lines, broken by [dottedBreak]. */
+@Composable
+internal fun DottedLines(bits: List<String>, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier) {
+    val measurer = rememberTextMeasurer(cacheSize = 4)
+    val style = androidx.compose.material3.LocalTextStyle.current.copy(fontSize = fontSize)
+    BoxWithConstraints(modifier) {
+        val w = constraints.maxWidth
+        val shown = remember(bits, style, w, androidx.compose.ui.platform.LocalDensity.current) { dottedBreak(bits) { measurer.measure(it, style, softWrap = false, maxLines = 1).size.width <= w } }
+        Text(shown, color = color, fontSize = fontSize, maxLines = 2, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+    }
+}
+
 /**
  * Permanent rule (CLAUDE.md #11, QA R18): a label shown whole, never cut with "…". It wraps onto up to [maxLines] lines,
  * shrinks to a size that stays readable ([fitMin], when [autoFit]), and if it still doesn't fit it slides along one line
  * (a slow marquee) so all of it can be read. Use it instead of `maxLines = n, overflow = TextOverflow.Ellipsis`. (qa-ok: TRUNCATE - doc comment naming what this replaces)
  */
+/** 875: the content [pad] taller above and below than what it takes in the layout around it. */
+private fun Modifier.tallerThanItsPlace(pad: androidx.compose.ui.unit.Dp): Modifier = layout { m, c ->
+    val px = pad.roundToPx()
+    val p = m.measure(c.copy(minHeight = c.minHeight + 2 * px, maxHeight = if (c.hasBoundedHeight) c.maxHeight + 2 * px else Constraints.Infinity))
+    layout(p.width, (p.height - 2 * px).coerceAtLeast(0)) { p.place(0, -px) }
+}
+
+/** 875: a resting slide: its line whole, seen as far as its place goes (a Text cut by its own overflow clips the tops as well). */
+private fun Modifier.restingSlide(): Modifier = clipToBounds().layout { m, c ->
+    val p = m.measure(c.copy(maxWidth = Constraints.Infinity))
+    layout(c.constrainWidth(p.width), p.height) { p.place(0, 0) }
+}
+
 @androidx.compose.foundation.ExperimentalFoundationApi
 @Composable
 private fun FullTextMarquee(
     text: String, color: Color, fontSize: TextUnit, modifier: Modifier, fontWeight: FontWeight?, fontFamily: androidx.compose.ui.text.font.FontFamily?,
     letterSpacing: TextUnit, lineHeight: TextUnit, textAlign: TextAlign?, style: TextStyle
 ) {
+    // (875, Pocket ribbon: a slide clips to its own line, and letters taller than the line - a pixel font, a close line height - lost their
+    // tops. It clips a little further out now; the line's height and place stay.)
+    val pad = with(androidx.compose.ui.platform.LocalDensity.current) { if (fontSize.isSp) (fontSize * 0.4f).toDp() else 4.dp }
     Text(
         text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
         lineHeight = lineHeight, textAlign = textAlign, style = withInkEdge(style, color), maxLines = 1, softWrap = false, overflow = TextOverflow.Clip,
         // (RP Classic QA: a slide never stops, so a home screen with long names redrew forever. It rests with the home
         // screen — 30 s without input, HomeIdle.calm — and starts again with the first press.)
         // (Update 477: marked as sliding for the QA gate — QaClip.Slides — whether it moves now or rests.)
-        modifier = (if (calmHere()) modifier else modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 1500, velocity = 28.dp))
+        modifier = modifier.tallerThanItsPlace(pad)
+            .then(if (calmHere()) Modifier.restingSlide() else Modifier.basicMarquee(iterations = Int.MAX_VALUE, initialDelayMillis = 1200, repeatDelayMillis = 1500, velocity = 28.dp))
+            .padding(vertical = pad)
             .semantics { this[QaClip.Slides] = true }
     )
 }

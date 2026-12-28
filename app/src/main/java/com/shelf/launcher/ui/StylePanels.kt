@@ -489,7 +489,8 @@ private fun PanelFace(c: StyleCtx, p: PanelPalette, ch: Int, i: Int, lit: Boolea
             PanelNav.GAMES -> c.games.getOrNull(i)?.let { g ->
                 // (866, owner "remove those blurred images behind the covers": the plain glass panel with the game on it. Before, the game's
                 // picture stood washed out behind its own cover. A game without a cover keeps its picture / its console's plate.)
-                if (c.cover(g) == null || !ArtFallback.wholeCovers()) {
+                // (875: whatever Whole covers says - with it off by default since 872 the washed picture was back)
+                if (c.cover(g) == null) {
                     val behind = c.wide(g) ?: c.backdrop(g)
                     if (ArtFallback.automatic() && behind != null && behind == c.cover(g)) CoverToneGround(behind)
                     else if (ArtFallback.automatic() && behind == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
