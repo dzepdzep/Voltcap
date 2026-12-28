@@ -365,7 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-75 Updates 859 to 863 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-75 Updates 859 to 863 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-863-29eac42, 0 crashes): 2, 3, 8, 9, 10 PASS; 1, 4, 5, 6, 7 in part
+Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. 1: D763 to D765 and File select PASS; still there in part: D760 (Big cover going Left, Arctic going Right), D761 (Channel grid), D762 (one bright frame), D766 (3.5 % cut each side). 2: D767 is no defect, 10 of 10 first presses. 4: PASS, but large text D772. 5: D768 (clip plays on behind a window), D769. 6: one player, five colours, pad PASS; the bar and pressing the buttons not run. 7: D773, D774. 10: 1.7 to 3.4 % janky with whole covers, 1.7 to 2.9 % without.
+**Still open:** a part placed by hand (7), the player's bar and buttons (6), golden frame and podium name (11).
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. What part 1 of 27 Dec found (D760 to D766), filmed: Right held 3 s, Left held 3 s in Tile home Big cover, Spotlight, File select, Channel grid, Arctic, Record flip, Deck row; a game started from its window (no bright flash, no profile picture over it); Settings search "Collections as folders" from another layout; Grid pills with a pale theme.
 2. D767: "Apply with this background" on another layout's preset, by pad and by touch, five times each. If a press does nothing: film and logcat.
@@ -379,7 +381,8 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 10. Speed (863): Voltcap row, Right held, `dumpsys gfxinfo` with "Whole covers" on and off (27 Dec: 26 % and 9 % janky); the soft edges beside a cover look as before, none missing.
 11. Still open from HW-71 to HW-74: 72.6, 74.1 by pad, the presets of 74.3 / 74.4 not reached, all of HW-73, screensaver, golden frame, podium name.
 
-### HW-74 Update 858 (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab, Android 13, part 1, 0 crashes): 1 by touch, 2, 5, 6 PASS (D757 to D759); 3 and 4 partly; rest in HW-75
+### HW-74 Update 858 (for the version after v0.7.2) - RUN 27 and 28 Dec 2026 (qa-858-e44a5ab, qa-863-29eac42): 1, 2, 5, 6 PASS; 3 and 4 PASS but for D778, D779 on the 51 presets of 28 Dec, 11 not reached
+Results of 28 Dec: docs/qa-evidence/hw-20261228-863/RESULTS.md
 LEVEL 1, QA app only. Write down the layout, theme and background first and put them back. PASS only with a screenshot, film or log.
 1. Settings > Home > Layout & presets, with the pad and by touch, also at the large text size: every preset's strip "Goes well with it" shows its picture, whole words and its button; Down reaches the button and goes on.
 2. "Use this background" on a preset of the layout in use: only the background changes; "Back to my background" puts yours back exactly (also after two different ones, and after closing Settings). "Apply with this background" on another layout, then Undo: layout, look and background as before. Plain "Apply" never changes the background.
@@ -388,7 +391,8 @@ LEVEL 1, QA app only. Write down the layout, theme and background first and put 
 5. Arctic with the menu always open (D757): name, facts and covers stand beside the menu, none under it; L2 / R2 changes the games at once.
 6. Cinema and Arctic: the name under the picked card whole at the bottom, under its own card also at the right edge (D758, D759); a game without a cover too.
 
-### HW-73 Updates 855 to 857 (for the version after v0.7.2) - OPEN, build qa-858-e44a5ab
+### HW-73 Updates 855 to 857 (for the version after v0.7.2) - MOSTLY RUN 28 Dec 2026 (qa-863-29eac42): 2 to 7 PASS but for D771 (recap arrows) and D776 (B in Save Vault); 1 only with empty recaps
+Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. **Still open:** recap with play time (podium, calendar, Most played) and covers at most played games: the made-up library has no play time, it needs a test hook that adds some.
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Recap (Stats > This week, This month, This year), screenshot each: the first screen whole (time, comparison, four numbers, podium), then scrolled to the end with the pad: calendar / bars, Most played with covers, consoles; nothing cut, also at the large text size.
 2. In it, filmed: left arrow to an earlier week, right arrow back, L2 / R2 through week, month, year: the page never goes blank, title and numbers change in one go; an empty week says so in the middle; X opens Remove apps, B closes that, B again the recap.
@@ -398,7 +402,7 @@ LEVEL 1, QA app only. Note the settings first and put them back. PASS only with 
 6. The preset "Rummaged box" (put your layout back after): crooked, no box through another; Right held 2 s.
 7. Empty windows: App drawer search "zzz", L1 with no shortcuts, a game without achievements: icon and line in the middle; B closes. Settings > Controls > What the buttons do; Library and Accounts: every folded group has its line.
 
-### HW-72 Updates 853 and 854 (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab): 1, 3, 4, 5 PASS; 2 measured (Voltcap row 25.8 % janky with, 8.6 % without; Library 19.6 %); 6 not run
+### HW-72 Updates 853 and 854 (for the version after v0.7.2) - PARTLY RUN 27 Dec 2026 (qa-858-e44a5ab): 1, 3, 4, 5 PASS; 2 measured (Voltcap row 25.8 % janky with, 8.6 % without; Library 19.6 %); 28 Dec 2026 (qa-863-29eac42): 6 PASS, 2 now 1.7 to 3.4 % with, 1.7 to 2.9 % without
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Whole covers, screenshot each: Grid, Voltcap row, Library, Timeline, Consoles: square covers (GBA, PlayStation) whole with their title, the soft ground calm, the badge readable. Settings > Home > Layout options > "Whole covers" off: as before; put it back on.
 2. The same homes with Right held 2 s (`dumpsys gfxinfo`, against the switch off): not slower, no cover changes its size after it came in.
