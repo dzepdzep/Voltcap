@@ -9187,12 +9187,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still."
+   "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still.",
+   "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left."
   },
   {
    "id": "D761",
@@ -9200,12 +9202,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open (File select verified, Channel grid not; 28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/Motion.kt"
+    "app/src/main/java/com/shelf/launcher/ui/Motion.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "pageSlide / StyleFileSelect: a held step changes the page at once."
+   "fix": "pageSlide / StyleFileSelect: a held step changes the page at once.",
+   "hardware_863": "File select: pages full at once, picked file in view. Channel grid: pages still slide while held, the picked channel is out of view in both directions."
   },
   {
    "id": "D762",
@@ -9213,12 +9217,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts."
+   "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts.",
+   "hardware_863": "Profile picture gone. The bright home still flashes for one frame (0.03 s, was 0.1 s): mean brightness Voltcap row 27, 66, 18; Tile home 34, 48, 19; Grid 35, 70, 24."
   },
   {
    "id": "D763",
@@ -9226,10 +9232,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-863-29eac42); for Tile home itself see D770",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/SearchLayouts863Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SearchLayouts863Test.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
    "fix": "FoldGroup keeps the group open the jump went into; SettingsIndex.layoutOf: such a hit says so and opens that layout's page."
   },
@@ -9239,10 +9246,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/Carousel.kt"
+    "app/src/main/java/com/shelf/launcher/ui/Carousel.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
    "fix": "The pile stays under the row's top."
   },
@@ -9252,10 +9260,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
    "fix": "FilterPill: a mid grey ground and an edge on pale themes."
   },
@@ -9265,12 +9274,14 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 863 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "At most 7 % may be cut there, else the whole cover stands in its band."
+   "fix": "At most 7 % may be cut there, else the whole cover stands in its band.",
+   "hardware_863": "A square cover now stands in a band with room above and below but is still cut 3.5 % on each side (352 of 378 px): the first and last letter of its title are trimmed. With a band there is no need to cut at all."
   },
   {
    "id": "D767",
@@ -9278,10 +9289,176 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "NOT REPRODUCED in the cloud (one press works in PresetsTap862RoboTest); to be tried again on the Flip 2",
+   "status": "wontfix: not a defect (28 Dec 2026, Flip 2, qa-863-29eac42: first press worked 10 of 10, by pad and by touch; the press of 27 Dec came while the page was still gliding)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/PresetsTap862RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/PresetsTap862RoboTest.kt",
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D768",
+   "title": "Side menu, Game clip part: the clip plays on behind an open game window",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+   ],
+   "fix": "none yet; the clip's pause (LauncherScreen.kt, HomeClipPart) lists panelHold, clipCovered, homeCovered - the Side menu's own game window doesn't seem to count"
+  },
+  {
+   "id": "D769",
+   "title": "Game clip part: the card stands there black for about 0.3 s before the video fades in",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+   ],
+   "fix": "none yet; HomeClipPart paints its box black at once, the video fades in over it"
+  },
+  {
+   "id": "D770",
+   "title": "Settings search, \"Collections as folders\" picked while in Tile home: the light lands on the head of Layout options, not on the setting (3 of 3); a colour group stands open and folds 1.6 s later",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D771",
+   "title": "Recap: the page promises \"earlier / later\" for Left / Right, but right after opening they move between Week, Month, Year (Left does nothing); only after Down do they change the week",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/YearRecapDialog.kt"
+   ],
+   "fix": "none yet; bar starts on the period shown, RECAP_KEYS says otherwise"
+  },
+  {
+   "id": "D772",
+   "title": "Large text: home parts don't make room. News lies over the console's heading in Side menu and over \"Never played\" in Icon bar, the description over the category pills in Voltcap row (receding row preset)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D773",
+   "title": "Preset \"memcard_rows\" (Memory card): the achievements part covers the end of the console's name (Game Boy Advance)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D774",
+   "title": "Cinema and Arctic with narrow cards: a game without a cover has its name cut inside a word (\"Poken\" for Pokemon Emerald)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D775",
+   "title": "Square covers in Hub, Spotlight, Icon bar and Record crate: the console badge lies on the first letters of the printed title; in Grid the picked game's achievement bar lies on it",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D776",
+   "title": "Save Vault: after A on a save and B back, another save is lit (2 of 3: the first one in view); already while the save is open the list behind has moved. L1 / R1 then moved the list without the light (seen once)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D777",
+   "title": "Grid, start of a game: the flying cover is cut at both sides though Whole covers is on",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D778",
+   "title": "Preset Arcade 1 with its background: the console's name in pale green on the bright sun is hard to read",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D779",
+   "title": "Trading cards: a square cover is cut at the top and bottom (its title halved) though Whole covers is on",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
    ],
    "fix": "none yet"
   },
