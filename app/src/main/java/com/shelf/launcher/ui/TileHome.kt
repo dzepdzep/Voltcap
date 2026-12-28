@@ -915,6 +915,7 @@ internal fun HomeTile(
         if (shineOn && !free) {
             MasteredShine(Modifier.fillMaxSize(), if (focused) 0.55f else 0.32f)
         }
+        if (!free) AwardOnCover(game.stableKey, focused, corner) // (881, D850)
         if (favorite && look.favoriteStar) {
             Icon(
                 Icons.Filled.Star, contentDescription = "Favorite", tint = accent,

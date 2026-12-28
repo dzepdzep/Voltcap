@@ -4272,7 +4272,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
         SwitchRow(
             icon = Icons.Filled.ViewWeek,
             title = "Case sides like the real ones",
-            subtitle = "For games without a picture of their real side. On: the sides of cases and boxes are laid out as that console's real ones, with the game's own logo and colours. Off (default): the simple side with the name. Pictures of real sides stay as they are.",
+            subtitle = "For games without a picture of their real side. On (default): the sides of cases and boxes are laid out as that console's real ones, with the game's own logo and colours. Off: the simple side with the name. Pictures of real sides stay as they are.",
             checked = com.shelf.launcher.data.Features.caseSpines.state.value,
             onChange = { com.shelf.launcher.data.Features.caseSpines.value = it }
         )

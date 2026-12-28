@@ -321,6 +321,7 @@ internal fun HomeGameGrid(
                         if (!spines && pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(8.dp))
                         else if (!spines && box3d == null && realScan) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(8.dp))
                         val flatCover = !spines && pick == null && box3d == null && !realScan && url != null && url == cover && gridAspect(cardArtType, tiles) <= 1f
+                        if (!spines && pick == null && box3d == null && !realScan && url != null) AwardOnCover(g.stableKey, on, corner, if (outlined) 2.5.dp else 0.dp, shine = true) // (881, D850)
                         ConsoleBadge(g.platform, badgeAutoAt(flatCover), g.packageName, onCase = box3d != null && !spines, lane = lane)
                         // Update 125: the achievement progress on the game you're on (R1 Progress tile).
                         // (Update 129: placed by the R1 Achievements tile.)

@@ -147,10 +147,16 @@ internal object HomeScans {
      * [map]: each scan looked up (they come in one by one while you scroll, or as a category opens) rebuilt every case on
      * the screen — the largest part of a sluggish row.
      */
-    fun of(key: String): List<Pair<String, String>>? = slot(key).scans.value
+    fun of(key: String): List<Pair<String, String>>? = if (onScreensThread()) slot(key).scans.value else map[key]
 
     /** Update 208: [known], read as [of] is (only this game redraws when it changes). */
-    fun knownHere(key: String): Boolean = slot(key).known.value
+    fun knownHere(key: String): Boolean = if (onScreensThread()) slot(key).known.value else known(key)
+
+    /**
+     * 881 (D851, Flip 2: a crash with Right held in Case flow just after the start): a game's own slot is only ever made on the screen's
+     * thread. Made on another one, while the screen was being composed from a moment before, it could not be read there: Compose throws.
+     */
+    private fun onScreensThread(): Boolean = android.os.Looper.myLooper() == android.os.Looper.getMainLooper()
 
     private class Slot(
         val scans: androidx.compose.runtime.MutableState<List<Pair<String, String>>?>,

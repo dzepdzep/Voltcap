@@ -36,8 +36,9 @@ class CaseSides879Test {
     @Before fun set() { Features.init(ctx); Features.caseSpines.value = true; Features.spinesOwn.value = false }
     @After fun back() { Features.caseSpines.value = Features.caseSpines.default; Features.spinesOwn.value = Features.spinesOwn.default }
 
-    @Test fun offUntilTheOwnerSaysSo() {
-        assertFalse(Features.caseSpines.default)
+    /** (R25: the owner, 28 Dec 2026, after the side by side: "Make them standard".) */
+    @Test fun standardAndCanBeSwitchedOff() {
+        assertTrue(Features.caseSpines.default)
         Features.caseSpines.value = false
         assertFalse(caseSideFor(game("PS2")))
     }

@@ -65,6 +65,7 @@ import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.boundsInRoot
@@ -289,14 +290,21 @@ internal fun SaveExplorerDialog(
             if (info.none { it.index == h } || (h == 0 && gridState.firstVisibleItemScrollOffset > 0)) gridState.animateScrollToItem(h)
         }
     }
+    // (881, D848: a press on the pad right behind L1 / R1 moved the light from the save it was still on. It waits here for the jump, which then
+    // goes there in one step, and is carried out from the console's first save.)
+    val waiting = remember { VaultPresses() }
     LaunchedEffect(jumps) {
-        if (jumpTo < 0) return@LaunchedEffect
+        if (jumpTo < 0) { waiting.carryOut(); return@LaunchedEffect }
         // (871, D820: from the last console round to the first the list walked through all of them, a second and more, nothing outlined)
         val to = headerGridIndex(jumpTo, copyOf(selected))
-        runCatching { if (kotlin.math.abs(gridState.firstVisibleItemIndex - to) > gridState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(12)) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) }
+        runCatching { if (waiting.keys.isNotEmpty() || kotlin.math.abs(gridState.firstVisibleItemIndex - to) > gridState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(12)) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) }
         // The section's first save is composed now: focus it (the D-pad carries on from there).
         kotlinx.coroutines.delay(30)
         firstFocus.takeFocus()
+        if (waiting.keys.isNotEmpty()) {
+            jumpTo = -1; waiting.carryOut()
+            return@LaunchedEffect
+        }
         // (874, D834: going up, the light's own "bring me into view" stopped with the save at the top edge, its console's name above it.
         // 880: that one stays off until the jump is over (vaultBring); a last look here, and the next press on the pad ends it at once.)
         repeat(VAULT_JUMP_FRAMES) {
@@ -317,8 +325,7 @@ internal fun SaveExplorerDialog(
     }
     // Focus lives on the selected slot: when the details window closes it goes straight back there
     // (it used to land nowhere in particular, so the highlight vanished and the D-pad jumped elsewhere).
-    var refocus by remember { mutableStateOf(0) }
-    LaunchedEffect(entries.isNotEmpty(), byName, byConsole, refocus) {
+    LaunchedEffect(entries.isNotEmpty(), byName, byConsole) {
         // Also after Y re-sorts the grid (the selection goes back to the first slot).
         if (entries.isNotEmpty()) { kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() } }
     }
@@ -452,12 +459,23 @@ internal fun SaveExplorerDialog(
             }
             // (857: the saves on the left, the picked one up close on the right - half the window beside a few small saves stood
             // empty. On a narrower screen its line stays under the grid, as it was.)
+            val vaultFocus = androidx.compose.ui.platform.LocalFocusManager.current
+            androidx.compose.runtime.SideEffect {
+                waiting.act = { k -> VaultPresses.way(k)?.let { vaultFocus.moveFocus(it) } ?: entries.getOrNull(loc(selected))?.let { open(it) } }
+            }
             val side = connected && vaultHasSide(androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp)
             Row(Modifier.fillMaxSize()) {
             Column(
                 Modifier
                     .weight(1f)
                     .fillMaxHeight()
+                    .onPreviewKeyEvent { e ->
+                        if (e.type == KeyEventType.KeyDown && jumpTo >= 0 && detail == null && VaultPresses.waits(e.key)) {
+                            if (waiting.keys.isEmpty()) jumps++
+                            if (waiting.keys.size < 3) waiting.keys.addLast(e.key)
+                            true
+                        } else false
+                    }
                     .onKeyEvent { e ->
                         when {
                             detail != null || e.type != KeyEventType.KeyUp -> false
@@ -470,7 +488,7 @@ internal fun SaveExplorerDialog(
                             byConsole && (e.key == Key.ButtonL1 || e.key == Key.ButtonR1) && sections.size > 1 -> {
                                 val cur = sectionOf(selected)
                                 val next = if (e.key == Key.ButtonR1) (cur + 1) % sections.size else (cur - 1 + sections.size) % sections.size
-                                selected = copyOf(selected) * n + sectionStart[next]; jumpTo = next; jumps++; refocus++
+                                selected = copyOf(selected) * n + sectionStart[next]; jumpTo = next; jumps++ // (881: the jump takes the light there itself; a second try 60 ms later took it back from a press on the pad)
                                 sounds?.play(UiSound.MOVE); true
                             }
                             else -> false
@@ -709,6 +727,23 @@ internal fun SaveExplorerDialog(
 
 /** The save you're on in the vault: its key, its place and the order it was in. */
 internal class VaultHeld(var key: String? = null, var index: Int = 0, var sort: String? = null)
+
+/** 881 (D848): the presses that came while L1 / R1 was still bringing a console ([keys]), and what each does ([act]). */
+private class VaultPresses {
+    val keys = ArrayDeque<Key>()
+    var act: (Key) -> Unit = {}
+    suspend fun carryOut() { while (keys.isNotEmpty()) { androidx.compose.runtime.withFrameNanos { }; act(keys.removeFirst()) } }
+    companion object {
+        fun way(k: Key): androidx.compose.ui.focus.FocusDirection? = when (k) {
+            Key.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
+            Key.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
+            Key.DirectionLeft -> androidx.compose.ui.focus.FocusDirection.Left
+            Key.DirectionRight -> androidx.compose.ui.focus.FocusDirection.Right
+            else -> null
+        }
+        fun waits(k: Key): Boolean = way(k) != null || k == Key.ButtonA || k == Key.DirectionCenter || k == Key.Enter
+    }
+}
 
 /** 867: the focus, as soon as the slot it is for is there (a slow frame or two after a scroll it isn't yet, and the light stayed behind). */
 private suspend fun FocusRequester.takeFocus() {

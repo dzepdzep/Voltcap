@@ -1,7 +1,7 @@
 # Case and box sides of update 879: what each console's side was laid out after
 
 For a game without a picture of its real side. `ui/CaseSpines.kt` draws the side of its case or box as that console's real ones are laid out. Settings > Game look > More look options > "Case sides like the real ones"
-(`Features.caseSpines`), **off by default** until the owner approves the side by side (R25). Real side scans, your cut of a full scan, your picks, one spine for all, "Matching spines" and Voltcap's own Steam / Android
+(`Features.caseSpines`), **on by default** since update 881: the owner saw the side by side and said "Make them standard" (28 Dec 2026, R25). Whoever switched it on or off keeps their choice. Real side scans, your cut of a full scan, your picks, one spine for all, "Matching spines" and Voltcap's own Steam / Android
 cases come first and are unchanged (`caseSideFor`, `CaseSides879Test`).
 
 **What is printed:** the console's mark (the ones Voltcap already shows), the game's own logo where it reads on that ground and else its name, colours and pictures from its cover.

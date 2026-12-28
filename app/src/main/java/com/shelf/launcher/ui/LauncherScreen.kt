@@ -2243,6 +2243,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     }
     // Mastered / completed games, for the shimmer on drawn cartridges / discs / cases in every layout.
     androidx.compose.runtime.LaunchedEffect(awardsByKey) {
+        AwardShine.awards = awardsByKey
         AwardShine.keys = awardsByKey.filterValues {
             it == com.shelf.launcher.data.RaAward.MASTERED || it == com.shelf.launcher.data.RaAward.COMPLETED
         }.keys

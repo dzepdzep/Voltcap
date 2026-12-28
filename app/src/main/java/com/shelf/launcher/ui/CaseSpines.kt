@@ -55,6 +55,17 @@ internal object CaseSpines {
     fun logoFits(logoAspect: Float, along: Float, across: Float, clear: Float): Boolean =
         logoAspect >= 1.5f && minOf(across * logoAspect, along) >= along * 0.25f && clear >= 0.34f
 
+    /** 881 (Flip 2): [logo] without the empty margins some files have round it - printed with them it came out small. */
+    fun tight(logo: Bitmap): Bitmap {
+        val w = logo.width; val h = logo.height
+        if (w < 8 || h < 8 || !logo.hasAlpha() || logo.isHardwareBitmap()) return logo
+        val px = IntArray(w * h); logo.getPixels(px, 0, w, 0, 0, w, h)
+        var l = w; var t = h; var r = -1; var b = -1
+        for (y in 0 until h) for (x in 0 until w) if ((px[y * w + x] ushr 24) > 40) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > b) b = y }
+        if (r - l < 8 || b - t < 4 || (r - l + 1 > w * 0.96f && b - t + 1 > h * 0.96f)) return logo
+        return Bitmap.createBitmap(logo, l, t, r - l + 1, b - t + 1)
+    }
+
     /** How much of [logo] (its opaque part) clearly stands out from [ground], by lightness or by colour: 0 - 1. */
     fun clear(logo: Bitmap, ground: Int): Float {
         val g = GeneratedLabels.lum(ground); var n = 0; var ok = 0
@@ -105,7 +116,7 @@ internal object CaseSpines {
     fun paint(context: android.content.Context, platform: String?, region: CaseRegion, title: String, w: Int, cover: Bitmap?, logo: Bitmap?, h: Int = H): Bitmap? {
         if (!covers(platform)) return null
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        Side(context, platform!!, region, title, Canvas(b), w.toFloat(), h.toFloat(), cover, logo).draw()
+        Side(context, platform!!, region, title, Canvas(b), w.toFloat(), h.toFloat(), cover, logo?.let { tight(it) }).draw()
         return b
     }
 
@@ -499,8 +510,10 @@ private fun caseSideKey(g: Game, region: CaseRegion, title: String, w: Int, cove
 internal fun rememberCaseSide(g: Game, title: String, aspect: Float, wanted: Boolean): CaseSide {
     if (!wanted || !caseSideFor(g)) return NONE
     val ctx = androidx.compose.ui.platform.LocalContext.current.applicationContext
-    val coverUrl = HomeScans.cover?.invoke(g.stableKey)
-    val logoUrl = HomeScans.labelArt?.invoke(g.stableKey)?.first
+    // (881, D849: a cover or logo that can't be loaded counts as none, as on the stickers since 880: the side stood dark for the whole
+    // moment, on every visit, and what was then made was kept where nothing looked for it.)
+    val coverUrl = HomeScans.cover?.invoke(g.stableKey)?.takeUnless { PartsMissing.gone(it) }
+    val logoUrl = HomeScans.labelArt?.invoke(g.stableKey)?.first?.takeUnless { PartsMissing.gone(it) }
     val region = CaseCatalog.regionOf(g.romPath ?: g.name)
     val w = CaseSpines.width(aspect)
     val key = caseSideKey(g, region, title, w, coverUrl, logoUrl)
@@ -508,13 +521,14 @@ internal fun rememberCaseSide(g: Game, title: String, aspect: Float, wanted: Boo
     var failed by remember(key) { mutableStateOf(false) }
     val known = remember(key, made) { DerivedArt.peekNamed<Bitmap>(key) }
     if (known != null) return remember(known) { CaseSide(true, known) }
-    val cover = rememberSoftBitmap(coverUrl, 480, trim = true)
-    val logo = rememberSoftBitmap(logoUrl, 480, trim = true)
-    val here = (coverUrl == null || cover != null) && (logoUrl == null || logo != null)
+    val coverLoad = rememberSoftLoad(coverUrl, 480, trim = true); val logoLoad = rememberSoftLoad(logoUrl, 480, trim = true)
+    val cover = coverLoad.bitmap; val logo = logoLoad.bitmap
+    val here = coverLoad.done && logoLoad.done
     LaunchedEffect(key, here) {
         if (!here) kotlinx.coroutines.delay(1500)
         // (Made without a picture that is still missing: shown, but not kept under the full key.)
-        val k = if (here) key else "$key|${cover != null}|${logo != null}"
+        if (here) { PartsMissing.note(coverUrl, coverLoad); PartsMissing.note(logoUrl, logoLoad) }
+        val k = if (here) caseSideKey(g, region, title, w, coverUrl.takeIf { cover != null }, logoUrl.takeIf { logo != null }) else "$key|${cover != null}|${logo != null}"
         val b = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching { DerivedArt.named(k) { CaseSpines.paint(ctx, g.platform, region, title, w, cover, logo)!! } }.getOrNull()
         }
@@ -525,18 +539,20 @@ internal fun rememberCaseSide(g: Game, title: String, aspect: Float, wanted: Boo
 
 /** 879: [g]'s side made ahead of the scroll (the cases next to the one shown), as [rememberCaseSide] asks for it. */
 internal suspend fun warmCaseSide(context: android.content.Context, g: Game) {
-    val coverUrl = HomeScans.cover?.invoke(g.stableKey); val logoUrl = HomeScans.labelArt?.invoke(g.stableKey)?.first
+    val coverUrl = HomeScans.cover?.invoke(g.stableKey)?.takeUnless { PartsMissing.gone(it) }
+    val logoUrl = HomeScans.labelArt?.invoke(g.stableKey)?.first?.takeUnless { PartsMissing.gone(it) }
     val region = CaseCatalog.regionOf(g.romPath ?: g.name); val title = gameDisplayName(g.name); val w = CaseSpines.width(caseSideAspect(g))
-    val key = caseSideKey(g, region, title, w, coverUrl, logoUrl)
+    var key = caseSideKey(g, region, title, w, coverUrl, logoUrl)
     if (DerivedArt.peekNamed<Bitmap>(key) != null) return
     suspend fun pic(u: String?): Bitmap? = u?.let {
         val r = coil.request.ImageRequest.Builder(context).data(it).size(480, 480).precision(coil.size.Precision.INEXACT).allowHardware(false)
             .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true).transformations(TrimUniformMargins)
             .memoryCacheKey(coil.memory.MemoryCache.Key(softKey(480, it, true))).build()
-        (coil.Coil.imageLoader(context).execute(r).drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap
+        val res = coil.Coil.imageLoader(context).execute(r)
+        (res.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap.also { b -> PartsMissing.note(it, b != null) }
     }
     val cover = pic(coverUrl); val logo = pic(logoUrl)
-    if ((coverUrl != null && cover == null) || (logoUrl != null && logo == null)) return
+    key = caseSideKey(g, region, title, w, coverUrl.takeIf { cover != null }, logoUrl.takeIf { logo != null })
     runCatching { DerivedArt.named(key) { CaseSpines.paint(context, g.platform, region, title, w, cover, logo)!! } }
 }
 

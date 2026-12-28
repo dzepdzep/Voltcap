@@ -91,7 +91,7 @@ internal open class PresetHome848RoboTest {
             metadata = each { GameMetadata(games[it].name, STORY, 1994 + it % 9, 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
             playtime = each { 3_600_000L * (2 + it) + 900_000L }, lastPlayedAt = each { System.currentTimeMillis() - 86_400_000L * (1 + it) },
             raProgress = each { RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 6 + it, PossibleScore = 240, ScoreAchieved = 60 + it * 10) },
-            raAchievementDetails = list, nowPlaying = com.shelf.launcher.data.NowPlaying(if ("LONG" in look) "Quiet Orbit above the Seven Drowned Cities (Extended Night Version)" else "Quiet Orbit", if ("LONG" in look) "The Night Shift Orchestra & the Harbour Choir" else "The Night Shift", "music.test", true, durationMs = 214_000)
+            raAchievementDetails = list, raCompletionById = if ("GOLD" in look) games.indices.associate { 100 + it to com.shelf.launcher.data.RaCompletionEntry(HighestAwardKind = if (it % 2 == 0) "mastered" else "completed") } else emptyMap(), nowPlaying = com.shelf.launcher.data.NowPlaying(if ("LONG" in look) "Quiet Orbit above the Seven Drowned Cities (Extended Night Version)" else "Quiet Orbit", if ("LONG" in look) "The Night Shift Orchestra & the Harbour Choir" else "The Night Shift", "music.test", true, durationMs = 214_000)
         )
     }
 
@@ -131,8 +131,9 @@ internal open class PresetHome848RoboTest {
         for (p in list.take(1) + list) { // (The first one twice: its covers were still loading in the first picture of a run.)
             Features.restore(start)
             // (877: CARTS in VOLTCAP_PRESETLOOK: the cartridges / discs look on every layout.)
-            val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }
+            val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }.let { if ("GOLD" in look) it.copy(masteredStyle = com.shelf.launcher.data.MasteredStyle.BORDER) else it }
             applyPresetExtras(p, a)
+            // (881: GOLD: every game mastered or completed, with the golden border.)
             // (879: SIDES: the sides of cases laid out like the real ones; SPINES: the spines look on every layout.)
             if ("SIDES" in look) Features.caseSpines.value = true
             if ("SPINES" in look) Features.spineLook.value = true

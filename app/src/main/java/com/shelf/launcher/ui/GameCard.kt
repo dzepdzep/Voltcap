@@ -1444,7 +1444,7 @@ private fun awardBrush(tint: Color, shimmer: Boolean, w: Float, h: Float): Brush
 /** 844 (D730): the mastered / completed frame over the card, its brush made while drawing (Modifier.border's place and corners). */
 private fun Modifier.awardBorder(width: androidx.compose.ui.unit.Dp, tint: Color, shimmer: Boolean, corner: androidx.compose.ui.unit.Dp): Modifier = drawWithContent {
     drawContent()
-    val s = width.toPx(); val half = s / 2f
+    val s = width.toPx().coerceAtMost(size.minDimension * 0.05f); val half = s / 2f // (881: thinner on a very small cover)
     drawRoundRect(
         awardBrush(tint, shimmer, size.width, size.height), topLeft = Offset(half, half),
         size = androidx.compose.ui.geometry.Size((size.width - s).coerceAtLeast(0f), (size.height - s).coerceAtLeast(0f)),
@@ -1612,6 +1612,22 @@ internal fun MasteredShine(modifier: Modifier, strength: Float = 0.4f) {
  */
 internal object AwardShine {
     var keys by androidx.compose.runtime.mutableStateOf<Set<String>>(emptySet())
+    /** 881: every award, for the golden border in the layouts that aren't handed them ([AwardOnCover]). */
+    var awards by androidx.compose.runtime.mutableStateOf<Map<String, RaAward>>(emptyMap())
+}
+
+/**
+ * 881 (D850, Flip 2: "Golden border" showed only in the Voltcap row): the mastered / beaten frame over a flat cover that fills its box,
+ * [inset] from its edge where the layout's own frame stands there; with [shine] the light over it as well. Nothing for other games.
+ */
+@Composable
+internal fun AwardOnCover(key: String, focused: Boolean, corner: androidx.compose.ui.unit.Dp, inset: androidx.compose.ui.unit.Dp = 0.dp, shine: Boolean = false) {
+    val titles = LocalTitleOptions.current
+    if (shine && titles.masteredShimmer && key in AwardShine.keys) MasteredShine(Modifier.fillMaxSize(), if (focused) 0.55f else 0.32f)
+    if (titles.masteredStyle != com.shelf.launcher.data.MasteredStyle.BORDER) return
+    val award = AwardShine.awards[key] ?: return
+    val tint = if (LocalCardLook.current.masteredThemeColor) ShelfTheme.accent else awardTint(award)
+    Box(Modifier.fillMaxSize().padding(inset).awardBorder(if (focused) 3.5.dp else 2.5.dp, tint, titles.masteredShimmer && focused, (corner - inset).coerceAtLeast(0.dp)))
 }
 
 /** The mastered shimmer over the drawn object's own shape when game [key] is mastered / completed (and the switch is on). */

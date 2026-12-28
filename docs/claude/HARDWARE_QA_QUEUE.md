@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-88 Update 881 (for the version after v0.7.2) - NOT RUN
+LEVEL 1, QA app. The findings of qa-880 again; the new case sides are on by default now.
+1. **The crash first (D851).** Case sides on. Stop the QA app, start it, Case flow, and hold Right at once: ten times, also Left, also in Case stacks and Game shelf. No crash in logcat ("Reading a state that was created after").
+2. The switch: Settings > Game look > More look options > "Case sides like the real ones" was touched in this QA app, so it keeps its value; say which. Switch it off and on by touch: the sides change at once. (A new install has it on: only if a fresh QA app is at hand, never by clearing data.)
+3. A game whose logo can't be loaded (Metroid Fusion with `voltcap_test_artfix`): Game shelf and Case flow show its side at once from the second visit on, no dark side for 1.5 s (D849). The first time: how long.
+4. `voltcap_test_playfix on`, Settings > Game look > Mastered games > Golden border: the gold frame in Voltcap row, Grid, Tiles, Hero, Library and Channel grid, inside the frame of the game you're on; no frame round a cartridge or case (D850). Moving through Grid stays smooth (gfxinfo).
+5. Save Vault: L1 and Down in the same instant, ten times, also at the list's end; R1 the same: the light goes to the row below the console L1 went to (D848). L1 alone as before (D834).
+
 ### HW-87 Update 880 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-880-fbb2032, no crash): 1 to 5 PASS (D834, D843 to D847 verified; Cardboard box 5 frames, D829); 6 PASS in Voltcap row, Grid and Tiles have no golden frame (D850)
 Results: docs/qa-evidence/hw-20261228-880/RESULTS.md. New and small: D848 (Save Vault: L1 and Down in the same instant).
 LEVEL 1, QA app. The findings of qa-878 again.

@@ -481,7 +481,7 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
                 ensureActive()
                 // (879: or its side laid out like the real ones, when it has no picture of its own.)
                 if (caseSideFor(g)) {
-                    if (HomeScans.knownHere(g.stableKey) && HomeScans.map[g.stableKey]?.any { it.first == "Spine" } != true) warmCaseSide(context, g)
+                    if (HomeScans.known(g.stableKey) && HomeScans.map[g.stableKey]?.any { it.first == "Spine" } != true) warmCaseSide(context, g)
                     continue
                 }
                 val res = case3dSpineRes(g.platform) ?: continue

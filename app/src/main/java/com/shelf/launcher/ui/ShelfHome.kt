@@ -1059,7 +1059,8 @@ private fun SpineBody(g: Game, physical: List<Pair<String, String>>?, modifier: 
     }
     // 879: laid out like the console's real ones, for the slot it stands in.
     if (caseSideFor(g)) {
-        SpineSlot(RealSpineShape.of(g.platform) ?: caseSideAspect(g), modifier, g.stableKey.hashCode()) { inner ->
+        // (881, Flip 2: with odd, very slim scans beside it the side was a thin strip with tiny letters: near its own shape at least.)
+        SpineSlot(caseSideAspect(g).let { own -> RealSpineShape.of(g.platform)?.coerceIn(own * 0.8f, own * 1.25f) ?: own }, modifier, g.stableKey.hashCode()) { inner ->
             androidx.compose.foundation.layout.BoxWithConstraints(inner.clip(RoundedCornerShape(2.dp))) {
                 val slot = if (maxHeight > 0.dp && maxHeight != androidx.compose.ui.unit.Dp.Infinity) maxWidth / maxHeight else caseSideAspect(g)
                 val side = rememberCaseSide(g, name, kotlin.math.round(slot * 100f) / 100f, true)

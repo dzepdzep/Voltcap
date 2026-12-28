@@ -571,6 +571,7 @@ private fun CoverWheel(
                 // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
                 else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtCover(g, null, lane = lane) }
+                if (!free && cover != null) AwardOnCover(g.stableKey, lit, when (style) { Features.HeroCardStyle.ROUNDED -> 9.dp; Features.HeroCardStyle.WIDE -> 8.dp; else -> 2.dp }, if (lit && frameOn) 2.dp else 0.dp) // (881, D850)
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(!free && cover != null && !wide), packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).

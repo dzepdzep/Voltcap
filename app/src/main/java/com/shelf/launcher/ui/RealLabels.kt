@@ -392,10 +392,16 @@ internal object RealLabels {
 
 /** 880 (D843): the logos and wide pictures that could not be loaded in this session: a sticker doesn't wait for them a second time. */
 internal object PartsMissing {
-    private val failed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    fun note(url: String?, load: SoftLoad) { if (url != null && load.done) { if (load.bitmap == null) failed.add(url) else failed.remove(url) } }
+    private val failed = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    /** 881: forgotten after a while, so a picture that failed without a connection is tried again. */
+    const val KEEP_MS = 5 * 60_000L
+    fun note(url: String?, load: SoftLoad) { if (load.done) note(url, load.bitmap != null) }
+    fun note(url: String?, loaded: Boolean) { if (url != null) { if (loaded) failed.remove(url) else failed[url] = now() } }
+    /** [url] could not be loaded a moment ago. */
+    fun gone(url: String?): Boolean = url != null && failed[url]?.let { now() - it < KEEP_MS } == true
     /** Nothing more to wait for: there is none, it is here, it failed now or before. */
-    fun settled(url: String?, load: SoftLoad): Boolean = url == null || load.done || url in failed
+    fun settled(url: String?, load: SoftLoad): Boolean = url == null || load.done || gone(url)
+    private fun now() = System.nanoTime() / 1_000_000
 }
 
 /**
