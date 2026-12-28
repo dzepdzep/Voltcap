@@ -27,7 +27,7 @@ class Batch675rTest {
 
     @Test fun inlineFactLabelsAreNeverCut() {
         assertEquals(78f, factLabelWidth(widest = 50.dp, row = 400.dp).value, 0.01f)    // short labels: the old 78 dp
-        assertEquals(105f, factLabelWidth(widest = 100.dp, row = 400.dp).value, 0.01f)  // Pocket ribbon's CONSOLE / TROPHIES
+        assertEquals(109f, factLabelWidth(widest = 100.dp, row = 400.dp).value, 0.01f)  // Pocket ribbon's CONSOLE / TROPHIES
         assertEquals(135f, factLabelWidth(widest = 200.dp, row = 300.dp).value, 0.01f)  // capped at 45 % - the label wraps
         val s = src("WinScenesMore.kt")
         val body = s.substring(s.indexOf("internal fun ColumnScope.SceneFactsBody("), s.indexOf("internal fun factLabelWidth("))

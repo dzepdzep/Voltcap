@@ -760,8 +760,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                             ctx.summary?.let {
                                 Spacer(Modifier.height(8.dp))
                                 // (674h: the story gives way by design where the inset has no room left - Details has it whole.)
-                                Text(it, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, lineHeight = 16.sp,
-                                    maxLines = if (h > 420.dp) 5 else 3, modifier = Modifier.semantics { this[QaClip.GivesWay] = true })
+                                Box(Modifier.semantics { this[QaClip.GivesWay] = true }) { StoryPreview(it, if (h > 420.dp) 5 else 3, Color.White.copy(alpha = 0.92f)) }
                             }
                         }
                     }
@@ -1537,7 +1536,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
             }
             ctx.summary?.let {
                 Spacer(Modifier.height(6.dp))
-                Text(it, color = Color(0xFFB9BEC9), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 3)
+                StoryPreview(it, 3, Color(0xFFB9BEC9))
             }
         }
         }
@@ -1954,7 +1953,7 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
                     }
                 }
             } else if (!ctx.summary.isNullOrBlank()) {
-                Text(ctx.summary, color = Color(0xFFC5D0E0), fontSize = 12.sp, maxLines = 5, lineHeight = 16.sp)
+                StoryPreview(ctx.summary, 5, Color(0xFFC5D0E0))
             }
             if (ctx.chips.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))

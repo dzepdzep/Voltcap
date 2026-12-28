@@ -701,10 +701,10 @@ internal fun ColumnScope.SceneFactsBody(ctx: WinSceneCtx, label: Color, value: C
     } else ctx.pageBody(Modifier.weight(1f).fillMaxWidth())
 }
 
-/** 675r (pure, Batch675rTest): the inline facts' label column - the widest label plus its 4 dp gap, 78 dp at least (the old fixed
+/** 675r (pure, Batch675rTest): the inline facts' label column - the widest label plus its 8 dp gap (870, was 4), 78 dp at least (the old fixed
  *  width), 45 % of the row at most (a label wider than that wraps, never cut). */
 internal fun factLabelWidth(widest: androidx.compose.ui.unit.Dp, row: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
-    (widest + 4.dp + 1.dp).coerceAtLeast(78.dp).coerceAtMost(maxOf(78.dp, row * 0.45f))
+    (widest + 8.dp + 1.dp).coerceAtLeast(78.dp).coerceAtMost(maxOf(78.dp, row * 0.45f))
 
 /** Update 476: the cue's backing — the window's ground behind light ink (dark windows), a pale one behind dark ink. */
 internal fun sceneCueBack(ink: Color): Color =
@@ -789,9 +789,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                 // printed under the name: the list starts with what the sleeve doesn't say yet.)
                 val facts = shownFacts(ctx, setOf("Console", "Year"))
                 var rowH by remember { mutableStateOf(0) }
-                val lineH = androidx.compose.material3.LocalTextStyle.current.lineHeight
                 val guess = with(androidx.compose.ui.platform.LocalDensity.current) {
-                    ((if (lineH.isSp) lineH else 16.sp).toPx().coerceAtLeast(14.sp.toPx()) + 4.dp.toPx()).toInt()
+                    (14.5.sp.toPx() + 4.dp.toPx()).toInt() // (870: a row's real height - the text style's own line height counted one row where two fit)
                 }
                 // (675r, RP Nova x1.3 n675d: with More open the list had less than one whole row and drew none, but kept its
                 // weight - an empty band between the rule and PLAY. fill = false: a list that shows no row takes no room; the keys
@@ -803,7 +802,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                         // (674g, f674f / k674f: the list showed one row and part of the next. Its view now ends on a whole row; the
                         // rest scroll.)
                         val hh = if (c.hasBoundedHeight) (c.maxHeight / minRow) * minRow else c.maxHeight
-                        val pl = m.measure(c.copy(minHeight = minOf(c.minHeight, hh), maxHeight = hh)); layout(pl.width, pl.height) { pl.place(0, 0) }
+                        val pl = m.measure(c.copy(minHeight = minOf(c.minHeight, hh), maxHeight = hh)); layout(pl.width, maxOf(pl.height, c.minHeight)) { pl.place(0, 0) } // (870: from the top)
                     }
                 }.verticalScroll(rememberScrollState())) {
                     facts.forEachIndexed { i, (l, v) ->

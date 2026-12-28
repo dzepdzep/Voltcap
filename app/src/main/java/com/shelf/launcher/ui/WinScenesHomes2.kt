@@ -730,7 +730,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                     Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
                 }
                 // (674g, KONKR x1.3 k674f with More open: no room left for the story - it gives way by design (Details has it whole).)
-                ctx.summary?.let { Text(it, color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, lineHeight = 14.sp, maxLines = 4, modifier = Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) }
+                ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.72f), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp))) } }
             } else {
                 // (682w: the page's sections under a tab strip - ABOUT THIS GAME, ACHIEVEMENTS, MANAGE - WinPagesLibrary.kt.)
                 LibraryTabs(ctx, green)

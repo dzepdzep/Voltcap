@@ -47,7 +47,7 @@ internal fun wholeRowsThatFit(heights: List<Int>, room: Int): Int {
 
 /**
  * Update 475 (D245 / D247): a story (a game's summary) in whatever room is left — as many WHOLE lines as fit, up to
- * [maxLines], ending in an ellipsis when cut (the whole story is one press away: Details); nothing at all when not even one
+ * [maxLines], ending with a whole sentence (870: it ended in "...") (the whole story is one press away: Details); nothing at all when not even one
  * line fits, never a half line or a line of no height. Put it in a Column with `Modifier.weight(1f, fill = false)` so the
  * facts and keys around it are laid out first. Marked as giving way for the QA gate.
  */
@@ -59,10 +59,7 @@ internal fun StoryLines(
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.semantics { this[QaClip.GivesWay] = true }) {
         val lineH = with(androidx.compose.ui.platform.LocalDensity.current) { lineHeight.toPx() }
         val fit = storyLinesThatFit(constraints.maxHeight, lineH, maxLines)
-        if (fit >= 1) androidx.compose.material3.Text(
-            text, color = color, fontSize = fontSize, lineHeight = lineHeight, maxLines = fit,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis   // qa-ok: TRUNCATE (summary in the room left, update 475; whole story on Details)
-        )
+        if (fit >= 1) StoryPreview(text, fit, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)))
     }
 }
 
@@ -94,10 +91,7 @@ internal fun StoryWithCue(
         val room = storyLinesThatFit(constraints.maxHeight, lineH, maxLines)
         val (shown, cue) = storyCueSplit(total, room)
         androidx.compose.foundation.layout.Column {
-            if (shown >= 1) androidx.compose.material3.Text(
-                text, color = color, fontSize = fontSize, lineHeight = lineHeight, maxLines = shown,
-                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis   // qa-ok: TRUNCATE (summary; whole story on Details, cue below)
-            )
+            if (shown >= 1) StoryPreview(text, shown, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)))
             if (cue) FullText(STORY_CUE, color = cueColor, fontSize = fontSize * 0.9f, lineHeight = lineHeight,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         }

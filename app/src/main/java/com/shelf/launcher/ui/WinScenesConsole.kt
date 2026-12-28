@@ -273,7 +273,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                         }
                         if (!compact) ctx.summary?.let {
                             Spacer(Modifier.height(8.dp))
-                            Text(it, color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, lineHeight = 16.sp, maxLines = 4)
+                            StoryPreview(it, 4, Color.White.copy(alpha = 0.82f)) // (870: whole sentences)
                         }
                     }
                 }
