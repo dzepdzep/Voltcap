@@ -2222,6 +2222,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 ad050f8b",
    "tree_hash": "claude/beautiful-edison-au83l0 ad050f8b",
    "note": "qa-863-29eac42 + updates 864 to 867; full unit run and the 740 heavy ones before the last line, affected tests after it, static checks and QA self-tests green; rollback qa-863-29eac42; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-869-5482981",
+   "apk_sha256": "65bb34ffccc71ec3a084d82be66e2411b6342fd3fc7c1155d773e7766059caf6",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52280647308)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 5482981a",
+   "tree_hash": "claude/beautiful-edison-au83l0 5482981a",
+   "note": "qa-867-ad050f8 + updates 868 and 869; full unit run 6346 tests with 0 failures, static checks and QA self-tests green; rollback qa-867-ad050f8; artifact of the run (14 days)"
   }
  ]
 }
