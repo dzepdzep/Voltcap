@@ -186,7 +186,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(k.lit, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp) {
+        NativeRows(k.lit, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

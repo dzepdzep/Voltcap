@@ -535,11 +535,10 @@ private fun BladeRow(on: Boolean, p: BladePalette, h: Dp, modifier: Modifier, co
 /** Keeps the list scrolled so [focus] stays in view, gliding (Endless: the short way round). */
 @Composable
 private fun rememberBladeScroll(focus: Int, count: Int, visible: Int, loop: Boolean): Animatable<Float, *> {
-    val scroll = remember { Animatable(0f) }
+    val want = (focus - visible / 2f + 0.5f).coerceIn(0f, (count - visible).coerceAtLeast(0).toFloat())
+    val scroll = remember(CategorySlide.changes) { Animatable(want) } // (874, D832: a new category's list stands at its game from its first frame)
     val reduced = !rememberAnimationsEnabled()
     LaunchedEffect(focus, count, visible) {
-        val maxTop = (count - visible).coerceAtLeast(0).toFloat()
-        val want = (focus - visible / 2f + 0.5f).coerceIn(0f, maxTop)
         if (reduced || abs(want - scroll.value) > visible * 2f) scroll.snapTo(want)
         else scroll.glideOn(want, glideSpring(dampingRatio = 0.9f, stiffness = 420f))
     }

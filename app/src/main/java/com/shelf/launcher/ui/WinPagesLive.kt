@@ -188,7 +188,7 @@ private fun LiveAchievements(ctx: WinSceneCtx, live: Boolean, k: LiveInk, modifi
         Box(Modifier.padding(top = 4.dp, bottom = 6.dp).fillMaxWidth().height(4.dp).background(k.tile)) {
             if (pc > 0) Box(Modifier.fillMaxWidth(pc / 100f).height(4.dp).background(k.accent))
         }
-        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

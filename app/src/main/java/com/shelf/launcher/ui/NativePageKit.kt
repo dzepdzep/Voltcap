@@ -1,5 +1,9 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.modifier.modifierLocalConsumer
+import androidx.compose.ui.modifier.modifierLocalProvider
 import kotlinx.coroutines.ensureActive
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -294,8 +298,23 @@ internal fun NativeItem(
     val lastH = remember { intArrayOf(-1) }
     // (682k: a tapped row that grows - the touch screen's armed confirmation - brings itself into view too.)
     val pressedAt = remember { longArrayOf(0L) }
+    val row = remember { PageRow() }
+    androidx.compose.runtime.DisposableEffect(row) { onDispose { row.page?.rows?.remove(row) } }
     Box(
         modifier
+            .modifierLocalConsumer { val p = ModifierLocalPageScroller.current; if (row.page !== p) { row.page?.rows?.remove(row); row.page = p; p?.rows?.add(row) } }
+            .onPlaced { row.at = it }
+            .onPreviewKeyEvent { e ->
+                val dir = when (e.key) {
+                    androidx.compose.ui.input.key.Key.DirectionDown -> 1
+                    androidx.compose.ui.input.key.Key.DirectionUp -> -1
+                    else -> 0
+                }
+                if (dir == 0 || !live || e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                val by = row.page?.step(row, dir) ?: 0f
+                if (by != 0f) scope.launch { row.page?.state?.animateScrollBy(by) }
+                by != 0f
+            }
             .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
             .bringIntoViewRequester(bring)
             .onSizeChanged { sz ->
@@ -329,7 +348,38 @@ internal fun Modifier.nativeScroll(ink: Color): Modifier {
     // (870: a page that scrolls keeps its right edge clear of the bar - it lay over the values and the cards' ends.)
     var bar by remember { mutableStateOf(false) }
     if (!bar && state.maxValue in 1 until Int.MAX_VALUE) androidx.compose.runtime.SideEffect { bar = true }
-    return this.pageScrollCue(state, ink).verticalScroll(state).then(if (bar) Modifier.padding(end = 9.dp) else Modifier)
+    val scroller = remember(state) { PageScroller(state) }
+    return this.pageScrollCue(state, ink).modifierLocalProvider(ModifierLocalPageScroller) { scroller }.onPlaced { scroller.view = it }
+        .verticalScroll(state).then(if (bar) Modifier.padding(end = 9.dp) else Modifier)
+}
+
+/**
+ * 874 (D835, Flip 2: a long story opened with its last lines below the edge, and Down went to the keys - the rest could not be read): what a
+ * scrolling page tells its rows ([NativeItem]). A row that reaches past the page's edge, or the last one before facts that do, scrolls the
+ * page first; once there is no more that way the press goes on as before. (The shelf's card had this for itself since 682aq8.)
+ */
+internal class PageScroller(val state: androidx.compose.foundation.ScrollState) {
+    var view: LayoutCoordinates? = null
+    val rows = LinkedHashSet<PageRow>()
+    /** How far [dir] (1 down, -1 up) goes first for the row [me]; 0: the press goes to the next row. */
+    fun step(me: PageRow, dir: Int): Float {
+        val v = view?.takeIf { it.isAttached } ?: return 0f
+        fun box(r: PageRow) = r.at?.takeIf { it.isAttached }?.let { v.localBoundingBoxOf(it, clipBounds = false) }
+        val b = box(me) ?: return 0f
+        val left = if (dir > 0) state.maxValue - state.value else state.value
+        val more = rows.any { o -> o !== me && box(o)?.let { if (dir > 0) it.top >= b.bottom - 1f else it.bottom <= b.top + 1f } == true }
+        return pageRowStep(b.top, b.bottom, v.size.height.toFloat(), left, more, dir)
+    }
+}
+internal class PageRow { var at: LayoutCoordinates? = null; var page: PageScroller? = null }
+internal val ModifierLocalPageScroller = androidx.compose.ui.modifier.modifierLocalOf<PageScroller?> { null }
+
+/** 874 (pure): [PageScroller.step] for a row from [top] to [bottom] in a page [view] tall that can go on for [left]; [more]: another row stands that way. */
+internal fun pageRowStep(top: Float, bottom: Float, view: Float, left: Int, more: Boolean, dir: Int): Float {
+    if (left <= 0) return 0f
+    val out = if (dir > 0) bottom - view else -top
+    val want = if (out > 1f) out else if (!more) left.toFloat() else return 0f
+    return dir * minOf(want, view * 0.6f, left.toFloat())
 }
 
 /** Which achievement a page has opened (A on it shows all it asks); one at a time, forgotten with the game. */
@@ -465,8 +515,8 @@ internal fun NativeRows(
     ink: androidx.compose.ui.graphics.Color, modifier: Modifier, spacing: androidx.compose.ui.unit.Dp = 0.dp,
     /** The page's first focus (its order key) is printed in the list's first row - the Record crate's stamp, the Dock's key. */
     head: Boolean = false,
-    /** For a [head] list: the order - a new one puts the list back at its head, as the eager column was. */
-    order: Any? = null,
+    /** The order of the rows: a new one puts the list back at its start (874, D833: every list - it held its place by key, and the change seemed to do nothing). */
+    order: Any?,
     /** 831: the rows end in a percent or points at the list's edge: they stay clear of the scroll bar (it stood on them). */
     barRoom: Boolean = true,
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit
@@ -483,16 +533,15 @@ internal fun NativeRows(
     // again and when the order changes - the stamp is then built and takes the focus in the same frames as before.)
     if (head) {
         val live = LocalNativeLive.current
-        val seen = remember { booleanArrayOf(false, false) }
+        val seen = remember { booleanArrayOf(false) }
         LaunchedEffect(live) {
             if (seen[0] && live && (state.firstVisibleItemIndex > 0 || state.firstVisibleItemScrollOffset > 0)) state.requestScrollToItem(0)
             seen[0] = true
         }
-        LaunchedEffect(order) {
-            if (seen[1]) state.requestScrollToItem(0)
-            seen[1] = true
-        }
     }
+    // (asked for before the new order is laid out: never a frame of it at the old place)
+    val lastOrder = remember { arrayOf(order) }
+    if (lastOrder[0] != order) androidx.compose.runtime.SideEffect { lastOrder[0] = order; state.requestScrollToItem(0) }
     // (682aq, KONKR + RP Classic lazywalk: 140 quick Downs - bursts of ten - stopped on row 30 / 52 of 120 where the eager column
     // reached the end. Diagnostics (682aq6 / aq9): every press reached the rows and every focus move "succeeded" - but a move made
     // while the list was gliding, or onto a row not yet laid out, landed by position on a row already passed (Down 5 -> 4, again

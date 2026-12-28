@@ -612,7 +612,12 @@ fun GameCard(
             val badgeLow = if (discChips) coverPlace == com.shelf.launcher.data.Features.AchPlace.ABOVE
             else if (!banner && coverPlace != com.shelf.launcher.data.Features.AchPlace.CORNER && coverPlace != com.shelf.launcher.data.Features.AchPlace.AUTO) coverPlace == com.shelf.launcher.data.Features.AchPlace.ABOVE
             else look.trophyCorner == com.shelf.launcher.data.CardCorner.TOP_LEFT
-            val corner = badgeCornerOr(if (badgeLow) Alignment.BottomStart else Alignment.TopStart)
+            // (874, D831: on a small card a square or landscape cover's title is printed along its top - the foot's left corner there, as
+            // everywhere since 867, unless the count was put on that side.)
+            val flatCover = !banner && !freeMedia && pick == null && box3d == null && artUrl != null && artUrl == coverUrl && (CoverAspects.rawOf(coverUrl) ?: 0f) > 0.9f &&
+                look.trophyCorner != com.shelf.launcher.data.CardCorner.BOTTOM_LEFT &&
+                (coverPlace == com.shelf.launcher.data.Features.AchPlace.AUTO || coverPlace == com.shelf.launcher.data.Features.AchPlace.CORNER || coverPlace == com.shelf.launcher.data.Features.AchPlace.OFF)
+            val corner = badgeCornerOr(if (badgeLow || flatCover) Alignment.BottomStart else Alignment.TopStart)
             // (Update 202: not over a case — its printed band shows the console already; the corner stays free then.)
             val onCase = pick == null && box3d != null && !(look.spines && !focused && !banner && !pinnedWide)
             // (821, D529: on the cartridge / disc / case itself, not in the air over it)

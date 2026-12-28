@@ -9203,15 +9203,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "partly fixed (Flip 2, qa-871-2fe4e1b): Arctic verified; open in the Voltcap row's Record flip preset",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "docs/qa-evidence/hw-20261228-869/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-871/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-871/RESULTS.md",
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": "Held, one more place than the picked game stays in view (firstInView / heldView, GlidePos.kt) in Arctic; the carousel of Record flip is held within a quarter of a place.",
+   "fix": "Held, one more place than the picked game stays in view (firstInView / heldView, GlidePos.kt) in Arctic; the carousel of Record flip is held within a quarter of a place. | 874: the carousel's middle game takes its cover's shape at once when it turns from its spine (Carousel.kt); it widened over 220 ms and never got there with a press every 50 ms.",
    "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left.",
    "hardware_869": "Tile home Big cover and Spotlight PASS both ways. Arctic: with Left held the picked card is often half cut at the left edge, with Right it stands at the right edge, now and then half in view. Record flip (preset 9): the picked game is a thumbnail or a thin edge while held.",
    "hardware_871": "Held Left / Right 3 s: in Arctic the picked tile stays in view (going left its left frame line is cut by a few pixels on every other step). In Record flip the picked game now stands in the middle, but only as a miniature (about a sixth of its size) in an otherwise empty gap until the button is let go; the case left behind lies over the row beside it."
@@ -10197,13 +10198,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": "glideS is keyed on CategorySlide.changes, but its target (CinemaNav.cursor.col) is only moved by cursor.follow(rows, c.focus) in a SideEffect, after the frame that made it - so it is made at the old column and glides. Follow the cursor before the rows are composed (or make the glide at c.focus's column)."
+   "fix": "874: the row's place is read for the row drawn, not in the last category's rows (StyleCinema.kt)."
   },
   {
    "id": "D827",
@@ -10211,13 +10213,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StylePocketQuest.kt"
    ],
-   "fix": "swap is set by a LaunchedEffect(catKey), one frame after the new games are drawn. Draw with the slide's start position until the effect has run, as Modifier.categorySlide does with its 'pending', or let the row stand there at once."
+   "fix": "874: rememberCategoryIn (HomeExtras.kt): the slide is at its start in the first frame with the new games."
   },
   {
    "id": "D828",
@@ -10225,13 +10227,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": "The same as D827: walk.snapTo(dir) runs in LaunchedEffect(c.stop), after the frame that shows the new wall; cam is remembered without CategorySlide.changes, so the wall stands at the old camera first."
+   "fix": "874: shelves and sign stand still, only the cases slide in (rule 14); the camera stands at the remembered case at once."
   },
   {
    "id": "D829",
@@ -10239,13 +10242,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Flip874Test.kt"
    ],
-   "fix": "The cases wait until all are composed (BoxReveal, a few per frame), also when they were all seen before. Perhaps keep the last box's cases until the new ones are ready, or compose the category's box ahead."
+   "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame."
   },
   {
    "id": "D830",
@@ -10253,16 +10257,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleBubbles.kt",
     "app/src/main/java/com/shelf/launcher/ui/TwinShowcase.kt",
     "app/src/main/java/com/shelf/launcher/ui/TwinDesk.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt",
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": "Leftovers of D823: these homes place their row, page or light in an effect after the first frame."
+   "fix": "874: Bubbles, Twin showcase, Twin desk and Storage boxes start anew with CategorySlide.changes."
   },
   {
    "id": "D831",
@@ -10270,14 +10275,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
    ],
-   "fix": "The rule of D817: the badge at the foot of a flat cover, or its short form beside it."
+   "fix": "874: Voltcap row's small cards: the badge at the foot on square and wide covers; Live tiles' big tile: the short badge on such a cover."
   },
   {
    "id": "D832",
@@ -10285,13 +10290,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleBlades.kt",
+    "app/src/test/java/com/shelf/launcher/ui/StepWork842RoboTest.kt"
    ],
-   "fix": "D823 and D824 for the home they left out: line 538, scroll = remember { Animatable(0f) } - remember it with CategorySlide.changes and make it at the picked game."
+   "fix": "874: Blades' list is remembered with CategorySlide.changes and starts at the picked game."
   },
   {
    "id": "D833",
@@ -10299,13 +10305,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt"
+    "app/src/main/java/com/shelf/launcher/ui/NativePageKit.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt"
    ],
-   "fix": "NativeRows puts only a list with head = true back to its start when the order changes (LaunchedEffect(order)); a lazy list holds its place by key. Pass the order for every achievements list and call requestScrollToItem(0) for all of them."
+   "fix": "874: NativeRows takes the order of every list and goes to its start in the same frame (42 pages)."
   },
   {
    "id": "D834",
@@ -10313,13 +10320,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
    ],
-   "fix": "Going up, scroll to the console's heading row instead of the save's row, as R1 already does."
+   "fix": "874: after the light has come to the save, the console's heading is put back in view (SaveExplorer.kt)."
   },
   {
    "id": "D835",
@@ -10327,13 +10334,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinPagesShelf.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinPagesShelf.kt",
+    "app/src/test/java/com/shelf/launcher/ui/FlipPages874RoboTest.kt"
    ],
-   "fix": "WinPagesShelf's story already takes Up / Down while the page can scroll (onPreviewKeyEvent on NativeItem); give the other native Details pages the same rule. In Pocket Quest also let Up from the keys reach the story."
+   "fix": "874: every scrolling page of the game windows lets Up / Down scroll first (PageScroller, NativePageKit.kt)."
   },
   {
    "id": "D836",
@@ -10341,13 +10349,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 874 (tests / cloud render; not yet checked on a handheld)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
    ],
-   "fix": "RecordSleeve: the room is given away when bigPageText() and a key 'Less' is there. Give it away only when the list then really shows no whole row (rowH against the room left)."
+   "fix": "874: the room is given away only when the fact list really shows no whole row."
   }
  ]
 }

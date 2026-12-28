@@ -93,7 +93,7 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
             }, darkInk = ink)
         }
         Spacer(Modifier.heightIn(min = 4.dp))
-        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), 3.dp) {
+        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

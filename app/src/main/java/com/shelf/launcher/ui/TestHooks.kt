@@ -444,6 +444,10 @@ internal object TestHooks {
         intent?.getStringExtra("voltcap_test_scanfix")?.let { v ->
             if (com.shelf.launcher.data.QaVariant.isolated(context)) QaArtFixture.scans.value = v == "on"
         }
+        // 874: `--es voltcap_test_playfix on|off` - made-up play time over the last weeks, this session only (QaArtFixture.play).
+        intent?.getStringExtra("voltcap_test_playfix")?.let { v ->
+            if (com.shelf.launcher.data.QaVariant.isolated(context)) QaArtFixture.play.value = v == "on"
+        }
         intent?.getStringExtra("voltcap_test_artfix")?.let { v ->
             if (com.shelf.launcher.data.QaVariant.isolated(context)) QaArtFixture.parse(v).let { d -> QaArtFixture.delayMs = d ?: 0L; QaArtFixture.spec.value = d }
         }

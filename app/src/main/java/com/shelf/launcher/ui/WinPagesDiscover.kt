@@ -234,7 +234,7 @@ private fun DiscoverProgress(ctx: WinSceneCtx, live: Boolean, rise: () -> Float,
         Spacer(Modifier.height(6.dp))
         // (682aq, D389: lazy rows - each row's place in its run worked out once, so a row built later knows its shelf heading)
         val runs = androidx.compose.runtime.remember(t.all) { discoverRuns(t.all.map { it.isUnlocked }) }
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 6.dp) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 6.dp, order = t.order) {
             // (681f, AchFirstRowRoboTest RESUME: shelves that repeated achievements - next up, recent, then everything - put the
             // list's first one below the fold at x1.3. Each achievement once, in the chosen order; the shelves are the runs.)
             nativeItems(t.all, { it.id }) { n, ach -> Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {

@@ -204,7 +204,7 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                         .border(1.dp, if (on) a else Color.White.copy(alpha = 0.2f), RoundedCornerShape(3.dp)).padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }
-        NativeRows(HUB_ENGRAVE, Modifier.weight(1f).fillMaxWidth(), 3.dp) {
+        NativeRows(HUB_ENGRAVE, Modifier.weight(1f).fillMaxWidth(), 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

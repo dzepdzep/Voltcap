@@ -736,7 +736,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
         val firstOf = remember(slots, pack) { IntArray(boxes) { b -> pack.order.firstOrNull { slots[it].box == b } ?: 0 } }
         val liftedIdx = if (BoxNav.pull == gKey || BoxNav.flipped == gKey) focus else -1
 
-        AnimatedContent(
+        androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (874, D829: anew for a new category - the old box was filled with the new games for a frame first)
             targetState = c.categoryLabel to box, label = "boxSwitch",
             transitionSpec = {
                 if (!animate) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
@@ -774,7 +774,14 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                 // (Update 416: sliced even when every case was seen before; the warm box was composed in ONE frame, a ~0.5 s freeze on the Pocket Classic. Hidden until all are composed.)
                 var upto by remember(slots, shownBox) { androidx.compose.runtime.mutableIntStateOf(BOX_COMPOSE_FIRST) }
                 if (upto < inBox.size) LaunchedEffect(slots, shownBox) {
-                    while (upto < inBox.size) { androidx.compose.runtime.withFrameNanos { }; upto = minOf(inBox.size, upto + BOX_COMPOSE_PER_FRAME) }
+                    // (874, D829: as many more as the handheld takes in a frame - four at a time left the box empty for 0.2 s where forty would do.)
+                    var last = 0L; var step = BOX_COMPOSE_PER_FRAME
+                    while (upto < inBox.size) {
+                        val t = androidx.compose.runtime.withFrameNanos { it }
+                        if (last != 0L) step = boxComposeStep(step, (t - last) / 1_000_000)
+                        last = t
+                        upto = minOf(inBox.size, upto + step)
+                    }
                 }
                 BoxReveal(inBox, animate, composed = upto >= inBox.size) { ready ->
                     // The spines (the case you are on, and one coming out, drawn by itself over them).
@@ -793,7 +800,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                     }
                 }
             }
-        }
+        } }
 
         // The box's label (on the flap at its left, or over its corner when there's no room) and the game's tag (at its right).
         val caption = CategoryTitle.captionOn(c.state.appearance)
@@ -880,6 +887,8 @@ internal const val BOX_REVEAL_MAX_MS = 900L
 internal const val BOX_COMPOSE_FIRST = 6
 internal const val BOX_COMPOSE_PER_FRAME = 4
 internal const val BOX_REVEAL_FADE_MS = 120
+/** 874 (D829, pure): how many cases the next frame makes, after [step] took [ms]: twice as many while a frame stays short, back to the least when it doesn't. */
+internal fun boxComposeStep(step: Int, ms: Long): Int = if (ms <= 20) (step * 2).coerceAtMost(32) else if (ms > 34) BOX_COMPOSE_PER_FRAME else step
 
 /**
  * Update 414: holds the cases of one box (composed, so their art decodes) invisible until all are whole, then shows them together

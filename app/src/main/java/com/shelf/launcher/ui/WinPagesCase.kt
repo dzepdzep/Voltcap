@@ -179,7 +179,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                 .background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.28f), Color.Transparent)), RoundedCornerShape(50)))
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp) {
+        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

@@ -105,7 +105,7 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                         .border(if (on) 2.dp else 1.dp, if (on) a else k.edge, RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 7.dp))
             }
         }
-        NativeRows(k.ink, Modifier.weight(1f).fillMaxWidth(), 6.dp) {
+        NativeRows(k.ink, Modifier.weight(1f).fillMaxWidth(), 6.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

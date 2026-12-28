@@ -482,8 +482,8 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
         // The column you're on in the middle; at the ends the grid stops at its edge; fewer games than fit: centred.
         val target = if (cols <= visible) -(visible - cols) / 2f
             else (fCol - (visible - 1f) / 2f).coerceIn(0f, cols - visible)
-        val scroll = remember { Animatable(target) }
-        val frame = remember { Animatable(Offset(fCol.toFloat(), fRow.toFloat()), Offset.VectorConverter) }
+        val scroll = remember(CategorySlide.changes) { Animatable(target) } // (874, D830)
+        val frame = remember(CategorySlide.changes) { Animatable(Offset(fCol.toFloat(), fRow.toFloat()), Offset.VectorConverter) }
         // (A new category or another number of rows: straight there, no slide across the whole list.)
         val seen = remember { intArrayOf(n, rows) }
         LaunchedEffect(target, fCol, fRow, n, rows) {
@@ -545,7 +545,7 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
 @Composable
 private fun ShowIcon(c: StyleCtx, i: Int, on: Boolean, modifier: Modifier, onTap: () -> Unit) {
     val g = c.games[i]
-    val lift by animateFloatAsState(if (on) 1f else 0f, tween(SHOW_MS, easing = ShowEase), label = "showLift")
+    val lift by androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(if (on) 1f else 0f, tween(SHOW_MS, easing = ShowEase), label = "showLift") }
     val shape = RoundedCornerShape(18)
     Box(
         modifier

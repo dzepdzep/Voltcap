@@ -1556,7 +1556,9 @@ private fun CarouselItem(
     val wideHere = on && !spineHere && model == null && !c.cases3d && carouselWideOn(c.cardArtType)
     val aspect0 = if (c.cases3d) case3dAspect(g, c.mixed) else if (spineHere) SPINE_ASPECT
         else if (wideHere) CAPSULE_ASPECT else shelfArtAspect(g, c.cardArtType, c.hidden, c.mixed, cover, physical)
-    val aspect by androidx.compose.animation.core.animateFloatAsState(aspect0, androidx.compose.animation.core.tween(220), label = "carouselWide")
+    // (874, D760, Flip 2, Record flip: the game picked started as thin as its spine and widened over 220 ms - held down, with a step every 50, it
+    // never got big. Turned to its spine or back, the piece has its shape at once - its turn hides the change; held, every change is.)
+    val aspect by androidx.compose.runtime.key(sideways) { androidx.compose.animation.core.animateFloatAsState(aspect0, swapFade(220), label = "carouselWide") }
     val hFull = if (model != null || spineHere) minOf(c.bigH, if (aspect > 1f) c.bigW / aspect * 1.25f else c.bigH)
         else if (c.recede) recedeSlotH(aspect, c.bigW, c.bigH)
         else carouselSlotH(aspect, c.bigW, c.bigH, c.mixed)

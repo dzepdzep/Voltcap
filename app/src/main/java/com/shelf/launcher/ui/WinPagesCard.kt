@@ -108,7 +108,7 @@ private fun CardMoves(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
             }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), barRoom = true) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), barRoom = true, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

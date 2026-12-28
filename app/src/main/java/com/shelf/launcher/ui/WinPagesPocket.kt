@@ -519,7 +519,7 @@ private fun PocketAwards(ctx: WinSceneCtx, live: Boolean, k: PocketInk, modifier
                 }
             }
         }
-        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = if (k.face == PocketFace.RIBBON) 0.dp else 3.dp) {
+        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = if (k.face == PocketFace.RIBBON) 0.dp else 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 androidx.compose.runtime.key(ach.id) {
                     val opened = openId == ach.id

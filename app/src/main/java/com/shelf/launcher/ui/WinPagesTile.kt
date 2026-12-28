@@ -97,7 +97,7 @@ private fun TileAchievements(ctx: WinSceneCtx, live: Boolean, ink: Color, muted:
             }
         }
         Spacer(Modifier.heightIn(min = 6.dp))
-        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), 6.dp) {
+        NativeRows(ink, Modifier.weight(1f).fillMaxWidth(), 6.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

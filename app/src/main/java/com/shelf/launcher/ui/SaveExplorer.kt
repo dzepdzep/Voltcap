@@ -274,6 +274,7 @@ internal fun SaveExplorerDialog(
     val entered = remember { HashSet<String>() }
     // Moving onto the first row scrolls all the way up, so its lifted icons stay inside the window.
     LaunchedEffect(selected) {
+        if (jumpTo >= 0) return@LaunchedEffect // (874, D834: the jump below scrolls - the two stopped each other, the console's name left out of view)
         val info = gridState.layoutInfo.visibleItemsInfo
         val cols = info.filter { it.key.toString().startsWith("h:").not() }
             .let { l -> l.firstOrNull()?.let { f -> l.count { it.row == f.row } } }?.coerceAtLeast(1) ?: 1
@@ -293,6 +294,12 @@ internal fun SaveExplorerDialog(
         // The section's first save is composed now: focus it (the D-pad carries on from there).
         kotlinx.coroutines.delay(30)
         firstFocus.takeFocus()
+        // (874, D834: going up, the light's own "bring me into view" stopped with the save at the top edge, its console's name above it)
+        repeat(4) {
+            androidx.compose.runtime.withFrameNanos { }
+            val head = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == to }
+            if (head == null || head.offset.y < gridState.layoutInfo.viewportStartOffset) runCatching { gridState.scrollToItem(to) }
+        }
     }
     // Focus lives on the selected slot: when the details window closes it goes straight back there
     // (it used to land nowhere in particular, so the highlight vanished and the D-pad jumped elsewhere).

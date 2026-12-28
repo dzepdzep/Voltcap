@@ -132,6 +132,33 @@ internal fun Modifier.categorySlide(): Modifier {
 }
 
 /**
+ * 874 (D827, D828): the way a layout's own games come in on a category change, for the layouts that draw it themselves: 1 or -1 (the side they
+ * come from) running to 0. In the frame [key] changes in it already is at its start - the new games stood there for a frame, vanished
+ * and slid in. Read it while drawing. Off with the slide itself (Home > Animations, "Slide between categories") and in Lite.
+ */
+@Composable
+internal fun rememberCategoryIn(key: Any, ms: Int): () -> Float {
+    fun side(): Float = if (CategorySlide.dir < 0) -1f else 1f
+    val anim = remember { Animatable(0f) }
+    var seen by remember { mutableStateOf(key) }
+    MotionPrefs.observe()
+    val on = Features.categorySlide.state.value && !LocalLiteEffects.current && rememberAnimationsEnabled() && MotionPrefs.page() != Features.PageAnim.NONE
+    val now = androidx.compose.runtime.rememberUpdatedState(key)
+    val onNow = androidx.compose.runtime.rememberUpdatedState(on)
+    LaunchedEffect(key) {
+        if (key == seen) return@LaunchedEffect
+        if (!on) { anim.snapTo(0f); seen = key; return@LaunchedEffect }
+        anim.snapTo(side())
+        seen = key
+        // (as categorySlide: started once the new games have been drawn)
+        androidx.compose.runtime.withFrameNanos { }
+        androidx.compose.runtime.withFrameNanos { }
+        anim.animateTo(0f, tween(ms, easing = FastOutSlowInEasing))
+    }
+    return remember { { val v = anim.value; if (seen == now.value) v else if (onNow.value) side() else 0f } }
+}
+
+/**
  * A soft light in the colours of the game you're on (its cover's palette), centred behind its card and
  * following it. Draw it behind the games. Only the drawing updates as the card moves.
  */

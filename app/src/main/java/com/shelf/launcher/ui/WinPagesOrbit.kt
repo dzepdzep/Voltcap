@@ -189,7 +189,7 @@ private fun OrbitTracks(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier: 
             }
         }
         Spacer(Modifier.height(5.dp))
-        NativeRows(glow, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp) {
+        NativeRows(glow, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

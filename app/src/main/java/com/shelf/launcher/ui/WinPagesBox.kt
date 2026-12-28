@@ -200,7 +200,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(BoxInk, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(BoxInk, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

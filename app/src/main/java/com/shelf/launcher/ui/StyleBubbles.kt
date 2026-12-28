@@ -588,8 +588,10 @@ internal fun androidx.compose.ui.graphics.drawscope.DrawScope.bubbleHalo(lit: Fl
 private fun BubbleArt(c: StyleCtx, g: Game, on: Boolean, dPx: Float, i: Int, clock: androidx.compose.runtime.FloatState, modifier: Modifier) {
     val density = LocalDensity.current
     val d = with(density) { dPx.toDp() }
-    val grow by animateFloatAsState(if (on) 1.16f else 1f, spring(dampingRatio = 0.42f, stiffness = 380f), label = "bvGrow")
-    val lit = animateFloatAsState(if (on) 1f else 0f, tween(180), label = "bvLit")
+    // (874, D830: a new category's light is on its bubble at once - it faded over from the bubble that stood there)
+    val swap = CategorySlide.changes
+    val grow by androidx.compose.runtime.key(swap) { animateFloatAsState(if (on) 1.16f else 1f, spring(dampingRatio = 0.42f, stiffness = 380f), label = "bvGrow") }
+    val lit = androidx.compose.runtime.key(swap) { animateFloatAsState(if (on) 1f else 0f, tween(180), label = "bvLit") }
     Box(modifier.size(d).graphicsLayer {
         val t = clock.floatValue
         translationY = sin(t * 1.3f + i * 0.9f) * (if (on) 4f else 2.5f) * density.density

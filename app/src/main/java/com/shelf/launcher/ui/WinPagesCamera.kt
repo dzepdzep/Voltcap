@@ -276,7 +276,7 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
             }
         }
         Spacer(Modifier.height(k.u * 2))
-        NativeRows(k.c0, Modifier.weight(1f).fillMaxWidth(), spacing = k.u) {
+        NativeRows(k.c0, Modifier.weight(1f).fillMaxWidth(), spacing = k.u, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

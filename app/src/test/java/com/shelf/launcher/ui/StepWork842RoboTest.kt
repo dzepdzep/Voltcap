@@ -253,7 +253,8 @@ class StepWork842RoboTest {
     @Test fun aNewCategoryStandsAtItsGameAtOnce() = plainCovers {
         val homes = listOf(HomeLayout.SIDE, HomeLayout.SPOT, HomeLayout.HUB, HomeLayout.BAR, HomeLayout.CIRCUIT, HomeLayout.HERO_TILES, HomeLayout.LIBRARY, HomeLayout.TIMELINE, HomeLayout.FILESELECT, HomeLayout.ARCTIC,
             HomeLayout.CINEMA, HomeLayout.LIVE, HomeLayout.CHAN, HomeLayout.DASH, HomeLayout.RESUME, HomeLayout.NIGHT, HomeLayout.COVERDETAILS, HomeLayout.ARTLIB, HomeLayout.CROSS, HomeLayout.CUSTOM, HomeLayout.POCKET, HomeLayout.CUBE, HomeLayout.MEMCARD, HomeLayout.AIRY, HomeLayout.BUBBLES, HomeLayout.MAGAZINE,
-            HomeLayout.CONSOLES, HomeLayout.ORBIT, HomeLayout.PANELS, HomeLayout.CARDS, HomeLayout.HERO, HomeLayout.TV, HomeLayout.TILES, HomeLayout.CLASSIC, HomeLayout.GRID).let { some ->
+            HomeLayout.CONSOLES, HomeLayout.ORBIT, HomeLayout.PANELS, HomeLayout.CARDS, HomeLayout.HERO, HomeLayout.TV, HomeLayout.TILES, HomeLayout.CLASSIC, HomeLayout.GRID,
+            HomeLayout.SHOP, HomeLayout.BLADES, HomeLayout.TWIN_DESK, HomeLayout.TWIN_SHOWCASE).let { some -> // (874)
             if (System.getenv("VOLTCAP_CATSHOT") == "ALL") HomeLayout.pickable else some }
         val dir = System.getenv("VOLTCAP_CATSHOT")?.let { java.io.File("build/catstand871").apply { mkdirs() } }
         fun game(n: Int, sys: String) = Game("$sys game $n", sys, n, SourceType.ROM, romPath = "/$sys/$n.iso")
@@ -278,6 +279,13 @@ class StepWork842RoboTest {
             if (dir != null) java.io.File(dir, "list.txt").appendText("$l $off\n"); if (off.drop(2).max() > (if (l == HomeLayout.BUBBLES) 0.12f else 0.05f)) late += "$l $off"
         }
         org.junit.Assert.assertTrue("not at its game at once: $late", late.isEmpty())
+    }
+
+    /** 874 (D760, Flip 2): Record flip held - the game in the middle was a miniature, it widened from its spine's shape for longer than a press lasts. */
+    @Test fun recordFlipHeldKeepsItsBigGame() = plainCovers {
+        val was = Features.carouselView.value; val on = Features.carouselLayouts.value
+        try { Features.carouselView.value = CarouselView.FLIP; Features.carouselLayouts.value = on + HomeLayout.CLASSIC.name; heldCovers(HomeLayout.CLASSIC) }
+        finally { Features.carouselView.value = was; Features.carouselLayouts.value = on }
     }
 
     /** 851 (D742, rule 14): L2 / R2 on Consoles - the new games stand there at once; they vanished after one frame and came out of the console again. */

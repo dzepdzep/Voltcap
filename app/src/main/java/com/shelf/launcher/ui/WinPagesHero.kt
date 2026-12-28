@@ -179,7 +179,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
             Box(Modifier.fillMaxWidth(fill).height(3.dp).background(a))
         }
         Spacer(Modifier.height(8.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

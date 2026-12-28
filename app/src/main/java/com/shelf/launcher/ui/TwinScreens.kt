@@ -417,7 +417,7 @@ internal fun rememberTwinTime(seconds: Boolean): LongState {
  */
 @Composable
 internal fun rememberTwinScroll(target: Float, far: Float, size: Int): Animatable<Float, AnimationVector1D> {
-    val anim = remember { Animatable(target) }
+    val anim = remember(CategorySlide.changes) { Animatable(target) } // (874, D830: a new category's list stands at its game from its first frame)
     val seen = remember { intArrayOf(size) }
     LaunchedEffect(target, size) {
         val fresh = seen[0] != size

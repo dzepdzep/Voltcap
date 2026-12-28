@@ -188,7 +188,7 @@ private fun CoreUnlocks(ctx: WinSceneCtx, live: Boolean, k: CoreInk, modifier: M
             }
         }
         Spacer(Modifier.height(5.dp))
-        NativeRows(k.glow, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(k.glow, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

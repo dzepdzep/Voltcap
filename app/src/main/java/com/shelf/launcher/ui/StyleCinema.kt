@@ -390,7 +390,8 @@ private fun CinemaRow(
     val spare = cinemaSpare(screenW.value, tileW.value, gap.value, r.games.size).dp
     val still = spare >= 0.dp
     val stride = tileW + gap + if (still) spare else 0.dp
-    val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
+    // (874, D826: the place in this very row - measured in the last category's rows, a longer one started at its first games and ran.)
+    val col = (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
     val animate = rememberAnimationsEnabled()
     val glideS = androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(col.toFloat(), if (animate) stepSpring(320) else tween(0), label = "cnGlide") } // (851, D741; 871, D824)
     // (871, D810: with a button held the row stays at the game picked - going left, it stood half off the screen's left edge. The room

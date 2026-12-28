@@ -175,7 +175,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
             t.full.forEach { LittleCube(it.isUnlocked, a, Modifier.size(cube)) }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

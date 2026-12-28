@@ -285,7 +285,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
             }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(k.lcd, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(k.lcd, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

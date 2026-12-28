@@ -167,7 +167,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
             }
         }
         Spacer(Modifier.height(4.dp))
-        NativeRows(ArcPgCyan, Modifier.weight(1f).fillMaxWidth(), 4.dp) {
+        NativeRows(ArcPgCyan, Modifier.weight(1f).fillMaxWidth(), 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

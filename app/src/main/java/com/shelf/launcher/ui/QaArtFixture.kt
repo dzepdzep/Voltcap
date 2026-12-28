@@ -28,6 +28,22 @@ internal object QaArtFixture {
      */
     val scans = mutableStateOf<Boolean?>(null)
 
+    /**
+     * 874 (`--es voltcap_test_playfix on|off`, QA app only): play time for the fixture games over the last ten weeks, for this session only
+     * (PlaytimeStore.qaPlay), so the recap's hours, its podium and the golden frame can be looked at on a handheld without playing for weeks.
+     */
+    val play = mutableStateOf<Boolean?>(null)
+
+    /** 874 (pure): sessions for [keys] up to [now]: the first game the most (over 100 hours), each next one less; the last ones none. */
+    fun sessions(keys: List<String>, now: Long): List<com.shelf.launcher.data.PlaytimeStore.Session> {
+        val day = 86_400_000L; val min = 60_000L
+        val hours = listOf(104, 41, 22, 12, 7, 4, 2, 1)
+        return keys.take(hours.size).flatMapIndexed { i, k ->
+            val n = maxOf(1, 40 shr i); val each = hours[i] * 60 * min / n
+            (0 until n).map { s -> com.shelf.launcher.data.PlaytimeStore.Session(k, now - (s * 70L / n) * day - (i + 1) * 20 * min - each, each) }
+        }.sortedBy { it.start }
+    }
+
     fun parse(v: String): Long? = if (v == "off") null
         else v.split(',').firstNotNullOfOrNull { p -> p.trim().removePrefix("delay=").toLongOrNull() }?.coerceIn(0, 5000) ?: 0L
 

@@ -194,7 +194,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
         Spacer(Modifier.height(3.dp))
         Box(Modifier.fillMaxWidth().height(2.dp).background(k.ink))
         Spacer(Modifier.height(3.dp))
-        NativeRows(k.ink, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(k.ink, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

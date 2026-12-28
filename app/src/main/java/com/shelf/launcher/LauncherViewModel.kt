@@ -2659,7 +2659,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
                         title = if (long) "QA achievement ${k + 1} of game ${i + 1}: a deliberately long achievement title that has to wrap onto a second line"
                             else "QA achievement ${k + 1} of game ${i + 1}",
                         description = if (long) "Synthetic fixture (QA app). A long description of the kind real sets have: beat the second boss without taking damage, on the hardest difficulty, after collecting every hidden emblem in the first three stages."
-                            else "Synthetic fixture (QA app).",
+                            else if (k % 7 == 5) "" else "Synthetic fixture (QA app).", // (874: some have none, as real sets do)
                         points = 5 + k % 20, badgeName = "qa_${(i * 10 + k) % 12}", type = if (k % 9 == 5) "missable" else null,
                         dateEarned = if (k < earned) "2026-11-01 10:00:00" else null, dateEarnedHardcore = null,
                         unlockPercent = 10f + (k * 7) % 85, displayOrder = k
@@ -2690,6 +2690,15 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         recombineGames()
         _uiState.update { it.copy(artOverrides = artOverridesStore.loadAll(), raAchievementDetails = it.raAchievementDetails + details, raProgress = it.raProgress + progress,
             metadata = it.metadata + meta) }
+    }
+
+    /** 874 (QA app only - returns at once in the ordinary Voltcap): made-up play time for the fixture games, this session only (QaArtFixture.play). */
+    fun qaPlayFixture(on: Boolean) {
+        if (!com.shelf.launcher.data.QaVariant.isolated(getApplication())) return
+        val keys = _uiState.value.games.filter { it.sourceType != com.shelf.launcher.data.SourceType.APP }.map { it.stableKey }.sorted()
+        PlaytimeStore.qaPlay = if (on) com.shelf.launcher.ui.QaArtFixture.sessions(keys, System.currentTimeMillis()) else emptyList()
+        _uiState.update { it.copy(playtime = playtimeStore.loadTotals()) }
+        android.util.Log.e("VoltcapQA", "playfix ${if (on) "on" else "off"} sessions=${PlaytimeStore.qaPlay.size}")
     }
 
     /**

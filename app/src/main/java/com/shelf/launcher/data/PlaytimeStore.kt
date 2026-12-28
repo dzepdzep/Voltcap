@@ -26,6 +26,15 @@ class PlaytimeStore(
     init { cleanUpOnce() }
 
     fun loadTotals(): Map<String, Long> {
+        val kept = storedTotals()
+        val extra = if (mainOnly) emptyList() else qaPlay
+        if (extra.isEmpty()) return kept
+        val out = kept.toMutableMap()
+        extra.forEach { out[it.key] = (out[it.key] ?: 0L) + it.ms }
+        return out
+    }
+
+    private fun storedTotals(): Map<String, Long> {
         val json = prefs.getString(KEY_TOTALS, null) ?: return emptyMap()
         val all = runCatching { gson.fromJson<Map<String, Long>>(json, type) }.getOrNull() ?: emptyMap()
         return all.filterKeys { !StatsExclusions.excluded(app, it) }
@@ -83,14 +92,14 @@ class PlaytimeStore(
         val now = start + counted
         // Update 202: under LOCK, so a Drive sync seeding / reading this device's own counter never misses a session.
         synchronized(LOCK) {
-            val totals = loadTotals().toMutableMap()
+            val totals = storedTotals().toMutableMap()
             totals[key] = (totals[key] ?: 0L) + counted
             // Update 202: this device's own play time (only ever added to here) — what Drive sync shares under this
             // device's id. The displayed total is worked out from it on every sync (see CloudSync, playtime v2).
             val own = loadOwn().toMutableMap()
             own[key] = (own[key] ?: 0L) + counted
             // Every session is also logged (for Settings › Stats: weeks, streaks).
-            val log = (loadSessions() + Session(key, now - counted, counted)).takeLast(MAX_SESSIONS)
+            val log = (storedSessions() + Session(key, now - counted, counted)).takeLast(MAX_SESSIONS)
             prefs.edit().putString(KEY_TOTALS, gson.toJson(totals)).putString(KEY_OWN, gson.toJson(own))
                 .putString(KEY_SESSIONS, gson.toJson(log)).apply()
         }
@@ -148,7 +157,9 @@ class PlaytimeStore(
     private val sessionsType = object : TypeToken<List<Session>>() {}.type
 
     /** Sessions played since this log began (older play only counts in the totals). */
-    fun loadSessions(): List<Session> = loadSessionsRaw().filter { !StatsExclusions.excluded(app, it.key) }
+    fun loadSessions(): List<Session> = if (mainOnly) storedSessions() else storedSessions() + qaPlay
+
+    private fun storedSessions(): List<Session> = loadSessionsRaw().filter { !StatsExclusions.excluded(app, it.key) }
 
     private fun loadSessionsRaw(): List<Session> {
         val json = prefs.getString(KEY_SESSIONS, null) ?: return emptyList()
@@ -172,6 +183,8 @@ class PlaytimeStore(
     }
 
     companion object {
+        /** 874 (QA app only, QaArtFixture.play): made-up play for this session - read with the real log, never saved and never synced. */
+        @Volatile internal var qaPlay: List<Session> = emptyList()
         private const val KEY_TOTALS = "totals_json"
         private const val KEY_OPEN_GAME = "open_game"
         private const val KEY_OPEN_SINCE = "open_since"

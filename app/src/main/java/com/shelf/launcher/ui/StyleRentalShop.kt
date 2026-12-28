@@ -243,17 +243,9 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
     val reduced = !rememberAnimationsEnabled()
     val motion = !reduced && !LocalLiteEffects.current && rememberIsActive() && !HomeIdle.calm
     val clock = rememberGcClock(motion && Features.rsNeon.state.value, 1f, 20)
-    // Walking to another section: the wall slides in from the side you walked to.
-    val walk = remember { Animatable(0f) }
-    val lastStop = remember { intArrayOf(c.stop) }
-    LaunchedEffect(c.stop) {
-        if (lastStop[0] == c.stop) return@LaunchedEffect
-        val dir = if (c.stop > lastStop[0]) 1f else -1f
-        lastStop[0] = c.stop
-        if (reduced) return@LaunchedEffect
-        walk.snapTo(dir)
-        walk.animateTo(0f, tween(520, easing = FastOutSlowInEasing))
-    }
+    // Walking to another section: its cases slide in from the side you walked to. (874, D828, rule 14: the shelves and the sign stand still - the
+    // whole wall blinked away and slid back in, an empty room for half a second.)
+    val walk = rememberCategoryIn(c.stop, 340)
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)
     val latestFocus by rememberUpdatedState(c.focus)
@@ -294,7 +286,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         // (828, D568: and the last ones at the right edge; a section with fewer cases than the wall holds stands in its middle, still.)
         val halfVisible = ((wPx / colW) / 2f - 0.6f).coerceAtLeast(0f)
         val camTarget = shopCamera(col, if (n == 0) 0 else (n - 1) / rows, halfVisible)
-        val cam = remember { Animatable(camTarget) }
+        val cam = remember(CategorySlide.changes) { Animatable(camTarget) } // (874, D828: a new section stands at its game from its first frame)
         LaunchedEffect(camTarget) {
             if (reduced || CategorySlide.justChanged() || abs(cam.value - camTarget) > 8f) cam.snapTo(camTarget)
             else cam.glideOn(camTarget, glideSpring(dampingRatio = 0.9f, stiffness = 180f))
@@ -303,7 +295,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         val st = c.stops.getOrNull(c.stop)
         // (Update 346: a backlit lightbox — dark plate, the console's logo lit white, the neon round its rim — instead of a white
         // card the logo's own white lines vanished into.)
-        Box(Modifier.align(Alignment.TopCenter).zIndex(5f).offset { IntOffset(0, (hPx * 0.085f).roundToInt()) }.graphicsLayer { translationX = walk.value * wPx * 0.6f; alpha = 1f - abs(walk.value) }
+        Box(Modifier.align(Alignment.TopCenter).zIndex(5f).offset { IntOffset(0, (hPx * 0.085f).roundToInt()) }
             .shadow(14.dp, RoundedCornerShape(4.dp), ambientColor = sc.neon2, spotColor = sc.neon2)
             .clip(RoundedCornerShape(4.dp)).background(Brush.verticalGradient(listOf(Color(0xFF2A2A30), Color(0xFF111114))))
             .fadeBorder(2.dp, lerp(sc.neon2, Color.White, 0.25f), RoundedCornerShape(4.dp)) { 0.6f + 0.4f * lit() }
@@ -319,7 +311,7 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
                 style = TextStyle(shadow = Shadow(Color.White.copy(alpha = 0.5f), Offset.Zero, 10f)))
         }
         // The shelves and their cases, the camera gliding along.
-        Box(Modifier.fillMaxSize().graphicsLayer { translationX = walk.value * wPx * 0.6f; alpha = 1f - abs(walk.value) * 0.7f }
+        Box(Modifier.fillMaxSize()
             .pointerInput(Unit) {
                 var acc = 0f
                 detectHorizontalDragGestures(onDragStart = { acc = 0f }) { ch, dx ->
@@ -373,9 +365,9 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             }
             if (n == 0) {
                 Text(EmptyShelf.text, color = Color.White.copy(alpha = 0.8f), fontSize = 15.sp, modifier = Modifier.align(Alignment.Center))
-            } else {
+            } else Box(Modifier.fillMaxSize().graphicsLayer { val v = walk(); translationX = v * 64.dp.toPx(); alpha = 1f - abs(v) * 0.75f }) {
                 // (842, D716: the column the wall has reached, not where it is on every frame - every case was made again ~40 times a step.)
-                val camCol by remember { androidx.compose.runtime.derivedStateOf { cam.value.toInt() } }
+                val camCol by remember(cam) { androidx.compose.runtime.derivedStateOf { cam.value.toInt() } }
                 val half = (wPx / colW / 2f).toInt() + 2
                 // (826, D563: by column - as the wall slid a column on, every case on it was made again.)
                 for (cc in (camCol - half).coerceAtLeast(0)..(camCol + half)) key(cc) {

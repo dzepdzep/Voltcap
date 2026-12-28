@@ -213,20 +213,16 @@ internal fun StylePocketQuest(c: StyleCtx, modifier: Modifier = Modifier) {
         }
     }
     // A console change: the games slide out / in from the side it came from, the edges flash brighter.
-    val swap = remember { Animatable(0f) }
+    val catKey = "${c.stop}|${c.categoryLabel}"
+    val swap = rememberCategoryIn(catKey, pqMs(300)) // (874, D827)
     val pulse = remember { Animatable(0f) }
     val shownCat = remember { arrayOfNulls<Any>(1) }
-    val catKey = "${c.stop}|${c.categoryLabel}"
     LaunchedEffect(catKey) {
         val first = shownCat[0] == null
         shownCat[0] = catKey
         if (first || reduced) return@LaunchedEffect
         pulse.snapTo(1f)
-        swap.snapTo(CategorySlide.dir.toFloat().takeIf { it != 0f } ?: 1f)
-        kotlinx.coroutines.coroutineScope {
-            launch { swap.animateTo(0f, tween(pqMs(300), easing = FastOutSlowInEasing)) }
-            launch { pulse.animateTo(0f, tween(pqMs(650))) }
-        }
+        pulse.animateTo(0f, tween(pqMs(650)))
     }
     // The launch flash (the item grows, a short bright flash), then the usual start.
     val flash = remember { Animatable(0f) }
@@ -534,7 +530,7 @@ private fun PqStatus(pal: PqPalette, compact: Boolean) {
 @Composable
 private fun PqBrowse(
     c: StyleCtx, pal: PqPalette, compact: Boolean,
-    swap: Animatable<Float, AnimationVector1D>, flash: Animatable<Float, AnimationVector1D>
+    swap: () -> Float, flash: Animatable<Float, AnimationVector1D>
 ) {
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val share = when (Features.pqSize.state.value) {
@@ -1044,7 +1040,7 @@ private fun PqShots(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
  */
 @Composable
 private fun PqCollection(
-    c: StyleCtx, pal: PqPalette, swap: Animatable<Float, AnimationVector1D>, flash: Animatable<Float, AnimationVector1D>, modifier: Modifier
+    c: StyleCtx, pal: PqPalette, swap: () -> Float, flash: Animatable<Float, AnimationVector1D>, modifier: Modifier
 ) {
     val n = c.games.size
     val keys = remember(c.games) { gameKeys(c.games) }
@@ -1104,7 +1100,7 @@ private fun PqCollection(
             )
             Box(
                 Modifier.fillMaxSize().edgeBump().graphicsLayer {
-                    val s = swap.value
+                    val s = swap()
                     translationX = s * 70.dp.toPx()
                     alpha = (1f - abs(s) * 0.85f).coerceIn(0f, 1f)
                 }

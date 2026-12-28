@@ -179,7 +179,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(a, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(a, Modifier.weight(1f).fillMaxWidth(), order = t.order) {
             nativeItems(t.all, { it.id }) { i, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

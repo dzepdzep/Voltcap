@@ -324,7 +324,7 @@ private fun TtxAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier,
             }
         }
         Spacer(Modifier.height(3.dp))
-        NativeRows(TTX_WHITE, Modifier.weight(1f).fillMaxWidth()) {
+        NativeRows(TTX_WHITE, Modifier.weight(1f).fillMaxWidth(), order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

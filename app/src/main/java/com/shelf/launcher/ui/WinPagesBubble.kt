@@ -169,7 +169,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
             }
         }
         Spacer(Modifier.height(5.dp))
-        NativeRows(blue, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp) {
+        NativeRows(blue, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

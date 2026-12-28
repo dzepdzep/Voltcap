@@ -252,7 +252,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
             // (Update 333: the status bar takes the box's wallpaper colours — StatusLooks.)
             val wallTint = if (plain) Color(0xFF9AA6B8) else StWalls[wallKind.mod(StWalls.size)].second
             androidx.compose.runtime.SideEffect { StorageWallTint.color = wallTint }
-            AnimatedContent(
+            androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (874, D830: anew for a new category - the old box showed the new games for a frame)
                 targetState = Triple(c.categoryLabel, page, wallKind), label = "stBox",
                 transitionSpec = {
                     if (!animate) fadeIn(tween(0)) togetherWith fadeOut(tween(0))
@@ -278,7 +278,7 @@ private fun StorageScreen(c: StyleCtx, modifier: Modifier) {
                     Canvas(Modifier.fillMaxSize()) { stWallpaper(wk, plain) }
                     StorageGrid(c, pg, box, focus, Modifier.fillMaxSize().padding(10.dp), animate)
                 }
-            }
+            } }
         }
         if (!previewLeft) StoragePreview(c, Modifier.weight(0.3f).fillMaxHeight().belowStatus(2.dp))
     }

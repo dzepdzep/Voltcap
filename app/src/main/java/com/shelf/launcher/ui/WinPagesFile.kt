@@ -210,7 +210,7 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
             }
         }
         Spacer(Modifier.height(if (tight) 4.dp else 6.dp))
-        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp) {
+        NativeRows(Color.White, Modifier.weight(1f).fillMaxWidth(), spacing = 4.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

@@ -195,7 +195,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
             }
         }
         Spacer(Modifier.height(6.dp))
-        NativeRows(MC_INK, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp) {
+        NativeRows(MC_INK, Modifier.weight(1f).fillMaxWidth(), spacing = 2.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

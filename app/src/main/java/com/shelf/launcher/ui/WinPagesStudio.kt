@@ -207,7 +207,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
             }) {
             if (pc > 0) Box(Modifier.fillMaxWidth(pc / 100f).height(6.dp).background(k.accent, RoundedCornerShape(3.dp)))
         }
-        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp) {
+        NativeRows(k.accent, Modifier.weight(1f).fillMaxWidth(), spacing = 3.dp, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {

@@ -780,7 +780,9 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
             // paper inner sleeve sliding out sideways (WinPagesCrate.kt); the keys stay below.)
             // (869: with More closed the list keeps its room on Info too - the keys stood in the sleeve's middle over an empty third; at its foot now,
             // where the sleeve's other pages have them. 870: with More open too - they jumped up; only with large text, where the list then shows no row, not.)
-            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || !bigPageText() || sceneKeys(ctx).none { it.label == "Less" }).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
+            // (874, D836: only where the list then really shows no row - at Larger all four facts stood there and the keys still jumped up.)
+            val noRow = remember { mutableStateOf(false) }
+            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || !noRow.value || !bigPageText() || sceneKeys(ctx).none { it.label == "Less" }).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) {
                 // The facts as the track list.
                 // (672a, Flip 2 x1.3 popup gate f672e: with More open the keys left the list 2 px - the top of one row, "1. Console",
@@ -797,7 +799,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                 // stand under the rule and the sleeve's own paper is left below them.)
                 Column(Modifier.layout { m, c ->
                     val minRow = if (rowH > 0) rowH else guess
-                    if (c.hasBoundedHeight && c.maxHeight < minRow) layout(c.minWidth, c.minHeight) {}
+                    noRow.value = c.hasBoundedHeight && c.maxHeight < minRow
+                    if (noRow.value) layout(c.minWidth, c.minHeight) {}
                     else {
                         // (674g, f674f / k674f: the list showed one row and part of the next. Its view now ends on a whole row; the
                         // rest scroll.)

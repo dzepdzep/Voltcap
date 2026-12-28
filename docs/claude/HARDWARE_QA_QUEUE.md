@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-83 Update 874 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. The findings of qa-871 again. Layout, preset and settings written down first and put back.
+1. Achievements with a long list (Panels, Timeline, Grid and three more), scrolled down, then a new Order: the list stands at the new order's start (D833).
+2. Details with a long story: Pocket Quest, Channel, Cardboard box, Airy, Coverflow: Down scrolls to the last line before it goes to the keys, Up goes back to the first line (D835).
+3. Preset "Record flip", Left / Right held 3 s each way: the game in the middle is as big as at rest (D760).
+4. L2 / R2 back to a category with a remembered game, on film: Cinema (D826), Pocket Quest (D827), Rental shop (shelves and sign stand still, D828), Cardboard box (frames without a case: count them, 12 before, D829), Bubbles, Twin showcase, Twin desk, Storage boxes (D830), Blades (D832).
+5. Badges on square and wide covers: Voltcap row's small cards, Live tiles' big tile (D831). Save Vault, L1 through all consoles: the heading in view (D834). Record crate at Larger: More opens, the keys stay at the foot (D836).
+6. New hook `--es voltcap_test_playfix on` (after voltcap_test_artfix; logs "playfix on sessions=..."; nothing saved, `off` or a restart ends it): recap week / month / year with play time (HW-73.1), podium names and golden frame (HW-75.11). One achievement in seven of the made-up sets has no description now.
+
 ### HW-82 Updates 872 / 873 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 Level 1, QA app only. Restore the layout and the switches afterwards.
 1. Voltcap row, Tiles, Grid, Side menu, Spotlight, Dashboard, Library, Arctic: every game in a row has the same size; nothing blurred behind a cover. Game windows still show the cover whole.

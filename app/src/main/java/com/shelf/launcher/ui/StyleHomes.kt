@@ -1207,7 +1207,9 @@ private fun StyleArtBody(
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
-                if (!roomy) ConsoleBadge(g.platform, badgeAutoAt(!wide && url != null && url == cover), g.packageName)
+                // (874, D831: a square or landscape cover shown whole on a wide tile reaches the long badge's place - its short form there)
+                val coverBeside = wide && url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, 2f) && (CoverAspects.rawOf(cover) ?: 0f) > 0.9f
+                if (!roomy) ConsoleBadge(g.platform, badgeAutoAt(!wide && url != null && url == cover), g.packageName, compact = coverBeside)
                 // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
                 // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
                 // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
