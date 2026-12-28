@@ -365,6 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-86 Update 879 (for the version after v0.7.2) - OPEN, needs a build after qa-878
+LEVEL 1, QA app. Settings > Game look > More look options > "Case sides like the real ones" on: Game shelf, Case flow, Case stacks and Inspect (turned round) show the new sides for games without a side scan, no empty dark side longer than a moment, both sides of a cardboard box alike; games with a scan as before. Left / Right held in Case flow and Case stacks stays smooth (gfxinfo, against the switch off). Off again: as before.
+
 ### HW-85 Updates 876 to 878 (for the version after v0.7.2) - OPEN, build: qa-878-f2181fd
 LEVEL 1, QA app. Achievements in the game windows of five layouts (Panels, Orbit, Pocket classic, Pocket ribbon, Live tiles) at the normal and the largest text: each earned one says its day as "Dec 1, 2026", whole, clear of the points. Panels: the name reads on a bright picture. Cube: the little cubes in even rows.
 Update 877: a fresh QA app (or the switch never touched) shows the new cartridges at once: Pocket Quest, a wall of cartridges, the game window and Inspect (turned round); Left / Right held in a row of cartridges stays smooth (gfxinfo, against the switch off).

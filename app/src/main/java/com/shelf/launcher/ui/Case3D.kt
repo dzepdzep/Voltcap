@@ -158,7 +158,9 @@ internal fun Case3D(
     val tpl = if (Features.coverTemplates.state.value || forAll || matching || ownCase != null) CustomSpines.of(LookStyles.spinePlatform(g.platform)) else null
     // (Made once per game, away from the screen's thread: SpineCache.)
     // (Update 305: a Steam / Android spine takes its accent from the game's cover — the same one the shelves use.)
-    val tplSpine = rememberTitledSpine(tpl?.res, title, landscape = false, accentFrom = HomeScans.cover?.invoke(g.stableKey) ?: cover)
+    // (879: not where a side laid out like the console's real ones takes its place.)
+    val sideOn = caseSideFor(g)
+    val tplSpine = rememberTitledSpine(if (sideOn) null else tpl?.res, title, landscape = false, accentFrom = HomeScans.cover?.invoke(g.stableKey) ?: cover)
     // The game's own spine stood up (reading top to bottom), when it has one.
     // (Update 298: a scan that is both of the insert's end flaps side by side is cut to one spine — singleSpine.)
     // (Update 316: made away from the screen's thread — rememberDerived; the dark strip shows the moment it's being made.)
@@ -247,14 +249,17 @@ internal fun Case3D(
     val ownFitting = (ownUpright != null && ownFitted == null) || (cutWanted && (!cutLoad.done || (cutBmp != null && (cutUpright == null || cutFitted == null))))
     val spineWaiting = spinePending || uprightPending
     // (Update 316: the console's spine with the title, made away from the screen's thread when it's the one shown.)
-    val consoleWanted = ownFitted?.firstOrNull() == null && cutFitted?.firstOrNull() == null && !ownFitting && !(spineWaiting && !(cardboard && ownUpright != null)) &&
+    val standIn = ownFitted?.firstOrNull() == null && cutFitted?.firstOrNull() == null && !ownFitting && !(spineWaiting && !(cardboard && ownUpright != null))
+    val side = rememberCaseSide(g, title, depth, standIn && sideOn)
+    val consoleWanted = standIn && !side.wanted &&
         tplSpine.bitmap == null && tplSpine.done
     val madeConsoleSpine = rememberConsoleSpine(consoleWanted, spinePlatform, title, depth)
-    val spine: android.graphics.Bitmap = remember(ownFitted, cutFitted, ownFitting, tplSpine, title, spineWaiting, depth, spinePlatform, cardboard, ownUpright, madeConsoleSpine) {
+    val spine: android.graphics.Bitmap = remember(ownFitted, cutFitted, ownFitting, tplSpine, title, spineWaiting, depth, spinePlatform, cardboard, ownUpright, madeConsoleSpine, side) {
         ownFitted?.firstOrNull()
             ?: cutFitted?.firstOrNull()
             ?: (if (ownFitting) SpineCache.WAITING else null)
             ?: (if (spineWaiting && !(cardboard && ownUpright != null)) SpineCache.WAITING else null)
+            ?: (if (side.wanted) side.bitmap ?: SpineCache.WAITING else null)
             ?: tplSpine.bitmap
             // (A plain dark strip for the moment your console spine is being made, then the console's own with the name.)
             ?: if (!tplSpine.done) SpineCache.WAITING
@@ -421,7 +426,7 @@ internal fun Case3D(
     val look = remember(spec, style, face, wholeScan, spine) { CaseLook.of(spec, style, face, spine).let { if (wholeScan) it.withoutStrip() else it } }
     // Update 305: a cardboard box's right side, top and bottom — your picture of that side, else one printed for the game,
     // else plain card (Settings › Game look › Box sides; BoxSides.kt).
-    val boxSides = if (look.flap && look.matte) rememberBoxSides(g, scans, look, shape, depth, front) else null
+    val boxSides = if (look.flap && look.matte) rememberBoxSides(g, scans, look, shape, depth, front, if (side.wanted) side.bitmap else null) else null
     // Update 189: what an opened case shows inside (made only for a case that can open).
     // (Update 191: from the real case, and from what lies in it — a disc case holding a cartridge shows the cartridge.)
     val openKind = CaseInside.kindFor(spec, g.platform, inside?.round)

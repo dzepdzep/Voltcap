@@ -326,7 +326,9 @@ internal object BoxSides {
  */
 @androidx.compose.runtime.Composable
 internal fun rememberBoxSides(
-    g: com.shelf.launcher.data.Game, scans: List<Pair<String, String>>?, look: CaseLook, shape: Float, depth: Float, front: Bitmap?
+    g: com.shelf.launcher.data.Game, scans: List<Pair<String, String>>?, look: CaseLook, shape: Float, depth: Float, front: Bitmap?,
+    /** 879: the box's left side as CaseSpines laid it out: the real ones carry the same print on both (not where you picked another style for the sides). */
+    spine: Bitmap? = null
 ): Array<Bitmap?>? {
     val mode = com.shelf.launcher.data.Features.boxSides.state.value
     val provVersion = com.shelf.launcher.data.ArtProvenance.version.intValue
@@ -348,9 +350,10 @@ internal fun rememberBoxSides(
     // (Update 465: one colour from the cover's artwork on every side without a picture of its own — your pictures and real
     // scans of a side still win, as with "Fill missing sides".)
     val oneColour = mode == com.shelf.launcher.data.Features.BoxSides.COLOUR
+    val twin = spine?.takeIf { fill || (oneColour && !com.shelf.launcher.data.Features.boxSidesChosen.state.value) }
     // (Update 319: with the print off, these sides take the cover's edge colour instead of plain card.)
     val colorSides = com.shelf.launcher.data.Features.boxSideColors.state.value
-    val made by produceKeyed<Array<Bitmap?>?>(null, title to platform, mode, b0, b1, b2, look.edge, look.top, shape, depth, front, title, platform, provVersion, colorSides) {
+    val made by produceKeyed<Array<Bitmap?>?>(null, title to platform, mode, b0, b1, b2, look.edge, look.top, shape, depth, front, title, platform, provVersion, colorSides, twin) {
         if (plain && (colorSides.isEmpty() || front == null)) { value = null; return@produceKeyed }
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             runCatching {
@@ -359,6 +362,7 @@ internal fun rememberBoxSides(
                     val side = BoxSide.values()[i]
                     val (w, h) = BoxSides.sizeOf(side, shape, depth)
                     if (b != null) DerivedArt.of(b, "side|$i|${w}x$h") { BoxSides.fit(b, w, h) }
+                    else if (side == BoxSide.RIGHT && twin != null) DerivedArt.of(twin, "side|$i|${w}x$h") { BoxSides.fit(twin, w, h) }
                     else if (fill) {
                         val base = if (side == BoxSide.RIGHT) look.edge else look.top
                         DerivedArt.named("sideprint|$i|$w|$h|$base|$platform|$accent|$title") { BoxSides.print(context, side, w, h, base, title, platform, accent) }

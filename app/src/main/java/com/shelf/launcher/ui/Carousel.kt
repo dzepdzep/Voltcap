@@ -181,7 +181,7 @@ internal fun ShelfGameArt(
                     // (Update 117: with the game's own spine on its side when it has one.)
                     // (Update 202: the same real spine the closed cases and the Spines look show — BoxTexture.realSpine.)
                     val ownSpine = BoxTexture.realSpine(physicalMedia[g.stableKey], g.platform)
-                    Box3D(box3d, front, isBox, gameDisplayName(g.name), Modifier.fillMaxSize(), spin = false, realSpine = ownSpine)
+                    Box3D(box3d, front, isBox, gameDisplayName(g.name), Modifier.fillMaxSize(), spin = false, realSpine = ownSpine, game = g)
                 }
             } else CoverCase(cov, coverOrAppIcon(g, rememberWrapFront(cover, g.platform, decode = false)), // (819: an app without art - its icon; the case stood blank)
                 caseGround(g), Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on), caseModifier = frame, hidden = wrapShapePending(cover, g.platform))

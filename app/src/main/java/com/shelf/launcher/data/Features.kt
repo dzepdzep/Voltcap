@@ -1641,6 +1641,8 @@ object Features {
     val litCarts = BoolPref("lit_carts", true)
     /** 873: with [litCarts], a drawn cartridge's sticker is laid out as that console's real ones are (RealLabels.kt). Does nothing without it. */
     val realLabels = BoolPref("real_labels", true)
+    /** 879 (R25: off until the owner approves the side by side): a case or box without a picture of its real side gets one laid out as that console's real ones (CaseSpines.kt). */
+    val caseSpines = BoolPref("case_spines", false)
     /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */
     val tileBig = BoolPref("tile_big", false)
     /** Update 847: your collections as folders between the games, among all games (Big cover). */

@@ -133,6 +133,9 @@ internal open class PresetHome848RoboTest {
             // (877: CARTS in VOLTCAP_PRESETLOOK: the cartridges / discs look on every layout.)
             val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }
             applyPresetExtras(p, a)
+            // (879: SIDES: the sides of cases laid out like the real ones; SPINES: the spines look on every layout.)
+            if ("SIDES" in look) Features.caseSpines.value = true
+            if ("SPINES" in look) Features.spineLook.value = true
             look.firstNotNullOfOrNull { l -> Features.PlayerColour.values().firstOrNull { it.name == l } }?.let { Features.playerColour.value = it }
             val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
             s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a) else a)

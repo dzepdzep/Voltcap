@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -106,15 +107,20 @@ private class ShelfPlan(val slots: List<ShelfSlot>, val rows: Int, val rowH: Dp,
  * a tenth of its height (the cartridge consoles' cardboard spines stood out as chunky blocks; update 126: up to
  * SPINE_MAX_ASPECT, your pack's chunkiest).
  */
-private fun spineAspect(platform0: String): Float = RealSpineShape.of(platform0) ?: (LookStyles.spinePlatform(platform0) ?: platform0).let { platform -> // (Update 228, #18: the spine picked for all)
+private fun spineAspect(platform0: String): Float = sidesAspect(platform0) ?: RealSpineShape.of(platform0) ?: (LookStyles.spinePlatform(platform0) ?: platform0).let { platform -> // (Update 228, #18: the spine picked for all)
     // (Update 126: your own console spine's shape first, so its picture fills the slot as it is.)
     (if (Features.coverTemplates.state.value || MediaCovers.own(platform) != null) CustomSpines.of(platform)?.aspect ?: MediaCovers.of(platform)?.shelfSpineAspect() else null)?.coerceIn(0.05f, SPINE_MAX_ASPECT) ?: 0.085f }
+
+/** 879: the console's real thickness while its sides are laid out like the real ones (CaseSpines): a cardboard box's side isn't squeezed. */
+private fun sidesAspect(platform: String): Float? =
+    if (!CaseSpines.on || !CaseSpines.covers(platform) || LookStyles.spineForAll() || Features.spinesOwn.state.value) null
+    else CaseCatalog.of(platform, CaseCatalog.regionOf(""))?.depth?.coerceIn(0.05f, 0.26f)
 
 /** Update 330: [spineAspect] for the Cardboard box's spines (StyleCardboardBox.kt). */
 internal fun shelfSpineAspect(platform: String): Float = spineAspect(platform)
 
 /** Update 126: the shape of [platform]'s own console spine (null: none), for the same-height shelves too. */
-private fun customSpineAspect(platform0: String): Float? = (LookStyles.spinePlatform(platform0) ?: platform0).let { platform ->
+private fun customSpineAspect(platform0: String): Float? = sidesAspect(platform0) ?: (LookStyles.spinePlatform(platform0) ?: platform0).let { platform ->
     if (Features.coverTemplates.state.value || MediaCovers.own(platform) != null)
         // (Update 338: as slim as the console's real spines — RealSpineShape.)
         CustomSpines.of(platform)?.let { RealSpineShape.of(platform0) ?: it.aspect }?.coerceIn(0.05f, SPINE_MAX_ASPECT) else null }
@@ -909,7 +915,7 @@ internal fun PulledOutCase(
     }
     if (side && box != null) {
         val (front, isBox) = if (original && scan != null) scan to true else boxFront(box, cover, scan)
-        Box3D(box, front, isBox, gameDisplayName(g.name), modifier, spin = false, detail = detail, realSpine = ownSpine)
+        Box3D(box, front, isBox, gameDisplayName(g.name), modifier, spin = false, detail = detail, realSpine = ownSpine, game = g)
         return
     }
     val cov = if (mode != Features.ShelfPulled.COVER) MediaCovers.used(cp) else null
@@ -1048,6 +1054,19 @@ private fun SpineBody(g: Game, physical: List<Pair<String, String>>?, modifier: 
         // cases show it.)
         SpineSlot(tpl.aspect, modifier, g.stableKey.hashCode()) { inner ->
             OwnSpine(tpl.res, name, HomeScans.cover?.invoke(g.stableKey), inner.clip(RoundedCornerShape(2.dp)))
+        }
+        return
+    }
+    // 879: laid out like the console's real ones, for the slot it stands in.
+    if (caseSideFor(g)) {
+        SpineSlot(RealSpineShape.of(g.platform) ?: caseSideAspect(g), modifier, g.stableKey.hashCode()) { inner ->
+            androidx.compose.foundation.layout.BoxWithConstraints(inner.clip(RoundedCornerShape(2.dp))) {
+                val slot = if (maxHeight > 0.dp && maxHeight != androidx.compose.ui.unit.Dp.Infinity) maxWidth / maxHeight else caseSideAspect(g)
+                val side = rememberCaseSide(g, name, kotlin.math.round(slot * 100f) / 100f, true)
+                val pic = remember(side.bitmap) { side.bitmap?.asImageBitmap() }
+                if (pic != null) androidx.compose.foundation.Image(pic, g.name, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
+                else Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue)))
+            }
         }
         return
     }

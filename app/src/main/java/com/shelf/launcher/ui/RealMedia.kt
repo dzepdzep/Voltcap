@@ -478,6 +478,11 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
         kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             for (g in idx.map { games[it] }.distinct()) {
                 ensureActive()
+                // (879: or its side laid out like the real ones, when it has no picture of its own.)
+                if (caseSideFor(g)) {
+                    if (HomeScans.knownHere(g.stableKey) && HomeScans.map[g.stableKey]?.any { it.first == "Spine" } != true) warmCaseSide(context, g)
+                    continue
+                }
                 val res = case3dSpineRes(g.platform) ?: continue
                 if (OwnSpines.isOwn(res)) continue
                 val title = gameDisplayName(g.name)
@@ -565,10 +570,13 @@ internal fun Box3D(
     /** The game's own spine (its spine scan or the strip cut from its full box scan, BoxTexture.kt); null: the system's. */
     realSpine: Any? = null,
     /** (Update 240, #26: the game's console, for the spine drawn when there's no picture of one: its colour and logo.) */
-    platform: String? = null
+    platform: String? = null,
+    /** 879: the game, for a side laid out like its console's real ones when it has no picture of its own (CaseSpines). */
+    game: com.shelf.launcher.data.Game? = null
 ): Boolean {
     val overlay = com.shelf.launcher.ui.cachedImageResource(tpl.res)
-    val spineRes = tpl.spineRes
+    val sideOn = game != null && caseSideFor(game)
+    val spineRes = if (sideOn) null else tpl.spineRes
     // (Update 131: your downloaded spine pack too — spineImage loads both kinds.)
     // (Update 134: the console's spine with the name made once, away from the screen's thread — SpineCache.)
     val tplSpine = rememberTitledSpine(spineRes, title, landscape = tpl.hSpine)
@@ -578,13 +586,15 @@ internal fun Box3D(
     val ownLoad = rememberSoftLoad(realSpine, 720)
     val ownSpine = ownLoad.bitmap
     val spinePending = realSpine != null && !ownLoad.done
+    val side = game?.let { rememberCaseSide(it, title, caseSideAspect(it), sideOn && ownSpine == null && !spinePending) }
     val density = LocalDensity.current
     val context = LocalContext.current
     // The spine picture (the game's own, else the system's strip, else Voltcap's console spine with the name), turned for
     // landscape boxes.
-    val spineBmp: android.graphics.Bitmap = remember(ownSpine, tplSpine, title, tpl.hSpine, spinePending, platform) {
+    val spineBmp: android.graphics.Bitmap = remember(ownSpine, tplSpine, title, tpl.hSpine, spinePending, platform, side) {
         // (Update 125: your own console spine gets the game's name written into the box you left for it.)
         if (ownSpine == null && spinePending) SpineCache.WAITING
+        else if (ownSpine == null && side?.wanted == true) side.bitmap?.let { b -> DerivedArt.of(b, "orient2|${tpl.hSpine}") { orientSpine(b, landscape = tpl.hSpine) } } ?: SpineCache.WAITING
         else if (ownSpine == null && tplSpine.bitmap != null) tplSpine.bitmap
         // (Update 134: a plain dark strip, no name, for the moment the console's spine is being made.)
         else if (ownSpine == null && !tplSpine.done) SpineCache.WAITING
@@ -996,7 +1006,7 @@ private fun CaseArtFace(
     // art stood in the Thor's case stacks as a plain white "scanned case", without the Android band.
     if (com.shelf.launcher.data.Features.originalCases.state.value && scan != null && !scanFailed && !discCase && !androidOwnCase(platform)) {
         if (side && box != null) {
-            Box3D(box, scan, true, title, modifier, spin = false, detail = detail, realSpine = ownSpine, platform = platform)
+            Box3D(box, scan, true, title, modifier, spin = false, detail = detail, realSpine = ownSpine, platform = platform, game = game)
             return true
         }
         // (Update 104: no drawn 3D box round the scan any more — the scan itself, as the case.)
@@ -1026,7 +1036,7 @@ private fun CaseArtFace(
     )
     // (Update 202: the game's real spine whatever Original cases says, as its closed case and the Spines look show it —
     // not with one console's spine picked for all.)
-    else if (side) Box3D(box, front, isBox, title, modifier, spin = false, detail = detail, realSpine = if (!LookStyles.spineForAll()) ownSpine else null, platform = platform)
+    else if (side) Box3D(box, front, isBox, title, modifier, spin = false, detail = detail, realSpine = if (!LookStyles.spineForAll()) ownSpine else null, platform = platform, game = game)
     else FrontBox(box, front, isBox, solidMod, detail, platform = platform) // (Update 229, #27)
     return true
 }
