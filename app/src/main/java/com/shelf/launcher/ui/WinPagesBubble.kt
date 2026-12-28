@@ -72,7 +72,7 @@ internal fun bubbleAwardCount(earned: Int, total: Int): String = "${earned.coerc
 
 /** An award's line: "Earned <date>" / "Earned" when yours, "Not yet" otherwise. Pure. */
 internal fun bubbleAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "Not yet" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${it.trim()}" } ?: "Earned"
+    if (!earned) "Not yet" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${earnedDay(it)}" } ?: "Earned"
 
 /** The meter's filled share, 0..1. Pure. */
 internal fun bubbleMeter(earned: Int, total: Int): Float = if (total <= 0) 0f else earned.coerceIn(0, total).toFloat() / total

@@ -86,7 +86,7 @@ internal fun livePercent(earned: Int, total: Int): Int {
 
 /** An achievement's second line in lower case: "earned <date>" / "earned" when yours, "not yet" otherwise. Pure. */
 internal fun liveAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "not yet" else date?.takeIf { it.isNotBlank() }?.let { "earned ${it.trim()}" } ?: "earned"
+    if (!earned) "not yet" else date?.takeIf { it.isNotBlank() }?.let { "earned ${earnedDay(it).lowercase()}" } ?: "earned"
 
 /** The page change: the new page fades in while it turns (LivePage's turnstile); the old one goes at once. */
 internal fun liveMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform =

@@ -68,7 +68,7 @@ internal fun heroPageName(p: WinPage): String = when (p) {
 
 /** An achievement's line under its title: "Unlocked <date>" / "Unlocked" when yours, "Locked" when still to get. Pure. */
 internal fun heroUnlockLine(earned: Boolean, date: String?): String =
-    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked $it" } ?: "Unlocked"
+    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked ${earnedDay(it)}" } ?: "Unlocked"
 
 /** The Hall of Fame's big figure: "N / M"; "0 / 0" never shown (no list). Pure. */
 internal fun heroFigure(earned: Int, total: Int): String = "$earned / $total"

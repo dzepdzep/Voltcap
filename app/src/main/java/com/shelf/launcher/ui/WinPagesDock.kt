@@ -189,7 +189,7 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                 Text(line, color = if (shown.isUnlocked) a else DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp, fontWeight = FontWeight.Medium)
                 desc?.let { WholeWordsText(it, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp) }
                 if (openId == shown.id) {
-                    val facts = listOfNotNull((shown.dateEarnedHardcore ?: shown.dateEarned)?.let { ("Earned " + it.take(10)).trim() },
+                    val facts = listOfNotNull((shown.dateEarnedHardcore ?: shown.dateEarned)?.let { ("Earned " + earnedDay(it)).trim() },
                         shown.unlockPercent?.let { "%.1f%% of players".format(it) })
                     if (facts.isNotEmpty()) Text(facts.joinToString(" · "), color = DOCK_MUTED, fontSize = 12.sp, lineHeight = 16.sp)
                 }

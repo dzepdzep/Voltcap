@@ -178,7 +178,7 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                                     modifier = Modifier.padding(start = 56.dp, top = 2.dp))
                                 else WinFullText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
-                            if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  $it".trim() }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
+                            if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  ${earnedDay(it).uppercase()}".trim() }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
                                 Text(l, color = trace.copy(alpha = 0.85f), fontSize = 10.sp, fontFamily = CHIP_MONO, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
                         }

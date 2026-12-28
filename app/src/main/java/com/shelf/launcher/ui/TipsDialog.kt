@@ -95,7 +95,7 @@ internal fun TipsDialog(game: Game, tips: RaGameTips, onDismiss: () -> Unit, onO
                             .padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text(
-                            (c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: ""),
+                            (c.User ?: "Someone") + (c.Submitted?.let(::earnedDay)?.let { "  ·  $it" } ?: ""),
                             color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                         )
                         Text(

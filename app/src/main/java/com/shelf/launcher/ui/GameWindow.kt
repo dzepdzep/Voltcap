@@ -3273,7 +3273,7 @@ private fun TrophyMore(look: WinLook, ink: Color, a: com.shelf.launcher.data.RaA
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + earnedDay(it)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }
@@ -3294,7 +3294,7 @@ private fun TrophyMore(look: WinLook, ink: Color, a: com.shelf.launcher.data.RaA
                 comments.take(8).forEach { cm ->
                     Column {
                         WinFullText(
-                            (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + it.take(10) } ?: ""),
+                            (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + earnedDay(it) } ?: ""),
                             color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.SemiBold
                         )
                         androidx.compose.material3.Text(cm.CommentText.orEmpty().trim(), color = ink, fontSize = 11.sp)  // (whole, rule 11)

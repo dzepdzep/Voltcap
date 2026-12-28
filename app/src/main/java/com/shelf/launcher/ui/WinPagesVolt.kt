@@ -237,7 +237,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("charged " + it.take(10)).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("charged " + earnedDay(it)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

@@ -79,7 +79,7 @@ internal fun galleryAwardCount(earned: Int, total: Int): String = "${earned.coer
 
 /** An achievement's line on its placard: "Acquired <date>" / "Acquired" when yours, "Not yet acquired" otherwise. Pure. */
 internal fun galleryAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "Not yet acquired" else date?.takeIf { it.isNotBlank() }?.let { "Acquired ${it.trim()}" } ?: "Acquired"
+    if (!earned) "Not yet acquired" else date?.takeIf { it.isNotBlank() }?.let { "Acquired ${earnedDay(it)}" } ?: "Acquired"
 
 /** How many of the hang's [frames] are filled: one acquired always fills one, all only when every one is acquired. Pure. */
 internal fun galleryHung(earned: Int, total: Int, frames: Int): Int = nativeMeterLit(earned, total, frames) // (801, D441: never throws)

@@ -1120,7 +1120,7 @@ private fun BannerTrophyLine(look: BannerLook, t: RaAchievementDetail, opened: B
         Spacer(Modifier.width(10.dp))
         Column(horizontalAlignment = Alignment.End) {
             t.points?.let { Text("$it", color = if (t.isUnlocked) look.glow else look.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
-            (t.dateEarnedHardcore ?: t.dateEarned)?.let { Text(it.take(10), color = look.muted, fontSize = 10.sp, maxLines = 1) }
+            (t.dateEarnedHardcore ?: t.dateEarned)?.let { Text(earnedDay(it), color = look.muted, fontSize = 10.sp, maxLines = 1) }
         }
     }
 }
@@ -1134,7 +1134,7 @@ private fun BannerTrophyMore(look: BannerLook, a: RaAchievementDetail, comments:
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
         val facts = buildList {
-            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + it.take(10)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
+            (a.dateEarnedHardcore ?: a.dateEarned)?.let { add(("Earned " + earnedDay(it)).trim() + if (a.dateEarnedHardcore != null) " (hardcore)" else "") }
             a.unlockPercent?.let { add("%.1f %% of players have it".format(it)) }
             if (a.isMissable) add("Missable")
         }
@@ -1147,7 +1147,7 @@ private fun BannerTrophyMore(look: BannerLook, a: RaAchievementDetail, comments:
             else -> comments.take(8).forEach { cm ->
                 Column {
                     Text(
-                        (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + it.take(10) } ?: ""),
+                        (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + earnedDay(it) } ?: ""),
                         color = look.muted, fontSize = 10.sp, fontWeight = FontWeight.SemiBold, maxLines = 1
                     )
                     Text(cm.CommentText.orEmpty().trim(), color = look.ink, fontSize = 11.sp) // 678e: the whole comment (it stopped at 6 lines)

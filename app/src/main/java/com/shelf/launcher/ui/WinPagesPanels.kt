@@ -70,7 +70,7 @@ internal fun panelAwardCount(earned: Int, total: Int): String = "${earned.coerce
 
 /** An achievement's line: "Unlocked <date>" / "Unlocked" when yours, "Locked" otherwise. Pure. */
 internal fun panelAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked ${it.trim()}" } ?: "Unlocked"
+    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked ${earnedDay(it)}" } ?: "Unlocked"
 
 /** How many of the meter's [segments] are lit: one earned always lights one, all only when every one is earned. Pure. */
 internal fun panelMeterLit(earned: Int, total: Int, segments: Int): Int = nativeMeterLit(earned, total, segments) // (801, D441: never throws)

@@ -1,3 +1,9 @@
+# Update 876 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - dates people can read; NOT in qa-875; for the version after v0.7.2
+- **Dates of achievements and comments:** "Dec 1, 2026" everywhere, like "Last played", in the handheld's own language and time (`ui/EarnedDay.kt`). The windows' achievement pages, trophy lists, comments and the second screen printed the site's raw text, "2026-12-01 10:00:00", in several looks with its seconds; its day is the UTC one, so a late unlock stood on the wrong day. The hub's recent list groups by the local day as well.
+- **Panels' window:** the picture behind the name is shaded from higher up (white on a bright sky). **Cube's window:** the little cubes stand in rows of one length (24 were 20 and a lonely 4).
+- Files: ui: EarnedDay (new), WinPages* (30), WinScenesConsole, GameWindow, GameWindowBanner, GameDetailsOverlay, AchievementDetailDialog, CrossTrophies, HubScreens, RaOverlayView, SecondScreenVolt, TipsDialog; tests EarnedDay876Test (new), CameraAlbum770aTest, NativePagesDisc682azTest.
+- **Checked:** the targeted tests are going. **Not tested:** on a handheld (HW-85).
+
 # Update 875 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - every layout preset looked through, and a fault of 874 (D837 to D842); for the version after v0.7.2
 - **TV room window, Options (D837):** one press per row again (874 had made it two). A button held down never spends a press on a row that is still gliding into view, in any window.
 - **Panels (D838):** nothing washed out behind the covers. **Sliding lines (D839):** letters keep their tops in every font.

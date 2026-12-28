@@ -73,7 +73,7 @@ internal fun airyStarCount(earned: Int, total: Int): String = "★ ${earned.coer
 
 /** A star's line: "Got it <date>" / "Got it" when yours, "Still to get" otherwise. Pure. */
 internal fun airyStarLine(earned: Boolean, date: String?): String =
-    if (!earned) "Still to get" else date?.takeIf { it.isNotBlank() }?.let { "Got it ${it.trim()}" } ?: "Got it"
+    if (!earned) "Still to get" else date?.takeIf { it.isNotBlank() }?.let { "Got it ${earnedDay(it)}" } ?: "Got it"
 
 /** The filled bubbles of the meter: at most [bubbles], in proportion beyond. Pure. */
 internal fun airyFilledBubbles(earned: Int, total: Int, bubbles: Int = 12): Int = when {

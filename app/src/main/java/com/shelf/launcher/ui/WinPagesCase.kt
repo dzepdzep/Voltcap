@@ -71,7 +71,7 @@ internal fun caseExtrasLine(earned: Int, total: Int): String = "${earned.coerceI
 
 /** An extra's note: "Unlocked <date>" / "Unlocked" when yours, "Locked" still to get. Pure. */
 internal fun caseEntryLine(earned: Boolean, date: String?): String =
-    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked $it" } ?: "Unlocked"
+    if (!earned) "Locked" else date?.takeIf { it.isNotBlank() }?.let { "Unlocked ${earnedDay(it)}" } ?: "Unlocked"
 
 /** The bar's filled share, 0..1 (nothing with no achievements). Pure. */
 internal fun caseExtrasShare(earned: Int, total: Int): Float = if (total <= 0) 0f else (earned.toFloat() / total).coerceIn(0f, 1f)

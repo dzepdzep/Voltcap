@@ -81,7 +81,7 @@ internal fun boxMark(earned: Boolean): String = if (earned) "[X]" else "[ ]"
 
 /** A checklist line's note: "CHECKED <date>" / "CHECKED" when yours, "NOT YET" when still to get. Pure. */
 internal fun boxEntryLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "CHECKED $it" } ?: "CHECKED"
+    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "CHECKED ${earnedDay(it).uppercase()}" } ?: "CHECKED"
 
 /** The tally line: "N OF M CHECKED". Pure. */
 internal fun boxCheckedLine(earned: Int, total: Int): String = "${earned.coerceIn(0, maxOf(total, 0))} OF $total CHECKED"

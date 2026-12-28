@@ -93,7 +93,7 @@ internal fun crossPercent(earned: Int, total: Int): Int {
 
 /** A trophy's second line: "Earned <date>" / "Earned" when yours, "Not earned" otherwise. Pure. */
 internal fun crossAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "Not earned" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${it.trim()}" } ?: "Earned"
+    if (!earned) "Not earned" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${earnedDay(it)}" } ?: "Earned"
 
 /** The next page slides in along the bar from the side you moved to ([dir] > 0: from the right), fading in; the old goes at once. */
 internal fun crossMove(dir: Int): ContentTransform {

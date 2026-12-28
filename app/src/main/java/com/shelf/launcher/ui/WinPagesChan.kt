@@ -178,7 +178,7 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
                                 Spacer(Modifier.width(6.dp))
                                 ChanStamp(earned, ach.points, pal, rim, achWorth(ach))
                             }
-                            if (opened) listOfNotNull(ach.dateEarned?.let { "Stamped $it".trim() }, ach.unlockPercent?.let { "%.1f %% of players have it".format(it) }).forEach { l ->
+                            if (opened) listOfNotNull(ach.dateEarned?.let { "Stamped ${earnedDay(it)}".trim() }, ach.unlockPercent?.let { "%.1f %% of players have it".format(it) }).forEach { l ->
                                 Text(l, color = pal.muted, fontSize = 11.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
                             }
                         }

@@ -70,7 +70,7 @@ internal fun mcPageName(p: WinPage): String = when (p) {
 
 /** An achievement entry's line: "Saved <date>" / "Saved" when yours, "Empty block" when still to get. Pure. */
 internal fun mcEntryLine(earned: Boolean, date: String?): String =
-    if (!earned) "Empty block" else date?.takeIf { it.isNotBlank() }?.let { "Saved $it" } ?: "Saved"
+    if (!earned) "Empty block" else date?.takeIf { it.isNotBlank() }?.let { "Saved ${earnedDay(it)}" } ?: "Saved"
 
 /** The blocks line: "N / M blocks saved" ("1 / 1 block saved"). Pure. */
 internal fun mcBlocksLine(earned: Int, total: Int): String = "$earned / $total " + (if (total == 1) "block" else "blocks") + " saved"

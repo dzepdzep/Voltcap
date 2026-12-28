@@ -87,7 +87,7 @@ internal fun cameraEntryNo(index: Int): String = "NO.%02d".format(maxOf(index, 0
 internal fun cameraAwardLine(earned: Boolean, date: String?, withTime: Boolean = false): String {
     if (!earned) return "NOT YET"
     val d = date?.trim()?.takeIf { it.isNotEmpty() } ?: return "GOT"
-    return "GOT " + if (withTime) d.replace('T', ' ') else d.substringBefore(' ').substringBefore('T')
+    return "GOT " + (if (withTime) earnedDayAndTime(d) else earnedDay(d)).uppercase()
 }
 
 /**

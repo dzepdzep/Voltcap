@@ -232,7 +232,7 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("awarded " + it.take(10)).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("awarded " + earnedDay(it)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )

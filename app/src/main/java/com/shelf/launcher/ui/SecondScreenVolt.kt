@@ -298,7 +298,7 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
             if (a.isMissable) Text("MISSABLE", color = com.shelf.launcher.ui.theme.Ds.warning, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
         }
         Spacer(Modifier.height(4.dp))
-        val date = (a.dateEarnedHardcore ?: a.dateEarned)?.take(10)
+        val date = (a.dateEarnedHardcore ?: a.dateEarned)?.let(::earnedDay)
         Text(
             if (date != null) "Unlocked $date".trim() + if (a.dateEarnedHardcore != null) " · hardcore" else "" else "Locked",
             color = if (date != null) com.shelf.launcher.ui.theme.Ds.success else ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold

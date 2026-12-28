@@ -463,14 +463,7 @@ private fun trophyTier(a: RaAchievementDetail): Color {
 /** "10 points · Earned 18/5/2026 · 23 % of players" (or "Not earned yet"). */
 private fun trophyMeta(a: RaAchievementDetail): String {
     val raw = a.dateEarnedHardcore ?: a.dateEarned
-    val earned = raw?.let {
-        runCatching {
-            // Update 144: RetroAchievements dates are UTC (else the day can be wrong near midnight).
-            val d = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
-                .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }.parse(it.trim())
-            ("Earned " + (if (d != null) java.text.SimpleDateFormat("d/M/yyyy", java.util.Locale.getDefault()).format(d) else it.take(10))).trim()
-        }.getOrDefault(("Earned " + it.take(10)).trim())
-    } ?: "Not earned yet"
+    val earned = raw?.let { ("Earned " + earnedDay(it)).trim() } ?: "Not earned yet"
     return listOfNotNull(
         a.points?.let { countOf(it, "point") },
         earned,
@@ -507,7 +500,7 @@ private fun CrossComments(
                 comments.isEmpty() -> Text("No comments yet.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp * k)
                 else -> comments.forEach { cm ->
                     Text(
-                        (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + it.take(10) } ?: ""),
+                        (cm.User ?: "Player") + (cm.Submitted?.let { "  ·  " + earnedDay(it) } ?: ""),
                         color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp * k, fontWeight = FontWeight.Medium, maxLines = 1,
                         modifier = Modifier.padding(top = 6.dp)
                     )

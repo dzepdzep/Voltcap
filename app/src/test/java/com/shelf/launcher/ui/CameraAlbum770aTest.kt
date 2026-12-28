@@ -29,9 +29,9 @@ import java.time.Duration
 /** 770a (premium polish, Pocket camera ALBUM): the pure words. */
 class CameraAlbumWords770aTest {
     @Test fun awardLineSaysTheDayClosedAndTheTimeOpened() {
-        assertEquals("GOT 2026-11-01", cameraAwardLine(true, "2026-11-01 10:00:00"))
-        assertEquals("GOT 2026-11-01 10:00:00", cameraAwardLine(true, "2026-11-01 10:00:00", withTime = true))
-        assertEquals("GOT 2026-11-01", cameraAwardLine(true, "2026-11-01T10:00:00Z"))
+        assertEquals("GOT " + earnedDay("2026-11-01 10:00:00").uppercase(), cameraAwardLine(true, "2026-11-01 10:00:00"))
+        assertEquals("GOT " + earnedDayAndTime("2026-11-01 10:00:00").uppercase(), cameraAwardLine(true, "2026-11-01 10:00:00", withTime = true))
+        assertEquals("GOT " + earnedDay("2026-11-01 10:00:00").uppercase(), cameraAwardLine(true, "2026-11-01T10:00:00Z"))
         assertEquals("GOT 2026-11-01", cameraAwardLine(true, " 2026-11-01 "))
         assertEquals("GOT", cameraAwardLine(true, " ", withTime = true))
         assertEquals("NOT YET", cameraAwardLine(false, "2026-11-01 10:00:00", withTime = true))

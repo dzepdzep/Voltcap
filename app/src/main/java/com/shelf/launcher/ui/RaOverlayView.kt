@@ -607,7 +607,7 @@ internal class RaOverlayView(
             // comment in 12 sp on its own lines, newest first, cleaned the same way. Only the opened panel; the pinned
             // summary over the game keeps its size.)
             val shown = list.sortedByDescending { it.Submitted ?: "" }.take(12).map { c ->
-                ((c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: "")) to cleanComment(c.CommentText.orEmpty())
+                ((c.User ?: "Someone") + (c.Submitted?.let(::earnedDay)?.let { "  ·  $it" } ?: "")) to cleanComment(c.CommentText.orEmpty())
             }
             if (shown.isNotEmpty()) readComments[id] = shown
             shown.forEach { (who, text) -> addComment(into, who, text) }

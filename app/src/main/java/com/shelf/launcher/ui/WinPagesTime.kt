@@ -66,7 +66,7 @@ internal fun timePageName(p: WinPage): String = when (p) {
 
 /** A milestone's line under its title: "Reached <date>" / "Reached" when yours, "Ahead" when still to get. Pure. */
 internal fun timeMilestoneWhen(earned: Boolean, date: String?): String =
-    if (!earned) "Ahead" else date?.takeIf { it.isNotBlank() }?.let { "Reached $it" } ?: "Reached"
+    if (!earned) "Ahead" else date?.takeIf { it.isNotBlank() }?.let { "Reached ${earnedDay(it)}" } ?: "Reached"
 
 /** The milestones' count line. Pure. */
 internal fun timeMilestoneCount(earned: Int, total: Int): String =

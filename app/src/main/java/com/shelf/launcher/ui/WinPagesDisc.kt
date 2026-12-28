@@ -67,10 +67,7 @@ internal fun discTrackNo(i: Int): String = (i + 1).coerceAtLeast(1).toString().p
 
 /** An achievement's status on the program list: "PLAYED <date>" / "PLAYED" when yours, "NOT PLAYED" otherwise. Pure. */
 internal fun discAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT PLAYED" else date?.takeIf { it.isNotBlank() }?.let { "PLAYED ${discDay(it)}" } ?: "PLAYED"
-
-/** The day of an earned date ("2026-11-01 10:00:00" -> "2026-11-01"); any other text whole, as given. Pure. */
-internal fun discDay(date: String): String = date.trim().let { d -> Regex("""^(\d{4}-\d{2}-\d{2})[ T].*""").find(d)?.groupValues?.get(1) ?: d }
+    if (!earned) "NOT PLAYED" else date?.takeIf { it.isNotBlank() }?.let { "PLAYED ${earnedDay(it).uppercase()}" } ?: "PLAYED"
 
 /** How many of the level meter's [bars] are lit: one earned always lights one, all only when every one is earned. Pure. */
 internal fun discLevel(earned: Int, total: Int, bars: Int): Int = nativeMeterLit(earned, total, bars) // (801, D441: never throws)

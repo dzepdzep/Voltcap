@@ -79,7 +79,7 @@ internal fun studioAwardCount(earned: Int, total: Int): String {
 
 /** An achievement's second line: "Earned <date>" / "Earned" when yours, "Not yet" otherwise. Pure. */
 internal fun studioAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "Not yet" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${it.trim()}" } ?: "Earned"
+    if (!earned) "Not yet" else date?.takeIf { it.isNotBlank() }?.let { "Earned ${earnedDay(it)}" } ?: "Earned"
 
 /** The ruler's ticks: every tenth of the track, the ends left out (0.1 .. 0.9). Pure. */
 internal fun studioRulerTicks(): List<Float> = (1..9).map { it / 10f }

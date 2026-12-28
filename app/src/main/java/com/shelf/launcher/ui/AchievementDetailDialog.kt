@@ -244,7 +244,7 @@ fun AchievementDetailDialog(
                             .padding(horizontal = 10.dp, vertical = 7.dp)
                     ) {
                         Text(
-                            (c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: ""),
+                            (c.User ?: "Someone") + (c.Submitted?.let(::earnedDay)?.let { "  ·  $it" } ?: ""),
                             color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
                         )
                         Spacer(Modifier.height(2.dp))
@@ -388,7 +388,7 @@ internal fun AchievementInlineDetail(
                             .padding(horizontal = 8.dp, vertical = 5.dp)
                     ) {
                         Text(
-                            (c.User ?: "Someone") + (c.Submitted?.take(10)?.let { "  ·  $it" } ?: ""),
+                            (c.User ?: "Someone") + (c.Submitted?.let(::earnedDay)?.let { "  ·  $it" } ?: ""),
                             color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.SemiBold
                         )
                         Text(cleanComment(c.CommentText.orEmpty()), color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, lineHeight = 15.sp)

@@ -72,7 +72,7 @@ internal fun orbitTrackNo(i: Int): String = if (i in 0..98) "%02d".format(i + 1)
 
 /** A track's status line: "UNLOCKED <date>" / "UNLOCKED" when yours, "LOCKED" still to get. Pure. */
 internal fun orbitTrackLine(earned: Boolean, date: String?): String =
-    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${it.trim()}" } ?: "UNLOCKED"
+    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${earnedDay(it).uppercase()}" } ?: "UNLOCKED"
 
 /** The count beside TRACKS: "N / M" (earned never above the total). Pure. */
 internal fun orbitTrackCount(earned: Int, total: Int): String = "${earned.coerceIn(0, maxOf(total, 0))} / ${maxOf(total, 0)}"

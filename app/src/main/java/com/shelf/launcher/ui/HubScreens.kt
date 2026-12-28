@@ -179,7 +179,7 @@ internal fun AchievementsHub(
                     }
                     var lastDay: String? = null
                     recent.sortedByDescending { it.Date ?: "" }.forEach { a ->
-                        val day = a.Date?.take(10)
+                        val day = a.Date?.let(::earnedDayKey) // (876: the day here, not the UTC one)
                         if (day != lastDay) {
                             lastDay = day
                             Text(

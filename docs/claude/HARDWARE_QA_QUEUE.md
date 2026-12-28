@@ -365,6 +365,9 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-85 Update 876 (for the version after v0.7.2) - OPEN, needs a build after qa-875
+LEVEL 1, QA app. Achievements in the game windows of five layouts (Panels, Orbit, Pocket classic, Pocket ribbon, Live tiles) at the normal and the largest text: each earned one says its day as "Dec 1, 2026", whole, clear of the points. Panels: the name reads on a bright picture. Cube: the little cubes in even rows.
+
 ### HW-84 Update 875 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app. Do it together with HW-83.
 1. TV room, a game's window, Options: Down and Up take one press per row, also held down; the same in two other layouts (D837). A long story still scrolls to its last line (D835).

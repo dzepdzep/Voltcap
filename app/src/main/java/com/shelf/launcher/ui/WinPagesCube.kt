@@ -145,6 +145,13 @@ private fun LittleCube(lit: Boolean, a: Color, modifier: Modifier) {
     }
 }
 
+/** 876 (pure): how many of [total] cubes stand in a row where [fit] have room: as few rows as before, all of one length. */
+internal fun cubesInARow(total: Int, fit: Int): Int {
+    val most = fit.coerceAtLeast(1)
+    val rows = ((total + most - 1) / most).coerceAtLeast(1)
+    return ((total + rows - 1) / rows).coerceIn(1, most)
+}
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, modifier: Modifier) {
@@ -171,8 +178,12 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
         // The wall: one little cube per achievement in the list's order (682r: smaller cubes for a big set - three rows of
         // them took the first achievement's room at x1.3).
         val cube = if (t.total > 16) 9.dp else 12.dp
-        if (t.total > 0) FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            t.full.forEach { LittleCube(it.isUnlocked, a, Modifier.size(cube)) }
+        // (876: rows of the same length - 24 cubes stood as 20 and a lonely 4.)
+        if (t.total > 0) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp),
+                maxItemsInEachRow = cubesInARow(t.total, ((maxWidth + 3.dp) / (cube + 3.dp)).toInt())) {
+                t.full.forEach { LittleCube(it.isUnlocked, a, Modifier.size(cube)) }
+            }
         }
         Spacer(Modifier.height(4.dp))
         NativeRows(a, Modifier.weight(1f).fillMaxWidth(), 3.dp, barRoom = true, order = t.order) {
@@ -205,7 +216,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("lit " + it.take(10)).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("lit " + earnedDay(it)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% of players".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }
                                 )
