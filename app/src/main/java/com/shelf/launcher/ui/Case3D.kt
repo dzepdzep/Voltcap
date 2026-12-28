@@ -446,8 +446,9 @@ internal fun Case3D(
     // (Made off the main thread: it decodes the shell's picture — Update 285, after an ANR on the Thor while inspecting.)
     val facePick = inside?.pick?.takeIf { canOpen && inside.real == null && !inside.round }
     val faceScan = inside?.scan == true
-    val itemFace by produceKeyed<android.graphics.Bitmap?>(null, facePick, facePick, faceScan, itemLabel) {
-        value = if (facePick == null) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { CaseFaces.of(ctx, facePick, itemLabel, faceScan) }
+    val itemParts = rememberLabelParts(inside?.label.takeIf { facePick?.startsWith(SHELL_PREFIX) == true }, faceScan).first
+    val itemFace by produceKeyed<android.graphics.Bitmap?>(null, facePick, facePick, faceScan, itemLabel, itemParts) {
+        value = if (facePick == null) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { CaseFaces.of(ctx, facePick, itemLabel, faceScan, gameDisplayName(g.name), itemParts) }
     }
     val itemBmp = remember(canOpen, itemReal, itemFace, itemLabel, itemAspect, openKind) {
         if (canOpen && inside != null) runCatching { CaseInside.item(openKind, itemReal ?: itemFace, itemLabel, itemAspect, inside.tone, umdCase) }.getOrNull() else null

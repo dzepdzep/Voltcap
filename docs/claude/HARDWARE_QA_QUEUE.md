@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-82 Updates 872 / 873 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+Level 1, QA app only. Restore the layout and the switches afterwards.
+1. Voltcap row, Tiles, Grid, Side menu, Spotlight, Dashboard, Library, Arctic: every game in a row has the same size; nothing blurred behind a cover. Game windows still show the cover whole.
+2. Hero layout: tapping the small arrows beside the page names turns the page.
+3. Settings > Game look > More look options: "Realistic cartridge shapes" on, a cartridge look on (All cartridges), categories GBA, GB / GBC, SNES, N64, Genesis, Master System: the sticker is filled (no small cover with blurred sides), the logo is readable, the sticker does not change once it is there (a logo still downloading may change it once), scrolling stays smooth. A game with a real label scan looks as before. Then both switches back as they were.
+
 ### HW-81 Update 871 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. The findings of qa-869 again, and the category change in every home. Layout, theme and settings written down first and put back.
 1. **L2 / R2 in every home** (D823 to D825), film 60 fps where possible: go to game 10 or so, R2, L2 back. The row stands at the remembered game from the first frame with the new games: never empty, never at the first games, no run through the list. Hero, TV room, Night menu, Cross menu, Consoles, Memory card, Magazine, Bubbles and Arctic first.

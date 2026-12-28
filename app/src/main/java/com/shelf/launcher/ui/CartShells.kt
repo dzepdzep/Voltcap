@@ -957,20 +957,24 @@ internal object CartShells {
          * Update 307: a header printed across the sticker's top, the art under it (your cartridge pack's console plaque on
          * a custom cartridge drawn on its real shell — CustomCarts.authenticFront). Never over a real label scan.
          */
-        header: Bitmap? = null
-    ): Bitmap = frontOrNull(s, colour, art, brand, title, maxPx, scan, header, peek = false)!!
+        header: Bitmap? = null,
+        /** 873: the game's logo and background art, for a sticker laid out like the real one (RealLabels). */
+        parts: RealLabels.Parts? = null
+    ): Bitmap = frontOrNull(s, colour, art, brand, title, maxPx, scan, header, peek = false, parts = parts)!!
 
     /** [front], or with [peek] only one already made (null when it isn't — nothing is drawn then). Update 314. */
     private fun frontOrNull(
         s: CartShell, colour: ShellColour, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean,
-        header: Bitmap?, peek: Boolean
+        header: Bitmap?, peek: Boolean, parts: RealLabels.Parts? = null
     ): Bitmap? {
+        // (873: the sticker as the real ones are laid out: on the realistic shapes, for a game without its label's scan.)
+        val realLabel = RealLabels.on && !scan && art != null && RealLabels.covers(s.id)
         // (Update 297: a Switch card's red header strip — SwitchLabel — once it's loaded; in the key, so a card drawn before
         // it was there is drawn again with it.)
         // (Update 306: only for a Switch game — another console's game on the Switch card's shape gets the same strip with
         // its own console's name, not NINTENDO SWITCH.)
         val switchGame = brand.isEmpty() || brand == com.shelf.launcher.data.ConsoleNames.display("Switch") || brand == com.shelf.launcher.data.ConsoleNames.display("Switch2")
-        val plaque = header?.takeIf { !scan }
+        val plaque = header?.takeIf { !scan && !realLabel }
         val switchHeader = if (plaque == null && s.id == "switch" && !scan) SwitchLabel.header()?.let { h -> if (switchGame) h else brandStrip(h, brand) } else null
         // (Update 325, Toni: "the DS cartridges are missing the DS label" — some: those with a label scan have it printed.
         // A DS / 3DS game's card drawn from its box cover wears the template pack's sticker ("just use this style if there
@@ -992,10 +996,10 @@ internal object CartShells {
         // (Update 461, owner's option D for Pokémon Brown: a Game Boy / Game Boy Color pak without a label scan wears the
         // printed Game Boy sticker — GeneratedLabels.printed — on the same shell; your own label or a scan still comes first.)
         val kindNow = GeneratedLabels.kindOf(s.id)
-        val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
+        val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) && !realLabel && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
         // (Update 468: which parts the clear pak's board has — its ROM header's cartridge type, GbBoard.)
         val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(title)?.cartType else null
-        val key = "f14|${s.relief}|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
+        val key = "f14|${if (realLabel) "R${parts?.key ?: ""}" else ""}|${s.relief}|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
         cache.get(key)?.let { return it }
         if (peek) return null
         val k = maxPx / maxOf(s.w, s.h)
@@ -1089,7 +1093,7 @@ internal object CartShells {
         // used to follow the cover's, the plastic showing either side like a sticker that didn't fit.)
         // (859: a lit cartridge wears the real sticker's whole size, like every real one: the cover whole in its middle on its own soft
         // colours. Not the Game Boy Advance's - that is the owner's own switch, Features.gbaFullLabel.)
-        val whole = relief != null && s.id != "gba"
+        val whole = realLabel || (relief != null && s.id != "gba")
         val lr = if (head != null || frame != null || labelKind != null || whole) lr0 else coverPic?.let { pic ->
             val pa = pic.width.toFloat() / pic.height.coerceAtLeast(1)
             val want = maxOf(lr0.height() * pa, lr0.width() * 0.45f)
@@ -1133,7 +1137,8 @@ internal object CartShells {
             // top — that part is on the top face — rather than the whole sticker squashed into the front: foldCrop.)
             // (Update 305: a label picture far off the label's shape — over 15 %, one made for another cartridge or a
             // different print — is cut in the middle to it instead of squeezed; real label scans, close to it, as before.)
-            if (scan) c.drawBitmap(art, foldCrop(s, art) ?: offShapeCrop(art, artRect.width() / artRect.height().coerceAtLeast(1f)), artRect, p)
+            if (realLabel) c.drawBitmap(RealLabels.paint(s.id, labelArt(s, art), parts, artRect.width().toInt(), artRect.height().toInt(), k, title, brand, ids?.code, ids?.region), null, artRect, p)
+            else if (scan) c.drawBitmap(art, foldCrop(s, art) ?: offShapeCrop(art, artRect.width() / artRect.height().coerceAtLeast(1f)), artRect, p)
             else {
                 // (Update 215: a cover keeps its own shape — fitted inside the label, never stretched to it — and the
                 // rest of the label is the colour along the cover's own edge, so it reads as one printed sticker. A real
@@ -1234,15 +1239,15 @@ internal object CartShells {
      * Update 308: [s]'s front for a pick's colour [key]: your pack's plastic (a pack colour) gets the pack's console plaque
      * across the sticker and its art filling it (CustomCarts.authenticFront); every other colour the shell's own [front].
      */
-    fun frontFor(s: CartShell, key: String?, console: String?, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean): Bitmap {
+    fun frontFor(s: CartShell, key: String?, console: String?, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean, parts: RealLabels.Parts? = null): Bitmap {
         packColourParts(key)?.let { (look, clear, con) ->
             val colour = colourOf(s, key)
             val file = CustomCarts.idFor(con)?.let { CustomCarts.asset(look, clear, it) }
             MediaTrace.note(title, "CUSTOM MODEL pack ${look.key} on ${s.id}")
-            CustomCarts.authenticFront(s, look, file, androidx.compose.ui.graphics.Color(colour.argb), clear, console ?: con, art, scan, title, maxPx)?.let { return it }
+            CustomCarts.authenticFront(s, look, file, androidx.compose.ui.graphics.Color(colour.argb), clear, console ?: con, art, scan, title, maxPx, parts = parts)?.let { return it }
         }
         val colour = colourOf(s, key)
-        val drawn = front(s, colour, art, brand, title, maxPx, scan)
+        val drawn = front(s, colour, art, brand, title, maxPx, scan, parts = parts)
         // (Update 462: the same label on a real cartridge photo of this shell, when your library has one — PhotoShells.)
         val photo = photoFront(s, colour, drawn)
         MediaTrace.note(title, "drawn shell ${s.id}~${colour.key} ${if (photo != null) "PHOTOSHELL " + PhotoShells.why(s, colour) else "PROCEDURAL " + PhotoShells.why(s, colour)}${if (scan) " label=scan" else ""}")
@@ -1262,11 +1267,11 @@ internal object CartShells {
      * Update 314: [frontFor] only when it's already made (null: it has to be drawn — CartShellArt does that away from the
      * screen's thread). Making one on the screen's thread as each cartridge came into a carousel stuttered the scrolling.
      */
-    fun cachedFrontFor(s: CartShell, key: String?, console: String?, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean): Bitmap? {
+    fun cachedFrontFor(s: CartShell, key: String?, console: String?, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean, parts: RealLabels.Parts? = null): Bitmap? {
         packColourParts(key)?.let { (look, clear, con) ->
             val colour = colourOf(s, key)
             val file = CustomCarts.idFor(con)?.let { CustomCarts.asset(look, clear, it) }
-            return CustomCarts.authenticFront(s, look, file, androidx.compose.ui.graphics.Color(colour.argb), clear, console ?: con, art, scan, title, maxPx, peek = true)
+            return CustomCarts.authenticFront(s, look, file, androidx.compose.ui.graphics.Color(colour.argb), clear, console ?: con, art, scan, title, maxPx, peek = true, parts = parts)
         }
         val colour = colourOf(s, key)
         val drawn = frontOrNull(s, colour, art, brand, title, maxPx, scan, null, peek = true) ?: return null
@@ -1827,7 +1832,11 @@ internal fun CartShellArt(
     } else {
         val shell = choice?.shell
         val colourKey = choice?.colourKey
-        val bmpArt = rememberSoftBitmap(art, 480)
+        val coverBmp = rememberSoftBitmap(art, 480)
+        // (873: the logo and background art for a sticker laid out like the real one; the cover waits for them, so the sticker
+        // is printed once.)
+        val (parts, partsReady) = rememberLabelParts(art, labelIsScan)
+        val bmpArt = coverBmp.takeIf { partsReady }
         // (Update 325, Toni: "Switch cartridges first show text quickly and then the picture": while its cover is still on
         // its way the sticker stays plain — the game's name only if no cover has come after a moment.)
         val waitingArt = art != null && bmpArt == null
@@ -1847,21 +1856,21 @@ internal fun CartShellArt(
         // carousel, and again when its cover arrived). While the cover comes in the front before stays (no blank piece);
         // a place that changes to another game draws its new one here, as before, so it never shows the old game's.
         // (Update 459: drawn again once the library's label facts are read — LabelIds: a real code / FAN-MADE on the sticker.)
-        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue + (if (com.shelf.launcher.data.Features.gbaFullLabel.state.value) 5000 else 0) + (if (lit) 7000 else 0)
+        val labelsV = com.shelf.launcher.data.LabelIds.version.intValue + 10000 * PhotoShells.version.intValue + (if (com.shelf.launcher.data.Features.gbaFullLabel.state.value) 5000 else 0) + (if (lit) 7000 else 0) + (if (com.shelf.launcher.data.Features.realLabels.state.value) 3 else 0) * 10_000_000 + (parts?.key?.hashCode() ?: 0) * 31
         val identity = "$pickPlatform|$title|$maxPx|$labelIsScan|$labelsV"
         val madeFront = remember { androidx.compose.runtime.mutableStateOf<Pair<String, android.graphics.Bitmap>?>(null) }
         val prior = madeFront.value
         val cachedFront = remember(pickPlatform, bmpArt, brand, titleNow, maxPx, labelIsScan, labelsV) {
             if (shell == null) null else runCatching {
-                CartShells.cachedFrontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan)
-                    ?: if (prior != null && prior.first != identity) CartShells.frontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan) else null
+                CartShells.cachedFrontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan, parts)
+                    ?: if (prior != null && prior.first != identity) CartShells.frontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan, parts) else null
             }.getOrNull()
         }
         androidx.compose.runtime.LaunchedEffect(pickPlatform, bmpArt, brand, titleNow, maxPx, labelIsScan, labelsV) {
             if (shell == null) { madeFront.value = null; return@LaunchedEffect }
             if (cachedFront != null) { madeFront.value = identity to cachedFront; return@LaunchedEffect }
             val made = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-                runCatching { CartShells.frontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan) }.getOrNull()
+                runCatching { CartShells.frontFor(shell, colourKey, console, bmpArt, brand, titleNow, maxPx, labelIsScan, parts) }.getOrNull()
             }
             if (made != null) madeFront.value = identity to made
         }

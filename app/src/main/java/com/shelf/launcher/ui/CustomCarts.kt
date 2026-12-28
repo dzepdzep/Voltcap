@@ -203,20 +203,23 @@ internal object CustomCarts {
         real: CartShell, look: CartLook, file: java.io.File?, tone: Color, clear: Boolean, platform: String,
         art: android.graphics.Bitmap?, scan: Boolean, title: String?, px: Int,
         /** Update 314: only one already made (null when it isn't; nothing is read or drawn). */
-        peek: Boolean = false
+        peek: Boolean = false,
+        parts: RealLabels.Parts? = null
     ): android.graphics.Bitmap? = runCatching {
+        // (873: the real sticker as it is laid out, not the pack's plaque over a cut cover: RealLabels.)
+        val realLabel = RealLabels.on && !scan && art != null && RealLabels.covers(real.id)
         val argb = tone.copy(alpha = 1f).toArgb()
-        val key = "${real.id}|${real.relief}|$argb|$clear|$platform|${file?.path}|${art?.let { System.identityHashCode(it) } ?: 0}|$scan|${title ?: ""}|$px"
+        val key = "${if (realLabel) "R${parts?.key ?: ""}|" else ""}${real.id}|${real.relief}|$argb|$clear|$platform|${file?.path}|${art?.let { System.identityHashCode(it) } ?: 0}|$scan|${title ?: ""}|$px"
         fronts.get(key)?.let { return@runCatching it }
         if (peek) return@runCatching null
         val colour = ShellColour("pack:$argb${if (clear) "c" else ""}", "Pack", argb, if (clear) 0.6f else 1f)
-        val head = if (scan) null else file?.let { plaque(it, look) }
-        val pic = if (art != null && !scan) {
+        val head = if (scan || realLabel) null else file?.let { plaque(it, look) }
+        val pic = if (art != null && !scan && !realLabel) {
             val lw = real.label[2]; val lh = real.label[3]
             val hh = head?.let { minOf(lw * it.height / it.width.coerceAtLeast(1), lh * 0.4f) } ?: 0f
             CartShells.packSticker(platform, art, lw / (lh - hh).coerceAtLeast(1f))
         } else art
-        CartShells.front(real, colour, pic, com.shelf.launcher.data.ConsoleNames.display(platform), title, px, scan, header = head)
+        CartShells.front(real, colour, pic, com.shelf.launcher.data.ConsoleNames.display(platform), title, px, scan, header = head, parts = parts)
             .also { fronts.put(key, it) }
     }.getOrNull()
 
@@ -417,25 +420,27 @@ private fun AuthenticPackCart(
 ) {
     val file = CustomCarts.asset(look, clear, id)
     val pick = "${SHELL_PREFIX}pack:${look.key}~${if (clear) "clear" else "opaque"}|$platform"
-    val bmpArt = rememberSoftBitmap(art, 480)
+    val coverBmp = rememberSoftBitmap(art, 480)
+    val (parts, partsReady) = rememberLabelParts(art, scan)
+    val bmpArt = coverBmp.takeIf { partsReady }
     // Update 316 (scrolling your pack's cartridges stuttered): the pack picture's plastic read away from the screen's
     // thread (rememberCustomPieceTone; it was read from the file here), and the front — 640 px, the plaque and the label —
     // used at once when it's made, else drawn away from the screen's thread, the one before staying meanwhile.
     val tone = rememberCustomPieceTone(pick) ?: Color(0xFF7C7D82)
-    val identity = "$pick|${file?.path}|$scan|$title|${real.relief}"
+    val identity = "$pick|${file?.path}|$scan|$title|${real.relief}|${parts?.key ?: ""}|${RealLabels.on}"
     val madeFront = androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf<Pair<String, androidx.compose.ui.graphics.ImageBitmap>?>(null) }
     val prior = madeFront.value
-    val cachedFront = androidx.compose.runtime.remember(file?.path, bmpArt, clear, platform, scan, title, tone, real) {
+    val cachedFront = androidx.compose.runtime.remember(file?.path, bmpArt, clear, platform, scan, title, tone, real, identity) {
         runCatching {
-            CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640, peek = true)
+            CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640, peek = true, parts = parts)
                 // (A place that changes to another game draws its own here, as before — never the old game's for a moment.)
-                ?: if (prior != null && prior.first != identity) CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640) else null
+                ?: if (prior != null && prior.first != identity) CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640, parts = parts) else null
         }.getOrNull()?.asImageBitmap()
     }
-    androidx.compose.runtime.LaunchedEffect(file?.path, bmpArt, clear, platform, scan, title, tone, real) {
+    androidx.compose.runtime.LaunchedEffect(file?.path, bmpArt, clear, platform, scan, title, tone, real, identity) {
         if (cachedFront != null) { madeFront.value = identity to cachedFront; return@LaunchedEffect }
         val made = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
-            runCatching { CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640)?.asImageBitmap() }.getOrNull()
+            runCatching { CustomCarts.authenticFront(real, look, file, tone, clear, platform, bmpArt, scan, title, 640, parts = parts)?.asImageBitmap() }.getOrNull()
         }
         if (made != null) madeFront.value = identity to made
     }

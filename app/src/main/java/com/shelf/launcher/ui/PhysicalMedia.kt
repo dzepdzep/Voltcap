@@ -169,6 +169,8 @@ internal object HomeScans {
     var cover: ((String) -> String?)? = null
     /** Update 159: each game's key by its cover's address (set by the home screen), so a 3D case finds the game's scans. */
     var keyOfCover: Map<String, String> = emptyMap()
+    /** 873: a game's logo and background art by its key (RealLabels); set by the home screen. */
+    var labelArt: ((String) -> Pair<String?, String?>)? = null
     /** Update 205: these games were shown (a category's first games): their scans are saved with the rest of the art. */
     var seen: ((Collection<String>) -> Unit)? = null
 

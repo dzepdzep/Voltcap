@@ -648,6 +648,17 @@ Every home, one press, each frame compared with the one before (new survey `VOLT
 - Files: `device/tune/TuneHardware.kt`, `ui/TunerContent.kt`; test `KonkrGpuNote816Test` (3) - passes locally. KONKR hardware view: NOT TESTED.
 
 
+## Update 873 (28 Dec 2026) - cartridge labels laid out like the real ones (behind a switch, off by default)
+
+**Owner:** "the custom cartridges being the same as the real ones, so should the labels replicate it, do a deep dive there as well".
+- What was wrong: a drawn cartridge's sticker was a small box cover in the middle with its own colours blurred beside it. No real sticker looks like that.
+- New `ui/RealLabels.kt`: the picture fills the sticker, with that console's own borders, rows and strips (Game Boy's side rows, the SNES's black field and right column, Genesis' grid and plate, Master System's red name strip, Atari 2600 / 5200 / 7800, Lynx, Famicom, Game Gear, 32X, HuCard and the rest). 35 shells measured on photographs: `docs/physical_media/CART_LABELS_873.md` (sources, what is measured, what is approximate, what is not modelled).
+- The picture is the cover when at least 72 % of it stays; else the game's background art with its logo; else the cover beside a panel in its own strong colour with the name. No word is broken, no name twice, nothing blurred. No maker's logos, seals, ratings or invented codes.
+- Also on your cartridge pack's shapes that have a real cartridge, and on the piece lying in an opened case (it is the same as the one taken out).
+- Settings > Game look > More look options: "Labels laid out like the real ones" shows under "Realistic cartridge shapes". It does nothing while that switch is off, and that stays OFF until the owner has said yes to the side by side (R25). Pictures of real labels, your own labels and models are unchanged.
+- New pref `real_labels` (Features, so in the backup). Files: `ui/RealLabels.kt` (new), `CartShells.kt`, `CustomCarts.kt`, `GeneratedLabels.kt`, `CaseFaces.kt`, `Case3D.kt`, `PhysicalMedia.kt`, `LauncherScreen.kt`, `SettingsDialog.kt`, `SettingsIndex.kt`, `data/Features.kt`; tests `RealLabels873Test`, `CartSheet859RoboTest`.
+- Checked: CLOUD RENDERS of every shell with and without a logo, beside photographs. NOT TESTED on a device (HW-82).
+
 ## Update 872 (28 Dec 2026) - every game in a row the same size
 
 **Owner:** "I don't like games being different sizes in rows".

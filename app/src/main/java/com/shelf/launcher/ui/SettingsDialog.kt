@@ -4254,6 +4254,17 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
             checked = com.shelf.launcher.data.Features.litCarts.state.value,
             onChange = { com.shelf.launcher.data.Features.litCarts.value = it }
         )
+        // 873.
+        if (com.shelf.launcher.data.Features.litCarts.state.value) {
+            FormGap(8f)
+            SwitchRow(
+                icon = Icons.Filled.ViewWeek,
+                title = "Labels laid out like the real ones",
+                subtitle = "On (default): the picture fills the whole sticker, with the logo and the strips that console's stickers have. Off: the cover in the middle of the sticker. Pictures of real labels stay as they are.",
+                checked = com.shelf.launcher.data.Features.realLabels.state.value,
+                onChange = { com.shelf.launcher.data.Features.realLabels.value = it }
+            )
+        }
         FormGap(8f)
         SwitchRow(
             icon = Icons.Filled.ViewWeek,

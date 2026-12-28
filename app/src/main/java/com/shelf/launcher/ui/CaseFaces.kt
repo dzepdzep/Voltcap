@@ -22,18 +22,18 @@ internal object CaseFaces {
     private val PAPER = 0xFFE9E6DF.toInt()
 
     /** The front of the piece [pick] (a MediaPick platform) with [label] on it, as it is drawn out of the case; null = the old card. */
-    fun of(c: Context, pick: String?, label: Bitmap?, labelIsScan: Boolean): Bitmap? = runCatching {
+    fun of(c: Context, pick: String?, label: Bitmap?, labelIsScan: Boolean, title: String? = null, parts: RealLabels.Parts? = null): Bitmap? = runCatching {
         pick ?: return null
         SwitchLabel.prime(c)
         when {
-            pick.startsWith(SHELL_PREFIX) -> shell(pick, label, labelIsScan)
+            pick.startsWith(SHELL_PREFIX) -> shell(pick, label, labelIsScan, title, parts)
             pick.startsWith(CUSTOM_CART) -> pack(c, pick.removePrefix(CUSTOM_CART), label)
             else -> template(c, pick, label, labelIsScan)
         }
     }.getOrNull()
 
     /** A library shell (CartShellArt): CartShells.front, as drawn. Your pack's shapes picked as a shell: the pack's. */
-    private fun shell(pick: String, label: Bitmap?, scan: Boolean): Bitmap? {
+    private fun shell(pick: String, label: Bitmap?, scan: Boolean, title: String?, parts: RealLabels.Parts?): Bitmap? {
         val (choice0, console) = CartShells.split(pick)
         choice0 ?: return null
         // (Update 308: a pack shape with a real cartridge: that cartridge in your pack's plastic — CartShells.authentic.)
@@ -41,7 +41,7 @@ internal object CaseFaces {
         choice.pack?.let { look -> return packShape(console ?: "", look, choice.clear, label) }
         val sh = choice.shell ?: return null
         val brand = console?.let { com.shelf.launcher.data.ConsoleNames.display(it) } ?: ""
-        return CartShells.frontFor(sh, choice.colourKey, console, label, brand, null, 480, scan)
+        return CartShells.frontFor(sh, choice.colourKey, console, label, brand, title.takeIf { RealLabels.on }, 480, scan, parts)
     }
 
     /** Your pack (CustomCart): its optical-system shell for the console, else the cartridge shape picked. */

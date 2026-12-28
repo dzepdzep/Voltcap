@@ -200,6 +200,19 @@ internal object GeneratedLabels {
     private fun shadeOf(c: Int, k: Float): Int =
         (0xFF shl 24) or (((((c shr 16) and 255) * k).toInt().coerceIn(0, 255)) shl 16) or (((((c shr 8) and 255) * k).toInt().coerceIn(0, 255)) shl 8) or (((c and 255) * k).toInt().coerceIn(0, 255))
 
+    internal fun lum(c: Int): Int = lumOf(c)
+
+    /** [c] a little stronger and darker: the flat ink of a one-colour sticker. */
+    internal fun vivid(c: Int): Int {
+        val h = FloatArray(3); android.graphics.Color.colorToHSV(c, h)
+        if (h[1] > 0.12f) h[1] = h[1].coerceAtLeast(0.55f)
+        h[2] = h[2].coerceIn(0.28f, 0.62f)
+        return android.graphics.Color.HSVToColor(h)
+    }
+
+    /** The name as a sticker prints it: no region / version / dump tags. */
+    internal fun cleanName(s: String): String = TAGS.replace(gameDisplayName(s), " ").replace(SPACES, " ").trim()
+
     private fun lumOf(c: Int): Int = (((c shr 16) and 255) * 3 + ((c shr 8) and 255) * 6 + (c and 255)) / 10
 
     /** What is printed to identify the game: the real code, else "FAN-MADE" / "HOMEBREW", else nothing (pure). */
@@ -358,7 +371,7 @@ internal object GeneratedLabels {
             when { bold && italic -> Typeface.BOLD_ITALIC; bold -> Typeface.BOLD; italic -> Typeface.ITALIC; else -> Typeface.NORMAL })
 
     /** One line of print in [r], at most [size] high, shrunk to fit its width. */
-    private fun line(c: Canvas, s: String, r: RectF, size: Float, argb: Int, align: Paint.Align, bold: Boolean = false, italic: Boolean = false) {
+    internal fun line(c: Canvas, s: String, r: RectF, size: Float, argb: Int, align: Paint.Align, bold: Boolean = false, italic: Boolean = false) {
         if (r.width() <= 2f || r.height() <= 2f) return
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = argb; typeface = face(bold, italic); textAlign = align; letterSpacing = 0.04f }
         tp.textSize = size
@@ -370,7 +383,7 @@ internal object GeneratedLabels {
     }
 
     /** One line turned on its side down the middle of [r] (a Game Boy label's side border). */
-    private fun vertical(c: Canvas, s: String, r: RectF, size: Float, argb: Int, up: Boolean, bold: Boolean) {
+    internal fun vertical(c: Canvas, s: String, r: RectF, size: Float, argb: Int, up: Boolean, bold: Boolean) {
         c.save()
         c.translate(r.centerX(), r.centerY())
         c.rotate(if (up) -90f else 90f)
@@ -380,7 +393,7 @@ internal object GeneratedLabels {
     }
 
     /** The game's name set in [r]: the largest size from [max] down to [min] that fits in [maxLines] lines, whole. */
-    private fun typeset(c: Canvas, s: String, r: RectF, max: Float, min: Float, argb: Int, maxLines: Int, align: Layout.Alignment = Layout.Alignment.ALIGN_CENTER) {
+    internal fun typeset(c: Canvas, s: String, r: RectF, max: Float, min: Float, argb: Int, maxLines: Int, align: Layout.Alignment = Layout.Alignment.ALIGN_CENTER) {
         if (r.width() < 4f || r.height() < 4f) return
         val tp = TextPaint(Paint.ANTI_ALIAS_FLAG).apply { color = argb; typeface = face(bold = true, italic = false); letterSpacing = 0.02f }
         var size = max
@@ -388,7 +401,9 @@ internal object GeneratedLabels {
         while (true) {
             tp.textSize = size
             lay = StaticLayout.Builder.obtain(s, 0, s.length, tp, r.width().toInt().coerceAtLeast(1)).setAlignment(align).setIncludePad(false).build()
-            val fitsW = (0 until lay.lineCount).all { lay.getLineWidth(it) <= r.width() + 0.5f }
+            // (873: never a word broken in two: "Hedge / hog".)
+            val words = s.split(' ').all { tp.measureText(it) <= r.width() }
+            val fitsW = words && (0 until lay.lineCount).all { lay.getLineWidth(it) <= r.width() + 0.5f }
             if ((lay.lineCount <= maxLines && lay.height <= r.height() && fitsW) || size <= min) break
             size *= 0.92f
         }

@@ -825,7 +825,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // Update 159: each game's key by its cover (a 3D case finds the game's scanned case front from it, Model3DArt).
     val coverKeys = remember(state.art, state.artOverrides) {
         val m = HashMap<String, String>(state.art.size * 2)
-        for ((k, a) in state.art) a.gridUrl?.let { m[it] = k }
+        for ((k, a) in state.art) { a.stillGridUrl?.let { m[it] = k }; a.gridUrl?.let { m[it] = k } }
         for ((k, o) in state.artOverrides) o.cover?.let { m[it] = k }
         m
     }
@@ -841,6 +841,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         HomeScans.seen = { keys -> viewModel.markScansSeen(keys) }
         HomeScans.cover = { k -> state.artOverrides[k]?.cover ?: state.art[k]?.gridUrl }
         HomeScans.keyOfCover = coverKeys
+        HomeScans.labelArt = { k -> (state.artOverrides[k]?.logo ?: state.art[k]?.logoUrl) to (state.artOverrides[k]?.hero ?: state.art[k]?.heroUrl) }
     }
     // (Update 235, #15/#16: Update 112's redirect stood here — a saved Tile home became the Voltcap row and switched the
     // Square tile look on for everyone. Tile home is a layout again and opens as itself; homes already moved stay as

@@ -1639,6 +1639,8 @@ object Features {
 
     /** 859: the drawn cartridges shaped and lit like the real ones (tools/carts). Off until the owner has seen the side by side (CLAUDE.md R25). */
     val litCarts = BoolPref("lit_carts", false)
+    /** 873: with [litCarts], a drawn cartridge's sticker is laid out as that console's real ones are (RealLabels.kt). Does nothing without it. */
+    val realLabels = BoolPref("real_labels", true)
     /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */
     val tileBig = BoolPref("tile_big", false)
     /** Update 847: your collections as folders between the games, among all games (Big cover). */
