@@ -293,7 +293,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
                         val text = if (on) k.onLit else if (earned) k.lcd else k.muted
                         val sub = if (on) k.onLit.copy(alpha = 0.8f) else k.muted
-                        Column(Modifier.fillMaxWidth().background(if (on) k.lit else k.tile, DiscCell).padding(start = 6.dp, end = 10.dp, top = 4.dp, bottom = 4.dp)) {
+                        Column(Modifier.fillMaxWidth().background(if (on) k.lit else k.tile, DiscCell).padding(start = 6.dp, end = 3.dp, top = 4.dp, bottom = 4.dp)) { // (870: the list keeps the bar's room itself now)
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text(discTrackNo(i), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                                     fontFamily = FontFamily.Monospace, softWrap = false, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 22.dp))

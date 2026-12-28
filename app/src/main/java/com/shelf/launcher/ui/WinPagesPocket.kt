@@ -272,8 +272,9 @@ private fun RibbonTabs(tabs: List<WinPage>, shown: WinPage, k: PocketInk, short:
         // (870, Flip 2: "Settings" alone went to a second line for a few dp - the words get a little smaller first, 10 sp at the least.)
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
         val density = androidx.compose.ui.platform.LocalDensity.current
-        val wanted = remember(tabs, k.font, density) {
-            tabs.sumOf { measurer.measure(pocketPageName(PocketFace.RIBBON, it), androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = k.font), softWrap = false).size.width }
+        val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, fontFamily = k.font)) // (with its letter spacing, as drawn)
+        val wanted = remember(tabs, style, density) {
+            tabs.sumOf { measurer.measure(pocketPageName(PocketFace.RIBBON, it), style, softWrap = false).size.width }
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tabSp = ribbonTabSp(wanted, constraints.maxWidth - with(density) { (12.dp * (tabs.size - 1)).roundToPx() })
