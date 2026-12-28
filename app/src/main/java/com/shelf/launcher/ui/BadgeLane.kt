@@ -173,9 +173,9 @@ internal fun badgeOnArt(b: BadgeBox, tile: IntSize, art: ArtSpot?, dir: LayoutDi
     val edge = (if (v == 2) tile.height - r.bottom else r.top) + curve
     val half = kotlin.math.round(edge - b.h / 2f).toInt()
     // (877: a cartridge whose label starts right under its top edge - SNES, Mega Drive - had the console's pill over the title on
-    // it: the pill goes up until it stands above the label, as far as the tile has room.)
+    // it: the pill goes up until it stands above the label, as far as the tile has room - to its very top, 878: TV room's small places.)
     val clear = if (v == 0 && !art.round && art.labelTop >= 0) minOf(half, r.top + art.labelTop - b.h) else half
-    val my = maxOf(b.my, clear).coerceAtMost(maxOf(b.my, tile.height - b.h - b.my))
+    val my = maxOf(if (clear < half) minOf(b.my, maxOf(clear, 0)) else b.my, clear).coerceAtMost(maxOf(b.my, tile.height - b.h - b.my))
     return b.copy(mx = mx, my = my)
 }
 

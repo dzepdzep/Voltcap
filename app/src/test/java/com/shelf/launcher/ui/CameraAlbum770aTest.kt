@@ -106,9 +106,9 @@ class CameraAlbum770aRoboTest(private val big: Boolean) {
             val count = texts.firstOrNull { textOf(it) == "08/12" } ?: error("no count: $shown")
             val dy = key.boundsInRoot.center.y - count.boundsInRoot.center.y
             assertTrue("x${if (big) 1.3 else 1.0}: the ORDER key's words ${dy}px off the count's line", kotlin.math.abs(dy) <= 3f)
-            assertTrue("closed entries say the day only: $shown", shown.contains("GOT 2026-11-01") && shown.none { it.contains("10:00:00") })
+            assertTrue("closed entries say the day only: $shown", shown.contains("GOT " + earnedDay("2026-11-01 10:00:00").uppercase()) && shown.none { it.startsWith("GOT ") && Regex("\\d:\\d\\d").containsMatchIn(it) })
             // Leading: the number, the title and the award line stand apart (a gap between their boxes; they touched).
-            val order = listOf("NO.01", "DEFEAT THE FIRST COLOSSUS", "GOT 2026-11-01").map { t ->
+            val order = listOf("NO.01", "DEFEAT THE FIRST COLOSSUS", "GOT " + earnedDay("2026-11-01 10:00:00").uppercase()).map { t ->
                 texts.firstOrNull { textOf(it) == t } ?: error("'$t' not shown: $shown") }
             for ((upper, lower) in order.zipWithNext()) {
                 val gap = lower.boundsInRoot.top - upper.boundsInRoot.bottom
@@ -185,7 +185,7 @@ class PocketMedals770aRoboTest(private val big: Boolean) {
             val shown = texts.map(::textOf)
             assertTrue("x${if (big) 1.3 else 1.0}: the order key says ORDER: SET ($shown)", shown.any { it == "ORDER: SET" })
             val title = texts.firstOrNull { textOf(it) == "Defeat the first colossus" } ?: error("no title: $shown")
-            val award = texts.firstOrNull { textOf(it) == "GOT 2026-11-01 10:00:00" } ?: error("no award line: $shown")
+            val award = texts.firstOrNull { textOf(it) == "GOT " + earnedDay("2026-11-01 10:00:00").uppercase() } ?: error("no award line: $shown")
             val fontPx = title.boundsInRoot.height  // (fallback when no layout result: the box is at least the font size)
             val out = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
             title.config.getOrNull(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult)?.action?.invoke(out)

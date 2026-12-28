@@ -118,7 +118,8 @@ internal fun ShelfGameArt(
         val typed = typedArtFor(gArt, physicalMedia[g.stableKey], screenshots[g.stableKey], g.platform, g.stableKey)
         // (Update 205: the drawn piece wears its real label scan when it has one.)
         val labelScan = if (typed == null) drawnLabelScan(physicalMedia[g.stableKey], g.platform) else null
-        Box(modifier.awardShine(g.stableKey, on)) {
+        val lane = rememberBadgeLane() // (878: the badge on the piece itself and clear of its label, as in the other layouts)
+        Box(modifier.badgeTile(lane).awardShine(g.stableKey, on)) {
             val pick = if (gArt == com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) mediaFor(g.platform, mixed, cardArtType == com.shelf.launcher.data.CardArtType.DISC && !(mixed && Features.mixedArt.state.value == MixedArt.CARTRIDGE), gameKey = g.stableKey) else null // (Update 229, #31: "All cartridges" in a mixed list no longer forced to a CD by Discs only)
             // Update 129: "Real discs": the game's own scan (not a drawn shell with the scan as its label).
             // (Update 200: the 3D cartridges looks drew their drawn piece whatever the scans. Update 202: "The game's own
@@ -142,7 +143,9 @@ internal fun ShelfGameArt(
             ) }
             // Update 141: the console's badge on cartridges, discs, cases and 3D models too.
             // (Update 202: not on a case — its printed band shows the console already, it read twice.)
-            ConsoleBadge(g.platform, packageName = g.packageName, onCase = real == null && pick == null)
+            if (real != null) LaneScanArt(lane, real, g.platform, Modifier.matchParentSize().padding(4.dp))
+            else if (pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(4.dp))
+            ConsoleBadge(g.platform, packageName = g.packageName, onCase = real == null && pick == null, lane = lane)
         }
     } else if (gArt == com.shelf.launcher.data.CardArtType.CAPSULE || gArt == com.shelf.launcher.data.CardArtType.HERO || gArt == com.shelf.launcher.data.CardArtType.SCREENSHOT) {
         // Update 115: the wide looks as themselves (they used to show the cover in a case).

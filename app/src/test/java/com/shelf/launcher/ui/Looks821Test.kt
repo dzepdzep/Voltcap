@@ -49,7 +49,7 @@ internal class Looks821Test {
         val low = ArtSpot(IntRect(IntOffset(10, 60), IntSize(140, 100)), labelTop = 30)
         assertEquals("a label further down: half over the edge, as before", at(console(), art(10, 60, 140, 100)), at(console(), low))
         val high = ArtSpot(IntRect(IntOffset(10, 10), IntSize(140, 200)), labelTop = 4)
-        assertEquals("no room above: at the tile's margin", 6, at(console(), high).top)
+        assertEquals("no room above: at the tile's top", 0, at(console(), high).top)
         assertEquals("at its foot nothing changes", at(console(Alignment.BottomEnd), art(10, 60, 140, 100)), at(console(Alignment.BottomEnd), cart))
         assertEquals(CartShells.of("snes_na")!!.let { it.label[1] / it.h }, shellLabelAt("${SHELL_PREFIX}snes_na~grey|SNES"), 0.001f)
         assertEquals("none told", -1f, shellLabelAt("SNES"), 0f)

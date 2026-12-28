@@ -1,3 +1,9 @@
+# Update 878 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - cartridges in long mixed lists, badges off their labels everywhere; NOT in qa-875; for the version after v0.7.2
+- **Smoother with many consoles:** the new cartridges' light is kept for about 14 kinds at the size they are drawn (24 MB, as before); it was five full-size ones, so a list with more cartridge consoles worked it out again for each piece coming in, in some places on the screen's thread. The work itself is a table look-up now.
+- **TV room, Case flow, Pocket classic:** the console badge stands on the cartridge or disc itself and clear of its label (877's rule; these draw their pieces through ShelfGameArt, which had no badge lane). In small places it may use the tile's last few pixels at the top. The TV room is otherwise as it was.
+- Files: ui/CartShells, Carousel, BadgeLane; tests Reliefs878RoboTest (new), Looks821Test, CameraAlbum770aTest (two checks still asked for the raw date), PresetHome848RoboTest (render options only: ONE, CARTS).
+- **Checked:** every layout drawn once with the cartridges look and looked at (CLOUD RENDER); targeted tests; static checks strict PASS. The full run on 877 (6486 tests) had 4 failures, all the two raw-date checks above, fixed here. **Not tested:** the full run on 878 is going; on a handheld (HW-85).
+
 # Update 877 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the new cartridges are the standard look; NOT in qa-875; for the version after v0.7.2
 - **Owner, 28 Dec 2026, after the side by side: "Make them standard"** (R25). `Features.litCarts` ("Realistic cartridge shapes", update 859) is on by default, and with it the labels laid out like the real ones (873, `realLabels`, already on). Whoever switched it on or off keeps their own choice. Off: Settings > Game look > More look options.
 - Unchanged: pictures of real cartridges and labels, your own picks and custom models come first; the GBA full-size sticker (`gbaFullLabel`) stays off.
@@ -5,7 +11,7 @@
 - **Settings:** "Full stickers on Game Boy Advance cartridges" shows only while the real label layouts are off - with them every sticker is full already, so it did nothing.
 - **Panels:** the earned date reads on its pale row (was a faint lime). **Pocket ribbon:** an achievement's description stands under its title.
 - Files: data/Features, ui/SettingsDialog, BadgeLane, WinPagesPanels, WinPagesPocket; tests LitCarts859Test, RealLabels873Test, CartSheet859RoboTest; docs/physical_media/CART_SHAPES_859.md, CART_LABELS_873.md.
-- **Checked:** the full unit run on 876 and 877 is going. **Not tested:** on a handheld (HW-85).
+- **Checked:** the full unit run on 876 and 877: 6486 tests, 4 failures (two tests asking for the raw date), fixed in 878. **Not tested:** on a handheld (HW-85).
 
 # Update 876 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - dates people can read; NOT in qa-875; for the version after v0.7.2
 - **Dates of achievements and comments:** "Dec 1, 2026" everywhere, like "Last played", in the handheld's own language and time (`ui/EarnedDay.kt`). The windows' achievement pages, trophy lists, comments and the second screen printed the site's raw text, "2026-12-01 10:00:00", in several looks with its seconds; its day is the UTC one, so a late unlock stood on the wrong day. The hub's recent list groups by the local day as well.

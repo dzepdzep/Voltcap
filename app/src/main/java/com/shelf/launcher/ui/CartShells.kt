@@ -448,38 +448,51 @@ internal object CartShells {
 
     /** The app's pictures, given at the start (Features.init); without them the drawn front is used. */
     @Volatile var resources: android.content.res.Resources? = null
-    private val reliefs = android.util.LruCache<Int, Bitmap>(5)
+    /**
+     * 878: at the size they are drawn at, 24 MB of them (a row's pieces are 640 px: about 14 kinds). It was five full-size ones, so
+     * with more cartridge consoles in one list each piece coming in worked its light out again.
+     */
+    private val reliefs = object : android.util.LruCache<Long, Bitmap>(24 * 1024 * 1024) {
+        override fun sizeOf(key: Long, value: Bitmap): Int = value.byteCount
+    }
+    /** 878: what each shadow (high byte) and shine (low byte) comes to - worked out once, not per pixel. */
+    private val reliefLight: IntArray by lazy { IntArray(65536) { reliefPixel(it shr 8, it and 255) } }
+
+    /** The colour laid over the plastic for a [shadow] and a [shine] (0..255) of the grey picture. Pure. */
+    internal fun reliefPixel(shadow: Int, shine: Int): Int {
+        val mul = shadow / 255f * 1.5f
+        val a0 = shine / 255f
+        val add = a0 * a0
+        val dark = (1f - mul).coerceIn(0f, 1f)
+        val white = 1f - (1f - ((mul - 1f) * 0.45f).coerceIn(0f, 1f)) * (1f - add)
+        val a = 1f - (1f - dark) * (1f - white)
+        val v = if (a <= 0.002f) 0 else (white / a * 255f + 0.5f).toInt().coerceIn(0, 255)
+        return ((a * 255f + 0.5f).toInt() shl 24) or (v shl 16) or (v shl 8) or v
+    }
     private fun reliefFile(res: Int): Bitmap? = runCatching {
         resources?.let { android.graphics.BitmapFactory.decodeResource(it, res, android.graphics.BitmapFactory.Options().apply { inScaled = false }) }
     }.getOrNull()
 
     /**
      * [s]'s light as a picture to lay over its plastic: black where it's in shadow, white where it shines, its coloured parts on it.
-     * Made from the small grey picture of tools/carts (shadow in its upper half, shine in the lower) once and kept a while; null
+     * Made from the small grey picture of tools/carts (shadow in its upper half, shine in the lower) [bw] x [bh] px, kept a while; null
      * when it can't be read (the drawn front is used then).
      */
-    private fun reliefPic(s: CartShell): Bitmap? {
-        reliefs.get(s.relief)?.let { return it }
+    private fun reliefPic(s: CartShell, bw: Int, bh: Int): Bitmap? {
+        val key = (s.relief.toLong() shl 32) or bw.toLong()
+        reliefs.get(key)?.let { return it }
         val g = reliefFile(s.relief) ?: return null
         val w = g.width; val h = g.height / 2
         if (w < 2 || h < 2) return null
         val px = IntArray(w * h * 2); g.getPixels(px, 0, w, 0, 0, w, h * 2)
-        val out = IntArray(w * h)
-        for (i in out.indices) {
-            val mul = ((px[i] shr 8) and 255) / 255f * 1.5f
-            val a0 = ((px[i + w * h] shr 8) and 255) / 255f
-            val add = a0 * a0
-            val dark = (1f - mul).coerceIn(0f, 1f)
-            val white = 1f - (1f - ((mul - 1f) * 0.45f).coerceIn(0f, 1f)) * (1f - add)
-            val a = 1f - (1f - dark) * (1f - white)
-            val v = if (a <= 0.002f) 0 else (white / a * 255f + 0.5f).toInt().coerceIn(0, 255)
-            out[i] = ((a * 255f + 0.5f).toInt() shl 24) or (v shl 16) or (v shl 8) or v
-        }
+        val light = reliefLight
+        val out = IntArray(w * h) { light[(px[it] and 0xFF00) or ((px[it + w * h] shr 8) and 255)] }
         val b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
         b.setPixels(out, 0, w, 0, 0, w, h)
         if (s.reliefParts != 0) reliefFile(s.reliefParts)?.let { Canvas(b).drawBitmap(it, null, RectF(0f, 0f, w.toFloat(), h.toFloat()), Paint(Paint.FILTER_BITMAP_FLAG)) }
-        reliefs.put(s.relief, b)
-        return b
+        val fit = if (bw < w) Bitmap.createScaledBitmap(b, bw, bh.coerceAtLeast(1), true) else b
+        reliefs.put(key, fit)
+        return fit
     }
 
     /** Colours any shell can take (besides its own). */
@@ -1024,7 +1037,7 @@ internal object CartShells {
             p.alpha = 235; c.drawBitmap(pcb, null, rf, p); p.alpha = 255
             c.restore()
         }
-        val relief = if (s.relief != 0) reliefPic(s) else null
+        val relief = if (s.relief != 0) reliefPic(s, bw, bh) else null
         if (relief != null) p.color = withAlpha(base, if (measuredBoard != null) op * 0.5f else op)
         else p.shader = LinearGradient(0f, 0f, 0f, bh.toFloat(), withAlpha(shade(base, 0.08f), if (measuredBoard != null) op * 0.5f else op), withAlpha(shade(base, -0.12f), if (measuredBoard != null) op * 0.5f else op), Shader.TileMode.CLAMP)
         c.drawPath(path, p)

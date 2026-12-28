@@ -127,10 +127,11 @@ internal open class PresetHome848RoboTest {
         }
         settle(); settle()
         val withParts = System.getenv("VOLTCAP_PRESETSHOT") == "parts"
-        val list = LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }
+        val list = LayoutPresets.builtIns.filter { p -> ("1" in want!! || p.id in want || p.layout?.name in want) && (!withParts || p.parts.isNotEmpty()) }.let { l -> if ("ONE" in want!!) LayoutPresets.builtIns.distinctBy { it.layout } else l } // (877: ONE: a preset per layout)
         for (p in list.take(1) + list) { // (The first one twice: its covers were still loading in the first picture of a run.)
             Features.restore(start)
-            val a = p.apply(plain)
+            // (877: CARTS in VOLTCAP_PRESETLOOK: the cartridges / discs look on every layout.)
+            val a = p.apply(plain).let { if ("CARTS" in look) it.copy(cardArtType = com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC) else it }
             applyPresetExtras(p, a)
             look.firstNotNullOfOrNull { l -> Features.PlayerColour.values().firstOrNull { it.name == l } }?.let { Features.playerColour.value = it }
             val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
