@@ -54,12 +54,12 @@ internal fun wholeRowsThatFit(heights: List<Int>, room: Int): Int {
 @Composable
 internal fun StoryLines(
     text: String, color: androidx.compose.ui.graphics.Color, fontSize: androidx.compose.ui.unit.TextUnit,
-    lineHeight: androidx.compose.ui.unit.TextUnit, maxLines: Int, modifier: Modifier = Modifier
+    lineHeight: androidx.compose.ui.unit.TextUnit, maxLines: Int, modifier: Modifier = Modifier, keep: Boolean = false
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.semantics { this[QaClip.GivesWay] = true }) {
         val lineH = with(androidx.compose.ui.platform.LocalDensity.current) { lineHeight.toPx() }
         val fit = storyLinesThatFit(constraints.maxHeight, lineH, maxLines)
-        if (fit >= 1) StoryPreview(text, fit, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)))
+        if (fit >= 1) StoryPreview(text, fit, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)), keep = keep)
     }
 }
 
@@ -77,7 +77,7 @@ internal const val STORY_CUE = "Full story on Details ›"
 @Composable
 internal fun StoryWithCue(
     text: String, color: androidx.compose.ui.graphics.Color, cueColor: androidx.compose.ui.graphics.Color,
-    fontSize: androidx.compose.ui.unit.TextUnit, lineHeight: androidx.compose.ui.unit.TextUnit, maxLines: Int, modifier: Modifier = Modifier
+    fontSize: androidx.compose.ui.unit.TextUnit, lineHeight: androidx.compose.ui.unit.TextUnit, maxLines: Int, modifier: Modifier = Modifier, keep: Boolean = false
 ) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.semantics { this[QaClip.GivesWay] = true }) {
         val measurer = androidx.compose.ui.text.rememberTextMeasurer()
@@ -91,7 +91,7 @@ internal fun StoryWithCue(
         val room = storyLinesThatFit(constraints.maxHeight, lineH, maxLines)
         val (shown, cue) = storyCueSplit(total, room)
         androidx.compose.foundation.layout.Column {
-            if (shown >= 1) StoryPreview(text, shown, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)))
+            if (shown >= 1) StoryPreview(text, shown, color, style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = fontSize, lineHeight = lineHeight)), keep = keep)
             if (cue) FullText(STORY_CUE, color = cueColor, fontSize = fontSize * 0.9f, lineHeight = lineHeight,
                 fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
         }

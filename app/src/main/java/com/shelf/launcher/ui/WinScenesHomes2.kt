@@ -288,7 +288,7 @@ internal fun DashCard(ctx: WinSceneCtx) {
                 }
                 // (Update 476, D255: the story ended after 3 lines, cut silently mid-sentence. Whole lines, and a cue to Details
                 // when there's more.)
-                ctx.summary?.let { StoryWithCue(it, Color.White.copy(alpha = 0.7f), a, 11.sp, 14.sp, 3, Modifier.padding(top = 8.dp).fillMaxWidth()) }
+                ctx.summary?.let { StoryWithCue(it, Color.White.copy(alpha = 0.7f), a, 11.sp, 14.sp, 3, Modifier.padding(top = 8.dp).fillMaxWidth(), keep = ctx.held) }
             } else NativePages(ctx, Modifier.fillMaxWidth().weight(1f), label = "dashPage", move = ::dashMove) { pg, pageLive ->
                 DashPage(ctx, pg, pageLive, Modifier.fillMaxSize())
             }
@@ -730,7 +730,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                     Box(Modifier.fillMaxWidth(ctx.earnedShare).fillMaxHeight().background(if (done) com.shelf.launcher.ui.theme.Ds.gold else green))
                 }
                 // (674g, KONKR x1.3 k674f with More open: no room left for the story - it gives way by design (Details has it whole).)
-                ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.72f), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp))) } }
+                ctx.summary?.let { Box(Modifier.semantics { this[QaClip.GivesWay] = true }.padding(top = 8.dp)) { StoryPreview(it, 4, Color.White.copy(alpha = 0.72f), style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, lineHeight = 14.sp)), keep = ctx.held) } }
             } else {
                 // (682w: the page's sections under a tab strip - ABOUT THIS GAME, ACHIEVEMENTS, MANAGE - WinPagesLibrary.kt.)
                 LibraryTabs(ctx, green)

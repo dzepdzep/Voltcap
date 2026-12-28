@@ -760,7 +760,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                             ctx.summary?.let {
                                 Spacer(Modifier.height(8.dp))
                                 // (674h: the story gives way by design where the inset has no room left - Details has it whole.)
-                                Box(Modifier.semantics { this[QaClip.GivesWay] = true }) { StoryPreview(it, if (h > 420.dp) 5 else 3, Color.White.copy(alpha = 0.92f)) }
+                                Box(Modifier.semantics { this[QaClip.GivesWay] = true }) { StoryPreview(it, if (h > 420.dp) 5 else 3, Color.White.copy(alpha = 0.92f), keep = ctx.held) }
                             }
                         }
                     }
@@ -1536,7 +1536,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
             }
             ctx.summary?.let {
                 Spacer(Modifier.height(6.dp))
-                StoryPreview(it, 3, Color(0xFFB9BEC9))
+                StoryPreview(it, 3, Color(0xFFB9BEC9), keep = ctx.held)
             }
         }
         }
@@ -1953,7 +1953,7 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
                     }
                 }
             } else if (!ctx.summary.isNullOrBlank()) {
-                StoryPreview(ctx.summary, 5, Color(0xFFC5D0E0))
+                StoryPreview(ctx.summary, 5, Color(0xFFC5D0E0), keep = ctx.held)
             }
             if (ctx.chips.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
@@ -2046,7 +2046,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                     // wrap to a second row, none fit and it gives way (Details has it); before, it was laid out with no height.)
                     ctx.summary?.let {
                         Spacer(Modifier.height(10.dp))
-                        StoryLines(it, Color(0xFF66707E), 13.sp, 18.sp, 4, Modifier.weight(1f, fill = false))
+                        StoryLines(it, Color(0xFF66707E), 13.sp, 18.sp, 4, Modifier.weight(1f, fill = false), keep = ctx.held)
                     }
                 // (735a, P2 class C: on its pages the panel's right column shows its own pages - ABOUT / STARS / SETTINGS in the
                 // same soft bubbles, under a heading that names the page after the old one has gone. Info as before.)

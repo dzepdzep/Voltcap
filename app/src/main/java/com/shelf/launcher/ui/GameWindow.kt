@@ -2061,7 +2061,9 @@ private fun WinInfo(
 @Composable
 internal fun StoryPreview(
     story: String, lines: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign? = null, family: androidx.compose.ui.text.font.FontFamily? = null,
-    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family))
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family)),
+    /** 870: the window opened before the story was known (WinSceneCtx.held): its room stays what the whole [lines] take, so nothing moves when it comes. */
+    keep: Boolean = false
 ) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints {
@@ -2069,10 +2071,13 @@ internal fun StoryPreview(
         val (text, whole) = remember(story, lines, style, room) {
             wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
         }
+        val kept = if (!keep) 0.dp else with(androidx.compose.ui.platform.LocalDensity.current) {
+            measurer.measure(story, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).size.height.toDp()
+        }
         androidx.compose.material3.Text(
             text, color = ink, style = style, maxLines = lines, textAlign = align,
             overflow = androidx.compose.ui.text.style.TextOverflow.Clip, // qa-ok: TRUNCATE (story preview under a fade; Details page shows it whole)
-            modifier = if (whole) Modifier else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
+            modifier = if (whole) Modifier.heightIn(min = kept) else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
                 drawContent()
                 drawRect(Brush.verticalGradient(listOf(Color.Black, Color.Black.copy(alpha = 0.15f)), startY = size.height - 18.dp.toPx(), endY = size.height),
                     blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)

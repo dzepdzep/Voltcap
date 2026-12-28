@@ -273,7 +273,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                         }
                         if (!compact) ctx.summary?.let {
                             Spacer(Modifier.height(8.dp))
-                            StoryPreview(it, 4, Color.White.copy(alpha = 0.82f)) // (870: whole sentences)
+                            StoryPreview(it, 4, Color.White.copy(alpha = 0.82f), keep = ctx.held) // (870: whole sentences)
                         }
                     }
                 }
@@ -1296,7 +1296,7 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                 // (869: on a handheld's height as well, unless its text is large - the lower half of the screen stood empty. Whole sentences.)
                 if (ctx.page == WinPage.MAIN && (!compact || androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f)) ctx.summary?.let {
                     Spacer(Modifier.height(6.dp))
-                    StoryPreview(it.uppercase(), 7, tc.dim, style = style.copy(fontSize = fs * 0.85f, lineHeight = fs * 0.85f * 1.35f))
+                    StoryPreview(it.uppercase(), 7, tc.dim, style = style.copy(fontSize = fs * 0.85f, lineHeight = fs * 0.85f * 1.35f), keep = ctx.held)
                 }
             }
             Spacer(Modifier.width(16.dp))
