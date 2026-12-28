@@ -70,9 +70,9 @@ internal fun orbitPageName(p: WinPage): String = when (p) {
 /** A track's number in its cell: "01".."99", then the plain number. Pure. */
 internal fun orbitTrackNo(i: Int): String = if (i in 0..98) "%02d".format(i + 1) else "${i + 1}"
 
-/** A track's status line: "UNLOCKED <date>" / "UNLOCKED" when yours, "LOCKED" still to get. Pure. */
+/** A track's status line: "UNLOCKED <date>" / "UNLOCKED" when yours, "LOCKED" still to get. Pure. (880: the date stays on one line at large text.) */
 internal fun orbitTrackLine(earned: Boolean, date: String?): String =
-    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${earnedDay(it, caps = true)}" } ?: "UNLOCKED"
+    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${earnedDay(it, caps = true).replace(' ', '\u00A0')}" } ?: "UNLOCKED"
 
 /** The count beside TRACKS: "N / M" (earned never above the total). Pure. */
 internal fun orbitTrackCount(earned: Int, total: Int): String = "${earned.coerceIn(0, maxOf(total, 0))} / ${maxOf(total, 0)}"

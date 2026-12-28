@@ -390,6 +390,14 @@ internal object RealLabels {
     private val SILVER = 0xFFBDBEC1.toInt()
 }
 
+/** 880 (D843): the logos and wide pictures that could not be loaded in this session: a sticker doesn't wait for them a second time. */
+internal object PartsMissing {
+    private val failed = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    fun note(url: String?, load: SoftLoad) { if (url != null && load.done) { if (load.bitmap == null) failed.add(url) else failed.remove(url) } }
+    /** Nothing more to wait for: there is none, it is here, it failed now or before. */
+    fun settled(url: String?, load: SoftLoad): Boolean = url == null || load.done || url in failed
+}
+
 /**
  * 873: the logo and background art of the game whose cover is [art], for its cartridge's sticker, and whether the sticker can be printed
  * (they are here, there are none, or a moment has passed). Nothing is loaded while the look is off or the real label is shown.
@@ -400,9 +408,12 @@ internal fun rememberLabelParts(art: Any?, scan: Boolean): Pair<RealLabels.Parts
     val (logoUrl, sceneUrl) = androidx.compose.runtime.remember(art) {
         (art as? String)?.let { HomeScans.keyOfCover[it] }?.let { HomeScans.labelArt?.invoke(it) } ?: (null to null)
     }
-    val logo = rememberSoftBitmap(logoUrl, 480, trim = true)
-    val scene = rememberSoftBitmap(sceneUrl, 720)
-    val here = (logoUrl == null || logo != null) && (sceneUrl == null || scene != null)
+    // (880, D843: a picture that can't be loaded counts as none. It counted as one on its way, so the sticker stood empty for the whole
+    // moment, on every visit. One that failed before isn't waited for again; it is still asked for, and printed should it come after all.)
+    val logoLoad = rememberSoftLoad(logoUrl, 480, trim = true); val sceneLoad = rememberSoftLoad(sceneUrl, 720)
+    val logo = logoLoad.bitmap; val scene = sceneLoad.bitmap
+    androidx.compose.runtime.SideEffect { PartsMissing.note(logoUrl, logoLoad); PartsMissing.note(sceneUrl, sceneLoad) }
+    val here = PartsMissing.settled(logoUrl, logoLoad) && PartsMissing.settled(sceneUrl, sceneLoad)
     val late by androidx.compose.runtime.produceState(false, art, here) { value = false; if (!here) { kotlinx.coroutines.delay(1500); value = true } }
     val parts = androidx.compose.runtime.remember(logo, scene) { if (logo == null && scene == null) null else RealLabels.Parts(logo, scene) }
     return parts to (here || late)

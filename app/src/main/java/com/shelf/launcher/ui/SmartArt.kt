@@ -147,9 +147,10 @@ internal object ArtFallback {
 
     /**
      * 872 (owner: no games of different sizes in a row): what a cover may lose to fill its square tile. A box a third wider than high (Super
-     * Nintendo, Nintendo 64) fills it; a 16:9 picture still stands whole across it (816).
+     * Nintendo, Nintendo 64) fills it; a 16:9 picture still stands whole across it (816). (880, D846, Flip 2: an ordinary 2:3 cover loses a
+     * third; at 0.3 it was left with a thin dark strip at each side.)
      */
-    const val TILE_CUT = 0.3f
+    const val TILE_CUT = 0.34f
     /** What a cover may lose in a square tile (reads state); [whole]: with Whole covers on. */
     fun tileCut(whole: Float = SmartFill.MAX_CROP): Float = if (wholeCovers()) whole else TILE_CUT
     const val EDGE = 0f

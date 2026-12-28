@@ -977,9 +977,11 @@ internal object CartShells {
 
     /** [front], or with [peek] only one already made (null when it isn't — nothing is drawn then). Update 314. */
     private fun frontOrNull(
-        s: CartShell, colour: ShellColour, art: Bitmap?, brand: String, title: String?, maxPx: Int, scan: Boolean,
+        s: CartShell, colour: ShellColour, art: Bitmap?, brand: String, fileTitle: String?, maxPx: Int, scan: Boolean,
         header: Bitmap?, peek: Boolean, parts: RealLabels.Parts? = null
     ): Bitmap? {
+        // (880, D844: the name as it is shown everywhere else, without the file's "(USA)"; the ids still read the file's own.)
+        val title = fileTitle?.let { GeneratedLabels.cleanName(it).ifBlank { it } }
         // (873: the sticker as the real ones are laid out: on the realistic shapes, for a game without its label's scan.)
         val realLabel = RealLabels.on && !scan && art != null && RealLabels.covers(s.id)
         // (Update 297: a Switch card's red header strip — SwitchLabel — once it's loaded; in the key, so a card drawn before
@@ -1001,7 +1003,7 @@ internal object CartShells {
         // (Update 458 / 459: the moulded branding in a Game Boy pak's top panel — gbTopText; the printed label's facts —
         // LabelIds: the real product code from the ROM header, or that it's fan-made / homebrew, and the region.)
         val mould = gbTopText(s.id, brand)
-        val ids = if (!scan) com.shelf.launcher.data.LabelIds.of(title) else null
+        val ids = if (!scan) com.shelf.launcher.data.LabelIds.of(fileTitle) else null
         // (Update 460, owner: "I don't want another collection of invented cartridge labels" — update 459's generated
         // designs (grey strips, GBA title panel, N64 footer, FAN-MADE down the side) are off; they stay only behind the QA
         // switch GeneratedLabels.enabled for side-by-side comparisons. Real label scans, your own label and a label from
@@ -1011,7 +1013,7 @@ internal object CartShells {
         val kindNow = GeneratedLabels.kindOf(s.id)
         val labelKind = if ((GeneratedLabels.enabled || GeneratedLabels.printed(kindNow) || GeneratedLabels.fullSticker(kindNow)) && !realLabel && !scan && art != null && head == null && frame == null && !paperOn) kindNow else null
         // (Update 468: which parts the clear pak's board has — its ROM header's cartridge type, GbBoard.)
-        val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(title)?.cartType else null
+        val boardType = if (colour.opacity < 0.85f && CartBacks.of(s.id)?.board != null) com.shelf.launcher.data.LabelIds.of(fileTitle)?.cartType else null
         val key = "f14|${if (realLabel) "R${parts?.key ?: ""}" else ""}|${s.relief}|${boardType ?: ""}|${mould ?: ""}|${ids ?: ""}|$labelKind|${frame != null}|${if (paperOn) com.shelf.launcher.data.Features.caseRegion.state.value.code else ""}|${s.id}|${colour.key}|${art?.let { System.identityHashCode(it) } ?: 0}|$brand|${title ?: ""}|$maxPx|$scan|${switchHeader != null}|${plaque?.let { System.identityHashCode(it) } ?: 0}"
         cache.get(key)?.let { return it }
         if (peek) return null

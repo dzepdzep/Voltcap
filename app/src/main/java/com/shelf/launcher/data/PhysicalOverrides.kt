@@ -67,6 +67,13 @@ object PhysicalOverrides {
         return own.filterNot { (label, url) -> (label == "Box" || label == "Disc / cartridge") && url.startsWith("http") }
     }
 
+    /**
+     * 880 (D845, pure): a game's pictures without your picks: the [scraped] list, else the one [kept] from before the first pick, else what is
+     * [shown] now less every picture that is a pick of yours ([own]).
+     */
+    fun base(scraped: List<Pair<String, String>>?, kept: List<Pair<String, String>>?, shown: List<Pair<String, String>>?, own: Map<String, String>): List<Pair<String, String>> =
+        scraped ?: kept ?: shown.orEmpty().filter { (_, url) -> own.values.none { url == it || (it.isNotBlank() && it in url) } } // (a cut of your own case scan names the scan)
+
     fun set(key: String, label: String, url: String?) {
         val now = of(key)
         map[key] = if (url == null) now - label else now + (label to url)

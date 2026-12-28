@@ -55,6 +55,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.withStyle
@@ -542,8 +543,11 @@ private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean
             }
         }
         val strip = (list.filter { it.isUnlocked } + list.filter { !it.isUnlocked }).take(if (compact) 4 else 5)
-        if (list.isNotEmpty()) Row(Modifier.padding(top = 4.dp).badgeSet(strip.mapNotNull { com.shelf.launcher.data.RaBadges.url(it.badgeName) }), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-            strip.forEach { a ->
+        // (880, D847, Flip 2: as many as the box holds whole; the fifth was squeezed to a sliver.)
+        var room by remember { mutableStateOf(Int.MAX_VALUE) }
+        val fit = magBadges(with(androidx.compose.ui.platform.LocalDensity.current) { if (room == Int.MAX_VALUE) 0f else room.toDp().value }, strip.size)
+        if (list.isNotEmpty()) Row(Modifier.fillMaxWidth().onSizeChanged { room = it.width }.padding(top = 4.dp).badgeSet(strip.mapNotNull { com.shelf.launcher.data.RaBadges.url(it.badgeName) }), horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            strip.take(fit).forEach { a ->
                 val url = com.shelf.launcher.data.RaBadges.url(a.badgeName)
                 // (Update 346: badges no smaller than 24 dp; fewer of them on a small page instead.)
                 Box(Modifier.size(24.dp).border(1.dp, st.ink)) {
@@ -553,6 +557,9 @@ private fun MagAchievements(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean
         }
     }
 }
+
+/** 880 (D847, pure): how many of [n] badges of 24 dp, 3 dp apart, stand whole in [room] dp (0: not measured yet, four). At least one. */
+internal fun magBadges(room: Float, n: Int): Int = if (room <= 0f) minOf(n, 4) else minOf(n, ((room + 3f) / 27f).toInt().coerceAtLeast(1))
 
 /** THE STATS: time played, last played, how long it takes to beat. */
 @Composable

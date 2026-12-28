@@ -107,6 +107,7 @@ internal object SaveExplorerHook {
  * saved to / fetched from Google Drive. Newest first by default; ◀ ▶ ▲ ▼ move, A opens the game's
  * save window, Y switches the order, B closes.
  */
+@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
 internal fun SaveExplorerDialog(
     games: List<Game>,
@@ -254,6 +255,9 @@ internal fun SaveExplorerDialog(
     val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
     // L1 / R1: jump to the previous / next console's first save, its header scrolled to the top.
     var jumpTo by remember { mutableStateOf(-1) }
+    // (880, D834: one count a press starts the jump. It hung on [jumpTo] itself, which the jump cleared half way: that ended the jump there,
+    // before it had lit the save and looked for the console's name.)
+    var jumps by remember { mutableStateOf(0) }
     val firstFocus = remember { FocusRequester() }
     // Endless: start (and restart after a re-sort) in the middle copy, so both directions go on.
     // (838, D695: the list changing by itself - the look for saves done, a sync's saves arriving, one hidden - keeps the save you're on.
@@ -285,20 +289,30 @@ internal fun SaveExplorerDialog(
             if (info.none { it.index == h } || (h == 0 && gridState.firstVisibleItemScrollOffset > 0)) gridState.animateScrollToItem(h)
         }
     }
-    LaunchedEffect(jumpTo) {
+    LaunchedEffect(jumps) {
         if (jumpTo < 0) return@LaunchedEffect
         // (871, D820: from the last console round to the first the list walked through all of them, a second and more, nothing outlined)
         val to = headerGridIndex(jumpTo, copyOf(selected))
         runCatching { if (kotlin.math.abs(gridState.firstVisibleItemIndex - to) > gridState.layoutInfo.visibleItemsInfo.size.coerceAtLeast(12)) gridState.scrollToItem(to) else gridState.animateScrollToItem(to) }
-        jumpTo = -1
         // The section's first save is composed now: focus it (the D-pad carries on from there).
         kotlinx.coroutines.delay(30)
         firstFocus.takeFocus()
-        // (874, D834: going up, the light's own "bring me into view" stopped with the save at the top edge, its console's name above it)
-        repeat(4) {
+        // (874, D834: going up, the light's own "bring me into view" stopped with the save at the top edge, its console's name above it.
+        // 880: that one stays off until the jump is over (vaultBring); a last look here, and the next press on the pad ends it at once.)
+        repeat(VAULT_JUMP_FRAMES) {
             androidx.compose.runtime.withFrameNanos { }
+            if (jumpTo < 0) return@LaunchedEffect
             val head = gridState.layoutInfo.visibleItemsInfo.firstOrNull { it.index == to }
             if (head == null || head.offset.y < gridState.layoutInfo.viewportStartOffset) runCatching { gridState.scrollToItem(to) }
+        }
+        jumpTo = -1
+    }
+    // (880, D834: while L1 / R1 brings a console, its name sets where the list stands, not the light coming to the save under it.)
+    val ownBring = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
+    val vaultBring = remember(ownBring) {
+        object : androidx.compose.foundation.gestures.BringIntoViewSpec {
+            override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
+                if (jumpTo >= 0) 0f else ownBring.calculateScrollDistance(offset, size, containerSize)
         }
     }
     // Focus lives on the selected slot: when the details window closes it goes straight back there
@@ -456,7 +470,7 @@ internal fun SaveExplorerDialog(
                             byConsole && (e.key == Key.ButtonL1 || e.key == Key.ButtonR1) && sections.size > 1 -> {
                                 val cur = sectionOf(selected)
                                 val next = if (e.key == Key.ButtonR1) (cur + 1) % sections.size else (cur - 1 + sections.size) % sections.size
-                                selected = copyOf(selected) * n + sectionStart[next]; jumpTo = next; refocus++
+                                selected = copyOf(selected) * n + sectionStart[next]; jumpTo = next; jumps++; refocus++
                                 sounds?.play(UiSound.MOVE); true
                             }
                             else -> false
@@ -574,7 +588,7 @@ internal fun SaveExplorerDialog(
                         )
                     }
                 } else {
-                    LazyVerticalGrid(
+                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides vaultBring) { LazyVerticalGrid(
                         columns = GridCells.Adaptive(96.dp),
                         state = gridState,
                         modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -610,7 +624,7 @@ internal fun SaveExplorerDialog(
                                 canFocus = detail == null,
                                 // (867, D776, Flip 2: back from a save another one was lit. As the details came and went the window handed the
                                 // focus to whichever slot came first, and the vault took that for a move.)
-                                onFocus = { if (selected != i && detail == null && flying == null && !closing) { selected = i; sounds?.play(UiSound.MOVE) } },
+                                onFocus = { if (selected != i && detail == null && flying == null && !closing) { selected = i; jumpTo = -1; sounds?.play(UiSound.MOVE) } },
                                 onOpen = { if (detail == null && flying == null && !closing) selected = i; open(entry) },
                                 // (Update 239, #112: with the PS2 browser style, a PS2 game's saves as the console shows them.)
                                 // (Update 343, Toni: "the PS2 save icon: either all memory cards or all logos, no mix — toggle between those
@@ -623,7 +637,7 @@ internal fun SaveExplorerDialog(
                             )
                           }
                         }
-                    }
+                    } }
                     if (!side) {
                         Spacer(Modifier.height(10.dp))
                         entries.getOrNull(loc(selected))?.let { (game, st) -> SaveInfoBar(game, st, capsuleByKey[game.stableKey]) }
@@ -705,6 +719,9 @@ private suspend fun FocusRequester.takeFocus() {
 }
 
 /** Where the selection goes when the vault's list became [keys]: 0 = the first one (just opened, another order, on the first one before). */
+/** 880 (D834): how many frames a jump to a console (L1 / R1) keeps its name in view after the light has come to its first save. */
+private const val VAULT_JUMP_FRAMES = 12
+
 internal fun vaultSelection(held: VaultHeld, keys: List<String>, sort: String): Int = when {
     keys.isEmpty() || held.sort != sort || held.index == 0 -> 0
     else -> keys.indexOf(held.key).takeIf { it >= 0 } ?: held.index.coerceAtMost(keys.lastIndex)

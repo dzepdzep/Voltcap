@@ -1,3 +1,12 @@
+# Update 880 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the findings of the Flip 2 check of qa-878; NOT in qa-878; for the version after v0.7.2
+- **Flip 2, qa-878-f2181fd:** 0 crashes, HW-82 to HW-85 passed but for these (docs/qa-evidence/hw-20261228-878).
+- **D843, new cartridges:** a game whose logo can't be loaded showed an empty white sticker for 1.5 s on every visit. A failed logo counts as none at once and is remembered for the session.
+- **D834, Save Vault, L1:** the console's name stayed out of view. 874's fix never ran: the jump was started by a value it cleared itself half way. The jump now runs to its end, and the light's own scrolling stays off while it does.
+- **D844** no "(USA)" on a sticker's printed name. **D845** a picture of your own that you remove is gone at once, and is never saved as a scanned one. **D846** 2:3 covers fill square tiles. **D847** Magazine shows only whole achievement pictures.
+- Small: a cardboard box fills in fewer frames after the first (D829); Orbit keeps an achievement's day on one line; the recap's covers no longer fall across the date. QA app: `voltcap_test_playfix` also masters one made-up game (golden frame).
+- Files: LauncherViewModel, data/PhysicalOverrides; ui: SaveExplorer, RealLabels, RealMedia, CartShells, SmartArt, StyleMagazine, StyleCardboardBox, YearRecapDialog, WinPagesOrbit; tests Flip880Test, Vault880RoboTest (new), EarnedDay876Test.
+- **Checked:** targeted tests; Vault880RoboTest fails on the old code (6 of 18 presses) and passes now; static checks strict PASS. The full unit run is noted here when it is through. **Not tested:** on a handheld (HW-87).
+
 # Update 879 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - sides of cases and boxes like the real ones, OFF until the owner approves; NOT in qa-878; for the version after v0.7.2
 - **Owner, 28 Dec:** the sides of cases without a scan should look more authentic, "Game Boy boxes, N64 etc." too. A new switch, **"Case sides like the real ones"** (Settings > Game look > More look options, `Features.caseSpines`, off): for 26 consoles the side is laid out as measured on scans of real ones, with the game's own logo where it reads, else its name, and its cover's colours.
 - Shown on the shelves, Case flow, Case stacks, the TV room's spine shelf, the 3D boxes and Inspect; a cardboard box carries it on both sides, unless a style was picked under "Box sides". While on, a cardboard box's side also stands at its real width on the shelves.

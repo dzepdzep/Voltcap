@@ -630,8 +630,9 @@ private fun RecapPodium(top: List<YearRecap.GameTime>, coverFor: (String) -> Str
                         .graphicsLayer {
                             // (837, D658: it bounces up off its name - the spring ran past its end, so the cover fell through the name.)
                             val d = drops[place].value
-                            translationY = -kotlin.math.abs(1f - d) * 160.dp.toPx()
-                            alpha = (d * 3f).coerceIn(0f, 1f)
+                            // (880, Flip 2: from less high up, and seen only near its place: it fell across the week's date.)
+                            translationY = -kotlin.math.abs(1f - d) * 60.dp.toPx()
+                            alpha = ((d - 0.4f) * 3f).coerceIn(0f, 1f)
                             val squash = 1f + (1f - kotlin.math.abs(1f - d) * 12f).coerceAtLeast(0f) * (kotlin.math.abs(drops[place].velocity) / 8f).coerceAtMost(1f) * 0.08f
                             scaleY = 1f / squash; scaleX = squash
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f)

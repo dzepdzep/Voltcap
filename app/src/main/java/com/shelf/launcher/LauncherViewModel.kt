@@ -1056,7 +1056,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         val refresh = game.sourceType == SourceType.ROM && (force || (key !in physicalRefreshed && due))
         val known = _uiState.value.physicalMedia[key]
         if (known != null && (!refresh || (!force && known.any { it.first == com.shelf.launcher.ui.BoxTexture.LABEL }) || screenScraperStore.load() == null)) return
-        var old: List<Pair<String, String>>? = physicalRaw[key] ?: known
+        var old: List<Pair<String, String>>? = physicalRaw[key] ?: known?.let { com.shelf.launcher.data.PhysicalOverrides.base(null, physicalBase[key], it, com.shelf.launcher.data.PhysicalOverrides.of(key)) }
         physicalPrefs.getString(key, null)?.let { saved ->
             val list = saved.split('\n').mapNotNull { line ->
                 val parts = line.split('\t')
@@ -1114,6 +1114,8 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     /** Update 137: what ScreenScraper found for each game, before your picks (PhysicalOverrides). */
     private val physicalRaw = java.util.concurrent.ConcurrentHashMap<String, List<Pair<String, String>>>()
+    /** 880 (D845): the same for a game without scraped scans that has or had picks of yours (its copies' scans, or nothing). */
+    private val physicalBase = java.util.concurrent.ConcurrentHashMap<String, List<Pair<String, String>>>()
 
     /** Update 461: which ROM hacks' saved scans are their base game's (HackLabels), after a game's scans change. */
     private fun refreshHackLabels() {
@@ -1154,7 +1156,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
             com.shelf.launcher.data.TgdbBacks.fetcher = { g -> tgdbKeyStore.loadKey()?.let { k -> tgdbRepository.fetchBack(k, g) } }
             com.shelf.launcher.data.TgdbBacks.onFound = { g ->
                 val key = g.stableKey
-                val raw = physicalRaw[key] ?: _uiState.value.physicalMedia[key].orEmpty()
+                val raw = com.shelf.launcher.data.PhysicalOverrides.base(physicalRaw[key], physicalBase[key], _uiState.value.physicalMedia[key], com.shelf.launcher.data.PhysicalOverrides.of(key))
                 _uiState.update { it.copy(physicalMedia = it.physicalMedia + (key to com.shelf.launcher.data.PhysicalOverrides.apply(key, raw))) }
             }
             // (Update 305: verified details for generated case backs — ratings, publisher, year… — asked for when a back
@@ -1247,8 +1249,11 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     /** Update 137: your pick for one of [game]'s real-media pictures ([label] as in the scraped list; null: back to the scan). */
     fun setPhysicalOverride(game: Game, label: String, url: String?) {
         val key = game.stableKey
+        // (880, D845: a game nothing was scraped for has only the shown list, your own picture in it: a picture you removed came back as a
+        // scanned one until the app was restarted. The list without your picks is kept before the first one.)
+        val raw = com.shelf.launcher.data.PhysicalOverrides.base(physicalRaw[key], physicalBase[key], _uiState.value.physicalMedia[key], com.shelf.launcher.data.PhysicalOverrides.of(key))
+        if (!physicalRaw.containsKey(key)) physicalBase[key] = raw
         com.shelf.launcher.data.PhysicalOverrides.set(key, label, url)
-        val raw = physicalRaw[key] ?: _uiState.value.physicalMedia[key].orEmpty()
         _uiState.update { it.copy(physicalMedia = it.physicalMedia + (key to com.shelf.launcher.data.PhysicalOverrides.apply(key, raw))) }
     }
 
@@ -2697,7 +2702,14 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         if (!com.shelf.launcher.data.QaVariant.isolated(getApplication())) return
         val keys = _uiState.value.games.filter { it.sourceType != com.shelf.launcher.data.SourceType.APP }.map { it.stableKey }.sorted()
         PlaytimeStore.qaPlay = if (on) com.shelf.launcher.ui.QaArtFixture.sessions(keys, System.currentTimeMillis()) else emptyList()
-        _uiState.update { it.copy(playtime = playtimeStore.loadTotals()) }
+        // (880: and one of them mastered, for the golden frame - with voltcap_test_artfix before it, which gives the games their ids.)
+        val done = _uiState.value.games.filter { it.stableKey in keys && (it.raGameId ?: 0) >= 990_000 }.minByOrNull { it.stableKey }
+        _uiState.update { st ->
+            val rest = st.raCompletionById.filterKeys { it < 990_000 }
+            st.copy(playtime = playtimeStore.loadTotals(), raCompletionById = if (on && done != null) rest + (done.raGameId!! to com.shelf.launcher.data.RaCompletionEntry(
+                GameID = done.raGameId, Title = done.name, MaxPossible = 10, NumAwarded = 10, NumAwardedHardcore = 10, HighestAwardKind = "mastered")) else rest)
+        }
+        android.util.Log.e("VoltcapQA", "playfix mastered=${if (on) done?.name else null}")
         android.util.Log.e("VoltcapQA", "playfix ${if (on) "on" else "off"} sessions=${PlaytimeStore.qaPlay.size}")
     }
 

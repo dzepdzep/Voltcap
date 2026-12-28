@@ -345,9 +345,9 @@ internal class SoftLoad(val bitmap: android.graphics.Bitmap?, val done: Boolean)
  * stand-in instead of Voltcap's own spine popping to the real one, and one that can't load falls back to Voltcap's.
  */
 @Composable
-internal fun rememberSoftLoad(model: Any?, maxSide: Int = 720): SoftLoad {
+internal fun rememberSoftLoad(model: Any?, maxSide: Int = 720, trim: Boolean = false): SoftLoad {
     val context = LocalContext.current
-    val key = remember(model, maxSide) { (model as? String)?.let { coil.memory.MemoryCache.Key(softKey(maxSide, it, false)) } }
+    val key = remember(model, maxSide, trim) { (model as? String)?.let { coil.memory.MemoryCache.Key(softKey(maxSide, it, trim)) } }
     val cached = remember(key) { key?.let { coil.Coil.imageLoader(context).memoryCache?.get(it)?.bitmap } }
         ?.takeUnless { FlatArt.isKnown(model) }
     val start = remember(model, cached) { SoftLoad(cached, model == null || cached != null) }
@@ -361,6 +361,7 @@ internal fun rememberSoftLoad(model: Any?, maxSide: Int = 720): SoftLoad {
                 val req = coil.request.ImageRequest.Builder(context).data(model).size(maxSide, maxSide)
                     .precision(coil.size.Precision.INEXACT).allowHardware(false)
                     .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
+                    .apply { if (trim) transformations(TrimUniformMargins) }
                     .apply { if (key != null) memoryCacheKey(key) }.build()
                 drawableBitmap((coil.Coil.imageLoader(context).execute(req) as? coil.request.SuccessResult)?.drawable, maxSide)
                     ?.also { bmp -> (model as? String)?.let { Models3D.noteSource(bmp, it) } }

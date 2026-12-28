@@ -36,7 +36,7 @@ class EarnedDay876Test {
     @Test fun thePagesSayTheDay() {
         val raw = "2026-12-01 10:00:00"
         assertEquals("Unlocked Dec 1, 2026", panelAwardLine(true, raw))
-        assertEquals("UNLOCKED DEC 1, 2026", orbitTrackLine(true, raw))
+        assertEquals("UNLOCKED DEC 1, 2026", orbitTrackLine(true, raw).replace('\u00A0', ' '))
         assertEquals("earned dec 1, 2026", liveAwardLine(true, raw))
         assertEquals("Unlocked", heroUnlockLine(true, "")) // (Steam doesn't date every unlock)
     }

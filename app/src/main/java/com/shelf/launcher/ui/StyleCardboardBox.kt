@@ -775,13 +775,15 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                 var upto by remember(slots, shownBox) { androidx.compose.runtime.mutableIntStateOf(BOX_COMPOSE_FIRST) }
                 if (upto < inBox.size) LaunchedEffect(slots, shownBox) {
                     // (874, D829: as many more as the handheld takes in a frame - four at a time left the box empty for 0.2 s where forty would do.)
-                    var last = 0L; var step = BOX_COMPOSE_PER_FRAME
+                    // (880, D829: starting from half of what the last box took in a frame, on a handheld that has shown it can.)
+                    var last = 0L; var step = (BoxReady.step / 2).coerceAtLeast(BOX_COMPOSE_PER_FRAME)
                     while (upto < inBox.size) {
                         val t = androidx.compose.runtime.withFrameNanos { it }
                         if (last != 0L) step = boxComposeStep(step, (t - last) / 1_000_000)
                         last = t
                         upto = minOf(inBox.size, upto + step)
                     }
+                    BoxReady.step = step
                 }
                 BoxReveal(inBox, animate, composed = upto >= inBox.size) { ready ->
                     // The spines (the case you are on, and one coming out, drawn by itself over them).
@@ -884,6 +886,8 @@ private fun warmNeighbourSpines(context: android.content.Context, state: com.she
 internal object BoxReady {
     val warm = HashSet<String>()
     val faces = HashSet<String>()
+    /** 880 (D829): how many cases a frame the last box was made with (boxComposeStep). */
+    var step = 0
     fun note(k: String) { if (warm.size > 4000) warm.clear(); warm.add(k) }
 }
 internal const val BOX_REVEAL_MAX_MS = 900L

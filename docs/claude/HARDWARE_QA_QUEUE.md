@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-87 Update 880 (for the version after v0.7.2) - OPEN, needs a build after qa-878
+LEVEL 1, QA app. The findings of qa-878 again.
+1. Save Vault, L1 through all consoles, once every 3 s and once every 0.75 s, then R1: the console's name in view above its saves each time, the lit save whole (D834). Down straight after L1 goes to the next row, in view.
+2. New cartridge shapes, a game whose logo can't be loaded (Metroid Fusion with `voltcap_test_artfix`): the sticker is printed at once in Grid, Pocket Quest, the window and Inspect, no empty one on the second visit (D843). A game without a cover: no "(USA)" on its sticker (D844).
+3. A picture of your own for a cartridge, set and removed again: the drawn one is back at once, also after a restart (D845).
+4. Whole covers off, Tiles and Spotlight: 2:3 covers fill their tile (D846). Magazine: only whole achievement pictures (D847). Orbit at the largest text: the day on one line.
+5. Cardboard box, L2 back to All, filmed: frames without a case (7 with qa-878; D829), the second time and later. The recap: the falling covers leave the date free.
+6. `voltcap_test_playfix on` after `voltcap_test_artfix`: one game is mastered (its name is in the log, "playfix mastered="): the golden frame in Voltcap row, Grid and Tiles.
+
 ### HW-86 Update 879 (for the version after v0.7.2) - OPEN, needs a build after qa-878
 LEVEL 1, QA app. Settings > Game look > More look options > "Case sides like the real ones" on: Game shelf, Case flow, Case stacks and Inspect (turned round) show the new sides for games without a side scan, no empty dark side longer than a moment, both sides of a cardboard box alike; games with a scan as before. Left / Right held in Case flow and Case stacks stays smooth (gfxinfo, against the switch off). Off again: as before.
 
