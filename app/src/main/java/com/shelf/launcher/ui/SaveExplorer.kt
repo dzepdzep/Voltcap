@@ -290,7 +290,7 @@ internal fun SaveExplorerDialog(
         jumpTo = -1
         // The section's first save is composed now: focus it (the D-pad carries on from there).
         kotlinx.coroutines.delay(30)
-        runCatching { firstFocus.requestFocus() }
+        firstFocus.takeFocus()
     }
     // Focus lives on the selected slot: when the details window closes it goes straight back there
     // (it used to land nowhere in particular, so the highlight vanished and the D-pad jumped elsewhere).
@@ -371,7 +371,8 @@ internal fun SaveExplorerDialog(
             val idx = gridIndexOf(selected)
             if (gridState.layoutInfo.visibleItemsInfo.none { it.index == idx }) runCatching { gridState.scrollToItem(idx) }
             kotlinx.coroutines.delay(40)
-            runCatching { firstFocus.requestFocus() }
+            firstFocus.takeFocus()
+            androidx.compose.runtime.withFrameNanos { }
             closing = false
         }
     }
@@ -598,8 +599,10 @@ internal fun SaveExplorerDialog(
                                 // While the details window is up, the grid behind it takes no focus
                                 // (the D-pad used to wander into it and pick another save).
                                 canFocus = detail == null,
-                                onFocus = { if (selected != i) { selected = i; sounds?.play(UiSound.MOVE) } },
-                                onOpen = { open(entry) },
+                                // (867, D776, Flip 2: back from a save another one was lit. As the details came and went the window handed the
+                                // focus to whichever slot came first, and the vault took that for a move.)
+                                onFocus = { if (selected != i && detail == null && flying == null && !closing) { selected = i; sounds?.play(UiSound.MOVE) } },
+                                onOpen = { if (detail == null && flying == null && !closing) selected = i; open(entry) },
                                 // (Update 239, #112: with the PS2 browser style, a PS2 game's saves as the console shows them.)
                                 // (Update 343, Toni: "the PS2 save icon: either all memory cards or all logos, no mix — toggle between those
                                 // two": "PS2 browser style" on draws EVERY save as the PS2 browser does (a PS2 game its own 3D save icon,
@@ -683,6 +686,14 @@ internal fun SaveExplorerDialog(
 
 /** The save you're on in the vault: its key, its place and the order it was in. */
 internal class VaultHeld(var key: String? = null, var index: Int = 0, var sort: String? = null)
+
+/** 867: the focus, as soon as the slot it is for is there (a slow frame or two after a scroll it isn't yet, and the light stayed behind). */
+private suspend fun FocusRequester.takeFocus() {
+    repeat(12) {
+        if (runCatching { requestFocus() }.getOrDefault(false)) return
+        androidx.compose.runtime.withFrameNanos { }
+    }
+}
 
 /** Where the selection goes when the vault's list became [keys]: 0 = the first one (just opened, another order, on the first one before). */
 internal fun vaultSelection(held: VaultHeld, keys: List<String>, sort: String): Int = when {

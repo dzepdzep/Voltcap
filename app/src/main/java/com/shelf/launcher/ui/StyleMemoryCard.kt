@@ -394,7 +394,9 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
             Row(Modifier.statusHeaderLine(keepWidth = true, align = false), verticalAlignment = Alignment.CenterVertically) {
             GenericCardSymbol(Modifier.size(30.dp))
             Spacer(Modifier.width(8.dp))
-            Column {
+            // (867, D773: a part beside it has its place from there on - a longer name shrinks, then slides)
+            val parts = Features.overlayPartsFor(com.shelf.launcher.data.HomeLayout.MEMCARD).isNotEmpty()
+            Column(if (parts) Modifier.widthIn(max = screenSizeDp().width * PartSpots.MEMCARD_NAME - 52.dp) else Modifier) {
                 FullText(c.categoryLabel, color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, style = outline)
                 val n = c.games.size
                 Text("$n ${if (n == 1) "Game" else "Games"}", color = Color.White.copy(alpha = 0.92f), fontSize = 14.sp, maxLines = 1, style = outline)

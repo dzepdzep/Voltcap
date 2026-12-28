@@ -113,7 +113,7 @@ internal open class PresetHome848RoboTest {
         coil.Coil.setImageLoader(loader)
         val dir = File("build/presets848").apply { mkdirs() }
         val vm = LauncherViewModel(ctx)
-        val plain = AppearanceSettings(loopRow = true, introStyle = com.shelf.launcher.data.IntroStyle.OFF)
+        val plain = AppearanceSettings(loopRow = true, textScale = if (LOOK_BIG in look) 130 else 100 /* (867: Voltcap's own text size - the parts missed it) */, introStyle = com.shelf.launcher.data.IntroStyle.OFF)
         val s = flow(vm)
         compose.mainClock.autoAdvance = false
         s.value = fill(s.value, plain)
@@ -121,9 +121,7 @@ internal open class PresetHome848RoboTest {
         compose.setContent {
             view = androidx.compose.ui.platform.LocalView.current.rootView
             val a = s.value.appearance
-            val d = androidx.compose.ui.platform.LocalDensity.current
-            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, if (LOOK_BIG in look) 1.3f else d.fontScale),
-                androidx.compose.ui.platform.LocalConfiguration provides android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { if (LOOK_BIG in look) fontScale = 1.3f }) {
+            run {
                 ShelfLauncherTheme(appTheme = look.firstNotNullOfOrNull { l -> com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == l } } ?: com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) { LauncherScreen(vm) }
             }
         }
@@ -137,6 +135,8 @@ internal open class PresetHome848RoboTest {
             look.firstNotNullOfOrNull { l -> Features.PlayerColour.values().firstOrNull { it.name == l } }?.let { Features.playerColour.value = it }
             val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
             s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a) else a)
+            // (867: VOLTCAP_PRESETPLUS: these parts on as well, one press each as in Settings.)
+            System.getenv("VOLTCAP_PRESETPLUS")?.split(',')?.forEach { x -> if (!HomePartsQuick.on(a.homeLayout, x)) HomePartsQuick.turn(a.homeLayout, x) }
             settle(); settle()
             val bare = System.getenv("VOLTCAP_PRESETSHOT") == "bare"
             val cut = System.getenv("VOLTCAP_PRESETSHOT") == "cut" // (853: the covers cut to fill their cards, to compare)

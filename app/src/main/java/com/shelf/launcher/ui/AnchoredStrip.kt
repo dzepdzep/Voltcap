@@ -66,7 +66,9 @@ internal fun AnchoredStrip(
     }
     BoxWithConstraints(modifier) {
         if (count <= 0) return@BoxWithConstraints
-        val p = if (looping) pos.value else pos.value.coerceIn(0f, (count - 1).toFloat())
+        val run = remember(focus) { StepPace.held() }
+        val at = heldNear(pos.value, focus.toFloat(), run) // (867, D760)
+        val p = if (looping) at else at.coerceIn(0f, (count - 1).toFloat())
         val smallW = widthFor(small)
         fun grow(i: Int) = (1f - abs(i - p)).coerceIn(0f, 1f)
         fun h(i: Int) = small + (big - small) * grow(i)

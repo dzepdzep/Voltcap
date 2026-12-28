@@ -879,14 +879,15 @@ private fun ArcadeInfo(c: StyleCtx, g: Game, trim: Color, compact: Boolean, plaq
             (if (g.sourceType == com.shelf.launcher.data.SourceType.APP) "Android" else titles.console(g.platform)) +
                 if (plaque) "  ·  " + stylePlaytime(c.playtime(g), last != null) else "",
             color = lerp(trim, Color.White, 0.35f), fontSize = if (compact) 12.sp else 14.sp,
-            fontWeight = FontWeight.SemiBold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW)
+            fontWeight = FontWeight.SemiBold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW),
+            modifier = if (plaque) Modifier else Modifier.videoTextScrim() // (867, D778: over a bright background - the pale words on a bright sun)
         )
         if (!plaque) {
             Spacer(Modifier.height(if (compact) 3.dp else 6.dp))
             Text(
                 stylePlaytime(c.playtime(g), last != null) + (last?.let { "  ·  Last played: " + lastPlayedLabel(it) } ?: ""),
                 color = Color.White.copy(alpha = 0.82f), fontSize = if (compact) 11.sp else 13.sp, maxLines = 1, softWrap = false,
-                style = nameTextStyle(NameBackdrop.SHADOW)
+                style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.videoTextScrim()
             )
         }
         val p = c.progress(g).takeUnless { plaque && compact }   // (short screens: the room for the machines instead)

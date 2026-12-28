@@ -3780,14 +3780,14 @@ private fun LayoutOptionsCard(appearance: AppearanceSettings, onChange: (Appeara
                 F.tileBig.state.value, { F.tileBig.value = it }
             )
             FormGap(8f)
-            if (F.tileBig.state.value) {
-                SwitchRow(
-                    Icons.Filled.Folder, "Collections as folders",
-                    "Your own collections stand between the games as folders, in All games. A opens one, B goes back.",
-                    F.tileFolders.state.value, { F.tileFolders.value = it }
-                )
-                FormGap(8f)
-            }
+            // (867, D770: always here. It was shown with Big cover only, so a search for it found nothing to light.)
+            val big = F.tileBig.state.value
+            SwitchRow(
+                Icons.Filled.Folder, "Collections as folders",
+                "Your own collections stand between the games as folders, in All games. A opens one, B goes back." + if (big) "" else " Turning this on turns on Big cover too.",
+                big && F.tileFolders.state.value, { F.tileFolders.value = it; if (it) F.tileBig.value = true }
+            )
+            FormGap(8f)
             FoldGroup(
                 "Switch style", key = "lo_tile_switch", startOpen = true,
                 summary = if (F.tileSwitch.state.value) "On" else "Off: Tile home's own look"

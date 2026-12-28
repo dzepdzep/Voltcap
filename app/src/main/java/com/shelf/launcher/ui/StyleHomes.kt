@@ -1199,11 +1199,11 @@ private fun StyleArtBody(
             }
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
-                if (!roomy) ConsoleBadge(g.platform, packageName = g.packageName)
+                if (!roomy) ConsoleBadge(g.platform, badgeAutoAt(!wide && url != null && url == cover), g.packageName)
                 // (804, D418 follow-up - RP Classic pop10 on 803: on the focused Twin icons / Twin desk tile without art the
                 // achievement chip ('40%') now sat on the name the roomy plate spreads over the whole tile (badgecheck "PROGRESS
                 // covers text", popclip home overlap). A roomy tile keeps no corner chips at all - the game window shows the progress.)
-                if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f, wide = wide || noArt)
+                if (!roomy) StyleProgressChip(c, g, nameShare = if (noArt) nameShare.floatValue else 0f, wide = wide || noArt, cover = !wide && url != null && url == cover)
                 if (!roomy) StyleMetacriticChip(c, g)
             }
         }
@@ -1310,9 +1310,9 @@ private fun StyleArtBody(
             // stacks already had; a layout drawn by StyleArt said the console twice)
             // (834, D604: nor over the first line of the name printed on a cartridge without a scan, where the caller names game and console right beside it)
             val printed = pick != null && labelScan == null && url == null && appIcon == null
-            ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
+            ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(flat), packageName = g.packageName, onCase = box3d != null || printed && !badgeOnPrint)
             // (834, D604: a cartridge or disc without its scan has the game's name printed on it - a thin bar along the foot, not a chip over its lines)
-            StyleProgressChip(c, g, printed = printed, wide = styleAspect(c.type) > 1f || url == null || pick != null || box3d != null || realScanOf(gArt, typed, g.platform) != null)
+            StyleProgressChip(c, g, printed = printed, cover = flat, wide = styleAspect(c.type) > 1f || url == null || pick != null || box3d != null || realScanOf(gArt, typed, g.platform) != null)
             StyleMetacriticChip(c, g)
         }
     }
@@ -1344,7 +1344,9 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
     /** 834: the game's name is printed on the piece itself. */
     printed: Boolean = false,
     /** 849: a landscape tile, or a piece standing free on its own (a case, cartridge, disc): the chip keeps its corner. */
-    wide: Boolean = false) {
+    wide: Boolean = false,
+    /** 867: the picture is the game's cover (its console badge may stand at the foot). */
+    cover: Boolean = false) {
     if (LocalArtMirror.current) return
     val look = LocalCardLook.current
     if (!look.achievementsOnCards) return
@@ -1358,7 +1360,7 @@ private fun androidx.compose.foundation.layout.BoxScope.StyleProgressChip(c: Sty
         Box(Modifier.align(Alignment.BottomEnd).fillMaxWidth(1f - nameShare), contentAlignment = Alignment.BottomEnd) { GameProgressChip(earned, total, Modifier, at = Alignment.BottomEnd) }
         return
     }
-    GameProgressChip(earned, total, Modifier.align(at), at = at)
+    GameProgressChip(earned, total, Modifier.align(at), at = at, beside = footBadgeRoom(cover, at))
 }
 
 /** Update 129: where the progress chip sits on a picture (R1 Achievements tile); null when it's off. */
@@ -1384,7 +1386,9 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     /** 676a: the corner [modifier] aligns it to, and the tile's badge lane (BadgeLane.kt): it keeps clear of the console badge. */
     at: Alignment? = null, lane: BadgeLane? = LocalBadgeLane.current,
     /** 834: a piece with the name printed on it, down to its foot: the bar alone, along that foot. */
-    slim: Boolean = false) {
+    slim: Boolean = false,
+    /** 867: the width something beside it takes (a console badge at the foot): the short form where the long one wouldn't fit. */
+    beside: Dp = 0.dp) {
     val inLane = if (at != null) lane else null
     if (total <= 0) return
     val mastered = earned >= total
@@ -1406,7 +1410,7 @@ internal fun GameProgressChip(earned: Int, total: Int, modifier: Modifier = Modi
     // 66 dp and needs its words + the bar (34) + the tick (9) + its padding (14) + its margin (10) = + 67 dp, so on a 116 dp
     // card the "%" was clipped. The full form only where it fits with that real width and a little room; else the compact one.)
     // (676x, Nova x1.3 Blades v676x13: the full form chosen with 2 dp too little - "%" cut by 5 px. A little more room asked.)
-    val compact = maxWidth < 112.dp || (!mastered && wordW("$count · $pct%") + 67.dp + 8.dp > chipW)
+    val compact = maxWidth - beside < 112.dp || (!mastered && wordW("$count · $pct%") + 67.dp + 8.dp > chipW - beside)
     val word = if (mastered) "" else if (!compact) "$count · $pct%" else if (wordW(count) + 24.dp <= chipW) count else "$pct%"
     val need = if (mastered) (if (compact) 14.dp else 16.dp + wordW("MASTERED")) else wordW(word) + (if (compact) 0.dp else 42.dp)
     val tight = need + 24.dp > chipW

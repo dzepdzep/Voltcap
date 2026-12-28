@@ -72,11 +72,22 @@ internal fun rememberGlidePos(vFocus: Int, count: Int, keys: List<String>, loop:
 internal object StepPace {
     private const val QUICK = 130L
     private const val SAME = 12L
+    /** Once running, a slow frame or two (the steps of a frame come all at once, the next ones a long frame later) doesn't end it. */
+    private const val STAY = 180L
+    /** A held button repeats about every 50 ms; none for this long and its letting go was missed (another window took it). */
+    private const val LOST = 700L
     @Volatile private var last = Long.MIN_VALUE / 2
     @Volatile private var running = false
-    fun mark(now: Long = android.os.SystemClock.uptimeMillis()) { if (now - last in 0..SAME) return; running = now - last in 0..QUICK; last = now }
+    fun mark(now: Long = android.os.SystemClock.uptimeMillis()) { if (now - last in 0..SAME) return; running = now - last in 0..(if (running) STAY else QUICK); last = now }
+    @Volatile private var keyAt = Long.MIN_VALUE / 2
+    /**
+     * 867 (D760, D761, Flip 2: with Right held the pages still slid and the picked game was off the screen): told by the button itself. The
+     * pace alone was wrong on exactly the frames that take long - its steps bunch up there, and a held button passed for single presses.
+     */
+    fun key(down: Boolean, repeat: Int, now: Long = android.os.SystemClock.uptimeMillis()) { keyAt = if (down && repeat > 0) now else Long.MIN_VALUE / 2 }
+
     /** The games run past (a button held): names and facts are simply there - faded in from nothing 20 times a second they were never seen. */
-    fun held(now: Long = android.os.SystemClock.uptimeMillis()): Boolean = running && now - last in 0..QUICK
+    fun held(now: Long = android.os.SystemClock.uptimeMillis()): Boolean = now - keyAt in 0..LOST || (running && now - last in 0..STAY)
 }
 
 /**
@@ -88,6 +99,14 @@ internal object StepPace {
 internal suspend fun Animatable<Float, androidx.compose.animation.core.AnimationVector1D>.glideOn(target: Float, spec: androidx.compose.animation.core.AnimationSpec<Float>) {
     kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) { animateTo(target, spec) }
 }
+
+/**
+ * 867 (D760): the place a row whose picked game stands at the edge is drawn at while a button is held: never further than this from the game
+ * picked. The frame that brings the new name comes before the glide's first own frame - the row stood a whole game behind there, on every step.
+ * [held]: whether the step to [target] was a held one (kept for that step, so nothing hops when the button is let go).
+ */
+internal fun heldNear(at: Float, target: Float, held: Boolean): Float = if (held) at.coerceIn(target - HELD_NEAR, target + HELD_NEAR) else at
+internal const val HELD_NEAR = 0.25f
 
 /** 863: [spec], or with a button held the quick one of the rows whose picked game stands at the left edge. */
 internal fun edgeSpring(spec: androidx.compose.animation.core.AnimationSpec<Float>): androidx.compose.animation.core.AnimationSpec<Float> =

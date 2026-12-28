@@ -129,10 +129,14 @@ internal object ArtFallback {
 
     /** 853 (pure): the shape of the band a cover ([art] w / h, null: not measured yet) stands in on a card of shape [room]; null: it fills the card. */
     fun coverBand(on: Boolean, art: Float?, room: Float): Float? =
-        if (!on || art == null || SmartFill.fills(art, room)) null else SmartFill.tileBand(art, room, EDGE)
+        if (!on || art == null || SmartFill.fills(art, room, WHOLE_CUT)) null else SmartFill.tileBand(art, room, EDGE)
 
-    /** 853: what a whole cover may lose at its edge (its frame, no lettering). */
-    const val EDGE = 0.05f
+    /**
+     * What a whole cover may lose where its place is all but its shape (1 % a side), and in a band of its own: nothing. (867, D766, Flip 2:
+     * it was 16 % and 5 % - titles are printed right to the edge, their first and last letters were trimmed.)
+     */
+    const val WHOLE_CUT = 0.02f
+    const val EDGE = 0f
 
     /**
      * 777 (owner: "expand the fallback to other relevant wide artwork slots"): a landscape slot ([room] w / h > 1.05) of any
@@ -305,7 +309,7 @@ internal object CoverTone {
  * foot ([up]: 0 the top, 0.5 the middle, 1 the foot). A cover the place would hardly cut fills it as before. [amount] 0..1: how much of it
  * applies, read while measuring (the Voltcap row's card opening into its wide picture). [url] null: nothing.
  */
-internal fun Modifier.coverShape(url: String?, up: Float = 1f, maxCrop: Float = SmartFill.MAX_CROP, amount: () -> Float = { 1f }): Modifier =
+internal fun Modifier.coverShape(url: String?, up: Float = 1f, maxCrop: Float = ArtFallback.WHOLE_CUT, amount: () -> Float = { 1f }): Modifier =
     if (url == null) this else layout { m, c ->
         if (!c.hasFixedWidth || !c.hasFixedHeight) { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
         else {
@@ -491,7 +495,8 @@ internal fun SmartTileArt(
                 onError = { StyleArtFailed.note(cov) }, tile = true)
             SmartTile.APP -> if (wide) StyledAppCapsule(g.packageName, Modifier.fillMaxSize(), title = title)
                 else AppArtScene(g.packageName, Modifier.fillMaxSize(), title = title)
-            SmartTile.PLATE -> MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = true)
+            // (867, D774, Flip 2: "Poken" - the plate's name has half the width, beside the console. A tall card: the console over / under the whole name.)
+            SmartTile.PLATE -> if (!wide) NoArtCover(g, title, lane = null, badge = false) else MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), title = title, logo = true)
         }
     }
 }

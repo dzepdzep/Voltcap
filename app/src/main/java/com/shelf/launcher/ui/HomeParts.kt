@@ -1,5 +1,10 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
@@ -350,12 +355,15 @@ internal fun HomeAwardPart(game: com.shelf.launcher.data.Game, award: com.shelf.
 @Composable
 internal fun HomeClipPart(game: com.shelf.launcher.data.Game, shot: String?, url: String?, paused: Boolean) {
     val shape = LocalPartLook.current?.shape ?: RoundedCornerShape(14.dp)
+    // (867, D769, Flip 2: with no picture to show first, the card stood there black for a third of a second. It comes with the clip's first frame.)
+    var plays by remember(url) { mutableStateOf(false) }
+    val seen by androidx.compose.animation.core.animateFloatAsState(if (shot != null || plays) 1f else 0f, androidx.compose.animation.core.tween(220), label = "clipCard")
     Box(
-        Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape).background(Color.Black)
+        Modifier.fillMaxWidth().aspectRatio(16f / 9f).graphicsLayer { alpha = seen }.clip(shape).background(Color.Black)
             .border(1.dp, Color.White.copy(alpha = 0.18f), shape)
     ) {
         if (shot != null) AsyncImage(shot, game.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-        VideoCrossfade(url, withSound = false, Modifier.fillMaxSize(), paused = paused, shade = false)
+        VideoCrossfade(url, withSound = false, Modifier.fillMaxSize(), paused = paused, shade = false, onPlaying = { plays = true })
     }
 }
 

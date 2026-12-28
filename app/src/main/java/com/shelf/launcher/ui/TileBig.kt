@@ -255,6 +255,8 @@ internal fun TileBigRow(
     }
     val v = turn[0]
     val place = remember { Animatable(v.toFloat()) }
+    val run = remember(v) { StepPace.held() }
+    fun placeNow() = heldNear(place.value, v.toFloat(), run) // (867, D760)
     LaunchedEffect(v, n, looping) {
         // A category change, a long way or another list: simply there (rule 14).
         if (CategorySlide.justChanged() || abs(v - place.value) > maxOf(TRAIL.toFloat(), ceil(rowW / geo.stride))) place.snapTo(v.toFloat())
@@ -321,20 +323,20 @@ internal fun TileBigRow(
         // The row's own fade under a row-style game window, as the square tiles do.
         val faded = ActiveWinMotion.value != Features.WinMotion.NONE
         // (851, D741: and back to where the row still is - with Right held it runs two or three games behind.)
-        val reach = trailing(v) { place.value }
+        val reach = trailing(v) { placeNow() }
         val settled = minOf(geo.visible(reach.first.toFloat()).first, geo.visible(v.toFloat()).first)..maxOf(geo.visible(reach.last.toFloat()).last, geo.visible(v.toFloat()).last)
         // One step's worth on both sides, so nothing pops in at the edges on the way.
         for (i in ((settled.first - 1)..(settled.last + 1)).filter { looping || it in 0 until n }) {
             val what = places[i.mod(n)]
             val on = i == v
             val at = Modifier.layout { m, _ ->
-                val p = place.value
+                val p = placeNow()
                 val w = geo.width(i, p).dp.roundToPx(); val h = geo.height(i, p).dp.roundToPx()
                 val pl = m.measure(Constraints.fixed(w, h))
                 layout(w, h) { pl.place(0, 0) }
             }
             val spot = Modifier.zIndex(if (on) 1f else 0f).offsetPx {
-                val p = place.value
+                val p = placeNow()
                 IntOffset(geo.left(i, p).dp.roundToPx(), ring.roundToPx() + geo.bigH.dp.roundToPx() - geo.height(i, p).dp.roundToPx())
             }.then(if (faded) Modifier.graphicsLayer { alpha = RowReveal.alphaFor(on) } else Modifier)
             if (what < 0) {
@@ -375,7 +377,7 @@ internal fun TileBigRow(
                     val w = geo.nameWidth(v).dp.roundToPx()
                     val pl = m.measure(Constraints(minWidth = w, maxWidth = w, maxHeight = ((geo.bigH - geo.smallH - 4f).dp).roundToPx().coerceAtLeast(1)))
                     layout(pl.width, pl.height) {
-                        val x = geo.bigLeft(place.value).dp.toPx()
+                        val x = geo.bigLeft(placeNow()).dp.toPx()
                         val gapPx = (geo.gap + TileBigGeo.AIR).dp.toPx()
                         pl.place((if (right) x + geo.bigW.dp.toPx() + gapPx else x - gapPx - w).toInt(), ring.roundToPx())
                     }

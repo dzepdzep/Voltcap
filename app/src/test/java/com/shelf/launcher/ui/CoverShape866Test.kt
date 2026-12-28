@@ -13,24 +13,24 @@ class CoverShape866Test {
     private val square = intArrayOf(100, 139) // a 0.72 card
 
     @Test fun aCoverOfTheCardsShapeFillsItAsBefore() {
-        assertArrayEquals(square, CoverShape.size(100, 139, 2f / 3f, SmartFill.MAX_CROP))
-        assertArrayEquals("not measured yet", square, CoverShape.size(100, 139, null, SmartFill.MAX_CROP))
-        assertArrayEquals("opened into its wide picture", square, CoverShape.size(100, 139, 1f, SmartFill.MAX_CROP, 0f))
+        assertArrayEquals(square, CoverShape.size(100, 139, 0.715f, ArtFallback.WHOLE_CUT))
+        assertArrayEquals("not measured yet", square, CoverShape.size(100, 139, null, ArtFallback.WHOLE_CUT))
+        assertArrayEquals("opened into its wide picture", square, CoverShape.size(100, 139, 1f, ArtFallback.WHOLE_CUT, 0f))
     }
 
     @Test fun anotherShapeIsTheTilesShape() {
-        val sq = CoverShape.size(100, 139, 1f, SmartFill.MAX_CROP)
+        val sq = CoverShape.size(100, 139, 1f, ArtFallback.WHOLE_CUT)
         assertEquals("as wide as the card", 100, sq[0]); assertTrue("about square: ${sq[1]}", sq[1] in 100..106)
-        val snes = CoverShape.size(100, 139, 1.37f, SmartFill.MAX_CROP)
+        val snes = CoverShape.size(100, 139, 1.37f, ArtFallback.WHOLE_CUT)
         assertEquals(100, snes[0]); assertTrue("${snes[1]}", snes[1] in 73..77)
-        val tall = CoverShape.size(200, 200, 0.7f, SmartFill.MAX_CROP)
-        assertEquals("as high as a square tile", 200, tall[1]); assertTrue("${tall[0]}", tall[0] in 140..148)
-        val half = CoverShape.size(100, 139, 1f, SmartFill.MAX_CROP, 0.5f)
-        assertTrue("on its way between the two: ${half[1]}", half[1] in 118..124)
+        val tall = CoverShape.size(200, 200, 0.7f, ArtFallback.WHOLE_CUT)
+        assertEquals("as high as a square tile", 200, tall[1]); assertEquals(140, tall[0])
+        val half = CoverShape.size(100, 139, 1f, ArtFallback.WHOLE_CUT, 0.5f)
+        assertTrue("on its way between the two: ${half[1]}", half[1] in 117..124)
         // the picture then fills its own tile with at most a sliver of its edge lost
         for (a in listOf(0.4f, 0.7f, 1f, 1.37f, 1.8f)) for (room in listOf(0.72f, 1f, 1.5f)) {
-            val s = CoverShape.size((1000 * room).toInt(), 1000, a, SmartFill.MAX_CROP)
-            assertTrue("$a in $room", SmartFill.fills(a, s[0] / s[1].toFloat(), SmartFill.MAX_CROP + 0.01f))
+            val s = CoverShape.size((1000 * room).toInt(), 1000, a, ArtFallback.WHOLE_CUT)
+            assertTrue("$a in $room", SmartFill.fills(a, s[0] / s[1].toFloat(), ArtFallback.WHOLE_CUT + 0.01f))
         }
     }
 

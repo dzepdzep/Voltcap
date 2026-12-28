@@ -9187,13 +9187,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still.",
+   "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still. 867: GlidePos: a held D-pad is told by the button itself (StepPace.key, MainActivity), not only by the pace of the steps, which bunch up on slow frames; while held the row is drawn never further than a quarter game from the picked one (heldNear): Tile home Big cover, Spotlight / Icon bar, Arctic, Record flip; Tile home rows with the quicker spring.",
    "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left."
   },
   {
@@ -9202,13 +9202,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open (File select verified, Channel grid not; 28 Dec 2026, Flip 2, qa-863-29eac42)",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/Motion.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "pageSlide / StyleFileSelect: a held step changes the page at once.",
+   "fix": "pageSlide / StyleFileSelect: a held step changes the page at once. 867: As D760: the Channel grid changes its pages without a slide while the button is held, which it now notices.",
    "hardware_863": "File select: pages full at once, picked file in view. Channel grid: pages still slide while held, the picked channel is out of view in both directions."
   },
   {
@@ -9217,13 +9217,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts.",
+   "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts. 867: The game window stays over the start animation for its first three frames; it used to close a frame before the home was dark.",
    "hardware_863": "Profile picture gone. The bright home still flashes for one frame (0.03 s, was 0.1 s): mean brightness Voltcap row 27, 66, 18; Tile home 34, 48, 19; Grid 35, 70, 24."
   },
   {
@@ -9274,13 +9274,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open (partly fixed in 863; 28 Dec 2026, Flip 2, qa-863-29eac42)",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "At most 7 % may be cut there, else the whole cover stands in its band.",
+   "fix": "At most 7 % may be cut there, else the whole cover stands in its band. 867: Whole covers: a cover may lose 2 % at most (it was 16 % in a card, 7 % in Big cover, 5 % in a band of its own); the tile takes the cover's shape (866).",
    "hardware_863": "A square cover now stands in a band with room above and below but is still cut 3.5 % on each side (352 of 378 px): the first and last letter of its title are trimmed. With a band there is no need to cut at all."
   },
   {
@@ -9303,14 +9303,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
     "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
    ],
-   "fix": "none yet; the clip's pause (LauncherScreen.kt, HomeClipPart) lists panelHold, clipCovered, homeCovered - the Side menu's own game window doesn't seem to count"
+   "fix": "none yet; the clip's pause (LauncherScreen.kt, HomeClipPart) lists panelHold, clipCovered, homeCovered - the Side menu's own game window doesn't seem to count 867: The clip stands still behind a game window, any other window and a start."
   },
   {
    "id": "D769",
@@ -9318,13 +9318,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
    ],
-   "fix": "none yet; HomeClipPart paints its box black at once, the video fades in over it"
+   "fix": "none yet; HomeClipPart paints its box black at once, the video fades in over it 867: Without a screenshot the clip card fades in with the video's first frame."
   },
   {
    "id": "D770",
@@ -9332,12 +9332,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "none yet"
+   "fix": "Collections as folders is always shown in Tile home; switching it on also switches on Big cover, which it needs."
   },
   {
    "id": "D771",
@@ -9345,13 +9345,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/YearRecapDialog.kt"
    ],
-   "fix": "none yet; bar starts on the period shown, RECAP_KEYS says otherwise"
+   "fix": "none yet; bar starts on the period shown, RECAP_KEYS says otherwise 867: The recap opens in its page: Left / Right are earlier / later at once; Up goes to Week, Month, Year."
   },
   {
    "id": "D772",
@@ -9359,13 +9359,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
    ],
-   "fix": "none yet"
+   "fix": "The parts ask for the text size Voltcap itself draws with (LocalDensity), not only Android's. The cloud pictures use the app's own setting now, they hid it."
   },
   {
    "id": "D773",
@@ -9373,12 +9373,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "none yet"
+   "fix": "The Memory card's console name keeps a third of the width when a part stands beside it, and parts start behind it; memcard_rows brings the short progress line instead of the achievements box."
   },
   {
    "id": "D774",
@@ -9386,13 +9386,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
    ],
-   "fix": "none yet"
+   "fix": "A tall card without a cover stands its console over or under the whole name (NoArtCover), instead of the name in half the width."
   },
   {
    "id": "D775",
@@ -9400,12 +9400,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "none yet"
+   "fix": "Automatic puts the console badge at the foot of a cover (Hub, Spotlight, Icon bar, Record crate, Grid and the other rows); a corner picked in Settings stays. The achievement count is at the foot on Automatic since 849; on this Flip 2 it is set to its corner."
   },
   {
    "id": "D776",
@@ -9413,12 +9413,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md"
    ],
-   "fix": "none yet"
+   "fix": "The vault takes no focus for a move while a save is open, opening or closing, and the save opened is the one lit afterwards; the light is asked for until its slot is there (L1 / R1)."
   },
   {
    "id": "D777",
@@ -9426,13 +9426,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt"
    ],
-   "fix": "none yet"
+   "fix": "The cover flying at a start has its own shape with Whole covers on."
   },
   {
    "id": "D778",
@@ -9440,13 +9440,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
    ],
-   "fix": "none yet"
+   "fix": "The Arcade's console name and time stand on a soft dark ground."
   },
   {
    "id": "D779",
@@ -9454,13 +9454,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
    ],
-   "fix": "none yet"
+   "fix": "Trading cards: the card's window takes the cover's shape."
   },
   {
    "id": "D780",

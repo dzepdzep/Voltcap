@@ -111,7 +111,15 @@ internal fun planBadges(tile: IntSize, boxes: List<BadgeBox>, gap: Int, dir: Lay
         // Its own corner first, then the same side's other edge, then the other side (its edge, then the other).
         val anchors = listOf(b.align, corner(h, flipV), corner(flipH, v), corner(flipH, flipV)).distinct()
         var chosen: IntRect? = null
-        for (a in anchors) {
+        // (867, D775: a cover's console badge stands at its foot. A count that doesn't fit beside it there takes the free upper corner -
+        // stacked on a small tile it stood across the middle of the picture; where stacking leaves it in the lower part, it stacks.)
+        if (b.kind == BadgeKind.PROGRESS && v == 2) {
+            val hit = placed.filter { badgesTouch(own.grow(b.reach), it, gap) }
+            val stackedTop = hit.minOf { it.top } - gap - b.reach - own.height
+            val up = badgeRect(b, tile, dir, corner(h, 0))
+            if (stackedTop < tile.height * 0.6f && inside(up) && clear(up)) chosen = up
+        }
+        for (a in if (chosen != null) emptyList() else anchors) {
             var r = badgeRect(b, tile, dir, a)
             val down = a.align(IntSize(0, 0), IntSize(0, 2), dir).y != 2
             // Stack away from the edge past whatever is in the way (at most one step per badge already placed).

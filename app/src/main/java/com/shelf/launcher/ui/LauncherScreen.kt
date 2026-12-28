@@ -434,6 +434,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     }
     // 863 (D762): how dark the home already was when the game was started ([LAUNCH_VEIL] from its window, else not at all).
     var launchVeil by remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    var popupLeaves by remember { mutableStateOf<com.shelf.launcher.data.Game?>(null) } // (867: the window a game was started from, for its last frames)
     fun startGame(game: com.shelf.launcher.data.Game, askIfOthersOpen: Boolean = true, /** 863 (D762) */ fromWindow: Boolean = false) {
         launchVeil = if (fromWindow) LAUNCH_VEIL else 0f
         // Update 151: a game already being thrown in starts when its animation ends (a second tap would start it twice).
@@ -5154,7 +5155,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         val partScreen = screenSizeDp()
         // (The Voltcap row's free band is known one frame after the row: until then they aren't drawn, or they would jump.)
         val spots = if (overlayLayout == null || (overlayLayout == com.shelf.launcher.data.HomeLayout.CLASSIC && PartSpots.rowFree.second <= 0f)) emptyMap() else HomePartsQuick.places(overlayLayout, partScreen.width.value, partScreen.height.value,
-            androidx.compose.ui.platform.LocalConfiguration.current.fontScale, state.appearance.dockHere == com.shelf.launcher.data.DockPosition.TOP)
+            androidx.compose.ui.platform.LocalDensity.current.fontScale /* (867, D772: Voltcap's own text size too) */, state.appearance.dockHere == com.shelf.launcher.data.DockPosition.TOP)
         val autoHere = if (overlayLayout == null) emptyList() else HomePartsQuick.auto(overlayLayout)
         val wantsShots = HomeWidgets.CLIP in overlayParts
         LaunchedEffect(wantsShots, focusedGame?.stableKey) {
@@ -5247,7 +5248,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             }
                             else if (focusedGame == null) Unit
                             else if (part == HomeWidgets.CLIP) HomeClipPart(focusedGame, clipShot, clipUrl,
-                                paused = com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest || panelHold || clipCovered || homeCovered || HomeEditState.active)
+                                paused = com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest || panelHold || clipCovered || homeCovered || HomeEditState.active ||
+                                    GamePopup.game != null || aDialogIsOpen || launchingGame != null || LaunchThrow.plan != null) // (867, D768: a game window, any window, a start)
                             // Update 104: the logo sits straight on the art; the others on the backing picked in
                             // Layout options › Game info on screen (the layout's colours by default).
                             else if (part == HomeWidgets.LOGO) HomeLogoPart(focusedGame.name, bigLogo(focusedGame, state))
@@ -6056,12 +6058,22 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         }
     }
 
+    popupLeaves?.let { gone ->
+        LaunchedEffect(gone) {
+            kotlinx.coroutines.withTimeoutOrNull(150) { repeat(3) { androidx.compose.runtime.withFrameNanos { } } }
+            if (GamePopup.game?.stableKey == gone.stableKey) GamePopup.game = null
+            popupLeaves = null
+        }
+    }
+
     // Update 113: the game window (A or a tap on the game you're on), in the layout's own look, over the main screen.
     GamePopup.game?.let { g ->
         PopupType { GameWindow(  // (523t: the popups' approved type - PopupLab.kt)
             layout = state.appearance.homeLayout, g = g, state = state, art = displayArt,
             onClose = { GamePopup.closed(g) },
-            onPlay = { GamePopup.game = null; startGame(g, fromWindow = true) },
+            // (867, D762, Flip 2: one bright frame was left. The window is one of its own: it was gone at once, the home's first dark picture came a
+            // frame or two later. It stays over the animation for those frames now.)
+            onPlay = { startGame(g, fromWindow = true); if (launchingGame != null || LaunchThrow.plan != null) popupLeaves = g else GamePopup.game = null },
             onFullDetails = { GamePopup.game = null; openDetails() },
             onNeedMedia = { gg -> viewModel.loadMedia(gg); viewModel.loadVideoUrl(gg); viewModel.loadMetadata(gg); viewModel.loadPhysicalMedia(gg); viewModel.loadAchievementDetails(gg) },
             // Update 119: the game's options, its achievements and its save sync, from the window.

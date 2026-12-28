@@ -402,9 +402,10 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
     if (col < first[0]) first[0] = col
     if (col > first[0] + perView - 1) first[0] = col - perView + 1
     val glideS = animateFloatAsState(first[0].toFloat(), if (rememberAnimationsEnabled()) edgeSpring(stepSpring(300)) else tween(0), label = "arGlide") // (851, D741)
-    val glide by glideS
+    val run = remember(first[0]) { StepPace.held() }
+    fun glideAt() = heldNear(glideS.value, first[0].toFloat(), run) // (867, D760)
     Box(Modifier.fillMaxWidth().height(tileH + ArcticNameH)) {
-        val reach = trailing(first[0]) { glideS.value }
+        val reach = trailing(first[0]) { glideAt() }
         val lo = (reach.first - 1).coerceAtLeast(0); val hi = (reach.last + perView + 1).coerceAtMost(r.games.lastIndex)
         for (k in (lo..hi).filter { k -> r.games[k] in c.games.indices }) { // (826, D563)
             val gi = r.games[k]
@@ -415,7 +416,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                 Column(
                     Modifier.zIndex(if (on) 2f else 0f).width(tileW)
                         .graphicsLayer {
-                            translationX = (stride * (k - glide)).toPx(); val s = 1f + 0.05f * lift; scaleX = s; scaleY = s
+                            translationX = (stride * (k - glideAt())).toPx(); val s = 1f + 0.05f * lift; scaleX = s; scaleY = s
                             transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0.5f)
                         }
                         .tapOnly { if (on) open() else select(gi) }
@@ -442,7 +443,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
             val k = r.games.indexOf(c.focus).takeIf { it == col } ?: -1
             val game = c.games.getOrNull(c.focus)
             if (k >= 0 && game != null) {
-                NameUnderCard(titles.display(game.name), restX = stride * (k - first[0]), cardW = tileW * 1.05f, rowW = screenW, y = tileH + 6.dp) { stride * (k - glideS.value) }
+                NameUnderCard(titles.display(game.name), restX = stride * (k - first[0]), cardW = tileW * 1.05f, rowW = screenW, y = tileH + 6.dp) { stride * (k - glideAt()) }
             }
         }
     }

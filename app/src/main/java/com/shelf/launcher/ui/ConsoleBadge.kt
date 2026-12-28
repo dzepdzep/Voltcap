@@ -98,6 +98,16 @@ internal fun badgeCornerOr(auto: Alignment): Alignment = when (Features.consoleB
     Features.BadgeCorner.BOTTOM_RIGHT -> Alignment.BottomEnd
 }
 
+/**
+ * 867 (D775, Flip 2): where Automatic puts the console badge on a picture. A [cover]'s title is printed along its top - the badge has
+ * the foot's left corner there; every other picture (cases, cartridges, a plate with its name) keeps the top left. A corner you picked wins.
+ */
+internal fun badgeAutoAt(cover: Boolean): Alignment = if (cover) Alignment.BottomStart else Alignment.TopStart
+
+/** 867: the width a console badge at the foot of a [cover] takes from the achievement count beside it; 0: none there. */
+internal fun footBadgeRoom(cover: Boolean, count: Alignment?): androidx.compose.ui.unit.Dp =
+    if (count == Alignment.BottomEnd && Features.consoleBadges.value && badgeCornerOr(badgeAutoAt(cover)) == Alignment.BottomStart) 50.dp else 0.dp
+
 /** 848 (pure): the Logo look takes its short form on a tile narrower than this ([on]: Settings, "Short badges on small covers"). */
 internal const val BADGE_SHORT_DP = 150f
 internal fun badgeShortForm(tileDp: Float, on: Boolean): Boolean = on && tileDp < BADGE_SHORT_DP

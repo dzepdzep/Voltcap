@@ -330,7 +330,7 @@ internal fun TileHomeRow(
             val resized = abs(rowWidth.value - lastRowWidth[0]) > 0.5f
             lastRowWidth[0] = rowWidth.value
             if (tileScrollSnaps(target, scroll.value, strideDpValue, m.visible, resized)) scroll.snapTo(target)
-            else scroll.glideOn(target, dockMotion())
+            else scroll.glideOn(target, edgeSpring(dockMotion()))
         }
         // The name follows the ring with the same motion as the row.
         // (Update 156: on the endless row's place, so going round glides one tile like any step.)
@@ -338,7 +338,7 @@ internal fun TileHomeRow(
         LaunchedEffect(vFocus, strideDpValue) {
             val target = vFocus * strideDpValue
             if (abs(target - nameX.value) > strideDpValue * (m.visible + 1)) nameX.snapTo(target)
-            else nameX.glideOn(target, dockMotion())
+            else nameX.glideOn(target, edgeSpring(dockMotion()))
         }
 
         if (nameAnchor != null) {
@@ -742,7 +742,7 @@ internal fun HomeTile(
     Box(
         modifier
             .then(if (tallPx > 0) Modifier.fillMaxSize() else Modifier.size(tile))
-            .coverShape(if (shaped) wholeShape(url) else null, maxCrop = if (tallPx > 0) 0.07f else SmartFill.MAX_CROP)
+            .coverShape(if (shaped) wholeShape(url) else null)
             .qaGeom("tile:${game.stableKey}", focused)
             .livingLibrary(living, focused, { accent }, (look.cornerDp.coerceAtLeast(6) * 1.1f))
             // Soft glow: a real blurred halo outside the ring.
@@ -854,7 +854,7 @@ internal fun HomeTile(
             // its printed title. Games with wide / hero art and every other look: as before.)
             SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true,
                 // (863: Big cover's tall cards: a cover a little wider than the card lost up to a tenth of each side, letters with it.)
-                maxCrop = if (tallPx > 0 && ArtFallback.wholeCovers()) 0.07f else SmartFill.MAX_CROP, onError = { StyleArtFailed.note(coverUrl) })
+                maxCrop = if (ArtFallback.wholeCovers()) ArtFallback.WHOLE_CUT else SmartFill.MAX_CROP, onError = { StyleArtFailed.note(coverUrl) })
         } else if (request != null && !coverFailed) {
             AsyncImage(
                 model = request,

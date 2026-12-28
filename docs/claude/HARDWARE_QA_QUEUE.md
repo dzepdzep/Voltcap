@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-77 Update 867, the findings of 28 Dec again (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
+1. Filmed, Left held 3 s and Right held 3 s: Tile home Big cover, Spotlight, Arctic, Record flip: the picked game is always the big / framed one and whole on screen (D760). Channel grid: pages change at once, never two over each other (D761). One press at a time: still glides.
+2. A game started from its window, three times: no bright frame (D762). In Grid: the flying cover whole (D777).
+3. One screenshot each with a square, a 2:3 and a wide cover: Big cover, Trading cards, Hub, Spotlight, Icon bar, Record crate, Grid: nothing cut at the edges in Big cover, Trading cards and Grid (D766, D779); badge at the foot, not on the title (D775). Cinema and Arctic: a long name without a cover whole (D774).
+4. Game clip part in Side menu: stands still behind the game window (sound and picture), plays on after B (D768); no black card first (D769).
+5. Voltcap's own text size at its largest: News in Side menu and Icon bar, description in the receding row preset (D772); preset memcard_rows on Game Boy Advance (D773).
+6. Save Vault: A on a save far down, B: the same save lit, 5 of 5; L1 / R1: the light goes along (D776).
+7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
+
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and settings first and put them back (never the device's own font size). PASS only with a screenshot, film or log.
 1. Covers (866), one screenshot each with games of different shapes (a square GBA, a tall Genesis, a wide SNES or N64 one): Voltcap row, Tile home and its Big cover, Grid, Tiles, Side menu, Spotlight, Hub, Icon bar, Circuit, Hero tiles, Library, Timeline, Consoles, Arctic, Cinema, File select, Carousel. No blurred copy of a cover anywhere behind or beside it; frame, glow and badges stand on the cover itself.

@@ -75,6 +75,9 @@ internal object PartSpots {
      */
     private const val BIG = 1.12f
 
+    /** 867 (D773): how far (of the width) the Memory card's console name may reach when a part stands beside it. */
+    const val MEMCARD_NAME = 0.335f
+
     /** The Voltcap row's free band now (dp from the top): over its header, categories and row, or under a row at the top. 0, 0 = not known. */
     var rowFree by androidx.compose.runtime.mutableStateOf(0f to 0f)
 
@@ -146,7 +149,7 @@ internal object PartSpots {
         HomeLayout.CROSS to listOf(Spot(0.67f, 0.32f, 0.985f, 0.97f)),
         HomeLayout.DASH to listOf(Spot(0.722f, 0.845f, 0.983f, 0.985f)),
         HomeLayout.GREENCORE to listOf(Spot(0.715f, 0.87f, 0.985f, 0.99f)),
-        HomeLayout.MEMCARD to listOf(Spot(0.20f, 0.03f, 0.62f, 0.275f, ax = 0.5f)),
+        HomeLayout.MEMCARD to listOf(Spot(MEMCARD_NAME + 0.01f, 0.03f, 0.62f, 0.275f, ax = 0.5f)),
         HomeLayout.NIGHT to listOf(Spot(0.015f, 0.885f, 0.50f, 0.99f, ax = 0f)),
         HomeLayout.RESUME to listOf(Spot(0.02f, 0.877f, 0.985f, 0.995f)),
         HomeLayout.SHELF to listOf(Spot(0.42f, 0.872f, 0.985f, 0.99f)),
@@ -164,7 +167,7 @@ internal object PartSpots {
         HomeLayout.CONSOLES to listOf(Spot(0.295f, 0.862f, 0.985f, 0.995f)),
         HomeLayout.COVERDETAILS to listOf(Spot(0.46f, 0.375f, 0.985f, 0.50f)),
         HomeLayout.CROSS to listOf(Spot(0.775f, 0.32f, 0.985f, 0.97f)),
-        HomeLayout.MEMCARD to listOf(Spot(0.24f, 0.03f, 0.51f, 0.275f, ax = 0.5f)),
+        HomeLayout.MEMCARD to listOf(Spot(MEMCARD_NAME + 0.01f, 0.03f, 0.51f, 0.275f, ax = 0.5f)),
         HomeLayout.ARCTIC to listOf(Spot(0.605f, 0.095f, 0.985f, 0.365f))
     ) }
 
@@ -189,7 +192,7 @@ internal object PartSpots {
         HomeLayout.CASEFLOW to listOf(Spot(0.02f, 0.72f, 0.36f, 0.885f, ax = 0f, ay = 1f), Spot(0.63f, 0.74f, 0.98f, 0.885f, ay = 1f)),
         HomeLayout.CIRCUIT to listOf(Spot(0.42f, 0.73f, 0.73f, 0.98f, ax = 0.5f)),
         HomeLayout.GREENCORE to listOf(Spot(0.68f, 0.875f, 0.985f, 0.985f)),
-        HomeLayout.MEMCARD to listOf(Spot(0.22f, 0.03f, 0.58f, 0.26f, ax = 0.5f)),
+        HomeLayout.MEMCARD to listOf(Spot(0.18f, 0.205f, 0.82f, 0.272f, ax = 0.5f)),
         HomeLayout.NIGHT to listOf(Spot(0.015f, 0.875f, 0.53f, 0.985f, ax = 0f)),
         HomeLayout.RESUME to listOf(Spot(0.02f, 0.835f, 0.985f, 0.985f)),
         HomeLayout.SHELF to listOf(Spot(0.45f, 0.895f, 0.985f, 0.985f)),

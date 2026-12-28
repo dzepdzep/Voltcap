@@ -39,7 +39,9 @@ fun VideoBackdrop(
     /** Update 347: the whole picture inside the view, its own shape kept (black bars) — an arcade monitor; else cropped to fill. */
     fit: Boolean = false,
     /** The dock's shading over the clip (off: the clip as it is). */
-    shade: Boolean = true
+    shade: Boolean = true,
+    /** 867 (D769): the clip's first frame is there. */
+    onPlaying: (() -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("VideoBackdrop")
     var playing by remember(url) { mutableStateOf(false) }
@@ -63,6 +65,9 @@ fun VideoBackdrop(
         kotlinx.coroutines.delay(CLIP_FADE_OUT_MS + 60L)
         hidden.value?.invoke()
     }
+
+    val plays by androidx.compose.runtime.rememberUpdatedState(onPlaying)
+    androidx.compose.runtime.LaunchedEffect(playing) { if (playing) plays?.invoke() }
 
     // Sprint 527 (owner: the clip behind Tile home washed out the lower half): the clip's light is measured from the clip
     // itself - a 24 x 14 copy of its picture every 1.5 s while it plays (one tiny read-back, no decoding of our own) - so
@@ -282,7 +287,9 @@ fun VideoCrossfade(
     url: String?, withSound: Boolean, modifier: Modifier = Modifier, paused: Boolean = false,
     clipModifier: Modifier = Modifier.fillMaxSize(),
     /** (860: false for a clip on a card: the home's own shading only follows one behind the games.) */
-    shade: Boolean = true
+    shade: Boolean = true,
+    /** 867 (D769): the clip's first frame is there. */
+    onPlaying: (() -> Unit)? = null
 ) {
     val clips = remember { androidx.compose.runtime.mutableStateListOf<String>() }
     androidx.compose.runtime.LaunchedEffect(url) {
@@ -292,7 +299,7 @@ fun VideoCrossfade(
     Box(modifier) {
         for (c in clips.toList()) androidx.compose.runtime.key(c) {
             val shown = c == url
-            VideoBackdrop(c, withSound && shown, clipModifier, paused, show = shown, onHidden = { if (c != url) clips.remove(c) }, shade = shade)
+            VideoBackdrop(c, withSound && shown, clipModifier, paused, show = shown, onHidden = { if (c != url) clips.remove(c) }, shade = shade, onPlaying = if (shown) onPlaying else null)
         }
     }
 }

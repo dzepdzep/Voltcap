@@ -432,6 +432,8 @@ internal fun launchArtFor(game: com.shelf.launcher.data.Game, state: com.shelf.l
         // A card wider than it's high is the wide art (a capsule, the game you're on opened wide, a hero / screenshot).
         val typed = if (type == CardArtType.SCREENSHOT) state.screenshots[k]?.firstOrNull() else null
         val url = cardArtUrl(type, shape >= 1.2f, cover, wide, hero, typed)
+        // (867, D777, Flip 2: the flying cover lost its sides in Grid - with Whole covers on it is the whole one here too)
+        if (url != null && url == cover && ArtFallback.wholeCovers()) return LaunchArt(url, CoverAspects.rawOf(url), false, trim = true, from = rect)
         if (url != null) return LaunchArt(url, shape, true, trim = url == cover, from = rect)
     }
     val url = cover ?: wide ?: hero

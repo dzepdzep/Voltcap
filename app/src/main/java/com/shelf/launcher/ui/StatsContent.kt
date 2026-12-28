@@ -81,7 +81,7 @@ internal fun StatsContent(
         }
     }
     // (Two rows where five beside each other would break a word: a narrow screen, or large text.)
-    val room = androidx.compose.ui.platform.LocalConfiguration.current.let { it.screenWidthDp / it.fontScale }
+    val room = screenSizeDp().width.value / androidx.compose.ui.platform.LocalDensity.current.fontScale // (867: Voltcap's own text size counted too)
     tiles.chunked(if (room >= 660f) tiles.size else 3).forEachIndexed { r, line ->
         if (r > 0) Spacer(Modifier.height(10.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) { line.forEach { (label, value) -> Tile(label, value, Modifier.weight(1f)) } }

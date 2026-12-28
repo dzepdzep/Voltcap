@@ -162,8 +162,14 @@ class Fixes842RoboTest {
     @Test fun theRecapsLightFollowsThePeriod() {
         dialog(true) { YearRecapDialog(YearRecap.period(YearRecap.Kind.WEEK), listOf(game), coverForLib = { null }, onDismiss = {}) }
         fun widthOf(k: YearRecap.Kind): Float = nodes().filter { text(it)?.layoutInput?.text?.text == k.label }.maxOf { it.boundsInRoot.width / it.size.width }
+        fun press(k: Key) { compose.onAllNodes(isRoot()).let { r -> r[r.fetchSemanticsNodes().lastIndex].performKeyInput { pressKey(k) } }; frames(20) }
+        // (867, D771: it opens in the page - Left goes a week back at once; Up lights the button of the period shown)
+        assertTrue("in the page", widthOf(YearRecap.Kind.WEEK) < 1.02f)
+        val before = nodes().mapNotNull { text(it)?.layoutInput?.text?.text }
+        press(Key.DirectionLeft); assertTrue("Left: the week before", nodes().mapNotNull { text(it)?.layoutInput?.text?.text } != before)
+        press(Key.DirectionUp)
         assertTrue("week lit", widthOf(YearRecap.Kind.WEEK) > 1.04f)
-        compose.onAllNodes(isRoot()).let { r -> r[r.fetchSemanticsNodes().lastIndex].performKeyInput { pressKey(Key.ButtonR2) } }; frames(20)
+        press(Key.ButtonR2)
         assertTrue("month lit", widthOf(YearRecap.Kind.MONTH) > 1.04f); assertTrue("week not", widthOf(YearRecap.Kind.WEEK) < 1.02f)
     }
     @Test fun theRecapOpenedByTouchLightsNothing() {

@@ -320,12 +320,13 @@ internal fun HomeGameGrid(
                         // (821, D529: on the cartridge / disc / case itself, not in the air over it; D532: not on a case printing its console)
                         if (!spines && pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(8.dp))
                         else if (!spines && box3d == null && realScan) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(8.dp))
-                        ConsoleBadge(g.platform, packageName = g.packageName, onCase = box3d != null && !spines, lane = lane)
+                        val flatCover = !spines && pick == null && box3d == null && !realScan && url != null && url == cover && gridAspect(cardArtType, tiles) <= 1f
+                        ConsoleBadge(g.platform, badgeAutoAt(flatCover), g.packageName, onCase = box3d != null && !spines, lane = lane)
                         // Update 125: the achievement progress on the game you're on (R1 Progress tile).
                         // (Update 129: placed by the R1 Achievements tile.)
                         val chipAt = achChipAlign(look.trophyCorner, footFree = url != null && !realScan && pick == null && box3d == null && gridAspect(cardArtType, tiles) <= 1f)
                         if (on && !spines && chipAt != null && look.achievementsOnCards) progressOf(g)?.let { (e, t) ->
-                            GameProgressChip(e, t, Modifier.align(chipAt), at = chipAt, lane = lane)
+                            GameProgressChip(e, t, Modifier.align(chipAt), at = chipAt, lane = lane, beside = footBadgeRoom(flatCover, chipAt))
                         }
                     } }
                     if (showNames) Spacer(Modifier.height(5.dp))

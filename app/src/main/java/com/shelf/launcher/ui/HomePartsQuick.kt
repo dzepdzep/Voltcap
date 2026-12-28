@@ -12,7 +12,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.data.AppearanceSettings
@@ -111,7 +110,7 @@ internal fun PartSwitches(a: AppearanceSettings, first: FocusRequester? = null, 
     val layout = a.homeLayout
     val screen = screenSizeDp()
     val w = screen.width.value; val h = screen.height.value
-    val font = LocalConfiguration.current.fontScale
+    val font = LocalDensity.current.fontScale // (867, D772: with Voltcap's own text size in it, not Android's alone)
     val dockTop = a.dockHere == com.shelf.launcher.data.DockPosition.TOP
     val fits = HomePartsQuick.list.filter { (p, _) -> HomePartsQuick.on(layout, p) || p in HomePartsQuick.places(layout, w, h, font, dockTop, plus = p) }
     val out = HomePartsQuick.list.filter { it !in fits }

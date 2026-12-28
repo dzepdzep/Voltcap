@@ -294,6 +294,9 @@ class MainActivity : ComponentActivity() {
         // opened nothing", and Row windows opened with no button lit). A gamepad button now leaves touch mode first.
         if (event.action == android.view.KeyEvent.ACTION_DOWN && android.view.KeyEvent.isGamepadButton(event.keyCode) &&
             window?.decorView?.isInTouchMode == true) runCatching { window.decorView.requestFocusFromTouch() }
+        // (867, D760 / D761: a held D-pad, told by the button itself.)
+        if (event.keyCode in android.view.KeyEvent.KEYCODE_DPAD_UP..android.view.KeyEvent.KEYCODE_DPAD_RIGHT)
+            com.shelf.launcher.ui.StepPace.key(event.action == android.view.KeyEvent.ACTION_DOWN, event.repeatCount)
         com.shelf.launcher.ui.HomeIdle.poke()
         com.shelf.launcher.data.GameMode.userIsHere() // (Update 182)
         com.shelf.launcher.data.BatterySaver.poke() // (Update 187)

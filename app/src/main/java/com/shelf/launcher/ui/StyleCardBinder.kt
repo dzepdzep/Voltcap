@@ -588,7 +588,8 @@ private fun CardFront(f: CardFrontData, g: Game, game: Int, d: CardDims, centre:
             Spacer(Modifier.height(d.gap))
             // The picture in its framed window.
             Box(
-                Modifier.fillMaxWidth().weight(1f)
+                // (867, D779: Whole covers - the window takes the cover's shape, a square one lost the top and foot of its title)
+                Modifier.fillMaxWidth().weight(1f).coverShape(if (url == f.cover) wholeShape(url) else null, up = 0.5f)
                     .border(d.rim, p.rim, RoundedCornerShape(d.corner * 0.45f))
                     .padding(d.rim)
                     .clip(RoundedCornerShape(d.corner * 0.35f))

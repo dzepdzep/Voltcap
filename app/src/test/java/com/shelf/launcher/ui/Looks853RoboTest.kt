@@ -42,13 +42,14 @@ class Looks853RoboTest {
     }
 
     @Test fun aCoverOfTheCardsShapeStaysAsItWas() {
-        assertNull("2:3 on 3:4", ArtFallback.coverBand(true, 2f / 3f, 0.72f))
+        assertNull("the card's own shape, to a hair", ArtFallback.coverBand(true, 0.715f, 0.72f))
+        assertEquals("(867, D766) 2:3 on 3:4 is whole as well", 2f / 3f, ArtFallback.coverBand(true, 2f / 3f, 0.72f)!!, 1e-4f)
         assertNull("not measured yet", ArtFallback.coverBand(true, null, 0.72f))
         assertNull("off", ArtFallback.coverBand(false, 1f, 0.72f))
         val square = ArtFallback.coverBand(true, 1f, 0.72f)!!
-        assertTrue("a square cover is whole but for its edge: $square", square >= 0.949f && square <= 1f)
+        assertTrue("a square cover is whole: $square", square == 1f)
         val snes = ArtFallback.coverBand(true, 1.37f, 0.72f)!!
-        assertTrue("$snes", snes / 1.37f >= 0.949f && snes > 1f)
+        assertTrue("$snes", snes == 1.37f)
     }
 
     private fun words(): List<String> {

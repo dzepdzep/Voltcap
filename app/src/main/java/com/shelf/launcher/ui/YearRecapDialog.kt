@@ -158,7 +158,7 @@ internal fun YearRecapDialog(
         val hs = warmUrls.filter { it.startsWith("http") }.map { loader.enqueue(coil.request.ImageRequest.Builder(artCtx).data(it).build()) }
         try { kotlinx.coroutines.awaitCancellation() } finally { hs.forEach { h -> h.dispose() } }
     }
-    var bar by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(current.kind.ordinal) }
+    var bar by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(-1) } // (867, D771: Left / Right change the week at once, as the line below says; Up goes to the buttons)
     // (842, D715: opened or used by touch nothing is lit; the first button press lights it.)
     val hostView = androidx.compose.ui.platform.LocalView.current
     var lit by remember { mutableStateOf(openedByPad(hostView)) }
@@ -175,7 +175,7 @@ internal fun YearRecapDialog(
     }
 
     // Update 418: which control the D-pad is on: 0..2 = Week / Month / Year, 3 = prev, 4 = next, -1 = the page below (scrolls).
-    // Starts on the period shown, so left / right move between the buttons and A picks one; the selected period (filled) and
+    // Starts in the page (867); on the buttons left / right move between them and A picks one; the selected period (filled) and
     // the controller-focused button (white ring) are drawn differently.
     val scroll = rememberScrollState()
     val scope = rememberCoroutineScope()
@@ -216,7 +216,7 @@ internal fun YearRecapDialog(
                         Key.ButtonA, Key.Enter, Key.NumPadEnter, Key.DirectionCenter -> {
                             val kinds = YearRecap.Kind.values()
                             when {
-                                bar < 0 -> onDismiss()
+                                bar < 0 -> if (e.nativeKeyEvent.repeatCount == 0) onDismiss() // (867: the A that opened it, still held, never closes it)
                                 bar < kinds.size -> switchTo(YearRecap.period(kinds[bar]))
                                 bar == kinds.size -> step(-1)
                                 current.offset < 0 || current.id.startsWith("anniv") -> step(1)

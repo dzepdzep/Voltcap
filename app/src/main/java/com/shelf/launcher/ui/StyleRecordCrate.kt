@@ -284,10 +284,12 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
         if (!animate || newList || abs(pos.value - target) > 12f) pos.snapTo(target)
         else pos.glideOn(target, glideSpring(dampingRatio = Spring.DampingRatioNoBouncy, stiffness = glide.stiffness))
     }
+    val run = remember(vFocus) { StepPace.held() }
+    val placeNow = remember(vFocus, run) { { heldNear(pos.value, vFocus.toFloat(), run) } } // (867, D760: a held button - the record picked stays in front)
     // Read while drawing, not while composing: a flip moves the sleeves without rebuilding them every frame.
-    val lo by remember { derivedStateOf { floor(pos.value).toInt() } }
-    val between by remember { derivedStateOf { pos.value - floor(pos.value) > 0.001f } }
-    val past by remember { derivedStateOf { pos.value - floor(pos.value) > 0.5f } }
+    val lo by remember(placeNow) { derivedStateOf { floor(placeNow()).toInt() } }
+    val between by remember(placeNow) { derivedStateOf { placeNow() - floor(placeNow()) > 0.001f } }
+    val past by remember(placeNow) { derivedStateOf { placeNow() - floor(placeNow()) > 0.5f } }
     // The covers of the sleeves in the crate, warmed in the cards' own shape (StyleArtRequests.kt), so they show at once.
     val context = LocalContext.current
     val ctxNow by rememberUpdatedState(c)
@@ -390,7 +392,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
             // (Update 246, #60: the places picked before the loop — a `continue` in it made Compose give each pass its
             // own group, so a step that moved every game one place along threw them all away and built them again.)
             // (824, D557: OnceGlide - the sleeve flipped past comes back in at the back as it goes, not in one frame.)
-            val once = rememberOnceGlide(count, loop, last - first + 1) { pos.value }
+            val once = rememberOnceGlide(count, loop, last - first + 1) { placeNow() }
             for (i in (first..last).filter { i -> once.built(i, vFocus, before = 0) }) {
                 // (Update 218, #105: going round a short list, each game once — no copies of the same game behind the front one.)
                 val real = if (loop) i.mod(count) else i
@@ -404,7 +406,7 @@ private fun CrateStage(c: StyleCtx, wood: CrateColours, modifier: Modifier) {
                         else -> -(i - front).toFloat()
                     }
                     CrateItem(
-                        c, i, real, geo, s, { pos.value }, near = near,
+                        c, i, real, geo, s, placeNow, near = near,
                         spin = spinOn && i == vFocus, focused = i == vFocus && inGames, centre = i == vFocus,
                         tap = tap, shown = { once.alpha(i, 0, startOpen = true) }, modifier = Modifier.zIndex(z)
                     )
@@ -542,7 +544,7 @@ private fun CrateSleeve(c: StyleCtx, g: Game, focused: Boolean, centre: Boolean,
                 }
             }
         )
-        if (centre) ConsoleBadge(g.platform, packageName = g.packageName, compact = true)
+        if (centre) ConsoleBadge(g.platform, badgeAutoAt(url != null), g.packageName, compact = true)
         Box(
             Modifier.matchParentSize().border(
                 if (focused) 2.dp else 1.dp, if (focused) accent else Color.White.copy(alpha = 0.2f), shape
