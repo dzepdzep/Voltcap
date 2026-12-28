@@ -372,13 +372,15 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 3. Settings > Size & text > Text size "Larger", then Size "Large", then "Compact" (put back after): Settings itself, a game window (Classic, Pocket Quest, Cube, Record crate), the R1 panel's choice popups, Who's playing and the save vault take the size at once; popclip on the game windows: every action whole and reachable (D806). Opening and closing filmed once at "Large": cover flies to its place, no jump.
 4. Pocket ribbon: tabs on one line; Record crate: More opened and closed, keys stay at the foot (D807).
 
-### HW-79 Update 869 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-79 Update 869 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981, 0 crashes): 1, 2, 3 PASS
+Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. D797 to D802 verified. Small new ones seen there: D808 (File select), D812 (Resume), D814 (Cube), D815 (Night), D816 (Record crate, largest text).
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window with a square, a tall and a wide cover in Airy, Arctic, Classic, Cards, File select, Night menu, Panels, Blades, Green Core, Magazine, Live tiles, Resume, Timeline and Cube: the frame has the cover's shape, no bars; opening and closing filmed once each: nothing jumps, no second frame behind (D797).
 2. Settings > Game look > Cards > "Whole covers" off: the frames as before; on again.
 3. Terminal: the story under the facts, nothing cut (D798). Record crate: keys at the foot, also after More opened and closed (D799). Storage: the menu's two columns line up (D800). Pocket Quest > Achievements: the first one whole (D801). Cinema with three games in a row: nothing moves when you walk along (D802).
 
-### HW-78 Update 868 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-78 Update 868 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 2 to 5 PASS but for D810 (Cinema, Left held); 1 in part
+Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. **Still open:** scenery in the wide band with a real screenshot (D789). D791 (Pocket Quest) has no effect on the Flip 2 (480 dp high, the rule ends at 420). New: D809, D811, D813.
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window opened and closed (A, then B) in Case flow, Cinema, Library, Panels, Side menu: the picture fills its band, nothing jumps when it comes in late (D789). popclip on Pocket Quest (three buttons beside each other, More reachable, D791), Cube, Studio and Airy (D788).
 2. TV room and one layout with the plain window: the story ends with a whole sentence, no "..." (D790).
@@ -386,7 +388,8 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 4. Side menu: category and game name above the row, with a long name and with the largest text; the name changes with the game at once; L2 / R2: nothing reloads; its switch off and on; News and Achievements parts don't touch it (D792).
 5. Live tiles: the shortcuts' words whole and one size, also with the largest text (D793). Cinema: Right held 3 s, then single steps: the picked game never covers the next one, no jump (D795). Grid with the badge at the top left: badge and count beside each other (D794).
 
-### HW-77 Update 867, the findings of 28 Dec again (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-77 Update 867, the findings of 28 Dec again (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 2 to 7 PASS; 1 in part: Big cover and Spotlight PASS, Arctic, Record flip (D760) and Channel grid (D761) not
+Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. New: D818 (News card jumps in Record flip), D819 (square frames in Hub, Icon bar, Hero tiles), D820 (Save Vault, L1 / R1 round the end).
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Filmed, Left held 3 s and Right held 3 s: Tile home Big cover, Spotlight, Arctic, Record flip: the picked game is always the big / framed one and whole on screen (D760). Channel grid: pages change at once, never two over each other (D761). One press at a time: still glides.
 2. A game started from its window, three times: no bright frame (D762). In Grid: the flying cover whole (D777).
@@ -396,7 +399,8 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 6. Save Vault: A on a save far down, B: the same save lit, 5 of 5; L1 / R1: the light goes along (D776).
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
-### HW-76 Updates 864 to 866 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. New: D817, D821 to D824. Hub, Icon bar and Hero tiles frames: D819.
 LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and settings first and put them back (never the device's own font size). PASS only with a screenshot, film or log.
 1. Covers (866), one screenshot each with games of different shapes (a square GBA, a tall Genesis, a wide SNES or N64 one): Voltcap row, Tile home and its Big cover, Grid, Tiles, Side menu, Spotlight, Hub, Icon bar, Circuit, Hero tiles, Library, Timeline, Consoles, Arctic, Cinema, File select, Carousel. No blurred copy of a cover anywhere behind or beside it; frame, glow and badges stand on the cover itself.
 2. The same rows filmed, Right held 3 s, then L2 / R2: tiles keep their places, nothing jumps when a cover comes in late; the game window grows out of the cover itself. `dumpsys gfxinfo` for the Voltcap row (27 Dec: 26 % janky with Whole covers on).
@@ -406,6 +410,7 @@ LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and
 6. Cartridges with "The game's own photo" (865), turned round in the game window: front, sides and back fit together, no board standing out round the photo; a Game Boy Color game that also runs on a Game Boy has a black / grey back, not a see-through one.
 
 ### HW-75 Updates 859 to 863 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-863-29eac42, 0 crashes): 2, 3, 8, 9, 10 PASS; 1, 4, 5, 6, 7 in part
+28 Dec 2026 (qa-869-5482981, docs/qa-evidence/hw-20261228-869/RESULTS.md): 7 PASS (a part placed by hand stays after two presets), 1: see HW-77 (D760, D761 in part), 5 PASS (D768). Still open: the player's bar and buttons (6, needs real music), golden frame and podium name (11, needs a played game).
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. 1: D763 to D765 and File select PASS; still there in part: D760 (Big cover going Left, Arctic going Right), D761 (Channel grid), D762 (one bright frame), D766 (3.5 % cut each side). 2: D767 is no defect, 10 of 10 first presses. 4: PASS, but large text D772. 5: D768 (clip plays on behind a window), D769. 6: one player, five colours, pad PASS; the bar and pressing the buttons not run. 7: D773, D774. 10: 1.7 to 3.4 % janky with whole covers, 1.7 to 2.9 % without.
 **Still open:** a part placed by hand (7), the player's bar and buttons (6), golden frame and podium name (11).
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
@@ -432,6 +437,7 @@ LEVEL 1, QA app only. Write down the layout, theme and background first and put 
 6. Cinema and Arctic: the name under the picked card whole at the bottom, under its own card also at the right edge (D758, D759); a game without a cover too.
 
 ### HW-73 Updates 855 to 857 (for the version after v0.7.2) - MOSTLY RUN 28 Dec 2026 (qa-863-29eac42): 2 to 7 PASS but for D771 (recap arrows) and D776 (B in Save Vault); 1 only with empty recaps
+28 Dec 2026 (qa-869-5482981): still open, a recap with play time needs a test hook that adds some.
 Results: docs/qa-evidence/hw-20261228-863/RESULTS.md. **Still open:** recap with play time (podium, calendar, Most played) and covers at most played games: the made-up library has no play time, it needs a test hook that adds some.
 LEVEL 1, QA app only. Note the settings first and put them back. PASS only with a screenshot, film or log.
 1. Recap (Stats > This week, This month, This year), screenshot each: the first screen whole (time, comparison, four numbers, podium), then scrolled to the end with the pad: calendar / bars, Most played with covers, consoles; nothing cut, also at the large text size.

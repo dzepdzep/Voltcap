@@ -9187,14 +9187,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "open (partly fixed in 867; 28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Held863Test.kt",
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "GlidePos: a stronger pull while a button is held (HELD_PULL, HELD_EDGE), used by every row with a glide of its own; the test shows the old one standing still. 867: GlidePos: a held D-pad is told by the button itself (StepPace.key, MainActivity), not only by the pace of the steps, which bunch up on slow frames; while held the row is drawn never further than a quarter game from the picked one (heldNear): Tile home Big cover, Spotlight / Icon bar, Arctic, Record flip; Tile home rows with the quicker spring.",
-   "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left."
+   "hardware_863": "No empty places any more. Tile home Big cover, Left held: the big cover is not the picked game, the picked one lags half outside the left edge. Arctic, Right held: the picked card is often only a sliver at the right edge. Spotlight: small rest going Left.",
+   "hardware_869": "Tile home Big cover and Spotlight PASS both ways. Arctic: with Left held the picked card is often half cut at the left edge, with Right it stands at the right edge, now and then half in view. Record flip (preset 9): the picked game is a thumbnail or a thin edge while held."
   },
   {
    "id": "D761",
@@ -9202,14 +9204,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "open (File select verified 863, Channel grid not; 28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/Motion.kt",
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "pageSlide / StyleFileSelect: a held step changes the page at once. 867: As D760: the Channel grid changes its pages without a slide while the button is held, which it now notices.",
-   "hardware_863": "File select: pages full at once, picked file in view. Channel grid: pages still slide while held, the picked channel is out of view in both directions."
+   "hardware_863": "File select: pages full at once, picked file in view. Channel grid: pages still slide while held, the picked channel is out of view in both directions.",
+   "hardware_869": "Channel grid: pages still slide while Left or Right is held, two half pages side by side, the picked channel out of view. One press at a time is fine."
   },
   {
    "id": "D762",
@@ -9217,11 +9221,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt",
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "LAUNCH_VEIL: the start goes on from the dark the window left; LAUNCH_Z over the home's floating parts. 867: The game window stays over the start animation for its first three frames; it used to close a frame before the home was dark.",
    "hardware_863": "Profile picture gone. The bright home still flashes for one frame (0.03 s, was 0.1 s): mean brightness Voltcap row 27, 66, 18; Tile home 34, 48, 19; Grid 35, 70, 24."
@@ -9274,11 +9279,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-27 Flip 2, qa-858-e44a5ab (HW-71, HW-72, HW-74), PRODUCTION untouched",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "At most 7 % may be cut there, else the whole cover stands in its band. 867: Whole covers: a cover may lose 2 % at most (it was 16 % in a card, 7 % in Big cover, 5 % in a band of its own); the tile takes the cover's shape (866).",
    "hardware_863": "A square cover now stands in a band with room above and below but is still cut 3.5 % on each side (352 of 378 px): the first and last letter of its title are trimmed. With a band there is no need to cut at all."
@@ -9303,12 +9309,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
-    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "none yet; the clip's pause (LauncherScreen.kt, HomeClipPart) lists panelHold, clipCovered, homeCovered - the Side menu's own game window doesn't seem to count 867: The clip stands still behind a game window, any other window and a start."
   },
@@ -9318,11 +9325,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "none yet; HomeClipPart paints its box black at once, the video fades in over it 867: Without a screenshot the clip card fades in with the video's first frame."
   },
@@ -9332,10 +9340,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Collections as folders is always shown in Tile home; switching it on also switches on Big cover, which it needs."
   },
@@ -9345,11 +9354,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/YearRecapDialog.kt"
+    "app/src/main/java/com/shelf/launcher/ui/YearRecapDialog.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "none yet; bar starts on the period shown, RECAP_KEYS says otherwise 867: The recap opens in its page: Left / Right are earlier / later at once; Up goes to Week, Month, Year."
   },
@@ -9359,11 +9369,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomeParts.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The parts ask for the text size Voltcap itself draws with (LocalDensity), not only Android's. The cloud pictures use the app's own setting now, they hid it."
   },
@@ -9373,10 +9384,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The Memory card's console name keeps a third of the width when a part stands beside it, and parts start behind it; memcard_rows brings the short progress line instead of the achievements box."
   },
@@ -9386,11 +9398,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "A tall card without a cover stands its console over or under the whole name (NoArtCover), instead of the name in half the width."
   },
@@ -9400,10 +9413,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981); Hero carousel and the Voltcap row's wide card: D817",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Automatic puts the console badge at the foot of a cover (Hub, Spotlight, Icon bar, Record crate, Grid and the other rows); a corner picked in Settings stays. The achievement count is at the foot on Automatic since 849; on this Flip 2 it is set to its corner."
   },
@@ -9413,10 +9427,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981): B lands on the same save 5 of 5",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
-    "docs/qa-evidence/hw-20261228-863/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-863/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The vault takes no focus for a move while a save is open, opening or closing, and the save opened is the one lit afterwards; the light is asked for until its slot is there (L1 / R1)."
   },
@@ -9426,11 +9441,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LaunchAnimation.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The cover flying at a start has its own shape with Whole covers on."
   },
@@ -9440,11 +9456,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
+    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The Arcade's console name and time stand on a soft dark ground."
   },
@@ -9454,11 +9471,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 867 (cloud), HARDWARE_PENDING (HW-77)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "28 Dec 2026, Flip 2, qa-863-29eac42 (HW-75, HW-73), PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-863/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg"
+    "docs/qa-evidence/hw-20261228-863/d778_d779_presets.jpg",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Trading cards: the card's window takes the cover's shape."
   },
@@ -9468,10 +9486,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 866 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The tile takes the cover's own shape inside its unchanged place (coverShape); where a place has to be filled, one calm dark colour of the cover (CoverToneGround)."
   },
@@ -9481,10 +9500,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 866 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Its cards take the cover's shape too."
   },
@@ -9494,12 +9514,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
+   "status": "open (Arctic left; the other seven homes verified, Spotlight: D822; 28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
-   "fix": "Free places of their own for large text; three presets' parts find their place themselves."
+   "fix": "Free places of their own for large text; three presets' parts find their place themselves.",
+   "hardware_869": "Arctic at the largest text: the News card lies half over \"/ 10\" of the achievements in the facts line; its free place (wideBig ARCTIC, 0.605 from the left, down to 0.365) reaches into that line."
   },
   {
    "id": "D783",
@@ -9507,11 +9529,12 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Dark ink on a pale board; a deep shade on top of the Cross menu."
   },
@@ -9521,10 +9544,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
+   "status": "fixed in 864; chip numbers verified, \"Continue\" not seen (needs a played game; 28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The switch is as wide as its word; the number stands at the chip's trace."
   },
@@ -9534,11 +9558,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 865 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981, made-up photos)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleArtRequests.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtRequests.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The empty room is cut off (TrimToOpaque) for the front, the thickness and the back alike."
   },
@@ -9548,10 +9573,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 865 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981, made-up photos)",
    "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/SolidPiece.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SolidPiece.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "24 spots down both edges, the middle one by brightness."
   },
@@ -9561,13 +9587,14 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/GreenCoreSphere.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
     "app/src/main/java/com/shelf/launcher/ui/StatusLooks.kt",
-    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "gcTone: the layout's dark colours take the picked colour's hue; green is unchanged."
   },
@@ -9577,12 +9604,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt",
     "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
-    "app/src/main/java/com/shelf/launcher/ui/WinSceneStudio.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneStudio.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "A window's name keeps no reserved lines (reserve = false)."
   },
@@ -9592,10 +9620,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "fixed in 868; not seen yet with a real screenshot (28 Dec 2026, Flip 2, qa-869-5482981: the made-up games have covers only)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Scenery fills a room wider than itself (SmartFill.SCENERY); covers stay whole."
   },
@@ -9605,10 +9634,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Whole sentences (wholeSentences); a first sentence too long for the lines fades out."
   },
@@ -9618,12 +9648,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "fixed in 868; no effect on the Flip 2 (480 dp high, the rule ends at 420), needs a smaller handheld (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
-   "fix": "The buttons have the panel's whole width below 420 dp."
+   "fix": "The buttons have the panel's whole width below 420 dp.",
+   "hardware_869": "Pocket Quest shows two keys and an arrow; all keys reached by pad."
   },
   {
    "id": "D792",
@@ -9631,12 +9663,13 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleSideMenu.kt",
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleHomeSettings.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomeSettings.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Category and game name above the row, with a switch."
   },
@@ -9646,10 +9679,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "One size that fits all of them."
   },
@@ -9659,12 +9693,13 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/ConsoleBadge.kt",
     "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleHomes.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "badgeRoomBeside: the count's short form beside it."
   },
@@ -9674,10 +9709,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 868 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981) for single steps; held Left: D810",
    "found": "2026-12-28 cloud renders of the presets and of all 53 game windows (698x392, 640x480)",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The games after it step aside."
   },
@@ -9700,11 +9736,12 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
-    "app/src/main/java/com/shelf/launcher/ui/WinSceneFamilies.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneFamilies.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The frame takes the cover's shape (winCoverShape); its place stays."
   },
@@ -9714,10 +9751,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesConsole.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesConsole.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The story in whole sentences, unless the text is large."
   },
@@ -9727,10 +9765,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "At its foot, as on its other pages."
   },
@@ -9740,10 +9779,11 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "The two share the line evenly."
   },
@@ -9753,10 +9793,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Smaller headings on the narrow panel's other pages, a bigger cover on its first, the keys at its foot; found by AchFirstRowRoboTest, never in a test app."
   },
@@ -9766,10 +9807,11 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "status": "verified (28 Dec 2026, Flip 2, qa-869-5482981)",
    "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
    "evidence": [
-    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md"
    ],
    "fix": "Such a row keeps the room the screen leaves free all the time (cinemaSpare); found by FewGames824RoboTest, never in a test app."
   },
@@ -9837,6 +9879,247 @@
     "app/src/main/java/com/shelf/launcher/ui/WinPagesPocket.kt"
    ],
    "fix": "The words get a little smaller first (10 sp at least); the keys stay at the foot at normal text."
+  },
+  {
+   "id": "D808",
+   "title": "File select: after B the picked file's place stays empty for about 0.3 s (9 frames of 30/s, filmed twice) before the card turns back in",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleFileSelect.kt"
+   ],
+   "fix": "none yet; the block only starts turning back once GamePopup.game is empty, that is when the window is already gone; start its 220 ms turn when the window begins to close"
+  },
+  {
+   "id": "D809",
+   "title": "Library and Hero carousel windows: no game name at all when the game's logo picture can't be loaded; on the Icon bar home the big name above Play is missing the same way (the small label beside the row has it)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+   ],
+   "fix": "none yet; lines 709 and 780 draw the logo with SlotImage without onError; LogoOrName (WinScenesHomes.kt) already falls back to the name"
+  },
+  {
+   "id": "D810",
+   "title": "Cinema: with Left held the picked game is half to almost fully outside the left edge the whole way; with Right held it stays in view",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+   ],
+   "fix": "none yet; same family as D760, the row's glide lags behind the pick when going left"
+  },
+  {
+   "id": "D811",
+   "title": "Live tiles: the small orange marker of the picked tile covers the last digit of the achievements count (count in the corner)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt"
+   ],
+   "fix": "none yet; line 440 puts the 8 dp marker at the top right, where the count stands"
+  },
+  {
+   "id": "D812",
+   "title": "Resume: the DISCOVER / JUMP BACK IN label lies on the cover's title in the game window",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+   ],
+   "fix": "none yet; line 580"
+  },
+  {
+   "id": "D813",
+   "title": "Case flow window: a short bright stub under Play and Details (a 70 dp and 50 dp wide 'reflection' under pills about 290 dp wide)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+   ],
+   "fix": "none yet; the reflection should be as wide as its pill or be left out"
+  },
+  {
+   "id": "D814",
+   "title": "Cube: while the cover flies into the window an empty frame already stands at its place, and the cover passes over the game's name (about 0.3 s, opening and closing)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D815",
+   "title": "Night menu: the slanted frame cuts the cover's corners, the first letters of its title are gone (square, tall and wide; home and window)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesHomes2.kt"
+   ],
+   "fix": "none yet; the picture is upright inside a slanted cut-out; slant the picture too or leave room"
+  },
+  {
+   "id": "D816",
+   "title": "Record crate at the largest text: the fourth fact (Trophies 8 / 10) is cut in half above Play",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D817",
+   "title": "Hero carousel, and the Voltcap row's wide card: the console badge lies on the first letters of a square or wide cover's title",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet; at the foot as in Hub, Spotlight, Icon bar (D775)"
+  },
+  {
+   "id": "D818",
+   "title": "Voltcap row, preset Record flip (row_flip): the News card jumps between two places several times a second while Left or Right is held",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomePartsQuick.kt"
+   ],
+   "fix": "none yet; the free band (PartSpots.rowFree) is measured anew for every game, a logo and a written name have different heights: keep one place while moving"
+  },
+  {
+   "id": "D819",
+   "title": "Hub, Icon bar and Hero tiles: the picked game's frame stays square, a tall or wide whole cover stands in it with empty strips (Spotlight, Grid, Side menu, Circuit fit the frame to the cover)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D820",
+   "title": "Save Vault by console, L1 or R1 round the end (last console to first or back): the list walks through every console in separate pushes for a second or more, nothing outlined, while the side panel already shows the new save; it does end on the right save",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+   ],
+   "fix": "none yet; LaunchedEffect(jumpTo) uses animateScrollToItem whatever the distance (line 289)"
+  },
+  {
+   "id": "D821",
+   "title": "Arctic, Cinema and Live tiles: a game with only a square or wide cover (no wide picture) has it cropped in the wide tile, its title cut or gone, though Whole covers is on; a tall cover stands whole there",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArctic.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+   ],
+   "fix": "none yet; treat square and wide covers like the tall ones (whole on the tinted tile)"
+  },
+  {
+   "id": "D822",
+   "title": "Spotlight at the largest text, News and Description on: the hints at the foot wrap to two lines and the description lies over ACHIEVEMENTS, START and OPTIONS",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
+   ],
+   "fix": "none yet; a place of its own in wideBig (the free band ends higher when the hints need two lines)"
+  },
+  {
+   "id": "D823",
+   "title": "Side menu, Spotlight, Hub, Icon bar, Circuit, Hero tiles, Library, Timeline and File select, L2 back to a category with a remembered game: for one to three frames the row stands at its first games, then it is at the remembered one (Voltcap row, Tile home and Grid go there directly)",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D824",
+   "title": "Arctic, R2 or L2 to another category: the strip of games is empty for 0.3 s (R2) or 0.2 s (L2) while the name, story and picture are already there, then the games slide in from the side",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-869-5482981, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-869/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet"
   }
  ]
 }
