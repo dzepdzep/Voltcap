@@ -95,7 +95,7 @@ class BoxSidesLabels465Test {
         assertTrue(cs.contains("val plaque = header?.takeIf { !scan && !realLabel }"))
         assertTrue(cs.contains("""val switchHeader = if (plaque == null && s.id == "switch" && !scan)"""))
         assertTrue(cs.contains("""val paperOn = plaque == null && switchHeader == null && !scan && art != null && (s.id == "ds" || s.id == "3ds")"""))
-        assertTrue(cs.contains("val ids = if (!scan) com.shelf.launcher.data.LabelIds.of(title) else null"))
+        assertTrue(cs.contains("val ids = if (!scan) com.shelf.launcher.data.LabelIds.of(fileTitle) else null"))
         // The product code is printed only from the ROM header (no invented codes) and only with a cover.
         assertTrue(cs.contains("val idText = ids?.code"))
     }
