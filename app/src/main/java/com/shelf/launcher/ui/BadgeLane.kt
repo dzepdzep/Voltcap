@@ -140,7 +140,8 @@ internal fun planBadges(tile: IntSize, boxes: List<BadgeBox>, gap: Int, dir: Lay
 }
 
 /** 821 (D529): where the drawn piece really stands on its tile, px in the tile; [round]: a disc. */
-internal data class ArtSpot(val rect: IntRect, val round: Boolean = false)
+/** [labelTop] (877): px from the piece's top edge down to its label's (a cartridge; 0: its label reaches its top); -1: no label to keep clear of. */
+internal data class ArtSpot(val rect: IntRect, val round: Boolean = false, val labelTop: Int = -1)
 
 /**
  * 821 (D529, owner: "some looks don't display well on some layouts"): a cartridge, a disc or a case is smaller than its tile, and
@@ -170,7 +171,11 @@ internal fun badgeOnArt(b: BadgeBox, tile: IntSize, art: ArtSpot?, dir: LayoutDi
         rad - kotlin.math.sqrt(rad * rad - off * off)
     }
     val edge = (if (v == 2) tile.height - r.bottom else r.top) + curve
-    val my = maxOf(b.my, kotlin.math.round(edge - b.h / 2f).toInt()).coerceAtMost(maxOf(b.my, tile.height - b.h - b.my))
+    val half = kotlin.math.round(edge - b.h / 2f).toInt()
+    // (877: a cartridge whose label starts right under its top edge - SNES, Mega Drive - had the console's pill over the title on
+    // it: the pill goes up until it stands above the label, as far as the tile has room.)
+    val clear = if (v == 0 && !art.round && art.labelTop >= 0) minOf(half, r.top + art.labelTop - b.h) else half
+    val my = maxOf(b.my, clear).coerceAtMost(maxOf(b.my, tile.height - b.h - b.my))
     return b.copy(mx = mx, my = my)
 }
 
@@ -347,20 +352,21 @@ private class BadgeTileNode(var lane: BadgeLane, var overlayBottom: Dp = 0.dp) :
  * 821 (D529): on the piece drawn on a tile (the case itself, or [LaneMediaArt] for a cartridge / disc): tells [lane] where it
  * stands, so the badges sit on it. By its middle and its own size, so a disc that turns or a case that leans stays one place.
  */
-internal fun Modifier.laneArt(lane: BadgeLane?, round: Boolean = false): Modifier = if (lane == null) this else this.then(LaneArtElement(lane, round))
+internal fun Modifier.laneArt(lane: BadgeLane?, round: Boolean = false, labelAt: Float = -1f): Modifier =
+    if (lane == null) this else this.then(LaneArtElement(lane, round, labelAt))
 
-private data class LaneArtElement(val lane: BadgeLane, val round: Boolean) : ModifierNodeElement<LaneArtNode>() {
-    override fun create() = LaneArtNode(lane, round)
-    override fun update(node: LaneArtNode) { if (node.lane !== lane) node.lane.art = null; node.lane = lane; node.round = round }
+private data class LaneArtElement(val lane: BadgeLane, val round: Boolean, val labelAt: Float) : ModifierNodeElement<LaneArtNode>() {
+    override fun create() = LaneArtNode(lane, round, labelAt)
+    override fun update(node: LaneArtNode) { if (node.lane !== lane) node.lane.art = null; node.lane = lane; node.round = round; node.labelAt = labelAt }
 }
 
-private class LaneArtNode(var lane: BadgeLane, var round: Boolean) : Modifier.Node(), androidx.compose.ui.node.LayoutAwareModifierNode {
+private class LaneArtNode(var lane: BadgeLane, var round: Boolean, var labelAt: Float) : Modifier.Node(), androidx.compose.ui.node.LayoutAwareModifierNode {
     override fun onPlaced(coordinates: androidx.compose.ui.layout.LayoutCoordinates) {
         val tile = lane.coords?.takeIf { it.isAttached } ?: return
         if (!coordinates.isAttached) return
         val s = coordinates.size
         val m = tile.localPositionOf(coordinates, androidx.compose.ui.geometry.Offset(s.width / 2f, s.height / 2f))
-        val spot = ArtSpot(IntRect(IntOffset(kotlin.math.round(m.x - s.width / 2f).toInt(), kotlin.math.round(m.y - s.height / 2f).toInt()), s), round)
+        val spot = ArtSpot(IntRect(IntOffset(kotlin.math.round(m.x - s.width / 2f).toInt(), kotlin.math.round(m.y - s.height / 2f).toInt()), s), round, if (labelAt < 0f) -1 else kotlin.math.round(s.height * labelAt).toInt())
         if (lane.art != spot) lane.art = spot
     }
     override fun onDetach() { lane.art = null }
@@ -369,13 +375,14 @@ private class LaneArtNode(var lane: BadgeLane, var round: Boolean) : Modifier.No
 /**
  * 821 (D529): the place a cartridge / disc of [aspect] (width / height) takes, drawn whole in the middle of the tile less
  * [modifier]'s paddings - nothing is drawn, it only tells [lane]. [frac]: how much of that room it fills (a small GameCube disc).
+ * [labelAt] (877): where its label starts, in parts of its height.
  */
 @Composable
-internal fun LaneMediaArt(lane: BadgeLane, aspect: Float, round: Boolean, modifier: Modifier, frac: Float = 1f) {
+internal fun LaneMediaArt(lane: BadgeLane, aspect: Float, round: Boolean, modifier: Modifier, frac: Float = 1f, labelAt: Float = -1f) {
     androidx.compose.foundation.layout.BoxWithConstraints(modifier, contentAlignment = Alignment.Center) {
         if (maxWidth.value <= 0f || maxHeight.value <= 0f || aspect <= 0f) return@BoxWithConstraints
         val w = minOf(maxWidth, maxHeight * aspect) * frac
-        androidx.compose.foundation.layout.Spacer(Modifier.size(w, w / aspect).laneArt(lane, round))
+        androidx.compose.foundation.layout.Spacer(Modifier.size(w, w / aspect).laneArt(lane, round, labelAt))
     }
 }
 
@@ -390,8 +397,13 @@ internal fun LanePickArt(lane: BadgeLane, pick: MediaPick, modifier: Modifier) {
     if (!own && discCaseOn(tpl, pick.platform)) return
     val disc = !own && (tpl?.disc != null || (tpl?.cart == null && tpl?.label == null && pick.shell.isDisc && pick.shell != MediaShell.UMD))
     val small = !own && pick.shell == MediaShell.MINI_DISC && !com.shelf.launcher.data.Features.bigGcDiscs.state.value
-    LaneMediaArt(lane, if (disc) 1f else tpl?.cart?.aspect ?: pick.aspect, disc, modifier, frac = if (small) 0.7f else 1f)
+    LaneMediaArt(lane, if (disc) 1f else tpl?.cart?.aspect ?: pick.aspect, disc, modifier, frac = if (small) 0.7f else 1f,
+        labelAt = if (disc) -1f else if (own) shellLabelAt(pick.platform) else tpl?.cart?.win?.getOrNull(1) ?: -1f)
 }
+
+/** 877: where a drawn cartridge's label starts, in parts of its height (the shape shown: [CartShells.of]); -1 when it isn't one. Pure. */
+internal fun shellLabelAt(pickPlatform: String): Float =
+    (if (pickPlatform.startsWith(SHELL_PREFIX)) CartShells.split(pickPlatform).first?.shell else null)?.let { (it.label[1] / it.h).coerceIn(0f, 1f) } ?: -1f
 
 /** 821 (D529): [LaneMediaArt] for a game's own cartridge / disc photo [scan] (RealMediaPicture): round, else the photo's shape once known. */
 @Composable

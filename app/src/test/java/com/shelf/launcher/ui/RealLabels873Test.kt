@@ -18,12 +18,13 @@ import org.robolectric.annotation.GraphicsMode
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class RealLabels873Test {
-    @Before @After fun reset() { Features.litCarts.value = false; Features.realLabels.value = true }
+    @Before fun reset() { Features.litCarts.value = false; Features.realLabels.value = true }
+    @After fun back() { Features.litCarts.value = Features.litCarts.default; Features.realLabels.value = true }
 
     private fun flat(w: Int, h: Int, argb: Int) = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888).apply { eraseColor(argb) }
 
     @Test fun onlyWithTheRealisticShapes() {
-        assertFalse(Features.litCarts.default); assertFalse(RealLabels.on)
+        assertTrue(Features.litCarts.default); assertFalse(RealLabels.on) // (877: both are the standard look)
         Features.litCarts.value = true; assertTrue(RealLabels.on)
         Features.realLabels.value = false; assertFalse(RealLabels.on)
     }

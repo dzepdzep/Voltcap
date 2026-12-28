@@ -42,6 +42,20 @@ internal class Looks821Test {
         assertEquals(76f, kotlin.math.sqrt(dx * dx + dy * dy), 2.5f)
     }
 
+    /** 877: the console's pill stood over the title on a SNES / Mega Drive cartridge's label. */
+    @Test fun theBadgeStandsAboveACartridgesLabel() {
+        val cart = ArtSpot(IntRect(IntOffset(10, 60), IntSize(140, 100)), labelTop = 4)
+        assertEquals("its foot at the label's top edge", 64, at(console(), cart).bottom)
+        val low = ArtSpot(IntRect(IntOffset(10, 60), IntSize(140, 100)), labelTop = 30)
+        assertEquals("a label further down: half over the edge, as before", at(console(), art(10, 60, 140, 100)), at(console(), low))
+        val high = ArtSpot(IntRect(IntOffset(10, 10), IntSize(140, 200)), labelTop = 4)
+        assertEquals("no room above: at the tile's margin", 6, at(console(), high).top)
+        assertEquals("at its foot nothing changes", at(console(Alignment.BottomEnd), art(10, 60, 140, 100)), at(console(Alignment.BottomEnd), cart))
+        assertEquals(CartShells.of("snes_na")!!.let { it.label[1] / it.h }, shellLabelAt("${SHELL_PREFIX}snes_na~grey|SNES"), 0.001f)
+        assertEquals("none told", -1f, shellLabelAt("SNES"), 0f)
+        assertEquals("a label up to the top edge", 60, at(console(), ArtSpot(IntRect(IntOffset(10, 60), IntSize(140, 100)), labelTop = 0)).bottom)
+    }
+
     @Test fun theBadgeNeverLeavesItsTile() {
         for (a in listOf(art(0, 0, 160, 220), art(50, 0, 60, 60), art(0, 190, 40, 30), art(10, 60, 140, 140, true)))
             for (c in listOf(Alignment.TopStart, Alignment.TopEnd, Alignment.BottomStart, Alignment.BottomEnd, Alignment.TopCenter)) {

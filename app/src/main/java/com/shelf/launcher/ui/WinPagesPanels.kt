@@ -36,6 +36,8 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.graphics.compositeOver
+import com.shelf.launcher.ui.theme.legibleOn
 
 /*
  * P2 (738a, class C): Panel dashboard's own pages. The window is one big flat panel swung round out of its row - the wide art
@@ -90,6 +92,8 @@ internal class PanelInk(val ink: Color, val accent: Color, val panel: Color) {
     val tile = ink.copy(alpha = 0.06f)
     val line = ink.copy(alpha = 0.16f)
     val lit = lerp(accent, Color.Black, 0.28f)
+    /** 877: the accent as small text on a row ("Unlocked Dec 1, 2026" was a faint lime on the pale panel). */
+    val earnedInk = accent.legibleOn(4.5f, listOf(panel, tile.compositeOver(panel)))
 }
 
 /** The heading: the page's name and a flat segment per page (the shown one long, in the dashboard's colour). */
@@ -188,7 +192,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = text, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                                    Text(panelAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) legibleOn(k.accent, k.panel) else k.muted,
+                                    Text(panelAwardLine(earned, ach.dateEarned), color = if (on) sub else if (earned) k.earnedInk else k.muted,
                                         fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->

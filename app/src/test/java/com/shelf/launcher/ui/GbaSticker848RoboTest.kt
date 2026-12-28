@@ -29,6 +29,7 @@ class GbaSticker848RoboTest {
     @Test fun offByItselfAndOnlyWithoutAScan() {
         val was = Features.gbaFullLabel.value
         try {
+            Features.realLabels.value = false // (877: with the labels laid out like the real ones every sticker is full already)
             assertFalse(Features.gbaFullLabel.default)
             Features.gbaFullLabel.value = false
             val before = front(cover()); val scanBefore = front(cover(), scan = true)
@@ -50,6 +51,6 @@ class GbaSticker848RoboTest {
                 val out = File("build/gba848").apply { mkdirs() }.resolve("${f.name.removePrefix("box_").removeSuffix(".png")}_${if (on) "2then" else "1now"}.png")
                 java.io.FileOutputStream(out).use { front(art).compress(Bitmap.CompressFormat.PNG, 100, it) }
             }
-        } finally { Features.gbaFullLabel.value = was }
+        } finally { Features.gbaFullLabel.value = was; Features.realLabels.value = Features.realLabels.default }
     }
 }

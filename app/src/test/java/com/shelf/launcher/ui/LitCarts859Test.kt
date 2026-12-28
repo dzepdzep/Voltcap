@@ -11,13 +11,14 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** 859: the cartridge shapes drawn after photographs - only with their switch on, and the shells otherwise exactly as they were. */
+/** 859: the cartridge shapes drawn after photographs - the standard look since 877, the older ones with the switch off, and the shells otherwise exactly as they were. */
 @RunWith(RobolectricTestRunner::class)
 class LitCarts859Test {
-    @Before @After fun off() { Features.litCarts.value = false }
+    @Before fun off() { Features.litCarts.value = false }
+    @org.junit.After fun back() { Features.litCarts.value = Features.litCarts.default }
 
-    @Test fun offUnlessSwitchedOn() {
-        assertFalse(Features.litCarts.default)
+    @Test fun standardAndTheOldOnesWithTheSwitchOff() {
+        assertTrue(Features.litCarts.default) // (877, owner: "Make them standard")
         for (s in CartShells.all) assertSame(s.id, s, CartShells.of(s.id))
     }
 

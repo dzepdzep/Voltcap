@@ -584,7 +584,8 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
                 }
             }
         }
-        val indent = if (k.face == PocketFace.QUEST) 54.dp else 68.dp
+        // (877: under the title - Pocket ribbon's stood 11 dp further in, its mark is narrower than the classic's cursor)
+        val indent = when (k.face) { PocketFace.QUEST -> 54.dp; PocketFace.RIBBON -> 57.dp; PocketFace.CLASSIC -> 68.dp }
         ach.description?.let { d ->
             if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
             else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))

@@ -53,4 +53,10 @@ class EarnedDay876Test {
         assertEquals(12, cubesInARow(24, 20)); assertEquals(20, cubesInARow(20, 20)); assertEquals(5, cubesInARow(5, 20))
         assertEquals(17, cubesInARow(50, 20)); assertEquals(1, cubesInARow(3, 0)); assertEquals(1, cubesInARow(0, 20))
     }
+
+    @Test fun panelsDatesReadOnTheirRows() {
+        val panel = androidx.compose.ui.graphics.Color(0xFFF2F4EE)
+        val k = PanelInk(androidx.compose.ui.graphics.Color(0xFF20241C), androidx.compose.ui.graphics.Color(0xFF8BE234), panel)
+        assertTrue(com.shelf.launcher.ui.theme.contrastRatio(k.earnedInk, panel) >= 4.4f)
+    }
 }

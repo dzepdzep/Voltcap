@@ -16,7 +16,7 @@ import java.io.File
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CartSheet859RoboTest {
-    @org.junit.After fun back() { com.shelf.launcher.data.Features.litCarts.value = false; com.shelf.launcher.data.Features.realLabels.value = true }
+    @org.junit.After fun back() { com.shelf.launcher.data.Features.litCarts.value = com.shelf.launcher.data.Features.litCarts.default; com.shelf.launcher.data.Features.realLabels.value = true }
 
     /**
      * VOLTCAP_CARTS_LIT=1: the lit fronts (Features.litCarts), else the drawn ones. VOLTCAP_CARTS_LABEL (873): what the stickers are made

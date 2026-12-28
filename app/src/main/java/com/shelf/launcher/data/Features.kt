@@ -1637,8 +1637,8 @@ object Features {
     /** 848 (D185): a GBA cartridge without a label scan wears a full-size sticker, its cover whole in the middle. Off until the owner approves the side by side (R25). */
     val gbaFullLabel = BoolPref("gba_full_label", false)
 
-    /** 859: the drawn cartridges shaped and lit like the real ones (tools/carts). Off until the owner has seen the side by side (CLAUDE.md R25). */
-    val litCarts = BoolPref("lit_carts", false)
+    /** 859: the drawn cartridges shaped and lit like the real ones (tools/carts). On since the owner saw the side by side and said "Make them standard" (R25, 28 Dec 2026). */
+    val litCarts = BoolPref("lit_carts", true)
     /** 873: with [litCarts], a drawn cartridge's sticker is laid out as that console's real ones are (RealLabels.kt). Does nothing without it. */
     val realLabels = BoolPref("real_labels", true)
     /** Update 847 (owner's picture): Tile home › Big cover - the game you're on as a big tall cover with its name beside it (TileBig.kt). */

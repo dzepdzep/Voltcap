@@ -1,7 +1,7 @@
 # Cartridge labels of update 873: what each layout was drawn after
 
 For a game without a picture of its real label. `ui/RealLabels.kt` lays the sticker of a drawn cartridge out as that console's real ones are: the picture fills
-its place edge to edge, with the borders, rows and strips below. Only together with "Realistic cartridge shapes" (off by default; the sticker's size and place come from
+its place edge to edge, with the borders, rows and strips below. Only together with "Realistic cartridge shapes" (on by default since update 877; the sticker's size and place come from
 `CART_SHAPES_859.md`). Real label scans, your own labels, picks and custom models come first and are unchanged.
 
 **What the picture is:** the cover when at least 72 % of it stays; else the game's background art with its logo on it (how most real stickers are composed); else the cover beside or under a

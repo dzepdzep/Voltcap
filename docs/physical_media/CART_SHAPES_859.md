@@ -2,7 +2,7 @@
 
 Every shape in `tools/carts/specs/` (drawn by `tools/carts/gen.py`), with the photographs looked at and what was measured. Photographs were only
 looked at and measured; none is in the app or this repository. **Approximate everywhere:** heights and depths (a photograph shows an edge, not how deep it is),
-set by eye until light and shadow match. Real scans, your own picks and custom models still come first; the switch "Realistic cartridge shapes" is off by default.
+set by eye until light and shadow match. Real scans, your own picks and custom models still come first; the switch "Realistic cartridge shapes" is on by default since update 877 (the owner saw the side by side, 28 Dec 2026).
 
 - **hucard** (53 x 84 mm): https://www.flickr.com/photo.gne?id=29530336091 , https://www.flickr.com/photo.gne?id=35631062881 , https://www.flickr.com/photo.gne?id=28492262513 (Bryan Ochalla, CC BY-SA 2.0). Measured: black window, 38 pads on the top edge, printed picture, grip arrow, corners. Two moulds exist: black window to 25.5 mm (this one, also the American TurboChip) or to 33 mm with a lower picture (28492262513). Approximate: depths.
 - **atari2600** (82 x 98 mm): https://www.flickr.com/photo.gne?id=4354344618 (Sascha Grant, CC BY-NC-ND 2.0, looked at only). Measured: frame, sunken bed, sticker, corners (the silver-label shell; the first black / picture-label ones are the same shape). Approximate: bed depth, skin.
