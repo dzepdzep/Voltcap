@@ -206,11 +206,12 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
         if (g == null || rows.isEmpty()) StyleEmpty(Modifier.fillMaxSize().padding(start = contentStart))
         else {
             // The widgets start under the info block's last line (a two-line name or wrapped facts push them down).
-            val compactInfo = h < 420.dp
+            // (864: large text beside the menu that's always open at 4:3 - the facts take four lines there, and the picked game's name ran out at the bottom)
+            val compactInfo = h < 420.dp || alwaysOpen && h < 560.dp && androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.12f
             var infoBottom by remember(compactInfo, inset) { mutableStateOf(inset + 10.dp + if (compactInfo) 72.dp else 158.dp) }
             val dens = androidx.compose.ui.platform.LocalDensity.current
             ArcticInfo(c, g, Modifier.onGloballyPositioned { infoBottom = with(dens) { (it.positionInParent().y + it.size.height).toDp() } }
-                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen)), accent, compact = h < 420.dp)
+                .padding(start = contentStart, top = inset + 10.dp, end = 24.dp).widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen)), accent, compact = compactInfo)
             ArcticWidgets(c, rows, Modifier.fillMaxSize().padding(start = contentStart), h, w - contentStart, accent, top = infoBottom + 14.dp)
         }
         // The rail, over the widgets when it folds open (a soft shadow at its edge).
@@ -420,7 +421,7 @@ private fun ArcticRow(c: StyleCtx, r: HomeRow, here: Boolean, tileH: Dp, wide: B
                         .tapOnly { if (on) open() else select(gi) }
                 ) {
                     Box(
-                        Modifier.size(tileW, tileH).clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B2633))
+                        Modifier.size(tileW, tileH).coverShape(if (wide) null else wholeShape(c.cover(game))).clip(RoundedCornerShape(10.dp)).background(Color(0xFF1B2633)) // (866)
                             .then(if (on) Modifier.focusedCard().border(2.dp, Color.White, RoundedCornerShape(10.dp)) else Modifier)
                     ) {
                         val url = if (wide) c.wide(game) else c.cover(game)

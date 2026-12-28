@@ -302,7 +302,7 @@ internal fun WeekBars(weeks: List<Pair<String, Long>>) {
 /** 857: a game's small cover in a list: its own, an app's icon, else its console's plate. */
 @Composable
 internal fun StatsCover(g: Game, cover: String?, width: androidx.compose.ui.unit.Dp = 30.dp, height: androidx.compose.ui.unit.Dp = 40.dp) {
-    androidx.compose.foundation.layout.Box(Modifier.size(width, height).clip(RoundedCornerShape(6.dp)).background(ShelfTheme.accent.copy(alpha = 0.18f))) {
+    androidx.compose.foundation.layout.Box(Modifier.size(width, height).coverShape(wholeShape(cover), up = 0.5f).clip(RoundedCornerShape(6.dp)).background(ShelfTheme.accent.copy(alpha = 0.18f))) {
         if (cover != null) CoverOnCard(cover, null, cover)
         else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
         else NoArtThumb(g)

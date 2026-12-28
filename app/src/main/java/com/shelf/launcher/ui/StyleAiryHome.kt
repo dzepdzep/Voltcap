@@ -243,7 +243,7 @@ internal fun airyNameWidth(row: androidx.compose.ui.unit.Dp, lcd: Boolean): andr
 private fun AiryTile(c: StyleCtx, g: Game, on: Boolean, lit: Float, accent: Color) {
     val cover = c.cover(g)
     Box(
-        Modifier.fillMaxSize()
+        Modifier.fillMaxSize().coverShape(wholeShape(cover)) // (866)
             .drawBehind {
                 drawRoundRect(Color(0xFF1C3150).copy(alpha = 0.10f + 0.10f * lit), Offset(0f, size.height * (0.04f + 0.05f * lit)), size, CornerRadius(22.dp.toPx()))
             }

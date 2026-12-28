@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-76 Updates 864 to 866 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and settings first and put them back (never the device's own font size). PASS only with a screenshot, film or log.
+1. Covers (866), one screenshot each with games of different shapes (a square GBA, a tall Genesis, a wide SNES or N64 one): Voltcap row, Tile home and its Big cover, Grid, Tiles, Side menu, Spotlight, Hub, Icon bar, Circuit, Hero tiles, Library, Timeline, Consoles, Arctic, Cinema, File select, Carousel. No blurred copy of a cover anywhere behind or beside it; frame, glow and badges stand on the cover itself.
+2. The same rows filmed, Right held 3 s, then L2 / R2: tiles keep their places, nothing jumps when a cover comes in late; the game window grows out of the cover itself. `dumpsys gfxinfo` for the Voltcap row (27 Dec: 26 % janky with Whole covers on).
+3. Settings > Game look > Cards > "Whole covers" off: every tile full again as before; on again.
+4. Large text (Voltcap's own text size at its largest) with a part of each kind on: Case flow, Circuit, Consoles, Cover details, Cross menu, Memory card, Arctic, Icon bar, Spotlight: nothing over the layout's words.
+5. A pale theme in its own colours: Circuit and Cross menu readable everywhere.
+6. Cartridges with "The game's own photo" (865), turned round in the game window: front, sides and back fit together, no board standing out round the photo; a Game Boy Color game that also runs on a Game Boy has a black / grey back, not a see-through one.
+
 ### HW-75 Updates 859 to 863 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. What part 1 of 27 Dec found (D760 to D766), filmed: Right held 3 s, Left held 3 s in Tile home Big cover, Spotlight, File select, Channel grid, Arctic, Record flip, Deck row; a game started from its window (no bright flash, no profile picture over it); Settings search "Collections as folders" from another layout; Grid pills with a pale theme.

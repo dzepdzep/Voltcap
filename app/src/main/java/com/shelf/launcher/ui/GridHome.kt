@@ -241,6 +241,8 @@ internal fun HomeGameGrid(
                         Modifier
                             .fillMaxWidth()
                             .aspectRatio(cellAspect)
+                            // (866: a cover's cell stands in the cover's own shape - as wide as the cell or lower, on its foot)
+                            .coverShape(if (!free && !spines && url == cover && !ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, gridAspect(cardArtType, tiles))) wholeShape(url) else null)
                             // Grows from its bottom edge (up and sideways), so the bigger card never covers its own name underneath.
                             .graphicsLayer {
                                 if (focusStyle == com.shelf.launcher.data.Features.GridFocus.LIFT) {

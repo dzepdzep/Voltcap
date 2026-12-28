@@ -223,9 +223,16 @@ fun GameCard(
     // Names of the other games aren't written anywhere — only the game you're
     // on gets its name, once, next to the row (GameDock).
     val lane = rememberBadgeLane() // (676a: the card's badges never overlap - BadgeLane.kt)
+    // (866: a cover's card takes the cover's own shape, standing on the row's foot; opening into the wide picture it grows to the whole
+    // card. Not where you moved or sized the covers yourself.)
+    val ownShape = androidx.compose.animation.core.animateFloatAsState(if (banner) 0f else 1f, androidx.compose.animation.core.tween(if (banner) 110 else 200), label = "cardShape")
+    val shapeUrl = (artOverride?.cover ?: art?.gridUrl)?.takeIf {
+        cardArtType == CardArtType.COVER && !pinnedWide && !fixedSlot && !(look.spines && !focused) && ArtPlace.get(ArtPlace.Look.COVER) == Triple(0, 0, 100)
+    }
     Box(
         modifier = Modifier
             .liveSize({ widthNow.value }) { heightNow.value }
+            .coverShape(wholeShape(shapeUrl)) { ownShape.value }
             // (Update 113: the game window grows out of the game you're on.)
             .gameOrigin(game.stableKey, focused)
             // pointerInput rather than clickable: clickable would register a
@@ -452,19 +459,12 @@ fun GameCard(
             if (portraitInWide && banner && ArtFallback.automatic()) PresentedCover(url, game.name, Modifier.matchParentSize(), bias = 0.86f,
                 request = rememberCardArtRequest(url, kindOf(url), still = false), onLoaded = { baseLoaded = true }, reserveBottom = 0.3f)
             else {
-            if (portraitInWide) AsyncImage(
-                model = rememberSoftArt(url),
-                contentDescription = null,
-                contentScale = ContentScale.Crop,
-                alpha = 0.55f,
-                filterQuality = androidx.compose.ui.graphics.FilterQuality.High,
-                modifier = Modifier.matchParentSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f }
-            )
+            if (portraitInWide) CoverToneGround(url, Modifier.matchParentSize()) // (866: no blurred copy)
             // (853, Whole covers: a cover of another shape than the row's cards in its band over its own soft colours - not where you moved it yourself)
             val room = sizes.cover.width / sizes.cover.height
             val band = if (banner || cardArtType != CardArtType.COVER || url != coverUrl || ArtPlace.get(ArtPlace.Look.COVER) != Triple(0, 0, 100)) null
                 else ArtFallback.coverBand(ArtFallback.wholeCovers(), CoverAspects.rawOf(url), room)
-            if (band != null) SoftCoverGround(url, Modifier.matchParentSize()) { reveal.value < 0.5f }
+            if (band != null) CoverToneGround(url, Modifier.matchParentSize()) { reveal.value < 0.5f }
             AsyncImage(
                 model = rememberCardArtRequest(url, kindOf(url), still = !focused && com.shelf.launcher.data.Features.animatedFocusOnly.state.value && com.shelf.launcher.data.AnimatedArt.looksAnimated(url)),
                 contentDescription = game.name,

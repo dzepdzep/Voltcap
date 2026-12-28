@@ -519,6 +519,8 @@ private fun CoverWheel(
                         val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(rest.w.roundToPx(), rest.h.roundToPx()))
                         layout(p.width, p.height) { p.place((n.x - rest.w / 2).roundToPx(), (n.y - rest.h / 2).roundToPx(), -n.ad) }
                     }
+                    // (866: a cover keeps its own shape here too - square ones lost the sides of their title)
+                    .coverShape(if (free || wide) null else wholeShape(coverFor(g)), up = 0.5f)
                     .graphicsLayer {
                         val n = now()
                         this.alpha = shown(n); shadowElevation = if (free) 0f else 18f * n.sel; this.shape = shape; clip = !free
@@ -562,7 +564,8 @@ private fun CoverWheel(
                 } else if (cover != null) {
                     // (Update 202: the cover with its file's flat strips trimmed — TrimMargins.kt — in the wide slot too.)
                     val req = remember(cover, coverPx, wide) { artRequest(wheelContext, cover, if (wide) ArtKind.WIDE else ArtKind.COVER, coverPx, trim = true) }
-                    AsyncImage(model = req, contentDescription = g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
+                    AsyncImage(model = req, contentDescription = g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                        onSuccess = { r -> if (!wide) CoverAspects.note(cover, r.painter.intrinsicSize.width, r.painter.intrinsicSize.height) })
                 }
                 // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())

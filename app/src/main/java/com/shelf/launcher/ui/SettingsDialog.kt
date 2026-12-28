@@ -6539,7 +6539,7 @@ internal fun MissingArtChoice() {
         }
     )
     FormGap(6f)
-    SwitchRow(Icons.Filled.Image, "Whole covers", "A square cover on a tall card is shown whole, its own soft colours above and below. Off: it fills the card and its sides are cut off.", f.wholeCovers.state.value, { f.wholeCovers.value = it })
+    SwitchRow(Icons.Filled.Image, "Whole covers", "A square cover on a tall card is shown whole and its card takes the cover's shape. Off: it fills the card and its sides are cut off.", f.wholeCovers.state.value, { f.wholeCovers.value = it })
 }
 
 /** Cover → wide capsule (Home › Animations, Home › Layout options, Game look › Cards): how the game you're on opens wide. */

@@ -1064,23 +1064,27 @@ private object SolidLight {
 }
 
 /**
- * Update 205: the plastic's colour in a cartridge photo [b] — the first solid pixel in from its left edge half-way down,
- * a little further in (past the outline). Null for a picture without a solid edge there. Reads a software copy (a
- * hardware bitmap's pixels can't be read, update 192).
+ * Update 205: the plastic's colour in a cartridge photo [b], read just inside its left and right edges. Null for a picture without a
+ * solid edge there. Reads a software copy (a hardware bitmap's pixels can't be read, update 192).
+ * (865: one single spot half-way down decided it - a dark groove, a label's corner or a glint there coloured the whole side and back.
+ * Now 24 spots down both edges, the middle one of them by brightness.)
  */
 internal fun photoShellTone(b: android.graphics.Bitmap): Color? = runCatching {
     val soft = if (b.isHardwareBitmap()) b.copy(android.graphics.Bitmap.Config.ARGB_8888, false) else b
-    val y = soft.height / 2
-    var found: Color? = null
-    for (x in 0 until soft.width / 3) {
-        val px = soft.getPixel(x, y)
-        if ((px ushr 24) > 200) {
-            val inX = (x + soft.width / 40).coerceAtMost(soft.width - 1)
-            found = Color(soft.getPixel(inX, y)).copy(alpha = 1f)
+    val w = soft.width; val h = soft.height
+    val inset = (w / 40).coerceAtLeast(1)
+    val spots = ArrayList<Int>()
+    for (i in 0 until 12) {
+        val y = (h * (0.28f + 0.44f * i / 11f)).toInt().coerceIn(0, h - 1)
+        for (left in listOf(true, false)) for (n in 0 until w / 3) {
+            val x = if (left) n else w - 1 - n
+            if ((soft.getPixel(x, y) ushr 24) <= 200) continue
+            spots += soft.getPixel((if (left) x + inset else x - inset).coerceIn(0, w - 1), y).takeIf { (it ushr 24) > 200 } ?: break
             break
         }
     }
-    found
+    if (spots.isEmpty()) null
+    else Color(spots.sortedBy { ((it shr 16) and 255) * 3 + ((it shr 8) and 255) * 6 + (it and 255) }[spots.size / 2]).copy(alpha = 1f)
 }.getOrNull()
 
 /** Update 458: the copies through a turned piece's thickness, far to near (moved out of solidPiece's drawing to be clipped as one). */

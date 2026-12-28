@@ -60,7 +60,7 @@ internal object HomePartsQuick {
             // (The Voltcap row's free band is where its own pieces leave it: with the game header on, a big row, large text...)
             dockTop = dockTop && PartSpots.rowFree.second <= 0f,
             spots = if (layout == HomeLayout.CLASSIC && PartSpots.rowFree.second > 0f) PartSpots.rowFree.let { (t, b) -> listOf(PartSpots.Spot(0.02f, t / h, 0.985f, b / h)) }
-                else PartSpots.of(layout, w, h))
+                else PartSpots.of(layout, w, h, font))
 
     fun on(layout: HomeLayout, part: String): Boolean =
         part in Features.overlayPartsFor(layout) && !HomeWidgets.hidden(HomeWidgets.overlayId(layout, part))

@@ -63,6 +63,7 @@ import coil.compose.AsyncImage
 import com.shelf.launcher.data.Features
 import com.shelf.launcher.data.NameBackdrop
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.legibleOn
 
 /**
  * Home layout › Cross menu: the categories as icons across the screen, the games as a list going down from
@@ -132,13 +133,20 @@ internal fun StyleCrossMenu(c: StyleCtx, modifier: Modifier) {
     }
 }
 
+/** 864 (pure): this layout writes in white - a pale theme's near-white [top] becomes a deep shade of the wash's own colour; darker ones stay. */
+internal fun crossReadable(top: Color, bottom: Color): Pair<Color, Color> {
+    if (com.shelf.launcher.ui.theme.contrastRatio(Color.White, top) >= 3f) return top to bottom
+    val deep = bottom.legibleOn(3.4f, listOf(Color.White))
+    return androidx.compose.ui.graphics.lerp(deep, Color.Black, 0.4f) to deep
+}
+
 /** The colour wash and the slow ribbons. */
 @Composable
 internal fun CrossBackdrop() {
     val tint = Features.crossTint.state.value
     val accent = ShelfTheme.accent
     // (Update 505: the wash is shared with the options column of its game window — crossWash.)
-    val (top, bottom) = crossWash(tint, ShelfTheme.colors.background, accent) ?: (Color.Transparent to Color.Transparent)
+    val (top, bottom) = crossWash(tint, ShelfTheme.colors.background, accent)?.let { crossReadable(it.first, it.second) } ?: (Color.Transparent to Color.Transparent)
     if (tint != Features.CrossTint.NONE) {
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(top.copy(alpha = 0.92f), bottom.copy(alpha = 0.88f)))))
     }

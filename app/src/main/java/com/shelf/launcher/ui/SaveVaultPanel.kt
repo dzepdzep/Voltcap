@@ -88,10 +88,10 @@ internal fun VaultSidePanel(game: Game, st: GameSyncStatus, capsule: SaveCapsule
             .padding(12.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // The picture takes the room the words leave: whole, on a wash of its own colours.
+        // The picture takes the room the words leave: whole, on a calm colour of its own.
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
             if (icon != null) {
-                SoftCoverGround(icon)
+                CoverToneGround(icon)
                 SlotImage(icon, null, Modifier.fillMaxSize().padding(10.dp).pixelArtwork(), contentScale = ContentScale.Fit)
             } else {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.25f)))

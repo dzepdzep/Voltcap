@@ -30,7 +30,9 @@ internal fun styleArtPx(context: Context): Int {
  * off once at decode (TrimMargins.kt), under its own memory key. Off for anything else drawn this way (labels, discs,
  * wide art, screenshots) — a card and its warm-up must pass the same value to share the decode.
  */
-internal fun styleArtRequest(context: Context, url: String, px: Int = styleArtPx(context), trim: Boolean = false, still: Boolean = false, fadeMs: Int = 100): ImageRequest =
+internal fun styleArtRequest(context: Context, url: String, px: Int = styleArtPx(context), trim: Boolean = false, still: Boolean = false, fadeMs: Int = 100,
+    /** 865: a cartridge photo: the empty room round it cut off ([TrimToOpaque]). */
+    cut: Boolean = false): ImageRequest =
     ImageRequest.Builder(context)
         .data(url)
         .size(px, px)
@@ -41,8 +43,8 @@ internal fun styleArtRequest(context: Context, url: String, px: Int = styleArtPx
         .scale(Scale.FIT)
         .precision(Precision.INEXACT)
         // (Update 202: an animated cover skips the trim and stays animated.)
-        .apply { if (trim) transformations(TrimUniformMargins).allowConversionToBitmap(false) }
-        .memoryCacheKey("$url|style|$px" + (if (trim) "|" + TrimUniformMargins.KEY else "") + (if (still) "|still" else ""))
+        .apply { if (trim) transformations(TrimUniformMargins).allowConversionToBitmap(false) else if (cut) transformations(TrimToOpaque) }
+        .memoryCacheKey("$url|style|$px" + (if (cut) "|cut" else "") + (if (trim) "|" + TrimUniformMargins.KEY else "") + (if (still) "|still" else ""))
         // The small thumbnail (ArtRequests.kt) stands in while the sharp picture is read.
         .placeholderMemoryCacheKey(thumbKey(url))
         .memoryCachePolicy(CachePolicy.ENABLED)
@@ -51,10 +53,10 @@ internal fun styleArtRequest(context: Context, url: String, px: Int = styleArtPx
 
 /** [styleArtRequest] for a card, remembered per picture ([trim]: it's the game's cover, Update 202). */
 @Composable
-internal fun rememberStyleArtRequest(url: String, trim: Boolean = false, still: Boolean = false): ImageRequest {
+internal fun rememberStyleArtRequest(url: String, trim: Boolean = false, still: Boolean = false, cut: Boolean = false): ImageRequest {
     val context = LocalContext.current
     val px = styleArtPx(context)
-    return remember(url, px, context, trim, still) { styleArtRequest(context, url, px, trim, still, fadeMs = if (CategorySlide.justChanged()) 0 else 100) }
+    return remember(url, px, context, trim, still, cut) { styleArtRequest(context, url, px, trim, still, fadeMs = if (CategorySlide.justChanged()) 0 else 100, cut = cut) }
 }
 
 /**
@@ -105,7 +107,7 @@ internal fun coverModel(model: Any?): Any? = if (model is String) rememberCoverR
 @Composable
 // (Update 317, Toni: no animated covers on the cartridges and discs at all — their first frame, whatever Animated artwork
 // says. A playing label redrew its turned 3D piece every frame.)
-internal fun mediaArtModel(model: Any?, trim: Boolean = false): Any? = if (model is String) rememberStyleArtRequest(model, trim, still = true) else model
+internal fun mediaArtModel(model: Any?, trim: Boolean = false, cut: Boolean = false): Any? = if (model is String) rememberStyleArtRequest(model, trim, still = true, cut = cut) else model
 
 /**
  * Update 157: every plain game picture of a card's size (a layout's own AsyncImage(url) with no key of its own) is

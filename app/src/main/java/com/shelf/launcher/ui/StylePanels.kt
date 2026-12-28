@@ -487,18 +487,19 @@ private fun PanelFace(c: StyleCtx, p: PanelPalette, ch: Int, i: Int, lit: Boolea
     ) {
         when (ch) {
             PanelNav.GAMES -> c.games.getOrNull(i)?.let { g ->
-                // The game's own art behind, softened, and the game in your look in front of it.
-                val behind = c.wide(g) ?: c.backdrop(g)
-                // (812, Automatic: only a cover behind - its soft copy (a crisp crop through its printed title under the game's own cover
-                // read as a double); nothing - the app's colours / the console's plate. As designed: as before)
-                if (ArtFallback.automatic() && behind != null && behind == c.cover(g)) AsyncImage(rememberSoftArt(behind), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-                else if (ArtFallback.automatic() && behind == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
-                else behind?.let { SlotImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
-                Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.panel.copy(alpha = 0.55f), p.panel.copy(alpha = 0.85f)))))
+                // (866, owner "remove those blurred images behind the covers": the plain glass panel with the game on it. Before, the game's
+                // picture stood washed out behind its own cover. A game without a cover keeps its picture / its console's plate.)
+                if (c.cover(g) == null || !ArtFallback.wholeCovers()) {
+                    val behind = c.wide(g) ?: c.backdrop(g)
+                    if (ArtFallback.automatic() && behind != null && behind == c.cover(g)) CoverToneGround(behind)
+                    else if (ArtFallback.automatic() && behind == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
+                    else behind?.let { SlotImage(rememberStyleArtRequest(it), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop) }
+                    Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(p.panel.copy(alpha = 0.55f), p.panel.copy(alpha = 0.85f)))))
+                }
                 BoxWithConstraints(Modifier.fillMaxSize().padding(8.dp), contentAlignment = Alignment.Center) {
                     val aspect = lookSlotAspect(c.type)
                     val h = minOf(maxHeight, maxWidth / aspect)
-                    StyleArt(c, g, Modifier.size(h * aspect, h), focused = lit, fx = if (lit) StillPulse(0f) else null, ring = p.accent)
+                    StyleArt(c, g, Modifier.size(h * aspect, h), focused = lit, fx = if (lit) StillPulse(0f) else null, ring = p.accent, foot = 0.5f)
                 }
             }
             PanelNav.SYSTEMS -> c.stops.getOrNull(PanelNav.systems.getOrNull(i) ?: -1)?.let { st -> PanelSystemFace(st, p) }

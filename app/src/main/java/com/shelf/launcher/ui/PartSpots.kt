@@ -53,20 +53,27 @@ internal object PartSpots {
     }.coerceAtMost(if (part == HomeWidgets.PLAYER) 1.5f else 1f)
 
     /** [opt]: a layout option's stored name (Features' key to value), for the layouts that are laid out quite differently with another one. */
-    fun of(layout: HomeLayout, w: Float, h: Float, opt: (com.shelf.launcher.data.Features.Pref<*>) -> String = { it.state.value.toString() }): List<Spot> {
+    fun of(layout: HomeLayout, w: Float, h: Float, font: Float = 1f, opt: (com.shelf.launcher.data.Features.Pref<*>) -> String = { it.state.value.toString() }): List<Spot> {
         val square = w / h < 1.5f
         val f = com.shelf.launcher.data.Features
         when (layout) {
             HomeLayout.SPOT -> when (opt(f.spotLook)) {
-                com.shelf.launcher.data.Features.SpotLook.ROW_MENU.name -> return listOf(Spot(0.20f, 0.70f, 0.985f, 0.98f))
+                com.shelf.launcher.data.Features.SpotLook.ROW_MENU.name -> return listOf(Spot(0.20f, if (font > BIG && square) 0.715f else 0.70f, 0.985f, 0.98f))
                 com.shelf.launcher.data.Features.SpotLook.CINEMA.name -> return listOf(if (square) Spot(0.62f, 0.36f, 0.985f, 0.76f) else Spot(0.60f, 0.40f, 0.985f, 0.97f))
             }
-            HomeLayout.BAR -> if (opt(f.barGamesAt) == com.shelf.launcher.data.Features.SpotSide.BOTTOM.name) return listOf(if (square) Spot(0.50f, 0.09f, 0.985f, 0.67f) else Spot(0.42f, 0.10f, 0.985f, 0.68f))
+            HomeLayout.BAR -> if (opt(f.barGamesAt) == com.shelf.launcher.data.Features.SpotSide.BOTTOM.name) return listOf(if (square) Spot(if (font > BIG) 0.585f else 0.50f, 0.09f, 0.985f, 0.67f) else Spot(0.42f, 0.10f, 0.985f, 0.68f))
             HomeLayout.ARCTIC -> if (opt(f.arNav) == com.shelf.launcher.data.Features.ArNav.OPEN.name) return if (square) emptyList() else listOf(Spot(0.72f, 0.095f, 0.985f, 0.40f))
             else -> Unit
         }
+        if (font > BIG) (if (square) tallBig[layout] else wideBig[layout])?.let { return it }
         return (if (square) tall[layout] else wide[layout]).orEmpty()
     }
+
+    /**
+     * 864: at a large text size these layouts' own words take more room (the game's panel, its facts, a description), so what is free there
+     * is smaller. The other layouts leave the same room at every size.
+     */
+    private const val BIG = 1.12f
 
     /** The Voltcap row's free band now (dp from the top): over its header, categories and row, or under a row at the top. 0, 0 = not known. */
     var rowFree by androidx.compose.runtime.mutableStateOf(0f to 0f)
@@ -76,7 +83,7 @@ internal object PartSpots {
      * finds no room is left out. [dockTop]: the Voltcap row at the top: its free half is the lower one.
      */
     fun place(layout: HomeLayout, parts: List<String>, w: Float, h: Float, font: Float = 1f, dockTop: Boolean = false,
-        taken: List<Rect> = emptyList(), spots: List<Spot> = of(layout, w, h)): Map<String, Place> {
+        taken: List<Rect> = emptyList(), spots: List<Spot> = of(layout, w, h, font)): Map<String, Place> {
         // As big as they like; when one finds no room that way, all of them a little smaller.
         var best: Map<String, Place> = emptyMap()
         for (k in listOf(1f, 0.88f, 0.78f, 0.7f, 0.6f)) {
@@ -148,6 +155,26 @@ internal object PartSpots {
         HomeLayout.CINEMA to listOf(Spot(0.565f, 0.095f, 0.985f, 0.53f)),
         HomeLayout.COVERDETAILS to listOf(Spot(0.46f, 0.325f, 0.985f, 0.50f)),
         HomeLayout.ARTLIB to listOf(Spot(0.53f, 0.095f, 0.985f, 0.27f))
+    ) }
+
+    /** 864: a 16:9 handheld with large text (measured at 1.3). */
+    private val wideBig: Map<HomeLayout, List<Spot>> by lazy { mapOf(
+        HomeLayout.CASEFLOW to listOf(Spot(0.02f, 0.655f, 0.37f, 0.86f, ax = 0f, ay = 1f), Spot(0.74f, 0.70f, 0.98f, 0.86f, ay = 1f)),
+        HomeLayout.CIRCUIT to listOf(Spot(0.47f, 0.725f, 0.73f, 0.985f, ax = 0.5f)),
+        HomeLayout.CONSOLES to listOf(Spot(0.295f, 0.862f, 0.985f, 0.995f)),
+        HomeLayout.COVERDETAILS to listOf(Spot(0.46f, 0.375f, 0.985f, 0.50f)),
+        HomeLayout.CROSS to listOf(Spot(0.775f, 0.32f, 0.985f, 0.97f)),
+        HomeLayout.MEMCARD to listOf(Spot(0.24f, 0.03f, 0.51f, 0.275f, ax = 0.5f)),
+        HomeLayout.ARCTIC to listOf(Spot(0.605f, 0.095f, 0.985f, 0.365f))
+    ) }
+
+    /** 864: a 4:3 handheld with large text (measured at 1.3). */
+    private val tallBig: Map<HomeLayout, List<Spot>> by lazy { mapOf(
+        HomeLayout.CASEFLOW to listOf(Spot(0.02f, 0.70f, 0.35f, 0.875f, ax = 0f, ay = 1f), Spot(0.65f, 0.74f, 0.98f, 0.875f, ay = 1f)),
+        HomeLayout.CIRCUIT to listOf(Spot(0.51f, 0.712f, 0.985f, 0.785f, ax = 0.5f)),
+        HomeLayout.CONSOLES to listOf(Spot(0.30f, 0.78f, 0.985f, 0.985f)),
+        HomeLayout.COVERDETAILS to listOf(Spot(0.47f, 0.405f, 0.985f, 0.495f)),
+        HomeLayout.MEMCARD to listOf(Spot(0.18f, 0.205f, 0.82f, 0.272f, ax = 0.5f))
     ) }
 
     /** At a 4:3 handheld. */

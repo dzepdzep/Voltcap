@@ -65,12 +65,13 @@ private fun layoutSkin(layout: HomeLayout): PlayerSkin {
                 Features.CircuitColors.GREEN -> Color(0xFF0D1410)
                 Features.CircuitColors.DARK -> Color(0xFF0E1013)
             }
-            PlayerSkin(solid(lcd), RoundedCornerShape(4.dp), ink, Color.White, ink, Color.Black, artBehind = false, mono = true)
+            PlayerSkin(solid(lcd), RoundedCornerShape(4.dp), ink, com.shelf.launcher.ui.theme.textOn(lcd, Color.White), ink, com.shelf.launcher.ui.theme.textOn(ink, Color.Black), artBehind = false, mono = true) // (864: a pale board)
         }
         HomeLayout.CHAN -> if (chanLightLook()) // (Update 329: Dark → the dark skin)
             PlayerSkin(Brush.verticalGradient(listOf(Color.White, Color(0xFFDCE2EA))), RoundedCornerShape(50), Color(0xFF8FB4D8), Color(0xFF3B4450), Color(0xFF3B4450), Color.White, artBehind = false)
         else PlayerSkin(Brush.verticalGradient(listOf(Color(0xFF323A46), Color(0xFF1C2129))), RoundedCornerShape(50), Color(0xFF8FB4D8), Color.White, Color.White, Color.Black, artBehind = false)
-        HomeLayout.LIVE -> PlayerSkin(solid(acc), RoundedCornerShape(0.dp), null, Color.White, Color.White, acc, artBehind = false)
+        // (864: white words on a light accent - "The Night Shift" on orange could hardly be read. White as before where it can be.)
+        HomeLayout.LIVE -> com.shelf.launcher.ui.theme.textOn(acc, Color.White, 3f).let { ink -> PlayerSkin(solid(acc), RoundedCornerShape(0.dp), null, ink, ink, acc, artBehind = false) }
         HomeLayout.DASH -> PlayerSkin(Brush.verticalGradient(listOf(t.surfaceRaised, t.surface)), RoundedCornerShape(6.dp), null, t.textPrimary, acc, Color.White, artBehind = false)
         HomeLayout.SHELF -> PlayerSkin(Brush.verticalGradient(listOf(Color(0xFFB98757), Color(0xFF9C6D43))), RoundedCornerShape(topStart = 4.dp, topEnd = 12.dp, bottomEnd = 4.dp, bottomStart = 4.dp), Color(0xFF24150B), Color(0xFF2A1A0E), Color(0xFF2A1A0E), Color(0xFFF2D3A6), artBehind = false)
         HomeLayout.TV -> PlayerSkin(Brush.verticalGradient(listOf(Color(0xFF2E3036), Color(0xFF1A1B1F))), RoundedCornerShape(12.dp), Color(0xFF45474F), Color.White, acc, Color.White, artBehind = false)

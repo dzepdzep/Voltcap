@@ -1082,14 +1082,16 @@ internal fun RealMediaPicture(
     // (Update 317 (2nd go): from the photo's still picture in the shared cache — the same object every time it's asked for.
     // The first go took the drawable the picture handed back each time it loaded, a new one each time, and the piece rebuilt
     // itself over and over on the Flip 2.)
-    val photoBmp = if (!round) rememberSoftBitmap(model, 480) else null
+    // (865: and without the empty room round it. Many photos come on a bigger see-through sheet: the piece's thickness, its back and a clear
+    // pak's board were made as big as the sheet and stood out round the smaller photo.)
+    val photoBmp = if (!round) rememberDerived(rememberSoftBitmap(model, 480), "cut865") { TrimToOpaque.trim(it) } else null
     val photoFace = androidx.compose.runtime.remember(photoBmp) {
         photoBmp?.takeIf { it.width > 0 && it.height > 0 }?.let { b -> PieceFace(b.asImageBitmap(), b.width.toFloat() / b.height) }
     }
     Box(if (round) modifier.followTurn().mediaMotion(true, 0) else modifier.mediaMotion(false, 0).solidPiece(solid, faceArt = photoFace, shotKey = "photo|$model|$platform|$gameKey"), contentAlignment = Alignment.Center) {
         // (Update 207: a disc photo has its empty margins trimmed and fills its circle — with a margin round it, the disc's
         // drawn rim and edge in the game window stood out round the smaller photo as a second layer behind the disc.)
-        val shared = mediaArtModel(model)
+        val shared = mediaArtModel(model, cut = !round)
         val ctx = androidx.compose.ui.platform.LocalContext.current
         val roundModel = androidx.compose.runtime.remember(model, round) {
             if (round && model is String) coil.request.ImageRequest.Builder(ctx).data(model).transformations(TrimToOpaque)

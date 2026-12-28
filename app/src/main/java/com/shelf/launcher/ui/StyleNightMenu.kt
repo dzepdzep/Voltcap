@@ -296,6 +296,8 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         val frameH = maxHeight * 0.66f
         Box(
             Modifier.padding(start = maxWidth * 0.05f, top = maxHeight * 0.12f).size(frameH * 0.78f, frameH)
+                // (866: the frame takes the cover's own shape, standing over its tag - a square one had bands above and below and lost its sides)
+                .coverShape(wholeShape(c.cover(g)?.takeUnless { StyleArtFailed.has(it) }))
                 .graphicsLayer {
                     val e = NightMotion.ease(NightMotion.layer(enter.value, 1f, 0.06f, 0.55f))
                     val k = kick.value

@@ -84,6 +84,10 @@ private val LcdEdge: Color
         Features.CircuitColors.DARK -> Color(0xFF2A2E35)
     }
 
+/** 864: what's written on the LCDs and on the board: white, or dark where the theme's own board is a pale one. */
+private val LcdInk: Color
+    @Composable get() = com.shelf.launcher.ui.theme.textOn(Lcd, Color.White)
+
 /** The board's colour: the green board's green, else the theme's accent in the traces. */
 @Composable
 private fun boardInk(): Color = if (Features.circuitColors.state.value == Features.CircuitColors.GREEN) Color(0xFF7CE0A0) else ShelfTheme.accent
@@ -279,8 +283,7 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                         val r = maxOf(chipW.toPx(), chipHPx) * 0.68f
                         val mid = Offset(x, top + chipHPx / 2)
                         drawCircle(Brush.radialGradient(0.6f to ink.copy(alpha = 0.34f + 0.14f * pulse.value), 1f to Color.Transparent, center = mid, radius = r), r, mid)
-                    } else drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse.value), Offset(x - chipW.toPx() / 2 - 6.dp.toPx(), top - 6.dp.toPx()),
-                        androidx.compose.ui.geometry.Size(chipW.toPx() + 12.dp.toPx(), chipHPx + 12.dp.toPx()))
+                    } // (866: a chip's own light is drawn with it, in its cover's shape)
                 }
             }
             // The spark: runs along the line to the game you're on while the board glides.
@@ -330,9 +333,17 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                         }
                         .pointerInput(real) { detectTapGestures { if (real == GridHome.focus) open() else select(real) } }
                 ) {
-                    StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, focused = sel, fx = if (sel) pulse else null, ring = ink)
+                    // (866: the chip has its cover's shape - its light and its legs too; the lower row hangs from its traces)
+                    val shape = if (c.type == com.shelf.launcher.data.CardArtType.COVER) wholeShape(c.cover(g)) else null
+                    val foot = if (up) 1f else 0f
+                    val loose = loosePiece(c, i)
+                    if (on && !loose) Canvas(Modifier.fillMaxSize().coverShape(shape, up = foot)) {
+                        val o = 6.dp.toPx()
+                        drawRect(ink.copy(alpha = 0.12f + 0.08f * pulse.value), Offset(-o, -o), androidx.compose.ui.geometry.Size(size.width + 2 * o, size.height + 2 * o))
+                    }
+                    StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, focused = sel, fx = if (sel) pulse else null, ring = ink, foot = foot)
                     // The chip's legs along the side facing away from the line. (828: a disc has none - they hung in the air over it.)
-                    if (!loosePiece(c, i)) Canvas(Modifier.fillMaxSize()) {
+                    if (!loose) Canvas(Modifier.fillMaxSize().coverShape(shape, up = foot)) {
                         val legs = 6
                         val lw = 2.dp.toPx(); val lh = 4.dp.toPx()
                         val ly = if (up) 0f else size.height - lh
@@ -342,10 +353,11 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                         }
                     }
                 }
-                // Silkscreen label beside the chip.
+                // The board's printing: the chip's number at its trace. (866: it stood between the chips, "U11" half under the next one.)
                 if (labels) Text(
-                    "U${real + 1}", color = (if (on) ink else Color.White.copy(alpha = 0.45f)), fontSize = 10.sp, fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((xNow() + chipW + 3.dp).roundToPx(), (if (up) busY - lead - 14.dp else busY + lead + 2.dp).roundToPx()) }
+                    "U${real + 1}", color = (if (on) ink else LcdInk.copy(alpha = 0.45f)), fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { 9.dp.toSp() },
+                    lineHeight = with(androidx.compose.ui.platform.LocalDensity.current) { 11.dp.toSp() }, fontFamily = FontFamily.Monospace,
+                    modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset((xNow() + chipW / 2 + 4.dp).roundToPx(), (if (up) busY - lead + 0.5.dp else busY + 2.5.dp).roundToPx()) }
                         // (810, D474: the board's printing - the next chip may stand over it, as on a real board; graders leave it out)
                         .semantics { this[QaClip.Decor] = true }
                 )
@@ -363,7 +375,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         Modifier.widthIn(max = 460.dp).clip(shape).background(Lcd.copy(alpha = 0.9f)).border(1.dp, LcdEdge, shape)
             .padding(horizontal = 12.dp, vertical = if (compact) 6.dp else 9.dp)
     ) {
-        FitText(titles.display(g.name), Color.White, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
+        FitText(titles.display(g.name), LcdInk, maxSize = if (compact) 16.sp else 20.sp, minSize = 11.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
         // (810 gallery, KONKR x1.3: a plain line cut 'SUPER NINTENDO ENTERTAINMENT' at the readout's edge - rule 11. The console's short
         // name where the official one doesn't fit; sliding only if even that doesn't.)
         val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null).uppercase()
@@ -384,7 +396,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
                     for (n in 0 until 10) Box(Modifier.size(9.dp, 8.dp).background(if (n < lit) ink else ink.copy(alpha = 0.15f)))
                 }
                 Spacer(Modifier.width(6.dp))
-                Text("${p.first}/${p.second}", color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
+                Text("${p.first}/${p.second}", color = LcdInk.copy(alpha = 0.8f), fontSize = 11.sp, fontFamily = FontFamily.Monospace)
             }
         }
     }
@@ -406,8 +418,15 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
     val lcdEdge = LcdEdge
     val knob by androidx.compose.animation.core.animateFloatAsState(if (playOn) 1f else 0f, tween(200), label = "circuitKnob")
     Column(horizontalAlignment = Alignment.End) {
-        val w = if (compact) 116.dp else 140.dp
         val h = if (compact) 40.dp else 48.dp
+        // (864, x1.3: the knob stood on the last letters, 'CONTIN'. As wide as its longer word needs beside the knob, the same on every game.)
+        val playMeasurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 1)
+        val playDens = androidx.compose.ui.platform.LocalDensity.current
+        val w = remember(playDens, compact) {
+            val word = playMeasurer.measure("CONTINUE", androidx.compose.ui.text.TextStyle(fontSize = if (compact) 11.sp else 13.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold),
+                softWrap = false, maxLines = 1).size.width
+            circuitPlayWidth(if (compact) 116.dp else 140.dp, h, with(playDens) { word.toDp() })
+        }
         Box(
             Modifier.size(w, h).clip(RoundedCornerShape(50))
                 .background(Brush.horizontalGradient(listOf(lcd, if (playOn) ink.copy(alpha = 0.55f) else lcdEdge)))
@@ -415,13 +434,13 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
                 .pointerInput(g.stableKey) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.BAR, 0); play(g) } }
         ) {
             Text(
-                if (c.lastPlayed(g) != null) "CONTINUE" else "PLAY", color = Color.White, fontSize = if (compact) 11.sp else 13.sp,
+                if (c.lastPlayed(g) != null) "CONTINUE" else "PLAY", color = if (playOn) com.shelf.launcher.ui.theme.textOn(androidx.compose.ui.graphics.lerp(lcd, ink, 0.55f), LcdInk) else LcdInk, fontSize = if (compact) 11.sp else 13.sp,
                 fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false,
                 modifier = Modifier.align(Alignment.CenterStart).padding(start = 14.dp)
             )
             // The switch's knob slides over when it's picked.
             Box(
-                Modifier.align(Alignment.CenterEnd).padding(4.dp).offset(x = -(w - h) * 0.12f * (1f - knob)).size(h - 8.dp)
+                Modifier.align(Alignment.CenterEnd).padding(4.dp).offset(x = -(w - h) * KNOB_REST * (1f - knob)).size(h - 8.dp)
                     .clip(RoundedCornerShape(50)).background(if (playOn) Color.White else Color(0xFF9AA39D))
             )
         }
@@ -448,7 +467,7 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
                     contentAlignment = Alignment.Center
                 ) {
                     // (676r, D340 - RP Nova x1.3: "SETTING" / "DETAIL" cut in their half of the row: shrink, then slide - rule 11.)
-                    FullText(label, if (on) ink else Color.White.copy(alpha = 0.75f), 10.sp, maxLines = 1, fontFamily = FontFamily.Monospace,
+                    FullText(label, if (on) ink else LcdInk.copy(alpha = 0.75f), 10.sp, maxLines = 1, fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold)
                 }
             }
@@ -457,6 +476,13 @@ private fun CircuitSwitch(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Col
         }
     }
 }
+
+/** 864 (pure): the Play switch's width - [least], or as much as [word] needs beside the [h] high switch's knob where it rests. */
+internal fun circuitPlayWidth(least: androidx.compose.ui.unit.Dp, h: androidx.compose.ui.unit.Dp, word: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
+    maxOf(least, (14.dp + word + 7.dp + (h - 4.dp) - h * KNOB_REST) / (1f - KNOB_REST))
+
+/** How far from its end the knob rests, as a share of its way. */
+private const val KNOB_REST = 0.12f
 
 /** 810 (D468, pure): the Settings / Details pair's width - Play's [playW], or two halves that each hold [word] with 8 dp a side. */
 internal fun circuitButtonsWidth(playW: androidx.compose.ui.unit.Dp, word: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =

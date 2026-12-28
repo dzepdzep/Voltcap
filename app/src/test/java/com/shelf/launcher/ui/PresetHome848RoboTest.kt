@@ -65,6 +65,8 @@ internal open class PresetHome848RoboTest {
 
     private var view: android.view.View? = null
     private var shown by mutableStateOf(true)
+    /** 864: VOLTCAP_PRESETLOOK, a comma list on every preset at once: BIG (text x1.3), LONG (long names), a theme's name, a player colour's. */
+    private val look = System.getenv("VOLTCAP_PRESETLOOK")?.split(',')?.map { it.trim() }.orEmpty()
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
@@ -89,7 +91,7 @@ internal open class PresetHome848RoboTest {
             metadata = each { GameMetadata(games[it].name, STORY, 1994 + it % 9, 88, 20, listOf("Adventure", "Action"), "Studio", 12.0, 18.0, 25.0, 90) },
             playtime = each { 3_600_000L * (2 + it) + 900_000L }, lastPlayedAt = each { System.currentTimeMillis() - 86_400_000L * (1 + it) },
             raProgress = each { RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 6 + it, PossibleScore = 240, ScoreAchieved = 60 + it * 10) },
-            raAchievementDetails = list, nowPlaying = com.shelf.launcher.data.NowPlaying("Quiet Orbit", "The Night Shift", "music.test", true, durationMs = 214_000)
+            raAchievementDetails = list, nowPlaying = com.shelf.launcher.data.NowPlaying(if ("LONG" in look) "Quiet Orbit above the Seven Drowned Cities (Extended Night Version)" else "Quiet Orbit", if ("LONG" in look) "The Night Shift Orchestra & the Harbour Choir" else "The Night Shift", "music.test", true, durationMs = 214_000)
         )
     }
 
@@ -119,7 +121,11 @@ internal open class PresetHome848RoboTest {
         compose.setContent {
             view = androidx.compose.ui.platform.LocalView.current.rootView
             val a = s.value.appearance
-            ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) { LauncherScreen(vm) }
+            val d = androidx.compose.ui.platform.LocalDensity.current
+            androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(d.density, if (LOOK_BIG in look) 1.3f else d.fontScale),
+                androidx.compose.ui.platform.LocalConfiguration provides android.content.res.Configuration(androidx.compose.ui.platform.LocalConfiguration.current).apply { if (LOOK_BIG in look) fontScale = 1.3f }) {
+                ShelfLauncherTheme(appTheme = look.firstNotNullOfOrNull { l -> com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == l } } ?: com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) { LauncherScreen(vm) }
+            }
         }
         settle(); settle()
         val withParts = System.getenv("VOLTCAP_PRESETSHOT") == "parts"
@@ -128,6 +134,7 @@ internal open class PresetHome848RoboTest {
             Features.restore(start)
             val a = p.apply(plain)
             applyPresetExtras(p, a)
+            look.firstNotNullOfOrNull { l -> Features.PlayerColour.values().firstOrNull { it.name == l } }?.let { Features.playerColour.value = it }
             val back = System.getenv("VOLTCAP_PRESETSHOT") == "back" // (858: with the background suggested with it)
             s.value = fill(s.value, if (back) com.shelf.launcher.data.PresetBackgrounds.use(p.id, a) else a)
             settle(); settle()
@@ -142,7 +149,7 @@ internal open class PresetHome848RoboTest {
                 s.value = fill(s.value, a.copy(backgroundStyle = com.shelf.launcher.data.BackgroundStyle.BLACK)); settle(); settle()
                 hardwareShot(view!!); settle()
                 val d = view!!.resources.displayMetrics.density
-                File(dir, "${size}_${p.id}_free.txt").printWriter().use { w ->
+                File(dir, "${size}_${p.id}${look.joinToString("") { "_$it" }}_free.txt").printWriter().use { w ->
                     fun walk(n: androidx.compose.ui.semantics.SemanticsNode) {
                         val c = n.config; val b = n.boundsInRoot
                         val what = c.getOrNull(androidx.compose.ui.semantics.SemanticsProperties.Text)?.joinToString(" ") { it.text }
@@ -153,11 +160,11 @@ internal open class PresetHome848RoboTest {
                     }
                     compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
                 }
-                java.io.FileOutputStream(File(dir, "${size}_${p.id}_free.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                java.io.FileOutputStream(File(dir, "${size}_${p.id}${look.joinToString("") { "_$it" }}_free.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
                 continue
             }
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
-            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 
@@ -165,6 +172,7 @@ internal open class PresetHome848RoboTest {
 
     private companion object {
         const val FOCUS = "Metroid Fusion"
+        const val LOOK_BIG = "BIG"
         val NAMES = listOf("First steps", "Quick on the draw", "No one left behind", "Every last secret", "Untouched", "The long way round")
         const val STORY = "A research station high above a quiet planet stops answering. You are sent in alone, with half your gear gone, to find out what " +
             "woke up inside - and why it looks so much like you."

@@ -404,7 +404,7 @@ private fun CinemaRow(
                         .tapOnly { if (on) open() else select(gi) }
                 ) {
                     Box(
-                        Modifier.size(tileW, tileH).clip(RoundedCornerShape(6.dp)).background(Color(0xFF222226))
+                        Modifier.size(tileW, tileH).coverShape(if (poster) wholeShape(c.cover(game)) else null).clip(RoundedCornerShape(6.dp)).background(Color(0xFF222226)) // (866)
                             .then(if (on) Modifier.focusedCard().border(3.dp, Color.White, RoundedCornerShape(6.dp)) else Modifier)
                     ) {
                         val url = if (poster) c.cover(game) else c.wide(game)

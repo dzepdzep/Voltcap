@@ -337,7 +337,7 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
             if (fsNameUnder(maxWidth.value, maxHeight.value)) { FsNarrowBlock(c, g, cover, base, ink, consoleLabel, on); return@BoxWithConstraints }
             Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    Modifier.fillMaxHeight(0.86f).aspectRatio(0.75f).clip(RoundedCornerShape(8.dp))
+                    Modifier.fillMaxHeight(0.86f).aspectRatio(0.75f).coverShape(wholeShape(cover), up = 0.5f).clip(RoundedCornerShape(8.dp))
                         .background(mixC(base, Color.Black, 0.45f)).border(3.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(8.dp)).padding(3.dp)
                         .clip(RoundedCornerShape(5.dp))
                 ) {
@@ -450,7 +450,7 @@ private fun FsNarrowBlock(c: StyleCtx, g: Game, cover: String?, base: Color, ink
         val coverW = fsCoverWidth(maxWidth.value, maxHeight.value).dp
         Row(Modifier.fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.width(coverW).aspectRatio(0.75f).clip(RoundedCornerShape(7.dp))
+                Modifier.width(coverW).aspectRatio(0.75f).coverShape(wholeShape(cover), up = 0.5f).clip(RoundedCornerShape(7.dp))
                     .background(mixC(base, Color.Black, 0.45f)).border(2.dp, mixC(base, Color.White, 0.6f), RoundedCornerShape(7.dp)).padding(2.dp)
                     .clip(RoundedCornerShape(5.dp))
             ) {

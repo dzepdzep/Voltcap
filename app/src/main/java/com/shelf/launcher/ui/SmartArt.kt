@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.foundation.border
@@ -194,17 +195,8 @@ internal fun SmartArt(
             SlotImage(req, contentDescription, Modifier.fillMaxSize(), contentScale = ContentScale.Crop,
                 alignment = BiasAlignment(0f, SmartFill.cropBias(a, room)), onSuccess = onSuccess, onError = { fail() })
         } else {
-            val soft = rememberSoftArt(url)
-            Box(Modifier.fillMaxSize().background(well))
-            // (822, D541: the soft copy is drawn a little larger than its place and showed past it where the caller doesn't clip - a bright
-            // strip under the Dashboard card's picture, the Side menu's picture wider than its drawer. Cut to its own place, no layer.)
-            Box(Modifier.fillMaxSize().drawWithContent { clipRect { this@drawWithContent.drawContent() } }) {
-                AsyncImage(soft, null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.12f; scaleY = 1.12f },
-                    contentScale = ContentScale.Crop, filterQuality = FilterQuality.High)
-            }
-            // Dimmed toward the well, a little more at the edges, so the whole picture reads as the subject.
-            Box(Modifier.fillMaxSize().background(well.copy(alpha = 0.28f)))
-            Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(Color.Transparent, Color.Black.copy(alpha = 0.32f)))))
+            // (866: one calm colour of the picture's own instead of its blurred copy)
+            Box(Modifier.fillMaxSize().background(well)); CoverToneGround(url)
             if (tile && a != null) {
                 // (816: the band - as large as the crop budget lets it be, edge to edge on its long side; a hairline on each long edge
                 // so it reads as set into the tile, not floating. A landscape picture loses only its sides, a portrait one its foot.)
@@ -238,7 +230,7 @@ internal fun WholeCover(url: String, contentDescription: String?, request: Any?,
     BoxWithConstraints(modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         val room = if (maxHeight.value > 0f && maxHeight.value.isFinite() && maxWidth.value.isFinite()) maxWidth / maxHeight else 0.72f
         val band = ArtFallback.coverBand(true, CoverAspects.rawOf(url), room)
-        if (band != null) SoftCoverGround(url)
+        if (band != null) CoverToneGround(url)
         SlotImage(request, contentDescription, Modifier.coverBand(band, room).pixelArtwork(), contentScale = ContentScale.Crop,
             onSuccess = { s -> CoverAspects.note(url, s.painter.intrinsicSize.width, s.painter.intrinsicSize.height) }, onError = { onError() })
     }
@@ -255,46 +247,88 @@ internal fun CoverOnCard(url: String, contentDescription: String?, request: Any?
 }
 
 /**
- * 853: the soft colours of a cover behind its band, dimmed so the cover reads as the subject. Fills its place.
- * (863, Flip 2: the Voltcap row stuttered with it - a second picture on every card, smoothed anew and dimmed by a layer of its own in each
- * frame. One tiny ready picture per cover now ([CoverWash]), drawn with one plain stroke; [shown] is asked while drawing.)
+ * 866 (owner, 28 Dec: "remove those blurred images behind the covers, square tiles etc"): the ground beside a picture that doesn't fill its
+ * place - one calm dark colour taken from the picture ([CoverTone]), a touch lighter at the top. No picture of it, no blur. Fills its place;
+ * [shown] is asked while drawing.
  */
 @Composable
-internal fun SoftCoverGround(url: String, modifier: Modifier = Modifier, shown: () -> Boolean = { true }) {
+internal fun CoverToneGround(url: String, modifier: Modifier = Modifier, shown: () -> Boolean = { true }) {
     val context = LocalContext.current
-    var wash by remember(url) { mutableStateOf(CoverWash.ready(url)) }
-    if (wash == null) LaunchedEffect(url) { wash = CoverWash.load(context, url) }
+    var tone by remember(url) { mutableStateOf(CoverTone.ready(url)) }
+    if (tone == null) LaunchedEffect(url) { tone = CoverTone.load(context, url) }
     Spacer(modifier.fillMaxSize().drawBehind {
-        val w = wash
-        if (w != null && shown()) drawImage(w, dstSize = androidx.compose.ui.unit.IntSize(kotlin.math.ceil(size.width).toInt(), kotlin.math.ceil(size.height).toInt()), filterQuality = FilterQuality.Low)
+        val t = tone
+        if (t != null && shown()) drawRect(Brush.verticalGradient(listOf(androidx.compose.ui.graphics.lerp(t, Color.White, 0.07f), androidx.compose.ui.graphics.lerp(t, Color.Black, 0.22f))))
     })
 }
 
-/** 863: the soft grounds, made once per cover: its colours at eight pixels, smoothed up to [PX] and dimmed by half. */
-internal object CoverWash {
-    private const val PX = 48
-    private val made = android.util.LruCache<String, androidx.compose.ui.graphics.ImageBitmap>(300)
-    fun ready(url: String): androidx.compose.ui.graphics.ImageBitmap? = made.get(url)
+/** 866: one dark colour per picture, made once from eight by eight pixels of it. */
+internal object CoverTone {
+    private val made = android.util.LruCache<String, Color>(600)
+    fun ready(url: String): Color? = made.get(url)
 
-    suspend fun load(context: android.content.Context, url: String): androidx.compose.ui.graphics.ImageBitmap? = ready(url) ?: run {
-        val r = coil.Coil.imageLoader(context).execute(ImageRequest.Builder(context).data(url).size(8, 8).memoryCacheKey("$url|wash$PX").allowHardware(false).transformations(Smooth).build())
-        (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.asImageBitmap()?.also { made.put(url, it) }
+    suspend fun load(context: android.content.Context, url: String): Color? = ready(url) ?: run {
+        val r = coil.Coil.imageLoader(context).execute(ImageRequest.Builder(context).data(url).size(8, 8).memoryCacheKey("$url|tone8").allowHardware(false).build())
+        (r.drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.let { b ->
+            val px = IntArray(b.width * b.height); b.getPixels(px, 0, b.width, 0, 0, b.width, b.height)
+            of(px).also { made.put(url, it) }
+        }
     }
 
-    private object Smooth : coil.transform.Transformation {
-        override val cacheKey = "wash$PX"
-        override suspend fun transform(input: android.graphics.Bitmap, size: coil.size.Size): android.graphics.Bitmap = smooth(input)
+    /** The picture's leading hue (strong colours count more than greys), quiet and dark: white words, badges and the picture itself read on it. Pure. */
+    fun of(px: IntArray): Color {
+        var r = 0f; var g = 0f; var b = 0f; var n = 0f
+        for (p in px) {
+            if ((p ushr 24) < 128) continue
+            val x = ((p shr 16) and 255) / 255f; val y = ((p shr 8) and 255) / 255f; val z = (p and 255) / 255f
+            val hi = maxOf(x, y, z); val w = 0.12f + (hi - minOf(x, y, z))
+            r += x * w; g += y * w; b += z * w; n += w
+        }
+        if (n <= 0f) return Color(0xFF24262B)
+        r /= n; g /= n; b /= n
+        val hi = maxOf(r, g, b).coerceAtLeast(0.001f); val lo = minOf(r, g, b)
+        val sat = (hi - lo) / hi
+        val keep = if (sat > MAX_SAT) MAX_SAT / sat else 1f
+        val v = (hi * 0.42f).coerceIn(MIN_V, MAX_V) / hi
+        fun c(x: Float) = ((hi - (hi - x) * keep) * v).coerceIn(0f, 1f)
+        return Color(c(r), c(g), c(b))
     }
 
-    /** Eight pixels, then twice as many in steps: each one softens the blocks of the last. */
-    fun smooth(input: android.graphics.Bitmap): android.graphics.Bitmap {
-        var b = android.graphics.Bitmap.createScaledBitmap(input, 6, 6, true)
-        for (n in intArrayOf(12, 24, PX)) b = android.graphics.Bitmap.createScaledBitmap(b, n, n, true)
-        val out = android.graphics.Bitmap.createBitmap(PX, PX, android.graphics.Bitmap.Config.ARGB_8888)
-        android.graphics.Canvas(out).apply { drawBitmap(b, 0f, 0f, null); drawColor(0x80000000.toInt()) }
-        return out
+    const val MAX_SAT = 0.55f
+    const val MIN_V = 0.13f
+    const val MAX_V = 0.27f
+}
+
+/**
+ * 866: a cover's tile takes the cover's own shape. Its place in the row stays as it is (nothing moves when the shape becomes known); the tile
+ * in it - its rounding, frame, glow and badges, everything after this modifier - is as wide / high as the whole cover, standing on the place's
+ * foot ([up]: 0 the top, 0.5 the middle, 1 the foot). A cover the place would hardly cut fills it as before. [amount] 0..1: how much of it
+ * applies, read while measuring (the Voltcap row's card opening into its wide picture). [url] null: nothing.
+ */
+internal fun Modifier.coverShape(url: String?, up: Float = 1f, maxCrop: Float = SmartFill.MAX_CROP, amount: () -> Float = { 1f }): Modifier =
+    if (url == null) this else layout { m, c ->
+        if (!c.hasFixedWidth || !c.hasFixedHeight) { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
+        else {
+            val s = CoverShape.size(c.maxWidth, c.maxHeight, CoverAspects.rawOf(url), maxCrop, amount())
+            val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(s[0], s[1]))
+            layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - s[0]) / 2, ((c.maxHeight - s[1]) * up).toInt()) }
+        }
+    }
+
+/** 866 (pure): the tile's size in a [w] x [h] place for a cover of shape [art] (w / h; null: not known yet). */
+internal object CoverShape {
+    fun size(w: Int, h: Int, art: Float?, maxCrop: Float, amount: Float = 1f): IntArray {
+        if (w <= 0 || h <= 0 || art == null || amount <= 0f || SmartFill.fills(art, w / h.toFloat(), maxCrop)) return intArrayOf(w, h)
+        val room = w / h.toFloat()
+        val band = SmartFill.tileBand(art, room, ArtFallback.EDGE)
+        val k = amount.coerceAtMost(1f)
+        fun mix(full: Int, own: Float) = (full + (own - full) * k).let { kotlin.math.round(it).toInt() }.coerceIn(1, full)
+        return if (band >= room) intArrayOf(w, mix(h, w / band)) else intArrayOf(mix(w, h * band), h)
     }
 }
+
+/** 866: [url] when its tile takes the cover's shape (Whole covers on; reads state), else null. */
+internal fun wholeShape(url: String?): String? = url?.takeIf { ArtFallback.wholeCovers() }
 
 /** 853: the place of a cover's [band] (w / h) in a card of shape [room]; null: the whole card. */
 internal fun Modifier.coverBand(band: Float?, room: Float): Modifier =
@@ -406,9 +440,7 @@ internal fun PresentedCover(
 /** 779 / 812: a cover's own soft colours as a ground (its tiny decode scaled up, dimmed), darker on the reading side (away from [bias]). */
 @Composable
 internal fun CoverGround(url: String, bias: Float) {
-    AsyncImage(rememberSoftArt(url), null, Modifier.fillMaxSize().graphicsLayer { scaleX = 1.3f; scaleY = 1.3f },
-        contentScale = ContentScale.Crop, filterQuality = FilterQuality.High,
-        colorFilter = androidx.compose.ui.graphics.ColorFilter.colorMatrix(androidx.compose.ui.graphics.ColorMatrix().apply { setToScale(0.7f, 0.7f, 0.7f, 1f) }))
+    CoverToneGround(url)
     // the reading side darker, the cover's side left in its colour
     Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(
         if (bias >= 0f) listOf(Color.Black.copy(alpha = 0.45f), Color.Black.copy(alpha = 0.12f), Color.Black.copy(alpha = 0.2f))

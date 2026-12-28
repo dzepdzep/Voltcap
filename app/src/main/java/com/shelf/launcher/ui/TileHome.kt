@@ -737,9 +737,12 @@ internal fun HomeTile(
     // ring round the square — no empty bands next to the object); a light pool under the one you're on.
     val free = isFreeMedia(cardArtType, game.platform)
     val lane = rememberBadgeLane() // (676a: the tile's badges never overlap - BadgeLane.kt)
+    // (866: a cover-only game's tile takes its cover's shape - no blurred ground beside it)
+    val shaped = !free && request != null && url == coverUrl && (tallPx > 0 || (wideUrl == null && heroUrl == null)) && ArtFallback.automatic()
     Box(
         modifier
             .then(if (tallPx > 0) Modifier.fillMaxSize() else Modifier.size(tile))
+            .coverShape(if (shaped) wholeShape(url) else null, maxCrop = if (tallPx > 0) 0.07f else SmartFill.MAX_CROP)
             .qaGeom("tile:${game.stableKey}", focused)
             .livingLibrary(living, focused, { accent }, (look.cornerDp.coerceAtLeast(6) * 1.1f))
             // Soft glow: a real blurred halo outside the ring.
