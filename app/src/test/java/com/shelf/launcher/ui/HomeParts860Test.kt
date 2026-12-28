@@ -50,7 +50,7 @@ class HomeParts860Test {
     }
 
     @Test fun aPartYouPlacedKeepsItsRoom() {
-        val mine = androidx.compose.ui.geometry.Rect(420f, 60f, 680f, 150f)
+        val mine = androidx.compose.ui.geometry.Rect(420f, 40f, 680f, 130f) // (869: 20 dp higher - the name line over the row took the place's lowest strip)
         val got = PartSpots.place(HomeLayout.SIDE, listOf(HomeWidgets.CLIP, HomeWidgets.PLAYER, HomeWidgets.NEWS), 698f, 393f, taken = listOf(mine))
         assertTrue(got.isNotEmpty())
         got.values.forEach { assertFalse("${it.room}", it.room.overlaps(mine)) }

@@ -52,7 +52,7 @@ internal class FitHelpers800Test {
 
     @Test fun wiredWhereTheDevicesFoundTheCuts() {
         val gc = src("StyleGreenCore.kt")
-        assertTrue("DETAILS / PLAY keys", gc.contains("TrackedFitText(text, if (primary) Color(0xFF03130A) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp"))
+        assertTrue("DETAILS / PLAY keys", gc.contains("TrackedFitText(text, if (primary) gcTone(Color(0xFF03130A)) else accent, 11.sp, letterSpacing = 2.sp, minSize = 9.sp"))
         assertTrue("console line beside the logo", gc.contains("short = com.shelf.launcher.data.ConsoleNames.short(g.platform).uppercase()"))
         assertTrue("header path", gc.contains("minSpacing = 0.sp, short = short, shortest = shortest, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false)"))
         assertFalse("no FullTextOrShort left in the header", gc.contains("FullTextOrShort("))

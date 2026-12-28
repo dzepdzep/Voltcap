@@ -222,7 +222,7 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
             lineHeight = if (short) 21.sp else 26.sp, reserve = false)
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
-            Box(Modifier.width(minOf(w * 0.3f, 160.dp)).aspectRatio(1f).background(a)) {
+            Box(Modifier.width(minOf(w * 0.3f, 160.dp)).aspectRatio(1f).winCoverShape(ctx).background(a)) {
                 (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) } ?: SceneNoArt(ctx, Modifier.fillMaxSize(), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))
@@ -481,7 +481,7 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).clip(RoundedCornerShape(18.dp)).background(Color(0xFF20232A).copy(alpha = 0.96f))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(Color.Black)) {
+                    Box(Modifier.size(72.dp).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
                         // (682y, owner 18 Nov "avoid empty black areas when artwork is unavailable": the console's plate instead)
                         (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
                             ?: SceneNoArt(ctx, Modifier.fillMaxSize())
@@ -571,7 +571,7 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
         // The big square — (update 467, popup gate: as tall as the card, it left the discover card ~210 dp on the KONKR, the
         // keys one per line and the facts a 14 dp sliver showing half a line; it now leaves the card at least 290 dp).
         val side = minOf(h, (w - 10.dp - 290.dp).coerceAtLeast(140.dp))
-        Box(Modifier.size(side).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
+        Box(Modifier.size(side).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(14.dp)).background(Color.Black)) {
             // (682v, owner 18 Nov: "Resume & Discover: avoid large empty black areas when artwork is unavailable" - with no
             // picture, or one that does not load, the square is the game's own discover tile: its colour, console and name.)
             val noArt: @Composable (Modifier) -> Unit = { m -> DiscoverNoArt(ctx, a, m) }
@@ -828,7 +828,7 @@ internal fun VoltPanel(ctx: WinSceneCtx) {
             // of the window's maximum height and cut off on the RP Classic, Achievements to Max unreachable.)
             NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "voltPage", move = ::voltMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.width(minOf(w * 0.24f, 150.dp)).aspectRatio(0.72f).clip(RoundedCornerShape(6.dp)).background(Color.Black)) {
+                Box(Modifier.width(minOf(w * 0.24f, 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(6.dp)).background(Color.Black)) {
                     SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> SceneNoArt(ctx, m) })
                 }
                 Spacer(Modifier.width(12.dp))

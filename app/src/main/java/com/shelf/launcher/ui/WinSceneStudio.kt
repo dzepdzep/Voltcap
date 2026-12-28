@@ -159,7 +159,7 @@ private fun StudioArt(ctx: WinSceneCtx, width: Dp, accent: Color, ink: Color) {
     val art = ctx.cover ?: ctx.wide
     // The well takes the art's shape class: a cover's portrait, a wide picture's landscape (only when there is no cover).
     val ratio = if (ctx.cover != null || art == null) 0.72f else 1.6f
-    Box(Modifier.width(width).aspectRatio(ratio).padding(6.dp)) {
+    Box(Modifier.width(width).aspectRatio(ratio).winCoverShape(ctx).padding(6.dp)) {
         Canvas(Modifier.fillMaxSize()) {
             val e = sceneEase(ctx.reveal())
             val o = (1f - e) * 10.dp.toPx() - 4.dp.toPx()

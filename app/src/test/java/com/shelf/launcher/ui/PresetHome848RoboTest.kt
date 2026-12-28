@@ -170,10 +170,12 @@ internal open class PresetHome848RoboTest {
 
     /**
      * 868: every layout's own game window with a game's real cover, art, story, achievements and playtime (NovaWindow819's sheet has none of
-     * them). VOLTCAP_PRESETWINS=ALL or layouts, comma separated; VOLTCAP_PRESETLOOK=BIG for large text. CLOUD RENDER - never hardware evidence.
+     * them). VOLTCAP_PRESETWINS=ALL or layouts, comma separated; VOLTCAP_PRESETLOOK=BIG for large text;
+     * VOLTCAP_PRESETWINPAGE=DETAILS | TROPHIES | OPTIONS | PERF | MORE for another page of it. CLOUD RENDER - never hardware evidence.
      */
     @Test fun windows() {
         val wins = System.getenv("VOLTCAP_PRESETWINS")?.split(',')
+        val winPage = System.getenv("VOLTCAP_PRESETWINPAGE")
         assumeTrue(wins != null); assumeTrue(File(art, "box_Chrono_Trigger.png").exists())
         val ctx = androidx.test.core.app.ApplicationProvider.getApplicationContext<android.app.Application>()
         Features.warmUiStores(); TestHooks.previewOnly = true
@@ -200,10 +202,11 @@ internal open class PresetHome848RoboTest {
         }
         for (l in com.shelf.launcher.data.HomeLayout.values().filter { "ALL" in wins!! || it.name in wins }) for ((tag, i) in listOf("square" to 3, "tall" to 11)) {
             now.value = l to games[i]; settle()
+            winPage?.let { if (it == "MORE") TestHooks.winMore.value = true else TestHooks.winPage.value = WinPage.valueOf(it); settle() }
             runCatching {
                 val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
                 hardwareShot(v); settle()
-                java.io.FileOutputStream(File(dir, "${size}_${l.name}_$tag${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                java.io.FileOutputStream(File(dir, "${size}_${l.name}_$tag${winPage?.let { "_$it" } ?: ""}${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
             }.onFailure { println("PRESETWINS $l $tag: $it") }
             now.value = null; frames(20)
         }

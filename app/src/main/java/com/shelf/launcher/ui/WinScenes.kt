@@ -725,7 +725,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                 if (ctx.page == WinPage.MAIN) {
                     // The cover in its window (not while the game's piece is out beside the file — that's its picture).
                     if (!ctx.inspecting) Box(
-                        Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(14.dp)).background(mixS(base, Color.Black, 0.45f))
+                        Modifier.fillMaxHeight().aspectRatio(0.74f).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(14.dp)).background(mixS(base, Color.Black, 0.45f))
                             .border(4.dp, mixS(base, Color.White, 0.6f), RoundedCornerShape(14.dp)).padding(4.dp).clip(RoundedCornerShape(10.dp))
                     ) {
                         WinCover(ctx, Modifier.fillMaxSize())
@@ -1144,8 +1144,10 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                         // window) left a long word narrower than its smallest readable size, so it broke inside the word. The cells
                         // are counted from the menu's own width now: two a row unless the column is wide.)
                         // (Batch 523 design lab "storage": Play, Details and ••• on one line - the main choice and its two neighbours.)
-                        if (labStorage) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            primary.forEach { a -> StorageKey(a.live(live), red, big = true, modifier = Modifier.weight(1.6f)) }
+                        // (869: beside one neighbour alone the two share the line evenly - it stood off the column of the keys under it.)
+                        val even = inLine.size == 1 && !PopupLab.isMore(inLine[0])
+                        if (labStorage) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (even) 2.dp else 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                            primary.forEach { a -> StorageKey(a.live(live), red, big = true, modifier = Modifier.weight(if (even) 1f else 1.6f)) }
                             inLine.forEach { a ->
                                 if (PopupLab.isMore(a)) SceneControl(a.live(live), Modifier) { on ->
                                     Box(Modifier.size(40.dp).clip(CircleShape).background(if (on) Color(0xFFE6EEF8) else Color.Transparent)
@@ -2010,7 +2012,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
             .padding(22.dp)
     ) {
         Row(Modifier.fillMaxWidth().weight(1f)) {
-            Box(Modifier.fillMaxHeight().aspectRatio(0.74f).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE6ECF3))) /* (868: 20 dp cut the title's letters in the cover's corners) */ {
+            Box(Modifier.fillMaxHeight().aspectRatio(0.74f).winCoverShape(ctx).clip(RoundedCornerShape(12.dp)).background(Color(0xFFE6ECF3))) /* (868: 20 dp cut the title's letters in the cover's corners) */ {
                 WinCover(ctx, Modifier.fillMaxSize())
             }
             Spacer(Modifier.width(22.dp))
@@ -2224,7 +2226,7 @@ private fun NightStatus(ctx: WinSceneCtx) {
             Box(Modifier.fillMaxSize()) {
                 if (p == WinPage.MAIN) {
                 // The cover in its slanted frame.
-                Box(slide(1).padding(start = w * 0.03f, top = h * 0.2f).size(h * 0.52f, h * 0.68f).graphicsLayer { rotationZ = -3f }) {
+                Box(slide(1).padding(start = w * 0.03f, top = h * 0.2f).size(h * 0.52f, h * 0.68f).winCoverShape(ctx, 0.5f, 0.5f).graphicsLayer { rotationZ = -3f }) {
                     Box(Modifier.fillMaxSize().offset(10.dp, 10.dp).clip(slantShape(0.12f)).background(hi.copy(alpha = 0.4f)))
                     Box(Modifier.fillMaxSize().clip(slantShape(0.12f)).background(Color.White).padding(5.dp).clip(slantShape(0.12f)).background(Color(col.bottom))) {
                         WinCover(ctx, Modifier.fillMaxSize()) // (682ag: no picture - the console's plate, an app's icon)

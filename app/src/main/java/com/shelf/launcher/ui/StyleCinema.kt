@@ -378,17 +378,19 @@ private fun CinemaRow(
     val tileW = if (poster) tileH * 0.70f else tileH * 1.78f
     // (Batch 520, K1: × Game spacing; 100 % = 8 dp as before. The glide, the name and taps all use the same stride.)
     val gap = 8.dp * (Features.cnSpacing.state.value / 100f)
-    val stride = tileW + gap
+    // (869: a row that stands still keeps the room the picked tile grows into free beside every tile - nothing in it moves when you walk along.)
+    val roomy = tileW * (1f + CINEMA_LIFT) + gap
+    val still = 40.dp + roomy * r.games.size - gap <= screenW - 24.dp
+    val stride = if (still) roomy else tileW + gap
     val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
     val glideS = animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) stepSpring(320) else tween(0), label = "cnGlide") // (851, D741)
     val glide by glideS
     val visible = ((screenW / stride).toInt() + 2)
     // (824, D557: a row that shows all its games stands still and the frame walks along it - it slid under the frame, hiding a game on
     // the left with empty room on the right, forward and back with two games.)
-    val still = 40.dp + stride * r.games.size - gap + tileW * CINEMA_LIFT <= screenW - 24.dp
     val shift: () -> Float = { if (still) 0f else glide }
     // (868: the tile you're on grows to the right and covered the gap and the next tile's edge - the ones after it step aside by as much.)
-    val stepped by animateFloatAsState(if (here) 1f else 0f, tween(220), label = "cnStep")
+    val stepped by animateFloatAsState(if (here && !still) 1f else 0f, tween(220), label = "cnStep")
     Box(Modifier.fillMaxWidth().height(tileH + nameH)) {
         val reach = trailing(col) { glideS.value }
         val lo = if (still) 0 else (reach.first - 2).coerceAtLeast(0); val hi = (reach.last + visible).coerceAtMost(r.games.lastIndex)

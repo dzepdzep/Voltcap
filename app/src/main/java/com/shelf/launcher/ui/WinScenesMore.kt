@@ -757,7 +757,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
             val coverSide by androidx.compose.animation.core.animateDpAsState(side * head.cover,
                 if (anim) androidx.compose.animation.core.tween(NATIVE_PAGE_MS) else androidx.compose.animation.core.snap(), label = "crateCover")
             Row(verticalAlignment = Alignment.Top) {
-                Box(Modifier.size(coverSide).background(ink.copy(alpha = 0.08f)).border(1.dp, ink.copy(alpha = 0.3f))) {
+                Box(Modifier.size(coverSide).winCoverShape(ctx).background(ink.copy(alpha = 0.08f)).border(1.dp, ink.copy(alpha = 0.3f))) {
                     WinCover(ctx, Modifier.fillMaxSize())
                 }
                 Spacer(Modifier.width(12.dp))
@@ -778,7 +778,9 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
             Column(Modifier.fillMaxSize()) {
             // (P2 / 681a: Info and the sleeve's own pages share the room under the rule - NativePages carries one to the next, the
             // paper inner sleeve sliding out sideways (WinPagesCrate.kt); the keys stay below.)
-            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
+            // (869: with More closed the list keeps its room on Info too - the keys stood in the sleeve's middle over an empty third; at its foot now,
+            // where the sleeve's other pages have them.)
+            NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN || sceneKeys(ctx).none { it.label == "Less" }).fillMaxWidth(), label = "cratePage", move = ::crateMove) { pg, pageLive ->
             if (pg == WinPage.MAIN) {
                 // The facts as the track list.
                 // (672a, Flip 2 x1.3 popup gate f672e: with More open the keys left the list 2 px - the top of one row, "1. Console",
@@ -1092,7 +1094,7 @@ internal fun CorePanel(ctx: WinSceneCtx) {
         if (ctx.page == WinPage.MAIN) Row(Modifier.weight(1f, fill = false)) {
             // (Update 423: the cover follows the room left under the keys — sized by its width it grew past the row and covered
             // the title once the keys wrapped onto more lines.)
-            Box(Modifier.widthIn(max = minOf(w * 0.34f, 180.dp)).aspectRatio(0.75f, matchHeightConstraintsFirst = true).border(1.dp, glow.copy(alpha = 0.5f)).background(dim)) {
+            Box(Modifier.widthIn(max = minOf(w * 0.34f, 180.dp)).aspectRatio(0.75f, matchHeightConstraintsFirst = true).winCoverShape(ctx).border(1.dp, glow.copy(alpha = 0.5f)).background(dim)) {
                 ctx.cover?.let { SmartArt(it, null, Modifier.fillMaxSize().padding(2.dp), well = dim) } ?: SceneNoArt(ctx, Modifier.fillMaxSize().padding(2.dp), consoleNamedBeside = true)
             }
             Spacer(Modifier.width(12.dp))

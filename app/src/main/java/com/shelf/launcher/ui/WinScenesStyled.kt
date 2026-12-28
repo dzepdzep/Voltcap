@@ -100,7 +100,7 @@ private fun Modifier.sceneEnter(ctx: WinSceneCtx, rise: Float = 0.18f, squash: B
 /** The game's picture whole in a framed well (never stretched). */
 @Composable
 private fun ArtWell(ctx: WinSceneCtx, art: String?, modifier: Modifier, frame: Color, well: Color, shape: Shape, crop: Boolean = false) {
-    Box(modifier.clip(shape).background(well).border(2.dp, frame, shape)) {
+    Box(modifier.winCoverShape(ctx).clip(shape).background(well).border(2.dp, frame, shape)) {
         // (Batch 523: Smart Fill instead of a whole picture between bars.)
         art?.let { if (crop) SlotImage(rememberStyleArtRequest(it), null, Modifier.matchParentSize().padding(3.dp), contentScale = ContentScale.Crop)
             else SmartArt(it, null, Modifier.matchParentSize().padding(3.dp), well = well) }
@@ -242,14 +242,17 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
     // column right of the art — seven lines — and the window's height cut the last ones (Inspect, the Saves line). With
     // larger text the keys take the window's whole width under the art.)
     // (868: on a narrow window too - beside the pulled-out cartridge on a 393 dp high handheld only one key at a time had room.)
-    val under = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f || w < 420.dp
+    val bigText = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
+    val narrow = !bigText && w < 420.dp
+    val under = bigText || narrow
     // (D354, 681p: with large text the keys' words take the size at which two whole one-line keys share the row - 12 sp down
     // to a readable 10 sp - before any word takes a second line.)
     val keySize = if (under) pqKeyTextSize(sceneKeys(ctx).filterNot { it.status }, w - pqPanelPadX(true) * 2, 6.dp) else 12.sp
     val key: @Composable (WinAction) -> Unit = { k -> PqSceneKey(k, p, under, keySize) }
     // (745a, P2 class C: the panel's own pages - Status / Quest log / Commands under cut-corner chips, WinPagesPocket.kt.)
     val main = ctx.page == WinPage.MAIN
-    val short = pocketShort(ctx)
+    // (869: narrow - its pages' headings step down as on a short window, so the first quest stays whole, AchFirstRow.)
+    val short = pocketShort(ctx) || narrow
     val ink = PocketInk(PocketFace.QUEST, p.top, p.ink, p.muted, p.accent, p.accent.copy(alpha = 0.45f), p.deep, null, light = p.accentLight)
     val place = rememberPocketPlace(ctx)
     Column(Modifier.width(w).then(pocketPageBox(ctx, place)).nativeBumpers(ctx).sceneEnter(ctx, rise = 0.1f).pocketPanel(place)
@@ -290,7 +293,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             // whole width under it (fewer, whole rows), then the keys — measured first, the facts give way.)
             Column(Modifier.weight(1f, fill = false)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.2f, 96.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+                    ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(if (narrow && ctx.maxH >= 360.dp) minOf(w * 0.28f, 112.dp) else minOf(w * 0.2f, 96.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)

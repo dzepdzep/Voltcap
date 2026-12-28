@@ -314,16 +314,16 @@ internal object CoverTone {
 /**
  * 866: a cover's tile takes the cover's own shape. Its place in the row stays as it is (nothing moves when the shape becomes known); the tile
  * in it - its rounding, frame, glow and badges, everything after this modifier - is as wide / high as the whole cover, standing on the place's
- * foot ([up]: 0 the top, 0.5 the middle, 1 the foot). A cover the place would hardly cut fills it as before. [amount] 0..1: how much of it
+ * foot ([up]: 0 the top, 0.5 the middle, 1 the foot; [across]: 0 its start, 0.5 the middle). A cover the place would hardly cut fills it as before. [amount] 0..1: how much of it
  * applies, read while measuring (the Voltcap row's card opening into its wide picture). [url] null: nothing.
  */
-internal fun Modifier.coverShape(url: String?, up: Float = 1f, maxCrop: Float = ArtFallback.WHOLE_CUT, amount: () -> Float = { 1f }): Modifier =
+internal fun Modifier.coverShape(url: String?, up: Float = 1f, across: Float = 0.5f, maxCrop: Float = ArtFallback.WHOLE_CUT, amount: () -> Float = { 1f }): Modifier =
     if (url == null) this else layout { m, c ->
         if (!c.hasFixedWidth || !c.hasFixedHeight) { val p = m.measure(c); layout(p.width, p.height) { p.place(0, 0) } }
         else {
             val s = CoverShape.size(c.maxWidth, c.maxHeight, CoverAspects.rawOf(url), maxCrop, amount())
             val p = m.measure(androidx.compose.ui.unit.Constraints.fixed(s[0], s[1]))
-            layout(c.maxWidth, c.maxHeight) { p.place((c.maxWidth - s[0]) / 2, ((c.maxHeight - s[1]) * up).toInt()) }
+            layout(c.maxWidth, c.maxHeight) { p.place(((c.maxWidth - s[0]) * across).toInt(), ((c.maxHeight - s[1]) * up).toInt()) }
         }
     }
 

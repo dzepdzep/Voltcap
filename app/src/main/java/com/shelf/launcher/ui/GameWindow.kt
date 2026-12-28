@@ -2059,16 +2059,18 @@ private fun WinInfo(
  * find out what …"). A first sentence longer than that runs on under a soft fade. The Details page - its button / a tap on the window - has it whole.
  */
 @Composable
-private fun StoryPreview(story: String, lines: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign?, family: androidx.compose.ui.text.font.FontFamily?) {
+internal fun StoryPreview(
+    story: String, lines: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign? = null, family: androidx.compose.ui.text.font.FontFamily? = null,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family))
+) {
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family))
     androidx.compose.foundation.layout.BoxWithConstraints {
         val room = constraints.maxWidth
         val (text, whole) = remember(story, lines, style, room) {
             wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
         }
         androidx.compose.material3.Text(
-            text, color = ink, fontSize = 12.sp, lineHeight = 16.sp, maxLines = lines, textAlign = align, fontFamily = family,
+            text, color = ink, style = style, maxLines = lines, textAlign = align,
             overflow = androidx.compose.ui.text.style.TextOverflow.Clip, // qa-ok: TRUNCATE (story preview under a fade; Details page shows it whole)
             modifier = if (whole) Modifier else Modifier.graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }.drawWithContent {
                 drawContent()
@@ -2594,7 +2596,7 @@ private fun WindowBody(
             Row(panelMod.width(minOf(maxW, h * 1.9f)).height(h), verticalAlignment = Alignment.CenterVertically) {
                 // (Update 162: no cover beside the info while the piece itself is out beside the window.)
                 if (!LocalWinInspect.current) {
-                    Box(Modifier.fillMaxHeight().aspectRatio(0.72f, matchHeightConstraintsFirst = true).clip(RoundedCornerShape(look.mediaCorner)).background(placeholderBrush(g.hue))) {
+                    Box(Modifier.fillMaxHeight().aspectRatio(0.72f, matchHeightConstraintsFirst = true).coverShape(wholeShape(cover), up = 0.5f).clip(RoundedCornerShape(look.mediaCorner)).background(placeholderBrush(g.hue))) {
                         // (Update 202: Crop fills the place; the cover's file's flat strips trimmed — rememberCoverRequest.)
                         // (Batch 523: Smart Fill - a light crop, else the whole cover over its soft copy.)
                         if (cover != null) SmartArt(cover, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberCoverRequest(cover))
@@ -3472,7 +3474,7 @@ private fun WindowDetails(look: WinLook, g: Game, state: LauncherUiState, cover:
     val fit = if (host?.showsCover == true) null else detailsCoverFit(maxWidth.value, maxHeight.value)
     val stackedCoverH = minOf(maxHeight * 0.45f, 160.dp)
     val coverBox: @Composable (Modifier) -> Unit = { m ->
-        Box(m.clip(RoundedCornerShape(8.dp)).background(placeholderBrush(g.hue))) {
+        Box(m.coverShape(wholeShape(cover), up = 0f, across = 0f).clip(RoundedCornerShape(8.dp)).background(placeholderBrush(g.hue))) {
             // (Update 202: the cover's file's flat strips trimmed — rememberCoverRequest; Crop fills the place.)
             if (cover != null) SmartArt(cover, null, Modifier.fillMaxSize(), request = rememberCoverRequest(cover))
             else if (g.appPackage != null) WinAppArt(g.appPackage!!, Modifier.fillMaxSize()) else NoArtThumb(g)

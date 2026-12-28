@@ -260,6 +260,13 @@ internal fun WinCover(ctx: WinSceneCtx, modifier: Modifier, noArt: @Composable (
     if (ctx.cover != null) SmartArt(ctx.cover, ctx.name, modifier, request = rememberCoverRequest(ctx.cover), noArt = noArt) else noArt(modifier)
 }
 
+/**
+ * 869: a window's picture frame takes the cover's own shape, as the home screens' tiles do (866) - a square cover stood in a tall frame between
+ * two dull bars, a tall one in a square frame. At the top beside the words that start there, else [up] / [across] the middle. The frame's place
+ * in the window stays as it is: nothing moves when the cover comes in late. No cover, or "Whole covers" off: as before.
+ */
+internal fun Modifier.winCoverShape(ctx: WinSceneCtx, up: Float = 0f, across: Float = 0f): Modifier = coverShape(wholeShape(ctx.cover), up = up, across = across)
+
 private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
 
 // ───────────────────────────── Game shelf: the case comes off the shelf ─────────────────────────────
@@ -618,7 +625,7 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
             val onPage = ctx.page != WinPage.MAIN
             Row(Modifier.weight(1f, fill = onPage)) {
                 // The picture window: the cover whole, at its own shape (no strip).
-                Box(Modifier.width(minOf(w * (if (onPage) 0.16f else if (short) 0.24f else 0.3f), 150.dp)).aspectRatio(0.72f).border(3.dp, pal.frame, RoundedCornerShape(4.dp)).padding(3.dp)) {
+                Box(Modifier.width(minOf(w * (if (onPage) 0.16f else if (short) 0.24f else 0.3f), 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).border(3.dp, pal.frame, RoundedCornerShape(4.dp)).padding(3.dp)) {
                     SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color(0xFF26221C))
                 }
                 Spacer(Modifier.width(10.dp))
@@ -700,7 +707,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                 // The game on the face as a square inset, whole.
                 // (682q: on the cube's other faces the inset is a small mark - the face's room goes to the page)
                 val inset = if (ctx.page == WinPage.MAIN) minOf(side * 0.3f, 120.dp) else 52.dp
-                Box(Modifier.size(inset).storageFlightSlot(true).clip(RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
+                Box(Modifier.size(inset).winCoverShape(ctx).storageFlightSlot(true).clip(RoundedCornerShape(4.dp)).border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(4.dp))) {
                     // (682q: the small mark on the other faces is the picture only - a game without one shows the face's glass,
                     // never its console's name squeezed into 52 dp)
                     // (682ag: not an empty square - the console's initials on the game's colour, as the no-art plates)
@@ -855,7 +862,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
         }.background(themeDark(Color(0xFF1A1D23))).border(1.dp, a.copy(alpha = 0.45f), RoundedCornerShape(10.dp)).padding(14.dp)) {
             Row(Modifier.weight(1f, fill = onPage), verticalAlignment = Alignment.Top) {
                 val aw = if (compact) 64.dp else 86.dp
-                Box(Modifier.width(aw).aspectRatio(0.72f).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
+                Box(Modifier.width(aw).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)

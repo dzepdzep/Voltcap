@@ -227,7 +227,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
                         var coverStep by androidx.compose.runtime.remember(ctx.g.stableKey) { androidx.compose.runtime.mutableIntStateOf(0) }
                         val coverW = minOf(maxHeight * 0.72f, maxWidth * (when (coverStep) { 0 -> 0.55f; 1 -> 0.36f; else -> 0f }))
                         Row(Modifier.fillMaxSize()) {
-                            if (coverW > 0.dp) Box(Modifier.size(coverW, coverW / 0.72f).clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.3f))
+                            if (coverW > 0.dp) Box(Modifier.size(coverW, coverW / 0.72f).winCoverShape(ctx).clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.3f))
                                 .border(1.dp, Color.White.copy(alpha = 0.35f), RoundedCornerShape(3.dp))) {
                                 WinCover(ctx, Modifier.fillMaxSize())
                             }
@@ -782,7 +782,7 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
                     // (Sized here, not with aspectRatio under a width cap: that overflowed its slot and drew over the facts.)
                     val coverW = minOf(maxHeight * 0.72f, maxWidth * 0.6f)
                     if (ctx.page == WinPage.MAIN) Row(Modifier.fillMaxSize()) {
-                        Box(Modifier.width(coverW).height(coverW / 0.72f).background(Color.Black.copy(alpha = 0.1f))) {
+                        Box(Modifier.width(coverW).height(coverW / 0.72f).winCoverShape(ctx).background(Color.Black.copy(alpha = 0.1f))) {
                             WinCover(ctx, Modifier.fillMaxSize())
                         }
                         Spacer(Modifier.width(12.dp))
@@ -881,7 +881,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
             // [magCoverMs], so the new sheet arrives into a still column.)
             val coverFrac by androidx.compose.animation.core.animateFloatAsState(if (ctx.page == WinPage.MAIN) 0.78f else 0.5f,
                 if (rememberAnimationsEnabled()) tween(magCoverMs(), easing = FastOutSlowInEasing) else snap(), label = "magCover")
-            Box(Modifier.fillMaxHeight(coverFrac).aspectRatio(0.72f, matchHeightConstraintsFirst = true).graphicsLayer { rotationZ = 3f }) {
+            Box(Modifier.fillMaxHeight(coverFrac).aspectRatio(0.72f, matchHeightConstraintsFirst = true).winCoverShape(ctx).graphicsLayer { rotationZ = 3f }) {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.15f))) {
                     // (682ag, owner review 23 Nov: no picture was an empty grey card - the issue's own printed cover now: its
                     // masthead, the console's plate in the game's colour.)
@@ -1293,9 +1293,10 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
                     // bar there, whole.)
                     line("TROPHY", "[" + "#".repeat(filled) + ".".repeat(12 - filled) + "] ${ctx.earned}/${ctx.total}")
                 }
-                if (ctx.page == WinPage.MAIN && !compact) ctx.summary?.let {
+                // (869: on a handheld's height as well, unless its text is large - the lower half of the screen stood empty. Whole sentences.)
+                if (ctx.page == WinPage.MAIN && (!compact || androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.1f)) ctx.summary?.let {
                     Spacer(Modifier.height(6.dp))
-                    Text(it.uppercase(), style = style.copy(color = tc.dim, fontSize = fs * 0.85f), maxLines = 7)
+                    StoryPreview(it.uppercase(), 7, tc.dim, style = style.copy(fontSize = fs * 0.85f, lineHeight = fs * 0.85f * 1.35f))
                 }
             }
             Spacer(Modifier.width(16.dp))

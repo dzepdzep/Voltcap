@@ -106,7 +106,7 @@ internal fun AnimatedVisibilityScope.VoltPage(ctx: WinSceneCtx, p: WinPage, live
     }) {
         // The panel's head on its own pages: the cover as a small chip, the name whole, the page name in the charge colour.
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(34.dp).clip(RoundedCornerShape(5.dp)).background(Color.Black)) {
+            Box(Modifier.size(34.dp).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(5.dp)).background(Color.Black)) {
                 // (682s, ShelfText: with no picture the 34 dp chip got the console plate - "SNES" one letter a line; the chip is the
                 // game's own colour then, as the Cube's small mark (682q) - the name stands beside it)
                 SmartArt(ctx.cover, ctx.name, Modifier.fillMaxSize(), noArt = { m -> val app = ctx.appPackage; if (app != null) WinAppArt(app, m) else Box(m.background(placeholderBrush(ctx.g.hue))) { NoArtThumb(ctx.g) } })
