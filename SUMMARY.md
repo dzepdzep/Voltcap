@@ -4,7 +4,7 @@
 - Unchanged: pictures of real sides, your cuts and picks, one spine for all, Matching spines, Steam / Android cases; consoles without a reference; everything while the switch is off.
 - References, what was measured and what is approximate: docs/physical_media/CASE_SPINES_879.md.
 - Files: data/Features; ui: CaseSpines (new), Case3D, ShelfHome, TvRoomHome, RealMedia, Carousel, BoxSides, SettingsDialog, SettingsIndex; tests CaseSides879Test (new), CaseSide879RoboTest (pictures only), PresetHome848RoboTest (render options SIDES, SPINES).
-- **Checked:** 7 new tests, now / new / real pictures of 23 consoles, six presets with the switch on looked at (CLOUD RENDER); static checks strict PASS. Full unit run: running. **Not tested:** on a handheld (HW-86).
+- **Checked:** 7 new tests, now / new / real pictures of 23 consoles, six presets with the switch on looked at (CLOUD RENDER); static checks strict PASS. Full unit run on 879: 6497 tests, no failures. **Not tested:** on a handheld (HW-86).
 
 # Update 878 (28 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - cartridges in long mixed lists, badges off their labels everywhere; NOT in qa-875; for the version after v0.7.2
 - **Smoother with many consoles:** the new cartridges' light is kept for about 14 kinds at the size they are drawn (24 MB, as before); it was five full-size ones, so a list with more cartridge consoles worked it out again for each piece coming in, in some places on the screen's thread. The work itself is a table look-up now.
