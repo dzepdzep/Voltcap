@@ -75,7 +75,7 @@ class Artless832RoboTest {
             if (w >= 640f) assertTrue("$w $open: too narrow to read", end - start >= 220.dp)
         }
         val src = listOf("src/main", "app/src/main").map { java.io.File("$it/java/com/shelf/launcher/ui/StyleArctic.kt") }.first { it.exists() }.readText()
-        assertTrue("widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen))" in src && "artlessWidth = arcticConsoleWidth(" in src)
+        assertTrue("widthIn(max = arcticWordsWidth(w, contentStart, alwaysOpen, partsFrom))" in src && "artlessWidth = arcticConsoleWidth(" in src)
     }
 
     /** 858 (D758): the name stays under its card up to the right edge, and always has room. */

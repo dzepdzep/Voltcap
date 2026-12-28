@@ -29,7 +29,8 @@ class Flip867Test {
     @Test fun thePickedGameIsNeverFarFromItsPlaceWhileHeld() {
         assertEquals(9.75f, heldNear(8.2f, 10f, true), 1e-4f); assertEquals(10.25f, heldNear(11f, 10f, true), 1e-4f)
         assertEquals(10.1f, heldNear(10.1f, 10f, true), 1e-4f); assertEquals("a single step glides all the way", 9f, heldNear(9f, 10f, false), 1e-4f)
-        for (f in listOf("TileBig", "AnchoredStrip", "StyleArctic", "StyleRecordCrate")) assertTrue(f, "heldNear(" in src("ui/$f.kt"))
+        for (f in listOf("TileBig", "AnchoredStrip", "StyleRecordCrate")) assertTrue(f, "heldNear(" in src("ui/$f.kt"))
+        for (f in listOf("StyleArctic", "StyleConsoleHomes")) assertTrue(f, "heldView(" in src("ui/$f.kt")) // (871: heldNear, one place more in view)
     }
 
     @Test fun aWholeCoverLosesNothing() { // D766

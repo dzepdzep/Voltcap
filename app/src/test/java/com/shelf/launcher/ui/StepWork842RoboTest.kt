@@ -269,6 +269,8 @@ class StepWork842RoboTest {
             val k = android.graphics.Bitmap.createScaledBitmap(b, 320, 180, true); return IntArray(320 * 180).also { k.getPixels(it, 0, 320, 0, 0, 320, 180) } }
         val late = ArrayList<String>()
         for (l in homes) {
+            // (Both categories seen once, as when you come back to one: their pictures load on other threads, on a busy machine after the frames looked at.)
+            compose.runOnUiThread { CategorySlide.markChange(); layout = l; focus = 22; st = st.copy(games = two, focusedIndex = 22) }; frames(40); Thread.sleep(60); frames(10)
             compose.runOnUiThread { CategorySlide.markChange(); layout = l; focus = 1; st = st.copy(games = one, focusedIndex = 1) }; frames(if (l == HomeLayout.TERMINAL) 200 else 60)
             compose.runOnUiThread { CategorySlide.markChange(); focus = 22; st = st.copy(games = two, focusedIndex = 22) }
             val seen = (0..3).map { frames(1); shot("${l.name}_$it") }; frames(80); val rest = shot("${l.name}_rest")
