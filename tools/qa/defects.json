@@ -10250,16 +10250,18 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed further in 880 (cloud), needs a handheld",
+   "status": "better (28 Dec 2026, Flip 2, qa-880-fbb2032), not gone",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt",
     "app/src/test/java/com/shelf/launcher/ui/Flip874Test.kt",
-    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
    "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame. 880: a box starts filling with half of what the last one took in a frame (BoxReady.step), so on a quick handheld about three frames instead of five.",
-   "hardware_878": "60 frames/s, L2 back to All: 7 frames without a case (12 with qa-871)."
+   "hardware_878": "60 frames/s, L2 back to All: 7 frames without a case (12 with qa-871).",
+   "hardware_880": "60 frames/s, L2 back to All, second and third time: 5 frames without a case (12 with qa-871, 7 with qa-878); the cases' shadows are there already."
   },
   {
    "id": "D830",
@@ -10338,15 +10340,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
-    "docs/qa-evidence/hw-20261228-878/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-878/RESULTS.md",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
    "fix": "874: after the light has come to the save, the console's heading is put back in view (SaveExplorer.kt). 880: the cause - the jump hung on the value it cleared half way, so it was ended there and 874's last look at the heading never ran. It now hangs on a count a press, and while it runs the light's own bring-into-view stays off (vaultBring). Vault880RoboTest.",
-   "hardware_878": "L1 with 3 s to settle after each press: the heading in view once in five; on PlayStation 2, GameCube and PSP the save itself is cut at its top as well. L1 every 0.75 s: twice in nine. R1 nine of nine."
+   "hardware_878": "L1 with 3 s to settle after each press: the heading in view once in five; on PlayStation 2, GameCube and PSP the save itself is cut at its top as well. L1 every 0.75 s: twice in nine. R1 nine of nine.",
+   "hardware_880": "L1 every 3 s nine of nine, L1 and R1 every 0.7 s nine of nine each: the console's name in view, the lit save whole. Down in the same instant as L1: D848."
   },
   {
    "id": "D835",
@@ -10476,14 +10480,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/RealLabels.kt",
-    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
-   "fix": "880: a logo or wide picture whose load failed counts as none at once, and is remembered for the session (PartsMissing), so the sticker is printed with the cover straight away. Flip880Test."
+   "fix": "880: a logo or wide picture whose load failed counts as none at once, and is remembered for the session (PartsMissing), so the sticker is printed with the cover straight away. Flip880Test.",
+   "hardware_880": "On film, Grid twice, game window, Pocket Quest twice, Inspect: printed in the first frame. The same wait is left in the new case sides: D849."
   },
   {
    "id": "D844",
@@ -10491,13 +10497,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CartShells.kt",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
-   "fix": "880: the sticker prints the name through GeneratedLabels.cleanName; the ids still read the file's own name."
+   "fix": "880: the sticker prints the name through GeneratedLabels.cleanName; the ids still read the file's own name.",
+   "hardware_880": "Stickers without a cover: Pokemon Emerald, Tetris, Mario Kart 64, Super Metroid."
   },
   {
    "id": "D845",
@@ -10505,13 +10513,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
-   "fix": "880: PhysicalOverrides.base - the list without your picks is kept before the first one; a picture of your own is never taken (or saved) as a scraped one. Flip880Test."
+   "fix": "880: PhysicalOverrides.base - the list without your picks is kept before the first one; a picture of your own is never taken (or saved) as a scraped one. Flip880Test.",
+   "hardware_880": "Back at once in Grid and in the window, and after a restart."
   },
   {
    "id": "D846",
@@ -10519,13 +10529,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
-   "fix": "880: TILE_CUT 0.34. Flip880Test."
+   "fix": "880: TILE_CUT 0.34. Flip880Test.",
+   "hardware_880": "Tiles and Spotlight, 2:3 covers of Nintendo 64 and Game Boy Advance games."
   },
   {
    "id": "D847",
@@ -10533,13 +10545,75 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 880 (cloud), needs a handheld",
+   "status": "verified (28 Dec 2026, Flip 2, qa-880-fbb2032)",
    "found": "28 Dec 2026, Flip 2, qa-878-f2181fd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleMagazine.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleMagazine.kt",
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
    ],
-   "fix": "880: as many badges as stand whole in the measured box (magBadges). Flip880Test."
+   "fix": "880: as many badges as stand whole in the measured box (magBadges). Flip880Test.",
+   "hardware_880": "Four whole pictures."
+  },
+  {
+   "id": "D848",
+   "title": "Save Vault, L1 (or R1) and Down in the same instant: the light lands in another console than the next row down (four of four on the Flip 2 with no pause between the presses; right with 0.1, 0.2 and 0.3 s between them, four of four each)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+   ],
+   "fix": "L1 sets selected at once, but the focus stays on the old save until LaunchedEffect(jumps) has scrolled there and waited 30 ms; the D-pad moves the focus from the old slot (seen: Down from the save before L1), or from where the list happens to stand when L1 went round its end (seen: one console above). While jumpTo >= 0 take a D-pad press as finishing the jump first: scrollToItem, firstFocus.takeFocus(), then move."
+  },
+  {
+   "id": "D849",
+   "title": "Case sides like the real ones (879, off by default): a game whose logo picture can't be loaded shows an empty dark side for 1.5 s, every time it comes on screen (Game shelf two of two, Case flow two of two on film, there the side is blank), then its name",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/CaseSpines.kt"
+   ],
+   "fix": "The rest of D843: rememberCaseSide waits 1500 ms while logo == null, though its load has failed, and keeps what it then makes under another key than the one it looks up (peekNamed(key)), so the next visit waits again; warmCaseSide gives up on a missing logo. Take a failed load as 'there is none', as the stickers do since 880."
+  },
+  {
+   "id": "D850",
+   "title": "Settings > Game look > Mastered games > 'Golden border': only the Voltcap row's cards get the golden frame. In Grid and Tiles a mastered game's cover looks the same as with 'Badge with text' (Tiles: the sheen; Grid: nothing at all on an ordinary cover), though the page says 'The same in every layout'",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
+    "app/src/main/java/com/shelf/launcher/ui/TileHome.kt"
+   ],
+   "fix": "masteredStyle is read in GameCard only (awardFrame / awardBorder). Give the other homes the same through one modifier beside awardShine (AwardShine.keys), or say in the setting which homes show it; Grid's plain cover (WholeCover / SlotImage) has no awardShine either."
+  },
+  {
+   "id": "D851",
+   "title": "Crash, once: Case sides like the real ones (879, off by default) on, app just restarted, Case flow, Right held: IllegalStateException 'Reading a state that was created after the snapshot was taken' in HomeScans.of (Case3D, CaseFlowRow). To be fixed before the switch is on by default",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "open",
+   "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/RealMedia.kt",
+    "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
+    "docs/qa-evidence/hw-20261228-880/d851_crash.txt"
+   ],
+   "fix": "WarmCaseNeighbours calls HomeScans.knownHere(g.stableKey) on Dispatchers.IO (only when caseSideFor(g)): slot() makes two mutableStateOf in a plain HashMap away from the main thread, and the row, composing in an older snapshot, reads them. Ask HomeScans.known(key) there (reads the map, makes no slot), and never call slot() / of() / knownHere() off the main thread; a test that warms on another thread while a row composes."
   }
  ]
 }
