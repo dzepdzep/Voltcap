@@ -92,7 +92,7 @@ class BoxSidesLabels465Test {
 
     @Test fun noGeneratedPrintOverARealLabelScan() {
         val cs = src("ui/CartShells.kt")
-        assertTrue(cs.contains("val plaque = header?.takeIf { !scan }"))
+        assertTrue(cs.contains("val plaque = header?.takeIf { !scan && !realLabel }"))
         assertTrue(cs.contains("""val switchHeader = if (plaque == null && s.id == "switch" && !scan)"""))
         assertTrue(cs.contains("""val paperOn = plaque == null && switchHeader == null && !scan && art != null && (s.id == "ds" || s.id == "3ds")"""))
         assertTrue(cs.contains("val ids = if (!scan) com.shelf.launcher.data.LabelIds.of(title) else null"))

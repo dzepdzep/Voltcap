@@ -184,6 +184,7 @@ class StepWork842RoboTest {
         val want = System.getenv("VOLTCAP_HELD").orEmpty().split(Regex("[ ,]+"))
         val dir = java.io.File("build/held851").apply { mkdirs() }
         Features.tileBig.value = "BIG" in want // (TILES BIG = Tile home's Big cover)
+        if ("FLIP" in want) { Features.carouselView.value = CarouselView.FLIP; Features.carouselLayouts.value += HomeLayout.CLASSIC.name } // (CLASSIC FLIP = the Record flip preset)
         heldShots(HomeLayout.pickable.filter { want == listOf("1") || it.name in want }) { l, shots ->
             val w = shots[0].width / 2; val h = shots[0].height / 2; val o = android.graphics.Bitmap.createBitmap(w * 2, h * 2, android.graphics.Bitmap.Config.ARGB_8888)
             shots.forEachIndexed { i, b -> android.graphics.Canvas(o).drawBitmap(android.graphics.Bitmap.createScaledBitmap(b, w, h, true), (i % 2 * w).toFloat(), (i / 2 * h).toFloat(), null) }

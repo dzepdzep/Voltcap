@@ -98,7 +98,10 @@ class FlipPages874RoboTest(private val what: String) {
         // Out to the keys, and back up to its first line.
         repeat(3) { key(KeyEvent.KEYCODE_DPAD_DOWN); frames(24) }
         var top = storyCut()?.first ?: Float.MAX_VALUE; way.clear(); presses = 0
-        while (top > 2f && presses++ < 30) { key(KeyEvent.KEYCODE_DPAD_UP); frames(24); top = storyCut()?.first ?: Float.MAX_VALUE; way += "${focused().take(24)}|${top.toInt()}" }
+        while (top > 2f && presses++ < 30) {
+            // (Night menu's keys stand beside its page, not under it: Left goes back to it.)
+            key(if (what == "NIGHT" && way.size == 2) KeyEvent.KEYCODE_DPAD_LEFT else KeyEvent.KEYCODE_DPAD_UP); frames(24); top = storyCut()?.first ?: Float.MAX_VALUE; way += "${focused().take(24)}|${top.toInt()}"
+        }
         println("story $what: end ${end.toInt()} top ${top.toInt()} $way")
         assertTrue("$what: no way back to its first line: $way", top <= 2f)
     }

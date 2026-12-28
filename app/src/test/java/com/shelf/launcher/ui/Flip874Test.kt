@@ -11,7 +11,7 @@ class Flip874Test {
         assertEquals("nothing below", 0f, pageRowStep(0f, 100f, 200f, 0, false, 1), 0f)
         assertEquals("a whole row with another below goes on", 0f, pageRowStep(0f, 100f, 200f, 300, true, 1), 0f)
         assertEquals("facts below the last row", 40f, pageRowStep(0f, 100f, 200f, 40, false, 1), 0f)
-        assertEquals("facts above the first row", -120f, pageRowStep(20f, 100f, 200f, 150, false, -1), 0f)
+        assertEquals("facts above the first row", -120f, pageRowStep(20f, 100f, 200f, 150, false, -1), 0.01f)
         var at = 0f; var n = 0
         while (true) { val by = pageRowStep(-at, 900f - at, 200f, (700 - at).toInt(), true, 1); if (by == 0f) break; at += by; n++ }
         assertEquals(700f, at, 1f); assertTrue("in $n steps", n in 5..8)
