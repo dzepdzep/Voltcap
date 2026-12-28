@@ -203,7 +203,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("TICKED " + earnedDay(it).uppercase()).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("TICKED " + earnedDay(it, caps = true)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% OF PLAYERS".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }?.uppercase()
                                 )

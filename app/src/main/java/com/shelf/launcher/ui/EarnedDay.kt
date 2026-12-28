@@ -19,9 +19,11 @@ private fun stampOf(raw: String): Date? = STAMP.find(raw.trim())?.let { m ->
 /**
  * Update 876: the day an achievement was earned (or a comment written), as people write it and like "Last played" beside it:
  * "Dec 1, 2026", in the handheld's own language and time. Every list showed the raw text of the site ("2026-12-01 10:00:00"),
- * whose day is the UTC one. Text that isn't such a time stays as given.
+ * whose day is the UTC one. Text that isn't such a time stays as given. [caps]: for a page
+ * that writes in capitals.
  */
-internal fun earnedDay(raw: String): String = stampOf(raw)?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(it) } ?: raw.trim()
+internal fun earnedDay(raw: String, caps: Boolean = false): String =
+    stampOf(raw)?.let { DateFormat.getDateInstance(DateFormat.MEDIUM).format(it).let { d -> if (caps) d.uppercase() else d } } ?: raw.trim()
 
 /** [earnedDay] with the time ("Dec 1, 2026 10:00"). */
 internal fun earnedDayAndTime(raw: String): String = stampOf(raw)?.let {

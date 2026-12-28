@@ -76,7 +76,7 @@ internal fun shopAwardCount(earned: Int, total: Int): String = "${earned.coerceI
 
 /** An achievement's line on the card: "EARNED <date>" / "EARNED" when yours, "NOT YET" otherwise. Pure. */
 internal fun shopAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "EARNED ${earnedDay(it).uppercase()}" } ?: "EARNED"
+    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "EARNED ${earnedDay(it, caps = true)}" } ?: "EARNED"
 
 /** How many of the card's [holes] are punched: one earned always punches one, all only when every one is earned. Pure. */
 internal fun shopPunched(earned: Int, total: Int, holes: Int): Int = nativeMeterLit(earned, total, holes) // (801, D441: never throws)

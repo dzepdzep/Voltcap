@@ -201,7 +201,7 @@ private fun ArcadeHighScores(ctx: WinSceneCtx, live: Boolean, glow: TextStyle, l
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("CLEARED " + earnedDay(it).uppercase()).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("CLEARED " + earnedDay(it, caps = true)).trim() },
                                     ach.unlockPercent?.let { "%.1f%% OF PLAYERS".format(it) },
                                     ach.type?.takeIf { it.isNotBlank() }?.uppercase()
                                 )

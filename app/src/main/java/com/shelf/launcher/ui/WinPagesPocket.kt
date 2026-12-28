@@ -136,9 +136,9 @@ internal fun ribbonRecordLine(earned: Int, total: Int): String {
 internal fun pocketAwardLine(face: PocketFace, earned: Boolean, date: String?): String {
     val d = date?.trim()?.takeIf { it.isNotEmpty() }
     return when (face) {
-        PocketFace.CLASSIC -> if (!earned) "NOT YET" else d?.let { "GOT ${earnedDay(it).uppercase()}" } ?: "GOT"
+        PocketFace.CLASSIC -> if (!earned) "NOT YET" else d?.let { "GOT ${earnedDay(it, caps = true)}" } ?: "GOT"
         PocketFace.RIBBON -> if (!earned) "Not earned yet" else d?.let { "Earned ${earnedDay(it)}" } ?: "Earned"
-        PocketFace.QUEST -> if (!earned) "OPEN" else d?.let { "CLEARED ${earnedDay(it).uppercase()}" } ?: "CLEARED"
+        PocketFace.QUEST -> if (!earned) "OPEN" else d?.let { "CLEARED ${earnedDay(it, caps = true)}" } ?: "CLEARED"
     }
 }
 

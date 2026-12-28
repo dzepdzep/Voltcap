@@ -77,7 +77,7 @@ internal fun fileStarsLine(earned: Int, total: Int): String =
 
 /** A star row's note: "GOT IT <date>" / "GOT IT" when yours, "NOT YET" still to get. Pure. */
 internal fun fileEntryLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "GOT IT ${earnedDay(it).uppercase()}" } ?: "GOT IT"
+    if (!earned) "NOT YET" else date?.takeIf { it.isNotBlank() }?.let { "GOT IT ${earnedDay(it, caps = true)}" } ?: "GOT IT"
 
 /** A row's points: "+N", nothing without points. Pure. */
 internal fun filePoints(points: Int?): String? = points?.let { "+$it" }

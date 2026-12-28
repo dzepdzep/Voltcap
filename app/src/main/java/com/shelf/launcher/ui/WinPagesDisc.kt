@@ -67,7 +67,7 @@ internal fun discTrackNo(i: Int): String = (i + 1).coerceAtLeast(1).toString().p
 
 /** An achievement's status on the program list: "PLAYED <date>" / "PLAYED" when yours, "NOT PLAYED" otherwise. Pure. */
 internal fun discAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "NOT PLAYED" else date?.takeIf { it.isNotBlank() }?.let { "PLAYED ${earnedDay(it).uppercase()}" } ?: "PLAYED"
+    if (!earned) "NOT PLAYED" else date?.takeIf { it.isNotBlank() }?.let { "PLAYED ${earnedDay(it, caps = true)}" } ?: "PLAYED"
 
 /** How many of the level meter's [bars] are lit: one earned always lights one, all only when every one is earned. Pure. */
 internal fun discLevel(earned: Int, total: Int, bars: Int): Int = nativeMeterLit(earned, total, bars) // (801, D441: never throws)
@@ -303,7 +303,8 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText((ach.title ?: "Untitled").uppercase(), color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, fontFamily = FontFamily.Monospace)
-                                    Text(discAwardLine(earned, ach.dateEarned), color = sub, fontSize = 10.sp, lineHeight = 13.sp, fontFamily = FontFamily.Monospace)
+                                    // (876: "PLAYED DEC 31, 2026" on one line in the narrow display, a little smaller at large text)
+                                    FitText(discAwardLine(earned, ach.dateEarned), color = sub, maxSize = 10.sp, minSize = 8.sp, maxLines = 1, style = uiFontStyle().copy(fontFamily = FontFamily.Monospace), slideWhenCut = true, extraLine = false)
                                 }
                                 ach.points?.let { pts ->
                                     Text("+$pts", color = text, fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace,

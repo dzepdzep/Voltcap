@@ -170,7 +170,7 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
-                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("IN THE LIGHT SINCE " + earnedDay(it).uppercase()).trim() },
+                                    (ach.dateEarnedHardcore ?: ach.dateEarned)?.let { ("IN THE LIGHT SINCE " + earnedDay(it, caps = true)).trim() },
                                     ach.unlockPercent?.let { "%.1f %% OF PLAYERS".format(it) }
                                 )
                                 if (facts.isNotEmpty()) Text(facts.joinToString("  ·  "), color = light, fontSize = 10.sp, letterSpacing = 1.sp, fontWeight = FontWeight.Bold,

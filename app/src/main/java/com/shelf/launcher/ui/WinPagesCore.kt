@@ -74,7 +74,7 @@ internal fun coreAwardCount(earned: Int, total: Int): String = "${earned.coerceI
 
 /** An achievement's status: "UNLOCKED <date>" / "UNLOCKED" when yours, "LOCKED" otherwise. Pure. */
 internal fun coreAwardLine(earned: Boolean, date: String?): String =
-    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${earnedDay(it).uppercase()}" } ?: "UNLOCKED"
+    if (!earned) "LOCKED" else date?.takeIf { it.isNotBlank() }?.let { "UNLOCKED ${earnedDay(it, caps = true)}" } ?: "UNLOCKED"
 
 /** How many of the charge bar's [cells] are lit: one earned always charges one, all only when every one is earned. Pure. */
 internal fun coreCharge(earned: Int, total: Int, cells: Int): Int = nativeMeterLit(earned, total, cells) // (801, D441: never throws)
