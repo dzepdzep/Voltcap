@@ -806,7 +806,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                     }
                 }.verticalScroll(rememberScrollState())) {
                     facts.forEachIndexed { i, (l, v) ->
-                        Row(Modifier.fillMaxWidth().padding(vertical = 2.dp).then(if (i == 0) Modifier.onSizeChanged { rowH = it.height } else Modifier)) {
+                        Row(Modifier.fillMaxWidth().then(if (i == 0) Modifier.onSizeChanged { rowH = it.height } else Modifier).padding(vertical = 2.dp)) { // (870: measured with its padding - the last row was cut)
                             Text("${i + 1}.", color = red, fontSize = 11.sp, fontWeight = FontWeight.Bold, modifier = Modifier.width(22.dp))
                             Text(l, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, fontFamily = FontFamily.Serif, modifier = Modifier.width(78.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f)))
                             Text(v, color = ink, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, fontFamily = FontFamily.Serif, modifier = Modifier.weight(1f))

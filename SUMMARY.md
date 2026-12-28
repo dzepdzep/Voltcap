@@ -2,7 +2,7 @@
 - **Details (D803, D804):** the facts stand side by side (`NativeFactGrid`), so the game's story is in view in about 15 layouts where it lay below; the scroll bar no longer covers the values.
 - **Achievements (D805):** "Order" stands at its line's end; an achievement without a description is centred in its row.
 - **Size and Text size reach the popups (D806):** Settings promised it, but a popup is a window of its own and started at the system's size again. Every window goes through `ScaledDialog` now (`LocalAppScale` from the theme); at Default / Normal nothing changes. The second screen keeps the system's size, as before.
-- **Large text:** label columns grow with the letters ("Last played" touched its value in Shelf, Case stacks, Consoles). **Pocket ribbon:** the tabs on one line. **Record crate:** the keys stay at the foot with More open (D807).
+- **Large text:** a short story in a window ends with a whole sentence everywhere (Airy, Library and three more still ended in "..."); Record crate's fact list shows whole rows; label columns grow with the letters ("Last played" touched its value in Shelf, Case stacks, Consoles). **Pocket ribbon:** the tabs on one line. **Record crate:** the keys stay at the foot with More open (D807).
 - Files: ui: ScaledDialog (new), theme/Theme, NativePageKit, WinPages* (27), WinScenesMore, and one import or call in each of the 35 files that open a window; tests Polish870Test (new), PresetHome848RoboTest, Batch675rTest.
 - **Checked:** CLOUD RENDERS of all 53 game windows (Details, Achievements, the main page and Details at large text) looked at. Full unit run: pending. Not on a handheld yet: HW-80.
 
