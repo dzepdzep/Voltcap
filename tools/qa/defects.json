@@ -9286,52 +9286,52 @@
    "fix": "none yet"
   },
   {
-   "id": "D768",
+   "id": "D780",
    "title": "Blurred copy of the cover above, below or beside covers that don't have their tile's shape",
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
    "status": "fixed in 866 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt"
    ],
    "fix": "The tile takes the cover's own shape inside its unchanged place (coverShape); where a place has to be filled, one calm dark colour of the cover (CoverToneGround)."
   },
   {
-   "id": "D769",
+   "id": "D781",
    "title": "Carousel (Hero): square covers cut at both sides, letters of the title gone",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
    "status": "fixed in 866 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt"
    ],
    "fix": "Its cards take the cover's shape too."
   },
   {
-   "id": "D770",
+   "id": "D782",
    "title": "Large text: home parts over the layout's own words in Case flow, Circuit, Consoles, Cover details, Cross menu, Memory card, Arctic and Icon bar",
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
    "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PartSpots.kt"
    ],
    "fix": "Free places of their own for large text; three presets' parts find their place themselves."
   },
   {
-   "id": "D771",
+   "id": "D783",
    "title": "Circuit and Cross menu on a pale theme: words nearly the colour of the ground",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
    "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
@@ -9339,26 +9339,26 @@
    "fix": "Dark ink on a pale board; a deep shade on top of the Cross menu."
   },
   {
-   "id": "D772",
+   "id": "D784",
    "title": "Circuit: \"Continue\" cut in its switch; chip numbers half under the next chip",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
    "status": "fixed in 864 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/StyleCircuit.kt"
    ],
    "fix": "The switch is as wide as its word; the number stands at the chip's trace."
   },
   {
-   "id": "D773",
+   "id": "D785",
    "title": "A cartridge photo with empty room round it: the circuit board / back stood out round it when turned",
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
    "status": "fixed in 865 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleArtRequests.kt"
@@ -9366,13 +9366,13 @@
    "fix": "The empty room is cut off (TrimToOpaque) for the front, the thickness and the back alike."
   },
   {
-   "id": "D774",
+   "id": "D786",
    "title": "A cartridge photo's sides and back took the colour of one single spot (a groove, a glint)",
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
    "status": "fixed in 865 (tests / cloud render; not yet checked on a handheld)",
-   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D768",
+   "found": "2026-12-28 cloud renders of every preset (698x392, 640x480, also with 1.3 text) and of 13 cut-out photographs; owner's message of 28 Dec for D780",
    "evidence": [
     "app/src/main/java/com/shelf/launcher/ui/SolidPiece.kt"
    ],
