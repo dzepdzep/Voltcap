@@ -661,22 +661,22 @@ private fun PqMediaBig(c: StyleCtx, g: Game, tilt: Boolean, modifier: Modifier) 
                 }
             }
         ) {
-            if (covers) PqCover(c, g, Modifier.fillMaxSize()) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, badgeOnPrint = false)
+            if (covers) PqCover(c, g, Modifier.fillMaxSize(), alone = true) else StyleArt(c, g, Modifier.fillMaxSize(), corner = 4.dp, badgeOnPrint = false)
         }
     }
 }
 
 /** The plain cover (Cover art, or the Spines look): your picture, else the app's icon, else its name. */
 @Composable
-private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier) {
+private fun PqCover(c: StyleCtx, g: Game, modifier: Modifier, alone: Boolean = false) {
     val titles = LocalTitleOptions.current
     val url = c.cover(g) ?: c.wide(g)
     // (0.6.15: its own layer, so the cut-corner clip is drawn once, not again on every frame the strip moves.)
-    Box(modifier.coverShape(if (url == c.cover(g)) wholeShape(url) else null).gameOrigin(g.stableKey, g.stableKey == c.game?.stableKey).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
+    Box(modifier.coverShape(if (url == c.cover(g)) wholeShape(url, alone) else null).gameOrigin(g.stableKey, g.stableKey == c.game?.stableKey).graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
         .clip(PqChamfer(4.dp)).background(placeholderBrush(g.hue))) {
         when {
             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the chamfered card.)
-            url != null && url == c.cover(g) -> CoverOnCard(url, g.name, rememberStyleArtRequest(url, trim = true)) // (855: whole)
+            url != null && url == c.cover(g) -> CoverOnCard(url, g.name, rememberStyleArtRequest(url, trim = true), alone = alone) // (855: whole)
             url != null -> SlotImage(rememberStyleArtRequest(url), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork())
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
             ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), badge = true)

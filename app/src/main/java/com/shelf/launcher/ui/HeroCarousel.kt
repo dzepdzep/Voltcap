@@ -721,7 +721,8 @@ private fun InfoRegion(
                 modifier = Modifier.pointerInput(p) { detectTapGestures { pageTap((p.ordinal + 1).mod(count)) } })
         } else
         Row(horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text("◀", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp)
+            Text("◀", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, // (872: a tap turns the page here too)
+                modifier = Modifier.pointerInput(p) { detectTapGestures { pageTap((p.ordinal - 1).mod(HeroPage.values().size)) } })
             HeroPage.values().forEachIndexed { i, hp ->
                 val on = hp == p
                 Column(
@@ -736,7 +737,8 @@ private fun InfoRegion(
                     Box(Modifier.width(if (on) 18.dp else 0.dp).height(2.dp).background(ShelfTheme.accent))
                 }
             }
-            Text("▶", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp)
+            Text("▶", color = Color.White.copy(alpha = 0.4f), fontSize = 10.sp, // (872: a tap turns the page here too)
+                modifier = Modifier.pointerInput(p) { detectTapGestures { pageTap((p.ordinal + 1).mod(HeroPage.values().size)) } })
         }
         }
     }

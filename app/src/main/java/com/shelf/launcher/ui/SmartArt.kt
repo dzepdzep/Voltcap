@@ -144,6 +144,14 @@ internal object ArtFallback {
      * it was 16 % and 5 % - titles are printed right to the edge, their first and last letters were trimmed.)
      */
     const val WHOLE_CUT = 0.02f
+
+    /**
+     * 872 (owner: no games of different sizes in a row): what a cover may lose to fill its square tile. A box a third wider than high (Super
+     * Nintendo, Nintendo 64) fills it; a 16:9 picture still stands whole across it (816).
+     */
+    const val TILE_CUT = 0.3f
+    /** What a cover may lose in a square tile (reads state); [whole]: with Whole covers on. */
+    fun tileCut(whole: Float = SmartFill.MAX_CROP): Float = if (wholeCovers()) whole else TILE_CUT
     const val EDGE = 0f
 
     /**
@@ -253,8 +261,8 @@ internal fun WholeCover(url: String, contentDescription: String?, request: Any?,
  * "Whole covers" ([WholeCover]) a square cover on a tall card keeps the sides of its title; off, it fills the card as before.
  */
 @Composable
-internal fun CoverOnCard(url: String, contentDescription: String?, request: Any?, modifier: Modifier = Modifier, onError: () -> Unit = {}) {
-    if (ArtFallback.wholeCovers()) WholeCover(url, contentDescription, request, modifier, onError)
+internal fun CoverOnCard(url: String, contentDescription: String?, request: Any?, modifier: Modifier = Modifier, alone: Boolean = false, onError: () -> Unit = {}) {
+    if (alone || ArtFallback.wholeCovers()) WholeCover(url, contentDescription, request, modifier, onError)
     else SlotImage(request, contentDescription, modifier.fillMaxSize(), contentScale = ContentScale.Crop, onError = { onError() })
 }
 
@@ -339,8 +347,8 @@ internal object CoverShape {
     }
 }
 
-/** 866: [url] when its tile takes the cover's shape (Whole covers on; reads state), else null. */
-internal fun wholeShape(url: String?): String? = url?.takeIf { ArtFallback.wholeCovers() }
+/** 866: [url] when its tile takes the cover's shape (reads state), else null: with Whole covers on, and (872) always where a cover stands [alone]. */
+internal fun wholeShape(url: String?, alone: Boolean = false): String? = url?.takeIf { alone || ArtFallback.wholeCovers() }
 
 /** 853: the place of a cover's [band] (w / h) in a card of shape [room]; null: the whole card. */
 internal fun Modifier.coverBand(band: Float?, room: Float): Modifier =

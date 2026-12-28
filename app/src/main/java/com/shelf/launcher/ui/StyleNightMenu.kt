@@ -310,7 +310,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
         Box(
             Modifier.padding(start = maxWidth * 0.05f, top = maxHeight * 0.12f).size(frameH * 0.78f, frameH)
                 // (866: the frame takes the cover's own shape, standing over its tag - a square one had bands above and below and lost its sides)
-                .coverShape(wholeShape(c.cover(g)?.takeUnless { StyleArtFailed.has(it) }))
+                .coverShape(wholeShape(c.cover(g)?.takeUnless { StyleArtFailed.has(it) }, alone = true))
                 .graphicsLayer {
                     val e = NightMotion.ease(NightMotion.layer(enter.value, 1f, 0.06f, 0.55f))
                     val k = kick.value
@@ -332,7 +332,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                 // old category's.)
                 androidx.compose.animation.Crossfade(targetState = cover, label = "nmCover",
                     animationSpec = swapFade(if (animate) 200 else 0)) { cv ->
-                    if (cv != null) CoverOnCard(cv, g.name, rememberStyleArtRequest(cv, trim = true), Modifier.slanted(NIGHT_FRAME_SKEW), onError = { StyleArtFailed.note(cv) }) // (855: whole)
+                    if (cv != null) CoverOnCard(cv, g.name, rememberStyleArtRequest(cv, trim = true), Modifier.slanted(NIGHT_FRAME_SKEW), alone = true, onError = { StyleArtFailed.note(cv) }) // (855: whole)
                     else if (g.sourceType == com.shelf.launcher.data.SourceType.APP) AppIconArt(g.packageName, wide = false, modifier = Modifier.fillMaxSize())
                     // (810, D470 - KONKR x1.3: the name ran under the frame's slanted sides, 'hadow Of The Colossus'. It keeps inside the
                     // slant - the frame's skew is 12 % of its height - and wraps there.)

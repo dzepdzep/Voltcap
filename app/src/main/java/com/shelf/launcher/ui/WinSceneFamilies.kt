@@ -263,9 +263,9 @@ internal fun WinCover(ctx: WinSceneCtx, modifier: Modifier, noArt: @Composable (
 /**
  * 869: a window's picture frame takes the cover's own shape, as the home screens' tiles do (866) - a square cover stood in a tall frame between
  * two dull bars, a tall one in a square frame. At the top beside the words that start there, else [up] / [across] the middle. The frame's place
- * in the window stays as it is: nothing moves when the cover comes in late. No cover, or "Whole covers" off: as before.
+ * in the window stays as it is: nothing moves when the cover comes in late. (872: whatever "Whole covers" says, it stands alone here.)
  */
-internal fun Modifier.winCoverShape(ctx: WinSceneCtx, up: Float = 0f, across: Float = 0f): Modifier = coverShape(wholeShape(ctx.cover), up = up, across = across)
+internal fun Modifier.winCoverShape(ctx: WinSceneCtx, up: Float = 0f, across: Float = 0f): Modifier = coverShape(wholeShape(ctx.cover, alone = true), up = up, across = across)
 
 private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
 

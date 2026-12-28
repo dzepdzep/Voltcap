@@ -589,7 +589,7 @@ private fun GcPreview(c: StyleCtx, g: Game, cx: Dp, cy: Dp, maxW: Dp, maxH: Dp, 
             .pointerInput(Unit) { detectTapGestures { open() } }
     ) {
         AnimatedContent(targetState = g, label = "gcPreview", transitionSpec = { gameSwap() }) { shown ->
-            StyleArt(c, shown, Modifier.size(w, h), focused = true, fx = pulse, ring = accent)
+            StyleArt(c, shown, Modifier.size(w, h), focused = true, fx = pulse, ring = accent, alone = true)
         }
     }
 }

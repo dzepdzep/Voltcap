@@ -648,6 +648,16 @@ Every home, one press, each frame compared with the one before (new survey `VOLT
 - Files: `device/tune/TuneHardware.kt`, `ui/TunerContent.kt`; test `KonkrGpuNote816Test` (3) - passes locally. KONKR hardware view: NOT TESTED.
 
 
+## Update 872 (28 Dec 2026) - every game in a row the same size
+
+**Owner:** "I don't like games being different sizes in rows".
+- The cause was "Whole covers" (update 853 / 866, my own idea, never in a release): each tile took its cover's shape. It is off by default now: every tile in a row, grid or strip has one size and the cover fills it, nothing blurred behind it. The switch stays (Settings > Game look: "Whole covers"), its text says what it does.
+- A cover standing alone (game windows, Night menu, Blades / Library / Green Core previews, Pocket Quest's big picture) is still shown whole (`alone = true`).
+- Hero layout: the small arrows beside the page names turn the page on a tap.
+- The "original boxes" looks still show each console's real box shape: that is what those looks are.
+- Files: `data/Features.kt`, `ui/SmartArt.kt`, `TileHome.kt`, `StyleHomes.kt`, `StyleNightMenu.kt`, `StyleBlades.kt`, `StyleLibrary.kt`, `StyleGreenCore.kt`, `StylePocketQuest.kt`, `WinSceneFamilies.kt`, `HeroCarousel.kt`, `SettingsDialog.kt`; test `EvenRows872Test`.
+- Checked: 32 tests and 101 CLOUD RENDERS of 33 layouts looked at. NOT TESTED on a device (HW-82).
+
 ## 817 - 0.7.1 consolidated integration (`claude/release-0.7.1`, owner 3 Dec; nothing merged into main / published)
 - Branch `claude/release-0.7.1` = `claude/statusbar-2` (f7a8860d) + `claude/smart-art-fallback` (43cd004f) + `claude/native-runtimes` (133bf1fc,
   incl. Joey64). Code merged clean; doc conflicts unioned (defects.json per id, the release line's newer D503 kept). AutoTDP

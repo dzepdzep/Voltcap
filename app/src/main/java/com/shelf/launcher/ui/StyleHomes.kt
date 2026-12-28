@@ -1116,8 +1116,10 @@ internal fun StyleArt(
      *  case smaller than its place stands on the place's foot instead of hanging in its middle. */
     stand: Boolean = false,
     /** 866: where a cover smaller than its place stands: 1 on its foot, 0 hanging from its top (Circuit's lower row, plugged in from above). */
-    foot: Float = 1f
-) = StyleArtBody(c.forGame(g), g, modifier, square, wide, corner, focused, fx, ring, outline, focusAlpha, smallTile, nameBeside, badgeOnPrint, showPlate, stand, foot) // (848, D61)
+    foot: Float = 1f,
+    /** 872: the picture stands alone (a big preview beside a list), not in a row of games: its cover is whole in its own shape whatever "Whole covers" says. */
+    alone: Boolean = false
+) = StyleArtBody(c.forGame(g), g, modifier, square, wide, corner, focused, fx, ring, outline, focusAlpha, smallTile, nameBeside, badgeOnPrint, showPlate, stand, foot, alone) // (848, D61)
 
 /** 871 (D819): the shape [StyleArt]'s [square] tile takes for [g]'s cover (Whole covers on), for a frame drawn round it; null: the whole tile. */
 internal fun Modifier.tileCoverShape(c: StyleCtx, g: Game, square: Boolean = true): Modifier {
@@ -1129,7 +1131,7 @@ internal fun Modifier.tileCoverShape(c: StyleCtx, g: Game, square: Boolean = tru
 @Composable
 private fun StyleArtBody(
     c: StyleCtx, g: Game, modifier: Modifier, square: Boolean, wide: Boolean, corner: Dp, focused: Boolean, fx: androidx.compose.runtime.State<Float>?,
-    ring: Color, outline: Dp, focusAlpha: (() -> Float)?, smallTile: Boolean, nameBeside: Boolean, badgeOnPrint: Boolean, showPlate: Boolean, stand: Boolean, foot: Float
+    ring: Color, outline: Dp, focusAlpha: (() -> Float)?, smallTile: Boolean, nameBeside: Boolean, badgeOnPrint: Boolean, showPlate: Boolean, stand: Boolean, foot: Float, alone: Boolean
 ) {
     // (Update 332: the games rolling in after "Who's playing?" — Rollout; nothing while it isn't running.)
     @Suppress("NAME_SHADOWING") val modifier = modifier.rolloutItem()
@@ -1178,7 +1180,7 @@ private fun StyleArtBody(
                 // (812, Automatic: a cover-only game's square tile - the Hub's big tile, Resume, Twin icons - shows the cover whole over its own
                 // soft colours where the square crop would cut more than 16 %; games with wide / hero art crop their cover as before)
                 url != null && coverOnly -> // (c.wide falls back to the cover: no wide / hero art)
-                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true)
+                    SmartArt(url, g.name, Modifier.fillMaxSize().pixelArtwork(), request = rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) }, tile = true, maxCrop = ArtFallback.tileCut())
                 url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                     onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
                 g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = wide, modifier = Modifier.fillMaxSize())
@@ -1243,7 +1245,7 @@ private fun StyleArtBody(
     // (866: a flat cover's card takes the cover's own shape - its frame, glow and badges with it)
     val flat = url != null && url == cover && pick == null && box3d == null && realScanOf(gArt, typed, g.platform) == null &&
         !ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type))
-    val here = modifier.coverShape(if (flat) wholeShape(url) else null, up = foot).gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
+    val here = modifier.coverShape(if (flat) wholeShape(url, alone) else null, up = foot).gameOrigin(k, k == c.game?.stableKey).qaLitGame(lit, g) // (777b: the walk reads which game is lit)
     val lane = rememberBadgeLane() // (676a: BadgeLane.kt)
     // (821, D530: on a layout with a floor the piece is lowered onto it, its badges with it)
     val floor = if (stand && free) Modifier.graphicsLayer { translationY = lane.footGap.toFloat() } else Modifier
@@ -1300,7 +1302,7 @@ private fun StyleArtBody(
             url != null && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, styleAspect(c.type)) ->
                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true), tile = true) // (779: presented where there is room, else top crop)
             // (853, Whole covers: a cover of another shape than the card - square ones in tall cards lost the sides of their title)
-            url != null && url == cover && ArtFallback.wholeCovers() -> WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
+            url != null && url == cover && (alone || ArtFallback.wholeCovers()) -> WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
             url != null -> SlotImage(rememberStyleArtRequest(url, trim = url == cover), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
                 onError = { StyleArtFailed.note(url) }) // (Update 156: StyleArtRequests.kt)
             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = styleAspect(c.type) > 1f, modifier = Modifier.fillMaxSize())

@@ -854,7 +854,7 @@ internal fun HomeTile(
             // its printed title. Games with wide / hero art and every other look: as before.)
             SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true,
                 // (863: Big cover's tall cards: a cover a little wider than the card lost up to a tenth of each side, letters with it.)
-                maxCrop = if (ArtFallback.wholeCovers()) ArtFallback.WHOLE_CUT else SmartFill.MAX_CROP, onError = { StyleArtFailed.note(coverUrl) })
+                maxCrop = ArtFallback.tileCut(ArtFallback.WHOLE_CUT), onError = { StyleArtFailed.note(coverUrl) })
         } else if (request != null && !coverFailed) {
             AsyncImage(
                 model = request,

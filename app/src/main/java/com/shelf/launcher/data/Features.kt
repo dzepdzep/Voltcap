@@ -334,8 +334,12 @@ object Features {
     // back as it is (EnumPref only falls back to the default when the key is absent), so no explicit choice changes.)
     enum class MissingArt(val label: String) { AS_DESIGNED("As designed"), AUTOMATIC("Automatic"), CROP("Crop to fill") }
     val missingArt = EnumPref("missing_art_777", MissingArt.AUTOMATIC, MissingArt.values())
-    /** 853: a cover whose shape isn't the card's (a square one in a tall card) is shown whole, its own soft colours in the rest. Off: it fills the card, its sides cut (update 202). */
-    val wholeCovers = BoolPref("whole_covers", true)
+    /**
+     * 853, 866: each cover whole, its tile in the cover's own shape. 872 (owner, 28 Dec: "i don't like games being different sizes in rows"):
+     * off by default - every tile of a row is the same size and the cover fills it (as before 853). A cover that stands alone (a game's
+     * window, a big preview) is whole either way.
+     */
+    val wholeCovers = BoolPref("whole_covers", false)
 
     // ---- Transitions (background art between games: HeroMotion; this is their speed) ----
     enum class Speed(val label: String, val ms: Int) { FAST("Fast", 160), NORMAL("Normal", 240), CINEMATIC("Cinematic", 520) }
