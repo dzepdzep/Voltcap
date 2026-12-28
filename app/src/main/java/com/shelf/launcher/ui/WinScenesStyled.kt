@@ -252,14 +252,15 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
     // (745a, P2 class C: the panel's own pages - Status / Quest log / Commands under cut-corner chips, WinPagesPocket.kt.)
     val main = ctx.page == WinPage.MAIN
     // (869: narrow - its pages' headings step down as on a short window, so the first quest stays whole, AchFirstRow.)
-    val short = pocketShort(ctx) || narrow
+    val short = pocketShort(ctx) || w < 480.dp
+    val artW = minOf(w * 0.32f, 165.dp)
     val ink = PocketInk(PocketFace.QUEST, p.top, p.ink, p.muted, p.accent, p.accent.copy(alpha = 0.45f), p.deep, null, light = p.accentLight)
     val place = rememberPocketPlace(ctx)
     Column(Modifier.width(w).then(pocketPageBox(ctx, place)).nativeBumpers(ctx).sceneEnter(ctx, rise = 0.1f).pocketPanel(place)
         .clip(shape).background(Brush.verticalGradient(listOf(p.top, p.bottom))).border(2.dp, p.accent, shape)
         .padding(horizontal = pqPanelPadX(under), vertical = 14.dp)) {
         if (!main && !under) Row(Modifier.weight(1f)) {
-            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(artW).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
                 StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
@@ -279,13 +280,17 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             }
             Spacer(Modifier.height(8.dp)); KeyRow(sceneKeys(ctx), 6.dp, twoLineOnlyWhenAlone = true, slots = PAGE_SLOTS) { key(it) }
         } else if (!under) Row {
-            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.28f, 150.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(artW).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
-                FactsAndKeys(ctx, p.muted, p.ink, null, Modifier.pocketKeys(ctx, place)) { k -> key(k) }
+            // (869: with few facts the keys stand at the art's foot - the room left under them was missing on the panel's own pages, PocketPlace.)
+            Column(Modifier.weight(1f).heightIn(min = artW / 0.75f), verticalArrangement = Arrangement.SpaceBetween) {
+                Column(Modifier.weight(1f, fill = false)) {
+                    Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                    Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
+                    SceneFactsBody(ctx, p.muted, p.ink, null, omit = setOf("Console"))
+                }
+                Column(Modifier.padding(top = 8.dp)) { Box(Modifier.pocketKeys(ctx, place)) { PocketKeys(ctx) { k -> key(k) } } }
             }
         } else {
             // (Update 469, owner review of the 469 PDF: the facts in the narrow column right of the art ended in a faded

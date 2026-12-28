@@ -9693,6 +9693,85 @@
     "app/src/test/java/com/shelf/launcher/ui/Fixes842RoboTest.kt"
    ],
    "fix": "The tests wait for the page they look at; the same things are checked."
+  },
+  {
+   "id": "D797",
+   "title": "Game windows: a square cover stood between two dull bars in a tall frame (a tall one in a square frame), in about 15 windows",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/SmartArt.kt",
+    "app/src/main/java/com/shelf/launcher/ui/WinSceneFamilies.kt"
+   ],
+   "fix": "The frame takes the cover's shape (winCoverShape); its place stays."
+  },
+  {
+   "id": "D798",
+   "title": "Terminal's window: the lower half empty on a handheld's height; the story left out there",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesConsole.kt"
+   ],
+   "fix": "The story in whole sentences, unless the text is large."
+  },
+  {
+   "id": "D799",
+   "title": "Record crate's window: the keys in the sleeve's middle over an empty third",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+   ],
+   "fix": "At its foot, as on its other pages."
+  },
+  {
+   "id": "D800",
+   "title": "Storage's window: the key beside Play stood off the column of the keys under it",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+   ],
+   "fix": "The two share the line evenly."
+  },
+  {
+   "id": "D801",
+   "title": "Pocket Quest (after 868's wider key row): the first achievement not whole on the Achievements page",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesStyled.kt"
+   ],
+   "fix": "Smaller headings on the narrow panel's other pages, a bigger cover on its first, the keys at its foot; found by AchFirstRowRoboTest, never in a test app."
+  },
+  {
+   "id": "D802",
+   "title": "Cinema (after 868's step aside): in a short row that stands still the games moved 14 px as you walked past",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 869 (tests / cloud render; not yet checked on a handheld)",
+   "found": "2026-12-28 cloud renders of all 53 game windows (698x392, 640x480) and the full unit run",
+   "evidence": [
+    "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt"
+   ],
+   "fix": "Such a row keeps the room the screen leaves free all the time (cinemaSpare); found by FewGames824RoboTest, never in a test app."
   }
  ]
 }

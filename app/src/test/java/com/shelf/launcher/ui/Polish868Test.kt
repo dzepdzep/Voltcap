@@ -53,4 +53,10 @@ class Polish868Test {
             "WinScenesHomes2.kt" to 4, "WinScenesMore.kt" to 2, "WinScenesStyled.kt" to 1, "WinPagesVolt.kt" to 1))
             assertEquals(f, n, Regex("\\.winCoverShape\\(ctx[,)]").findAll(java.io.File(dir, f).readText()).count())
     }
+
+    @Test fun aShortCinemaRowStandsStill() {
+        assertEquals("room for all of it", 16f, cinemaSpare(1000f, 200f, 8f, 3), 0.01f)
+        assertEquals("what is left", 5f, cinemaSpare(40f + 616f + 16f + 24f + 10f, 200f, 8f, 3), 0.01f)
+        assertTrue("too wide: it glides", cinemaSpare(690f, 200f, 8f, 3) < 0f)
+    }
 }

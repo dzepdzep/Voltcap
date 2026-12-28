@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-79 Update 869 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
+LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
+1. Game window with a square, a tall and a wide cover in Airy, Arctic, Classic, Cards, File select, Night menu, Panels, Blades, Green Core, Magazine, Live tiles, Resume, Timeline and Cube: the frame has the cover's shape, no bars; opening and closing filmed once each: nothing jumps, no second frame behind (D797).
+2. Settings > Game look > Cards > "Whole covers" off: the frames as before; on again.
+3. Terminal: the story under the facts, nothing cut (D798). Record crate: keys at the foot, also after More opened and closed (D799). Storage: the menu's two columns line up (D800). Pocket Quest > Achievements: the first one whole (D801). Cinema with three games in a row: nothing moves when you walk along (D802).
+
 ### HW-78 Update 868 (for the version after v0.7.2) - OPEN, build: the newest in tools/qa/builds.json
 LEVEL 1, QA app only. Write down the layout, theme and settings first and put them back. PASS only with a screenshot, film or log.
 1. Game window opened and closed (A, then B) in Case flow, Cinema, Library, Panels, Side menu: the picture fills its band, nothing jumps when it comes in late (D789). popclip on Pocket Quest (three buttons beside each other, More reachable, D791), Cube, Studio and Airy (D788).

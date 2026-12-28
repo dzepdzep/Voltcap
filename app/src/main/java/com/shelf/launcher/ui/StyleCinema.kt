@@ -369,6 +369,14 @@ private fun CinemaButton(icon: androidx.compose.ui.graphics.vector.ImageVector, 
 /** How much bigger the tile you're on is. */
 private const val CINEMA_LIFT = 0.08f
 
+/** 869 (pure, dp): a row of [n] tiles that all fit stands still: the room each keeps free beside it for the picked one to grow into - all of it
+ *  ([CINEMA_LIFT]) or what the screen leaves. Below 0: they don't fit, the row glides. */
+internal fun cinemaSpare(screenW: Float, tileW: Float, gap: Float, n: Int): Float {
+    val lift = tileW * CINEMA_LIFT
+    val left = screenW - 24f - (40f + (tileW + gap) * n - gap + lift)
+    return if (left < 0f) -1f else if (n < 2) 0f else (left / (n - 1)).coerceAtMost(lift)
+}
+
 /** One row of tiles: the one you're on held near the left edge, the row gliding under it. */
 @Composable
 private fun CinemaRow(
@@ -379,9 +387,9 @@ private fun CinemaRow(
     // (Batch 520, K1: × Game spacing; 100 % = 8 dp as before. The glide, the name and taps all use the same stride.)
     val gap = 8.dp * (Features.cnSpacing.state.value / 100f)
     // (869: a row that stands still keeps the room the picked tile grows into free beside every tile - nothing in it moves when you walk along.)
-    val roomy = tileW * (1f + CINEMA_LIFT) + gap
-    val still = 40.dp + roomy * r.games.size - gap <= screenW - 24.dp
-    val stride = if (still) roomy else tileW + gap
+    val spare = cinemaSpare(screenW.value, tileW.value, gap.value, r.games.size).dp
+    val still = spare >= 0.dp
+    val stride = tileW + gap + if (still) spare else 0.dp
     val col = if (here) CinemaNav.cursor.col(CinemaNav.rows).coerceIn(0, r.games.lastIndex) else (CinemaNav.cursor.cols[r.key] ?: 0).coerceIn(0, r.games.lastIndex)
     val glideS = animateFloatAsState(col.toFloat(), if (rememberAnimationsEnabled()) stepSpring(320) else tween(0), label = "cnGlide") // (851, D741)
     val glide by glideS
