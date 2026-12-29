@@ -10561,14 +10561,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 881, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-880/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Vault881RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Vault881RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "881: presses that come while L1 / R1 is still bringing a console wait for it (VaultPresses) and are carried out from its first save. Vault881RoboTest (fails on the old code)."
+   "fix": "881: presses that come while L1 / R1 is still bringing a console wait for it (VaultPresses) and are carried out from its first save. Vault881RoboTest (fails on the old code).",
+   "hardware_883": "L1 and Down in the same instant ten of ten, R1 and Down ten of ten, also round the list's end; L1 alone eight of eight."
   },
   {
    "id": "D849",
@@ -10576,14 +10578,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 881, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-880/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/CaseSpines.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "881: rememberSoftLoad + PartsMissing (a failed picture counts as none, for five minutes), the side kept under the key without it; warmCaseSide the same. Flip881Test."
+   "fix": "881: rememberSoftLoad + PartsMissing (a failed picture counts as none, for five minutes), the side kept under the key without it; warmCaseSide the same. Flip881Test.",
+   "hardware_883": "Game shelf: the name is on the side in the first frame, both visits. Case flow: a plain side for 3 frames the first time, right in the first frame the second time."
   },
   {
    "id": "D850",
@@ -10591,16 +10595,18 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 881, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-880/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameCard.kt",
     "app/src/main/java/com/shelf/launcher/ui/GridHome.kt",
     "app/src/main/java/com/shelf/launcher/ui/TileHome.kt",
-    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "881: AwardOnCover (GameCard.kt) on flat covers in Grid, Tiles, Hero and StyleArt's layouts, from AwardShine.awards. CLOUD RENDER of every layout looked at (PresetHome848RoboTest, look GOLD)."
+   "fix": "881: AwardOnCover (GameCard.kt) on flat covers in Grid, Tiles, Hero and StyleArt's layouts, from AwardShine.awards. CLOUD RENDER of every layout looked at (PresetHome848RoboTest, look GOLD).",
+   "hardware_883": "Voltcap row, Grid, Tiles, Hero. Library and Channel grid with a cover: seen with qa-881; without a cover they have no gold frame (D869)."
   },
   {
    "id": "D851",
@@ -10608,16 +10614,18 @@
    "rule": "other",
    "severity": "high",
    "release_blocking": false,
-   "status": "fixed in 881, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "28 Dec 2026, Flip 2, qa-880-fbb2032, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-880/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/RealMedia.kt",
     "app/src/main/java/com/shelf/launcher/ui/PhysicalMedia.kt",
     "docs/qa-evidence/hw-20261228-880/d851_crash.txt",
-    "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "881: HomeScans.of / knownHere make a game's slot on the screen's thread only; WarmCaseNeighbours asks HomeScans.known. Flip881Test (fails on the old code with the same message). The full run found a second way to it (the object itself first used in the background): readableByAll, Flip881Test."
+   "fix": "881: HomeScans.of / knownHere make a game's slot on the screen's thread only; WarmCaseNeighbours asks HomeScans.known. Flip881Test (fails on the old code with the same message). The full run found a second way to it (the object itself first used in the background): readableByAll, Flip881Test.",
+   "hardware_883": "10 starts in Case flow, Case stacks and Game shelf, Right and Left held, 0 crashes (qa-881: 18 starts, 0 crashes)."
   },
   {
    "id": "D852",
@@ -10653,13 +10661,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 882, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "882: the name keeps to the room beside the cover (saverNameRoom)"
+   "fix": "882: the name keeps to the room beside the cover (saverNameRoom)",
+   "hardware_883": "Six long names, each beside the cover's frame; the covers themselves were empty in this run."
   },
   {
    "id": "D855",
@@ -10695,13 +10705,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 883, not yet checked on a handheld",
+   "status": "partly fixed (29 Dec 2026, Flip 2, qa-883-a5bc0e7): the names under the tiles of Choose a category are still white (D862)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "883: panelInk / inkTint: the theme's writing colour on a light panel, white as before on a dark one"
+   "fix": "883: panelInk / inkTint: the theme's writing colour on a light panel, white as before on a dark one",
+   "hardware_883": "Save sync, Controls card and the heading of Choose a category readable. A song in the R1 panel: NOT TESTED."
   },
   {
    "id": "D858",
@@ -10709,13 +10721,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 883, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "883: ProvideDarkGround around them"
+   "fix": "883: ProvideDarkGround around them",
+   "hardware_883": "Inspect, Who is playing, Slides, All platforms. The Save Vault's own page and list: D863."
   },
   {
    "id": "D859",
@@ -10723,13 +10737,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 883, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "883: panelDeeper shades a light panel by a quarter only; winTint follows the theme; Lobby's blue a little deeper; ShelfTheme.gold"
+   "fix": "883: panelDeeper shades a light panel by a quarter only; winTint follows the theme; Lobby's blue a little deeper; ShelfTheme.gold",
+   "hardware_883": "Settings, R1 panel, achievements, save sync, Controls card, and Settings in all eight interface styles."
   },
   {
    "id": "D860",
@@ -10737,13 +10753,15 @@
    "rule": "other",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 883, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-883-a5bc0e7)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
-    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt",
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md"
    ],
-   "fix": "883: the count in white on a dark pill; darker captions"
+   "fix": "883: the count in white on a dark pill; darker captions",
+   "hardware_883": "Wall's count and Archive's captions, light and dark theme."
   },
   {
    "id": "D861",
@@ -10757,6 +10775,118 @@
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt"
    ],
    "fix": "883: the readings scroll in the room above, the Back row keeps its place"
+  },
+  {
+   "id": "D862",
+   "title": "Light theme (Lobby), Choose a category in its default view (Tiles): the consoles' names and counts under the tiles are white on a white page (1.1 to 1.2 : 1) and can't be read; only the selected name (blue) can. In a dark theme they are fine",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt"
+   ],
+   "fix": "none yet. CompactTile: color = if (selected) accent else Color.White, and Color.White.copy(alpha = 0.6f) for the count; panelInk() instead. The larger Tile next to it wasn't checked."
+  },
+  {
+   "id": "D863",
+   "title": "Light theme (Lobby), Save Vault: the accent is dark blue on the vault's dark blue: the console's name and '1 save inside' on a save's page 3.3 : 1, the selected save's name 3.8 : 1 and the console's name 3.4 : 1 in the list",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+   ],
+   "fix": "none yet. The vault is dark in every theme but takes ShelfTheme.accent for writing (lines 978, 1187, 1216); a lighter accent there."
+  },
+  {
+   "id": "D864",
+   "title": "Interface style Memory card in the light theme: the home's words (name, Play, news line) show through the left list of Settings and lie behind its entries; fainter in the Controls card (R3), there in dark themes too",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/VoltUi.kt"
+   ],
+   "fix": "none yet, the cause was not looked for."
+  },
+  {
+   "id": "D865",
+   "title": "Light theme (Lobby), Voltcap row: the small blue lines above and below the game's name are weak on the grey ground (GAME BOY ADVANCE 1.9 : 1, NEW - NOT PLAYED YET 2.6 : 1); seen without a cover behind them",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PlayHeader.kt"
+   ],
+   "fix": "none yet. Look at it with a cover first."
+  },
+  {
+   "id": "D866",
+   "title": "Game shelf, Right or Left held: no case comes out and no side is marked until you let go, only the name at the bottom runs on, so the shelf doesn't show where you are (qa-881 and qa-880 too)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt"
+   ],
+   "fix": "none yet. LaunchedEffect(c.focus, games) starts each game's pull-out from 0 with delay(40) and 620 ms; held steps come about 20 a second, so it never gets anywhere. While steps come that fast, lift the side you are on a little at once, and pull the case out when the key is let go."
+  },
+  {
+   "id": "D867",
+   "title": "Case flow, L2 / R2: the case in the middle is an empty, plain one for 2 to 4 frames of 30 a second before its cover is there (seen with qa-880 and qa-881, 29 Dec 2026; could not be checked again with qa-883, the covers were missing)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+   ],
+   "fix": "none yet, the cause was not looked for."
+  },
+  {
+   "id": "D868",
+   "title": "A game whose cover is known but whose file is gone: Voltcap row, Grid, Hero and Case flow show a dark, empty card without a name; Tiles, Library and Channel grid draw their own cover with the console and the name (qa-881 too)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt"
+   ],
+   "fix": "none yet, the cause was not looked for. The empty homes should fall back to the drawn cover as the others do."
+  },
+  {
+   "id": "D869",
+   "title": "Golden border for mastered games: Library and Channel grid show no gold frame when the game has a drawn cover (no picture); Tiles does, and with a picture both had it in qa-881. One picture of each",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-883/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt"
+   ],
+   "fix": "none yet, the cause was not looked for."
   }
  ]
 }

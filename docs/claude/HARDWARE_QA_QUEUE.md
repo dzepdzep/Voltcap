@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-90 Update 883 (for the version after v0.7.2) - NOT RUN, build qa-883-a5bc0e7
+### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. D858, D859, D860 verified, D857 in part. New: D862 (light theme, Choose a category: the names under the tiles are white on white, first), D863 (Save Vault: dark blue on dark blue), D864 (Memory card style: the home shows through Settings), D865 (Voltcap row's small blue lines).
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
 1. R1 panel with a song playing, Settings (three pages), a game's window, achievements list, save sync, R3 controls card: writing readable, off switches and empty bars visible, cards pale and clean instead of grey (D857, D859).
 2. Settings > Theme > Interface style: each of the eight styles once in Lobby: Settings stays readable (D859).
@@ -373,7 +374,8 @@ LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the en
 4. Any dark theme: the same places look as before. Category browser, Wall: the count readable on every slice; Archive: captions readable (D860).
 5. Thor: a game whose second screen shows Performance: "Back to Voltcap" whole at the foot, also with "Why n/a?" opened (D861).
 
-### HW-89 Update 882 (for the version after v0.7.2) - NOT RUN, build qa-883-a5bc0e7
+### HW-89 Update 882 (for the version after v0.7.2) - PARTLY RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 6 and 7 PASS (D854 verified, the covers themselves were empty); 1 to 5 NOT RUN (need a second screen)
+Results: docs/qa-evidence/hw-20261229-883/RESULTS.md.
 LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handheld.
 1. Second screen, showcase look, every page: nothing under the page arrows; words readable over a busy screenshot (D852). Art page with the player on it: logo above, player below.
 2. A game without any picture: the console's picture and colours instead of a black page; Achievements and Guide with nothing yet: one note with its symbol.
@@ -383,7 +385,8 @@ LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handhel
 6. Screensaver with covers: a long name stays beside the cover (D854). With music: title and artist together.
 7. Category screen, System Blades and Arctic Panes: the console's name directly over its count.
 
-### HW-88 Update 881 (for the version after v0.7.2) - NOT RUN, build qa-881-2c01810 or qa-883-a5bc0e7
+### HW-88 Update 881 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 6 PASS (D848 to D851 verified); the library had no cover pictures this time
+Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. Run the same day with qa-881-2c01810 too, with covers: 1 to 6 PASS, 18 starts without a crash. New and small: D866 (Game shelf held: nothing shows where you are), D867 (Case flow, L2 / R2: the middle case empty for 2 to 4 frames; seen with qa-881), D868 and D869 (a game whose cover file is gone).
 LEVEL 1, QA app. The findings of qa-880 again; the new case sides are on by default now.
 1. **The crash first (D851).** Case sides on. Stop the QA app, start it, Case flow, and hold Right at once: ten times, also Left, also in Case stacks and Game shelf. No crash in logcat ("Reading a state that was created after").
 2. The switch: Settings > Game look > More look options > "Case sides like the real ones" was touched in this QA app, so it keeps its value; say which. Switch it off and on by touch: the sides change at once. (A new install has it on: only if a fresh QA app is at hand, never by clearing data.)
@@ -488,6 +491,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): 2, held with covers still missing: still NOT TESTED (the page "Who's playing?" lay over the home).
 Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. New: D817, D821 to D824. Hub, Icon bar and Hero tiles frames: D819.
 LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and settings first and put them back (never the device's own font size). PASS only with a screenshot, film or log.
 1. Covers (866), one screenshot each with games of different shapes (a square GBA, a tall Genesis, a wide SNES or N64 one): Voltcap row, Tile home and its Big cover, Grid, Tiles, Side menu, Spotlight, Hub, Icon bar, Circuit, Hero tiles, Library, Timeline, Consoles, Arctic, Cinema, File select, Carousel. No blurred copy of a cover anywhere behind or beside it; frame, glow and badges stand on the cover itself.
@@ -748,6 +752,7 @@ lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s afte
 - **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
+29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): tried in Voltcap row with 2 and 3 games, NOT TESTED (the page "Who's playing?" lay over the home).
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.
 Voltcap row, Tiles, Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar. Swipe too. (In v0.7.2's second build, not in the first draft of 7e1b0abc.)
 
