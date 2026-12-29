@@ -11348,13 +11348,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 892, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: the lit round key is white with a dark icon, as a lit pill. The test of 891 walks further along the keys now, in all 53 layouts' windows: only Case flow had it"
+   "fix": "892: the lit round key is white with a dark icon, as a lit pill. The test of 891 walks further along the keys now, in all 53 layouts' windows: only Case flow had it",
+   "hardware_892": "Themes Volt and Lobby, Right through all keys: only the lit key looks chosen, the round ones turn white."
   },
   {
    "id": "D895",
@@ -11362,14 +11364,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 892, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
-    "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt",
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: the big cube's caption and Systems count what the category opens (categoryCounts, as the other homes): apps that aren't in the library no longer count"
+   "fix": "892: the big cube's caption and Systems count what the category opens (categoryCounts, as the other homes): apps that aren't in the library no longer count",
+   "hardware_892": "Classic and Hub look: Other apps 0, Android, Game Boy, Game Boy Advance and SNES say as many as they show when opened. Opening the empty one: D899."
   },
   {
    "id": "D896",
@@ -11377,13 +11381,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 892, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt",
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: the game card has no swipe of its own any more; the home's (HomeSwipe.kt) takes it, a short flick is one game. A long one goes several (it was one in the test on the old code)"
+   "fix": "892: the game card has no swipe of its own any more; the home's (HomeSwipe.kt) takes it, a short flick is one game. A long one goes several (it was one in the test on the old code)",
+   "hardware_892": "Short flicks on the game card, five each way: one game each. A long swipe four games each way, a tap opens."
   },
   {
    "id": "D897",
@@ -11391,13 +11397,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 892, not yet checked on a handheld",
+   "status": "fixed in part, open with \"More\" open (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: where Airy's two fact lines don't fit whole they are one sliding line. The same check (569 x 320 dp, font 1.6) in all 53 layouts' windows found three more, fixed as well: Storage boxes (the last key cut across), File select (the time), and the TV room's window without its set (the console under the name)"
+   "fix": "892: where Airy's two fact lines don't fit whole they are one sliding line. The same check (569 x 320 dp, font 1.6) in all 53 layouts' windows found three more, fixed as well: Storage boxes (the last key cut across), File select (the time), and the TV room's window without its set (the console under the name)",
+   "hardware_892": "Font 1.6, parts 1.5. With More closed the facts line is whole. With More open the cover and the text block get lower and the line is cut at its lower edge again. Storage boxes, File select and TV room are fine both ways."
   },
   {
    "id": "D898",
@@ -11405,13 +11413,45 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 892, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt",
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: the list counted its lower edge 28 dp too low and knew nothing of the fade: while more rows follow the lit tile's name stands clear of it. Tiles, wide and small cards"
+   "fix": "892: the list counted its lower edge 28 dp too low and knew nothing of the fade: while more rows follow the lit tile's name stands clear of it. Tiles, wide and small cards",
+   "hardware_892": "Tiles, Wide cards, Small cards, row by row down to the end and up: at every stop the lit tile's name and count are clear of the fade."
+  },
+  {
+   "id": "D899",
+   "title": "Cube menu: opening an empty category (\"Other apps, 0 games\" in both looks, \"Continue playing\" with nothing in it in the Classic look) lands in the next console that has games (Sega Dreamcast, Nintendo 3DS) instead of saying it is empty. qa-891 showed \"Nothing in this category yet\" for Other apps",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
+    "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
+   ],
+   "fix": "none yet. cubeOpenFace goes there with actions.category(steps), and cycleCategory passes over empty categories (update 211, right for L2 / R2). The cube would have to pick the category itself, as Choose a category does, or not offer Open on an empty face."
+  },
+  {
+   "id": "D900",
+   "title": "Home's news card: a sideways swipe on it (330 px in 350 ms, 1 of 1) counts as a tap and opens the article in the browser",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-892/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/RowInfoPanel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt"
+   ],
+   "fix": "none yet. tapOnly uses detectTapGestures, which takes every press that ends inside the element as a tap, however far the finger went. Giving up once the finger has moved past the touch slop would do; many other places use tapOnly, those inside a home's swipe area are safe (the swipe takes the move first)."
   }
  ]
 }

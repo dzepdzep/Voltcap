@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-99 Update 892 (for the version after v0.7.2) - NOT RUN
+### HW-99 Update 892 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-892-b4e60a4, 0 crashes): 1, 2, 3, 5 PASS; 4 PASS but for Airy with "More" open (D897); 6 PASS but for the news row (D900); the player's slider NOT TESTED
+Results: docs/qa-evidence/hw-20261229-892/RESULTS.md. D894, D895, D896, D898 verified, D897 in part. New and small: D899, D900. Open: the player's slider (needs a song with a length).
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
 1. Case flow's window: Right through all keys, themes Volt and Lobby: only one key looks chosen, the round ones too (D894).
 2. Cube menu, both looks: "Other apps" says as many games as it shows when opened, on the big cube and in Systems; an Android games and an SNES face as well (D895).
@@ -375,6 +376,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 6. What was left for lack of time: a finger on the news row, the player bar and its slider, dragging in Edit Home; the scrolling key rows of Resume's and Cube menu's windows while they scroll; a tap in the Cube menu's Classic look; the opening tap in Arctic hub and Game shelf. 0 crashes.
 
 ### HW-98 Update 891 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-891-b618048, 0 crashes): 1, 2, 5 PASS; 3 PASS but for Case flow's round keys (D894); 4 PASS but for a short flick on Pocket classic's card (D896); 6 done in part
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): a tap in Cube menu's Classic look PASS (first picks, second opens). Nothing left open.
 Results: docs/qa-evidence/hw-20261229-891/RESULTS.md. D884, D890 to D893 verified. New and small: D894 to D898. Open: a tap in Cube menu's Classic look.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.
 1. Artwork library and Cover details, a tall cover as the big picture: to a game without a picture and back, ten times: never blown up over the whole screen, not for one frame (D890). The same with covers that come late: whole from their first frame.
@@ -397,6 +399,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 7. Speed: Left / Right held in the Voltcap row and Spotlight: late frames no more than in qa-888; 0 crashes.
 
 ### HW-96 Update 889 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-890-51613bd, 0 crashes): 1, 2, 3 PASS; 4 and 5 PASS in part; 6 done (D893); 7 NOT TESTED
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 4, the opening tap in Arctic hub and Game shelf, the player bar and Edit Home's dragging PASS; the news row FAIL (D900: a sideways swipe on it opens the page). Still open: the player's slider (the made-up song has no length, so there is none to drag); a second screen (Thor).
 29 Dec 2026 (qa-891-b618048, docs/qa-evidence/hw-20261229-891/RESULTS.md): 4, taps in nine more homes PASS (the second tap, which opens, not seen in Arctic hub and Game shelf); 5, Twin showcase to the right PASS; 7 PASS. Still open: news row, player bar and slider, Edit Home's dragging (no time); a second screen (Thor).
 Results: docs/qa-evidence/hw-20261229-890/RESULTS.md. Open: taps in more homes, the parts with a touch of their own (news row, player bar, Edit Home), Twin showcase to the right, a second screen (Thor), the glow in Choose a category.
 LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless back at the end.
@@ -409,6 +412,7 @@ LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless
 7. Choose a category: the glow stays off the name under the tile. 0 crashes.
 
 ### HW-95 Update 888 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-888-3943cde, 0 crashes): 3, 7, 8, 9 PASS; 1 PASS but for the Voltcap row's swipe (D887); 2, 4, 5, 6 PASS in part
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 6, the key rows of Resume's and Cube menu's windows while they scroll PASS. Nothing left open.
 29 Dec 2026 (qa-891-b618048, docs/qa-evidence/hw-20261229-891/RESULTS.md): 2, Cinema's R1 tiles PASS. Still open: 6, a key row while it scrolls. The windows of Resume and Cube menu have one at normal text size already (Play, Details and an arrow); Case flow's and Airy's keys fit even at the largest text.
 29 Dec 2026 (qa-890-51613bd, docs/qa-evidence/hw-20261229-890/RESULTS.md): 1, Panels with 3 and 5 games PASS. Still open: Cinema's R1 tiles, Bar's logo at the moment it comes in, a key row that really scrolls (no time).
 Results: docs/qa-evidence/hw-20261229-888/RESULTS.md. D870, D879 to D883 verified; D876 and D884 with small rests. New and small: D885 to D889. Open: Panels with 3 and 5 games, Cinema's R1 tiles, Bar's logo at the moment it comes in, a key row that really scrolls.
@@ -467,6 +471,7 @@ LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (t
 7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
 
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): nothing new; the song in the R1 panel needs a full build, 5 needs a Thor.
 29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): a song in the R1 panel can't be tested with the compatibility build (the panel says that playback control is not in it): needs a full build.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. D858, D859, D860 verified, D857 in part. New: D862 (light theme, Choose a category: the names under the tiles are white on white, first), D863 (Save Vault: dark blue on dark blue), D864 (Memory card style: the home shows through Settings), D865 (Voltcap row's small blue lines).
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
@@ -477,6 +482,7 @@ LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the en
 5. Thor: a game whose second screen shows Performance: "Back to Voltcap" whole at the foot, also with "Why n/a?" opened (D861).
 
 ### HW-89 Update 882 (for the version after v0.7.2) - PARTLY RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 6 and 7 PASS (D854 verified, the covers themselves were empty); 1 to 5 NOT RUN (need a second screen)
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 6 again, this time with covers: PASS. 1 to 5 still need a second screen.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md.
 LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handheld.
 1. Second screen, showcase look, every page: nothing under the page arrows; words readable over a busy screenshot (D852). Art page with the player on it: logo above, player below.
@@ -488,6 +494,7 @@ LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handhel
 7. Category screen, System Blades and Arctic Panes: the console's name directly over its count.
 
 ### HW-88 Update 881 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 6 PASS (D848 to D851 verified); the library had no cover pictures this time
+29 Dec 2026 (qa-892-b4e60a4, docs/qa-evidence/hw-20261229-892/RESULTS.md): 1 again, 8 starts with a direction held at once (Case flow 4, Case stacks 2, Game shelf 2): no crash.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. Run the same day with qa-881-2c01810 too, with covers: 1 to 6 PASS, 18 starts without a crash. New and small: D866 (Game shelf held: nothing shows where you are), D867 (Case flow, L2 / R2: the middle case empty for 2 to 4 frames; seen with qa-881), D868 and D869 (a game whose cover file is gone).
 LEVEL 1, QA app. The findings of qa-880 again; the new case sides are on by default now.
 1. **The crash first (D851).** Case sides on. Stop the QA app, start it, Case flow, and hold Right at once: ten times, also Left, also in Case stacks and Game shelf. No crash in logcat ("Reading a state that was created after").
