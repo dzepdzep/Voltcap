@@ -10866,17 +10866,19 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "rest fixed in 886, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-886-4ed8bb3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
     "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
     "docs/qa-evidence/hw-20261229-884/RESULTS.md",
-    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
    "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases. 886: only the pictures were read ahead; the finished front (cut, framed, with its band) is made ahead too, at once, for the game each of the next two categories either way opens on; the names swap in the same frame (GameContent)",
-   "hardware_884": "All ten changes to a category whose game has a cover picture: 2 frames after a wait of 1 s or more, 4 to 7 with a press about every 0.9 s. Case stacks and Rental shop: 2 frames at the first visit. Drawn covers are there in the first frame. CategoryWarmup waits 600 ms after you land; the case itself still loads its picture when it opens."
+   "hardware_884": "All ten changes to a category whose game has a cover picture: 2 frames after a wait of 1 s or more, 4 to 7 with a press about every 0.9 s. Case stacks and Rental shop: 2 frames at the first visit. Drawn covers are there in the first frame. CategoryWarmup waits 600 ms after you land; the case itself still loads its picture when it opens.",
+   "hardware_886": "22 changes in Case flow (15 with a press about every 0.8 s, 7 after 2 s), 12 in Case stacks, 9 in Rental shop: whenever a game stands in the middle its case has the cover in the first frame, the name changes in the same frame. The category of apps, which have only an icon: D876."
   },
   {
    "id": "D868",
@@ -10884,16 +10886,18 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3), but for Tiles in wide shape (not tested)",
+   "status": "verified (29 Dec 2026, Flip 2, qa-886-4ed8bb3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt",
     "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
-    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
    "fix": "884: a picture that fails is remembered (StyleArtFailed) and counts as none (liveArt) in these homes, the wide tiles, the drawn cases and the second screen's art",
-   "hardware_884": "Voltcap row, Grid, Hero, Case flow, Tiles (square), Channel grid (wide) show the drawn cover."
+   "hardware_884": "Voltcap row, Grid, Hero, Case flow, Tiles (square), Channel grid (wide) show the drawn cover.",
+   "hardware_886": "Wide tiles too: Spotlight's wide capsules and Live tiles draw the wide cover with the name."
   },
   {
    "id": "D869",
@@ -10918,12 +10922,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 885, not yet checked on a handheld",
+   "status": "partly fixed (29 Dec 2026, Flip 2, qa-886-4ed8bb3): Grid's lit name 1.3 : 1, small counts 1.9 to 2.4 : 1",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/Fix885RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix885RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
-   "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker in dark writing and its strip nearly solid; a light theme only"
+   "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker in dark writing and its strip nearly solid; a light theme only",
+   "hardware_886": "Grid: the lit game's name is (112,157,196) on mid grey: accentOnDark() in GridHome.kt:350, but Grid's ground in Lobby is a mid grey, not dark. The same colour on the same grey: Consoles '3 games' 2.1 : 1, Library's count 1.9, Timeline's '3 games' 2.4, Bar's count 2.0. Everything else named in the title reads (Grid's other names 3.0 to 3.3 : 1)."
   },
   {
    "id": "D871",
@@ -10931,12 +10937,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 885, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-886-4ed8bb3)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
-   "fix": "885: legibleArtAccent for those names, brighter display labels, the year in black where white doesn't read"
+   "fix": "885: legibleArtAccent for those names, brighter display labels, the year in black where white doesn't read",
+   "hardware_886": "Tiles and Grid 4.0 : 1, Custom 3.8 : 1, Disc station's display labels 3.1 to 3.6 : 1, Timeline's year 8.4 : 1."
   },
   {
    "id": "D872",
@@ -10944,14 +10952,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 886, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-886-4ed8bb3)",
    "found": "29 Dec 2026, Flip 2, qa-884-c6b0cf3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-884/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
-   "fix": "886: cause: a cover that is a whole unfolded box was shown whole until its front had been cut out; a drawn front was made with the logo, then again with the console picture, without its band each time. Now the case waits for the finished front and keeps the old one until then"
+   "fix": "886: cause: a cover that is a whole unfolded box was shown whole until its front had been cut out; a drawn front was made with the logo, then again with the console picture, without its band each time. Now the case waits for the finished front and keeps the old one until then",
+   "hardware_886": "Saturn and Game Boy: the final look in the first frame, no second change (Case flow; Game Boy in Case stacks too)."
   },
   {
    "id": "D873",
@@ -10959,12 +10969,87 @@
    "rule": "R18",
    "severity": "low",
    "release_blocking": false,
-   "status": "fixed in 886, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-886-4ed8bb3), two small rests",
    "found": "29 Dec 2026, cloud pictures of the Details, Achievements and Options pages of 53 windows in the light theme (CLOUD RENDER)",
    "evidence": [
-    "app/src/test/java/com/shelf/launcher/ui/InkOnFill886Test.kt"
+    "app/src/test/java/com/shelf/launcher/ui/InkOnFill886Test.kt",
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
    ],
-   "fix": "886: one rule for the writing on a filled key (inkOnFill), labels through legibleOn"
+   "fix": "886: one rule for the writing on a filled key (inkOnFill), labels through legibleOn",
+   "hardware_886": "Details and Achievements of seven windows readable (labels 3.7 : 1 and more). Rests: Airy's first page, console name orange on white 2.5 : 1; Blades' green pages, 'Nintendo 64' 2.2 : 1 on the first page, the game's name under the page title 2.4 : 1."
+  },
+  {
+   "id": "D874",
+   "title": "Hero, Up / Down from a game without a background picture to one with a background: the whole background goes black for 2 frames of 60 (3 while held), then the new picture stands there at once. In every such change on film (19); the other way round and between two pictures there is no black",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt",
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+   ],
+   "fix": "none yet, the cause was not looked for. Keep the old ground until the new picture can be drawn."
+  },
+  {
+   "id": "D875",
+   "title": "Cross menu, Endless on, a category with 2 games: every other press on Down moves the list down and the next game comes in from above, as if you had pressed Up (Up the same, the other way round). With 3 and 5 games it goes one way; Hero, Night and the carousel look go one way with 2 as well",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+   ],
+   "fix": "none yet. With 2 games both ways are equally short: take the direction from the key."
+  },
+  {
+   "id": "D876",
+   "title": "L2 / R2, the first visit of a category: pictures that are not ready in the first frame. Disc station: a blank silver disc for 7 frames of 60, the game's logo 2 frames late; Storage boxes: a small stand-in on the tile for 3; Spotlight: the cover with black bars at its sides for 1; Case flow, Case stacks, Rental shop: an app that has only an icon stands as an empty case for 2 to 4 frames, and once the neighbours of the middle case for 3",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleDiscStation.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+   ],
+   "fix": "none yet. The same as D867, for the pictures its warm-up does not make."
+  },
+  {
+   "id": "D877",
+   "title": "Case flow, L2 / R2: in the first frame the category's label stands beside its place (left when the new name is shorter, right and cut off when it is longer), then jumps to the middle. Seen at some of the changes, not at all",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+   ],
+   "fix": "none yet. It looks as if the label is placed with the old one's width."
+  },
+  {
+   "id": "D878",
+   "title": "Voltcap row and Tiles: a message (seen: 'Found 37 ROMs.' after a fresh start) stands in the page itself, so the home jumps down when it comes and up by about 100 px when it goes, also while you are pressing L2 / R2",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+   ],
+   "fix": "none yet. It is a line of the column (LauncherScreen.kt:4708 and on); laid over the home it would push nothing."
   }
  ]
 }

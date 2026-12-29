@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-93 Update 886 (for the version after v0.7.2) - NOT RUN, build qa-886
+### HW-93 Update 886 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-886-4ed8bb3, 0 crashes): 1, 2, 4, 5, 6 PASS (6 with two small rests); 3 PASS in Case flow, in Rental shop the first hold was worse, the later ones not
+Results: docs/qa-evidence/hw-20261229-886/RESULTS.md. D867, D872, D873 verified. New and small: D874 to D878.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames.
 1. Case flow, L2 / R2, a press about every 0.9 s and after a wait of 2 s: no empty middle case for a game with a cover, in ten changes; the name changes in the same frame as the case (D867). The same in Case stacks and Rental shop.
 2. Saturn and Game Boy there: the case goes to its final look once, no second change (D872).
@@ -374,13 +375,15 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 5. One press L2 / R2 in Disc station, Spotlight, Library, Green Core, Bar, Consoles, Storage boxes: the new game's name at once; Left / Right still fades as before.
 6. Theme Lobby, game windows of Airy, Channel, Custom, Resume, Case flow, Blades, Live: Details and Achievements pages, the small labels and tags readable (D873).
 
-### HW-92 Update 885 (for the version after v0.7.2) - NOT RUN, build qa-886
+### HW-92 Update 885 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-886-4ed8bb3, 0 crashes): 1 FAIL in part (D870: Grid's lit name 1.3 : 1, small counts in Consoles, Library, Timeline, Bar), 2 and 3 PASS
+Results: docs/qa-evidence/hw-20261229-886/RESULTS.md. D871 verified. Open: the rest of D870.
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
 1. Grid, Hero, Library, Timeline, Consoles, Cover and details, Side menu, TV room with covers and backgrounds: every name and small line readable (D870).
 2. Game windows in Tiles, Grid, Custom, Disc station and Timeline: the console's name, the display's small labels and the year readable (D871).
 3. A dark theme: the same homes look as before.
 
-### HW-91 Update 884 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-884-c6b0cf3, 0 crashes): 1, 2, 3, 6 PASS; 5 PASS but for Tiles in wide shape (NOT TESTED); 4 FAIL (D867 only in part, D872 new); 7 in part
+### HW-91 Update 884 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-884-c6b0cf3, then qa-886-4ed8bb3, 0 crashes): 1 to 6 PASS, 7 in part
+The open points, run with qa-886-4ed8bb3: 4 PASS (D867 verified; a category left on a game with a cover picture opens with that cover in the first frame), 5 PASS for wide tiles (Spotlight's wide capsules, Live tiles; Tile home itself has square tiles only). docs/qa-evidence/hw-20261229-886/RESULTS.md
 Results: docs/qa-evidence/hw-20261229-884/RESULTS.md. D862 to D866, D868, D869 verified. Open: D867, D872, Tiles in wide shape without a cover, a category left in the middle on a game with a cover picture.
 LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (they were missing in the last round) and get past "Who's playing?" before filming.
 1. Theme Lobby (light): Choose a category in Tiles and in the small view: every name and count readable (D862). Save Vault, list and a save's page: the blue writing readable, the "?" button too (D863). Weekly recap: the big number and the bars in a readable blue. Voltcap row with a cover: the small lines above and below the name (D865).
@@ -517,6 +520,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): 2, L2 / R2 with covers missing, on film: tiles keep their places in Voltcap row and Tiles. Covers coming in after L2 / R2 not seen (the film ended in a category without cover files). Other homes: NOT TESTED.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): 2, Right held about 2.5 s with covers still missing, on film: PASS in Voltcap row, Tiles and Grid. L2 / R2 with covers missing and the other homes: NOT TESTED.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): 2, held with covers still missing: still NOT TESTED (the page "Who's playing?" lay over the home).
 Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. New: D817, D821 to D824. Hub, Icon bar and Hero tiles frames: D819.
@@ -779,6 +783,7 @@ lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s afte
 - **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
+29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): PASS in Hero (Up / Down), the carousel look and Night with 2, 3 and 5 games; Cross PASS with 3 and 5, FAIL with 2 (D875). Still to do: Airy, Cards, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): PASS in Voltcap row and Tiles with 2, 3 and 5 games. Hero NOT TESTED (Left / Right turns its info pages, the games go up and down: use Up / Down). Still to do: Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): tried in Voltcap row with 2 and 3 games, NOT TESTED (the page "Who's playing?" lay over the home).
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.
