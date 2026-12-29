@@ -2321,6 +2321,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 c6b0cf35",
    "tree_hash": "claude/beautiful-edison-au83l0 c6b0cf35",
    "note": "qa-883-a5bc0e7 + update 884 (the findings of the Flip 2 check of qa-883); full unit run 7272 tests, one failure outside the update (fixed); rollback qa-883-a5bc0e7; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-886-4ed8bb3",
+   "apk_sha256": "66f992ea6041e7a70e56f259264828e667127899dc2b9af4339203da2c7d728b",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52521700416)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 4ed8bb34",
+   "tree_hash": "claude/beautiful-edison-au83l0 4ed8bb34",
+   "note": "qa-884-c6b0cf3 + updates 885 (light theme) and 886 (the findings of the Flip 2 check of qa-884, writing in game windows); full unit run with the heavy group passed on CI for the same app sources (d6f11fa2); rollback qa-884-c6b0cf3; artifact of the run (14 days)"
   }
  ]
 }
