@@ -71,6 +71,7 @@ internal fun Case3D(
      */
     onSpineSource: ((String) -> Unit)? = null
 ) {
+    @Suppress("NAME_SHADOWING") val cover = if (cover is String) liveArt(cover) else cover // (884, D868: a cover that failed: the console's own front)
     val title = gameDisplayName(g.name)
     val ctx = androidx.compose.ui.platform.LocalContext.current
     // Update 191: the real case this game came in (its console and region; CaseCatalog.kt).

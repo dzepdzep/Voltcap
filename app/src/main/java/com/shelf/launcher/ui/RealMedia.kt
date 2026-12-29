@@ -273,7 +273,7 @@ internal fun rememberSoftBitmap(model: Any?, maxSide: Int = 720, trim: Boolean =
                     .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
                     .apply { if (trim) transformations(TrimUniformMargins) }
                     .apply { if (key != null) memoryCacheKey(key) }.build()
-                drawableBitmap((coil.Coil.imageLoader(context).execute(req) as? coil.request.SuccessResult)?.drawable, maxSide)
+                drawableBitmap((coil.Coil.imageLoader(context).execute(req).also { r -> noteFailed(model, r) } as? coil.request.SuccessResult)?.drawable, maxSide)
                     // (Update 151: remembered as this address's picture, so the 3D pieces made with it are found again.)
                     ?.also { b -> (model as? String)?.let { Models3D.noteSource(b, it) } }
                     // (Update 208: a flat-colour stand-in is no picture.)
@@ -344,6 +344,11 @@ internal class SoftLoad(val bitmap: android.graphics.Bitmap?, val done: Boolean)
  * Update 205: [rememberSoftBitmap] that also says when it has finished — so a real spine still on its way shows a neutral
  * stand-in instead of Voltcap's own spine popping to the real one, and one that can't load falls back to Voltcap's.
  */
+/** 884 (D868): a picture that could not be read is remembered, as the flat covers do ([StyleArtFailed]); one there was no memory for is not. */
+private fun noteFailed(model: Any?, r: coil.request.ImageResult) {
+    if (model is String && r is coil.request.ErrorResult && r.throwable !is OutOfMemoryError) StyleArtFailed.note(model)
+}
+
 @Composable
 internal fun rememberSoftLoad(model: Any?, maxSide: Int = 720, trim: Boolean = false): SoftLoad {
     val context = LocalContext.current
@@ -363,7 +368,7 @@ internal fun rememberSoftLoad(model: Any?, maxSide: Int = 720, trim: Boolean = f
                     .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
                     .apply { if (trim) transformations(TrimUniformMargins) }
                     .apply { if (key != null) memoryCacheKey(key) }.build()
-                drawableBitmap((coil.Coil.imageLoader(context).execute(req) as? coil.request.SuccessResult)?.drawable, maxSide)
+                drawableBitmap((coil.Coil.imageLoader(context).execute(req).also { r -> noteFailed(model, r) } as? coil.request.SuccessResult)?.drawable, maxSide)
                     ?.also { bmp -> (model as? String)?.let { Models3D.noteSource(bmp, it) } }
                     ?.takeUnless { bmp -> FlatArt.check(model, bmp) }
                     // (Update 232, #60: its upload to the GPU started here, off the screen's thread, not in its first frame.)
@@ -825,7 +830,7 @@ internal fun CaseArt(
     // case — it is its box scan there (Artwork › Box front, or a scan from another source), which wasn't looked at, and a
     // cover whose shape wasn't known yet stayed whole until some other view had measured it. Both are measured now — a
     // small decode, only while the shape isn't known.)
-    val cover = rememberWrapFront(cover0, LookStyles.casePlatform(platform), decode = true)
+    val cover = rememberWrapFront(if (cover0 is String) liveArt(cover0) else cover0, LookStyles.casePlatform(platform), decode = true) // (884, D868)
     // (Update 485, KONKR — Pokémon Silver in Case stacks: a cover you picked whose shape is far off the case's (a portrait
     // SteamGridDB grid on the square Game Boy Color box) was cut to it — its top and its "SILVER VERSION" foot lost. As in
     // Case3D (update 317's rule: over 8 % off), the game's box scan is the front then; a picked cover of the box's shape

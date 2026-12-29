@@ -106,7 +106,7 @@ private fun Modifier.headerTap(onClick: (() -> Unit)?): Modifier {
 internal fun ContinueLine(lastPlayedAt: Long?, compact: Boolean = false) {
     FullText(
         if (lastPlayedAt != null) "CONTINUE PLAYING  ·  " + lastPlayedLabel(lastPlayedAt).uppercase() else "NEW  ·  NOT PLAYED YET",
-        color = if (LocalHeaderDense.current) accentOnPicture(ShelfTheme.accent) else ShelfTheme.accent, fontSize = headerSizes(compact).continueSp.sp, fontWeight = FontWeight.Bold,
+        color = if (LocalHeaderDense.current) themeAccentOnPicture() else ShelfTheme.accent, fontSize = headerSizes(compact).continueSp.sp, fontWeight = FontWeight.Bold,
         letterSpacing = 1.4.sp, maxLines = 2, reserve = false,
         // (841, D706: over the home's picture it had no edge at all; 4 px round the category's name was a hair on a sharp screen)
         style = if (LocalHeaderDense.current) uiFontStyle().merge(TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density))) else androidx.compose.material3.LocalTextStyle.current
@@ -291,7 +291,7 @@ internal fun ShowcaseHeader(
                 HomeWidgets.H_TITLE -> if (title != null) Column {
                     // The category above the title goes with it when it is moved.
                     if (tight && !category.isNullOrBlank()) FullText(
-                        category.uppercase(), color = accentOnPicture(ShelfTheme.accent), fontSize = 8.5.sp, fontWeight = FontWeight.Bold,
+                        category.uppercase(), color = themeAccentOnPicture(), fontSize = 8.5.sp, fontWeight = FontWeight.Bold,
                         letterSpacing = 1.4.sp, autoFit = false, reserve = false,
                         style = uiFontStyle().merge(TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density)))
                     )
@@ -322,7 +322,7 @@ internal fun ShowcaseHeader(
                     if (title != null) part(HomeWidgets.H_TITLE, Modifier.fillMaxWidth()) {
                         Column {
                             if (tight && !category.isNullOrBlank()) FullText(
-                                category.uppercase(), color = accentOnPicture(ShelfTheme.accent), fontSize = 8.5.sp, fontWeight = FontWeight.Bold,
+                                category.uppercase(), color = themeAccentOnPicture(), fontSize = 8.5.sp, fontWeight = FontWeight.Bold,
                                 letterSpacing = 1.4.sp, autoFit = false, reserve = false,
                                 style = uiFontStyle().merge(TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density)))
                             )

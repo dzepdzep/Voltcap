@@ -1299,12 +1299,12 @@ fun QuickSettingsCard(
                         .shelfClickable(uiRounded(50), enabled = !undoShown) { if (!on) { R1Pages.page = i; picked = null } }
                         .padding(horizontal = 12.dp, vertical = 4.dp)
                 ) {
-                    Text(name, color = if (on) ShelfTheme.accent else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                    Text(name, color = if (on) (if (lightPage()) ShelfTheme.colors.textPrimary else ShelfTheme.accent) else ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.Bold)
                 }
                 Spacer(Modifier.width(4.dp))
             }
             Spacer(Modifier.weight(1f))
-            Text("L1 / R1", color = ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
+            Text("L1 / R1", color = ShelfTheme.textMuted.copy(alpha = if (lightPage()) 1f else 0.7f), fontSize = 11.sp)
         }
         if (undoShown) {
             // (Update 186: swipe it away sideways — or ✕ — when you don't need it.)

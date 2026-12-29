@@ -488,9 +488,10 @@ internal fun CoverInWideSlot(url: String, contentDescription: String?, modifier:
         val whole = tile && ArtFallback.wholeCovers()
         when (if (whole) WideCoverRules.whole(maxWidth.value, maxHeight.value, aspect) else WideCoverRules.mode(maxWidth.value, maxHeight.value, aspect).takeIf { it == WideCover.FILL }
             ?: WideCoverRules.mode(maxWidth.value, maxHeight.value * (1f - reserveBottom.coerceIn(0f, 0.5f)))) {
-            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom, most = if (whole) 0.9f else 0.5f)
+            WideCover.PRESENTED -> PresentedCover(url, contentDescription, Modifier.fillMaxSize(), bias, request, reserveBottom = reserveBottom, topRoom = topRoom, most = if (whole) 0.9f else 0.5f,
+                onError = { StyleArtFailed.note(url) }) // (884, D868: a cover-only wide tile stayed empty)
             WideCover.CROP_TOP, WideCover.FILL -> SlotImage(request ?: rememberStyleArtRequest(url), contentDescription, Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop, alignment = Alignment.Center)
+                contentScale = ContentScale.Crop, alignment = Alignment.Center, onError = { StyleArtFailed.note(url) })
         }
     }
 }

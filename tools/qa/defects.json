@@ -10782,13 +10782,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet. CompactTile: color = if (selected) accent else Color.White, and Color.White.copy(alpha = 0.6f) for the count; panelInk() instead. The larger Tile next to it wasn't checked."
+   "fix": "884: names in the theme's writing colour (panelInk), counts in its muted colour, the page solid on a light theme"
   },
   {
    "id": "D863",
@@ -10796,13 +10797,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet. The vault is dark in every theme but takes ShelfTheme.accent for writing (lines 978, 1187, 1216); a lighter accent there."
+   "fix": "884: the vault takes the lighter accent and dark panels of onDarkGround on a light theme (its pale '?' button too)"
   },
   {
    "id": "D864",
@@ -10810,13 +10812,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/VoltUi.kt"
    ],
-   "fix": "none yet, the cause was not looked for."
+   "fix": "884: Memory card's plastic is solid on a light ground, the Controls card in every theme"
   },
   {
    "id": "D865",
@@ -10824,13 +10826,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/PlayHeader.kt"
+    "app/src/main/java/com/shelf/launcher/ui/PlayHeader.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet. Look at it with a cover first."
+   "fix": "884: accentOnPicture lifts a light theme's accent much further towards white"
   },
   {
    "id": "D866",
@@ -10838,13 +10841,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet. LaunchedEffect(c.focus, games) starts each game's pull-out from 0 with delay(40) and 620 ms; held steps come about 20 a second, so it never gets anywhere. While steps come that fast, lift the side you are on a little at once, and pull the case out when the key is let go."
+   "fix": "884: while the key is held each case rises a little (SHELF_HELD) as you pass; the whole pull-out follows when you let go"
   },
   {
    "id": "D867",
@@ -10852,13 +10856,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet, the cause was not looked for."
+   "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases"
   },
   {
    "id": "D868",
@@ -10866,13 +10871,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt"
+    "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet, the cause was not looked for. The empty homes should fall back to the drawn cover as the others do."
+   "fix": "884: a picture that fails is remembered (StyleArtFailed) and counts as none (liveArt) in these homes, the wide tiles, the drawn cases and the second screen's art"
   },
   {
    "id": "D869",
@@ -10880,13 +10886,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 884, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt"
+    "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
-   "fix": "none yet, the cause was not looked for."
+   "fix": "884: AwardOnCover without the condition of a picture: Grid, Hero, Library, Channel grid and the other drawn covers"
   }
  ]
 }

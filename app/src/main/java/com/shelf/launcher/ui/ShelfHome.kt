@@ -301,6 +301,13 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
             shownKey = focusKey
             shownLap = lap
             pull.snapTo(from)
+            // (884, D866: with the key held every step cut the pull off in its first 10 ms and the whole shelf stood still. The case
+            // you pass now rises a little at once and sinks back; the full pull-out comes when you let go.)
+            if (from < SHELF_HELD && StepPace.held()) {
+                pull.animateTo(SHELF_HELD, tween(45, easing = LinearEasing))
+                kotlinx.coroutines.delay(130)
+                from = SHELF_HELD
+            }
             if (from <= 0f) kotlinx.coroutines.delay(40)
             if (from < 1f) pull.animateTo(1f, tween((620 * (1f - from)).toInt().coerceAtLeast(1), easing = LinearEasing))
         }
@@ -770,6 +777,9 @@ private fun ShelfPulled3D(
 
 /** How far a pulled-out spine rises out of its gap, as a share of its height. */
 private const val PULL_LIFT = 0.42f
+
+/** 884: how far a case comes out while the key is held (0..1 of the pull: only its rise, before it turns). */
+internal const val SHELF_HELD = 0.12f
 
 private fun ease(t: Float): Float = FastOutSlowInEasing.transform(t.coerceIn(0f, 1f))
 

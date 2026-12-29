@@ -1,3 +1,13 @@
+# Update 884 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the findings of the Flip 2 check of qa-883; NOT in qa-883; for the version after v0.7.2
+- **Flip 2, qa-883-a5bc0e7:** 0 crashes, HW-88 and HW-90 passed but for these (docs/qa-evidence/hw-20261229-883).
+- **Light theme, Lobby:** "Choose a category" has its names and counts in dark writing (white on white, D862). Save Vault and the recaps, which are dark in every theme, take a lighter blue (D863; the vault's "?" button and the recaps were found while checking). Voltcap row's small blue lines at the name are lighter (D865). Interface style Memory card is solid there, so the home no longer shows through Settings; the R3 Controls card is solid in every theme (D864).
+- **A cover that is known but can't be loaded (D868)** counts as none after the first try: Voltcap row, Grid (wide tiles too), Hero, Case flow, Case stacks and the second screen's art show the drawn cover with the name instead of an empty card.
+- **Case flow, L2 / R2 (D867):** the case in the middle was plain for a few frames. Only a category's first games were made ready, and only with the Case card look. It starts from the game the category opens on now, in every home that shows cases (Case flow, Case stacks, Rental shop).
+- **Game shelf held (D866):** each case rises a little as you pass it, so you can see where you are; it comes out whole when you let go.
+- **Golden border (D869)** also on drawn covers: Grid, Hero, Library, Channel grid and the others.
+- Files: LauncherViewModel; ui: AppIcons, Case3D, CategoryScreen, CategoryWarmup, CoverCases, FitText, GameCard, GridHome, HeroCarousel, HomeChrome, LauncherScreen, PlayHeader, QuickSettings, RealMedia, SaveExplorer, SecondScreenHome, ShelfHome, SmartArt, StyleArtRequests, StyleHomes, TileHome, VoltUi, WindowLook, YearRecapDialog; test Fix884RoboTest (new).
+- **Checked:** Fix884RoboTest (6 tests): five fail on the old code (names, vault, dead covers, golden border, held shelf); all popups drawn in the light theme and looked at (CLOUD RENDER); static checks strict PASS. The full unit run was still going at this commit. **Not tested:** on a handheld (HW-91); D867's frames can only be seen there.
+
 # Update 883 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - every window readable in the light theme; NOT in qa-881; for the version after v0.7.2
 - **Light theme, Lobby (D857, D858, D859).** All 181 popups and 61 Settings pages drawn in it and looked at, and the contrast of their writing measured:
   - White writing on pale windows takes the theme's writing colour now: save sync, the song in the R1 panel, the controls card and its button letters, "Choose a category", widgets, achievement batteries and bars, first-start dots.

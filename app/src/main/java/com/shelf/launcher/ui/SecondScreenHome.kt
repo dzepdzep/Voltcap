@@ -761,7 +761,9 @@ private fun ArtPage(
             }
         }
     }
-    val picture = pool.getOrNull(slide % maxOf(1, pool.size))
+    // (884, D868: a picture that failed to load gives way to the next, then to the drawn page)
+    val live = pool.filterNot { StyleArtFailed.has(it) }
+    val picture = live.getOrNull(slide % maxOf(1, live.size))
 
     if (game == null) {
         NoGame()
@@ -809,6 +811,7 @@ private fun ArtPage(
                         else AsyncImage(
                             model = if (trimIt && model is String) coverModel(model) ?: model else model, contentDescription = game.name,
                             contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
+                            onError = { StyleArtFailed.note(url) },
                             modifier = Modifier.fillMaxSize().pixelArtwork().padding(if (fit) 12.dp else 0.dp)
                         )
                     }

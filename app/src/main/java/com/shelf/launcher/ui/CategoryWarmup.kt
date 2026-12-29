@@ -10,6 +10,28 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
+/** 884 (D867): where a category opens - the game you were on there last time (set by the home screen; the view model remembers it). */
+internal object CategoryLanding { @Volatile var at: ((LauncherUiState) -> Int)? = null }
+
+/** 884 (pure): [size] places of [n] around [at], the nearest first; past an end the row's other end with [loop], else none. */
+internal fun aroundLanding(at: Int, n: Int, size: Int, loop: Boolean): List<Int> {
+    if (n <= 0) return emptyList()
+    val here = at.coerceIn(0, n - 1)
+    val out = LinkedHashSet<Int>()
+    var d = 0
+    while (out.size < minOf(size, n) && d <= n) {
+        for (i in if (d == 0) listOf(here) else listOf(here + d, here - d)) {
+            if (out.size < size) if (loop) out += i.mod(n) else if (i in 0 until n) out += i
+        }
+        d++
+    }
+    return out.toList()
+}
+
+/** 884 (D867): the homes that draw every game as a 3D case whatever the card's look: theirs have to be ready too. */
+internal fun caseHome(l: com.shelf.launcher.data.HomeLayout): Boolean = l == com.shelf.launcher.data.HomeLayout.CASEFLOW ||
+    l == com.shelf.launcher.data.HomeLayout.STACKS || l == com.shelf.launcher.data.HomeLayout.SHOP
+
 /**
  * Update 156: the categories either side of the one you're in (the next L2 / R2) are got ready while you look at this
  * one: their list of games worked out, and their first games' covers decoded (a small copy of each, and the card's
@@ -37,7 +59,10 @@ internal fun CategoryWarmup(state: LauncherUiState) {
                 val cur = stops.indexOfFirst { (s, p) -> s == state.specialFilter && p == state.platformFilter }
                 listOf(1, -1).map { d -> stops[com.shelf.launcher.data.CategoryStops.stepFrom(cur, d, stops.size)] }.distinct().map { (s, p) ->
                     // (Worked out once here: the switch itself then finds the list ready.)
-                    state.copy(specialFilter = s, platformFilter = p).visibleGames.take(perSide)
+                    // (884, D867: round the game it opens on - only its first ones were ready, and Case flow opened on an empty case.)
+                    val next = state.copy(specialFilter = s, platformFilter = p)
+                    val all = next.visibleGames
+                    aroundLanding(CategoryLanding.at?.invoke(next) ?: 0, all.size, perSide, state.appearance.loopRow).map { all[it] }
                 }
             }.getOrDefault(emptyList())
         }
@@ -55,9 +80,9 @@ internal fun CategoryWarmup(state: LauncherUiState) {
         // first games each side. A category opening showed its cases as bare plastic until those had been read.
         val type = state.appearance.cardArtType
         val caseLook = type == com.shelf.launcher.data.CardArtType.CASE || type == com.shelf.launcher.data.CardArtType.CASE_REAL
-        if (caseLook && (com.shelf.launcher.data.Features.carousel3d.value || Carousel.view.cases)) {
+        if (caseHome(state.appearance.homeLayout) || caseLook && (com.shelf.launcher.data.Features.carousel3d.value || Carousel.view.cases)) {
             warmCase3d(context, sideGames.flatMap { it.take(sharp + 2) }.map { g ->
-                case3dModels(g, state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl, state.physicalMedia[g.stableKey], true)
+                case3dModels(g, state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl, state.physicalMedia[g.stableKey], state.artOverrides[g.stableKey]?.cover == null || !caseHome(state.appearance.homeLayout))
             })
         }
         // (Left to finish even when you switch: what's on its way is what the next category shows.)

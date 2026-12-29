@@ -2429,7 +2429,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
 
     // ---- Update 185: each category remembers the game you were on ----
     /** Category key → the stable key of the game you were on there (this session). */
-    private val categoryFocus = HashMap<String, String>()
+    private val categoryFocus = java.util.concurrent.ConcurrentHashMap<String, String>() // (884: also read by CategoryWarmup)
 
     private fun categoryKeyOf(s: LauncherUiState): String =
         s.specialFilter?.let { "S:" + it.name } ?: s.platformFilter?.let { "P:$it" } ?: "ALL"
@@ -2442,7 +2442,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
     }
 
     /** Where to land in [s]'s category: the game you were on there last time (found by its key, wherever it is now), else the first. */
-    private fun rememberedFocus(s: LauncherUiState): Int {
+    internal fun rememberedFocus(s: LauncherUiState): Int {
         val key = categoryFocus[categoryKeyOf(s)] ?: return 0
         return s.visibleGames.indexOfFirst { it.stableKey == key }.coerceAtLeast(0)
     }

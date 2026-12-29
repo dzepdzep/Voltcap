@@ -308,6 +308,11 @@ internal fun Modifier.windowRim(style: WindowLook.Style, shape: Shape, rimColor:
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun panelInk(): Color = ShelfTheme.colors.let { if (it.surface.luminance() > 0.5f) it.textPrimary else Color.White }
 
+/** 884: the theme's own surfaces are light (Lobby, Channel Pale...). */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun lightPage(): Boolean = ShelfTheme.colors.surface.luminance() > 0.5f
+
 /**
  * Update 495: the faint white tints panels use for lines, tracks and field edges — on a light surface (the Lobby theme,
  * a Channel grid window) the same tint in the dark writing colour instead, which white-on-white hid. Exactly

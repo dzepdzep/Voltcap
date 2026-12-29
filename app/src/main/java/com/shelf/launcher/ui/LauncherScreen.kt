@@ -839,6 +839,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         if (HomeScans.map !== state.physicalMedia) HomeScans.map = state.physicalMedia
         HomeScans.need = { g -> viewModel.loadPhysicalMedia(g, needSpine = true) }
         HomeScans.seen = { keys -> viewModel.markScansSeen(keys) }
+        CategoryLanding.at = { s -> viewModel.rememberedFocus(s) }
         HomeScans.cover = { k -> state.artOverrides[k]?.cover ?: state.art[k]?.gridUrl }
         HomeScans.keyOfCover = coverKeys
         HomeScans.labelArt = { k -> (state.artOverrides[k]?.logo ?: state.art[k]?.logoUrl) to (state.artOverrides[k]?.hero ?: state.art[k]?.heroUrl) }

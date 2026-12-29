@@ -195,7 +195,7 @@ fun CategoryScreen(
     Box(
         Modifier
             .fillMaxSize()
-            .background(ShelfTheme.background.copy(alpha = 0.94f))
+            .background(ShelfTheme.background.copy(alpha = if (lightPage()) 1f else 0.94f)) // (884: the home's white words showed through a pale page)
     ) {
         val reorder = CategoryReorder.on
         val latestMove by rememberUpdatedState(onMove)
@@ -407,14 +407,14 @@ private fun CompactTile(
         Spacer(Modifier.height(5.dp))
         FullText(
             tile.label,
-            color = if (selected) ShelfTheme.accent else Color.White,
+            color = if (selected) ShelfTheme.accent else panelInk(), // (884, D862: white on the light theme's page)
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
             lineHeight = androidx.compose.ui.unit.TextUnit(1.167f, androidx.compose.ui.unit.TextUnitType.Em)
         )
         tile.subtitle?.let {
-            FullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
+            FullText(it, color = if (lightPage()) ShelfTheme.textMuted else Color.White.copy(alpha = 0.6f), fontSize = 10.sp)
         }
     }
 }
@@ -615,7 +615,7 @@ private fun TileLookTile(
                 .then(if (selected) Modifier.shadowGlow(ShelfTheme.accent, corner) else Modifier)
                 .clip(shape)
                 .background(Brush.linearGradient(listOf(Color.hsl(tile.hue.toFloat(), 0.45f, 0.3f), Color.hsl(((tile.hue + 40) % 360).toFloat(), 0.4f, 0.12f))))
-                .border(if (selected) 3.dp else 1.dp, if (selected) ShelfTheme.accent else Color.White.copy(alpha = 0.08f), shape)
+                .border(if (selected) 3.dp else 1.dp, if (selected) ShelfTheme.accent else inkTint(0.08f), shape)
                 .pointerInput(Unit) { detectTapGestures { latest() } },
             contentAlignment = Alignment.Center
         ) {
@@ -627,11 +627,11 @@ private fun TileLookTile(
         // here, so name and count read as one unit right under the tile; the grid's rows still line the tiles up.)
         FullText(
             tile.label,
-            color = if (selected) ShelfTheme.accent else Color.White,
+            color = if (selected) ShelfTheme.accent else panelInk(), // (884, D862: white on the light theme's page)
             fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, reserve = false
         )
-        tile.subtitle?.let { FullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
+        tile.subtitle?.let { FullText(it, color = if (lightPage()) ShelfTheme.textMuted else Color.White.copy(alpha = 0.6f), fontSize = 10.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center) }
     }
 }
 

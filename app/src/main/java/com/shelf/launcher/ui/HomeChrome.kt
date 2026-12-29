@@ -1349,14 +1349,14 @@ internal fun ControlsHelpCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(ShelfTheme.colors.surface.copy(alpha = 0.96f))
+            .background(ShelfTheme.colors.surface.copy(alpha = if (lightPage()) 1f else 0.96f)) // (884, D864)
             .border(1.dp, inkTint(0.1f), RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Controls", color = panelInk(), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
-            Text("Any button closes this", color = ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
+            Text("Any button closes this", color = ShelfTheme.textMuted.copy(alpha = if (lightPage()) 1f else 0.7f), fontSize = 11.sp)
         }
         Spacer(Modifier.height(6.dp))
         ButtonColumns(rows, columns)

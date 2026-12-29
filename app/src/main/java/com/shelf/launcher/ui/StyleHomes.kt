@@ -1205,7 +1205,8 @@ private fun StyleArtBody(
                 ArtFallback.automatic() -> NoArtCover(g, titles.display(g.name), lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
                 else -> StyleNamePlate(titles.display(g.name), lane = if (roomy) null else lane, small = roomy)
             }
-            if (url != null) AwardOnCover(k, focused, corner, if (lit) outline else 0.dp, shine = focused) // (881, D850)
+            // (884, D869: on a drawn cover too)
+            AwardOnCover(k, focused, corner, if (lit) outline else 0.dp, shine = focused) // (881, D850)
             // Update 115: the console's badge.
             androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 // (874, D831: a square or landscape cover shown whole on a wide tile reaches the long badge's place - its short form there)
@@ -1279,6 +1280,7 @@ private fun StyleArtBody(
             // (829: the console's picture with the name - NoArtCover.kt)
             val nameShare = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
             NoArtCover(g, plateName.takeIf { !none && showPlate }, lane = if (roomy) null else lane, badge = !roomy, small = roomy, nameShare = nameShare)
+            AwardOnCover(k, focused, corner, if (lit) outline else 0.dp, shine = focused) // (884, D869)
             if (!roomy) androidx.compose.runtime.CompositionLocalProvider(LocalBadgeLane provides lane) {
                 ConsoleBadge(g.platform, packageName = g.packageName)
                 StyleProgressChip(c, g, nameShare = nameShare.floatValue, wide = true)
@@ -1312,7 +1314,7 @@ private fun StyleArtBody(
             styleAspect(c.type) > 1f && ArtFallback.automatic() -> { MissingArtPlate(g.platform, g.hue, Modifier.fillMaxSize(), logo = false); StyleNamePlate(titles.display(g.name), lane = lane) }
             else -> StyleNamePlate(titles.display(g.name), lane = lane)
         }
-        if (!free && url != null) AwardOnCover(k, focused, corner, if (lit) outline else 0.dp, shine = focused) // (881, D850)
+        if (!free) AwardOnCover(k, focused, corner, if (lit) outline else 0.dp, shine = focused) // (881, D850)
         // (821, D529: where the piece really stands, for its badges)
         if (pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(4.dp))
         else if (box3d == null && realScanOf(gArt, typed, g.platform) != null) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(4.dp))

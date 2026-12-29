@@ -701,8 +701,8 @@ internal fun HomeTile(
         label = "tileRing"
     )
     val coverUrl = override?.cover ?: art?.gridUrl
-    val wideUrl = override?.wide ?: art?.wideGridUrl
-    val heroUrl = override?.hero ?: art?.heroUrl
+    val wideUrl = liveArt(override?.wide ?: art?.wideGridUrl) // (884, D868: a wide picture that failed gives way to the next)
+    val heroUrl = liveArt(override?.hero ?: art?.heroUrl)
     val url = cardArtUrl(cardArtType, false, coverUrl, wideUrl, heroUrl, typedArtUrl)
     val context = LocalContext.current
     val px = with(LocalDensity.current) { tile.roundToPx() }.coerceAtLeast(1)
@@ -862,6 +862,7 @@ internal fun HomeTile(
                 contentScale = ContentScale.Crop,
                 // Covers are portrait: keep their upper part, where the title and faces usually are.
                 alignment = if (kind == ArtKind.COVER) BiasAlignment(0f, -0.35f) else Alignment.Center,
+                onError = { url?.let { StyleArtFailed.note(it) } },
                 modifier = Modifier.fillMaxSize().pixelArtwork()
             )
         } else if (game.sourceType == SourceType.APP) {

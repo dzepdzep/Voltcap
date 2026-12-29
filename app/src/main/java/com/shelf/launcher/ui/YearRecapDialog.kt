@@ -185,6 +185,8 @@ internal fun YearRecapDialog(
 
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         ImmersiveDialogWindow()
+        // (884: always a dark page with white writing - the light theme's deep accent was dark blue on black here)
+        com.shelf.launcher.ui.theme.ProvideDarkGround {
         Box(
             Modifier
                 .fillMaxWidth(0.94f)
@@ -296,6 +298,7 @@ internal fun YearRecapDialog(
                 }
             }
             }
+        }
         }
     }
 

@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-91 Update 884 (for the version after v0.7.2) - NOT RUN, build qa-884
+LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (they were missing in the last round) and get past "Who's playing?" before filming.
+1. Theme Lobby (light): Choose a category in Tiles and in the small view: every name and count readable (D862). Save Vault, list and a save's page: the blue writing readable, the "?" button too (D863). Weekly recap: the big number and the bars in a readable blue. Voltcap row with a cover: the small lines above and below the name (D865).
+2. Lobby with interface style Memory card: nothing of the home shows through Settings' left list; R3 Controls card, there and in a dark theme: nothing shows through (D864). Put theme and style back.
+3. Game shelf, Right and Left held for 2 s, film: the case you pass rises a little, so you see where you are; let go: the case comes out whole, once, without a jump back (D866). Single steps as before.
+4. Case flow, L2 / R2 through six categories, film at 30 or 60 frames, with covers: the middle case has its cover from the first frame (D867). Also a category you left in the middle, and Case stacks and Rental shop.
+5. A game whose cover file is gone (rename one made-up cover, then rename it back): Voltcap row, Grid, Hero, Case flow, Tiles in wide shape show the drawn cover with the name, not an empty card (D868).
+6. Golden border, a mastered game without a cover: gold frame in Library, Channel grid, Grid and Hero (D869).
+7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
+
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. D858, D859, D860 verified, D857 in part. New: D862 (light theme, Choose a category: the names under the tiles are white on white, first), D863 (Save Vault: dark blue on dark blue), D864 (Memory card style: the home shows through Settings), D865 (Voltcap row's small blue lines).
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.

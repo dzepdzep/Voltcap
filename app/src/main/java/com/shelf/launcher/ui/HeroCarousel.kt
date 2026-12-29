@@ -538,7 +538,7 @@ private fun CoverWheel(
                     }
                     .badgeTile(lane)
             ) {
-                val cover = if (wide) wideFor(g) ?: coverFor(g) else coverFor(g)
+                val cover = if (wide) liveArt(wideFor(g)) ?: liveArt(coverFor(g)) else liveArt(coverFor(g)) // (884, D868)
                 if (free) {
                     val typed = typedArtFor(gArt, physicalMedia[g.stableKey], null, g.platform, g.stableKey)
                     // (Update 205: the drawn piece wears its real label scan when it has one.)
@@ -566,12 +566,13 @@ private fun CoverWheel(
                     // (Update 202: the cover with its file's flat strips trimmed — TrimMargins.kt — in the wide slot too.)
                     val req = remember(cover, coverPx, wide) { artRequest(wheelContext, cover, if (wide) ArtKind.WIDE else ArtKind.COVER, coverPx, trim = true) }
                     AsyncImage(model = req, contentDescription = g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().pixelArtwork(),
+                        onError = { StyleArtFailed.note(cover) },
                         onSuccess = { r -> if (!wide) CoverAspects.note(cover, r.painter.intrinsicSize.width, r.painter.intrinsicSize.height) })
                 }
                 // (819, RP Nova: an app without art was a flat colour tile on the wheel - its icon, as every other home)
                 else if (g.appPackage != null) AppIconArt(g.appPackage, wide = wide, modifier = Modifier.fillMaxSize())
                 else { Box(Modifier.fillMaxSize().background(placeholderBrush(g.hue))); NoArtCover(g, null, lane = lane) }
-                if (!free && cover != null) AwardOnCover(g.stableKey, lit, when (style) { Features.HeroCardStyle.ROUNDED -> 9.dp; Features.HeroCardStyle.WIDE -> 8.dp; else -> 2.dp }, if (lit && frameOn) 2.dp else 0.dp) // (881, D850)
+                if (!free) AwardOnCover(g.stableKey, lit, when (style) { Features.HeroCardStyle.ROUNDED -> 9.dp; Features.HeroCardStyle.WIDE -> 8.dp; else -> 2.dp }, if (lit && frameOn) 2.dp else 0.dp) // (881, D850)
                 // (Update 317al: the console badge, as on the other layouts' covers — not on a case printing its console.)
                 ConsoleBadge(g.platform, cornerAuto = badgeAutoAt(!free && cover != null && !wide), packageName = g.packageName, onCase = free && gArt != com.shelf.launcher.data.CardArtType.CARTRIDGE_DISC, lane = lane)
                 // Game state mark on the selected cover only (the others are too small for it).

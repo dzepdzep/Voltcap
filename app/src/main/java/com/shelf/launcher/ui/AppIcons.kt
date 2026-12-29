@@ -496,7 +496,8 @@ private fun tintedIcon(src: ImageBitmap, look: com.shelf.launcher.data.IconQuali
  * print on their label / in their window) — they stayed blank in the grid, Hero carousel, tile home and case stacks.
  */
 @Composable
-internal fun coverOrAppIcon(g: com.shelf.launcher.data.Game, cover: Any?): Any? {
+internal fun coverOrAppIcon(g: com.shelf.launcher.data.Game, cover0: Any?): Any? {
+    val cover = if (cover0 is String) liveArt(cover0) else cover0 // (884, D868: a cover that failed is none)
     val want = cover == null && g.sourceType == com.shelf.launcher.data.SourceType.APP
     val icon = if (want) rememberOwnAppIcon(g.packageName) else null
     val bmp = icon?.let { androidx.compose.runtime.remember(it) { it.asAndroidBitmap() } }

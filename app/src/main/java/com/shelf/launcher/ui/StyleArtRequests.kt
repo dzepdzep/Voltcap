@@ -186,3 +186,6 @@ internal object StyleArtFailed {
     /** Tests only. */
     internal fun clear() = failed.clear()
 }
+
+/** 884 (D868): [url], or null once it failed to load - so a home draws the game as one without that picture, never an empty tile. */
+internal fun liveArt(url: String?): String? = url?.takeUnless { StyleArtFailed.has(it) }

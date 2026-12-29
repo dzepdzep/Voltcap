@@ -717,6 +717,7 @@ private fun CoverFace(cov: CoverTpl, art: Any?, placeholder: Brush, modifier: Mo
                 // (Update 202: an app's icon — not a cover — is cut at most a little, else shown whole: CropLittleOrFit.)
                 cardArtModel(art), null, contentScale = if (icon) CropLittleOrFit else CropUnlessMuchCut, alignment = Alignment.Center,
                 // (Update 169: its shape noted, so the case can take it — caseFitFor.)
+                onError = { if (art is String) StyleArtFailed.note(art) }, // (884, D868)
                 onSuccess = { r -> artShown = true; if (art is String) r.painter.intrinsicSize.let { sz -> CoverAspects.note(art, sz.width, sz.height) } },
                 modifier = Modifier.fillMaxSize().graphicsLayer {
                     // (Batch 520: kept invisible while its shape decides what is drawn — [hidden], wrapShapePending.)

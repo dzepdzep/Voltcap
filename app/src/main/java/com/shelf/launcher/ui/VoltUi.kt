@@ -185,7 +185,7 @@ private fun Modifier.capsuleSurface(shape: Shape, base: Color, alpha: Float, edg
  * down the right edge and a diagonal sheen across it.
  */
 private fun Modifier.memoryCardSurface(shape: Shape, base: Color, alpha: Float, edge: Color?, accent: Color, second: Color): Modifier {
-    val plastic = lerpColor(base, second, 0.10f).copy(alpha = base.alpha * alpha * 0.86f)
+    val plastic = lerpColor(base, second, 0.10f).copy(alpha = base.alpha * alpha * if (base.luminance() > 0.5f) 1f else 0.86f) // (884, D864: the home's white words showed through pale plastic)
     return this
         .clip(shape)
         .background(plastic)

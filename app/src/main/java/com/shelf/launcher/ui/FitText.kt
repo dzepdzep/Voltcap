@@ -236,7 +236,12 @@ internal fun withInkEdge(style: TextStyle, color: Color): TextStyle {
  * 841 (D706, Flip 2: the orange category line and Library's selected name on a light picture): the accent as small letters straight on a
  * home's picture - a third of the way to white, so its dark edge carries it on a light one; still the theme's colour.
  */
-internal fun accentOnPicture(accent: Color): Color = androidx.compose.ui.graphics.lerp(accent, Color.White, 0.35f)
+internal fun accentOnPicture(accent: Color, light: Boolean = false): Color = androidx.compose.ui.graphics.lerp(accent, Color.White, if (light) 0.8f else 0.35f)
+
+/** 884 (D865): [accentOnPicture] in the theme's accent - a light theme's is deep, made for its white windows, and stood 1.9:1 on the grey home: nearly white there. */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun themeAccentOnPicture(): Color = accentOnPicture(com.shelf.launcher.ui.theme.ShelfTheme.accent, lightPage())
 
 /** 839: the edge itself: about 2.5 dp of dark round the letters. */
 internal fun inkEdge(density: Float) =

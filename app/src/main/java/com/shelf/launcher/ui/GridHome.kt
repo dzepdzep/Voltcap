@@ -200,13 +200,13 @@ internal fun HomeGameGrid(
                 val k = g.stableKey
                 val o = overrides[k]
                 val a = art[k]
-                val cover = o?.cover ?: a?.gridUrl
+                val cover = liveArt(o?.cover ?: a?.gridUrl) // (884, D868: a picture that failed counts as none)
                 // Cartridges / discs this layout leaves out: that game's cover instead.
                 val gArt = if (tiles) CardArtType.COVER else artForGame(cardArtType, g.platform, hiddenMedia, mixed, gameKey = g.stableKey)
                 val typed = typedArtFor(gArt, physicalMedia[k], screenshots[k], g.platform, k)
                 // (Update 205: the drawn piece wears its real label scan when it has one.)
                 val labelScan = if (typed == null) drawnLabelScan(physicalMedia[k], g.platform) else null
-                val url = cardArtUrl(gArt, false, cover, o?.wide ?: a?.wideGridUrl, o?.hero ?: a?.heroUrl, typed)
+                val url = liveArt(cardArtUrl(gArt, false, cover, liveArt(o?.wide ?: a?.wideGridUrl), liveArt(o?.hero ?: a?.heroUrl), typed))
                 val lift by animateFloatAsState(if (on) 1f else 0f, tween(if (on) 110 else 160), label = "gridLift")
                 val corner = (if (tiles) maxOf(look.cornerDp, 14) else look.cornerDp).dp
                 val shape = uiRounded(corner)
@@ -307,8 +307,9 @@ internal fun HomeGameGrid(
                             url != null && !realScan && ArtFallback.coverInWide(ArtFallback.automatic(), url, cover, gridAspect(cardArtType, tiles)) ->
                                 CoverInWideSlot(cover!!, g.name, Modifier.fillMaxSize(), request = rememberStyleArtRequest(cover, trim = true), tile = true) // (779: presented where there is room, else top crop)
                             url != null && !realScan && url == cover && ArtFallback.wholeCovers() -> // (853)
-                                WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true))
-                            url != null -> SlotImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork())
+                                WholeCover(url, g.name, rememberStyleArtRequest(url, trim = true), onError = { StyleArtFailed.note(url) })
+                            url != null -> SlotImage(if (!realScan && url == cover) rememberStyleArtRequest(url, trim = true) else url, g.name, contentScale = if (realScan) ContentScale.Fit else ContentScale.Crop, modifier = Modifier.fillMaxSize().then(if (realScan) Modifier.padding(6.dp) else Modifier).pixelArtwork(),
+                                onError = { StyleArtFailed.note(url) })
                             g.sourceType == com.shelf.launcher.data.SourceType.APP -> AppIconArt(g.packageName, wide = gridAspect(cardArtType, tiles) > 1f, modifier = Modifier.fillMaxSize())
                             // (795, D419 - RP Classic x1.3: the progress chip, stacked under a wide console pill, lay over this name's first
                             // line - the plain text never joined the tile's badge lane. The shared name plate does (console band kept free,
@@ -321,7 +322,7 @@ internal fun HomeGameGrid(
                         if (!spines && pick != null) LanePickArt(lane, pick, Modifier.matchParentSize().padding(8.dp))
                         else if (!spines && box3d == null && realScan) LaneScanArt(lane, typed, g.platform, Modifier.matchParentSize().padding(8.dp))
                         val flatCover = !spines && pick == null && box3d == null && !realScan && url != null && url == cover && gridAspect(cardArtType, tiles) <= 1f
-                        if (!spines && pick == null && box3d == null && !realScan && url != null) AwardOnCover(g.stableKey, on, corner, if (outlined) 2.5.dp else 0.dp, shine = true) // (881, D850)
+                        if (!spines && pick == null && box3d == null && !realScan) AwardOnCover(g.stableKey, on, corner, if (outlined) 2.5.dp else 0.dp, shine = true) // (881, D850)
                         ConsoleBadge(g.platform, badgeAutoAt(flatCover), g.packageName, onCase = box3d != null && !spines, lane = lane)
                         // Update 125: the achievement progress on the game you're on (R1 Progress tile).
                         // (Update 129: placed by the R1 Achievements tile.)

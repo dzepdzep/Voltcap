@@ -87,6 +87,7 @@ import com.shelf.launcher.data.SyncDirection
 import com.shelf.launcher.data.SyncState
 import com.shelf.launcher.data.SyncStatusStore
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.onDarkGround
 import com.shelf.launcher.data.Features
 import kotlinx.coroutines.launch
 
@@ -1729,7 +1730,9 @@ internal fun BrowseSavesButton(onClick: () -> Unit, modifier: Modifier = Modifie
  */
 internal fun vaultFamilyColors(base: com.shelf.launcher.ui.theme.ShelfColors, family: ChannelWindowTokens?): com.shelf.launcher.ui.theme.ShelfColors {
     if (family != null && !family.light) return family.colors
-    return if (base.textPrimary.luminance() < 0.5f) base.copy(textPrimary = Color.White, textMuted = Color.White.copy(alpha = 0.62f)) else base
+    return if (base.textPrimary.luminance() < 0.5f) base.copy(textPrimary = Color.White, textMuted = Color.White.copy(alpha = 0.62f),
+        surface = base.onDarkGround().surface, surfaceRaised = base.onDarkGround().surfaceRaised, // (884: the "?" was a pale button)
+        accent = base.onDarkGround().accent) else base // (884, D863: the light theme's deep accent as writing on the dark vault)
 }
 
 /** Update 499: the bottom of the vault's background gradient — the family's own darkest panel, else the vault's near-black. */
