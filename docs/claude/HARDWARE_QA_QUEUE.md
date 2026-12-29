@@ -365,6 +365,18 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-95 Update 888 (for the version after v0.7.2) - OPEN
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
+1. Two games, Endless on: Panels, Pocket Quest, Artwork library: five presses each way, then held: always the way you press (D882). By swipe in the Voltcap row, Hero, Card binder, Night menu. With 3 and 5 games as before.
+2. Cinema and Arctic hub: no Endless tile in the R1 panel, the rows stop at their ends (D883). Another layout: the tile is there, your setting as before.
+3. Hero, Up / Down held over games without a picture and one with a bright one between them: no flash; let go on it, its picture comes (D880). Single presses as before.
+4. L2 / R2 at the first visit of a category, a press about every 0.9 s: Disc station with Game Boy, N64 or SNES: the printed disc and the logo in the first frame. Spotlight: no black bars, the name in its place; a game without a cover: the console's picture on it at once. Storage boxes the same (D876).
+5. Covers that come late: Spotlight, Hub, Bar, Hero tiles: the waiting tiles in a colour of their own, not black. Bar without its logo yet: the name in letters, then the logo, no jump (D884).
+6. Airy's window: the lit Play whole on the main page, Details, Achievements. The keys of two or three other windows (Panels, Case flow, Blades) still cut cleanly at the row's sides where they scroll (text x1.3) (D881).
+7. Rental shop: the sign for Game Boy, Game Boy Color, Game Boy Advance and GameCube readable (D879).
+8. Theme Lobby, Consoles: "Nintendo 64 - 3 games" over the row readable (D870).
+9. Speed: L2 / R2 held in Disc station and Spotlight, Up / Down held in Hero: late frames no more than in qa-887; 0 crashes.
+
 ### HW-94 Update 887 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-887-35eedac, 0 crashes): 2, 4, 6, 7, 8 PASS; 1 PASS but for Consoles' line; 3 PASS for single presses, held a picture flickers (D880); 5 in part (D876)
 Results: docs/qa-evidence/hw-20261229-887/RESULTS.md. D874, D875, D877, D878 verified. Open: rests of D870 and D876. New and small: D879 to D884.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
