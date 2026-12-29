@@ -19,7 +19,7 @@ internal object Shelf3D {
     @Volatile var enabled = false
 
     /** Games whose pulled-out case is the 3D one right now (the shelf hides their own spine meanwhile). Read while drawing. */
-    val active = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    val active = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
 
     fun on(key: String?): Boolean = key != null && active[key] == true
 

@@ -33,6 +33,23 @@ class Flip881Test {
         } finally { screen.dispose() }
     }
 
+    /** D851, the other way to it (EndlessFillLitRoboTest, Case flow, once in a full run): the background is the first to use the object itself. */
+    @Test fun aStateMadeInTheBackgroundCanBeReadByAnEarlierScreen() {
+        fun readBy(make: () -> androidx.compose.runtime.State<Int>): Int {
+            val screen = androidx.compose.runtime.snapshots.Snapshot.takeMutableSnapshot()
+            try {
+                var made: androidx.compose.runtime.State<Int>? = null
+                Thread { made = make() }.also { it.start(); it.join() }
+                return screen.enter { made!!.value }
+            } finally { screen.dispose() }
+        }
+        assertEquals(7, readBy { readableByAll { androidx.compose.runtime.mutableStateOf(7) } })
+        assertTrue("(made plainly it can't: the reason for readableByAll)", runCatching { readBy { androidx.compose.runtime.mutableStateOf(7) } }.isFailure)
+        // The objects the warming of pictures may be the first to use.
+        for ((f, n) in listOf("PhysicalMedia.kt" to 1, "RealMedia.kt" to 1, "Carousel.kt" to 2, "StyleArtRequests.kt" to 1, "BoxTexture.kt" to 1, "ShelfHome.kt" to 1, "CoverCases.kt" to 1, "ShelfCase3D.kt" to 1))
+            assertEquals(f, n, Regex("""= readableByAll \{""").findAll(src(f)).count())
+    }
+
     @Test fun theWarmingAsksWithoutMakingASlot() {
         assertFalse(Regex("""warmCaseSide\(context, g\)""").find(src("RealMedia.kt"))!!.let { m -> src("RealMedia.kt").substring(m.range.first - 200, m.range.first) }.contains("knownHere("))
     }

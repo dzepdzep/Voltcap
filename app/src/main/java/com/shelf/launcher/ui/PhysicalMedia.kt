@@ -125,9 +125,17 @@ internal enum class MediaShell(
 /** The media kinds the home layout on screen leaves out ("cartridge", "disc"; Appearance › Game row › Cards). */
 internal val LocalHiddenMedia = androidx.compose.runtime.staticCompositionLocalOf<Set<String>> { emptySet() }
 
+/**
+ * 881 (D851): the state [make] gives, readable by a screen composed from a moment before it was made, too. For states kept in an object that
+ * the background may be the first to use (pictures warmed ahead): made plainly there, the screen reading it in that very frame threw
+ * "Reading a state that was created after the snapshot was taken". (A state made inside a snapshot of its own carries its first value for all.)
+ */
+internal fun <T> readableByAll(make: () -> T): T =
+    runCatching { androidx.compose.runtime.snapshots.Snapshot.withMutableSnapshot(make) }.getOrElse { make() }
+
 /** Update 113: every game's box / disc scans on the home screen (for the Spines look's own spines); set by the home screen. */
 internal object HomeScans {
-    private val whole = androidx.compose.runtime.mutableStateOf<Map<String, List<Pair<String, String>>>>(emptyMap())
+    private val whole = readableByAll { androidx.compose.runtime.mutableStateOf<Map<String, List<Pair<String, String>>>>(emptyMap()) }
     var map: Map<String, List<Pair<String, String>>>
         get() = whole.value
         set(v) {

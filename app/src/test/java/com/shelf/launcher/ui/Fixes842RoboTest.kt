@@ -83,7 +83,8 @@ class Fixes842RoboTest {
         val logged = org.robolectric.shadows.ShadowLog.getLogs().mapNotNull { l -> Regex("StkItem=(\\d+)").find(l.msg.orEmpty())?.groupValues?.get(1)?.toInt() }.sum()
         val n = logged + (counts["StkItem"]?.get() ?: 0)
         println("StkItem per step: ${n / 5f}")
-        assertTrue("it moved", n > 0)
+        // (881: failed once on one of CI's two machines, not seen again: what was on screen and logged is said, to find out why.)
+        assertTrue("it moved: focus $focus, trace ${QaTrace.on}, counts $counts, ${nodes().size} parts on screen, log ${org.robolectric.shadows.ShadowLog.getLogs().filter { it.tag == "VoltcapQA" }.takeLast(5).map { it.msg }}", n > 0)
         assertTrue("$n games rebuilt in 5 steps", n / 5f <= 16f)
     }
 

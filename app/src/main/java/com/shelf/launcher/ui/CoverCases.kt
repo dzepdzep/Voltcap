@@ -437,7 +437,7 @@ internal object UserCovers {
 
     private class Picks(val byKey: Map<String, String>, val keysOf: Map<String, List<String>>)
 
-    private val picks = androidx.compose.runtime.mutableStateOf(Picks(emptyMap(), emptyMap()))
+    private val picks = readableByAll { androidx.compose.runtime.mutableStateOf(Picks(emptyMap(), emptyMap())) }
     @Volatile private var started = false
     /** Held here: SharedPreferences keeps its listeners only weakly. */
     private var listener: android.content.SharedPreferences.OnSharedPreferenceChangeListener? = null

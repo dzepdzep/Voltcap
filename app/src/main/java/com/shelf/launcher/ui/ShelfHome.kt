@@ -1337,7 +1337,7 @@ private class ShelfBack(
  */
 internal object RealSpineShape {
     private val seen = java.util.concurrent.ConcurrentHashMap<String, MutableMap<String, Float>>()
-    private val shape = androidx.compose.runtime.mutableStateMapOf<String, Float>()
+    private val shape = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
 
     /**
      * (Sprint 525, the original Shelf's spine flicker: this shape sets every slot of the shelf (spineAspect), so each

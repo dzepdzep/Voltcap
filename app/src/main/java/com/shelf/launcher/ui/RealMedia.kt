@@ -294,7 +294,7 @@ internal fun rememberSoftBitmap(model: Any?, maxSide: Int = 720, trim: Boolean =
  */
 internal object FlatArt {
     private val known = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    val version = androidx.compose.runtime.mutableIntStateOf(0)
+    val version = readableByAll { androidx.compose.runtime.mutableIntStateOf(0) }
 
     fun isKnown(model: Any?): Boolean = (model as? String)?.let { it in known } == true
 

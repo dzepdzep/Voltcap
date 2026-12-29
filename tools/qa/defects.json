@@ -10617,7 +10617,7 @@
     "docs/qa-evidence/hw-20261228-880/d851_crash.txt",
     "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt"
    ],
-   "fix": "881: HomeScans.of / knownHere make a game's slot on the screen's thread only; WarmCaseNeighbours asks HomeScans.known. Flip881Test (fails on the old code with the same message)."
+   "fix": "881: HomeScans.of / knownHere make a game's slot on the screen's thread only; WarmCaseNeighbours asks HomeScans.known. Flip881Test (fails on the old code with the same message). The full run found a second way to it (the object itself first used in the background): readableByAll, Flip881Test."
   }
  ]
 }

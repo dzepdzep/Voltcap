@@ -178,7 +178,7 @@ internal fun rememberBackdropRequest(url: String): ImageRequest {
 internal object StyleArtFailed {
     /** A failed link is tried again after this long (a network back, a file restored); the next composition asks again. */
     internal const val RETRY_MS = 5 * 60_000L
-    private val failed = androidx.compose.runtime.mutableStateMapOf<String, Long>()
+    private val failed = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Long>() }
     fun note(url: String, now: Long = android.os.SystemClock.elapsedRealtime()) {
         if (failed.size < 2000 && !has(url, now)) failed[url] = now
     }

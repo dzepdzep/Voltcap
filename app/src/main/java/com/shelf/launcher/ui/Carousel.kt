@@ -259,10 +259,10 @@ internal fun carouselWideOn(cardArtType: com.shelf.launcher.data.CardArtType): B
 
 /** Update 154: the shape (width / height) of each plain cover the carousel has loaded, so its slot fits it whole. */
 internal object CoverAspects {
-    private val map = androidx.compose.runtime.mutableStateMapOf<String, Float>()
+    private val map = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
     fun of(url: String?): Float? = url?.let { map[it] }
     /** Update 171: the picture's own shape, not kept to the slot's range (a wide SNES box scan is 1.37). */
-    private val raw = androidx.compose.runtime.mutableStateMapOf<String, Float>()
+    private val raw = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Float>() }
     fun rawOf(url: String?): Float? = url?.let { raw[it] }
     fun note(url: String, w: Float, h: Float) {
         if (w <= 0f || h <= 0f || w.isInfinite() || h.isInfinite()) return

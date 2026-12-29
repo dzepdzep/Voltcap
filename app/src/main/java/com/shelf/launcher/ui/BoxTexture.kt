@@ -59,7 +59,7 @@ internal object BoxTexture {
      * (a 16:9 picture you picked for a PlayStation jewel case). Every view that guessed "wrap" shows the picture itself
      * instead (CropUnlessMuchCut), never an empty case. State, so the views change as soon as it is known; per process.
      */
-    private val frontCutFailed = androidx.compose.runtime.mutableStateMapOf<String, Boolean>()
+    private val frontCutFailed = readableByAll { androidx.compose.runtime.mutableStateMapOf<String, Boolean>() }
     fun frontCutFailed(url: String?): Boolean = url != null && frontCutFailed[url] == true
     internal fun noteFrontCutFailed(url: String) { if (frontCutFailed[url] != true) frontCutFailed[url] = true }
 
