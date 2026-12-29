@@ -199,9 +199,11 @@ private fun CameraData(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier: 
             if (i > 0) CameraDots(k)
             // (822, D547, 4:3 x1.3: "ENTERTAINM / ENT" - the pixel font's longest word is wider than the value's column even at its smallest
             // readable size: that value stands under its label, over the whole row.)
-            val least = androidx.compose.ui.text.TextStyle(fontFamily = k.font, fontSize = fitMin(k.fs(4.5f)))
+            val least = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = k.font, fontSize = fitMin(k.fs(4.5f)))
             val under = androidx.compose.runtime.remember(f.value, least, valuePx) {
-                nameWords(f.value.uppercase()).any { measurer.measure(it, least, softWrap = false, maxLines = 1).size.width > valuePx } }
+                // (893: the label's word as well - "TROPHIE / S")
+                nameWords(f.value.uppercase()).any { measurer.measure(it, least, softWrap = false, maxLines = 1).size.width > valuePx } ||
+                    nameWords(f.label.uppercase()).any { measurer.measure(it, least, softWrap = false, maxLines = 1).size.width > valuePx * 0.42f / 0.58f - 2f } }
             if (under) Column(Modifier.fillMaxWidth().padding(vertical = k.u * 1.5f)) {
                 WholeWordsText(f.label.uppercase(), color = k.c1, fontFamily = k.font, fontSize = k.fs(4.5f))
                 Spacer(Modifier.height(k.u))

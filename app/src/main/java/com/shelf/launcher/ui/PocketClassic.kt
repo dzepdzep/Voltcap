@@ -149,7 +149,7 @@ internal fun PocketStartCategory(c: StyleCtx) {
     LaunchedEffect(c.state.appearance.homeLayout, want) {
         if (want.isBlank() || c.stop < 0) return@LaunchedEffect
         val target = c.stops.indexOfFirst { pocketStopKey(it) == want }
-        if (target >= 0 && target != c.stop) c.actions.category(pocketStepsTo(c, target))
+        if (target >= 0 && target != c.stop) c.actions.openCategory(pocketStepsTo(c, target))
     }
 }
 
@@ -685,7 +685,7 @@ private fun pocketPick(c: StyleCtx, games: Boolean, i: Int) {
         PocketNav.spot = CARD
     } else {
         val steps = pocketStepsTo(c, i)
-        if (steps != 0) c.actions.category(steps)
+        if (steps != 0) c.actions.openCategory(steps)
         pocketPlaySound(UiSound.SELECT)
         PocketNav.gamesFromAll = true
         PocketNav.cursor = 0

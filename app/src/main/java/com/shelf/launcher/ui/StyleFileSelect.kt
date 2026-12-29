@@ -358,6 +358,8 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                     reservedLinesHeight(17.sp, 19.sp, FontWeight.Black, lines = 2) + 4.dp +
                     maxOf(16.dp, reservedLinesHeight(13.sp, fontWeight = FontWeight.Bold)) + reservedLinesHeight(12.sp)
                 val boxH = maxHeight
+                // (893, the largest text: even made smaller the four lines ran over the card's foot - the time goes beside the stars there)
+                val beside = boxH < (twoNeed - reservedLinesHeight(17.sp, 19.sp, FontWeight.Black, lines = 1)) * 0.86f
                 // (And checked after layout: if the column still came out taller than the block, one line.)
                 var overflowed by remember(g.stableKey, boxH) { mutableStateOf(false) }
                 val nameLines = if (overflowed) 1 else fsTitleLines(with(fsd) { boxH.toPx() }, with(fsd) { twoNeed.toPx() })
@@ -384,10 +386,12 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
                         Canvas(Modifier.width(16.dp).height(16.dp)) { fsStar(Color(0xFFFFE04A)) }
                         Text(
                             " × ${p?.first ?: 0}" + (p?.let { "  / ${it.second}" } ?: ""),
-                            color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold
+                            color = ink, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false
                         )
+                        if (beside) FullText(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = ink.copy(alpha = 0.95f), fontSize = 12.sp, maxLines = 1, still = !on, reserve = false,
+                            modifier = Modifier.padding(start = 10.dp).weight(1f, fill = false))
                     }
-                    Text(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = ink.copy(alpha = 0.95f), fontSize = 12.sp, maxLines = 1)
+                    if (!beside) Text(stylePlaytime(c.playtime(g), c.lastPlayed(g) != null), color = ink.copy(alpha = 0.95f), fontSize = 12.sp, maxLines = 1)
                 }
                 }
             }

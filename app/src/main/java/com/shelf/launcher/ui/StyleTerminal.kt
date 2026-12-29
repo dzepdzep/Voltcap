@@ -148,7 +148,7 @@ internal fun termRootEntries(c: StyleCtx): List<TermEntry> = buildList {
 
 private fun termGoStop(c: StyleCtx, stop: Int) {
     val steps = pocketStepsTo(c, stop)
-    if (steps != 0) c.actions.category(steps)
+    if (steps != 0) c.actions.openCategory(steps)
     TermNav.dir = TermNav.Dir.GAMES
 }
 

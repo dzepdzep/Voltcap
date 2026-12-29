@@ -1,3 +1,14 @@
+# Update 893 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - one big round: the rest of qa-892, old open items and a look through all windows and homes; for the version after v0.7.2
+- **Picking an empty category (D899):** it opens, and says that it is empty; it landed in the next console. 24 places in 20 homes. L2 / R2 still pass over empty ones.
+- **News card (D900):** a sideways swipe turns to the next headline, a tap opens the page. No small button takes a long swipe for a tap any more.
+- **Game windows with large text (D897, D901):** all 53 layouts, closed, with "More" and on their three pages. A long name keeps to one sliding line on the pages, so the facts and achievements have room; no word is broken where a smaller size keeps it whole.
+- **Homes with large text (D903):** Green Core's hints, Panels' next channel, Rental shop's neon, File select's play time.
+- **Second screen (D902):** a game whose logo can't be loaded shows its name; the line under it stands on a dark pill; the Wall's count is whole.
+- **Tuner (D513):** a CPU floor read during the launch boost is no longer kept as the handheld's own.
+- Older entries in defects.json brought up to date (D185, D857, D332, D342, D67, D352).
+- Files: LauncherViewModel; device/tune: Tuner; ui: FitText, GameWindow, LauncherScreen, MusicPlayer, PlatformBrowser, RowInfoPanel, SecondShowcase, StyleHomes, the homes that pick a category, StyleFileSelect, StyleGreenCore, StyleMemoryCard, StylePanels, StyleRentalShop, the WinPages* and WinScene* files. Tests: WindowSweep893RoboTest, HomeOverlap893RoboTest, CategoryPick893Test, NewsSwipe893RoboTest, StockFloor893Test (new), HomeCut342RoboTest (the Nova's and the Flip 2's largest size).
+- **Checked:** CategoryPick893Test, NewsSwipe893RoboTest and StockFloor893Test fail on the old code. The window and home checks at 569 x 320 dp font 1.6, 640 x 427, 640 x 480 and 960 x 540 dp are clean; what they found was looked at before and after (CLOUD RENDER). Full unit run: 7612 tests (708 of them the heavy group), five failures: Timeline's first achievement 4 px short on the KONKR at x1.3 (the year's circle is smaller now) and two tests that compare a line of code word for word (one line changed, one test updated); these five and the window check of the layouts touched run again: no failure. The whole set runs again on GitHub with this push. Static checks strict PASS, QA self-tests 338 OK. **Not tested:** on a handheld (HW-100, Flip 2 and Thor).
+
 # Update 892 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of qa-891 found; for the version after v0.7.2
 - **Case flow's window (D894):** the round keys (Achievements, More) are white when you are on them, as the pills; they had Play's colour.
 - **Cube menu (D895):** the big cube and Systems say how many games a category opens. "Other apps" counted every installed app and was empty.

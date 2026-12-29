@@ -117,6 +117,7 @@ internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable ()
 @Composable
 internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingCard: (@Composable () -> Unit)?) {
     val game = info.game
+    @Suppress("NAME_SHADOWING") val logoUrl = liveArt(logoUrl) // (893: a logo that doesn't load - no network - left the game without any name)
     // (882: the player stood over the lower half of the logo. It has its own room now, the logo the room above it.)
     Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
       androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
@@ -135,7 +136,7 @@ internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingC
             }
             if (logoUrl != null) {
                 AsyncImage(
-                    model = logoUrl, contentDescription = game.name, contentScale = ContentScale.Fit,
+                    model = logoUrl, contentDescription = game.name, contentScale = ContentScale.Fit, onError = { StyleArtFailed.note(logoUrl) },
                     modifier = Modifier.weight(1f, fill = false).fillMaxWidth(0.62f).heightIn(max = 170.dp).secondDimArt()
                 )
             } else {
@@ -151,9 +152,10 @@ internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingC
                 info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${PlaytimeStore.format(it)}" }
             )
             Spacer(Modifier.height(10.dp))
-            Text(
-                bits.joinToString("  ·  "), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, fontWeight = FontWeight.Medium,
-                style = TextStyle(shadow = Shadow(Color.Black.copy(alpha = 0.8f), blurRadius = 10f)), maxLines = 1
+            // (893: on the pills' own dark ground - over a pale cover the shadow alone didn't carry it)
+            FullText(
+                bits.joinToString("  ·  "), color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, fontWeight = FontWeight.Medium, maxLines = 1, reserve = false,
+                modifier = Modifier.padding(horizontal = 24.dp).clip(RoundedCornerShape(50)).background(PillBg).padding(horizontal = 12.dp, vertical = 4.dp)
             )
             if (game.stableKey in com.shelf.launcher.data.RunningGames.keys) {
                 Spacer(Modifier.height(8.dp))

@@ -251,17 +251,21 @@ internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
             drawRect(androidx.compose.ui.graphics.Brush.radialGradient(listOf(Color(0xFFFFE2A8).copy(alpha = 0.22f), Color.Transparent),
                 center = androidx.compose.ui.geometry.Offset(size.width / 2f, size.height * 0.36f), radius = size.minDimension * 0.55f))
         }
-        if (ctx.page == WinPage.MAIN) Column(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.62f).padding(top = 40.dp),
+        if (ctx.page == WinPage.MAIN) Column(Modifier.align(Alignment.TopCenter).fillMaxWidth(0.62f).padding(top = if (bigPageText()) 24.dp else 40.dp, bottom = 76.dp),
             horizontalAlignment = Alignment.CenterHorizontally) {
             // (819: an app's own icon in the light, over its bill)
             ctx.appPackage?.let { PlainAppIcon(it, Modifier.size(64.dp)); Spacer(Modifier.height(12.dp)) }
             Text("NOW SHOWING", color = lit, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 4.sp)
             Spacer(Modifier.height(8.dp))
             WholeWordsText(ctx.name.uppercase(), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Black, lineHeight = 34.sp, textAlign = TextAlign.Center)
-            Spacer(Modifier.height(8.dp))
-            Text(listOfNotNull(ctx.console, ctx.year.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp, letterSpacing = 3.sp,
-                textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth()) // (822: its second line stood at the left under the centred bill)
-            ctx.genres?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
+            // (893: above the keys, whole or not at all - with a long name and large text they ran on behind Play)
+            WholeRows(Modifier.weight(1f, fill = false).fillMaxWidth()) {
+                fun line(console: String) = listOfNotNull(console, ctx.year.known()).joinToString("  ·  ").uppercase()
+                Box(Modifier.fillMaxWidth().padding(top = 8.dp), contentAlignment = Alignment.Center) { FullTextOrShort(line(ctx.console), line(com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform)), color = Color.White.copy(alpha = 0.75f), fontSize = 11.sp, lineHeight = 15.sp,
+                    style = androidx.compose.ui.text.TextStyle(letterSpacing = 3.sp), maxLines = if (bigPageText()) 1 else 2, reserve = false,
+                    textAlign = TextAlign.Center) } // (822: its second line stood at the left under the centred bill)
+                ctx.genres?.let { Text(it.uppercase(), color = Color.White.copy(alpha = 0.55f), fontSize = 10.sp, letterSpacing = 2.sp, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 4.dp)) }
+            }
         }
     }
 }

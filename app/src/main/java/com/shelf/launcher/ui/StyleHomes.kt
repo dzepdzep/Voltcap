@@ -817,6 +817,8 @@ internal class StyleActions(
     val category: (Int) -> Unit,
     /** The game's achievements. */
     val achievements: (Game) -> Unit,
+    /** 893 (D899): the category picked from a list or a tab, that many steps away - an empty one too (a step of [category] passes over those, as L2 / R2). */
+    val openCategory: (Int) -> Unit = category,
     /** Update 132: X on a game — closes it when it's still open in the background, else favourite on / off. */
     val favorite: (Game) -> Unit = {},
     val needPhysical: (Game) -> Unit,

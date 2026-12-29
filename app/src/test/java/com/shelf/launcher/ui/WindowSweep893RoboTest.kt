@@ -1,0 +1,138 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.text.TextLayoutResult
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.GameMetadata
+import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.RaGameProgress
+import com.shelf.launcher.data.SourceType
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.ParameterizedRobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/**
+ * 893: every game window on four screens with a long name and full facts, closed and with "More" open: no line cut at its upper or lower edge, no
+ * word broken in two, no two texts on each other, every key whole on the screen. CLOUD RENDER. VOLTCAP_SHOT893=1: pictures in app/build/sweep893.
+ */
+@RunWith(ParameterizedRobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen: String) {
+    companion object {
+        private val SCREENS = mapOf("FLIP2_BIG" to ("w569dp-h320dp-land-mdpi" to 1.6f), "THOR" to ("w960dp-h540dp-land-mdpi" to 1f), "NOVA" to ("w640dp-h480dp-land-mdpi" to 1.3f), "KONKR" to ("w640dp-h427dp-land-mdpi" to 1.3f))
+        @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
+        fun cases(): List<Array<Any?>> = HomeLayout.entries.filter { System.getenv("VOLTCAP_ONLY893")?.split(",")?.contains(it.name) ?: true }.flatMap { l -> SCREENS.keys.filter { System.getenv("VOLTCAP_SCREEN893")?.split(",")?.contains(it) ?: true }.map { arrayOf<Any?>(l, it) } }
+    }
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+    private fun texts(): List<SemanticsNode> {
+        val roots = compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes()
+        val out = mutableListOf<SemanticsNode>()
+        // (only what is placed: a row a layout leaves out - WholeRows, "gives way" - stays in the tree at its parent's corner)
+        fun walk(n: SemanticsNode) {
+            if (!n.layoutInfo.isPlaced) return
+            if (n.config.getOrNull(SemanticsProperties.Text) != null) out += n
+            // (a node that clears its children's semantics - covered content, e.g. Blades' game blade under a page - is what
+            // accessibility services see: nothing below it; the unmerged tree still lists it)
+            if (n.config.isClearingSemantics) return
+            n.children.forEach(::walk)
+        }
+        roots.forEach { r -> walk(r) }
+        return out
+    }
+
+    private fun name(n: SemanticsNode) = n.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }.orEmpty()
+
+    private fun layoutOf(n: SemanticsNode): TextLayoutResult? {
+        val got = mutableListOf<TextLayoutResult>()
+        val act = n.config.getOrNull(SemanticsActions.GetTextLayoutResult) ?: return null
+        runCatching { act.action?.invoke(got) }
+        return got.firstOrNull()
+    }
+
+
+    private fun said(n: SemanticsNode) = name(n).ifEmpty { n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty() }
+    private fun look(what: String): List<String> {
+        val dm = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView ?: return listOf("$what no window")
+        val bad = mutableListOf<String>()
+        val all = texts().filter { it.boundsInRoot.width > 0.5f && it.boundsInRoot.height > 0.5f && name(it).isNotBlank() }
+        val shown = mutableListOf<Pair<String, androidx.compose.ui.geometry.Rect>>()
+        for (n in all) {
+            val r = layoutOf(n) ?: continue
+            var p = n.parent; var scrolls = false
+            while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) scrolls = true; p = p.parent }
+            if (!scrolls && (n.size.height - n.boundsInRoot.height > 3f || r.multiParagraph.height - r.size.height > 3f)) bad += "$what CUT '${name(n).take(40)}' text ${r.multiParagraph.height} box ${n.size.height} shown ${n.boundsInRoot.height}"
+            val src = r.layoutInput.text.text
+            if ((0 until r.lineCount - 1).any { l -> val e = r.getLineEnd(l, visibleEnd = true); e in 1 until src.length && src[e - 1].isLetter() && src[e].isLetter() }) bad += "$what BROKEN '${src.take(60)}'"
+            // (where the letters are, not the box)
+            val o = n.boundsInRoot; val left = (0 until r.lineCount).minOf { r.getLineLeft(it) }; val right = (0 until r.lineCount).maxOf { r.getLineRight(it) }
+            val top = n.positionInRoot.y + (n.size.height - r.multiParagraph.height).coerceAtLeast(0f) * 0f
+            // (one sliding line: measured without an edge, drawn inside its own)
+            if (r.layoutInput.constraints.hasBoundedWidth) shown += name(n) to androidx.compose.ui.geometry.Rect(n.positionInRoot.x + left, top + r.getLineTop(0), n.positionInRoot.x + right, top + r.getLineBottom(r.lineCount - 1)).intersect(o)
+        }
+        for (a in shown.indices) for (b in a + 1 until shown.size) {
+            val x = shown[a].second.intersect(shown[b].second)
+            if (shown[a].first != shown[b].first && x.width > 4f && x.height > 7f) // (a card hung a little askew: its rows' boxes cross by up to 6)
+                bad += "$what ON EACH OTHER '${shown[a].first.take(30)}' ${shown[a].second} '${shown[b].first.take(30)}' ${shown[b].second}"
+        }
+        val w = dm.width; val h = dm.height
+        fun walk(n: SemanticsNode) {
+            if (!n.layoutInfo.isPlaced) return
+            if (n.config.getOrNull(SemanticsActions.OnClick) != null && n.size.width in 1 until w * 9 / 10) {
+                val q = androidx.compose.ui.geometry.Rect(n.positionInRoot.x, n.positionInRoot.y, n.positionInRoot.x + n.size.width, n.positionInRoot.y + n.size.height); val v = n.boundsInRoot
+                var p = n.parent; var scrolls = false
+                while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null || p.config.getOrNull(SemanticsProperties.HorizontalScrollAxisRange) != null) scrolls = true; p = p.parent }
+                if (!scrolls && v.width > 0f && (q.left < -2f || q.top < -2f || q.right > w + 2f || q.bottom > h + 2f || q.height - v.height > 3f || q.width - v.width > 3f)) bad += "$what KEY '${said(n).take(30)}' $q shown $v"
+            }
+            if (n.config.isClearingSemantics) return
+            n.children.forEach(::walk)
+        }
+        compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+        if (System.getenv("VOLTCAP_SHOT893") != null) java.io.FileOutputStream(java.io.File(java.io.File("build/sweep893").apply { mkdirs() }, "${layout}_${screen}_$what.png")).use { o -> hardwareShot(dm).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) }
+        return bad
+    }
+
+    @Test fun nothingCutOrOnEachOther() {
+        val (q, font) = SCREENS.getValue(screen); RuntimeEnvironment.setQualifiers(q); RuntimeEnvironment.setFontScale(font)
+        val g = Game("Castlevania: Harmony of Despair and the Night of the Moon", "SNES", 1, SourceType.ROM, romPath = "/r/p.sfc")
+        val meta = GameMetadata("p", "The night falls over the old castle once more. A young hunter takes the whip of the family and walks up the long road to the gate, alone. ".repeat(3), 1997, 88, 20, listOf("Platformer", "Action"), "QA Studio North", 12.0, 18.0, 25.0, 90)
+        val state = LauncherUiState().copy(metadata = mapOf(g.stableKey to meta), raProgress = mapOf(g.stableKey to RaGameProgress(NumPossibleAchievements = 120, NumAchieved = 47)))
+        androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
+        compose.mainClock.autoAdvance = false
+        val list = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "The road to the old castle gate $i", "Walk up the whole road to the gate without being hit once, number $i.", 5 + i, null, null,
+            if (i % 3 == 0) "2026-11-01 10:00:00" else null, null, unlockPercent = 10f + i, displayOrder = i) }
+        val full = state.copy(raAchievementDetails = mapOf(g.stableKey to list))
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { GameWindow(layout, g, full, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
+            options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}, WinOption("Hide from library", "Takes it off your library", destructive = true) {})) } }
+        frames(180)
+        val bad = look("closed").toMutableList()
+        val more = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("More") { n -> n.config.getOrNull(SemanticsActions.OnClick) != null && said(n).lowercase().let { it == "more" || it.startsWith("more ") || it == "more options" } }).fetchSemanticsNodes().firstOrNull()
+        if (more == null) println("893 $layout $screen has no More") else { compose.runOnUiThread { more.config[SemanticsActions.OnClick].action?.invoke() }; frames(90); bad += look("more") }
+        // Its own pages, turned with R1 as on the device.
+        val dlg = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!
+        for (pg in 1..3) {
+            for (act in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) { dlg.dispatchKeyEvent(android.view.KeyEvent(act, android.view.KeyEvent.KEYCODE_BUTTON_R1)); frames(1) }
+            frames(60); bad += look("page$pg")
+        }
+        bad.forEach { println("893 $layout $screen $it") }
+        org.junit.Assert.assertEquals(emptyList<String>(), bad)
+    }
+}

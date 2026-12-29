@@ -415,7 +415,7 @@ private fun PqTabs(c: StyleCtx, pal: PqPalette, compact: Boolean, tabs: Int, sin
                         .tapOnly {
                             PqNav.zone = PqNav.Zone.TOP; PqNav.index = t
                             val cc = live
-                            if (single) cc.actions.category(1) else if (t != cc.stop && cc.stop >= 0) cc.actions.category(pocketStepsTo(cc, t))
+                            if (single) cc.actions.category(1) else if (t != cc.stop && cc.stop >= 0) cc.actions.openCategory(pocketStepsTo(cc, t))
                         }
                         .padding(horizontal = if (tight) 4.dp else if (compact) 7.dp else 10.dp),
                     verticalAlignment = Alignment.CenterVertically
@@ -1498,7 +1498,7 @@ internal fun pqPickSystem(c: StyleCtx, i: Int) {
     val steps = pocketStepsTo(c, i)
     PqNav.page = PqNav.Page.BROWSE
     PqNav.zone = PqNav.Zone.ROW
-    if (steps != 0) c.actions.category(steps) else pqBeep(UiSound.SELECT)
+    if (steps != 0) c.actions.openCategory(steps) else pqBeep(UiSound.SELECT)
 }
 
 /** A on the top bar's tab / tool [i]. */
@@ -1508,7 +1508,7 @@ private fun pqTopPress(c: StyleCtx, i: Int) {
         i < tabs -> {
             val single = c.stop < 0 || c.stops.isEmpty()
             if (single) c.actions.category(1)
-            else if (i != c.stop) c.actions.category(pocketStepsTo(c, i))
+            else if (i != c.stop) c.actions.openCategory(pocketStepsTo(c, i))
         }
         i == tabs -> pqOpenSystems(c)
         i == tabs + 1 -> c.actions.search()

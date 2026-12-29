@@ -14,14 +14,17 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
@@ -108,11 +111,11 @@ internal fun ShelfFamilyPages(
             // no room for its first row. With large text they share one heading - the page's name in the label's caps, the game's
             // name after it in whole words - nothing dropped, nothing smaller than asked.)
             if (nameOnCard && bigPageText()) {
-                PageHeading(winPageTitle(p), ctx.name, label, ink)
+                PageHeading(winPageTitle(p), ctx.name, label, ink, oneLine = ctx.pageTight())
                 Spacer(Modifier.height(4.dp))
             } else {
                 Text(winPageTitle(p).uppercase(), color = label, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
-                if (nameOnCard) StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                if (nameOnCard) StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 Spacer(Modifier.height(if (nameOnCard) 8.dp else 6.dp))
             }
             val big = bigPageText()
@@ -248,6 +251,18 @@ internal fun pageBarWidths(need: List<Int>, width: Int, gap: Int, fixed: List<Bo
     return ws
 }
 
+/** 893: one of the window's own pages on a low screen with large text (under 230 dp for the text's size): its head keeps to one line. */
+@Composable
+internal fun WinSceneCtx.pageTight(): Boolean = page != WinPage.MAIN && maxH / androidx.compose.ui.platform.LocalDensity.current.fontScale < 230.dp
+
+/** 893: the lines the game's name takes: [n], but one sliding line on a page of a low window with large text ([pageTight]) - the name took the page's room there. */
+@Composable
+internal fun WinSceneCtx.nameLines(n: Int): Int = if (pageTight()) 1 else n
+
+/** 893: the console in a window's head: its short name where the page needs the room ([pageTight]). */
+internal val WinSceneCtx.headConsole: String
+    @Composable get() = if (pageTight()) com.shelf.launcher.data.ConsoleNames.short(g.platform).ifBlank { console } else console
+
 /** 529r: the text is drawn larger than standard (×1.15 or more) - a page's chrome then gives its room to the page. */
 @Composable
 internal fun bigPageText(): Boolean = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f
@@ -258,7 +273,13 @@ internal fun bigPageText(): Boolean = androidx.compose.ui.platform.LocalDensity.
  */
 @Composable
 internal fun PageHeading(page: String, name: String, label: Color, ink: Color, pageSize: androidx.compose.ui.unit.TextUnit = 11.sp,
-    nameSize: androidx.compose.ui.unit.TextUnit = 17.sp, caps: Boolean = true) {
+    nameSize: androidx.compose.ui.unit.TextUnit = 17.sp, caps: Boolean = true, oneLine: Boolean = false) {
+    // (893: on a low screen the page keeps its room: the page's name, and the game's on the same line, sliding)
+    if (oneLine) { Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(if (caps) page.uppercase() else page, color = label, fontSize = pageSize, fontWeight = FontWeight.Black, letterSpacing = if (caps) 1.5.sp else 0.sp, maxLines = 1, softWrap = false)
+        Spacer(Modifier.width(8.dp))
+        StableFullText(name, color = ink, fontSize = nameSize, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false, modifier = Modifier.weight(1f))
+    }; return }
     val t = androidx.compose.ui.text.buildAnnotatedString {
         withStyle(androidx.compose.ui.text.SpanStyle(color = label, fontSize = pageSize, fontWeight = FontWeight.Black, letterSpacing = if (caps) 1.5.sp else 0.sp)) {
             append(if (caps) page.uppercase() else page)

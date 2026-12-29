@@ -75,7 +75,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
         // Update 156: ◀ ▶ go round the pages with Endless on (LiveLoop.kt).
         LiveLoop.on = loopRowOn(c)
         StyleNav.side = emptyList()
-        StyleNav.top = tabs.map { (d, _) -> { if (d != 0) c.actions.category(d) } }
+        StyleNav.top = tabs.map { (d, _) -> { if (d != 0) c.actions.openCategory(d) } }
         StyleNav.topStart = tabs.indexOfFirst { it.first == 0 }
         StyleNav.bar = bar.map { it.onClick } + (if (musicOn) styleMusicActions(c) else emptyList())
     }

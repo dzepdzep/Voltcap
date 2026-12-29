@@ -38,6 +38,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyHorizontalGrid
@@ -863,7 +864,8 @@ internal fun WallView(
                     // (763a, P5 polish: the count was a plain one-line Text in a box of a fixed share of the wall - a box made
                     // smaller in the wall editor, or a long count at x1.3, was simply cut. It shrinks to its readable minimum,
                     // then slides, like the name line above; the box keeps its size.)
-                    Box(Modifier.offset(boxW * countRect.x, boxH * countRect.y).size(boxW * countRect.w, boxH * countRect.h).then(edit("COUNT")), contentAlignment = Alignment.Center) {
+                    // (893, the Thor's lower screen with large text: the box was lower than its one line - "0 Games" in half. At least a line.)
+                    Box(Modifier.offset(boxW * countRect.x, boxH * countRect.y).width(boxW * countRect.w).heightIn(min = boxH * countRect.h).then(edit("COUNT")), contentAlignment = Alignment.Center) {
                         // (883: white on its own dark pill - in the theme's colour it was lost on the bright slices behind it.)
                         FullText(countText(t), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 3.dp))

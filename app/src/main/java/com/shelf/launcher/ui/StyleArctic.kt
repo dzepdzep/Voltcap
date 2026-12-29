@@ -113,7 +113,7 @@ internal fun arcticKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
         fun pick() {
             val i = ArcticNav.navSel
             if (i >= c.stops.size) c.actions.settings()
-            else if (c.stop >= 0 && i != c.stop) c.actions.category(i - c.stop)
+            else if (c.stop >= 0 && i != c.stop) c.actions.openCategory(i - c.stop)
             ArcticNav.nav = false; ArcticNav.cursor.row = 0; ArcticNav.cursor.cols.clear(); ArcticNav.tick++
         }
         if (isA) { if (up) pick(); return true }
@@ -258,7 +258,7 @@ private fun ArcticRail(c: StyleCtx, modifier: Modifier, open: Boolean, accent: C
                 Modifier.fillMaxWidth().heightIn(min = 44.dp).clip(RoundedCornerShape(10.dp))
                     .background(if (focused) accent.copy(alpha = 0.9f) else if (current) Color.White.copy(alpha = 0.10f) else Color.Transparent)
                     .tapOnly {
-                        if (isSettings) c.actions.settings() else if (c.stop >= 0 && i != c.stop) c.actions.category(i - c.stop)
+                        if (isSettings) c.actions.settings() else if (c.stop >= 0 && i != c.stop) c.actions.openCategory(i - c.stop)
                         ArcticNav.nav = false
                     }
                     .padding(horizontal = 10.dp),

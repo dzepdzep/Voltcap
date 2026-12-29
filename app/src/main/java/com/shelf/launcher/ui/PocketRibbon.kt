@@ -511,7 +511,7 @@ internal fun ribbonMove(c: StyleCtx, d: Int) {
 private fun ribbonOpen(c: StyleCtx) {
     if (!PocketNav.ribbonGames) {
         val steps = pocketStepsTo(c, PocketNav.ribbonCat)
-        if (steps != 0) c.actions.category(steps)
+        if (steps != 0) c.actions.openCategory(steps)
         PocketSounds.play?.invoke(UiSound.OPEN)
         PocketNav.ribbonGames = true
         return

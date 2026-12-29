@@ -197,7 +197,7 @@ internal fun bladesActivate(c: StyleCtx, b: Int, row: Int) {
             val idx = BladesNav.systems.getOrNull(row) ?: return
             BladesNav.sysRow = row
             val steps = pocketStepsTo(c, idx)
-            if (steps != 0) c.actions.category(steps)
+            if (steps != 0) c.actions.openCategory(steps)
             BladesNav.gamesFromSystems = true
             BladesNav.blade = BladesNav.GAMES
             blSound(KitSound.PAGE, if (steps == 0) UiSound.SELECT else null)

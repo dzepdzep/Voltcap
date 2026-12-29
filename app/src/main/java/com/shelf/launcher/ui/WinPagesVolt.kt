@@ -114,7 +114,7 @@ internal fun AnimatedVisibilityScope.VoltPage(ctx: WinSceneCtx, p: WinPage, live
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(voltPageName(p), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-                WinFullText(ctx.name, color = Color.White, fontSize = 15.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                WinFullText(ctx.name, color = Color.White, fontSize = 15.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, lineHeight = 18.sp)
             }
         }
         Spacer(Modifier.height(8.dp))

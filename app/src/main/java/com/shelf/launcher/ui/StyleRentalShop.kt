@@ -110,7 +110,7 @@ private fun rsWalkTo(c: StyleCtx, pos: Int) {
     val idx = ShopNav.systems.getOrNull(pos) ?: return
     ShopNav.map = false
     val steps = pocketStepsTo(c, idx)
-    if (steps != 0) c.actions.category(steps)
+    if (steps != 0) c.actions.openCategory(steps)
     rsSound(KitSound.PAGE, if (steps == 0) UiSound.SELECT else null)
 }
 
@@ -261,7 +261,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
         // Asked while drawing the sign and its box only: the cases don't blink.
         val dim by remember(clock) { androidx.compose.runtime.derivedStateOf { sin(clock.floatValue * 7.3f) > 0.97f } }
         fun lit(): Float = if (neon && dim) 0.45f else 1f
-        val signSize = if (maxHeight < 380.dp) 22.sp else 30.sp
+        // (893, the largest text: the neon ran under the section's sign, which hangs at 0.085 of the height - it is as large as the room over it.)
+        val signSize = with(density) { minOf((if (maxHeight < 380.dp) 22.sp else 30.sp).toPx(), hPx * 0.085f * 0.85f).toSp() }
         Box(Modifier.align(Alignment.TopCenter).padding(top = 2.dp)) { OwnScope {
         val on = lit()
         Text(

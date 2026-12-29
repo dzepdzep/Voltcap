@@ -244,7 +244,7 @@ private fun artLibRail(c: StyleCtx): List<RailAction> {
     val actions = c.actions
     return remember(stops, stop, actions, c.categoryLabel) {
         buildList {
-            fun go(i: Int) { if (stop >= 0 && i != stop) actions.category(i - stop) }
+            fun go(i: Int) { if (stop >= 0 && i != stop) actions.openCategory(i - stop) }
             stops.indexOfFirst { it.special == null && it.platform == null }.takeIf { it >= 0 }?.let { i -> add(RailAction("All games", Icons.Filled.Apps) { go(i) }) }
             stops.indexOfFirst { it.special == SpecialFilter.FAVORITES }.takeIf { it >= 0 }?.let { i -> add(RailAction("Favourites", stops[i].icon) { go(i) }) }
             stops.indexOfFirst { it.special == SpecialFilter.RECENT }.takeIf { it >= 0 }?.let { i -> add(RailAction("Recent", stops[i].icon) { go(i) }) }

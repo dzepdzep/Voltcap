@@ -98,14 +98,14 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                 // The top line: the game, like a high-score table's header.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     // (Update 478, D271: shrinks, then slides — a long name was cut at 2 lines.)
-                    WinFullText(ctx.name.uppercase(), color = ArcYellow, fontSize = big, maxLines = 2, lineHeight = big * 1.22f, style = glow.copy(shadow = Shadow(ArcPink, Offset(2f, 2f), 0f)), modifier = Modifier.weight(1f))
+                    WinFullText(ctx.name.uppercase(), color = ArcYellow, fontSize = big, maxLines = ctx.nameLines(2), lineHeight = big * 1.22f, style = glow.copy(shadow = Shadow(ArcPink, Offset(2f, 2f), 0f)), modifier = Modifier.weight(1f))
                 }
                 // (682p: the page's name on a line of its own - beside a long name at x1.3 the two ran over each other)
                 Spacer(Modifier.height(if (compact) 5.dp else 7.dp)) // (819: 3 dp still touched under two lines; 682ag: the title's pixel glyphs touched the line under it)
                 // (682ag, owner review 23 Nov: the cabinet's own screens carry their name as the panel's head - INSTRUCTIONS, HIGH
                 // SCORES, SERVICE MODE - so the line here only names the shared Performance page; its glyphs touched the title.)
                 if (ctx.page == WinPage.PERF) Text(arcadeNativePageName(ctx.page), color = ArcPink, fontSize = small, style = glow, maxLines = 1, lineHeight = small * ARCADE_LINE)
-                Text(listOfNotNull(ctx.console, ctx.headYear, ctx.headDeveloper).joinToString("  ·  ").uppercase(), color = ArcCyan, fontSize = small, maxLines = 2,
+                Text(listOfNotNull(ctx.headConsole, ctx.headYear, ctx.headDeveloper).joinToString("  ·  ").uppercase(), color = ArcCyan, fontSize = small, maxLines = 2,
                     lineHeight = small * ARCADE_LINE, style = glow)
                 Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
                 Row(Modifier.weight(1f).fillMaxWidth()) {
@@ -121,9 +121,15 @@ internal fun ArcadeMenu(ctx: WinSceneCtx) {
                             // (682ag, owner review 23 Nov: "COLOSSU / S" on RP Classic x1.3 - whole words, a size down where one doesn't fit)
                             else if (ctx.appPackage != null) SceneNoArt(ctx, Modifier.fillMaxSize())
                             else androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
-                                WholeWordsText(ctx.name.uppercase(), color = ArcYellow, fontSize = if (ctx.page == WinPage.MAIN) line else small, fontFamily = font,
-                                    lineHeight = (if (ctx.page == WinPage.MAIN) line else small) * ARCADE_LINE,
-                                    modifier = Modifier.align(Alignment.Center).padding(8.dp))
+                                // (893: in the lines the picture has room for, whole words - a long name was cut at its foot and "CASTLEVANI / A" broken)
+                                val fs = if (ctx.page == WinPage.MAIN) line else small
+                                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.align(Alignment.Center).padding(8.dp)) {
+                                    val lines = (constraints.maxHeight / with(androidx.compose.ui.platform.LocalDensity.current) { (fs * ARCADE_LINE).toPx() }).toInt().coerceIn(1, 6)
+                                    // (a word wider than the picture even at its least size: one sliding line)
+                                    val word = ctx.name.uppercase().split(' ').maxByOrNull { it.length }.orEmpty()
+                                    val wide = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 1).measure(word, androidx.compose.material3.LocalTextStyle.current.copy(fontSize = fitMin(fs), fontFamily = font), softWrap = false, maxLines = 1).size.width > constraints.maxWidth
+                                    WinFullText(ctx.name.uppercase(), color = ArcYellow, fontSize = fs, fontFamily = font, lineHeight = fs * ARCADE_LINE, maxLines = if (wide) 1 else lines)
+                                }
                             }
                             Canvas(Modifier.fillMaxSize()) {
                                 var y = 0f

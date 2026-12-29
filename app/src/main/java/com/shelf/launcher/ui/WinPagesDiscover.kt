@@ -119,7 +119,7 @@ internal fun AnimatedVisibilityScope.DiscoverPage(ctx: WinSceneCtx, p: WinPage, 
             Text(discoverPageName(p), color = inkOnDiscover(a), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp,
                 modifier = Modifier.clip(RoundedCornerShape(50)).background(a).padding(horizontal = 8.dp, vertical = 3.dp))
             Spacer(Modifier.width(8.dp))
-            WinFullText(ctx.name, color = Color.White, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 17.sp, modifier = Modifier.weight(1f))
+            WinFullText(ctx.name, color = Color.White, fontSize = 14.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, lineHeight = 17.sp, modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(8.dp))
         val body = Modifier.weight(1f).fillMaxWidth()

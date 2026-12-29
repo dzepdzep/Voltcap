@@ -172,7 +172,7 @@ private fun WiiChannelPreviewBody(ctx: WinSceneCtx) {
         if (ctx.page == WinPage.MAIN) {
             // The banner carries the title like the real preview; without banner art the name is the one line under the picture.
             if ((ctx.wide ?: ctx.backdrop ?: ctx.cover) == null) {
-                StableFullText(ctx.name, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
+                StableFullText(ctx.name, color = pal.ink, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(2), reserve = false)
                 Spacer(Modifier.height(4.dp))
             }
             // Update 426: no strip of tiny keys any more (an action was cut at the right edge on the user's Thor): one
@@ -210,9 +210,11 @@ private fun WiiMorePage(items: List<WinAction>, pal: WiiPalette, compact: Boolea
     // (674l, owner brief 15 Nov, KONKR x1.3 k674j: the wrapping grid gave keys of different sizes, cut the second row at the
     // well's edge and broke "Achievements" mid-word. One row of identical keys in the well that scrolls a key at a time; a word
     // takes two lines where the row is narrow - never broken (UniformKeyRow's two-line keys).)
-    Box(modifier.padding(10.dp), contentAlignment = Alignment.Center) {
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.padding(10.dp), contentAlignment = Alignment.Center) {
+        // (893: icon over word only where both stand whole - with a long name under the well the words were cut at their foot)
+        val tall = maxHeight >= with(androidx.compose.ui.platform.LocalDensity.current) { (if (compact) 13.sp else 15.sp).toDp() } * 1.6f + (if (compact) 32.dp else 44.dp)
         UniformKeyRow(items.map { a -> WinAction(wiiSmallLabel(a.label), a.icon, a.onClick, a.focus, urgent = a.urgent) }, 8.dp) { a ->
-            WiiMidKey(a, pal, Modifier.uniformFill(), compact, tall = true)
+            WiiMidKey(a, pal, Modifier.uniformFill(), compact, tall = tall)
         }
     }
 }

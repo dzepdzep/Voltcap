@@ -121,14 +121,19 @@ private fun ArcadeInstructions(ctx: WinSceneCtx, live: Boolean, glow: TextStyle,
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides glow) {
                         if (narrow) Column(Modifier.fillMaxWidth()) {
                             Text(f.label.uppercase() + " ....", color = ArcPgCyan, fontSize = small, style = glow, lineHeight = small * ARCADE_LINE)
-                            WholeWordsText(f.value.uppercase(), color = ArcPgInk, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE,
+                            // (893, 4:3 x1.3: "ENTERTAINME / NT" - the console's short name where a word doesn't fit; the whole one is in the head)
+                            if (f.label == "Console") FullTextOrShort(f.value.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = ArcPgInk, fontSize = small,
+                                style = glow, lineHeight = small * ARCADE_LINE, maxLines = 4, reserve = false, modifier = Modifier.padding(start = 12.dp, top = 3.dp))
+                            else WholeWordsText(f.value.uppercase(), color = ArcPgInk, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE,
                                 modifier = Modifier.padding(start = 12.dp, top = 3.dp))
                         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                             // NAME ..... VALUE: the label, a dot leader, the value (wraps under itself).
                             Text(f.label.uppercase(), color = ArcPgCyan, fontSize = small, style = glow, lineHeight = small * ARCADE_LINE)
                             Text(" ....", color = ArcPgDim, fontSize = small, style = glow, maxLines = 1, lineHeight = small * ARCADE_LINE)
                             Spacer(Modifier.width(4.dp))
-                            WholeWordsText(f.value.uppercase(), color = ArcPgInk, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE, modifier = Modifier.weight(1f))
+                            if (f.label == "Console") FullTextOrShort(f.value.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = ArcPgInk, fontSize = small,
+                                style = glow, lineHeight = small * ARCADE_LINE, maxLines = 4, reserve = false, modifier = Modifier.weight(1f))
+                            else WholeWordsText(f.value.uppercase(), color = ArcPgInk, fontSize = small, fontFamily = glow.fontFamily, lineHeight = small * ARCADE_LINE, modifier = Modifier.weight(1f))
                         }
                     }
                 }

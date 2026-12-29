@@ -526,14 +526,19 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
             // header, the title and the stamped actions stay put.)
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("INSERT · " + boxPageName(heading), color = SheetMuted, fontSize = 11.sp,
-                    fontFamily = mono, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                Text(ctx.console.uppercase(), color = SheetMuted, fontSize = 11.sp, fontFamily = mono, maxLines = 1)
+                    fontFamily = mono, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                Spacer(Modifier.width(12.dp))
+                // (893, large text: a long console's name broke "INVENTOR / Y" - its short name where the whole one doesn't fit beside it)
+                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterEnd) {
+                    FullTextOrShort(ctx.console.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = SheetMuted, fontSize = 11.sp,
+                        style = androidx.compose.ui.text.TextStyle(fontFamily = mono), textAlign = TextAlign.End)
+                }
             }
             Spacer(Modifier.height(if (tight) 2.dp else 4.dp))
             // (Update 424, rule 11: the sheet scrolls, so its title, values and description are never cut with "…" — seen on the Thor
             // with "Role-playing (RPG), Turn-based strat…" and the description's last words.)
             // (Update 478, D271: shrinks to the readable minimum, then slides — a long name was cut at 3 lines.)
-            WinFullText(ctx.name.uppercase(), color = SheetInk, fontSize = 20.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, fontFamily = mono, maxLines = 3)
+            WinFullText(ctx.name.uppercase(), color = SheetInk, fontSize = 20.sp, lineHeight = 23.sp, fontWeight = FontWeight.Black, fontFamily = mono, maxLines = ctx.nameLines(3))
             Spacer(Modifier.height(if (tight) 4.dp else 6.dp))
             Box(Modifier.fillMaxWidth().height(2.dp).background(SheetInk))
             Spacer(Modifier.height(if (tight) 5.dp else 8.dp))
@@ -712,7 +717,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                 Box(Modifier.weight(1f)) { Box(
                     Modifier.clip(RoundedCornerShape(12.dp)).background(mixS(base, Color.Black, 0.35f))
                         .border(3.dp, mixS(base, Color.White, 0.45f), RoundedCornerShape(12.dp)).padding(horizontal = 14.dp, vertical = 5.dp)
-                ) { WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2, style = FsOutline) } }
+                ) { WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 15.sp, lineHeight = 17.sp, fontWeight = FontWeight.Black, maxLines = 2, style = FsOutline) } }
                 Spacer(Modifier.width(10.dp))
                 if (ctx.page != WinPage.MAIN) FilePageHeading(nativeTabs(ctx.pages), if (heading == WinPage.MAIN) ctx.page else heading, ink)
                 Spacer(Modifier.width(14.dp))
@@ -1066,19 +1071,19 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                     // (Batch 523 design lab "storage": the console tag sits on the picture's corner, like a label on the box.)
                     if (labStorage) Box(Modifier.align(Alignment.TopStart).padding(6.dp).clip(RoundedCornerShape(50)).background(red)
                         .padding(horizontal = 10.dp, vertical = 3.dp)) {
-                        WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                        WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     }
                 }
                 Spacer(Modifier.height(if (labStorage) 10.dp else 8.dp))
                 Box(Modifier.fillMaxWidth().pixelFrame(Color.White, 5.dp).padding(horizontal = 8.dp, vertical = if (labStorage) 8.dp else 5.dp)) {
-                    WinFullText(ctx.name, color = RecInk, fontSize = 15.sp, lineHeight = if (labStorage) 19.sp else 17.sp, fontWeight = FontWeight.Black, maxLines = 3,
+                    WinFullText(ctx.name, color = RecInk, fontSize = 15.sp, lineHeight = if (labStorage) 19.sp else 17.sp, fontWeight = FontWeight.Black, maxLines = ctx.nameLines(3),
                         textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
                 }
                 if (!labStorage) {
                 Spacer(Modifier.height(6.dp))
                 Box(Modifier.clip(RoundedCornerShape(50)).background(red).padding(horizontal = 12.dp, vertical = 3.dp)) {
                     // (Batch 522, popup sweep: "SUPER NINTENDO" - the rest of the name was cut by the one line. Whole: smaller, then sliding.)
-                    WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Black, maxLines = 1)
                 }
                 }
                 // (809, D448: the save line, moved here when the menu leaves it no room on the right - the picture above gives way)
@@ -1275,7 +1280,7 @@ private fun ColumnScope.StorageRecordPage(ctx: WinSceneCtx, p: WinPage, red: Col
             Spacer(Modifier.width(10.dp))
             val tag: @Composable () -> Unit = {
                 Box(Modifier.clip(RoundedCornerShape(50)).background(red).padding(horizontal = 10.dp, vertical = 3.dp)) {
-                    WinFullText(ctx.console.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    WinFullText(ctx.headConsole.uppercase(), color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
                 }
             }
             if (inline) {
@@ -1395,7 +1400,7 @@ private fun CaseFlowNoArt(ctx: WinSceneCtx, modifier: Modifier) {
             else Box(Modifier.align(Alignment.CenterStart).padding(start = 5.dp).width(1.5.dp).fillMaxHeight(0.8f).background(Color.White.copy(alpha = 0.3f)))
         }
         Spacer(Modifier.width(12.dp))
-        Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 2)
+        Text(ctx.headConsole.uppercase(), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp, maxLines = 2)
     }
 }
 
@@ -1501,8 +1506,8 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                 Box(Modifier.width(3.dp).height(34.dp).clip(RoundedCornerShape(2.dp)).background(accent))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    WinFullText(ctx.name, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = 3)
-                    Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
+                    WinFullText(ctx.name, color = Color.White, fontSize = 21.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(3))
+                    Text(listOfNotNull(ctx.headConsole, ctx.year.known(), ctx.developer.known()).joinToString("  ·  "), color = Color.White.copy(alpha = 0.72f), fontSize = 12.sp, maxLines = 2)
                 }
             }
         }
@@ -1822,16 +1827,16 @@ private fun OdKey(a: WinAction, on: Boolean, glow: Color, keyD: Dp, labelW: Dp) 
         // words whole: its spacing narrows first, then its size steps down to the readable minimum - measured here, not by a
         // BoxWithConstraints, because the key row sizes its keys from their intrinsic widths.)
         if (labelW > 0.dp) {
-            val label = a.label.uppercase()
             val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
             val base = androidx.compose.material3.LocalTextStyle.current
             val maxPx = with(androidx.compose.ui.platform.LocalDensity.current) { labelW.roundToPx() }
-            val fit = remember(label, maxPx, base) {
-                odLabelFit(label, maxPx) { size, spacing ->
-                    label.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { w ->
-                        measurer.measure(w, base.copy(fontSize = size, fontWeight = FontWeight.Bold, letterSpacing = spacing), softWrap = false, maxLines = 1).size.width
-                    } ?: 0
-                }
+            val (label, fit) = remember(a.label, maxPx, base) {
+                fun wide(label: String, size: androidx.compose.ui.unit.TextUnit, spacing: androidx.compose.ui.unit.TextUnit) = label.split(' ').filter { it.isNotEmpty() }.maxOfOrNull { w ->
+                    measurer.measure(w, base.copy(fontSize = size, fontWeight = FontWeight.Bold, letterSpacing = spacing), softWrap = false, maxLines = 1).size.width
+                } ?: 0
+                fun fitOf(label: String) = label to odLabelFit(label, maxPx) { size, spacing -> wide(label, size, spacing) }
+                // (893: "ACHIEVEMEN / TS" at the largest text - "TROPHIES" there, as in the other windows' key rows)
+                fitOf(a.label.uppercase()).let { f -> if (PopupLab.isPinned(a) && wide(f.first, f.second.first, f.second.second) > maxPx) fitOf(PopupLab.PINNED_SHORT.uppercase()) else f }
             }
             Text(
                 label, color = if (on) Color.White else Color(0xFFB8C4D6), fontSize = fit.first, fontWeight = FontWeight.Bold, maxLines = 2,
@@ -1910,7 +1915,7 @@ private fun OdConsole(ctx: WinSceneCtx, glow: Color, clock: androidx.compose.run
                 Text("READY", style = label)
             }
             // (Batch 522, popup sweep: two lines cut "SYSTEM" off. Whole: smaller, then sliding.)
-            WinFullText(ctx.console.uppercase(), color = Color(0xFFDDE6F2), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 2,
+            WinFullText(ctx.headConsole.uppercase(), color = Color(0xFFDDE6F2), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 2,
                 modifier = Modifier.fillMaxWidth().padding(top = 1.dp))
             Spacer(Modifier.height(2.dp))
             // (819, RP Nova: one 24 sp line slid with "CASTLEVANIA: SYMPH" showing over an empty readout - two lines, smaller, then a slide)
@@ -2027,7 +2032,9 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                             // (Update 477: two lines at most — it shrinks, then slides, never cut (a long name stopped at 3 lines,
                             // k477f); no reserved height, so a short name leaves the facts their room.)
                             FullText(ctx.name, Color(0xFF2D3440), if (tight) 21.sp else 28.sp, maxLines = if (tight && secondary.isNotEmpty()) 1 else 2, fontWeight = FontWeight.Light, lineHeight = if (tight) 24.sp else 31.sp, reserve = false)
-                            Text(ctx.console, color = ahLabel(accent), fontSize = if (tight) 12.sp else 14.sp, lineHeight = if (tight) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold)
+                            // (893: one line where large text leaves the facts none)
+                            if (tight && bigPageText()) FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = ahLabel(accent), fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.SemiBold, reserve = false)
+                            else Text(ctx.console, color = ahLabel(accent), fontSize = if (tight) 12.sp else 14.sp, lineHeight = if (tight) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold)
                         }
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
                         // (674f, KONKR x1.3 k674e with More open: one name line - it slides, rule 11 - and no LCD; the facts' second line had 0 px.)
@@ -2045,11 +2052,11 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val line = with(androidx.compose.ui.platform.LocalDensity.current) { (if (secondary.isEmpty() && !tight) 13.sp else 12.sp).toDp() } * AIRY_LINE
                     val both = maxHeight >= line * 2 + 4.dp
-                    Column(verticalArrangement = Arrangement.spacedBy(if (secondary.isEmpty()) 4.dp else 2.dp)) {
+                    Column {
                         // (674j, KONKR x1.3 k674i with More open: no room for the second fact line - there the facts are one line
                         // that slides (rule 11), every fact still on it.)
                         val lines = airyFactLines(facts).let { if (!both || tight && secondary.isNotEmpty()) listOf(it.joinToString("  ·  ")) else it }
-                        lines.forEach { FullText(it, Color(0xFF55606F), if (secondary.isEmpty() && !tight) 13.sp else 12.sp, maxLines = 1, reserve = false) }
+                        WholeRows { lines.forEach { FullText(it, Color(0xFF55606F), if (secondary.isEmpty() && !tight) 13.sp else 12.sp, Modifier.padding(bottom = if (it === lines.last()) 0.dp else if (secondary.isEmpty()) 4.dp else 2.dp), maxLines = 1, reserve = false) } }
                     }
                     }
                     // (Update 475, D247: the story takes the room the chips leave, in whole lines — on the KONKR, where the keys
@@ -2373,7 +2380,8 @@ private fun NightStatus(ctx: WinSceneCtx) {
         // with a dark slanted band, so it is never empty and the old and new words never run together.
         Box(slide(0).padding(top = 6.dp).fillMaxWidth(0.82f).height(64.dp).graphicsLayer { rotationZ = -2f }
             .clip(slantShape(0.5f)).background(Color.White)) {
-            NightBannerWipe(ctx.page, anim) { p -> NightBannerWords(ctx, p, hi) }
+            // (893: a page's words end before the commands - a long name slid on behind Play)
+            NightBannerWipe(ctx.page, anim) { p -> NightBannerWords(ctx, p, hi, if (p == WinPage.MAIN) 30.dp else maxOf(30.dp, w * 0.82f - (w - nightCmdW - nightCmdDrift(nightCmdRows) - 6.dp) + 30.dp)) }
         }
         // The commands.
         Column(
@@ -2434,13 +2442,13 @@ internal val NIGHT_TABS = listOf(WinPage.MAIN, WinPage.DETAILS, WinPage.TROPHIES
 
 /** The banner's words for page [p]: STATUS and the game's name, or the page's name with the game's name small under it. */
 @Composable
-private fun NightBannerWords(ctx: WinSceneCtx, p: WinPage, hi: Color) {
+private fun NightBannerWords(ctx: WinSceneCtx, p: WinPage, hi: Color, end: Dp = 30.dp) {
     val italic = androidx.compose.material3.LocalTextStyle.current.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
-    Box(Modifier.fillMaxSize().padding(start = 40.dp, end = 30.dp), contentAlignment = Alignment.CenterStart) {
+    Box(Modifier.fillMaxSize().padding(start = 40.dp, end = end), contentAlignment = Alignment.CenterStart) {
         if (p == WinPage.MAIN) Row(verticalAlignment = Alignment.CenterVertically) {
             Text("STATUS", color = mixS(hi, Color.Black, 0.45f), fontSize = 14.sp, fontWeight = FontWeight.Black, fontStyle = androidx.compose.ui.text.font.FontStyle.Italic)
             Spacer(Modifier.width(16.dp))
-            WinFullText(ctx.name.uppercase(), color = Color(0xFF0B1424), fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = 2, style = italic)
+            WinFullText(ctx.name.uppercase(), color = Color(0xFF0B1424), fontSize = 28.sp, fontWeight = FontWeight.Black, maxLines = ctx.nameLines(2), style = italic)
         } else Column(verticalArrangement = Arrangement.Center) {
             WinFullText(winPageTitle(p).uppercase(), color = Color(0xFF0B1424), fontSize = 22.sp, fontWeight = FontWeight.Black, maxLines = 1, style = italic)
             // (The game stays named on every page: whole, smaller, sliding slowly only when it can't fit one line.)
@@ -2485,6 +2493,9 @@ private fun NightBannerWipe(page: WinPage, anim: Boolean, words: @Composable (Wi
     }
 }
 
+/** 893: Night's banner ends at 70 dp, tilted by 2 degrees. */
+private val NIGHT_PAGE_TOP = 80.dp
+
 /**
  * Night menu's page (popup motion work): Details / Achievements / Options in one big slanted panel left of the commands, in
  * the menu's colours and frame - the page has the room it needs instead of the stats panel's corner.
@@ -2492,7 +2503,8 @@ private fun NightBannerWipe(page: WinPage, anim: Boolean, words: @Composable (Wi
 @Composable
 private fun NightPagePanel(ctx: WinSceneCtx, p: WinPage, live: Boolean, w: Dp, h: Dp, col: com.shelf.launcher.data.Features.NmColor, hi: Color, modifier: Modifier) {
     Box(
-        modifier.padding(start = w * 0.03f, top = h * 0.2f).size(w * 0.68f, h * 0.74f).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
+        // (893: under the banner's lower edge on a low screen too - the first fact stood behind it)
+        modifier.padding(start = w * 0.03f, top = maxOf(h * 0.2f, NIGHT_PAGE_TOP)).size(w * 0.68f, minOf(h * 0.74f, h - maxOf(h * 0.2f, NIGHT_PAGE_TOP) - 4.dp)).then(if (QaTrace.on) Modifier.semantics { this[QaClip.Tilted] = true } else Modifier).graphicsLayer { rotationZ = -2f }
             .clip(slantShape(0.06f)).background(Brush.horizontalGradient(listOf(Color(col.top), Color(col.bottom))))
             .border(2.dp, hi.copy(alpha = 0.7f), slantShape(0.06f)).padding(start = 30.dp, end = 26.dp, top = 12.dp, bottom = 12.dp)
     ) { NightPage(ctx, p, live, hi, Modifier.fillMaxSize()) } // (682ae, P2 batch 7: the status screen's own pages - WinPagesNight.kt)

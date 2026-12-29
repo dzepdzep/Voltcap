@@ -21,7 +21,7 @@ class DiscLcd673Test {
 
     @Test fun theLcdNameTakesTheLinesItNeeds() {
         val body = discPanel()
-        assertTrue(body.contains("maxLines = 3, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, reserve = false)"))
+        assertTrue(body.contains("maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, letterSpacing = 1.sp, reserve = false)"))
     }
 
     @Test fun theReadoutsHaveTheirOwnLineHeights() {

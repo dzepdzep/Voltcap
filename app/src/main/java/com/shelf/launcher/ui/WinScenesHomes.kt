@@ -112,7 +112,7 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
             ) {
                 Box(Modifier.width(4.dp).height(if (onPage) 26.dp else if (compact) 34.dp else 50.dp).clip(RoundedCornerShape(2.dp)).background(accent))
                 Spacer(Modifier.width(12.dp))
-                LogoOrName(ctx.logo, ctx.name, Modifier.height(if (onPage) 32.dp else if (compact) 40.dp else 56.dp).fillMaxWidth(0.7f)) { StableFullText(ctx.name, color = Color.White, fontSize = if (onPage) 18.sp else if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Black, maxLines = 2, reserve = false) }
+                LogoOrName(ctx.logo, ctx.name, Modifier.height(if (onPage) 32.dp else if (compact) 40.dp else 56.dp).fillMaxWidth(0.7f)) { StableFullText(ctx.name, color = Color.White, fontSize = if (onPage) 18.sp else if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Black, maxLines = ctx.nameLines(2), reserve = false) }
             }
             // Update 487 (E7 Cinema actions, owner-approved): the round keys run under both columns (the page's whole width)
             // instead of under the facts only — there, 5 of the 8 fitted and Manual / Inspect / Back wrapped below the window.
@@ -127,7 +127,8 @@ internal fun CinemaPremiere(ctx: WinSceneCtx) {
                     // The line of facts, the "mastered" green like a match score.
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (ctx.total > 0 && ctx.earned >= ctx.total) { Text("MASTERED", color = Color(0xFF46D369), fontSize = 13.sp, fontWeight = FontWeight.Black); Spacer(Modifier.width(10.dp)) }
-                        FullText(listOfNotNull(ctx.year.known(), ctx.console, ctx.genres.known()?.substringBefore(",")).joinToString("   "), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp)
+                        FullText(listOfNotNull(ctx.year.known(), ctx.headConsole, ctx.genres.known()?.substringBefore(",")).joinToString("   "), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp,
+                            maxLines = if (onPage) 1 else 2, lineHeight = 17.sp, reserve = false) // (893: a long console's name slid the year away over empty room)
                     }
                     Spacer(Modifier.height(if (onPage) 4.dp else 10.dp))
                     if (ctx.page == WinPage.MAIN && !playInRow) {
@@ -298,7 +299,7 @@ internal fun ArcticDrawer(ctx: WinSceneCtx) {
             }.background(Brush.horizontalGradient(listOf(Color(0xF2101A26), Color(0xFA0B121B))))
                 .padding(horizontal = 22.dp, vertical = 16.dp)
         ) {
-            LogoOrName(ctx.logo, ctx.name, Modifier.height(if (compact) 36.dp else 52.dp).fillMaxWidth()) { StableFullText(ctx.name, color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false) }
+            LogoOrName(ctx.logo, ctx.name, Modifier.height(if (compact) 36.dp else 52.dp).fillMaxWidth()) { StableFullText(ctx.name, color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(2), reserve = false) }
             Text(homeWinPageName(rememberHeadingPage(ctx.page)).uppercase(), color = accent, fontSize = 11.sp, letterSpacing = 2.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(top = 6.dp))
             Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.12f)))
             if (ctx.page == WinPage.MAIN) { androidx.compose.foundation.layout.BoxWithConstraints(Modifier.weight(1f)) {

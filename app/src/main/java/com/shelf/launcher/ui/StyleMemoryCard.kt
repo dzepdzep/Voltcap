@@ -695,7 +695,9 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
             Spacer(Modifier.width(8.dp))
             Column(Modifier.weight(1f, fill = false)) {
                 Text("Memory card", color = Color.White, fontSize = 18.sp, fontWeight = FontWeight.SemiBold, style = outline)
-                Text(ctx.console, color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, lineHeight = 16.sp, style = outline)
+                // (893, large text: its fourth line stood behind the card)
+                if (bigPageText()) FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, lineHeight = 16.sp, style = outline, maxLines = 2, reserve = false)
+                else Text(ctx.console, color = Color.White.copy(alpha = 0.92f), fontSize = 13.sp, lineHeight = 16.sp, style = outline)
             }
         }
         // The save's title and the facts, top right.

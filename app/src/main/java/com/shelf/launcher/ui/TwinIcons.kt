@@ -120,7 +120,7 @@ internal object TwinNav {
 
     fun pick(c: StyleCtx, i: Int) {
         val steps = pocketStepsTo(c, i)
-        if (steps != 0) c.actions.category(steps)
+        if (steps != 0) c.actions.openCategory(steps)
         cats.value = false
     }
 }

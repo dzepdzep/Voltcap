@@ -4374,6 +4374,11 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             CategorySlide.step(if (steps > 0) 1 else -1)
                             sounds?.play(UiSound.MOVE)
                         },
+                        openCategory = { steps ->
+                            viewModel.jumpCategory(steps, exact = true)
+                            CategorySlide.step(if (steps > 0) 1 else -1)
+                            sounds?.play(UiSound.MOVE)
+                        },
                         achievements = { g ->
                             // (831: a Steam game's own list too - it opened every game's instead.)
                             if (g.raGameId != null) viewingAchievementsForGame = g else if (g.hasAchievements) steamAchFor = g else hubScreen = HubScreen.ACHIEVEMENTS
@@ -4419,6 +4424,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             open = { a().open() },
                             play = { a().play(it) },
                             category = { a().category(it) },
+                            openCategory = { a().openCategory(it) },
                             achievements = { a().achievements(it) },
                             favorite = { a().favorite(it) },
                             needPhysical = { a().needPhysical(it) },

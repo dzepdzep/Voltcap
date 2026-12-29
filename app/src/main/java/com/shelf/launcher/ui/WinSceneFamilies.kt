@@ -331,11 +331,11 @@ internal fun GameShelfWindow(ctx: WinSceneCtx) {
                 // (529r, owner P0: with large text the pages take the shelf's whole height - lip 6 + padding 10 / 14 - not 86 % of it.)
                 pageHeight = if (bigPageText()) (ctx.maxH - 24.dp).coerceAtLeast(200.dp) else shelfPageHeight(ctx.maxH)) { live, keys ->
                 // The console on the shelf's brass label holder.
-                Text(ctx.console.uppercase(), color = Color(0xFF2A1E12), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp,
+                Text(ctx.headConsole.uppercase(), color = Color(0xFF2A1E12), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp,
                     modifier = Modifier.clip(RoundedCornerShape(2.dp)).background(Brush.verticalGradient(listOf(Color(0xFFE6C891), Color(0xFFB08A50))))
                         .padding(horizontal = 8.dp, vertical = 2.dp))
                 Spacer(Modifier.height(6.dp))
-                StableFullText(ctx.name, color = cream, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                StableFullText(ctx.name, color = cream, fontSize = 21.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, label, cream, null, omit = setOf("Console")) }
                 Spacer(Modifier.height(8.dp))
@@ -377,9 +377,9 @@ internal fun CaseStackWindow(ctx: WinSceneCtx) {
             ShelfFamilyPages(ctx, Modifier, a, ink, Color.White.copy(alpha = 0.05f), { k ->
                 SceneKey(k, Color.White.copy(alpha = 0.06f), a, ink, inkOn(a), Color.White.copy(alpha = 0.14f), a, RoundedCornerShape(50), size = 12.sp, lineHeight = 15.sp, wide = true)
             }, pageHeight = if (bigPageText()) (ctx.maxH - 20.dp).coerceAtLeast(200.dp) else shelfPageHeight(ctx.maxH)) { live, keys -> // (529r: the card's whole height)
-                Text(listOfNotNull(ctx.console, ctx.headYear).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                Text(listOfNotNull(ctx.headConsole, ctx.headYear).joinToString("  ·  ").uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(2.dp))
-                StableFullText(ctx.name, color = ink, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                StableFullText(ctx.name, color = ink, fontSize = 21.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                 Spacer(Modifier.height(8.dp))
                 Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, muted, ink, null, omit = setOf("Console", "Year")) }
                 Spacer(Modifier.height(8.dp))
@@ -496,8 +496,8 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
                     // (529m: the side that is turning away draws its own page and keys - LocalShownPage, rememberPageKeys.)
                     androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p) {
                     if (p == WinPage.MAIN) {
-                        StableFullText(ctx.name, color = ink, fontSize = (20f * type).sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                        Text(ctx.console, color = words, fontSize = (12f * type).sp, fontWeight = FontWeight.SemiBold)
+                        StableFullText(ctx.name, color = ink, fontSize = (20f * type).sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
+                        Text(ctx.headConsole, color = words, fontSize = (12f * type).sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, muted, ink, upperLabels = false, omit = setOf("Console"), scale = type) }
                         Spacer(Modifier.height(10.dp))
@@ -539,10 +539,10 @@ private fun TileLiftPage(ctx: WinSceneCtx, p: WinPage, live: Boolean, ink: Color
     Column(Modifier.height(height)) {
         // (529r, owner P0 - ×1.3: with large text the page's name and the game's share one heading, as on the shelf cards.)
         val big = bigPageText()
-        if (big) PageHeading(winPageTitle(p), ctx.name, a, ink, pageSize = (13f * type).sp, nameSize = (17f * type).sp, caps = false)
+        if (big) PageHeading(winPageTitle(p), ctx.name, a, ink, pageSize = (13f * type).sp, nameSize = (17f * type).sp, caps = false, oneLine = ctx.pageTight())
         else {
             Text(winPageTitle(p), color = com.shelf.launcher.ui.theme.legibleArtAccent(a, themeDark(com.shelf.launcher.ui.theme.ShelfTheme.colors.surfaceRaised.copy(alpha = 1f), 0.35f), themeDark(com.shelf.launcher.ui.theme.ShelfTheme.colors.surfaceRaised.copy(alpha = 1f), 0.35f), 4f), fontSize = (13f * type).sp, fontWeight = FontWeight.Bold)
-            StableFullText(ctx.name, color = ink, fontSize = (17f * type).sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+            StableFullText(ctx.name, color = ink, fontSize = (17f * type).sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
         }
         Spacer(Modifier.height(if (big) 4.dp else 8.dp))
         Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(ink.copy(alpha = 0.05f)).padding(if (big) 6.dp else 8.dp)) {
@@ -596,14 +596,14 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
             // is printed: its name bar, the picture whole in its window, and its line of console, year and trophies.)
             Column(Modifier.fillMaxSize().background(face)) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 2, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), reserve = false)
+                    StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), reserve = false)
                     Box(Modifier.size(10.dp).clip(CircleShape).background(pal.star))
                 }
                 Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = 8.dp).border(3.dp, pal.frame, RoundedCornerShape(4.dp)).padding(3.dp)) {
                     SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color(0xFF26221C))
                 }
                 Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(cardFrontLine(ctx.console, ctx.year.known()), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
+                    Text(cardFrontLine(ctx.headConsole, ctx.year.known()), color = ink.copy(alpha = 0.72f), fontSize = 10.sp, fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp, modifier = Modifier.weight(1f))
                     if (ctx.total > 0) Text("★ ${ctx.earned}/${ctx.total}", color = Color(0xFFB0302A), fontSize = 11.sp, fontWeight = FontWeight.Black)
                 }
@@ -621,8 +621,8 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
         }.background(pal.frame).padding(7.dp).clip(RoundedCornerShape(10.dp)).background(face).padding(10.dp)) {
             // The card's title bar.
             Row(verticalAlignment = Alignment.CenterVertically) {
-                StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), reserve = false)
-                if (ctx.total > 0) Text("${ctx.earned}/${ctx.total}", color = Color(0xFFB0302A), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Black, modifier = Modifier.weight(1f), reserve = false)
+                if (ctx.total > 0) Text("${ctx.earned}/${ctx.total}", modifier = Modifier.padding(start = 8.dp), color = Color(0xFFB0302A), fontSize = 13.sp, fontWeight = FontWeight.Black)
             }
             Box(Modifier.padding(vertical = 5.dp).fillMaxWidth().height(2.dp).background(pal.frame))
             // (682w, P2 batch 3: the card's text box shows its other sections - CARD TEXT, MOVES, RULES - WinPagesCard.kt; the
@@ -630,12 +630,12 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
             val onPage = ctx.page != WinPage.MAIN
             Row(Modifier.weight(1f, fill = onPage)) {
                 // The picture window: the cover whole, at its own shape (no strip).
-                Box(Modifier.width(minOf(w * (if (onPage) 0.16f else if (short) 0.24f else 0.3f), 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).border(3.dp, pal.frame, RoundedCornerShape(4.dp)).padding(3.dp)) {
+                Box(Modifier.widthIn(max = minOf(w * (if (onPage) 0.16f else if (short) 0.24f else 0.3f), 150.dp)).aspectRatio(0.72f).winCoverShape(ctx).border(3.dp, pal.frame, RoundedCornerShape(4.dp)).padding(3.dp)) {
                     SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color(0xFF26221C))
                 }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ctx.console.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
+                    Text(ctx.headConsole.uppercase() + (if (onPage) "  ·  " + cardSection(ctx.page) else ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.7f), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
                     Spacer(Modifier.height(4.dp))
                     if (!onPage) SceneFactsBody(ctx, ink.copy(alpha = 0.55f), ink, omit = setOf("Console", "Year"))
                     else NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "cardPage", move = ::cardMove) { pg, pageLive ->
@@ -728,7 +728,10 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f).graphicsLayer { if (flying) alpha = sceneStage(ctx.reveal(), 0.8f, 1f) }) { // (871, D814: once the picture has passed)
                     val facePage = rememberHeadingPage(ctx.page) // (682ag: the face's name turns with the face, not before it)
-                    Text(if (facePage == WinPage.MAIN) ctx.console.uppercase() else cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
+                    // (893: whole words - "ENTERTAIN / MENT" with large text; the console's short name where they don't fit)
+                    if (facePage == WinPage.MAIN) FullTextOrShort(ctx.console.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black,
+                        style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 1.5.sp), maxLines = 3, reserve = false)
+                    else Text(cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                     StableFullText(ctx.name, color = Color.White, fontSize = if (ctx.page == WinPage.MAIN) 20.sp else 15.sp, maxLines = if (ctx.page == WinPage.MAIN) 3 else 2,
                         fontWeight = FontWeight.Black, reserve = false)
                 }
@@ -784,7 +787,7 @@ internal fun HubNameplate(ctx: WinSceneCtx) {
             verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(9.dp).clip(CircleShape).background(a).border(1.dp, Color.White.copy(alpha = 0.4f), CircleShape))
             Spacer(Modifier.width(10.dp))
-            Text(ctx.console.uppercase(), color = Color(0xFFD7DEE8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, modifier = Modifier.weight(1f))
+            Text(ctx.headConsole.uppercase(), color = Color(0xFFD7DEE8), fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp, modifier = Modifier.weight(1f))
             ctx.year?.let { Text(it, color = Color(0xFFD7DEE8).copy(alpha = 0.6f), fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp) }
         }
         Box(Modifier.padding(horizontal = 22.dp, vertical = 8.dp).fillMaxWidth().height(2.dp)
@@ -805,7 +808,7 @@ internal fun HubNameplate(ctx: WinSceneCtx) {
             Column(Modifier.weight(1f)) {
                 NativePages(ctx, Modifier.weight(1f, fill = ctx.page != WinPage.MAIN).fillMaxWidth(), label = "hubPage", move = ::hubMove) { pg, pageLive ->
                     if (pg == WinPage.MAIN) Column {
-                        StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                        StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                         Spacer(Modifier.height(6.dp))
                         Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console", "Year")) }
                     } else HubPage(ctx, pg, pageLive, Modifier.fillMaxSize())
@@ -831,13 +834,16 @@ internal fun timelineDated(year: String?): Boolean = !year.isNullOrBlank() && ye
 internal fun TimelineHang(ctx: WinSceneCtx) {
     val a = ctx.accent
     val w = minOf(ctx.maxW, 680.dp)
-    val node = 46.dp
+    // (893: with large text the year ran out of its circle)
+    val node = 46.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.2f)
     val dated = timelineDated(ctx.year.known())
     val compact = ctx.maxH < 400.dp
     // (728a, P2: the entry's own pages - WinPagesTime.kt. On them the entry takes a steady height so the milestones have room to
     // scroll; L1 / R1 turn the pages wherever the D-pad is.)
     val onPage = ctx.page != WinPage.MAIN
     Column(Modifier.width(w).heightIn(max = if (onPage) minOf(ctx.maxH, 480.dp) else ctx.maxH).nativeBumpers(ctx)) {
+        // (893: a low window's page with large text needs the line's room - the milestones had none)
+        if (!ctx.pageTight()) {
         // The year line: drawn across from the left, its node (the year) on it — inside the window, never over its edge.
         Box(Modifier.fillMaxWidth().height(node), contentAlignment = Alignment.CenterStart) {
             Box(Modifier.fillMaxWidth().height(3.dp).graphicsLayer {
@@ -851,7 +857,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
                 .border(3.dp, if (dated) Color.White.copy(alpha = 0.85f) else a, CircleShape), contentAlignment = Alignment.Center) {
                 // (Update 508, owner: "no unexplained — for a missing year". An undated game's node is open — a ring in the
                 // line's colour with a dot at its heart, its place on the line kept — and the line says why beside it.)
-                if (dated) Text(ctx.year!!, color = com.shelf.launcher.ui.theme.textOn(a, inkOn(a), 3f), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                if (dated) Text(ctx.year!!, color = com.shelf.launcher.ui.theme.textOn(a, inkOn(a), 3f), fontSize = if (bigPageText()) 12.sp else 13.sp, fontWeight = FontWeight.Black, maxLines = 1, softWrap = false)
                 else Box(Modifier.size(10.dp).clip(CircleShape).background(a))
             }
             if (!dated) Text(TIMELINE_UNDATED, color = a, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp,
@@ -861,6 +867,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
         }
         // The stem from the node down to the entry.
         Box(Modifier.padding(start = 28.dp + node / 2 - 1.dp).width(2.dp).height(12.dp).graphicsLayer { alpha = sceneStage(ctx.reveal(), 0.4f, 0.6f) }.background(a))
+        }
         // The entry, unrolling down from the stem.
         Column(Modifier.fillMaxWidth().weight(1f, fill = onPage).graphicsLayer {
             val e = sceneEase(sceneStage(ctx.reveal(), 0.45f, 1f))
@@ -873,8 +880,8 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
                 Box(Modifier.width(aw).aspectRatio(0.72f).winCoverShape(ctx).clip(RoundedCornerShape(4.dp))) { SceneArt(ctx, ctx.cover ?: ctx.wide, Modifier.fillMaxSize(), Color.Black, consoleNamedBeside = ctx.console.isNotBlank()) }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                    Text(listOfNotNull(ctx.console, ctx.developer.known()).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
+                    Text(listOfNotNull(ctx.headConsole, ctx.developer.known()).joinToString(" · "), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                     // (728a: on its pages the entry names the one shown beside the page line - after the old page has gone)
                     val heading = rememberHeadingPage(ctx.page)
                     if (heading != WinPage.MAIN) Row(Modifier.padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {

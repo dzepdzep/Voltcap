@@ -661,16 +661,23 @@ internal fun StableFullText(
         // the smallest readable size and slid sideways in Pocket Quest, Cover details, Resume and Bubbles although the room
         // under it was free. Where the height allows, one more line is used before the text slides.)
         val fit = remember(text, w, h, top, bottom, maxLines, fontWeight, base, ratio, letterSpacing) { vcTrace("VC:stableFit") {
-            fun over(s: Float, lines: Int) = measurer.measure(
+            fun laid(s: Float, lines: Int) = measurer.measure(
                 // (Update 470: the theme's own letter spacing when none is given — copy(letterSpacing = Unspecified) measured
                 // the name without it, narrower than the Text draws it: "fits in 3 lines" here, 4 on screen, and it slid.)
                 text, base.copy(fontSize = s.sp, lineHeight = (s * ratio).sp, fontWeight = fontWeight ?: base.fontWeight,
                     letterSpacing = if (letterSpacing.isSpecified) letterSpacing else base.letterSpacing),
                 overflow = TextOverflow.Clip, maxLines = lines, constraints = Constraints(maxWidth = w, maxHeight = h)
-            ).hasVisualOverflow
+            )
+            fun over(s: Float, lines: Int) = laid(s, lines).hasVisualOverflow
             var s = top
-            while (s > bottom && w > 0 && w != Constraints.Infinity) {
-                if (!over(s, maxLines)) break
+            var fits = 0f // (893: as in [StableFitAutoSize]: whole words first)
+            while (w > 0 && w != Constraints.Infinity) {
+                val r = laid(s, maxLines)
+                if (!r.hasVisualOverflow) {
+                    if (r.lineCount < 2 || !brokenWord(r)) break
+                    if (fits == 0f) fits = s
+                }
+                if (s <= bottom) { if (fits > 0f) s = fits; break }
                 s = maxOf(bottom, s - 1f)
             }
             val lines = if (maxLines in 2..3 && w > 0 && w != Constraints.Infinity && over(s, maxLines) && !over(s, maxLines + 1)) maxLines + 1 else maxLines
@@ -735,9 +742,14 @@ internal data class StableFitAutoSize(val max: Float, val min: Float, val lines:
         val w = constraints.maxWidth
         var s = max
         if (w > 0 && w != Constraints.Infinity) {
-            while (s > min) {
+            var fits = 0f // (893: the largest size that fits but breaks a word: used only when no size keeps the words whole)
+            while (true) {
                 val r = performLayout(constraints, text, s.sp)
-                if (!r.hasVisualOverflow && r.lineCount <= lines) break
+                if (!r.hasVisualOverflow && r.lineCount <= lines) {
+                    if (r.lineCount < 2 || !brokenWord(r)) break
+                    if (fits == 0f) fits = s
+                }
+                if (s <= min) { if (fits > 0f) s = fits; break }
                 s = maxOf(min, s - 1f)
             }
         }

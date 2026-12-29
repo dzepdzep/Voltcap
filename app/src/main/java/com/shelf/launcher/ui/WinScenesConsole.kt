@@ -477,7 +477,7 @@ internal fun BubbleCard(ctx: WinSceneCtx) {
                     }
                     Spacer(Modifier.width(10.dp))
                     Column {
-                        WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 17.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = 3)
+                        WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 17.sp else 21.sp, fontWeight = FontWeight.Bold, maxLines = ctx.nameLines(3))
                         // (Batch 522, popup sweep: "Super Nintendo" - cut by the one line. Whole: smaller, then sliding.)
                         // (822, D543, x1.3: "Super Nintendo Entertainmer" at the picture's edge - it has a second line now.)
                         WinFullText(ctx.console, color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, lineHeight = 14.sp, maxLines = 2)
@@ -738,13 +738,14 @@ internal fun PanelDetail(ctx: WinSceneCtx) {
     ) {
         Column(Modifier.fillMaxSize()) {
             // The art strip with the name. (876: shaded from higher up - the name stood white on a bright sky.)
-            Box(Modifier.fillMaxWidth().height(if (compact) 78.dp else if (short) 100.dp else 132.dp).background(p.bottom)) {
+            Box(Modifier.fillMaxWidth().height(if (compact) (if (bigPageText() && h >= 300.dp) 100.dp else 78.dp) else if (short) (if (bigPageText()) 122.dp else 100.dp) else 132.dp).background(p.bottom)) {
                 (ctx.backdrop ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), request = rememberBackdropRequest(it), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.12f), 0.45f to Color.Black.copy(alpha = 0.5f), 1f to Color.Black.copy(alpha = 0.78f))))
                 Column(Modifier.align(Alignment.BottomStart).padding(horizontal = 18.dp, vertical = 10.dp)) {
-                    WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+                    WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.SemiBold, maxLines = ctx.nameLines(2))
                     // (738a: the page's name is the page area's own heading now - the strip keeps the console alone.)
-                    Text(ctx.console, color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, maxLines = 1)
+                    // (893: whole or not at all under a long name in large letters - it was a hairline there)
+                    WholeRows { FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = Color.White.copy(alpha = 0.8f), fontSize = 13.sp, lineHeight = 17.sp) }
                 }
                 Box(Modifier.fillMaxWidth().height(4.dp).align(Alignment.BottomCenter).background(p.accent))
             }
@@ -903,7 +904,7 @@ internal fun MagazinePage(ctx: WinSceneCtx) {
                 val onPage = headPage != WinPage.MAIN
                 WinFullText(ctx.name.uppercase(), color = st.ink, fontFamily = st.head, fontWeight = st.headWeight,
                     fontSize = if (onPage) 16.sp else if (compact) 20.sp else 26.sp, lineHeight = if (onPage) 18.sp else if (compact) 22.sp else 28.sp,
-                    maxLines = if (onPage) 2 else 3, style = androidx.compose.material3.LocalTextStyle.current.copy(
+                    maxLines = if (onPage) ctx.nameLines(2) else 3, style = androidx.compose.material3.LocalTextStyle.current.copy(
                         fontStyle = if (st.italicHead) androidx.compose.ui.text.font.FontStyle.Italic else androidx.compose.ui.text.font.FontStyle.Normal))
                 // (682r, KONKR x1.3: on its own pages the facts line steps out - THE REVIEW's FACT FILE carries them - and the rule
                 // tightens; with it there the CHECKLIST had no room left for a single achievement row.)
@@ -1089,8 +1090,8 @@ private fun RentalTagCard(ctx: WinSceneCtx, w: Dp) {
         Column(Modifier.fillMaxWidth().padding(start = 18.dp, end = 18.dp, top = if (short) 26.dp else 34.dp, bottom = tearDp)) {
             if (!short) Text("GAME RENTALS", color = ink, fontSize = 12.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
             WinFullText(ctx.name.uppercase(), color = ink, fontSize = if (short) 18.sp else 22.sp, lineHeight = if (short) 20.sp else 24.sp, fontWeight = FontWeight.Black,
-                maxLines = if (short) 2 else 3)
-            Text(ctx.console.uppercase() + (ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                maxLines = ctx.nameLines(if (short) 2 else 3))
+            Text(ctx.headConsole.uppercase() + (ctx.year.known()?.let { "  ·  $it" } ?: ""), color = ink.copy(alpha = 0.75f), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1)
             Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(3.dp).background(ink))
             if (ctx.page == WinPage.MAIN) {
                 // (Update 346: the facts two by two, label over value, so the keys below fit on the tag.)
@@ -1285,7 +1286,7 @@ internal fun TerminalDialog(ctx: WinSceneCtx) {
             } else Column(Modifier.weight(1f).fillMaxHeight().then(fadeScroll())) {
                 Text("C:\\> TYPE " + TermNav.alias(ctx.g) + ".NFO", style = style.copy(color = tc.dim))
                 Spacer(Modifier.height(4.dp))
-                WinFullText(ctx.name.uppercase(), color = tc.accent, fontSize = style.fontSize, lineHeight = style.lineHeight, maxLines = 3, style = style)
+                WinFullText(ctx.name.uppercase(), color = tc.accent, fontSize = style.fontSize, lineHeight = style.lineHeight, maxLines = ctx.nameLines(3), style = style)
                 @Composable
                 // (822, D545, 4:3 x1.3: "SYSTEM   SUPER NINTENDO / ENTERTAINMENT SYSTEM" - a value's second line started under its label, as if it
                 // were another entry. The value keeps its own column; a long one shows whole, it stopped after two lines.)

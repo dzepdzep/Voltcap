@@ -365,6 +365,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-100 Update 893 (for the version after v0.7.2) - OPEN (Flip 2 and Thor)
+LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
+1. Cube menu, both looks, Library's tabs, Pocket Quest's tabs, Artwork library's side rail: open an empty category ("Other apps", "Continue playing"): it opens and says it is empty; L2 / R2 still pass over it (D899).
+2. News card in Voltcap row: swipe left / right = next / last headline, no browser; a tap opens the page; small keys of the player bar and the R1 panel still take a tap (D900).
+3. The largest text (font 1.6, parts 1.5 as in HW-95.6), a game with a long name: ten windows of your choice, among them Airy, Bar, Timeline, Discs, Custom, Rental shop, Night, Hero: closed, with "More", R1 to Details and Achievements: facts and list visible, no line cut across, no word broken (D897, D901, D332).
+4. The same text size, homes: Green Core, Panels (the next channel's name whole or not there), Rental shop, File select, Memory card (D903, D342).
+5. **Thor:** Art page of the second screen, showcase look, offline or with a logo that can't be loaded: the game's name stands there; Wall with large text: the count whole (D902).
+6. **Thor, open since 882:** HW-89 points 1 to 5, HW-90.5, HW-96.5 on two screens, HW-88 point 1 (ten starts with a direction held), HW-19, HW-26.
+7. Any handheld with the tuner: only read what Voltcap shows as the handheld's own CPU floor after a start (D513). Nothing is written.
+8. 0 crashes on both.
+
 ### HW-99 Update 892 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-892-b4e60a4, 0 crashes): 1, 2, 3, 5 PASS; 4 PASS but for Airy with "More" open (D897); 6 PASS but for the news row (D900); the player's slider NOT TESTED
 Results: docs/qa-evidence/hw-20261229-892/RESULTS.md. D894, D895, D896, D898 verified, D897 in part. New and small: D899, D900. Open: the player's slider (needs a song with a length).
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.

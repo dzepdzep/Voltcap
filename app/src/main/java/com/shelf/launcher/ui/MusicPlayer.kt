@@ -1,6 +1,9 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.awaitEachGesture
 import android.graphics.Bitmap
 import android.os.SystemClock
 import androidx.compose.foundation.Image
@@ -569,12 +572,23 @@ internal fun MiniLyricLine(
 /**
  * A tap that never takes focus. The corner player's buttons used clickable, which made a touched button
  * the focused element — after that the D-pad no longer reached the home screen and you were stuck there.
+ * 893 (D900, Flip 2): a finger that travels more than [TAP_WANDER] is a swipe, not a tap (a swipe on the news card opened the article).
  */
 @Composable
 internal fun Modifier.tapOnly(onClick: () -> Unit): Modifier {
     val latest = androidx.compose.runtime.rememberUpdatedState(onClick)
-    return this.pointerInput(Unit) { detectTapGestures { latest.value() } }
+    return this.pointerInput(Unit) {
+        awaitEachGesture {
+            val down = awaitFirstDown(); down.consume()
+            val up = waitForUpOrCancellation() ?: return@awaitEachGesture
+            up.consume()
+            if ((up.position - down.position).getDistance() <= TAP_WANDER.toPx()) latest.value()
+        }
+    }
 }
+
+/** 893: how far a finger may wander and still tap: the homes' own swipe begins at the same distance (HomeSwipe). */
+private val TAP_WANDER = 20.dp
 
 /** What a sideways swipe on the corner music player does (set by the home screen: open the playlists). */
 internal object MusicSwipe {

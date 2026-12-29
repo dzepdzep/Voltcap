@@ -165,7 +165,7 @@ private fun hubOpenSystem(c: StyleCtx, sound: (UiSound) -> Unit) {
     val sys = hubSystems(c)
     val pick = sys.getOrNull(CubeHub.sysFocus.mod(sys.size.coerceAtLeast(1))) ?: return
     val steps = pocketStepsTo(c, pick.first)
-    if (steps != 0) c.actions.category(steps)
+    if (steps != 0) c.actions.openCategory(steps)
     CubeHub.section = 0
     CubeHub.zone = CubeHub.GAMES
     CubeHub.pulse++
@@ -574,7 +574,7 @@ private fun HubTabs(c: StyleCtx, tint: Color, on: Boolean) {
             Modifier.height(28.dp).clip(shape)
                 .background(if (here) tint.copy(alpha = 0.9f) else Color.White.copy(alpha = 0.08f))
                 .border(if (here && on) 1.5.dp else 1.dp, if (here && on) Color.White else Color.White.copy(alpha = if (here) 0.4f else 0.14f), shape)
-                .pointerInput(i) { detectTapGestures { val d = pocketStepsTo(live, i); if (d != 0) live.actions.category(d); cubeSound(UiSound.MOVE) } }
+                .pointerInput(i) { detectTapGestures { val d = pocketStepsTo(live, i); if (d != 0) live.actions.openCategory(d); cubeSound(UiSound.MOVE) } }
                 .padding(horizontal = 11.dp),
             contentAlignment = Alignment.Center
         ) {

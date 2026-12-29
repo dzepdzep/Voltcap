@@ -1230,7 +1230,7 @@ object Tuner {
     private fun sameBoot(saved: Long): Boolean = kotlin.math.abs(saved - bootStamp()) <= 60L
 
     private fun captureStock(context: Context) {
-        if (stock != null) return
+        if (stock != null) { settleFloors(context); return }
         val prefs = context.applicationContext.getSharedPreferences(stockPrefs(), Context.MODE_PRIVATE)
         val kept = runCatching {
             if (prefs.getBoolean("dirty", false) && sameBoot(prefs.getLong("boot", 0L)))
@@ -1251,6 +1251,25 @@ object Tuner {
         runCatching {
             prefs.edit().putLong("boot", bootStamp()).putString("stock", stockToJson(stock!!)).putBoolean("dirty", false).apply()
             dirtyWritten = false
+        }
+    }
+
+    /**
+     * 893 (D513, RP Classic): read while the handheld's own app-launch boost held the cores up, the raised floor was kept as
+     * "stock" and Stock put it back for good. With nothing of Voltcap's on the chip the floors are read again before the next
+     * profile: a lower one is the real one. Only ever lower, and only the floors - never a top speed.
+     */
+    private fun settleFloors(context: Context) {
+        val s = stock ?: return
+        if (dirtyWritten != false || vendorSaved != null || lastTarget?.limit == true) return
+        val low = TuneHardware.clusters().mapNotNull { c ->
+            val was = s.min[c.policy] ?: return@mapNotNull null
+            TuneHardware.currentMin(c)?.takeIf { it in c.minKhz until was }?.let { c.policy to it }
+        }
+        if (low.isEmpty()) return
+        val now = s.copy(min = s.min + low); stock = now
+        runCatching {
+            context.applicationContext.getSharedPreferences(stockPrefs(), Context.MODE_PRIVATE).edit().putString("stock", stockToJson(now)).apply()
         }
     }
 

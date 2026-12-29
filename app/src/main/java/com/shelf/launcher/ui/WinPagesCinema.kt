@@ -93,7 +93,7 @@ private fun CinemaMoreInfo(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
     Column(modifier.nativeScroll(Color.White)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("About ", color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold)
-            WinFullText(ctx.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 2, modifier = Modifier.weight(1f))
+            WinFullText(ctx.name, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = ctx.nameLines(2), modifier = Modifier.weight(1f))
         }
         Spacer(Modifier.height(6.dp))
         // The rating-style plate: the console in an outlined box, as a maturity rating sits.

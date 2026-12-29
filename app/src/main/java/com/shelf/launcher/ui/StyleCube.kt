@@ -179,7 +179,7 @@ internal fun cubeOpenFace(c: StyleCtx, sound: (UiSound) -> Unit) {
             val n = c.stops.size
             if (n > 0) {
                 val steps = pocketStepsTo(c, CubeNav.ring.mod(n))
-                if (steps != 0) c.actions.category(steps)
+                if (steps != 0) c.actions.openCategory(steps)
             }
             StyleNav.reset()
             CubeNav.page = CubeNav.Page.LIBRARY
@@ -500,7 +500,7 @@ private fun StyleCubeClassic(c: StyleCtx, modifier: Modifier = Modifier) {
                                 else -> cubeOpenFace(cc, ::cubeSound)
                             }
                         } else if (kind == 0 && kk != CubeNav.ring && cc.stops.size > 1) {
-                            cc.actions.category(kk - CubeNav.ring)
+                            cc.actions.openCategory(kk - CubeNav.ring)
                             cubeSound(UiSound.MOVE)
                         } else if (CubeNav.homeOn) cubeGoHome(::cubeSound)
                     }

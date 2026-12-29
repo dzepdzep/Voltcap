@@ -3469,15 +3469,16 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
      * style homes draw as tabs (styleStops). Tapping a tab used to repeat [cycleCategory] [steps] times, and that
      * skips empty categories, so a tap two or more tabs away (e.g. on "Continue playing") could open a different
      * category. One step (L2 / R2 or the tab next door) still goes through [cycleCategory].
+     * 893 (D899, Flip 2): [exact] - picked by hand: the one next door too, also when it is empty (the shelf says so); it opened the one after it.
      */
-    fun jumpCategory(steps: Int) {
+    fun jumpCategory(steps: Int, exact: Boolean = false) {
         if (steps == 0) return
         val state = _uiState.value
         val stops = categoryStops(state)
         if (stops.isEmpty()) return
         // (Outside the list, e.g. a hidden start category: -1, as styleStops counts it too.)
         val current = stops.indexOfFirst { (special, platform) -> special == state.specialFilter && platform == state.platformFilter }
-        if (kotlin.math.abs(steps) == 1 && current >= 0) { cycleCategory(steps > 0); return }
+        if (!exact && kotlin.math.abs(steps) == 1 && current >= 0) { cycleCategory(steps > 0); return }
         com.shelf.launcher.ui.PerfDiag.mark("Category switch (tab)")
         val (special, platform) = stops[(current + steps).mod(stops.size)]
         when {

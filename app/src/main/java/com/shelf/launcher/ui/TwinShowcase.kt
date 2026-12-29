@@ -416,7 +416,7 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
                                 .tapOnly {
                                     // Hidden saved categories leave stop=-1; navigation must still work.
                                     val steps = pocketStepsTo(c, i)
-                                    if (steps != 0) c.actions.category(steps)
+                                    if (steps != 0) c.actions.openCategory(steps)
                                 }
                                 .padding(horizontal = if (compact) 8.dp else 10.dp, vertical = if (compact) 2.dp else 3.dp)
                         ) {

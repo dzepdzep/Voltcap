@@ -146,11 +146,11 @@ internal fun StudioPanel(ctx: WinSceneCtx) {
 @Composable
 private fun StudioTitle(ctx: WinSceneCtx, accent: Color, ink: Color, size: Int, console: Boolean = true, nameLines: Int = 3) {
     if (console) {
-        Text(ctx.console.uppercase(), color = com.shelf.launcher.ui.theme.legibleArtAccent(accent, ShelfTheme.colors.surface, ShelfTheme.colors.surfaceRaised, 4f),
+        Text(ctx.headConsole.uppercase(), color = com.shelf.launcher.ui.theme.legibleArtAccent(accent, ShelfTheme.colors.surface, ShelfTheme.colors.surfaceRaised, 4f),
             fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 2)
         Spacer(Modifier.height(2.dp))
     }
-    StableFullText(ctx.name, color = ink, fontSize = size.sp, maxLines = nameLines, fontWeight = FontWeight.Bold, reserve = false)
+    StableFullText(ctx.name, color = ink, fontSize = size.sp, maxLines = ctx.nameLines(nameLines), fontWeight = FontWeight.Bold, reserve = false)
 }
 
 /** The art at its own shape in a framed well, the studio's crop marks round it (they close in as the window opens). */

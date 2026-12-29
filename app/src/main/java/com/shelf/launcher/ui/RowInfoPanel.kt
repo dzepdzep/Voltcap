@@ -1,6 +1,8 @@
 package com.shelf.launcher.ui
 
 import android.content.Intent
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import android.net.Uri
 import androidx.compose.animation.Crossfade
 import androidx.compose.foundation.background
@@ -188,6 +190,13 @@ private fun NewsCard(sources: Set<String>, modifier: Modifier) {
             Column(
                 Modifier
                     .fillMaxWidth()
+                    // 893 (D900): a sideways swipe turns to the next headline / the one before (it opened the article).
+                    .pointerInput(items) {
+                        var gone = 0f
+                        detectHorizontalDragGestures(onDragStart = { gone = 0f }, onDragEnd = {
+                            if (items.size > 1 && kotlin.math.abs(gone) >= 24.dp.toPx()) index = (index + if (gone < 0) 1 else -1).mod(items.size)
+                        }) { change, dx -> change.consume(); gone += dx }
+                    }
                     // Update 144: a tap that never takes focus (clickable made the card focusable, so the D-pad could get
                     // stuck on it instead of the home row).
                     .tapOnly {

@@ -107,7 +107,7 @@ internal fun StyleLibrary(c: StyleCtx, modifier: Modifier = Modifier) {
         // ▲ from the top row: the tabs; A on one jumps to that category (as many L2 / R2 steps as it is away).
         StyleNav.top = if (!tabsOn || tabsOff) emptyList()
             else if (single) listOf({ c.actions.category(1) })
-            else c.stops.indices.map { t -> { if (t != c.stop) c.actions.category(t - c.stop) } }
+            else c.stops.indices.map { t -> { if (t != c.stop) c.actions.openCategory(t - c.stop) } }
         // Going up lands on the tab of the category you're in.
         StyleNav.topStart = if (single) 0 else c.stop
         // Update 156: Endless on (for libraryKey: ◀ / ▶ at the ends go round).

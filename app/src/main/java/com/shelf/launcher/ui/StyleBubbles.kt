@@ -197,7 +197,7 @@ private fun bubblesPickFolder(c: StyleCtx, pos: Int) {
     val idx = BubbleNav.systems.getOrNull(pos) ?: return
     BubbleNav.folder = pos
     val steps = pocketStepsTo(c, idx)
-    if (steps != 0) c.actions.category(steps)
+    if (steps != 0) c.actions.openCategory(steps)
     BubbleNav.fromFolders = true
     BubbleNav.view = BubbleNav.View.BUBBLES
     bbSound(KitSound.SELECT, if (steps == 0) UiSound.SELECT else null)

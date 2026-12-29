@@ -2069,7 +2069,7 @@ private fun WinInfo(
  */
 @Composable
 internal fun StoryPreview(
-    story: String, lines: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign? = null, family: androidx.compose.ui.text.font.FontFamily? = null,
+    story: String, most: Int, ink: Color, align: androidx.compose.ui.text.style.TextAlign? = null, family: androidx.compose.ui.text.font.FontFamily? = null,
     style: androidx.compose.ui.text.TextStyle = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 16.sp, fontFamily = family)),
     /** 870: the window opened before the story was known (WinSceneCtx.held): its room stays what the whole [lines] take, so nothing moves when it comes. */
     keep: Boolean = false
@@ -2077,6 +2077,10 @@ internal fun StoryPreview(
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     androidx.compose.foundation.layout.BoxWithConstraints {
         val room = constraints.maxWidth
+        // (893: only the lines the room has whole - its last one stood cut across under the window's edge; none fits: no story here)
+        val lines = if (!constraints.hasBoundedHeight || !style.lineHeight.isSp) most
+            else minOf(most, ((constraints.maxHeight + 1) / with(androidx.compose.ui.platform.LocalDensity.current) { style.lineHeight.toPx() }).toInt())
+        if (lines < 1) return@BoxWithConstraints
         val (text, whole) = remember(story, lines, style, room) {
             wholeSentences(story) { !measurer.measure(it, style, maxLines = lines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = room)).hasVisualOverflow }
         }

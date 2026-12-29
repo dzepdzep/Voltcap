@@ -366,7 +366,7 @@ private fun TwinSharedCategoryStrip(c: StyleCtx) {
                             .background(if (on) accent else Color(0xFFDDE2E8))
                             .tapOnly {
                                 val steps = pocketStepsTo(c, i)
-                                if (steps != 0) c.actions.category(steps)
+                                if (steps != 0) c.actions.openCategory(steps)
                             }
                             .padding(horizontal = 10.dp, vertical = 5.dp)
                     ) {

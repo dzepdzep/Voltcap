@@ -196,7 +196,11 @@ private fun DiscInfo(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: Modi
                 Text("CD-TEXT", color = if (on) k.lcd else k.label, fontSize = 10.sp, fontFamily = FontFamily.Monospace,
                     fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lineHeight = 13.sp)
                 nativeFacts(ctx).forEach { f ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                    // (893, large text: the value under its label - "ENTERTAINMEN / T" beside it)
+                    if (bigPageText()) Column(Modifier.fillMaxWidth()) {
+                        WholeWordsText(f.label.uppercase(), color = k.label, fontSize = 9.sp, lineHeight = 12.sp, fontFamily = FontFamily.Monospace)
+                        WholeWordsText(f.value.uppercase(), color = k.lcd, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp, fontFamily = FontFamily.Monospace)
+                    } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
                         Box(Modifier.width(92.dp).border(1.dp, k.line, DiscCell).background(k.tile, DiscCell).padding(horizontal = 5.dp, vertical = 2.dp)) {
                             WholeWordsText(f.label.uppercase(), color = k.label, fontSize = 9.sp, lineHeight = 12.sp, fontFamily = FontFamily.Monospace)
                         }

@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Star
@@ -212,7 +213,7 @@ private fun gcPickSystem(c: StyleCtx, pos: Int) {
     val idx = GreenCoreNav.systems.getOrNull(pos) ?: return
     GreenCoreNav.system = pos
     val steps = pocketStepsTo(c, idx)
-    if (steps != 0) c.actions.category(steps)
+    if (steps != 0) c.actions.openCategory(steps)
     GreenCoreNav.gamesFromSystems = true
     GreenCoreNav.page = GreenCoreNav.Page.GAMES
     GreenCoreNav.beat++
@@ -438,12 +439,18 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
     val gap = if (compact) 6.dp else 9.dp
     val colW = (width * 0.44f).coerceIn(220.dp, 430.dp)
     val song = c.state.nowPlaying?.title?.takeIf { it.isNotBlank() }
-    Box(Modifier.fillMaxSize()) {
-        Column(Modifier.align(Alignment.TopStart).padding(start = 4.dp, top = 2.dp)) {
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+        // (893, the largest text: the hints ran through "Settings", the count into "Games". Where the panels reach that far up and down both lines keep
+        // to the room beside them.)
+        val line = reservedLinesHeight(10.sp, fontFamily = FontFamily.Monospace)
+        val panels = panelH * GcItem.values().size + gap * (GcItem.values().size - 1)
+        val beside = if ((maxHeight - panels) / 2 < line + 4.dp) Modifier.widthIn(max = maxWidth - colW - 24.dp) else Modifier
+        val wraps = beside !== Modifier
+        Column(Modifier.align(Alignment.TopStart).then(beside).padding(start = 4.dp, top = 2.dp)) {
             Text("GREEN CORE", color = gcTone(Color(0xFFDDF7E1)), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.Bold, letterSpacing = 4.sp, maxLines = 1, softWrap = false)
             Text(
                 countOf(libraryCount(c), "TITLE") + " ONLINE · " + countOf(systemCount, "SYSTEM"), color = accent.copy(alpha = 0.9f), fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false
+                fontFamily = FontFamily.Monospace, letterSpacing = 1.5.sp, maxLines = if (wraps) 2 else 1, softWrap = wraps
             )
         }
         Column(
@@ -466,8 +473,8 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
         }
         Text(
             "Ⓐ SELECT   START OPTIONS   R1 QUICK MENU   SELECT SETTINGS", color = accent.copy(alpha = 0.85f), fontSize = 10.sp,
-            fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, maxLines = 1, softWrap = false,
-            modifier = Modifier.align(Alignment.BottomStart).padding(start = 4.dp, bottom = 2.dp)
+            fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, maxLines = if (wraps) 3 else 1, softWrap = wraps,
+            modifier = Modifier.align(Alignment.BottomStart).then(beside).padding(start = 4.dp, bottom = 2.dp)
         )
     }
 }

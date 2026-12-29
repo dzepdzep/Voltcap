@@ -159,7 +159,7 @@ internal fun panelsActivate(c: StyleCtx, ch: Int, col: Int) {
             val idx = PanelNav.systems.getOrNull(col) ?: return
             PanelNav.sysCol = col
             val steps = pocketStepsTo(c, idx)
-            if (steps != 0) c.actions.category(steps)
+            if (steps != 0) c.actions.openCategory(steps)
             PanelNav.gamesFromSystems = true
             PanelNav.channel = PanelNav.GAMES
             pdSound(KitSound.PAGE, if (steps == 0) UiSound.SELECT else null)
@@ -308,7 +308,13 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
         if (showProfile) PanelProfile(c, p, Modifier.width(leftW).fillMaxHeight().padding(start = 20.dp, bottom = 16.dp, top = 16.dp))
         // The channels: the one you're on in the middle, the others above / below smaller and dimmed.
         val rowH = maxHeight * (if (compact) 0.6f else 0.56f)
-        val stepPx = with(density) { (maxHeight * 0.62f).toPx() }
+        // (893, the largest text: the next channel's name lay under this one's last line - the channels stand as far apart as their words need.
+        // The one below is drawn at 0.68 round its middle, so its name begins 0.16 of its height further down.)
+        val nameH = reservedLinesHeight(if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Light)
+        val nameKeep = maxOf(0.11f, (nameH + 2.dp) / (rowH + 90.dp)) // (the fade of the next channel begins under its whole name)
+        val words = nameH + 20.dp + rowH * 0.78f +
+            reservedLinesHeight(if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold) + reservedLinesHeight(13.sp)
+        val stepPx = with(density) { maxOf(maxHeight * 0.62f, words + 4.dp - (rowH + 90.dp) * 0.16f).toPx() }
         val baseX = leftW + 16.dp
         // (Pass 5, D57: the channels on screen as a derived list and their place read in the layer / draw lambdas — read
         // raw here, every channel's panels were re-composed on every frame of an L / R glide.)
@@ -337,7 +343,7 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
                                 val h = size.height
                                 val keep = androidx.compose.ui.graphics.Color.Black
                                 val gone = androidx.compose.ui.graphics.Color.Black.copy(alpha = 1f - t)
-                                val brush = if (d > 0f) Brush.verticalGradient(0f to keep, 0.11f to keep, 0.2f to gone, 1f to gone, startY = 0f, endY = h)
+                                val brush = if (d > 0f) Brush.verticalGradient(0f to keep, nameKeep to keep, nameKeep + 0.09f to gone, 1f to gone, startY = 0f, endY = h)
                                 else Brush.verticalGradient(0f to gone, 0.5f to gone, 0.8f to keep, 1f to keep, startY = 0f, endY = h)
                                 drawRect(brush, blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)
                             }

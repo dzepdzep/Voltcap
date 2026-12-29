@@ -96,10 +96,12 @@ internal class HomeCut342RoboTest {
         val cuts = ArrayList<String>()
         var shotNeeded: String? = null
         val cutRects = ArrayList<Rect>()
-        val screens = listOf("KONKR" to (640.dp to 427.dp), "RPClassic" to (620.dp to 540.dp))
+        // (893: + the Nova's 4:3 screen and the Flip 2 with its largest text, parts x1.5)
+        val only = System.getenv("VOLTCAP_HOMECUT")?.split(",")
+        val screens = listOf("KONKR" to (640.dp to 427.dp), "RPClassic" to (620.dp to 540.dp), "Nova" to (640.dp to 480.dp), "Flip2" to (853.dp to 480.dp)).filter { only == null || it.first in only }
         // (owner: "across all layouts and supported scaling levels": x0.85, x1.0, x1.3 (density x1.15 + font x1.3) and x1.5)
         val scales = listOf("0.85" to (0.9f to 0.85f), "1.0" to (1f to 1f), "1.3" to (1.15f to 1.3f), "1.5" to (1.25f to 1.5f))
-        for (l in HomeLayout.entries.filter { it.styleHome }) for ((sn, wh) in screens) for ((scale, df) in scales) {
+        for (l in HomeLayout.entries.filter { it.styleHome }) for ((sn, wh) in screens) for ((scale, df) in if (sn == "Flip2") listOf("1.6" to (1.5f to 1.6f)) else scales) {
             case = Case(l, wh.first, wh.second, df.first, df.second); frames(45)
             val sceneR = wh.first.value * 1f; val sceneB = wh.second.value * 1f // (mdpi: dp = px)
             fun walk(n: SemanticsNode) {

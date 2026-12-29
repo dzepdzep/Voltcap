@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CutCornerShape
@@ -136,7 +137,7 @@ internal fun CrossOptions(ctx: WinSceneCtx) {
         if (ctx.page == WinPage.MAIN) {
             // The title and facts stay on the left, as the column of the selected item would.
             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().padding(end = w + 16.dp).graphicsLayer { alpha = ctx.reveal().coerceIn(0f, 1f) }) {
-                StableFullText(ctx.name, color = Color.White, fontSize = 22.sp, maxLines = 3, fontWeight = FontWeight.Light, reserve = false)
+                StableFullText(ctx.name, color = Color.White, fontSize = 22.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Light, reserve = false)
                 Box(Modifier.padding(vertical = 6.dp).fillMaxWidth(0.8f).height(1.dp).background(Color.White.copy(alpha = 0.5f)))
                 SceneFactsColumn(ctx, Color.White.copy(alpha = 0.55f), Color.White)
             }
@@ -146,7 +147,7 @@ internal fun CrossOptions(ctx: WinSceneCtx) {
             val short = ctx.maxH < 380.dp || (androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.1f && ctx.maxH < 480.dp)
             Column(Modifier.align(Alignment.CenterStart).fillMaxWidth().fillMaxHeight().padding(end = w + 16.dp, top = 8.dp, bottom = 8.dp)
                 .graphicsLayer { alpha = ctx.reveal().coerceIn(0f, 1f) }) {
-                StableFullText(ctx.name, color = Color.White, fontSize = if (short) 17.sp else 20.sp, maxLines = 2, fontWeight = FontWeight.Light, reserve = false)
+                StableFullText(ctx.name, color = Color.White, fontSize = if (short) 17.sp else 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light, reserve = false)
                 Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth(0.8f).height(1.dp).background(Color.White.copy(alpha = 0.5f)))
                 CrossPageArea(ctx, CrossInk(band), Modifier.fillMaxWidth().weight(1f), short, narrow = ctx.maxW - w - 16.dp < 300.dp)
             }
@@ -216,9 +217,9 @@ internal fun LiveTilesPanel(ctx: WinSceneCtx) {
         // (Update 489, D285: turned text drawn flat — see flatTextFor3d.)
         flatTextFor3d()
     }.background(Color(0xFF111111).copy(alpha = 0.94f)).padding(16.dp)) {
-        Text(ctx.console.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
-        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = 30.sp, maxLines = 2, fontWeight = FontWeight.Light, lineHeight = 32.sp, reserve = false)
-        else StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 18.sp else 22.sp, maxLines = 2, fontWeight = FontWeight.Light,
+        Text(ctx.headConsole.lowercase(), color = a, fontSize = 13.sp, fontWeight = FontWeight.Light)
+        if (main) StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = 30.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light, lineHeight = 32.sp, reserve = false)
+        else StableFullText(ctx.name.lowercase(), color = Color.White, fontSize = if (short) 18.sp else 22.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Light,
             lineHeight = if (short) 21.sp else 26.sp, reserve = false)
         Spacer(Modifier.height(if (main || !short) 8.dp else 4.dp))
         if (main) Row(Modifier.weight(1f, fill = false)) {
@@ -270,8 +271,8 @@ internal fun DashCard(ctx: WinSceneCtx) {
         // two titles fought. The name now sits just under the art, on the card; the art strip is unchanged.)
         // (822: without the picture strip the name stood against the card's top edge.)
         Column(Modifier.padding(start = 14.dp, end = 14.dp, top = if (ctx.maxH >= 400.dp) 2.dp else 12.dp)) {
-            StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
-            Text(if (ctx.page == WinPage.MAIN) ctx.console else ctx.console + "  ·  " + dashPageName(ctx.page), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+            StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
+            Text(if (ctx.page == WinPage.MAIN) ctx.headConsole else ctx.headConsole + "  ·  " + dashPageName(ctx.page), color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         // (682w, P2 batch 3: the dashboard's other tabs - Overview, Progress, Settings - WinPagesDash.kt, in the card's room above
         // the keys; the tab's name beside the console line.)
@@ -346,8 +347,8 @@ internal fun SideDrawer(ctx: WinSceneCtx) {
                 Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xFF15171C)))))
             }
             Column(Modifier.padding(horizontal = 14.dp)) {
-                StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
-                Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                StableFullText(ctx.name, color = Color.White, fontSize = 19.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
+                Text(listOfNotNull(ctx.headConsole, ctx.year.known(), ctx.played).joinToString(" · "), color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
             }
             Spacer(Modifier.height(8.dp))
             // (682y, P2 batch 4: the drawer's submenus - ABOUT, ACHIEVEMENTS, OPTIONS - WinPagesSide.kt.)
@@ -442,7 +443,7 @@ internal fun SpotPoster(ctx: WinSceneCtx) {
                 if (!(noArt && !onPage)) ctx.logo?.takeIf { !logoFailed.value }?.let { SlotImage(rememberStyleArtRequest(it), ctx.name,
                     Modifier.fillMaxWidth(if (onPage) 0.4f else 0.55f).height(if (onPage) minOf(h * 0.10f, 44.dp) else minOf(h * 0.18f, 90.dp)),
                     contentScale = ContentScale.Fit, onError = { logoFailed.value = true }) }
-                    ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = if (onPage) 17.sp else 26.sp, maxLines = 2, fontWeight = FontWeight.Black, letterSpacing = 2.sp, reserve = false)
+                    ?: StableFullText(ctx.name.uppercase(), color = Color.White, fontSize = if (onPage) 17.sp else 26.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Black, letterSpacing = 2.sp, reserve = false)
                 if (!onPage && !noArt) Text(listOfNotNull(ctx.console, ctx.year.known(), ctx.genres.known()).joinToString("  ·  ").uppercase(), color = Color.White.copy(alpha = 0.7f), fontSize = 10.sp, letterSpacing = 2.sp,
                     modifier = Modifier.padding(vertical = 6.dp))
             }
@@ -481,15 +482,15 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
             Column(Modifier.fillMaxWidth().weight(1f, fill = false).clip(RoundedCornerShape(18.dp)).background(Color(0xFF20232A).copy(alpha = 0.96f))
                 .border(1.dp, Color.White.copy(alpha = 0.12f), RoundedCornerShape(18.dp)).padding(14.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(72.dp).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
+                    Box(Modifier.size(if (ctx.pageTight()) 40.dp else 72.dp).winCoverShape(ctx, 0.5f, 0.5f).clip(RoundedCornerShape(12.dp)).background(Color.Black)) {
                         // (682y, owner 18 Nov "avoid empty black areas when artwork is unavailable": the console's plate instead)
                         (ctx.cover ?: ctx.wide)?.let { SmartArt(it, null, Modifier.fillMaxSize(), maxCrop = SmartFill.maxCropFor(it, ctx.cover)) }
                             ?: SceneNoArt(ctx, Modifier.fillMaxSize())
                     }
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        StableFullText(ctx.name, color = Color.White, fontSize = 18.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
-                        Text(ctx.console + " · " + ctx.played, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
+                        StableFullText(ctx.name, color = Color.White, fontSize = 18.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
+                        Text(ctx.headConsole + " · " + ctx.played, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp)
                     }
                 }
                 // (682y, P2 batch 4: the flyout's own pages - grouped cards, round icons, a grouped list - WinPagesDock.kt.)
@@ -526,14 +527,17 @@ internal fun DockFlyout(ctx: WinSceneCtx) {
                             if (on) fullLine.value = if (short != whole) whole else null
                             else if (fullLine.value == whole) fullLine.value = null
                         }
-                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.width(keyW)) {
+                        // (893: on a low page the names keep to one line - "Full details" was cut under its first)
+                        val one = ctx.pageTight()
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = if (one) Modifier.widthIn(min = keyW) else Modifier.width(keyW)) {
                             Box(Modifier.size(46.dp).graphicsLayer { val s = if (on) 1.12f else 1f; scaleX = s; scaleY = s }.clip(CircleShape)
                                 .background(if (k.primary) a else Color.White.copy(alpha = 0.1f)).border(if (on) 2.dp else 0.dp, Color.White, CircleShape),
                                 contentAlignment = Alignment.Center) {
                                 Icon(k.icon, null, tint = if (k.primary) onColor(a) else Color.White, modifier = Modifier.size(22.dp))
                             }
                             Text(short, color = if (on) Color.White else Color.White.copy(alpha = 0.7f), fontSize = DOCK_LABEL_SP.sp, lineHeight = 12.sp,
-                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(top = 3.dp))
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = if (one) 1 else Int.MAX_VALUE, softWrap = !one,
+                                modifier = (if (one) Modifier else Modifier.fillMaxWidth()).padding(top = 3.dp))
                         }
                     }
                 }
@@ -583,10 +587,10 @@ internal fun DiscoverCard(ctx: WinSceneCtx) {
         Column(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(14.dp)).background(Color(0xFF1B1E24).copy(alpha = 0.97f)).padding(14.dp)) {
             NativePages(ctx, Modifier.weight(1f).fillMaxWidth(), label = "discoverPage", move = ::discoverMove) { pg, pageLive ->
                 if (pg == WinPage.MAIN) Column {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                     // (871, D812: the word beside the console - on the cover it lay over the game's printed title)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Text(ctx.console, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
+                        Text(ctx.headConsole, color = a, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
                         Text(if (ctx.lastPlayed != null) "JUMP BACK IN" else "DISCOVER", color = Color.White, fontSize = 9.sp, lineHeight = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp, maxLines = 1, softWrap = false,
                             modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.14f)).padding(horizontal = 8.dp, vertical = 2.dp))
                     }
@@ -611,13 +615,22 @@ private fun DiscoverNoArt(ctx: WinSceneCtx, accent: Color, modifier: Modifier) {
     if (app != null) { WinAppArt(app, modifier); return }
     val plate = if (ArtFallback.automatic()) consolePlateBrush(ctx.g) else placeholderBrush(ctx.g.hue)
     Box(modifier.background(plate).background(Brush.verticalGradient(listOf(accent.copy(alpha = 0.10f), Color.Black.copy(alpha = 0.55f))))
-        .padding(horizontal = 14.dp, vertical = 30.dp), contentAlignment = Alignment.BottomStart) {
+        .padding(horizontal = 14.dp, vertical = if (bigPageText()) 14.dp else 30.dp), contentAlignment = Alignment.BottomStart) {
         // (829: the console above its name)
-        if (ArtFallback.automatic()) ConsolePicture(ctx.g.platform, Modifier.align(Alignment.TopCenter).fillMaxWidth(0.8f).fillMaxHeight(0.42f))
-        Column {
-            Text(ctx.console.uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
-            Spacer(Modifier.height(4.dp))
-            WholeWordsText(ctx.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, lineHeight = 26.sp)
+        // (893: in the room the words leave - it stood behind them, and a long name in large letters was cut at its foot: the name
+        // is beside the picture too, so it is here whole or not at all)
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+            val most = maxHeight * 0.42f
+            Column(Modifier.fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                    if (ArtFallback.automatic()) ConsolePicture(ctx.g.platform, Modifier.fillMaxWidth(0.8f).heightIn(max = most).fillMaxHeight())
+                }
+                WholeRows {
+                    FullTextOrShort(ctx.console.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = Color.White.copy(alpha = 0.75f), fontSize = 10.sp,
+                        fontWeight = FontWeight.Black, style = androidx.compose.ui.text.TextStyle(letterSpacing = 2.sp), maxLines = if (bigPageText()) 1 else 2, reserve = false)
+                    WholeWordsText(ctx.name, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Black, lineHeight = 26.sp, modifier = Modifier.padding(top = 4.dp))
+                }
+            }
         }
     }
 }
@@ -652,8 +665,8 @@ internal fun ChipSheet(ctx: WinSceneCtx) {
             }
         }
         Column(Modifier.padding(start = 36.dp, end = 14.dp, top = 12.dp, bottom = 12.dp)) {
-            Text("DATASHEET  ·  ${ctx.console.uppercase()}", color = trace, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
-            StableFullText(ctx.name, color = silk, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+            Text("DATASHEET  ·  ${ctx.headConsole.uppercase()}", color = trace, fontSize = 10.sp, fontFamily = FontFamily.Monospace, letterSpacing = 2.sp)
+            StableFullText(ctx.name, color = silk, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
             // (726a: on its sections the sheet names the one shown - numbered as a datasheet's, after the old one has gone)
             val heading = rememberHeadingPage(ctx.page)
             if (heading != WinPage.MAIN) Text("SECTION ${chipSectionNo(heading)}  ·  ${chipPageName(heading)}", color = trace, fontSize = 11.sp,
@@ -710,7 +723,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, ground))))
             Box(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(0.6f)) {
                 LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 }
             }
         }
@@ -781,11 +794,16 @@ internal fun HeroBanner(ctx: WinSceneCtx) {
             // 0 px for the first achievement with the full-size title and line kept.)
             val heading = rememberHeadingPage(ctx.page)
             val headed = heading != WinPage.MAIN
+            // (893: a low window with large text: the name in two lines and the facts in one, so the keys keep their whole height)
+            val tight = h < 380.dp && bigPageText()
             LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth(if (headed) 0.5f else 0.8f).height(minOf(h * (if (headed) 0.12f else 0.2f), if (headed) 56.dp else 96.dp)), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
-                if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 24.sp)
-                else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = 3, fontWeight = FontWeight.Black, reserve = false)
+                if (headed) WinFullText(ctx.name, color = Color.White, fontSize = 20.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Black, lineHeight = 24.sp)
+                else StableFullText(ctx.name, color = Color.White, fontSize = 28.sp, maxLines = if (tight) 2 else 3, fontWeight = FontWeight.Black, reserve = false)
             }
             if (headed) Box(Modifier.padding(top = 6.dp, bottom = 8.dp)) { HeroTabStrip(nativeTabs(ctx.pages), heading) }
+            else if (tight) FullTextOrShort(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "),
+                listOfNotNull(com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), ctx.headYear, ctx.played).joinToString("  ·  "),
+                color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
             else Text(listOfNotNull(ctx.console, ctx.headYear, ctx.played).joinToString("  ·  "), color = Color.White.copy(alpha = 0.75f), fontSize = 12.sp, modifier = Modifier.padding(vertical = 6.dp))
             NativePages(ctx, Modifier.fillMaxWidth().weight(1f, fill = onPage), label = "heroPage", move = ::heroMove) { pg, pageLive ->
                 // (Update 426: the summary gives way first — it scrolls — so the title is never squeezed to one cut line when the
@@ -838,8 +856,8 @@ internal fun VoltPanel(ctx: WinSceneCtx) {
                 }
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                    Text(ctx.console, color = a, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                    StableFullText(ctx.name, color = Color.White, fontSize = 21.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
+                    Text(ctx.headConsole, color = a, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
                     Spacer(Modifier.height(6.dp))
                     SceneFactsBody(ctx, Color.White.copy(alpha = 0.5f), Color.White, omit = setOf("Console"))
                 }

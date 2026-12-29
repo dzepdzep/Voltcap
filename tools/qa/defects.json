@@ -913,7 +913,7 @@
    "title": "RP Classic: a big game logo placed in Edit Home (Voltcap row) covers the dock's name line on the shorter screen",
    "rule": "OVERLAP",
    "severity": "low",
-   "status": "open",
+   "status": "fixed in code (794) - awaiting hardware (RP Classic)",
    "found": "crash3d runs E3T / E3W (carousel, 3D cartridges): logo over 'Game Boy Color \u00b7 Pokemon Silver Version'",
    "note": "User-placed part (fractions of the screen); the Thor's taller dp height leaves room. Option: keep the logo clear of the dock like the category part's keepClearOf.",
    "audit_792": "FIXED in code (359 + 794) - awaiting hardware verification: a logo part placed in Edit Home is drawn smaller to stay clear of the games row (359); 794 closes the gap left when even half its size reached the row (it is also lifted, never above the screen) - dockFit, DockFitD67Test (fails on the 359 code). RP Classic screenshot with a big placed logo in S2",
@@ -2060,7 +2060,7 @@
    "title": "GBA cartridges without a label scan: tiny portrait cover in a narrow sticker (Emerald Kaizo)",
    "rule": "ART",
    "severity": "low",
-   "status": "open: \"Full stickers\" switch built, OFF (848) - owner decides from the side by side (R25)",
+   "status": "decided (owner): the full stickers stay an option, OFF",
    "found": "2026-11-03 update 461",
    "note": "Needs an owner-approved GBA printed design (the dark field option was rejected for Brown).",
    "audit_792": "DEFERRED - GB / physical-model track - the Game Boy family prototype (not approved, not in v0.7.1); D195 also needs reference photos (R25)"
@@ -3972,7 +3972,7 @@
    "title": "Flip 2 x1.3 full popup gate f673j (673e2, first full Flip 2 x1.3 gate on this line): 45 / 53 PASS. FAIL: Airy More 'Never played \u00b7 \u2605' 0 px; Dashboard More facts 0 px; File select More story 0 px; Pocket ribbon More's \u2022\u2022\u2022 not placed (keys wrapping into the room of other parts with More open); Circuit More DETAILS / SAVE SYNC overlap; Blades page name cut; Cinema Play smaller than its round Details (also KONKR x1.0); Icon bar home glyph 5.5 px off centre",
    "rule": "R26",
    "severity": "medium",
-   "status": "open - the More-state ones are expected to go with the uniform key rows (one row instead of wrapped rows); re-gate after 673g",
+   "status": "fixed in code (838 to 893) - cloud: WindowSweep893RoboTest clean at the Flip 2's largest text; hardware HW-100 open",
    "found": "2026-11-15 f673j",
    "audit_792": "HARDWARE-DEPENDENT - Flip 2 x1.3 popup gate 45 / 53 - session S4"
   },
@@ -4054,7 +4054,7 @@
    "title": "Home texts cut in HEIGHT (homecut 676u, box < 60 % of the line height) - RP Nova x1.3 r676x13: Arctic platform line, Blades 6 / 10, Bubbles name, Card binder facts + platform, Circuit LCD facts, Cross folder label, Cube category line, Memory card info, Resume achievement, Stacks clock, Storage pill name, Hub achievement, Greencore / Arcade / Crate platform names; x1.0: Arcade, Cross",
    "rule": "R18",
    "severity": "high",
-   "status": "open (hardware) - re-run 1 Dec (fdc18e5): the six 795 layouts PASS except Bar on the RP Classic (D414); new FAILs D436 Hero, D437 Terminal",
+   "status": "fixed in code (795 to 893) - cloud: HomeCut342RoboTest clean on KONKR, RP Classic, Nova and Flip 2 sizes up to font 1.6; hardware HW-100 open",
    "found": "2026-11-16",
    "fix": "791: File select text column fit-to-block at extreme scales; Arcade far marquee whole name or whole main title (FullTextOrShort pattern); the rest fixed by 676y-779 (measured)",
    "test": "HomeCut342RoboTest",
@@ -4091,7 +4091,7 @@
    "title": "Twin icons: console and progress badges closer than the lane's 6 dp - 4 dp on the small tile (x1.0, k678n10) and 4.7 dp on the big card (x1.3, kc678o13), KONKR",
    "rule": "R27",
    "severity": "low",
-   "status": "open: badges do not overlap; spacing under the lane's own rule - check BadgeLane gap on Twin icons tiles",
+   "status": "fixed in code (794) - awaiting hardware",
    "found": "2026-11-17 k678n10",
    "audit_792": "FIXED in code (794) - awaiting hardware verification: cause found - Twin layouts on one screen draw each half scaled (TwinScaled, 0.73 on the KONKR), so the lane's 6 dp became 4.4 dp as drawn. The lane now keeps 6 dp AS DRAWN (LocalBadgeDrawScale -> laneGapPx). BadgeGap352RoboTest reproduced 4.4 dp on the old code; 0 pairs under 6 dp now. Confirm with badgecheck on the S1 core dumps (sb2run.sh)",
    "hw_20261201": "S1 KONKR (qa-794-93473b9): badgecheck reported no gap under 6 dp, but FAILs on a CONSOLE badge clipped by its tile (34x19 -> 30x16 px) - D418. RP Classic: NOT TESTED (no tile with two badges in its library)"
@@ -5901,12 +5901,12 @@
    "rule": "R12",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open - pre-existing (0.7.0 captures the same way); a higher floor only, never a lower cap",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
    "found": "2026-12-03 D511 round trip, RP Classic",
    "evidence": [
     "docs/qa-evidence/hw-20261203-hw40/fifth-session-d511-d512-hw39.txt"
    ],
-   "fix": "proposed (0.7.2): take the floor from cpuinfo_min_freq / the vendor's settled value, or re-read the floor after the boost window"
+   "fix": "proposed (0.7.2): take the floor from cpuinfo_min_freq / the vendor's settled value, or re-read the floor after the boost window | 893: with nothing of Voltcap's on the chip a lower CPU floor read later replaces the one kept from the launch boost (floors only, only lower). StockFloor893Test."
   },
   {
    "id": "D514",
@@ -10705,7 +10705,7 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "partly fixed (29 Dec 2026, Flip 2, qa-883-a5bc0e7): the names under the tiles of Choose a category are still white (D862)",
+   "status": "verified (883 and 884: D862 verified 29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
@@ -11397,14 +11397,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in part, open with \"More\" open (29 Dec 2026, Flip 2, qa-892-b4e60a4)",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
     "docs/qa-evidence/hw-20261229-892/RESULTS.md"
    ],
-   "fix": "892: where Airy's two fact lines don't fit whole they are one sliding line. The same check (569 x 320 dp, font 1.6) in all 53 layouts' windows found three more, fixed as well: Storage boxes (the last key cut across), File select (the time), and the TV room's window without its set (the console under the name)",
+   "fix": "892: where Airy's two fact lines don't fit whole they are one sliding line. The same check (569 x 320 dp, font 1.6) in all 53 layouts' windows found three more, fixed as well: Storage boxes (the last key cut across), File select (the time), and the TV room's window without its set (the console under the name) | 893: with \"More\" open the facts are whole rows as well. WindowSweep893RoboTest opens every layout's window closed, with More and on its three pages at four screen sizes.",
    "hardware_892": "Font 1.6, parts 1.5. With More closed the facts line is whole. With More open the cover and the text block get lower and the line is cut at its lower edge again. Storage boxes, File select and TV room are fine both ways."
   },
   {
@@ -11429,14 +11429,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
    "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-892/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
     "app/src/main/java/com/shelf/launcher/LauncherViewModel.kt"
    ],
-   "fix": "none yet. cubeOpenFace goes there with actions.category(steps), and cycleCategory passes over empty categories (update 211, right for L2 / R2). The cube would have to pick the category itself, as Choose a category does, or not offer Open on an empty face."
+   "fix": "893: StyleActions.openCategory opens exactly the category picked (jumpCategory exact); 24 places that pick from a list, a tab or a face use it, L2 / R2 still pass over empty ones. CategoryPick893Test."
   },
   {
    "id": "D900",
@@ -11444,14 +11444,54 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
    "found": "29 Dec 2026, Flip 2, qa-892-b4e60a4, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-892/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/RowInfoPanel.kt",
     "app/src/main/java/com/shelf/launcher/ui/MusicPlayer.kt"
    ],
-   "fix": "none yet. tapOnly uses detectTapGestures, which takes every press that ends inside the element as a tap, however far the finger went. Giving up once the finger has moved past the touch slop would do; many other places use tapOnly, those inside a home's swipe area are safe (the swipe takes the move first)."
+   "fix": "893: tapOnly ignores a finger that travelled more than 20 dp; a sideways swipe on the news card turns to the next / last headline. NewsSwipe893RoboTest."
+  },
+  {
+   "id": "D901",
+   "title": "Largest text, game windows' Details and Achievements pages: a long game name takes three lines and leaves the list no room (Side, Bar, Shelf, Stacks, Discs, Box, Storage, Custom, Timeline, Shop, Hero and others); words broken inside (Discs, Camera, Arcade)",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
+   ],
+   "fix": "on a low page the name keeps to one line that slides, the console its short name, Timeline leaves its year line out; text is made smaller before a word is broken (StableFitAutoSize)"
+  },
+  {
+   "id": "D902",
+   "title": "Second screen: a game whose logo can't be loaded has no name at all on the Art page (showcase look); its line hard to read over a pale picture; the Wall's count cut in half with large text",
+   "rule": "R18",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "a logo that fails gives way to the name; the line on the pills' dark ground; the count's box at least a line high"
+  },
+  {
+   "id": "D903",
+   "title": "Largest text, homes: Green Core's key hints run through \"Settings\", Panels' next channel lies under the game's line, Rental shop's neon under the section's sign, File select's \"Never played\" cut at the card's foot",
+   "rule": "R18",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed on claude/beautiful-edison-au83l0 (893) - cloud verified, hardware HW-100 open",
+   "found": "29 Dec 2026, cloud session (CLOUD RENDER), look through everything for 893",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/HomeOverlap893RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/HomeCut342RoboTest.kt"
+   ],
+   "fix": "the hints keep beside the panels, the channels stand as far apart as their words need, the neon is as large as its room, the time stands beside the stars"
   }
  ]
 }

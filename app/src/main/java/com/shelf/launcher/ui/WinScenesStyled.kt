@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CutCornerShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -151,11 +152,11 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
         // The title bar of the handheld's own menu.
         if (!main) ClassicPageBar(ctx, blue, onColour(blue), font)
         else Row(Modifier.fillMaxWidth().background(blue).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(ctx.console.uppercase(), color = onColour(blue), fontSize = 13.sp, fontFamily = font, modifier = Modifier.weight(1f))
+            Text(ctx.headConsole.uppercase(), color = onColour(blue), fontSize = 13.sp, fontFamily = font, modifier = Modifier.weight(1f))
             ctx.year?.let { Text(it, color = onColour(blue), fontSize = 13.sp, fontFamily = font) }
         }
         if (!main) Column(Modifier.weight(1f).padding(10.dp)) {
-            StableFullText(ctx.name, color = ink, fontSize = if (short) 13.sp else 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+            StableFullText(ctx.name, color = ink, fontSize = if (short) 13.sp else 14.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
             Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(2.dp).background(rule))
             PocketPageArea(ctx, PocketInk(PocketFace.CLASSIC, paper, ink, Color(0xFF6E7380), blue, rule, androidx.compose.ui.graphics.lerp(blue, paper, 0.88f), font),
                 Modifier.fillMaxWidth().weight(1f), short)
@@ -165,7 +166,7 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 ArtWell(ctx, ctx.cover, Modifier.size(64.dp), blue, androidx.compose.ui.graphics.lerp(blue, paper, 0.88f), RoundedCornerShape(2.dp))
                 Spacer(Modifier.width(10.dp))
-                StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 3, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), reserve = false)
+                StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), reserve = false)
             }
             Box(Modifier.padding(vertical = 7.dp).fillMaxWidth().height(2.dp).background(rule))
             FactsAndKeys(ctx, blue, ink, font) { a -> key(a) }
@@ -189,20 +190,22 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
         // The thin information bar, as along the ribbon's top.
         // (745a: on its pages in a short window the bar carries the game's name - the sheet's own name line steps back, so the
         // first record stays whole, AchFirstRow x1.3.)
-        if (!main && short) StableFullText(ctx.name, color = ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false,
+        if (!main && short) StableFullText(ctx.name, color = ink, fontSize = 13.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp))
         else Row(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(ctx.console, color = a, fontSize = 13.sp, fontFamily = font, modifier = Modifier.weight(1f))
+            // (893: whole words - "Entertainmen / t" beside "Never played"; the console's short name where they don't fit)
+            FullTextOrShort(ctx.console, com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform), color = a, fontSize = 13.sp, style = androidx.compose.material3.LocalTextStyle.current.copy(fontFamily = font),
+                maxLines = 2, reserve = false, modifier = Modifier.weight(1f))
             Text(ctx.played, color = muted, fontSize = 13.sp, fontFamily = font)
         }
         Box(Modifier.fillMaxWidth().height(1.dp).background(grey))
         Row(Modifier.padding(10.dp).then(if (main) Modifier else Modifier.weight(1f))) {
             // The cartridge's art, big, in the ribbon's pale frame.
-            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(minOf(w * 0.34f, 190.dp)).aspectRatio(0.82f), grey, Color(0xFFE4E7EB), RoundedCornerShape(0.dp))
+            ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.widthIn(max = minOf(w * 0.34f, 190.dp)).aspectRatio(0.82f), grey, Color(0xFFE4E7EB), RoundedCornerShape(0.dp))
             Spacer(Modifier.width(12.dp))
             if (!main) Column(Modifier.weight(1f).fillMaxHeight()) {
                 if (!short) {
-                    StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                    StableFullText(ctx.name, color = ink, fontSize = 15.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                     Spacer(Modifier.height(4.dp))
                 }
                 PocketPageArea(ctx, PocketInk(PocketFace.RIBBON, paper, ink, muted, a, grey, Color(0xFFE4E7EB), font), Modifier.fillMaxWidth().weight(1f), short)
@@ -217,7 +220,7 @@ private fun PocketRibbonSheet(ctx: WinSceneCtx) {
                 // (822: the keys stand at the art's foot - with fewer facts they floated half way up, and its pages, which keep the
                 // room under them, lost it from their first achievement.)
                 Column(Modifier.weight(1f, fill = false)) {
-                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                    StableFullText(ctx.name, color = ink, fontSize = 17.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                     Spacer(Modifier.height(6.dp))
                     SceneFactsBody(ctx, muted, ink, font, omit = setOf("Console"))
                     Spacer(Modifier.height(8.dp))
@@ -263,7 +266,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(artW).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f).fillMaxHeight()) {
-                StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
                 PocketPageArea(ctx, ink, Modifier.fillMaxWidth().weight(1f), short)
                 Spacer(Modifier.height(8.dp))
@@ -274,7 +277,7 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             // (Large text, keys across the whole width: on its pages the name, the chips and the page above them - no art, so the
             // first quest stays whole.)
             Column(Modifier.weight(1f)) {
-                StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
+                StableFullText(ctx.name, color = p.ink, fontSize = if (short) 15.sp else 17.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 Box(Modifier.padding(vertical = if (short) 4.dp else 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
                 PocketPageArea(ctx, ink, Modifier.fillMaxWidth().weight(1f), short)
             }
@@ -285,8 +288,8 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
             // (869: with few facts the keys stand at the art's foot - the room left under them was missing on the panel's own pages, PocketPlace.)
             Column(Modifier.weight(1f).heightIn(min = artW / 0.75f), verticalArrangement = Arrangement.SpaceBetween) {
                 Column(Modifier.weight(1f, fill = false)) {
-                    Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                    StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                    Text(ctx.headConsole.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                    StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                     Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
                     SceneFactsBody(ctx, p.muted, p.ink, null, omit = setOf("Console"))
                 }
@@ -301,8 +304,8 @@ private fun PocketQuestPanel(ctx: WinSceneCtx) {
                     ArtWell(ctx, ctx.cover ?: ctx.wide, Modifier.width(if (narrow && ctx.maxH >= 360.dp) minOf(w * 0.28f, 112.dp) else minOf(w * 0.2f, 96.dp)).aspectRatio(0.75f), p.accent, p.deep, CutCornerShape(6.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(ctx.console.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
-                        StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
+                        Text(ctx.headConsole.uppercase(), color = p.accentLight, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
+                        StableFullText(ctx.name, color = p.ink, fontSize = 19.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
                     }
                 }
                 Box(Modifier.padding(vertical = 6.dp).fillMaxWidth().height(1.dp).background(Brush.horizontalGradient(listOf(p.accent, p.accent.copy(alpha = 0f)))))
@@ -411,8 +414,8 @@ private fun ConsoleModule(ctx: WinSceneCtx) {
                 // (529k, KONKR x1.3 k529k2: the name kept room for three lines and the facts took their full height - with More open
                 // the keys ran out of the module and the Saves line and ••• got no room. The name keeps only what it needs; the facts
                 // give way to the keys, as in the other shelf-family cards.)
-                StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                Text(ctx.console.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
+                StableFullText(ctx.name, color = ink, fontSize = 18.sp, maxLines = ctx.nameLines(3), fontWeight = FontWeight.Bold, reserve = false)
+                Text(ctx.headConsole.uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
                 Spacer(Modifier.height(6.dp))
                 // (Update 507: the console is on the module's label already — not twice.)
                 Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, muted, ink, null, omit = setOf("Console")) }

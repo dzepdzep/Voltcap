@@ -112,7 +112,7 @@ internal fun AnimatedVisibilityScope.HubPage(ctx: WinSceneCtx, p: WinPage, live:
         flatTextFor3d() // (D285: text under a changing 3D turn - drawn flat into a layer)
     }) {
         Text(hubPageName(p), color = ctx.accent, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 2.5.sp)
-        WinFullText(ctx.name, color = Color.White, fontSize = 16.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 19.sp)
+        WinFullText(ctx.name, color = Color.White, fontSize = 16.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, lineHeight = 19.sp)
         Spacer(Modifier.height(6.dp))
         val body = Modifier.weight(1f).fillMaxWidth()
         when (p) {
