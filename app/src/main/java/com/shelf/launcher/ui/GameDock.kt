@@ -211,7 +211,7 @@ internal fun GameDock(
         // (Batch 523, owner: "one game: stable selection" - a single game no longer slides on to copies of itself.)
         val loop = look.loopRow && games.size >= 2 && !pinnedFirst
         // [last focus, virtual focus, last step count]
-        val tracker: IntArray = androidx.compose.runtime.remember { intArrayOf(focus, focus, loopTick) }
+        val tracker: IntArray = androidx.compose.runtime.remember { intArrayOf(focus, focus, loopTick, StyleLoop.walked) }
         // A new list (re-sorted, art or details came in): carry on from the same place on the endless row
         // instead of starting it again at the game's index — the restart made the cards race across.
         val trackedList = androidx.compose.runtime.remember { arrayOfNulls<List<Game>>(1) }
@@ -235,6 +235,12 @@ internal fun GameDock(
                 tracker[1] += loopStep * k
                 tracker[0] = (tracker[0] + loopStep * k).mod(games.size)
             }
+        }
+        // (890, D887: a swipe leaves word of its steps - with two games both ways round are equally short, and either swipe went the same way.)
+        val walked = StyleLoop.walked - tracker[3]
+        if (walked != 0) {
+            tracker[3] = StyleLoop.walked
+            if (loop && (tracker[0] + walked).mod(games.size) == focus) { tracker[1] += walked; tracker[0] = focus }
         }
         if (tracker[0] != focus) {
             val n = games.size
@@ -490,11 +496,13 @@ internal fun GameDock(
                                 accumulated += stepPx
                                 // (Update 226, #105: with Endless on, a swipe goes round past the last game too.)
                                 target = if (loop) (target + 1).mod(currentLastIndex + 1) else (target + 1).coerceAtMost(currentLastIndex)
+                                if (loop) StyleLoop.walked++
                                 currentOnFocus(target)
                             }
                             while (accumulated >= stepPx) {
                                 accumulated -= stepPx
                                 target = if (loop) (target - 1).mod(currentLastIndex + 1) else (target - 1).coerceAtLeast(0)
+                                if (loop) StyleLoop.walked--
                                 currentOnFocus(target)
                             }
                         }

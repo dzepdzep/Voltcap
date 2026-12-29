@@ -592,9 +592,8 @@ internal fun SmartHeroGround(
 ) {
     if (!ArtFallback.automatic()) { held(); return }
     val u = backdrop?.takeUnless { StyleArtFailed.has(it) }
-    when {
-        u == null -> { HeroArtlessBackdrop(g, modifier, scene = true, reserveBottom = if (g.sourceType == com.shelf.launcher.data.SourceType.APP) reserveBottom else artlessReserve, logoWidth = artlessWidth); held() }
-        u == cover -> CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom, topRoom = topRoom)
-        else -> held()
-    }
+    if (u != null && u == cover) CoverInWideSlot(u, null, modifier, request = rememberStyleArtRequest(u, trim = true), bias = bias, reserveBottom = reserveBottom, topRoom = topRoom)
+    else HeldGround(g.takeIf { u == null }, u, g, { own -> // (890, D886: the ground stays until the picture stands over it)
+        HeroArtlessBackdrop(own, modifier, scene = true, reserveBottom = if (own.sourceType == com.shelf.launcher.data.SourceType.APP) reserveBottom else artlessReserve, logoWidth = artlessWidth)
+    }, held)
 }

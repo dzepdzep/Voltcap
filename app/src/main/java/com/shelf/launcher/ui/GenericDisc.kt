@@ -82,9 +82,15 @@ private fun rememberDiscLogoOf(platform: String): DiscLogo? {
     val context = LocalContext.current
     val logo by produceState(logoCache[platform], platform) {
         if (value != null) return@produceState
-        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            val file = SystemLogos.model(context, platform) ?: return@withContext null
-            runCatching {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { makeDiscLogo(context, platform) }
+    }
+    return logo
+}
+
+/** The logo on a plain disc, kept in [logoCache]. Off the screen's thread. */
+private suspend fun makeDiscLogo(context: android.content.Context, platform: String): DiscLogo? {
+            val file = SystemLogos.model(context, platform) ?: return null
+            return runCatching {
                 val req = coil.request.ImageRequest.Builder(context).data(file)
                     .decoderFactory(coil.decode.SvgDecoder.Factory())
                     .size(640, 320).allowHardware(false).build()
@@ -98,9 +104,6 @@ private fun rememberDiscLogoOf(platform: String): DiscLogo? {
                 drawable.draw(c)
                 DiscLogo(bmp.asImageBitmap(), isLight(bmp)).also { logoCache[platform] = it }
             }.getOrNull()
-        }
-    }
-    return logo
 }
 
 /**
@@ -369,7 +372,9 @@ private fun rememberBrandedDiscOverlayAt(path: String, console: String): Pair<Bo
 
 /** 888 (D876): [console]'s printed disc made before a category shows it: read then, its games' first disc stood blank for four to eight frames. */
 internal suspend fun warmBrandedDisc(context: android.content.Context, console: String) {
-    val path = com.shelf.launcher.data.SystemLogos.discAsset(console) ?: return
+    val path = com.shelf.launcher.data.SystemLogos.discAsset(console)
+    // (890: a console without a printed disc of its own, as "Other apps": the logo on its plain one - only the word "Android" stood there for four frames)
+    if (path == null) { if (logoCache[console] == null) makeDiscLogo(context, console); return }
     if (brandedCache["$path|$console"] == null) makeBrandedDisc(context, path, console)
 }
 

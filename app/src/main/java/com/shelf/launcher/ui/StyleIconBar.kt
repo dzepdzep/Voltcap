@@ -280,9 +280,6 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
     }
 }
 
-/** 888: how long a logo may take before its game's name stands in for it. */
-private const val LOGO_LATE_MS = 300L
-
 /** Lower left, like the console: the logo (or the name, big), a line about the game, Play Game and •••; time at the right. */
 @Composable
 private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Boolean, roomy: Boolean) {
@@ -304,15 +301,13 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                 // The scraped logo (SteamGridDB). (849: its name stands by its tile above; under the logo it was there a third time.)
                 // (888, D884: a logo that takes its time - a first download - left the place empty: the name stands there until it has come.)
                 val context = androidx.compose.ui.platform.LocalContext.current
-                var here by remember(url) { mutableStateOf(false) }
-                var late by remember(url) { mutableStateOf(false) }
-                LaunchedEffect(url) { kotlinx.coroutines.delay(LOGO_LATE_MS); late = !here }
+                val wait = rememberLogoWait(url)
                 Box(Modifier.height(if (compact) 52.dp else 76.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                     coil.compose.AsyncImage(
-                        remember(url, context) { logoRequest(context, url) }, titles.display(g.name), onSuccess = { here = true; late = false }, onError = { failed() },
+                        remember(url, context) { logoRequest(context, url) }, titles.display(g.name), onSuccess = { wait.arrived() }, onError = { failed() },
                         contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart, modifier = Modifier.fillMaxSize()
                     )
-                    if (late) name()
+                    if (wait.late) name()
                 }
             }) { name() }
             Spacer(Modifier.height(6.dp))

@@ -190,8 +190,8 @@ internal fun StyleArctic(c: StyleCtx, modifier: Modifier = Modifier) {
                 }
                 if (art == Features.ArArt.FANART) SmartHeroGround(g, c.backdrop(g), c.cover(g), Modifier.fillMaxSize(), bias = 0.82f, reserveBottom = 0.42f, topRoom = inset, artlessWidth = arcticConsoleWidth(navMode == Features.ArNav.OPEN), held = held)
                 else {
-                    if (ArtFallback.automatic() && c.backdrop(g) == null) HeroArtlessBackdrop(g, Modifier.fillMaxSize())
-                    held()
+                    val own = g.takeIf { ArtFallback.automatic() }
+                    HeldGround(own.takeIf { c.backdrop(g) == null }, c.backdrop(g), own, { HeroArtlessBackdrop(it, Modifier.fillMaxSize()) }, held)
                 }
             }
         }

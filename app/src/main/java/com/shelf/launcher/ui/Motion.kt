@@ -127,6 +127,33 @@ internal fun AnimatedContentTransitionScope<Int>.pageSlide(): ContentTransform {
         (slideOutHorizontally(tween(360, easing = FastOutSlowInEasing)) { -it * dir } + fadeOut(tween(240)))
 }
 
+/** 890: told by [HeldLayers] once the newest picture covers what is under it (true), or can't be read (false) - see [HeldGround]. */
+internal val LocalHeldDrawn = androidx.compose.runtime.staticCompositionLocalOf<((Boolean) -> Unit)?> { null }
+
+/** How long a picture may take before the new game's own ground replaces the last game's, where that is another console's. */
+internal const val GROUND_LATE_MS = 300L
+
+/**
+ * 890 (D886, Flip 2, as D874 in Hero): the ground of a game without a picture ([ground], where [url] is null; drawn by [paint]) under a held picture.
+ * It stays until the next game's picture has been drawn over it - it went in the frame the game changed, and the background was black until
+ * the picture stood there. A picture that takes long, or can't be read: the new game's own ground ([own]), not the console of the one before (D889).
+ */
+@Composable
+internal fun HeldGround(ground: com.shelf.launcher.data.Game?, url: Any?, own: com.shelf.launcher.data.Game?, paint: @Composable (com.shelf.launcher.data.Game) -> Unit, held: @Composable () -> Unit) {
+    var kept by remember { mutableStateOf<com.shelf.launcher.data.Game?>(null) }
+    val now = if (url == null) ground else kept
+    if (url == null) androidx.compose.runtime.SideEffect { if (kept !== ground) kept = ground }
+    else LaunchedEffect(url, own?.stableKey) {
+        if (kept == null || own == null || kept?.platform == own.platform) return@LaunchedEffect
+        kotlinx.coroutines.delay(GROUND_LATE_MS)
+        if (kept != null) kept = own
+    }
+    if (now != null) paint(now)
+    val mine by androidx.compose.runtime.rememberUpdatedState(own)
+    val told = remember { { drawn: Boolean -> kept = if (drawn) null else mine } }
+    androidx.compose.runtime.CompositionLocalProvider(LocalHeldDrawn provides told.takeIf { now != null }) { held() }
+}
+
 private class Held<T : Any>(val item: T, shown: Boolean = false, val quick: Boolean = false) {
     val alpha = Animatable(if (shown) 1f else 0f)
     var ready by mutableStateOf(false)
@@ -151,15 +178,16 @@ internal fun <T : Any> HeldLayers(
     // The first picture is there from the first frame (no fade in from black coming back to the home screen); only a
     // change of picture fades.
     val layers = remember { mutableStateListOf<Held<T>>().apply { if (target != null) add(Held(target, shown = true)) } }
+    val told = LocalHeldDrawn.current
     // Update 398: a picture already in memory goes on top in THIS composition (the old one stays under it until it has drawn), so
     // the background changes in the very frame the game's title and case do, not a few frames after them.
-    if (target != null && layers.isNotEmpty() && layers.lastOrNull()?.item != target && instant(target)) layers.add(Held(target, shown = true, quick = true))
+    if (target != null && (layers.isNotEmpty() || told != null) && layers.lastOrNull()?.item != target && instant(target)) layers.add(Held(target, shown = true, quick = true))
     LaunchedEffect(target) {
         if (target == null) { layers.clear(); return@LaunchedEffect }
         if (layers.lastOrNull()?.item == target) return@LaunchedEffect
         // Moving fast: the pictures still loading in between are dropped (the one on screen and the newest stay).
         if (layers.size >= 3) { val onScreen = layers.first(); layers.removeAll { it !== onScreen && !it.ready } }
-        layers.add(Held(target, shown = layers.isEmpty(), quick = instant(target)))
+        layers.add(Held(target, shown = layers.isEmpty() && told == null, quick = instant(target))) // (890: over a ground it fades in)
     }
     Box(modifier) {
         for (l in layers) key(l) {
@@ -178,11 +206,12 @@ internal fun <T : Any> HeldLayers(
                 // Everything under it is covered now.
                 val i = layers.indexOf(l)
                 if (i > 0) repeat(i) { layers.removeAt(0) }
+                if (layers.lastOrNull() === l) told?.invoke(true)
             }
             LaunchedEffect(l.failed) {
                 if (!l.failed) return@LaunchedEffect
                 // The newest one has no picture: nothing (not the game before's picture).
-                if (layers.lastOrNull() === l) layers.clear() else layers.remove(l)
+                if (layers.lastOrNull() === l) { layers.clear(); told?.invoke(false) } else layers.remove(l)
             }
         }
     }

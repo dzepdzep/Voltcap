@@ -1881,6 +1881,12 @@ private fun HeroLayers(
                 BackdropArtLayer(
                     game, state, blurred, rowTopPx, rowFilled, rowBottomPx = rowBottomPx,
                     zoom = if (zoomOn) ({ layer.zoom.value }) else null,
+                    // (890, D889: under it the console of a game without a picture, another console's: it stood beside the new game for as long as its picture took)
+                    groundAfter = remember(layer.id) {
+                        val under = layers.lastOrNull { it !== layer && it.shown }?.game
+                        if (under != null && under.platform != layer.game?.platform &&
+                            com.shelf.launcher.data.ArtPick.backdrop(under, state.artOverrides, state.art, state.screenshots) == null) GROUND_LATE_MS else HeroReadyTimeoutMillis
+                    },
                     onReady = { layer.ready = true }
                 )
             }
@@ -1903,7 +1909,9 @@ private fun BackdropArtLayer(
     rowFilled: Boolean,
     zoom: (() -> Float)?,
     onReady: () -> Unit,
-    rowBottomPx: Float = 0f
+    rowBottomPx: Float = 0f,
+    /** 890: a picture that takes longer than this (ms) has the game's own ground under it, and comes in over that. */
+    groundAfter: Long = HeroReadyTimeoutMillis
 ) {
     // Artwork priority (Appearance › Artwork, or this game's own): see ArtPick.
     val heroUrl = com.shelf.launcher.data.ArtPick.backdrop(game, state.artOverrides, state.art, state.screenshots)
@@ -2004,11 +2012,24 @@ private fun BackdropArtLayer(
                     .crossfade(false)
                     .build()
             }
+            // 890 (D889): its own ground until it is there.
+            var here by remember(heroUrl) { mutableStateOf(false) }
+            var grounded by remember(heroUrl) { mutableStateOf(false) }
+            val over = remember(heroUrl) { androidx.compose.animation.core.Animatable(1f) }
+            val own = game?.takeIf { it.sourceType != com.shelf.launcher.data.SourceType.APP && ArtFallback.automatic() }
+            if (own != null) {
+                LaunchedEffect(heroUrl) {
+                    kotlinx.coroutines.delay(groundAfter)
+                    if (!here) { over.snapTo(0f); grounded = true; readyNow() }
+                }
+                LaunchedEffect(heroUrl, here, grounded) { if (here && grounded) { over.animateTo(1f, tween(HeroFadeMillis)); grounded = false } }
+                if (grounded) ArtlessHome(own, if (blurred) null else artlessReserve(state.appearance.homeLayout), Modifier.fillMaxSize().then(zoomModifier))
+            }
             val onState: (coil.compose.AsyncImagePainter.State) -> Unit = { st ->
-                if (st is coil.compose.AsyncImagePainter.State.Success) readyNow()
+                if (st is coil.compose.AsyncImagePainter.State.Success) { here = true; readyNow() }
                 else if (st is coil.compose.AsyncImagePainter.State.Error) failed = true
             }
-            if (whole) {
+            Box(Modifier.fillMaxSize().then(if (grounded) Modifier.graphicsLayer { alpha = over.value } else Modifier)) { if (whole) {
                 // Heroes are ~3840x1240 (3.1:1) — far wider than the
                 // screen, so Crop cut off almost half of them. Instead the
                 // whole picture sits full-width at the top, and a soft,
@@ -2078,7 +2099,7 @@ private fun BackdropArtLayer(
                         .pixelArtwork()
                         // (Blur is already in the picture: see SmoothBlur.)
                 )
-            }
+            } }
         } else {
             // Nothing to load: show right away.
             LaunchedEffect(Unit) { readyNow() }

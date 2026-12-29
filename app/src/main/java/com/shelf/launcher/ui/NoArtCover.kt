@@ -60,13 +60,18 @@ internal const val NO_ART_MIN = 20f
 /** The width (px) a console's picture is decoded at for one drawn [px] wide: one of a few shared sizes, never smaller. Pure. */
 private fun consolePictureRequest(context: android.content.Context, model: String, bucket: Int) =
     coil.request.ImageRequest.Builder(context).data(model).size(bucket, bucket * 2 / 3).precision(coil.size.Precision.INEXACT)
-        .memoryCacheKey("$model|pic|$bucket").build()
+        .memoryCacheKey("$model|pic|$bucket")
+        // (890, D876: the same picture in another size, if there is one, stands there while this one is read.)
+        .apply { val cache = coil.Coil.imageLoader(context).memoryCache
+            (CONSOLE_BUCKETS.filter { it > bucket } + CONSOLE_BUCKETS.filter { it < bucket }.reversed()).firstOrNull { cache?.get(coil.memory.MemoryCache.Key("$model|pic|$it")) != null }
+                ?.let { placeholderMemoryCacheKey("$model|pic|$it") } }
+        .build()
 
 /** 888 (D876): the sizes the console pictures on screen were asked at last; the next categories' consoles are made ready at the same ones. */
 private object ConsoleSizes {
     private val last = ArrayDeque<Int>()
     fun used(bucket: Int) = synchronized(last) { last.remove(bucket); last.addFirst(bucket); if (last.size > 3) last.removeLast(); Unit }
-    fun now(): List<Int> = synchronized(last) { last.toList() }.ifEmpty { listOf(180, 270) }
+    fun now(): List<Int> = (synchronized(last) { last.toList() } + listOf(180, 270)).distinct() // (890: a tile's sizes always - after one large picture only its size was made)
 }
 
 /** 888 (D876): [platform]'s picture ready before a drawn cover asks for it (its tile stood without the console for two frames). */

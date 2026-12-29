@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-97 Update 890 (for the version after v0.7.2) - OPEN, needs a build after qa-888
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.
+1. Game windows of Panels, Blades, Airy, Case flow and three others: Right and Down five times from Play: one key always lit, never none; a tap on "B Back" still closes (D885).
+2. Artwork library, Dashboard, Cinema, Arctic hub, Hero tiles: from a game without a picture to one with, and back, ten times: no black frame (D886). Home just opened, L2 / R2: the big picture as fast as before.
+3. Voltcap row, two games, Endless: swipe left three times, right three times: the row goes with the finger each time (D887). With 3 and 5 games, and with Left / Right held, as before.
+4. Covers and logos that come late (as for D884): Hero tiles, Artwork library, Cinema, Arctic hub: after about 0.3 s the name in letters, then the logo in its place, no jump (D888). Bar's logo at the moment it comes in.
+5. Spotlight, Hub, Bar, late covers: from a DS game to an NES game: the NES's own ground after about 0.3 s, never the DS beside it for long; then the cover fades in (D889). With quick covers no ground flickers in between.
+6. L2 / R2 at the first visit: Disc station, "Other apps": the printed disc in the first frame; a drawn Game Boy cover with its console in Spotlight and Storage boxes (D876).
+7. Speed: Left / Right held in the Voltcap row and Spotlight: late frames no more than in qa-888; 0 crashes.
+
 ### HW-96 Update 889 (for the version after v0.7.2) - OPEN, needs a build after qa-888
 LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless back at the end.
 1. Bar, Spotlight, Console hub, Game shelf, Disc station, Resume, Custom: a short flick = one game, a long swipe several, both ways; the picture and name follow, nothing jumps back.

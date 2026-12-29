@@ -362,11 +362,13 @@ private fun androidx.compose.animation.AnimatedVisibilityScope.ShowPicture(c: St
             // (Update 325: a logo still loading when the picture settled faded in then, instead of popping in.)
             var ready by remember(logo) { mutableStateOf(false) }
             val shown by animateFloatAsState(if (ready) 1f else 0f, tween(SHOW_MS, easing = ShowEase), label = "showLogo")
+            val wait = rememberLogoWait(logo) // (890, D888)
             if (logo != null && !failed) AsyncImage(
                 logo, titles.display(g.name), contentScale = ContentScale.Fit,
-                onSuccess = { ready = true }, onError = { failed = true },
+                onSuccess = { ready = true; wait.arrived() }, onError = { failed = true },
                 modifier = Modifier.fillMaxSize().graphicsLayer { alpha = shown; val k = 0.97f + 0.03f * shown; scaleX = k; scaleY = k }
-            ) else FitText(
+            )
+            if (logo == null || failed || wait.late) FitText(
                 titles.display(g.name), color = Color.White, maxSize = if (framed) 22.sp else 40.sp, minSize = 14.sp,
                 maxLines = 2, fontWeight = FontWeight.Black, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true

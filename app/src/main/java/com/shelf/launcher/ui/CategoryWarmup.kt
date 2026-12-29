@@ -166,6 +166,13 @@ internal suspend fun warmLanding(context: android.content.Context, state: Launch
             else -> if (state.appearance.homeLayout.styleHome) {
                 cover?.let { coverAhead(it) }
                 if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.BAR) (state.artOverrides[g.stableKey]?.logo ?: state.art[g.stableKey]?.logoUrl)?.let { ask(logoRequest(context, it)) }
+                // (890, D888: the logo of the big picture in the other homes that have one)
+                when (state.appearance.homeLayout) {
+                    com.shelf.launcher.data.HomeLayout.HERO_TILES -> bigLogo(g, state)?.takeIf { !it.contains("retroachievements", ignoreCase = true) }?.let { ask(logoRequest(context, it)) }
+                    com.shelf.launcher.data.HomeLayout.ARTLIB, com.shelf.launcher.data.HomeLayout.CINEMA, com.shelf.launcher.data.HomeLayout.ARCTIC ->
+                        (state.artOverrides[g.stableKey]?.logo ?: state.art[g.stableKey]?.logoUrl)?.let { ask(styleArtRequest(context, it, px, trim = true)) }
+                    else -> Unit
+                }
             }
         }
     } }

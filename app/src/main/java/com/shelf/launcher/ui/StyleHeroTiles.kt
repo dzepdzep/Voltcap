@@ -210,8 +210,10 @@ private fun HeroPicture(c: StyleCtx, g: Game?, compact: Boolean, showStatus: Boo
     Box(modifier.clip(shape).background(fill).tapOnly { open() }) {
         val url = g?.let { c.backdrop(it) ?: c.wide(it) }
         // (819: no picture - the app's icon scene / the console's plate, as Cinema and the Dashboard; it was one flat colour)
-        if (g != null && url == null && ArtFallback.automatic()) HeroArtlessBackdrop(g, Modifier.fillMaxSize(), scene = true)
-        HeldImage(url, Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true)
+        val own = g?.takeIf { ArtFallback.automatic() }
+        HeldGround(own.takeIf { url == null }, url, own, { HeroArtlessBackdrop(it, Modifier.fillMaxSize(), scene = true) }) {
+            HeldImage(url, Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true)
+        }
         // A soft shade along the bottom, so the logo reads on any picture.
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
         if (g != null) GameContent(
@@ -233,13 +235,24 @@ private fun HeroTitle(c: StyleCtx, g: Game, compact: Boolean) {
     // logo drew nothing and the name never came. A logo that fails gives way to the name, as GameWindowBanner does.)
     var logoFailed by androidx.compose.runtime.remember(logo) { androidx.compose.runtime.mutableStateOf(false) }
     Column {
-        if (logo != null && !logoFailed) AsyncImage(
-            logo, titles.display(g.name), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
-            modifier = Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth(), onError = { logoFailed = true }
-        ) else FitText(
-            titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
-            maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
-        )
+        val name: @Composable () -> Unit = {
+            FitText(
+                titles.display(g.name), color = Color.White, maxSize = if (compact) 20.sp else 28.sp, minSize = 12.sp,
+                maxLines = 2, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), slideWhenCut = true
+            )
+        }
+        // (890, D888: as Bar - a logo that takes its time has the name in its place until it is there.)
+        if (logo != null && !logoFailed) {
+            val wait = rememberLogoWait(logo)
+            val context = androidx.compose.ui.platform.LocalContext.current
+            Box(Modifier.height(if (compact) 42.dp else 64.dp).fillMaxWidth(), contentAlignment = Alignment.BottomStart) {
+                AsyncImage(
+                    androidx.compose.runtime.remember(logo, context) { logoRequest(context, logo) }, titles.display(g.name), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart,
+                    modifier = Modifier.fillMaxSize(), onSuccess = { wait.arrived() }, onError = { logoFailed = true }
+                )
+                if (wait.late) name()
+            }
+        } else name()
         Spacer(Modifier.height(4.dp))
         FullText(
             titles.console(g.platform) + " · " + stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),

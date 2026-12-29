@@ -145,6 +145,25 @@ internal fun LogoElseName(logo: String?, picture: @Composable (url: String, fail
     if (logo == null || failed) text() else picture(logo) { LogoAspects.noteFailed(logo); failed = true }
 }
 
+/** 888: how long a logo may take before its game's name stands in for it. */
+private const val LOGO_LATE_MS = 300L
+
+/** 890 (D888): whether a logo is still on its way after [LOGO_LATE_MS] ([late]: its game's name stands in the place until it has [arrived]). */
+internal class LogoWait {
+    private var here = false
+    var late by androidx.compose.runtime.mutableStateOf(false)
+        private set
+    fun arrived() { here = true; late = false }
+    fun over() { late = !here }
+}
+
+@Composable
+internal fun rememberLogoWait(logo: String?): LogoWait {
+    val wait = androidx.compose.runtime.remember(logo) { LogoWait() }
+    if (logo != null) androidx.compose.runtime.LaunchedEffect(logo) { kotlinx.coroutines.delay(LOGO_LATE_MS); wait.over() }
+    return wait
+}
+
 @Composable
 internal fun LogoOrName(logo: String?, name: String, modifier: Modifier, text: @Composable () -> Unit) {
     // (Update 503, Thor + late-art fixture, Arctic: a game whose logo can't be read — or is square, shown as its name — had a
@@ -157,12 +176,14 @@ internal fun LogoOrName(logo: String?, name: String, modifier: Modifier, text: @
     }
     // (Update 363: one slot of a fixed size whichever it is — a logo, the name, or nothing yet while the logo loads — so the
     // facts and buttons under it never move when a game with a logo follows one without, or its picture arrives.)
+    val wait = rememberLogoWait(logo) // (890, D888: nothing at all stood there for as long as a first download took)
     Box(modifier, contentAlignment = androidx.compose.ui.Alignment.CenterStart) {
-        if (logo == null || square) text()
-        else coil.compose.AsyncImage(
+        if (logo == null || square || wait.late) text()
+        if (logo != null && !square) coil.compose.AsyncImage(
             rememberStyleArtRequest(logo, trim = true), name, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
             alignment = androidx.compose.ui.Alignment.CenterStart, modifier = Modifier.fillMaxSize(),
             onSuccess = { st ->
+                wait.arrived()
                 LogoAspects.note(logo, st.result.drawable, ctx)
                 val sz = st.painter.intrinsicSize
                 if (sz.width > 0f && sz.height > 0f && sz.width / sz.height < 1.4f) square = true

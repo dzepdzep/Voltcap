@@ -194,6 +194,16 @@ class WinFocusRoboTest(private val layout: HomeLayout, private val plain: Boolea
         assertEquals("$layout: A on Play after the open guard starts the game", 1, plays)
     }
 
+    /** 890 (D885, Flip 2): Right and Down from Play never end on the "B Back" hint, which shows no light; one control stays lit. */
+    @Test fun theBackHintIsForAFinger() {
+        open()
+        val seen = mutableListOf<List<String>>()
+        for (code in listOf(KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)) repeat(5) { key(code); frames(4); seen += focused() }
+        // (TV room's and the plain window's Back is one of the lit buttons, not the hint)
+        val button = plain || layout == HomeLayout.TV
+        assertTrue("$layout: on the hint, or nothing lit: $seen", seen.none { f -> f.isEmpty() || !button && f.any { "back" in words(it) } })
+    }
+
     @Test fun backFromOptionsLandsOnTheOpenerOnEveryFrame() {
         open()
         val play = playLabel()

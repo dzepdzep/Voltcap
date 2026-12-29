@@ -431,9 +431,9 @@ private fun ArcadeMarqueeSign(c: StyleCtx, g: Game, lit: () -> Float, glow: Bool
         }
     }
     Box(Modifier.fillMaxSize().padding(horizontal = 4.dp, vertical = 2.dp).graphicsLayer { alpha = 0.55f + 0.45f * lit() }, contentAlignment = Alignment.Center) {
-        if (logo != null && !failed) {
-            AsyncImage(logo, titles.display(g.name), contentScale = ContentScale.Fit, onError = { failed = true }, modifier = Modifier.fillMaxSize())
-        } else {
+        val wait = rememberLogoWait(logo) // (890, D888)
+        if (logo != null && !failed) AsyncImage(logo, titles.display(g.name), contentScale = ContentScale.Fit, onSuccess = { wait.arrived() }, onError = { failed = true }, modifier = Modifier.fillMaxSize())
+        if (logo == null || failed || wait.late) {
             // (D342 / release blocker A4, 791: on a far machine's small marquee a long name didn't fit even at its smallest size and
             // stood still cut in height ("CASTLEVANIA: SYMPHONY OF" - "THE NIGHT" lost, 31 % of the text box showing, KONKR x1.3). As
             // with Night's console tag (779, FullTextOrShort): the whole name where it fits, else the title's main part shown whole -

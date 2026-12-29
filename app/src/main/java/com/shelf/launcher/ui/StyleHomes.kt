@@ -1852,7 +1852,8 @@ internal fun HomeLayout.fullBleed(): Boolean = drawsUnderStatusBar()
 internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String?, topInset: Dp, bottomInset: Dp, themeShowsArt: Boolean = false,
     /** 829: the game, for a layout that paints the whole screen itself: with no picture at all its console stands there (Automatic). */
     game: Game? = null) {
-    val artless = game?.takeIf { artUrl == null && it.sourceType != com.shelf.launcher.data.SourceType.APP && ArtFallback.automatic() }
+    val own = game?.takeIf { it.sourceType != com.shelf.launcher.data.SourceType.APP && ArtFallback.automatic() }
+    val artless = own.takeIf { artUrl == null }
     if (styleArtBehind(layout)) {
         // Icon bar › Cut at the middle: the art fills the top half and fades out at the middle of the screen.
         if (layout == HomeLayout.BAR && Features.barArtCut.state.value) {
@@ -1899,7 +1900,7 @@ internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String
         HomeLayout.LIVE -> if (Features.liveLight.state.value && !Features.liveArt.state.value) LiveBackdrop(Modifier.fillMaxSize())
             else if (!Features.liveArt.state.value && themeShowsArt) LiveSlateBackdrop(Modifier.fillMaxSize())
         // Update 176: the custom layout's colour, the game's art and its picture (StyleCustom.kt).
-        HomeLayout.CUSTOM -> CustomBackLayer(gameKey, artUrl, artless)
+        HomeLayout.CUSTOM -> CustomBackLayer(gameKey, artUrl, artless, own)
         // Update 180: the two-screen layouts filling the top screen (two screens in use): their own background.
         HomeLayout.TWIN_DESK -> if (TwinScreens.fullTop) TwinDeskBackdrop(Modifier.fillMaxSize())
         HomeLayout.TWIN_ICONS -> if (TwinScreens.fullTop) TwinIconsBackdrop(Modifier.fillMaxSize())
@@ -1932,7 +1933,7 @@ internal fun StyleBackLayer(layout: HomeLayout, gameKey: String?, artUrl: String
         HomeLayout.CINEMA -> CinemaBackdrop(Modifier.fillMaxSize())
         HomeLayout.ARCTIC -> ArcticBackdrop(Modifier.fillMaxSize())
         HomeLayout.COVERDETAILS -> CoverDetailsBackdrop(Modifier.fillMaxSize(), artUrl)
-        HomeLayout.ARTLIB -> ArtLibraryBackdrop(Modifier.fillMaxSize(), artUrl, artless)
+        HomeLayout.ARTLIB -> ArtLibraryBackdrop(Modifier.fillMaxSize(), artUrl, artless, own)
         else -> Unit
     }
 }

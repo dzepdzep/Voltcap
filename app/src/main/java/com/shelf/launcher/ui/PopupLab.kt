@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.DeviceFontFamilyName
 import androidx.compose.ui.text.font.Font
@@ -114,8 +115,9 @@ internal object PopupLab {
 @Composable
 internal fun LabBackHint(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // (On its own dark pill: on a light window - Storage boxes - white letters alone vanished.)
+    // (890, D885: for a finger only. Right from the keys landed on it, and as it shows no light nothing in the window looked selected; the B button is its key.)
     Row(modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.45f))
-        .clickable(onClick = onBack).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
+        .focusProperties { canFocus = false }.clickable(onClick = onBack).padding(horizontal = 10.dp, vertical = 5.dp), verticalAlignment = Alignment.CenterVertically) {
         // (523x: the letter in its own ring, as every controller key is drawn - centred in it.)
         androidx.compose.foundation.layout.Box(Modifier.size(18.dp).border(1.dp, Color.White.copy(alpha = 0.6f), androidx.compose.foundation.shape.CircleShape),
             contentAlignment = Alignment.Center) { InkGlyph("B", Color.White.copy(alpha = 0.85f), 12.dp) }

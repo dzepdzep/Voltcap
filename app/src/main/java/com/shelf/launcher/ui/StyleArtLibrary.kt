@@ -170,12 +170,12 @@ internal fun artLibKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
 
 /** The room behind the layout: the theme's dark, the hero art over the whole screen (kept to its own shape: a portrait picture is shown whole over a soft copy of itself) and soft washes on the left (the panel's side) and the bottom (the facts). */
 @Composable
-internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless: Game? = null) {
+internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless: Game? = null, own: Game? = null) {
     val back = themeDark(Color(0xFF070A10), 0.6f)
     Box(modifier.background(Brush.linearGradient(listOf(themeDark(Color(0xFF141B27), 0.6f), themeDark(Color(0xFF080B11), 0.6f)))).clipToBounds()) {
         // (829: no picture at all - the console, not an empty dark screen. 832, D595: the panel with the name reaches nearly to the top on a
         // handheld, so the console stood under the name; it is a faint one behind the panel now.)
-        if (artless != null) ArtlessHome(artless, 0f, behind = true)
+        HeldGround(artless, art, own, { ArtlessHome(it, 0f, behind = true) }) {
         val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
         if (portrait && !LocalLiteEffects.current) HeldImage(art, Modifier.fillMaxSize(), fadeMs = 450, imageModifier = Modifier.blur(28.dp), shared = true)
         HeldImage(
@@ -183,6 +183,7 @@ internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless
             contentScale = if (portrait) ContentScale.Fit else ContentScale.Crop,
             alignment = if (portrait) Alignment.CenterEnd else Alignment.Center
         )
+        }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to back.copy(alpha = 0.9f), 0.38f to back.copy(alpha = 0.6f), 0.75f to back.copy(alpha = 0.12f), 1f to Color.Transparent)))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to back.copy(alpha = 0.3f), 0.5f to Color.Transparent, 1f to back.copy(alpha = 0.85f))))
     }
