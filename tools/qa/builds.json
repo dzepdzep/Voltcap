@@ -2299,6 +2299,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 2c01810a",
    "tree_hash": "claude/beautiful-edison-au83l0 2c01810a",
    "note": "qa-880-fbb2032 + update 881 (new case sides on by default); full unit run 7249 tests with the heavy group, 0 failures; rollback qa-880-fbb2032; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-883-a5bc0e7",
+   "apk_sha256": "b1233fcdf8fffaa34d92c7e88931fbbcfa7e6215fb3862a3f1ab915fc66868f7",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52463580960)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 a5bc0e7f",
+   "tree_hash": "claude/beautiful-edison-au83l0 a5bc0e7f",
+   "note": "qa-881-2c01810 + updates 882 (second screen, screensaver) and 883 (light theme); local unit tests 7266 (2 source-text checks adjusted, then passed), QA self-tests 338 OK; CI unit jobs were still running when pinned; rollback qa-881-2c01810; artifact of the run (14 days)"
   }
  ]
 }
