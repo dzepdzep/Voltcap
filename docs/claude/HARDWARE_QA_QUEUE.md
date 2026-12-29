@@ -375,7 +375,8 @@ LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless
 6. Dashboard, Side menu, Library, Timeline, Pocket classic, Cube, Blades, Cover details: does a finger get you to a game further on? Note any that doesn't.
 7. Choose a category: the glow stays off the name under the tile. 0 crashes.
 
-### HW-95 Update 888 (for the version after v0.7.2) - OPEN
+### HW-95 Update 888 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-888-3943cde, 0 crashes): 3, 7, 8, 9 PASS; 1 PASS but for the Voltcap row's swipe (D887); 2, 4, 5, 6 PASS in part
+Results: docs/qa-evidence/hw-20261229-888/RESULTS.md. D870, D879 to D883 verified; D876 and D884 with small rests. New and small: D885 to D889. Open: Panels with 3 and 5 games, Cinema's R1 tiles, Bar's logo at the moment it comes in, a key row that really scrolls.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
 1. Two games, Endless on: Panels, Pocket Quest, Artwork library: five presses each way, then held: always the way you press (D882). By swipe in the Voltcap row, Hero, Card binder, Night menu. With 3 and 5 games as before.
 2. Cinema and Arctic hub: no Endless tile in the R1 panel, the rows stop at their ends (D883). Another layout: the tile is there, your setting as before.
@@ -501,6 +502,7 @@ LEVEL 1, QA app only. The findings of qa-871 again. Layout, preset and settings 
 6. New hook `--es voltcap_test_playfix on` (after voltcap_test_artfix; logs "playfix on sessions=..."; nothing saved, `off` or a restart ends it): recap week / month / year with play time (HW-73.1), podium names and golden frame (HW-75.11). One achievement in seven of the made-up sets has no description now.
 
 ### HW-82 Updates 872 / 873 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-878-f2181fd, 0 crashes): 2 PASS; 1 PASS but for D846 (a 2:3 cover in square tiles leaves a strip); 3 PASS but for D843, D844, Master System NOT TESTED
+29 Dec 2026 (qa-888-3943cde, docs/qa-evidence/hw-20261229-888/RESULTS.md): 3, Master System (a made-up game): the cartridge is whole in the Voltcap row, Grid and the game window, name and console on its sticker: PASS.
 28 Dec 2026 (qa-880-fbb2032, docs/qa-evidence/hw-20261228-880/RESULTS.md): D846 verified. Still not seen: Master System.
 Results: docs/qa-evidence/hw-20261228-878/RESULTS.md. Not seen: Master System (no such game in the made-up library).
 Level 1, QA app only. Restore the layout and the switches afterwards.
@@ -557,6 +559,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+29 Dec 2026 (qa-888-3943cde, docs/qa-evidence/hw-20261229-888/RESULTS.md): 2, Library, L2 / R2 with covers missing: PASS on film, tiles keep their places and have a colour of their own. The moment a cover comes in was not on the screen.
 29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): 2, L2 / R2 with covers missing and coming in late: PASS in Spotlight, Hub, Bar, Live tiles, Hero tiles, Side menu (films) and Grid (screenshots; the film broke off). Library and the homes not named: NOT TESTED. Waiting tiles plain black in four homes: D884.
 29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): 2, L2 / R2 with covers missing, on film: tiles keep their places in Voltcap row and Tiles. Covers coming in after L2 / R2 not seen (the film ended in a category without cover files). Other homes: NOT TESTED.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): 2, Right held about 2.5 s with covers still missing, on film: PASS in Voltcap row, Tiles and Grid. L2 / R2 with covers missing and the other homes: NOT TESTED.
@@ -821,6 +824,7 @@ lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s afte
 - **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - RUN 29 Dec 2026 (qa-884, qa-886, qa-887-35eedac): PASS in all homes of the list but Panels with 2 games (D882) and Cinema (no Endless there, D883); swipe PASS in Voltcap row and Tiles, Bar has no swipe
+29 Dec 2026 (qa-888-3943cde, docs/qa-evidence/hw-20261229-888/RESULTS.md): Panels, Pocket Quest and Artwork library with 2 games PASS (D882 verified). Swipe with 2 games: PASS in Hero, Card binder, Night menu, FAIL in the Voltcap row (D887).
 29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): Airy, Cards, Custom, Bar PASS with 2, 3 and 5; Panels PASS with 3 and 5, FAIL with 2 (D882); Cross with 2 PASS now (D875 verified); Cinema stops at the ends with Endless on (D883).
 29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): PASS in Hero (Up / Down), the carousel look and Night with 2, 3 and 5 games; Cross PASS with 3 and 5, FAIL with 2 (D875). Still to do: Airy, Cards, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): PASS in Voltcap row and Tiles with 2, 3 and 5 games. Hero NOT TESTED (Left / Right turns its info pages, the games go up and down: use Up / Down). Still to do: Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar, swipe.

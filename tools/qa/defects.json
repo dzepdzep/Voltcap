@@ -10922,18 +10922,20 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix885RoboTest.kt",
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
     "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt",
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
    "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker and strip; 887: Grid's lit name and the counts in Consoles, Library, Timeline and Bar white with a dark edge (accentOnGround); a light theme only; 888: a dark plate under Consoles' heading",
    "hardware_886": "Grid: the lit game's name is (112,157,196) on mid grey: accentOnDark() in GridHome.kt:350, but Grid's ground in Lobby is a mid grey, not dark. The same colour on the same grey: Consoles '3 games' 2.1 : 1, Library's count 1.9, Timeline's '3 games' 2.4, Bar's count 2.0. Everything else named in the title reads (Grid's other names 3.0 to 3.3 : 1).",
-   "hardware_887": "Grid's lit name 3.7 : 1 (was 1.3), Library's count 3.6, Timeline's '3 games' 4.3, Bar's count 3.7. Consoles: 'Nintendo 64 \u00b7 3 games' is white on (205,207,207), 1.6 : 1; only its dark edge makes it readable (edge to ground 2.5 to 2.9 : 1). The ground is pale there: a dark ink would fit better than white."
+   "hardware_887": "Grid's lit name 3.7 : 1 (was 1.3), Library's count 3.6, Timeline's '3 games' 4.3, Bar's count 3.7. Consoles: 'Nintendo 64 \u00b7 3 games' is white on (205,207,207), 1.6 : 1; only its dark edge makes it readable (edge to ground 2.5 to 2.9 : 1). The ground is pale there: a dark ink would fit better than white.",
+   "hardware_888": "Consoles' heading on its dark plate: 'Nintendo 64' and '3 games' 6.7 : 1 (was 1.6)."
   },
   {
    "id": "D871",
@@ -11025,7 +11027,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "partly fixed (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
@@ -11034,10 +11036,12 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
     "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt",
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
    "fix": "887: warmLanding right after a category opens: the next categories' disc label, logo, sprite, covers and app icons under the names the homes ask for them by; an app's case front made ahead; 888: also Disc station's printed disc, its logo under one name, a drawn cover's console picture, the cover's shape and colour, Spotlight's name placed in the first frame",
-   "hardware_887": "First visits, a press about every 0.9 s. Complete in the first frame: Case flow (15 changes), Case stacks (10), the middle case in Rental shop (9), Disc station for Dreamcast and GameCube. Left: Disc station, consoles without a disc of their own: blank silver disc, 3DS 4 frames of 60, Game Boy 7, GBA 8, GBC about 6, Game Boy's logo 3 late. LoadedDisc (StyleDiscStation.kt) draws those discs through the generic disc with the console's branding; warmLanding makes only the cover picture ahead. Spotlight: cover with black bars for 1 frame, the name beside its place in that frame. Drawn cover (Game Boy) without its console picture for 2 frames in Spotlight and Storage boxes. Rental shop: once the app beside the middle empty for 2. Bar: the logo 2 frames late, its place empty until then."
+   "hardware_887": "First visits, a press about every 0.9 s. Complete in the first frame: Case flow (15 changes), Case stacks (10), the middle case in Rental shop (9), Disc station for Dreamcast and GameCube. Left: Disc station, consoles without a disc of their own: blank silver disc, 3DS 4 frames of 60, Game Boy 7, GBA 8, GBC about 6, Game Boy's logo 3 late. LoadedDisc (StyleDiscStation.kt) draws those discs through the generic disc with the console's branding; warmLanding makes only the cover picture ahead. Spotlight: cover with black bars for 1 frame, the name beside its place in that frame. Drawn cover (Game Boy) without its console picture for 2 frames in Spotlight and Storage boxes. Rental shop: once the app beside the middle empty for 2. Bar: the logo 2 frames late, its place empty until then.",
+   "hardware_888": "Complete in the first frame: Disc station for 3DS, Game Boy, GBA, GBC, GameCube, Genesis, N64, DS, NES, Dreamcast; Spotlight without black bars, the name in place; Storage boxes. Left: Disc station, 'Other apps': a disc with only the word Android for 4 frames of 60, then the printed one. A drawn Game Boy cover lacks its console picture for 3 frames in Spotlight, 2 in Storage boxes; N64's is there at once."
   },
   {
    "id": "D877",
@@ -11079,14 +11083,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: logos too dark for the sign (PlatformLogos.whiteOnDark) are shown in white"
+   "fix": "888: logos too dark for the sign (PlatformLogos.whiteOnDark) are shown in white",
+   "hardware_888": "Game Boy, Game Boy Color and Game Boy Advance white, GameCube its light cube."
   },
   {
    "id": "D880",
@@ -11094,14 +11100,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: only the current game's picture counts as drawn; over a game's own ground a picture waits until the key is let go"
+   "fix": "888: only the current game's picture counts as drawn; over a game's own ground a picture waits until the key is let go",
+   "hardware_888": "6 holds and 12 single presses on film: no flash while held, the picture comes after letting go."
   },
   {
    "id": "D881",
@@ -11109,14 +11117,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: a key row cuts at its sides only (KeyRowSides), so a lit key's lift stays whole"
+   "fix": "888: a key row cuts at its sides only (KeyRowSides), so a lit key's lift stays whole",
+   "hardware_888": "The lit Play is whole on the main page, Details and Achievements, at text x1.3 too."
   },
   {
    "id": "D882",
@@ -11124,15 +11134,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
     "app/src/main/java/com/shelf/launcher/ui/EndlessRow.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: Panels, Pocket Quest and Artwork library leave word of each step (StyleLoop.walked), swipes in the other endless rows too; rememberLoopFocus goes that way. Blades, Magazine, Pocket camera, Green Core, Bubbles and Terminal draw no row that goes round"
+   "fix": "888: Panels, Pocket Quest and Artwork library leave word of each step (StyleLoop.walked), swipes in the other endless rows too; rememberLoopFocus goes that way. Blades, Magazine, Pocket camera, Green Core, Bubbles and Terminal draw no row that goes round",
+   "hardware_888": "Panels, Pocket Quest, Artwork library, 2 games: five presses each way and held, always the way you press. By swipe right in Hero, Card binder and Night menu; the Voltcap row is D887."
   },
   {
    "id": "D883",
@@ -11140,15 +11152,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-888-3943cde), Cinema's R1 tile not seen",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCinema.kt",
     "app/src/main/java/com/shelf/launcher/ui/EndlessRow.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: Cinema and Arctic hub taken out of endlessApplies(), as Hero tiles"
+   "fix": "888: Cinema and Arctic hub taken out of endlessApplies(), as Hero tiles",
+   "hardware_888": "Both rows stop at their ends; Arctic hub's R1 panel has no Endless tile. Cinema's panel was not unfolded on the picture (endlessApplies() names it)."
   },
   {
    "id": "D884",
@@ -11156,16 +11170,89 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 888, not yet checked on a handheld",
+   "status": "verified for the waiting tiles (29 Dec 2026, Flip 2, qa-888-3943cde)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleSpotlight.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleIconBar.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleHeroTiles.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md"
    ],
-   "fix": "888: the shared tile's ground shows while its cover loads (SmartArt well = transparent); Bar: the name stands in after 0.3 s until the logo is there"
+   "fix": "888: the shared tile's ground shows while its cover loads (SmartArt well = transparent); Bar: the name stands in after 0.3 s until the logo is there",
+   "hardware_888": "Spotlight, Hub, Bar, Hero tiles and Library: dark tiles in their own colour. Bar: the place is empty for 19 frames of 60 (0.32 s, as meant), then the name in letters. The logo coming in was not on film. Hero tiles' name: D888."
+  },
+  {
+   "id": "D885",
+   "title": "Game windows of Panels and Blades: Right from the keys moves the focus onto the 'B Back' hint in the corner, which shows no light, so nothing looks selected; Down doesn't bring it back (Left and Up not tried). In Airy's window the light is gone too after Right at the last key. Case flow stays on its last key. Not compared with an older build",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-888-3943cde, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PopupLab.kt"
+   ],
+   "fix": "none yet. LabBackHint (PopupLab.kt:115) is clickable and so takes the focus: keep it for touch only (focusProperties canFocus = false)."
+  },
+  {
+   "id": "D886",
+   "title": "Artwork library: going from a game without a picture to one with a picture, the background is black for 1 frame of 60, each time",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-888-3943cde, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt"
+   ],
+   "fix": "none yet. As D874 in Hero: ArtlessHome is taken away in the same frame in which HeldImage has nothing drawn yet; keep the ground until the picture is drawn."
+  },
+  {
+   "id": "D887",
+   "title": "Voltcap row, Endless on, a category with 2 games: a swipe to the left and one to the right move the row in exactly the same way, to the right and back again (six swipes over two games each, measured frame by frame)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-888-3943cde, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/GameDock.kt"
+   ],
+   "fix": "none yet. GameDock keeps its own place on the endless line and doesn't read StyleLoop.walked; with 2 games the shorter way is always 0 to 1 forwards, 1 to 0 backwards. Its drag should leave word of the step as Carousel's does."
+  },
+  {
+   "id": "D888",
+   "title": "Hero tiles: while a game's logo is still loading there is no name on the big picture (seen for 29 frames of 60 until the next press, logos made late on purpose)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-888-3943cde, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleHeroTiles.kt"
+   ],
+   "fix": "none yet. The name stands in only when the logo fails (onError); Bar's way (the name after 0.3 s) would fit."
+  },
+  {
+   "id": "D889",
+   "title": "Covers that come late: in Spotlight, Hub and Bar the last game's console stays as the big picture beside the new game (a Nintendo DS beside an NES game), as long as the new cover is missing. Hero tiles and Library show the new game's own colour. Covers were made 3.5 s late on purpose",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-888-3943cde, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-888/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleSpotlight.kt",
+    "app/src/main/java/com/shelf/launcher/ui/StyleIconBar.kt"
+   ],
+   "fix": "none yet. Going to another console, the held picture could give way to the new game's own ground."
   }
  ]
 }
