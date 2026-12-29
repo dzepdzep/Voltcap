@@ -146,7 +146,7 @@ internal fun StudioPanel(ctx: WinSceneCtx) {
 @Composable
 private fun StudioTitle(ctx: WinSceneCtx, accent: Color, ink: Color, size: Int, console: Boolean = true, nameLines: Int = 3) {
     if (console) {
-        Text(ctx.console.uppercase(), color = com.shelf.launcher.ui.theme.legibleArtAccent(accent, ShelfTheme.colors.surface, ShelfTheme.colors.surface),
+        Text(ctx.console.uppercase(), color = com.shelf.launcher.ui.theme.legibleArtAccent(accent, ShelfTheme.colors.surface, ShelfTheme.colors.surfaceRaised, 4f),
             fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 2)
         Spacer(Modifier.height(2.dp))
     }

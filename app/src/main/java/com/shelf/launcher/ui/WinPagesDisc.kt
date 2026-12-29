@@ -99,8 +99,8 @@ private val DiscWell = RoundedCornerShape(4.dp)
 
 /** The LCD's ink set for its pages (from the deck's lit colour on the dark glass). */
 internal class DiscInk(val lcd: Color, val glass: Color) {
-    val label = lcd.copy(alpha = 0.6f)
-    val muted = lcd.copy(alpha = 0.48f)
+    val label = lcd.copy(alpha = 0.72f) // (885, D871: 0.6 and 0.48 were too dim to read)
+    val muted = lcd.copy(alpha = 0.66f)
     val tile = lcd.copy(alpha = 0.06f)
     val line = lcd.copy(alpha = 0.26f)
     /** The track the D-pad is on: the LCD inverted - its lit colour, written on in the glass. */

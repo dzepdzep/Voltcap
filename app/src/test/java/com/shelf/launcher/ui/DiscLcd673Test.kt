@@ -32,7 +32,7 @@ class DiscLcd673Test {
         // (673f: the same lines name the track and the page on a page)
         assertTrue(Regex("labels\\.second[\\s\\S]{0,200}?lineHeight = 13\\.sp").containsMatchIn(body))
         assertTrue(Regex("ctx\\.played\\.uppercase\\(\\)[\\s\\S]{0,200}?lineHeight = 13\\.sp").containsMatchIn(body))
-        assertTrue(body.contains("SceneFactsBody(ctx, lcd.copy(alpha = 0.55f), lcd, FontFamily.Monospace, cueLineHeight = 12.sp)"))
+        assertTrue(body.contains("SceneFactsBody(ctx, lcd.copy(alpha = 0.68f), lcd, FontFamily.Monospace, cueLineHeight = 12.sp)"))
     }
 
     @Test fun theStoryCueIsLeftOutRatherThanSqueezed() {

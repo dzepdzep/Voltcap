@@ -500,7 +500,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
                 modifier = Modifier.weight(1f, fill = false)
             )
             Text(
-                "  ·  " + if (count == 1) "1 game" else "$count games", color = ShelfTheme.accent, fontSize = if (compact) 11.sp else 12.sp,
+                "  ·  " + if (count == 1) "1 game" else "$count games", color = accentOnDark(), fontSize = if (compact) 11.sp else 12.sp,
                 maxLines = 1, softWrap = false, style = nameTextStyle(NameBackdrop.SHADOW)
             )
         }

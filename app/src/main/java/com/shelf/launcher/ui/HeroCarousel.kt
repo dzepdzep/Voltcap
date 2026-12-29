@@ -668,7 +668,7 @@ private fun InfoRegion(
         // (810, D469 - RP Classic x1.3: 'SUPER NINTENDO ENTERTAINM' slid in the panel. The console's standard short name when the
         // official one doesn't fit, as Night / Magazine / TV room (FullTextOrShort, 779).)
         val shortConsole = com.shelf.launcher.data.ConsoleNames.short(info.game.platform)
-        FullTextOrShort(line(info.console), line(shortConsole), color = ShelfTheme.accent, fontSize = 11.sp, fontWeight = FontWeight.Bold,
+        FullTextOrShort(line(info.console), line(shortConsole), color = accentOnDark(), fontSize = 11.sp, fontWeight = FontWeight.Bold,
             style = androidx.compose.ui.text.TextStyle(letterSpacing = 1.sp))
         if (info.total > 0) {
             Spacer(Modifier.height(3.dp))
@@ -801,7 +801,7 @@ private fun OverviewPage(info: HeroInfo) {
         // The one contextual milestone (journey-aware), else the simple one.
         val m = rememberContextMilestone(info.game.stableKey, info.earned, info.total, info.completion, info.lastPlayed) ?: info.milestone
         m?.let {
-            Text(it, color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+            Text(it, color = accentOnDark(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             Spacer(Modifier.height(4.dp))
         }
         if (info.facts.isNotEmpty()) PageText(info.facts.joinToString(" · "), muted = true, size = 12, maxLines = 1)

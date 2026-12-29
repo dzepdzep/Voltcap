@@ -365,6 +365,12 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-92 Update 885 (for the version after v0.7.2) - NOT RUN, needs a build with 885 (qa-884 does not have it)
+LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
+1. Grid, Hero, Library, Timeline, Consoles, Cover and details, Side menu, TV room with covers and backgrounds: every name and small line readable (D870).
+2. Game windows in Tiles, Grid, Custom, Disc station and Timeline: the console's name, the display's small labels and the year readable (D871).
+3. A dark theme: the same homes look as before.
+
 ### HW-91 Update 884 (for the version after v0.7.2) - NOT RUN, build qa-884-c6b0cf3
 LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (they were missing in the last round) and get past "Who's playing?" before filming.
 1. Theme Lobby (light): Choose a category in Tiles and in the small view: every name and count readable (D862). Save Vault, list and a save's page: the blue writing readable, the "?" button too (D863). Weekly recap: the big number and the bars in a readable blue. Voltcap row with a cover: the small lines above and below the name (D865).

@@ -347,7 +347,7 @@ private fun CoverHeadText(c: StyleCtx, g: Game, compact: Boolean, accent: Color,
         Spacer(Modifier.height(2.dp))
         Text(
             titles.console(g.platform) + (year?.let { " · $it" } ?: ""),
-            color = accent, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, lineHeight = 18.sp
+            color = accentOnDark(), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp, lineHeight = 18.sp
         )
     }
 }
@@ -376,7 +376,7 @@ private fun CoverDetailsInfo(c: StyleCtx, g: Game, compact: Boolean, accent: Col
             Spacer(Modifier.height(4.dp))
             Text(
                 if (tight && ach != null) titles.console(g.platform) + " · " + ach.first + " / " + ach.second + " achievements" else titles.console(g.platform),
-                color = accent, fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold,
+                color = accentOnDark(), fontSize = if (compact) 12.sp else 14.sp, fontWeight = FontWeight.SemiBold,
                 letterSpacing = 1.sp, lineHeight = 18.sp
             )
             Spacer(Modifier.height(if (compact) 8.dp else if (tight) 8.dp else 14.dp))

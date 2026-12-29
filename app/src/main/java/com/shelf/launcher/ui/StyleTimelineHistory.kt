@@ -360,7 +360,7 @@ private fun HistoryHeading(row: HistoryPeriod, on: Boolean, accent: Color, compa
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                row.sub, color = if (on) accent else Color.White.copy(alpha = 0.88f), fontSize = if (compact) 13.sp else 15.sp,
+                row.sub, color = if (on) accentOnDark() else Color.White.copy(alpha = 0.88f), fontSize = if (compact) 13.sp else 15.sp,
                 fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, style = shadow
             )
             Spacer(Modifier.width(8.dp))
@@ -371,7 +371,7 @@ private fun HistoryHeading(row: HistoryPeriod, on: Boolean, accent: Color, compa
             val big = row.title != null
             Text(
                 row.title ?: row.sub.orEmpty(),
-                color = if (big) Color.White else if (on) accent else Color.White.copy(alpha = 0.88f),
+                color = if (big) Color.White else if (on) accentOnDark() else Color.White.copy(alpha = 0.88f),
                 fontSize = if (big) (if (compact) 20.sp else 26.sp) else (if (compact) 13.sp else 15.sp),
                 fontWeight = if (big) FontWeight.Black else FontWeight.Bold, maxLines = 1, softWrap = false, style = shadow
             )
@@ -440,7 +440,7 @@ private fun HistoryTile(
                     FullTextOrShort(
                         listOfNotNull(date, titles.console(g.platform)).joinToString("  ·  "),
                         listOfNotNull(date, titles.consoleShort(g.platform)).joinToString("  ·  "),
-                        color = accent, fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
+                        color = accentOnDark(), fontSize = if (compact) 10.sp else 11.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center
                     )
                 }
             } else {

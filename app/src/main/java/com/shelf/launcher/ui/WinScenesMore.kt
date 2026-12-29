@@ -922,7 +922,7 @@ internal fun DiscPlayerPanel(ctx: WinSceneCtx) {
     val accent = com.shelf.launcher.ui.theme.ShelfTheme.accent
     val metal = Brush.verticalGradient(listOf(Color(0xFF1E2535), Color(0xFF141A2A), Color(0xFF0C111C)))
     val lcdBg = Color(0xFF070B12)
-    val lcd = androidx.compose.runtime.remember(accent) { com.shelf.launcher.ui.theme.legibleArtAccent(accent, lcdBg, lcdBg) }
+    val lcd = androidx.compose.runtime.remember(accent) { com.shelf.launcher.ui.theme.legibleArtAccent(accent, lcdBg, lcdBg, 6f) } // (885, D871: the small lines are dimmer still)
     val labels = discPanelLabels(ctx.g.platform)
     // (Beside an inspected piece the room is the window's part only: the panel fills it, as before.)
     val geo = if (ctx.inspecting) 0f to minOf(ctx.maxW.value, 640f) else discPanelGeometry(ctx.maxW.value, ctx.maxH.value)
@@ -1015,7 +1015,7 @@ internal fun DiscPlayerPanel(ctx: WinSceneCtx) {
                     if (p == WinPage.MAIN) {
                         StableFullText(ctx.name.uppercase(), color = lcd, fontSize = 18.sp, maxLines = 3, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, reserve = false)
                         Spacer(Modifier.height(4.dp))
-                        SceneFactsBody(ctx, lcd.copy(alpha = 0.55f), lcd, FontFamily.Monospace, cueLineHeight = 12.sp)
+                        SceneFactsBody(ctx, lcd.copy(alpha = 0.68f), lcd, FontFamily.Monospace, cueLineHeight = 12.sp)
                     } else {
                         // The track itself: the deck's own readout on the display (682az, P2 - the 53rd layout: DISC INFO / PROGRAM /
                         // SETUP, WinPagesDisc.kt; the shared page bodies played here before). The music calendar under the track

@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.onDarkGround
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -242,6 +243,14 @@ internal fun accentOnPicture(accent: Color, light: Boolean = false): Color = and
 @androidx.compose.runtime.Composable
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun themeAccentOnPicture(): Color = accentOnPicture(com.shelf.launcher.ui.theme.ShelfTheme.accent, lightPage())
+
+/**
+ * 885 (D870): small writing in the theme's accent on a home's dark ground (a dark panel, a dimmed picture). A light theme's accent is deep, made for
+ * its white windows; dark themes' own accent, unchanged. Not for buttons, bars and frames: those keep [ShelfTheme.accent].
+ */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun accentOnDark(): Color = com.shelf.launcher.ui.theme.ShelfTheme.colors.onDarkGround().accent
 
 /** 839: the edge itself: about 2.5 dp of dark round the letters. */
 internal fun inkEdge(density: Float) =

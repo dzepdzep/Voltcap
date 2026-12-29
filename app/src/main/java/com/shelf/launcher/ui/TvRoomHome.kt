@@ -384,7 +384,7 @@ private fun ConsoleSticker(platform: String?, namesCategory: Boolean = false) {
             // sticker. As Night's console tag (779): the whole name where it fits, else the console's short name - whole and still;
             // the full name stays the sticker's accessible name.)
             val full = platform?.let { ConsoleNames.label(it) } ?: "All games"
-            FullTextOrShort(full, platform?.let { ConsoleNames.short(it) } ?: full, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+            FullTextOrShort(full, platform?.let { ConsoleNames.short(it) } ?: full, color = if (lightPage()) ShelfTheme.colors.textPrimary else Color.White /* (885, D870: white on a light theme's pale sticker) */, fontSize = 16.sp, fontWeight = FontWeight.Bold)
         }
     }
 }
@@ -614,7 +614,7 @@ private fun CaseGrid(
                 )
                 // The object with the game's name under it (Settings › Home layout › TV room: names on by default).
                 if (free && Features.tvRoomNames.state.value) ScrollingName(
-                    gameDisplayName(g.name), scrolling = on, color = if (on) ShelfTheme.accent else Color.White.copy(alpha = 0.85f),
+                    gameDisplayName(g.name), scrolling = on, color = if (on) accentOnDark() else Color.White.copy(alpha = 0.85f),
                     fontSize = 11.sp, fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, lineHeight = 13.sp,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                     style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW),
@@ -788,7 +788,7 @@ private fun TvInfoBar(game: Game, metaAll: GameMetadata?, playtimeMs: Long?, las
     val logoOn = Features.detailLayerLogo.state.value && logo != null && maxWidth >= 230.dp
     val logoW = minOf(96.dp, maxWidth * 0.24f)
     Column(
-        Modifier.fillMaxSize().voltSurface(uiRounded(12.dp), base = ShelfTheme.colors.surface, alpha = 0.72f)
+        Modifier.fillMaxSize().voltSurface(uiRounded(12.dp), base = ShelfTheme.colors.surface, alpha = if (lightPage()) 0.95f else 0.72f) // (885, D870: grey on grey in a light theme)
             .padding(start = if (logoOn) logoW + 24.dp else 14.dp, end = if (narrow) 8.dp else 14.dp, top = 6.dp, bottom = 6.dp),
         verticalArrangement = Arrangement.Center
     ) {

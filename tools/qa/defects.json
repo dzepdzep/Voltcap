@@ -10894,6 +10894,32 @@
     "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
    ],
    "fix": "884: AwardOnCover without the condition of a picture: Grid, Hero, Library, Channel grid and the other drawn covers"
+  },
+  {
+   "id": "D870",
+   "title": "Light theme (Lobby), home layouts: Grid's names dark on black (1.1 : 1); small writing in the deep blue on dark ground in Hero, Library, Timeline, Consoles, Cover and details, Side menu, Bar, Game shelf, the achievements card and the TV room's selected name; the TV room's sticker white on pale, its info strip grey on grey",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 885, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix885RoboTest.kt"
+   ],
+   "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker in dark writing and its strip nearly solid; a light theme only"
+  },
+  {
+   "id": "D871",
+   "title": "Game windows: the console's name in the game's pale colour on a light card (Tiles, Grid 1.4 : 1, Custom 2.6 : 1); Disc station's small display labels too dim (2.5 : 1 and less); Timeline's year white on a pale dot (2.2 : 1)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 885, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt"
+   ],
+   "fix": "885: legibleArtAccent for those names, brighter display labels, the year in black where white doesn't read"
   }
  ]
 }

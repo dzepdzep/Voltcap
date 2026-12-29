@@ -152,7 +152,7 @@ private fun BarCategoryTab(c: StyleCtx, compact: Boolean) {
             style = nameTextStyle(NameBackdrop.SHADOW),
             modifier = Modifier.weight(1f, fill = false).pointerInput(Unit) { detectTapGestures { StyleNav.tapped(StyleNav.Zone.TOP, 0); step(1) } }
         )
-        Text(c.games.size.toString(), color = ShelfTheme.accent, fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.SemiBold)
+        Text(c.games.size.toString(), color = accentOnDark(), fontSize = if (compact) 11.sp else 13.sp, fontWeight = FontWeight.SemiBold)
         BarStepArrow(left = false, Color.White.copy(alpha = if (on) 0.9f else 0.45f), if (compact) 12.dp else 14.dp) { step(1) }
     }
 }

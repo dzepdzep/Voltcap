@@ -413,6 +413,7 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
     // The home's own ground (the theme's surface), not a white card pasted on a dark grid.
     val surface = themeDark(com.shelf.launcher.ui.theme.ShelfTheme.colors.surfaceRaised.copy(alpha = 1f), 0.35f)
     val ink = com.shelf.launcher.ui.theme.textOn(surface, Color.White)
+    val words = remember(a, surface) { com.shelf.launcher.ui.theme.legibleArtAccent(a, surface, surface, 4f) } // (885, D871: a pale game colour on a light card)
     val muted = ink.copy(alpha = 0.6f)
     val w = minOf(ctx.maxW, 700.dp)
     val compact = ctx.maxH < 400.dp || ctx.maxW < 560.dp
@@ -492,7 +493,7 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
                     androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p) {
                     if (p == WinPage.MAIN) {
                         StableFullText(ctx.name, color = ink, fontSize = (20f * type).sp, maxLines = 3, fontWeight = FontWeight.Bold, reserve = false)
-                        Text(ctx.console, color = a, fontSize = (12f * type).sp, fontWeight = FontWeight.SemiBold)
+                        Text(ctx.console, color = words, fontSize = (12f * type).sp, fontWeight = FontWeight.SemiBold)
                         Spacer(Modifier.height(8.dp))
                         Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, muted, ink, upperLabels = false, omit = setOf("Console"), scale = type) }
                         Spacer(Modifier.height(10.dp))
@@ -536,7 +537,7 @@ private fun TileLiftPage(ctx: WinSceneCtx, p: WinPage, live: Boolean, ink: Color
         val big = bigPageText()
         if (big) PageHeading(winPageTitle(p), ctx.name, a, ink, pageSize = (13f * type).sp, nameSize = (17f * type).sp, caps = false)
         else {
-            Text(winPageTitle(p), color = a, fontSize = (13f * type).sp, fontWeight = FontWeight.Bold)
+            Text(winPageTitle(p), color = com.shelf.launcher.ui.theme.legibleArtAccent(a, themeDark(com.shelf.launcher.ui.theme.ShelfTheme.colors.surfaceRaised.copy(alpha = 1f), 0.35f), themeDark(com.shelf.launcher.ui.theme.ShelfTheme.colors.surfaceRaised.copy(alpha = 1f), 0.35f), 4f), fontSize = (13f * type).sp, fontWeight = FontWeight.Bold)
             StableFullText(ctx.name, color = ink, fontSize = (17f * type).sp, maxLines = 2, fontWeight = FontWeight.Bold, reserve = false)
         }
         Spacer(Modifier.height(if (big) 4.dp else 8.dp))
@@ -845,7 +846,7 @@ internal fun TimelineHang(ctx: WinSceneCtx) {
                 .border(3.dp, if (dated) Color.White.copy(alpha = 0.85f) else a, CircleShape), contentAlignment = Alignment.Center) {
                 // (Update 508, owner: "no unexplained — for a missing year". An undated game's node is open — a ring in the
                 // line's colour with a dot at its heart, its place on the line kept — and the line says why beside it.)
-                if (dated) Text(ctx.year!!, color = inkOn(a), fontSize = 13.sp, fontWeight = FontWeight.Black)
+                if (dated) Text(ctx.year!!, color = com.shelf.launcher.ui.theme.textOn(a, inkOn(a), 3f), fontSize = 13.sp, fontWeight = FontWeight.Black)
                 else Box(Modifier.size(10.dp).clip(CircleShape).background(a))
             }
             if (!dated) Text(TIMELINE_UNDATED, color = a, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp,

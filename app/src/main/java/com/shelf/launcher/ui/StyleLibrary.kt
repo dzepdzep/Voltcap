@@ -347,7 +347,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 )
                 // (810 gallery, x1.3: the official name slid - its short name where it doesn't fit, as Night / Hero)
                 FullTextOrShort(
-                    titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = ShelfTheme.accent,
+                    titles.console(g.platform), com.shelf.launcher.data.ConsoleNames.short(g.platform), color = accentOnDark(),
                     fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold
                 )
             }

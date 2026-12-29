@@ -64,7 +64,7 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 
 /** The Side menu's trim colour: gold, or the theme's accent. */
 @Composable
-private fun sideTrim(): Color = if (Features.sideGold.state.value) Color(0xFFD9B45A) else ShelfTheme.accent
+private fun sideTrim(): Color = if (Features.sideGold.state.value) Color(0xFFD9B45A) else accentOnDark() // (885, D870)
 
 /**
  * Home layout › Side menu: a dark menu down the left (an emblem, your round shortcuts as a list, a glowing orb

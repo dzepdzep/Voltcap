@@ -839,7 +839,7 @@ internal fun shelfBoxFaces(t: Float, d: Float, w: Float): Pair<Float, Float> {
     return spine to front
 }
 
-@Composable private fun ShelfTheme_accent(): Color = com.shelf.launcher.ui.theme.ShelfTheme.accent
+@Composable private fun ShelfTheme_accent(): Color = accentOnDark()
 
 private fun Arrangement_Center() = androidx.compose.foundation.layout.Arrangement.Center
 

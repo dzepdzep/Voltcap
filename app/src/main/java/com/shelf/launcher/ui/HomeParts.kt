@@ -258,7 +258,7 @@ internal fun HomeAchievementsPart(
         if (backed) Modifier.padding(horizontal = 4.dp, vertical = 2.dp)
         else Modifier.clip(RoundedCornerShape(12.dp)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
-        Text("ACHIEVEMENTS", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+        Text("ACHIEVEMENTS", color = accentOnDark(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
         // Update 144: if / else instead of an early return out of the Column (that crashes this Compose compiler).
         if (!game.hasAchievements || total <= 0) {
             Text("No achievements for this game.", color = Color.White.copy(alpha = 0.7f), fontSize = 12.sp, style = nameTextStyle(NameBackdrop.SHADOW))
