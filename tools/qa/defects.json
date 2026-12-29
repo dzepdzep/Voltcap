@@ -11173,7 +11173,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "verified for the waiting tiles (29 Dec 2026, Flip 2, qa-890-51613bd)",
+   "status": "verified (29 Dec 2026, Flip 2, qa-891-b618048)",
    "found": "29 Dec 2026, Flip 2, qa-887-35eedac, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-887/RESULTS.md",
@@ -11182,11 +11182,13 @@
     "app/src/main/java/com/shelf/launcher/ui/StyleHeroTiles.kt",
     "app/src/test/java/com/shelf/launcher/ui/Fix888RoboTest.kt",
     "docs/qa-evidence/hw-20261229-888/RESULTS.md",
-    "docs/qa-evidence/hw-20261229-890/RESULTS.md"
+    "docs/qa-evidence/hw-20261229-890/RESULTS.md",
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md"
    ],
    "fix": "888: the shared tile's ground shows while its cover loads (SmartArt well = transparent); Bar: the name stands in after 0.3 s until the logo is there",
    "hardware_888": "Spotlight, Hub, Bar, Hero tiles and Library: dark tiles in their own colour. Bar: the place is empty for 19 frames of 60 (0.32 s, as meant), then the name in letters. The logo coming in was not on film. Hero tiles' name: D888.",
-   "hardware_890": "The logo coming in late: seen in Hero tiles, Artwork library, Cinema and Arctic hub. Bar's own was already in memory, so its moment is still NOT TESTED."
+   "hardware_890": "The logo coming in late: seen in Hero tiles, Artwork library, Cinema and Arctic hub. Bar's own was already in memory, so its moment is still NOT TESTED.",
+   "hardware_891": "Bar's logo 3.5 s late, now on film: the place is empty for 20 frames of 60, then the name in letters, then the logo in its place, no jump."
   },
   {
    "id": "D885",
@@ -11280,13 +11282,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 891, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-891-b618048)",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt",
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md"
    ],
-   "fix": "891: HeldRoomArt (Motion.kt): the shape (whole at the right, or filling the screen) belongs to each picture, not to the game you are on, and a picture nobody has measured yet is drawn only once its shape is known. Artwork library and Cover details (the same code, the same fault). Fix891RoboTest: both fail on the old code"
+   "fix": "891: HeldRoomArt (Motion.kt): the shape (whole at the right, or filling the screen) belongs to each picture, not to the game you are on, and a picture nobody has measured yet is drawn only once its shape is known. Artwork library and Cover details (the same code, the same fault). Fix891RoboTest: both fail on the old code",
+   "hardware_891": "Artwork library and Cover details, tall cover to a game without a picture and back, ten times each way: never blown up, looked at frame by frame. Covers 3.5 s late: whole from their first frame in both."
   },
   {
    "id": "D891",
@@ -11294,13 +11298,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open: to be measured again",
+   "status": "verified: no difference between the builds once the app has been open (29 Dec 2026, Flip 2, qa-891-b618048)",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/GameDock.kt"
+    "app/src/main/java/com/shelf/launcher/ui/GameDock.kt",
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md"
    ],
-   "fix": "891: the backgrounds that come after 0.3 s (889, 890) wait while a direction is held, so nothing extra is drawn then. Not shown to be the cause: one measurement, right after installing, the first two of its four runs alike. HW-98.5 measures it again"
+   "fix": "891: the backgrounds that come after 0.3 s (889, 890) wait while a direction is held, so nothing extra is drawn then. Not shown to be the cause: one measurement, right after installing, the first two of its four runs alike. HW-98.5 measures it again",
+   "hardware_891": "Held 2.7 s, four times, no new start before: qa-890 76 of 811 and 37 of 856 (9.4 %, 4.3 %), qa-891 102 of 761 and 30 of 857 (13.4 %, 3.5 %); qa-891 with 44 games, open for 3 min 42 s: 39 of 855 (4.6 %). Right after a fresh start as in the rounds before: 139 of 673 (20.7 %; qa-888 16.9 %, qa-890 22.6 %, one measurement each). qa-888 could not be measured the new way."
   },
   {
    "id": "D892",
@@ -11308,13 +11314,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 891, not yet checked on a handheld",
+   "status": "verified for the big keys (29 Dec 2026, Flip 2, qa-891-b618048)",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt",
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md"
    ],
-   "fix": "891: a test compares Play with the lit key in all 53 layouts' windows. Artwork library (Play is pale at rest), Card binder (the lit key has the card's star colour), Tiles, Grid and Case flow (the lit key is white) had the same colour twice"
+   "fix": "891: a test compares Play with the lit key in all 53 layouts' windows. Artwork library (Play is pale at rest), Card binder (the lit key has the card's star colour), Tiles, Grid and Case flow (the lit key is white) had the same colour twice",
+   "hardware_891": "Artwork library, Card binder, Tiles, Grid, Case flow, themes Volt and Lobby: one key looks chosen, Play readable at rest. Case flow's round keys: D894."
   },
   {
    "id": "D893",
@@ -11322,15 +11330,88 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 891, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-891-b618048)",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleDashboard.kt",
     "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md"
    ],
-   "fix": "891: Dashboard with up to 8 games goes game by game (its row had nothing to scroll and took the finger all the same; a longer row scrolls as before); Pocket classic game by game, in its lists a page a swipe; Cube menu: beside the big cube the swipe turns or tips it, over the games it goes along them"
+   "fix": "891: Dashboard with up to 8 games goes game by game (its row had nothing to scroll and took the finger all the same; a longer row scrolls as before); Pocket classic game by game, in its lists a page a swipe; Cube menu: beside the big cube the swipe turns or tips it, over the games it goes along them",
+   "hardware_891": "Dashboard with 3, 6 and 44 games (a long row runs under the finger, the chosen game stays, as meant), Pocket classic's home and list, Cube menu in both looks. A short flick on Pocket classic's game card: D896."
+  },
+  {
+   "id": "D894",
+   "title": "Case flow's game window: the round keys (Achievements, More) turn the same colour as Play when they have the light, so two keys look chosen. Themes Volt and Lobby",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+   ],
+   "fix": "none yet. The rest of D892: the pills got a white lit key (CaseFlowMedia, white = on && !a.primary), the round tools beside them did not."
+  },
+  {
+   "id": "D895",
+   "title": "Cube menu: 'Other apps' says '22 games' on the big cube (Classic look) and in Systems (Hub look); opening it from the big cube shows '0 games' and 'Nothing in this category yet'. Choose a category says 0 games too",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
+    "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt"
+   ],
+   "fix": "none yet. Both count state.games by platform, so every installed app; the category lists only the library's (LauncherUiState: isAppInLibrary, isOtherApp). Counting state.libraryGames() with isOtherApp, as Choose a category does, would do."
+  },
+  {
+   "id": "D896",
+   "title": "Pocket classic's home: a short flick (110 px, 49 dp) on the game card does nothing, 2 of 2. A long swipe there goes several games, and the same flick below the card goes one game",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt"
+   ],
+   "fix": "none yet. PocketPanel has a swipe of its own that needs 24 of its dots after the touch slop and has no rule for a short flick; HomeSwipe.kt takes one from 20 dp."
+  },
+  {
+   "id": "D897",
+   "title": "Airy's game window with the largest text (font 1.6, parts 1.5): the line 'Never played - 4 / 10' is cut at its lower edge",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
+   ],
+   "fix": "none yet"
+  },
+  {
+   "id": "D898",
+   "title": "Choose a category as tiles: 0.6 s after opening it and pressing Right, the lit tile's name and count (third row) lie in the dark fade at the bottom and are hard to read. One row further down it scrolls and is fine",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-891/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt"
+   ],
+   "fix": "none yet. The list would have to scroll until the name is clear of the fade, not just the tile."
   }
  ]
 }
