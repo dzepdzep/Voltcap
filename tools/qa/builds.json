@@ -2354,6 +2354,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 3943cde0",
    "tree_hash": "claude/beautiful-edison-au83l0 3943cde0",
    "note": "qa-887-35eedac + update 888 (what the Flip 2 check of qa-887 left open); full unit run with the heavy group for the same app sources: 7263 tests, two failures in tests that held the old state, both updated and pass; rollback qa-887-35eedac; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-890-51613bd",
+   "apk_sha256": "fd271bbf024255627dd2d7e17b6f2a06fd8bef21f63045c2df6fcf8ec2f01719",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52576952725)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 51613bd1",
+   "tree_hash": "claude/beautiful-edison-au83l0 51613bd1",
+   "note": "qa-888-3943cde + update 889 (swipes in every home) + update 890 (what the Flip 2 check of qa-888 found); full unit run with the heavy group for the same app sources: 7333 tests, one failure in a test that compared a source line word for word, updated and passes; rollback qa-888-3943cde; artifact of the run (14 days)"
   }
  ]
 }
