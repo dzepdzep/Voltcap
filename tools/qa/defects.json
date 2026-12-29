@@ -10782,14 +10782,16 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: names in the theme's writing colour (panelInk), counts in its muted colour, the page solid on a light theme"
+   "fix": "884: names in the theme's writing colour (panelInk), counts in its muted colour, the page solid on a light theme",
+   "hardware_884": "Tiles and small cards: names 8.9 to 9.3 : 1, counts 5.6 : 1. The lit name's blue is a little weak (3.2 to 4.1 : 1)."
   },
   {
    "id": "D863",
@@ -10797,14 +10799,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SaveExplorer.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: the vault takes the lighter accent and dark panels of onDarkGround on a light theme (its pale '?' button too)"
+   "fix": "884: the vault takes the lighter accent and dark panels of onDarkGround on a light theme (its pale '?' button too)",
+   "hardware_884": "List, a save's page and the ? button, by the pictures."
   },
   {
    "id": "D864",
@@ -10812,13 +10816,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/VoltUi.kt"
+    "app/src/main/java/com/shelf/launcher/ui/VoltUi.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: Memory card's plastic is solid on a light ground, the Controls card in every theme"
+   "fix": "884: Memory card's plastic is solid on a light ground, the Controls card in every theme",
+   "hardware_884": "Settings and the Controls card in Lobby with Memory card, the card in Volt too: solid."
   },
   {
    "id": "D865",
@@ -10826,14 +10832,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/PlayHeader.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: accentOnPicture lifts a light theme's accent much further towards white"
+   "fix": "884: accentOnPicture lifts a light theme's accent much further towards white",
+   "hardware_884": "Three games with covers: console line 6.8 to 13.9 : 1, NEW - NOT PLAYED YET 8.4 to 14.5 : 1."
   },
   {
    "id": "D866",
@@ -10841,14 +10849,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/ShelfHome.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: while the key is held each case rises a little (SHELF_HELD) as you pass; the whole pull-out follows when you let go"
+   "fix": "884: while the key is held each case rises a little (SHELF_HELD) as you pass; the whole pull-out follows when you let go",
+   "hardware_884": "Film at 60 frames; held 2 s four times: 0.46 to 0.48 % late frames."
   },
   {
    "id": "D867",
@@ -10856,14 +10866,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "partly fixed (29 Dec 2026, Flip 2, qa-884-c6b0cf3): still empty for 2 to 7 frames of 60 a second",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases"
+   "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases",
+   "hardware_884": "All ten changes to a category whose game has a cover picture: 2 frames after a wait of 1 s or more, 4 to 7 with a press about every 0.9 s. Case stacks and Rental shop: 2 frames at the first visit. Drawn covers are there in the first frame. CategoryWarmup waits 600 ms after you land; the case itself still loads its picture when it opens."
   },
   {
    "id": "D868",
@@ -10871,14 +10883,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3), but for Tiles in wide shape (not tested)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/CoverCases.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: a picture that fails is remembered (StyleArtFailed) and counts as none (liveArt) in these homes, the wide tiles, the drawn cases and the second screen's art"
+   "fix": "884: a picture that fails is remembered (StyleArtFailed) and counts as none (liveArt) in these homes, the wide tiles, the drawn cases and the second screen's art",
+   "hardware_884": "Voltcap row, Grid, Hero, Case flow, Tiles (square), Channel grid (wide) show the drawn cover."
   },
   {
    "id": "D869",
@@ -10886,14 +10900,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "fixed in 884, not yet checked on a handheld",
+   "status": "verified (29 Dec 2026, Flip 2, qa-884-c6b0cf3)",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/NoArtCover.kt",
-    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt"
+    "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
    ],
-   "fix": "884: AwardOnCover without the condition of a picture: Grid, Hero, Library, Channel grid and the other drawn covers"
+   "fix": "884: AwardOnCover without the condition of a picture: Grid, Hero, Library, Channel grid and the other drawn covers",
+   "hardware_884": "Library, Channel grid, Grid, Hero; Voltcap row and Tiles too."
   },
   {
    "id": "D870",
@@ -10920,6 +10936,20 @@
     "app/src/test/java/com/shelf/launcher/ui/PresetHome848RoboTest.kt"
    ],
    "fix": "885: legibleArtAccent for those names, brighter display labels, the year in black where white doesn't read"
+  },
+  {
+   "id": "D872",
+   "title": "Case flow and Case stacks, L2 / R2: the middle case changes its look after it opens. Nights into Dreams (Saturn): empty, the cover with the SEGA SATURN band (2 frames), empty again (1 frame), then the cover filling the front without the band, which stays. Tetris (Game Boy): without the band, with it, without it again for 1 frame, then with it",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "open",
+   "found": "29 Dec 2026, Flip 2, qa-884-c6b0cf3, PRODUCTION untouched",
+   "evidence": [
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md",
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+   ],
+   "fix": "none yet, the cause was not looked for. It looks as if the case is drawn again when its picture's size is known and when a second picture replaces the first; decide the shape once and keep the old front until the new one is ready."
   }
  ]
 }

@@ -371,7 +371,8 @@ LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the en
 2. Game windows in Tiles, Grid, Custom, Disc station and Timeline: the console's name, the display's small labels and the year readable (D871).
 3. A dark theme: the same homes look as before.
 
-### HW-91 Update 884 (for the version after v0.7.2) - NOT RUN, build qa-884-c6b0cf3
+### HW-91 Update 884 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-884-c6b0cf3, 0 crashes): 1, 2, 3, 6 PASS; 5 PASS but for Tiles in wide shape (NOT TESTED); 4 FAIL (D867 only in part, D872 new); 7 in part
+Results: docs/qa-evidence/hw-20261229-884/RESULTS.md. D862 to D866, D868, D869 verified. Open: D867, D872, Tiles in wide shape without a cover, a category left in the middle on a game with a cover picture.
 LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (they were missing in the last round) and get past "Who's playing?" before filming.
 1. Theme Lobby (light): Choose a category in Tiles and in the small view: every name and count readable (D862). Save Vault, list and a save's page: the blue writing readable, the "?" button too (D863). Weekly recap: the big number and the bars in a readable blue. Voltcap row with a cover: the small lines above and below the name (D865).
 2. Lobby with interface style Memory card: nothing of the home shows through Settings' left list; R3 Controls card, there and in a dark theme: nothing shows through (D864). Put theme and style back.
@@ -507,6 +508,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): 2, Right held about 2.5 s with covers still missing, on film: PASS in Voltcap row, Tiles and Grid. L2 / R2 with covers missing and the other homes: NOT TESTED.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): 2, held with covers still missing: still NOT TESTED (the page "Who's playing?" lay over the home).
 Results: docs/qa-evidence/hw-20261228-869/RESULTS.md. New: D817, D821 to D824. Hub, Icon bar and Hero tiles frames: D819.
 LEVEL 1, QA app only. Write down the layout, theme, text size inside Voltcap and settings first and put them back (never the device's own font size). PASS only with a screenshot, film or log.
@@ -768,6 +770,7 @@ lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s afte
 - **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
 ### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
+29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): PASS in Voltcap row and Tiles with 2, 3 and 5 games. Hero NOT TESTED (Left / Right turns its info pages, the games go up and down: use Up / Down). Still to do: Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): tried in Voltcap row with 2 and 3 games, NOT TESTED (the page "Who's playing?" lay over the home).
 Level 1, QA app. Press right 6 times, then left 6 times, slowly and held: the games slide one way, none jumps to the other side, no game missing at rest.
 Voltcap row, Tiles, Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar. Swipe too. (In v0.7.2's second build, not in the first draft of 7e1b0abc.)
