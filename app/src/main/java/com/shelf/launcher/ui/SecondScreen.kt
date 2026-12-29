@@ -418,7 +418,7 @@ fun CompanionPanel(
                             .width(96.dp)
                             .height(134.dp)
                             .clip(RoundedCornerShape(12.dp))
-                            .background(Color.White.copy(alpha = 0.08f))
+                            .background(inkTint(0.08f))
                     ) {
                         if (coverUrl != null) {
                             AsyncImage(
@@ -435,7 +435,7 @@ fun CompanionPanel(
                             gameDisplayName(game.name), color = ShelfTheme.colors.textPrimary, fontSize = 24.sp,
                             fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
                         )
-                        Text(com.shelf.launcher.data.ConsoleNames.display(game.platform), color = ShelfTheme.secondary, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                        Text(com.shelf.launcher.data.ConsoleNames.display(game.platform), color = statusReadable(ShelfTheme.secondary, ShelfTheme.background, 6.5f), fontSize = 14.sp, fontWeight = FontWeight.Bold)
                         if ((playtimeMs ?: 0L) > 0L) {
                             Text(
                                 "Played ${PlaytimeStore.format(playtimeMs ?: 0L)}",
@@ -454,7 +454,7 @@ fun CompanionPanel(
                             Spacer(Modifier.height(4.dp))
                             Box(
                                 Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp))
-                                    .background(Color.White.copy(alpha = 0.15f))
+                                    .background(inkTint(0.15f))
                             ) {
                                 Box(
                                     Modifier.fillMaxWidth((earned.toFloat() / possible).coerceIn(0f, 1f))

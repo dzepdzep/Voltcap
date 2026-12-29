@@ -300,7 +300,7 @@ fun CategoryScreen(
             item(span = { GridItemSpan(maxLineSpan) }) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (reorder) "Reorder categories" else "Choose a category", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                        Text(if (reorder) "Reorder categories" else "Choose a category", color = panelInk(), fontSize = 22.sp, fontWeight = FontWeight.Bold)
                         Spacer(Modifier.height(4.dp))
                         Text(
                             if (reorder) "A Pick up / put down · ◀ ▶ ▲ ▼ Move it · Drag a tile (hold) to move it · B or Start Done"

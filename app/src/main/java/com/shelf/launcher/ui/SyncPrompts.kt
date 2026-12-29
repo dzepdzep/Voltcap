@@ -355,7 +355,7 @@ fun SyncStatusDialog(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             androidx.compose.foundation.layout.Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                SyncAnimation(overall, 22.dp)
+                SyncAnimation(overall, 22.dp, ink = panelInk())
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("Google Drive", color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold)

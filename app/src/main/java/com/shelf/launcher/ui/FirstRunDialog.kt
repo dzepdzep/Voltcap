@@ -494,7 +494,7 @@ private fun StepDots(step: Int, count: Int) {
                 Modifier
                     .size(if (i == step) 10.dp else 7.dp)
                     .clip(CircleShape)
-                    .background(if (i <= step) ShelfTheme.accent else Color.White.copy(alpha = 0.2f))
+                    .background(if (i <= step) ShelfTheme.accent else inkTint(0.2f))
             )
         }
     }

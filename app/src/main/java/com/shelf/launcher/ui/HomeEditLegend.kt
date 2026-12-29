@@ -133,7 +133,7 @@ private fun Hints(narrow: Boolean) {
     ) {
         list.forEach { (k, l) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
-                if (k == "✚") Text("✚", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp) else GlyphPill(k)
+                if (k == "✚") Text("✚", color = ShelfTheme.colors.textPrimary, fontSize = 12.sp) else GlyphPill(k, panelInk())
                 Spacer(Modifier.width(4.dp))
                 Text(l, color = ShelfTheme.textMuted, fontSize = 10.sp, maxLines = 1, softWrap = false)
             }

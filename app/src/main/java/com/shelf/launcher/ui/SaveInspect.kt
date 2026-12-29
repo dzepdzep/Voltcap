@@ -348,7 +348,7 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
         InspectControllerInput(pose, onReset = { pose.reset(scope) }, onToggleAuto = toggleAuto, onClose = onDismiss)
         BoxWithConstraints(
             Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color(0xFF121520), Color(0xFF05060B))))
-        ) {
+        ) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (883: dark in every theme, its buttons and notes too)
             val wide = maxWidth > maxHeight * 1.15f
             val stage: @Composable (Modifier) -> Unit = { m ->
                 Box(m) {
@@ -448,7 +448,7 @@ internal fun SaveInspectDialog(game: Game, icon: String?, state: SyncState, caps
                 stage(Modifier.weight(1f).fillMaxWidth())
                 panel(Modifier.fillMaxWidth().heightIn(max = boxH * 0.45f))
             }
-        }
+        } }
     }
 }
 

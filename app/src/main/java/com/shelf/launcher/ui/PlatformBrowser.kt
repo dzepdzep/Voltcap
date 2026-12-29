@@ -377,6 +377,8 @@ fun PlatformBrowser(
     // Its own music (if the platform has one) plays while it is highlighted.
     LaunchedEffect(tile?.platform) { PlatformBrowserFocus.platform.value = tile?.platform }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { PlatformBrowserFocus.platform.value = null } }
+    // (883: every view here is a dark stage with white writing - a light theme's pale ground made both grey on grey.)
+    com.shelf.launcher.ui.theme.ProvideDarkGround {
     Box(modifier.fillMaxSize().background(ShelfTheme.background)) {
         // The platform's card art (its games fading, the last played one…, CategoryArt.kt), dimmed, behind everything.
         if (tile != null && (view == Features.PlatformView.SLIDES || view == Features.PlatformView.GRID)) {
@@ -459,6 +461,7 @@ fun PlatformBrowser(
         }
         if (state.editing) SlideEditorBar(state, Modifier.align(Alignment.BottomCenter))
         }
+    }
     }
 }
 
@@ -861,7 +864,9 @@ internal fun WallView(
                     // smaller in the wall editor, or a long count at x1.3, was simply cut. It shrinks to its readable minimum,
                     // then slides, like the name line above; the box keeps its size.)
                     Box(Modifier.offset(boxW * countRect.x, boxH * countRect.y).size(boxW * countRect.w, boxH * countRect.h).then(edit("COUNT")), contentAlignment = Alignment.Center) {
-                        FullText(countText(t), color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)
+                        // (883: white on its own dark pill - in the theme's colour it was lost on the bright slices behind it.)
+                        FullText(countText(t), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false,
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 12.dp, vertical = 3.dp))
                     }
                 }
             }

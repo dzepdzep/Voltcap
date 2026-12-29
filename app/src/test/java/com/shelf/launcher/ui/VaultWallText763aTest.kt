@@ -42,7 +42,7 @@ class VaultWallText763aTest {
 
     @Test fun wallCountGoesThroughFullText() {
         val s = src("ui/PlatformBrowser.kt")
-        assertTrue(s.contains("FullText(countText(t), color = accentColor, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false)"))
-        assertFalse(Regex("""(?<![A-Za-z])Text\(countText\(t\), color = accentColor""").containsMatchIn(s))
+        assertTrue(s.contains("FullText(countText(t), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, reserve = false,"))
+        assertFalse(Regex("""(?<![A-Za-z])Text\(countText\(t\)""").containsMatchIn(s))
     }
 }

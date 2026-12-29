@@ -10688,6 +10688,75 @@
     "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
    ],
    "fix": "882: the cover gives way (widgetArtSize), the keys stay whole"
+  },
+  {
+   "id": "D857",
+   "title": "Light theme: white writing on pale windows (save sync, song in the R1 panel, Controls card, Choose a category, widgets), button letters washed out",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 883, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+   ],
+   "fix": "883: panelInk / inkTint: the theme's writing colour on a light panel, white as before on a dark one"
+  },
+  {
+   "id": "D858",
+   "title": "Light theme: dark writing on parts that are always dark (Inspect a save, Who is playing, Spotify player, the category browser's views)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 883, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+   ],
+   "fix": "883: ProvideDarkGround around them"
+  },
+  {
+   "id": "D859",
+   "title": "Light theme: windows and cards shaded to a murky grey, off switches and empty bars invisible, blue and gold writing weak",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 883, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+   ],
+   "fix": "883: panelDeeper shades a light panel by a quarter only; winTint follows the theme; Lobby's blue a little deeper; ShelfTheme.gold"
+  },
+  {
+   "id": "D860",
+   "title": "Category browser, every theme: the count on the Wall view lost on bright slices, Archive's small captions too pale",
+   "rule": "other",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 883, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 882",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/TextContrast883.kt"
+   ],
+   "fix": "883: the count in white on a dark pill; darker captions"
+  },
+  {
+   "id": "D861",
+   "title": "Live readings on the second screen during a game: 'Back to Voltcap' pushed off a short screen as soon as 'Why n/a?' shows",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 883, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 853 x 480 dp, code of 882",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix883RoboTest.kt"
+   ],
+   "fix": "883: the readings scroll in the room above, the Back row keeps its place"
   }
  ]
 }

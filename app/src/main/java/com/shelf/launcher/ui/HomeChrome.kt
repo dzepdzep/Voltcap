@@ -1297,7 +1297,7 @@ private fun ButtonColumns(rows: List<Pair<String, String>>, columns: Int) {
             Column(Modifier.weight(1f)) {
                 column.forEach { (button, what) ->
                     Row(Modifier.padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Box(Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) { GlyphPill(button) }
+                        Box(Modifier.widthIn(min = 64.dp).padding(end = 8.dp)) { GlyphPill(button, panelInk()) }
                         FullText(
                             what,
                             color = ShelfTheme.textMuted,
@@ -1350,11 +1350,11 @@ internal fun ControlsHelpCard(
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
             .background(ShelfTheme.colors.surface.copy(alpha = 0.96f))
-            .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+            .border(1.dp, inkTint(0.1f), RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Controls", color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            Text("Controls", color = panelInk(), fontSize = 14.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.weight(1f))
             Text("Any button closes this", color = ShelfTheme.textMuted.copy(alpha = 0.7f), fontSize = 11.sp)
         }
@@ -1549,7 +1549,11 @@ private fun Color.toArgbInt(): Int = android.graphics.Color.argb((alpha * 255).t
  * the letter out of the circle) and the font's extra top/bottom padding is trimmed.
  */
 @Composable
-internal fun GlyphPill(symbol: String) {
+internal fun GlyphPill(symbol: String, ink: Color = Color.White) {
+    // (883: [ink] dark = a pill on a light panel: the letters' colours a tone deeper, the pill itself in the ink.)
+    val onLight = ink.luminance() < 0.4f
+    fun tone(c: Color): Color = if (onLight) statusReadable(c, Color(0xFFD8D8DA), 4.5f) else c
+    val pillBack = ink.copy(alpha = 0.12f)
     val style = ButtonGlyphStyle.current
     val ps = if (style == com.shelf.launcher.data.ButtonGlyphs.PLAYSTATION) when (ButtonGlyphStyle.spotOf(symbol)) {
         ButtonGlyphStyle.Spot.SOUTH -> PsShape.CROSS; ButtonGlyphStyle.Spot.EAST -> PsShape.CIRCLE
@@ -1561,19 +1565,20 @@ internal fun GlyphPill(symbol: String) {
             Modifier
                 .size(18.dp)
                 .clip(androidx.compose.foundation.shape.CircleShape)
-                .background(Color.White.copy(alpha = 0.12f))
+                .background(pillBack)
         ) {
+            val psColor = tone(ps.color)
             val c = center
             val r = size.minDimension * 0.24f
             val w = size.minDimension * 0.09f
             val stroke = androidx.compose.ui.graphics.drawscope.Stroke(w, cap = androidx.compose.ui.graphics.StrokeCap.Round, join = androidx.compose.ui.graphics.StrokeJoin.Round)
             when (ps) {
                 PsShape.CROSS -> {
-                    drawLine(ps.color, androidx.compose.ui.geometry.Offset(c.x - r, c.y - r), androidx.compose.ui.geometry.Offset(c.x + r, c.y + r), w, androidx.compose.ui.graphics.StrokeCap.Round)
-                    drawLine(ps.color, androidx.compose.ui.geometry.Offset(c.x + r, c.y - r), androidx.compose.ui.geometry.Offset(c.x - r, c.y + r), w, androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawLine(psColor, androidx.compose.ui.geometry.Offset(c.x - r, c.y - r), androidx.compose.ui.geometry.Offset(c.x + r, c.y + r), w, androidx.compose.ui.graphics.StrokeCap.Round)
+                    drawLine(psColor, androidx.compose.ui.geometry.Offset(c.x + r, c.y - r), androidx.compose.ui.geometry.Offset(c.x - r, c.y + r), w, androidx.compose.ui.graphics.StrokeCap.Round)
                 }
-                PsShape.CIRCLE -> drawCircle(ps.color, r * 1.05f, c, style = stroke)
-                PsShape.SQUARE -> drawRect(ps.color, androidx.compose.ui.geometry.Offset(c.x - r * 0.95f, c.y - r * 0.95f), androidx.compose.ui.geometry.Size(r * 1.9f, r * 1.9f), style = stroke)
+                PsShape.CIRCLE -> drawCircle(psColor, r * 1.05f, c, style = stroke)
+                PsShape.SQUARE -> drawRect(psColor, androidx.compose.ui.geometry.Offset(c.x - r * 0.95f, c.y - r * 0.95f), androidx.compose.ui.geometry.Size(r * 1.9f, r * 1.9f), style = stroke)
                 PsShape.TRIANGLE -> {
                     val path = androidx.compose.ui.graphics.Path().apply {
                         moveTo(c.x, c.y - r * 1.1f)
@@ -1581,7 +1586,7 @@ internal fun GlyphPill(symbol: String) {
                         lineTo(c.x - r * 1.15f, c.y + r * 0.85f)
                         close()
                     }
-                    drawPath(path, ps.color, style = stroke)
+                    drawPath(path, psColor, style = stroke)
                 }
             }
         }
@@ -1591,8 +1596,8 @@ internal fun GlyphPill(symbol: String) {
     val single = text.length == 1
     // Xbox letters keep their familiar colours; the other layouts stay white.
     val tint = if (style == com.shelf.launcher.data.ButtonGlyphs.XBOX && single) when (text) {
-        "A" -> Color(0xFF7BE07B); "B" -> Color(0xFFFF7B7B); "X" -> Color(0xFF7FB4FF); "Y" -> Color(0xFFFFD866); else -> Color.White
-    } else Color.White
+        "A" -> tone(Color(0xFF7BE07B)); "B" -> tone(Color(0xFFFF7B7B)); "X" -> tone(Color(0xFF7FB4FF)); "Y" -> tone(Color(0xFFFFD866)); else -> ink
+    } else ink
     val sizeDp = when {
         single -> 10.5f
         text.length > 2 -> 8f
@@ -1605,7 +1610,7 @@ internal fun GlyphPill(symbol: String) {
             // (675e, D-674o-1: the pill's own box for glyphcheck - QA traces only, nothing changes on screen.)
             .then(if (QaTrace.on) Modifier.semantics { this[QaClip.GlyphKey] = true } else Modifier)
             .clip(RoundedCornerShape(50))
-            .background(Color.White.copy(alpha = 0.12f))
+            .background(pillBack)
             .padding(horizontal = if (single) 0.dp else 6.dp),
         contentAlignment = Alignment.Center
     ) {

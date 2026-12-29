@@ -173,7 +173,7 @@ fun NotificationsPanel(
                             .fillMaxWidth()
                             .height(6.dp)
                             .clip(uiRounded(3.dp))
-                            .background(Color.White.copy(alpha = 0.12f))
+                            .background(inkTint(0.12f))
                     ) {
                         Box(
                             Modifier
@@ -424,7 +424,7 @@ private fun notificationEdge(group: List<ShelfNotification>): Color {
         Regex("fail|error|couldn.?t|low battery|overheat|warning").containsMatchIn(text) -> com.shelf.launcher.ui.theme.Ds.danger
         group.any { it.isMessage } -> ShelfTheme.accent
         Regex("complete|done|installed|downloaded|synced|ready|finished|unlocked").containsMatchIn(text) -> com.shelf.launcher.ui.theme.Ds.success
-        else -> Color.White.copy(alpha = 0.32f)
+        else -> inkTint(0.32f)
     }
 }
 
@@ -608,9 +608,9 @@ private fun CompactNowPlaying(
         }
         Column(Modifier.weight(1f).shelfClickable { onOpenApp() }) {
             // (Update 454, D83 / rule 11: title and artist whole — two lines, a readable smaller size, then a slow slide; never "…".)
-            FullText(np.title ?: "Playing", color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
+            FullText(np.title ?: "Playing", color = panelInk(), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
             np.artist?.let {
-                FullText(it, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2)
+                FullText(it, color = panelInk().copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2)
             }
         }
         RoundStep(Icons.Filled.SkipPrevious, "Previous", onPrevious)

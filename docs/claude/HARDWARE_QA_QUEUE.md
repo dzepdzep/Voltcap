@@ -365,6 +365,14 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-90 Update 883 (for the version after v0.7.2) - NOT RUN, no build yet
+LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
+1. R1 panel with a song playing, Settings (three pages), a game's window, achievements list, save sync, R3 controls card: writing readable, off switches and empty bars visible, cards pale and clean instead of grey (D857, D859).
+2. Settings > Theme > Interface style: each of the eight styles once in Lobby: Settings stays readable (D859).
+3. Save Vault > Inspect, Who is playing, category browser in Slides and All platforms: light writing on dark, buttons too (D858).
+4. Any dark theme: the same places look as before. Category browser, Wall: the count readable on every slice; Archive: captions readable (D860).
+5. Thor: a game whose second screen shows Performance: "Back to Voltcap" whole at the foot, also with "Why n/a?" opened (D861).
+
 ### HW-89 Update 882 (for the version after v0.7.2) - NOT RUN, no build yet
 LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handheld.
 1. Second screen, showcase look, every page: nothing under the page arrows; words readable over a busy screenshot (D852). Art page with the player on it: logo above, player below.

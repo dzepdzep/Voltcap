@@ -840,7 +840,7 @@ enum class AppTheme(
             // (The accent a shade deeper than pale, so the focus ring and white writing on it still read on near-white.)
             // (Update 427: muted words 3.1:1 and the blue 2.5:1 on the raised cards — a deeper slate grey (4.5:1 on every surface) and
             // a deeper blue (3:1 on the cards, white words on it 4.1:1); still light and clean.)
-            LOBBY -> pal(0xFFF2F4F6, 0xFFE5E8EC, 0xFFD8DDE3, 0xFF3C82B7, 0xFF9CC9EA, 0xFF3A3F46, 0xFF5C626A)
+            LOBBY -> pal(0xFFF2F4F6, 0xFFE5E8EC, 0xFFD8DDE3, 0xFF2F74AA, 0xFF9CC9EA, 0xFF3A3F46, 0xFF5C626A)
             AURA_BEAT -> pal(0xFF0A0911, 0xFF191826, 0xFF29263C, 0xFFF9B534, 0xFF5FB7FA, 0xFFFFF8EC, 0xFFBDB9CA)
             MOUNTAINS -> pal(0xFF0A0E1B, 0xFF171E33, 0xFF252D4A, 0xFF83A8FB, 0xFFFBB36F, 0xFFF2F5FF, 0xFFB5BBCC)
             SPECIMEN_BEAT -> pal(0xFF0B1130, 0xFF182048, 0xFF263063, 0xFF7FDD7D, 0xFF5883E5, 0xFFEFF6FF, 0xFFBAC2DB)
@@ -1113,6 +1113,14 @@ object ShelfTheme {
 
     val warning: Color
         @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFF8A5A00), dark = Color(0xFFE8A33D))
+
+    /** 883: "mastered" gold as writing or a thin line on the theme's surfaces: Ds.gold, deeper on a light one. */
+    val gold: Color
+        @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFF8A6100), dark = Ds.gold)
+
+    /** 883: the same as a filled bar: a full gold on a light surface, not the writing's brown. */
+    val goldFill: Color
+        @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFFC79200), dark = Ds.gold)
 }
 
 /**

@@ -875,7 +875,7 @@ internal fun WorldsLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
 @Composable
 internal fun ArchiveLook(tiles: List<CategoryTile>, selected: Int, animate: Boolean, onFocus: (Int) -> Unit, onPick: (Int) -> Unit) {
     val pos = rememberLookGlide(selected, animate)
-    val paper = Color(0xFFF0ECE3); val ink = Color(0xFF1B1A18); val faint = Color(0xFF8A8478); val plate = Color(0xFFE4DFD3)
+    val paper = Color(0xFFF0ECE3); val ink = Color(0xFF1B1A18); val faint = Color(0xFF6B6559); val plate = Color(0xFFE4DFD3)
     val titles = LocalTitleOptions.current
     BoxWithConstraints(Modifier.fillMaxSize().background(paper)) {
         val w = maxWidth

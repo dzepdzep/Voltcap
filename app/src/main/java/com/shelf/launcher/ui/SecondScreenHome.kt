@@ -425,7 +425,8 @@ fun SecondScreenHome(
                     SecondPage.WALKTHROUGH ->
                         if (walkthroughContent != null) walkthroughContent(game) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.PERFORMANCE ->
-                        if (performanceContent != null) performanceContent() else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
+                        if (performanceContent != null) Box(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) { performanceContent() } // (883: "Why n/a?" opened is longer than the page)
+                        else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.WIDGETS, SecondPage.WALL, SecondPage.MAGNIFIER ->
                         if (extraPage != null) extraPage(page) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                 }

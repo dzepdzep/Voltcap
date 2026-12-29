@@ -267,7 +267,7 @@ private fun CodeBlock(text: String) {
         modifier = Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(10.dp))
-            .background(Color.Black.copy(alpha = 0.30f))
+            .background(if (panelInk() == Color.White) Color.Black.copy(alpha = 0.30f) else inkTint(0.05f)) // (883: dark on dark in a light theme)
             .padding(10.dp)
     )
 }

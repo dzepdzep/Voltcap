@@ -50,7 +50,7 @@ class SettingsSheet827RoboTest {
         val games = (0 until 24).map { i -> Game("Sample Game ${i + 1}", listOf("PS1", "SNES", "GBA", "PSP")[i % 4], 1, SourceType.ROM, romPath = "/r/$i.bin") }
         compose.mainClock.autoAdvance = false
         compose.setContent {
-            com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+            com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.entries.firstOrNull { it.name == System.getenv("VOLTCAP_DIALOGS_THEME") } ?: com.shelf.launcher.ui.theme.AppTheme.EMBER) {
                 val p = page
                 if (p != null) androidx.compose.runtime.key(p) {
                     SettingsDialog(
@@ -283,7 +283,7 @@ class SettingsSheet827RoboTest {
         val font = System.getenv("VOLTCAP_SETTINGS_FONT")?.toFloat() ?: 1f
         org.robolectric.RuntimeEnvironment.setQualifiers("w${w}dp-h${h}dp-${if (w > h) "land" else "port"}-mdpi")
         org.robolectric.RuntimeEnvironment.setFontScale(font)
-        val dir = java.io.File("build/settings827/${w}x${h}_x$font").apply { mkdirs() }
+        val dir = java.io.File("build/settings827/${w}x${h}_x$font" + (System.getenv("VOLTCAP_DIALOGS_THEME")?.let { "_$it" } ?: "")).apply { mkdirs() }
         val pages = sections.flatMap { s -> listOf<Pair<String, String?>>(s to null) + SettingsIndex.all.filter { it.section == s && it.subpage != null }.map { s to it.subpage }.distinct() }
         if (System.getenv("VOLTCAP_SETTINGS_OPEN") != null) SettingsIndex.all.mapNotNull { it.foldKey }.distinct().forEach { openFold(it) }
         show()

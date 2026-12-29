@@ -458,11 +458,11 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
     val artSize = widgetArtSize(maxWidth.value, size).dp
     Row(Modifier.fillMaxSize().padding(if (size == WidgetSize.COMPACT) 10.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val art = nowPlaying?.art
-        Box((if (size == WidgetSize.EXPANDED) Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true) else Modifier.size(artSize)).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f))) {
+        Box((if (size == WidgetSize.EXPANDED) Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true) else Modifier.size(artSize)).clip(RoundedCornerShape(10.dp)).background(inkTint(0.08f))) {
             if (art != null) androidx.compose.foundation.Image(
                 bitmap = art.asImageBitmap(), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
             ) else androidx.compose.material3.Icon( // (838: never an empty square)
-                androidx.compose.material.icons.Icons.Filled.MusicNote, contentDescription = null, tint = Color.White.copy(alpha = 0.55f),
+                androidx.compose.material.icons.Icons.Filled.MusicNote, contentDescription = null, tint = panelInk().copy(alpha = 0.55f),
                 modifier = Modifier.align(Alignment.Center).fillMaxSize(0.4f)
             )
         }

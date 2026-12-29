@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.inset
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -82,6 +83,12 @@ internal object VoltUi {
 }
 
 /**
+ * 883: [base] shaded by [k] for a panel's depth. On a light panel only a quarter of it: the shade made for dark glass left a
+ * light theme's windows a murky grey, with its dark and accent writing hard to read on it. A dark panel is shaded as ever. Pure.
+ */
+internal fun panelDeeper(base: Color, k: Float): Color = lerpColor(base, Color.Black, if (base.luminance() > 0.5f) k * 0.25f else k)
+
+/**
  * A panel's surface: Volt = dark glass (gradient, hairline, top sheen); Classic = the plain [base] fill.
  * Clips to [shape]. Use in place of `.clip(shape).background(surfaceRaised)`.
  */
@@ -108,9 +115,9 @@ internal fun Modifier.voltSurface(
         else -> Unit
     }
     val top = lerpColor(base, Color.White, 0.05f).copy(alpha = base.alpha * alpha)
-    val bottom = lerpColor(base, Color.Black, 0.18f).copy(alpha = base.alpha * alpha)
+    val bottom = panelDeeper(base, 0.18f).copy(alpha = base.alpha * alpha)
     // (Update 496: inside a Channel grid window the glass edge is drawn in its writing colour — a white hairline on a white card vanished.)
-    val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) winTint(0.09f) else VoltUi.hairline
+    val hairline = if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) winTint(0.09f) else if (base.luminance() > 0.5f) inkTint(0.09f) else VoltUi.hairline
     return this
         .clip(shape)
         .background(Brush.verticalGradient(listOf(top, bottom)))
@@ -136,7 +143,7 @@ internal fun Modifier.voltSurface(
  * the bottom edge, and a glowing double rim in the accent.
  */
 private fun Modifier.capsuleSurface(shape: Shape, base: Color, alpha: Float, edge: Color?, accent: Color): Modifier {
-    val core = lerpColor(base, Color.Black, 0.38f).copy(alpha = base.alpha * alpha)
+    val core = panelDeeper(base, 0.38f).copy(alpha = base.alpha * alpha)
     return this
         .clip(shape)
         .background(core)
@@ -220,7 +227,7 @@ private fun Modifier.crtSurface(shape: Shape, base: Color, alpha: Float, edge: C
         .drawWithCache {
             val outline = shape.createOutline(size, layoutDirection, this)
             val vignette = Brush.radialGradient(
-                listOf(accent.copy(alpha = 0.07f), Color.Transparent, Color.Black.copy(alpha = 0.32f)),
+                listOf(accent.copy(alpha = 0.07f), Color.Transparent, Color.Black.copy(alpha = if (base.luminance() > 0.5f) 0.08f else 0.32f)),
                 center = Offset(size.width / 2f, size.height / 2f), radius = maxOf(size.width, size.height) * 0.75f
             )
             val gap = 3.dp.toPx()
@@ -244,7 +251,7 @@ private fun Modifier.crtSurface(shape: Shape, base: Color, alpha: Float, edge: C
  */
 @Composable
 private fun Modifier.neonSurface(shape: Shape, base: Color, alpha: Float, edge: Color?, accent: Color): Modifier {
-    val fill = lerpColor(base, Color.Black, 0.55f).copy(alpha = base.alpha * alpha)
+    val fill = panelDeeper(base, 0.55f).copy(alpha = base.alpha * alpha)
     val lite = LocalLiteEffects.current
     val power = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (lite) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
@@ -286,7 +293,7 @@ private fun Modifier.cartridgeSurface(shape: Shape, base: Color, alpha: Float, e
     val shell = lerpColor(base, Color(0xFF5A5C66), 0.18f).copy(alpha = base.alpha * alpha)
     return this
         .clip(shape)
-        .background(Brush.verticalGradient(listOf(lerpColor(shell, Color.White, 0.06f), lerpColor(shell, Color.Black, 0.2f))))
+        .background(Brush.verticalGradient(listOf(lerpColor(shell, Color.White, 0.06f), panelDeeper(shell, 0.2f))))
         .drawWithContent {
             val side = 7.dp.toPx()
             val lab = androidx.compose.ui.geometry.Size((size.width - side * 2).coerceAtLeast(0f), (size.height - 6.dp.toPx()).coerceAtLeast(0f))

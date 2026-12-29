@@ -4874,7 +4874,7 @@ private fun ControlsContent(appearance: AppearanceSettings, onChange: (Appearanc
                 MutedNote("Legend preview: ")
                 listOf("A", "B", "X", "Y").forEach { k ->
                     Spacer(Modifier.width(6.dp))
-                    GlyphPill(k)
+                    GlyphPill(k, panelInk())
                 }
             }
         }

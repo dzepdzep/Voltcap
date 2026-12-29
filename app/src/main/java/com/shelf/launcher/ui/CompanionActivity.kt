@@ -251,7 +251,7 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
                         .width(96.dp)
                         .height(134.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(Color.White.copy(alpha = 0.08f))
+                        .background(inkTint(0.08f))
                 ) {
                     if (info.coverUrl != null) {
                         AsyncImage(
@@ -267,7 +267,7 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
                         gameDisplayName(info.title), color = ShelfTheme.colors.textPrimary, fontSize = 24.sp,
                         fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
                     )
-                    FullText(com.shelf.launcher.data.ConsoleNames.display(info.platform), color = ShelfTheme.secondary, fontSize = 14.sp, fontWeight = FontWeight.Bold, reserve = false)
+                    FullText(com.shelf.launcher.data.ConsoleNames.display(info.platform), color = statusReadable(ShelfTheme.secondary, ShelfTheme.background, 6.5f), fontSize = 14.sp, fontWeight = FontWeight.Bold, reserve = false)
                     Spacer(Modifier.height(10.dp))
                     Text(
                         "This session  " + clock(session),
@@ -286,7 +286,7 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
                         Spacer(Modifier.height(4.dp))
                         Box(
                             Modifier.fillMaxWidth().height(5.dp).clip(RoundedCornerShape(3.dp))
-                                .background(Color.White.copy(alpha = 0.15f))
+                                .background(inkTint(0.15f))
                         ) {
                             Box(
                                 Modifier.fillMaxWidth((info.raEarned.toFloat() / info.raPossible).coerceIn(0f, 1f))
@@ -336,8 +336,8 @@ internal fun CompanionPerfScreen(info: CompanionInfo, onBack: () -> Unit) {
                 fontWeight = FontWeight.Bold, maxLines = 2, reserve = false,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
             )
-            PerfPage()
-            Spacer(Modifier.weight(1f))
+            // (883: the readings scroll in the room above the Back row - with "Why n/a?" under them they pushed Back off a short screen.)
+            Box(Modifier.weight(1f).fillMaxWidth().verticalScroll(androidx.compose.foundation.rememberScrollState())) { PerfPage() }
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                 Spacer(Modifier.weight(1f))
                 Chip("Back to Voltcap", accent = false, onClick = onBack)

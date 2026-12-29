@@ -45,7 +45,7 @@ internal fun WhoIsPlayingScreen(names: List<String?>, active: Int, onPick: (Int)
     Dialog(onDismissRequest = onSkip, properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false, decorFitsSystemWindows = false)) {
         // (Update 514: the whole display on a Retroid too — see ProfileSelectScreen.)
         ImmersiveDialogWindow()
-        Box(Modifier.fillMaxSize().background(Color(0xF2080A0E)), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxSize().background(Color(0xF2080A0E)), contentAlignment = Alignment.Center) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (883: dark in every theme, its button too)
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text("Who is playing?", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(6.dp))
@@ -80,6 +80,6 @@ internal fun WhoIsPlayingScreen(names: List<String?>, active: Int, onPick: (Int)
                 Spacer(Modifier.height(26.dp))
                 Chip("Skip", accent = false, onClick = onSkip)
             }
-        }
+        } }
     }
 }

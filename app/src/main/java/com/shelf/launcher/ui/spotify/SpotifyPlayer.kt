@@ -180,7 +180,7 @@ internal fun SpotifyFullPlayer(
     val shuffleOn = state.shuffle_state == true
     val volume = state.device?.volume_percent
 
-    Box(modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(Color.Black)) {
+    Box(modifier.fillMaxSize().clip(RoundedCornerShape(16.dp)).background(Color.Black)) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (883: dark in every theme, its buttons too)
         if (cover != null && com.shelf.launcher.ui.AlbumArtBlur.enabled) {
             // Blur needs Android 12+; older devices get the dimmed art as-is. Same blur as every player.
             AsyncImage(
@@ -245,7 +245,7 @@ internal fun SpotifyFullPlayer(
                 PercentSlider("Album art blur", blurPercent, onBlurChange)
             }
         }
-    }
+    } }
 }
 
 /** Opens [uri] in the Spotify app; shared by the screen's inline help. */

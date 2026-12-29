@@ -283,7 +283,7 @@ internal val LocalWindowStyle = androidx.compose.runtime.staticCompositionLocalO
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun winTint(alpha: Float): Color =
     if (LocalWindowStyle.current == WindowLook.Style.CHANNEL) ShelfTheme.colors.textPrimary.copy(alpha = (alpha * 1.8f).coerceAtMost(1f))
-    else Color.White.copy(alpha = alpha)
+    else inkTint(alpha) // (883: a switch's empty track, lines and boxes were white on white in a light theme)
 
 /**
  * Update 496 (phase 3): the rim of a window that draws its own scene inside (the Save Vault) — only the frame follows
@@ -302,6 +302,11 @@ internal fun Modifier.windowRim(style: WindowLook.Style, shape: Shape, rimColor:
         }
     }
 }
+
+/** 883: writing and thin icons on a panel in the theme's colours: white as ever on a dark one, the theme's dark writing on a light one. */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun panelInk(): Color = ShelfTheme.colors.let { if (it.surface.luminance() > 0.5f) it.textPrimary else Color.White }
 
 /**
  * Update 495: the faint white tints panels use for lines, tracks and field edges — on a light surface (the Lobby theme,

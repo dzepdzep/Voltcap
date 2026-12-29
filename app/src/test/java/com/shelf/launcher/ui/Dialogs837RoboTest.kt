@@ -276,15 +276,21 @@ internal class Dialogs837RoboTest(private val name: String) {
         compose.mainClock.autoAdvance = false
         val on = androidx.compose.runtime.mutableStateOf(true)
         lateinit var root: android.view.View
-        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme {
+        val theme = System.getenv("VOLTCAP_DIALOGS_THEME")?.let { n -> com.shelf.launcher.ui.theme.AppTheme.entries.first { it.name == n } } // 883: e.g. LOBBY, the light one
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = theme ?: com.shelf.launcher.ui.theme.AppTheme.EMBER) {
             root = androidx.compose.ui.platform.LocalView.current
             Box(Modifier.fillMaxSize().background(com.shelf.launcher.ui.theme.ShelfTheme.colors.background), contentAlignment = Alignment.Center) { if (on.value) all.getValue(name)() } } }
         frames(if (draw) 90 else 20)
         if (draw && name == "SaveExplorerConnected") repeat(20) { Thread.sleep(100); frames(6) } // (its saves are made on a thread of their own)
         if (draw) {
             val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.takeIf { it.isShowing }?.window?.decorView ?: root.rootView
-            val f = java.io.File("build/dialogs837/${w}x${h}_x$font").apply { mkdirs() }.resolve("$name.png")
-            java.io.FileOutputStream(f).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            val f = java.io.File("build/dialogs837/${w}x${h}_x$font" + (theme?.let { "_" + it.name } ?: "")).apply { mkdirs() }.resolve("$name.png")
+            val shot = hardwareShot(v)
+            java.io.FileOutputStream(f).use { shot.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            // 883: writing that hardly reads on what is behind it (a list beside the pictures, for the light theme's look-through).
+            val nodes = compose.onAllNodes(androidx.compose.ui.test.isDialog().not() and androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult), useUnmergedTree = true)
+                .fetchSemanticsNodes(atLeastOneRootRequired = false).filter { n -> n.root?.let { (it as? androidx.compose.ui.platform.ViewRootForTest)?.view?.rootView === v.rootView } ?: true }
+            TextContrast883.weak(nodes, shot, 3.0).forEach { w -> f.resolveSibling("contrast.txt").appendText("%s\t%.2f\t%s\n".format(name, w.ratio, w.text.replace('\n', ' '))) }
         }
         compose.runOnUiThread { on.value = false }; frames(10)
         if (name == "TunerEditor") com.shelf.launcher.device.tune.TuneHardware.resetCaches()
