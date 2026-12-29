@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-97 Update 890 (for the version after v0.7.2) - OPEN, build qa-890-51613bd
+### HW-97 Update 890 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-890-51613bd, 0 crashes): 1, 3, 5, 6 PASS; 2 and 4 PASS but for Artwork library's enlarged picture (D890); 7 PASS in Spotlight, FAIL in the Voltcap row (D891, one measurement)
+Results: docs/qa-evidence/hw-20261229-890/RESULTS.md. D876, D885 to D889 verified. New and small: D890 to D893. Open: Bar's logo at the moment it comes in; the Voltcap row's speed once more (D891).
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.
 1. Game windows of Panels, Blades, Airy, Case flow and three others: Right and Down five times from Play: one key always lit, never none; a tap on "B Back" still closes (D885).
 2. Artwork library, Dashboard, Cinema, Arctic hub, Hero tiles: from a game without a picture to one with, and back, ten times: no black frame (D886). Home just opened, L2 / R2: the big picture as fast as before.
@@ -375,7 +376,8 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 6. L2 / R2 at the first visit: Disc station, "Other apps": the printed disc in the first frame; a drawn Game Boy cover with its console in Spotlight and Storage boxes (D876).
 7. Speed: Left / Right held in the Voltcap row and Spotlight: late frames no more than in qa-888; 0 crashes.
 
-### HW-96 Update 889 (for the version after v0.7.2) - OPEN, build qa-890-51613bd
+### HW-96 Update 889 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-890-51613bd, 0 crashes): 1, 2, 3 PASS; 4 and 5 PASS in part; 6 done (D893); 7 NOT TESTED
+Results: docs/qa-evidence/hw-20261229-890/RESULTS.md. Open: taps in more homes, the parts with a touch of their own (news row, player bar, Edit Home), Twin showcase to the right, a second screen (Thor), the glow in Choose a category.
 LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless back at the end.
 1. Bar, Spotlight, Console hub, Game shelf, Disc station, Resume, Custom: a short flick = one game, a long swipe several, both ways; the picture and name follow, nothing jumps back.
 2. Live tiles, Channel grid, Hero tiles: a page / a column. Cinema, Arctic hub: along the row, up / down to the next. Cross menu: up / down games, sideways categories.
@@ -386,6 +388,7 @@ LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless
 7. Choose a category: the glow stays off the name under the tile. 0 crashes.
 
 ### HW-95 Update 888 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-888-3943cde, 0 crashes): 3, 7, 8, 9 PASS; 1 PASS but for the Voltcap row's swipe (D887); 2, 4, 5, 6 PASS in part
+29 Dec 2026 (qa-890-51613bd, docs/qa-evidence/hw-20261229-890/RESULTS.md): 1, Panels with 3 and 5 games PASS. Still open: Cinema's R1 tiles, Bar's logo at the moment it comes in, a key row that really scrolls (no time).
 Results: docs/qa-evidence/hw-20261229-888/RESULTS.md. D870, D879 to D883 verified; D876 and D884 with small rests. New and small: D885 to D889. Open: Panels with 3 and 5 games, Cinema's R1 tiles, Bar's logo at the moment it comes in, a key row that really scrolls.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
 1. Two games, Endless on: Panels, Pocket Quest, Artwork library: five presses each way, then held: always the way you press (D882). By swipe in the Voltcap row, Hero, Card binder, Night menu. With 3 and 5 games as before.
