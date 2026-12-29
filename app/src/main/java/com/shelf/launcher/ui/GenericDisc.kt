@@ -359,27 +359,36 @@ private fun rememberBrandedDiscOverlay(console: String): Pair<Boolean, BrandedDi
 @Composable
 private fun rememberBrandedDiscOverlayAt(path: String, console: String): Pair<Boolean, BrandedDisc?> {
     val context = LocalContext.current
-    val accent = consoleColor(discAccentKey(console))
     val cacheKey = "$path|$console"
     val got by produceState(brandedCache[cacheKey]?.let { true to it } ?: (false to null), cacheKey) {
         if (value.first) return@produceState
-        value = true to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val src = context.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) } ?: return@runCatching null
-                val bmp = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
-                val logoBmp = decodeColourLogo(context, console)
-                val sample = logoBmp?.let { logoPixels(it) }
-                val colourLogo = sample != null && discLogoGoesInColour(sample)
-                val band = paintDiscBand(bmp, accent.toArgbInt(), eraseLogo = colourLogo)
-                val box = if (band == null) Rect(0f, 0f, 0f, 0f) else discLogoBox(band.first, band.second, bmp.height)
-                // (Update 508: a colour logo with dark parts — Nintendo's grey-and-black GB, SNES's purple, Sega's navy — gets a
-                // fine light outline baked round it once, so its dark parts read on the dark band.)
-                val shown = if (colourLogo && band != null) (if (discLogoNeedsHalo(sample!!)) withLogoHalo(logoBmp!!) else logoBmp!!) else null
-                BrandedDisc(bmp.asImageBitmap(), shown?.asImageBitmap(), box)
-            }.getOrNull()
-        }?.also { brandedCache[cacheKey] = it }
+        value = true to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { makeBrandedDisc(context, path, console) }
     }
     return got
+}
+
+/** 888 (D876): [console]'s printed disc made before a category shows it: read then, its games' first disc stood blank for four to eight frames. */
+internal suspend fun warmBrandedDisc(context: android.content.Context, console: String) {
+    val path = com.shelf.launcher.data.SystemLogos.discAsset(console) ?: return
+    if (brandedCache["$path|$console"] == null) makeBrandedDisc(context, path, console)
+}
+
+/** The console's disc overlay with its band painted, kept in [brandedCache]. Off the screen's thread. */
+private suspend fun makeBrandedDisc(context: android.content.Context, path: String, console: String): BrandedDisc? {
+    val accent = consoleColor(discAccentKey(console))
+    return runCatching {
+        val src = context.assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) } ?: return@runCatching null
+        val bmp = src.copy(android.graphics.Bitmap.Config.ARGB_8888, true)
+        val logoBmp = decodeColourLogo(context, console)
+        val sample = logoBmp?.let { logoPixels(it) }
+        val colourLogo = sample != null && discLogoGoesInColour(sample)
+        val band = paintDiscBand(bmp, accent.toArgbInt(), eraseLogo = colourLogo)
+        val box = if (band == null) Rect(0f, 0f, 0f, 0f) else discLogoBox(band.first, band.second, bmp.height)
+        // (Update 508: a colour logo with dark parts — Nintendo's grey-and-black GB, SNES's purple, Sega's navy — gets a
+        // fine light outline baked round it once, so its dark parts read on the dark band.)
+        val shown = if (colourLogo && band != null) (if (discLogoNeedsHalo(sample!!)) withLogoHalo(logoBmp!!) else logoBmp!!) else null
+        BrandedDisc(bmp.asImageBitmap(), shown?.asImageBitmap(), box)
+    }.getOrNull()?.also { brandedCache["$path|$console"] = it }
 }
 
 private fun Color.toArgbInt(): Int = android.graphics.Color.argb((alpha * 255).toInt(), (red * 255).toInt(), (green * 255).toInt(), (blue * 255).toInt())

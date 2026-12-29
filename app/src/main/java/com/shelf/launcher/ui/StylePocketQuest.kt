@@ -1452,6 +1452,7 @@ internal fun pqStep(c: StyleCtx, d: Int): Boolean {
     if (next == f) return false
     PqNav.lastSet = next
     PqNav.lastSetGames = c.games
+    StyleLoop.walked += d // (888, D882)
     c.actions.select(next)
     return true
 }

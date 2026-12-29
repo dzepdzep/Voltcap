@@ -592,8 +592,8 @@ private fun ArcadeRow(c: StyleCtx, miniH: Dp, modifier: Modifier) {
                 if (n > 0) {
                     if (target !in 0 until n) target = latestFocus.coerceIn(0, n - 1)
                     val was = target
-                    while (acc <= -stepPx) { acc += stepPx; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
-                    while (acc >= stepPx) { acc -= stepPx; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
+                    while (acc <= -stepPx) { acc += stepPx; if (latestLoop) StyleLoop.walked += 1; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
+                    while (acc >= stepPx) { acc -= stepPx; if (latestLoop) StyleLoop.walked -= 1; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
                     if (target != was) select(target)
                 }
             }
@@ -681,8 +681,8 @@ private fun ArcadeHallMode(c: StyleCtx, g: Game, launch: (Game) -> Unit, modifie
             if (n > 0) {
                 if (target !in 0 until n) target = latestFocus.coerceIn(0, n - 1)
                 val was = target
-                while (acc <= -stepPx) { acc += stepPx; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
-                while (acc >= stepPx) { acc -= stepPx; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
+                while (acc <= -stepPx) { acc += stepPx; if (latestLoop) StyleLoop.walked += 1; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
+                while (acc >= stepPx) { acc -= stepPx; if (latestLoop) StyleLoop.walked -= 1; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
                 if (target != was) select(target)
             }
         }

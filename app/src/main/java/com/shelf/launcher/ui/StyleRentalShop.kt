@@ -306,7 +306,8 @@ internal fun StyleRentalShop(c: StyleCtx, modifier: Modifier = Modifier) {
             .padding(horizontal = 18.dp, vertical = 5.dp),
             contentAlignment = Alignment.Center) {
             val plat = st?.platform?.takeIf { st.special == null && !com.shelf.launcher.data.isCollectionKey(it) }
-            if (plat != null) PlatformLogo(plat, st.label, Modifier.height(24.dp).width(200.dp), textColor = Color.White, textSize = 15.sp, blackToWhite = true)
+            if (plat != null) PlatformLogo(plat, st.label, Modifier.height(24.dp).width(200.dp), textColor = Color.White, textSize = 15.sp,
+                tint = if (PlatformLogos.whiteOnDark(plat)) Color.White else null) // (888, D879: the Game Boy's navy was lost on the black sign)
             else Text((st?.label ?: c.categoryLabel).uppercase(), color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp,
                 style = TextStyle(shadow = Shadow(Color.White.copy(alpha = 0.5f), Offset.Zero, 10f)))
         }

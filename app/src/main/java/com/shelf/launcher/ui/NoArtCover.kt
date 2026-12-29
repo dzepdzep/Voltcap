@@ -58,6 +58,24 @@ private val NO_ART_STACK = floatArrayOf(0.44f, 0.5f, 0.56f, 0.62f, 0.68f)
 internal const val NO_ART_MIN = 20f
 
 /** The width (px) a console's picture is decoded at for one drawn [px] wide: one of a few shared sizes, never smaller. Pure. */
+private fun consolePictureRequest(context: android.content.Context, model: String, bucket: Int) =
+    coil.request.ImageRequest.Builder(context).data(model).size(bucket, bucket * 2 / 3).precision(coil.size.Precision.INEXACT)
+        .memoryCacheKey("$model|pic|$bucket").build()
+
+/** 888 (D876): the sizes the console pictures on screen were asked at last; the next categories' consoles are made ready at the same ones. */
+private object ConsoleSizes {
+    private val last = ArrayDeque<Int>()
+    fun used(bucket: Int) = synchronized(last) { last.remove(bucket); last.addFirst(bucket); if (last.size > 3) last.removeLast(); Unit }
+    fun now(): List<Int> = synchronized(last) { last.toList() }.ifEmpty { listOf(180, 270) }
+}
+
+/** 888 (D876): [platform]'s picture ready before a drawn cover asks for it (its tile stood without the console for two frames). */
+internal fun warmConsolePicture(context: android.content.Context, platform: String) {
+    val model = ConsoleArt.model(platform) ?: return
+    val loader = coil.Coil.imageLoader(context)
+    ConsoleSizes.now().forEach { b -> consolePictureRequest(context, model, b).let { r -> if (r.memoryCacheKey?.let { loader.memoryCache?.get(it) } == null) loader.enqueue(r) } }
+}
+
 internal fun consolePictureBucket(px: Int): Int = CONSOLE_BUCKETS.firstOrNull { it >= px } ?: CONSOLE_BUCKETS.last()
 private val CONSOLE_BUCKETS = intArrayOf(120, 180, 270, 400, 600, 900, 1200)
 
@@ -92,8 +110,7 @@ internal fun ConsolePicture(platform: String, modifier: Modifier, light: Boolean
         if (light) ConsoleLight()
         val bucket = consolePictureBucket(drawn.toInt())
         val req = remember(model, bucket, context) {
-            coil.request.ImageRequest.Builder(context).data(model).size(bucket, bucket * 2 / 3).precision(coil.size.Precision.INEXACT)
-                .memoryCacheKey("$model|pic|$bucket").build()
+            consolePictureRequest(context, model, bucket).also { ConsoleSizes.used(bucket) }
         }
         AsyncImage(req, null, Modifier.fillMaxSize(), contentScale = ContentScale.Fit, onError = { failed = true })
     }

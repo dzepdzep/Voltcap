@@ -216,7 +216,7 @@ internal fun panelsKey(event: KeyEvent, reach: (Boolean) -> Boolean): Boolean {
                 val n = c.games.size
                 if (n == 0) return take()
                 val next = if (StyleLoop.on && n > 1) (c.focus + d).mod(n) else (c.focus + d).coerceIn(0, n - 1)
-                if (next != c.focus) { c.actions.select(next); pdSound(KitSound.MOVE, UiSound.MOVE) } else if (first) EdgeBump.hit(d)
+                if (next != c.focus) { StyleLoop.walked += d /* (888, D882) */; c.actions.select(next); pdSound(KitSound.MOVE, UiSound.MOVE) } else if (first) EdgeBump.hit(d)
             } else {
                 val n = PanelNav.countOf(ch, c.games.size)
                 val cur = PanelNav.colOf(ch)
@@ -416,14 +416,15 @@ private fun PanelChannel(c: StyleCtx, p: PanelPalette, ch: Int, on: Boolean, row
                 detectHorizontalDragGestures(onDragStart = { acc = 0f }) { chg, dx ->
                     chg.consume(); acc += dx
                     val step = 60.dp.toPx()
-                    fun go(place: Int) {
+                    fun go(d: Int) {
+                        val place = latestFocus + d
                         val to = if (loop) place.mod(latestN) else place
                         if (to !in 0 until latestN) return
-                        if (ch == PanelNav.GAMES) select(to) else PanelNav.setColOf(ch, to)
+                        if (ch == PanelNav.GAMES) { StyleLoop.walked += d; select(to) } else PanelNav.setColOf(ch, to)
                         pdSound(KitSound.MOVE, UiSound.MOVE)
                     }
-                    if (acc <= -step) { acc = 0f; go(latestFocus + 1) }
-                    if (acc >= step) { acc = 0f; go(latestFocus - 1) }
+                    if (acc <= -step) { acc = 0f; go(1) }
+                    if (acc >= step) { acc = 0f; go(-1) }
                 }
             }
         ) {

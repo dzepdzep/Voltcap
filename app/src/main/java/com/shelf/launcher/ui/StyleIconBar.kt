@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -278,6 +280,9 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
     }
 }
 
+/** 888: how long a logo may take before its game's name stands in for it. */
+private const val LOGO_LATE_MS = 300L
+
 /** Lower left, like the console: the logo (or the name, big), a line about the game, Play Game and •••; time at the right. */
 @Composable
 private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Boolean, roomy: Boolean) {
@@ -287,14 +292,7 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
         // (815, D496 - KONKR / RP Classic: the title, the platform and Play stood 4 dp right of the first tile and the category tab;
         // one Bar edge now, BAR_EDGE - the tab, the tiles and this column)
         Column(Modifier.fillMaxWidth(0.62f).padding(start = BAR_EDGE)) {
-            LogoElseName(logo, { url, failed ->
-                // The scraped logo (SteamGridDB). (849: its name stands by its tile above; under the logo it was there a third time.)
-                coil.compose.AsyncImage(
-                    url, titles.display(g.name), onError = { failed() }, contentScale = androidx.compose.ui.layout.ContentScale.Fit,
-                    alignment = Alignment.CenterStart,
-                    modifier = Modifier.height(if (compact) 52.dp else 76.dp).fillMaxWidth()
-                )
-            }) {
+            val name: @Composable () -> Unit = {
                 FitText(
                     titles.display(g.name).uppercase(), color = Color.White, maxSize = if (compact) 22.sp else 32.sp, minSize = 13.sp,
                     maxLines = 2, fontWeight = FontWeight.Light, style = nameTextStyle(NameBackdrop.SHADOW),
@@ -302,6 +300,21 @@ private fun BarTitle(c: StyleCtx, g: com.shelf.launcher.data.Game, compact: Bool
                     wholeWords = true, slideWhenCut = true
                 )
             }
+            LogoElseName(logo, { url, failed ->
+                // The scraped logo (SteamGridDB). (849: its name stands by its tile above; under the logo it was there a third time.)
+                // (888, D884: a logo that takes its time - a first download - left the place empty: the name stands there until it has come.)
+                val context = androidx.compose.ui.platform.LocalContext.current
+                var here by remember(url) { mutableStateOf(false) }
+                var late by remember(url) { mutableStateOf(false) }
+                LaunchedEffect(url) { kotlinx.coroutines.delay(LOGO_LATE_MS); late = !here }
+                Box(Modifier.height(if (compact) 52.dp else 76.dp).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                    coil.compose.AsyncImage(
+                        remember(url, context) { logoRequest(context, url) }, titles.display(g.name), onSuccess = { here = true; late = false }, onError = { failed() },
+                        contentScale = androidx.compose.ui.layout.ContentScale.Fit, alignment = Alignment.CenterStart, modifier = Modifier.fillMaxSize()
+                    )
+                    if (late) name()
+                }
+            }) { name() }
             Spacer(Modifier.height(6.dp))
             Text(
                 titles.console(g.platform) + (c.lastPlayed(g)?.let { " · Last played: " + lastPlayedLabel(it) } ?: ""),

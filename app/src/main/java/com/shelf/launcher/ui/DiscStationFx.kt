@@ -121,8 +121,9 @@ internal fun DiscTitleArt(c: StyleCtx, g: Game, compact: Boolean, modifier: Modi
     var failed by remember(logo) { mutableStateOf(false) }
     Box(modifier, contentAlignment = Alignment.Center) {
         if (logo != null && !failed) {
+            val context = androidx.compose.ui.platform.LocalContext.current
             AsyncImage(
-                logo, titles.display(g.name), contentScale = ContentScale.Fit, onError = { failed = true },
+                remember(logo, context) { logoRequest(context, logo) }, titles.display(g.name), contentScale = ContentScale.Fit, onError = { failed = true },
                 modifier = Modifier.fillMaxSize()
             )
         } else {

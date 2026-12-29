@@ -10,7 +10,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.key.onPreviewKeyEvent
@@ -304,7 +303,8 @@ internal fun UniformKeyRow(keysIn: List<WinAction>, gap: Dp, twoLine: Boolean = 
         content = {
             // (The row says it scrolls, as a scrolling list does - accessibility, and the popup gate, which counts a key scrolled
             // out of its row as reachable, not cut.)
-            Box(Modifier.clipToBounds().semantics {
+            // (888, D881 - Airy: the lit Play lifts by 4 dp and its circle was cut flat. Cut at the sides only, where keys scroll out.)
+            Box(Modifier.graphicsLayer { clip = true; shape = KeyRowSides }.semantics {
                 horizontalScrollAxisRange = androidx.compose.ui.semantics.ScrollAxisRange(
                     value = { offset.value }, maxValue = { (geom?.maxOffset ?: 0).toFloat() })
             }) {
@@ -398,6 +398,14 @@ internal fun UniformKeyColumn(keys: List<WinAction>, gap: Dp, fill: Boolean = fa
         val rows = maxOf(ps.size, if (ps.isEmpty()) 0 else slots)
         val total = if (rows == 0) 0 else rows * h + (rows - 1) * gapPx
         layout(w, total) { ps.forEachIndexed { i, p -> p.place(0, i * (h + gapPx)) } }
+    }
+}
+
+/** 888 (D881): a key row's view: cut at its sides, open above and below for a lit key's lift, ring and glow. */
+private val KeyRowSides = object : Shape {
+    override fun createOutline(size: androidx.compose.ui.geometry.Size, layoutDirection: androidx.compose.ui.unit.LayoutDirection, density: androidx.compose.ui.unit.Density): androidx.compose.ui.graphics.Outline {
+        val air = 14f * density.density
+        return androidx.compose.ui.graphics.Outline.Rectangle(androidx.compose.ui.geometry.Rect(0f, -air, size.width, size.height + air))
     }
 }
 

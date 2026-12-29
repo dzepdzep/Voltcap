@@ -31,7 +31,9 @@ internal fun loopRowOn(c: StyleCtx): Boolean = c.state.appearance.loopRow && c.g
 // so the R1 tile switched nothing there.)
 internal fun endlessApplies(layout: com.shelf.launcher.data.HomeLayout): Boolean =
     layout != com.shelf.launcher.data.HomeLayout.HERO_TILES && layout != com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE &&
-        layout != com.shelf.launcher.data.HomeLayout.POCKET_RIBBON // Update 401: the Pocket ribbon stops at its ends
+        layout != com.shelf.launcher.data.HomeLayout.POCKET_RIBBON && // Update 401: the Pocket ribbon stops at its ends
+        // 888 (D883): Cinema's and Arctic's several rows each stop at their ends too, the switch did nothing there.
+        layout != com.shelf.launcher.data.HomeLayout.CINEMA && layout != com.shelf.launcher.data.HomeLayout.ARCTIC
 
 /**
  * The virtual place of [focus] on an endless row of [n] games: it moves by the D-pad's step ([tick] / [step] from the
@@ -39,17 +41,19 @@ internal fun endlessApplies(layout: com.shelf.launcher.data.HomeLayout): Boolean
  * just [focus]. A new list of the same size keeps the place; a different size starts again at [focus].
  */
 @Composable
-internal fun rememberLoopFocus(focus: Int, n: Int, loop: Boolean, tick: Int, step: Int, list: Any?): Int {
-    // [last focus, virtual focus, last tick, size, looping]
-    val t = remember { intArrayOf(focus, focus, tick, n, 0) }
+internal fun rememberLoopFocus(focus: Int, n: Int, loop: Boolean, tick: Int, step: Int, list: Any?,
+    /** 888 (D882): the steps a layout's own keys left word of ([StyleLoop.walked]); told which way a move without a [tick] went. */
+    walked: Int = 0): Int {
+    // [last focus, virtual focus, last tick, size, looping, last walked]
+    val t = remember { intArrayOf(focus, focus, tick, n, 0, walked) }
     val seen = remember { arrayOfNulls<Any>(1) }
     if (!loop || n <= 0) {
-        t[0] = focus; t[1] = focus; t[2] = tick; t[3] = n; t[4] = 0
+        t[0] = focus; t[1] = focus; t[2] = tick; t[3] = n; t[4] = 0; t[5] = walked
         seen[0] = list
         return focus
     }
     if (t[4] == 0 || t[3] != n) {
-        t[0] = focus; t[1] = focus; t[2] = tick; t[3] = n; t[4] = 1
+        t[0] = focus; t[1] = focus; t[2] = tick; t[3] = n; t[4] = 1; t[5] = walked
     } else if (seen[0] != null && seen[0] !== list) {
         // Re-sorted, or art came in: carry on from the same place on the endless row.
         t[1] = t[1] - t[1].mod(n) + focus
@@ -69,10 +73,16 @@ internal fun rememberLoopFocus(focus: Int, n: Int, loop: Boolean, tick: Int, ste
         }
     }
     if (t[0] != focus) {
+        // (888, D882 - Panels, two games: both ways round are equally short, and every other ▶ went left. The key says which way it was.)
+        val w = walked - t[5]
         // A jump (a tap, a letter): the shorter way round.
         var d = focus - t[0]
-        if (d > n / 2) d -= n
-        if (d < -n / 2) d += n
+        if (w != 0 && (t[0] + w).mod(n) == focus) d = w
+        else {
+            if (d > n / 2) d -= n
+            if (d < -n / 2) d += n
+        }
+        t[5] = walked
         t[1] += d
         t[0] = focus
     }
@@ -82,7 +92,7 @@ internal fun rememberLoopFocus(focus: Int, n: Int, loop: Boolean, tick: Int, ste
 /** [rememberLoopFocus] for a style home's row. */
 @Composable
 internal fun rememberLoopFocus(c: StyleCtx): Int =
-    rememberLoopFocus(c.focus, c.games.size, loopRowOn(c), c.state.loopTick, c.state.loopStep, c.games)
+    rememberLoopFocus(c.focus, c.games.size, loopRowOn(c), c.state.loopTick, c.state.loopStep, c.games, StyleLoop.walked)
 
 /**
  * A lazy row of [c]'s games that goes round: how many items it holds, which game item [i] shows, which item is the

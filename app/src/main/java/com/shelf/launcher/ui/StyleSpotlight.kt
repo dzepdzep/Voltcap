@@ -749,7 +749,7 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
         val g = c.games[i]
         val sel = here && StyleNav.zone == StyleNav.Zone.GAMES
         // (Update 243, #94: where the tile sits on screen, read only while placing its name — see below.)
-        val tileX = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+        val tileX = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(Float.NaN) }
         Box(
             Modifier.wrapContentSize(Alignment.TopStart, unbounded = true)
                 .onGloballyPositioned { tileX.floatValue = it.positionInWindow().x }
@@ -788,10 +788,14 @@ private fun SpotMenuTiles(c: StyleCtx, pulse: androidx.compose.runtime.State<Flo
                             // name ran past the screen's left edge on the Thor.)
                             val centred = (w.toPx() - wPx) / 2f
                             val margin = 8.dp.toPx()
-                            val lo = margin - tileX.floatValue
-                            val hi = spotView.width - margin - tileX.floatValue - wPx
-                            val x = if (spotView.width > 0 && hi >= lo) centred.coerceIn(lo, hi) else centred
-                            layout(0, 0) { pl.placeWithLayer(x.toInt(), (h + 8.dp).roundToPx()) { alpha = if (namedNow) 1f else grow.coerceIn(0f, 1f) } }
+                            layout(0, 0) {
+                                // (888, D876: in a tile's very first frame its place isn't told yet - asked for here, else the name stood beside it.)
+                                val at = tileX.floatValue.takeUnless { it.isNaN() } ?: coordinates?.positionInWindow()?.x ?: 0f
+                                val lo = margin - at
+                                val hi = spotView.width - margin - at - wPx
+                                val x = if (spotView.width > 0 && hi >= lo) centred.coerceIn(lo, hi) else centred
+                                pl.placeWithLayer(x.toInt(), (h + 8.dp).roundToPx()) { alpha = if (namedNow) 1f else grow.coerceIn(0f, 1f) }
+                            }
                         }
                 )
             }

@@ -442,10 +442,12 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
                         var target = latestFocus
                         while (acc <= -stepPx) {
                             acc += stepPx
+                            if (latestLoop) StyleLoop.walked += 1
                             target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1)
                         }
                         while (acc >= stepPx) {
                             acc -= stepPx
+                            if (latestLoop) StyleLoop.walked -= 1
                             target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0)
                         }
                         if (target != latestFocus) {

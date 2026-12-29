@@ -108,6 +108,7 @@ private fun artLibStep(c: StyleCtx, d: Int): Boolean {
     if (n == 0) return false
     val to = if (loopRowOn(c)) (c.focus + d).mod(n) else (c.focus + d).coerceIn(0, n - 1)
     if (to == c.focus) return false
+    StyleLoop.walked += d // (888, D882: which way it went, for a list that goes round)
     c.actions.select(to)
     return true
 }
@@ -390,8 +391,8 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                         if (n > 0) {
                             var target = latestFocus
                             // (Dragging the list up brings the next games in.)
-                            while (acc <= -rowHPx) { acc += rowHPx; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
-                            while (acc >= rowHPx) { acc -= rowHPx; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
+                            while (acc <= -rowHPx) { acc += rowHPx; if (latestLoop) StyleLoop.walked += 1; target = if (latestLoop) (target + 1).mod(n) else (target + 1).coerceAtMost(n - 1) }
+                            while (acc >= rowHPx) { acc -= rowHPx; if (latestLoop) StyleLoop.walked -= 1; target = if (latestLoop) (target - 1).mod(n) else (target - 1).coerceAtLeast(0) }
                             if (target != latestFocus) { ArtLibNav.zone = ArtLibNav.Zone.LIST; select(target) }
                         }
                     }

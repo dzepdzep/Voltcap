@@ -164,7 +164,7 @@ internal class Fix887RoboTest {
         fun ready(k: coil.memory.MemoryCache.Key?): Boolean { for (i in 1..200) { if (k != null && cache[k] != null) return true; Thread.sleep(10); shadowOf(Looper.getMainLooper()).idle() }; return false }
         away { warmLanding(ctx, st(HomeLayout.DISCS), listOf(g)) }
         assertTrue("the disc's label", ready(styleArtRequest(ctx, cover, px, still = true).memoryCacheKey))
-        assertTrue("the logo", ready(styleArtRequest(ctx, logo, px).memoryCacheKey))
+        assertTrue("the logo", ready(logoRequest(ctx, logo).memoryCacheKey))
         away { warmLanding(ctx, st(HomeLayout.STORAGE), listOf(g)) }
         assertTrue("the sprite", ready(coil.memory.MemoryCache.Key(softKey(96, cover, true))))
         away { warmLanding(ctx, st(HomeLayout.SPOT), listOf(g)) }

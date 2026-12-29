@@ -51,6 +51,11 @@ internal fun styleArtRequest(context: Context, url: String, px: Int = styleArtPx
         .crossfade(fadeMs)
         .build()
 
+/** 888 (D876, D884): a game's logo standing large above or under the games (Disc station, Bar), under one name, so it can be made ready ahead. */
+internal fun logoRequest(context: Context, url: String): ImageRequest =
+    ImageRequest.Builder(context).data(url).size(1200, 400).scale(Scale.FIT).precision(Precision.INEXACT)
+        .memoryCacheKey("$url|logo1200").placeholderMemoryCacheKey("$url|style|${styleArtPx(context)}").build()
+
 /** [styleArtRequest] for a card, remembered per picture ([trim]: it's the game's cover, Update 202). */
 @Composable
 internal fun rememberStyleArtRequest(url: String, trim: Boolean = false, still: Boolean = false, cut: Boolean = false): ImageRequest {

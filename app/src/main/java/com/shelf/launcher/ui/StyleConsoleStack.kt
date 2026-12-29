@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.background
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -489,7 +491,9 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
         val captionY = centreY - bigH / 2 - 26.dp
         // (Update 315: off for this layout — Categories tile / Settings — no caption.)
         if (captionY >= 0.dp && CategoryTitle.captionOn(c.state.appearance)) Row(
-            Modifier.offset(x = 8.dp, y = captionY).graphicsLayer { alpha = out.value },
+            Modifier.offset(x = 8.dp, y = captionY).graphicsLayer { alpha = out.value }
+                // (888, D870: a light theme's ground is pale just here - white on it was 1.6 : 1; a dark plate under the line.)
+                .then(if (lightPage()) Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(50)).padding(horizontal = 10.dp, vertical = 2.dp) else Modifier),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)

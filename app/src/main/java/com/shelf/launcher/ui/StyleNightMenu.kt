@@ -391,8 +391,8 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                     detectVerticalDragGestures(onDragStart = { acc = 0f }) { ch, dy ->
                         ch.consume(); acc += dy
                         val s = rowH * 0.8f
-                        while (acc <= -s) { acc += s; val n = latestFocus + 1; if (n < latestCount) select(n) else if (loop) select(0) }
-                        while (acc >= s) { acc -= s; val p = latestFocus - 1; if (p >= 0) select(p) else if (loop) select(latestCount - 1) }
+                        while (acc <= -s) { acc += s; val n = latestFocus + 1; if (n < latestCount) select(n) else if (loop) { StyleLoop.wrapped(1); select(0) } }
+                        while (acc >= s) { acc -= s; val p = latestFocus - 1; if (p >= 0) select(p) else if (loop) { StyleLoop.wrapped(-1); select(latestCount - 1) } }
                     }
                 }
         ) {

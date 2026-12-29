@@ -219,8 +219,8 @@ private fun CircuitBoard(c: StyleCtx, ink: Color, modifier: Modifier) {
                 acc += dx
                 val step = 56.dp.toPx()
                 var target = latestFocus
-                while (acc <= -step) { acc += step; target = if (loop) (target + 1).mod(count) else (target + 1).coerceAtMost(count - 1); select(target) }
-                while (acc >= step) { acc -= step; target = if (loop) (target - 1).mod(count) else (target - 1).coerceAtLeast(0); select(target) }
+                while (acc <= -step) { acc += step; if (loop) StyleLoop.walked += 1; target = if (loop) (target + 1).mod(count) else (target + 1).coerceAtMost(count - 1); select(target) }
+                while (acc >= step) { acc -= step; if (loop) StyleLoop.walked -= 1; target = if (loop) (target - 1).mod(count) else (target - 1).coerceAtLeast(0); select(target) }
             }
         }.categorySlide()
     ) {

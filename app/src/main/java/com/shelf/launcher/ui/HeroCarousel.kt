@@ -174,8 +174,12 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
         kotlinx.coroutines.delay(700)
         ground = null
     }
+    val current = androidx.compose.runtime.rememberUpdatedState(if (model == null) null else gameKey ?: model)
     LaunchedEffect(heroUrl, fallbackUrl, w, gameKey) {
         val loader = coil.Coil.imageLoader(context)
+        // (888, D880: Up / Down held over games without a picture: one with a bright picture lit the whole screen for a frame or two and was gone
+        // again. It comes once you rest on it.)
+        if (ground != null && model != null) while (StepPace.held()) kotlinx.coroutines.delay(60)
         // (887: how bright it is known before it stands there with no picture under it: its shade is there with it.)
         if (shown == null && Features.brightArtShade.state.value) model?.let { BrightArt.of(context, it) }
         shown = when {
@@ -203,7 +207,7 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
                 // RenderEffect blur that was redrawn on every frame of the 1.4 s settle and of the slow zoom.)
                 AsyncImage(
                     model = if (fallback) rememberSoftArt(url) else heroRequest(context, url, w, hgt, layerKey), contentDescription = null, contentScale = ContentScale.Crop,
-                    onSuccess = { ready(); drawn = layerKey ?: url }, onError = { failed() },
+                    onSuccess = { ready(); if ((layerKey ?: url) == current.value) drawn = layerKey ?: url } /* (888, D880: not a picture that came after you had moved on) */, onError = { failed() },
                     filterQuality = if (fallback) androidx.compose.ui.graphics.FilterQuality.High else androidx.compose.ui.graphics.drawscope.DrawScope.DefaultFilterQuality,
                     modifier = Modifier
                         .fillMaxSize()
@@ -290,7 +294,7 @@ internal fun BoxScope.HeroCarouselLayer(
                 .editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.HERO, "covers"), "Cover column"),
             wideFor = wideFor, mirrored = right,
             cardArtType = cardArtType, physicalMedia = physicalMedia, onNeedPhysical = onNeedPhysical,
-            loopFocus = rememberLoopFocus(focused, games.size, loop && games.size >= 2, loopTick, loopStep, games),
+            loopFocus = rememberLoopFocus(focused, games.size, loop && games.size >= 2, loopTick, loopStep, games, StyleLoop.walked),
             looping = loop && games.size >= 2
         )
         if (info != null) {
@@ -401,8 +405,8 @@ private fun CoverWheel(
                 // (update 91) Counted from a local target: latestFocused only changes after a recomposition, so a
                 // fast drag over several covers used to move just one.
                 var target = latestFocused
-                while (acc <= -step) { acc += step; target = if (loopingNow) (target + 1).mod(games.size) else (target + 1).coerceAtMost(games.lastIndex); latestSelect(target) }
-                while (acc >= step) { acc -= step; target = if (loopingNow) (target - 1).mod(games.size) else (target - 1).coerceAtLeast(0); latestSelect(target) }
+                while (acc <= -step) { acc += step; if (loopingNow) StyleLoop.walked += 1; target = if (loopingNow) (target + 1).mod(games.size) else (target + 1).coerceAtMost(games.lastIndex); latestSelect(target) }
+                while (acc >= step) { acc -= step; if (loopingNow) StyleLoop.walked -= 1; target = if (loopingNow) (target - 1).mod(games.size) else (target - 1).coerceAtLeast(0); latestSelect(target) }
             }
         }
     ) {

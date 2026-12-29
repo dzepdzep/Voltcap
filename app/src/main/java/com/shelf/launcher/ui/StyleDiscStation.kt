@@ -358,7 +358,7 @@ private fun LoadedDisc(c: StyleCtx, g: Game, d: Dp) {
 private const val UMD_DISC_FRAC = 0.7f
 
 /** Update 151: the disc a game is shown as here — its own, else the plain CD with its console's branding. */
-private fun stationPick(platform: String): MediaPick =
+internal fun stationPick(platform: String): MediaPick =
     mediaFor(platform, asDisc = true)?.takeIf { it.shell.isDisc || it.shell == MediaShell.UMD || it.platform.startsWith(GENERIC_DISC) }
         ?: MediaPick(MediaShell.DISC, genericDiscKey(if (platform == "App") "Android" else platform))
 

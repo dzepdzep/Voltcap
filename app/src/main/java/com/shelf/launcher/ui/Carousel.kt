@@ -849,7 +849,7 @@ internal fun GameCarousel(
     val n = games.size
     val looping = loop && n >= 2
     // The place on the endless row (just [focus] when it doesn't go round).
-    val vFocus = rememberLoopFocus(focus, n, looping, loopTick, loopStep, games)
+    val vFocus = rememberLoopFocus(focus, n, looping, loopTick, loopStep, games, StyleLoop.walked) /* (888, D882) */
     LaunchedEffect(focus, cardArtType, games.size, cases3d) {
         // (Update 134: the 3D cases want the games' spine scans too.)
         if (!cardArtType.wantsMedia() && !cases3d) return@LaunchedEffect
@@ -978,8 +978,8 @@ internal fun GameCarousel(
                 // fast swipe over several games used to move just one.
                 var target = latestFocus
                 // (Update 135: with Endless on, a swipe goes round past the first / last game too.)
-                while (acc <= -step) { acc += step; target = if (latestLoop) (target + 1).mod(games.size) else (target + 1).coerceAtMost(games.lastIndex); select(target) }
-                while (acc >= step) { acc -= step; target = if (latestLoop) (target - 1).mod(games.size) else (target - 1).coerceAtLeast(0); select(target) }
+                while (acc <= -step) { acc += step; if (latestLoop) StyleLoop.walked += 1; target = if (latestLoop) (target + 1).mod(games.size) else (target + 1).coerceAtMost(games.lastIndex); select(target) }
+                while (acc >= step) { acc -= step; if (latestLoop) StyleLoop.walked -= 1; target = if (latestLoop) (target - 1).mod(games.size) else (target - 1).coerceAtLeast(0); select(target) }
             }
         }
     ) {

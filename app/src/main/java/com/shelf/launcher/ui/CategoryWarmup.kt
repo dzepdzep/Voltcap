@@ -7,6 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.SpecialFilter
 import com.shelf.launcher.data.CategorySettings
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
@@ -142,22 +143,32 @@ internal suspend fun warmLanding(context: android.content.Context, state: Launch
     val loader = coil.Coil.imageLoader(context)
     val px = styleArtPx(context)
     fun ask(r: coil.request.ImageRequest) { if (r.memoryCacheKey?.let { loader.memoryCache?.get(it) } == null) loader.enqueue(r) }
-    for (g in games.distinctBy { it.stableKey }) {
+    // (888, D876: with a cover its shape and its calm ground's colour too - Spotlight's square tile stood with black bars round it for a frame.)
+    suspend fun coverAhead(url: String) {
+        (loader.execute(styleArtRequest(context, url, px, trim = true)).drawable)?.let { d -> CoverAspects.note(url, d.intrinsicWidth.toFloat(), d.intrinsicHeight.toFloat()) }
+        CoverTone.load(context, url)
+    }
+    kotlinx.coroutines.coroutineScope { for (g in games.distinctBy { it.stableKey }) launch {
         val cover = state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl
         if (cover == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) g.packageName?.let { AppIconCache.cachedIcon(it) ?: AppIconCache.loadIcon(context, it) }
+        if (cover == null && state.appearance.homeLayout.styleHome && g.sourceType != com.shelf.launcher.data.SourceType.APP) warmConsolePicture(context, g.platform)
         when (state.appearance.homeLayout) {
             com.shelf.launcher.data.HomeLayout.DISCS -> {
+                genericDiscConsole(stationPick(g.platform).platform)?.let { warmBrandedDisc(context, it) }
                 (discScanOf(state, g) ?: cover)?.let { ask(styleArtRequest(context, it, px, still = true)) }
-                (bigLogo(g, state) ?: state.art[g.stableKey]?.logoUrl)?.let { ask(styleArtRequest(context, it, px)) }
+                (bigLogo(g, state) ?: state.art[g.stableKey]?.logoUrl)?.let { ask(logoRequest(context, it)) }
             }
             com.shelf.launcher.data.HomeLayout.STORAGE -> {
                 val ra = g.raGameId?.let { state.raIcons[it] }
                 (ra ?: cover)?.let { softPicture(context, it, 96, ra == null) }
-                cover?.let { ask(styleArtRequest(context, it, px, trim = true)) }
+                cover?.let { coverAhead(it) }
             }
-            else -> if (state.appearance.homeLayout.styleHome) cover?.let { ask(styleArtRequest(context, it, px, trim = true)) }
+            else -> if (state.appearance.homeLayout.styleHome) {
+                cover?.let { coverAhead(it) }
+                if (state.appearance.homeLayout == com.shelf.launcher.data.HomeLayout.BAR) (state.artOverrides[g.stableKey]?.logo ?: state.art[g.stableKey]?.logoUrl)?.let { ask(logoRequest(context, it)) }
+            }
         }
-    }
+    } }
 }
 
 /** 886: [g]'s case as the homes of 3D cases draw it ([caseHome]): your cover, else the picture found, else its own box front (Original cases). */
