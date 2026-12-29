@@ -365,7 +365,8 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-94 Update 887 (for the version after v0.7.2) - OPEN
+### HW-94 Update 887 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-887-35eedac, 0 crashes): 2, 4, 6, 7, 8 PASS; 1 PASS but for Consoles' line; 3 PASS for single presses, held a picture flickers (D880); 5 in part (D876)
+Results: docs/qa-evidence/hw-20261229-887/RESULTS.md. D874, D875, D877, D878 verified. Open: rests of D870 and D876. New and small: D879 to D884.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
 1. Theme Lobby: Grid, the lit game's name; the small counts in Consoles, Library, Timeline and Bar: readable (3 : 1 or more) (D870). A dark theme: Grid, Bar and Blades' window look as before but for the calmer green of the window.
 2. Lobby, windows of Airy and Blades: the console's name on the first page and the game's name under a page's title readable.
@@ -377,6 +378,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 8. Speed: L2 / R2 held in Disc station and Spotlight, late frames no more than in qa-886; 0 crashes.
 
 ### HW-93 Update 886 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-886-4ed8bb3, 0 crashes): 1, 2, 4, 5, 6 PASS (6 with two small rests); 3 PASS in Case flow, in Rental shop the first hold was worse, the later ones not
+29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): 5, Bar, Left / Right: PASS.
 Results: docs/qa-evidence/hw-20261229-886/RESULTS.md. D867, D872, D873 verified. New and small: D874 to D878.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames.
 1. Case flow, L2 / R2, a press about every 0.9 s and after a wait of 2 s: no empty middle case for a game with a cover, in ten changes; the name changes in the same frame as the case (D867). The same in Case stacks and Rental shop.
@@ -387,6 +389,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 6. Theme Lobby, game windows of Airy, Channel, Custom, Resume, Case flow, Blades, Live: Details and Achievements pages, the small labels and tags readable (D873).
 
 ### HW-92 Update 885 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-886-4ed8bb3, 0 crashes): 1 FAIL in part (D870: Grid's lit name 1.3 : 1, small counts in Consoles, Library, Timeline, Bar), 2 and 3 PASS
+29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): 1, the rest of D870: Grid, Library, Timeline, Bar PASS; Consoles' heading still under 3 : 1.
 Results: docs/qa-evidence/hw-20261229-886/RESULTS.md. D871 verified. Open: the rest of D870.
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
 1. Grid, Hero, Library, Timeline, Consoles, Cover and details, Side menu, TV room with covers and backgrounds: every name and small line readable (D870).
@@ -406,6 +409,7 @@ LEVEL 1, QA app, any handheld. **First put the made-up covers on the device** (t
 7. Still open from before: HW-76.2 (held while covers are missing) and HW-48 (Endless with 2, 3 and 5 games).
 
 ### HW-90 Update 883 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-883-a5bc0e7, 0 crashes): 1 to 4 PASS but for a song in the R1 panel (NOT TESTED) and D862, D863; 5 NOT RUN (needs a Thor)
+29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): a song in the R1 panel can't be tested with the compatibility build (the panel says that playback control is not in it): needs a full build.
 Results: docs/qa-evidence/hw-20261229-883/RESULTS.md. D858, D859, D860 verified, D857 in part. New: D862 (light theme, Choose a category: the names under the tiles are white on white, first), D863 (Save Vault: dark blue on dark blue), D864 (Memory card style: the home shows through Settings), D865 (Voltcap row's small blue lines).
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
 1. R1 panel with a song playing, Settings (three pages), a game's window, achievements list, save sync, R3 controls card: writing readable, off switches and empty bars visible, cards pale and clean instead of grey (D857, D859).
@@ -531,6 +535,7 @@ LEVEL 1, QA app only. Write down the layout, theme and settings first and put th
 7. Recap: right after opening Left goes a week back (D771). Settings search "Collections as folders" in Tile home: the light on the switch (D770). Preset Arcade 1: console name readable (D778).
 
 ### HW-76 Updates 864 to 866 (for the version after v0.7.2) - RUN 28 Dec 2026 (qa-869-5482981): 1, 3, 5 PASS, 6 PASS with made-up photos, speed PASS (0.6 to 4.2 % janky, was 26 %); 4 PASS but for Arctic (D782) and Spotlight (D822); 2 PASS for covers that come late (nine homes), held with covers still missing NOT TESTED
+29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): 2, L2 / R2 with covers missing and coming in late: PASS in Spotlight, Hub, Bar, Live tiles, Hero tiles, Side menu (films) and Grid (screenshots; the film broke off). Library and the homes not named: NOT TESTED. Waiting tiles plain black in four homes: D884.
 29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): 2, L2 / R2 with covers missing, on film: tiles keep their places in Voltcap row and Tiles. Covers coming in after L2 / R2 not seen (the film ended in a category without cover files). Other homes: NOT TESTED.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): 2, Right held about 2.5 s with covers still missing, on film: PASS in Voltcap row, Tiles and Grid. L2 / R2 with covers missing and the other homes: NOT TESTED.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): 2, held with covers still missing: still NOT TESTED (the page "Who's playing?" lay over the home).
@@ -793,7 +798,8 @@ Level 1, QA app, RP Classic first, x1.0 and x1.3. Every caption whole and still;
 lines whole. Then: open the panel and touch a tile at once (0.2 / 0.5 / 1 s after R1) - was the first touch taken?
 - **25 Dec 2026, Flip 2, qa-831-319ffb7, LEVEL 1:** PARTIAL: visible captions whole (Quick x1.0 / x1.3, Device x1.0). AutoTDP toast and first touch NOT TESTED. docs/qa-evidence/hw-20261225-831/RESULTS.md
 
-### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - OPEN
+### HW-48 A category with 2, 3 and 5 games, Endless on (824, D557, `claude/beautiful-edison-au83l0`) - RUN 29 Dec 2026 (qa-884, qa-886, qa-887-35eedac): PASS in all homes of the list but Panels with 2 games (D882) and Cinema (no Endless there, D883); swipe PASS in Voltcap row and Tiles, Bar has no swipe
+29 Dec 2026 (qa-887-35eedac, docs/qa-evidence/hw-20261229-887/RESULTS.md): Airy, Cards, Custom, Bar PASS with 2, 3 and 5; Panels PASS with 3 and 5, FAIL with 2 (D882); Cross with 2 PASS now (D875 verified); Cinema stops at the ends with Endless on (D883).
 29 Dec 2026 (qa-886-4ed8bb3, docs/qa-evidence/hw-20261229-886/RESULTS.md): PASS in Hero (Up / Down), the carousel look and Night with 2, 3 and 5 games; Cross PASS with 3 and 5, FAIL with 2 (D875). Still to do: Airy, Cards, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-884-c6b0cf3, docs/qa-evidence/hw-20261229-884/RESULTS.md): PASS in Voltcap row and Tiles with 2, 3 and 5 games. Hero NOT TESTED (Left / Right turns its info pages, the games go up and down: use Up / Down). Still to do: Hero, the carousel look, Airy, Night, Cards, Cross, Panels, Custom, Cinema, Bar, swipe.
 29 Dec 2026 (qa-883-a5bc0e7, docs/qa-evidence/hw-20261229-883/RESULTS.md): tried in Voltcap row with 2 and 3 games, NOT TESTED (the page "Who's playing?" lay over the home).
