@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-96 Update 889 (for the version after v0.7.2) - OPEN, needs a build after qa-888
+LEVEL 1, QA app, any handheld with touch; point 5 a Thor. Put layout and Endless back at the end.
+1. Bar, Spotlight, Console hub, Game shelf, Disc station, Resume, Custom: a short flick = one game, a long swipe several, both ways; the picture and name follow, nothing jumps back.
+2. Live tiles, Channel grid, Hero tiles: a page / a column. Cinema, Arctic hub: along the row, up / down to the next. Cross menu: up / down games, sideways categories.
+3. Endless on: Bar, Channel grid, Live tiles round the end and on the same way; with 2 games too. Off: stops at the end.
+4. Taps as before (pick, again = open). Home parts (news row, player bar and its slider, Edit Home's dragging) keep their own touch; a swipe from the screen's edge is still the system's back.
+5. Twin icons (up / down) and Twin showcase (sideways): with one screen, and in the panel on the second screen.
+6. Dashboard, Side menu, Library, Timeline, Pocket classic, Cube, Blades, Cover details: does a finger get you to a game further on? Note any that doesn't.
+7. Choose a category: the glow stays off the name under the tile. 0 crashes.
+
 ### HW-95 Update 888 (for the version after v0.7.2) - OPEN
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
 1. Two games, Endless on: Panels, Pocket Quest, Artwork library: five presses each way, then held: always the way you press (D882). By swipe in the Voltcap row, Hero, Card binder, Night menu. With 3 and 5 games as before.

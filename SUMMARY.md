@@ -1,3 +1,11 @@
+# Update 889 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a finger moves the games in every home; for the version after v0.7.2; NOT in qa-888
+- **Swipes (new `HomeSwipe.kt`):** 15 homes only knew taps. Game by game: Bar, Spotlight, Console hub, Game shelf, Disc station, Resume, Custom (its own direction). A column or a page: Live tiles, Channel grid, Hero tiles, Twin showcase. A row: Twin icons. Cinema and Arctic hub: along the row, up / down to the next row. Cross menu: up / down the games, sideways the categories. What scrolls, slides or is dragged on its own takes its touch first; a tap is a tap.
+- With Endless on a swipe goes round the end the way the finger goes; without it the row stops there. A quick swipe that takes several steps before the home has drawn the first loses none.
+- The Twin layouts take it in the panel with their games, so on the second screen as well.
+- **Choose a category:** the lit tile's glow stays off the name under it.
+- Files: ui: HomeSwipe (new), StyleHomes, TwinIcons, TwinShowcase, CategoryScreen; test Fix889RoboTest (new).
+- **Checked:** Fix889RoboTest (8 tests; without the swipe in StyleHome the ones for swipes fail). Full unit run: 7271 tests (708 of them the heavy group), no failure. Static checks strict PASS, QA self-tests OK. Dashboard, Side menu, Library, Timeline, Pocket classic, Cube, Blades and Cover details did not move the game in the test's swipe: they scroll or have a swipe of their own elsewhere on the screen (read in the code, not tried). **Not tested:** on a handheld, and the Twin layouts on two screens (HW-96); the glow was not looked at in a render.
+
 # Update 888 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of qa-887 left open; for the version after v0.7.2
 - **Two games, Endless (D882):** Panels, Pocket Quest and Artwork library go the way you press (each key leaves word of its step, `StyleLoop.walked`; `rememberLoopFocus` reads it). The same for a swipe in the Voltcap row, Hero, Arcade, Artwork library, Card binder, Circuit board, Panels and Night menu.
 - **Endless in Cinema and Arctic hub (D883):** their rows stop at the ends, so the switch isn't offered there any more (`endlessApplies`), as in Hero tiles. A saved setting stays as it is.
