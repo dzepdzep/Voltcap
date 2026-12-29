@@ -52,7 +52,7 @@ class Batch504Test {
 
     @Test fun discStationDeckUsesTheLayoutAccent() {
         val t = src("ui/WinScenesMore.kt")
-        assertTrue(t.contains("legibleArtAccent(accent, lcdBg, lcdBg)"))
+        assertTrue(t.contains("legibleArtAccent(accent, lcdBg, lcdBg, 6f)")) // (885, D871: the same accent, brighter for the small lines)
         assertTrue(!t.contains("val lcdBg = Color(0xFF0F2A2A); val lcd = Color(0xFF7BF2D6)"))
     }
 }
