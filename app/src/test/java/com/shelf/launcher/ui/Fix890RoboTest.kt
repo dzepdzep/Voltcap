@@ -177,6 +177,18 @@ internal class Fix890RoboTest {
         }
     }
 
+    /** ...and a logo that can't be read: the name, at once and for good (816). */
+    @Test fun aBrokenLogoHasItsName() {
+        val broken = File(ctx.cacheDir, "broken_logo.png").apply { writeText("not a picture") }.absolutePath
+        val g = Game("Mario Kart DS", "NDS", 1, SourceType.ROM, romPath = "/r/m.nds")
+        val art = mapOf(g.stableKey to GameArt(gridUrl = null, heroUrl = null, logoUrl = broken))
+        compose.mainClock.autoAdvance = false
+        compose.setContent { androidx.compose.runtime.CompositionLocalProvider(LocalTitleOptions provides LocalTitleOptions.current.copy(showLogos = true)) {
+            StyleHome(HomeLayout.HERO_TILES, LauncherUiState(games = listOf(g), art = art, appearance = AppearanceSettings(homeLayout = HomeLayout.HERO_TILES)), art, emptyList(), none) } }
+        frames(60, 4)
+        assertTrue("the name for a logo that can't be read", said("Mario Kart DS").any { it.height > 20f && it.top < 330f && it.width > 90f })
+    }
+
     /** D889: from a game without a picture to another console's whose picture takes long: that console's own ground, then the picture. */
     @Test fun theConsoleBeforeDoesNotStay() {
         Features.missingArt.value = Features.MissingArt.AUTOMATIC

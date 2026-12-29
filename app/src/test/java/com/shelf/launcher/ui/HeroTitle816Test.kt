@@ -15,9 +15,9 @@ class HeroTitle816Test {
 
     @Test fun aFailedLogoFallsBackToTheName() {
         val body = src.substringAfter("private fun HeroTitle(").substringBefore("\n}\n")
-        assertTrue("the logo is drawn only while it hasn't failed", body.contains("if (logo != null && !logoFailed) AsyncImage("))
+        assertTrue("the logo is drawn only while it hasn't failed", Regex("if \\(logo != null && !logoFailed\\) \\{[\\s\\S]*AsyncImage\\([\\s\\S]*\\} else name\\(\\)").containsMatchIn(body)) // (890: with the name beside it while it is late; drawn in Fix890RoboTest)
         assertTrue("a failed logo is noted", body.contains("onError = { logoFailed = true }"))
         assertTrue("the flag resets for a new logo", body.contains("remember(logo)"))
-        assertTrue("otherwise the name", body.contains(") else FitText(") && body.contains("titles.display(g.name)"))
+        assertTrue("otherwise the name", body.contains("val name: @Composable () -> Unit = {\n            FitText(\n                titles.display(g.name)"))
     }
 }
