@@ -99,6 +99,43 @@ internal class Fix889RoboTest {
         } finally { Features.cubeLook.state.value = look; CubeNav.page = CubeNav.Page.HOME }
     }
 
+    /** 892 (D896, Flip 2): Pocket classic: a short flick on the game card is one game, there as below it. */
+    @Test fun aShortFlickOnPocketClassicsCard() {
+        show(); PocketNav.page = PocketNav.Page.HOME; on(HomeLayout.POCKET_CLASSIC, 10)
+        val words = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+            .map { n -> n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text } to n.boundsInRoot }
+        println("892 POCKET words $words")
+        val card = words.first { it.first.contains("number", ignoreCase = true) }.second.center
+        for ((dx, to) in listOf(-40f to 11, 40f to 10)) { swipe(dx, 0f, card); println("892 POCKET card $card $dx -> ${state.focusedIndex}"); assertEquals("$dx", to, state.focusedIndex) }
+        val a = state.focusedIndex; swipe(-200f, 0f, card); assertTrue("a long one goes several: ${state.focusedIndex}", state.focusedIndex >= a + 2)
+    }
+
+    /** 892 (D895, Flip 2): the Cube menu counts what a category opens, not every installed app ("Other apps, 22 games", and empty). */
+    @Test fun theCubeCountsWhatItOpens() {
+        val apps = (0 until 22).map { Game("App $it", "App", it, SourceType.APP, packageName = "x.app$it") }
+        val look = Features.cubeLook.state.value
+        show()
+        fun said() = compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.Text), useUnmergedTree = true).fetchSemanticsNodes()
+            .flatMap { n -> n.config[androidx.compose.ui.semantics.SemanticsProperties.Text].map { it.text } }
+        try {
+            for (hub in listOf(false, true)) {
+                Features.cubeLook.state.value = if (hub) Features.CubeLook.HUB else Features.CubeLook.entries.first { it != Features.CubeLook.HUB }
+                on(HomeLayout.BAR, 0); compose.runOnUiThread { state = state.copy(games = games.take(3) + apps, platformFilter = "SNES") }
+                CubeHub.section = if (hub) 1 else 0; CubeNav.page = CubeNav.Page.HOME; CubeNav.tip = 0
+                compose.runOnUiThread { state = state.copy(appearance = state.appearance.copy(homeLayout = HomeLayout.CUBE)) }; frames(30)
+                val seen = sortedSetOf<String>(); var others = false
+                repeat(8) {
+                    val t = said(); if (t.any { it.contains("Other apps") }) others = true
+                    seen += t.filter { it.contains(Regex("\\d+ (game|app)")) }
+                    compose.runOnUiThread { if (hub) CubeHub.sysFocus++ else CubeNav.ring++ }; frames(20)
+                }
+                println("892 CUBE hub=$hub others=$others $seen"); assertTrue("hub=$hub: Other apps came by", others)
+                assertEquals("hub=$hub", emptyList<String>(), seen.filter { it.contains("22") || it.contains("25") })
+                assertTrue("hub=$hub $seen", seen.any { it.contains("3 games") })
+            }
+        } finally { Features.cubeLook.state.value = look; CubeNav.page = CubeNav.Page.HOME; CubeHub.section = 0 }
+    }
+
     /** What the homes without this swipe do with one (a list for the notes, no verdict). */
     @Test fun theOthers() {
         show()

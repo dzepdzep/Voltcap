@@ -1,3 +1,12 @@
+# Update 892 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of qa-891 found; for the version after v0.7.2
+- **Case flow's window (D894):** the round keys (Achievements, More) are white when you are on them, as the pills; they had Play's colour.
+- **Cube menu (D895):** the big cube and Systems say how many games a category opens. "Other apps" counted every installed app and was empty.
+- **Pocket classic (D896):** a short flick on the game card goes one game, a long one several.
+- **The largest text (D897):** no line cut across in the windows of Airy, Storage boxes, File select, and the TV room's without its set.
+- **Choose a category (D898):** the lit tile's name stands clear of the dark fade at the bottom, in all three tile looks.
+- Files: ui: CategoryScreen, CubeHub, GameWindow, PocketClassic, StyleCube, WinScenes; tests LargeText892RoboTest and CategoryFade892RoboTest (new), Fix889RoboTest (the card's flick, the cube's counts), Fix891RoboTest (walks further along the keys).
+- **Checked:** the new tests fail on the old code for each of the five, and pass now. The large-text test opens all 53 layouts' windows (569 x 320 dp, font 1.6); the four it found were looked at before and after (CLOUD RENDER). Full unit run: 7394 tests (708 of them the heavy group), no failure. Static checks strict PASS, QA self-tests 338 OK. **Not tested:** on a handheld (HW-99); large text with a long name or with "More" open.
+
 # Update 891 (29 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - what the Flip 2 check of qa-890 found; for the version after v0.7.2
 - **A tall cover as the big picture (D890):** shown whole in every frame, when you leave it and when it comes late; it was blown up over the whole screen for a moment. Artwork library, and Cover details, which had the same fault.
 - **One key looks chosen (D892):** in the game windows of Artwork library, Card binder, Tiles, Grid and Case flow, Play and the key you are on had the same colour. The key you are on is white in Tiles, Grid and Case flow and gold in Card binder; Play is pale in Artwork library.

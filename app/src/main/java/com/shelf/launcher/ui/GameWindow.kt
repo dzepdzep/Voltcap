@@ -2487,7 +2487,7 @@ private fun WindowBody(
                                 val pad = if (maxHeight < 125.dp) 10.dp else 16.dp
                                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth(nameW).padding(pad)) {
                                     WinText(look, name, Color.White, nameSize, FontWeight.Bold, shadow = true)
-                                    if (sub.isNotBlank()) WinText(look, sub, Color.White.copy(alpha = 0.85f), if (nameSize < 22) 11 else 13, FontWeight.Normal, shadow = true)
+                                    if (sub.isNotBlank()) WholeRows { WinText(look, sub, Color.White.copy(alpha = 0.85f), if (nameSize < 22) 11 else 13, FontWeight.Normal, shadow = true) } // (892: whole or not at all - with large text only its top showed)
                                 }
                             }
                         }

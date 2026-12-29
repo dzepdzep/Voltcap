@@ -150,6 +150,9 @@ internal object CategoryHeader {
     fun leave() { focus = -1 }
 }
 
+/** The list of categories fades out over this much of its bottom while more rows follow. */
+private val LIST_FADE = 72.dp
+
 /**
  * Every category as a tile, picked with the D-pad and A — like choosing a
  * console on a shelf, instead of stepping through them with L2 / R2. Each
@@ -176,6 +179,7 @@ fun CategoryScreen(
     com.shelf.launcher.Breadcrumbs.mark("CategoryScreen")
     val columns = categoryColumns(style)
     val gridState = rememberLazyGridState()
+    val density = androidx.compose.ui.platform.LocalDensity.current
     // Keep the highlighted tile in view (the header is item 0).
     LaunchedEffect(selectedIndex, columns, tiles.size) {
         val target = selectedIndex + 1
@@ -186,10 +190,13 @@ fun CategoryScreen(
         } else {
             val top = item.offset.y
             val bottom = top + item.size.height
-            val viewportEnd = info.viewportSize.height - info.afterContentPadding
+            // (892, D898: while more rows follow, the bottom fades out - the lit tile's name has to stand clear of that, not only of the edge.)
+            val lastRow = selectedIndex / columns == (tiles.size - 1) / columns
+            val foot = if (lastRow) info.afterContentPadding else maxOf(info.afterContentPadding, with(density) { LIST_FADE.roundToPx() })
+            val viewportEnd = info.viewportEndOffset - foot // (892: offsets count from below the top padding; the height was that much too low)
             when {
                 top < info.beforeContentPadding -> gridState.animateScrollBy((top - info.beforeContentPadding).toFloat())
-                bottom > viewportEnd -> gridState.animateScrollBy((bottom - viewportEnd).toFloat())
+                bottom > viewportEnd -> gridState.animateScrollBy(minOf(bottom - viewportEnd, (top - info.beforeContentPadding).coerceAtLeast(0)).toFloat())
             }
         }
     }
@@ -235,7 +242,7 @@ fun CategoryScreen(
                 .drawWithContent {
                     drawContent()
                     if (gridState.canScrollForward) {
-                        val f = 72.dp.toPx()
+                        val f = LIST_FADE.toPx()
                         drawRect(
                             Brush.verticalGradient(listOf(Color.Black, Color.Transparent), startY = size.height - f, endY = size.height),
                             topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - f), size = androidx.compose.ui.geometry.Size(size.width, f),

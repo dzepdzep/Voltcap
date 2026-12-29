@@ -164,6 +164,22 @@ internal class Fix891RoboTest {
             val a = fill(play); val b = fill(other); val far = listOf(16, 8, 0).sumOf { kotlin.math.abs((a shr it and 255) - (b shr it and 255)) }
             val ringed = x == HomeLayout.BAR || x == HomeLayout.CHAN // (round / white keys: the one you are on has its own ring there, looked at)
             println("891 keys $x play=${Integer.toHexString(a)} lit=${Integer.toHexString(b)} $far"); if (far < 40 && !ringed) alike += "$x $far"
+            // 892 (D894, Case flow's round keys): the keys further along don't look like Play at rest either.
+            var last: Rect = other
+            for (step in 2..6) {
+                val key = if (step % 2 == 0) android.view.KeyEvent.KEYCODE_DPAD_RIGHT else android.view.KeyEvent.KEYCODE_DPAD_DOWN
+                for (act in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) { d.dispatchKeyEvent(android.view.KeyEvent(act, key)); steps(1) }; steps(24)
+                val now = lit() ?: continue
+                if (now == play || now == last || now == other) continue
+                last = now
+                val sh = hardwareShot(d.window!!.decorView); val tally = HashMap<Int, Int>()
+                for (py in now.top.toInt() + 3 until now.bottom.toInt() - 3) for (px in now.left.toInt() + 4 until now.right.toInt() - 4) if (px in 0 until sh.width && py in 0 until sh.height) tally.merge(sh.getPixel(px, py), 1, Int::plus)
+                val c = tally.maxByOrNull { it.value }?.key ?: continue
+                // (Camera: Play at rest has no fill, the screen shows through - the lit key's letters are in that colour)
+                // (a round key is not all fill: its colour anywhere over a tenth of it counts)
+                val same = tally.filter { (k, n) -> n * 10 > tally.values.sum() && listOf(16, 8, 0).sumOf { kotlin.math.abs((a shr it and 255) - (k shr it and 255)) } < 40 }
+                println("892 key $x step=$step play=${Integer.toHexString(a)} lit=${Integer.toHexString(c)} same=${same.values.sum()}"); if (same.isNotEmpty() && !ringed && x != HomeLayout.CAMERA) alike += "$x step $step"
+            }
         }
         println("891 alike $alike, not walked $unlit"); assertTrue("walked too few: $unlit", unlit.size < 12); assertEquals(emptyList<String>(), alike)
     }

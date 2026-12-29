@@ -11348,13 +11348,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 892, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
    ],
-   "fix": "none yet. The rest of D892: the pills got a white lit key (CaseFlowMedia, white = on && !a.primary), the round tools beside them did not."
+   "fix": "892: the lit round key is white with a dark icon, as a lit pill. The test of 891 walks further along the keys now, in all 53 layouts' windows: only Case flow had it"
   },
   {
    "id": "D895",
@@ -11362,14 +11362,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 892, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt",
     "app/src/main/java/com/shelf/launcher/ui/CubeHub.kt"
    ],
-   "fix": "none yet. Both count state.games by platform, so every installed app; the category lists only the library's (LauncherUiState: isAppInLibrary, isOtherApp). Counting state.libraryGames() with isOtherApp, as Choose a category does, would do."
+   "fix": "892: the big cube's caption and Systems count what the category opens (categoryCounts, as the other homes): apps that aren't in the library no longer count"
   },
   {
    "id": "D896",
@@ -11377,13 +11377,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 892, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt"
    ],
-   "fix": "none yet. PocketPanel has a swipe of its own that needs 24 of its dots after the touch slop and has no rule for a short flick; HomeSwipe.kt takes one from 20 dp."
+   "fix": "892: the game card has no swipe of its own any more; the home's (HomeSwipe.kt) takes it, a short flick is one game. A long one goes several (it was one in the test on the old code)"
   },
   {
    "id": "D897",
@@ -11391,13 +11391,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 892, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenes.kt"
    ],
-   "fix": "none yet"
+   "fix": "892: where Airy's two fact lines don't fit whole they are one sliding line. The same check (569 x 320 dp, font 1.6) in all 53 layouts' windows found three more, fixed as well: Storage boxes (the last key cut across), File select (the time), and the TV room's window without its set (the console under the name)"
   },
   {
    "id": "D898",
@@ -11405,13 +11405,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 892, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-891-b618048, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-891/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/CategoryScreen.kt"
    ],
-   "fix": "none yet. The list would have to scroll until the name is clear of the fade, not just the tile."
+   "fix": "892: the list counted its lower edge 28 dp too low and knew nothing of the fade: while more rows follow the lit tile's name stands clear of it. Tiles, wide and small cards"
   }
  ]
 }

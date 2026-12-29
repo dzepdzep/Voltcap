@@ -744,7 +744,7 @@ private fun FileCardBack(ctx: WinSceneCtx) {
                         // The inset panel: time played and the story.
                         Column(
                             Modifier.fillMaxWidth().weight(1f).clip(RoundedCornerShape(14.dp)).background(mixS(base, Color.Black, 0.42f))
-                                .border(3.dp, mixS(base, Color.Black, 0.6f), RoundedCornerShape(14.dp)).padding(12.dp)
+                                .border(3.dp, mixS(base, Color.Black, 0.6f), RoundedCornerShape(14.dp)).padding(horizontal = 12.dp, vertical = if (tight && bigPageText()) 6.dp else 12.dp) // (892: with large text the time was cut across)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Text("TIME  ", color = yellow, fontSize = 13.sp, fontWeight = FontWeight.Black)
@@ -1130,8 +1130,10 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                     // primary action alone on the first line, a size up; the others in an even grid of equal cells (two a
                     // row beside the case, three in a wide window), one text size, whole words over two lines when needed,
                     // Back last. Rows of a plain Column / Row - D-pad order is reading order, ▲ ▼ between rows.)
-                    Column(Modifier.fillMaxWidth().pixelFrame(Color.White, 6.dp).padding(horizontal = if (labStorage) 10.dp else 6.dp, vertical = if (labStorage) 8.dp else 6.dp),
-                        verticalArrangement = Arrangement.spacedBy(if (labStorage) 6.dp else 2.dp)) {
+                    // (892: on a low window with large text the last key was cut across - the keys stand closer there.)
+                    val close = !labStorage || (ctx.maxH < 360.dp && bigPageText())
+                    Column(Modifier.fillMaxWidth().pixelFrame(Color.White, 6.dp).padding(horizontal = if (labStorage) 10.dp else 6.dp, vertical = if (labStorage && close) 4.dp else if (labStorage) 8.dp else 6.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (close) 2.dp else 6.dp)) {
                         val primary = ctx.buttons.filter { !it.back && it.primary }
                         // (Owner, 13 Nov: the round ••• is the last key of the row - Play, Details, Achievements (819), •••; what More opens
                         // comes in the grid under it.)
@@ -1170,7 +1172,7 @@ private fun ColumnScope.StorageRecordMain(ctx: WinSceneCtx, w: Dp, red: Color, l
                                 fontWeight = FontWeight.Black, fontFamily = FontFamily.Monospace), softWrap = false, maxLines = 1).size.width
                             val perRow = storageCellsPerRow(with(dens) { maxWidth.toPx() }, wordPx.toFloat(), with(dens) { STORAGE_CELL_CHROME.toPx() },
                                 with(dens) { 2.dp.toPx() }, storageKeysPerRow(w.value * 0.67f))
-                            Column(verticalArrangement = Arrangement.spacedBy(if (labStorage) 6.dp else 2.dp)) {
+                            Column(verticalArrangement = Arrangement.spacedBy(if (close) 2.dp else 6.dp)) {
                                 rest.chunked(perRow).forEach { row ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                                         row.forEach { a -> StorageKey(a.live(live), red, big = false, modifier = Modifier.weight(1f)) }
@@ -1592,9 +1594,9 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
                             Box(
                                 Modifier.size(40.dp).clip(CircleShape)
-                                    .background(if (on) accent else Color.White.copy(alpha = 0.09f)).border(1.dp, Color.White.copy(alpha = if (on) 0.6f else 0.18f), CircleShape),
+                                    .background(if (on) Color.White else Color.White.copy(alpha = 0.09f)).border(1.dp, Color.White.copy(alpha = if (on) 0.6f else 0.18f), CircleShape), // (892, D894: white as a lit pill, Play alone has the accent)
                                 contentAlignment = Alignment.Center
-                            ) { Icon(a.icon, a.label, tint = if (on) com.shelf.launcher.ui.theme.textOn(accent, onAccent) else Color.White, modifier = Modifier.size(19.dp)) }
+                            ) { Icon(a.icon, a.label, tint = if (on) Color(0xFF16181C) else Color.White, modifier = Modifier.size(19.dp)) }
                         }
                         Text(sceneLabel(a.label), color = Color.White.copy(alpha = if (on) 0.95f else 0.7f), fontSize = 10.sp, lineHeight = 12.sp,
                             fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
@@ -2039,11 +2041,16 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                     // 529i rerun (KONKR q0672k3): with a two-line name the chips still reached a third row and the joined
                     // Played / ★ chip was dropped, so the facts are the same two plain lines with More closed too.)
                     val facts = airyFacts(ctx.year, ctx.developer, ctx.genres, ctx.played, ctx.earned, ctx.total)
+                    // (892, D897 - Flip 2, the largest text: the second line was cut across. Where both don't fit whole they are the one sliding line too.)
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
+                    val line = with(androidx.compose.ui.platform.LocalDensity.current) { (if (secondary.isEmpty() && !tight) 13.sp else 12.sp).toDp() } * AIRY_LINE
+                    val both = maxHeight >= line * 2 + 4.dp
                     Column(verticalArrangement = Arrangement.spacedBy(if (secondary.isEmpty()) 4.dp else 2.dp)) {
                         // (674j, KONKR x1.3 k674i with More open: no room for the second fact line - there the facts are one line
                         // that slides (rule 11), every fact still on it.)
-                        val lines = airyFactLines(facts).let { if (tight && secondary.isNotEmpty()) listOf(it.joinToString("  ·  ")) else it }
+                        val lines = airyFactLines(facts).let { if (!both || tight && secondary.isNotEmpty()) listOf(it.joinToString("  ·  ")) else it }
                         lines.forEach { FullText(it, Color(0xFF55606F), if (secondary.isEmpty() && !tight) 13.sp else 12.sp, maxLines = 1, reserve = false) }
+                    }
                     }
                     // (Update 475, D247: the story takes the room the chips leave, in whole lines — on the KONKR, where the keys
                     // wrap to a second row, none fit and it gives way (Details has it); before, it was laid out with no height.)
@@ -2077,6 +2084,9 @@ private fun AiryPanel(ctx: WinSceneCtx) {
         }
     }
 }
+
+/** 892: the height of a line of Airy's facts, of its text size (Roboto's own 1.17 and the room its fitting keeps). */
+private const val AIRY_LINE = 1.4f
 
 /** Update 529i: Airy's facts - year, maker, genre, then what you've played with the trophies in the same fact. */
 internal fun airyFacts(year: String?, developer: String?, genres: String?, played: String, earned: Int, total: Int): List<String> =

@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-99 Update 892 (for the version after v0.7.2) - NOT RUN
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.
+1. Case flow's window: Right through all keys, themes Volt and Lobby: only one key looks chosen, the round ones too (D894).
+2. Cube menu, both looks: "Other apps" says as many games as it shows when opened, on the big cube and in Systems; an Android games and an SNES face as well (D895).
+3. Pocket classic: short flicks on the game card, five each way: one game each; a long swipe several; a tap still opens (D896).
+4. The largest text (font 1.6, parts 1.5 as in HW-95.6): the windows of Airy, Storage boxes, File select: no line cut across (D897); with "More" open as well.
+5. Choose a category, all three tile looks: down row by row to the end and up again: the lit tile's name is never in the dark fade (D898).
+6. What was left for lack of time: a finger on the news row, the player bar and its slider, dragging in Edit Home; the scrolling key rows of Resume's and Cube menu's windows while they scroll; a tap in the Cube menu's Classic look; the opening tap in Arctic hub and Game shelf. 0 crashes.
+
 ### HW-98 Update 891 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-891-b618048, 0 crashes): 1, 2, 5 PASS; 3 PASS but for Case flow's round keys (D894); 4 PASS but for a short flick on Pocket classic's card (D896); 6 done in part
 Results: docs/qa-evidence/hw-20261229-891/RESULTS.md. D884, D890 to D893 verified. New and small: D894 to D898. Open: a tap in Cube menu's Classic look.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.

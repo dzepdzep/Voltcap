@@ -6,7 +6,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -439,8 +438,7 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
         // composed otherwise.)
         if (QaClip.litMarks) Box(Modifier.at(42f, 22f, 180f, 36f).qaLit(true))
         // The game panel.
-        PocketPanel(s, CARD, 42f, 22f, 180f, 36f, accent, spot, onTap = { pocketActivate(c, CARD) },
-            onSwipe = { d -> pocketStepGame(c, d) }) {
+        PocketPanel(s, CARD, 42f, 22f, 180f, 36f, accent, spot, onTap = { pocketActivate(c, CARD) }) { // (892, D896: a swipe on it is the home's, HomeSwipe.kt - its own knew no short flick)
             Box(Modifier.at(4f - cx, 2f, 32f, 32f).background(Color(0xFFF4F5F7))) {
                 if (g != null) PocketGameArt(c, g, Modifier.fillMaxSize())
             }
@@ -497,11 +495,10 @@ private fun PocketHome(s: PocketScope, c: StyleCtx, accent: Color, font: android
 @Composable
 private fun PocketPanel(
     s: PocketScope, id: Int, x: Float, y: Float, w: Float, h: Float, accent: Color, spot: Int,
-    thick: Boolean = false, onTap: () -> Unit, onSwipe: ((Int) -> Unit)? = null, content: @Composable () -> Unit
+    thick: Boolean = false, onTap: () -> Unit, content: @Composable () -> Unit
 ) {
     val lit = spot == id
     val tap by androidx.compose.runtime.rememberUpdatedState(onTap)
-    val swipe by androidx.compose.runtime.rememberUpdatedState(onSwipe)
     val shown by animateFloatAsState(if (lit) 1f else 0f, tween(pocketMs(110)), label = "pocketLit")
     val pressed = PocketNav.pressed == id
     with(s) {
@@ -509,14 +506,6 @@ private fun PocketPanel(
         Box(
             Modifier.at(x, y, w, h)
                 .pointerInput(id) { detectTapGestures { PocketNav.spot = id; tap() } }
-                .then(if (onSwipe != null) Modifier.pointerInput(id) {
-                    var acc = 0f
-                    detectHorizontalDragGestures(onDragStart = { acc = 0f }) { ch, dx ->
-                        ch.consume(); acc += dx
-                        val step = uPx * 24f
-                        if (acc > step) { acc = 0f; swipe?.invoke(-1) } else if (acc < -step) { acc = 0f; swipe?.invoke(1) }
-                    }
-                } else Modifier)
         ) {
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(if (pressed) PressC else PaperC)

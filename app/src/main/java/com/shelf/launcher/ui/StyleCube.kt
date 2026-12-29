@@ -602,10 +602,9 @@ private fun CubeCaption(c: StyleCtx, extra: Boolean, tint: Color, portrait: Bool
     val st = c.stops.getOrNull(idx)
     val here = idx == c.stop || n == 0
     val title = when (tip) { -1 -> "Apps"; 1 -> "Settings"; else -> st?.label ?: c.categoryLabel }
-    val gamesNow = c.state.games
-    // A console face: its own game count (counted once per face and library, not per frame).
+    // A console face: how many games it opens (892, D895: counted from every installed app, "Other apps" said 22 and was empty).
     val plat: String? = st?.platform?.takeIf { st?.special == null && !com.shelf.launcher.data.isCollectionKey(it) }
-    val consoleCount = remember(plat, gamesNow) { if (plat == null) -1 else gamesNow.count { it.platform == plat } }
+    val consoleCount = categoryCounts(c)[plat] ?: -1
     val sub = when {
         tip == -1 -> "All your Android apps"
         tip == 1 -> "Voltcap's settings"

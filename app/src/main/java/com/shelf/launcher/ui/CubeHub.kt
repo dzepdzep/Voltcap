@@ -690,13 +690,7 @@ private fun HubSystems(c: StyleCtx, tint: Color, on: Boolean, modifier: Modifier
     val live by rememberUpdatedState(c)
     val context = LocalContext.current
     val sys = remember(c.stops) { hubSystems(c) }
-    val counts = remember(c.state.games, sys) {
-        sys.associate { (_, st) ->
-            val p = st.platform!!
-            // (The Android category holds your Android games, not a console's.)
-            p to if (p.equals("Android", ignoreCase = true)) c.state.games.count { c.state.isAndroidGame(it) } else c.state.games.count { it.platform == p }
-        }
-    }
+    val counts = categoryCounts(c) // (892, D895: what each opens, as the other homes count)
     val logos = remember { HashMap<String, androidx.compose.ui.graphics.ImageBitmap?>() }
     Column(modifier) {
         Text("Systems", color = Color.White, fontSize = 17.sp, fontWeight = FontWeight.Bold, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.padding(start = 4.dp))
