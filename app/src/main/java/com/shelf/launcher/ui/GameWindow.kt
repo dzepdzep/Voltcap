@@ -390,7 +390,7 @@ private fun WinLook.tinted(tint: Color): WinLook {
     if (keepsPalette) {
         // A colour that reads on the layout's own panel: the tint itself, a little deeper on a pale panel.
         val a = if (ink.luminance() < 0.4f) mix(tint, Color.Black, 0.18f) else mix(tint, Color.White, 0.25f)
-        val onA = if (a.luminance() > 0.55f) Color(0xFF1C2026) else Color.White
+        val onA = com.shelf.launcher.ui.theme.inkOnFill(a, Color(0xFF1C2026))
         return WinLook(
             arrange, btn, veil, panel, frame, frameW, corner, mediaCorner,
             mediaFrame = if (mediaFrame != null) a else null, mediaFrameW = mediaFrameW,
@@ -596,7 +596,7 @@ private fun lookFor(layout: HomeLayout, resumed: Boolean): WinLook {
         // performance) is the shared one.
         HomeLayout.POCKET_CLASSIC -> {
             val pc = pocketAccent(PocketAccent.values().firstOrNull { it.name == Features.classicAccent.state.value } ?: PocketAccent.BLUE)
-            val onPc = if (pc.luminance() > 0.55f) Color(0xFF24303B) else Color.White
+            val onPc = com.shelf.launcher.ui.theme.inkOnFill(pc, Color(0xFF24303B))
             WinLook(
                 Arrange.SPLIT, Btn.LCD,
                 veil = solid(Color(0xFF101823).copy(alpha = 0.79f)),

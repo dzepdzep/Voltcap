@@ -267,7 +267,7 @@ internal fun WinCover(ctx: WinSceneCtx, modifier: Modifier, noArt: @Composable (
  */
 internal fun Modifier.winCoverShape(ctx: WinSceneCtx, up: Float = 0f, across: Float = 0f): Modifier = coverShape(wholeShape(ctx.cover, alone = true), up = up, across = across)
 
-private fun inkOn(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
+private fun inkOn(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF15171C))
 
 // ───────────────────────────── Game shelf: the case comes off the shelf ─────────────────────────────
 

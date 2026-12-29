@@ -60,7 +60,7 @@ import coil.compose.AsyncImage
  * the standard window in the user's chosen look, and the TV room keeps its own on-the-TV window.
  */
 
-private fun onColor(c: Color) = if (c.luminance() > 0.5f) Color(0xFF111111) else Color.White
+private fun onColor(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))
 
 /**
  * A column of keys (menus that run down the screen: Cross menu, Side menu); scrolls when it doesn't fit.

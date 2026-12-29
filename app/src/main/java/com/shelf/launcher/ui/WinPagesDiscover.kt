@@ -95,7 +95,7 @@ internal fun discoverMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransf
 
 private val DISCOVER_CARD_BG = Color(0xFF262A32)
 private val DISCOVER_RED = Color(0xFFE5484D)
-private fun inkOnDiscover(c: Color) = if (c.luminance() > 0.5f) Color(0xFF111111) else Color.White
+private fun inkOnDiscover(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))
 
 /** A card's slide up into the feed: card [i] arrives a little after the one above it. */
 /** 682aq: each row's place in its run of earned / still-to-get rows (0 starts a shelf). */

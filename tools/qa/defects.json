@@ -10952,6 +10952,19 @@
     "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt"
    ],
    "fix": "886: cause: a cover that is a whole unfolded box was shown whole until its front had been cut out; a drawn front was made with the logo, then again with the console picture, without its band each time. Now the case waits for the finished front and keeps the old one until then"
+  },
+  {
+   "id": "D873",
+   "title": "Game windows: white writing on mid-pale keys and tags (2 : 1), small labels in the accent on light panels (2.3 to 2.9 : 1): Resume, Case flow, Airy, Channel, Custom, Library, Blades",
+   "rule": "R18",
+   "severity": "low",
+   "release_blocking": false,
+   "status": "fixed in 886, not yet checked on a handheld",
+   "found": "29 Dec 2026, cloud pictures of the Details, Achievements and Options pages of 53 windows in the light theme (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/InkOnFill886Test.kt"
+   ],
+   "fix": "886: one rule for the writing on a filled key (inkOnFill), labels through legibleOn"
   }
  ]
 }

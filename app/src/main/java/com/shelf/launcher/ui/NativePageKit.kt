@@ -420,7 +420,7 @@ internal fun rememberNativeConfirm(ctx: WinSceneCtx): NativeConfirm = remember(c
 internal fun NativeBadge(badgeName: String?, title: String?, earned: Boolean, accent: Color, modifier: Modifier,
                          shape: androidx.compose.ui.graphics.Shape = androidx.compose.foundation.shape.RoundedCornerShape(4.dp), locked: Boolean = true) {
     val ink = if (earned) accent else Color(0xFF6B6F78)
-    Box(modifier.clip(shape).background(ink.copy(alpha = if (earned) 0.32f else 0.22f))
+    Box(modifier.clip(shape).background(androidx.compose.ui.graphics.lerp(Color(0xFF15171C), ink, if (earned) 0.4f else 0.3f)) // (886: solid - the white letter was lost on a light window)
         .border(1.dp, ink.copy(alpha = 0.7f), shape), contentAlignment = Alignment.Center) {
         Text(nativeBadgeMark(title), color = if (earned) Color.White else Color.White.copy(alpha = 0.6f), fontWeight = FontWeight.Black,
             fontSize = 12.sp, maxLines = 1, softWrap = false)

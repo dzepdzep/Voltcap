@@ -186,7 +186,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) BhInk else BhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                                    Text(bubbleAwardLine(earned, ach.dateEarned), color = if (earned) legibleOn(blue, Color.White) else BhMuted,
+                                    Text(bubbleAwardLine(earned, ach.dateEarned), color = if (earned) bubbleDateInk(blue) else BhMuted,
                                         fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
@@ -255,4 +255,10 @@ internal fun BubblePageArea(ctx: WinSceneCtx, blue: Color, modifier: Modifier, c
             BubblePage(ctx, pg, pageLive, blue, Modifier.fillMaxSize())
         }
     }
+}
+
+/** 886: the small date on an award's white key: the blue, darker until it reads (3 : 1 was the least before). */
+@Composable
+private fun bubbleDateInk(blue: Color): Color = androidx.compose.runtime.remember(blue) {
+    com.shelf.launcher.ui.theme.legibleArtAccent(blue, Color.White, Color(0xFFE8ECF6), 4.5f)
 }

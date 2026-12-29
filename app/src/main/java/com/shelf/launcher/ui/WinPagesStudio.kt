@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
@@ -91,18 +92,18 @@ internal fun studioMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransfor
 private val StudioRed = Color(0xFFE5484D)
 
 /** The studio's ink for its pages, in the layout's colours: [accent] = the layout's (your) accent. */
-internal class StudioInk(val accent: Color, val ink: Color, val muted: Color) {
+internal class StudioInk(val accent: Color, val ink: Color, val muted: Color, /** 886: the accent as small writing. */ val label: Color = accent) {
     val line = ink.copy(alpha = 0.16f)
     val fill = ink.copy(alpha = 0.07f)
     val tint = accent.copy(alpha = 0.16f)
-    val onAccent = if (accent.luminance() > 0.5f) Color(0xFF111111) else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF111111))
 }
 
 @Composable
 internal fun rememberStudioInk(accent: Color): StudioInk {
     val t = ShelfTheme.colors
     val label = com.shelf.launcher.ui.theme.legibleArtAccent(accent, t.surface, t.surface)
-    return StudioInk(label, t.textPrimary, ShelfTheme.textMuted)
+    return StudioInk(label, t.textPrimary, ShelfTheme.textMuted, label.legibleOn(4.5f, listOf(t.surface, t.surfaceRaised)))
 }
 
 /** The editor's tab strip: the page names in a rounded segmented bar, the shown one filled in the accent; wraps, never cut. */
@@ -153,7 +154,7 @@ private fun StudioProperties(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
                 val y = size.height - 0.5f
                 drawLine(guide, Offset(0f, y), Offset(size.width, y), 1f, pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 5f)))
             }.padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
-                WholeWordsText(f.label.uppercase(), color = k.accent, fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
+                WholeWordsText(f.label.uppercase(), color = k.label, fontSize = 10.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
                     modifier = Modifier.width(92.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.5f)).padding(top = 2.dp, end = 8.dp))
                 WholeWordsText(f.value, color = k.ink, fontSize = 14.sp, lineHeight = 18.sp, fontWeight = FontWeight.Medium,
                     modifier = Modifier.weight(1f))
@@ -164,7 +165,7 @@ private fun StudioProperties(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
             val shape = RoundedCornerShape(10.dp)
             Column(Modifier.fillMaxWidth().background(if (on) k.tint else k.fill, shape).border(if (on) 2.dp else 1.dp, if (on) k.accent else k.line, shape)
                 .padding(horizontal = 12.dp, vertical = 10.dp)) {
-                Text("DESCRIPTION", color = k.accent, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
+                Text("DESCRIPTION", color = k.label, fontSize = 10.sp, lineHeight = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
                 Spacer(Modifier.height(3.dp))
                 Text(ctx.summary ?: "No description for this game yet.", color = k.ink, fontSize = 14.sp, lineHeight = 19.sp)
             }
@@ -185,7 +186,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
             Text(studioAwardCount(t.earned, t.total), color = k.ink, fontSize = if (short) 17.sp else 22.sp, lineHeight = if (short) 20.sp else 26.sp, fontWeight = FontWeight.Bold,
                 maxLines = 1, softWrap = false)
             Spacer(Modifier.width(8.dp))
-            Text("$pc%", color = k.accent, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+            Text("$pc%", color = k.label, fontSize = 13.sp, lineHeight = 16.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
             Spacer(Modifier.width(12.dp))
             NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
                 val shape = RoundedCornerShape(10.dp)
@@ -215,7 +216,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
                         val shape = RoundedCornerShape(10.dp)
                         val text = if (earned || on) k.ink else k.muted
-                        val sub = if (earned) k.accent else k.muted
+                        val sub = if (earned) k.label else k.muted
                         Column(Modifier.fillMaxWidth().background(if (on) k.tint else Color.Transparent, shape)
                             .border(1.dp, if (on) k.accent else Color.Transparent, shape)
                             .padding(start = 6.dp, end = 10.dp, top = 5.dp, bottom = 5.dp)) {

@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -117,11 +118,12 @@ private fun LibraryAchievements(ctx: WinSceneCtx, live: Boolean, panel: Color, l
     val t = rememberNativeTrophies(ctx)
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
+    val sortInk = androidx.compose.runtime.remember(lit) { lit.legibleOn(4.5f, listOf(Color(0xFF223A52))) } // (886: the small link was 2.5 : 1)
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("${t.earned} of ${t.total} achievements earned", color = LIB_MUTED, fontSize = 11.sp, modifier = Modifier.weight(1f))
             NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
-                Text("Sort by: " + t.order.afterOrder, color = if (on) Color.White else lit, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
+                Text("Sort by: " + t.order.afterOrder, color = if (on) Color.White else sortInk, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.clip(RoundedCornerShape(3.dp)).background(if (on) lit.copy(alpha = 0.35f) else Color.Transparent).padding(horizontal = 6.dp, vertical = 3.dp))
             }
         }

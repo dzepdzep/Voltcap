@@ -108,7 +108,7 @@ internal fun pqPaletteFor(theme: Features.PqTheme, pick: Features.PqAccent, volt
         Features.PqAccent.VOLTCAP -> voltcap to lerp(voltcap, Color.Black, 0.42f)
     }
     val accent = acc.first
-    val onAccent = if (accent.luminance() > 0.42f) Color(0xFF0E1433) else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF0E1433))
     fun make(top: Long, bottom: Long, deep: Long, edgeDark: Long, muted: Long, highlight: Long, bar: Long, grid: Boolean) = PqPalette(
         theme, Color(top), Color(bottom), Color(deep), Color(edgeDark), accent, acc.second, lerp(accent, Color.White, 0.45f), onAccent,
         Color.White, Color(muted), Color(highlight), Color(bar), grid

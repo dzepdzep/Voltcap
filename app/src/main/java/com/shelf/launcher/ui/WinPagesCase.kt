@@ -90,7 +90,7 @@ private val CaseRed = Color(0xFFD9443A)
 /** The two colours mixed [t] of the way (CaseFlowMedia's mix). */
 private fun caseMix(a: Color, b: Color, t: Float) = Color(a.red + (b.red - a.red) * t, a.green + (b.green - a.green) * t, a.blue + (b.blue - a.blue) * t, 1f)
 
-private fun caseOn(accent: Color) = if (accent.luminance() > 0.5f) Color(0xFF111111) else Color.White
+private fun caseOn(accent: Color) = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF111111))
 
 /** The heading row: the name band's accent edge, the page's name, a round-ended pill per page (the shown one in the accent). */
 @Composable

@@ -843,7 +843,7 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
             if (i == 2 && alerts > 0) Box(Modifier.size(0.dp).wrapContentSize(Alignment.TopStart, unbounded = true)) {
                 Box(Modifier.offset(x = (-15).dp, y = (-19).dp).height(16.dp).clip(CircleShape).background(ShelfTheme.accent).padding(horizontal = 5.dp),
                     contentAlignment = Alignment.Center) {
-                    Text(if (alerts > 99) "99+" else "$alerts", color = if (ShelfTheme.accent.luminance() > 0.55f) Color(0xFF14171C) else Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                    Text(if (alerts > 99) "99+" else "$alerts", color = com.shelf.launcher.ui.theme.inkOnFill(ShelfTheme.accent, Color(0xFF14171C)), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                 }
             }
         }

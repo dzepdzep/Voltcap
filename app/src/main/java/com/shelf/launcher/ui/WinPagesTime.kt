@@ -82,7 +82,7 @@ internal fun timeMove(dir: Int): ContentTransform =
 
 private val TIME_RED = Color(0xFFE5534B)
 private val TIME_INK = Color.White
-private fun inkOnTime(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
+private fun inkOnTime(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF15171C))
 
 /** The page line beside the heading: one tick per page, the shown one filled and larger. */
 @Composable

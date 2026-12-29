@@ -255,7 +255,7 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
     }
 }
 
-private fun onColor(c: Color) = if (c.luminance() > 0.5f) Color(0xFF111111) else Color.White
+private fun onColor(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))
 
 /** A switch's danger colour (a guarded switch). */
 private val VOLT_GUARD = Color(0xFFE5484D)

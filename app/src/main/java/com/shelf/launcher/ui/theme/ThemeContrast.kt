@@ -51,6 +51,12 @@ internal fun textOn(accent: Color, preferred: Color, min: Float = 4.5f): Color {
 }
 
 /**
+ * 886: the writing on a key, tag or chip filled with [fill]: white as long as it reads there (3 : 1), else [dark]. One rule for every
+ * window; before, each kept white up to a luminance of 0.42 to 0.55, where it is down to about 2 : 1 (pale pink, orange, light blue).
+ */
+internal fun inkOnFill(fill: Color, dark: Color = Color(0xFF111111)): Color = if (contrastRatio(Color.White, fill) >= 3f) Color.White else dark
+
+/**
  * An art-driven accent made legible: at least [minOnBg] against the background and the raised panels (it's drawn on
  * both), and with white or black text on it reaching 4.5:1 (it's a button colour too). The accent only gets lighter /
  * darker; its hue stays the art's.

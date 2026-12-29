@@ -372,6 +372,7 @@ LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's pla
 3. Right held in Case flow and Rental shop: smooth as before (late frames no more than in qa-884), 0 crashes.
 4. Tiles with covers that come late: waiting tiles in their own colour, not black. Lobby, Choose a category: the lit name readable.
 5. One press L2 / R2 in Disc station, Spotlight, Library, Green Core, Bar, Consoles, Storage boxes: the new game's name at once; Left / Right still fades as before.
+6. Theme Lobby, game windows of Airy, Channel, Custom, Resume, Case flow, Blades, Live: Details and Achievements pages, the small labels and tags readable (D873).
 
 ### HW-92 Update 885 (for the version after v0.7.2) - NOT RUN, build qa-886
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.

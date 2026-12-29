@@ -156,7 +156,7 @@ private fun bannerLook(colors: Features.WinColors, tint: Color): BannerLook {
     val acc = ShelfTheme.accent
     return if (colors == Features.WinColors.LAYOUT) {
         // (Dark words on a light accent, as the other windows do — never white on white.)
-        val onAcc = if (acc.luminance() > 0.5f) Color(0xFF111111) else Color.White
+        val onAcc = com.shelf.launcher.ui.theme.inkOnFill(acc, Color(0xFF111111))
         BannerLook(
             page = t.background, strip = t.surfaceRaised, ink = t.textPrimary, muted = ShelfTheme.textMuted, glow = acc,
             card = t.surface, cardOn = bannerMix(t.surface, acc, 0.22f),

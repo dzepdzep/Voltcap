@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -96,7 +97,11 @@ private val AhRed = Color(0xFFE0525E)
 private val AhCard = RoundedCornerShape(16.dp)
 private val AhPill = RoundedCornerShape(50)
 
-private fun ahOn(accent: Color) = if (accent.luminance() > 0.55f) AhInk else Color.White
+private fun ahOn(accent: Color) = com.shelf.launcher.ui.theme.inkOnFill(accent, AhInk)
+
+/** 886: the accent as small writing on the white bubbles: darker until it reads (the orange was 2.4 : 1). */
+@Composable
+private fun ahLabel(accent: Color): Color = androidx.compose.runtime.remember(accent) { accent.legibleOn(4.5f, listOf(Color.White)) }
 
 /** The heading: the page's name in the light face, a dot per page (the shown one a longer accent pill). */
 @Composable
@@ -131,7 +136,7 @@ private fun AiryAbout(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
     Column(modifier.nativeScroll(accent), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         NativeFactGrid(nativeFacts(ctx), cell = 116.dp, gap = 5.dp, back = { Box(Modifier.background(Color.White, AhCard).border(1.dp, AhLine, AhCard)) }) { _, f ->
             Column(Modifier.padding(horizontal = 9.dp, vertical = 4.dp)) {
-                WholeWordsText(f.label, color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
+                WholeWordsText(f.label, color = ahLabel(accent), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
                 WholeWordsText(f.value, color = AhInk, fontSize = 13.sp, lineHeight = 17.sp)
             }
         }
@@ -147,7 +152,7 @@ private fun AiryAbout(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                 .padding(top = 6.dp)
                 .background(Color.White, AhCard).border(if (on) 2.dp else 1.dp, if (on) accent else AhLine, AhCard)
                 .padding(horizontal = 14.dp, vertical = 10.dp)) {
-                Text("The story", color = accent, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
+                Text("The story", color = ahLabel(accent), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, lineHeight = 14.sp)
                 Text(ctx.summary ?: "No story for this game yet.", color = Color(0xFF66707E), fontSize = 13.sp, lineHeight = 18.sp)
             }
         }
@@ -206,7 +211,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                                 Column(Modifier.weight(1f)) {
                                     WholeWordsText(ach.title ?: "Untitled", color = if (earned) AhInk else AhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
-                                    Text(airyStarLine(earned, ach.dateEarned), color = if (earned) accent else AhSoft, fontSize = 11.sp, lineHeight = 14.sp)
+                                    Text(airyStarLine(earned, ach.dateEarned), color = if (earned) ahLabel(accent) else AhSoft, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
                                 ach.points?.let { pts ->
                                     Box(Modifier.padding(start = 6.dp).background(if (earned) accent else AhWell, AhPill)

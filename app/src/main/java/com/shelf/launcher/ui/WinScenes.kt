@@ -1403,7 +1403,7 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
     val shots = ctx.state.screenshots[ctx.g.stableKey].orEmpty().take(6)
     var shown by androidx.compose.runtime.remember(ctx.g.stableKey) { androidx.compose.runtime.mutableIntStateOf(-1) }
     val accent = ctx.accent
-    val onAccent = if (accent.luminance() > 0.5f) Color(0xFF111111) else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF111111))
     val w = minOf(ctx.maxW, 760.dp)
     // (672b, owner 14 Nov: with a pickup the flow's own case lifts out, comes forward and turns edge-on at this window's place
     // (PickupOverlay); the window then turns in from edge-on - flipBackTurn - and back the other way on B.)

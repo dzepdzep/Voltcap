@@ -99,7 +99,7 @@ private val LiveRed = Color(0xFFE51400)
 internal class LiveInk(val accent: Color) {
     val ink = Color.White
     val muted = Color.White.copy(alpha = 0.5f)
-    val dim = Color.White.copy(alpha = 0.3f)
+    val dim = Color.White.copy(alpha = 0.42f) // (886: 0.3 left the names of the other pages at 2.7 : 1)
     val tile = LiveTile
     val onAccent = com.shelf.launcher.ui.theme.textOn(accent, Color.White)
 }

@@ -81,7 +81,7 @@ internal fun ShelfFamilyPopup(ctx: WinSceneCtx) = when (LocalSceneLayout.current
 }
 
 /** Ink that reads on [c]. */
-private fun onColour(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
+private fun onColour(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF15171C))
 
 /** A power-on / rise entrance shared by these windows (each passes its own motion). */
 private fun Modifier.sceneEnter(ctx: WinSceneCtx, rise: Float = 0.18f, squash: Boolean = false, prewarm: Boolean = false): Modifier = graphicsLayer {

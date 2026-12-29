@@ -136,7 +136,7 @@ internal fun StudioPanel(ctx: WinSceneCtx) {
         Spacer(Modifier.height(12.dp))
         // (744a: on its pages the row keeps the first page's slots - Play stays put.)
         KeyRow(sceneKeys(ctx), 8.dp, slots = sceneKeySlots(ctx)) { k ->
-            val onA = if (a.luminance() > 0.5f) Color(0xFF111111) else Color.White
+            val onA = com.shelf.launcher.ui.theme.inkOnFill(a, Color(0xFF111111))
             SceneKeyStyled(k, if (k.primary) a else ink.copy(alpha = 0.07f), if (k.primary) a else ink.copy(alpha = 0.16f), if (k.primary) onA else ink,
                 if (k.primary) onA else ink, ink.copy(alpha = 0.16f), if (k.primary) ink else a, RoundedCornerShape(10.dp), height = 36.dp)
         }

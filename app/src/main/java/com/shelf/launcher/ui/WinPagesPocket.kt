@@ -173,7 +173,7 @@ internal class PocketInk(
     val face: PocketFace, val paper: Color, val ink: Color, val muted: Color, val accent: Color, val rule: Color, val well: Color,
     val font: FontFamily?, val light: Color = accent
 ) {
-    val onAccent = if (accent.luminance() > 0.45f) Color(0xFF15171C) else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF15171C))
     val tint = accent.copy(alpha = 0.14f)
 }
 

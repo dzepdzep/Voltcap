@@ -344,7 +344,8 @@ private fun BladeBody(p: BladePalette, modifier: Modifier) {
             drawPath(path, Brush.linearGradient(listOf(lerp(p.hi, Color.White, 0.08f), lerp(p.hi, p.lo, 0.55f), p.lo), start = Offset.Zero, end = Offset(size.width, size.height)))
             clipPath(path) {
                 drawPath(edge, Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.Transparent), startX = -tab * 0.5f, endX = tab * 2.2f), style = Stroke(tab * 0.9f))
-                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.28f), Color.White.copy(alpha = 0.04f), Color.Transparent), endY = size.height * 0.32f))
+                // (886: 0.28 - the page's name on it was 2.4 : 1.)
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.03f), Color.Transparent), endY = size.height * 0.32f))
                 drawRect(Brush.linearGradient(0f to Color.Transparent, 0.42f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.09f), 0.58f to Color.Transparent,
                     1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height)))
             }
@@ -382,7 +383,7 @@ private fun BladePageBlade(ctx: WinSceneCtx, pg: WinPage, live: Boolean, p: Blad
         BladeBody(p, Modifier.fillMaxSize())
         Column(Modifier.fillMaxSize().padding(start = 40.dp, end = 18.dp, top = 14.dp, bottom = 12.dp)) {
             WinFullText(winPageName(pg), color = Color.White, fontSize = if (compact) 20.sp else 26.sp, fontWeight = FontWeight.Light, maxLines = 1)
-            WinFullText(ctx.name, color = lerp(p.glow, Color.White, 0.45f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            WinFullText(ctx.name, color = lerp(p.glow, Color.White, 0.8f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1)
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(Color.Black.copy(alpha = 0.22f))) {
                 // (682ae, P2 batch 7: the blade's own rows - WinPagesBlade.kt; the shared rows are gone.)

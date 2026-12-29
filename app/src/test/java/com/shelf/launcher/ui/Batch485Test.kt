@@ -13,7 +13,9 @@ class Batch485Test {
     @Test fun caseFrontKnowsTheCoverShapeFromItsOwnDecode() {
         val c = src("Case3D.kt")
         assertTrue(c.contains("val coverAspect = coverKnown ?: coverProbe?.let"))
-        assertTrue(c.contains("val front0 = rememberSoftBitmap(if (faces && !frontPending) ownFront ?: cover else null, 480, trim = true)"))
+        // (886: the same picture, named first)
+        assertTrue(c.contains("val frontModel0: Any? = if (faces && !frontPending) ownFront ?: cover else null"))
+        assertTrue(c.contains("val front0 = rememberSoftBitmap(frontModel0, 480, trim = true)"))
         assertTrue(src("RealMedia.kt").contains("val coverOff = CoverAspects.rawOf(cover)"))
     }
 

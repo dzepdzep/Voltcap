@@ -2,6 +2,7 @@ package com.shelf.launcher.ui
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import com.shelf.launcher.LauncherUiState
 import com.shelf.launcher.SpecialFilter
@@ -45,9 +46,12 @@ internal fun CategoryWarmup(state: LauncherUiState) {
     // 886 (D867): the homes of 3D cases: the finished front of the game each of the next two categories opens on, either way, at once - pressing L2 / R2
     // once a second is faster than the waits below. Then the cases beside it. (Its own effect: nothing it reads holds up the rest.)
     val cases = caseHome(state.appearance.homeLayout)
-    LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, state.art.size, cases) {
+    val latest by androidx.compose.runtime.rememberUpdatedState(state)
+    // (Not for every cover that arrives while a library is being scraped: once there are any.)
+    LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, state.art.isEmpty(), cases) {
         if (!cases) return@LaunchedEffect
         delay(60)
+        @Suppress("NAME_SHADOWING") val state = latest
         val lists = withContext(Dispatchers.Default) {
             runCatching {
                 val stops = com.shelf.launcher.data.CategoryStops.stops(state)

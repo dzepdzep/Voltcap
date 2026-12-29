@@ -268,4 +268,4 @@ private fun CubeControls(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color
 }
 
 
-private fun cubeInkOn(c: Color): Color = if (c.luminance() > 0.5f) Color(0xFF111111) else Color.White
+private fun cubeInkOn(c: Color): Color = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF111111))

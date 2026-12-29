@@ -203,7 +203,7 @@ internal fun RowMotionWindow(
     val total = if (trophies.isNotEmpty()) trophies.size else prog?.NumPossibleAchievements ?: 0
     val earned = if (trophies.isNotEmpty()) trophies.count { it.isUnlocked } else prog?.NumAchieved ?: 0
     val accent = ShelfTheme.accent
-    val onAccent = if (accent.luminance() > 0.5f) Color(0xFF111111) else Color.White
+    val onAccent = com.shelf.launcher.ui.theme.inkOnFill(accent, Color(0xFF111111))
     val anim = MotionPrefs.info() != Features.InfoAnim.NONE && rememberAnimationsEnabled()
     val opens = style == Features.WinMotion.ROW_OPENS
 

@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -130,7 +131,7 @@ private fun ChanInfo(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Colo
             val s = RoundedCornerShape(16.dp)
             Column(Modifier.fillMaxWidth().clip(s).background(if (on) pal.keyOn else pal.surface).border(if (on) 3.dp else 1.dp, if (on) rim else pal.edge, s)
                 .padding(horizontal = 12.dp, vertical = 8.dp)) {
-                Text("About this channel", color = rim, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+                Text("About this channel", color = androidx.compose.runtime.remember(rim, pal) { rim.legibleOn(4.5f, listOf(pal.surface, pal.keyOn)) }, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                 Spacer(Modifier.height(2.dp))
                 Text(ctx.summary ?: "This channel has no description yet.", color = pal.ink, fontSize = 13.sp, lineHeight = 18.sp)
             }

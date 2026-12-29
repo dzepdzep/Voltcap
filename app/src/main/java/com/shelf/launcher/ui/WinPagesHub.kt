@@ -93,7 +93,7 @@ internal fun hubMedalRow(earned: Int, room: Int): Pair<Int, Int> {
 internal fun hubMove(@Suppress("UNUSED_PARAMETER") dir: Int): ContentTransform =
     fadeIn(tween(NATIVE_PAGE_MS / 3, delayMillis = NATIVE_PAGE_MS / 3)) togetherWith fadeOut(tween(NATIVE_PAGE_MS / 2))
 
-private fun inkOnHub(c: Color) = if (c.luminance() > 0.45f) Color(0xFF15171C) else Color.White
+private fun inkOnHub(c: Color) = com.shelf.launcher.ui.theme.inkOnFill(c, Color(0xFF15171C))
 
 /** A recessed (engraved) panel in the plate. */
 private fun Modifier.hubRecess(shape: RoundedCornerShape = RoundedCornerShape(6.dp)): Modifier =
