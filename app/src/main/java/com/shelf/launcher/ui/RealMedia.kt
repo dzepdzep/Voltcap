@@ -1,6 +1,7 @@
 package com.shelf.launcher.ui
 
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 import androidx.compose.foundation.Image
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
@@ -265,25 +266,31 @@ internal fun rememberSoftBitmap(model: Any?, maxSide: Int = 720, trim: Boolean =
         if (PerfDiag.on) PerfDiag.softMisses++
         value = tag to null
         value = tag to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                // (Update 147: always a still picture — an animated cover came back as an animated drawable, not a bitmap,
-                // and the 3D pieces and cases stayed a plain grey card.)
-                val req = coil.request.ImageRequest.Builder(context).data(model).size(maxSide, maxSide)
-                    .precision(coil.size.Precision.INEXACT).allowHardware(false)
-                    .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
-                    .apply { if (trim) transformations(TrimUniformMargins) }
-                    .apply { if (key != null) memoryCacheKey(key) }.build()
-                drawableBitmap((coil.Coil.imageLoader(context).execute(req).also { r -> noteFailed(model, r) } as? coil.request.SuccessResult)?.drawable, maxSide)
-                    // (Update 151: remembered as this address's picture, so the 3D pieces made with it are found again.)
-                    ?.also { b -> (model as? String)?.let { Models3D.noteSource(b, it) } }
-                    // (Update 208: a flat-colour stand-in is no picture.)
-                    ?.takeUnless { b -> FlatArt.check(model, b) }
-                    // (Update 232, #60: its upload to the GPU started here, off the screen's thread, not in its first frame.)
-                    ?.also { b -> prepareSoft(b) }
-            }.getOrNull()
+            softPicture(context, model, maxSide, trim)
         }
     }
     return cached ?: st.second.takeIf { st.first == tag || QaFault.on("stale_soft") }
+}
+
+/** [rememberSoftBitmap]'s reading (886: by itself, for what is made ahead): the picture in memory, else read; null when it cannot be. Away from the screen's thread. */
+internal suspend fun softPicture(context: android.content.Context, model: Any, maxSide: Int, trim: Boolean): android.graphics.Bitmap? {
+    if (model is String) coil.Coil.imageLoader(context).memoryCache?.get(coil.memory.MemoryCache.Key(softKey(maxSide, model, trim)))?.bitmap?.takeUnless { FlatArt.isKnown(model) }?.let { return it }
+    return runCatching {
+        // (Update 147: always a still picture — an animated cover came back as an animated drawable, not a bitmap,
+        // and the 3D pieces and cases stayed a plain grey card.)
+        val req = coil.request.ImageRequest.Builder(context).data(model).size(maxSide, maxSide)
+            .precision(coil.size.Precision.INEXACT).allowHardware(false)
+            .setParameter(com.shelf.launcher.data.AnimatedArt.PARAM_STILL, true)
+            .apply { if (trim) transformations(TrimUniformMargins) }
+            .apply { if (model is String) memoryCacheKey(coil.memory.MemoryCache.Key(softKey(maxSide, model, trim))) }.build()
+        drawableBitmap((coil.Coil.imageLoader(context).execute(req).also { r -> noteFailed(model, r) } as? coil.request.SuccessResult)?.drawable, maxSide)
+            // (Update 151: remembered as this address's picture, so the 3D pieces made with it are found again.)
+            ?.also { b -> (model as? String)?.let { Models3D.noteSource(b, it) } }
+            // (Update 208: a flat-colour stand-in is no picture.)
+            ?.takeUnless { b -> FlatArt.check(model, b) }
+            // (Update 232, #60: its upload to the GPU started here, off the screen's thread, not in its first frame.)
+            ?.also { b -> prepareSoft(b) }
+    }.getOrNull()
 }
 
 /**
@@ -447,6 +454,64 @@ internal fun case3dModels(g: com.shelf.launcher.data.Game, cover: String?, scans
     return Triple(front, spine, back)
 }
 
+/** 886: one case to make ready: the game, its [cover], its [scans] (null: not looked up yet) and whether its own box front goes on it. */
+internal class CaseWarm(val g: com.shelf.launcher.data.Game, val cover: String?, val scans: List<Pair<String, String>>?, val realFront: Boolean)
+
+/**
+ * 886 (D867): the finished fronts of [cases], nearest first - read, a whole wrap cut, with the console's band, at the case's shape - made as [Case3D]
+ * makes them and kept by the same names ([DerivedArt.putModel]). Only the pictures were read ahead ([warmCase3d]): a category still opened on an
+ * empty case for the frames its front took to make. Two at a time, away from the screen's thread; stops with its caller.
+ */
+internal suspend fun warmCaseFaces(context: android.content.Context, cases: List<CaseWarm>) {
+    if (cases.isEmpty() || TestHooks.warmMode == "off") return
+    for (pair in cases.distinctBy { it.g.stableKey }.chunked(2)) kotlinx.coroutines.coroutineScope {
+        for (w in pair) launch(kotlinx.coroutines.Dispatchers.IO) {
+            try { warmCaseFace(context, w) } catch (c: kotlinx.coroutines.CancellationException) { throw c } catch (_: Exception) { } catch (_: OutOfMemoryError) { }
+        }
+    }
+}
+
+/** One of [warmCaseFaces]. Keep in step with Case3D's front. */
+private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm) {
+    val g = w.g
+    val scans = w.scans ?: HomeScans.map[g.stableKey]
+    val spec = CaseCatalog.forGame(g)
+    val aspect = case3dAspect(g, false)
+    val cover = liveArt(w.cover)
+    // (A cover alone gives way to the box front when it is far off the case's shape: its shape has to be known, as Case3D looks first.)
+    if (!w.realFront && cover != null && CoverAspects.rawOf(cover) == null) softPicture(context, cover, 480, true)?.let { CoverAspects.note(cover, it.width.toFloat(), it.height.toFloat()) }
+    val url = case3dModels(g, cover, scans, w.realFront).first
+    val ownFront = url != null && url != cover
+    val userFront = com.shelf.launcher.data.PhysicalOverrides.inUse(g.stableKey).keys.any { it == "Box" || it == BoxTexture.LABEL }
+    val tpl = caseTemplateOf(g.platform, spec).takeIf { !ownFront && !userFront }
+    val fit = tpl?.takeIf { it.isOwn() && com.shelf.launcher.data.Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
+    val band = tpl?.let { CaseBands.of(context, it, fit) }
+    val used = tpl.takeIf { band != null }
+    suspend fun keep(model: String, ratio: Float?, noArt: Boolean, picture: suspend () -> android.graphics.Bitmap?) {
+        val shape = caseFrontShape(spec, used, ratio, aspect)
+        val kind = caseFaceKind(shape, used, fit, spec)
+        if (DerivedArt.peekModel<android.graphics.Bitmap>(model, kind) != null) return
+        val f = picture() ?: return
+        makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let { DerivedArt.putModel(model, kind, it); prepareSoft(it) }
+    }
+    if (url == null) {
+        if (!com.shelf.launcher.data.Features.caseConsoleFront.state.value || g.sourceType == com.shelf.launcher.data.SourceType.APP || com.shelf.launcher.data.isCollectionKey(g.platform)) return
+        val pic = consoleBitmap(context, g.platform)
+        val title = gameDisplayName(g.name); val shape = drawnFrontShape(tpl, fit, spec, aspect)
+        keep(drawnFrontKey(title, g.platform, pic != null, shape), null, true) { drawnConsoleFront(context, title, g.platform, pic, shape) }
+        return
+    }
+    suspend fun read(m: String) = softPicture(context, m, 480, true)?.also { FrontShapes.note(m, it.width.toFloat() / it.height.coerceAtLeast(1)) }
+    var pic: android.graphics.Bitmap? = null
+    val ratio = FrontShapes.of(url) ?: read(url)?.let { pic = it; FrontShapes.of(url) } ?: return
+    if (spec != null && spec.shell != CaseShell.JEWEL && BoxTexture.parse(url) == null && !BoxTexture.frontCutFailed(url) && looksUnfolded(ratio, spec.aspect)) {
+        val m = BoxTexture.model(url, BoxPart.FRONT, g.platform)
+        val cut = read(m)
+        if (cut != null) { keep(m, FrontShapes.of(m), false) { cut }; return }
+    }
+    keep(url, ratio, false) { pic ?: read(url) }
+}
+
 /**
  * Update 207: decodes the 3D cases' fronts and spines ahead ([case3dModels]: front 480 px trimmed, spine 600 px — the sizes
  * and keys Case3D reads), so cases sliding in or a category opening show their print at once. They were warmed with the
@@ -507,6 +572,8 @@ internal fun WarmCaseNeighbours(c: StyleCtx, focus: Int, reach: Int, loop: Boole
         val models = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             near.map { g -> g.stableKey to case3dModels(g, c.cover(g), c.state.physicalMedia[g.stableKey], realFront && c.state.artOverrides[g.stableKey]?.cover == null) }
         }
+        val at = near.sortedBy { g -> val i = games.indexOf(g); val d = kotlin.math.abs(i - focus.mod(games.size)); if (loop) minOf(d, games.size - d) else d }
+        launch { warmCaseFaces(context, at.map { g -> CaseWarm(g, c.cover(g), c.state.physicalMedia[g.stableKey], realFront && c.state.artOverrides[g.stableKey]?.cover == null) }) }
         warmCase3d(context, models.map { it.second }, backs = false, prepare = TestHooks.warmMode != "noprepare")
         val loader = coil.Coil.imageLoader(context)
         for ((k, m) in models) window.remember(k, listOfNotNull(m.first?.let { softKey(480, it, true) }, m.second?.let { softKey(600, it, false) }))

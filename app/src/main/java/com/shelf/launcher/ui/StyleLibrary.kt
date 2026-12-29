@@ -301,7 +301,7 @@ private fun LibraryHint(text: String, compact: Boolean, onTap: () -> Unit) {
 private fun LibraryPanel(c: StyleCtx, g: Game, compact: Boolean, roomy: Boolean, modifier: Modifier) {
     val shape = RoundedCornerShape(12.dp)
     Column(modifier.stylePanel(Features.PanelLook.DARK, 0.92f, shape)) {
-        androidx.compose.animation.AnimatedContent(
+        GameContent(
             targetState = g, label = "libraryPanel", transitionSpec = { gameSwap() },
             modifier = Modifier.weight(1f).fillMaxWidth()
         ) { shown -> LibraryPanelInfo(c, shown, compact, roomy) }

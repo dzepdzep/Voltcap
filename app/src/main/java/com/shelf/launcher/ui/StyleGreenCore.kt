@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -588,7 +587,7 @@ private fun GcPreview(c: StyleCtx, g: Game, cx: Dp, cy: Dp, maxW: Dp, maxH: Dp, 
         Modifier.offset(x = cx - w / 2, y = cy - h / 2).size(w, h)
             .pointerInput(Unit) { detectTapGestures { open() } }
     ) {
-        AnimatedContent(targetState = g, label = "gcPreview", transitionSpec = { gameSwap() }) { shown ->
+        GameContent(targetState = g, label = "gcPreview", transitionSpec = { gameSwap() }) { shown ->
             StyleArt(c, shown, Modifier.size(w, h), focused = true, fx = pulse, ring = accent, alone = true)
         }
     }
@@ -722,7 +721,7 @@ private fun GcInfoPanel(c: StyleCtx, g: Game?, compact: Boolean, accent: Color, 
             .border(1.dp, accent.copy(alpha = 0.45f), shape)
     ) {
         if (g != null) {
-            AnimatedContent(targetState = g, label = "gcInfo", transitionSpec = { gameSwap() }, modifier = Modifier.fillMaxSize()) { shown ->
+            GameContent(targetState = g, label = "gcInfo", transitionSpec = { gameSwap() }, modifier = Modifier.fillMaxSize()) { shown ->
                 GcInfo(c, shown, compact, accent)
             }
         }
@@ -947,7 +946,7 @@ private fun GcSystems(c: StyleCtx, systems: List<Int>, compact: Boolean, reduced
                 Modifier.offset(x = w * GC_SYS_X - lw / 2, y = h * GC_SYS_Y - lh / 2).width(lw),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                AnimatedContent(targetState = st, label = "gcSystem", transitionSpec = { gameSwap() }) { shown ->
+                GameContent(targetState = st, label = "gcSystem", transitionSpec = { gameSwap() }) { shown ->
                     Box(Modifier.width(lw).height(lh), contentAlignment = Alignment.Center) { GcStopLogo(shown, accent, Modifier.fillMaxSize(), big = true) }
                 }
                 Spacer(Modifier.height(6.dp))

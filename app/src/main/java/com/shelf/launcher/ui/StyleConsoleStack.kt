@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
@@ -590,7 +589,7 @@ private fun StackGames(c: StyleCtx, centreY: Dp, infoH: Dp, compact: Boolean, mo
             Modifier.offset(x = 8.dp, y = centreY + bigH / 2 + 12.dp).width((width - 16.dp).coerceAtLeast(0.dp)).height(infoH - 8.dp)
                 .graphicsLayer { alpha = out.value }
         ) {
-            AnimatedContent(targetState = g0, label = "stackInfo", transitionSpec = { gameSwap() }) { shownGame ->
+            GameContent(targetState = g0, label = "stackInfo", transitionSpec = { gameSwap() }) { shownGame ->
                 StackInfo(c, shownGame, compact)
             }
         }

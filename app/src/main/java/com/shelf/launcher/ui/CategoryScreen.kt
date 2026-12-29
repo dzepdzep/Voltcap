@@ -42,6 +42,7 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -407,7 +408,7 @@ private fun CompactTile(
         Spacer(Modifier.height(5.dp))
         FullText(
             tile.label,
-            color = if (selected) ShelfTheme.accent else panelInk(), // (884, D862: white on the light theme's page)
+            color = if (selected) litName() else panelInk(), // (884, D862: white on the light theme's page)
             fontSize = 12.sp,
             fontWeight = FontWeight.Bold,
             maxLines = 2,
@@ -627,7 +628,7 @@ private fun TileLookTile(
         // here, so name and count read as one unit right under the tile; the grid's rows still line the tiles up.)
         FullText(
             tile.label,
-            color = if (selected) ShelfTheme.accent else panelInk(), // (884, D862: white on the light theme's page)
+            color = if (selected) litName() else panelInk(), // (884, D862: white on the light theme's page)
             fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 2,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center, reserve = false
         )
@@ -648,3 +649,7 @@ private fun Modifier.shadowGlow(color: Color, corner: androidx.compose.ui.unit.D
         )
     }
 }
+
+/** 886: the lit name: the theme's accent; darker on a light theme's page, where its glow left it weak (3.2 to 4.1 : 1 on the Flip 2). */
+@Composable
+private fun litName(): Color = ShelfTheme.accent.let { a -> if (ShelfTheme.background.luminance() > 0.5f) androidx.compose.ui.graphics.lerp(a, Color.Black, 0.3f) else a }

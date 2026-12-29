@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -162,7 +161,7 @@ private fun SpotCinema(c: StyleCtx, modifier: Modifier) {
                     if (before > 0f) Spacer(Modifier.weight(before)) else Spacer(Modifier.height(if (compact) 6.dp else 14.dp))
                 } else if (after > 0f) Spacer(Modifier.weight(after))
                 Column(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.SPOT, "title"), "Title & Play"), horizontalAlignment = hAlign) {
-                    AnimatedContent(
+                    GameContent(
                         targetState = g, label = "spotTitle", contentAlignment = boxAlign,
                         transitionSpec = { gameSwap() }
                     ) { shown -> SpotTitle(c, shown, tier, boxAlign) }
@@ -439,7 +438,7 @@ private fun SpotRowMenu(c: StyleCtx, modifier: Modifier) {
                         }
                     }
                     Spacer(Modifier.height(if (compact) 8.dp else 12.dp))
-                    androidx.compose.animation.AnimatedContent(
+                    GameContent(
                         targetState = tab to g.stableKey, label = "spotTab",
                         transitionSpec = { unlessCategoryChange { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) } }
                     ) { (t, _) ->

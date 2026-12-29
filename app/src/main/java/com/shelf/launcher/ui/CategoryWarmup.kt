@@ -42,6 +42,29 @@ internal fun caseHome(l: com.shelf.launcher.data.HomeLayout): Boolean = l == com
 internal fun CategoryWarmup(state: LauncherUiState) {
     val context = LocalContext.current.applicationContext
     val coverPx = cardArtPx(ArtKind.COVER)
+    // 886 (D867): the homes of 3D cases: the finished front of the game each of the next two categories opens on, either way, at once - pressing L2 / R2
+    // once a second is faster than the waits below. Then the cases beside it. (Its own effect: nothing it reads holds up the rest.)
+    val cases = caseHome(state.appearance.homeLayout)
+    LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, state.art.size, cases) {
+        if (!cases) return@LaunchedEffect
+        delay(60)
+        val lists = withContext(Dispatchers.Default) {
+            runCatching {
+                val stops = com.shelf.launcher.data.CategoryStops.stops(state)
+                if (stops.size < 2) return@runCatching emptyList<List<com.shelf.launcher.data.Game>>()
+                val cur = stops.indexOfFirst { (s, p) -> s == state.specialFilter && p == state.platformFilter }
+                listOf(1, -1, 2, -2).map { d -> stops[com.shelf.launcher.data.CategoryStops.stepFrom(cur, d, stops.size)] }.distinct().filter { it != state.specialFilter to state.platformFilter }.map { (s, p) ->
+                    val next = state.copy(specialFilter = s, platformFilter = p)
+                    val all = next.visibleGames
+                    aroundLanding(CategoryLanding.at?.invoke(next) ?: 0, all.size, 5, state.appearance.loopRow).map { all[it] }
+                }
+            }.getOrDefault(emptyList())
+        }
+        fun warm(g: com.shelf.launcher.data.Game) = caseWarmOf(state, g)
+        warmCaseFaces(context, lists.mapNotNull { it.firstOrNull() }.map(::warm))
+        delay(300)
+        warmCaseFaces(context, lists.take(2).flatMap { it.drop(1) }.map(::warm))
+    }
     LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, coverPx) {
         // Update 205: this category's games were seen — their scans are saved on the device with the rest of the art.
         delay(600)
@@ -97,6 +120,12 @@ internal fun CategoryWarmup(state: LauncherUiState) {
             if (req.memoryCacheKey?.let { cache?.get(it) } == null) loader.enqueue(req)
         }
     }
+}
+
+/** 886: [g]'s case as the homes of 3D cases draw it ([caseHome]): your cover, else the picture found, else its own box front (Original cases). */
+internal fun caseWarmOf(state: LauncherUiState, g: com.shelf.launcher.data.Game): CaseWarm {
+    val mine = state.artOverrides[g.stableKey]?.cover
+    return CaseWarm(g, mine ?: state.art[g.stableKey]?.gridUrl, state.physicalMedia[g.stableKey], mine == null && state.appearance.homeLayout != com.shelf.launcher.data.HomeLayout.STACKS)
 }
 
 /**

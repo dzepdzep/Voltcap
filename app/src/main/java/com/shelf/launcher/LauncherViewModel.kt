@@ -7293,6 +7293,7 @@ class LauncherViewModel(application: Application) : AndroidViewModel(application
         viewModelScope.launch(Dispatchers.IO) {
             loader.diskCache?.clear()
             loader.memoryCache?.clear()
+            com.shelf.launcher.ui.DerivedArt.clear()
             com.shelf.launcher.data.ArtFiles.clear()
             _uiState.update {
                 it.copy(artSaveDone = 0, artSaveTotal = 0, statusMessage = "Saved artwork cleared.")

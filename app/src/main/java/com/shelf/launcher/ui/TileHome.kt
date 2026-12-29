@@ -852,7 +852,7 @@ internal fun HomeTile(
         } else if (request != null && url == coverUrl && (tallPx > 0 || (wideUrl == null && heroUrl == null)) && ArtFallback.automatic() && !coverFailed) {
             // (812, Automatic: a cover-only game's cover whole over its own soft colours - the square crop cut a third of it, often
             // its printed title. Games with wide / hero art and every other look: as before.)
-            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true,
+            SmartArt(coverUrl!!, game.name, Modifier.fillMaxSize().pixelArtwork(), request = request, tile = true, well = Color.Transparent, // (886: a tile still waiting shows its own colour, not black)
                 // (863: Big cover's tall cards: a cover a little wider than the card lost up to a tenth of each side, letters with it.)
                 maxCrop = ArtFallback.tileCut(ArtFallback.WHOLE_CUT), onError = { StyleArtFailed.note(coverUrl) })
         } else if (request != null && !coverFailed) {

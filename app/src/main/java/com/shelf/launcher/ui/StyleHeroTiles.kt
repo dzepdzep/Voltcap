@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -215,7 +214,7 @@ private fun HeroPicture(c: StyleCtx, g: Game?, compact: Boolean, showStatus: Boo
         HeldImage(url, Modifier.fillMaxSize(), imageModifier = Modifier.pixelArtwork(), zoom = true)
         // A soft shade along the bottom, so the logo reads on any picture.
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(0.45f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.6f))))
-        if (g != null) AnimatedContent(
+        if (g != null) GameContent(
             targetState = g, contentKey = { it.stableKey }, transitionSpec = { gameSwap() }, label = "heroTilesTitle",
             modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.6f).padding(start = if (compact) 12.dp else 18.dp, bottom = if (compact) 10.dp else 16.dp)
         ) { shown -> HeroTitle(c, shown, compact) }

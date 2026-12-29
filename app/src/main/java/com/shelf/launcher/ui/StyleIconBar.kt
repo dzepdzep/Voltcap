@@ -111,7 +111,7 @@ internal fun StyleIconBar(c: StyleCtx, modifier: Modifier) {
                     Spacer(Modifier.weight(1f))
                 } else Spacer(Modifier.weight(1f))
                 // The next game's title rises into place (update 104).
-                if (Features.barStart.state.value) androidx.compose.animation.AnimatedContent(targetState = g, label = "barTitle", transitionSpec = { gameSwap() }) { shown ->
+                if (Features.barStart.state.value) GameContent(targetState = g, label = "barTitle", transitionSpec = { gameSwap() }) { shown ->
                     BarTitle(c, shown, compact, roomy)
                 }
                 if (gamesLow) {
@@ -257,7 +257,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
         // The name beside the big tile, under the small ones (drawn over the row, so it never moves the tiles).
         c.game?.let { g ->
             val bigW = big * aspect
-            androidx.compose.animation.AnimatedContent(
+            GameContent(
                 targetState = g.name, label = "barName",
                 transitionSpec = spec@{ categoryQuiet()?.let { return@spec it }; androidx.compose.animation.ContentTransform(androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)), androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(90))) },
                 // Update 144: on its own line the name goes under the big tile, not under the small ones (it was drawn over the art).

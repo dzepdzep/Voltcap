@@ -365,7 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-92 Update 885 (for the version after v0.7.2) - NOT RUN, needs a build with 885 (qa-884 does not have it)
+### HW-93 Update 886 (for the version after v0.7.2) - NOT RUN, build qa-886
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames.
+1. Case flow, L2 / R2, a press about every 0.9 s and after a wait of 2 s: no empty middle case for a game with a cover, in ten changes; the name changes in the same frame as the case (D867). The same in Case stacks and Rental shop.
+2. Saturn and Game Boy there: the case goes to its final look once, no second change (D872).
+3. Right held in Case flow and Rental shop: smooth as before (late frames no more than in qa-884), 0 crashes.
+4. Tiles with covers that come late: waiting tiles in their own colour, not black. Lobby, Choose a category: the lit name readable.
+5. One press L2 / R2 in Disc station, Spotlight, Library, Green Core, Bar, Consoles, Storage boxes: the new game's name at once; Left / Right still fades as before.
+
+### HW-92 Update 885 (for the version after v0.7.2) - NOT RUN, build qa-886
 LEVEL 1, QA app, any handheld. Theme Lobby (light); put the theme back at the end.
 1. Grid, Hero, Library, Timeline, Consoles, Cover and details, Side menu, TV room with covers and backgrounds: every name and small line readable (D870).
 2. Game windows in Tiles, Grid, Custom, Disc station and Timeline: the console's name, the display's small labels and the year readable (D871).

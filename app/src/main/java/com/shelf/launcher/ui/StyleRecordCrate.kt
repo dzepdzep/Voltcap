@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
@@ -767,7 +766,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
                 fontWeight = FontWeight.SemiBold, letterSpacing = 1.5.sp, maxLines = 1, style = ink
             )
             Spacer(Modifier.height(if (compact) 4.dp else 8.dp))
-            AnimatedContent(targetState = g, contentKey = { it.stableKey }, label = "crateInfo", transitionSpec = { gameSwap() }) { shown ->
+            GameContent(targetState = g, contentKey = { it.stableKey }, label = "crateInfo", transitionSpec = { gameSwap() }) { shown ->
                 Column(Modifier.fillMaxWidth()) {
                     FitText(
                         titles.display(shown.name), color = Color.White, maxSize = if (compact) 19.sp else 26.sp, minSize = 12.sp,
@@ -806,7 +805,7 @@ private fun CrateInfo(c: StyleCtx, g: Game, compact: Boolean, wide: Boolean, woo
             modifier.then(panel).padding(horizontal = if (compact) 10.dp else 14.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AnimatedContent(
+            GameContent(
                 targetState = g, contentKey = { it.stableKey }, label = "crateInfo", transitionSpec = { gameSwap() },
                 modifier = Modifier.weight(1f)
             ) { shown ->

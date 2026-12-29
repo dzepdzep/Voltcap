@@ -232,7 +232,7 @@ private fun DiscPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modifier
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         // Update 151: the game's logo (else its name in big letters) above the disc.
-        androidx.compose.runtime.key(CategorySlide.changes) { AnimatedContent( // (871, D823: the title and disc in the same frame as the panel beside them)
+        androidx.compose.runtime.key(CategorySlide.changes) { GameContent( // (871, D823: the title and disc in the same frame as the panel beside them)
             targetState = g, contentKey = { it.stableKey }, label = "discLogo",
             transitionSpec = { unlessCategoryChange { fadeIn(tween(260, delayMillis = 120)) togetherWith fadeOut(tween(180)) } }
         ) { shown ->

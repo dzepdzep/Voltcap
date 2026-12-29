@@ -446,7 +446,7 @@ private fun StoragePreview(c: StyleCtx, modifier: Modifier) {
                 .background(Brush.verticalGradient(listOf(Color(0xFFCFE6FA), Color(0xFF8FB8DE)))),
             contentAlignment = Alignment.Center
         ) {
-            AnimatedContent(targetState = g, label = "stPreview", transitionSpec = { unlessCategoryChange { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) } }) { shown ->
+            GameContent(targetState = g, label = "stPreview", transitionSpec = { unlessCategoryChange { fadeIn(tween(180)) togetherWith fadeOut(tween(120)) } }) { shown ->
                 val cover = c.cover(shown)
                 val appIcon = if (cover == null && shown.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(shown.packageName) else null
                 if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), shown.name, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit)

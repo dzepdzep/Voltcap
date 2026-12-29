@@ -10866,15 +10866,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "partly fixed (29 Dec 2026, Flip 2, qa-884-c6b0cf3): still empty for 2 to 7 frames of 60 a second",
+   "status": "rest fixed in 886, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-883-a5bc0e7, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-883/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
     "app/src/test/java/com/shelf/launcher/ui/Fix884RoboTest.kt",
-    "docs/qa-evidence/hw-20261229-884/RESULTS.md"
+    "docs/qa-evidence/hw-20261229-884/RESULTS.md",
+    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt"
    ],
-   "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases",
+   "fix": "884: cause: only a category's first games were made ready, and only with the Case card look. Now from the game it opens on, in every home that shows cases. 886: only the pictures were read ahead; the finished front (cut, framed, with its band) is made ahead too, at once, for the game each of the next two categories either way opens on; the names swap in the same frame (GameContent)",
    "hardware_884": "All ten changes to a category whose game has a cover picture: 2 frames after a wait of 1 s or more, 4 to 7 with a press about every 0.9 s. Case stacks and Rental shop: 2 frames at the first visit. Drawn covers are there in the first frame. CategoryWarmup waits 600 ms after you land; the case itself still loads its picture when it opens."
   },
   {
@@ -10943,13 +10944,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 886, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-884-c6b0cf3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-884/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix886RoboTest.kt"
    ],
-   "fix": "none yet, the cause was not looked for. It looks as if the case is drawn again when its picture's size is known and when a second picture replaces the first; decide the shape once and keep the old front until the new one is ready."
+   "fix": "886: cause: a cover that is a whole unfolded box was shown whole until its front had been cut out; a drawn front was made with the logo, then again with the console picture, without its band each time. Now the case waits for the finished front and keeps the old one until then"
   }
  ]
 }

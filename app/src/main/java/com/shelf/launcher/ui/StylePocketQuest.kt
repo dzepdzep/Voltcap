@@ -613,7 +613,7 @@ private fun PqStage(c: StyleCtx, g: Game, pal: PqPalette, modifier: Modifier) {
                 drawRect(o, Offset(left2, top2), Size(t, l))
             }
         }
-        AnimatedContent(
+        GameContent(
             targetState = g, label = "pqStage",
             transitionSpec = spec@{
                     categoryQuiet()?.let { return@spec it }
@@ -718,7 +718,7 @@ private fun PqInfoPanel(c: StyleCtx, g: Game, pal: PqPalette, compact: Boolean, 
             val shots = shotsOn && maxWidth >= 360.dp && maxHeight >= 120.dp && shotsW > 0.dp
             Row(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).fillMaxHeight()) {
-                    AnimatedContent(
+                    GameContent(
                         targetState = g, label = "pqInfo",
                         transitionSpec = { unlessCategoryChange { fadeIn(tween(fade)) togetherWith fadeOut(tween(fade * 2 / 3)) } },
                         modifier = Modifier.weight(1f).fillMaxWidth()

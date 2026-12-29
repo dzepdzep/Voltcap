@@ -90,6 +90,22 @@ internal fun <S> androidx.compose.animation.AnimatedContentTransitionScope<S>.un
 ): androidx.compose.animation.ContentTransform =
     if (CategorySlide.justChanged() || StepPace.held()) quietSwap() else spec()
 
+/**
+ * 886: AnimatedContent for a game's name, facts or picture. Made anew with each category ([CategorySlide.changes], as 871's rows), so the new game's
+ * content stands there in the very frame its category does: with no transition at all the last game's still lay in it for one frame (Case flow, Flip 2).
+ */
+@Composable
+internal fun <S> GameContent(
+    targetState: S, modifier: Modifier = Modifier,
+    transitionSpec: androidx.compose.animation.AnimatedContentTransitionScope<S>.() -> androidx.compose.animation.ContentTransform,
+    contentAlignment: androidx.compose.ui.Alignment = androidx.compose.ui.Alignment.TopStart, label: String = "gameContent", contentKey: (S) -> Any? = { it },
+    content: @Composable androidx.compose.animation.AnimatedContentScope.(S) -> Unit
+) {
+    androidx.compose.runtime.key(CategorySlide.changes) {
+        androidx.compose.animation.AnimatedContent(targetState, modifier, transitionSpec, contentAlignment, label, contentKey, content)
+    }
+}
+
 /** 851: a fade of [ms] between two games' names or pictures; at once while a category change swaps them (rule 14) or a button is held. */
 internal fun swapFade(ms: Int): androidx.compose.animation.core.FiniteAnimationSpec<Float> =
     if (CategorySlide.justChanged() || StepPace.held()) androidx.compose.animation.core.snap() else androidx.compose.animation.core.tween(ms)

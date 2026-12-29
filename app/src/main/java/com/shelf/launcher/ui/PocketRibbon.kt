@@ -221,7 +221,7 @@ private fun RibbonShowcase(c: StyleCtx, g: com.shelf.launcher.data.Game, cover: 
     val dir = remember { intArrayOf(c.focus, 1) }
     if (dir[0] != c.focus) { dir[1] = if (c.focus > dir[0]) 1 else -1; dir[0] = c.focus }
     val way = dir[1]
-    androidx.compose.animation.AnimatedContent(
+    GameContent(
         targetState = g, label = "ribbonTop", modifier = modifier,
         transitionSpec = spec@{
             categoryQuiet()?.let { return@spec it }

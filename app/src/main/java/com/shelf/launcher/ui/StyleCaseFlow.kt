@@ -1,6 +1,5 @@
 package com.shelf.launcher.ui
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
@@ -273,7 +272,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
         // title on the Nova; Disc Station's name does the same.)
         if (showTitle && g0 != null) {
             Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(titleH).graphicsLayer { alpha = 1f - expand }, contentAlignment = Alignment.TopCenter) {
-                AnimatedContent(targetState = g0, label = "cfTitle", transitionSpec = { unlessCategoryChange { fadeIn(tween(200, delayMillis = 120)) togetherWith fadeOut(tween(120)) } }) { g ->
+                GameContent(targetState = g0, label = "cfTitle", transitionSpec = { unlessCategoryChange { fadeIn(tween(200, delayMillis = 120)) togetherWith fadeOut(tween(120)) } }) { g ->
                     CaseFlowTitle(c, g)
                 }
             }

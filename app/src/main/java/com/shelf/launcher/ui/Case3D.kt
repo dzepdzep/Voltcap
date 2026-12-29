@@ -110,7 +110,10 @@ internal fun Case3D(
     val frontPending = probeCover && coverProbe == null
     // (Update 202: flat strips that are part of the cover's / front scan's file trimmed off, TrimMargins.kt — the
     // carousel's warmSoft for 3D cases asks the same way.)
-    val front0 = rememberSoftBitmap(if (faces && !frontPending) ownFront ?: cover else null, 480, trim = true)
+    val frontModel0: Any? = if (faces && !frontPending) ownFront ?: cover else null
+    val front0 = rememberSoftBitmap(frontModel0, 480, trim = true)
+    // (886, D872: its shape is kept by its address - known at once the next time, and by the cases made ahead, warmCaseFaces.)
+    val front0Ratio = front0?.let { b -> (b.width.toFloat() / b.height.coerceAtLeast(1)).also { r -> (frontModel0 as? String)?.let { FrontShapes.note(it, r) } } } ?: FrontShapes.of(frontModel0)
     // (Update 240, #27/#58: a "Box" scan that is really the whole unfolded box — back | spine | front side by side, far wider
     // than the real case's front (CaseCatalog) — has its front cut out of it (BoxTexture), not its middle cut to the case's
     // shape: that showed the spine and the back's edge as the front. The case's shape stays the catalog's whatever the scan.)
@@ -118,12 +121,18 @@ internal fun Case3D(
     // didn't adjust well": a cover you picked that is the whole wrap was put on the front whole. It's cut the same way
     // now — its front on the front, its back on the back (wrapBack, below).)
     val unfoldedSrc = ((ownFront ?: cover) as? String)?.takeIf { s ->
-        spec != null && spec.shell != CaseShell.JEWEL && BoxTexture.parse(s) == null && front0 != null &&
-            looksUnfolded(front0.width.toFloat() / front0.height.coerceAtLeast(1), spec.aspect)
+        spec != null && faces && spec.shell != CaseShell.JEWEL && BoxTexture.parse(s) == null && !BoxTexture.frontCutFailed(s) && front0Ratio != null &&
+            looksUnfolded(front0Ratio, spec.aspect)
     }
     val unfoldedFront = unfoldedSrc?.let { BoxTexture.model(it, BoxPart.FRONT, g.platform) }
-    val frontCut = rememberSoftBitmap(unfoldedFront, 480, trim = true)
-    val front = frontCut ?: front0
+    // (886, D872: while the front is being cut out there is no front yet - the whole wrap stood on the case for two frames, with the console's band.)
+    val cutFront = rememberSoftLoad(unfoldedFront, 480, trim = true)
+    val frontCutting = unfoldedFront != null && !cutFront.done
+    val frontCut = cutFront.bitmap
+    if (unfoldedFront != null && frontCut != null) FrontShapes.note(unfoldedFront, frontCut.width.toFloat() / frontCut.height.coerceAtLeast(1))
+    val front = if (frontCutting) null else frontCut ?: front0
+    val frontModel = (if (unfoldedFront != null && (frontCutting || frontCut != null)) unfoldedFront else frontModel0) as? String
+    val frontRatio = front?.let { it.width.toFloat() / it.height.coerceAtLeast(1) } ?: FrontShapes.of(frontModel)
     if (onFront != null && front != null) androidx.compose.runtime.LaunchedEffect(front) { onFront() }
     // Not looked up yet (far along the Spine wall): ask once it has stayed on screen a moment, as the Spines look does.
     val scansKnown = physical != null || HomeScans.knownHere(g.stableKey)
@@ -300,79 +309,41 @@ internal fun Case3D(
     // printed border) with the cover in its window — as the flat case shows it; the 3D cases had the bare cover. Not on
     // the game's own scanned front (that is the real thing), nor with R1 › Case (another console's shape for all).
     // (Update 191: not a template made for another region's shape — a Super Famicom box isn't a US SNES box's shape.)
-    val caseTpl = ownCase ?: if (Features.coverTemplates.state.value && !forAll && !LookStyles.caseForAll()) MediaCovers.of(g.platform)
-        ?.takeIf { t -> spec == null || spec.shell == CaseShell.JEWEL || kotlin.math.abs(t.frontAspect / spec.aspect - 1f) < 0.15f } else null
+    val caseTpl = caseTemplateOf(g.platform, spec)
     // (Update 305: never over a front you added yourself — your box front or full wrap is the whole design, its own
     // band and logos included; the template's band went over a wrap made for another case.)
     val userFront = remember(g.stableKey, scans) { com.shelf.launcher.data.PhysicalOverrides.inUse(g.stableKey).keys.any { it == "Box" || it == BoxTexture.LABEL } }
     val tplFront = caseTpl.takeIf { ownFront == null && !userFront }
     // (Update 169: Steam / Android cases at a SteamGridDB cover's shape — case3dAspect — so the cover fills the window.)
     val fit = tplFront?.takeIf { it.isOwn() && Features.ownCaseFit.state.value }?.fitTo(SGDB_COVER_ASPECT)
-    val band = remember(tplFront?.frontRes, fit?.aspect) {
-        tplFront?.let { t ->
-            // (Update 232, #60: the template front decoded once per template and fit, not again on the screen's thread for
-            // every new 3D case — CaseBands.)
-            val bandKey = CaseBands.key(t, fit)
-            CaseBands.cache.get(bandKey) ?: runCatching {
-                val b = android.graphics.BitmapFactory.decodeResource(ctx.resources, t.frontRes)
-                if (fit != null && b != null) fittedFrameBitmap(b, t, fit, b.width.coerceAtMost(600)) else b
-            }.getOrNull()?.also { CaseBands.cache.put(bandKey, it) }
-        }
-    }
+    val band = remember(tplFront?.frontRes, fit?.aspect) { tplFront?.let { t -> CaseBands.of(ctx, t, fit) } }
     // Update 173: a game without a cover (an app) gets its plain front — its icon and name — in its case template too
     // (an Android game's case had no Android band then), and the app's icon on it.
     val noArt = cover == null && ownFront == null
     val appIcon = if (noArt && g.sourceType == com.shelf.launcher.data.SourceType.APP) rememberOwnAppIcon(g.packageName) else null
     // Update 847 (the owner's go-ahead on the side by side, 26 Dec 2026, R25): the console on its own colours instead of a plain front.
     val consoleFront = noArt && Features.caseConsoleFront.state.value && g.sourceType != com.shelf.launcher.data.SourceType.APP && !com.shelf.launcher.data.isCollectionKey(g.platform)
-    val consolePic = if (consoleFront) rememberConsoleBitmap(g.platform) else null
+    val (consolePic, consolePicDone) = if (consoleFront) rememberConsoleBitmap(g.platform) else null to true
     // (the console's own printed case edge stays round it: the front is made for the window in it)
-    val frontShape = tplFront?.let { t -> val win = fit?.win ?: t.win; (fit?.aspect ?: t.frontAspect) * (win[2] - win[0]) / (win[3] - win[1]).coerceAtLeast(0.1f) } ?: spec?.aspect ?: aspect
-    val noCover = remember(title, g.hue, noArt, appIcon, consoleFront, consolePic, frontShape) {
-        if (!noArt) null else if (consoleFront) consoleCaseFront(title, consoleColor(g.platform).toArgb(), consolePic, frontShape,
-            logo = if (consolePic == null) PlatformLogos.forMedia(ctx, g.platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(g.platform))
+    val frontShape = drawnFrontShape(tplFront, fit, spec, aspect)
+    // (886, D872: not before its console's picture has been read - it was drawn with the logo first, then again with the picture.)
+    val noCover = remember(title, g.hue, noArt, appIcon, consoleFront, consolePic, consolePicDone, frontShape) {
+        if (!noArt || !consolePicDone) null else if (consoleFront) drawnConsoleFront(ctx, title, g.platform, consolePic, frontShape)
         else plainFront(title, g.hue, appIcon?.asAndroidBitmap())
     }
     // Update 188: a scanned front (or a box scan used as the cover) keeps its own shape — the case takes it, within a
     // quarter of the console's case shape — instead of being cut to the template's shape: a PlayStation case lost the
     // right side of its cover (the publisher's logo) that way.
-    val framedFront = front != null && band != null && tplFront != null &&
-        !isBoxFront(tplFront, front.width.toFloat() / front.height.coerceAtLeast(1))
-    val shape = remember(front, framedFront, aspect, spec) {
-        val f = front
-        // (Update 191: the real case's own shape when it's known; its art goes in it as on the real one.)
-        if (spec != null) spec.aspect.coerceIn(0.55f, 1.85f)
-        else if (f == null || framedFront) aspect
-        else (f.width.toFloat() / f.height.coerceAtLeast(1)).coerceIn(aspect * 0.8f, aspect * 1.25f)
-    }
+    val shape = caseFrontShape(spec, tplFront.takeIf { band != null }, frontRatio.takeUnless { noArt }, aspect)
     // (Update 316: cut, fitted and framed away from the screen's thread — rememberDerived; the game's colour meanwhile.)
-    val faceKind = "face|$shape|${band?.let { System.identityHashCode(it) } ?: 0}|${tplFront?.frontRes ?: 0}|${fit?.aspect}|${spec?.shell}|${spec?.tray}|${spec != null}"
-    val face = rememberDerived(front ?: noCover, faceKind, alias = true) { f ->
-        // (Update 171: not over a box scan used as the cover — it has its own band and logo, they showed twice.)
-        // (847: a front drawn here is never one, whatever its shape: made for the band's window it can be as wide as the box.)
-        val whole = tplFront != null && !noArt && isBoxFront(tplFront, f.width.toFloat() / f.height.coerceAtLeast(1))
-        val made = if (band != null && tplFront != null && !whole) (fit?.win ?: tplFront.win).let { win ->
-            DerivedArt.of(f, "framed|${System.identityHashCode(band)}|${win.contentToString()}") { framed(f, band, win) }
-        } else null
-        when {
-            // Update 191: a jewel case shows its booklet under the clear lid, beside the tray's hinge ridge, with the
-            // lid's clear edge round it. (Update 202: the cover fills the booklet, cut only as much as its shape is
-            // off — jewelFront; it was letterboxed over the tray's colour.)
-            // (Update 193 (Thor): a front scan or booklet — about square — goes in whole; the template's frame cut a
-            // PlayStation cover to its own narrower shape first. Only other art gets the template's band.)
-            // (Update 195 (Thor, still cut in 194): always the whole picture — the template's frame is never used
-            // on a jewel case, whatever the picture's shape.)
-            // (Update 197 (Thor): a scan of the whole jewel case's front — its own hinge ribs at the left, about the
-            // case's shape — is the front itself: it fills the face, no drawn booklet window or ridge over it.)
-            spec?.shell == CaseShell.JEWEL -> if (isWholeCaseScan(f, shape)) f else DerivedArt.of(f, "jewel|$shape|${spec.tray}") { jewelFront(f, shape, spec.tray) }
-            // Update 191: a keep case's sleeve, a box's print: the cover over the whole front, at the real case's
-            // shape. (Update 202: cut in the middle only as much as it's off — fillCrop, never stretched.)
-            spec != null -> made ?: DerivedArt.of(f, "fill|$shape") { fitFace(f, shape) }
-            // (Update 202: the case already takes the cover's own shape within a quarter — [shape] above — so this
-            // cuts only past that; Update 200 stretched it up to 13 % here.)
-            else -> made ?: DerivedArt.of(f, "fill|$shape") { fillCropOrFit(f, shape) }
-        }
-    }
+    val faceKind = caseFaceKind(shape, tplFront.takeIf { band != null }, fit, spec)
+    // (886, D867: kept by the front picture's address too, and made ahead for the category L2 / R2 goes to next - the case has it in its first frame.)
+    val faceModel = if (!noArt) frontModel else if (consoleFront && consolePicDone) drawnFrontKey(title, g.platform, consolePic != null, frontShape) else null
+    val face = rememberDerived(front ?: noCover, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt) }
+    // (886, D872: the front it had stays while the next one is made - its scans arrived, its cover was changed - never an empty case in between.)
+    val lastFace = remember(g.stableKey) { arrayOfNulls<android.graphics.Bitmap>(1) }
+    if (face != null) lastFace[0] = face
+    val faceNow = face ?: lastFace[0]?.takeUnless { it.isRecycled } ?: noCover.takeIf { band == null && spec?.shell != CaseShell.JEWEL }
     // Update 205: a case with no back handed in (the carousels, Case stacks, the shelf's 3D cases) gets its own — its
     // back scan, else the back cut from its full box scan, else a printed one — made the first time it turns far enough
     // to show it (see the drawing below). It showed plain plastic from behind everywhere but the game window.
@@ -417,7 +388,8 @@ internal fun Case3D(
     val backFace = rememberDerived(backBmp, "back|$shape|$jewelBack") { b -> fitBack(b, shape, jewelBack) }
     // Update 166: while its cover is still loading, the front in the game's own colour (not near-black: scrolling a
     // carousel of 3D cases showed dark fronts for a moment).
-    val loading = remember(g.hue) { DerivedArt.named("hue|${g.hue}") { hueFront(g.hue) } }
+    // (886: a game without a cover: its console's own two tones, which its drawn front has too.)
+    val loading = remember(g.hue, consoleFront, g.platform) { if (consoleFront) consoleColor(g.platform).toArgb().let { c -> DerivedArt.named("tones|$c") { toneFront(c) } } else DerivedArt.named("hue|${g.hue}") { hueFront(g.hue) } }
     val frameArgb = frameColor.toArgb()
     // Update 186: what the case is made of, so it looks like the real one (a clear jewel case, a cardboard box, a keep case).
     val style = caseStyleOf(g.platform)
@@ -489,7 +461,7 @@ internal fun Case3D(
             val w2 = w * k; val h2 = h * k; val d2 = d * k
             CaseOpenDraw.draw(
                 canvas.nativeCanvas, size.width / 2f + w2 * 0.5f * openNow, size.height / 2f, w2, h2, d2, yawNow, pitch + 8f * openNow,
-                openNow, face ?: noCover ?: loading, spine, backFace, trayBmp, lidBmp, itemBmp, itemRect,
+                openNow, faceNow ?: loading, spine, backFace, trayBmp, lidBmp, itemBmp, itemRect,
                 showItemOf?.invoke() ?: true, plastic, (1f - shadeNow).coerceIn(0f, 1f), itemOnLid,
                 // (Update 193: the lid's own thickness and its rim's colour, so the halves part at the seam.)
                 look.seam, look.edge, leafBmp
@@ -497,7 +469,7 @@ internal fun Case3D(
         } else drawIntoCanvas { canvas ->
             CaseDraw.draw(
                 canvas.nativeCanvas, size.width / 2f, size.height / 2f, w, h, d, yawNow, pitch,
-                face ?: noCover ?: loading, spine, (1f - shadeNow).coerceIn(0f, 1f), reflect,
+                faceNow ?: loading, spine, (1f - shadeNow).coerceIn(0f, 1f), reflect,
                 if (frame) frameArgb else 0, 2.5f * density, backFace, look,
                 if (flapOpen) (openOf?.invoke() ?: 0f) else 0f, boxSides
             )
@@ -720,10 +692,77 @@ internal fun realCaseScale(platform: String?): Float =
  * its own from the resources on the screen's thread. Never changed once made; a few kept.)
  */
 internal object CaseBands {
-    val cache = android.util.LruCache<String, android.graphics.Bitmap>(6)
+    // (886: 12, not 6: the bands and console pictures of the categories either side are ready too.)
+    val cache = android.util.LruCache<String, android.graphics.Bitmap>(12)
+
+    /** [t]'s printed front (its band and border) for [fit]. (Update 232, #60: decoded once per template and fit, not on the screen's thread for every new 3D case.) */
+    fun of(context: android.content.Context, t: CoverTpl, fit: CaseFit?): android.graphics.Bitmap? {
+        val k = key(t, fit)
+        return cache.get(k) ?: runCatching {
+            val b = android.graphics.BitmapFactory.decodeResource(context.resources, t.frontRes)
+            if (fit != null && b != null) fittedFrameBitmap(b, t, fit, b.width.coerceAtMost(600)) else b
+        }.getOrNull()?.also { cache.put(k, it) }
+    }
 
     fun key(t: CoverTpl, fit: CaseFit?): String =
         "${t.frontRes}|${t.win.contentToString()}|" + (fit?.let { "${it.aspect}|${it.vertical}|${it.win.contentToString()}" } ?: "-")
+}
+
+/** 886 (pure): the printed template [platform]'s case front is drawn with (null: none). */
+internal fun caseTemplateOf(platform: String, spec: CaseSpec?): CoverTpl? {
+    val forAll = LookStyles.spineForAll()
+    return MediaCovers.own(platform).takeIf { !forAll } ?: if (Features.coverTemplates.state.value && !forAll && !LookStyles.caseForAll()) MediaCovers.of(platform)
+        ?.takeIf { t -> spec == null || spec.shell == CaseShell.JEWEL || kotlin.math.abs(t.frontAspect / spec.aspect - 1f) < 0.15f } else null
+}
+
+/** 886 (pure): the shape of a drawn front: the window its console's printed edge leaves, else the case's. */
+internal fun drawnFrontShape(tpl: CoverTpl?, fit: CaseFit?, spec: CaseSpec?, aspect: Float): Float =
+    tpl?.let { t -> val win = fit?.win ?: t.win; (fit?.aspect ?: t.frontAspect) * (win[2] - win[0]) / (win[3] - win[1]).coerceAtLeast(0.1f) } ?: spec?.aspect ?: aspect
+
+/** 886 (pure): the case front's shape. (Update 191: the real case's own when it's known; its art goes in it as on the real one.) [ratio]: its picture's. */
+internal fun caseFrontShape(spec: CaseSpec?, tpl: CoverTpl?, ratio: Float?, aspect: Float): Float = when {
+    spec != null -> spec.aspect.coerceIn(0.55f, 1.85f)
+    ratio == null || tpl != null && !isBoxFront(tpl, ratio) -> aspect
+    else -> ratio.coerceIn(aspect * 0.8f, aspect * 1.25f)
+}
+
+/** 886 (pure): what a case's front is made for, besides its picture ([DerivedArt]'s kind). */
+internal fun caseFaceKind(shape: Float, tpl: CoverTpl?, fit: CaseFit?, spec: CaseSpec?): String =
+    "face|$shape|${tpl?.let { CaseBands.key(it, fit) }}|${spec?.shell}|${spec?.tray}|${spec != null}"
+
+/** 886 (pure): a drawn front's name in [DerivedArt]. */
+internal fun drawnFrontKey(title: String, platform: String, picture: Boolean, shape: Float): String = "drawn|$platform|$picture|$shape|$title"
+
+/** 847: the front of a game without a cover, kept by what it is made from (886). */
+internal fun drawnConsoleFront(ctx: android.content.Context, title: String, platform: String, picture: android.graphics.Bitmap?, shape: Float): android.graphics.Bitmap =
+    DerivedArt.named(drawnFrontKey(title, platform, picture != null, shape)) {
+        consoleCaseFront(title, consoleColor(platform).toArgb(), picture, shape,
+            logo = if (picture == null) PlatformLogos.forMedia(ctx, platform)?.asAndroidBitmap() else null, console = com.shelf.launcher.data.ConsoleNames.display(platform))
+    }
+
+/** 886: the shapes (width / height) of the pictures case fronts were made from, by address: whether one is a whole wrap is known before it is read again. */
+internal object FrontShapes {
+    private val map = android.util.LruCache<String, Float>(2000)
+    fun of(model: Any?): Float? = (model as? String)?.let { map.get(it) }
+    fun note(model: String, ratio: Float) { if (ratio > 0f) map.put(model, ratio) }
+}
+
+/** The front [f] cut, fitted and framed for its case (off the screen's thread: [rememberDerived], [warmCaseFaces]). */
+internal fun makeCaseFace(f: android.graphics.Bitmap, shape: Float, band: android.graphics.Bitmap?, tpl: CoverTpl?, fit: CaseFit?, spec: CaseSpec?, noArt: Boolean): android.graphics.Bitmap {
+    // (Update 171: not over a box scan used as the cover — it has its own band and logo, they showed twice.)
+    // (847: a front drawn here is never one, whatever its shape: made for the band's window it can be as wide as the box.)
+    val whole = tpl != null && !noArt && isBoxFront(tpl, f.width.toFloat() / f.height.coerceAtLeast(1))
+    return when {
+        // Update 191: a jewel case shows its booklet under the clear lid, beside the tray's hinge ridge, with the lid's clear
+        // edge round it: the cover fills the booklet, cut only as much as its shape is off (jewelFront, update 202). (Updates
+        // 193 and 195, Thor: always the whole picture - the template's frame is never used on a jewel case. Update 197: a scan
+        // of the whole jewel case's front, its hinge ribs at the left, is the front itself.)
+        spec?.shell == CaseShell.JEWEL -> if (isWholeCaseScan(f, shape)) f else jewelFront(f, shape, spec.tray)
+        band != null && tpl != null && !whole -> framed(f, band, fit?.win ?: tpl.win)
+        // Update 191: a keep case's sleeve, a box's print: the cover over the whole front, at the real case's shape. (Update
+        // 202: cut in the middle only as much as it's off, never stretched.)
+        else -> fillCropOrFit(f, shape)
+    }
 }
 
 /** Update 166: [art] cut to the template's window [win] (l, t, r, b fractions) and drawn under [frame] (its band on top). */
@@ -782,6 +821,9 @@ internal object DerivedArt {
     ) {
         override fun sizeOf(key: String, value: Entry): Int = value.bytes
     }
+
+    /** 886: everything made is forgotten (Clear saved artwork). */
+    fun clear() = cache.evictAll()
 
     @Volatile var hits = 0
         private set
@@ -933,12 +975,6 @@ internal fun isWholeCaseScan(f: android.graphics.Bitmap, caseAspect: Float): Boo
     val a = f.width.toFloat() / f.height.coerceAtLeast(1)
     return caseAspect > 0f && kotlin.math.abs(a / caseAspect - 1f) < 0.08f
 }
-
-/**
- * Update 191: [src] at [aspect] for a real case's front ([spec]'s shape). Update 202: always [fillCrop] — Update 191 drew
- * art within 6 % as it was (stretched onto the front by that much) and Update 200 stretched it up to an eighth.
- */
-private fun fitFace(src: android.graphics.Bitmap, aspect: Float): android.graphics.Bitmap = fillCropOrFit(src, aspect)
 
 /**
  * Update 202: [src] cut in the middle to [aspect] (width / height), only as much as it's off — the bitmap form of
@@ -1189,6 +1225,12 @@ private fun consoleSpineNow(context: android.content.Context, platform: String?,
 
 /** A front for a game without a cover: its colour with the name across it. */
 /** Update 166: a plain front in [hue] (a soft top-to-bottom shade), for the moment a cover is loading. */
+private fun toneFront(color: Int): android.graphics.Bitmap = android.graphics.Bitmap.createBitmap(96, 128, android.graphics.Bitmap.Config.ARGB_8888).also { b ->
+    val (top, bottom) = plateTones(color)
+    val p = android.graphics.Paint().apply { shader = android.graphics.LinearGradient(0f, 0f, 34f, 128f, top, bottom, android.graphics.Shader.TileMode.CLAMP) }
+    android.graphics.Canvas(b).drawRect(0f, 0f, 96f, 128f, p)
+}
+
 private fun hueFront(hue: Int): android.graphics.Bitmap {
     val b = android.graphics.Bitmap.createBitmap(36, 50, android.graphics.Bitmap.Config.ARGB_8888)
     val c = android.graphics.Canvas(b)
@@ -1203,22 +1245,26 @@ private fun hueFront(hue: Int): android.graphics.Bitmap {
 
 /** 847: [platform]'s own picture for a case's front, decoded once away from the screen's thread; null while it loads or when there is none. */
 @Composable
-private fun rememberConsoleBitmap(platform: String): android.graphics.Bitmap? {
+private fun rememberConsoleBitmap(platform: String): Pair<android.graphics.Bitmap?, Boolean> {
     val ctx = androidx.compose.ui.platform.LocalContext.current
-    val name = com.shelf.launcher.data.ConsoleArt.nameFor(platform) ?: return null
-    // (one holder per console: a case reused for another game never shows the last one's console)
-    val pic = remember(name) { androidx.compose.runtime.mutableStateOf(CaseBands.cache.get("console|$name")) }
+    val name = com.shelf.launcher.data.ConsoleArt.nameFor(platform) ?: return null to true
+    // (one holder per console: a case reused for another game never shows the last one's console; 886: and whether the reading is over)
+    val pic = remember(name) { androidx.compose.runtime.mutableStateOf(CaseBands.cache.get("console|$name").let { it to (it != null) }) }
     androidx.compose.runtime.LaunchedEffect(name) {
-        if (pic.value == null) pic.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            runCatching {
-                val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
-                ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
-                o.inSampleSize = Integer.highestOneBit((o.outWidth / 560).coerceAtLeast(1)); o.inJustDecodeBounds = false
-                ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
-            }.getOrNull()
-        }?.also { CaseBands.cache.put("console|$name", it) }
+        if (!pic.value.second) pic.value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { consoleBitmap(ctx, platform) } to true
     }
     return pic.value
+}
+
+/** [platform]'s console picture for a drawn front, kept in [CaseBands] (off the screen's thread). */
+internal fun consoleBitmap(ctx: android.content.Context, platform: String): android.graphics.Bitmap? {
+    val name = com.shelf.launcher.data.ConsoleArt.nameFor(platform) ?: return null
+    return CaseBands.cache.get("console|$name") ?: runCatching {
+        val o = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+        ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+        o.inSampleSize = Integer.highestOneBit((o.outWidth / 560).coerceAtLeast(1)); o.inJustDecodeBounds = false
+        ctx.assets.open("console_hw/$name.webp").use { android.graphics.BitmapFactory.decodeStream(it, null, o) }
+    }.getOrNull()?.also { CaseBands.cache.put("console|$name", it) }
 }
 
 /** 847: the front of a case whose game has no cover: its console's two tones, the name across the top and the console under it. [aspect] = width / height. */

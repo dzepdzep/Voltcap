@@ -125,7 +125,7 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
                 // Update 112: a fixed height, so a game with an achievement bar (or a long name) never moves the board or the
                 // buttons; the buttons are pinned bottom right (moved only in Edit Home), whatever the readout does.
                 Box(Modifier.fillMaxWidth().height(if (compact) 78.dp else 96.dp).padding(bottom = if (compact) 2.dp else 6.dp)) {
-                    androidx.compose.animation.AnimatedContent(
+                    GameContent(
                         targetState = g, label = "circuitReadout", transitionSpec = { gameSwap() },
                         contentAlignment = Alignment.BottomStart,
                         modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth(0.58f).editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "readout"), "Game readout")

@@ -227,7 +227,7 @@ internal fun StacksPanel(c: StyleCtx, g: Game, compact: Boolean, modifier: Modif
             Spacer(Modifier.width(8.dp))
             ArchRound(if (fav) Icons.Filled.Star else Icons.Filled.StarBorder, "Favourite", 1, small, ink, tint = if (fav) Color(0xFFE8BE48) else null) { favorite(game) }
             Column(Modifier.weight(1f).padding(horizontal = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                androidx.compose.animation.AnimatedContent(
+                GameContent(
                     targetState = g, label = "archName", transitionSpec = { gameSwap() }, contentAlignment = Alignment.Center
                 ) { shownGame ->
                     // (752a, rule 11: the whole name - sized in the same pass so it never pops in late, then a slide)
