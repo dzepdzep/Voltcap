@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -63,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.shelf.launcher.data.NowPlaying
 import com.shelf.launcher.ui.theme.ShelfTheme
+import com.shelf.launcher.ui.theme.onDarkGround
 import kotlinx.coroutines.delay
 
 /**
@@ -90,32 +92,40 @@ internal fun MusicPlayer(
         modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(Brush.verticalGradient(listOf(artColor, ShelfTheme.colors.surfaceRaised)))
+            .background(Brush.verticalGradient(listOf(artColor, ShelfTheme.colors.onDarkGround().surfaceRaised)))
     ) {
         if (artBackdrop) ArtBackdrop(nowPlaying.art, Modifier.matchParentSize(), maxBlur = 28f, scrim = 0.45f)
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
             AlbumArt(nowPlaying.art, 128.dp)
             Spacer(Modifier.width(18.dp))
             Column(Modifier.weight(1f)) {
+                // (882: the room of two lines each stays - the card never changes its size - but as one: a short name stood a blank line away
+                // from its artist. The three stand together in the middle of that room.)
+                Column(
+                    Modifier.fillMaxWidth().heightIn(min = 6.dp + reservedLinesHeight(10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, lines = 2) +
+                        reservedLinesHeight(20.sp, fontWeight = FontWeight.Bold, lines = 2) + reservedLinesHeight(13.sp, lines = 2)),
+                    verticalArrangement = Arrangement.Center
+                ) {
                 FullText(
                     "PLAYING FROM ${appLabel.uppercase()}",
                     color = Color.White.copy(alpha = 0.7f),
                     fontSize = 10.sp, fontWeight = FontWeight.Bold,
                     letterSpacing = 1.sp,
-                    maxLines = 2
+                    maxLines = 2, reserve = false
                 )
                 Spacer(Modifier.height(6.dp))
                 FullText(
                     nowPlaying.title ?: "Unknown track",
                     color = Color.White,
                     fontSize = 20.sp, fontWeight = FontWeight.Bold,
-                    maxLines = 2
+                    maxLines = 2, reserve = false
                 )
                 FullText(
                     listOfNotNull(nowPlaying.artist, nowPlaying.album).joinToString(" • ").ifEmpty { appLabel },
                     color = Color.White.copy(alpha = 0.7f),
-                    fontSize = 13.sp, maxLines = 2
+                    fontSize = 13.sp, maxLines = 2, reserve = false
                 )
+                }
                 Spacer(Modifier.height(12.dp))
                 SeekBar(position, nowPlaying.durationMs, nowPlaying.canSeek, onSeek)
                 if (nowPlaying.durationMs > 0) {

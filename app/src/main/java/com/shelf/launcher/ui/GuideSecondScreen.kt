@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -39,10 +40,10 @@ internal fun GuideSecondScreenPage(game: Game?, state: GuideUiState?, onNeedGuid
     val pos = st?.position
     when {
         st == null || (st.loading && pos == null) -> GuideNote("Loading guide…")
-        pos == null -> GuideNote(
-            if (st.error != null) st.error
-            else "No guide chosen for this game yet. Open Guide from the game's Start menu on the main screen to pick one."
-        )
+        pos == null -> if (st.error != null) GuideNote(st.error) else androidx.compose.foundation.layout.Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState(
+            "No guide chosen for this game yet. Open Guide from the game's Start menu on the main screen to pick one.",
+            icon = androidx.compose.material.icons.Icons.Filled.MenuBook
+        ) }
         else -> {
             val cur = pos.current
             val spoiler = st.spoiler

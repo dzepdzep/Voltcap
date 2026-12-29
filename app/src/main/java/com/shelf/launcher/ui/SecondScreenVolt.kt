@@ -88,9 +88,12 @@ internal fun VoltSecondHeader(
     val time = remember(now) { android.text.format.DateFormat.getTimeFormat(context).format(java.util.Date(now)) }
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            VoltNode(Modifier.size(width = 16.dp, height = 26.dp))
+            // (882: a tab's name stands over its underline, 3 dp above its middle: the mark, the word and the clock stand on that same line,
+            // and the clock has its own room - the next tab faded right into it.)
+            val line = Modifier.padding(bottom = 6.dp)
+            VoltNode(line.size(width = 16.dp, height = 26.dp))
             Spacer(Modifier.width(8.dp))
-            Text("VOLTCAP", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
+            Text("VOLTCAP", modifier = line, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Black, letterSpacing = 2.sp)
             Spacer(Modifier.width(10.dp))
             if (titleOnly) {
                 // The current page, underlined like the tabs, between two quiet arrows.
@@ -102,7 +105,8 @@ internal fun VoltSecondHeader(
                 selected = pages.indexOf(page),
                 modifier = Modifier.weight(1f)
             ) { i -> pages.getOrNull(i)?.let(onPage) }
-            FullText(time, color = ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false)
+            Spacer(Modifier.width(12.dp))
+            FullText(time, modifier = line, color = ShelfTheme.textMuted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, maxLines = 1, reserve = false)
         }
         Box(Modifier.fillMaxWidth().height(5.dp)) {
             VoltageLine(Modifier.fillMaxWidth().align(Alignment.Center))
@@ -222,7 +226,7 @@ private fun Placeholder2(text: String) {
 internal fun VoltProgressBar(fraction: Float, modifier: Modifier = Modifier) {
     val fill = voltFill()
     val f = fraction.coerceIn(0f, 1f)
-    Box(modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.10f))) {
+    Box(modifier.fillMaxWidth().height(8.dp).clip(CircleShape).background(ShelfTheme.colors.textPrimary.copy(alpha = 0.12f))) {
         Box(
             Modifier.fillMaxWidth(f).fillMaxHeight().clip(CircleShape)
                 .background(fill)
@@ -301,7 +305,7 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
         val date = (a.dateEarnedHardcore ?: a.dateEarned)?.let(::earnedDay)
         Text(
             if (date != null) "Unlocked $date".trim() + if (a.dateEarnedHardcore != null) " · hardcore" else "" else "Locked",
-            color = if (date != null) com.shelf.launcher.ui.theme.Ds.success else ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
+            color = if (date != null) ShelfTheme.success else ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold
         )
         a.unlockPercent?.let { pct ->
             Spacer(Modifier.height(6.dp))

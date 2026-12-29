@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -65,7 +66,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
         val flip = remember(game.stableKey) { Animatable(if (caseFirst || !hasMedia) 0f else 1f) }
         LaunchedEffect(game.stableKey, caseFirst, hasMedia) { flip.snapTo(if (caseFirst || !hasMedia) 0f else 1f) }
         val scope = rememberCoroutineScope()
-        val canFlip = hasCase && hasMedia
+        val bare = ArtFallback.automatic() && info.coverUrl == null && info.caseUrl == null && info.box2dUrl == null && info.labelUrl == null
+        val canFlip = hasCase && hasMedia && !bare
         val density = LocalDensity.current.density
         val meta = info.metadata.shownIn(com.shelf.launcher.data.Features.factsSecond.state.value)
         Box(modifier.fillMaxSize().clip(uiRounded(18.dp))) {
@@ -93,6 +95,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                             } else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
+                        // (882: a game without any picture was an empty case, as if something failed to load: its console and its name, as on the home.)
+                        if (bare) { NoArtCover(game, gameDisplayName(game.name), Modifier.fillMaxHeight(0.92f).aspectRatio(0.72f, matchHeightConstraintsFirst = true).clip(uiRounded(12.dp)), lane = null, badge = false); return@Box }
                         val f = flip.value
                         val showInside = f >= 0.5f
                         Box(

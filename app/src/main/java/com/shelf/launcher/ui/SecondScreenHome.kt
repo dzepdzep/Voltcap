@@ -437,7 +437,7 @@ fun SecondScreenHome(
             Box(Modifier.fillMaxSize()) {
                 Box(
                     Modifier.fillMaxSize().padding(
-                        start = 12.dp, end = 12.dp, top = SHOWCASE_TOP,
+                        start = showcaseSide(visiblePages.size > 1 || gameOpen), end = showcaseSide(visiblePages.size > 1 || gameOpen), top = SHOWCASE_TOP,
                         bottom = if (showDock && !gameOpen) SHOWCASE_BOTTOM else 22.dp
                     )
                 ) {
@@ -464,7 +464,7 @@ fun SecondScreenHome(
                         contentAlignment = if (dir < 0) Alignment.CenterStart else Alignment.CenterEnd
                     ) {
                         Box(
-                            Modifier.padding(horizontal = 2.dp).size(width = 30.dp, height = 64.dp)
+                            Modifier.padding(horizontal = 2.dp).size(width = SECOND_EDGE_TAB - 2.dp, height = 64.dp)
                                 .padTarget(if (dir < 0) "sc-edge-prev" else "sc-edge-next") { latestStep(dir) }
                                 .clip(RoundedCornerShape(15.dp)).background(Color.Black.copy(alpha = 0.42f)),
                             contentAlignment = Alignment.Center
@@ -821,21 +821,25 @@ private fun ArtPage(
                 )
                 // The name sits right in the bottom-left corner of the art (no cover thumbnail, no achievements:
                 // those have their own page).
-                Row(
-                    Modifier.align(Alignment.BottomStart).fillMaxWidth(0.8f).padding(start = 12.dp, bottom = 10.dp),
+                // (882: no reserved second line - it stands in the corner by itself, and a one-line name was a gap away from its console. With
+                // the player below on a small screen only a strip of the art is left: the name alone there, on one line.)
+                androidx.compose.foundation.layout.BoxWithConstraints(Modifier.matchParentSize(), contentAlignment = Alignment.BottomStart) {
+                  val strip = maxHeight < 84.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
+                  Row(
+                    Modifier.fillMaxWidth(if (strip) 1f else 0.8f).padding(start = 12.dp, end = if (strip) 12.dp else 0.dp, bottom = if (strip) 6.dp else 10.dp),
                     verticalAlignment = Alignment.Bottom
-                ) {
+                  ) {
                     Column {
                         FullText(
-                            gameDisplayName(game.name), color = Color.White, fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold, maxLines = 2
+                            gameDisplayName(game.name), color = Color.White, fontSize = if (strip) 16.sp else 20.sp,
+                            fontWeight = FontWeight.Bold, maxLines = if (strip) 1 else 2, reserve = false
                         )
                         val bits = listOfNotNull(
                             game.platform,
                             info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${PlaytimeStore.format(it)}" }
                         )
-                        FullText(bits.joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, maxLines = 2)
-                        if (stillOpen) {
+                        if (!strip) FullText(bits.joinToString(" · "), color = Color.White.copy(alpha = 0.8f), fontSize = 12.sp, maxLines = 2, reserve = false)
+                        if (stillOpen && !strip) {
                             Spacer(Modifier.height(6.dp))
                             FullText(
                                 if (game.stableKey in com.shelf.launcher.data.RunningGames.confirmed) "● Still open · A resumes · X closes"
@@ -847,6 +851,7 @@ private fun ArtPage(
                             )
                         }
                     }
+                  }
                 }
             }
             if (nowPlaying != null && nowPlaying.isPlaying && options.playerOverArt) {
@@ -893,6 +898,9 @@ private fun AchievementsPage(info: SecondHomeGame) {
         val earned = info.progress?.NumAchieved ?: if (game.raGameId == null) list.count { it.isUnlocked } else 0
         if (VoltUi.on && list.isNotEmpty()) {
             VoltAchievementBoard(game, earned, possible, info.award?.label, list)
+        } else if (possible <= 0 && list.isEmpty() && info.recentUnlocks.isEmpty()) {
+            // (882: nothing known yet: three small lines in a corner - one note in the middle, like the other pages.)
+            Placeholder("Progress shows once ${if (game.raGameId == null) "Steam" else "RetroAchievements"} has been checked for this game. Press Y on the main screen for the full list.", Icons.Filled.EmojiEvents)
         } else
         Column(Modifier.fillMaxSize().then(if (list.isEmpty()) Modifier.verticalScroll(rememberScrollState()) else Modifier)) {
             FullText(gameDisplayName(game.name), color = ShelfTheme.colors.textPrimary, fontSize = 18.sp, fontWeight = FontWeight.Bold, maxLines = 1)

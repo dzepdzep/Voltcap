@@ -905,6 +905,30 @@ internal fun LyricsStage(
             with(fx) { render(uiAlpha.value, waveOn = !idle) }
         }
 
+        // The status line (bottom-left). (882: it lay over the title, the timeline and the buttons on a Thor's lower screen. It has its own place
+        // now: under the lyrics, or a line along the page's foot where they aren't shown. What the lyrics' own place says - off, none found, not
+        // reached - isn't said twice, and with a song on screen the music itself is plainly coming through.)
+        val status = if (statusMode == Features.StageStatus.NEVER) null else {
+            val problems = buildList {
+                if (np == null && !notifAccess) add(
+                    if (ShelfNotificationListener.isBuiltIn(context)) "Music needs Notification access (Settings › Permissions)."
+                    else "Other apps' music isn't in the compatibility version (Settings › Updates & downloads has the full version)."
+                )
+                if (react && !hasMic) add("Simulated beat: no Microphone permission.")
+                else if (react && noShare) add("Simulated beat: this device doesn't share its sound.")
+                else if (react && deaf) add("Simulated beat: no sound reaches Voltcap (the player may send it straight to the hardware).")
+            }
+            val found = (lookup as? LyricsRepository.Lookup.Found)?.lyrics
+            val info = if (statusMode != Features.StageStatus.ALWAYS) null else listOf(
+                "Music " + when { np == null -> "none"; playing -> "playing"; else -> "paused" } + if (idle) " · idle" else "",
+                "Beat " + when { !react -> "off"; listen && heard -> "heard"; else -> "simulated" },
+                "Lyrics " + when { !showLyrics -> "hidden"; found == null -> "none"; found.isSynced -> "synced"; else -> "unsynced" },
+                "Effects " + if (cap == 0 || !active) "resting" else "$cap fps cap"
+            ).joinToString(" · ")
+            (problems + listOfNotNull(info)).joinToString("\n").ifEmpty { null }
+        }
+        val statusByLyrics = np != null && showLyrics && !idle
+
         // ---- the page itself ----
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val ui = F.stageUiScale.state.value / 100f
@@ -927,6 +951,8 @@ internal fun LyricsStage(
             val statsOn = false
             val stats = rememberStageStats(statsOn && active)
             val sidePad = maxWidth * 0.03f
+            // (882: the volume button's corner, kept clear of the status line)
+            val volumeRoom = if (F.stageVolume.state.value) 52.dp else 0.dp
 
             Column(Modifier.fillMaxSize().padding(start = sidePad, end = sidePad, top = vUnit * 1.2f, bottom = vUnit * 4f)) {
                 Box(Modifier.fillMaxWidth().height(dp(11f, 40.dp)), contentAlignment = Alignment.Center) {
@@ -949,8 +975,9 @@ internal fun LyricsStage(
                         )
                     }
                     val lyricsBox: @Composable (Modifier) -> Unit = { m ->
-                        if (np != null && showLyrics) Box(m.then(cardAlpha)) {
-                            StageLyrics(np, lookup, clock, sz, accent, active && !idle, context)
+                        if (np != null && showLyrics) Column(m.then(cardAlpha)) {
+                            Box(Modifier.fillMaxWidth().weight(1f)) { StageLyrics(np, lookup, clock, sz, accent, active && !idle, context) }
+                            StageStatusLine(status.takeIf { statusByLyrics }, Modifier.padding(end = volumeRoom))
                         }
                     }
                     if (np == null && idlePicture.isEmpty()) {
@@ -989,6 +1016,7 @@ internal fun LyricsStage(
                         }
                     }
                 }
+                StageStatusLine(status.takeIf { !statusByLyrics }, Modifier.padding(end = volumeRoom))
             }
 
             // Update 201: a small gear at the top right — straight to this page's settings (its effects and toggles).
@@ -1003,45 +1031,32 @@ internal fun LyricsStage(
                     androidx.compose.material3.Icon(Icons.Filled.Settings, "Lyrics stage settings", tint = Color.White.copy(alpha = 0.8f), modifier = Modifier.size(20.dp))
                 }
             }
-            // Volume (bottom-right) and the status line (bottom-left), over everything.
+            // Volume (bottom-right), over everything.
             if (F.stageVolume.state.value) {
                 StageVolume(sz, accent, Modifier.align(Alignment.BottomEnd).padding(end = sidePad * 0.6f, bottom = vUnit * 1.2f))
             }
-            if (statusMode != Features.StageStatus.NEVER) {
-                val problems = buildList {
-                    if (!notifAccess) add(
-                        if (ShelfNotificationListener.isBuiltIn(context)) "Music needs Notification access (Settings › Permissions)."
-                        else "Other apps' music isn't in the compatibility version (Settings › Updates & downloads has the full version)."
-                    )
-                    if (react && !hasMic) add("Music reaction needs the Microphone permission: the beat is simulated for now.")
-                    else if (react && noShare) add("This device doesn't share its sound: the beat is simulated.")
-                    else if (react && deaf) add("No sound reaches Voltcap (the player may send it straight to the hardware): the beat is simulated.")
-                    if (np != null && showLyrics) when (lookup) {
-                        is LyricsRepository.Lookup.Off -> add("Lyrics are off (Settings › Home › Music player).")
-                        is LyricsRepository.Lookup.NotFound -> add("No lyrics found for this song.")
-                        is LyricsRepository.Lookup.Failed -> add("Couldn't reach the lyrics, trying again.")
-                        else -> Unit
-                    }
-                }
-                val always = statusMode == Features.StageStatus.ALWAYS
-                if (always || problems.isNotEmpty()) {
-                    val found = (lookup as? LyricsRepository.Lookup.Found)?.lyrics
-                    val info = if (!always) null else listOf(
-                        "Music " + when { np == null -> "none"; playing -> "playing"; else -> "paused" } + if (idle) " · idle" else "",
-                        "Beat " + when { !react -> "off"; listen && heard -> "heard"; else -> "simulated" },
-                        "Lyrics " + when { !showLyrics -> "hidden"; found == null -> "none"; found.isSynced -> "synced"; else -> "unsynced" },
-                        "Effects " + if (cap == 0 || !active) "resting" else "$cap fps cap"
-                    ).joinToString(" · ")
-                    Text(
-                        (problems + listOfNotNull(info)).joinToString("\n"),
-                        color = Color(0xFF9FE4A8), fontSize = 11.sp, lineHeight = 15.sp, fontFamily = FontFamily.Monospace,
-                        modifier = Modifier.align(Alignment.BottomStart).padding(start = 8.dp, bottom = 6.dp)
-                            .widthIn(max = maxWidth * 0.62f).clip(RoundedCornerShape(6.dp))
-                            .background(Color.Black.copy(alpha = 0.5f)).padding(horizontal = 8.dp, vertical = 4.dp)
-                    )
-                }
-            }
         }
+    }
+}
+
+/** 882: a note in the lyrics' place stands over moving lights: its letters carry a soft shadow. */
+private val STAGE_NOTE = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.85f), blurRadius = 10f))
+
+/** 882: the stage's status in its own place (it opens and closes softly, so nothing beside it jumps); null = nothing to say. */
+@Composable
+private fun StageStatusLine(text: String?, modifier: Modifier) {
+    val last = remember { mutableStateOf(text.orEmpty()) }
+    SideEffect { if (text != null && text != last.value) last.value = text }
+    androidx.compose.animation.AnimatedVisibility(
+        text != null, modifier,
+        enter = androidx.compose.animation.fadeIn() + androidx.compose.animation.expandVertically(),
+        exit = androidx.compose.animation.fadeOut() + androidx.compose.animation.shrinkVertically()
+    ) {
+        Text(
+            text ?: last.value, color = Color(0xFF9FE4A8), fontSize = 11.sp, lineHeight = 15.sp, fontFamily = FontFamily.Monospace,
+            modifier = Modifier.padding(top = 6.dp).clip(RoundedCornerShape(6.dp))
+                .background(Color.Black.copy(alpha = 0.5f)).padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
 }
 
@@ -1239,8 +1254,8 @@ private fun StageLyrics(
         Box(Modifier.fillMaxWidth().weight(1f)) {
             when {
                 !optIn -> Column(Modifier.align(Alignment.CenterStart)) {
-                    Text("Lyrics are off. " + LyricsOptIn.NOTE, color = Color.White.copy(alpha = 0.7f), fontSize = sz.note)
-                    Spacer(Modifier.height(8.dp))
+                    Text("Lyrics are off. " + LyricsOptIn.NOTE, color = Color.White.copy(alpha = 0.92f), fontSize = sz.note, lineHeight = sz.note * 1.35f, style = STAGE_NOTE)
+                    Spacer(Modifier.height(14.dp))
                     Chip("Turn on lyrics", accent = true) { LyricsOptIn.set(context, true) }
                 }
                 lyrics == null -> Text(
@@ -1249,7 +1264,7 @@ private fun StageLyrics(
                         is LyricsRepository.Lookup.Failed -> "Couldn't load the lyrics (offline?). Trying again…"
                         else -> "Looking for lyrics…"
                     },
-                    color = Color.White.copy(alpha = 0.58f), fontSize = sz.note, modifier = Modifier.align(Alignment.CenterStart)
+                    color = Color.White.copy(alpha = 0.85f), fontSize = sz.note, style = STAGE_NOTE, modifier = Modifier.align(Alignment.CenterStart)
                 )
                 // A new song starts the list afresh.
                 else -> androidx.compose.runtime.key(np.title, np.artist) {

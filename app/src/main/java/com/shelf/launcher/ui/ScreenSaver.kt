@@ -502,11 +502,16 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
                         )
                     )
             )
+            // (882: beside a cover on its right the name wraps in the room left of it - on a 4:3 or near-square screen a long name ran over the box.)
+            val nameRoom = if (slide.coverOnly) remember(slide, screen) {
+                saverNameRoom(screen.width.value, screen.height.value, CoverAspects.rawOf(slide.imageUrl) ?: 1.4f).dp
+            } else if (slide.packageName != null) screen.width * 0.42f else Dp.Unspecified
             Column(
                 Modifier
                     .align(Alignment.BottomStart)
                     .offset(dx, dy)
                     .padding(36.dp)
+                    .widthIn(max = nameRoom)
             ) {
                 if (slide.logoUrl != null && !logoFailed) {
                     AsyncImage(
@@ -537,6 +542,15 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
     }
 }
 
+/** 882: the width a saver name has left of a cover-only slide's box (SaverFallbackSlide's place, its slow zoom and 20 dp of air taken off). Pure. */
+internal fun saverNameRoom(wDp: Float, hDp: Float, aspect: Float): Float {
+    val box = WideCoverRules.placeBelow(wDp, (hDp - SAVER_COVER_TOP - SAVER_COVER_BOTTOM).coerceAtLeast(1f), aspect, SAVER_COVER_BIAS, 0f, 0f)
+    return (box[0] - wDp * 0.03f - 36f - 20f).coerceAtLeast(120f)
+}
+private const val SAVER_COVER_TOP = 112f
+private const val SAVER_COVER_BOTTOM = 24f
+private const val SAVER_COVER_BIAS = 0.6f
+
 /**
  * 812: a slide with no hero (Missing artwork › Automatic): a cover-only game's cover whole on its own soft colours, clear of the clock
  * (top right) and the name / logo (bottom left); an app's icon scene. The slow zoom is half the heroes' (a whole cover stays whole).
@@ -549,8 +563,8 @@ private fun SaverFallbackSlide(s: ScreensaverSlide, modifier: Modifier, onLoaded
         return
     }
     Box(modifier) {
-        CoverGround(s.imageUrl, 0.6f)
-        PresentedCover(s.imageUrl, s.title, Modifier.fillMaxSize().padding(top = 112.dp, bottom = 24.dp), bias = 0.6f, onLoaded = onLoaded, onError = onError, ground = false)
+        CoverGround(s.imageUrl, SAVER_COVER_BIAS)
+        PresentedCover(s.imageUrl, s.title, Modifier.fillMaxSize().padding(top = SAVER_COVER_TOP.dp, bottom = SAVER_COVER_BOTTOM.dp), bias = SAVER_COVER_BIAS, onLoaded = onLoaded, onError = onError, ground = false)
     }
 }
 
@@ -622,17 +636,18 @@ private fun MusicScene(
                 AlbumArt(nowPlaying.art, artSize)
                 Spacer(Modifier.width(28.dp))
                 Column(Modifier.weight(1f)) {
+                    // (882: nothing is reserved per line - title, artist and album stood a blank line apart; the block stands by itself.)
                     FullText(
                         nowPlaying.title ?: "Unknown track",
                         color = Color.White.copy(alpha = 0.92f),
                         fontSize = 28.sp, fontWeight = FontWeight.Bold,
-                        maxLines = 2
+                        maxLines = 2, reserve = false
                     )
                     nowPlaying.artist?.let {
-                        FullText(it, color = Color.White.copy(alpha = 0.72f), fontSize = 18.sp, maxLines = 2)
+                        FullText(it, color = Color.White.copy(alpha = 0.72f), fontSize = 18.sp, maxLines = 2, reserve = false)
                     }
                     nowPlaying.album?.let {
-                        FullText(it, color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp, maxLines = 2)
+                        FullText(it, color = Color.White.copy(alpha = 0.5f), fontSize = 14.sp, maxLines = 2, reserve = false)
                     }
                     if (nowPlaying.durationMs > 0) {
                         Spacer(Modifier.height(18.dp))

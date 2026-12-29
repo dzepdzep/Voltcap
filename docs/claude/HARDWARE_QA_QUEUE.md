@@ -365,6 +365,16 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-89 Update 882 (for the version after v0.7.2) - NOT RUN, no build yet
+LEVEL 1, QA app. Needs a second screen (Thor) for 1 to 5; 6 and 7 on any handheld.
+1. Second screen, showcase look, every page: nothing under the page arrows; words readable over a busy screenshot (D852). Art page with the player on it: logo above, player below.
+2. A game without any picture: the console's picture and colours instead of a black page; Achievements and Guide with nothing yet: one note with its symbol.
+3. Music page, all four players, with a short and a long title: title and artist together, status line of the Stage clear of the lyrics and the keys (D853). "Turn on lyrics" not tight under the play key.
+4. Widgets page: all three keys of Now playing whole and working by touch and pad (D856).
+5. Theme Lobby (light), the pages once more in both second-screen looks: everything readable (D855). Put the theme back.
+6. Screensaver with covers: a long name stays beside the cover (D854). With music: title and artist together.
+7. Category screen, System Blades and Arctic Panes: the console's name directly over its count.
+
 ### HW-88 Update 881 (for the version after v0.7.2) - NOT RUN, build qa-881-2c01810
 LEVEL 1, QA app. The findings of qa-880 again; the new case sides are on by default now.
 1. **The crash first (D851).** Case sides on. Stop the QA app, start it, Case flow, and hold Right at once: ten times, also Left, also in Case stacks and Game shelf. No crash in logcat ("Reading a state that was created after").

@@ -1107,8 +1107,33 @@ object ShelfTheme {
     val danger: Color
         @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFFB3261E), dark = Color(0xFFFF8A80))
 
+    /** 882: "done" on the theme's surfaces: Ds.success, deeper on a light one. */
+    val success: Color
+        @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFF1B7A3D), dark = Ds.success)
+
     val warning: Color
         @Composable @ReadOnlyComposable get() = statusTone(colors.surface, light = Color(0xFF8A5A00), dark = Color(0xFFE8A33D))
+}
+
+/**
+ * 882: these colours for a part that is dark whatever the theme (the second screen's glass over the art, the players over
+ * their cover): a light theme's dark writing and pale panels were unreadable there. A dark theme stays exactly as it is. Pure.
+ */
+fun ShelfColors.onDarkGround(): ShelfColors = if (textPrimary.luminance() > 0.35f) this else {
+    val a = if (accent.luminance() < 0.25f) androidx.compose.ui.graphics.lerp(accent, Color.White, 0.3f) else accent
+    copy(background = Color(0xFF0F1115), surface = Color(0xFF1A1D23), surfaceRaised = Color(0xFF262A32),
+        accent = a, accentGlow = a.copy(alpha = 0.45f), textPrimary = Color(0xFFF1F3F6), textMuted = Color(0xFFB4BAC4))
+}
+
+/** 882: [content] in [onDarkGround]'s colours. */
+@Composable
+internal fun ProvideDarkGround(content: @Composable () -> Unit) {
+    val base = LocalShelfColors.current
+    val c = androidx.compose.runtime.remember(base) { base.onDarkGround() }
+    val live = androidx.compose.runtime.rememberUpdatedState(c)
+    androidx.compose.runtime.CompositionLocalProvider(
+        LocalShelfColors provides c, LocalShelfColorsLive provides (if (c === base) LocalShelfColorsLive.current else live), content = content
+    )
 }
 
 /** C1 (update 483): a destructive label on a layout's own window look, picked from the look's writing colour — dark

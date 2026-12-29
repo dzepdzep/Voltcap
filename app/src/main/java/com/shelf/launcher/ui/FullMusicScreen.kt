@@ -81,7 +81,7 @@ internal fun FullMusicScreen(
     val position = rememberPlaybackPosition(nowPlaying)
     val image = remember(nowPlaying.art) { nowPlaying.art?.let { runCatching { it.asImageBitmap() }.getOrNull() } }
 
-    Box(modifier.fillMaxSize().background(Color.Black)) {
+    Box(modifier.fillMaxSize().background(Color.Black)) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (882: always dark here, whatever the theme)
         if (visualizer != null) {
             NowPlayingScene(
                 MusicTheme.colors ?: ShelfTheme.colors, Modifier.fillMaxSize(),
@@ -131,7 +131,7 @@ internal fun FullMusicScreen(
                     if (showLyrics) {
                         val lyricsMod = if (wide) Modifier.align(Alignment.CenterEnd).fillMaxWidth(0.4f).heightIn(max = boxH * 0.56f)
                         else Modifier.align(Alignment.BottomCenter).fillMaxWidth().heightIn(max = boxH * 0.3f).padding(bottom = if (compact) 44.dp else 56.dp)
-                        Box(lyricsMod.clipToBounds().voltSurface(uiRounded(14.dp), base = Color.Black.copy(alpha = 0.42f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
+                        Box(lyricsMod.clipToBounds().voltSurface(uiRounded(14.dp), base = Color.Black.copy(alpha = 0.8f)).padding(horizontal = 12.dp, vertical = 8.dp)) {
                             LyricsOrHint(nowPlaying, position, compact)
                         }
                     }
@@ -203,7 +203,7 @@ internal fun FullMusicScreen(
                 PercentSlider("Album art blur", blurPercent, onBlurChange)
             }
         }
-    }
+    } }
 }
 
 @Composable

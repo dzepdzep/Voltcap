@@ -10618,6 +10618,76 @@
     "app/src/test/java/com/shelf/launcher/ui/Flip881Test.kt"
    ],
    "fix": "881: HomeScans.of / knownHere make a game's slot on the screen's thread only; WarmCaseNeighbours asks HomeScans.known. Flip881Test (fails on the old code with the same message). The full run found a second way to it (the object itself first used in the background): readableByAll, Flip881Test."
+  },
+  {
+   "id": "D852",
+   "title": "Second screen, showcase look: the page arrows lay over the pages' edges, the music player over the lower half of the game's logo, and a busy screenshot showed through the pages' words",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 882, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "882: pages keep 36 dp beside the arrows; the player has its own room under the logo; the glass is darker (76 %)"
+  },
+  {
+   "id": "D853",
+   "title": "Stage player: the status line lay over the lyrics and the buttons, and said some things twice",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 882, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "882: the line has its own place, under the lyrics or at the page's foot; shorter texts, nothing twice"
+  },
+  {
+   "id": "D854",
+   "title": "Screensaver: a long game name ran over the game's cover",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 882, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "882: the name keeps to the room beside the cover (saverNameRoom)"
+  },
+  {
+   "id": "D855",
+   "title": "Second screen and full player in a light theme (Lobby): dark writing on dark glass and white keys on white panels - the empty pages, tabs, titles, Close, and the Now playing widget's keys could not be read",
+   "rule": "other",
+   "severity": "high",
+   "release_blocking": false,
+   "status": "fixed in 882, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "882: parts that are always dark use onDarkGround's colours; keys and bars on panels take the theme's writing colour. Dark themes unchanged"
+  },
+  {
+   "id": "D856",
+   "title": "Now playing widget beside the page arrows: its third key (next) was squeezed to a sliver",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 882, not yet checked on a handheld",
+   "found": "29 Dec 2026, CLOUD RENDER at 620 x 516 dp (the size of the Thor's lower screen), code of 881",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Fix882RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "882: the cover gives way (widgetArtSize), the keys stay whole"
   }
  ]
 }

@@ -72,7 +72,16 @@ import com.shelf.launcher.ui.theme.ShelfTheme
 /** Height kept free at the top for the pills, and at the bottom for the dock. */
 internal val SHOWCASE_TOP: Dp = 52.dp
 internal val SHOWCASE_BOTTOM: Dp = 78.dp
+/** 882: where a ‹ › tab ends (30 dp wide, 2 dp from the edge), and the room at each side: the tabs stand beside the page, never over its text; 12 dp without them. */
+internal val SECOND_EDGE_TAB: Dp = 32.dp
+internal fun showcaseSide(arrows: Boolean): Dp = if (arrows) SECOND_EDGE_TAB + 4.dp else 12.dp
+/** 882: the art page's logo with the player under it: left out where less than this is free (it would be a smudge). */
+internal val SHOWCASE_LOGO_MIN: Dp = 44.dp
 
+/** 882: the least room for the console over the name of a game without any picture. */
+private val SHOWCASE_CONSOLE_MIN = 230.dp
+/** 882: how dark a page's glass is over the art. */
+internal const val SHOWCASE_GLASS = 0.76f
 private val PillBg = Color(0xB3101114)
 private val PillEdge = Color.White.copy(alpha = 0.10f)
 private val ChargeGreen = Color(0xFF59E38A)
@@ -90,6 +99,8 @@ internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable ()
                 )
             }
         } else if (sceneBehind != null) sceneBehind()
+        // (882: a game without any picture had a black screen here - its console's own plate, as everywhere else.)
+        else if (info.game != null && ArtFallback.automatic()) MissingArtPlate(info.game.platform, info.game.hue, Modifier.fillMaxSize().secondDimArt(), logo = false)
         // Darker at the top and the bottom, so the pills and the dock always read (the middle stays clear).
         Box(
             Modifier.fillMaxSize().background(
@@ -106,14 +117,26 @@ internal fun ShowcaseBackdrop(info: SecondHomeGame, sceneBehind: (@Composable ()
 @Composable
 internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingCard: (@Composable () -> Unit)?) {
     val game = info.game
-    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+    // (882: the player stood over the lower half of the logo. It has its own room now, the logo the room above it.)
+    Column(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+      androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+        val roomH = maxHeight
         if (game == null) {
             Text("Pick a game", color = Color.White.copy(alpha = 0.8f), fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-        } else Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+        } else if (nowPlayingCard == null || maxHeight >= SHOWCASE_LOGO_MIN) Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
+            // (882: no picture of the game at all: its console stands over the name.)
+            val console = game.platform.takeIf {
+                logoUrl == null && info.heroUrl == null && info.wideUrl == null && info.coverUrl == null && roomH >= SHOWCASE_CONSOLE_MIN &&
+                    ArtFallback.automatic() && !com.shelf.launcher.data.isCollectionKey(it) && !saysConsole(game.name, it)
+            }
+            if (console != null) {
+                ConsolePicture(console, Modifier.weight(1f, fill = false).fillMaxWidth(0.44f).height(130.dp).secondDimArt())
+                androidx.compose.foundation.layout.Spacer(Modifier.height(14.dp))
+            }
             if (logoUrl != null) {
                 AsyncImage(
                     model = logoUrl, contentDescription = game.name, contentScale = ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth(0.62f).heightIn(max = 170.dp).secondDimArt()
+                    modifier = Modifier.weight(1f, fill = false).fillMaxWidth(0.62f).heightIn(max = 170.dp).secondDimArt()
                 )
             } else {
                 FullText( // (756a, rule 11: the name whole; no reserved lines - it is centred by itself)
@@ -141,18 +164,18 @@ internal fun ShowcaseArtPage(info: SecondHomeGame, logoUrl: String?, nowPlayingC
                 )
             }
         }
-        if (nowPlayingCard != null) Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth(0.9f)) { nowPlayingCard() }
+      }
+      if (nowPlayingCard != null) { Spacer(Modifier.height(8.dp)); Box(Modifier.fillMaxWidth()) { nowPlayingCard() } }
     }
 }
 
-/** A page other than the art: on a soft dark glass so it reads over the art. */
+/** A page other than the art: on a dark glass so it reads over the art (882: 50 % let a busy screenshot through the words). */
 @Composable
 internal fun ShowcasePanel(content: @Composable BoxScope.() -> Unit) {
     Box(
-        Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = 0.5f))
-            .border(1.dp, PillEdge, RoundedCornerShape(22.dp)),
-        content = content
-    )
+        Modifier.fillMaxSize().clip(RoundedCornerShape(22.dp)).background(Color.Black.copy(alpha = SHOWCASE_GLASS))
+            .border(1.dp, PillEdge, RoundedCornerShape(22.dp))
+    ) { com.shelf.launcher.ui.theme.ProvideDarkGround { content() } }
 }
 
 /** One floating pill (the top bar's halves, the dock). */

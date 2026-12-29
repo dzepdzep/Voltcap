@@ -45,6 +45,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -440,19 +441,21 @@ private fun WidgetEditBar(
 private fun EditKey(icon: androidx.compose.ui.graphics.vector.ImageVector, desc: String, padId: String, danger: Boolean = false, onClick: () -> Unit) {
     Box(
         Modifier.size(40.dp).clip(CircleShape)
-            .background(if (danger) com.shelf.launcher.ui.theme.Ds.danger.copy(alpha = 0.30f) else Color.White.copy(alpha = 0.12f))
+            .background(if (danger) com.shelf.launcher.ui.theme.Ds.danger.copy(alpha = 0.30f) else ShelfTheme.colors.textPrimary.copy(alpha = 0.12f))
             .shelfClickable(CircleShape) { onClick() }
             .padTarget(padId) { onClick() },
         contentAlignment = Alignment.Center
     ) {
-        androidx.compose.material3.Icon(icon, contentDescription = desc, tint = if (danger) com.shelf.launcher.ui.theme.Ds.danger else Color.White, modifier = Modifier.size(20.dp))
+        androidx.compose.material3.Icon(icon, contentDescription = desc, tint = if (danger) com.shelf.launcher.ui.theme.Ds.danger else ShelfTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
     }
 }
 
 @Composable
 private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, onNext: () -> Unit, onPrevious: () -> Unit, size: WidgetSize = WidgetSize.NORMAL) {
     // (Update 299: its cover follows the widget's size.)
-    val artSize = if (size == WidgetSize.COMPACT) 84.dp else 110.dp
+    // (882: on a narrow board - a second screen with its page arrows - the third key was squeezed to a sliver: the cover gives way, the keys stay whole.)
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val artSize = widgetArtSize(maxWidth.value, size).dp
     Row(Modifier.fillMaxSize().padding(if (size == WidgetSize.COMPACT) 10.dp else 12.dp), verticalAlignment = Alignment.CenterVertically) {
         val art = nowPlaying?.art
         Box((if (size == WidgetSize.EXPANDED) Modifier.fillMaxHeight().aspectRatio(1f, matchHeightConstraintsFirst = true) else Modifier.size(artSize)).clip(RoundedCornerShape(10.dp)).background(Color.White.copy(alpha = 0.08f))) {
@@ -466,10 +469,17 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text("NOW PLAYING", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
-            FullText(
-                nowPlaying?.title ?: "Nothing playing", color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2
-            )
-            if (size != WidgetSize.COMPACT) nowPlaying?.artist?.let { FullText(it, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1) }
+            // (882: the room stays, title and artist together in it - a one-line title stood a blank line away from its artist.)
+            Column(
+                Modifier.fillMaxWidth().heightIn(min = reservedLinesHeight(15.sp, fontWeight = FontWeight.Bold, lines = 2) +
+                    if (size != WidgetSize.COMPACT && nowPlaying?.artist != null) reservedLinesHeight(12.sp) else 0.dp),
+                verticalArrangement = Arrangement.Center
+            ) {
+                FullText(
+                    nowPlaying?.title ?: "Nothing playing", color = ShelfTheme.colors.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false
+                )
+                if (size != WidgetSize.COMPACT) nowPlaying?.artist?.let { FullText(it, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 1, reserve = false) }
+            }
             Spacer(Modifier.height(if (size == WidgetSize.COMPACT) 4.dp else 8.dp))
             val playing = nowPlaying?.isPlaying == true
             androidx.compose.foundation.layout.BoxWithConstraints {
@@ -489,7 +499,12 @@ private fun NowPlayingWidget(nowPlaying: NowPlaying?, onPlayPause: () -> Unit, o
             }
         }
     }
+    }
 }
+
+/** 882: the Now playing widget's cover in a widget [wDp] wide: what its three round keys (40 dp, 6 apart) and the insets leave. Pure. */
+internal fun widgetArtSize(wDp: Float, size: WidgetSize): Float =
+    (wDp - (if (size == WidgetSize.COMPACT) 20f else 24f) - 12f - 132f).coerceIn(56f, if (size == WidgetSize.COMPACT) 84f else 110f)
 
 /** Battery, memory, storage and the time, refreshed every couple of seconds while the page is on screen. */
 @Composable
@@ -555,7 +570,7 @@ private fun StatBar(label: String, value: String, fraction: Float) {
             Text(value, color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
         }
         Spacer(Modifier.height(3.dp))
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.10f))) {
+        Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(ShelfTheme.colors.textPrimary.copy(alpha = 0.12f))) {
             Box(Modifier.fillMaxWidth(fraction.coerceIn(0f, 1f)).fillMaxSize().clip(RoundedCornerShape(50)).background(ShelfTheme.accent))
         }
     }
@@ -647,7 +662,7 @@ private fun VolumeMixerWidget(size: WidgetSize) {
             Text("VOLUME", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp)
             Spacer(Modifier.weight(1f))
             Box(
-                Modifier.size(36.dp).clip(CircleShape).background(Color.White.copy(alpha = 0.08f)).shelfClickable(CircleShape) { openMixer() }.padTarget("wb-mix-open") { openMixer() },
+                Modifier.size(36.dp).clip(CircleShape).background(ShelfTheme.colors.textPrimary.copy(alpha = 0.08f)).shelfClickable(CircleShape) { openMixer() }.padTarget("wb-mix-open") { openMixer() },
                 contentAlignment = Alignment.Center
             ) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.OpenInFull, contentDescription = "Open the volume mixer", tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(18.dp))

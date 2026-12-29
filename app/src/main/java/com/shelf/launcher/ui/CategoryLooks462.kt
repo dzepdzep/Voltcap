@@ -191,7 +191,7 @@ internal fun ArcticLook(tiles: List<CategoryTile>, selected: Int, animate: Boole
                 Box(Modifier.fillMaxSize()) {
                     CategoryArt(t, CardShape.WIDE, Modifier.fillMaxSize())
                     Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xE60A1018)))).padding(14.dp)) {
-                        FullText(t.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2)
+                        FullText(t.label, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, maxLines = 2, reserve = false)
                         FullText(listOfNotNull(lookCount(t), lookFacts(t)).joinToString("  ·  "), color = ice, fontSize = 12.sp)
                     }
                 }

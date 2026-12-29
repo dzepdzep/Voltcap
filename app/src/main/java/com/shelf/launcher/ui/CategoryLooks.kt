@@ -273,7 +273,7 @@ private fun Modifier.lookTap(index: Int, selected: Int, onFocus: (Int) -> Unit, 
 @Composable
 private fun LookTitle(tile: CategoryTile, size: Int, color: Color = Color.White, align: TextAlign = TextAlign.Start, weight: FontWeight = FontWeight.Black, family: FontFamily? = null) {
     // (R18: shown whole — wraps, shrinks readably, else slides; never "…".)
-    FullText(tile.label, color = color, fontSize = size.sp, fontWeight = weight, fontFamily = family, textAlign = align, maxLines = 2)
+    FullText(tile.label, color = color, fontSize = size.sp, fontWeight = weight, fontFamily = family, textAlign = align, maxLines = 2, reserve = false) // (882: it stands on its facts line, held at the foot)
 }
 
 /** Which way the D-pad steps a look (platformBrowserKey). */

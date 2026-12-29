@@ -100,7 +100,7 @@ internal fun BigMusicPlayer(
                     onHorizontalDrag = { _, amount -> total += amount }
                 )
             }
-    ) {
+    ) { com.shelf.launcher.ui.theme.ProvideDarkGround { // (882: always dark here, whatever the theme)
         if (blurArt && image != null) {
             Image(
                 image, null,
@@ -184,7 +184,7 @@ internal fun BigMusicPlayer(
                 Icon(Icons.Filled.ChevronRight, null, tint = Color.White, modifier = Modifier.size(24.dp))
             }
         }
-    }
+    } }
 }
 
 /** Title, artist, the timeline and the big buttons (and the lyrics under them when they're on). */
@@ -303,17 +303,19 @@ internal fun LyricsOrHint(nowPlaying: NowPlaying, position: Long, compact: Boole
         if (!on) {
             // (838, D682: in little room - a small screen, large text - the long note pushed the button off and was cut itself.)
             androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val roomy = maxHeight >= 130.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale
-                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(vertical = if (roomy) 6.dp else 0.dp)) {
+                val fs = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val roomy = maxHeight >= 138.dp * fs
+                val source = maxHeight >= 70.dp * fs // (882: under it the small line was cut at its foot)
+                Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth().padding(top = if (maxHeight >= 46.dp * fs) 8.dp else 0.dp, bottom = if (roomy) 6.dp else 0.dp)) {
                     if (roomy) {
                         Text(
                             "Lyrics are off. " + com.shelf.launcher.data.LyricsOptIn.NOTE,
                             color = Color.White.copy(alpha = 0.7f), fontSize = if (compact) 11.sp else 13.sp, textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(12.dp))
                     }
                     Chip("Turn on lyrics", accent = true) { com.shelf.launcher.data.LyricsOptIn.set(context, true) }
-                    if (!roomy) {
+                    if (!roomy && source) {
                         Spacer(Modifier.height(4.dp))
                         FitText("From LRCLIB, a free community database", Color.White.copy(alpha = 0.7f), maxSize = 11.sp, minSize = 9.sp, maxLines = 1, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
                     }
