@@ -109,6 +109,23 @@ internal class Fix889RoboTest {
         }
     }
 
+    /** The two-screen homes with a grid: in the panel with the games, a row / a column at a time, there and back. */
+    @Test fun theTwinGrids() {
+        show()
+        on(HomeLayout.TWIN_ICONS, 10); swipe(0f, -100f, Offset(320f, 380f)); val a = state.focusedIndex; swipe(0f, 100f, Offset(320f, 340f))
+        println("889 TWIN_ICONS 10 -> $a -> ${state.focusedIndex}"); assertEquals(10 + TwinNav.cols, a); assertEquals(10, state.focusedIndex)
+        on(HomeLayout.TWIN_SHOWCASE, 10); swipe(-100f, 0f, Offset(400f, 380f)); val b = state.focusedIndex; swipe(100f, 0f, Offset(300f, 380f))
+        println("889 TWIN_SHOWCASE 10 -> $b -> ${state.focusedIndex}"); assertEquals(10 + TwinShowNav.rows, b); assertEquals(10, state.focusedIndex)
+    }
+
+    /** One quick swipe, all in one frame: as many games as the finger went, and the row's own count agrees. */
+    @Test fun aQuickSwipeLosesNoGame() {
+        show(); on(HomeLayout.BAR, 10); val w = StyleLoop.walked
+        compose.onNodeWithTag("home").performTouchInput { down(Offset(500f, 230f)); moveBy(Offset(-30f, 0f), 0L); moveBy(Offset(-210f, 0f), 0L); up() }; frames(12)
+        println("889 quick 10 -> ${state.focusedIndex}, walked ${StyleLoop.walked - w}")
+        assertTrue("${state.focusedIndex}", state.focusedIndex >= 13); assertEquals(state.focusedIndex - 10, StyleLoop.walked - w)
+    }
+
     /** Endless in the grids: from the last page / column round to the first, and the page slides on that way. */
     @Test fun pagesGoRound() {
         show()

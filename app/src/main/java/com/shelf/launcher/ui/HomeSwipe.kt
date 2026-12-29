@@ -20,9 +20,9 @@ import kotlin.math.abs
  */
 
 /** How a home without a swipe of its own takes one. */
-internal enum class HomeSwipe { NONE, ROW, COLUMN, PAGE, STRIP, ROWS, CROSS }
+internal enum class HomeSwipe { NONE, ROW, COLUMN, PAGE, STRIP, LINES, ROWS, CROSS }
 
-/** (pure but for the layout's own look) which swipe [layout] takes here; NONE: it has its own. */
+/** (pure but for the layout's own look) which swipe [layout] takes here; NONE: it has its own (the Twin layouts in the panel with their games). */
 internal fun homeSwipeOf(layout: HomeLayout): HomeSwipe = when (layout) {
     HomeLayout.BAR, HomeLayout.SPOT, HomeLayout.HUB, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.RESUME -> HomeSwipe.ROW
     HomeLayout.CUSTOM -> if (CustomSceneNow.direction == "column") HomeSwipe.COLUMN else HomeSwipe.ROW
@@ -48,53 +48,62 @@ internal fun swipeTo(focus: Int, n: Int, d: Int, by: Int, loop: Boolean): Pair<I
     return if (loop) to.mod(n) to true else null
 }
 
-/** One step of a swipe over the games of [c]; false at the end of the row. */
-private fun swipeStep(layout: HomeLayout, kind: HomeSwipe, c: StyleCtx, d: Int): Boolean {
+/** One step of a swipe from game [at] of [c]: the game it goes to, null at the end of the row. */
+private fun swipeStep(layout: HomeLayout, kind: HomeSwipe, c: StyleCtx, at: Int, d: Int): Int? {
     val by = when (kind) {
         HomeSwipe.PAGE -> if (layout == HomeLayout.LIVE) StyleNav.livePage else Features.chanCols.value * 3
-        HomeSwipe.STRIP -> if (layout == HomeLayout.CHAN) 3 else Features.heroTilesRows.value.coerceIn(1, 2)
+        HomeSwipe.STRIP -> when (layout) {
+            HomeLayout.CHAN -> 3
+            HomeLayout.TWIN_SHOWCASE -> TwinShowNav.rows.coerceIn(1, 3)
+            else -> Features.heroTilesRows.value.coerceIn(1, 2)
+        }
+        HomeSwipe.LINES -> TwinNav.cols.coerceAtLeast(1)
         else -> 1
     }
-    val (to, round) = swipeTo(c.focus, c.games.size, d, by, loopRowOn(c)) ?: return false
+    val (to, round) = swipeTo(at, c.games.size, d, by, kind != HomeSwipe.LINES && loopRowOn(c)) ?: return null
     // (Which way it went, for a row that goes round: EndlessRow.kt.)
     when {
+        kind == HomeSwipe.LINES -> StyleLoop.walked += to - at // (its grid counts every game, twinIconsKey)
         by == 1 -> StyleLoop.walked += d
-        round && layout == HomeLayout.LIVE -> LiveLoop.wrapped(c.focus, to, d)
+        round && layout == HomeLayout.LIVE -> LiveLoop.wrapped(at, to, d)
         round -> StyleLoop.wrapped(d)
     }
     c.actions.select(to)
-    return true
+    return to
 }
 
 /** A swipe along the rows of Cinema / Arctic hub ([across]: to the row above / below). */
-private fun swipeRows(layout: HomeLayout, c: StyleCtx, across: Boolean, d: Int): Boolean {
+private fun swipeRows(layout: HomeLayout, c: StyleCtx, at: Int, across: Boolean, d: Int): Int? {
     val cinema = layout == HomeLayout.CINEMA
     val rows = if (cinema) CinemaNav.rows else ArcticNav.rows
     val cursor = if (cinema) CinemaNav.cursor else ArcticNav.cursor
     if (cinema) CinemaNav.hero = -1 else ArcticNav.nav = false
-    val select: (Int) -> Unit = { i -> c.actions.select(i); if (cinema) CinemaNav.tick++ else ArcticNav.tick++ }
-    cursor.follow(rows, c.focus)
-    return if (across) cursor.across(rows, d, select) else cursor.along(rows, d, select)
+    var to = at
+    val select: (Int) -> Unit = { i -> to = i; c.actions.select(i); if (cinema) CinemaNav.tick++ else ArcticNav.tick++ }
+    cursor.follow(rows, at)
+    return if (if (across) cursor.across(rows, d, select) else cursor.along(rows, d, select)) to else null
 }
 
 /** Update 889: the swipe over a home's games ([homeSwipeOf]); nothing where the layout has its own. */
 @Composable
-internal fun homeSwipe(c: StyleCtx, layout: HomeLayout): Modifier {
-    val kind = homeSwipeOf(layout)
+internal fun homeSwipe(c: StyleCtx, layout: HomeLayout, kind: HomeSwipe = homeSwipeOf(layout)): Modifier {
     val now by rememberUpdatedState(c)
     if (kind == HomeSwipe.NONE || c.games.isEmpty()) return Modifier
     return Modifier.pointerInput(layout, kind) {
         // One step for every [stepPx] the finger goes, a page or a category once a swipe; a short flick is one step too.
         val stepPx = 64.dp.toPx(); val flickPx = 20.dp.toPx()
         var acc = 0f; var steps = 0; var upDown = false; var axis = false
+        // The game the finger is on: a quick swipe takes two steps before the home has drawn the first.
+        var at = 0
         fun go(d: Int) {
             val sideways = !upDown
             val moved = when (kind) {
-                HomeSwipe.ROWS -> swipeRows(layout, now, across = upDown, d)
-                HomeSwipe.CROSS -> if (sideways) { now.actions.category(d); true } else swipeStep(layout, kind, now, d)
-                else -> swipeStep(layout, kind, now, d)
+                HomeSwipe.ROWS -> swipeRows(layout, now, at, across = upDown, d)
+                HomeSwipe.CROSS -> if (sideways) { now.actions.category(d); at } else swipeStep(layout, kind, now, at, d)
+                else -> swipeStep(layout, kind, now, at, d)
             }
-            if (!moved && steps == 0 && sideways) EdgeBump.hit(d)
+            if (moved != null) at = moved
+            if (moved == null && steps == 0 && sideways) EdgeBump.hit(d)
             steps++
         }
         val once = { kind == HomeSwipe.PAGE || (kind == HomeSwipe.CROSS && !upDown) || (kind == HomeSwipe.ROWS && upDown) }
@@ -106,13 +115,13 @@ internal fun homeSwipe(c: StyleCtx, layout: HomeLayout): Modifier {
                 if (!(once() && steps > 0)) go(d)
             }
         }
-        val start = { acc = 0f; steps = 0; axis = false; upDown = kind == HomeSwipe.COLUMN }
+        val start = { acc = 0f; steps = 0; axis = false; upDown = kind == HomeSwipe.COLUMN || kind == HomeSwipe.LINES; at = now.focus }
         val end = { if (steps == 0 && abs(acc) >= flickPx) go(if (acc < 0) 1 else -1) }
         if (kind == HomeSwipe.ROW || kind == HomeSwipe.PAGE || kind == HomeSwipe.STRIP)
             detectHorizontalDragGestures(onDragStart = { start() }, onDragEnd = { end() }) { ch, dx -> ch.consume(); moved(dx) }
         else detectDragGestures(onDragStart = { start() }, onDragEnd = { end() }) { ch, by ->
             ch.consume()
-            if (!axis && kind != HomeSwipe.COLUMN) { upDown = abs(by.y) > abs(by.x); axis = true }
+            if (!axis && kind != HomeSwipe.COLUMN && kind != HomeSwipe.LINES) { upDown = abs(by.y) > abs(by.x); axis = true }
             moved(if (upDown) by.y else by.x)
         }
     }

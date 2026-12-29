@@ -435,6 +435,7 @@ internal fun TwinIconsBottom(c: StyleCtx, modifier: Modifier, framed: Boolean) {
     val inGames = StyleNav.zone == StyleNav.Zone.GAMES
     BoxWithConstraints(
         modifier.clip(shape).background(Brush.verticalGradient(TrayBack))
+            .then(homeSwipe(c, com.shelf.launcher.data.HomeLayout.TWIN_ICONS, HomeSwipe.LINES)) // (889: up / down, a row at a time)
             .then(if (framed) Modifier.border(1.dp, TrayEdge, shape) else Modifier)
     ) {
         val compact = maxHeight < 260.dp

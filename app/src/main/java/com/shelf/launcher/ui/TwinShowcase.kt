@@ -387,6 +387,7 @@ internal fun TwinShowcaseBottom(c: StyleCtx, modifier: Modifier, framed: Boolean
     val titles = LocalTitleOptions.current
     BoxWithConstraints(
         modifier.clip(shape).background(Brush.verticalGradient(ShowTray))
+            .then(homeSwipe(c, com.shelf.launcher.data.HomeLayout.TWIN_SHOWCASE, HomeSwipe.STRIP)) // (889: a column at a time)
             .then(if (framed) Modifier.border(1.dp, ShowEdge, shape) else Modifier)
     ) {
         val compact = maxHeight < 260.dp
