@@ -2310,6 +2310,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 a5bc0e7f",
    "tree_hash": "claude/beautiful-edison-au83l0 a5bc0e7f",
    "note": "qa-881-2c01810 + updates 882 (second screen, screensaver) and 883 (light theme); local unit tests 7266 (2 source-text checks adjusted, then passed), QA self-tests 338 OK; CI unit jobs were still running when pinned; rollback qa-881-2c01810; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-884-c6b0cf3",
+   "apk_sha256": "9515e007d9bde9968135100e9adb3090ed8e993d08afdb9314b92fff2792fdb1",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52479483959)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 c6b0cf35",
+   "tree_hash": "claude/beautiful-edison-au83l0 c6b0cf35",
+   "note": "qa-883-a5bc0e7 + update 884 (the findings of the Flip 2 check of qa-883); full unit run 7272 tests, one failure outside the update (fixed); rollback qa-883-a5bc0e7; artifact of the run (14 days)"
   }
  ]
 }
