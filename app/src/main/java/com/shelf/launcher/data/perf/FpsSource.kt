@@ -104,8 +104,9 @@ class SurfaceFlingerFpsSource(private val context: Context) : FpsSource {
         }
 
         const val ADB_COMMAND = "adb shell pm grant com.shelf.launcher android.permission.DUMP"
+        /** (884: asked from a background loop - a context that is going away means no, never a crash.) */
         fun hasDump(context: Context) =
-            context.checkSelfPermission("android.permission.DUMP") == PackageManager.PERMISSION_GRANTED
+            runCatching { context.checkSelfPermission("android.permission.DUMP") == PackageManager.PERMISSION_GRANTED }.getOrDefault(false)
     }
 }
 

@@ -1349,7 +1349,7 @@ internal fun ControlsHelpCard(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(16.dp))
-            .background(ShelfTheme.colors.surface.copy(alpha = if (lightPage()) 1f else 0.96f)) // (884, D864)
+            .background(ShelfTheme.colors.surface.copy(alpha = 1f)) // (884, D864: the home's words showed through)
             .border(1.dp, inkTint(0.1f), RoundedCornerShape(16.dp))
             .padding(horizontal = 16.dp, vertical = 10.dp)
     ) {

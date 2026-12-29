@@ -4,6 +4,7 @@ import android.os.Looper
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.junit4.createComposeRule
 import com.shelf.launcher.LauncherUiState
@@ -71,6 +72,17 @@ internal open class PresetHome848RoboTest {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
     }
+    /** 885: the writing under 3:1 on what is really drawn behind it, to contrast.txt beside the pictures (only when a theme is asked for). */
+    private fun contrast(dir: File, name: String, nodes: List<androidx.compose.ui.semantics.SemanticsNode>, shot: android.graphics.Bitmap) {
+        if (theme == com.shelf.launcher.ui.theme.AppTheme.EMBER) return
+        val all = mutableListOf<androidx.compose.ui.semantics.SemanticsNode>()
+        fun walk(n: androidx.compose.ui.semantics.SemanticsNode) { all += n; n.children.forEach(::walk) }
+        nodes.forEach(::walk)
+        TextContrast883.weak(all, shot, 3.0).forEach { w -> File(dir, "contrast.txt").appendText("%s\t%.2f\t%s\t%06X on %06X\n".format(java.util.Locale.US, name, w.ratio,
+            w.text.replace('\n', ' '), w.ink.toArgb() and 0xFFFFFF, w.ground.toArgb() and 0xFFFFFF)) }
+    }
+    private val theme get() = look.firstNotNullOfOrNull { l -> com.shelf.launcher.ui.theme.AppTheme.values().firstOrNull { it.name == l } } ?: com.shelf.launcher.ui.theme.AppTheme.EMBER
+
     private fun settle() { frames(40); repeat(10) { Thread.sleep(30); frames(3) }; frames(20) }
 
     @Suppress("UNCHECKED_CAST")
@@ -170,6 +182,7 @@ internal open class PresetHome848RoboTest {
             }
             hardwareShot(view!!); settle() // (Pictures start to fade in when they are first drawn: here only as a shot is taken.)
             java.io.FileOutputStream(File(dir, "${size}_${p.id}${if (bare) "_bare" else if (cut) "_cut" else if (back) "_back" else ""}${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            contrast(dir, p.id, listOf(compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().first()), hardwareShot(view!!))
         }
     }
 
@@ -198,7 +211,7 @@ internal open class PresetHome848RoboTest {
             val t = now.value
             if (t != null) androidx.compose.runtime.key(t) {
                 val a = plain.copy(homeLayout = t.first)
-                ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = a) {
+                ShelfLauncherTheme(appTheme = theme, appearance = a) {
                     val st = fill(LauncherUiState(), a)
                     GameWindow(t.first, t.second, st, st.art, onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
                         options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}))
@@ -212,6 +225,7 @@ internal open class PresetHome848RoboTest {
                 val v = org.robolectric.shadows.ShadowDialog.getLatestDialog()!!.window!!.decorView
                 hardwareShot(v); settle()
                 java.io.FileOutputStream(File(dir, "${size}_${l.name}_$tag${winPage?.let { "_$it" } ?: ""}${look.joinToString("") { "_$it" }}.png")).use { hardwareShot(v).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+                contrast(dir, "${l.name}_$tag", listOf(compose.onAllNodes(androidx.compose.ui.test.isRoot(), useUnmergedTree = true).fetchSemanticsNodes().last()), hardwareShot(v))
             }.onFailure { println("PRESETWINS $l $tag: $it") }
             now.value = null; frames(20)
         }
