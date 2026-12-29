@@ -148,7 +148,7 @@ internal object CubeNav {
 internal fun cubeSound(s: UiSound) { PocketSounds.play?.invoke(s) }
 
 /** ◀ ▶ on the big cube: one face along the ring (the category itself changes on A). */
-private fun cubeTurn(c: StyleCtx, d: Int, sound: (UiSound) -> Unit) {
+internal fun cubeTurn(c: StyleCtx, d: Int, sound: (UiSound) -> Unit) {
     if (CubeNav.tip != 0) { CubeNav.tip = 0; sound(UiSound.MOVE); return }
     if (c.stops.size <= 1) return
     CubeNav.ring += d
@@ -156,7 +156,7 @@ private fun cubeTurn(c: StyleCtx, d: Int, sound: (UiSound) -> Unit) {
 }
 
 /** ▲ (-1) / ▼ (1) on the big cube: tips it toward its top / bottom face. False: nothing more that way. */
-private fun cubeTip(d: Int, sound: (UiSound) -> Unit): Boolean {
+internal fun cubeTip(d: Int, sound: (UiSound) -> Unit): Boolean {
     val next = CubeNav.tip + d
     if (next < -1 || next > 1) return false
     if (next != 0 && !Features.cubeExtraFaces.value) return false

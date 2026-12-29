@@ -14,6 +14,7 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,6 +25,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import coil.compose.AsyncImage
@@ -146,6 +148,7 @@ internal fun HeldGround(ground: com.shelf.launcher.data.Game?, url: Any?, own: c
     else LaunchedEffect(url, own?.stableKey) {
         if (kept == null || own == null || kept?.platform == own.platform) return@LaunchedEffect
         kotlinx.coroutines.delay(GROUND_LATE_MS)
+        while (StepPace.held()) kotlinx.coroutines.delay(120) // (891, D891)
         if (kept != null) kept = own
     }
     if (now != null) paint(now)
@@ -296,6 +299,34 @@ internal fun HeldImage(
             // (Update 363: with the zoom on the stack, one game change snapped the zoom back to 1 under the picture still on
             // screen while the next loaded — the old art jumped smaller, then the new one faded in. Each picture drifts on its own now.)
             modifier = Modifier.matchParentSize().then(if (zoom) Modifier.slowZoom(m) else Modifier).then(imageModifier)
+        )
+    }
+}
+
+/**
+ * 891 (D890, Flip 2): a home's full-screen picture that keeps its own shape - a tall one whole at [tallAt] (over [soft], a soft copy of itself, where
+ * given), any other filling the screen. The shape belongs to each picture: read from the game you are ON, a tall cover filled the screen in the frame
+ * you left it, and one that came late did until the next move.
+ */
+@Composable
+internal fun HeldRoomArt(art: String?, tallAt: Alignment, soft: Modifier? = null, look: (tall: Boolean) -> Modifier = { Modifier }) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    HeldLayers(art, 450, Modifier.fillMaxSize(), instant = { heldCached(context, it) }) { m, ready, failed ->
+        val known = remember(m) { CoverAspects.rawOf(m) }
+        var tall by remember(m) { mutableStateOf((known ?: 2f) < 1f) }
+        // (A picture nobody has measured yet: not drawn before its shape is known - it filled the screen for one frame.)
+        var measured by remember(m) { mutableStateOf(known != null) }
+        val request = remember(m) { heldRequest(context, m) }
+        if (tall && soft != null) AsyncImage(request, null, contentScale = ContentScale.Crop, modifier = Modifier.matchParentSize().then(soft))
+        AsyncImage(
+            request, null, contentScale = if (tall) ContentScale.Fit else ContentScale.Crop, alignment = if (tall) tallAt else Alignment.Center,
+            onSuccess = { st ->
+                val d = st.result.drawable
+                if (d.intrinsicWidth > 0 && d.intrinsicHeight > 0) tall = d.intrinsicWidth < d.intrinsicHeight
+                measured = true
+                ready()
+            },
+            onError = { failed() }, modifier = Modifier.matchParentSize().alpha(if (measured) 1f else 0f).then(look(tall)) // (read here, not while drawing: together with its shape)
         )
     }
 }

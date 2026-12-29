@@ -10,7 +10,9 @@ class Spawning398Test {
     fun fullScreenBackdropsShareOneRequestWithTheirWarmUp() {
         for (f in listOf("StyleArtLibrary.kt", "StyleCoverDetails.kt", "StyleCinema.kt", "StyleArctic.kt", "StyleDashboard.kt")) {
             val s = src("ui/$f") ?: continue
-            assertTrue("$f: HeldImage backdrop must be shared = true", s.contains("shared = true"))
+            assertTrue("$f: HeldImage backdrop must be shared = true", s.contains("shared = true") || s.contains("HeldRoomArt("))
+            // (891: Artwork library's and Cover details' picture, each in its own shape: the same request and the same look into memory)
+            assertTrue((src("ui/Motion.kt") ?: return).substringAfter("fun HeldRoomArt(").substringBefore("\n}").let { it.contains("heldRequest(context, m)") && it.contains("heldCached(context, it)") })
         }
         for (f in listOf("StyleArtLibrary.kt", "StyleCoverDetails.kt")) {
             val s = src("ui/$f") ?: continue

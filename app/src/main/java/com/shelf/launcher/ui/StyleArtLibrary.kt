@@ -176,13 +176,7 @@ internal fun ArtLibraryBackdrop(modifier: Modifier, art: String? = null, artless
         // (829: no picture at all - the console, not an empty dark screen. 832, D595: the panel with the name reaches nearly to the top on a
         // handheld, so the console stood under the name; it is a faint one behind the panel now.)
         HeldGround(artless, art, own, { ArtlessHome(it, 0f, behind = true) }) {
-        val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
-        if (portrait && !LocalLiteEffects.current) HeldImage(art, Modifier.fillMaxSize(), fadeMs = 450, imageModifier = Modifier.blur(28.dp), shared = true)
-        HeldImage(
-            art, Modifier.fillMaxSize(), fadeMs = 450, shared = true,
-            contentScale = if (portrait) ContentScale.Fit else ContentScale.Crop,
-            alignment = if (portrait) Alignment.CenterEnd else Alignment.Center
-        )
+            HeldRoomArt(art, Alignment.CenterEnd, soft = if (LocalLiteEffects.current) null else Modifier.blur(28.dp))
         }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to back.copy(alpha = 0.9f), 0.38f to back.copy(alpha = 0.6f), 0.75f to back.copy(alpha = 0.12f), 1f to Color.Transparent)))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to back.copy(alpha = 0.3f), 0.5f to Color.Transparent, 1f to back.copy(alpha = 0.85f))))

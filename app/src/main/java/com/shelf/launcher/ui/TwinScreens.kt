@@ -273,7 +273,7 @@ internal fun TwinSecondScreen(c: StyleCtx) {
                 when (c.state.appearance.homeLayout) {
                     HomeLayout.TWIN_ICONS -> TwinIconsBottom(c, Modifier.fillMaxSize(), framed = false)
                     HomeLayout.TWIN_SHOWCASE -> TwinShowcaseBottom(c, Modifier.fillMaxSize(), framed = false)
-                    HomeLayout.POCKET_CLASSIC -> PocketClassicBottom(c, Modifier.fillMaxSize(), framed = false)
+                    HomeLayout.POCKET_CLASSIC -> PocketClassicBottom(c, Modifier.fillMaxSize().then(homeSwipe(c, HomeLayout.POCKET_CLASSIC)), framed = false)
                     HomeLayout.POCKET_RIBBON -> PocketRibbonBottom(c, Modifier.fillMaxSize(), framed = false)
                     else -> TwinDeskBottom(c, Modifier.fillMaxSize(), framed = false)
                 }

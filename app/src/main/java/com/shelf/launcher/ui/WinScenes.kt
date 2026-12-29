@@ -1559,14 +1559,16 @@ private fun CaseFlowMedia(ctx: WinSceneCtx) {
                     // like the glass keys), and the word on a lit pill is checked against its lighter top (white on lilac
                     // was 2.6 : 1); a lit Play gets a white ring.
                     val lit = on || a.primary
-                    val top = mixS(accent, Color.White, if (on) 0.3f else 0.12f)
-                    val inkLit = com.shelf.launcher.ui.theme.textOn(top, onAccent).let { c ->
+                    // (891, D892: any other lit key is white - it was the accent too, two alike pills.)
+                    val white = on && !a.primary
+                    val top = if (white) Color.White else mixS(accent, Color.White, if (on) 0.3f else 0.12f)
+                    val inkLit = if (white) Color(0xFF16181C) else com.shelf.launcher.ui.theme.textOn(top, onAccent).let { c ->
                         if (com.shelf.launcher.ui.theme.contrastRatio(c, accent) >= 4.5f) c else com.shelf.launcher.ui.theme.textOn(accent, onAccent)
                     }
                     Column(Modifier.uniformFill(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Box(
                             Modifier.then(if (LocalUniformKey.current) Modifier.fillMaxWidth() else Modifier).height(46.dp).clip(RoundedCornerShape(50))
-                                .background(if (lit) Brush.verticalGradient(listOf(top, if (on) accent else mixS(accent, Color.Black, 0.12f))) else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.05f))))
+                                .background(if (lit) Brush.verticalGradient(listOf(top, if (white) Color(0xFFDDE1E7) else if (on) accent else mixS(accent, Color.Black, 0.12f))) else Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.16f), Color.White.copy(alpha = 0.05f))))
                                 .border(if (on && a.primary) 2.5.dp else 1.dp, if (on) Color.White.copy(alpha = if (a.primary) 0.95f else 0.6f) else if (lit) accent.copy(alpha = 0.7f) else Color.White.copy(alpha = 0.18f), RoundedCornerShape(50))
                                 .padding(horizontal = if (a.primary) 24.dp else 16.dp),
                             contentAlignment = Alignment.Center

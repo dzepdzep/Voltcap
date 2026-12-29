@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-98 Update 891 (for the version after v0.7.2) - NOT RUN
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.
+1. Artwork library and Cover details, a tall cover as the big picture: to a game without a picture and back, ten times: never blown up over the whole screen, not for one frame (D890). The same with covers that come late: whole from their first frame.
+2. A wide picture (16:9) and a square one in both homes: they fill the screen as before.
+3. Game windows of Artwork library, Card binder, Tiles, Grid, Case flow: Right from Play: only one key looks chosen (D892). Play reads well at rest, also with a light theme.
+4. Swipes (D893): Dashboard with 3 games and with 20 (over the card and over the row); Pocket classic's home and its game list (a page a swipe); Cube menu, both looks: beside the big cube, over the games; a tap still opens.
+5. Voltcap row, Right / Left held 2.7 s, four times, the app open for some minutes before: late frames against the 16.9 % of qa-888 (D891). With both builds measured alike if it can be done.
+6. What HW-95, HW-96 and HW-97 still list as open. 0 crashes.
+
 ### HW-97 Update 890 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-890-51613bd, 0 crashes): 1, 3, 5, 6 PASS; 2 and 4 PASS but for Artwork library's enlarged picture (D890); 7 PASS in Spotlight, FAIL in the Voltcap row (D891, one measurement)
 Results: docs/qa-evidence/hw-20261229-890/RESULTS.md. D876, D885 to D889 verified. New and small: D890 to D893. Open: Bar's logo at the moment it comes in; the Voltcap row's speed once more (D891).
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme, layout and Endless back at the end.

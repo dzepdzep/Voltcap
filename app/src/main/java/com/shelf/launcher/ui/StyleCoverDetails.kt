@@ -97,12 +97,8 @@ internal fun CoverDetailsBackdrop(modifier: Modifier, art: String? = null) {
     val base = themeDark(Color(0xFF0A0D13), 0.6f)
     val back = themeDark(Color(0xFF070A10), 0.6f)
     Box(modifier.background(Brush.verticalGradient(listOf(themeDark(Color(0xFF121722), 0.6f), base))).clipToBounds()) {
-        val portrait = (CoverAspects.rawOf(art) ?: 2f) < 1f
-        HeldImage(
-            art, Modifier.fillMaxSize(), fadeMs = 450, shared = true,
-            contentScale = if (portrait) ContentScale.Fit else ContentScale.Crop,
-            imageModifier = if (!LocalLiteEffects.current) Modifier.blur(if (portrait) 24.dp else 6.dp) else Modifier
-        )
+        val lite = LocalLiteEffects.current
+        HeldRoomArt(art, Alignment.Center) { tall -> if (lite) Modifier else Modifier.blur(if (tall) 24.dp else 6.dp) }
         Box(Modifier.fillMaxSize().background(Brush.horizontalGradient(0f to back.copy(alpha = 0.55f), 0.55f to back.copy(alpha = 0.82f), 1f to back.copy(alpha = 0.7f))))
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0f to Color.Transparent, 0.5f to back.copy(alpha = 0.35f), 1f to back.copy(alpha = 0.96f))))
     }

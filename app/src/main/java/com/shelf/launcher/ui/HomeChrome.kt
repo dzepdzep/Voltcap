@@ -2020,6 +2020,7 @@ private fun BackdropArtLayer(
             if (own != null) {
                 LaunchedEffect(heroUrl) {
                     kotlinx.coroutines.delay(groundAfter)
+                    while (StepPace.held()) kotlinx.coroutines.delay(120) // (891, D891: nothing extra is drawn while a direction is held)
                     if (!here) { over.snapTo(0f); grounded = true; readyNow() }
                 }
                 LaunchedEffect(heroUrl, here, grounded) { if (here && grounded) { over.animateTo(1f, tween(HeroFadeMillis)); grounded = false } }

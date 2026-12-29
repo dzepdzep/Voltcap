@@ -325,6 +325,9 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
     }
 }
 
+/** 891: up to this many games a swipe picks the next one instead of scrolling the row. */
+private const val DASH_FEW = 8
+
 /** The row of games under the big card. */
 @Composable
 private fun DashRow(c: StyleCtx, panel: Features.PanelLook, op: Float, shape: Shape, pulseOn: Boolean, modifier: Modifier) {
@@ -353,7 +356,10 @@ private fun DashRow(c: StyleCtx, panel: Features.PanelLook, op: Float, shape: Sh
             val w = h * styleAspect(c.type)
             SideEffect { fits.report(maxWidth, w, 12.dp, 12.dp) } // (Update 226, #105)
             val corner = LocalCardLook.current.cornerDp.dp
+            // (891, D893: with a few games there is nothing to scroll to, and the row took the finger all the same: the home's swipe goes game by game
+            // there, HomeSwipe.kt. A long row runs under the finger as before.)
             LazyRow(
+                userScrollEnabled = c.games.size > DASH_FEW,
                 state = list, horizontalArrangement = Arrangement.spacedBy(12.dp),
                 contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 12.dp, vertical = 8.dp),
                 modifier = Modifier.fillMaxSize().categorySlide()

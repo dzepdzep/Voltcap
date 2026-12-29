@@ -20,17 +20,19 @@ import kotlin.math.abs
  */
 
 /** How a home without a swipe of its own takes one. */
-internal enum class HomeSwipe { NONE, ROW, COLUMN, PAGE, STRIP, LINES, ROWS, CROSS }
+internal enum class HomeSwipe { NONE, ROW, COLUMN, PAGE, STRIP, LINES, ROWS, CROSS, CUBE, POCKET }
 
 /** (pure but for the layout's own look) which swipe [layout] takes here; NONE: it has its own (the Twin layouts in the panel with their games). */
 internal fun homeSwipeOf(layout: HomeLayout): HomeSwipe = when (layout) {
-    HomeLayout.BAR, HomeLayout.SPOT, HomeLayout.HUB, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.RESUME -> HomeSwipe.ROW
+    HomeLayout.BAR, HomeLayout.SPOT, HomeLayout.HUB, HomeLayout.SHELF, HomeLayout.DISCS, HomeLayout.RESUME, HomeLayout.DASH -> HomeSwipe.ROW
     HomeLayout.CUSTOM -> if (CustomSceneNow.direction == "column") HomeSwipe.COLUMN else HomeSwipe.ROW
     HomeLayout.LIVE -> HomeSwipe.PAGE
     HomeLayout.CHAN -> if (Features.gridsContinuous.value) HomeSwipe.STRIP else HomeSwipe.PAGE
     HomeLayout.HERO_TILES -> HomeSwipe.STRIP
     HomeLayout.CINEMA, HomeLayout.ARCTIC -> HomeSwipe.ROWS
     HomeLayout.CROSS -> HomeSwipe.CROSS
+    HomeLayout.CUBE -> HomeSwipe.CUBE // 891 (D893)
+    HomeLayout.POCKET_CLASSIC -> HomeSwipe.POCKET
     else -> HomeSwipe.NONE
 }
 
@@ -84,6 +86,13 @@ private fun swipeRows(layout: HomeLayout, c: StyleCtx, at: Int, across: Boolean,
     return if (if (across) cursor.across(rows, d, select) else cursor.along(rows, d, select)) to else null
 }
 
+/** 891 (D893): a swipe beside the big cube turns or tips it as one on it does; over its games it goes along them. */
+private fun swipeCube(c: StyleCtx, at: Int, upDown: Boolean, d: Int): Int? = when {
+    CubeHub.active && CubeHub.section == 1 -> if (upDown) null else { CubeHub.sysFocus += d; cubeSound(UiSound.MOVE); at }
+    !CubeHub.active && CubeNav.homeOn && CubeNav.page == CubeNav.Page.HOME -> { if (upDown) cubeTip(d, ::cubeSound) else cubeTurn(c, d, ::cubeSound); at }
+    else -> if (upDown) null else swipeStep(HomeLayout.CUBE, HomeSwipe.ROW, c, at, d)
+}
+
 /** Update 889: the swipe over a home's games ([homeSwipeOf]); nothing where the layout has its own. */
 @Composable
 internal fun homeSwipe(c: StyleCtx, layout: HomeLayout, kind: HomeSwipe = homeSwipeOf(layout)): Modifier {
@@ -100,13 +109,15 @@ internal fun homeSwipe(c: StyleCtx, layout: HomeLayout, kind: HomeSwipe = homeSw
             val moved = when (kind) {
                 HomeSwipe.ROWS -> swipeRows(layout, now, at, across = upDown, d)
                 HomeSwipe.CROSS -> if (sideways) { now.actions.category(d); at } else swipeStep(layout, kind, now, at, d)
+                HomeSwipe.CUBE -> swipeCube(now, at, upDown, d)
+                HomeSwipe.POCKET -> if (PocketNav.page == PocketNav.Page.HOME) swipeStep(layout, HomeSwipe.ROW, now, at, d) else pocketTurnPage(now, d)
                 else -> swipeStep(layout, kind, now, at, d)
             }
             if (moved != null) at = moved
             if (moved == null && steps == 0 && sideways) EdgeBump.hit(d)
             steps++
         }
-        val once = { kind == HomeSwipe.PAGE || (kind == HomeSwipe.CROSS && !upDown) || (kind == HomeSwipe.ROWS && upDown) }
+        val once = { kind == HomeSwipe.PAGE || (kind == HomeSwipe.CROSS && !upDown) || (kind == HomeSwipe.ROWS && upDown) || (kind == HomeSwipe.POCKET && PocketNav.page != PocketNav.Page.HOME) }
         fun moved(by: Float) {
             acc += by
             while (abs(acc) >= stepPx) {
@@ -117,7 +128,7 @@ internal fun homeSwipe(c: StyleCtx, layout: HomeLayout, kind: HomeSwipe = homeSw
         }
         val start = { acc = 0f; steps = 0; axis = false; upDown = kind == HomeSwipe.COLUMN || kind == HomeSwipe.LINES; at = now.focus }
         val end = { if (steps == 0 && abs(acc) >= flickPx) go(if (acc < 0) 1 else -1) }
-        if (kind == HomeSwipe.ROW || kind == HomeSwipe.PAGE || kind == HomeSwipe.STRIP)
+        if (kind == HomeSwipe.ROW || kind == HomeSwipe.PAGE || kind == HomeSwipe.STRIP || kind == HomeSwipe.POCKET)
             detectHorizontalDragGestures(onDragStart = { start() }, onDragEnd = { end() }) { ch, dx -> ch.consume(); moved(dx) }
         else detectDragGestures(onDragStart = { start() }, onDragEnd = { end() }) { ch, by ->
             ch.consume()

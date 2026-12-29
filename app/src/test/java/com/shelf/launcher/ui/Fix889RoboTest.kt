@@ -65,7 +65,7 @@ internal class Fix889RoboTest {
     @Test fun everyHomeTakesASwipe() {
         show()
         val still = sortedSetOf<String>()
-        for (l in HomeLayout.entries.filter { it.styleHome && homeSwipeOf(it) != HomeSwipe.NONE }) {
+        for (l in HomeLayout.entries.filter { it.styleHome && it != HomeLayout.CUBE && homeSwipeOf(it) != HomeSwipe.NONE }) {
             on(l, 10)
             if (l == HomeLayout.CROSS) swipe(0f, -100f) else swipe(-100f, 0f)
             val a = state.focusedIndex
@@ -75,6 +75,28 @@ internal class Fix889RoboTest {
             if (a <= 10 || b >= a) still += "$l 10 -> $a -> $b"
         }
         assertEquals(emptySet<String>(), still)
+    }
+
+    /** 891 (D893, Flip 2): Dashboard with few games (its row had nothing to scroll and took the finger all the same), Pocket classic's pages, Cube menu. */
+    @Test fun theThreeThatStoodStill() {
+        show()
+        for (p in listOf(Offset(400f, 200f), Offset(400f, 340f))) { on(HomeLayout.DASH, 1, n = 3); swipe(-100f, 0f, p); println("891 DASH $p 1 -> ${state.focusedIndex} " + compose.onAllNodes(androidx.compose.ui.test.SemanticsMatcher.keyIsDefined(androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange), useUnmergedTree = true).fetchSemanticsNodes().map { n -> n.boundsInRoot.toString() + n.config[androidx.compose.ui.semantics.SemanticsProperties.HorizontalScrollAxisRange].let { " ${it.value()} of ${it.maxValue()}" } }); assertEquals("$p", 2, state.focusedIndex); swipe(100f, 0f, p); assertEquals("$p", 1, state.focusedIndex) }
+        PocketNav.page = PocketNav.Page.HOME; on(HomeLayout.POCKET_CLASSIC, 10)
+        for (p in listOf(Offset(400f, 230f), Offset(300f, 300f))) { val a = state.focusedIndex; swipe(-100f, 0f, p); println("891 POCKET $p $a -> ${state.focusedIndex}"); assertTrue("$p", state.focusedIndex > a) }
+        PocketNav.page = PocketNav.Page.GAMES; PocketNav.cursor = 3; frames(6); swipe(-240f, 0f); assertEquals("one page a swipe", 18, PocketNav.cursor); swipe(100f, 0f); assertEquals(3, PocketNav.cursor)
+        PocketNav.page = PocketNav.Page.HOME
+        val look = Features.cubeLook.state.value
+        try {
+            for (hub in listOf(true, false)) {
+                Features.cubeLook.state.value = if (hub) Features.CubeLook.HUB else Features.CubeLook.entries.first { it != Features.CubeLook.HUB }
+                CubeHub.section = 0; CubeNav.page = CubeNav.Page.LIBRARY; on(HomeLayout.BAR, 10); on(HomeLayout.CUBE, 10)
+                swipe(-100f, 0f); val a = state.focusedIndex; swipe(100f, 0f, Offset(300f, 230f)); println("891 CUBE hub=$hub 10 -> $a -> ${state.focusedIndex}")
+                assertTrue("hub=$hub $a", a > 10); assertTrue(state.focusedIndex < a)
+            }
+            // The big cube: a swipe beside it turns it, up tips it to its bottom face; the game stays.
+            CubeNav.page = CubeNav.Page.HOME; CubeNav.tip = 0; on(HomeLayout.BAR, 10); on(HomeLayout.CUBE, 10); val r = CubeNav.ring
+            swipe(-100f, 0f, Offset(600f, 60f)); println("891 CUBE ring $r -> ${CubeNav.ring}, homeOn ${CubeNav.homeOn}"); assertTrue("${CubeNav.ring}", CubeNav.ring > r); assertEquals(10, state.focusedIndex)
+        } finally { Features.cubeLook.state.value = look; CubeNav.page = CubeNav.Page.HOME }
     }
 
     /** What the homes without this swipe do with one (a list for the notes, no verdict). */

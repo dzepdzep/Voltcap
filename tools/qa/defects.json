@@ -11280,13 +11280,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 891, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleArtLibrary.kt"
    ],
-   "fix": "none yet. ArtLibraryBackdrop takes the shape from the picture asked for now (CoverAspects.rawOf(art) ?: 2f): with art = null, or a shape not known yet, portrait is false and the held layer is drawn with Crop. The shape should belong to the layer (keep the last picture's while it is still shown, and note it when the big picture itself has loaded)."
+   "fix": "891: HeldRoomArt (Motion.kt): the shape (whole at the right, or filling the screen) belongs to each picture, not to the game you are on, and a picture nobody has measured yet is drawn only once its shape is known. Artwork library and Cover details (the same code, the same fault). Fix891RoboTest: both fail on the old code"
   },
   {
    "id": "D891",
@@ -11294,13 +11294,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "open: to be measured again",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameDock.kt"
    ],
-   "fix": "none yet. Measure again with both builds equally long on the device before looking for a cause."
+   "fix": "891: the backgrounds that come after 0.3 s (889, 890) wait while a direction is held, so nothing extra is drawn then. Not shown to be the cause: one measurement, right after installing, the first two of its four runs alike. HW-98.5 measures it again"
   },
   {
    "id": "D892",
@@ -11308,13 +11308,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 891, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/WinScenesMore.kt"
    ],
-   "fix": "none yet. SceneKey gets the lit colour for a primary key at rest as well (a.primary -> lit); a paler or outlined Play at rest would do."
+   "fix": "891: a test compares Play with the lit key in all 53 layouts' windows. Artwork library (Play is pale at rest), Card binder (the lit key has the card's star colour), Tiles, Grid and Case flow (the lit key is white) had the same colour twice"
   },
   {
    "id": "D893",
@@ -11322,7 +11322,7 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 891, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-890-51613bd, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-890/RESULTS.md",
@@ -11330,7 +11330,7 @@
     "app/src/main/java/com/shelf/launcher/ui/PocketClassic.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleCube.kt"
    ],
-   "fix": "none yet. homeSwipeOf() (HomeSwipe.kt) gives NONE for them."
+   "fix": "891: Dashboard with up to 8 games goes game by game (its row had nothing to scroll and took the finger all the same; a longer row scrolls as before); Pocket classic game by game, in its lists a page a swipe; Cube menu: beside the big cube the swipe turns or tips it, over the games it goes along them"
   }
  ]
 }

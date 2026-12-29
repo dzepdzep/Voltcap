@@ -407,6 +407,10 @@ internal fun tileLiftSize(tile: Float, art: Float?, maxH: Float): Pair<Float, Fl
 /** Update 508: Tile home's type size — a size up on a small screen (GT78 960×640), as before on a large one. Pure. */
 internal fun tileLiftType(compact: Boolean): Float = if (compact) 1.18f else 1f
 
+/** 891 (D892): the lit key of Tiles' and Grid's window. Play is filled with the accent all the time, so another key in it looked chosen along with Play: it is
+ * in the window's ink (white on a dark card), as in the Voltcap row's window. */
+private fun tileLit(k: WinAction, a: Color, ink: Color): Color = if (k.primary) a else ink.copy(alpha = 1f)
+
 @Composable
 internal fun TileLiftCard(ctx: WinSceneCtx) {
     val a = ctx.accent
@@ -498,7 +502,7 @@ internal fun TileLiftCard(ctx: WinSceneCtx) {
                         Column(Modifier.weight(1f, fill = false)) { SceneFactsBody(ctx, muted, ink, upperLabels = false, omit = setOf("Console"), scale = type) }
                         Spacer(Modifier.height(10.dp))
                         KeyRow(tileKeys(p, live), 6.dp) { k ->
-                            SceneKeyStyled(k, if (k.primary) a else ink.copy(alpha = 0.08f), a, if (k.primary) inkOn(a) else ink, inkOn(a),
+                            SceneKeyStyled(k, if (k.primary) a else ink.copy(alpha = 0.08f), tileLit(k, a, ink), if (k.primary) inkOn(a) else ink, inkOn(tileLit(k, a, ink)),
                                 ink.copy(alpha = 0.16f), a, RoundedCornerShape(50), size = (12f * type).sp, pad = if (compact) 11.dp else 10.dp, height = 36.dp)
                         }
                     } else TileLiftPage(ctx, p, live, ink, muted, a, type, compact,
@@ -548,7 +552,7 @@ private fun TileLiftPage(ctx: WinSceneCtx, p: WinPage, live: Boolean, ink: Color
         Spacer(Modifier.height(if (big) 8.dp else 10.dp))
         // (682ab: Play keeps the first half of the row on every page)
         KeyRow(keys, 6.dp, slots = PAGE_SLOTS) { k ->
-            SceneKeyStyled(k, if (k.primary) a else ink.copy(alpha = 0.08f), a, if (k.primary) inkOn(a) else ink, inkOn(a),
+            SceneKeyStyled(k, if (k.primary) a else ink.copy(alpha = 0.08f), tileLit(k, a, ink), if (k.primary) inkOn(a) else ink, inkOn(tileLit(k, a, ink)),
                 ink.copy(alpha = 0.16f), a, RoundedCornerShape(50), size = (12f * type).sp, pad = if (compact) 11.dp else 10.dp, height = if (big) 32.dp else 36.dp)
         }
     }
@@ -641,7 +645,8 @@ internal fun CardTurnOver(ctx: WinSceneCtx) {
             }
             Spacer(Modifier.height(8.dp))
             KeyRow(sceneKeys(ctx), slots = sceneKeySlots(ctx)) { k ->
-                SceneKey(k, if (k.primary) Color(0xFF2A2620) else Color.White, Color(0xFF2A2620), if (k.primary) pal.star else ink, pal.star,
+                // (891, D892: Play was the same dark key as the one you are on: that one is in the card's star colour now)
+                SceneKeyStyled(k, if (k.primary) Color(0xFF2A2620) else Color.White, pal.star, if (k.primary) pal.star else ink, Color(0xFF2A2620),
                     ink.copy(alpha = 0.35f), ink, RoundedCornerShape(50), size = 11.sp)
             }
         }

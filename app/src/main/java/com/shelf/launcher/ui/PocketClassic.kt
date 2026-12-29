@@ -587,6 +587,8 @@ internal fun PocketNoArt(g: Game, modifier: Modifier) {
     else Box(modifier.background(placeholderBrush(g.hue))) { NoArtThumb(g) }
 }
 
+private const val POCKET_PAGE = 15
+
 /** A page of games (the category you're in) or of categories, in the menu's own grid: 5 × 3, the name under it. */
 @Composable
 private fun PocketBrowser(s: PocketScope, c: StyleCtx, accent: Color, font: androidx.compose.ui.text.font.FontFamily, games: Boolean) {
@@ -594,7 +596,7 @@ private fun PocketBrowser(s: PocketScope, c: StyleCtx, accent: Color, font: andr
     val live by androidx.compose.runtime.rememberUpdatedState(c)
     val n = if (games) c.games.size else c.stops.size
     val cur = PocketNav.cursor.coerceIn(0, (n - 1).coerceAtLeast(0))
-    val perPage = 15
+    val perPage = POCKET_PAGE
     val pageStart = cur / perPage * perPage
     with(s) {
         val uPx = d(1f).value * density
@@ -659,6 +661,14 @@ internal fun pocketStepGame(c: StyleCtx, d: Int) {
     if (n == 0) return
     val next = if (StyleLoop.on) (c.focus + d).mod(n) else (c.focus + d).coerceIn(0, n - 1)
     if (next != c.focus) { c.actions.select(next); pocketPlaySound(UiSound.MOVE) }
+}
+
+/** 891: a swipe over a page of games / categories: the page beside it. Null: there is none. */
+internal fun pocketTurnPage(c: StyleCtx, d: Int): Int? {
+    val n = if (PocketNav.page == PocketNav.Page.GAMES) c.games.size else c.stops.size
+    val (to, _) = swipeTo(PocketNav.cursor.coerceIn(0, (n - 1).coerceAtLeast(0)), n, d, POCKET_PAGE, StyleLoop.on) ?: return null
+    PocketNav.cursor = to; pocketPlaySound(UiSound.MOVE)
+    return to
 }
 
 private fun pocketFlash(id: Int) {

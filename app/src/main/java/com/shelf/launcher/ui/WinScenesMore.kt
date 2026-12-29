@@ -1263,7 +1263,8 @@ internal fun GalleryPlacard(ctx: WinSceneCtx) {
         KeyRow(sceneKeys(ctx), slots = if (ctx.page == WinPage.MAIN) 0 else PAGE_SLOTS) { a ->
             // (819: the status line has no ground at all on the dark wall - the placard's dark ink couldn't be read there)
             val onWall = LocalKeyAsStatus.current
-            SceneKey(a, if (a.primary) lit else if (onWall) Color.Transparent else Color.White, lit, if (a.primary) com.shelf.launcher.ui.theme.textOn(lit, Color.White) else if (onWall) Color.White else ink, com.shelf.launcher.ui.theme.textOn(lit, Color.White),
+            // (891, D892: Play was filled with the very colour of the key you are on, so two looked chosen: only tinted with it now, as in the other windows.)
+            SceneKey(a, if (onWall) Color.Transparent else Color.White, lit, if (onWall) Color.White else ink, com.shelf.launcher.ui.theme.textOn(lit, Color.White),
                 Color.White.copy(alpha = 0.3f), Color.White, RoundedCornerShape(2.dp))
         }
     }
