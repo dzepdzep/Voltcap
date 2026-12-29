@@ -338,7 +338,8 @@ internal fun Case3D(
     // (Update 316: cut, fitted and framed away from the screen's thread — rememberDerived; the game's colour meanwhile.)
     val faceKind = caseFaceKind(shape, tplFront.takeIf { band != null }, fit, spec)
     // (886, D867: kept by the front picture's address too, and made ahead for the category L2 / R2 goes to next - the case has it in its first frame.)
-    val faceModel = if (!noArt) frontModel else if (consoleFront && consolePicDone) drawnFrontKey(title, g.platform, consolePic != null, frontShape) else null
+    val faceModel = if (!noArt) frontModel else if (consoleFront && consolePicDone) drawnFrontKey(title, g.platform, consolePic != null, frontShape)
+        else if (appIcon != null) appFrontKey(title, g.packageName, g.hue, AppIconCache.version) else null // (887, D876: an app's front by its name too)
     val face = rememberDerived(front ?: noCover, faceKind, alias = faceModel != null, model = faceModel) { f -> makeCaseFace(f, shape, band, tplFront, fit, spec, noArt) }
     // (886, D872: the front it had stays while the next one is made - its scans arrived, its cover was changed - never an empty case in between.)
     val lastFace = remember(g.stableKey) { arrayOfNulls<android.graphics.Bitmap>(1) }
@@ -732,6 +733,9 @@ internal fun caseFaceKind(shape: Float, tpl: CoverTpl?, fit: CaseFit?, spec: Cas
 
 /** 886 (pure): a drawn front's name in [DerivedArt]. */
 internal fun drawnFrontKey(title: String, platform: String, picture: Boolean, shape: Float): String = "drawn|$platform|$picture|$shape|$title"
+
+/** 887 (pure): the front of an app with only its icon, in [DerivedArt] ([version]: an app updated has a new icon). */
+internal fun appFrontKey(title: String, pkg: String?, hue: Int, version: Int): String = "app|$pkg|$hue|$version|$title"
 
 /** 847: the front of a game without a cover, kept by what it is made from (886). */
 internal fun drawnConsoleFront(ctx: android.content.Context, title: String, platform: String, picture: android.graphics.Bitmap?, shape: Float): android.graphics.Bitmap =
@@ -1322,7 +1326,7 @@ internal fun caseLines(title: String, room: Float, width: (String) -> Float): Li
     return out
 }
 
-private fun plainFront(title: String, hue: Int, icon: android.graphics.Bitmap? = null): android.graphics.Bitmap {
+internal fun plainFront(title: String, hue: Int, icon: android.graphics.Bitmap? = null): android.graphics.Bitmap {
     val b = android.graphics.Bitmap.createBitmap(360, 500, android.graphics.Bitmap.Config.ARGB_8888)
     val c = android.graphics.Canvas(b)
     c.drawColor(android.graphics.Color.HSVToColor(floatArrayOf(((hue % 360) + 360f) % 360f, 0.45f, 0.32f)))

@@ -365,6 +365,17 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-94 Update 887 (for the version after v0.7.2) - OPEN
+LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames. Put theme and layout back at the end.
+1. Theme Lobby: Grid, the lit game's name; the small counts in Consoles, Library, Timeline and Bar: readable (3 : 1 or more) (D870). A dark theme: Grid, Bar and Blades' window look as before but for the calmer green of the window.
+2. Lobby, windows of Airy and Blades: the console's name on the first page and the game's name under a page's title readable.
+3. Hero, Up / Down from a game without a picture to one with, single and held: no black frame, no bright flash (D874).
+4. Cross menu, 2 games, Endless on: Down five times, Up five times, then held: always the way you press (D875). With 3 and 5 games as before.
+5. L2 / R2 at the first visit of a category: Disc station, Storage boxes, Spotlight complete in the first frame; Case flow, Case stacks and Rental shop with an app that has only an icon (D876). A press about every 0.9 s.
+6. Case flow, L2 / R2 between a short and a long console name: the category's name in its place in the first frame (D877). A part you moved in Edit Home stays where you put it.
+7. Voltcap row and Tiles right after a fresh start: the message lies under the status bar, the home doesn't move (D878).
+8. Speed: L2 / R2 held in Disc station and Spotlight, late frames no more than in qa-886; 0 crashes.
+
 ### HW-93 Update 886 (for the version after v0.7.2) - RUN 29 Dec 2026 (qa-886-4ed8bb3, 0 crashes): 1, 2, 4, 5, 6 PASS (6 with two small rests); 3 PASS in Case flow, in Rental shop the first hold was worse, the later ones not
 Results: docs/qa-evidence/hw-20261229-886/RESULTS.md. D867, D872, D873 verified. New and small: D874 to D878.
 LEVEL 1, QA app, any handheld; the made-up covers on the device, past "Who's playing?" before filming. Film at 60 frames.

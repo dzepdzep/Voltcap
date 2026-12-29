@@ -10922,13 +10922,14 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "partly fixed (29 Dec 2026, Flip 2, qa-886-4ed8bb3): Grid's lit name 1.3 : 1, small counts 1.9 to 2.4 : 1",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, CLOUD RENDER, theme Lobby (light), code of 884",
    "evidence": [
     "app/src/test/java/com/shelf/launcher/ui/Fix885RoboTest.kt",
-    "docs/qa-evidence/hw-20261229-886/RESULTS.md"
+    "docs/qa-evidence/hw-20261229-886/RESULTS.md",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker in dark writing and its strip nearly solid; a light theme only",
+   "fix": "885: accentOnDark() for writing on dark ground, white names in Grid, the TV room's sticker and strip; 887: Grid's lit name and the counts in Consoles, Library, Timeline and Bar white with a dark edge (accentOnGround); a light theme only",
    "hardware_886": "Grid: the lit game's name is (112,157,196) on mid grey: accentOnDark() in GridHome.kt:350, but Grid's ground in Lobby is a mid grey, not dark. The same colour on the same grey: Consoles '3 games' 2.1 : 1, Library's count 1.9, Timeline's '3 games' 2.4, Bar's count 2.0. Everything else named in the title reads (Grid's other names 3.0 to 3.3 : 1)."
   },
   {
@@ -10984,14 +10985,15 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/HeroCarousel.kt",
-    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt"
+    "app/src/main/java/com/shelf/launcher/ui/HomeChrome.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "none yet, the cause was not looked for. Keep the old ground until the new picture can be drawn."
+   "fix": "887: the ground of a game without a picture stays until the next picture has been drawn; its shade comes in the same frame"
   },
   {
    "id": "D875",
@@ -10999,13 +11001,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "none yet. With 2 games both ways are equally short: take the direction from the key."
+   "fix": "887: each key press leaves word of its step (StyleLoop.walked), so with two games the list goes the way you press"
   },
   {
    "id": "D876",
@@ -11013,15 +11016,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleDiscStation.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleStorageBoxes.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "none yet. The same as D867, for the pictures its warm-up does not make."
+   "fix": "887: warmLanding right after a category opens: the next categories' disc label, logo, sprite, covers and app icons under the names the homes ask for them by; an app's case front made ahead"
   },
   {
    "id": "D877",
@@ -11029,13 +11033,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCaseFlow.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "none yet. It looks as if the label is placed with the old one's width."
+   "fix": "887: MovableWidget places a part by the size it has in that frame, not the last one's"
   },
   {
    "id": "D878",
@@ -11043,13 +11048,14 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 887, not yet checked on a handheld",
    "found": "29 Dec 2026, Flip 2, qa-886-4ed8bb3, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261229-886/RESULTS.md",
-    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt"
+    "app/src/main/java/com/shelf/launcher/ui/LauncherScreen.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Fix887RoboTest.kt"
    ],
-   "fix": "none yet. It is a line of the column (LauncherScreen.kt:4708 and on); laid over the home it would push nothing."
+   "fix": "887: the message is laid over the home there too, under the status bar"
   }
  ]
 }

@@ -252,6 +252,19 @@ internal fun themeAccentOnPicture(): Color = accentOnPicture(com.shelf.launcher.
 @androidx.compose.runtime.ReadOnlyComposable
 internal fun accentOnDark(): Color = com.shelf.launcher.ui.theme.ShelfTheme.colors.onDarkGround().accent
 
+/**
+ * 887 (D870, Flip 2): small writing in the accent straight on a home's own ground, no panel under it. A light theme's ground is a mid grey there, not
+ * dark: its pale blue was 1.3 to 2.4 : 1 - white, as the other names beside it. Dark themes: [dark], their own accent.
+ */
+@androidx.compose.runtime.Composable
+@androidx.compose.runtime.ReadOnlyComposable
+internal fun accentOnGround(dark: Color = com.shelf.launcher.ui.theme.ShelfTheme.accent): Color = if (lightPage()) Color.White else dark
+
+/** 887 (D870): the dark edge for such writing where a light theme's ground needs it; nothing on a dark theme. */
+@androidx.compose.runtime.Composable
+internal fun groundEdge(): androidx.compose.ui.text.TextStyle =
+    if (lightPage()) androidx.compose.ui.text.TextStyle(shadow = inkEdge(androidx.compose.ui.platform.LocalDensity.current.density)) else androidx.compose.ui.text.TextStyle.Default
+
 /** 839: the edge itself: about 2.5 dp of dark round the letters. */
 internal fun inkEdge(density: Float) =
     androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.9f), androidx.compose.ui.geometry.Offset(0f, 0.5f * density), 2.5f * density)

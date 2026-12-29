@@ -648,6 +648,7 @@ internal fun BoxScope.MovableWidget(
         val o = origin ?: androidx.compose.ui.geometry.Offset.Zero
         androidx.compose.ui.unit.DpOffset((nestedAt.x - o.x).toDp() - w / 2, (nestedAt.y - o.y).toDp() - h / 2)
     } else placed
+    val placedFor = size // (887: what [pos] was worked out for)
     val posNow by androidx.compose.runtime.rememberUpdatedState(pos)
     if (editing) androidx.compose.runtime.SideEffect { HomeEditState.shownAt[id] = if (nestedAt != null) zone.fractionOf(pos.x, pos.y, w, h) else f }
     // (Update 258: where it's drawn in its layer, for the parts that keep clear of it; written only when it changed.)
@@ -704,7 +705,19 @@ internal fun BoxScope.MovableWidget(
     Box(
         Modifier
             .zIndex(if (PartsLayer.z > 0f && selected) PartsLayer.z + 2f else PartsLayer.z)
-            .offset(pos.x, pos.y)
+            // (887, D877: placed by the size it has in this very frame. [size] is the last frame's: Case flow's category name stood beside its place for
+            // a frame at every change, by half the difference between the old name and the new.)
+            .layout { m, room ->
+                val p = m.measure(room)
+                val at = if (p.width == placedFor.width && p.height == placedFor.height) pos else {
+                    val nw = p.width.toDp(); val nh = p.height.toDp()
+                    if (nestedAt != null || centreFrac != null && stored == null) androidx.compose.ui.unit.DpOffset(pos.x + (w - nw) / 2, pos.y + (h - nh) / 2)
+                    else if (inSpot != null && spot != null && stored == null && clearOf == null) androidx.compose.ui.unit.DpOffset(
+                        (spot.room.left + (spot.room.width - nw.value) * spot.ax).dp, (spot.room.top + (spot.room.height - nh.value) * spot.ay).dp)
+                    else zone.place(f.first, f.second, nw, nh).let { z -> if (stored == null && defaultLeftRootPx != null) androidx.compose.ui.unit.DpOffset(pos.x, z.y) else z }
+                }
+                layout(p.width, p.height) { p.place(at.x.roundToPx(), at.y.roundToPx()) }
+            }
             .then(if (editing) Modifier else Modifier.rowRevealFade())
             .onSizeChanged { size = it; sizeAt = scale; HomeEditState.sizes[id] = it }
             .onGloballyPositioned { c ->

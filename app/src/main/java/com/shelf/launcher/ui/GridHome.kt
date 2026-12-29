@@ -340,16 +340,17 @@ internal fun HomeGameGrid(
                             val cellW = (gridW - 24.dp - gap * (cols - 1)) / cols
                             val place = spineNamePlace((cellW + gap) * (vi % cols), cellW, gridW - 24.dp, 220.dp)
                             FullText(
-                                titles.display(g.name), color = accentOnDark(), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                                titles.display(g.name), color = accentOnGround(), fontSize = 12.sp, fontWeight = FontWeight.Bold, maxLines = 1,
                                 textAlign = place.align, style = nameTextStyle(com.shelf.launcher.data.NameBackdrop.SHADOW),
                                 modifier = Modifier.wrapContentWidth(Alignment.Start, unbounded = true).offset(x = place.x).width(place.width)
                             )
                         }
                     }
                     else if (showNames) ScrollingName(
-                        titles.display(g.name), scrolling = on, color = if (on) accentOnDark() else (if (lightPage()) Color.White else ShelfTheme.colors.textPrimary).copy(alpha = 0.85f), // (885, D870: dark on black in a light theme)
+                        titles.display(g.name), scrolling = on, color = if (on) accentOnGround() else (if (lightPage()) Color.White else ShelfTheme.colors.textPrimary).copy(alpha = 0.85f), // (885, D870: dark on black in a light theme)
                         fontSize = 11.sp, lineHeight = 13.sp,
                         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
+                        style = groundEdge(), // (887, D870)
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

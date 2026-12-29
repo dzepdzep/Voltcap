@@ -48,8 +48,7 @@ internal fun CategoryWarmup(state: LauncherUiState) {
     val cases = caseHome(state.appearance.homeLayout)
     val latest by androidx.compose.runtime.rememberUpdatedState(state)
     // (Not for every cover that arrives while a library is being scraped: once there are any.)
-    LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, state.art.isEmpty(), cases) {
-        if (!cases) return@LaunchedEffect
+    LaunchedEffect(state.platformFilter, state.specialFilter, state.games.size, state.art.isEmpty(), state.appearance.homeLayout) {
         delay(60)
         @Suppress("NAME_SHADOWING") val state = latest
         val lists = withContext(Dispatchers.Default) {
@@ -63,6 +62,13 @@ internal fun CategoryWarmup(state: LauncherUiState) {
                     aroundLanding(CategoryLanding.at?.invoke(next) ?: 0, all.size, 5, state.appearance.loopRow).map { all[it] }
                 }
             }.getOrDefault(emptyList())
+        }
+        // 887 (D876): the other homes: what each draws of that game, by the very name it asks for it.
+        if (!cases) {
+            withContext(Dispatchers.IO) { warmLanding(context, state, lists.mapNotNull { it.firstOrNull() }) }
+            delay(300)
+            withContext(Dispatchers.IO) { warmLanding(context, state, lists.take(2).flatMap { it.drop(1) }) }
+            return@LaunchedEffect
         }
         fun warm(g: com.shelf.launcher.data.Game) = caseWarmOf(state, g)
         warmCaseFaces(context, lists.mapNotNull { it.firstOrNull() }.map(::warm))
@@ -122,6 +128,34 @@ internal fun CategoryWarmup(state: LauncherUiState) {
         sides.flatMap { it.take(sharp) }.distinct().forEach { url ->
             val req = artRequest(context, url, ArtKind.COVER, coverPx)
             if (req.memoryCacheKey?.let { cache?.get(it) } == null) loader.enqueue(req)
+        }
+    }
+}
+
+/**
+ * 887 (D876): the pictures of [games] as the home in use draws them, made ready under the names it asks for: the cover as the style homes' cards draw it
+ * (its strips trimmed), Disc station's printed disc (a still picture) and logo, Storage boxes' small sprite, an app's icon. The disc's label was made
+ * ready before, but without "still" in its name: never found, a blank disc for seven frames.
+ */
+internal suspend fun warmLanding(context: android.content.Context, state: LauncherUiState, games: List<com.shelf.launcher.data.Game>) {
+    if (TestHooks.warmMode == "off") return
+    val loader = coil.Coil.imageLoader(context)
+    val px = styleArtPx(context)
+    fun ask(r: coil.request.ImageRequest) { if (r.memoryCacheKey?.let { loader.memoryCache?.get(it) } == null) loader.enqueue(r) }
+    for (g in games.distinctBy { it.stableKey }) {
+        val cover = state.artOverrides[g.stableKey]?.cover ?: state.art[g.stableKey]?.gridUrl
+        if (cover == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) g.packageName?.let { AppIconCache.cachedIcon(it) ?: AppIconCache.loadIcon(context, it) }
+        when (state.appearance.homeLayout) {
+            com.shelf.launcher.data.HomeLayout.DISCS -> {
+                (discScanOf(state, g) ?: cover)?.let { ask(styleArtRequest(context, it, px, still = true)) }
+                (bigLogo(g, state) ?: state.art[g.stableKey]?.logoUrl)?.let { ask(styleArtRequest(context, it, px)) }
+            }
+            com.shelf.launcher.data.HomeLayout.STORAGE -> {
+                val ra = g.raGameId?.let { state.raIcons[it] }
+                (ra ?: cover)?.let { softPicture(context, it, 96, ra == null) }
+                cover?.let { ask(styleArtRequest(context, it, px, trim = true)) }
+            }
+            else -> if (state.appearance.homeLayout.styleHome) cover?.let { ask(styleArtRequest(context, it, px, trim = true)) }
         }
     }
 }

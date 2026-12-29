@@ -167,7 +167,7 @@ internal fun BladeGuide(ctx: WinSceneCtx) {
             WinFullText(ctx.name, color = Color.White, fontSize = if (compact) 22.sp else 30.sp, fontWeight = FontWeight.Light, maxLines = 1)
             Text(
                 ctx.console,
-                color = lerp(p.glow, Color.White, 0.45f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1
+                color = lerp(p.glow, Color.White, 0.8f), fontSize = 13.sp, fontWeight = FontWeight.Medium, maxLines = 1
             )
             Spacer(Modifier.height(if (compact) 6.dp else 12.dp))
             Row(Modifier.fillMaxSize()) {
@@ -313,6 +313,9 @@ internal val BLADE_TABS = listOf(WinPage.MAIN, WinPage.DETAILS, WinPage.TROPHIES
 /** A copy of an inert row (fresh object, no focus, does nothing): the game blade's commands while a page lies over them. */
 private fun WinAction.copyInert(): WinAction = WinAction(label, icon, {}, focus = null, primary = primary, back = back, urgent = urgent, inert = true)
 
+/** 887: how far down its colour a window's blade starts: the names stand on its top corner, and white on the plain green was 2.2 to 2.4 : 1. */
+internal const val BLADE_TOP = 0.36f
+
 /** One blade: a curved leading edge, its colour, a gloss and a lit rim (update 346), drawn in [modifier]'s box. */
 @Composable
 private fun BladeBody(p: BladePalette, modifier: Modifier) {
@@ -341,11 +344,11 @@ private fun BladeBody(p: BladePalette, modifier: Modifier) {
             }
             translate(left = -tab * 0.5f, top = 6f) { drawPath(path, Color.Black.copy(alpha = 0.25f)) }
             translate(left = -tab * 0.22f, top = 10f) { drawPath(path, Color.Black.copy(alpha = 0.35f)) }
-            drawPath(path, Brush.linearGradient(listOf(lerp(p.hi, Color.White, 0.08f), lerp(p.hi, p.lo, 0.55f), p.lo), start = Offset.Zero, end = Offset(size.width, size.height)))
+            drawPath(path, Brush.linearGradient(listOf(lerp(p.hi, p.lo, BLADE_TOP), lerp(p.hi, p.lo, 0.62f), p.lo), start = Offset.Zero, end = Offset(size.width, size.height)))
             clipPath(path) {
                 drawPath(edge, Brush.horizontalGradient(listOf(Color.White.copy(alpha = 0.45f), Color.Transparent), startX = -tab * 0.5f, endX = tab * 2.2f), style = Stroke(tab * 0.9f))
                 // (886: 0.28 - the page's name on it was 2.4 : 1.)
-                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.15f), Color.White.copy(alpha = 0.03f), Color.Transparent), endY = size.height * 0.32f))
+                drawRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.08f), Color.White.copy(alpha = 0.02f), Color.Transparent), endY = size.height * 0.32f))
                 drawRect(Brush.linearGradient(0f to Color.Transparent, 0.42f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.09f), 0.58f to Color.Transparent,
                     1f to Color.Transparent, start = Offset.Zero, end = Offset(size.width, size.height)))
             }

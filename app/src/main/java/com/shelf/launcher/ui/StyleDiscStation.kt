@@ -289,6 +289,10 @@ internal object DiscTray {
     fun angleOf(k: String): Float? = if (key == k) angle else null
 }
 
+/** The scan printed on [g]'s disc here (a game that came on a disc), or null (887: also for what is made ahead, [warmLanding]). */
+internal fun discScanOf(state: com.shelf.launcher.LauncherUiState, g: Game): String? = if (mediaKind(g.platform) != "disc") null
+    else typedArtFor(CardArtType.CARTRIDGE_DISC, state.physicalMedia[g.stableKey], state.screenshots[g.stableKey], g.platform, g.stableKey)
+
 /** The game's disc, [d] across, turning slowly while it sits in the tray (Disc station › Spin the loaded disc). */
 @Composable
 private fun LoadedDisc(c: StyleCtx, g: Game, d: Dp) {
@@ -301,8 +305,7 @@ private fun LoadedDisc(c: StyleCtx, g: Game, d: Dp) {
     // Its own label scan when there is one, else the cover (printed on the disc).
     // Update 159: only a game that really came on a disc prints its own scan — a cartridge game's scan is the cartridge's
     // photo (it showed as a cartridge on the CD); those print their cover.
-    val scan = if (mediaKind(g.platform) != "disc") null
-        else typedArtFor(CardArtType.CARTRIDGE_DISC, c.state.physicalMedia[g.stableKey], c.state.screenshots[g.stableKey], g.platform, g.stableKey)
+    val scan = discScanOf(c.state, g)
     val label: Any? = scan ?: cover
     val pick = remember(g.platform) { stationPick(g.platform) }
     // Update 151: cut to the disc's circle (a UMD keeps its own shape), so a square scan's black / white corners never

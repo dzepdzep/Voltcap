@@ -4705,19 +4705,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 TileRowEdit.update(shownRows, TileRows.defaultOrder(dockPosition == com.shelf.launcher.data.DockPosition.BOTTOM, tileCategoryBelow))
                 val rowsShown = tileOrder.filter { it in shownRows }
                 val buttonsAboveTiles = rowsShown.indexOf(TileRows.BUTTONS).let { it >= 0 && it < rowsShown.indexOf(TileRows.TILES) }
-                state.statusMessage?.let { message ->
-                    Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 6.dp)) {
-                        Text(
-                            message,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.Black.copy(alpha = 0.6f))
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
-                }
                 val tileScaleNow = LocalTileScale.current
                 rowsShown.forEachIndexed { idx, rowId ->
                     androidx.compose.runtime.key(rowId) {
@@ -4880,23 +4867,6 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     Spacer(Modifier.height(10.dp))
                 }
                 if (!categoryBelow) FlowSlot(HomeWidgets.CATEGORY) { CategoriesBar() }
-                state.statusMessage?.let { message ->
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 24.dp, vertical = 6.dp)
-                    ) {
-                        Text(
-                            message,
-                            color = Color.White,
-                            fontSize = 13.sp,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(Color.Black.copy(alpha = 0.6f))
-                                .padding(horizontal = 14.dp, vertical = 8.dp)
-                        )
-                    }
-                }
                 if (visibleGames.isEmpty()) {
                     EmptyShelfLine(Modifier.padding(horizontal = 24.dp, vertical = 24.dp))
                 } else {
@@ -5424,8 +5394,13 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         )
         // Update 225 (#102): the status line ("Couldn't launch …", "No emulator set up for …") was drawn only by the
         // Voltcap row and Tile home: on every other layout a game that didn't start just did nothing. There it shows here.
-        if (heroLayout || gridLayout || tvLayout || styleLayout) state.statusMessage?.let { message ->
-            Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 64.dp), contentAlignment = Alignment.Center) {
+        // (887, D878: the Voltcap row and Tiles show it here too: as a line of their page it pushed the whole home down and let it jump back up. There
+        // the games are at the foot, so it stands under the status bar - unless the row is at the top.)
+        state.statusMessage?.let { message ->
+            val under = !(heroLayout || gridLayout || tvLayout || styleLayout) && state.appearance.dockHere != com.shelf.launcher.data.DockPosition.TOP
+            val top = if (under) with(androidx.compose.ui.platform.LocalDensity.current) { statusBarHeightPx.toDp() } + 8.dp else 0.dp
+            Box(Modifier.align(if (under) Alignment.TopCenter else Alignment.BottomCenter).fillMaxWidth()
+                .padding(start = 24.dp, end = 24.dp, top = top, bottom = if (under) 0.dp else 64.dp), contentAlignment = Alignment.Center) {
                 Text(
                     message, color = Color.White, fontSize = 13.sp,
                     modifier = Modifier.clip(RoundedCornerShape(8.dp)).background(Color.Black.copy(alpha = 0.75f))

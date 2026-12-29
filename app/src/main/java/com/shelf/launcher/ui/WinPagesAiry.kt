@@ -101,7 +101,7 @@ private fun ahOn(accent: Color) = com.shelf.launcher.ui.theme.inkOnFill(accent, 
 
 /** 886: the accent as small writing on the white bubbles: darker until it reads (the orange was 2.4 : 1). */
 @Composable
-private fun ahLabel(accent: Color): Color = androidx.compose.runtime.remember(accent) { accent.legibleOn(4.5f, listOf(Color.White)) }
+internal fun ahLabel(accent: Color): Color = androidx.compose.runtime.remember(accent) { accent.legibleOn(4.5f, listOf(Color.White)) }
 
 /** The heading: the page's name in the light face, a dot per page (the shown one a longer accent pill). */
 @Composable
@@ -227,7 +227,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                                     modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
-                                Text("%.1f %% of players have it".format(pc), color = accent, fontSize = 11.sp,
+                                Text("%.1f %% of players have it".format(pc), color = ahLabel(accent), fontSize = 11.sp,
                                     modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                             }
                         }

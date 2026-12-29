@@ -2023,7 +2023,7 @@ private fun AiryPanel(ctx: WinSceneCtx) {
                             // (Update 477: two lines at most — it shrinks, then slides, never cut (a long name stopped at 3 lines,
                             // k477f); no reserved height, so a short name leaves the facts their room.)
                             FullText(ctx.name, Color(0xFF2D3440), if (tight) 21.sp else 28.sp, maxLines = if (tight && secondary.isNotEmpty()) 1 else 2, fontWeight = FontWeight.Light, lineHeight = if (tight) 24.sp else 31.sp, reserve = false)
-                            Text(ctx.console, color = accent, fontSize = if (tight) 12.sp else 14.sp, lineHeight = if (tight) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold)
+                            Text(ctx.console, color = ahLabel(accent), fontSize = if (tight) 12.sp else 14.sp, lineHeight = if (tight) 15.sp else androidx.compose.ui.unit.TextUnit.Unspecified, fontWeight = FontWeight.SemiBold)
                         }
                         // (Update 477, D266: a little smaller with More open — the facts under it keep their room on the KONKR.)
                         // (674f, KONKR x1.3 k674e with More open: one name line - it slides, rule 11 - and no LCD; the facts' second line had 0 px.)

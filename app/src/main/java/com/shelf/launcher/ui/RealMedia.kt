@@ -494,6 +494,14 @@ private suspend fun warmCaseFace(context: android.content.Context, w: CaseWarm) 
         val f = picture() ?: return
         makeCaseFace(f, shape, band, tpl, fit, spec, noArt).let { DerivedArt.putModel(model, kind, it); prepareSoft(it) }
     }
+    if (url == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) {
+        // (887, D876: an app has its icon, no picture: its case stood empty for the frames its front took.)
+        val pkg = g.packageName ?: return
+        val icon = AppIconCache.cachedIcon(pkg) ?: AppIconCache.loadIcon(context, pkg) ?: return
+        val title = gameDisplayName(g.name)
+        keep(appFrontKey(title, pkg, g.hue, AppIconCache.version), null, true) { plainFront(title, g.hue, icon.asAndroidBitmap()) }
+        return
+    }
     if (url == null) {
         if (!com.shelf.launcher.data.Features.caseConsoleFront.state.value || g.sourceType == com.shelf.launcher.data.SourceType.APP || com.shelf.launcher.data.isCollectionKey(g.platform)) return
         val pic = consoleBitmap(context, g.platform)

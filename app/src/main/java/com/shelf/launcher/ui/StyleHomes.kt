@@ -581,16 +581,21 @@ internal fun styleHomeKey(
                     sound(UiSound.MOVE)
                 }
                 else -> {
-                    val next = (focus + if (k == Key.DirectionDown) 1 else -1).coerceIn(0, (count - 1).coerceAtLeast(0))
+                    val d = if (k == Key.DirectionDown) 1 else -1
+                    val next = (focus + d).coerceIn(0, (count - 1).coerceAtLeast(0))
+                    // (887, D875: each step leaves word which way it went - with two games both ways are equally short, and every other ▼ came in from above.)
                     if (next != focus) {
+                        StyleLoop.walked += d
                         setFocus(next)
                         sound(UiSound.MOVE)
                     } else if (k == Key.DirectionDown && first && count > 1) {
                         // Update 166: ▼ from the last game goes round to the first.
+                        StyleLoop.walked += d
                         setFocus(0)
                         sound(UiSound.MOVE)
                     } else if (k == Key.DirectionUp && first && count > 1 && StyleLoop.on) {
                         // (Update 234, #14: with Endless on ▲ from the first game goes round to the last.)
+                        StyleLoop.walked += d
                         setFocus(count - 1)
                         sound(UiSound.MOVE)
                     } else if (first) reach(k == Key.DirectionUp)

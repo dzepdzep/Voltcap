@@ -159,8 +159,25 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
             coil.Coil.imageLoader(context).memoryCache?.get(coil.memory.MemoryCache.Key(heroRequest(context, m, w, hgt, gameKey).memoryCacheKey?.key ?: "")) != null
         }?.let { Triple(it, gameKey, it != heroUrl) })
     }
+    // 887 (D874, Flip 2: two or three black frames going from a game without a picture to one with): the ground of the last game without one stays
+    // under the held layers until the next game's picture has been drawn over it. (A picture that can't be read: this game's own ground.)
+    val auto = Features.missingArt.state.value == Features.MissingArt.AUTOMATIC
+    var ground by remember { mutableStateOf<com.shelf.launcher.data.Game?>(null) }
+    val groundNow = if (model == null) game.takeIf { auto } else ground
+    if (model == null) androidx.compose.runtime.SideEffect { if (ground != groundNow) ground = groundNow }
+    var drawn by remember { mutableStateOf<String?>(null) }
+    // (Worked out here, so the picture and its shade come in the same frame.)
+    val waiting = groundNow != null && drawn == null
+    LaunchedEffect(drawn, model) {
+        if (model == null) { drawn = null; return@LaunchedEffect }
+        if (drawn == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(700)
+        ground = null
+    }
     LaunchedEffect(heroUrl, fallbackUrl, w, gameKey) {
         val loader = coil.Coil.imageLoader(context)
+        // (887: how bright it is known before it stands there with no picture under it: its shade is there with it.)
+        if (shown == null && Features.brightArtShade.state.value) model?.let { BrightArt.of(context, it) }
         shown = when {
             heroUrl != null && loader.execute(heroRequest(context, heroUrl, w, hgt, gameKey)) is coil.request.SuccessResult ->
                 Triple(heroUrl, gameKey, false)
@@ -168,12 +185,13 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
                 Triple(fallbackUrl, gameKey, true)
             else -> null
         }
+        if (shown == null && model != null && auto) ground = game
     }
     Box(modifier.fillMaxSize()) {
         // (780, Smart Artwork - Automatic only; As designed keeps the plain ground: a game with no hero and no cover gets its own
         // backdrop under the held layers - an app its icon's colour field (AppAmbient, made once per app), a console game its
         // console's plate (MissingArtPlate, no logo: the covers / info sit over it). A picture that loads still fades in over it.)
-        if (model == null && game != null && Features.missingArt.state.value == Features.MissingArt.AUTOMATIC) HeroArtlessBackdrop(game, Modifier.fillMaxSize())
+        groundNow?.let { HeroArtlessBackdrop(it, Modifier.fillMaxSize()) }
         // Held layers (update 104): the hero on screen stays until the next one has loaded, then it fades in over it.
         // (Each layer keeps the game it was made for: its picture request never changes under it.)
         HeldLayers(shown, Features.transitionSpeed.state.value.ms.coerceIn(160, 520), Modifier.fillMaxSize().slowZoom(gameKey)) { (url, layerKey, fallback), ready, failed ->
@@ -185,17 +203,17 @@ internal fun HeroCarouselBackdrop(heroUrl: String?, fallbackUrl: String?, modifi
                 // RenderEffect blur that was redrawn on every frame of the 1.4 s settle and of the slow zoom.)
                 AsyncImage(
                     model = if (fallback) rememberSoftArt(url) else heroRequest(context, url, w, hgt, layerKey), contentDescription = null, contentScale = ContentScale.Crop,
-                    onSuccess = { ready() }, onError = { failed() },
+                    onSuccess = { ready(); drawn = layerKey ?: url }, onError = { failed() },
                     filterQuality = if (fallback) androidx.compose.ui.graphics.FilterQuality.High else androidx.compose.ui.graphics.drawscope.DrawScope.DefaultFilterQuality,
                     modifier = Modifier
                         .fillMaxSize()
                         .then(if (fallback) Modifier else Modifier.pixelArtwork())
-                        .graphicsLayer { scaleX = settle.value; scaleY = settle.value }
+                        .graphicsLayer { scaleX = settle.value; scaleY = settle.value; alpha = if (waiting) 0f else 1f }
                         .then(if (blur && !fallback) Modifier.blur(10.dp) else Modifier)
                 )
             }
         }
-        BrightArtShade(shown?.first) // (847)
+        BrightArtShade(shown?.first?.takeUnless { waiting }, cut = true) // (847; 887: not over the ground that waits for it)
         // Readability: the left (covers) and bottom-right (info) fall to dark; the middle stays clear.
         // (Update 230, #09: covers on the right sat on bright art — the side that darkens follows the covers.)
         val edge = Color.Black.copy(alpha = if (dim) 0.62f else 0.45f)

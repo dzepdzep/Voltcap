@@ -312,7 +312,7 @@ private object CrossSettle {
 private fun CrossList(c: StyleCtx, left: Dp, iconTop: Dp, anchor: Dp, k: Float, height: Dp, width: Dp) {
     // Update 125: with Endless on the list goes round — from the last game it carries on down to the first (EndlessRow.kt).
     val loop = loopRowOn(c)
-    val vf = rememberLoopFocus(c)
+    val vf = rememberWalkedPlace(c.focus, c.games.size, loop, StyleLoop.walked, c.games, remember { LoopTap() }) // (887, D875: the way the key went)
     val pos by androidx.compose.runtime.key(CategorySlide.changes) { animateFloatAsState(vf.toFloat(), tween(160), label = "crossFocus") } // (871, D823: a new category's games stand there at once)
     val select by rememberUpdatedState(c.actions.select)
     val open by rememberUpdatedState(c.actions.open)

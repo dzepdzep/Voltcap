@@ -261,8 +261,8 @@ private fun LibraryTabs(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                         if (here) {
                             Spacer(Modifier.width(6.dp))
                             Text(
-                                c.games.size.toString(), color = accentOnPicture(accent), fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold,
-                                maxLines = 1, softWrap = false
+                                c.games.size.toString(), color = accentOnGround(accentOnPicture(accent)), fontSize = if (compact) 10.sp else 12.sp, fontWeight = FontWeight.SemiBold,
+                                maxLines = 1, softWrap = false, style = groundEdge() // (887, D870)
                             )
                         }
                     }

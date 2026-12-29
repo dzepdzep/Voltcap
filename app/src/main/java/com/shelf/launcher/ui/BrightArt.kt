@@ -75,7 +75,9 @@ internal object BrightArt {
 
 /** The darkening over a bright background picture (call right over it). Nothing over a dark one, or when it's switched off. */
 @Composable
-internal fun BrightArtShade(url: String?, modifier: Modifier = Modifier) {
+internal fun BrightArtShade(url: String?, modifier: Modifier = Modifier,
+    /** 887: the picture stands there at once when there was none before it: so does its shade (it flashed bright for ten frames first). */
+    cut: Boolean = false) {
     if (!Features.brightArtShade.state.value) return
     val context = LocalContext.current
     var want by remember { mutableFloatStateOf(url?.let { BrightArt.knownFor(it) }?.let { BrightArt.shadeFor(it) } ?: 0f) }
@@ -83,6 +85,10 @@ internal fun BrightArtShade(url: String?, modifier: Modifier = Modifier) {
         // (Until the new picture is measured the old one's shade stays: no blink between two games.)
         want = if (url == null) 0f else BrightArt.of(context, url)?.let { BrightArt.shadeFor(it) } ?: want
     }
-    val shade by animateFloatAsState(want, tween(220), label = "brightArt")
+    var before by remember { androidx.compose.runtime.mutableStateOf(url) }
+    val atOnce = cut && before == null
+    LaunchedEffect(url) { if (url == null) before = null else { kotlinx.coroutines.delay(300); before = url } }
+    val eased by animateFloatAsState(want, if (atOnce) androidx.compose.animation.core.snap() else tween(220), label = "brightArt")
+    val shade = if (atOnce) url?.let { BrightArt.knownFor(it) }?.let { BrightArt.shadeFor(it) } ?: eased else eased
     Spacer(modifier.fillMaxSize().drawBehind { if (shade > 0.004f) drawRect(Color.Black, alpha = shade) })
 }
