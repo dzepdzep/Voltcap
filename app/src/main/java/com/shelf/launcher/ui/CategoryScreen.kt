@@ -640,7 +640,7 @@ private fun TileLookTile(
 private fun Modifier.shadowGlow(color: Color, corner: androidx.compose.ui.unit.Dp): Modifier = this.drawBehind {
     val r = corner.toPx()
     for (i in 3 downTo 1) {
-        val g = i * 4.dp.toPx()
+        val g = i * 2.dp.toPx() // (889: 4 dp reached into the name under the tile)
         drawRoundRect(
             color.copy(alpha = 0.08f * (4 - i)),
             topLeft = androidx.compose.ui.geometry.Offset(-g, -g),

@@ -1755,6 +1755,7 @@ internal fun StyleHome(
     // Tap handlers read this (a tap on the game you're on opens it), whatever zone the D-pad is in.
     SideEffect { GridHome.focus = focus }
     androidx.compose.runtime.CompositionLocalProvider(LocalStyleTopInset provides statusInset, LocalInkEdge provides true) {
+    @Suppress("NAME_SHADOWING") val modifier = modifier.then(homeSwipe(c, layout)) // (889: a finger moves the games in every home, HomeSwipe.kt)
     when (layout) {
         HomeLayout.DASH -> StyleDashboard(c, modifier)
         HomeLayout.LIVE -> StyleLiveTiles(c, modifier)

@@ -1,0 +1,126 @@
+package com.shelf.launcher.ui
+
+import android.os.Looper
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.performTouchInput
+import com.shelf.launcher.LauncherUiState
+import com.shelf.launcher.data.AppearanceSettings
+import com.shelf.launcher.data.Features
+import com.shelf.launcher.data.Game
+import com.shelf.launcher.data.HomeLayout
+import com.shelf.launcher.data.SourceType
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.rules.RuleChain
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import java.time.Duration
+
+/** 889: a finger moves the games in every home layout. CLOUD RENDER. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(qualifiers = "w640dp-h480dp-land-mdpi")
+internal class Fix889RoboTest {
+    private val compose = createComposeRule()
+    @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
+
+    @org.junit.Before fun start() { Features.warmUiStores(); TestHooks.previewOnly = true }
+
+    private fun frames(n: Int) = repeat(n) {
+        androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16))
+    }
+
+    private val games = (0 until 40).map { Game("Game number $it", "SNES", 1 + it % 5, SourceType.ROM, romPath = "/r/$it.sfc") }
+    private var state by mutableStateOf(LauncherUiState(games = games, focusedIndex = 10, appearance = AppearanceSettings(homeLayout = HomeLayout.BAR, loopRow = false)))
+    private var steps = 0
+    private val go = StyleActions(select = { state = state.copy(focusedIndex = it) }, open = {}, play = {}, category = { steps += it }, achievements = {}, needPhysical = {}, needMedia = {})
+
+    private fun show() {
+        compose.mainClock.autoAdvance = false
+        compose.setContent { androidx.compose.runtime.key(state.appearance.homeLayout) { Box(Modifier.fillMaxSize().testTag("home")) { StyleHome(state.appearance.homeLayout, state, emptyMap(), emptyList(), go) } } }
+    }
+    private fun on(l: HomeLayout, focus: Int, loop: Boolean = false, n: Int = games.size) {
+        compose.runOnUiThread { state = state.copy(games = games.take(n), focusedIndex = focus, appearance = state.appearance.copy(homeLayout = l, loopRow = loop)); steps = 0 }; frames(12)
+    }
+    private fun swipe(dx: Float, dy: Float, at: Offset = Offset(400f, 230f)) {
+        compose.onNodeWithTag("home").performTouchInput { down(at); repeat(8) { moveBy(Offset(dx / 8, dy / 8)) }; up() }; frames(12)
+    }
+
+    /** Every layout with a row, a page or a list of games answers a finger. */
+    @Test fun everyHomeTakesASwipe() {
+        show()
+        val still = sortedSetOf<String>()
+        for (l in HomeLayout.entries.filter { it.styleHome && homeSwipeOf(it) != HomeSwipe.NONE }) {
+            on(l, 10)
+            if (l == HomeLayout.CROSS) swipe(0f, -100f) else swipe(-100f, 0f)
+            val a = state.focusedIndex
+            if (l == HomeLayout.CROSS) swipe(0f, 100f) else swipe(100f, 0f)
+            val b = state.focusedIndex
+            println("889 $l 10 -> $a -> $b")
+            if (a <= 10 || b >= a) still += "$l 10 -> $a -> $b"
+        }
+        assertEquals(emptySet<String>(), still)
+    }
+
+    /** What the homes without this swipe do with one (a list for the notes, no verdict). */
+    @Test fun theOthers() {
+        show()
+        val none = HomeLayout.entries.filter { it.styleHome && homeSwipeOf(it) == HomeSwipe.NONE }.filter { l ->
+            var any = false
+            for ((x, y) in listOf(-140f to 0f, 0f to -140f)) for (p in listOf(Offset(400f, 230f), Offset(300f, 380f), Offset(320f, 120f))) { on(l, 10); swipe(x, y, p); if (state.focusedIndex != 10 || steps != 0) any = true }
+            !any
+        }
+        println("889 no answer to a finger: $none")
+    }
+
+    /** Endless: round the end, the way you swipe; off: it stops there. */
+    @Test fun theEndOfTheRow() {
+        show()
+        on(HomeLayout.BAR, 39); swipe(-100f, 0f); assertEquals(39, state.focusedIndex)
+        on(HomeLayout.BAR, 39, loop = true); val w = StyleLoop.walked; swipe(-100f, 0f); assertEquals(0, state.focusedIndex); assertEquals(w + 1, StyleLoop.walked)
+        on(HomeLayout.CROSS, 5); swipe(-100f, 0f); assertEquals("sideways: the next category", 1, steps); assertEquals(5, state.focusedIndex)
+    }
+
+    /** A tap still selects, and a small wobble of the finger is a tap. */
+    @Test fun aTapIsATap() {
+        show()
+        for (l in listOf(HomeLayout.SPOT, HomeLayout.BAR)) {
+            on(l, 10)
+            val got = listOf(370f, 350f, 330f).flatMap { x -> (40..300 step 20).map { y -> Offset(x, y.toFloat()) } }.firstNotNullOfOrNull { p ->
+                compose.onNodeWithTag("home").performTouchInput { down(p); moveBy(Offset(3f, 1f)); up() }; frames(12)
+                state.focusedIndex.takeIf { it != 10 }
+            }
+            println("889 $l tap -> $got"); assertTrue("$l: a tile further along, not the next one as a swipe would: $got", got != null && got in 12..16)
+        }
+    }
+
+    /** Endless in the grids: from the last page / column round to the first, and the page slides on that way. */
+    @Test fun pagesGoRound() {
+        show()
+        on(HomeLayout.CHAN, 39, loop = true); val t = StyleLoop.tick; swipe(-100f, 0f); println("889 chan 39 -> ${state.focusedIndex}")
+        assertTrue("${state.focusedIndex}", state.focusedIndex < 12); assertEquals(t + 1, StyleLoop.tick); assertEquals(1, StyleLoop.step)
+        on(HomeLayout.LIVE, 39, loop = true); swipe(-100f, 0f); println("889 live 39 -> ${state.focusedIndex}"); assertTrue("${state.focusedIndex}", state.focusedIndex < 10)
+    }
+
+    @Test fun whereASwipeGoes() {
+        assertEquals(6 to false, swipeTo(5, 10, 1, 1, false)); assertEquals(null, swipeTo(9, 10, 1, 1, false)); assertEquals(0 to true, swipeTo(9, 10, 1, 1, true)); assertEquals(9 to true, swipeTo(0, 10, -1, 1, true))
+        // Pages of 12, 30 games: the same tile a page on; the last page is shorter; round to the first / last page.
+        assertEquals(15 to false, swipeTo(3, 30, 1, 12, false)); assertEquals(29 to false, swipeTo(20, 30, 1, 12, false)); assertEquals(null, swipeTo(25, 30, 1, 12, false))
+        assertEquals(1 to true, swipeTo(25, 30, 1, 12, true)); assertEquals(29 to true, swipeTo(8, 30, -1, 12, true)); assertEquals(null, swipeTo(3, 8, 1, 12, true))
+    }
+}
