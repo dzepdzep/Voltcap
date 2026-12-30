@@ -204,7 +204,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                                         alpha = if (earned) 1f else 0.55f, modifier = Modifier.fillMaxSize())
                                 }
                                 Spacer(Modifier.width(6.dp))
-                                Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.72f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
+                                Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned || on) 1f else 0.72f), fontSize = 12.sp, fontWeight = FontWeight.Bold,
                                     lineHeight = 15.sp, modifier = Modifier.weight(1f))
                                 Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 11.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
@@ -212,7 +212,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 54.dp, top = 2.dp))
                                 // (682r: one sliding line while closed - A opens the whole text, as the TV's rows (681v))
-                                else WinFullText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 54.dp, top = 2.dp))
+                                else WinRowText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 54.dp, top = 2.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(

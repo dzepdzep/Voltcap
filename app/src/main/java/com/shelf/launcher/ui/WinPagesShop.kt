@@ -93,7 +93,7 @@ private val ShopOrange = Color(0xFFFF8A3D)
 
 /** The tag's ink set: the yellow paper, the black ink and the shop's neon (RentalTagCard). */
 internal class ShopInk(val paper: Color, val ink: Color, val neon: Color, val onNeon: Color, val stamp: Color) {
-    val muted = ink.copy(alpha = 0.68f)
+    val muted = ink.copy(alpha = 0.78f)
     val rule = ink.copy(alpha = 0.45f)
 }
 
@@ -217,7 +217,7 @@ private fun ShopRewards(ctx: WinSceneCtx, live: Boolean, k: ShopInk, modifier: M
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 35.dp, top = 3.dp))
-                                else WinFullText(d, color = if (on) k.onNeon else k.muted, fontSize = 10.sp, maxLines = 1, lineHeight = 13.sp,
+                                else WinRowText(d, color = if (on) k.onNeon else k.muted, fontSize = 10.sp, maxLines = 2, lineHeight = 13.sp,
                                     modifier = Modifier.padding(start = 35.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

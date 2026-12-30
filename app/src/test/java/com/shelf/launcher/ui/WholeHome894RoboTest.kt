@@ -73,7 +73,7 @@ internal class WholeHome894RoboTest {
         put(HomeLayout.CLASSIC)
         compose.setContent {
             view = androidx.compose.ui.platform.LocalView.current.rootView
-            WithTestScale { ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.EMBER, appearance = s.value.appearance) { LauncherScreen(vm) } }
+            WithTestScale { ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.valueOf(System.getenv("VOLTCAP_WHOLETHEME") ?: "EMBER"), appearance = s.value.appearance) { LauncherScreen(vm) } }
         }
         frames(60)
         if (System.getenv("VOLTCAP_CUBEGAMES") != null) { Features.cubeHome.value = false; frames(2) } // (Cube menu's games in place of its big cube)
@@ -130,6 +130,7 @@ internal class WholeHome894RoboTest {
                 if (shown[i].first != shown[j].first && !(shown[i].first in names && shown[j].first in names) && x.width > 6f && x.height > 6f)
                     bad += "$l: '${shown[i].first.take(30)}' on '${shown[j].first.take(30)}' ${x.width.toInt()} x ${x.height.toInt()} at ${x.left.toInt()},${x.top.toInt()}"
             }
+            if (System.getenv("VOLTCAP_WEAK") != null) hardwareShot(view!!).let { b -> shown.forEach { (t, r) -> drawnContrast(b, r).let { k -> if (k < 3.2f) println("WEAK ${"%.2f".format(k)} $l '${t.take(40)}' ${r.left.toInt()},${r.top.toInt()} ${r.width.toInt()}x${r.height.toInt()}") } } }
             if (System.getenv("VOLTCAP_WHOLESHOT") != null) { hardwareShot(view!!); frames(6)
                 java.io.FileOutputStream(File(dir, "$l.png")).use { hardwareShot(view!!).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) } }
         }

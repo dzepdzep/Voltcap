@@ -174,7 +174,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                 val earned = ach.isUnlocked
                 androidx.compose.runtime.key(ach.id) {
                     val opened = openId == ach.id
-                    val shape = if (opened) RoundedCornerShape(18.dp) else BhKey
+                    val shape = RoundedCornerShape(18.dp) // (899: a pill round a taller row cut its badge)
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { lit ->
                         Column(Modifier.fillMaxWidth().clip(shape)
                             .background(if (earned) BhFace else Brush.verticalGradient(listOf(BhWell, BhWell)))
@@ -184,7 +184,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                                 NativeBadge(ach.badgeName, ach.title, earned, blue, Modifier.size(30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) BhInk else BhMuted, fontSize = 13.sp,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || lit) BhInk else BhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     Text(bubbleAwardLine(earned, ach.dateEarned), color = if (earned) bubbleDateInk(blue) else BhMuted,
                                         fontSize = 11.sp, lineHeight = 14.sp)
@@ -199,7 +199,7 @@ private fun BubbleAwards(ctx: WinSceneCtx, live: Boolean, blue: Color, modifier:
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFF34404D), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = BhMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = BhMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

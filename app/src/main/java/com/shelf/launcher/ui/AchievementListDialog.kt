@@ -7,11 +7,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -20,6 +22,12 @@ import androidx.compose.material3.Icon
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.runtime.LaunchedEffect
@@ -28,13 +36,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.collectAsState
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -42,7 +48,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
 import com.shelf.launcher.data.Game
 import com.shelf.launcher.data.RaAchievementDetail
 import com.shelf.launcher.data.RaBadges
@@ -92,19 +97,31 @@ fun AchievementListDialog(
     tools: (@Composable () -> Unit)? = null
 ) {
     com.shelf.launcher.Breadcrumbs.mark("AchievementListDialog")
+    // (899: opened from a game window's page: on the achievement you were on there, in all of them where your last filter leaves it out.)
+    val startOn = remember { WinAchAt.take(game.stableKey) }
     var filter by remember {
         mutableStateOf(
-            if (startWithMissing) AchievementFilter.LOCKED
+            if (startOn != null && achievements.any { it.id == startOn }) achievements.first { it.id == startOn }.let { a -> AchievementFilter.values().firstOrNull { it.name == lastAchievementFilter && it.test(a) && !it.missableOnly } ?: AchievementFilter.ALL }
+            else if (startWithMissing) AchievementFilter.LOCKED
             else AchievementFilter.values().firstOrNull { it.name == lastAchievementFilter } ?: AchievementFilter.ALL
         )
     }
-    // The achievement whose detail window is open, and the row to give focus
-    // back to when it closes.
+    // Narrow window or large text: the achievement whose details stand open under its row, and the row to give the focus back to.
     var detailId by remember { mutableStateOf<Int?>(null) }
     var returnFocusId by remember { mutableStateOf<Int?>(null) }
-    var panel by remember { mutableStateOf<AchPanel?>(null) }
-    val panelFocus = remember { AchPanel.values().associateWith { FocusRequester() } }
     val rowFocus = remember { mutableMapOf<Int, FocusRequester>() }
+    // 899: the achievement you are on, in every filter its own; where the controller is.
+    val chosen = remember { androidx.compose.runtime.mutableStateMapOf<AchievementFilter, Int>().apply { if (startOn != null) put(filter, startOn) } }
+    val tabFocus = remember { FocusRequester() }
+    val paneFocus = remember { FocusRequester() }
+    var listHas by remember { mutableStateOf(false) }
+    var paneHas by remember { mutableStateOf(false) }
+    var commentsFor by remember { mutableStateOf<Int?>(null) }
+    var hop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    /** The controller is in the list or beside it (not on the filters or the keys below): a change of filter keeps its light there. */
+    var boardHeld by remember { mutableStateOf(false) }
+    val focusManager = androidx.compose.ui.platform.LocalFocusManager.current
+    val sounds = LocalUiSounds.current
     LaunchedEffect(returnFocusId) {
         val id = returnFocusId ?: return@LaunchedEffect
         kotlinx.coroutines.delay(60)
@@ -165,8 +182,6 @@ fun AchievementListDialog(
     // Power cells, trophy list, badge wall or list (Settings › Achievements; the chips here change it too).
     val view = com.shelf.launcher.data.Features.achView.state.value
     val wall = view == com.shelf.launcher.data.Features.AchView.BADGES
-    // (Stats belongs to Power cells: another view closes it, so B never spends a press on a panel that isn't there.)
-    LaunchedEffect(view) { if (panel == AchPanel.STATS && view != com.shelf.launcher.data.Features.AchView.POWER) panel = null }
     // (831: the missable filters only for a set that has some - a filter kept from another game that has none here shows all.)
     // (839: "Next up" - what is still locked, what most players have first - only when the players' shares are known.)
     val filters = AchievementFilter.values().filter { f -> (!f.missableOnly || achievements.any { it.isMissable }) && (f != AchievementFilter.NEXT || hasRarity) }
@@ -189,9 +204,10 @@ fun AchievementListDialog(
             else -> list.sortedBy { it.unlockPercent ?: 101f }
         }
     }
+    val sel = visible.firstOrNull { it.id == chosen[filterNow] } ?: visible.firstOrNull()
     // 839: a long set (Dead Cells has 121) opens with its first screenful and gets the rest over the next frames - all of its rows at
-    // once held the opening, and every change of filter, for a good part of a second.
-    var laid by remember(filterNow, sort, view) { androidx.compose.runtime.mutableIntStateOf(if (wall) 40 else 10) }
+    // once held the opening, and every change of filter, for a good part of a second. (899: at least as far as the one you were on.)
+    var laid by remember(filterNow, sort, view) { androidx.compose.runtime.mutableIntStateOf(maxOf(if (wall) 40 else 10, visible.indexOf(sel) + 7)) }
     val count = visible.size
     LaunchedEffect(filterNow, sort, view, count) { while (laid < count) { androidx.compose.runtime.withFrameNanos { }; laid += if (wall) 8 else 4 } }
     val shown = if (count <= laid) visible else visible.take(laid)
@@ -200,386 +216,210 @@ fun AchievementListDialog(
         .maxByOrNull { it.unlockPercent ?: 0f }?.id else null
     val unlockedCount = achievements.count { it.isUnlocked }
 
+    // 899: what the buttons do from anywhere on the board.
+    fun light(id: Int?) { id?.let { runCatching { rowFocus[it]?.requestFocus() } } }
+    val hold = remember { AchHold() }
+    fun pick(f: AchievementFilter) { if (f != filterNow) hold.wait(boardHeld); filter = f; lastAchievementFilter = f.name; detailId = null; commentsFor = null }
+    val stepFilter = { d: Int -> val i = filters.indexOf(filterNow) + d; if (i in filters.indices) { sounds?.play(UiSound.MOVE); pick(filters[i]) } }
+    val orders = RaritySort.values().filter { hasRarity || !it.needsRarity }
+    val order = if (sort in orders) sort else orders.first()
+    val stepOrder = { if (filterNow != AchievementFilter.NEXT) { sounds?.play(UiSound.SELECT); hold.wait(boardHeld); sort = orders[(orders.indexOf(order) + 1) % orders.size] } }
+    val stepLook = { sounds?.play(UiSound.SELECT); hold.wait(boardHeld); com.shelf.launcher.data.Features.AchView.values().let { v -> com.shelf.launcher.data.Features.achView.value = v[(view.ordinal + 1) % v.size] } }
+    val jump = { d: Int ->
+        val i = visible.indexOf(sel); val to = achJump(i, d, visible.size)
+        if (to != i && i >= 0) { laid = maxOf(laid, to + 7); chosen[filterNow] = visible[to].id; hop++ }
+    }
+    // Another filter, order or look, or a jump: the light stands on the achievement you are on there, the moment its row is.
+    val place = listOf(filterNow, sort, view, hop)
+    val placed = remember { arrayOf<Any?>(place) }
+    LaunchedEffect(place) {
+        if (placed[0] == place) return@LaunchedEffect
+        placed[0] = place
+        if (!boardHeld) return@LaunchedEffect
+        var tries = 0
+        while (tries++ < 3) { androidx.compose.runtime.withFrameNanos { }; light(sel?.id); if (listHas) break }
+        if (!listHas) { runCatching { tabFocus.requestFocus() }; boardHeld = true } // (nothing here: the filters, to go on)
+        hold.over()
+    }
+    val earnedPoints = if (achievements.any { (it.points ?: 0) > 0 }) "${achievements.filter { it.isUnlocked && it.id !in stagePending }.sumOf { it.points ?: 0 }} of ${achievements.sumOf { it.points ?: 0 }} points" else null
+    val gone = shownUnlocked.toFloat() / achievements.size.coerceAtLeast(1)
+    val fraction by androidx.compose.animation.core.animateFloatAsState(gone, androidx.compose.animation.core.tween(520), label = "achProgress")
+
+    // (At a large text size the keys leave the last session no room beside them: it goes on in the line under the game's name, which slides.)
+    val large = androidx.compose.ui.platform.LocalDensity.current.fontScale > 1.15f
     ShelfDialog(
         icon = Icons.Filled.EmojiEvents,
         title = title,
-        subtitle = gameDisplayName(game.name), // (832: the name as every other place writes it, without "(USA)")
         onDismiss = onDismiss,
-        maxContentHeightFraction = 0.7f,
+        widthFraction = 0.96f,
+        scrollable = false,
         layoutAware = true, // (Update 493: Layout-aware windows, phase 1)
+        head = {
+            AchBoardHead(
+                title, gameDisplayName(game.name), gameIcon,
+                line = if (achievements.isEmpty()) "" else listOfNotNull("$shownUnlocked of ${achievements.size}", earnedPoints, richPresence?.takeIf { large && it.isNotBlank() }?.let { "Last session: $it" }).joinToString("  ·  "),
+                frac = fraction, full = achievements.isNotEmpty() && shownUnlocked >= achievements.size,
+                power = view == com.shelf.launcher.data.Features.AchView.POWER, onDismiss = onDismiss
+            )
+        },
+        onKeys = { e -> achievements.isNotEmpty() && achBoardKeys(e, stepFilter, jump, stepOrder, stepLook) },
         footer = {
+            // (The game's own status line from your last session: "50/151 Pokémon caught".)
+            if (!richPresence.isNullOrBlank() && achievements.isNotEmpty() && !large) Box(Modifier.weight(1f).align(Alignment.CenterVertically).padding(start = 4.dp, end = 6.dp)) {
+                StableFullText("Last session: $richPresence", color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 15.sp, maxLines = 2, reserve = false)
+            }
             tools?.invoke()
+            if (achievements.isNotEmpty()) {
+                if (filterNow != AchievementFilter.NEXT) AchKey("X", "Order: ${order.label}", onHeld = { boardHeld = false }) { stepOrder() }
+                AchKey("Y", "Look: ${view.label}", onHeld = { boardHeld = false }) { stepLook() }
+            }
             if (onOpenHub != null) Chip("All games", accent = false) { onOpenHub() }
-            Chip("Close", onClick = onDismiss)
+            if (achievements.isEmpty()) Chip("Close", onClick = onDismiss)
         }
     ) {
-        androidx.activity.compose.BackHandler(enabled = detailId != null) {
-            val id = detailId; detailId = null; returnFocusId = id
+        // B goes back one step at a time: the open comments, the details, then the page. (The handlers sit INSIDE the dialog's content: its
+        // window takes Back first, so one registered out there never ran and B closed the whole list - Flip 2, 13 Nov, ach_after3.)
+        androidx.activity.compose.BackHandler(enabled = detailId != null) { val id = detailId; detailId = null; returnFocusId = id }
+        androidx.activity.compose.BackHandler(enabled = commentsFor != null || paneHas) {
+            if (commentsFor != null) { commentsFor = null; runCatching { paneFocus.requestFocus() } } else light(sel?.id)
         }
-        if (!refreshNote.isNullOrBlank()) {
-            MutedNote(refreshNote)
-            Spacer(Modifier.height(6.dp))
-            Row { Chip("Retry", accent = false) { onRetry() } }
-            Spacer(Modifier.height(8.dp))
+        if (isLoading || achievements.isEmpty()) {
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) { Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                if (isLoading) EmptyState("Loading…") else EmptyState(
+                    if (emptyText != null) emptyText
+                    else if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
+                    else "Nothing saved yet for this game. Open it again when you're online.",
+                    icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents
+                )
+                if (!isLoading && !refreshNote.isNullOrBlank()) { MutedNote(refreshNote); Spacer(Modifier.height(8.dp)); Chip("Retry", accent = false) { onRetry() } }
+            } }
+            return@ShelfDialog
         }
-        // (The old "Linked by title" warning is gone — the link can still be changed under the game's options.)
-        when {
-            isLoading -> EmptyState("Loading…")
-            achievements.isEmpty() -> EmptyState(
-                if (emptyText != null) emptyText
-                else if (refreshNote.isNullOrBlank()) "No achievement data came back for this game — double-check the linked RetroAchievements ID."
-                else "Nothing saved yet for this game. Open it again when you're online.",
-                icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents
-            )
-            else -> {
-                // New unlocks since the last look: their own stage, one after another, then the summary.
-                if (stageIds.isNotEmpty() && seenKey != null) {
-                    val byId = achievements.associateBy { it.id }
-                    val stage = stageOrder.mapNotNull { byId[it] }
-                        .map { StageBadge(it.id, RaBadges.url(it.badgeName), it.title ?: "Achievement", it.points) }
-                    if (stage.isNotEmpty() && !stageDone) {
-                        val stageOpen = if (opensOnStage) Modifier.initialFocus() else Modifier
-                        NewUnlockStage(stage, unlockedCount, achievements.size,
-                            modifier = Modifier.focusRequester(stageFocus).then(stageOpen)
-                                .onFocusChanged { stageHasFocus = it.isFocused }
-                                .shelfFocusable(RoundedCornerShape(com.shelf.launcher.ui.theme.Ds.rLarge))
-                                .semantics { contentDescription = if (stage.size == 1) "New unlock" else "New unlocks" },
-                            onLocked = { n -> stageLocked = n }) {
-                            com.shelf.launcher.data.AchievementSeen.markAnimated(context, seenKey, stage.map { it.id })
-                            if (com.shelf.launcher.data.Features.completionCelebration.value &&
-                                com.shelf.launcher.data.AchievementSeen.takeCompletion(context, seenKey)) celebrate = true
-                        }
-                        Spacer(Modifier.height(12.dp))
-                    }
-                }
-                if (celebrate) {
-                    CompletionCelebration(
-                        images = achievements.sortedWith(com.shelf.launcher.data.RA_DISPLAY_ORDER).map { RaBadges.url(it.badgeName) },
-                        title = gameDisplayName(game.name), total = achievements.size,
-                        onDone = { celebrate = false; stageDone = true }
-                    )
-                }
-                when (view) {
-                    com.shelf.launcher.data.Features.AchView.POWER -> PowerHeader(achievements, showStats = false, pending = stagePending)
-                    com.shelf.launcher.data.Features.AchView.TROPHY -> TrophyHeader(
-                        icon = gameIcon, title = gameDisplayName(game.name), list = achievements, pending = stagePending
-                    )
-                    else -> ShelfCard {
-                    val fraction by androidx.compose.animation.core.animateFloatAsState(
-                        shownUnlocked.toFloat() / achievements.size, androidx.compose.animation.core.tween(520), label = "achProgress"
-                    )
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            com.shelf.launcher.data.achievementProgress(shownUnlocked, achievements.size),
-                            color = ShelfTheme.colors.textPrimary,
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Spacer(Modifier.weight(1f))
-                        val note = if (shownUnlocked >= achievements.size) "Mastered"
-                            else com.shelf.launcher.data.remainingNote(shownUnlocked, achievements.size)
-                        if (note != null) Text(note, color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
-                    Spacer(Modifier.height(8.dp))
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(6.dp)
-                            .clip(RoundedCornerShape(3.dp))
-                            .background(inkTint(0.12f))
+        val filterCount = { option: AchievementFilter -> achievements.count {
+            option.test(it) && (option != AchievementFilter.MISSABLE_LEFT || it.missableState(missedMarks) == MissableState.OPEN)
+        } }
+        AchWaits(hold)
+        AchTabs(filters.map { f -> AchFilterTab(f.label, if (f == AchievementFilter.NEXT) null else filterCount(f), f == filterNow) { pick(f) } }, tabFocus, stepFilter, onHeld = { boardHeld = false }) { light(sel?.id) }
+        if (!refreshNote.isNullOrBlank()) Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) { MutedNote(refreshNote) }
+            Spacer(Modifier.width(10.dp)); Chip("Retry", accent = false) { onRetry() }
+        }
+        Spacer(Modifier.height(8.dp))
+        // New unlocks since the last look: their own stage, one after another, then the summary.
+        val byId = achievements.associateBy { it.id }
+        val stage = if (seenKey == null) emptyList() else stageOrder.mapNotNull { byId[it] }.map { StageBadge(it.id, RaBadges.url(it.badgeName), it.title ?: "Achievement", it.points) }
+        if (celebrate) CompletionCelebration(
+            images = achievements.sortedWith(com.shelf.launcher.data.RA_DISPLAY_ORDER).map { RaBadges.url(it.badgeName) },
+            title = gameDisplayName(game.name), total = achievements.size,
+            onDone = { celebrate = false; stageDone = true }
+        )
+        // (678m: the stage leaves with the focus on it - after the 100 % celebration - the first achievement takes it.)
+        LaunchedEffect(stageDone) { if (stageDone && stageHasFocus) { kotlinx.coroutines.delay(60); light(sel?.id) } }
+        androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+            val two = achTwoPane(maxWidth, androidx.compose.ui.platform.LocalDensity.current.fontScale)
+            val scroll = androidx.compose.foundation.rememberScrollState()
+            LaunchedEffect(filterNow) { if (chosen[filterNow] == null) scroll.scrollTo(0) }
+            // (The list opens on its first achievement - not on a control.)
+            val firstFocus = if (opensOnStage) Modifier else Modifier.initialFocus()
+            val openedOn = remember { sel?.id }
+            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                val list: @Composable () -> Unit = {
+                    Column(
+                        Modifier.weight(1.08f).fillMaxHeight().onFocusChanged { listHas = it.hasFocus; if (it.hasFocus) boardHeld = true }
+                            .onKeyEvent { e ->
+                                // RIGHT: on to what can be done with this one (in the badge wall first along its row).
+                                if (!two || e.type != KeyEventType.KeyDown || e.key != Key.DirectionRight) false
+                                else { if (!wall || !focusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Right)) runCatching { paneFocus.requestFocus() }; true }
+                            }
+                            .dpadScroll(scroll).sceneFadeEdges(scroll, edge = 16.dp).verticalScroll(scroll).padding(bottom = 6.dp)
                     ) {
-                        Box(
-                            Modifier
-                                .fillMaxWidth(fraction)
-                                .fillMaxHeight()
-                                .background(ShelfTheme.accent)
-                        )
-                    }
-                    }
-                }
-                // (Achievements compact hotfix: the controls are one short bar - the filter in use, the order in use, the view -
-                // each opening its own small panel under the bar (one at a time; B or the same chip closes it). The last
-                // session's status line and the help are folded away the same way. The achievements come right after.)
-                val filterCount = { option: AchievementFilter -> achievements.count {
-                    option.test(it) && (option != AchievementFilter.MISSABLE_LEFT || it.missableState(missedMarks) == MissableState.OPEN)
-                } }
-                Spacer(Modifier.height(8.dp))
-                AchControlBar(
-                    open = panel,
-                    quick = filters.filter { !it.missableOnly }.map { f -> AchQuick(if (f == AchievementFilter.NEXT) f.label else "${f.label} ${filterCount(f)}", f == filterNow) {
-                        filter = f; lastAchievementFilter = f.name; panel = null
-                    } },
-                    missableLabel = if (filters.none { it.missableOnly }) null else if (filterNow.missableOnly) "${filterNow.label} ${filterCount(filterNow)}" else "Missable",
-                    missableOn = filterNow.missableOnly,
-                    sortLabel = if (filterNow == AchievementFilter.NEXT) null else RaritySort.values().filter { hasRarity || !it.needsRarity }.let { opts -> (if (sort in opts) sort else opts.first()).label },
-                    hasSession = !richPresence.isNullOrBlank(),
-                    hasStats = view == com.shelf.launcher.data.Features.AchView.POWER,
-                    focus = panelFocus,
-                    onToggle = { p -> panel = if (panel == p) null else p }
-                )
-                androidx.activity.compose.BackHandler(enabled = panel != null) { val p = panel; panel = null; panelFocus[p]?.let { f -> runCatching { f.requestFocus() } } }
-                AchPanelBody(panel == AchPanel.FILTER) {
-                    ChipFlow {
-                        filters.filter { it.missableOnly }.forEach { option ->
-                            Chip("${option.label} (${filterCount(option)})", accent = option == filterNow, onClick = {
-                                filter = option; lastAchievementFilter = option.name
-                                panel = null; panelFocus[AchPanel.FILTER]?.let { f -> runCatching { f.requestFocus() } }
-                            })
-                        }
-                    }
-                }
-                AchPanelBody(panel == AchPanel.SORT) {
-                    ChipFlow {
-                        RaritySort.values().filter { hasRarity || !it.needsRarity }.forEach { opt ->
-                            Chip(opt.label, accent = opt == sort) {
-                                sort = opt; panel = null; panelFocus[AchPanel.SORT]?.let { f -> runCatching { f.requestFocus() } }
+                        if (stage.isNotEmpty() && !stageDone && seenKey != null) {
+                            val stageOpen = if (opensOnStage) Modifier.initialFocus() else Modifier
+                            NewUnlockStage(stage, unlockedCount, achievements.size,
+                                modifier = Modifier.focusRequester(stageFocus).then(stageOpen)
+                                    .onFocusChanged { stageHasFocus = it.isFocused }
+                                    .shelfFocusable(RoundedCornerShape(com.shelf.launcher.ui.theme.Ds.rLarge))
+                                    .semantics { contentDescription = if (stage.size == 1) "New unlock" else "New unlocks" },
+                                maxCell = if (two) 72.dp else 104.dp,
+                                onLocked = { n -> stageLocked = n }) {
+                                com.shelf.launcher.data.AchievementSeen.markAnimated(context, seenKey, stage.map { it.id })
+                                if (com.shelf.launcher.data.Features.completionCelebration.value &&
+                                    com.shelf.launcher.data.AchievementSeen.takeCompletion(context, seenKey)) celebrate = true
                             }
+                            Spacer(Modifier.height(10.dp))
                         }
-                    }
-                }
-                AchPanelBody(panel == AchPanel.VIEW) {
-                    ChipFlow {
-                        com.shelf.launcher.data.Features.AchView.values().forEach { v ->
-                            Chip(v.label, accent = view == v) { com.shelf.launcher.data.Features.achView.value = v }
-                        }
-                    }
-                    Spacer(Modifier.height(6.dp))
-                    MutedNote("A (or tap) on an achievement opens its details under ${if (wall) "its row" else "it"}; A again or B closes them." + if (achievements.any { !it.fromSteam }) " Comments open from there." else "")
-                    if (achievements.any { it.isMissable }) { Spacer(Modifier.height(4.dp)); MissableLegend() }
-                }
-                // Power cells' stat tiles (earned, points, rare), folded with the other panels (owner: stats collapsed by default).
-                if (view == com.shelf.launcher.data.Features.AchView.POWER) AchPanelBody(panel == AchPanel.STATS) { PowerStats(achievements) }
-                // The game's own status line from your last session (where progress like "50/151 Pokémon caught" shows).
-                if (!richPresence.isNullOrBlank()) AchPanelBody(panel == AchPanel.SESSION) {
-                    Text(richPresence, color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, lineHeight = 17.sp)
-                }
-                Spacer(Modifier.height(8.dp))
-                if (visible.isEmpty()) {
-                    EmptyState(filterNow.emptyText)
-                } else {
-                    // The badges get their own area (the achievement theme's backdrop), with room for the
-                    // unlock and pick animations to rise out of their slots.
-                    // (The list opens on its first achievement - not on a control.)
-                    val firstFocus = if (opensOnStage) Modifier else Modifier.initialFocus()
-                    // (678m: the stage leaves with the focus on it - after the 100 % celebration - the first achievement takes it.)
-                    val firstId = visible.firstOrNull()?.id
-                    LaunchedEffect(stageDone) {
-                        if (stageDone && stageHasFocus && firstId != null) { kotlinx.coroutines.delay(60); runCatching { rowFocus[firstId]?.requestFocus() } }
-                    }
-                    if (wall) AchievementArea {
-                        BadgeWall(
-                            items = shown.map { a ->
-                                BadgeItem(
-                                    key = a.id, image = RaBadges.url(a.badgeName), title = a.title ?: "Achievement",
-                                    percent = if (hasRarity) a.unlockPercent else null, unlocked = a.isUnlocked,
-                                    points = a.points, missable = a.isMissable,
-                                    isNew = a.id in glowIds && a.isUnlocked
-                                )
-                            },
-                            animKey = game.stableKey + filterNow.name + sort.name,
-                            selected = detailId,
-                            onClick = { item ->
-                                val id = item.key as Int
-                                detailId = if (detailId == id) null else id
-                            },
-                            modifierFor = { item -> Modifier.focusRequester(rowFocus.getOrPut(item.key as Int) { FocusRequester() })
-                                .then(if (item.key == visible.firstOrNull()?.id) firstFocus else Modifier) },
-                            below = { item ->
-                                val a = visible.first { it.id == item.key }
-                                AchievementInlineDetail(
-                                    raGameId = game.raGameId,
-                                    achievement = a,
-                                    markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED,
-                                    onMarkMissed = { missed -> onMarkMissed(a.id, missed) },
-                                    comments = comments[a.id],
-                                    commentsLoading = a.id in commentsLoading,
-                                    commentsFailed = a.id in commentsFailed,
-                                    commentsHasMore = a.id in commentsHasMore,
-                                    onLoadComments = { onLoadComments(a.id) },
-                                    onLoadMoreComments = { onLoadMoreComments(a.id) },
-                                    showRarity = showRarity,
-                                    onClose = { detailId = null; returnFocusId = a.id }
-                                )
-                            }
-                        )
-                    } else if (view == com.shelf.launcher.data.Features.AchView.POWER || view == com.shelf.launcher.data.Features.AchView.TROPHY) {
-                        Column(verticalArrangement = Arrangement.spacedBy(if (view == com.shelf.launcher.data.Features.AchView.POWER) 8.dp else 10.dp)) {
-                            shown.forEach { a ->
-                                val requester = rowFocus.getOrPut(a.id) { FocusRequester() }
-                                val toggle = { detailId = if (detailId == a.id) null else a.id }
-                                if (view == com.shelf.launcher.data.Features.AchView.POWER) PowerCell(
-                                    a, showRarity = hasRarity, missable = a.isMissable,
-                                    markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED, expanded = detailId == a.id,
-                                    modifier = Modifier.focusRequester(requester).then(if (a.id == visible.firstOrNull()?.id) firstFocus else Modifier), onClick = toggle
-                                ) else TrophyRow(
-                                    a, showRarity = hasRarity, missable = a.isMissable,
-                                    markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED, expanded = detailId == a.id,
-                                    modifier = Modifier.focusRequester(requester).then(if (a.id == visible.firstOrNull()?.id) firstFocus else Modifier), onClick = toggle
-                                )
-                                AchDetailReveal(detailId == a.id) { AchievementInlineDetail(
-                                    raGameId = game.raGameId,
-                                    achievement = a,
-                                    markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED,
-                                    onMarkMissed = { missed -> onMarkMissed(a.id, missed) },
-                                    comments = comments[a.id],
-                                    commentsLoading = a.id in commentsLoading,
-                                    commentsFailed = a.id in commentsFailed,
-                                    commentsHasMore = a.id in commentsHasMore,
-                                    onLoadComments = { onLoadComments(a.id) },
-                                    onLoadMoreComments = { onLoadMoreComments(a.id) },
-                                    showRarity = showRarity,
-                                    onClose = { detailId = null; returnFocusId = a.id }
-                                ) }
-                            }
-                        }
-                    } else Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // (Update 119: each achievement in its own card — they used to share one.)
-                        shown.forEach { a -> ShelfCard {
-                            val requester = rowFocus.getOrPut(a.id) { FocusRequester() }
-                            AchievementRow(
-                                a, showRarity = hasRarity, easiestNext = a.id == easiestNext,
+                        if (visible.isEmpty()) EmptyState(filterNow.emptyText)
+                        val openDetail: @Composable (RaAchievementDetail) -> Unit = { a ->
+                            AchievementInlineDetail(
+                                raGameId = game.raGameId, achievement = a,
                                 markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED,
-                                modifier = Modifier.focusRequester(requester).then(if (a.id == visible.firstOrNull()?.id) firstFocus else Modifier),
-                                expanded = detailId == a.id
-                            ) {
-                                // A (or tap) opens its details right under it; again closes them.
-                                detailId = if (detailId == a.id) null else a.id
-                            }
-                            AchDetailReveal(detailId == a.id) {
-                                AchievementInlineDetail(
-                                    raGameId = game.raGameId,
-                                    achievement = a,
-                                    markedMissed = a.missableState(missedMarks) == MissableState.MARKED_MISSED,
-                                    onMarkMissed = { missed -> onMarkMissed(a.id, missed) },
-                                    comments = comments[a.id],
-                                    commentsLoading = a.id in commentsLoading,
-                                    commentsFailed = a.id in commentsFailed,
-                                    commentsHasMore = a.id in commentsHasMore,
-                                    onLoadComments = { onLoadComments(a.id) },
-                                    onLoadMoreComments = { onLoadMoreComments(a.id) },
-                                    showRarity = showRarity,
-                                    onClose = { detailId = null; returnFocusId = a.id }
-                                )
-                            }
-                        } }
+                                onMarkMissed = { missed -> onMarkMissed(a.id, missed) },
+                                comments = comments[a.id], commentsLoading = a.id in commentsLoading, commentsFailed = a.id in commentsFailed,
+                                commentsHasMore = a.id in commentsHasMore,
+                                onLoadComments = { onLoadComments(a.id) }, onLoadMoreComments = { onLoadMoreComments(a.id) },
+                                showRarity = showRarity, onClose = { detailId = null; returnFocusId = a.id }
+                            )
+                        }
+                        // Beside the pane A goes on to it; alone it opens the details under the row, A again closes them.
+                        val press = { a: RaAchievementDetail ->
+                            chosen[filterNow] = a.id
+                            if (two) runCatching { paneFocus.requestFocus() } else detailId = if (detailId == a.id) null else a.id
+                            Unit
+                        }
+                        val spot = { a: RaAchievementDetail ->
+                            Modifier.focusRequester(rowFocus.getOrPut(a.id) { FocusRequester() })
+                                .onFocusChanged { if (it.isFocused) { if (commentsFor != a.id) commentsFor = null; chosen[filterNow] = a.id } }
+                                // (Held down at the end of the list: it stays there; a press of its own goes on to the keys below.)
+                                .onPreviewKeyEvent { e -> e.nativeKeyEvent.repeatCount > 0 && (e.key == Key.DirectionDown && a.id == visible.last().id || e.key == Key.DirectionUp && a.id == visible.first().id) }
+                                .then(if (a.id == openedOn) firstFocus else Modifier)
+                        }
+                        if (wall && visible.isNotEmpty()) AchievementArea {
+                            BadgeWall(
+                                items = shown.map { a ->
+                                    BadgeItem(
+                                        key = a.id, image = RaBadges.url(a.badgeName), title = a.title ?: "Achievement",
+                                        percent = if (hasRarity) a.unlockPercent else null, unlocked = a.isUnlocked,
+                                        points = a.points, missable = a.isMissable, isNew = a.id in glowIds && a.isUnlocked
+                                    )
+                                },
+                                animKey = game.stableKey + filterNow.name + sort.name,
+                                selected = if (two) sel?.id else detailId,
+                                onClick = { item -> byId[item.key as Int]?.let(press) },
+                                modifierFor = { item -> byId[item.key as Int]?.let(spot) ?: Modifier },
+                                below = { item -> if (!two) byId[item.key as Int]?.let { openDetail(it) } }
+                            )
+                        } else Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            shown.forEach { a -> androidx.compose.runtime.key(a.id) {
+                                val missed = a.missableState(missedMarks) == MissableState.MARKED_MISSED
+                                AchLine(a, view, hasRarity, missed, selected = if (two) a.id == sel?.id else detailId == a.id, isNew = a.id in glowIds && a.isUnlocked, modifier = spot(a), describe = !two) { press(a) }
+                                if (!two) AchDetailReveal(detailId == a.id) { openDetail(a) }
+                            } }
+                        }
                     }
                 }
-            }
-        }
-    }
-
-}
-
-@Composable
-private fun AchievementRow(
-    achievement: RaAchievementDetail,
-    modifier: Modifier = Modifier,
-    showRarity: Boolean = false,
-    easiestNext: Boolean = false,
-    markedMissed: Boolean = false,
-    expanded: Boolean = false,
-    onClick: () -> Unit = {}
-) {
-    com.shelf.launcher.Breadcrumbs.mark("AchievementRow")
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .shelfClickable(RoundedCornerShape(12.dp)) { onClick() }
-            .padding(horizontal = 8.dp, vertical = 8.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val badgeUrl = RaBadges.url(achievement.badgeName)
-        if (badgeUrl != null) {
-            AsyncImage(
-                model = badgeUrl,
-                contentDescription = null,
-                colorFilter = if (achievement.isUnlocked) null else GreyMatrix,
-                modifier = Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    // Locked badges are grey rather than hidden, so you can
-                    // still see what you're working toward.
-                    .alpha(if (achievement.isUnlocked) 1f else 0.5f)
-            )
-        } else {
-            Box(
-                Modifier
-                    .size(38.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(inkTint(0.08f)),
-                contentAlignment = Alignment.Center
-            ) { Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.textMuted, modifier = Modifier.size(20.dp)) }
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    achievement.title ?: "Unknown achievement",
-                    color = if (achievement.isUnlocked) ShelfTheme.colors.textPrimary else ShelfTheme.textMuted,
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f, fill = false)
-                )
-                if (achievement.isMissable) {
-                    Spacer(Modifier.width(6.dp))
-                    MissableIcon(markedMissed)
+                androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(scroll, androidx.compose.ui.platform.LocalView.current)) {
+                    AchCentred(list)
                 }
-                val pct = achievement.unlockPercent
-                if (showRarity && pct != null && pct < 5f) RarityPill("Rare", Color(0xFFB08A2E))
-                if (easiestNext) RarityPill("Easiest next", ShelfTheme.accent)
-            }
-            achievement.description?.let {
-                Text(it, color = ShelfTheme.textMuted, fontSize = 12.sp, lineHeight = 16.sp)
-            }
-            val pct = achievement.unlockPercent
-            if (showRarity && pct != null) {
-                Text(
-                    "Unlocked by ${formatPercent(pct)} of players",
-                    color = ShelfTheme.textMuted.copy(alpha = 0.8f),
-                    fontSize = 11.sp
+                if (two && sel != null) AchPane(
+                    sel, showRarity = hasRarity, easiest = sel.id == easiestNext, markedMissed = sel.missableState(missedMarks) == MissableState.MARKED_MISSED,
+                    raGameId = game.raGameId, tier = view == com.shelf.launcher.data.Features.AchView.TROPHY, first = paneFocus,
+                    commentsOpen = commentsFor == sel.id,
+                    onComments = { open ->
+                        commentsFor = if (open) sel.id else null
+                        if (open && comments[sel.id] == null && sel.id !in commentsLoading) onLoadComments(sel.id)
+                    },
+                    comments = RaCommentsState(comments[sel.id], sel.id in commentsLoading, sel.id in commentsFailed, sel.id in commentsHasMore, { onLoadComments(sel.id) }, { onLoadMoreComments(sel.id) }),
+                    onMarkMissed = { m -> onMarkMissed(sel.id, m) }, onBack = { light(sel.id) },
+                    modifier = Modifier.weight(1f).fillMaxHeight(), onFocus = { paneHas = it; if (it) boardHeld = true }
                 )
             }
         }
-        achievement.points?.let {
-            Spacer(Modifier.width(8.dp))
-            Text("$it pts", color = ShelfTheme.textMuted, fontSize = 11.sp)
-        }
-        Spacer(Modifier.width(6.dp))
-        Text(if (expanded) "▲" else "▼", color = ShelfTheme.textMuted, fontSize = 10.sp)
     }
-}
 
-/** Achievements compact hotfix (update 529): the list's folded panels - one open at a time. */
-internal enum class AchPanel { FILTER, SORT, VIEW, STATS, SESSION }
+}
 
 /** How long a section takes to open or close (owner: about 150-220 ms); reduced motion / Motion off shorten it (MotionLevel). */
 internal const val ACH_FOLD_MS = 180
-
-/** 839: a filter in the bar that is one press away: its words, whether it is the one in use, and what a press does. */
-private class AchQuick(val label: String, val on: Boolean, val pick: () -> Unit)
-
-/**
- * The achievement list's control bar. 839 (owner: "can't show locked, unlocked, next"): All / Locked / Unlocked / Next up stand in it,
- * one press each - they were inside a folded "Show" panel. Missable (only for a set that has some), the order, View, Stats and - when
- * the game reported one - Last session each open a small panel under the bar; the open one is lit and shows ▴. What doesn't fit
- * goes onto a second line, always whole (it ran off the side).
- */
-@Composable
-private fun AchControlBar(
-    open: AchPanel?, quick: List<AchQuick>, missableLabel: String?, missableOn: Boolean, sortLabel: String?, hasSession: Boolean, hasStats: Boolean,
-    focus: Map<AchPanel, FocusRequester>, onToggle: (AchPanel) -> Unit
-) {
-    fun chev(p: AchPanel) = if (open == p) " ▴" else " ▾"
-    ChipFlow {
-        quick.forEach { q -> Chip(q.label, accent = q.on, onClick = q.pick) }
-        if (missableLabel != null) Chip(missableLabel + chev(AchPanel.FILTER), accent = missableOn || open == AchPanel.FILTER, modifier = Modifier.focusRequester(focus.getValue(AchPanel.FILTER))) { onToggle(AchPanel.FILTER) }
-        if (sortLabel != null) Chip("Order: $sortLabel" + chev(AchPanel.SORT), accent = open == AchPanel.SORT, modifier = Modifier.focusRequester(focus.getValue(AchPanel.SORT))) { onToggle(AchPanel.SORT) }
-        Chip("View" + chev(AchPanel.VIEW), accent = open == AchPanel.VIEW, modifier = Modifier.focusRequester(focus.getValue(AchPanel.VIEW))) { onToggle(AchPanel.VIEW) }
-        if (hasStats) Chip("Stats" + chev(AchPanel.STATS), accent = open == AchPanel.STATS, modifier = Modifier.focusRequester(focus.getValue(AchPanel.STATS))) { onToggle(AchPanel.STATS) }
-        if (hasSession) Chip("Last session" + chev(AchPanel.SESSION), accent = open == AchPanel.SESSION, modifier = Modifier.focusRequester(focus.getValue(AchPanel.SESSION))) { onToggle(AchPanel.SESSION) }
-    }
-}
 
 /** A folded panel's body: grows open under its header in [ACH_FOLD_MS], and folds away again (nothing kept on screen). */
 @Composable
@@ -662,19 +502,6 @@ private fun formatPercent(p: Float): String = when {
     else -> "${p.toInt()} %"
 }
 
-@Composable
-private fun RarityPill(text: String, color: Color) {
-    Spacer(Modifier.width(6.dp))
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(50))
-            .background(color.copy(alpha = 0.35f))
-            .padding(horizontal = 7.dp, vertical = 2.dp)
-    ) {
-        Text(text, color = ShelfTheme.colors.textPrimary, fontSize = 10.sp)
-    }
-}
-
 /** Comment order everywhere (achievement list, game tips): oldest first by
  * default (reads like a conversation); it used to be newest first (that is also the order they're fetched and paged in, so what's on
  * screen is the latest page); "Oldest first" re-orders what has been loaded.
@@ -702,7 +529,7 @@ internal fun cleanComment(text: String): String = text
     .trim()
 
 /** Last filter picked, kept while Voltcap runs. */
-private var lastAchievementFilter: String? = null
+internal var lastAchievementFilter: String? = null
 
 private enum class AchievementFilter(
     val label: String,

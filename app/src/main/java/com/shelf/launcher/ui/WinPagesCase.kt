@@ -198,7 +198,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else Color.White.copy(alpha = 0.72f),
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else Color.White.copy(alpha = 0.72f),
                                         fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                                     Text(caseEntryLine(earned, ach.dateEarned), color = if (earned) caseMix(accent, Color.White, 0.45f) else CaseMuted.copy(alpha = 0.8f),
                                         fontSize = 11.sp, lineHeight = 14.sp)
@@ -213,7 +213,7 @@ private fun CaseExtras(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFFD5D9E2), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = CaseMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = CaseMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

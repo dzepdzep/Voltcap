@@ -77,11 +77,12 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         val bad = mutableListOf<String>()
         val all = texts().filter { it.boundsInRoot.width > 0.5f && it.boundsInRoot.height > 0.5f && name(it).isNotBlank() }
         val shown = mutableListOf<Pair<String, androidx.compose.ui.geometry.Rect>>()
+        val fades = mutableSetOf<androidx.compose.ui.geometry.Rect>() // (899: writing at the edge of a list that scrolls: it fades out there on purpose)
         for (n in all) {
             val r = layoutOf(n) ?: continue
             if (name(n).contains("old castle gate", ignoreCase = true) && n.boundsInRoot.height >= n.size.height - 1.5f) rowSeen = true
-            var p = n.parent; var scrolls = false
-            while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) scrolls = true; p = p.parent }
+            var p = n.parent; var scrolls = false; var pane: androidx.compose.ui.geometry.Rect? = null
+            while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) { scrolls = true; if (pane == null) pane = p.boundsInRoot }; p = p.parent }
             if (!scrolls && (n.size.height - n.boundsInRoot.height > 3f || r.multiParagraph.height - r.size.height > 3f)) bad += "$what CUT '${name(n).take(40)}' text ${r.multiParagraph.height} box ${n.size.height} shown ${n.boundsInRoot.height}"
             val src = r.layoutInput.text.text
             if ((0 until r.lineCount - 1).any { l -> val e = r.getLineEnd(l, visibleEnd = true); e in 1 until src.length && src[e - 1].isLetter() && src[e].isLetter() }) bad += "$what BROKEN '${src.take(60)}'"
@@ -90,6 +91,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
             val top = n.positionInRoot.y + (n.size.height - r.multiParagraph.height).coerceAtLeast(0f) * 0f
             // (one sliding line: measured without an edge, drawn inside its own)
             if (r.layoutInput.constraints.hasBoundedWidth) shown += name(n) to androidx.compose.ui.geometry.Rect(n.positionInRoot.x + left, top + r.getLineTop(0), n.positionInRoot.x + right, top + r.getLineBottom(r.lineCount - 1)).intersect(o)
+                .also { w -> pane?.let { v -> if (w.bottom > v.bottom - 44f || w.top < v.top + 1f) fades += w } }
         }
         for (a in shown.indices) for (b in a + 1 until shown.size) {
             val x = shown[a].second.intersect(shown[b].second)
@@ -109,6 +111,13 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
             n.children.forEach(::walk)
         }
         compose.onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().forEach(::walk)
+        // 899: the window's own words stand out from what is really drawn behind them (measured on the picture). Before: "Hide from library" red on
+        // the green blade 1.9 to 1, "About" lime on white 1.3, a lit "Options" black on the dark bar 2.5. (Not under More's or a page's turn: settled by now.)
+        val b = hardwareShot(dm)
+        shown.forEach { (t, r) -> drawnContrast(b, r).let { k ->
+            if (t.lowercase().trim() in OWN_WORDS && k < 2.6f && r !in fades) bad += "$what FAINT '$t' ${"%.2f".format(k)} to 1"
+            if (System.getenv("VOLTCAP_WEAK") != null && k < 3.2f) println("WEAK ${"%.2f".format(k)} $layout $screen $what '${t.take(60)}' ${r.left.toInt()},${r.top.toInt()} ${r.width.toInt()}x${r.height.toInt()}")
+        } }
         if (System.getenv("VOLTCAP_SHOT893") != null) java.io.FileOutputStream(java.io.File(java.io.File("build/sweep893").apply { mkdirs() }, "${layout}_${screen}_$what.png")).use { o -> hardwareShot(dm).compress(android.graphics.Bitmap.CompressFormat.PNG, 100, o) }
         return bad
     }
@@ -118,13 +127,13 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         val (q, font) = SCREENS.getValue(screen); RuntimeEnvironment.setQualifiers(q); RuntimeEnvironment.setFontScale(font)
         val g = Game("Castlevania: Harmony of Despair and the Night of the Moon", "SNES", 1, SourceType.ROM, romPath = "/r/p.sfc")
         val meta = GameMetadata("p", "The night falls over the old castle once more. A young hunter takes the whip of the family and walks up the long road to the gate, alone. ".repeat(3), 1997, 88, 20, listOf("Platformer", "Action"), "QA Studio North", 12.0, 18.0, 25.0, 90)
-        val state = LauncherUiState().copy(metadata = mapOf(g.stableKey to meta), raProgress = mapOf(g.stableKey to RaGameProgress(NumPossibleAchievements = 120, NumAchieved = 47)))
+        val state = LauncherUiState().copy(appearance = com.shelf.launcher.data.AppearanceSettings(homeLayout = layout) /* (899: the Twin windows draw by it) */, metadata = mapOf(g.stableKey to meta), raProgress = mapOf(g.stableKey to RaGameProgress(NumPossibleAchievements = 120, NumAchieved = 47)))
         androidx.test.platform.app.InstrumentationRegistry.getInstrumentation().setInTouchMode(false)
         compose.mainClock.autoAdvance = false
         val list = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "The road to the old castle gate $i", "Walk up the whole road to the gate without being hit once, number $i.", 5 + i, null, null,
             if (i % 3 == 0) "2026-11-01 10:00:00" else null, null, unlockPercent = 10f + i, displayOrder = i) }
         val full = state.copy(raAchievementDetails = mapOf(g.stableKey to list))
-        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme { GameWindow(layout, g, full, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
+        compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.valueOf(System.getenv("VOLTCAP_THEME893") ?: "EMBER")) { GameWindow(layout, g, full, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
             options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}, WinOption("Hide from library", "Takes it off your library", destructive = true) {})) } }
         frames(180)
         val bad = look("closed").toMutableList()
@@ -142,3 +151,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         org.junit.Assert.assertEquals(emptyList<String>(), bad)
     }
 }
+
+/** 899: words every window writes itself (the game's own texts may run out at a list's foot). */
+private val OWN_WORDS = setOf("hide from library", "takes it off your library", "add to favorites", "game settings", "play", "start", "details", "achievements", "options", "trophies",
+    "console", "year", "genre", "made by", "played", "about", "notes", "the story", "story", "full details", "full list", "save sync", "inspect", "more", "less")

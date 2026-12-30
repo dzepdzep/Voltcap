@@ -157,7 +157,7 @@ private fun McInformation(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
         Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).height(1.dp).background(MC_INK.copy(alpha = 0.22f)))
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
             Column(Modifier.fillMaxWidth().mcGlow(on).padding(horizontal = 6.dp, vertical = 4.dp)) {
-                Text("Notes", color = McYellow, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 15.sp, style = MC_TYPE)
+                Text("Notes", color = if (on) MC_INK else McYellow, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 15.sp, style = MC_TYPE)
                 Text(ctx.summary ?: "No notes saved for this game.", color = MC_INK.copy(alpha = 0.9f), fontSize = 13.sp, lineHeight = 18.sp, style = MC_TYPE)
             }
         }
@@ -206,7 +206,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                 NativeBadge(ach.badgeName, ach.title, earned, McYellow, Modifier.size(30.dp), shape = RoundedCornerShape(4.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) McYellow else MC_INK.copy(alpha = 0.66f), fontSize = 13.sp,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) McYellow else MC_INK.copy(alpha = if (on) 1f else 0.66f), fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     Text(mcEntryLine(earned, ach.dateEarned), color = MC_INK.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp,
                                         lineHeight = 13.sp, style = MC_TYPE)
@@ -219,7 +219,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = MC_INK.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 16.sp, style = MC_TYPE,
                                     modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = MC_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = MC_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

@@ -170,10 +170,10 @@ private fun ChanStamps(ctx: WinSceneCtx, live: Boolean, pal: WiiPalette, rim: Co
                                 NativeBadge(ach.badgeName, ach.title, earned, rim, Modifier.size(30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) pal.ink else pal.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) pal.ink else pal.muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     ach.description?.let { d ->
                                         if (opened) Text(d, color = pal.ink, fontSize = 12.sp, lineHeight = 16.sp)
-                                        else WinFullText(d, color = pal.muted, fontSize = 12.sp, maxLines = 1, lineHeight = 15.sp)
+                                        else WinRowText(d, color = pal.muted, fontSize = 12.sp, maxLines = 2, lineHeight = 15.sp)
                                     }
                                 }
                                 Spacer(Modifier.width(6.dp))

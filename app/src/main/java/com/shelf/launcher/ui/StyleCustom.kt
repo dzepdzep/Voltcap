@@ -292,7 +292,7 @@ private fun SceneButtons(c: StyleCtx, p: ScenePart, g: Game, ph: Float) {
                     .clickable { if (i == 0) c.actions.play(g) else c.actions.open() },
                 contentAlignment = Alignment.Center
             ) {
-                FullText(label, color = ink, fontSize = fontSp, fontWeight = FontWeight.Bold, maxLines = 1)
+                FullText(label, color = if (i == 0 && (p.color ?: "accent") == "accent" && (p.textColor ?: "#FFFFFF").equals("#FFFFFF", ignoreCase = true)) com.shelf.launcher.ui.theme.inkOnFill(fill) /* (899: white on a pale accent) */ else ink, fontSize = fontSp, fontWeight = FontWeight.Bold, maxLines = 1)
             }
         }
     }

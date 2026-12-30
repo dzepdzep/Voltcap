@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import kotlinx.coroutines.launch
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -143,14 +144,14 @@ private fun ShelfChecklist(ctx: WinSceneCtx, live: Boolean, ink: Color, label: C
                                         NativeBadge(ach.badgeName, ach.title, earned, label, Modifier.size(26.dp), shape = RoundedCornerShape(50))
                                     }
                                     Spacer(Modifier.width(8.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else ink.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) ink else ink.copy(alpha = 0.6f), fontSize = 13.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                     Text(if (ach.fromSteam) achWorth(ach) else shelfPoints(ach.points), color = if (earned) label else ink.copy(alpha = 0.5f), fontSize = 11.sp, fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = ink.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
-                                    else WinFullText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = ink.copy(alpha = 0.9f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
+                                    else WinRowText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                                 }
                             }
                         }
@@ -175,7 +176,7 @@ private fun ShelfEntries(ctx: WinSceneCtx, live: Boolean, ink: Color, label: Col
                 val armed = confirm.armed == i
                 ShelfLine(on, ink, label) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) SHELF_RED else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                        WinFullText(o.label, color = if (o.destructive) dangerOn(ink) else ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                         o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(SHELF_RED).padding(horizontal = 8.dp, vertical = 4.dp))

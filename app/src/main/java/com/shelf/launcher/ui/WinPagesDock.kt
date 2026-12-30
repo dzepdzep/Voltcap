@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -157,7 +158,7 @@ private fun DockAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                 val ach = t.all[slot]
                     val earned = ach.isUnlocked
                     androidx.compose.runtime.key(ach.id) {
-                        NativeItem(onClick = { openId = if (openId == ach.id) null else ach.id; shownId = ach.id }, Modifier, live = live) { on ->
+                        NativeItem(onClick = { openId = if (openId == ach.id) null else ach.id; shownId = ach.id }, Modifier.onFocusChanged { WinAchAt.focus(ach.id, it.hasFocus) }, live = live) { on ->
                             androidx.compose.runtime.LaunchedEffect(on) { if (on) shownId = ach.id }
                             DockIcon(on, dockAchName(ach.title), achWorth(ach, " pts"), dim = !earned) {
                                 NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(46.dp), shape = CircleShape)

@@ -98,7 +98,7 @@ internal fun RaMatchWarning(info: RaMatchInfo, onFixLink: () -> Unit, selected: 
 }
 
 /** Unlock times come from RA as "yyyy-MM-dd HH:mm:ss" (UTC); show them in the system locale/zone. */
-private fun formatRaDate(raw: String?): String? {
+internal fun achMoment(raw: String?): String? {
     if (raw.isNullOrBlank()) return null
     return runCatching {
         val parser = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
@@ -108,7 +108,7 @@ private fun formatRaDate(raw: String?): String? {
     }.getOrDefault(raw)
 }
 
-private fun typeLabel(type: String?): String? = when (type?.trim()?.lowercase()) {
+internal fun achType(type: String?): String? = when (type?.trim()?.lowercase()) {
     "missable" -> "Missable"
     "progression" -> "Progression"
     "win_condition" -> "Win condition"
@@ -174,8 +174,8 @@ fun AchievementDetailDialog(
                 fontSize = 12.sp, fontWeight = FontWeight.Bold)
             AchFoldHeader("Details", detailsOpen) { detailsOpen = !detailsOpen }
             AchPanelBody(detailsOpen) { Column {
-            val soft = formatRaDate(achievement.dateEarned)
-            val hard = formatRaDate(achievement.dateEarnedHardcore)
+            val soft = achMoment(achievement.dateEarned)
+            val hard = achMoment(achievement.dateEarnedHardcore)
             if (!achievement.isUnlocked) {
                 DetailLine("Status", "Locked")
             } else {
@@ -186,7 +186,7 @@ fun AchievementDetailDialog(
             achievement.points?.let { DetailLine("Points", "$it") }
             val pct = achievement.unlockPercent
             if (showRarity && pct != null) DetailLine("Rarity", "Unlocked by ${formatRarity(pct)} of players")
-            typeLabel(achievement.type)?.let { DetailLine("Type", it) }
+            achType(achievement.type)?.let { DetailLine("Type", it) }
             if (matchInfo != null && matchInfo.isVerified) {
                 DetailLine("Set", "Verified by file hash")
             }
@@ -320,13 +320,13 @@ internal fun AchievementInlineDetail(
         val facts = buildList {
             if (!achievement.isUnlocked) add("Locked")
             else {
-                formatRaDate(achievement.dateEarnedHardcore)?.let { add("Hardcore $it") }
-                    ?: formatRaDate(achievement.dateEarned)?.let { add("Unlocked $it") }
+                achMoment(achievement.dateEarnedHardcore)?.let { add("Hardcore $it") }
+                    ?: achMoment(achievement.dateEarned)?.let { add("Unlocked $it") }
                     ?: add("Unlocked")
             }
             val pct = achievement.unlockPercent
             if (showRarity && pct != null) add("${formatRarity(pct)} of players")
-            typeLabel(achievement.type)?.let { add(it) }
+            achType(achievement.type)?.let { add(it) }
         }
         Text(facts.joinToString("  ·  "), color = ShelfTheme.textMuted, fontSize = 11.sp, lineHeight = 15.sp)
         if (raGameId != null && !achievement.isUnlocked) {

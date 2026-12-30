@@ -99,8 +99,8 @@ private val DiscWell = RoundedCornerShape(4.dp)
 
 /** The LCD's ink set for its pages (from the deck's lit colour on the dark glass). */
 internal class DiscInk(val lcd: Color, val glass: Color) {
-    val label = lcd.copy(alpha = 0.72f) // (885, D871: 0.6 and 0.48 were too dim to read)
-    val muted = lcd.copy(alpha = 0.66f)
+    val label = lcd.copy(alpha = 0.82f) // (885, D871: 0.6 and 0.48 were too dim to read)
+    val muted = lcd.copy(alpha = 0.76f)
     val tile = lcd.copy(alpha = 0.06f)
     val line = lcd.copy(alpha = 0.26f)
     /** The track the D-pad is on: the LCD inverted - its lit colour, written on in the glass. */
@@ -324,7 +324,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 41.dp, top = 3.dp))
-                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 41.dp, top = 1.dp))
+                                else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 41.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = if (on) k.onLit else k.lcd, fontSize = 11.sp,

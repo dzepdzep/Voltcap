@@ -225,20 +225,20 @@ private fun FileStars(ctx: WinSceneCtx, live: Boolean, base: Color, tight: Boole
                                 NativeBadge(ach.badgeName, ach.title, earned, FileYellow, Modifier.size(30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned) Color.White else Color.White.copy(alpha = 0.7f),
+                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned || on) Color.White else Color.White.copy(alpha = 0.7f),
                                         fontSize = 13.sp, fontWeight = FontWeight.Black, lineHeight = 16.sp)
-                                    Text(fileEntryLine(earned, ach.dateEarned), color = if (earned) FileYellow else Color.White.copy(alpha = 0.6f),
+                                    Text(fileEntryLine(earned, ach.dateEarned), color = if (earned) FileYellow else Color.White.copy(alpha = 0.75f),
                                         fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 14.sp)
                                 }
                                 filePoints(ach.points)?.let {
-                                    Text(it, color = if (earned) FileYellow else Color.White.copy(alpha = 0.6f), fontSize = 14.sp, fontWeight = FontWeight.Black,
+                                    Text(it, color = if (earned) FileYellow else Color.White.copy(alpha = 0.75f), fontSize = 14.sp, fontWeight = FontWeight.Black,
                                         softWrap = false, style = FileOutline, modifier = Modifier.padding(start = 6.dp))
                                 }
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.92f), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 62.dp, top = 3.dp))
-                                else WinFullText(d, color = Color.White.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = Color.White.copy(alpha = 0.82f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 62.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
@@ -267,13 +267,13 @@ private fun FileOptions(ctx: WinSceneCtx, live: Boolean, base: Color, modifier: 
                 focus = if (i == 0) focus else null, live = live) { on ->
                 androidx.compose.runtime.LaunchedEffect(on) { if (!on) confirm.leave(i) }
                 val armed = confirm.armed == i
-                val ink = when { on && o.destructive -> Color.White; on -> FileOnYellow; o.destructive -> Color(0xFFFFB3AC); else -> Color.White }
+                val ink = when { on && o.destructive -> Color.White; on -> FileOnYellow; o.destructive -> Color(0xFFFFD0CB); else -> Color.White }
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().fileSlot(on, base, red = o.destructive).padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         WinFullText(o.label.uppercase(), color = ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Black, lineHeight = 17.sp,
                             style = if (on && !o.destructive) TextStyle() else FileOutline)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.85f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.92f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("ERASE? PRESS A AGAIN TO CONFIRM  ·  MOVE AWAY TO CANCEL", color = Color.White, fontSize = 12.sp,
                         fontWeight = FontWeight.Black, lineHeight = 15.sp, style = FileOutline,

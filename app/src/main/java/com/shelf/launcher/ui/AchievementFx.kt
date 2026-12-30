@@ -162,6 +162,8 @@ internal fun NewUnlockStage(
     /** 831: how many were unlocked, when [badges] holds only some of them. */
     count: Int = badges.size,
     look: Features.UnlockLook = Features.unlockLook.state.value,
+    /** 899: the widest a badge's place gets (beside the achievement's own pane, on a low screen, the whole stage stays in view). */
+    maxCell: androidx.compose.ui.unit.Dp = 104.dp,
     /** Called once every badge has played (the caller marks them as animated then). */
     onPlayed: () -> Unit
 ) {
@@ -233,7 +235,7 @@ internal fun NewUnlockStage(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // Update 144: many unlocks at once (after playing offline) wrap onto more rows instead of being squashed or cut off.
             val perRow = (maxWidth / 64.dp).toInt().coerceAtLeast(1)
-            val cell = (maxWidth / minOf(badges.size, perRow).coerceAtLeast(1)).coerceIn(64.dp, 104.dp)
+            val cell = (maxWidth / minOf(badges.size, perRow).coerceAtLeast(1)).coerceIn(minOf(64.dp, maxCell), maxCell)
             // Each slot is the badge + 22 dp wide: that is exactly one cell, so the row never runs past the screen; and no
             // fixed height, so the capsule and the title under the badge get their room (update 91).
             val badge = cell - 22.dp

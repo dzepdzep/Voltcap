@@ -120,10 +120,12 @@ private fun SideTitle(c: StyleCtx, category: Boolean, compact: Boolean) {
     Row(Modifier.padding(start = 6.dp, end = 10.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (category) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)
-            FullText(
-                c.categoryLabel.uppercase(), color = Color.White.copy(alpha = 0.8f), fontSize = size, fontWeight = FontWeight.Bold,
-                letterSpacing = 2.sp, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW), modifier = Modifier.weight(1f, fill = false)
-            )
+            // (899: 'SUPER NINTENDO ENTERTAINMENT SYSTEM' slid in 38 % of the line with half of it empty: closer and a little smaller first,
+            // then the console's short name - never by the game's name, or it would change its size from game to game)
+            androidx.compose.material3.ProvideTextStyle(androidx.compose.material3.LocalTextStyle.current.merge(nameTextStyle(NameBackdrop.SHADOW))) {
+                TrackedFitText(c.categoryLabel.uppercase(), Color.White.copy(alpha = 0.8f), size, 2.sp, Modifier.weight(1.2f, fill = false), minSize = 11.sp, minSpacing = 0.4.sp,
+                    fontWeight = FontWeight.Bold, short = c.state.platformFilter?.let { com.shelf.launcher.data.ConsoleNames.short(it).uppercase() })
+            }
             if (g != null) Box(Modifier.padding(horizontal = 10.dp).width(2.dp).height(if (compact) 12.dp else 15.dp).background(sideTrim()))
         }
         if (g != null) FullText(

@@ -732,7 +732,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
             Box(Modifier.weight(1f)) {
                 KeyRow(sceneKeys(ctx), slots = sceneKeySlots(ctx)) { k ->
                     SceneKeyStyled(k, if (k.primary) green else Color.White.copy(alpha = 0.08f), if (k.primary) androidx.compose.ui.graphics.lerp(green, Color.White, 0.25f) else Color.White.copy(alpha = 0.2f),
-                        Color.White, com.shelf.launcher.ui.theme.textOn(if (k.primary) androidx.compose.ui.graphics.lerp(green, Color.White, 0.25f) else Color.White.copy(alpha = 0.2f), Color.White), Color.Transparent, Color.White, RoundedCornerShape(3.dp), height = if (k.primary) 40.dp else 34.dp, upper = k.primary)
+                        Color.White, if (k.primary) com.shelf.launcher.ui.theme.textOn(androidx.compose.ui.graphics.lerp(green, Color.White, 0.25f), Color.White) else Color.White /* (899: a see-through key was judged as if it were solid white - black letters on the dark bar) */, Color.Transparent, Color.White, RoundedCornerShape(3.dp), height = if (k.primary) 40.dp else 34.dp, upper = k.primary)
                 }
             }
         }

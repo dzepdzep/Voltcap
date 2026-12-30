@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
@@ -220,14 +221,14 @@ private fun HubMedals(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 HubMedalDisc(com.shelf.launcher.data.RaBadges.url(ach.badgeName), earned, a, 28.dp, ach.title)
                                 Spacer(Modifier.width(8.dp))
-                                Text(ach.title ?: "Untitled", color = if (earned) Color.White else HUB_ENGRAVE.copy(alpha = 0.7f), fontSize = 13.sp,
+                                Text(ach.title ?: "Untitled", color = if (earned || on) Color.White else HUB_ENGRAVE.copy(alpha = 0.7f), fontSize = 13.sp,
                                     fontWeight = if (on) FontWeight.Black else FontWeight.Bold, lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                 Text(achWorth(ach, " PTS").ifEmpty { "-" }, color = if (earned) a else HUB_ENGRAVE.copy(alpha = 0.5f), fontSize = 10.sp,
                                     fontWeight = FontWeight.Black, letterSpacing = 1.sp, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = HUB_ENGRAVE.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
-                                else WinFullText(d, color = HUB_ENGRAVE.copy(alpha = 0.62f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
+                                else WinRowText(d, color = HUB_ENGRAVE.copy(alpha = 0.62f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 36.dp, top = 2.dp))
                             }
                             if (opened) {
@@ -279,7 +280,7 @@ private fun HubSwitches(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     }
                     Spacer(Modifier.width(10.dp))
                     Column(Modifier.weight(1f)) {
-                        WinFullText(o.label.uppercase(), color = if (o.destructive) HUB_COVER_RED else HUB_ENGRAVE, fontSize = 13.sp, maxLines = 2,
+                        WinFullText(o.label.uppercase(), color = if (o.destructive) dangerOn(HUB_ENGRAVE) else HUB_ENGRAVE, fontSize = 13.sp, maxLines = 2,
                             fontWeight = FontWeight.Black, letterSpacing = 1.sp, lineHeight = 17.sp)
                         o.sub?.let { WinFullText(it, color = HUB_ENGRAVE.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         // (682v, owner 18 Nov: the confirmation readable and spaced - 12 sp on 16, a 6 dp gap above, room inside its box)

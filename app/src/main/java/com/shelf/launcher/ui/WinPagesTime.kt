@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -193,7 +194,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                                     NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(26.dp), shape = RoundedCornerShape(6.dp))
                                     Spacer(Modifier.width(8.dp))
                                     Column(Modifier.weight(1f)) {
-                                        WholeWordsText(ach.title ?: "Untitled", color = if (earned) TIME_INK else TIME_INK.copy(alpha = 0.6f), fontSize = 13.sp,
+                                        WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) TIME_INK else TIME_INK.copy(alpha = 0.6f), fontSize = 13.sp,
                                             fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                         Text(timeMilestoneWhen(earned, ach.dateEarned), color = if (earned) a else TIME_INK.copy(alpha = 0.5f), fontSize = 10.sp,
                                             fontWeight = FontWeight.SemiBold, lineHeight = 13.sp)
@@ -205,7 +206,7 @@ private fun TimeMilestones(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                                 }
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = TIME_INK.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 34.dp, top = 2.dp))
-                                    else WinFullText(d, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 34.dp, top = 1.dp))
+                                    else WinRowText(d, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 34.dp, top = 1.dp))
                                 }
                                 if (opened) ach.unlockPercent?.let { pc ->
                                     Text("%.1f %% of players reached this".format(pc), color = a.copy(alpha = 0.9f), fontSize = 10.sp,
@@ -246,7 +247,7 @@ private fun TimeBranches(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Mo
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(50)).background(if (on) ink.copy(alpha = 0.2f) else TIME_INK.copy(alpha = 0.05f))
                         .border(if (on) 2.dp else 1.dp, if (on) ink else ink.copy(alpha = 0.4f), RoundedCornerShape(50)).padding(horizontal = 14.dp, vertical = 6.dp),
                         verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (o.destructive) TIME_RED else TIME_INK, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
+                        WinFullText(o.label, color = if (o.destructive) dangerOn(TIME_INK) else TIME_INK, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                         o.sub?.let { WinFullText(it, color = TIME_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,

@@ -90,10 +90,10 @@ internal fun airyMove(dir: Int): ContentTransform =
 
 private val AhInk = Color(0xFF2D3440)
 private val AhMuted = Color(0xFF55606F)
-private val AhSoft = Color(0xFF7A8493)
+private val AhSoft = Color(0xFF636D7B)
 private val AhLine = Color(0xFFDDE5EF)
 private val AhWell = Color(0xFFE9EFF6)
-private val AhRed = Color(0xFFE0525E)
+private val AhRed = Color(0xFFC93A47)
 private val AhCard = RoundedCornerShape(16.dp)
 private val AhPill = RoundedCornerShape(50)
 
@@ -209,7 +209,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                                 NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) AhInk else AhMuted, fontSize = 13.sp,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || lit) AhInk else AhMuted, fontSize = 13.sp,
                                         fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                                     Text(airyStarLine(earned, ach.dateEarned), color = if (earned) ahLabel(accent) else AhSoft, fontSize = 11.sp, lineHeight = 14.sp)
                                 }
@@ -223,7 +223,7 @@ private fun AiryStars(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier: 
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFF66707E), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 40.dp, top = 3.dp))
-                                else WinFullText(d, color = AhSoft, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = AhSoft, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

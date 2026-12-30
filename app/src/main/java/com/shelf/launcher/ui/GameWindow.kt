@@ -1319,12 +1319,14 @@ internal fun GameWindow(
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) { WithTestScale {
         ImmersiveDialogWindow()
+        val achKeys = remember { arrayOfNulls<(androidx.compose.ui.input.key.KeyEvent) -> Boolean>(1) }
         // (v0.6.66, D135: an A pressed inside the window is the window's own — a Play click after it is real.)
         androidx.compose.foundation.layout.Box(Modifier.noteInput().onPreviewKeyEvent { e ->
             if (QaTrace.on) android.util.Log.e("VoltcapQA", "winkey ${e.nativeKeyEvent.keyCode} ${e.type}")
             // (682aq8, D391: keys pressed in the game window are input too - the window's dialog never passes them through the
             // activity, so after half an hour of D-pad in a window the home behind it had dimmed to black as if left alone.)
             HomeIdle.poke()
+            if (!closingFlag[0] && achKeys[0]?.invoke(e) == true) return@onPreviewKeyEvent true // (899: X / Y on the achievements page)
             if (UnlockMoment.key(e)) return@onPreviewKeyEvent true // (831: any button skips the new unlocks playing over the window)
             // v0.6.66 popup polish (Odin, Twin desk, A B A B at 120 ms): the second A came down while the window flew back, but
             // a button clicks on release and the window was gone by then — the open-again was lost and the last B fell on the
@@ -1448,13 +1450,39 @@ internal fun GameWindow(
         val hasTrophies = state.raAchievementDetails[g.stableKey].orEmpty().isNotEmpty()
         // Update 202: a Manual button beside the window's small icons, only for a game that has a manual.
         val hasManual = rememberHasManual(g)
+        // 899: X shows the next lot from anywhere on the page - the light waits at the hand-over's holder while the rows change and stands on the
+        // first of the new ones; Y is the page's Full list key.
+        val achTurn = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val showAch = {
+            val all = state.raAchievementDetails[g.stableKey].orEmpty()
+            if (winAchShows(all).size > 1) {
+                handoff.hold()
+                Features.winTrophyOrder.value = nextWinAchShow(all, trophyOrderFor(all, Features.winTrophyOrder.value))
+                achTurn.intValue++
+            }
+        }
+        val fullList = { WinAchAt.openOn(g.stableKey); onAchievements() }
+        androidx.compose.runtime.SideEffect { achKeys[0] = keys@{ e ->
+            if (pageNow != WinPage.TROPHIES || e.key != androidx.compose.ui.input.key.Key.ButtonX && e.key != androidx.compose.ui.input.key.Key.ButtonY) return@keys false
+            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && e.nativeKeyEvent.repeatCount == 0 && !handoff.holding) { if (e.key == androidx.compose.ui.input.key.Key.ButtonX) showAch() else fullList() }
+            true
+        } }
+        LaunchedEffect(achTurn.intValue) {
+            if (achTurn.intValue == 0) return@LaunchedEffect
+            repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+            lightFirstAch(listFocus, winFocusManager)
+            if (handoff.focused) runCatching { winFocusManager.moveFocus(androidx.compose.ui.focus.FocusDirection.Next) }
+            handoff.release { keyView.dispatchKeyEvent(it) }
+        }
+        androidx.compose.runtime.DisposableEffect(g.stableKey) { WinAchAt.last = null; onDispose { } }
         val extras = WinExtras(
             plan,
             onOptions = { if (options.isNotEmpty()) page = WinPage.OPTIONS else onOptions() },
             // (Update 127: on the Cross menu the achievements open as the menu's own column, CrossTrophies.kt.)
             onAchievements = { if (hasTrophies && !crossTrophiesOn(layout)) page = WinPage.TROPHIES else onAchievements() },
             onSync = onSync,
-            onFullAchievements = onAchievements,
+            onFullAchievements = fullList,
+            onAchShow = showAch,
             onLoadComments = onLoadComments,
             onManual = if (hasManual) ({ com.shelf.launcher.data.ManualLinks.open?.invoke(g); Unit }) else null,
             // (Update 285: only while no piece is out — not for apps, nor on the TV room's set / from the other screen.)
@@ -1510,7 +1538,8 @@ internal fun GameWindow(
                     // (A native page's leaving copy holds no requester and is inert: no wait for it - Phase 2, WinFocusRoboTest: the
                     // 60 ms left nothing lit for 4 frames and an L1 / R1 in them was lost. The shared page still waits for its own.)
                     if (!nativePages(scene)) kotlinx.coroutines.delay(60)
-                    if (!focusWhenAttached(listFocus)) { onPlay = true; runCatching { playFocus.requestFocus() } }
+                    // (899: the achievements page opens on its first achievement - its order key is one Up away.)
+                    if (!(if (page == WinPage.TROPHIES) lightFirstAch(listFocus, winFocusManager) else focusWhenAttached(listFocus))) { onPlay = true; runCatching { playFocus.requestFocus() } }
                 }
                 PageFocus.PERF -> {
                     fromPerf = false
@@ -1911,7 +1940,9 @@ private class WinExtras(
     /** Update 202: opens the game's manual (null: it has none — no Manual button). */
     val onManual: (() -> Unit)? = null,
     /** Update 285: brings the game's piece out to turn round (null: it's out already — no Inspect button). */
-    val onInspect: (() -> Unit)? = null
+    val onInspect: (() -> Unit)? = null,
+    /** 899: the achievements page shows the next lot - all, locked, unlocked, next up (X). */
+    val onAchShow: () -> Unit = {}
 ) {
     fun has(p: WinPart) = (plan[p] ?: WinSlot.OFF) != WinSlot.OFF
     fun at(p: WinPart, slot: WinSlot) = (plan[p] ?: WinSlot.OFF) == slot
@@ -2836,7 +2867,10 @@ private fun SceneBody(
         // (529m, frame review k529l2: on a page the hint's room went to the scene, so the case and card jumped at the first
         // frame of Info -> Details. A layout with its own pages keeps the hint - and its room - on every page.)
         // (529r: on a page the hint goes back to the first page, as B does there; on the first page it closes the window.)
-        LabBackHint({ if (page != WinPage.MAIN) setPage(WinPage.MAIN) else onClose() }, Modifier.padding(top = 4.dp))
+        Row(Modifier.padding(top = 4.dp)) {
+            if (page == WinPage.TROPHIES && winAchShows(list).size > 1) WinAchShowHint(winAchShowWord(list, trophyOrderFor(list, Features.winTrophyOrder.state.value)), extras.onAchShow)
+            LabBackHint({ if (page != WinPage.MAIN) setPage(WinPage.MAIN) else onClose() })
+        }
     }
     else DrawWinScene(scene, ctx)
 }
@@ -3174,14 +3208,23 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
         if (narrow) { Spacer(Modifier.height(4.dp)); orderRow(Modifier.fillMaxWidth(), true) }
         else if (tight) { Spacer(Modifier.height(4.dp)); progress(Modifier.fillMaxWidth().height(3.dp)) }
         Spacer(Modifier.height(if (native) 6.dp else 8.dp))
-        Column(Modifier.fillMaxWidth().weight(1f).pageScroll(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        val on6 = remember { intArrayOf(-1) } // (899: the achievement the controller is on; L2 / R2 go six on, as in every achievement list)
+        val focusTo = androidx.compose.ui.platform.LocalFocusManager.current
+        Column(Modifier.fillMaxWidth().weight(1f).onPreviewKeyEvent { e ->
+            val dir = when (e.key) { androidx.compose.ui.input.key.Key.ButtonL2 -> -1; androidx.compose.ui.input.key.Key.ButtonR2 -> 1; else -> return@onPreviewKeyEvent false }
+            if (on6[0] < 0) return@onPreviewKeyEvent false
+            if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) repeat(kotlin.math.abs(achJump(on6[0], dir, list.size) - on6[0])) {
+                focusTo.moveFocus(if (dir > 0) androidx.compose.ui.focus.FocusDirection.Down else androidx.compose.ui.focus.FocusDirection.Up)
+            }
+            true
+        }.pageScroll(), verticalArrangement = Arrangement.spacedBy(5.dp)) {
             if (!tight && !narrow) orderRow(Modifier, false)
-            list.forEach { a ->
+            list.forEachIndexed { at, a ->
                 androidx.compose.runtime.key(a.id) {
                     val opened = openId == a.id
                     // (Achievements compact hotfix, update 529: opening an achievement shows its facts; its comments are a folded row
                     // of their own, fetched only when opened.)
-                    WinRow(look, onClick = { openId = if (opened) null else a.id }) { on ->
+                    WinRow(look, Modifier.onFocusChanged { WinAchAt.focus(a.id, it.isFocused); if (it.isFocused) on6[0] = at else if (on6[0] == at) on6[0] = -1 }, onClick = { openId = if (opened) null else a.id }) { on ->
                         val rowInk = if (on) look.btnOnInk else look.btnInk
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             AsyncImage(
@@ -3200,13 +3243,13 @@ private fun WindowTrophies(look: WinLook, g: Game, state: LauncherUiState, listF
                             // (529r, owner P0 - Coverflow ×1.3 showed a sliver of the first row: these texts took the theme's 24 sp line,
                             // so a 13 sp name in two lines was ~62 dp at ×1.3. Their own line heights now - same size, nothing hidden.)
                             androidx.compose.material3.Text(
-                                a.title ?: "Achievement", color = rowInk.copy(alpha = if (a.isUnlocked) 1f else 0.62f), fontSize = 13.sp,
+                                a.title ?: "Achievement", color = rowInk.copy(alpha = if (a.isUnlocked || on) 1f else 0.62f), fontSize = 13.sp,
                                 fontWeight = FontWeight.SemiBold, fontFamily = if (look.mono) FontFamily.Monospace else null, lineHeight = 17.sp
                             )
                             a.description?.let {
                                 if (opened) androidx.compose.material3.Text(
-                                    it, color = rowInk.copy(alpha = if (a.isUnlocked) 0.78f else 0.5f), fontSize = 11.sp, lineHeight = 14.sp
-                                ) else WinFullText(it, color = rowInk.copy(alpha = if (a.isUnlocked) 0.78f else 0.5f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
+                                    it, color = rowInk.copy(alpha = if (a.isUnlocked || on) 0.78f else 0.5f), fontSize = 11.sp, lineHeight = 14.sp
+                                ) else WinFullText(it, color = rowInk.copy(alpha = if (a.isUnlocked || on) 0.78f else 0.5f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
                             }
                         }
                         if (!narrow) a.points?.let {

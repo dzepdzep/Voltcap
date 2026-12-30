@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.graphics.asAndroidBitmap
 
@@ -1035,14 +1036,20 @@ internal fun panelInk(look: Features.PanelLook): Color = when (look) {
     Features.PanelLook.THEME -> ShelfTheme.colors.textPrimary
 }
 
+/**
+ * 899: how solid a light panel is at [opacity] (0..1). Its writing is dark, so over dark art it can't be as thin as a dark panel: at the usual
+ * 62 % it came out a muddy grey with grey words on it. The setting still makes it thinner and thicker. Pure.
+ */
+internal fun lightPanelAlpha(opacity: Float): Float = 0.66f + 0.32f * opacity.coerceIn(0f, 1f)
+
 /** A glass / dark / theme panel behind part of a style home. */
 @Composable
 internal fun Modifier.stylePanel(look: Features.PanelLook, opacity: Float, shape: Shape): Modifier {
     val (fill, edge) = when (look) {
-        Features.PanelLook.LIGHT -> Color.White.copy(alpha = 0.72f * opacity) to Color.White.copy(alpha = 0.75f)
+        Features.PanelLook.LIGHT -> Color.White.copy(alpha = lightPanelAlpha(opacity)) to Color.White.copy(alpha = 0.75f)
         // Update 151: the dark glass takes the theme's colour (it was one fixed grey whatever the theme).
         Features.PanelLook.DARK -> themeDark(Color(0xFF0A0E15)).copy(alpha = 0.85f * opacity) to ShelfTheme.accent.copy(alpha = 0.16f)
-        Features.PanelLook.THEME -> ShelfTheme.colors.surface.copy(alpha = 0.9f * opacity) to ShelfTheme.accent.copy(alpha = 0.3f)
+        Features.PanelLook.THEME -> ShelfTheme.colors.surface.let { it.copy(alpha = if (it.luminance() > 0.4f) lightPanelAlpha(opacity) else 0.9f * opacity) } to ShelfTheme.accent.copy(alpha = 0.3f)
     }
     return this.clip(shape).background(fill).border(1.dp, edge, shape)
 }

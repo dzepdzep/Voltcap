@@ -198,7 +198,7 @@ private fun MagChecklist(ctx: WinSceneCtx, st: MagStyle, live: Boolean, modifier
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = st.ink, fontFamily = st.body, fontSize = 11.sp, lineHeight = 15.sp, fontStyle = FontStyle.Italic,
                                     modifier = Modifier.padding(start = 52.dp, top = 1.dp))
-                                else WinFullText(d, color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
+                                else WinRowText(d, color = st.muted, fontFamily = st.body, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 52.dp, top = 1.dp))
                             }
                             if (opened) {

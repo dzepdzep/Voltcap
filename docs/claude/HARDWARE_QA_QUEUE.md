@@ -365,6 +365,21 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-106 Update 899 (for the version after v0.7.2) - OPEN: Thor or Flip 2, point 5 on the Flip 2, points 6 to 12 first (needs a build with 899)
+Level 1, QA app only. Put theme, layout and text size back afterwards.
+1. Themes Ember and Lobby, a game's window, its pages (R1) in Blades, Cardboard box, Panels, Airy, Artwork library, Storage boxes, Pocket ribbon and Rental shop: "Hide from library", locked achievements and the small labels are easy to read (D928).
+2. Library's and Custom's window, More open, go through the keys: you always see which one you are on, and only one (D929, D930).
+3. Cardboard box home, normal text: the sticker and the two arrows stand left of the box, not on a game; tapping the arrows turns the box; its words are whole (D931).
+4. Lobby: Dashboard's panels are nearly white (D932); File select, a gold block; Circuit board's bolt; Side menu with Super Nintendo: its short name, standing still while you go through the games (D933).
+5. Pocket Quest's window beside the pulled-out cartridge, largest text (font 1.6, parts 1.5): one whole achievement, "Play game" on one line on every page, L1 / R1 turn the pages (D934).
+6. A game with many achievements, "Full list" (dark and light theme): at least four stand on the left, the one you're on in full on the right. L1 / R1 change the filter from anywhere, the light stays in the list and never flashes on the filters; X order, Y look, L2 / R2 six on. Right or A goes to Comments / Pin, Left or B back. Hold Down: smooth, one by one. Comments open: their list has the light, B closes them. By touch: tap filters, achievements, keys (D935).
+7. "All games" there (or Achievements on the home): L1 / R1 Games / Near completion / Timeline, Y the look. Open the sixth game, B: back on that game. B again: home (D936).
+8. Anything you're on in menus and lists is brighter than its neighbours, never darker, in Ember and Lobby (D937).
+9. The window of a game with many achievements, page Achievements, in three layouts and in TV room: L2 / R2 go six on and back (D938).
+10. Steam game's achievements: the same page, without Comments (D935).
+11. The window of a game with many achievements, page Achievements, in six layouts (Bar, Camera, Discs, Pocket classic, Tiles, Terminal among them): the first achievement has the light; X goes all, locked, unlocked, next up, each time on the first one; Y opens the full list on the achievement you're on, B is back in the window (D939, D940).
+12. The same pages: nothing slides by itself (but in very low windows with large text), Up and Down go one by one without the list jumping back, held as well; the one you're on is bright and whole; A opens it: how many players have it (D941, D942).
+
 ### HW-105 Update 898 (for the version after v0.7.2) - OPEN: Thor, points 4 to 6 on any handheld (needs a build with 898)
 Level 1, QA app only. Put the theme back afterwards.
 1. Light theme (Lobby), second screen, both looks: go through all pages. Every word, bar and chip can be read; the icons in the dock and the top pills are light on dark.

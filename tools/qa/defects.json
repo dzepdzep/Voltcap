@@ -11872,6 +11872,239 @@
     "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
    ],
    "fix": "898: the picture starts below the tag, smaller where it must"
+  },
+  {
+   "id": "D928",
+   "title": "Game windows: small writing close to its own background in about 25 of them (Hide from library, locked achievements, labels, white on orange keys)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WeakText899.kt"
+   ],
+   "fix": "899: each window's greys, reds and accents are strong enough on what is behind them; the windows' own words are measured in every run of the sweep"
+  },
+  {
+   "id": "D929",
+   "title": "Library window: the key you are on (Options behind More) had black letters on a dark key; Less had the same bright frame as the key you are on",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WeakText899.kt"
+   ],
+   "fix": "899: white letters; Less has a thinner, dimmer frame"
+  },
+  {
+   "id": "D930",
+   "title": "Custom window, light theme: the key you are on could hardly be told from the others",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WeakText899.kt"
+   ],
+   "fix": "899: the layout's colour is deepened on a light panel, as its pages did"
+  },
+  {
+   "id": "D931",
+   "title": "Cardboard box: the box's sticker and its arrows lay on the first games",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Readable899Test.kt"
+   ],
+   "fix": "899: they stand in the strip left of the box, the console's name in whole words"
+  },
+  {
+   "id": "D932",
+   "title": "Dashboard, light theme: panels a muddy grey with grey words",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Readable899Test.kt"
+   ],
+   "fix": "899: light panels are nearly solid; the opacity setting still changes them"
+  },
+  {
+   "id": "D933",
+   "title": "Homes: white on File select's gold block, on Custom's orange Play, on Blades' bright green; Circuit board's bolt pale yellow on white; Side menu's console name sliding",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "Measured on the drawn pictures of every home and game window, 30 Dec 2026 (CLOUD RENDER, themes Lobby and Ember)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Readable899Test.kt"
+   ],
+   "fix": "899: dark writing on pale colours, a shade under Blades' heading, a drawn bolt, the short console name where the long one does not fit"
+  },
+  {
+   "id": "D934",
+   "title": "Pocket Quest window beside the pulled-out cartridge, largest text: half an achievement, Play game broken over two lines",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "WindowSweep893 at the Flip 2's size with the layout's own settings, 30 Dec 2026 (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
+   ],
+   "fix": "899: the shown page keeps its name, the others are small blocks; the lone key's word gets a little smaller"
+  },
+  {
+   "id": "D935",
+   "title": "Achievement page: one achievement in view under a tall header and a bar of folding panels; details pushed the list apart; filter, order and look were a walk away",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "owner, 30 Dec 2026: achievement navigation still needs a lot of improvement, nicer to look at and to control",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchBoard899RoboTest.kt"
+   ],
+   "files": [
+    "ui/AchBoard.kt",
+    "ui/AchievementListDialog.kt"
+   ],
+   "fix": "899: one line of header, filters as tabs (L1 / R1 from anywhere), X order, Y look, L2 / R2 six on; the list left, the chosen one in full on the right with its comments; four whole achievements on a Thor"
+  },
+  {
+   "id": "D936",
+   "title": "Achievements of all games: two rows of buttons above the list; B in a game opened from it went to the home screen",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "code review with the owner's report, 30 Dec 2026",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchBoard899RoboTest.kt"
+   ],
+   "files": [
+    "ui/HubScreens.kt",
+    "ui/LauncherScreen.kt"
+   ],
+   "fix": "899: the same tabs and keys; B comes back to the page, on the tab and game you left; cards of one height"
+  },
+  {
+   "id": "D937",
+   "title": "What the controller is on was darker than the things beside it on dark themes, picture included (Material's film in black)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "render of the all games page, 30 Dec 2026 (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/FocusFilm899Test.kt"
+   ],
+   "files": [
+    "ui/theme/Theme.kt"
+   ],
+   "fix": "899: the film is a touch of the theme's own ink"
+  },
+  {
+   "id": "D938",
+   "title": "Game window, long achievement list: only one achievement at a time",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "owner, 30 Dec 2026: achievement navigation still needs a lot of improvement, nicer to look at and to control",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchWalk839RoboTest.kt"
+   ],
+   "files": [
+    "ui/NativePageKit.kt",
+    "ui/GameWindow.kt"
+   ],
+   "fix": "899: L2 / R2 six on in every layout's list"
+  },
+  {
+   "id": "D939",
+   "title": "Game window, Achievements: one key went through nine orders, with the light on it; locked / unlocked was hard to reach and the page opened on that key",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "owner, 30 Dec 2026: the achievements in the game window popups too (nicer to look at and to control)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WinAch899RoboTest.kt"
+   ],
+   "files": [
+    "ui/WinAch.kt",
+    "ui/GameWindow.kt",
+    "ui/PopupLab.kt"
+   ],
+   "fix": "899: the page opens on the first achievement; X shows all, locked, unlocked, next up (said beside Back), the light on the first one"
+  },
+  {
+   "id": "D940",
+   "title": "Game window, Achievements: the full list closed the window, B in it went home and it opened at the top",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "owner, 30 Dec 2026: the achievements in the game window popups too (nicer to look at and to control)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WinAch899RoboTest.kt"
+   ],
+   "files": [
+    "ui/WinAch.kt",
+    "ui/LauncherScreen.kt",
+    "ui/AchievementListDialog.kt"
+   ],
+   "fix": "899: Y opens it over the window on the achievement you're on; B is back in the window"
+  },
+  {
+   "id": "D941",
+   "title": "Game window, Achievements: every long description slid sideways at once, and a row coming into view changed its height, so the list jumped going up",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "cloud test and pictures, 30 Dec 2026",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/AchWalk839RoboTest.kt"
+   ],
+   "files": [
+    "ui/FitText.kt",
+    "ui/NativePageKit.kt",
+    "ui/WinPages*.kt"
+   ],
+   "fix": "899: WinRowText wraps; only a list with room for hardly one row keeps one sliding line"
+  },
+  {
+   "id": "D942",
+   "title": "Game window, Achievements: the achievement you're on stayed grey while locked, its last line stood in the list's faded edge, and opening it said nothing new in eleven layouts",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 899, awaiting hardware (HW-106)",
+   "found": "cloud pictures, 30 Dec 2026",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/WinAch899RoboTest.kt"
+   ],
+   "files": [
+    "ui/WinPages*.kt",
+    "ui/NativePageKit.kt",
+    "ui/WinAch.kt"
+   ],
+   "fix": "899: full ink for the lit one, room to the faded edges, opened: how many players have it and when you got it"
   }
  ]
 }

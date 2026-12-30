@@ -312,7 +312,7 @@ private fun CameraAlbum(ctx: WinSceneCtx, live: Boolean, k: CameraInk, modifier:
                                     ach.description?.let { d ->
                                         if (opened) Text(d, color = ink, fontFamily = k.font, fontSize = k.fs(4.5f), lineHeight = k.fs(6f),
                                             modifier = Modifier.padding(top = k.u))
-                                        else WinFullText(d, color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL), maxLines = 1,
+                                        else WinRowText(d, color = if (lit) k.c3 else k.c1, fontFamily = k.font, fontSize = k.fs(4f), lineHeight = k.fs(CAM_LH_SMALL), maxLines = 2, wide = true,
                                             modifier = Modifier.padding(top = k.u * 0.5f))
                                     }
                                     if (opened) ach.unlockPercent?.let { pc ->

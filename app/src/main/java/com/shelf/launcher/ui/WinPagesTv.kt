@@ -343,7 +343,7 @@ private fun TtxAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier,
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = TTX_WHITE, fontSize = 10.sp, fontFamily = TTX, lineHeight = 13.sp, modifier = Modifier.padding(start = 15.dp))
                                 // (tight: one line that slides - A still opens the whole text)
-                                else WinFullText(d, color = TTX_WHITE.copy(alpha = 0.75f), fontSize = 10.sp, maxLines = if (tight) 1 else 2, lineHeight = 13.sp, fontFamily = TTX,
+                                else WinRowText(d, color = TTX_WHITE.copy(alpha = 0.75f), fontSize = 10.sp, maxLines = if (tight) 1 else 2, lineHeight = 13.sp, fontFamily = TTX,
                                     modifier = Modifier.padding(start = 15.dp))
                             }
                             if (opened) {

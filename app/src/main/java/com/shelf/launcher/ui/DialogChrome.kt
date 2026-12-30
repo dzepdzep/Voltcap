@@ -449,6 +449,10 @@ fun ShelfDialog(
     // Update 493 (Layout-aware windows, phase 1): true → the frame follows the home layout when that's switched on
     // (WindowLook). Only the windows that ask for it; every other popup keeps its frame.
     layoutAware: Boolean = false,
+    /** 899 (AchBoard): the window's own first line instead of icon + title; it then takes the screen's height, its body the room between. */
+    head: (@Composable () -> Unit)? = null,
+    /** 899: keys that work from anywhere in the window (L1 / R1 ...), before what has the focus sees them. */
+    onKeys: ((androidx.compose.ui.input.key.KeyEvent) -> Boolean)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ShelfDialog")
@@ -472,28 +476,29 @@ fun ShelfDialog(
             Modifier
                 .then(pad.window)
                 .fillMaxWidth(widthFraction)
-                .heightIn(max = screen.height * 0.94f)
+                .then(if (head != null) Modifier.height(screen.height * 0.95f) else Modifier.heightIn(max = screen.height * 0.94f))
+                .then(if (onKeys != null) Modifier.onPreviewKeyEvent { onKeys(it) } else Modifier)
                 .windowFrame(winStyle, uiRounded(WindowLook.corner(winStyle, if (com.shelf.launcher.data.Features.pixelUi.value) 0.dp else 24.dp, false, com.shelf.launcher.data.Features.pixelUi.value)))
         ) { WindowColors(winStyle) {
             Column(Modifier.fillMaxWidth()) {
-                DialogHeader(icon = icon, title = title, subtitle = subtitle, onDismiss = onDismiss)
+                if (head != null) head() else DialogHeader(icon = icon, title = title, subtitle = subtitle, onDismiss = onDismiss)
                 HeaderDivider()
                 val bodyScroll = rememberScrollState()
                 Column(
                     Modifier
-                        .weight(1f, fill = false)
+                        .weight(1f, fill = head != null)
                         .then(pad.first)
                         .fillMaxWidth()
-                        .heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f))
+                        .then(if (head != null) Modifier else Modifier.heightIn(max = screen.height * maxContentHeightFraction.coerceAtLeast(0.7f)))
                         .then(if (scrollable) Modifier.dpadScroll(bodyScroll).verticalScroll(bodyScroll) else Modifier)
-                        .padding(20.dp)
+                        .then(if (head != null) Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp) else Modifier.padding(20.dp))
                 ) { androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(bodyScroll, androidx.compose.ui.platform.LocalView.current)) { content() } }
                 // Wraps onto a second line (right-aligned) when the buttons don't fit side by side: on a narrow
                 // screen the last ones used to be squeezed to nothing.
                 androidx.compose.foundation.layout.FlowRow(
                     Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 20.dp, vertical = 16.dp),
+                        .then(if (head != null) Modifier.padding(horizontal = 16.dp, vertical = 9.dp) else Modifier.padding(horizontal = 20.dp, vertical = 16.dp)),
                     horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {

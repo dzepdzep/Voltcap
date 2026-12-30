@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -133,14 +134,14 @@ private fun SideAchievements(ctx: WinSceneCtx, live: Boolean, modifier: Modifier
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(28.dp), shape = RoundedCornerShape(6.dp))
                                     Spacer(Modifier.width(10.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else SIDE_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else SIDE_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                     Text(achWorth(ach), color = if (earned) a else SIDE_MUTED, fontSize = 12.sp, fontWeight = FontWeight.Bold, softWrap = false,
                                         modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
-                                    else WinFullText(d, color = SIDE_MUTED, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 2.dp))
+                                    else WinRowText(d, color = SIDE_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                                 }
                             }
                         }
@@ -166,7 +167,7 @@ private fun SideOptions(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                 val armed = confirm.armed == i
                 SideRow(on, a, if (o.destructive) SIDE_RED else a) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) SIDE_RED else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                        WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                         o.sub?.let { WinFullText(it, color = SIDE_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(4.dp)).background(SIDE_RED.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp))

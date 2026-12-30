@@ -88,7 +88,7 @@ private val PdWarn = Color(0xFFC0700A)
 
 /** The panel's ink set for its pages (from panelPalette - light or graphite). */
 internal class PanelInk(val ink: Color, val accent: Color, val panel: Color) {
-    val muted = ink.copy(alpha = 0.62f)
+    val muted = ink.copy(alpha = 0.7f)
     val tile = ink.copy(alpha = 0.06f)
     val line = ink.copy(alpha = 0.16f)
     val lit = lerp(accent, Color.Black, 0.28f)
@@ -146,7 +146,7 @@ private fun PanelOverview(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modifier
             Column(Modifier.fillMaxWidth().background(k.tile).border(if (on) 2.dp else 0.dp, if (on) k.accent else Color.Transparent)) {
                 Box(Modifier.fillMaxWidth().height(3.dp).background(k.accent))
                 Column(Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 6.dp)) {
-                    Text("ABOUT", color = if (on) k.accent else k.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 14.sp)
+                    Text("ABOUT", color = if (on) k.earnedInk else k.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, lineHeight = 14.sp)
                     Text(ctx.summary ?: "No description for this game yet.", color = k.ink, fontSize = 12.sp, lineHeight = 16.sp)
                 }
             }
@@ -202,7 +202,7 @@ private fun PanelAchievements(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modi
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 38.dp, top = 3.dp))
-                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
+                                else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 38.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = if (on) Color.White else PdWarn, fontSize = 11.sp,
@@ -232,7 +232,7 @@ private fun PanelManage(ctx: WinSceneCtx, live: Boolean, k: PanelInk, modifier: 
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().background(if (on) (if (o.destructive) PdWarn else k.lit) else k.tile)
                         .padding(horizontal = 12.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) Color.White else if (o.destructive) PdWarn else k.ink, fontSize = 14.sp, maxLines = 2,
+                        WinFullText(o.label, color = if (on) Color.White else if (o.destructive) PdWarn.legibleOn(4.5f, listOf(k.tile.compositeOver(k.panel))) else k.ink, fontSize = 14.sp, maxLines = 2,
                             lineHeight = 18.sp, fontWeight = if (on) FontWeight.SemiBold else FontWeight.Normal)
                         o.sub?.let { WinFullText(it, color = if (on) Color.White.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }

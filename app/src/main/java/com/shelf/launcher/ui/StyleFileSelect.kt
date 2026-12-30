@@ -281,7 +281,8 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
         Features.FsColors.SOFT -> FsSoft[slot % FsSoft.size]
         Features.FsColors.GAME -> gameTint
     }
-    val ink = if (base.luminance() > 0.62f) Color(0xFF1B1B1B) else Color.White
+    // (899: the gold block and the soft ones - white stood at 1.9 to 1 there)
+    val ink = fsInk(base)
     val lit by animateFloatAsState(if (on) 1f else 0f, if (animate) spring(dampingRatio = 0.4f, stiffness = Spring.StiffnessMedium) else tween(0), label = "fsLit")
     if (on) SideEffect { FileSelectNav.openColor = base.toArgb().toLong() and 0xFFFFFFFFL }
     // (Its window opened: the block turns over — its back grows out into the window, WinScenes' FileCardBack — and turns
@@ -399,6 +400,9 @@ private fun FileBlock(c: StyleCtx, g: Game, index: Int, slot: Int, on: Boolean, 
         }
     }
 }
+
+/** 899: a block's writing: white on the deep colours, dark where white would sink into it. Pure. */
+internal fun fsInk(base: Color): Color = if (contrast(Color.White, base) >= 2.5f) Color.White else Color(0xFF1B1B1B)
 
 private fun androidx.compose.ui.graphics.drawscope.DrawScope.fsStar(color: Color) {
     val c = Offset(size.width / 2, size.height / 2); val r = size.minDimension / 2

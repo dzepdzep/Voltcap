@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterExitState
@@ -185,14 +186,14 @@ private fun FeedTrophy(ach: com.shelf.launcher.data.RaAchievementDetail, a: Colo
                 }
                 Spacer(Modifier.width(8.dp))
                 Column(Modifier.weight(1f)) {
-                    Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.75f), fontSize = 13.sp,
+                    Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned || on) 1f else 0.75f), fontSize = 13.sp,
                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                     ach.description?.let { d ->
                         if (opened) Text(d, color = Color.White.copy(alpha = 0.8f), fontSize = 11.sp, lineHeight = 15.sp)
-                        else WinFullText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
+                        else WinRowText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 3, lineHeight = 14.sp)
                     }
                 }
-                Text(if (earned) "✓" else (ach.points?.let { "$it" } ?: ""), color = if (earned) a else Color.White.copy(alpha = 0.6f), fontSize = 12.sp,
+                Text(if (earned) "✓" else achWorth(ach).ifEmpty { "–" }, color = if (earned) a else Color.White.copy(alpha = 0.6f), fontSize = 12.sp,
                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(50))
                         .background(if (earned) a.copy(alpha = 0.18f) else Color.White.copy(alpha = 0.07f)).padding(horizontal = 7.dp, vertical = 2.dp))
             }
@@ -271,7 +272,7 @@ private fun DiscoverSettings(ctx: WinSceneCtx, live: Boolean, rise: () -> Float,
                     .padding(horizontal = 14.dp, vertical = 8.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            WinFullText(o.label, color = if (o.destructive) DISCOVER_RED else Color.White, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                            WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                             o.sub?.let { WinFullText(it, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         }
                         Text("›", color = if (on) c else Color.White.copy(alpha = 0.4f), fontSize = 18.sp, fontWeight = FontWeight.Bold)

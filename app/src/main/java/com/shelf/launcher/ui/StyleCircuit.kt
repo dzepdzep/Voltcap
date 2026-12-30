@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -151,7 +152,7 @@ private fun CircuitCategory(c: StyleCtx, ink: Color) {
             .padding(horizontal = 10.dp, vertical = 5.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text("◀", color = ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(-1) } })
+        Text("◀", color = ink.copy(alpha = 0.95f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(-1) } })
         Spacer(Modifier.width(8.dp))
         CategoryTitle.Native() // (Update 212: the layout's own category title.)
         FullText(
@@ -159,7 +160,7 @@ private fun CircuitCategory(c: StyleCtx, ink: Color) {
             maxLines = 1, modifier = Modifier.weight(1f, fill = false).widthIn(max = 260.dp)
         )
         Spacer(Modifier.width(8.dp))
-        Text("▶", color = ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(1) } })
+        Text("▶", color = ink.copy(alpha = 0.95f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(1) } })
     }
 }
 
@@ -395,7 +396,7 @@ private fun CircuitReadout(c: StyleCtx, g: com.shelf.launcher.data.Game, ink: Co
         if (bar) SteadyPart(had != null, keep = c.anyAchievements) {
             val p = had ?: (0 to 1)
             Row(Modifier.padding(top = 5.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text("⚡", color = ink, fontSize = 11.sp)
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.Bolt, null, tint = ink, modifier = Modifier.size(12.dp)) // (899: the sign came out as a yellow picture, pale on pale)
                 Spacer(Modifier.width(5.dp))
                 // A battery-like charge: ten cells.
                 Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -71,7 +71,8 @@ internal fun studioInitials(console: String): String {
 @Composable
 internal fun StudioPanel(ctx: WinSceneCtx) {
     val t = ShelfTheme.colors
-    val a = ctx.accent
+    // (899: made for a dark ground, on a light theme's panel it was so pale that the key you're on could hardly be told from the others)
+    val a = com.shelf.launcher.ui.theme.legibleArtAccent(ctx.accent, t.background, t.surface)
     val ink = t.textPrimary
     val muted = ShelfTheme.textMuted
     val w = minOf(ctx.maxW, 700.dp)

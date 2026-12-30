@@ -98,6 +98,9 @@ internal fun boxMove(dir: Int): ContentTransform =
         fadeOut(tween(NATIVE_OUT_MS))
 
 private val BoxPaper = Color(0xFFF5EEDC)
+
+/** 899: the writing on the accent's stamp - the paper's colour, or the ink where that sinks into it (cream on orange was 2.6 to 1). Pure. */
+internal fun boxOn(accent: Color): Color = if (contrast(BoxPaper, accent) >= 3f) BoxPaper else BoxInk
 private val BoxInk = Color(0xFF2B2117)
 private val BoxMuted = Color(0xFF6E5C43)
 private val BoxRule = Color(0xFFB9A784)
@@ -181,7 +184,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                 lineHeight = 16.sp, modifier = Modifier.weight(1f))
             // (the order stamp gets at most its share - 682r)
             NativeItem(onClick = t.nextOrder, nativeOrderEnd(), focus = focus, live = live) { on ->
-                Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) BoxPaper else BoxInk, fontSize = 11.sp, fontFamily = BoxMono,
+                Text("ORDER: " + t.order.afterOrder.uppercase(), color = if (on) boxOn(accent) else BoxInk, fontSize = 11.sp, fontFamily = BoxMono,
                     fontWeight = FontWeight.Black, modifier = Modifier.boxStamp(on, accent).border(2.dp, if (on) accent else BoxInk)
                         .padding(horizontal = 8.dp, vertical = 3.dp))
             }
@@ -214,9 +217,9 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                                 NativeBadge(ach.badgeName, ach.title, earned, accent, Modifier.size(28.dp), shape = RoundedCornerShape(2.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned) BoxInk else BoxInk.copy(alpha = 0.62f),
+                                    WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned || on) BoxInk else BoxInk.copy(alpha = 0.62f),
                                         fontSize = 12.sp, fontWeight = FontWeight.Bold, fontFamily = BoxMono, lineHeight = 15.sp)
-                                    Text(boxEntryLine(earned, ach.dateEarned), color = if (earned) BoxMuted else BoxMuted.copy(alpha = 0.75f),
+                                    Text(boxEntryLine(earned, ach.dateEarned), color = BoxMuted,
                                         fontSize = 10.sp, fontFamily = BoxMono, lineHeight = 13.sp)
                                 }
                                 boxPoints(ach.points)?.let {
@@ -227,7 +230,7 @@ private fun BoxChecklist(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = BoxInk.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, fontFamily = BoxMono,
                                     modifier = Modifier.padding(start = 64.dp, top = 3.dp))
-                                else WinFullText(d, color = BoxMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, fontFamily = BoxMono,
+                                else WinRowText(d, color = BoxMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, fontFamily = BoxMono,
                                     modifier = Modifier.padding(start = 64.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
@@ -255,14 +258,14 @@ private fun BoxService(ctx: WinSceneCtx, live: Boolean, accent: Color, modifier:
                 focus = if (i == 0) focus else null, live = live) { on ->
                 androidx.compose.runtime.LaunchedEffect(on) { if (!on) confirm.leave(i) }
                 val armed = confirm.armed == i
-                val ink = if (on) BoxPaper else if (o.destructive) BoxRed else BoxInk
+                val ink = if (on) (if (o.destructive) BoxPaper else boxOn(accent)) else if (o.destructive) BoxRed else BoxInk
                 Column(Modifier.fillMaxWidth()) {
                     Column(Modifier.fillMaxWidth().boxStamp(on, accent, red = o.destructive)
                         .border(if (on) 2.dp else 1.dp, if (on) (if (o.destructive) BoxRed else accent) else BoxRule)
                         .padding(horizontal = 10.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         WinFullText(o.label.uppercase(), color = ink, fontSize = 13.sp, maxLines = 2, fontFamily = BoxMono,
                             fontWeight = FontWeight.Black, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = if (on) BoxPaper.copy(alpha = 0.85f) else BoxMuted, fontSize = 11.sp, maxLines = 2,
+                        o.sub?.let { WinFullText(it, color = if (on) ink.copy(alpha = 0.88f) else BoxMuted, fontSize = 11.sp, maxLines = 2,
                             fontFamily = BoxMono, lineHeight = 14.sp) }
                     }
                     if (armed) Text("VOID?  PRESS A AGAIN TO CONFIRM  ·  MOVE AWAY TO CANCEL", color = BoxRed, fontSize = 11.sp, fontFamily = BoxMono,

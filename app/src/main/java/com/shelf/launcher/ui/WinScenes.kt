@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.animation.togetherWith
 import androidx.compose.runtime.mutableStateMapOf
@@ -622,8 +623,8 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                             contentAlignment = Alignment.Center
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                if (a.primary) { Icon(a.icon, null, tint = if (on) SheetPaper else SheetInk, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
-                                Text(a.label.uppercase(), color = if (on) SheetPaper else SheetInk, fontSize = if (a.primary) 16.sp else 13.sp,
+                                if (a.primary) { Icon(a.icon, null, tint = if (on) boxOn(accent) else SheetInk, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(6.dp)) }
+                                Text(a.label.uppercase(), color = if (on) boxOn(accent) else SheetInk, fontSize = if (a.primary) 16.sp else 13.sp,
                                     fontFamily = mono, fontWeight = FontWeight.Black, maxLines = 1)
                             }
                         }
@@ -638,7 +639,7 @@ private fun BoxInsertSheet(ctx: WinSceneCtx) {
                                 .clip(CircleShape).background(if (on) accent else Color(0xFFEADFC4))
                                 .border(2.dp, if (on) accent else SheetInk.copy(alpha = 0.7f), CircleShape),
                             contentAlignment = Alignment.Center
-                        ) { Icon(a.icon, a.label, tint = if (on) SheetPaper else SheetInk, modifier = Modifier.size(19.dp)) }
+                        ) { Icon(a.icon, a.label, tint = if (on) boxOn(accent) else SheetInk, modifier = Modifier.size(19.dp)) }
                     }
                 }
             }
@@ -880,7 +881,8 @@ private fun StorageRecord(ctx: WinSceneCtx) {
     val w = minOf(ctx.maxW * 0.94f, 900.dp)
     // (529r, owner P0 - ×1.3: with large text the record takes the window's height but a hair, for its sheets' lists.)
     val h = minOf(if (bigPageText()) ctx.maxH else ctx.maxH * 0.94f, 520.dp)
-    val red = if (ctx.accent.luminance() > 0.7f) RecRed else ctx.accent
+    // (899: deep enough to be read as the record's small writing too - the orange of PLAY and STORY stood at 2.7 to 1)
+    val red = (if (ctx.accent.luminance() > 0.7f) RecRed else ctx.accent).legibleOn(4.5f, listOf(Color(0xFFE6EEF8)))
     val labStorage = PopupLab.active.storage // (523t: approved - everyone)
     val tabs = STORAGE_TABS
     // (Popup motion work: a tab - tapped, or L1 / R1 - opens its page as its button does, so B comes back onto that button;

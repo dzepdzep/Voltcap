@@ -111,14 +111,14 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                                         NativeBadge(ach.badgeName, ach.title, earned, red, Modifier.size(25.dp), shape = CutCornerShape(2.dp))
                                     }
                                     Spacer(Modifier.width(8.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) RecInk else RecMuted, fontSize = 13.sp, fontWeight = FontWeight.Black,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) RecInk else RecMuted, fontSize = 13.sp, fontWeight = FontWeight.Black,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                     Text(if (ach.fromSteam) achWorth(ach) else storagePoints(ach.points), color = if (earned) red else RecMuted, fontSize = 11.sp, fontWeight = FontWeight.Black,
                                         fontFamily = FontFamily.Monospace, softWrap = false, modifier = Modifier.padding(start = 6.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = RecInk, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinFullText(d, color = RecMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = RecInk, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
+                                    else WinRowText(d, color = RecMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                                 }
                             }
                         }

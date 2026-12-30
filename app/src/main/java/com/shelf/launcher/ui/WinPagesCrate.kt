@@ -167,7 +167,7 @@ private fun CrateLinerNotes(ctx: WinSceneCtx, live: Boolean, ink: Color, red: Co
         val pressing = listOfNotNull(if (ctx.playtime == null) "Not spun yet" else "Played " + ctx.played, ctx.last?.let { "last spun " + dayInLine(it) },
             if (ctx.total > 0) "${ctx.earned} of ${ctx.total} tracks" else null)
         Spacer(Modifier.height(6.dp))
-        Text(pressing.joinToString("  ·  "), color = ink.copy(alpha = 0.72f), fontSize = 11.sp, fontStyle = FontStyle.Italic,
+        Text(pressing.joinToString("  ·  "), color = ink.copy(alpha = 0.8f), fontSize = 11.sp, fontStyle = FontStyle.Italic,
             fontFamily = FontFamily.Serif, lineHeight = 15.sp)
         Box(Modifier.padding(vertical = 8.dp).fillMaxWidth().height(1.dp).background(ink.copy(alpha = 0.35f)))
         // The liner text: the story with a drop cap, a D-pad stop that scrolls (the first stop of the page).
@@ -280,11 +280,11 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
                                         drawLine(ink.copy(alpha = 0.35f), Offset(0f, y), Offset(size.width - 4.dp.toPx(), y), 1.dp.toPx(),
                                             pathEffect = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 3.dp.toPx())))
                                     }
-                                    Text(ach.title ?: "Untitled", color = ink.copy(alpha = if (earned) 1f else 0.6f), fontSize = 13.sp,
+                                    Text(ach.title ?: "Untitled", color = ink.copy(alpha = if (earned || on) 1f else 0.72f), fontSize = 13.sp,
                                         fontFamily = FontFamily.Serif, fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, lineHeight = 16.sp,
                                         modifier = Modifier.background(ground).padding(end = 6.dp))
                                 }
-                                Text(achWorth(ach, " pts").ifEmpty { "—" }, color = ink.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 11.sp,
+                                Text(achWorth(ach, " pts").ifEmpty { "—" }, color = ink.copy(alpha = if (earned) 0.85f else 0.72f), fontSize = 11.sp,
                                     fontFamily = FontFamily.Serif, fontWeight = FontWeight.Bold)
                             }
                             // The lyric sheet: what it asks, always whole (two lines, then all of it once opened).
@@ -293,7 +293,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
                                     lineHeight = 15.sp, modifier = Modifier.padding(start = 60.dp))
                                 // (681cr: with large text a closed track keeps its words to one line - shrinking readably, then sliding;
                                 // A shows them all - so the first track is whole when the tracklist opens on a short sleeve.)
-                                else WinFullText(d, color = ink.copy(alpha = 0.62f), fontSize = 11.sp, maxLines = if (big) 1 else 2, lineHeight = 14.sp,
+                                else WinRowText(d, color = ink.copy(alpha = 0.76f), fontSize = 11.sp, maxLines = if (big) 1 else 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 60.dp))
                             }
                             if (opened) {
@@ -335,7 +335,7 @@ private fun CratePressingNotes(ctx: WinSceneCtx, live: Boolean, ink: Color, red:
                     Column(Modifier.weight(1f)) {
                         WinFullText(o.label, color = if (o.destructive) red else ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold,
                             fontFamily = FontFamily.Serif, lineHeight = 18.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.65f), fontSize = 11.sp, maxLines = 2, fontFamily = FontFamily.Serif, lineHeight = 14.sp) }
+                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.78f), fontSize = 11.sp, maxLines = 2, fontFamily = FontFamily.Serif, lineHeight = 14.sp) }
                         // (681b: the confirmation - printed in the sleeve's red under the line, as a warning sticker reads.)
                         // (682k: the sticker spans the line's width inside the row's margin - one line where it fits, wrapping whole words
                         // where it doesn't; it never meets the insert's edge or the list's scroll bar.)

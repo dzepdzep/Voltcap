@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -97,8 +98,10 @@ private val GallerySlim = RoundedCornerShape(2.dp)
 
 /** The gallery's ink set for its pages: the placard's ink on the mat, [lit] = the layout's colour. */
 internal class GalleryInk(val lit: Color, val ink: Color) {
-    val label = ink.copy(alpha = 0.55f)
-    val muted = ink.copy(alpha = 0.5f)
+    val label = ink.copy(alpha = 0.68f) // (899: 0.55 and 0.5 - 3.6 to 1 on the mat)
+    val muted = ink.copy(alpha = 0.66f)
+    /** 899: the layout's colour as writing on the mat. */
+    val litInk = lit.legibleOn(4.5f, listOf(Color(0xFFF7F4EC)))
     val hair = ink.copy(alpha = 0.15f)
     val card = Color.White
     val frame = Color(0xFF2A2724)
@@ -148,7 +151,7 @@ private fun GalleryCatalogue(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mod
         NativeItem(onClick = {}, Modifier.fillMaxWidth(), focus = focus, live = live) { on ->
             Column(Modifier.fillMaxWidth().background(k.card, GallerySlim).border(if (on) 2.dp else 1.dp, if (on) k.lit else k.hair, GallerySlim)
                 .padding(horizontal = 10.dp, vertical = 7.dp)) {
-                Text("Notes", color = if (on) k.lit else k.label, fontSize = 12.sp, fontFamily = FontFamily.Serif,
+                Text("Notes", color = if (on) k.litInk else k.label, fontSize = 12.sp, fontFamily = FontFamily.Serif,
                     fontStyle = FontStyle.Italic, fontWeight = FontWeight.Bold, lineHeight = 15.sp)
                 Spacer(Modifier.height(2.dp))
                 Text(ctx.summary ?: "No description for this game yet.", color = k.ink, fontSize = 13.sp, lineHeight = 18.sp, fontFamily = FontFamily.Serif)
@@ -215,7 +218,7 @@ private fun GalleryCollection(ctx: WinSceneCtx, live: Boolean, k: GalleryInk, mo
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = FontFamily.Serif, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = sub, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                else WinRowText(d, color = sub, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players have it".format(pc), color = if (on) k.onLit else k.ink.copy(alpha = 0.75f), fontSize = 11.sp,

@@ -178,7 +178,7 @@ private fun PocketClassicMenu(ctx: WinSceneCtx) {
 
 @Composable
 private fun PocketRibbonSheet(ctx: WinSceneCtx) {
-    val a = ctx.accent; val paper = Color(0xFFF8F9FA); val ink = Color(0xFF2E3136); val grey = Color(0xFFD3D6DB); val muted = Color(0xFF8A8F98)
+    val a = ctx.accent; val paper = Color(0xFFF8F9FA); val ink = Color(0xFF2E3136); val grey = Color(0xFFD3D6DB); val muted = Color(0xFF666C76) // (899: 8A8F98 - 3 to 1 on the paper)
     val font = pocketFont()
     val w = minOf(ctx.maxW, 620.dp)
     // (745a, P2 class C: the information sheet's own pages - Details / Records / Settings under a ribbon of page names,
@@ -337,7 +337,7 @@ internal val PQ_KEY_SIZES = listOf(12f, 11.5f, 11f, 10.5f, 10f)
 /**
  * D354 (681p): the largest of [PQ_KEY_SIZES] at which every key's word stays on one line with at least two whole keys in a row
  * [rowW] wide (the row's ‹ › gutters left out when it scrolls) - each key measured as SceneKey draws it (sceneKeyWidth's sum).
- * 12 sp when even 10 sp can't (the row then takes its two-line keys, 674c), or when there's a single key.
+ * 12 sp when even 10 sp can't (the row then takes its two-line keys, 674c).
  */
 @Composable
 internal fun pqKeyTextSize(actions: List<WinAction>, rowW: Dp, gap: Dp): TextUnit {
@@ -351,7 +351,8 @@ internal fun pqKeyTextSize(actions: List<WinAction>, rowW: Dp, gap: Dp): TextUni
                 fontWeight = FontWeight.Bold)), maxLines = 1, softWrap = false).size.width
             with(density) { px.toDp() } + (if (primary) 16.dp else 13.dp) + 5.dp + pqKeyPad(true) * 2 + 2.dp // (2 dp: font metrics on devices)
         }
-        if (words.size < 2) 12f else PQ_KEY_SIZES.firstOrNull { s -> pqTwoFit(words.size, need(s), rowW, gap) } ?: 12f
+        // (899: a page's only key, Play, stands in the place the first page gave it - half the row: "Play / game" broke there)
+        PQ_KEY_SIZES.firstOrNull { s -> pqTwoFit(words.size.coerceAtLeast(2), need(s), rowW, gap) } ?: 12f
     }
     return sz.sp
 }

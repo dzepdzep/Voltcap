@@ -109,8 +109,8 @@ private fun BladeAchievements(ctx: WinSceneCtx, live: Boolean, glow: Color, ink:
                                     Text(achWorth(ach, " G"), color = c, fontSize = 13.sp, fontWeight = FontWeight.Medium, softWrap = false, modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = c, fontSize = 12.sp, fontWeight = FontWeight.Light, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
-                                    else WinFullText(d, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = c, fontSize = 12.sp, fontWeight = FontWeight.Light, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
+                                    else WinRowText(d, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 1.dp))
                                 }
                             }
                         }, darkInk = ink)
@@ -135,7 +135,7 @@ private fun BladeOptions(ctx: WinSceneCtx, live: Boolean, glow: Color, ink: Colo
                 val armed = confirm.armed == i
                 BladeRow(on, glow, edge = if (o.destructive) Color(0xFFFFD9D9) else Color.White, content = { c ->
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) BLADE_RED else c, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Normal, lineHeight = 18.sp)
+                        WinFullText(o.label, color = if (o.destructive) (if (on) Color(0xFFA01D16) else Color(0xFFFFD2CD)) /* (899: red on the green) */ else c, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Normal, lineHeight = 18.sp)
                         o.sub?.let { WinFullText(it, color = c.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(BLADE_RED).padding(horizontal = 8.dp, vertical = 4.dp))

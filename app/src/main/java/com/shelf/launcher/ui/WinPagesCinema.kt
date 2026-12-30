@@ -167,7 +167,7 @@ private fun CinemaEpisodes(ctx: WinSceneCtx, live: Boolean, accent: Color, modif
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
-                                else WinFullText(d, color = CINEMA_LABEL, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
+                                else WinRowText(d, color = CINEMA_LABEL, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 90.dp, top = 3.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
@@ -197,7 +197,7 @@ private fun CinemaMyList(ctx: WinSceneCtx, live: Boolean, accent: Color, modifie
             NativeItem(onClick = { if (confirm.press(i, o.destructive)) o.onClick() }, Modifier.fillMaxWidth(), focus = if (i == 0) focus else null, live = live) { on ->
                 androidx.compose.runtime.LaunchedEffect(on) { if (!on) confirm.leave(i) }
                 val armed = confirm.armed == i
-                val ink = if (o.destructive) CINEMA_PAGE_RED else Color.White
+                val ink = if (o.destructive) Color(0xFFFF6A70) /* (899: E50914 as writing was 3 to 1 on the dark) */ else Color.White
                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(4.dp)).background(if (on) Color(0xFF333333) else Color.Transparent)
                     .padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     // The service's round outlined key (filled white while it has the focus), a plus / a cross mark.

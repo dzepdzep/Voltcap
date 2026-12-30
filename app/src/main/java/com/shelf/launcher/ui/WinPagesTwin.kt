@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -116,7 +117,7 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(32.dp), shape = RoundedCornerShape(9.dp))
                                     Spacer(Modifier.width(10.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) k.ink else k.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) k.ink else k.muted, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                                         lineHeight = 18.sp, modifier = Modifier.weight(1f))
                                     Box(Modifier.padding(start = 8.dp).size(30.dp).clip(RoundedCornerShape(50)).background(if (earned) a else k.edge), contentAlignment = Alignment.Center) {
                                         Text(achWorth(ach), color = if (earned) com.shelf.launcher.ui.theme.textOn(a, Color.Black) else k.ink, fontSize = 11.sp,
@@ -124,8 +125,8 @@ private fun TwinAchievements(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifi
                                     }
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = k.ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                    else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 2.dp))
+                                    if (opened) Text(achOpened(d, ach), color = k.ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
+                                    else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 2.dp))
                                 }
                             }
                         }
@@ -150,7 +151,7 @@ private fun TwinButtons(ctx: WinSceneCtx, live: Boolean, k: TwinInk, modifier: M
                 val armed = confirm.armed == i
                 TwinTile(on, k, ctx.accent, edge = if (o.destructive) TWIN_RED else ctx.accent) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) TWIN_RED else k.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
+                        WinFullText(o.label, color = if (o.destructive) dangerOn(k.ink) else k.ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 18.sp)
                         o.sub?.let { WinFullText(it, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(10.dp)).background(TWIN_RED).padding(horizontal = 8.dp, vertical = 4.dp))

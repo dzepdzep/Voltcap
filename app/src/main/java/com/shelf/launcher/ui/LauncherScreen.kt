@@ -944,7 +944,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // "Replay the Volt guide": the first-time setup with Volt again.
     LaunchedEffect(VoltHub.replay) { if (VoltHub.replay) { VoltHub.replay = false; showSettings = false; showMenu = false; showFirstRun = true } }
     fun closeAllDialogs() {
-        viewingAchievementsForGame = null
+        viewingAchievementsForGame = null; HubPlace.from = false
         CrossTrophyView.full = false
         hubScreen = null
         configuringRaForGame = null
@@ -5763,7 +5763,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             game, achievements = state.raAchievementDetails[key].orEmpty(), loading = key in state.raAchievementDetailsLoading,
             note = state.raDetailsError[key]?.message, showRarity = state.appearance.showRarity,
             onRetry = { viewModel.retryAchievementDetails(game) },
-            onOpenHub = { steamAchFor = null; hubScreen = HubScreen.ACHIEVEMENTS }
+            onOpenHub = { steamAchFor = null; GamePopup.game = null; hubScreen = HubScreen.ACHIEVEMENTS }
         ) { steamAchFor = null }
     }
     leaderboardsFor?.let { game -> RaLeaderboardsDialog(game) { leaderboardsFor = null } }
@@ -6078,8 +6078,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             onOptions = { GamePopup.game = null; optionsForGame = g },
             // (Update 129: always this game's own — a Steam game its Steam achievements, a game not matched to
             // RetroAchievements yet the matching for it; it used to open the whole achievements hub.)
+            // (899: the list opens over the window - B in it comes back to the window, where it closed both; the Cross menu's own column stands on the home.)
             onAchievements = {
-                GamePopup.game = null
+                if (g.raGameId == null && g.platform != "Steam" || crossTrophiesOn(state.appearance.homeLayout)) GamePopup.game = null
                 when {
                     g.raGameId != null -> viewingAchievementsForGame = g
                     g.platform == "Steam" -> steamAchFor = g
@@ -6362,7 +6363,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
         HubScreen.ACHIEVEMENTS -> AchievementsHub(
             games = state.games, completion = state.raCompletionById, recent = state.raRecentAchievements,
             connected = state.raState == com.shelf.launcher.RaConnectionState.ON,
-            onOpenGame = { g -> hubScreen = null; if (g.romPath?.startsWith("ra:") == true) achievementsShowMissing = true; viewingAchievementsForGame = g },
+            onOpenGame = { g -> hubScreen = null; HubPlace.from = true; if (g.romPath?.startsWith("ra:") == true) achievementsShowMissing = true; viewingAchievementsForGame = g },
             onRefresh = { viewModel.refreshRaCompletion(); viewModel.loadRecentAchievements(minutesBack = 43_200) },
             onDismiss = { hubScreen = null }
         )
@@ -6697,14 +6698,14 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
             game, state, visibleGames, displayArt,
             loading = game.stableKey in state.raAchievementDetailsLoading, startLocked = achievementsShowMissing,
             onFull = { CrossTrophyView.full = true },
-            onDismiss = { viewingAchievementsForGame = null; achievementsShowMissing = false },
+            onDismiss = { viewingAchievementsForGame = null; achievementsShowMissing = false; if (HubPlace.from) { HubPlace.from = false; hubScreen = HubScreen.ACHIEVEMENTS } },
             onLoadComments = { viewModel.loadAchievementComments(it) }
         ) else AchievementListDialog(
             game = game,
             achievements = state.raAchievementDetails[game.stableKey] ?: emptyList(),
             isLoading = game.stableKey in state.raAchievementDetailsLoading,
-            onDismiss = { if (crossColumn && CrossTrophyView.full) CrossTrophyView.full = false else { CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false } },
-            onOpenHub = { CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; hubScreen = HubScreen.ACHIEVEMENTS },
+            onDismiss = { if (crossColumn && CrossTrophyView.full) CrossTrophyView.full = false else { CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; if (HubPlace.from) { HubPlace.from = false; hubScreen = HubScreen.ACHIEVEMENTS } } },
+            onOpenHub = { HubPlace.from = false; GamePopup.game = null; CrossTrophyView.full = false; viewingAchievementsForGame = null; achievementsShowMissing = false; hubScreen = HubScreen.ACHIEVEMENTS },
             gameIcon = game.raGameId?.let { id -> state.raIcons[id] ?: com.shelf.launcher.data.RaBadges.mediaUrl(state.raCompletionById[id]?.ImageIcon) },
             startWithMissing = achievementsShowMissing,
             comments = state.raComments,

@@ -165,18 +165,18 @@ private fun ChipPinStates(ctx: WinSceneCtx, live: Boolean, pcb: Color, trace: Co
                                 Spacer(Modifier.width(6.dp))
                                 NativeBadge(ach.badgeName, ach.title, earned, trace, Modifier.size(24.dp), shape = CircleShape)
                                 Spacer(Modifier.width(8.dp))
-                                WholeWordsText(ach.title ?: "Untitled", color = if (earned) silk else silk.copy(alpha = 0.55f), fontSize = 12.sp, fontFamily = CHIP_MONO,
+                                WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) silk else silk.copy(alpha = 0.55f), fontSize = 12.sp, fontFamily = CHIP_MONO,
                                     fontWeight = FontWeight.Bold, lineHeight = 15.sp, modifier = Modifier.weight(1f))
                                 Column(Modifier.padding(start = 6.dp), horizontalAlignment = Alignment.End) {
-                                    Text(chipPinState(earned), color = if (earned) trace else silk.copy(alpha = 0.5f), fontSize = 10.sp, fontFamily = CHIP_MONO,
+                                    Text(chipPinState(earned), color = if (earned) trace else silk.copy(alpha = 0.68f), fontSize = 10.sp, fontFamily = CHIP_MONO,
                                         fontWeight = FontWeight.Bold, softWrap = false)
-                                    Text(if (ach.fromSteam) achWorth(ach) else chipPoints(ach.points), color = silk.copy(alpha = if (earned) 0.85f else 0.5f), fontSize = 10.sp, fontFamily = CHIP_MONO, softWrap = false)
+                                    Text(if (ach.fromSteam) achWorth(ach) else chipPoints(ach.points), color = silk.copy(alpha = if (earned) 0.85f else 0.68f), fontSize = 10.sp, fontFamily = CHIP_MONO, softWrap = false)
                                 }
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = silk.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, fontFamily = CHIP_MONO,
                                     modifier = Modifier.padding(start = 56.dp, top = 2.dp))
-                                else WinFullText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
+                                else WinRowText(d, color = silk.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 56.dp, top = 1.dp))
                             }
                             if (opened) listOfNotNull(ach.dateEarned?.let { "LATCHED  ${earnedDay(it, caps = true)}".trim() }, ach.unlockPercent?.let { "YIELD  %.1f %% of players".format(it) }).forEach { l ->
                                 Text(l, color = trace.copy(alpha = 0.85f), fontSize = 10.sp, fontFamily = CHIP_MONO, modifier = Modifier.padding(start = 56.dp, top = 1.dp))

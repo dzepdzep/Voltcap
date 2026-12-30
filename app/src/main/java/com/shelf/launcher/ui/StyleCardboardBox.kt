@@ -813,31 +813,50 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
         // (875: written by hand it goes on the flap itself - in the corner half of "ALL" stood on the dark floor, black on black; a strip
         // too narrow to write on has the sticker)
         val onFlap = !roomy && labelStyle == Features.BoxLabel.MARKER && sideRoom > 104.dp
-        val text = buildString {
-            if (caption) append(c.categoryLabel.uppercase()).append("\n")
+        // (899: beside the box at the left, as the game's tag at its right - over the corner it lay on the first cases, its arrows right on their names)
+        val strip = !roomy && !onFlap && sideRoom > BOX_TAG_MIN_DP.dp
+        val count = buildString {
             append("BOX ${box + 1}")
             if (boxes > 1) append(" OF $boxes")
             // (A forced row count the cases / screen can't take: said, not silently ignored.)
             BoxRows.limitText(decision)?.let { append("\n").append(it) }
         }
-        Column(
-            Modifier.align(if (roomy || onFlap) Alignment.CenterStart else Alignment.TopStart)
-                .then(if (roomy) Modifier.width(sideRoom).padding(horizontal = 14.dp) else if (onFlap) Modifier.width(sideRoom).padding(start = sideRoom * 0.16f, end = 4.dp) else Modifier.clearOfStatusOrBelow(200.dp, 14.dp) /* (894, D908: the sticker's first line lay under the clock) */.padding(start = 10.dp, top = 6.dp)),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
+        val text = if (caption) c.categoryLabel.uppercase() + "\n" + count else count
+        val label: @Composable () -> Unit = {
             if (labelStyle == Features.BoxLabel.MARKER && (onFlap || roomy)) Text(
                 text, color = Color(0xFF1C140C).copy(alpha = 0.86f), fontSize = if (roomy) 24.sp else 20.sp, lineHeight = if (roomy) 26.sp else 22.sp, fontWeight = FontWeight.Black,
                 fontFamily = FontFamily.Cursive, textAlign = TextAlign.Center, modifier = Modifier.rotate(-4f)
             ) else if (labelStyle != Features.BoxLabel.NONE) Box(
                 Modifier.rotate(-3f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4EFE3))
-                    .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = 14.dp, vertical = 6.dp)
+                    .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = if (strip) 6.dp else 14.dp, vertical = 6.dp)
             ) { val low = screenSizeDp().height < LOW_HOME // (894: the largest text - the sticker covered the games)
-                Text(text, color = Color(0xFF2B2620), fontSize = if (low) 9.sp else 15.sp, lineHeight = if (low) 11.sp else 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }
-            if (boxes > 1) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (strip) Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    if (caption) {
+                        // (its longest word whole on the narrow sticker, down to 9 sp; the console's short name, as on the game's tag, where even that is too wide)
+                        val full = c.categoryLabel.uppercase()
+                        val ruler = androidx.compose.ui.text.rememberTextMeasurer()
+                        val room = with(androidx.compose.ui.platform.LocalDensity.current) { (sideRoom - 24.dp).toPx() }
+                        val at = remember(full, room) { boxStickerSize(full) { w, sp -> ruler.measure(w, androidx.compose.ui.text.TextStyle(fontSize = sp.sp, fontWeight = FontWeight.Bold)).size.width <= room } }
+                        val short = c.state.platformFilter?.let { com.shelf.launcher.data.ConsoleNames.short(it).uppercase() }
+                        WholeWordsText(if (at == null && short != null) short else full, color = Color(0xFF2B2620), fontSize = (at ?: if (short != null) 13 else 9).sp, lineHeight = ((at ?: if (short != null) 13 else 9) + 2).sp,
+                            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                    }
+                    WholeWordsText(count, color = Color(0xFF2B2620).copy(alpha = if (caption) 0.8f else 1f), fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
+                } else Text(text, color = Color(0xFF2B2620), fontSize = if (low) 9.sp else 15.sp, lineHeight = if (low) 11.sp else 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }
+        }
+        val arrows: @Composable (Modifier) -> Unit = { m ->
+            if (boxes > 1) Row(m, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BoxArrow("◀", box > 0) { if (box > 0 && BoxNav.pull == null) select(firstOf[box - 1]) }
                 BoxArrow("▶", box < boxes - 1) { if (box < boxes - 1 && BoxNav.pull == null) select(firstOf[box + 1]) }
             }
         }
+        if (roomy || onFlap || strip) Column(
+            Modifier.align(Alignment.CenterStart).width(sideRoom)
+                .then(if (roomy) Modifier.padding(horizontal = 14.dp) else if (onFlap) Modifier.padding(start = sideRoom * 0.16f, end = 4.dp) else Modifier.padding(horizontal = 5.dp)),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) { label(); arrows(Modifier.padding(top = 10.dp)) }
+        // (No room beside the box at all: along its top, the arrows beside the sticker, not under it.)
+        else Row(Modifier.align(Alignment.TopStart).clearOfStatusOrBelow(200.dp, 14.dp) /* (894, D908: the sticker's first line lay under the clock) */.padding(start = 10.dp, top = 6.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) { label(); arrows(Modifier) }
         val g = c.games[focus]
         // Update 417: the tag only sits in the free strip beside the box (never over cases): full card when roomy, a compact title
         // card in a narrower strip, none when there is no strip (the popup / the pulled-out case's window carry the details).
@@ -866,6 +885,9 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
 
 /** Update 417: the narrowest free strip (dp) beside the box that still takes the compact title card. */
 internal const val BOX_TAG_MIN_DP = 84
+
+/** 899: the sticker's letters: the largest of 12..9 sp at which every word of [name] is whole ([fits]: a word at a size); null = none. Pure. */
+internal fun boxStickerSize(name: String, fits: (String, Int) -> Boolean): Int? = (12 downTo 9).firstOrNull { sp -> name.split(' ').all { fits(it, sp) } }
 internal const val BOX_PREWARM_IDLE_MS = 600L
 internal const val BOX_PREWARM_MAX = 60
 

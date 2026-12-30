@@ -508,14 +508,17 @@ private fun BladeShape(
     }
 }
 
+/** 899: a soft shade under the blade's heading - white on the bright end of the green was 2 to 1. */
+private val BladeShade = androidx.compose.ui.text.TextStyle(shadow = androidx.compose.ui.graphics.Shadow(Color.Black.copy(alpha = 0.55f), androidx.compose.ui.geometry.Offset(0f, 1.5f), 7f))
+
 /** The open blade's title line: its name big, light, and what it's showing. */
 @Composable
 private fun BladeTitle(title: String, sub: String?, p: BladePalette, compact: Boolean) {
     Row(verticalAlignment = Alignment.Bottom, modifier = Modifier.fillMaxWidth()) {
-        Text(title, color = Color.White, fontSize = if (compact) 24.sp else 34.sp, fontWeight = FontWeight.Light, maxLines = 1)
+        Text(title, color = Color.White, fontSize = if (compact) 24.sp else 34.sp, fontWeight = FontWeight.Light, maxLines = 1, style = BladeShade)
         if (sub != null) {
             Spacer(Modifier.width(12.dp))
-            FullText(sub, color = lerp(p.glow, Color.White, 0.4f), fontSize = if (compact) 13.sp else 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, modifier = Modifier.weight(1f).padding(bottom = if (compact) 3.dp else 6.dp))
+            FullText(sub, color = lerp(p.glow, Color.White, 0.4f), fontSize = if (compact) 13.sp else 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, style = BladeShade, modifier = Modifier.weight(1f).padding(bottom = if (compact) 3.dp else 6.dp))
         }
     }
 }

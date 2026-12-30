@@ -37,7 +37,7 @@ import java.time.Duration
 class AchWalk839RoboTest(private val what: String) {
     companion object {
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-        fun cases(): List<String> = Features.AchView.values().map { "full_$it" } + HomeLayout.values().filter { it != HomeLayout.CROSS }.map { it.name }
+        fun cases(): List<String> = (Features.AchView.values().map { "full_$it" } + HomeLayout.values().filter { it != HomeLayout.CROSS }.map { it.name }).filter { val only = System.getenv("VOLTCAP_WALK839"); only == null || it in only.split(",") }
         private const val N = 121
     }
     private val compose = createComposeRule()
@@ -155,6 +155,16 @@ class AchWalk839RoboTest(private val what: String) {
             walk(KeyEvent.KEYCODE_DPAD_UP, -1, 8)
             hold(KeyEvent.KEYCODE_DPAD_DOWN, 1, 30)
             hold(KeyEvent.KEYCODE_DPAD_UP, -1, 25)
+            // 899: L2 / R2 go six rows on and back, and stop at the first one.
+            if (!grid) {
+                val at0 = at().first
+                key(KeyEvent.KEYCODE_BUTTON_R2); frames(60)
+                if (at().first != minOf(at0 + 6, N)) bad += "R2 from $at0: ${at().first} (pager ${WinStory.pager})"
+                key(KeyEvent.KEYCODE_BUTTON_L2); frames(60)
+                if (at().first != at0) bad += "L2 back to $at0: ${at().first}"
+                repeat((at0 + 5) / 6 + 1) { key(KeyEvent.KEYCODE_BUTTON_L2); frames(60) }
+                if (at().first != 1) bad += "L2 to the first one: ${at().first}"
+            }
             println("achwalk $what: $start down to $low, now ${at().first}")
             println("achwalk $what: ${bad.size} findings" + bad.take(8).joinToString("") { "\nachwalk $what:   $it" })
             assertTrue("$what:\n" + bad.joinToString("\n"), bad.isEmpty())

@@ -193,7 +193,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                                 NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(32.dp), shape = CircleShape)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) HERO_INK else HERO_INK.copy(alpha = 0.6f), fontSize = 13.sp,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) HERO_INK else HERO_INK.copy(alpha = 0.6f), fontSize = 13.sp,
                                         fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     Text(heroUnlockLine(earned, ach.dateEarned), color = if (earned) a else HERO_INK.copy(alpha = 0.5f), fontSize = 10.sp,
                                         fontWeight = FontWeight.SemiBold, lineHeight = 13.sp)
@@ -206,7 +206,7 @@ private fun HeroHallOfFame(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: 
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = HERO_INK.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 42.dp, top = 3.dp))
-                                else WinFullText(d, color = HERO_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
+                                else WinRowText(d, color = HERO_INK.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->
                                 Text("%.1f %% of players unlocked this".format(pc), color = a, fontSize = 10.sp, modifier = Modifier.padding(start = 42.dp, top = 1.dp))
@@ -239,7 +239,7 @@ private fun HeroActions(ctx: WinSceneCtx, live: Boolean, a: Color, modifier: Mod
                         .border(1.dp, if (o.destructive) HERO_RED.copy(alpha = if (on) 1f else 0.6f) else Color.Transparent, RoundedCornerShape(50))
                         .padding(horizontal = 16.dp, vertical = 7.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
                         WinFullText(o.label, color = ink, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
-                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
+                        o.sub?.let { WinFullText(it, color = ink.copy(alpha = if (o.destructive) 0.88f else 0.7f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp).clip(RoundedCornerShape(10.dp)).background(HERO_RED).padding(horizontal = 10.dp, vertical = 4.dp))

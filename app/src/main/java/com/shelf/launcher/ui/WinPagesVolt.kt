@@ -225,14 +225,14 @@ private fun VoltCells(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                                         alpha = if (earned) 1f else 0.5f, modifier = Modifier.fillMaxSize())
                                 }
                                 Spacer(Modifier.width(8.dp))
-                                Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned) 1f else 0.7f), fontSize = 13.sp,
+                                Text(ach.title ?: "Untitled", color = Color.White.copy(alpha = if (earned || on) 1f else 0.7f), fontSize = 13.sp,
                                     fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold, lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                 Text(achWorth(ach).ifEmpty { "-" }, color = if (earned) a else Color.White.copy(alpha = 0.5f), fontSize = 12.sp,
                                     fontWeight = FontWeight.Black, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.82f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 58.dp, top = 2.dp))
-                                else WinFullText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
+                                else WinRowText(d, color = Color.White.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 58.dp, top = 2.dp))
                             }
                             if (opened) {

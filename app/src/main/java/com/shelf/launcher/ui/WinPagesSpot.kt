@@ -1,5 +1,7 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -159,14 +161,14 @@ private fun SpotCredits(ctx: WinSceneCtx, live: Boolean, light: Color, modifier:
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 NativeBadge(ach.badgeName, ach.title, earned, light, Modifier.size(30.dp), shape = CircleShape)
                                 Spacer(Modifier.width(10.dp))
-                                WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned) Color.White else SPOT_DIM, fontSize = 12.sp,
+                                WholeWordsText((ach.title ?: "Untitled").uppercase(), color = if (earned || on) Color.White else SPOT_DIM, fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold, lineHeight = 15.sp, modifier = Modifier.weight(1f))
                                 Text(if (ach.fromSteam) achWorth(ach) else spotBilling(ach.points), color = if (earned) light else SPOT_DIM, fontSize = 11.sp, fontWeight = FontWeight.Bold,
                                     softWrap = false, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color.White.copy(alpha = 0.88f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 40.dp, top = 3.dp))
-                                else WinFullText(d, color = SPOT_DIM, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
+                                else WinRowText(d, color = SPOT_DIM, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 40.dp, top = 2.dp))
                             }
                             if (opened) {
                                 val facts = listOfNotNull(
@@ -203,7 +205,7 @@ private fun SpotBackstage(ctx: WinSceneCtx, live: Boolean, light: Color, modifie
                     // The work light's edge: lit on the door you're at.
                     Box(Modifier.width(4.dp).height(40.dp).background(if (on) edge else edge.copy(alpha = 0.25f)))
                     Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp)) {
-                        WinFullText(o.label.uppercase(), color = if (o.destructive) SPOT_RED else Color.White, fontSize = 12.sp, maxLines = 2,
+                        WinFullText(o.label.uppercase(), color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 12.sp, maxLines = 2,
                             fontWeight = FontWeight.Bold, lineHeight = 16.sp, letterSpacing = 1.sp)
                         o.sub?.let { WinFullText(it, color = SPOT_DIM, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         // (owner 18 Nov: confirmation text readable and spaced - on its own line, the poster's dark under it, a
@@ -227,7 +229,7 @@ private fun SpotBackstage(ctx: WinSceneCtx, live: Boolean, light: Color, modifie
  */
 @Composable
 internal fun SpotNoArtStage(ctx: WinSceneCtx, modifier: Modifier) {
-    val lit = sceneLit(com.shelf.launcher.data.HomeLayout.SPOT, com.shelf.launcher.ui.theme.ShelfTheme.accent, Color.Black)
+    val lit = sceneLit(com.shelf.launcher.data.HomeLayout.SPOT, com.shelf.launcher.ui.theme.ShelfTheme.accent, Color.Black).legibleOn(4.5f, listOf(Color(0xFF3A1712))) // (899: read in the pool of light, not on black)
     Box(modifier) {
         androidx.compose.foundation.Canvas(Modifier.matchParentSize()) {
             drawRect(androidx.compose.ui.graphics.Brush.verticalGradient(listOf(Color(0xFF2B0B10), Color(0xFF120407), Color.Black)))

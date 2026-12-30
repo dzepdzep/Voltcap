@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.modifier.modifierLocalConsumer
@@ -565,6 +566,8 @@ internal fun NativeRows(
     // glide, so a held D-pad stood still for 24 frames and then skipped five rows. Now the next row is only nudged into being, the
     // light moves at once, and the list glides the little that is missing - at once when more presses wait.)
     val glideOn = rememberAnimationsEnabled()
+    val edgePx = remember { androidx.compose.runtime.mutableFloatStateOf(0f) }
+    edgePx.floatValue = with(androidx.compose.ui.platform.LocalDensity.current) { NATIVE_FADE.toPx() }
     LaunchedEffect(moves, glideOn) {
         val qa = com.shelf.launcher.data.QaVariant.isolatedNow
         for (d in moves) {
@@ -582,7 +585,7 @@ internal fun NativeRows(
                 while (!ok && from >= 0 && waited < 6) { androidx.compose.runtime.withFrameNanos { }; waited++; ok = fm.moveFocus(d) }
                 if (qa && (waited > 0 || !ok || (ctl.focused >= 0 && from >= 0 && ctl.focused != from + (if (down) 1 else -1))))
                     android.util.Log.e("VoltcapQA", "rows move $d $from->${ctl.focused} ok=$ok frames=$waited settle=$settle queued=${queued[0]}")
-                nativeRowsGlide(state, { ctl.focusedKey }) { !glideOn || queued[0] > 1 }
+                nativeRowsGlide(state, edgePx.floatValue, { ctl.focusedKey }) { !glideOn || queued[0] > 1 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // (a finger took the list over: this glide ends, the presses to come don't)
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
@@ -594,16 +597,27 @@ internal fun NativeRows(
     }
     // (While a press is being followed only the glide above scrolls: the row's own "bring me into view" started a second one.)
     val outer = androidx.compose.foundation.gestures.LocalBringIntoViewSpec.current
-    val spec = remember(outer, ctl) {
+    val edge = with(androidx.compose.ui.platform.LocalDensity.current) { NATIVE_FADE.toPx() }
+    val spec = remember(outer, ctl, edge) {
         object : androidx.compose.foundation.gestures.BringIntoViewSpec {
             override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float =
-                if (ctl.driving) 0f else outer.calculateScrollDistance(offset, size, containerSize)
+                if (ctl.driving) 0f else rowsClearOfFade(size, containerSize, edge).let { m -> outer.calculateScrollDistance(offset - m, size + 2 * m, containerSize) }
         }
     }
     run {
     androidx.compose.runtime.CompositionLocalProvider(LocalNativeRows provides ctl, androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides spec) {
     androidx.compose.foundation.lazy.LazyColumn(
         modifier.onPreviewKeyEvent { e ->
+            // (899: L2 / R2 go a screenful through a long list, as on the full achievement page - six rows, never past its ends.)
+            if (e.key == androidx.compose.ui.input.key.Key.ButtonL2 || e.key == androidx.compose.ui.input.key.Key.ButtonR2) {
+                val down = e.key == androidx.compose.ui.input.key.Key.ButtonR2
+                val on = ctl.focused
+                if (on < 0 && queued[0] == 0) return@onPreviewKeyEvent false
+                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown && queued[0] == 0) repeat(kotlin.math.abs(achJump(on, if (down) 1 else -1, ctl.count) - on)) {
+                    queued[0]++; moves.trySend(if (down) androidx.compose.ui.focus.FocusDirection.Down else androidx.compose.ui.focus.FocusDirection.Up)
+                }
+                return@onPreviewKeyEvent true
+            }
             val dir = when (e.key) {
                 androidx.compose.ui.input.key.Key.DirectionDown -> androidx.compose.ui.focus.FocusDirection.Down
                 androidx.compose.ui.input.key.Key.DirectionUp -> androidx.compose.ui.focus.FocusDirection.Up
@@ -612,6 +626,10 @@ internal fun NativeRows(
             val more = dir != null && (queued[0] > 0 ||
                 (if (dir == androidx.compose.ui.focus.FocusDirection.Down) state.canScrollForward else state.canScrollBackward))
             if (more && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown) { queued[0]++; moves.trySend(dir!!); true } else false
+        }.layout { m, c -> // (899: before the rows are composed - they are, inside the list's own measure - so none is drawn at two heights)
+            ctl.room = if (c.hasBoundedHeight) (c.maxHeight.toDp().value / fontScale).toInt() else Int.MAX_VALUE
+            ctl.width = if (c.hasBoundedWidth) (c.maxWidth.toDp().value / fontScale).toInt() else Int.MAX_VALUE
+            val pl = m.measure(c); layout(pl.width, pl.height) { pl.place(0, 0) }
         }.nativeLazyCue(state, ink), state = state,
         contentPadding = androidx.compose.foundation.layout.PaddingValues(end = if (barRoom) 7.dp else 0.dp),
         verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(spacing), content = content
@@ -624,7 +642,14 @@ internal fun NativeRows(
 internal val LocalNativeLive = androidx.compose.runtime.compositionLocalOf { true }
 
 /** 682aq7: which row of a [NativeRows] list has the focus (its index; -1 none) - kept by [nativeItems]' rows. */
-internal class NativeRowsCtl { var focused = -1; var focusedKey: Any? = null; /** 839: a press is being followed (see [NativeRows]). */ var driving = false }
+internal class NativeRowsCtl { var focused = -1; /** 899: how many rows there are. */ var count = 0; var focusedKey: Any? = null; /** 839: a press is being followed (see [NativeRows]). */ var driving = false
+    /** 899: how high the list is, in sp ([rowsLow]). */
+    var room by androidx.compose.runtime.mutableIntStateOf(Int.MAX_VALUE)
+    var width by androidx.compose.runtime.mutableIntStateOf(Int.MAX_VALUE) }
+
+/** 899 (pure): a list [room] sp high has no room for a row whose [font] sp description wraps: it keeps to one line, so the first achievement is whole. */
+internal fun rowsLow(room: Int, font: Float, wide: Boolean = false, width: Int = Int.MAX_VALUE): Boolean =
+    room < font * (if (wide && width < font * 22f) 17f else 11f) // (a wide pixel face in a narrow list takes twice the lines)
 internal val LocalNativeRows = androidx.compose.runtime.staticCompositionLocalOf<NativeRowsCtl?> { null }
 
 /** 682aq7: a native page's rows in a [NativeRows] list - each row tells the list when it has the focus. */
@@ -633,7 +658,8 @@ internal fun <T> androidx.compose.foundation.lazy.LazyListScope.nativeItems(
 ) = items(list.size, key = { key(list[it]) }) { i ->
     val ctl = LocalNativeRows.current
     androidx.compose.foundation.layout.Box(Modifier.onFocusChanged { f ->
-        if (f.hasFocus) { ctl?.focused = i; ctl?.focusedKey = key(list[i]) }
+        (list[i] as? com.shelf.launcher.data.RaAchievementDetail)?.let { WinAchAt.focus(it.id, f.hasFocus) }
+        if (f.hasFocus) { ctl?.focused = i; ctl?.count = list.size; ctl?.focusedKey = key(list[i]) }
         else if (ctl != null && ctl.focused == i) { ctl.focused = -1; ctl.focusedKey = null }
     }) { content(i, list[i]) }
 }
@@ -652,6 +678,12 @@ internal suspend fun nativeRowsNudge(state: androidx.compose.foundation.lazy.Laz
     if (state.layoutInfo.visibleItemsInfo.none { it.index == target }) state.scrollToItem(target)
 }
 
+/** How deep the faded edge of a native page's list is. */
+internal val NATIVE_FADE = 22.dp
+
+/** 899 (pure): the room a lit row keeps to the list's faded edges - its last line stood in the fade - as far as the list has it beside the row. */
+internal fun rowsClearOfFade(row: Float, view: Float, edge: Float): Float = minOf(edge, view / 3f, (view - row) / 2f).coerceAtLeast(0f)
+
 /** 839 (pure): how far a list scrolls to show a row whole - [top] / [bottom] in a view from 0 to [view]; a taller row shows its start. */
 internal fun nativeRowsMissing(top: Int, bottom: Int, view: Int): Int = when {
     bottom - top > view -> top
@@ -661,13 +693,14 @@ internal fun nativeRowsMissing(top: Int, bottom: Int, view: Int): Int = when {
 }
 
 /** 839: scrolls the lit row whole into view, smoothly and only by what is missing (a row that grows on the way included); [atOnce]: no glide. */
-internal suspend fun nativeRowsGlide(state: androidx.compose.foundation.lazy.LazyListState, key: () -> Any?, atOnce: () -> Boolean) {
+internal suspend fun nativeRowsGlide(state: androidx.compose.foundation.lazy.LazyListState, edge: Float, key: () -> Any?, atOnce: () -> Boolean) {
     fun missing(): Int {
         val k = key() ?: return 0
         val info = state.layoutInfo
         val r = info.visibleItemsInfo.firstOrNull { it.key == k } ?: return 0
         val end = info.viewportEndOffset - info.afterContentPadding
-        return nativeRowsMissing(r.offset, r.offset + r.size, end)
+        val m = rowsClearOfFade(r.size.toFloat(), end.toFloat(), edge).toInt()
+        return nativeRowsMissing(r.offset - (if (r.index > 0) m else 0), r.offset + r.size + (if (r.index < info.totalItemsCount - 1) m else 0), end)
     }
     if (missing() == 0) return
     state.scroll {
@@ -710,7 +743,8 @@ internal fun Modifier.nativeLazyCue(state: androidx.compose.foundation.lazy.Lazy
                 drawRoundRect(ink.copy(alpha = 0.7f), androidx.compose.ui.geometry.Offset(x, y), androidx.compose.ui.geometry.Size(w, thumb),
                     androidx.compose.ui.geometry.CornerRadius(w / 2f))
             }
-            val e = 22.dp.toPx().coerceAtMost(vh / 3f)
+            // (899: never into a row that nearly fills the list - at the largest text it lay over the achievement you're on)
+            val e = rowsClearOfFade(shown.maxOf { it.size }.toFloat(), vh, NATIVE_FADE.toPx()).coerceAtLeast(4.dp.toPx())
             if (state.canScrollBackward) drawRect(
                 androidx.compose.ui.graphics.Brush.verticalGradient(0f to androidx.compose.ui.graphics.Color.Transparent, 1f to androidx.compose.ui.graphics.Color.Black, startY = 0f, endY = e),
                 size = androidx.compose.ui.geometry.Size(size.width, e), blendMode = androidx.compose.ui.graphics.BlendMode.DstIn)

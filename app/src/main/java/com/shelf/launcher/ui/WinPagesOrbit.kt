@@ -212,7 +212,7 @@ private fun OrbitTracks(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier: 
                                 NativeBadge(ach.badgeName, ach.title, earned, glow, Modifier.size(28.dp), shape = CutCornerShape(topStart = 5.dp, bottomEnd = 5.dp))
                                 Spacer(Modifier.width(8.dp))
                                 Column(Modifier.weight(1f)) {
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else Color.White.copy(alpha = 0.72f),
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else Color.White.copy(alpha = 0.72f),
                                         fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp)
                                     Text(orbitTrackLine(earned, ach.dateEarned), color = if (earned) glow else OdDim, fontSize = 10.sp,
                                         fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, lineHeight = 13.sp)
@@ -225,7 +225,7 @@ private fun OrbitTracks(ctx: WinSceneCtx, live: Boolean, glow: Color, modifier: 
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = Color(0xFFC5D0E0), fontSize = 12.sp, lineHeight = 16.sp,
                                     modifier = Modifier.padding(start = 72.dp, top = 3.dp))
-                                else WinFullText(d, color = OdMuted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp,
+                                else WinRowText(d, color = OdMuted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp,
                                     modifier = Modifier.padding(start = 72.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { pc ->

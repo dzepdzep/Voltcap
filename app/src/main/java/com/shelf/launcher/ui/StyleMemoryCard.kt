@@ -785,7 +785,7 @@ internal fun MemCardWindow(ctx: WinSceneCtx) {
                             }.padding(horizontal = 14.dp, vertical = 6.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(a.label, color = if (on) Color.White else Color.White.copy(alpha = 0.86f), fontSize = if (a.primary) 20.sp else 17.sp,
+                            Text(a.label, color = Color.White, fontSize = if (a.primary) 20.sp else 17.sp,
                                 fontWeight = if (on || a.primary) FontWeight.Bold else FontWeight.Normal, maxLines = 1,
                                 style = TextStyle(shadow = if (on) Shadow(Color(0xFF2E63E6).copy(alpha = 0.9f), Offset.Zero, 12f) else McShadow))
                         }

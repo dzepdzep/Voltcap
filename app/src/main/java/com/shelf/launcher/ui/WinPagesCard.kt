@@ -119,14 +119,14 @@ private fun CardMoves(ctx: WinSceneCtx, live: Boolean, ink: Color, frame: Color,
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 NativeBadge(ach.badgeName, ach.title, earned, frame, Modifier.size(24.dp), shape = CircleShape)
                                 Spacer(Modifier.width(8.dp))
-                                WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else ink.copy(alpha = 0.5f), fontSize = 13.sp, fontWeight = FontWeight.Black,
+                                WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) ink else ink.copy(alpha = 0.5f), fontSize = 13.sp, fontWeight = FontWeight.Black,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                 Text(if (ach.fromSteam) achWorth(ach) else cardMoveValue(ach.points), color = if (earned) ink else ink.copy(alpha = 0.5f), fontSize = 16.sp, fontWeight = FontWeight.Black,
                                     softWrap = false, modifier = Modifier.padding(start = 6.dp))
                             }
                             ach.description?.let { d ->
-                                if (opened) Text(d, color = ink.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 32.dp, top = 2.dp))
-                                else WinFullText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 32.dp, top = 1.dp))
+                                if (opened) Text(achOpened(d, ach), color = ink.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp, modifier = Modifier.padding(start = 32.dp, top = 2.dp))
+                                else WinRowText(d, color = ink.copy(alpha = 0.6f), fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 32.dp, top = 1.dp))
                             }
                         }
                     }

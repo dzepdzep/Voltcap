@@ -1,7 +1,6 @@
 package com.shelf.launcher.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -12,7 +11,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BarChart
 import androidx.compose.material.icons.filled.EmojiEvents
@@ -28,6 +27,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
@@ -65,8 +67,11 @@ internal fun AchievementsHub(
     onRefresh: () -> Unit,
     onDismiss: () -> Unit
 ) {
+    @Suppress("NAME_SHADOWING") val onDismiss = { HubPlace.game = null; HubPlace.tab = null; onDismiss() }
     LaunchedEffect(Unit) { onRefresh() }
-    var tab by remember { mutableStateOf(AchTab.GAMES) }
+    // (899: coming back from a game's achievements it opens on the tab and the game you left.)
+    var tab by remember { mutableStateOf(AchTab.values().firstOrNull { it.name == HubPlace.tab } ?: AchTab.GAMES) }
+    val sounds = LocalUiSounds.current
     // Manual replay of recent unlock animations (never marks anything; separate from automatic NEW).
     var replay by remember { mutableStateOf<List<StageBadge>?>(null) }
     val seen by AchievementSeen.all.collectAsState()
@@ -90,110 +95,152 @@ internal fun AchievementsHub(
             kotlinx.coroutines.yield()
         }
     }
+    // 899: the same board as one game's achievements (AchBoard): progress in one line, L1 / R1 the tabs, L2 / R2 a screenful, Y the look.
+    val hubView = com.shelf.launcher.data.Features.achHubView.state.value
+    val done = linked.sumOf { it.second.NumAwarded ?: 0 }
+    val all = linked.sumOf { it.third }
+    val list = remember(linked, tab) {
+        linked.filter { (_, c, total) -> tab != AchTab.NEAR || ((c.NumAwarded ?: 0) < total && remainingNote(c.NumAwarded ?: 0, total) != null) }
+            .sortedWith(
+                if (tab == AchTab.NEAR) compareBy { (_, c, total) -> total - (c.NumAwarded ?: 0) }
+                else compareByDescending { (_, c, _) -> c.MostRecentAwardedDate ?: "" }
+            )
+    }
+    val spots = remember { HashMap<Int, FocusRequester>() }
+    val tabFocus = remember { FocusRequester() }
+    var at by remember { mutableStateOf(HubPlace.game) }
+    var held by remember { mutableStateOf(false) }
+    var hop by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    // (Like the achievements: the first screenful at once, the rest over the next frames - an account can have hundreds of games.)
+    val count = if (tab == AchTab.TIMELINE) recent.size else list.size
+    var laid by remember(tab, hubView) { androidx.compose.runtime.mutableIntStateOf(maxOf(16, list.indexOfFirst { it.first.raGameId == at } + 9)) }
+    LaunchedEffect(tab, hubView, count) { while (laid < count) { androidx.compose.runtime.withFrameNanos { }; laid += 6 } }
+    val here = { list.indexOfFirst { it.first.raGameId == at }.takeIf { it >= 0 } ?: 0 }
+    fun light(i: Int) { runCatching { spots[i]?.requestFocus() } }
+    val hold = remember { AchHold() }
+    val stepTab = { d: Int -> val i = tab.ordinal + d; if (i in AchTab.values().indices) { sounds?.play(UiSound.MOVE); hold.wait(held); at = null; tab = AchTab.values()[i] } }
+    val stepLook = { if (tab != AchTab.TIMELINE) { sounds?.play(UiSound.SELECT); hold.wait(held); com.shelf.launcher.data.Features.AchHubView.values().let { v -> com.shelf.launcher.data.Features.achHubView.value = v[(hubView.ordinal + 1) % v.size] } } }
+    val playLatest = { replay = recent.take(6).mapNotNull { a -> a.AchievementID?.let { StageBadge(it, RaBadges.url(a.BadgeName), a.Title ?: "Achievement", a.Points) } } }
+    var row by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val jump = { d: Int ->
+        val to = achJump(if (tab == AchTab.TIMELINE) row else here(), d, count)
+        laid = maxOf(laid, to + 9); if (tab == AchTab.TIMELINE) row = to else at = list.getOrNull(to)?.first?.raGameId
+        hop += 1
+    }
+    val place = listOf(tab, hubView, hop)
+    val placed = remember { arrayOf<Any?>(place) }
+    LaunchedEffect(place) {
+        if (placed[0] == place) return@LaunchedEffect
+        val turned = (placed[0] as List<*>)[0] != tab
+        placed[0] = place
+        if (turned) row = 0
+        if (!held) return@LaunchedEffect
+        repeat(2) { androidx.compose.runtime.withFrameNanos { }; light(if (tab == AchTab.TIMELINE) row else here()) }
+        if (count == 0) { runCatching { tabFocus.requestFocus() }; held = true }
+        hold.over()
+    }
     ShelfDialog(
         icon = Icons.Filled.EmojiEvents,
         title = "Achievements",
-        subtitle = if (linked.isEmpty()) null else {
-            val done = linked.sumOf { it.second.NumAwarded ?: 0 }
-            val all = linked.sumOf { it.third }
-            gamesCount(linked.size) + " · " + achievementProgress(done, all)
-        },
         onDismiss = onDismiss,
-        widthFraction = 0.92f,
-        maxContentHeightFraction = 0.74f
+        widthFraction = 0.96f,
+        scrollable = false,
+        head = {
+            AchBoardHead(if (linked.isEmpty()) "Every game" else gamesCount(linked.size), "Achievements", null,
+                line = if (linked.isEmpty()) "" else "$done of $all unlocked", frac = if (all > 0) done.toFloat() / all else 0f, full = all > 0 && done >= all,
+                power = hubView == com.shelf.launcher.data.Features.AchHubView.POWER, onDismiss = onDismiss)
+        },
+        onKeys = { e -> connected && achBoardKeys(e, stepTab, jump, { if (tab == AchTab.TIMELINE && recent.isNotEmpty()) playLatest() }, stepLook) },
+        footer = {
+            if (connected && tab == AchTab.TIMELINE && recent.isNotEmpty()) AchKey("X", "Replay latest", onHeld = { held = false }) { playLatest() }
+            if (connected && tab != AchTab.TIMELINE && list.isNotEmpty()) AchKey("Y", "Look: ${hubView.label}", onHeld = { held = false }) { stepLook() }
+            Chip("Close", accent = false, onClick = onDismiss)
+        }
     ) {
         if (!connected) {
-            EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
+            Box(Modifier.fillMaxWidth().weight(1f), contentAlignment = Alignment.Center) {
+                EmptyState("Connect RetroAchievements (Settings › Accounts) to see your achievements here.", icon = androidx.compose.material.icons.Icons.Filled.EmojiEvents)
+            }
             return@ShelfDialog
         }
-        ChipFlow {
-            AchTab.values().forEach { t -> Chip(t.label, accent = t == tab) { tab = t } }
+        AchWaits(hold)
+        AchTabs(AchTab.values().map { t -> AchFilterTab(t.label, null, t == tab) { if (t != tab) hold.wait(held); at = null; tab = t } }, tabFocus, stepTab, onHeld = { held = false }) { light(if (tab == AchTab.TIMELINE) row else here()) }
+        Spacer(Modifier.height(8.dp))
+        val scroll = androidx.compose.foundation.rememberScrollState()
+        LaunchedEffect(tab) { if (at == null) scroll.scrollTo(0) }
+        val opened = remember { if (tab == AchTab.TIMELINE) 0 else here() }
+        val begun = remember { booleanArrayOf(false) } // (it opens there once: another look keeps the game you're on)
+        // The card's place in the list: where the controller is, and that it opens there.
+        val spot: @Composable (Int) -> Modifier = { i ->
+            Modifier.focusRequester(spots.getOrPut(i) { FocusRequester() })
+                .onFocusChanged { if (it.isFocused) { begun[0] = true; held = true; if (tab == AchTab.TIMELINE) row = i else { at = list.getOrNull(i)?.first?.raGameId; HubPlace.game = at }; HubPlace.tab = tab.name } }
+                .then(if (i == opened && !begun[0]) Modifier.initialFocus() else Modifier)
         }
-        Spacer(Modifier.height(12.dp))
-        when (tab) {
-            AchTab.GAMES, AchTab.NEAR -> {
-                val list = linked
-                    .filter { (_, c, total) -> tab == AchTab.GAMES || ((c.NumAwarded ?: 0) < total && remainingNote(c.NumAwarded ?: 0, total) != null) }
-                    .sortedWith(
-                        if (tab == AchTab.NEAR) compareBy { (_, c, total) -> total - (c.NumAwarded ?: 0) }
-                        else compareByDescending { (_, c, _) -> c.MostRecentAwardedDate ?: "" }
-                    )
-                if (list.isEmpty()) EmptyState(if (tab == AchTab.NEAR) "No game is close to complete yet." else "No achievement progress yet.")
-                // Power cells (default), Scorecards or the plain list (Settings › Achievements; these chips too).
-                val hubView = com.shelf.launcher.data.Features.achHubView.state.value
-                ChipFlow {
-                    com.shelf.launcher.data.Features.AchHubView.values().forEach { v ->
-                        Chip(v.label, accent = v == hubView) { com.shelf.launcher.data.Features.achHubView.value = v }
-                    }
-                }
-                Spacer(Modifier.height(10.dp))
-                val cards = list.map { (g, c, total) ->
-                    val earned = c.NumAwarded ?: 0
-                    HubGame(
-                        title = gameDisplayName(g.name), icon = RaBadges.mediaUrl(c.ImageIcon), console = c.ConsoleName,
-                        earned = earned, total = total, hardcore = c.NumAwardedHardcore ?: 0, mastered = earned >= total,
-                        isNew = seen[AchievementSeen.keyRa(g.raGameId!!)]?.glow?.isNotEmpty() == true,
-                        onClick = { onOpenGame(g) }
-                    )
-                }
-                when (hubView) {
-                    com.shelf.launcher.data.Features.AchHubView.SCORECARD -> {
-                        val month = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US).format(java.util.Date())
-                        val thisMonth = recent.filter { it.Date?.startsWith(month) == true }
-                        ScorecardSummary(
-                            mastered = linked.count { (it.second.NumAwarded ?: 0) >= it.third },
-                            unlocked = linked.sumOf { it.second.NumAwarded ?: 0 },
-                            monthCount = thisMonth.size, monthPoints = thisMonth.sumOf { it.Points ?: 0 }
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        TwoColumns(cards) { g, m -> ScorecardTile(g, m) }
-                    }
-                    com.shelf.launcher.data.Features.AchHubView.POWER -> TwoColumns(cards, minColumn = 280.dp) { g, m -> PowerGameCell(g, m) }
-                    com.shelf.launcher.data.Features.AchHubView.LIST -> cards.forEach { g ->
-                        HubGameRow(
-                            title = g.title, icon = g.icon, line = achievementProgress(g.earned, g.total),
-                            note = if (g.mastered) "Mastered" else remainingNote(g.earned, g.total),
-                            fraction = g.earned.toFloat() / g.total, isNew = g.isNew, onClick = g.onClick
+        androidx.compose.runtime.CompositionLocalProvider(LocalPopupScroll provides PopupScroll(scroll, androidx.compose.ui.platform.LocalView.current)) { AchCentred {
+            Column(Modifier.fillMaxWidth().weight(1f).dpadScroll(scroll).sceneFadeEdges(scroll, edge = 16.dp).verticalScroll(scroll).padding(bottom = 6.dp)) {
+                if (tab != AchTab.TIMELINE) {
+                    if (list.isEmpty()) EmptyState(if (tab == AchTab.NEAR) "No game is close to complete yet." else "No achievement progress yet.")
+                    val cards = list.take(laid).map { (g, c, total) ->
+                        val earned = c.NumAwarded ?: 0
+                        HubGame(
+                            title = gameDisplayName(g.name), icon = RaBadges.mediaUrl(c.ImageIcon), console = c.ConsoleName,
+                            earned = earned, total = total, hardcore = c.NumAwardedHardcore ?: 0, mastered = earned >= total,
+                            isNew = seen[AchievementSeen.keyRa(g.raGameId!!)]?.glow?.isNotEmpty() == true,
+                            onClick = { HubPlace.game = g.raGameId; HubPlace.tab = tab.name; onOpenGame(g) }
                         )
                     }
-                }
-            }
-            AchTab.TIMELINE -> {
-                if (recent.isEmpty()) EmptyState("No unlocks in the last weeks.")
+                    when (hubView) {
+                        com.shelf.launcher.data.Features.AchHubView.SCORECARD -> {
+                            val month = java.text.SimpleDateFormat("yyyy-MM", java.util.Locale.US).format(java.util.Date())
+                            val thisMonth = recent.filter { it.Date?.startsWith(month) == true }
+                            ScorecardSummary(
+                                mastered = linked.count { (it.second.NumAwarded ?: 0) >= it.third }, unlocked = done,
+                                monthCount = thisMonth.size, monthPoints = thisMonth.sumOf { it.Points ?: 0 }
+                            )
+                            Spacer(Modifier.height(10.dp))
+                            TwoColumns(cards) { g, i, m -> ScorecardTile(g, m.then(spot(i))) }
+                        }
+                        com.shelf.launcher.data.Features.AchHubView.POWER -> TwoColumns(cards, minColumn = 280.dp) { g, i, m -> PowerGameCell(g, m.then(spot(i))) }
+                        com.shelf.launcher.data.Features.AchHubView.LIST -> cards.forEachIndexed { i, g ->
+                            HubGameRow(
+                                title = g.title, icon = g.icon, line = achievementProgress(g.earned, g.total),
+                                note = if (g.mastered) "Mastered" else remainingNote(g.earned, g.total),
+                                fraction = g.earned.toFloat() / g.total, isNew = g.isNew, modifier = spot(i), onClick = g.onClick
+                            )
+                        }
+                    }
+                } else if (recent.isEmpty()) EmptyState("No unlocks in the last weeks.")
                 else {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        MutedNote("Newest first, across all your games.")
-                        Spacer(Modifier.weight(1f))
-                        Chip("Replay latest", accent = false) {
-                            replay = recent.take(6).mapNotNull { a ->
-                                a.AchievementID?.let { StageBadge(it, RaBadges.url(a.BadgeName), a.Title ?: "Achievement", a.Points) }
-                            }
-                        }
-                    }
-                    Spacer(Modifier.height(8.dp))
                     replay?.let { r ->
-                        androidx.compose.runtime.key(r) {
-                            NewUnlockStage(r, unlocked = 0, total = 0) {}
-                        }
+                        androidx.compose.runtime.key(r) { NewUnlockStage(r, unlocked = 0, total = 0) {} }
+                        LaunchedEffect(r) { scroll.animateScrollTo(0) }
                         Spacer(Modifier.height(10.dp))
                     }
                     var lastDay: String? = null
-                    recent.sortedByDescending { it.Date ?: "" }.forEach { a ->
+                    recent.sortedByDescending { it.Date ?: "" }.take(laid).forEachIndexed { i, a ->
                         val day = a.Date?.let(::earnedDayKey) // (876: the day here, not the UTC one)
                         if (day != lastDay) {
                             lastDay = day
                             Text(
                                 day?.let { friendlyDay(it) } ?: "", color = ShelfTheme.accent, fontSize = 11.sp,
-                                fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+                                fontWeight = FontWeight.Bold, letterSpacing = 1.sp, modifier = Modifier.padding(top = if (i == 0) 2.dp else 10.dp, bottom = 4.dp)
                             )
                         }
                         val g = games.firstOrNull { it.raGameId == a.GameID } ?: a.GameID?.let { gid -> raStandIn(gid, completion[gid]) }
-                        TimelineRow(a, onClick = g?.let { { onOpenGame(it) } })
+                        TimelineRow(a, spot(i), onClick = g?.let { { HubPlace.tab = tab.name; onOpenGame(it) } })
                     }
                 }
             }
-        }
+        } }
     }
+}
+
+/** 899: where you were in the Achievements screen: B in a game opened from it comes back to it, on the same tab and game. */
+internal object HubPlace {
+    /** The achievement page open now was opened from the Achievements screen. */
+    var from by mutableStateOf(false)
+    var game: Int? = null
+    var tab: String? = null
 }
 
 /** Update 418: a game that is not on this device (RetroAchievements account only). The `ra:` path = no ROM: it can be looked at, never launched. */
@@ -208,10 +255,10 @@ private fun friendlyDay(iso: String): String = runCatching {
 }.getOrDefault(iso)
 
 @Composable
-private fun HubGameRow(title: String, icon: String?, line: String, note: String?, fraction: Float, isNew: Boolean, onClick: () -> Unit) {
+private fun HubGameRow(title: String, icon: String?, line: String, note: String?, fraction: Float, isNew: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val shape = uiRounded(Ds.rMedium)
     Row(
-        Modifier.fillMaxWidth().clip(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 8.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().clip(shape).shelfClickable(shape) { onClick() }.padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(44.dp).clip(uiRounded(8.dp)).background(inkTint(0.06f))) {
@@ -243,10 +290,10 @@ private fun HubGameRow(title: String, icon: String?, line: String, note: String?
 }
 
 @Composable
-private fun TimelineRow(a: RaRecentAchievement, onClick: (() -> Unit)?) {
+private fun TimelineRow(a: RaRecentAchievement, modifier: Modifier = Modifier, onClick: (() -> Unit)?) {
     val shape = uiRounded(Ds.rMedium)
     Row(
-        Modifier.fillMaxWidth().clip(shape)
+        modifier.fillMaxWidth().clip(shape)
             .then(if (onClick != null) Modifier.shelfClickable(shape) { onClick() } else Modifier)
             .padding(horizontal = 8.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically

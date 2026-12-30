@@ -7,22 +7,20 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.EmojiEvents
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -48,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.shelf.launcher.data.RaAchievementDetail
-import com.shelf.launcher.data.RaBadges
 import com.shelf.launcher.ui.theme.Ds
 import com.shelf.launcher.ui.theme.ShelfTheme
 import com.shelf.launcher.ui.theme.legibleOn
@@ -118,295 +115,6 @@ private fun earnedText(a: RaAchievementDetail): String? {
 /** Grey for achievements not unlocked yet — used everywhere a badge is drawn. */
 internal val GreyMatrix = ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) })
 
-// ---------------------------------------------------------------- per game: headers
-
-/** Power cells: the set as a battery charging up — the percentage, earned / total, points and how many rare ones.
- *  [showStats] false (the achievement list, compact hotfix 529): the battery and its percentage only; the three stat tiles open
- *  from the list's Stats panel ([PowerStats]). */
-@Composable
-internal fun PowerHeader(list: List<RaAchievementDetail>, showStats: Boolean = true, pending: Set<Int> = emptySet()) {
-    val total = list.size.coerceAtLeast(1)
-    // (681y, H12: [pending] = new unlocks still waiting on the stage - counted once each locks in; the cells fill up to it.)
-    val unlocked = achShownUnlocked(list, pending)
-    val frac by androidx.compose.animation.core.animateFloatAsState(
-        unlocked.toFloat() / total, androidx.compose.animation.core.tween(520), label = "powerCharge"
-    )
-    val accent = ShelfTheme.accent
-    val full = unlocked >= list.size && list.isNotEmpty()
-    val charge = if (full) ShelfTheme.gold else accent
-    val fill = if (full) ShelfTheme.goldFill else accent
-    val shell = inkTint(0.08f); val rim = inkTint(0.35f); val empty = inkTint(0.06f)
-    Column(Modifier.fillMaxWidth().clip(uiRounded(16.dp)).background(inkTint(0.05f)).padding(14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            // The battery: ten cells, the filled ones lit, a cap at the right.
-            Canvas(Modifier.weight(1f).height(34.dp)) {
-                val capW = size.height * 0.22f
-                val bodyW = size.width - capW - 4f
-                val r = CornerRadius(size.height * 0.22f)
-                drawRoundRect(shell, size = Size(bodyW, size.height), cornerRadius = r)
-                drawRoundRect(rim, size = Size(bodyW, size.height), cornerRadius = r, style = Stroke(2.5f))
-                drawRoundRect(rim, topLeft = Offset(bodyW + 2f, size.height * 0.3f), size = Size(capW, size.height * 0.4f), cornerRadius = CornerRadius(3f))
-                val cells = 10
-                val gap = 4f
-                val cw = (bodyW - 10f - gap * (cells - 1)) / cells
-                for (i in 0 until cells) {
-                    val lit = (i + 1) <= (frac * cells + 0.0001f).toInt() || (i < frac * cells)
-                    val x = 5f + i * (cw + gap)
-                    val cellFrac = ((frac * cells) - i).coerceIn(0f, 1f)
-                    drawRoundRect(empty, topLeft = Offset(x, 5f), size = Size(cw, size.height - 10f), cornerRadius = CornerRadius(4f))
-                    if (lit && cellFrac > 0f) drawRoundRect(
-                        Brush.verticalGradient(listOf(fill, fill.copy(alpha = 0.65f))),
-                        topLeft = Offset(x, 5f), size = Size(cw * cellFrac, size.height - 10f), cornerRadius = CornerRadius(4f)
-                    )
-                }
-            }
-            Spacer(Modifier.width(12.dp))
-            Text("${(frac * 100).toInt()}%", color = charge, fontSize = 26.sp, fontWeight = FontWeight.Black)
-        }
-        if (showStats) { Spacer(Modifier.height(10.dp)); PowerStats(list) }
-    }
-}
-
-/** The Power cells header's three tiles: earned / total, points and how many rare ones. */
-@Composable
-internal fun PowerStats(list: List<RaAchievementDetail>) {
-    val unlocked = list.count { it.isUnlocked }
-    val pts = list.filter { it.isUnlocked }.sumOf { it.points ?: 0 }
-    val allPts = list.sumOf { it.points ?: 0 }
-    val rare = list.count { it.isUnlocked && (it.unlockPercent ?: 100f) < 10f }
-    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PowerStat("Unlocked", "$unlocked / ${list.size}", Modifier.weight(1f))
-        if (allPts > 0) PowerStat("Points", "$pts / $allPts", Modifier.weight(1f)) // (831: Steam has none)
-        PowerStat("Rare", rare.toString(), Modifier.weight(1f))
-    }
-}
-
-@Composable
-private fun PowerStat(label: String, value: String, modifier: Modifier) {
-    Column(modifier.clip(uiRounded(10.dp)).background(Color.Black.copy(alpha = 0.25f)).padding(horizontal = 10.dp, vertical = 6.dp)) {
-        Text(label.uppercase(), color = ShelfTheme.textMuted, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
-        FitText(value, color = ShelfTheme.colors.textPrimary, maxSize = 16.sp, minSize = 10.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true)
-    }
-}
-
-/** Trophy list: the game's icon and name, then Progress, Earned and the tier counts at the right. */
-@Composable
-internal fun TrophyHeader(icon: String?, title: String, list: List<RaAchievementDetail>, pending: Set<Int> = emptySet()) {
-    // (681y, H12: new unlocks still waiting on the stage ([pending]) are counted - progress, earned, tiers - as each locks in.)
-    val unlocked = list.filter { it.isUnlocked && it.id !in pending }
-    val frac by androidx.compose.animation.core.animateFloatAsState(
-        if (list.isEmpty()) 0f else unlocked.size.toFloat() / list.size, androidx.compose.animation.core.tween(520), label = "trophyProgress"
-    )
-    val full = list.isNotEmpty() && unlocked.size == list.size
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val narrow = maxWidth < 520.dp
-        val left: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) AsyncImage(icon, null, contentScale = ContentScale.Crop, modifier = Modifier.size(34.dp).clip(uiRounded(6.dp)))
-                Spacer(Modifier.width(10.dp))
-                FitText(title, color = ShelfTheme.colors.textPrimary, maxSize = 22.sp, minSize = 14.sp, maxLines = 2, fontWeight = FontWeight.Light, slideWhenCut = true)
-            }
-        }
-        val right: @Composable () -> Unit = {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Icon(Icons.Filled.WorkspacePremium, null, tint = if (full) AchTier.PLATINUM.color else inkTint(0.25f), modifier = Modifier.size(30.dp))
-                Column {
-                    Text("Progress", color = ShelfTheme.textMuted, fontSize = 11.sp)
-                    Text("${(frac * 100).toInt()}%", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp)
-                    Box(Modifier.width(54.dp).height(2.dp).background(inkTint(0.2f))) {
-                        Box(Modifier.fillMaxWidth(frac).fillMaxHeight().background(panelInk()))
-                    }
-                }
-                Column {
-                    Text("Earned", color = ShelfTheme.textMuted, fontSize = 11.sp)
-                    Text("${unlocked.size}/${list.size}", color = ShelfTheme.colors.textPrimary, fontSize = 18.sp)
-                }
-                listOf(AchTier.GOLD, AchTier.SILVER, AchTier.BRONZE).forEach { t ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.EmojiEvents, null, tint = t.color, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(3.dp))
-                        Text(unlocked.count { AchTier.of(it) == t }.toString(), color = ShelfTheme.colors.textPrimary, fontSize = 16.sp)
-                    }
-                }
-            }
-        }
-        if (narrow) Column { left(); Spacer(Modifier.height(10.dp)); right() }
-        else Row(verticalAlignment = Alignment.CenterVertically) { Box(Modifier.weight(1f)) { left() }; right() }
-    }
-}
-
-// ---------------------------------------------------------------- per game: rows
-
-/**
- * Power cells: one achievement as a capsule-shaped cell. Unlocked: lit along its left edge in the accent (gold for
- * the rare ones), its badge in a charged ring, the date; locked: dark, the badge grey with a lock, the ring empty.
- * The rarity is a small voltage bar (fuller = rarer).
- */
-@Composable
-internal fun PowerCell(
-    a: RaAchievementDetail, showRarity: Boolean, missable: Boolean, markedMissed: Boolean, expanded: Boolean,
-    modifier: Modifier = Modifier, onClick: () -> Unit
-) {
-    val accent = ShelfTheme.accent
-    val rarity = if (showRarity) AchRarity.of(a.unlockPercent) else null
-    val lit = if (a.isUnlocked) (if ((a.unlockPercent ?: 100f) < 10f) ShelfTheme.gold else accent) else inkTint(0.12f)
-    val shape = uiRounded(40.dp)
-    Row(
-        modifier
-            .fillMaxWidth()
-            .clip(shape)
-            .background(
-                if (a.isUnlocked) Brush.horizontalGradient(listOf(lit.copy(alpha = 0.28f), inkTint(0.04f), inkTint(0.03f)))
-                else Brush.horizontalGradient(listOf(inkTint(0.05f), inkTint(0.03f)))
-            )
-            .border(1.dp, if (expanded) accent else lit.copy(alpha = if (a.isUnlocked) 0.55f else 1f), shape)
-            .shelfClickable(shape) { onClick() }
-            .padding(start = 6.dp, end = 16.dp, top = 6.dp, bottom = 6.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        // The badge in its charge ring.
-        Box(Modifier.size(58.dp), contentAlignment = Alignment.Center) {
-            Canvas(Modifier.fillMaxSize()) {
-                drawCircle(Color.Black.copy(alpha = 0.35f))
-                drawArc(
-                    lit, -90f, if (a.isUnlocked) 360f else 0f, false,
-                    style = Stroke(size.minDimension * 0.07f, cap = StrokeCap.Round)
-                )
-            }
-            val url = RaBadges.url(a.badgeName)
-            // (831: a mark under the picture - a badge that didn't load left an empty ring.)
-            Icon(Icons.Filled.EmojiEvents, null, tint = Color.White.copy(alpha = if (a.isUnlocked) 0.7f else 0.3f), modifier = Modifier.size(24.dp))
-            if (url != null) AsyncImage(
-                url, null, contentScale = ContentScale.Crop,
-                colorFilter = if (a.isUnlocked) null else GreyMatrix,
-                modifier = Modifier.size(44.dp).clip(CircleShape).alpha(if (a.isUnlocked) 1f else 0.55f)
-            )
-            if (!a.isUnlocked) Icon(Icons.Filled.Lock, null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(16.dp).align(Alignment.BottomEnd))
-        }
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                FitText(
-                    a.title ?: "Achievement", color = if (a.isUnlocked) ShelfTheme.colors.textPrimary else ShelfTheme.colors.textPrimary.copy(alpha = 0.7f),
-                    maxSize = 14.sp, minSize = 9.sp, maxLines = 2, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true
-                )
-                if (missable) { Spacer(Modifier.width(6.dp)); MissableIcon(markedMissed) }
-            }
-            a.description?.let {
-                Text(it, color = ShelfTheme.textMuted, fontSize = 11.5.sp, lineHeight = 15.sp)
-            }
-            Spacer(Modifier.height(4.dp))
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (a.points != null) {
-                    Icon(Icons.Filled.Bolt, null, tint = lit.takeIf { a.isUnlocked } ?: ShelfTheme.textMuted, modifier = Modifier.size(13.dp))
-                    Text("${a.points}", color = ShelfTheme.colors.textPrimary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.width(10.dp))
-                }
-                if (rarity != null) {
-                    val ink = rarityInk(rarity)
-                    VoltageBar(a.unlockPercent ?: 100f, ink)
-                    Spacer(Modifier.width(5.dp))
-                    Text("${rarity.label} · ${pctText(a.unlockPercent ?: 0f)}", color = ink, fontSize = 10.5.sp, maxLines = 1, softWrap = false)
-                }
-                Spacer(Modifier.weight(1f))
-                earnedText(a)?.let { Text(it, color = ShelfTheme.textMuted, fontSize = 10.sp, maxLines = 1, softWrap = false) }
-            }
-        }
-    }
-}
-
-/** Five little bars: the rarer the achievement, the more are lit. */
-@Composable
-private fun VoltageBar(pct: Float, color: Color) {
-    val lit = when { pct >= 50f -> 1; pct >= 20f -> 2; pct >= 10f -> 3; pct >= 5f -> 4; else -> 5 }
-    Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(1.5.dp)) {
-        for (i in 1..5) Box(
-            Modifier.width(3.dp).height((4 + i * 2).dp).clip(uiRounded(1.dp))
-                .background(if (i <= lit) color else inkTint(0.15f))
-        )
-    }
-}
-
-/** Trophy list: a wide dark row — big badge, name, tier and rarity at the left with the date, the description at the right. */
-@Composable
-internal fun TrophyRow(
-    a: RaAchievementDetail, showRarity: Boolean, missable: Boolean, markedMissed: Boolean, expanded: Boolean,
-    modifier: Modifier = Modifier, onClick: () -> Unit
-) {
-    val tier = AchTier.of(a)
-    val rarity = if (showRarity) AchRarity.of(a.unlockPercent) else null
-    val shape = uiRounded(14.dp)
-    BoxWithConstraints(modifier.fillMaxWidth()) {
-        val wide = maxWidth >= 560.dp
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(shape)
-                .background(Color(0xFF101217).copy(alpha = 0.9f))
-                .border(if (expanded) 1.5.dp else 0.dp, if (expanded) ShelfTheme.accent else Color.Transparent, shape)
-                .shelfClickable(shape) { onClick() }
-                // (No IntrinsicSize here: the fitted title is a SubcomposeLayout, and asking it for its intrinsic
-                // height crashed the list on the Retroid Pocket Classic.)
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val url = RaBadges.url(a.badgeName)
-            Box(Modifier.size(if (wide) 70.dp else 56.dp).clip(uiRounded(14.dp)).background(Color.White.copy(alpha = 0.05f))) {
-                Icon(Icons.Filled.EmojiEvents, null, tint = Color.White.copy(alpha = if (a.isUnlocked) 0.6f else 0.2f), modifier = Modifier.size(30.dp).align(Alignment.Center))
-                if (url != null) AsyncImage(
-                    url, null, contentScale = ContentScale.Crop, colorFilter = if (a.isUnlocked) null else GreyMatrix,
-                    modifier = Modifier.fillMaxSize().alpha(if (a.isUnlocked) 1f else 0.45f)
-                )
-                if (!a.isUnlocked) Icon(Icons.Filled.Lock, null, tint = Color.White.copy(alpha = 0.9f), modifier = Modifier.size(18.dp).align(Alignment.Center))
-            }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    FitText(a.title ?: "Achievement", color = Color.White, maxSize = 17.sp, minSize = 11.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false), slideWhenCut = true)
-                    if (missable) { Spacer(Modifier.width(6.dp)); MissableIcon(markedMissed) }
-                }
-                Spacer(Modifier.height(4.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Filled.EmojiEvents, null, tint = tier.color, modifier = Modifier.size(14.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(tier.label + (a.points?.let { " · $it pts" } ?: ""), color = Color.White.copy(alpha = 0.82f), fontSize = 12.sp, maxLines = 1, softWrap = false)
-                }
-                if (rarity != null) {
-                    Spacer(Modifier.height(2.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text("▲", color = rarity.color, fontSize = 10.sp)
-                        Spacer(Modifier.width(6.dp))
-                        Text(
-                            "${rarity.label}  |  ${pctText(a.unlockPercent ?: 0f)} of players earned", color = Color.White.copy(alpha = 0.72f),
-                            fontSize = 12.sp, maxLines = 1, softWrap = false
-                        )
-                    }
-                }
-                if (!wide) a.description?.let { Spacer(Modifier.height(4.dp)); Text(it, color = Color.White.copy(alpha = 0.65f), fontSize = 12.sp, lineHeight = 16.sp) }
-            }
-            earnedText(a)?.let { d ->
-                Spacer(Modifier.width(10.dp))
-                Column(horizontalAlignment = Alignment.End) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Filled.CalendarMonth, null, tint = Color.White.copy(alpha = 0.6f), modifier = Modifier.size(13.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(d, color = Color.White.copy(alpha = 0.72f), fontSize = 11.sp, maxLines = 1, softWrap = false)
-                    }
-                }
-            }
-            if (wide) {
-                Spacer(Modifier.width(14.dp))
-                Box(Modifier.width(1.dp).height(56.dp).background(Color.White.copy(alpha = 0.12f)))
-                Spacer(Modifier.width(14.dp))
-                Text(
-                    a.description.orEmpty(), color = Color.White.copy(alpha = 0.72f), fontSize = 13.sp, lineHeight = 17.sp,
-                    modifier = Modifier.weight(0.9f)
-                )
-            }
-        }
-    }
-}
-
 // ---------------------------------------------------------------- across games (the Achievements screen)
 
 /** One game in the Achievements screen's views. */
@@ -449,6 +157,7 @@ internal fun ScorecardTile(g: HubGame, modifier: Modifier = Modifier) {
         modifier.fillMaxWidth().height(96.dp).clip(shape).background(inkTint(0.06f)).shelfClickable(shape) { g.onClick() }
     ) {
         Box(Modifier.width(96.dp).fillMaxHeight().background(Color.Black.copy(alpha = 0.3f))) {
+            Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.goldFill.copy(alpha = 0.8f), modifier = Modifier.size(26.dp).align(Alignment.Center))
             if (g.icon != null) AsyncImage(g.icon, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
         Column(Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 8.dp)) {
@@ -490,7 +199,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
     val empty = inkTint(0.1f); val cap = inkTint(0.3f)
     val shape = uiRounded(18.dp)
     Row(
-        modifier.fillMaxWidth().clip(shape)
+        modifier.fillMaxWidth().heightIn(min = 92.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)).clip(shape)
             .background(Brush.horizontalGradient(listOf(charge.copy(alpha = 0.16f), inkTint(0.04f))))
             .border(1.dp, charge.copy(alpha = 0.4f), shape)
             .shelfClickable(shape) { g.onClick() }
@@ -498,6 +207,7 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
         verticalAlignment = Alignment.CenterVertically
     ) {
         Box(Modifier.size(52.dp).clip(uiRounded(12.dp)).background(Color.Black.copy(alpha = 0.3f))) {
+            Icon(Icons.Filled.EmojiEvents, null, tint = ShelfTheme.goldFill.copy(alpha = 0.8f), modifier = Modifier.size(26.dp).align(Alignment.Center))
             if (g.icon != null) AsyncImage(g.icon, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
         }
         Spacer(Modifier.width(12.dp))
@@ -539,13 +249,13 @@ internal fun PowerGameCell(g: HubGame, modifier: Modifier = Modifier) {
 
 /** Two columns where there's room, one on narrow screens. */
 @Composable
-internal fun <T> TwoColumns(items: List<T>, minColumn: Dp = 300.dp, gap: Dp = 8.dp, cell: @Composable (T, Modifier) -> Unit) {
+internal fun <T> TwoColumns(items: List<T>, minColumn: Dp = 300.dp, gap: Dp = 8.dp, cell: @Composable (T, Int, Modifier) -> Unit) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val cols = if (maxWidth >= minColumn * 2 + gap) 2 else 1
         Column(verticalArrangement = Arrangement.spacedBy(gap)) {
-            items.chunked(cols).forEach { row ->
+            items.chunked(cols).forEachIndexed { line, row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(gap)) {
-                    row.forEach { cell(it, Modifier.weight(1f)) }
+                    row.forEachIndexed { i, item -> cell(item, line * cols + i, Modifier.weight(1f)) }
                     if (row.size < cols) Spacer(Modifier.weight(1f))
                 }
             }

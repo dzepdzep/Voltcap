@@ -35,13 +35,12 @@ class AchCompact529Test {
         assertTrue(w.contains("if (commentsOpen && comments == null && !loading) onLoad()"))
     }
 
-    @Test fun controlsAreOneBarWithFoldedPanels() {
+    /** (899: the folded panels are gone with the bar - the filters are tabs, order and look one key each; AchBoard899RoboTest.) */
+    @Test fun controlsAreOneLineOfTabs() {
         val s = src("AchievementListDialog.kt")
-        assertTrue(s.contains("AchControlBar("))
-        for (p in listOf("AchPanel.FILTER", "AchPanel.SORT", "AchPanel.VIEW", "AchPanel.SESSION")) assertTrue(s.contains("AchPanelBody(panel == $p)"))
-        // The filter / order / view chips no longer stand open above the list, nor the help text, nor the Last session card.
+        assertTrue(s.contains("AchTabs("))
+        assertFalse(s.contains("AchControlBar(")); assertFalse(s.contains("AchPanel."))
         assertFalse(s.contains("Text(\"LAST SESSION\""))
-        assertFalse(s.contains("Chip(if (autoComments) \"✓ Comments\" else \"Comments\""))
         // The list opens on its first achievement - unless new unlocks are waiting: then the new-unlocks stage takes the
         // opening focus (678m, H12) and the first achievement gets it when the stage leaves.
         assertTrue(s.contains("val firstFocus = if (opensOnStage) Modifier else Modifier.initialFocus()"))
@@ -51,7 +50,7 @@ class AchCompact529Test {
     @Test fun bClosesTheInnerThingFirst() {
         val s = src("AchievementListDialog.kt")
         assertTrue(s.contains("BackHandler(enabled = detailId != null)"))
-        assertTrue(s.contains("BackHandler(enabled = panel != null)"))
+        assertTrue(s.contains("BackHandler(enabled = commentsFor != null || paneHas)"))
         val d = src("AchievementDetailDialog.kt")
         assertTrue(d.contains("BackHandler(enabled = commentsOpen)"))
         assertTrue(d.contains("BackHandler(enabled = detailsOpen || commentsOpen)"))
@@ -63,16 +62,9 @@ class AchCompact529Test {
     @Test fun innerBackHandlersAreInsideTheDialog() {
         val l = src("AchievementListDialog.kt")
         assertTrue(l.indexOf("BackHandler(enabled = detailId != null)") > l.indexOf("ShelfDialog("))
-        assertTrue(l.indexOf("BackHandler(enabled = panel != null)") > l.indexOf("ShelfDialog("))
+        assertTrue(l.indexOf("BackHandler(enabled = commentsFor != null || paneHas)") > l.indexOf("ShelfDialog("))
         val d = src("AchievementDetailDialog.kt")
         assertTrue(d.indexOf("BackHandler(enabled = detailsOpen || commentsOpen)") > d.indexOf("ShelfDialog("))
-    }
-
-    /** Stats folded by default (owner): Power cells' tiles open from the bar's Stats panel. */
-    @Test fun statsAreAPanel() {
-        val l = src("AchievementListDialog.kt")
-        assertTrue(l.contains("PowerHeader(achievements, showStats = false")) // (681y: + pending = stagePending)
-        assertTrue(l.contains("AchPanelBody(panel == AchPanel.STATS) { PowerStats(achievements) }"))
     }
 
     /** Rule 11 on the window's Achievements page: no "…" on names, descriptions or comments. */

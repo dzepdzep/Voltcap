@@ -118,9 +118,11 @@ private fun TermDir(ctx: WinSceneCtx, live: Boolean, style: TextStyle, fg: Color
                                     lineHeight = style.fontSize * 1.3f, modifier = Modifier.weight(1f))
                                 Text(if (ach.fromSteam) achWorth(ach) else termPoints(ach.points), style = style.copy(color = ink, shadow = null), softWrap = false)
                             }
+                            // (899: the entry's text stands in under its name on every line)
+                            val dirIndent = with(androidx.compose.ui.platform.LocalDensity.current) { (style.fontSize * 2.4f).toDp() }
                             ach.description?.let { d ->
-                                if (opened) Text("    " + d.uppercase(), style = style.copy(color = if (on) hiInk else fg, fontSize = style.fontSize * 0.9f))
-                                else WinFullText("    " + d.uppercase(), color = if (on) hiInk else dim, fontSize = style.fontSize * 0.9f, maxLines = 1, style = style)
+                                if (opened) Text(achOpened(d.uppercase(), ach, caps = true), style = style.copy(color = if (on) hiInk else fg, fontSize = style.fontSize * 0.9f), modifier = Modifier.padding(start = dirIndent))
+                                else WinRowText(d.uppercase(), color = if (on) hiInk else dim, fontSize = style.fontSize * 0.9f, maxLines = 2, style = style, modifier = Modifier.padding(start = dirIndent))
                             }
                         }
                     }

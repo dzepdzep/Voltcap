@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -110,14 +111,14 @@ private fun TileAchievements(ctx: WinSceneCtx, live: Boolean, ink: Color, muted:
                                         NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(30.dp), shape = RoundedCornerShape(2.dp))
                                     }
                                     Spacer(Modifier.width(10.dp))
-                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned) ink else muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                    WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) ink else muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                         lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                     Text(achWorth(ach), color = if (earned) ink else muted, fontSize = 20.sp, fontWeight = FontWeight.Light, softWrap = false,
                                         modifier = Modifier.padding(start = 8.dp))
                                 }
                                 ach.description?.let { d ->
-                                    if (opened) Text(d, color = ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 44.dp, top = 2.dp))
-                                    else WinFullText(d, color = muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 44.dp, top = 1.dp))
+                                    if (opened) Text(achOpened(d, ach), color = ink, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 44.dp, top = 2.dp))
+                                    else WinRowText(d, color = muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 44.dp, top = 1.dp))
                                 }
                             }
                         }
@@ -142,7 +143,7 @@ private fun TileOptions(ctx: WinSceneCtx, live: Boolean, ink: Color, muted: Colo
                 val armed = confirm.armed == i
                 TileFace(on, if (o.destructive) TILE_RED else a, ink, tint = 0.08f) {
                     Column {
-                        WinFullText(o.label, color = if (o.destructive) TILE_RED else ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp)
+                        WinFullText(o.label, color = if (o.destructive) dangerOn(ink) else ink, fontSize = 14.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 18.sp)
                         o.sub?.let { WinFullText(it, color = muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                             modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(TILE_RED).padding(horizontal = 8.dp, vertical = 4.dp))

@@ -708,7 +708,9 @@ internal fun fullTextPlace(align: TextAlign?): androidx.compose.ui.Alignment = w
 @Composable
 private fun StableFitText(
     text: String, color: Color, fontSize: TextUnit, modifier: Modifier, maxLines: Int, fontWeight: FontWeight?, lineHeight: TextUnit,
-    letterSpacing: TextUnit, fontFamily: androidx.compose.ui.text.font.FontFamily?, textAlign: TextAlign?, style: TextStyle
+    letterSpacing: TextUnit, fontFamily: androidx.compose.ui.text.font.FontFamily?, textAlign: TextAlign?, style: TextStyle,
+    /** 899: what still needs more lines at the readable minimum takes them - it never slides ([WinRowText]). */
+    wrapOn: Boolean = false
 ) {
     val top = fontSize.value
     val bottom = fitMin(fontSize).value
@@ -725,7 +727,7 @@ private fun StableFitText(
     if (slideAt >= 0) FullTextMarquee(text, color, bottom.sp, modifier.then(widthMod), fontWeight, fontFamily, letterSpacing, (bottom * ratio).sp, textAlign, style)
     else Text(
         text, color = color, fontSize = fontSize, fontWeight = fontWeight, fontFamily = fontFamily, letterSpacing = letterSpacing,
-        lineHeight = ratio.em, textAlign = textAlign, style = withInkEdge(style, color), maxLines = if (extra) maxLines + 1 else maxLines, overflow = TextOverflow.Clip,
+        lineHeight = ratio.em, textAlign = textAlign, style = withInkEdge(style, color), maxLines = if (wrapOn) Int.MAX_VALUE else if (extra) maxLines + 1 else maxLines, overflow = TextOverflow.Clip,
         autoSize = StableFitAutoSize(top, bottom, maxLines),
         onTextLayout = { if (it.hasVisualOverflow) slideAt = cw[0].coerceAtLeast(0) },
         modifier = modifier.then(widthMod)
@@ -769,6 +771,24 @@ internal fun WinFullText(
     fontFamily: androidx.compose.ui.text.font.FontFamily? = null, textAlign: TextAlign? = null,
     style: TextStyle = androidx.compose.material3.LocalTextStyle.current
 ) = StableFullText(text, color, fontSize, modifier, maxLines, fontWeight, lineHeight, letterSpacing, fontFamily, textAlign, style, reserve = false)
+
+/**
+ * 899: a list row's description - [WinFullText]'s fit into [maxLines] lines, and as many lines as it needs when even the readable
+ * minimum has no room. A long one slid instead: every such row moved at once, and it was drawn whole first and a sliding line a frame
+ * later, so a row coming into view changed its height and pushed the list (AchWalk839RoboTest, Camera: 91 px, then 61).
+ */
+@Composable
+internal fun WinRowText(
+    text: String, color: Color, fontSize: TextUnit, modifier: Modifier = Modifier, maxLines: Int = 2, fontWeight: FontWeight? = null,
+    lineHeight: TextUnit = TextUnit.Unspecified, letterSpacing: TextUnit = TextUnit.Unspecified,
+    fontFamily: androidx.compose.ui.text.font.FontFamily? = null, textAlign: TextAlign? = null,
+    style: TextStyle = androidx.compose.material3.LocalTextStyle.current,
+    /** A wide pixel face ([rowsLow]). */
+    wide: Boolean = false
+) {
+    val low = LocalNativeRows.current?.let { rowsLow(it.room, fontSize.value, wide, it.width) } == true // (a list with room for hardly one row: one line, sliding, as it was)
+    StableFitText(text, color, fontSize, modifier, if (low) 1 else maxLines, fontWeight, lineHeight, letterSpacing, fontFamily, textAlign, style, wrapOn = !low)
+}
 
 /**
  * Update 471 (owner review, Box Details page: "(Parmentat / ion)"): a wrapping text whose size steps down until its longest

@@ -292,9 +292,22 @@ fun ShelfLauncherTheme(
     // (QA pass 2, D22: the same colours as one stable State, for draw-time readers — see LocalShelfColorsLive.)
     val live = androidx.compose.runtime.rememberUpdatedState(colors)
     CompositionLocalProvider(LocalShelfColors provides colors, LocalShelfColorsLive provides live, LocalDensity provides scaled, LocalAppScale provides appScale) {
-        MaterialTheme(colorScheme = scheme, typography = typography) { PlainTextLines(content) }
+        MaterialTheme(colorScheme = scheme, typography = typography) { FocusFilm(colors.textPrimary) { PlainTextLines(content) } }
     }
 }
+
+/**
+ * 899: Material lays a film over whatever has the focus, in the content colour - black, as nothing here sets one: on a dark theme the
+ * card you stand on was darker than its neighbours, name and picture included. The film is a touch of the theme's own ink now;
+ * the ring says where you are.
+ */
+@OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
+@androidx.compose.runtime.Composable
+private fun FocusFilm(ink: androidx.compose.ui.graphics.Color, content: @androidx.compose.runtime.Composable () -> Unit) {
+    val film = androidx.compose.runtime.remember(ink) { androidx.compose.material3.RippleConfiguration(ink, FOCUS_FILM) }
+    CompositionLocalProvider(androidx.compose.material3.LocalRippleConfiguration provides film, content = content)
+}
+internal val FOCUS_FILM = androidx.compose.material.ripple.RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.03f, hoveredAlpha = 0.08f, pressedAlpha = 0.1f)
 
 /**
  * (Update 231, #59) How long the focus must rest on a game before its cover colours start to load.

@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
@@ -139,10 +140,10 @@ private fun LibraryAchievements(ctx: WinSceneCtx, live: Boolean, panel: Color, l
                             NativeBadge(ach.badgeName, ach.title, earned, lit, Modifier.size(34.dp), shape = RoundedCornerShape(2.dp))
                             Spacer(Modifier.width(8.dp))
                             Column(Modifier.weight(1f)) {
-                                WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else LIB_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                                WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else LIB_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                                 ach.description?.let { d ->
                                     if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 11.sp, lineHeight = 15.sp)
-                                    else WinFullText(d, color = LIB_MUTED, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp)
+                                    else WinRowText(d, color = LIB_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp)
                                 }
                                 // How many players have it - the unlock rate.
                                 ach.unlockPercent?.let { pc ->
@@ -176,7 +177,7 @@ private fun LibraryManage(ctx: WinSceneCtx, live: Boolean, panel: Color, lit: Co
                 val armed = confirm.armed == i
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(3.dp)).background(if (on) lit.copy(alpha = 0.22f) else panel)
                     .then(if (on) Modifier.border(1.dp, if (o.destructive) LIB_RED else lit, RoundedCornerShape(3.dp)) else Modifier).padding(horizontal = 10.dp, vertical = 7.dp)) {
-                    WinFullText(o.label, color = if (o.destructive) LIB_RED else Color.White, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp)
+                    WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, lineHeight = 16.sp)
                     o.sub?.let { WinFullText(it, color = LIB_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     if (armed) Text("Press A again to confirm  ·  move away to cancel", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp,
                         modifier = Modifier.fillMaxWidth().padding(top = 6.dp).clip(RoundedCornerShape(3.dp)).background(LIB_RED.copy(alpha = 0.85f)).padding(horizontal = 8.dp, vertical = 4.dp))

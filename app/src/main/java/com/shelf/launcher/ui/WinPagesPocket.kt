@@ -301,15 +301,26 @@ internal fun ribbonTabSp(wanted: Int, room: Int): Float =
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun QuestTabs(tabs: List<WinPage>, shown: WinPage, k: PocketInk, short: Boolean) {
-    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(bottom = if (short) 4.dp else 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        tabs.forEach { p ->
-            val on = p == shown
-            val shape = CutCornerShape(5.dp)
-            Box(Modifier.background(if (on) k.accent else k.well, shape).border(1.dp, if (on) k.accent else k.rule, shape)
-                .padding(horizontal = if (short) 8.dp else 10.dp, vertical = if (short) 3.dp else 4.dp)) {
-                Text(pocketPageName(PocketFace.QUEST, p).uppercase(), color = if (on) k.onAccent else k.muted, fontSize = 11.sp, lineHeight = 14.sp,
-                    fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
+    // (899: beside the pulled-out cartridge at large text the four names took two rows and half a quest was left under them: on a short window
+    // where they don't share one row the shown page keeps its name, the others are small blocks in their places. L1 / R1 turn them as before.)
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val density = LocalDensity.current
+    val style = androidx.compose.material3.LocalTextStyle.current.merge(androidx.compose.ui.text.TextStyle(fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp))
+    val words = remember(tabs, style, density) { tabs.sumOf { measurer.measure(pocketPageName(PocketFace.QUEST, it).uppercase(), style, softWrap = false).size.width } }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().padding(bottom = if (short) 4.dp else 8.dp)) {
+        val blocks = short && words + with(density) { (16.dp * tabs.size + 4.dp * (tabs.size - 1)).roundToPx() } > constraints.maxWidth
+        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(if (blocks) 6.dp else 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically) {
+            tabs.forEach { p ->
+                val on = p == shown
+                val shape = CutCornerShape(if (blocks && !on) 3.dp else 5.dp)
+                if (blocks && !on) Box(Modifier.width(18.dp).height(10.dp).background(k.well, shape).border(1.dp, k.muted.copy(alpha = 0.6f), shape))
+                else Box(Modifier.background(if (on) k.accent else k.well, shape).border(1.dp, if (on) k.accent else k.rule, shape)
+                    .padding(horizontal = if (short) 8.dp else 10.dp, vertical = if (short) 3.dp else 4.dp)) {
+                    Text(pocketPageName(PocketFace.QUEST, p).uppercase(), color = if (on) k.onAccent else k.muted, fontSize = 11.sp, lineHeight = 14.sp,
+                        fontWeight = FontWeight.Bold, letterSpacing = 1.sp, maxLines = 1, softWrap = false)
+                }
             }
         }
     }
@@ -588,7 +599,7 @@ private fun PocketAwardRow(ach: com.shelf.launcher.data.RaAchievementDetail, on:
         val indent = when (k.face) { PocketFace.QUEST -> 54.dp; PocketFace.RIBBON -> 57.dp; PocketFace.CLASSIC -> 68.dp }
         ach.description?.let { d ->
             if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
-            else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
+            else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, end = 8.dp, bottom = 3.dp))
         }
         if (opened) ach.unlockPercent?.let { p ->
             Text("%.1f %% of players have it".format(p), color = sub, fontSize = 11.sp, fontFamily = pixel, modifier = Modifier.padding(start = indent, bottom = 4.dp))

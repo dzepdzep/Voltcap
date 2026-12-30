@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.material.icons.filled.Description
 
@@ -518,7 +519,7 @@ internal fun SceneKey(
             Modifier.then(if (uniform) Modifier.fillMaxSize() else if (wide) Modifier.fillMaxWidth() else Modifier)
                 .then(if (minWidth.isSpecified && !wide && !uniform) Modifier.widthIn(min = minWidth) else Modifier)
                 .heightIn(min = height).clip(shape).background(if (on) k.onFill else k.fill)
-                .border(if (on || less) 2.dp else if (k.firmEdge) 1.5.dp else 1.dp, if (on) k.onEdge else if (less) onFill.copy(alpha = 1f) else k.edge, shape).padding(horizontal = pad, vertical = padV),
+                .border(if (on) 2.dp else if (less || k.firmEdge) 1.5.dp else 1.dp, if (on) k.onEdge else if (less) onFill.copy(alpha = 0.5f) /* (899: as bright as the lit key's ring - two keys looked lit) */ else k.edge, shape).padding(horizontal = pad, vertical = padV),
             horizontalArrangement = if ((minWidth.isSpecified || uniform) && !wide) Arrangement.Center else Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -727,7 +728,7 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
     val paper = Color(0xFFEDE4D3); val ink = Color(0xFF2B231B)
     // (Update 505: the sleeve's print — SIDE A, the track numbers, Play and the key you're on — in the Crate home's accent (the
     // theme's, the game's or this layout's own colours, as its turntable and rings), made readable on the paper; was a fixed red.)
-    val red = sceneLit(com.shelf.launcher.data.HomeLayout.CRATE, com.shelf.launcher.ui.theme.ShelfTheme.accent, paper)
+    val red = sceneLit(com.shelf.launcher.data.HomeLayout.CRATE, com.shelf.launcher.ui.theme.ShelfTheme.accent, paper).legibleOn(4.5f, listOf(paper)) // (899: small track numbers and headings are written in it)
     val side = minOf(ctx.maxW, ctx.maxH, 460.dp)
     // (529t, owner P3: with a pickup the sleeve itself comes out of the crate as it stands there (PickupOverlay, the home's own
     // picture), comes forward and turns over: this, its back, turns in from edge-on once it is here; closing, the other way.)

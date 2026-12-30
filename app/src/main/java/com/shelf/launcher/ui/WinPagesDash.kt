@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -141,14 +142,14 @@ private fun DashProgress(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 NativeBadge(ach.badgeName, ach.title, earned, a, Modifier.size(28.dp), shape = RoundedCornerShape(6.dp))
                                 Spacer(Modifier.width(8.dp))
-                                WholeWordsText(ach.title ?: "Untitled", color = if (earned) Color.White else DASH_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
+                                WholeWordsText(ach.title ?: "Untitled", color = if (earned || on) Color.White else DASH_MUTED, fontSize = 13.sp, fontWeight = FontWeight.SemiBold,
                                     lineHeight = 16.sp, modifier = Modifier.weight(1f))
                                 if (achWorth(ach).isNotEmpty()) Text(achWorth(ach, " pts"), color = if (earned) a else DASH_MUTED, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, softWrap = false,
                                     modifier = Modifier.padding(start = 6.dp).clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.06f)).padding(horizontal = 6.dp, vertical = 2.dp))
                             }
                             ach.description?.let { d ->
-                                if (opened) Text(d, color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 36.dp, top = 3.dp))
-                                else WinFullText(d, color = DASH_MUTED, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
+                                if (opened) Text(achOpened(d, ach), color = Color.White.copy(alpha = 0.85f), fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 36.dp, top = 3.dp))
+                                else WinRowText(d, color = DASH_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 36.dp, top = 2.dp))
                             }
                         }
                     }
@@ -176,7 +177,7 @@ private fun DashSettings(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
                     .then(if (on) Modifier.border(2.dp, edge, RoundedCornerShape(8.dp)) else Modifier).padding(horizontal = 10.dp, vertical = 7.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            WinFullText(o.label, color = if (o.destructive) DASH_RED else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
+                            WinFullText(o.label, color = if (o.destructive) dangerOn(Color.White) else Color.White, fontSize = 13.sp, maxLines = 2, fontWeight = FontWeight.SemiBold, lineHeight = 16.sp)
                             o.sub?.let { WinFullText(it, color = DASH_MUTED, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                         }
                         Text("›", color = DASH_MUTED, fontSize = 18.sp)

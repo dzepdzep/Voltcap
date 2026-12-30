@@ -1,5 +1,6 @@
 package com.shelf.launcher.ui
 
+import com.shelf.launcher.ui.theme.dangerOn
 import com.shelf.launcher.ui.theme.legibleOn
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ContentTransform
@@ -241,7 +242,7 @@ private fun StudioMilestones(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modi
                             }
                             ach.description?.let { d ->
                                 if (opened) Text(d, color = text, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 48.dp, top = 3.dp))
-                                else WinFullText(d, color = k.muted, fontSize = 11.sp, maxLines = 1, lineHeight = 14.sp, modifier = Modifier.padding(start = 48.dp, top = 1.dp))
+                                else WinRowText(d, color = k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp, modifier = Modifier.padding(start = 48.dp, top = 1.dp))
                             }
                             if (opened) ach.unlockPercent?.let { p ->
                                 Text("%.1f %% of players have it".format(p), color = sub, fontSize = 11.sp,
@@ -275,7 +276,7 @@ private fun StudioActions(ctx: WinSceneCtx, live: Boolean, k: StudioInk, modifie
                     Column(Modifier.fillMaxWidth().background(if (on) hi else k.fill, shape)
                         .border(1.dp, if (o.destructive) StudioRed else if (on) hi else k.line, shape)
                         .padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-                        WinFullText(o.label, color = if (on) onHi else if (o.destructive) StudioRed else k.ink, fontSize = 15.sp, maxLines = 2,
+                        WinFullText(o.label, color = if (on) onHi else if (o.destructive) dangerOn(k.ink) else k.ink, fontSize = 15.sp, maxLines = 2,
                             lineHeight = 19.sp, fontWeight = FontWeight.SemiBold)
                         o.sub?.let { WinFullText(it, color = if (on) onHi.copy(alpha = 0.85f) else k.muted, fontSize = 11.sp, maxLines = 2, lineHeight = 14.sp) }
                     }
