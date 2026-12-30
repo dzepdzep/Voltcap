@@ -148,8 +148,8 @@ internal fun windowTokens(
 ): ChannelWindowTokens {
     val lightLook = light
     val panels = listOf(surface, raised)
-    val ink = ink0.legibleOn(7f, listOf(surface)).legibleOn(4.5f, panels)
-    val muted = (muted0 ?: lerp(ink, surface, 0.28f)).legibleOn(4.5f, panels)
+    val ink = ink0.legibleOn(7f, listOf(surface)).legibleOn(if (EasySee.on) 7f else 4.5f, panels)
+    val muted = (muted0 ?: lerp(ink, surface, 0.28f)).legibleOn(if (EasySee.on) 7f else 4.5f, panels) // (901)
     val acc = legibleArtAccent(accent, surface, raised)
     val onAcc = textOn(acc, Color.White)
     val track = lerp(surface, ink, if (lightLook) 0.16f else 0.22f)

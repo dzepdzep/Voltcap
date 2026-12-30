@@ -182,7 +182,7 @@ internal object QaExplore {
         if (start == "stop") { stopAsked = true; return }
         if (running || !QaTrace.on) return
         stopAsked = false
-        running = true; visited.clear()
+        running = true; SettingsLevel.qaAll = true; visited.clear()
         QaWalk.set(true)
         val scope = kotlinx.coroutines.MainScope()
         scope.launch {
@@ -245,7 +245,7 @@ internal object QaExplore {
                 QaTrace.event("explore", "done")
             } catch (t: Throwable) {
                 QaTrace.event("explore", "error ${t.javaClass.simpleName} ${t.message}")
-            } finally { running = false }
+            } finally { running = false; SettingsLevel.qaAll = false }
         }
     }
 

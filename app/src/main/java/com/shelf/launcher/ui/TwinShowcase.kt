@@ -537,6 +537,10 @@ private fun ShowGrid(c: StyleCtx, keys: List<String>, rows: Int, modifier: Modif
                 val sz = Size(cellPx + o * 2, cellPx + o * 2)
                 val r = CornerRadius(cellPx * 0.2f)
                 drawRoundRect(accent.copy(alpha = 0.22f), Offset(x - w, y - w), Size(sz.width + w * 2, sz.height + w * 2), CornerRadius(r.x + w), style = Stroke(w * 2))
+                if (EasySee.on) { // (901)
+                    drawRoundRect(Color.Black, Offset(x, y), sz, r, style = Stroke(w * 2.2f)); drawRoundRect(Color.White, Offset(x, y), sz, r, style = Stroke(w * 1.2f))
+                    return@drawWithContent
+                }
                 drawRoundRect(accent, Offset(x, y), sz, r, style = Stroke(w))
                 drawRoundRect(Color.White, Offset(x + w, y + w), Size(sz.width - w * 2, sz.height - w * 2), CornerRadius(r.x - w), style = Stroke(1.dp.toPx()))
             }

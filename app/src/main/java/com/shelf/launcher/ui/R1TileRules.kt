@@ -65,7 +65,7 @@ internal fun r1TileFit(id: String, x: R1Ctx): R1Fit {
         // nothing (the Twin / Pocket layouts stack both halves there whatever it says).
         "dual" -> return on(x.secondDisplay)
         // Rescan, missing art, theme: the library and the theme, every layout.
-        "rescan", "scrape", "theme" -> return R1Fit.Show
+        "rescan", "scrape", "theme", "easysee" -> return R1Fit.Show
         // Colours follow (theme / game / music): themes that can be recoloured.
         "colors" -> return on(x.themeRecolorable)
         // RomM: once it's set up.
@@ -304,7 +304,7 @@ internal fun r1TileFit(id: String, x: R1Ctx): R1Fit {
  */
 internal val R1_RULED_TILES: Set<String> = setOf(
     "wifi", "dnd", "music", "saves", "navbar", "fps", "battery", "batterywatch", "saver", "mixer", "settings",
-    "bt", "lights", "dual", "rescan", "scrape", "theme", "colors", "romm", "whoplays", "profile",
+    "bt", "lights", "dual", "rescan", "scrape", "theme", "easysee", "colors", "romm", "whoplays", "profile",
     "layout", "layoutopts", "spacing", "sort", "edithome", "homeparts", "popupstyle", "musicspot", "roundshort", "corners",
     "gamelook", "cartlook", "discstyle", "casestyle", "spinestyle", "artdrop",
     "badges", "outline", "progressbar", "gamesize", "endless", "carousel", "rowpos", "focuspos", "categories", "headertight", "twingap",

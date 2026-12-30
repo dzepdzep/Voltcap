@@ -408,7 +408,7 @@ private fun HistoryTile(
             Modifier
                 .size(cardW, cardH)
                 // The game window grows out of the card, like on the other layouts.
-                .then(if (here) Modifier.focusedCard() else Modifier)
+                .then(if (here) Modifier.focusedCard(frame = false) else Modifier)
                 .graphicsLayer {
                     val s = 1f + (ON_GROW - 1f) * grow
                     scaleX = s; scaleY = s

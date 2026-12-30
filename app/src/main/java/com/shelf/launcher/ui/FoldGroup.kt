@@ -54,6 +54,7 @@ internal fun FoldGroup(
     startOpen: Boolean = false,
     content: @Composable () -> Unit
 ) {
+    if (!settingShows(title, key in SettingsLevel.moreFolds)) return
     // (Update 148: every group shows while a search jump looks for its setting; the ones it's found in stay open.)
     val open = (foldOpen[key] ?: startOpen) || SettingsJump.pending != null
     val parents = LocalFoldKeys.current

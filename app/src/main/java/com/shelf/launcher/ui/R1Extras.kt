@@ -135,6 +135,7 @@ internal fun r1HoldTarget(id: String): R1Target? = when {
     id == "layout" -> R1Target.Voltcap("Home", "Home layout")
     id == "carousel" -> R1Target.Voltcap("Home", "Carousel look")
     id == "theme" -> R1Target.Voltcap("Theme", "Themes")
+    id == "easysee" -> R1Target.Voltcap("Theme", "Easy to see")
     id == "colors" -> R1Target.Voltcap("Theme", "Colours follow (theme, game or music)")
     id == "rescan" -> R1Target.Voltcap("Library", "Your games")
     id == "scrape" -> R1Target.Voltcap("Metadata", "Artwork source")

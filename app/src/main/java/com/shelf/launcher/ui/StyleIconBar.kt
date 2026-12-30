@@ -268,7 +268,7 @@ private fun BarTiles(c: StyleCtx, small: androidx.compose.ui.unit.Dp, pop: Float
                 modifier = Modifier.padding(start = if (nameRoom > 0.dp) 4.dp else 2.dp + bigW + 10.dp, top = (if (nameRoom > 0.dp) big else small) + 6.dp)
             ) { name ->
                 // Update 112: on a busy picture the small name sits on a dark pill (Dock › Names over pictures).
-                val pill = Features.nameContrast.state.value == Features.NameContrast.PILL
+                val pill = EasySee.on || Features.nameContrast.state.value == Features.NameContrast.PILL
                 // (809, D445 - owner: a selected tile's faded name is fine only where its whole name stands in a dedicated title area beside
                 // it. This line is that area - marked for the QA gate (QaClip.Title, QA runs only); the gate checks it is shown whole.)
                 Text(

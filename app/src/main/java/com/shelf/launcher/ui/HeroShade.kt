@@ -24,7 +24,7 @@ import com.shelf.launcher.data.Features
 internal fun HeroShade(modifier: Modifier = Modifier) {
     val mode = Features.heroShade.state.value
     if (mode == Features.HeroShade.OFF) return
-    val k = Features.heroShadeStrength.state.value / 100f
+    val k = (Features.heroShadeStrength.state.value / 100f).let { if (EasySee.on) maxOf(it, 1.2f) else it }
     Spacer(modifier.fillMaxSize().drawBehind {
         val w = size.width; val h = size.height
         val far = kotlin.math.hypot(w, h) / 2f

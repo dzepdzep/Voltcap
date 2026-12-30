@@ -1051,6 +1051,7 @@ internal fun Modifier.stylePanel(look: Features.PanelLook, opacity: Float, shape
         Features.PanelLook.DARK -> themeDark(Color(0xFF0A0E15)).copy(alpha = 0.85f * opacity) to ShelfTheme.accent.copy(alpha = 0.16f)
         Features.PanelLook.THEME -> ShelfTheme.colors.surface.let { it.copy(alpha = if (it.luminance() > 0.4f) lightPanelAlpha(opacity) else 0.9f * opacity) } to ShelfTheme.accent.copy(alpha = 0.3f)
     }
+    if (EasySee.on) return this.clip(shape).background(fill.copy(alpha = fill.alpha.coerceAtLeast(0.94f))).border(1.dp, edge, shape)
     return this.clip(shape).background(fill).border(1.dp, edge, shape)
 }
 

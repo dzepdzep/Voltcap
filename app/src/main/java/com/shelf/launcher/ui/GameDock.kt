@@ -933,7 +933,7 @@ internal fun nameTextStyle(backdrop: com.shelf.launcher.data.NameBackdrop): andr
 private fun nameTextStyleOwn(backdrop: com.shelf.launcher.data.NameBackdrop): androidx.compose.ui.text.TextStyle = when (backdrop) {
     // Update 112: "Names over pictures › Dark edge": a tight, solid dark edge round the letters (readable on any picture).
     com.shelf.launcher.data.NameBackdrop.SHADOW, com.shelf.launcher.data.NameBackdrop.EDGE_FADE, com.shelf.launcher.data.NameBackdrop.RULE ->
-        if (com.shelf.launcher.data.Features.nameContrast.state.value != com.shelf.launcher.data.Features.NameContrast.SOFT) androidx.compose.ui.text.TextStyle(
+        if (EasySee.on || com.shelf.launcher.data.Features.nameContrast.state.value != com.shelf.launcher.data.Features.NameContrast.SOFT) androidx.compose.ui.text.TextStyle(
             shadow = androidx.compose.ui.graphics.Shadow(
                 // (841, D706: not quite opaque - Android draws an opaque shadow only as strong as the letters, so the dimmed names of
                 // the other categories had the weakest edge of all: grey on light grey.)

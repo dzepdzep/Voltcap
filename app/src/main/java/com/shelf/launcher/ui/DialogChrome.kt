@@ -153,7 +153,7 @@ internal fun Modifier.focusRing(focused: Boolean, shape: Shape,
     // (Update 467, QA only: the ring is how a window shows its controller focus — many windows keep it as a selected index,
     // not Compose focus — so the geometry gate reads "this one is focused" from the ring itself. Off without test hooks.)
     val base = if (focused && QaTrace.on) this.semantics { this[QaClip.Ring] = true } else this
-    return if (!focused) base else if (volt && !filled) base.voltFocus(true, shape, accent, glow && !pixelFocus, pixelFocus, crtFocus) else base.drawWithContent {
+    return if (!focused) base else if (EasySee.on) base.drawWithContent { drawContent(); easyRing(shape, outer, inner) } else if (volt && !filled) base.voltFocus(true, shape, accent, glow && !pixelFocus, pixelFocus, crtFocus) else base.drawWithContent {
         drawContent()
         val outerWidth = 2.5.dp.toPx()
         // Something can be focused while it's still (or again) zero-sized —
@@ -921,9 +921,13 @@ internal fun SettingsHeading(text: String) {
 
 /** Collects the cards for [SettingsGrid]. */
 internal class SettingsGridScope {
-    val items = mutableListOf<@Composable (Modifier) -> Unit>()
+    val items = mutableListOf<Pair<String?, @Composable (Modifier) -> Unit>>()
     fun item(content: @Composable (Modifier) -> Unit) {
-        items += content
+        items += null to content
+    }
+    /** 900: one few people need, called [name]: here with all settings, else named at the page's foot (SettingsLevel). */
+    fun more(name: String, content: @Composable (Modifier) -> Unit) {
+        items += name to content
     }
 }
 
@@ -938,7 +942,8 @@ internal fun SettingsGrid(
     twoFrom: Float = 700f,
     build: SettingsGridScope.() -> Unit
 ) {
-    val items = SettingsGridScope().apply(build).items
+    val items = SettingsGridScope().apply(build).items.filter { (name, _) -> name == null || settingShows(name) }.map { it.second }
+    if (items.isEmpty()) return
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
         // (838: two columns only while a line in each still holds a sentence - at 130 % text on an 850 dp screen it held three words.)
         // (854: and side by side only on a big screen: on every handheld a switch beside another had 120 - 160 dp for its words, up to nine lines of

@@ -571,7 +571,7 @@ private fun StacksItem(
                     alpha = if (th > 89f) 0f else 1f
                     flatTextFor3d() // Update 177: drawn flat, then turned (Android 13 text cache)
                 }
-                .then(if (centre && near) Modifier.focusedCard() else Modifier).qaLitGame(centre && near, g) // (777b: the walk reads which game is lit)
+                .then(if (centre && near) Modifier.focusedCard(frame = false) else Modifier).qaLitGame(centre && near, g) // (777b: the walk reads which game is lit)
                 .then(if (near) Modifier.pointerInput(game) { detectTapGestures { onTap(game) } } else Modifier)
         ) {
             StacksFront(c, g, focused, Modifier.fillMaxSize())
@@ -602,7 +602,7 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
             Case3D(
                 // Update 158: facing you straight on by default; turned (its spine showing) with "Turned like the others".
                 g, c.cover(g), c.state.physicalMedia[k], if (PickedFacing.faces) 0f else STACKS_CASE_YAW, case3dAspect(g, false),
-                Modifier.fillMaxSize().awardShine(k, focused), frame = focused, frameColor = accent
+                Modifier.fillMaxSize().awardShine(k, focused), frame = focused, frameColor = if (EasySee.on) Color.White else accent
             )
             LaneMediaArt(lane, case3dAspect(g, false), false, Modifier.matchParentSize(), frac = 0.94f) // (Case3D's own fill)
             // (Update 202: no badge over a case front printed with its console's band — it showed twice.)
@@ -620,7 +620,7 @@ internal fun StacksFront(c: StyleCtx, g: Game, focused: Boolean, modifier: Modif
                 CaseArt(
                     // (Update 173: an app without art: its icon in the case.)
                     g.platform, coverOrAppIcon(g, c.cover(g)), scan, Modifier.fillMaxSize().awardShine(k, focused), title = gameDisplayName(g.name),
-                    caseModifier = Modifier.laneArt(lane).then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier),
+                    caseModifier = Modifier.laneArt(lane).then(if (focused) Modifier.border(2.dp, accent, RoundedCornerShape(2.dp)) else Modifier).easyFrame(focused, 2.dp),
                     // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                     spine = BoxTexture.realSpine(scans, g.platform), game = g, physical = scans
                 )

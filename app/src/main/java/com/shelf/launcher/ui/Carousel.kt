@@ -101,7 +101,9 @@ internal fun ShelfGameArt(
     physicalMedia: Map<String, List<Pair<String, String>>>, screenshots: Map<String, List<String>>,
     spines: Boolean, mixed: Boolean, realRef: RealCaseRef?, pulse: Float, modifier: Modifier,
     /** v0.6.66 (D137): the pulse as a state, read only while drawing the glow (a Float re-composed the card 20×/s). */
-    pulseState: androidx.compose.runtime.State<Float>? = null
+    pulseState: androidx.compose.runtime.State<Float>? = null,
+    /** 901: the piece wears Easy to see's frame itself (its place is bigger than it is). */
+    easy: Boolean = false
 ) {
     val glowK: () -> Float = if (pulseState != null) ({ 0.5f + 0.5f * pulseState.value }) else ({ 0.5f + 0.5f * pulse })
     val look = LocalCardLook.current
@@ -112,7 +114,9 @@ internal fun ShelfGameArt(
     val gArt = artForGame(cardArtType, g.platform, LocalHiddenMedia.current, mixed, gameKey = g.stableKey)
     val frame = Modifier
         .then(if (glowOn) Modifier.softGlow(ShelfTheme.accent, 2.dp, glowK) else Modifier)
-        .then(if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) else Modifier)
+        .then(if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) else Modifier).easyFrame(on && easy, 2.dp)
+    val place = modifier.easyFrame(on && easy, 6.dp)
+    val loose = Modifier.fillMaxSize().easyFrame(on && easy, 6.dp).padding(4.dp)
     val cov = MediaCovers.used(g.platform, mixed)
     if (isFreeMedia(gArt, g.platform)) {
         val typed = typedArtFor(gArt, physicalMedia[g.stableKey], screenshots[g.stableKey], g.platform, g.stableKey)
@@ -129,13 +133,13 @@ internal fun ShelfGameArt(
             val appIcon = if (cover == null && typed == null && g.sourceType == com.shelf.launcher.data.SourceType.APP) {
                 rememberOwnAppIcon(g.packageName)?.let { remember(it) { it.asAndroidBitmap() } }
             } else null
-            if (real != null) MediaFocus(on) { RealMediaPicture(real, mediaRound(g.platform), Modifier.fillMaxSize().padding(4.dp), platform = g.platform, gameKey = g.stableKey) }
+            if (real != null) MediaFocus(on) { RealMediaPicture(real, mediaRound(g.platform), loose, platform = g.platform, gameKey = g.stableKey) }
             else if (pick != null) {
-                MediaFocus(on) { PhysicalMedia(pick.shell, typed ?: labelScan ?: cover ?: appIcon, Modifier.fillMaxSize().padding(4.dp), platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = cover ?: appIcon, title = g.name) }
+                MediaFocus(on) { PhysicalMedia(pick.shell, typed ?: labelScan ?: cover ?: appIcon, loose, platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = cover ?: appIcon, title = g.name) }
             }
             else MediaFocus(on) { CaseArt(
                 g.platform, cover ?: appIcon, typed, Modifier.fillMaxSize().padding(4.dp), title = gameDisplayName(g.name),
-                real = realRef, caseModifier = if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) else Modifier,
+                real = realRef, caseModifier = (if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) else Modifier).easyFrame(on && easy, 2.dp),
                 // (Update 240, #26/#27: the game's real spine for a box turned to its side, and the game itself, so a box whose
                 // template lies on its back (N64 / SNES) stands as its real 3D case — as in the Grid, CaseArt.)
                 spine = BoxTexture.realSpine(physicalMedia[g.stableKey], g.platform),
@@ -160,7 +164,7 @@ internal fun ShelfGameArt(
         }
         val shape = RoundedCornerShape(6.dp)
         Box(
-            modifier
+            place
                 .then(if (glowOn) Modifier.softGlow(ShelfTheme.accent, 6.dp, glowK) else Modifier)
                 .then(if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, shape) else Modifier)
                 .clip(shape)
@@ -174,7 +178,7 @@ internal fun ShelfGameArt(
         }
     } else if (cov != null) {
         val box3d = if (spines) MediaTemplates.of(g.platform)?.box else null
-        Box(modifier, contentAlignment = Alignment.Center) {
+        Box(if (box3d != null) place else modifier, contentAlignment = Alignment.Center) {
             if (box3d != null) {
                 val (front, isBox) = boxFront(box3d, cover, null)
                 Box(Modifier.fillMaxSize().padding(2.dp).awardShine(g.stableKey, on)) {
@@ -192,7 +196,7 @@ internal fun ShelfGameArt(
         val shape = RoundedCornerShape(4.dp)
         Box(
             // Plain cover filling the slot (the same size for every game).
-            modifier
+            place
                 .then(if (glowOn) Modifier.softGlow(ShelfTheme.accent, 4.dp, glowK) else Modifier)
                 .then(if (frameOn) Modifier.border(2.5.dp, ShelfTheme.accent, shape) else Modifier)
                 .clip(shape)

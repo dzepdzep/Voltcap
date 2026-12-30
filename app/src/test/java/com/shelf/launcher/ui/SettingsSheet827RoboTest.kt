@@ -42,10 +42,12 @@ class SettingsSheet827RoboTest {
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
     private fun frames(n: Int) = repeat(n) { androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame(); shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(16)) }
 
+    @org.junit.After fun simpleAgain() { Features.settingsAll.value = false }
     private var page by mutableStateOf<Pair<String, String?>?>(null)
 
     /** The real window, on [page]. */
     private fun show() {
+        Features.settingsAll.value = System.getenv("VOLTCAP_SETTINGS_SIMPLE") == null // (900: these tests walk every page there is)
         var look by mutableStateOf(AppearanceSettings())
         val games = (0 until 24).map { i -> Game("Sample Game ${i + 1}", listOf("PS1", "SNES", "GBA", "PSP")[i % 4], 1, SourceType.ROM, romPath = "/r/$i.bin") }
         compose.mainClock.autoAdvance = false

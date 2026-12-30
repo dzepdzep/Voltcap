@@ -70,7 +70,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
 
 
     private fun said(n: SemanticsNode) = name(n).ifEmpty { n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty() }
-    @org.junit.After fun ownSize() { TestHooks.scale.value = null }
+    @org.junit.After fun ownSize() { TestHooks.scale.value = null; com.shelf.launcher.data.Features.easyToSee.value = false }
     private var rowSeen = false
     private fun look(what: String): List<String> {
         val dm = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView ?: return listOf("$what no window")
@@ -133,6 +133,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         val list = (1..12).map { i -> com.shelf.launcher.data.RaAchievementDetail(i, "The road to the old castle gate $i", "Walk up the whole road to the gate without being hit once, number $i.", 5 + i, null, null,
             if (i % 3 == 0) "2026-11-01 10:00:00" else null, null, unlockPercent = 10f + i, displayOrder = i) }
         val full = state.copy(raAchievementDetails = mapOf(g.stableKey to list))
+        com.shelf.launcher.data.Features.easyToSee.value = System.getenv("VOLTCAP_EASY") != null // (901)
         compose.setContent { com.shelf.launcher.ui.theme.ShelfLauncherTheme(appTheme = com.shelf.launcher.ui.theme.AppTheme.valueOf(System.getenv("VOLTCAP_THEME893") ?: "EMBER")) { GameWindow(layout, g, full, emptyMap(), onClose = {}, onPlay = {}, onFullDetails = {}, onNeedMedia = {},
             options = listOf(WinOption("Add to favorites") {}, WinOption("Game settings") {}, WinOption("Hide from library", "Takes it off your library", destructive = true) {})) } }
         frames(180)

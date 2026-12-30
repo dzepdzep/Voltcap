@@ -1225,6 +1225,10 @@ object Features {
         CRT("CRT"), NEON("Neon sign"), CARTRIDGE("Cartridge"), CLASSIC("Classic")
     }
     val uiStyle = EnumPref("ui_style", UiStyle.VOLT, UiStyle.values())
+    /** 901: Easy to see: a thick frame, plain strong writing, solid panels - over your own settings, which stay (EasySee). */
+    val easyToSee = BoolPref("easy_to_see", false)
+    /** 900: Settings shows every setting (off: the ones most people use, the rest named at each page's foot - SettingsLevel). */
+    val settingsAll = BoolPref("settings_all", false)
     /** The spark that runs along the voltage lines (off: still lines). */
     val voltLine = BoolPref("volt_line", true)
     /** The soft glow inside the focus outline. */

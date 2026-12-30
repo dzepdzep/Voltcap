@@ -41,7 +41,7 @@ import java.time.Duration
 internal class WholeHome894RoboTest {
     private val compose = createComposeRule()
     @get:Rule val rules: RuleChain = RuleChain.outerRule(RegisterComposeTestActivity()).around(compose)
-    @org.junit.After fun ownSize() { TestHooks.scale.value = null; TestHooks.statusFake.value = null }
+    @org.junit.After fun ownSize() { Features.easyToSee.value = false; TestHooks.scale.value = null; TestHooks.statusFake.value = null }
     private var view: android.view.View? = null
 
     private fun frames(n: Int) = repeat(n) {
@@ -60,6 +60,7 @@ internal class WholeHome894RoboTest {
         TestHooks.previewOnly = true; TestHooks.scale.value = (System.getenv("VOLTCAP_WHOLESCALE")?.toFloat() ?: 1f).let { k -> 1.6f * k to 1.5f * k }
         TestHooks.statusFake.value = mapOf("batt" to 75, "wifi" to 1)
         val vm = LauncherViewModel(ctx)
+        Features.easyToSee.value = System.getenv("VOLTCAP_EASY") != null // (901)
         WhoPlaying.asked = true; com.shelf.launcher.data.BatterySaver.introSeen(ctx)
         val s = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
         // (895, Thor: with counts on the covers and more than a screenful - without them the cut counts and the Library's second row were never seen)
@@ -81,7 +82,7 @@ internal class WholeHome894RoboTest {
         val dir = File("build/whole894").apply { mkdirs() }
         val bad = ArrayList<String>()
         for (l in HomeLayout.pickable.filter { only == null || it.name in only }) {
-            put(l); frames(90)
+            put(l); frames(90); System.getenv("VOLTCAP_ZONE")?.let { z -> StyleNav.enter(StyleNav.Zone.valueOf(z), 0); frames(20) }
             // (at rest nothing changes its width or place: the category's name must not go back and forth between beside and under the clock)
             val seen = HashSet<List<String>>()
             repeat(6) {

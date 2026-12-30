@@ -536,7 +536,7 @@ private fun BubblePages(c: StyleCtx, cols: Int) {
                 val (x, y, d) = bubbleSpot(s, cols, areaW, hPx, reservePx, count)
                 key(i) {
                     val on = i == focus
-                    BubbleArt(c, gg, on, d, i, clock, Modifier.offset { IntOffset((x - d / 2f + shiftX).roundToInt(), (y - d / 2f + dy).roundToInt()) }.zIndex(if (on) 2f else 1f).qaLit(on)
+                    BubbleArt(c, gg, on, d, i, clock, Modifier.offset { IntOffset((x - d / 2f + shiftX).roundToInt(), (y - d / 2f + dy).roundToInt()) }.zIndex(if (on) 2f else 1f).qaLit(on, corner = EASY_ROUND)
                         .pointerInput(i) { detectTapGestures { if (latestFocus == i) bubblesOpenLive() else { select(i); bbSound(KitSound.MOVE, UiSound.MOVE) } } })
                 }
             }

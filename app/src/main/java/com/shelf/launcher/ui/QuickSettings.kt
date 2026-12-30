@@ -1043,6 +1043,9 @@ fun QuickSettingsCard(
                 longAction = { home.openSettingsAt("Theme", "Themes") }) {
                 home.themeAction?.invoke() ?: home.openSettingsAt("Theme", "Themes")
             })
+            // (901: the thick frame, the plain writing, the solid panels; hold: its place in Settings.)
+            val easy = com.shelf.launcher.data.Features.easyToSee
+            add(R1Tile("easysee", Icons.Filled.Visibility, "Easy to see\n" + if (easy.state.value) "On" else "Off", easy.state.value) { easy.toggle() })
             // Update 122: where the colours come from — the theme's own, the game you're on, or the music playing (its
             // album cover). Same as Theme › Colours follow, for the theme in use; hold: that setting.
             home.themeKey?.let { tk ->

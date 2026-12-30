@@ -39,7 +39,7 @@ class Batch490Test {
         assertFalse(settingsGroupOf("Music & sound", o) == "System & data")
         // headers only: category labels unchanged (search, QaExplore and saved sub-pages key on them)
         val sd = src("ui/SettingsDialog.kt")
-        assertTrue(sd.contains("val groupTitle = settingsGroupStartingAt(entry.label)") && sd.contains("groupTitle?.let { g -> SettingsGroupHeader("))
+        assertTrue(sd.contains("val groupTitle = settingsGroupOf(entry.label)") && sd.contains("groupTitle?.let { g -> SettingsGroupHeader("))
     }
 
     private val entry = Regex("E\\(\"((?:[^\"\\\\]|\\\\.)*)\",\\s*\"([^\"]*)\",\\s*(null|\"[^\"]*\"),\\s*(null|\"[^\"]*\"),\\s*(null|\"[^\"]*\")\\)")

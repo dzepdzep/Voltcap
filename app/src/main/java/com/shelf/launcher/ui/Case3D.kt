@@ -471,7 +471,7 @@ internal fun Case3D(
             CaseDraw.draw(
                 canvas.nativeCanvas, size.width / 2f, size.height / 2f, w, h, d, yawNow, pitch,
                 faceNow ?: loading, spine, (1f - shadeNow).coerceIn(0f, 1f), reflect,
-                if (frame) frameArgb else 0, 2.5f * density, backFace, look,
+                if (frame) frameArgb else 0, (if (EasySee.on) 4f else 2.5f) * density, backFace, look,
                 if (flapOpen) (openOf?.invoke() ?: 0f) else 0f, boxSides
             )
         }

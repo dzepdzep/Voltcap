@@ -555,6 +555,7 @@ private fun CoverWheel(
                     }
                     .then(if (free) Modifier else Modifier.background(placeholderBrush(g.hue)))
                     .then(if (lit && !free && frameOn) Modifier.fadeBorder(2.dp, ShelfTheme.accent, shape) { 0.85f * now().sel } else Modifier)
+                    .easyFrame(lit && !free, if (style == Features.HeroCardStyle.ROUNDED) 9.dp else 6.dp)
                     .pointerInput(i, g.stableKey) {
                         detectTapGestures { if (i == latestFocused) latestOpen(g) else latestSelect(i) }
                     }
@@ -575,11 +576,11 @@ private fun CoverWheel(
                         else if (pick != null) LanePickArt(lane, pick, Modifier.fillMaxSize().padding(2.dp))
                         // (Update 173: an app without art: its icon on the label / in the case.)
                         val art = coverOrAppIcon(g, cover)
-                        if (real != null) MediaFocus(v == loopFocus) { RealMediaPicture(real, mediaRound(g.platform), Modifier.fillMaxSize().padding(2.dp), platform = g.platform, gameKey = g.stableKey) }
-                        else if (pick != null) MediaFocus(v == loopFocus) { PhysicalMedia(pick.shell, typed ?: labelScan ?: art, Modifier.fillMaxSize().padding(2.dp), platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = art, title = g.name) }
+                        if (real != null) MediaFocus(v == loopFocus) { RealMediaPicture(real, mediaRound(g.platform), Modifier.fillMaxSize().easyFrame(lit, 6.dp).padding(2.dp), platform = g.platform, gameKey = g.stableKey) }
+                        else if (pick != null) MediaFocus(v == loopFocus) { PhysicalMedia(pick.shell, typed ?: labelScan ?: art, Modifier.fillMaxSize().easyFrame(lit, 6.dp).padding(2.dp), platform = pick.platform, labelIsScan = typed != null || labelScan != null, caseCover = art, title = g.name) }
                         else MediaFocus(v == loopFocus) { CaseArt(
                             g.platform, art, typed, Modifier.fillMaxSize().padding(2.dp), title = gameDisplayName(g.name), detail = 240, real = realRef,
-                            caseModifier = Modifier.laneArt(lane).then(if (lit && frameOn) Modifier.fadeBorder(2.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) { 0.85f * now().sel } else Modifier),
+                            caseModifier = Modifier.laneArt(lane).then(if (lit && frameOn) Modifier.fadeBorder(2.dp, ShelfTheme.accent, RoundedCornerShape(2.dp)) { 0.85f * now().sel } else Modifier).easyFrame(lit, 2.dp),
                             // (Update 240, #27/#58: the game and its scans, so a box whose template lies on its back (N64 / SNES) stands as its real 3D case when turned to its spine.)
                             spine = BoxTexture.realSpine(physicalMedia[g.stableKey], g.platform), game = g, physical = physicalMedia[g.stableKey]
                         ) }

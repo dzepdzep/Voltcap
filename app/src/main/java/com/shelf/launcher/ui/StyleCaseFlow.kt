@@ -214,7 +214,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
                         val wDp = hDp * aspect * 1.25f // room for the turn
                         val on = isOn
                         Box(
-                            Modifier.size(wDp, hDp).zIndex(zOf()).qaLit(on, g)
+                            Modifier.size(wDp, hDp).zIndex(zOf()).qaLit(on, g, frame = false)
                                 .graphicsLayer {
                                     val r = rOf()
                                     val a = abs(r)
@@ -246,7 +246,7 @@ private fun CaseFlowRow(c: StyleCtx, modifier: Modifier) {
                                         val a = abs(rOf())
                                         (0.12f * min(a, 1f) + 0.08f * max(a - 1f, 0f)).coerceAtMost(0.55f)
                                     },
-                                    realFront = c.state.artOverrides[k]?.cover == null, fill = 0.8f
+                                    realFront = c.state.artOverrides[k]?.cover == null, fill = 0.8f, frame = on && EasySee.on && expand < 0.01f
                                 )
                             }
                         }

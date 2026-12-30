@@ -99,6 +99,7 @@ internal fun Modifier.voltSurface(
     alpha: Float = 1f,
     edge: Color? = null
 ): Modifier {
+    if (EasySee.on) return this.clip(shape).background(base.copy(alpha = 1f)).border(1.dp, edge ?: inkTint(0.45f), shape)
     // (QA only, update 457: `--ei voltcap_test_surfaceprobe 1|2` — plain clipped / unclipped panels, to measure their GPU cost.)
     when (TestHooks.surfaceProbe.value) {
         1 -> return this.clip(shape).background(base.copy(alpha = base.alpha * alpha))

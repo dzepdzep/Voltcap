@@ -277,7 +277,7 @@ internal fun StyleMagazine(c: StyleCtx, modifier: Modifier = Modifier) {
         val forward = MagNav.dir >= 0
         val turning = t < 1f && old.stableKey != g.stableKey
         // (775c: the walk's mark - the open spread is the game you're on; it stays put, its pages turn. QA tests only.)
-        Box(Modifier.size(sw, sh).qaLit(true)) {
+        Box(Modifier.size(sw, sh).qaLit(true, frame = false)) {
             // The magazine's shadow on the desk and the spine's fold.
             Canvas(Modifier.fillMaxSize()) {
                 drawRect(Color.Black.copy(alpha = 0.35f), Offset(10f, 14f), size)

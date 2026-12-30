@@ -234,7 +234,7 @@ private fun CoverDetailsBody(c: StyleCtx, g: Game, modifier: Modifier) {
         val catLine = if (coverCategoryOn()) reservedLinesHeight(18.sp, fontWeight = FontWeight.Bold) + 14.dp else 0.dp
         val headH = catLine + if (large) maxOf(if (compact) 46.dp else 54.dp, headNeed) else if (compact) 46.dp else 54.dp
         // (775c: the walk's mark - the big place, the title over it included; it stays put, the games fly through it. QA tests only.)
-        Column(Modifier.zIndex(2f).padding(start = pad, top = pad * 0.8f, bottom = pad * 0.2f).width(leftW).fillMaxHeight().qaLit(true)) {
+        Column(Modifier.zIndex(2f).padding(start = pad, top = pad * 0.8f, bottom = pad * 0.2f).width(leftW).fillMaxHeight().qaLit(true, frame = false)) {
             Spacer(Modifier.height(headH + 2.dp))
             BoxWithConstraints(
                 Modifier.fillMaxWidth().weight(1f).onGloballyPositioned {

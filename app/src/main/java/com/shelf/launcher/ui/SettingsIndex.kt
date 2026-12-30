@@ -20,6 +20,7 @@ internal object SettingsIndex {
     }
 
     val all: List<E> = listOf(
+        E("Show all settings", "Home", null, null, null),
         E("Categories", "Categories", null, null, null),
         E("Which categories", "Categories", null, "cat_which", "Which categories"),
         E("Category order", "Categories", null, "cat_which", "Which categories"),
@@ -290,6 +291,7 @@ internal object SettingsIndex {
         E("Mastered frame colour", "Game look", "Frames & mastered games", "cards_mastered", "Mastered games"),
         E("Size & text", "Theme", "Size & text", null, null),
         E("Text size", "Theme", "Size & text", null, null),
+        E("Easy to see", "Theme", "Size & text", null, null),
         E("Artwork", "Game look", "Artwork", null, null),
         E("Animated artwork", "Game look", "Artwork", "art_animated", "Animated artwork"),
         E("Fetch animated art when scraping", "Game look", "Artwork", "art_animated", "Animated artwork"),

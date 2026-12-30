@@ -24,7 +24,7 @@ internal object SettingsHints {
         "Themes & colours" to "All themes, your own colours, favourites that take turns",
         "Interface style" to "Glass, neon, CRT and other panels; the font",
         "Background" to "Game art, blur, your wallpaper, moving scenes",
-        "Size & text" to "Bigger or smaller cards, spacing and letters",
+        "Size & text" to "Easy to see, bigger or smaller cards, spacing and letters",
         "Effects & battery" to "Lite effects, picture quality and saving power",
         "Controller lights" to "The stick lights: theme colour, music, unlocks",
         "Achievements on cards & pop-ups" to "Progress on covers, rarity, unlocks while you play",

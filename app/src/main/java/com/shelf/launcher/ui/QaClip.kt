@@ -389,11 +389,13 @@ internal object QaClip {
 }
 
 /** Sprint 525: marks the lit game for the tests ([QaClip.Lit]); nothing while [QaClip.litMarks] is off. */
-internal fun androidx.compose.ui.Modifier.qaLit(on: Boolean, game: com.shelf.launcher.data.Game? = null): androidx.compose.ui.Modifier =
-    if (on && QaClip.litMarks) this.then(androidx.compose.ui.Modifier.semantics {
+internal fun androidx.compose.ui.Modifier.qaLit(on: Boolean, game: com.shelf.launcher.data.Game? = null,
+    /** 901: every layout's lit piece wears this mark, so Easy to see's frame goes on here too; false where the mark is on a whole panel. */
+    frame: Boolean = true, corner: androidx.compose.ui.unit.Dp = EASY_CORNER): androidx.compose.ui.Modifier =
+    (if (frame) easyFrame(on, corner) else this).let { m -> if (on && QaClip.litMarks) m.then(androidx.compose.ui.Modifier.semantics {
         this[QaClip.Lit] = true
         if (game != null) this[QaClip.LitGame] = game.name
-    }) else this
+    }) else m }
 
 /** 777b: the lit element's game ([QaClip.LitGame]) where the highlight itself is marked elsewhere (styleFocus); nothing in use. */
 internal fun androidx.compose.ui.Modifier.qaLitGame(on: Boolean, game: com.shelf.launcher.data.Game?): androidx.compose.ui.Modifier =

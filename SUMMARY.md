@@ -1,3 +1,16 @@
+# Update 901 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - Easy to see: one switch (owner: "Do all five in order", 2 of 5); for the version after v0.7.2
+- **Settings, Theme, Size & text, "Easy to see"**, also a tile in the R1 panel and an L1 shortcut. Off by default; it lies over your settings and changes none of them.
+- **What it does:** a thick white frame with a dark edge round the game you are on, in every home; black or white writing, whichever is stronger; letters at least Large and a step heavier; solid panels; the darker shade and edge under names; a thick ring in Settings and windows. The frame goes away while you are on a menu or a bar: one mark at a time.
+- **How:** the frame hangs on the mark every layout already puts on the lit game (`qaLit`, `focusedCard`); cases, bubbles and discs wear it in their own shape.
+- Files: ui: EasySee (new), QaClip, FocusedCard, theme/Theme, VoltUi, DialogChrome, HeroShade, GameDock, WindowLook, StyleHomes, Carousel, Case3D, HeroCarousel, TvRoomHome, TwinShowcase, about 15 Style homes, SettingsDialog, SettingsIndex, SettingsHints, QuickSettings, R1 files; data: Features (`easyToSee`), BuiltinShortcuts. Tests: EasySee901RoboTest (new); WholeHome894 and WindowSweep893 draw with it (VOLTCAP_EASY=1).
+- Checked in the cloud (CLOUD RENDER): all 53 homes on a dark and a light theme, 53 windows, menus and bars, looked at; every theme's writing at 6.5 : 1 or more; static checks and QA self-tests PASS. Not tested on a device.
+
+# Update 900 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - simple settings (owner: "Do all five in order", 1 of 5); for the version after v0.7.2
+- **Settings shows what people use.** The rest is one press away: every page names at its end what it leaves out ("More on this page"), "Show all settings" stands at the end of the list and brings everything back for good.
+- **Nothing is removed or changed.** The search finds and opens everything; a section you use (an overlay that is on) stays in the list.
+- Files: ui: SettingsLevel (new), SettingsDialog, DialogChrome (`SettingsGrid.more`), FoldGroup, SettingsIndex, QaExplore; data: Features (`settingsAll`). Tests: SettingsLevel900RoboTest (new); SettingsSheet827, Batch490 follow.
+- Checked in the cloud: every Settings test, pictures at 853x480 and 640x480. Not tested on a device.
+
 # Update 899 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a new achievement page (owner's request), and everything can be read; for the version after v0.7.2
 - **Achievement page (D935):** one line of header, the filters as tabs, the list on the left and the achievement you're on in full on the right, with its comments, "Pin in the game" and "I missed this". Four whole achievements on a Thor, one before. No folding bars, nothing pushes the list apart.
 - **By controller:** L1 / R1 filter, L2 / R2 six on, X order, Y look, from anywhere; Right or A to the actions, Left or B back. The light stays on your achievement through all of it; each filter remembers its own. All by touch too. At the largest text the page keeps both halves where they fit, else what an achievement asks stands under its name.

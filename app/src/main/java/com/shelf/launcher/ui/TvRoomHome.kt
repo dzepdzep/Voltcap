@@ -609,10 +609,10 @@ private fun CaseGrid(
                         ConsoleBadge(g.platform, packageName = g.packageName)
                     }
                 } else ShelfGameArt(
-                    g, on, cardArtType, art, overrides, physicalMedia, screenshots, spines, mixed, realRef, pulse = 0.75f, pulseState = pulse, modifier =
+                    g, on, cardArtType, art, overrides, physicalMedia, screenshots, spines, mixed, realRef, pulse = 0.75f, pulseState = pulse, easy = true, modifier =
                     Modifier.fillMaxWidth().weight(1f)
                         .graphicsLayer { val sc = 1f + (if (free) 0.1f else 0.06f) * lift; scaleX = sc; scaleY = sc; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.5f, 1f) } // grows from its bottom edge: never over its own name
-                        .then(if (on) Modifier.focusedCard() else Modifier)
+                        .then(if (on) Modifier.focusedCard(frame = false) else Modifier)
                 )
                 // The object with the game's name under it (Settings › Home layout › TV room: names on by default).
                 if (free && Features.tvRoomNames.state.value) ScrollingName(

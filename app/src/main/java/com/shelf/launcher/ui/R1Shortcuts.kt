@@ -34,6 +34,7 @@ import androidx.compose.material.icons.filled.Smartphone
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.SwapVert
 import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.filled.VisibilityOff
@@ -85,6 +86,7 @@ internal object R1Shortcut {
         "romm" -> Icons.Filled.CloudDownload
         "carousel" -> Icons.Filled.ViewCarousel
         "theme" -> Icons.Filled.Palette
+        "easysee" -> Icons.Filled.Visibility
         "colors" -> Icons.Filled.ColorLens
         "rescan" -> Icons.Filled.Refresh
         "scrape" -> Icons.Filled.Image

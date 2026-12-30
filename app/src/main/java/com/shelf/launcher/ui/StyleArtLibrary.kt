@@ -421,7 +421,7 @@ private fun ArtLibPanel(c: StyleCtx, accent: Color, compact: Boolean, modifier: 
                             // Selected: the whole name, fitted (R18), on the highlight; the others stay readable.
                             // (795, D417 - KONKR x1.3: in a mixed category the console line had 13 px of its 26 left under a two-line
                             // name - cut in height. Its line is measured first and fitted; the name fits in what the row leaves.)
-                            Column(Modifier.qaLit(sel), verticalArrangement = Arrangement.Center) {
+                            Column(Modifier.qaLit(sel, frame = false), verticalArrangement = Arrangement.Center) {
                                 FitText(
                                     titles.display(gm.name), if (barOn == i) onAccent else Color.White.copy(alpha = 0.94f), maxSize = if (compact) 14.sp else 16.sp,
                                     minSize = 11.sp, maxLines = 2, fontWeight = if (sel) FontWeight.Bold else FontWeight.Medium,

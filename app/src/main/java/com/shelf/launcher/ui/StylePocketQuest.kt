@@ -1118,7 +1118,7 @@ private fun PqCollection(
                     key(if (loop) "${keys[real]}#${Math.floorDiv(i, n)}" else keys[real]) {
                         PqSlot(
                             c, i, real, i == vFocus, pos, flash, covers, pitchPx, centerPx, itemWPx, liftPx, halfW, { once.alpha(i) },
-                            Modifier.align(Alignment.BottomStart).padding(bottom = bottomPad).size(itemW, itemH).qaLit(i == vFocus, c.games.getOrNull(real))
+                            Modifier.align(Alignment.BottomStart).padding(bottom = bottomPad).size(itemW, itemH).qaLit(i == vFocus, c.games.getOrNull(real), frame = false)
                         )
                     }
                 }
@@ -1159,6 +1159,7 @@ private fun PqSlot(
                 val d = abs(x + itemWPx / 2f - centerPx) / halfW
                 alpha = (1.35f - d * 0.75f).coerceIn(0.3f, 1f) * shown()
             }
+            .easyFrame(selected && PqNav.zone == PqNav.Zone.ROW, 4.dp)
             .tapOnly {
                 val cc = live
                 PqNav.zone = PqNav.Zone.ROW

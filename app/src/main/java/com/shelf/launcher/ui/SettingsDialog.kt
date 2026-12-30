@@ -46,6 +46,7 @@ import androidx.compose.material.icons.filled.RestartAlt
 import androidx.compose.material.icons.filled.Title
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Contrast
+import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ViewCarousel
 import androidx.compose.material.icons.filled.ViewInAr
 import androidx.compose.material.icons.filled.Album
@@ -197,9 +198,6 @@ internal fun settingsGroupOf(label: String, order: List<String> = SETTINGS_CATEG
     return SETTINGS_GROUPS.filter { (_, first) -> order.indexOf(first).let { it in 0..i } }.maxByOrNull { order.indexOf(it.second) }?.first
 }
 
-/** Update 490: the group whose first category this is, for its header in the sidebar. */
-private fun settingsGroupStartingAt(label: String): String? = SETTINGS_GROUPS.firstOrNull { it.second == label }?.first
-
 /** QA (RP Classic pass): the category names, for the explorer to open each one directly (QaExplore "SETTINGS"). */
 internal val SETTINGS_CATEGORY_NAMES: List<String> get() = CATEGORIES.map { it.label }
 
@@ -335,7 +333,18 @@ fun SettingsDialog(
             jumpLost++
         }
     }
+    // 900: the sections and pages opened up for this visit; a jump opens up the page it goes to and the list it is in.
+    val levelContext = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { SettingsLevel.close() } }
+    val visited = remember { androidx.compose.runtime.mutableStateListOf<String>() }
+    LaunchedEffect(SettingsJump.pending) {
+        if (SettingsJump.pending != null) { SettingsLevel.open(category.label, null); subpageMemory[category.label]?.let { SettingsLevel.open(category.label, it) } }
+    }
+    val sectionsShown = CATEGORIES.filter { c -> c == category || c.label in visited || SettingsLevel.section(c.label) { SettingsLevel.inUse(levelContext, it) } }
+    val sectionsLeftOut = CATEGORIES.map { it.label }.filter { l -> sectionsShown.none { it.label == l } }
+    fun toggleAll() { com.shelf.launcher.data.Features.settingsAll.value = !com.shelf.launcher.data.Features.settingsAll.value; SettingsLevel.close(); visited.clear() }
     LaunchedEffect(category) {
+        if (category.label !in visited) visited.add(category.label)
         onSectionChange(category.label)
         if (category.label == "Profile") onOpenProfile()
         // Each section opens where you left it last time (its sub-page, if one was open).
@@ -526,10 +535,10 @@ fun SettingsDialog(
                                 .verticalScroll(rememberScrollState())
                                 .padding(16.dp)
                         ) {
-                            CATEGORIES.forEach { entry ->
+                            sectionsShown.forEachIndexed { entryAt, entry -> androidx.compose.runtime.key(entry.label) {
                                 // (Update 490, S1: a group's header above its first category — text only, never focused. When that
                                 // category gets the focus its header is brought into view with it, so ▲ back to the top shows "Look".)
-                                val groupTitle = settingsGroupStartingAt(entry.label)
+                                val groupTitle = settingsGroupOf(entry.label).takeIf { entryAt == 0 || it != settingsGroupOf(sectionsShown[entryAt - 1].label) }
                                 val groupView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
                                 val groupScope = androidx.compose.runtime.rememberCoroutineScope()
                                 Column(Modifier.then(if (groupTitle != null) Modifier.bringIntoViewRequester(groupView) else Modifier)) {
@@ -544,7 +553,14 @@ fun SettingsDialog(
                                 }
                                 }
                                 Spacer(Modifier.height(4.dp))
-                            }
+                            } }
+                            // 900: the list's end - every setting there is, or the main ones (it stays in sight as the list grows over it).
+                            val allView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+                            val allNow = com.shelf.launcher.data.Features.settingsAll.state.value
+                            val allBefore = remember { mutableStateOf(allNow) }
+                            LaunchedEffect(allNow) { if (allBefore.value != allNow) { allBefore.value = allNow; repeat(2) { androidx.compose.runtime.withFrameNanos { } }; runCatching { allView.bringIntoView() } } }
+                            Box(Modifier.fillMaxWidth().padding(vertical = 8.dp).height(1.dp).background(inkTint(0.08f)))
+                            AllSettingsRow(sectionsLeftOut, Modifier.bringIntoViewRequester(allView)) { toggleAll() }
                         } }
 
                         if (VoltUi.on) VoltageLine(Modifier.fillMaxHeight(), vertical = true)
@@ -564,16 +580,18 @@ fun SettingsDialog(
                             // (The chip with the D-pad's focus decides, so ◀ ▶ along the chips show the group they reach.)
                             var chipFocus by remember(category) { mutableStateOf(-1) }
                             Row(Modifier.fillMaxWidth().padding(start = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            settingsGroupOf((CATEGORIES.getOrNull(chipFocus) ?: category).label)?.let { g ->
+                            settingsGroupOf((sectionsShown.getOrNull(chipFocus) ?: category).label)?.let { g ->
                                 Text(g, color = ShelfTheme.textMuted, fontSize = 11.sp, fontWeight = FontWeight.SemiBold,
                                     modifier = Modifier.width(84.dp))
                             }
                             WholeChipRow(
-                                CATEGORIES.size, CATEGORIES.indexOf(category),
+                                sectionsShown.size + 1, sectionsShown.indexOf(category),
                                 Modifier.weight(1f).padding(horizontal = 10.dp, vertical = 6.dp), spacing = 6.dp,
                                 hintColor = ShelfTheme.textMuted
                             ) { ci ->
-                                    val entry = CATEGORIES[ci]
+                                    // 900: the row's last chip: every setting there is, or the main ones.
+                                    if (ci >= sectionsShown.size) { Chip(if (com.shelf.launcher.data.Features.settingsAll.state.value) SETTINGS_FEWER else SETTINGS_ALL, accent = false) { toggleAll() }; return@WholeChipRow }
+                                    val entry = sectionsShown[ci]
                                     Box((if (entry == category) Modifier.focusRequester(openFocus).then(openFocusMod) else Modifier)
                                         .onFocusChanged { f -> if (f.hasFocus) chipFocus = ci else if (chipFocus == ci) chipFocus = -1 }) {
                                         // Update 202: the compact chips get the update dot as a "•" after the name.
@@ -593,6 +611,8 @@ fun SettingsDialog(
                         // back the other way (SettingsPageSlide).
                         SettingsPageSlide(category, CATEGORIES, paneWeight) { cat, isTarget ->
                         val paneScroll = androidx.compose.runtime.key(cat.label) { rememberScrollState() }
+                        val leftOut = androidx.compose.runtime.key(cat.label) { rememberLeftOut() }
+                        val paneScope = androidx.compose.runtime.rememberCoroutineScope()
                         SettingsLookAhead {
                         Column(
                             Modifier.fillMaxSize()
@@ -605,7 +625,7 @@ fun SettingsDialog(
                                 .verticalScroll(paneScroll)
                                 .padding(if (compact) 12.dp else 20.dp)
                         ) {
-                            if (pageIn) CompositionLocalProviderSection(cat.label) {
+                            if (pageIn) CompositionLocalProviderSection(cat.label) { androidx.compose.runtime.CompositionLocalProvider(LocalLeftOut provides leftOut, LocalSettingsPlace provides (cat.label to subpageMemory[cat.label])) {
                             if (isTarget && searchQuery.isNotBlank()) SettingsSearchResults(searchQuery, appearance.homeLayout) { picked ->
                                 // (863, D763: an option of another layout: to that layout, where it can be switched on.)
                                 val other = SettingsIndex.layoutOf(picked)?.takeIf { it != appearance.homeLayout }
@@ -831,7 +851,14 @@ fun SettingsDialog(
                                     }
                                 }
                             }
-                        }
+                            // 900: what this page leaves out, by name; a press shows it, from the page's top.
+                            if (searchQuery.isBlank() && leftOut.isNotEmpty()) LeftOutRow(leftOut) {
+                                val sub = subpageMemory[cat.label]
+                                runCatching { paneFocus.requestFocus(androidx.compose.ui.focus.FocusDirection.Enter) }
+                                SettingsLevel.open(cat.label, sub)
+                                paneScope.launch { paneScroll.scrollTo(0) }
+                            }
+                            } }
                         }
                         }
                         }
@@ -1018,7 +1045,7 @@ private fun HomeContent(
                     )
                 } }
             }
-            item { m ->
+            more("New game arrival") { m ->
                 SwitchRow(
                     icon = Icons.Filled.AutoAwesome,
                     title = "New game arrival",
@@ -1028,7 +1055,7 @@ private fun HomeContent(
                     modifier = m
                 )
             }
-            item { m ->
+            more("Details window grows out of the game") { m ->
                 SwitchRow(
                     icon = Icons.Filled.AutoAwesome,
                     title = "Details window grows out of the game",
@@ -1083,10 +1110,10 @@ private fun HomeContent(
                     MutedNote("The preview uses your profiles; picking one there only closes it. Each profile's own colour: Edit (Ⓨ) on Who's playing?.")
                 } }
             }
-            item { m -> Box(m) { ShelfCard { CapsuleRevealChoice() } } }
-            item { m -> Box(m) { ShelfCard { MediaMotionChoice() } } }
+            more("The wide capsule opening") { m -> Box(m) { ShelfCard { CapsuleRevealChoice() } } }
+            more("Moving discs and cartridges") { m -> Box(m) { ShelfCard { MediaMotionChoice() } } }
             // Update 109 / 112: how things come in — everywhere (and each layout its own, below), each with a preview.
-            item { m ->
+            more("Pages and categories") { m ->
                 Box(m) { ShelfCard {
                     val F = com.shelf.launcher.data.Features
                     val cur = if (!F.animPageSlide.state.value) com.shelf.launcher.data.Features.PageAnim.NONE else F.pageAnim.state.value
@@ -1096,7 +1123,7 @@ private fun HomeContent(
                     PageSlidePreview(cur)
                 } }
             }
-            item { m ->
+            more("The game's info") { m ->
                 Box(m) { ShelfCard {
                     val F = com.shelf.launcher.data.Features
                     val cur = if (!F.animRiseIn.state.value) com.shelf.launcher.data.Features.InfoAnim.NONE else F.infoAnim.state.value
@@ -1107,14 +1134,14 @@ private fun HomeContent(
                 } }
             }
             // Update 507: the layouts' own popup windows, apart from the game's info above.
-            item { m ->
+            more("Popup windows") { m ->
                 Box(m) { ShelfCard {
                     val F = com.shelf.launcher.data.Features
                     RowChoice("Popup windows", com.shelf.launcher.data.Features.PopupAnim.values(), F.popupAnim.state.value, { it.label }) { F.popupAnim.value = it }
                     MutedNote("A layout's own game window: it opens and closes with its layout's own motion (the case comes forward, the disc slides out…), or instantly. Motion Off and Android's Remove animations always make it instant.")
                 } }
             }
-            item { m ->
+            more("How far the game you're on stands out") { m ->
                 Box(m) { ShelfCard {
                     val F = com.shelf.launcher.data.Features
                     PercentSlider("How far the game you're on stands out", F.focusPop.state.value, { F.focusPop.value = (it / 10) * 10 }, min = 0, max = 300, valueText = { "$it %" })
@@ -1123,7 +1150,7 @@ private fun HomeContent(
                     StandOutPreview(F.focusPop.state.value / 100f)
                 } }
             }
-            item { m ->
+            more("Only the game you're on spins") { m ->
                 SwitchRow(
                     Icons.Filled.AutoAwesome, "Only the game you're on spins",
                     "Spinning, bobbing and hopping discs, cartridges and cases: only the game you're on (off: every game on screen).",
@@ -1131,11 +1158,11 @@ private fun HomeContent(
                     modifier = m
                 )
             }
-            item { m -> Box(m) { ShelfCard {
+            more("Each layout its own") { m -> Box(m) { ShelfCard {
                 SectionLabel("Each layout its own")
                 MutedNote("Everything here is the general choice. A layout's own animations (the game's picture coming in, its info, pages, how far the game you're on stands out) are in Home › Layout options, under that layout's other options.")
             } } }
-            item { m ->
+            more("Pictures fade over each other") { m ->
                 Box(m) { ShelfCard {
                     SwitchRow(
                         Icons.Filled.AutoAwesome, "Pictures fade over each other",
@@ -1598,6 +1625,14 @@ private fun ThemeContent(
         }
     }
     CollapsibleSection("Size & text") {
+        // (901: in front - one press does what the choices below it do one by one.)
+        SwitchRow(
+            icon = Icons.Filled.Visibility, title = "Easy to see",
+            subtitle = "A thick frame round what you're on, black or white letters, a bit bigger and heavier, and panels you can't see through. " +
+                "Good in bright sun and on small screens. Your own settings stay as they are.",
+            checked = com.shelf.launcher.data.Features.easyToSee.state.value, onChange = { com.shelf.launcher.data.Features.easyToSee.value = it }
+        )
+        Spacer(Modifier.height(8.dp))
         ShelfCard {
                     SectionLabel("Size")
                     MutedNote("Scales cards, text and popups together.")
@@ -1620,7 +1655,7 @@ private fun ThemeContent(
                     }
                     Spacer(Modifier.height(10.dp))
                     SectionLabel("Text size")
-                    MutedNote("Only the text: bigger letters, same layout.")
+                    MutedNote("Only the text: bigger letters, same layout." + if (EasySee.on && appearance.textScale < EasySee.TEXT) " Easy to see shows it at Large." else "")
                     Spacer(Modifier.height(8.dp))
                     ChipFlow {
                         listOf(90 to "Small", 100 to "Normal", 115 to "Large", 130 to "Larger").forEach { (v, label) ->
@@ -3012,6 +3047,7 @@ internal fun CollapsibleSection(title: String, startExpanded: Boolean = false, c
     val open = subpageMemory[section]
     when (open) {
         null -> {
+            if (!settingShows(title, "$section/$title" in SettingsLevel.morePages)) return
             val focus = remember { androidx.compose.ui.focus.FocusRequester() }
             // Coming back from this sub-page: its row gets the focus again.
             LaunchedEffect(Unit) {
@@ -4187,6 +4223,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
         GameLookPicker(appearance, onChange)
         Spacer(Modifier.height(12.dp))
         val artNow = appearance.cardArtType
+        MoreSettings("Categories with several consoles") {
         // Lists that mix consoles: one size for every card by default.
         RowChoice("Categories with several consoles", com.shelf.launcher.ui.MixedArt.values(), com.shelf.launcher.data.Features.mixedArt.state.value, { it.label }) {
             com.shelf.launcher.data.Features.mixedArt.value = it
@@ -4201,6 +4238,7 @@ private fun GameMediaCard(appearance: AppearanceSettings, onChange: (AppearanceS
                 com.shelf.launcher.ui.MixedArt.CARTRIDGE -> "Every game in a mixed list as a cartridge. Disc games get a plain generic cartridge (the Game Boy shell without its branding) with their disc label on it."
             }
         )
+        }
         // Update 202: the finer options (what spines, cases and cartridges look like up close, per console) in a fold under
         // the look's choices, so the page starts with what matters; the switches the choices now set are gone from it.
         Spacer(Modifier.height(10.dp))
@@ -4578,7 +4616,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
             }
             FormGap(10f)
     SettingsGrid {
-        item { m ->
+        more("Buttons on the wide capsule") { m ->
             SwitchRow(
                 icon = Icons.Filled.VideogameAsset,
                 title = "Buttons on the wide capsule",
@@ -4588,7 +4626,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
                 modifier = m
             )
         }
-        item { m ->
+        more("Last played on the wide capsule") { m ->
             SwitchRow(
                 icon = Icons.Filled.VideogameAsset,
                 title = "\"Played … ago\" on the wide capsule",
@@ -4634,7 +4672,7 @@ private fun HomeExtrasCard(appearance: AppearanceSettings, onChange: (Appearance
         }
         // 791 / 806: the status bar (Status Bar 2.0 - the only status bar since 0.7.1) on the layout you're on: its placement, the reveal
         // time and the live preview. (The 790 preview switch is gone - Features.migrateStatusBar2.)
-        item { m -> StatusBar2Settings(appearance.homeLayout, m) }
+        more("The status bar on this layout") { m -> StatusBar2Settings(appearance.homeLayout, m) }
     }
     StatusBarSettingsCard()
 }
@@ -4666,9 +4704,11 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
             com.shelf.launcher.data.Features.nameContrast.value = it
         }
         MutedNote("For the styles with a shadow. Soft shadow: a wide, light one. Dark edge: a tight dark edge round the letters. Dark pill: that, and the Icon bar's small name under the tiles sits on a dark pill.")
-        Spacer(Modifier.height(14.dp))
         // 774a (owner 29 Nov): name / category alignment - As designed by default (nothing changes until picked).
-        NameCategoryAlignment(appearance)
+        MoreSettings("Alignment") {
+            Spacer(Modifier.height(14.dp))
+            NameCategoryAlignment(appearance)
+        }
     }
     Spacer(Modifier.height(10.dp))
         SettingsGrid {
@@ -4737,7 +4777,7 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
                     }
                 }
             }
-            item { m ->
+            more("Where logos come from") { m ->
                 Column(m.clip(uiRounded(16.dp)).background(ShelfTheme.colors.surfaceRaised).padding(16.dp)) {
                     SectionLabel("Where logos come from")
                     ChipFlow {
@@ -4758,7 +4798,7 @@ private fun NameAndCategoryContent(appearance: AppearanceSettings, onChange: (Ap
                 }
             }
             // (Update 325: "Full console names" is gone — the official names always show.)
-            item { m ->
+            more("Console name on the wide card") { m ->
                 SwitchRow(
                     icon = Icons.Filled.VideogameAsset,
                     title = "Console name on the wide card",
@@ -5952,7 +5992,7 @@ private fun LayoutOnlyCard(appearance: AppearanceSettings, onAppearanceChange: (
     // (854: on a sub-page one line - with its explanation it took the top quarter of a handheld's screen on every page of Home. "Only" keeps
     // its words everywhere: it changes what the page does.)
     val inPage = subpageMemory[LocalSettingsSection.current ?: currentSection] != null
-    ShelfCard {
+    if (settingShows("Save changes for one layout", more = !only && own == 0)) ShelfCard {
         if (inPage) MutedNote("Save changes for") else SectionLabel("Save changes for")
         ChipFlow {
             Chip("All layouts", accent = !only) { com.shelf.launcher.data.LayoutOnly.setOnlyThis(context, false) }

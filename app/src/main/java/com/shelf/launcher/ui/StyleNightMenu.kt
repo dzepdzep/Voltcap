@@ -448,7 +448,7 @@ private fun NightList(c: StyleCtx, loop: Boolean, modifier: Modifier) {
                                 compositingStrategy = if (!NightMotion.legacyLayers && NightMotion.movingFade(inE, catE, w))
                                     androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha else androidx.compose.ui.graphics.CompositingStrategy.Auto
                             }
-                            .zIndex(if (on) 2f else 1f).qaLit(on, gg)
+                            .zIndex(if (on) 2f else 1f).qaLit(on, gg, frame = false)
                             .pointerInput(i) { detectTapGestures { if (latestFocus == i) open() else select(i) } }
                     ) { NightBar(c, gg, on, { pull }, col, rowH) }
                 }

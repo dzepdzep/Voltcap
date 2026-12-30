@@ -134,8 +134,11 @@ fun ShelfLauncherTheme(
         layoutAsks = com.shelf.launcher.data.Features.layoutColorsFor(appearance.homeLayout.name).let { it.bg != null || it.acc != null }
     )
     androidx.compose.runtime.SideEffect { if (ColorOrigin.now != origin) ColorOrigin.now = origin }
-    val fixedAccent = remember(chosenAccent, background, surfaceRaised, adjustAccent) {
-        if (adjustAccent) legibleArtAccent(chosenAccent, background, surfaceRaised) else chosenAccent
+    // 901 (Easy to see): plain black-or-white writing, an accent that stands out, bigger and heavier letters - worked out here, nothing stored.
+    val easy = com.shelf.launcher.ui.EasySee.on
+    val fixedAccent = remember(chosenAccent, background, surfaceRaised, adjustAccent, easy) {
+        if (easy) chosenAccent.legibleOn(if (background.luminance() > 0.35f) 3f else 4.5f, listOf(background, surfaceRaised)) // (light themes: no darker than it must be - the dark scenes use it too)
+        else if (adjustAccent) legibleArtAccent(chosenAccent, background, surfaceRaised) else chosenAccent
     }
     val secondaryTuned = base.secondary.tuned(sat, bri)
 
@@ -152,12 +155,14 @@ fun ShelfLauncherTheme(
     // (Update 480, C2 readability guard: on a background of your own — a light palette, a pale custom colour — the
     // theme's writing moves to dark or light when it wouldn't reach 4.5:1 (muted 3:1). It used to stay the theme's light
     // text on a light background.)
-    val guardedText = remember(base.textPrimary, background, customBackground) {
-        if (customBackground == null || contrastRatio(base.textPrimary, background) >= 4.5f) base.textPrimary
+    val guardedText = remember(base.textPrimary, background, customBackground, easy) {
+        if (easy) com.shelf.launcher.ui.EasySee.text(background)
+        else if (customBackground == null || contrastRatio(base.textPrimary, background) >= 4.5f) base.textPrimary
         else if (background.luminance() > 0.4f) Color(0xFF15171B) else Color.White
     }
-    val guardedMuted = remember(base.textMuted, background, customBackground) {
-        if (customBackground == null || contrastRatio(base.textMuted, background) >= 3f) base.textMuted
+    val guardedMuted = remember(base.textMuted, background, surfaceRaised, customBackground, easy) {
+        if (easy) com.shelf.launcher.ui.EasySee.muted(background, surfaceRaised)
+        else if (customBackground == null || contrastRatio(base.textMuted, background) >= 3f) base.textMuted
         else if (background.luminance() > 0.4f) Color(0xFF4A505A) else Color(0xFFB8BEC8)
     }
     val textA by animateColorAsState(guardedText, fade, label = "text")
@@ -232,8 +237,8 @@ fun ShelfLauncherTheme(
     // off or wrap onto two lines).
     val pixelAll = com.shelf.launcher.data.Features.uiFont.value == com.shelf.launcher.data.Features.UiFont.PIXEL
     // (870: handed on as [LocalAppScale] too - a popup is a window of its own and starts at the system's size again, see ScaledDialog.)
-    val appScale = remember(appearance.density, appearance.textScale, pixelAll) {
-        com.shelf.launcher.ui.AppScale(appearance.density.scale, appearance.textScale / 100f * (if (pixelAll) 0.84f else 1f))
+    val appScale = remember(appearance.density, appearance.textScale, pixelAll, easy) {
+        com.shelf.launcher.ui.AppScale(appearance.density.scale, (if (easy) maxOf(appearance.textScale, com.shelf.launcher.ui.EasySee.TEXT) else appearance.textScale) / 100f * (if (pixelAll) 0.84f else 1f))
     }
     val scaled = com.shelf.launcher.ui.withRoom(remember(density, appScale) { appScale.on(density) })
 
@@ -323,7 +328,7 @@ internal const val BODY_LINE = 1.4f
 @Composable
 internal fun PlainTextLines(content: @Composable () -> Unit) {
     val body = MaterialTheme.typography.bodyLarge
-    CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides remember(body) { body.copy(lineHeight = BODY_LINE.em) }, content = content)
+    CompositionLocalProvider(androidx.compose.material3.LocalTextStyle provides remember(body, com.shelf.launcher.ui.EasySee.on) { body.copy(lineHeight = BODY_LINE.em, fontWeight = if (com.shelf.launcher.ui.EasySee.on) androidx.compose.ui.text.font.FontWeight.Medium else body.fontWeight) }, content = content)
 }
 
 /** Update 493 (D137): how long the art's colours stay still before Material's colour scheme takes them (see ShelfLauncherTheme). */

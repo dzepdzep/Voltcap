@@ -486,7 +486,7 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
                         c, i, real, geo, dims, posRead, centre = centre, focused = centre && inGames,
                         flip = if (centre && flipFor == g.stableKey) flipRead else null,
                         sheen = if (c.games.getOrNull(real)?.stableKey == sheenOf) sheenRead else null, tap = tap, hold = hold, shown = { once.alpha(i) },
-                        modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()).qaLit(centre && inGames)
+                        modifier = Modifier.zIndex(if (near) 1000f - dist else -dist.toFloat()).qaLit(centre && inGames, frame = false)
                     )
                 }
             }
@@ -531,6 +531,7 @@ private fun HandCard(
                 // were clipped on the CPU every frame (27 % of the render thread while scrolling, Odin 2 Portal).
                 compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen
             }
+            .easyFrame(focused, 14.dp)
             .pointerInput(game) { detectTapGestures(onTap = { onTap(game) }, onLongPress = { onHold(game) }) }
     ) {
         // The back is drawn mirrored, so it reads the right way round once the card has turned.
