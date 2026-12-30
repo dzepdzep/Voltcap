@@ -836,7 +836,8 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                         val full = c.categoryLabel.uppercase()
                         val ruler = androidx.compose.ui.text.rememberTextMeasurer()
                         val room = with(androidx.compose.ui.platform.LocalDensity.current) { (sideRoom - 24.dp).toPx() }
-                        val at = remember(full, room) { boxStickerSize(full) { w, sp -> ruler.measure(w, androidx.compose.ui.text.TextStyle(fontSize = sp.sp, fontWeight = FontWeight.Bold)).size.width <= room } }
+                        val type = androidx.compose.material3.LocalTextStyle.current // (measured in the letters it is drawn in: their spacing broke "ENTERTAINMEN / T" - WholeWords833RoboTest)
+                        val at = remember(full, room, type) { boxStickerSize(full) { w, sp -> ruler.measure(w, type.copy(fontSize = sp.sp, fontWeight = FontWeight.Bold)).size.width <= room } }
                         val short = c.state.platformFilter?.let { com.shelf.launcher.data.ConsoleNames.short(it).uppercase() }
                         WholeWordsText(if (at == null && short != null) short else full, color = Color(0xFF2B2620), fontSize = (at ?: if (short != null) 13 else 9).sp, lineHeight = ((at ?: if (short != null) 13 else 9) + 2).sp,
                             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
