@@ -214,7 +214,9 @@ fun ScreenSaver(
      * screen's screensaver passes it (MusicBlackout.setSaverBlack, the background music fades out); the second
      * screen's own blackout doesn't stop the music.
      */
-    onBlackout: ((Boolean) -> Unit)? = null
+    onBlackout: ((Boolean) -> Unit)? = null,
+    /** 895: the second screen beside the main one ("Same as main screen"): the same picture at the same moment ([SaverSync]). */
+    role: SaverRole = SaverRole.OWN
 ) {
     com.shelf.launcher.Breadcrumbs.mark("ScreenSaver")
     var blackout by remember { mutableStateOf(false) }
@@ -282,7 +284,7 @@ fun ScreenSaver(
                         BigClockScene(dx, dy)
                     }
                 } else {
-                    SlideshowScene(slides, dx, dy, sharpen)
+                    SlideshowScene(slides, dx, dy, sharpen, role)
                 }
             }
         }
@@ -336,24 +338,35 @@ private fun rememberSaverClock(frameMs: Int): androidx.compose.runtime.State<Flo
     return t
 }
 
+/** 895: whose slideshow this is: its own; the main screen's, which the second one follows; or the second screen's, following it. */
+enum class SaverRole { OWN, LEAD, FOLLOW }
+
+/** 895: the main screen's slides and the one it is on (each screen shuffled its own: two different games at once). */
+internal object SaverSync {
+    var slides by mutableStateOf<List<ScreensaverSlide>>(emptyList())
+    val index = mutableStateOf(0)
+}
+
 @Composable
-private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpen: Boolean = true) {
+private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpen: Boolean = true, role: SaverRole = SaverRole.OWN) {
     com.shelf.launcher.Breadcrumbs.mark("SlideshowScene")
     // (Update 238, #87: the slides with their animated heroes, or only the animated ones — Settings › Screensaver › Heroes.)
     val outerContext = LocalContext.current
-    val slides = remember(given) { heroSlides(outerContext, given) }
+    val follow = role == SaverRole.FOLLOW
+    val slides = if (follow) SaverSync.slides else remember(given) { heroSlides(outerContext, given) }
+    if (role == SaverRole.LEAD) androidx.compose.runtime.SideEffect { if (SaverSync.slides !== slides) SaverSync.slides = slides }
     // (Update 238, #87: its heroes may play while the home sleeps behind it — AnimatedArt.Gate.)
-    androidx.compose.runtime.DisposableEffect(Unit) {
+    if (!follow) androidx.compose.runtime.DisposableEffect(Unit) {
         com.shelf.launcher.data.AnimatedArt.setSaverShowing(true)
         onDispose { com.shelf.launcher.data.AnimatedArt.setSaverShowing(false) }
     }
-    var index by remember { mutableStateOf(0) }
+    var index by if (role == SaverRole.OWN) remember { mutableStateOf(0) } else SaverSync.index
     val low = rememberSaverLow()
     // Pictures that failed in a row: after a few the slideshow stops hammering the network / decoder
     // and waits longer (offline after a game, art moved) instead of racing through every slide.
     var failures by remember { mutableStateOf(0) }
     LaunchedWhileActive(slides.size, failures) {
-        if (slides.size > 1) {
+        if (slides.size > 1 && !follow) {
             while (true) {
                 // (Update 238, #87: an animated hero gets its full slide once it moves — a few seconds more.)
                 val moving = slides.getOrNull(index % slides.size)?.animatedUrl != null && failures < 3
@@ -363,7 +376,7 @@ private fun SlideshowScene(given: List<ScreensaverSlide>, dx: Dp, dy: Dp, sharpe
         }
     }
     LaunchedEffect(failures) {
-        if (failures in 1..2 && slides.size > 1) {
+        if (failures in 1..2 && slides.size > 1 && !follow) {
             delay(1500)
             index = (index + 1) % slides.size
         }

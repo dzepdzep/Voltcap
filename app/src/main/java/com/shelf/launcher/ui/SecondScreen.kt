@@ -264,7 +264,7 @@ fun SecondScreenHost(
                     }, android.widget.FrameLayout.LayoutParams(-1, -1))
                     root.addView(dimLayer, android.widget.FrameLayout.LayoutParams(-1, -1))
                     setContentView(root)
-                    SecondDim.attach(window, dimLayer)
+                    SecondDim.attach(window, dimLayer, activity)
                     dimView = dimLayer
                     window?.decorView?.let { decor ->
                         decor.setViewTreeLifecycleOwner(activity)

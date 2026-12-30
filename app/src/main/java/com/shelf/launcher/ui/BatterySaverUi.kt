@@ -130,8 +130,14 @@ internal fun SecondBrightnessChoice() {
 @Composable
 internal fun SecondDimSettings() {
     val after = Features.secondDimAfter.state.value
+    val both = Features.screensTogether.state.value
+    SwitchRow(
+        Icons.Filled.BrightnessLow, "Both screens together",
+        "Both dim, start the screensaver and wake up at the same moment. Off: only the second screen dims, and it goes by its own clock.",
+        both, { Features.screensTogether.value = it; SecondDim.settingsChanged() }
+    )
     StyleChoice(
-        "Dim the second screen after", arrayOf(0, 30, 60, 120, 300), after,
+        if (both) "Dim both screens after" else "Dim the second screen after", arrayOf(0, 30, 60, 120, 300), after,
         { when (it) { 0 -> "Never"; 30 -> "30 s"; 60 -> "1 min"; 120 -> "2 min"; else -> "5 min" } }
     ) { Features.secondDimAfter.value = it; SecondDim.settingsChanged() }
     if (after > 0) {
@@ -141,11 +147,15 @@ internal fun SecondDimSettings() {
         ) { Features.secondDimLevel.value = it; SecondDim.settingsChanged() }
         SwitchRow(
             Icons.Filled.BrightnessLow, "Backlight down too",
-            "While it's dimmed, the second screen's own brightness goes down as well (the main screen is untouched).",
+            if (both) "While they're dimmed, the brightness goes down as well."
+            else "While it's dimmed, the second screen's own brightness goes down as well (the main screen is untouched).",
             Features.secondDimBacklight.state.value, { Features.secondDimBacklight.value = it; SecondDim.settingsChanged() }
         )
     }
-    MutedNote(
+    if (both) MutedNote(
+        "Nothing touched or pressed on either screen for that long, and both dim. Any press or touch lights both up again. " +
+            "They stay lit while you read a guide or a manual, or have the full music player open with a song playing."
+    ) else MutedNote(
         "Nobody touching the second screen and nothing pressed in Voltcap for that long — also while a game runs on " +
             "the other screen — and it dims: the game's pictures go black-and-white, everything else stays in colour, " +
             "just darker, so you can still read and use it. Touch it to light it up again (that touch doesn't press anything)."

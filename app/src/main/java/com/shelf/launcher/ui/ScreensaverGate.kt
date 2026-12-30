@@ -15,3 +15,13 @@ internal object ScreensaverGate {
      *  own input restarts it) and from the last input of any kind, a game window's keys included ([HomeIdle.sinceAnyInputMs]). */
     fun waitMs(idleMs: Long, sinceStartMs: Long, sinceAnyInputMs: Long): Long = maxOf(idleMs - sinceStartMs, idleMs - sinceAnyInputMs)
 }
+
+/** The theme the screensaver shows without music (null: the slideshow). 895: both screens ask here. */
+internal fun saverTheme(s: com.shelf.launcher.data.ScreensaverSettings, current: com.shelf.launcher.ui.theme.AppTheme): com.shelf.launcher.ui.theme.AppTheme? =
+    if (s.style != com.shelf.launcher.data.SaverStyle.THEME) null
+    else s.theme?.let { n -> runCatching { com.shelf.launcher.ui.theme.AppTheme.valueOf(n) }.getOrNull() } ?: current
+
+/** The music theme it shows with music (null: the song card). */
+internal fun saverMusicTheme(s: com.shelf.launcher.data.ScreensaverSettings): com.shelf.launcher.ui.theme.AppTheme? =
+    if (s.musicStyle != com.shelf.launcher.data.SaverMusicStyle.THEME) null
+    else s.musicTheme?.let { n -> runCatching { com.shelf.launcher.ui.theme.AppTheme.valueOf(n) }.getOrNull() } ?: com.shelf.launcher.ui.theme.AppTheme.NOW_PLAYING

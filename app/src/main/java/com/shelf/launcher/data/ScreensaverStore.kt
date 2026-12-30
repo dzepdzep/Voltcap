@@ -23,6 +23,9 @@ enum class SecondScreenSaver(val label: String) {
         /** Unknown or missing stored values fall back to the recommended mode. */
         fun parse(name: String?): SecondScreenSaver =
             values().firstOrNull { it.name == name } ?: BLACK
+
+        /** 895: what the second screen really does: the never picked "Black" is the main screen's screensaver while both go [together]. Pure. */
+        fun shown(stored: SecondScreenSaver, picked: Boolean, together: Boolean): SecondScreenSaver = if (together && !picked && stored == BLACK) SAME else stored
     }
 }
 

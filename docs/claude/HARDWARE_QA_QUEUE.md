@@ -365,6 +365,15 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-102 Update 895 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 895)
+LEVEL 1, QA app. Note the dim and screensaver settings first and put them back. No system setting is touched. From 895 on the main screen dims too after a minute without input: press something before a screenshot.
+1. Settings, Screens, "Dim the screens": 30 s, "Both screens together" on. Home, hands off: both go dark at the same moment and equally (photo or film of both; `dumpsys window` lists the window VoltcapDim on the main display). A D-pad press lights both; again, with a touch on the lower screen (D910).
+2. The same with Settings open, then with a game window open. Pressing every 10 s for a minute there: neither goes dark (D912).
+3. Screensaver after 1 minute (or `voltcap_test_saveridle` in seconds), "Second screen while it runs" untouched: the same picture on both, changing together; fade to black at the same moment; a press or a touch on either ends both (D911).
+4. "Black", "Clock" and "Keep normal view" picked by hand still do that. Switch off: only the lower screen dims, as before.
+5. A guide or manual open for 2 minutes: both stay lit. A game started and left again: no dark layer left on either screen.
+6. Hands off past Android's own screen timeout: do both go off together? (Only noted; Voltcap can't set it.)
+
 ### HW-101 Update 894 (for the version after v0.7.2) - OPEN: Thor and Flip 2
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the second screen's look back at the end.
 1. **Thor, second screen by pad:** achievements of a game with many (120): hold and tap Down to the last one, Up back to the first, then Down once more reaches the bar only at the end; the same on Details and on Games with many folders (D905).

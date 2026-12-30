@@ -78,6 +78,7 @@ internal fun BigMusicPlayer(
     modifier: Modifier = Modifier
 ) {
     com.shelf.launcher.Breadcrumbs.mark("BigMusicPlayer")
+    KeepScreensLit(nowPlaying.isPlaying) // (895)
     var playlists by remember { mutableStateOf(false) }
     val artColor = rememberArtColor(nowPlaying.art, ShelfTheme.accent)
     val appLabel = rememberAppLabel(nowPlaying.packageName)

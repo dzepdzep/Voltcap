@@ -11605,6 +11605,48 @@
     "app/src/main/java/com/shelf/launcher/ui/GridHome.kt"
    ],
    "fix": "894: where two rows don't fit whole the grid stops with the row you're on whole at its foot (gridRowCut); a name takes one line where the second would be cut"
+  },
+  {
+   "id": "D910",
+   "title": "Two screens: the second one dims after a minute, the main one stays bright (in Voltcap itself)",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 895, awaiting hardware (HW-102)",
+   "found": "30 Dec 2026, owner's report (two-screen handheld), cause read from the code",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Screens895RoboTest.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondDim.kt"
+   ],
+   "fix": "895: SecondDim lays the same dark layer and brightness over the main screen and lifts both at the first input (Features.screensTogether, on)"
+  },
+  {
+   "id": "D911",
+   "title": "Two screens: the second goes black when the main one's screensaver starts; 'Same as main screen' showed other games, no theme, and stayed lit with music",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 895, awaiting hardware (HW-102)",
+   "found": "30 Dec 2026, owner's report (two-screen handheld), cause read from the code",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Screens895RoboTest.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondDim.kt"
+   ],
+   "fix": "895: the never picked default is the main screen's screensaver, its slides and index shared (SaverSync), theme and stayWithMusic handed over"
+  },
+  {
+   "id": "D912",
+   "title": "Second screen dims in the middle of using Settings, a game window or a popup: a Dialog's input never reaches the activity",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 895, awaiting hardware (HW-102)",
+   "found": "30 Dec 2026, owner's report (two-screen handheld), cause read from the code",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Screens895RoboTest.kt",
+    "app/src/main/java/com/shelf/launcher/ui/SecondDim.kt"
+   ],
+   "fix": "895: ScaledDialog watches its window's keys, touches and sticks (WindowInputWatch)"
   }
  ]
 }

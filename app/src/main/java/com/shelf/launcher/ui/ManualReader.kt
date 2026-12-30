@@ -86,6 +86,7 @@ import kotlin.math.abs
  */
 @Composable
 internal fun ManualReader(file: File, title: String, onDismiss: () -> Unit) {
+    KeepScreensLit() // (895)
     val pfd = remember(file) { runCatching { ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY) }.getOrNull() }
     val renderer = remember(pfd) { pfd?.let { runCatching { PdfRenderer(it) }.getOrNull() } }
     // Closed under the page lock, so a page still rendering finishes first; the renderer owns pfd and closes it too.

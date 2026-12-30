@@ -118,6 +118,7 @@ internal fun GuideScreen(
     onMissablesMode: (Boolean) -> Unit,
     onPickFolder: (Uri) -> Unit
 ) {
+    KeepScreensLit() // (895)
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->

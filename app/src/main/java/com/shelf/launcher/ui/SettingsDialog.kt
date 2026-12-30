@@ -746,7 +746,7 @@ fun SettingsDialog(
                                         Spacer(Modifier.height(12.dp))
                                         ShelfCard { SecondBrightnessChoice() }
                                         Spacer(Modifier.height(12.dp))
-                                        FoldGroup("Dim the second screen", summary = "When nobody uses it, also during a game", key = "second_dim") { ShelfCard { SecondDimSettings() } }
+                                        FoldGroup("Dim the screens", summary = "When nobody uses them: both together, or only the second one", key = "second_dim") { ShelfCard { SecondDimSettings() } }
                                     }
                                 }
                                 "Stats" -> Column {
@@ -2288,9 +2288,10 @@ private fun ScreensaverCard(
             RowChoice(
                 "Second screen while it runs",
                 com.shelf.launcher.data.SecondScreenSaver.values(),
-                settings.secondScreen,
+                com.shelf.launcher.data.SecondScreenSaver.shown(settings.secondScreen,
+                    com.shelf.launcher.data.Features.secondSaverPicked.state.value, com.shelf.launcher.data.Features.screensTogether.state.value), // (895)
                 { it.label }
-            ) { onChange(settings.copy(secondScreen = it)) }
+            ) { com.shelf.launcher.data.Features.secondSaverPicked.value = true; onChange(settings.copy(secondScreen = it)) }
             SectionLabel("Fade to black after")
             MutedNote("True black turns OLED pixels off completely — no burn-in, least battery.")
             Spacer(Modifier.height(8.dp))

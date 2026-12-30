@@ -16,8 +16,40 @@ import com.shelf.launcher.ui.theme.LocalAppScale
 internal fun ScaledDialog(onDismissRequest: () -> Unit, properties: DialogProperties = DialogProperties(), content: @Composable () -> Unit) {
     androidx.compose.ui.window.Dialog(onDismissRequest, properties) {
         val own = LocalDensity.current
+        WindowInputWatch()
         CompositionLocalProvider(LocalDensity provides withRoom(LocalAppScale.current.on(own)), content = content)
     }
+}
+
+/**
+ * 895: a key, touch or stick in this window counts as using Voltcap. A Dialog's input never passes the activity, so the second screen dimmed
+ * a minute after Settings was opened, in the middle of using it.
+ */
+@Composable
+private fun WindowInputWatch() {
+    val window = (androidx.compose.ui.platform.LocalView.current.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window ?: return
+    androidx.compose.runtime.DisposableEffect(window) {
+        val original = window.callback
+        if (original == null) return@DisposableEffect onDispose {}
+        fun used() { SecondDim.poke(); HomeIdle.touchedElsewhere() }
+        val wrapped = object : android.view.Window.Callback by original {
+            override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean { used(); return original.dispatchKeyEvent(event) }
+            override fun dispatchTouchEvent(event: android.view.MotionEvent): Boolean { used(); return original.dispatchTouchEvent(event) }
+            override fun dispatchGenericMotionEvent(event: android.view.MotionEvent): Boolean { used(); return original.dispatchGenericMotionEvent(event) }
+            // (Java default methods, which "by" leaves out)
+            override fun onProvideKeyboardShortcuts(data: MutableList<android.view.KeyboardShortcutGroup>?, menu: android.view.Menu?, deviceId: Int) =
+                original.onProvideKeyboardShortcuts(data, menu, deviceId)
+            override fun onPointerCaptureChanged(hasCapture: Boolean) { if (android.os.Build.VERSION.SDK_INT >= 26) original.onPointerCaptureChanged(hasCapture) }
+        }
+        window.callback = wrapped
+        onDispose { if (window.callback === wrapped) window.callback = original }
+    }
+}
+
+/** 895: neither screen dims while this is on ([SecondDim.watch]). */
+@Composable
+internal fun KeepScreensLit(on: Boolean = true) {
+    if (on) androidx.compose.runtime.DisposableEffect(Unit) { SecondDim.watch(true); onDispose { SecondDim.watch(false) } }
 }
 
 /** 870: Voltcap's own size settings as factors on the system's: [size] on everything, [text] on the letters alone. */

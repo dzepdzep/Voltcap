@@ -21,19 +21,29 @@ import com.shelf.launcher.data.Features
  *
  * Plain Android views, not Compose: while a game is in front Voltcap's Compose drawing is paused, but its second screen
  * window stays up, so the layer has to work without it.
+ *
+ * 895 (owner: "when there is a 2 screen device one times out, screensaver or dims, while the other doesn't"): the main screen dims and
+ * wakes with it ([Features.screensTogether]), and neither dims while the screensaver has them ([saver]) or something is being read or
+ * listened to full screen ([watch]). On the main screen a press or tap wakes and does what it does: nothing to press twice.
  */
 internal object SecondDim {
     private val main by lazy { Handler(Looper.getMainLooper()) }
     private var layer: View? = null
     private var window: Window? = null
+    private var activity: android.app.Activity? = null
+    private var mainLayer: View? = null
+    private var saverMain = false
+    private var saverBoth = false
+    private var watching = 0
     @Volatile private var last = SystemClock.elapsedRealtime()
     @Volatile var dimmed = false
         private set
     private val check = Runnable { tick() }
 
     /** The second screen's window and its black layer (over everything else there). Main thread. */
-    fun attach(w: Window?, v: View) {
+    fun attach(w: Window?, v: View, host: android.app.Activity? = null) {
         window = w
+        activity = host
         layer = v
         dimmed = false
         v.alpha = 0f
@@ -51,6 +61,8 @@ internal object SecondDim {
         layer = null
         window = null
         dimmed = false
+        dimMain(false)
+        activity = null
     }
 
     private fun afterMs(): Long = Features.secondDimAfter.value * 1000L
@@ -60,6 +72,17 @@ internal object SecondDim {
         last = SystemClock.elapsedRealtime()
         if (Looper.myLooper() == Looper.getMainLooper()) wakeAndSchedule() else main.post { wakeAndSchedule() }
     }
+
+    /** 895: the screensaver is on both screens ([keep]: only on the main one, the second keeps its view and its dimming) or gone again. Main thread. */
+    fun saver(on: Boolean, keep: Boolean = false) {
+        saverMain = on
+        saverBoth = on && !keep && Features.screensTogether.value
+        if (on) dimMain(false)
+        if (saverBoth) hold() else if (!on) poke()
+    }
+
+    /** 895: something full screen is being read or listened to (the player, a guide, a manual): with both screens together neither dims meanwhile. */
+    fun watch(on: Boolean) { watching = (watching + if (on) 1 else -1).coerceAtLeast(0) }
 
     /** A setting changed: start over. */
     fun settingsChanged() = poke()
@@ -73,18 +96,20 @@ internal object SecondDim {
     fun hold() {
         main.removeCallbacks(check)
         if (dimmed) undim() else if (artGrey.floatValue != 0f) greyTo(0f, 0L)
+        dimMain(false)
     }
 
     private fun wakeAndSchedule() {
         if (dimmed) undim() else backlight(false)
         main.removeCallbacks(check)
         val a = afterMs()
-        if (a > 0 && layer != null) main.postDelayed(check, a)
+        if (a > 0 && layer != null && !saverBoth) main.postDelayed(check, a)
     }
 
     private fun tick() {
         val a = afterMs()
-        if (a <= 0 || layer == null) return
+        if (a <= 0 || layer == null || saverBoth) return
+        if (watching > 0 && Features.screensTogether.value) { main.postDelayed(check, 5_000L); return }
         val since = SystemClock.elapsedRealtime() - last
         if (since >= a) dim() else main.postDelayed(check, a - since)
     }
@@ -116,6 +141,7 @@ internal object SecondDim {
         v.animate().alpha(Features.secondDimLevel.value / 100f).setDuration(900L).start()
         greyTo(1f, 900L)
         backlight(true)
+        dimMain(Features.screensTogether.value && !saverMain)
     }
 
     private fun undim() {
@@ -123,7 +149,46 @@ internal object SecondDim {
         layer?.let { v -> v.animate().cancel(); v.alpha = 0f; v.visibility = View.GONE }
         greyTo(0f, 0L)
         backlight(false)
+        dimMain(false)
     }
+
+    /** 895: the main screen as dark as the second one. A window of its own, so Settings and every popup dim too; it takes neither touches nor keys. */
+    private fun dimMain(on: Boolean) {
+        val a = activity
+        if (!on || a == null || a.isFinishing) {
+            val v = mainLayer ?: return
+            mainLayer = null
+            v.animate().cancel()
+            runCatching { (v.context as android.app.Activity).windowManager.removeViewImmediate(v) }
+            return
+        }
+        if (mainLayer != null) return
+        val v = View(a).apply { setBackgroundColor(android.graphics.Color.BLACK); alpha = 0f; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }
+        val lp = WindowManager.LayoutParams(
+            -1, -1, WindowManager.LayoutParams.TYPE_APPLICATION,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE or
+                WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+            android.graphics.PixelFormat.TRANSLUCENT
+        ).apply {
+            if (android.os.Build.VERSION.SDK_INT >= 28) layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            if (Features.secondDimBacklight.value) screenBrightness = lowLight(a)
+            title = "VoltcapDim"
+        }
+        runCatching {
+            a.windowManager.addView(v, lp)
+            mainLayer = v
+            v.animate().alpha(Features.secondDimLevel.value / 100f).setDuration(900L).start()
+        }
+    }
+
+    /** The backlight while dimmed: 12 %, never brighter than it is now. */
+    private fun lowLight(c: android.content.Context): Float {
+        val now = runCatching { android.provider.Settings.System.getInt(c.contentResolver, android.provider.Settings.System.SCREEN_BRIGHTNESS) / 255f }.getOrDefault(1f)
+        return if (now > 0f) minOf(0.12f, now) else 0.12f
+    }
+
+    /** 895: tests only: the main screen's layer. */
+    @androidx.annotation.VisibleForTesting internal val mainLayerForTest: View? get() = mainLayer
 
     /** The second screen's own backlight down while dimmed (this window's brightness: only its display). */
     private fun backlight(low: Boolean) {
@@ -133,7 +198,7 @@ internal object SecondDim {
             // (D3, update 485: its own brightness when one is set — Settings › Screens — dimming never brightens it.)
             val own = Features.secondBrightness.value
             val want = when {
-                low && Features.secondDimBacklight.value -> if (own > 0) minOf(0.12f, own / 100f) else 0.12f
+                low && Features.secondDimBacklight.value -> if (own > 0) minOf(0.12f, own / 100f) else lowLight(w.context)
                 own > 0 -> own / 100f
                 else -> WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
             }

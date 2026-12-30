@@ -1199,6 +1199,10 @@ object Features {
     val secondLook = EnumPref("second_look", SecondLook.SHOWCASE, SecondLook.values())
     /** Update 188: the second screen dims after this many seconds unused (0 = never; ui/SecondDim.kt). */
     val secondDimAfter = IntPref("second_dim_after", 60, 0..900)
+    /** 895 (owner: "one times out, screensaver or dims, while the other doesn't"): both screens dim, rest and wake at the same moment. */
+    val screensTogether = BoolPref("screens_together", true)
+    /** 895: "Second screen while it runs" was picked by hand; until then [screensTogether] shows the main screen's screensaver there too. */
+    val secondSaverPicked = BoolPref("second_saver_picked", false)
     /** Update 188: how dark it goes, % black (100 = black). */
     /** (Update 189: a new key — part-way dark by default, the screen stays usable; 30 / 45 / 60.) */
     val secondDimLevel = IntPref("second_dim_level2", 45, 10..90)

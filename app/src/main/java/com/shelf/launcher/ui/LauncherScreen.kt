@@ -2280,9 +2280,12 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
     // otherwise it shows the focused game and the music player.
     // While the screensaver runs, the second screen follows the "Second screen
     // while it runs" setting: the same screensaver, black, or its normal view.
-    val secondSaverMode = state.screensaver.secondScreen
+    val secondSaverMode = com.shelf.launcher.data.SecondScreenSaver.shown(state.screensaver.secondScreen,
+        com.shelf.launcher.data.Features.secondSaverPicked.state.value, com.shelf.launcher.data.Features.screensTogether.state.value) // (895)
+    LaunchedEffect(screensaverOn, secondSaverMode) { SecondDim.saver(screensaverOn, keep = secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.KEEP) }
     val secondSaverShowsArt = secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.KEEP &&
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.BLACK &&
+        secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.SAME && // (895: the main screen's own slides - SaverSync)
         secondSaverMode != com.shelf.launcher.data.SecondScreenSaver.CLOCK
     val secondSaverAuto = ArtFallback.automatic()
     val secondSaverSlides = remember(screensaverOn, secondSaverMode, state.games, state.libraryApps, state.gameAppPackages, state.art, state.artOverrides, state.lastPlayedAt, secondSaverAuto) {
@@ -2329,6 +2332,11 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                     else -> state.screensaver.showMusic
                 },
                 clockOnly = secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.CLOCK,
+                // (895: "the same" showed other pictures, never the theme, and ignored "Stay on while music plays" off: it stayed lit beside a black main screen)
+                stayWithMusic = state.screensaver.stayWithMusic,
+                animatedTheme = if (secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.SAME) saverTheme(state.screensaver, state.appTheme) else null,
+                musicTheme = if (secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.SAME) saverMusicTheme(state.screensaver) else null,
+                role = if (secondSaverMode == com.shelf.launcher.data.SecondScreenSaver.SAME) SaverRole.FOLLOW else SaverRole.OWN,
                 blackoutMinutes = state.screensaver.blackoutMinutes,
                 onDismiss = { screensaverOn = false },
                 showLyrics = state.screensaver.showLyrics,
@@ -5575,13 +5583,9 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 sharpen = state.appearance.sharpHeroes,
                 albumBlur = state.appearance.secondMusicBlurArt,
                 albumBlurPercent = state.appearance.secondMusicBlur,
-                animatedTheme = if (state.screensaver.style == com.shelf.launcher.data.SaverStyle.THEME)
-                    state.screensaver.theme?.let { n -> runCatching { com.shelf.launcher.ui.theme.AppTheme.valueOf(n) }.getOrNull() } ?: state.appTheme
-                    else null,
-                musicTheme = if (state.screensaver.musicStyle == com.shelf.launcher.data.SaverMusicStyle.THEME)
-                    (state.screensaver.musicTheme?.let { n -> runCatching { com.shelf.launcher.ui.theme.AppTheme.valueOf(n) }.getOrNull() }
-                        ?: com.shelf.launcher.ui.theme.AppTheme.NOW_PLAYING)
-                    else null,
+                animatedTheme = saverTheme(state.screensaver, state.appTheme),
+                musicTheme = saverMusicTheme(state.screensaver),
+                role = SaverRole.LEAD,
                 stayWithMusic = state.screensaver.stayWithMusic,
                 // Update 202: the main screen's screensaver faded to black: Voltcap's background music fades out too.
                 // (Only here: the second screen's saver above doesn't pass it.)
