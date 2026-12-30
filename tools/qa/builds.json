@@ -2398,6 +2398,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 00a60a9d",
    "tree_hash": "claude/beautiful-edison-au83l0 00a60a9d",
    "note": "qa-892-b4e60a4 + update 893 (D513, D897, D899 to D903); full unit run with the heavy group: 7612 tests, five failures fixed and those run again; rollback qa-892-b4e60a4; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-894-f44b47c",
+   "apk_sha256": "98833fea8c8c5b5b720fe4af3b5b6421832cd9010e55b7813c8b5afe0b7a7bdc",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52721011631)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 f44b47c6",
+   "tree_hash": "claude/beautiful-edison-au83l0 f44b47c6",
+   "note": "qa-893-00a60a9 + update 894 (what the Thor check of qa-893 found, D904 to D909); GitHub's unit run of the same sources: 6970 tests on two machines, one test that compares a line of code word for word (updated) and, on one machine only, PresetsTap862RoboTest (passes on the other and here); rollback qa-893-00a60a9; artifact of the run (14 days)"
   }
  ]
 }

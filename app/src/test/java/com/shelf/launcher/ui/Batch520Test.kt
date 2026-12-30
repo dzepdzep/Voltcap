@@ -126,7 +126,7 @@ class Batch520Test {
         val g = src("ui/GridHome.kt")
         assertTrue(g.contains("val spacingK = if (secondScreen || spines) 1f else com.shelf.launcher.data.Features.gridSpacing.state.value / 100f"))
         assertTrue(g.contains("val gap = if (spines) 4.dp else if (secondScreen) 10.dp else 14.dp * spacingK"))
-        assertTrue(g.contains("verticalArrangement = Arrangement.spacedBy(if (secondScreen) 10.dp else 12.dp * spacingK)"))
+        assertTrue(g.contains("val rowGap = if (secondScreen) 10.dp else 12.dp * spacingK") && g.contains("verticalArrangement = Arrangement.spacedBy(rowGap)"))
         assertTrue(src("ui/SettingsDialog.kt").contains("com.shelf.launcher.data.Features.gridSpacing.value = it.coerceIn(50, 250) }, min = 50, max = 250"))
     }
 
