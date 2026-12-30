@@ -2409,6 +2409,17 @@
    "base_commit": "claude/beautiful-edison-au83l0 f44b47c6",
    "tree_hash": "claude/beautiful-edison-au83l0 f44b47c6",
    "note": "qa-893-00a60a9 + update 894 (what the Thor check of qa-893 found, D904 to D909); GitHub's unit run of the same sources: 6970 tests on two machines, one test that compares a line of code word for word (updated) and, on one machine only, PresetsTap862RoboTest (passes on the other and here); rollback qa-893-00a60a9; artifact of the run (14 days)"
+  },
+  {
+   "id": "qa-898-29d99c3",
+   "apk_sha256": "716b1436dca504a45fd9a90c49344b074d409e5d39e54005d963dd0a330a7112",
+   "version_name": "0.7.2-qa",
+   "version_code": 83,
+   "variant": "debug (isolated QA app com.shelf.launcher.qa, pinned QA key 4d133dde, Discord stub; CI run 52782986658)",
+   "patch_sha256": null,
+   "base_commit": "claude/beautiful-edison-au83l0 29d99c3d",
+   "tree_hash": "claude/beautiful-edison-au83l0 29d99c3d",
+   "note": "qa-894-f44b47c + updates 895 (both screens dim and wake together), 896 (what the Thor check of qa-894 found, D913 to D919), 897 (the second screen stays on beside an ordinary app) and 898 (light theme on the second screen, small cards); GitHub's unit run of the same app code (dc936606): 7684 tests on one machine, no failure; the other was stopped at its time limit, none failed; rollback qa-894-f44b47c; artifact of the run (14 days)"
   }
  ]
 }
