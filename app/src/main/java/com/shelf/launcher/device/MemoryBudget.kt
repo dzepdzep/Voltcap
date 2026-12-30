@@ -67,5 +67,6 @@ object MemoryBudget {
             if (full) cache.clear() else cache.trimMemory(level)
         }
         if (full) runCatching { com.shelf.launcher.ui.MusicTheme.trim() }
+        if (full) com.shelf.launcher.ui.BoxReady.pieces.evictAll() // (904: the Cardboard box's kept cases)
     }
 }

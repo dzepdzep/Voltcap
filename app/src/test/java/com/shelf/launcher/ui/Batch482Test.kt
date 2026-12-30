@@ -28,7 +28,6 @@ class Batch482Test {
     }
 
     @Test fun chromeUsesTheStatusTones() {
-        assertTrue(src("GamePopupStatus.kt").contains("if (row.destructive) ShelfTheme.danger else"))
         assertTrue(src("CartShellPicker.kt").contains("EditionStatus.PENDING) ShelfTheme.warning else"))
         val a = src("AchievementDetailDialog.kt")
         assertFalse(a.contains("tint = MissableAmber"))

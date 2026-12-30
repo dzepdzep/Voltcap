@@ -16,6 +16,8 @@ import com.shelf.launcher.data.SecondPage
 import com.shelf.launcher.data.SourceType
 import com.shelf.launcher.ui.theme.AppTheme
 import com.shelf.launcher.ui.theme.ShelfLauncherTheme
+import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.cancel
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -63,7 +65,10 @@ internal class SecondScreen906RoboTest {
         flow.value = flow.value.copy(games = games, libraryLoaded = true, focusedIndex = 0,
             appearance = flow.value.appearance.copy(secondPage = page, secondDock = true, useSecondScreen = true, secondPageTitleOnly = false))
     }
-    @After fun end() { TestHooks.previewOnly = false; CompanionBridge.asked = null; WhoPlaying.asked = false; Features.secondLook.value = Features.SecondLook.SHOWCASE; Features.whoPlays.value = false }
+    // (Cut off while the games rolled in after "Who's playing?", their roll-in stayed on: every card of the tests after it in this worker was
+    // still invisible - 7 red tests in CI, 3 of them this.)
+    @After fun end() { vm.viewModelScope.cancel(); Rollout::class.java.getDeclaredMethod("setActive", Boolean::class.java).apply { isAccessible = true }.invoke(Rollout, false)
+        TestHooks.previewOnly = false; CompanionBridge.asked = null; WhoPlaying.asked = false; Features.secondLook.value = Features.SecondLook.SHOWCASE; Features.whoPlays.value = false }
 
     private fun frames(n: Int) = repeat(n) {
         androidx.compose.runtime.snapshots.Snapshot.sendApplyNotifications(); compose.mainClock.advanceTimeByFrame()

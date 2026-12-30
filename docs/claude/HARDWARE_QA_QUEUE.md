@@ -365,7 +365,7 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
-### HW-107 Updates 900 to 906 (for the version after v0.7.2) - OPEN: Thor first (points 1 to 4), the rest on Thor or Flip 2 (needs a build with 906)
+### HW-107 Updates 900 to 906 (for the version after v0.7.2) - OPEN: Thor first (points 1 to 4), the rest on Thor or Flip 2 (needs a build with 904)
 Level 1, QA app only. Put theme, layout, text size and the second screen's settings back afterwards.
 1. Thor, second screen, page Performance; open an ordinary app, then a game: Performance shows with all the other pages, not a screen of its own. Step through all of them, open the dock's shortcuts (D943).
 2. There: Games, a console, a game: Voltcap comes back with that game's window open. The cog: Voltcap comes back with Settings, Screens. A switch (Endless row) works without leaving the app.
@@ -375,6 +375,12 @@ Level 1, QA app only. Put theme, layout, text size and the second screen's setti
 6. A game's settings, "Buttons and screen while playing": the choices are kept. (Their effect needs the real Voltcap: the QA app never reaches the handheld's own service.)
 7. Settings, simple list: every page names what it leaves out, "Show all settings" at the end brings all (900).
 8. "Easy to see" (Theme, Size & text) on, five homes and a game window: the thick frame is on the lit game, moves with it, nothing is cut; off: as before (901).
+9. L1 / R1 in Settings (sections), in the achievement lists, the Save Vault and the R1 panel: always the page before / after; X order, Y look; L2 / R2 a big step in long lists. The line of keys at the foot tells the truth (902).
+10. The first setup (hook `--ei voltcap_test_setup 0`, the number is the step; clear nothing): five steps by D-pad only, then by touch; every step opens with something lit; L1 / R1 turn them (903).
+11. Its step "Your home": the nine pictures are sharp, walk through all of them, pick two one after the other, "Have a look": the home is the one of the picture. Afterwards put the old layout back (903).
+12. "More to set up": the other steps, B back, nothing lost (903).
+13. Cardboard box with several consoles: go through the categories once, wait a second in each, then L2 / R2 quickly there and back, recorded: the box is never empty and its cases don't jump when the real ones take over (D829, 904).
+14. gfxinfo, 5 times each: opening Settings (first time after a start apart from the others, D165), Case stacks with Right held for 2 s (D137).
 
 ### HW-106 Update 899 (for the version after v0.7.2) - OPEN: Thor or Flip 2, point 5 on the Flip 2, points 6 to 12 first (needs a build with 899)
 Level 1, QA app only. Put theme, layout and text size back afterwards.

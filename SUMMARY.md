@@ -1,3 +1,23 @@
+# Update 904 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - smoother moments (owner: "Do all five in order", 5 of 5); for the version after v0.7.2
+- **Cardboard box (D829):** back in a category you have seen, the box is full in the very first frame. Its cases are painted from small kept pictures until the real ones are made; before, it stood empty for 5 frames. The kept pictures take 16 MB at most and go first when memory runs short.
+- **Settings:** the simple list (900) has less to make when it opens; nothing else changed there. **Case stacks held:** nothing left in the code that is rebuilt for nothing; its last hardware numbers were good (0.5 to 5 % late frames). Both are to be measured on a device.
+- **Tests (D945):** the seven red ones of GitHub's run after 905 / 906. No fault of the app.
+- Files: ui: StyleCardboardBox; device: MemoryBudget. Tests: BoxAtOnce904RoboTest (new; fails on the old code), SecondScreen906RoboTest, BoxReveal414Test, ArrivalLaunchFullText750aTest, Batch482Test, StatsFullText749aTest, UniformKeys673Test.
+- Checked in the cloud (CLOUD RENDER): the box frame by frame. Not tested on a device (HW-107).
+
+# Update 903 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - a better first start (owner: "Do all five in order", 4 of 5); for the version after v0.7.2
+- **Five short steps:** Welcome, Permissions, Your games, Artwork, Your home. The rest (emulators, players, achievements...) is behind "More to set up", all of it still there.
+- **Pick your home from pictures:** nine looks, each with a real picture of it (invented games, drawn by our own script), "Easy to see" and a short key help beside them; "All layouts" opens the full list. Applying is the same as in Layout presets, asked twice where that asks twice.
+- **By controller:** every step opens with its first control lit, L1 / R1 turn the steps.
+- Files: ui: StarterLooks (new), FirstRunDialog, PresetsCard (`PresetApplier`); res/drawable-nodpi: look_*.webp (160 KB together); tools/starter/covers.py. Tests: FirstStart903RoboTest (new), PresetHome848RoboTest.
+- Checked in the cloud: 853x480, 640x480 and 640x427, light theme, largest text. Not tested on a device (HW-107).
+
+# Update 902 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the same buttons everywhere (owner: "Do all five in order", 3 of 5); for the version after v0.7.2
+- **In every window:** L1 / R1 the page, tab or section before / after (also in Settings), L2 / R2 a big step in a long list, X order, Y look, B back. The keys that work stand in one line at the foot. In the Save Vault X and Y have changed places for it.
+- Settings, Controls has the list "In every window".
+- Files: ui: WindowKeys (new), DialogChrome, SettingsDialog, CrossTrophies, SaveExplorer, SaveInspect, PlatformBrowser, LauncherScreen, HomeAdjust, ProfileSelect, QuickMenuActivity, CartShellPicker, HomeEditSession, SpotifyScreen, RommBrowser, QuickSettings, AchBoard; docs/claude/input-screens.md, tools/qa/INPUT_CONTRACT.md. Tests: WindowKeys902RoboTest (new).
+- Checked in the cloud by key presses. Not tested on a device (HW-107).
+
 # Update 906 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second screen: everything beside an app, nothing before the player is chosen (owner's two wishes); for the version after v0.7.2
 - **Beside an app or a game the second screen has all it has in Voltcap (D943):** the Games and Wall pages, the dock's Voltcap shortcuts, the cog and the player's settings. A switch works where it is; a game, a Voltcap screen or Settings brings Voltcap back and opens there. With Performance as the page there was only "Back to Voltcap": it is a page like the others now, also for something that isn't in the library.
 - A game still starts on its own picture when the Games page was the last one.

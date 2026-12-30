@@ -785,7 +785,27 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
                     }
                     BoxReady.step = step
                 }
-                BoxReveal(inBox, animate, composed = upto >= inBox.size) { ready ->
+                // 904 (D829): a box seen before is there in the frame of its label: its cases as they rest, painted from their kept pictures until
+                // the real ones are made (the same drawing, so nothing changes when they take over).
+                val rest = remember(slots, shownBox, BoxReady.stamp()) {
+                    val all = slots.indices.filter { slots[it].box == shownBox }.mapNotNull { i -> BoxReady.pieces.get(c.games[i].stableKey)?.let { i to it } }
+                    if (all.size == inBox.size) all.sortedBy { (i, _) -> boxRestZ(slots[i], cam) } else null
+                }
+                val standIn: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = rest?.let { all -> {
+                    drawIntoCanvas { cv ->
+                        for ((i, p) in all) {
+                            val sl = slots[i]; val k = c.games[i].stableKey
+                            val l = cam.sx(sl.x0, sl.stand); val r = cam.sx(sl.x1, sl.stand); val t = cam.sy(sl.y0, sl.stand); val b = cam.sy(sl.y1, sl.stand)
+                            val n = cv.nativeCanvas; val at = n.save()
+                            n.translate(kotlin.math.round(l), kotlin.math.round(t)) /* (a composable stands on whole pixels) */; if (messy) n.rotate(boxJitter(k, 1) * 5f, (r - l) / 2f, (b - t) / 2f)
+                            val toward = boxTowardRight(sl)
+                            BoxCaseDraw.draw(n, cam, sl, l, t, p.spine, p.side, BoxTones.map[k], c.games[i].platform, toward, if (toward) sl.x0 else sl.x1)
+                            if (i == focus) with(BoxCaseDraw) { restEdge(n, r - l, b - t, 1.dp.toPx()) }
+                            n.restoreToCount(at)
+                        }
+                    }
+                } }
+                BoxReveal(inBox, animate, composed = upto >= inBox.size, standIn = standIn) { ready ->
                     // The spines (the case you are on, and one coming out, drawn by itself over them).
                     for (i in slots.indices) {
                         val sl = slots[i]
@@ -913,6 +933,23 @@ internal object BoxReady {
     /** 880 (D829): how many cases a frame the last box was made with (boxComposeStep). */
     var step = 0
     fun note(k: String) { if (warm.size > 4000) warm.clear(); warm.add(k) }
+    /** 904 (D829): what a resting case is painted with, a little sharper than it stands in the box: about 100 KB each, 16 MB in all. */
+    class Piece(val spine: android.graphics.Bitmap, val side: android.graphics.Bitmap?)
+    val pieces = object : android.util.LruCache<String, Piece>(16 * 1024 * 1024) {
+        override fun sizeOf(key: String, value: Piece): Int = value.spine.allocationByteCount + (value.side?.allocationByteCount ?: 0)
+    }
+    private var stampOf = 0
+    /** The settings the spines are made from; the kept pictures go when one of them changes. */
+    fun stamp(): Int {
+        val now = listOf(LookStyles.spineForAll(), Features.spinesOwn.state.value, Features.caseSpines.state.value, com.shelf.launcher.data.Packs.version.intValue).hashCode()
+        if (now != stampOf) { stampOf = now; pieces.evictAll() }
+        return now
+    }
+    /** [b] no bigger than it is drawn. */
+    fun small(b: android.graphics.Bitmap, w: Float, h: Float): android.graphics.Bitmap {
+        val tw = kotlin.math.ceil(w).toInt().coerceIn(1, b.width.coerceAtLeast(1)); val th = kotlin.math.ceil(h).toInt().coerceIn(1, b.height.coerceAtLeast(1))
+        return if (tw == b.width && th == b.height) b else android.graphics.Bitmap.createScaledBitmap(b, tw, th, true)
+    }
 }
 internal const val BOX_REVEAL_MAX_MS = 900L
 internal const val BOX_COMPOSE_FIRST = 6
@@ -926,7 +963,7 @@ internal fun boxComposeStep(step: Int, ms: Long): Int = if (ms <= 20) (step * 2)
  * (a short fade, none in Lite). All warm already: shown from the very first frame. Bounded: after [BOX_REVEAL_MAX_MS] whatever is there shows.
  */
 @Composable
-private fun BoxReveal(keys: List<String>, animate: Boolean, composed: Boolean = true, content: @Composable (ready: (String) -> Unit) -> Unit) {
+private fun BoxReveal(keys: List<String>, animate: Boolean, composed: Boolean = true, standIn: (androidx.compose.ui.graphics.drawscope.DrawScope.() -> Unit)? = null, content: @Composable (ready: (String) -> Unit) -> Unit) {
     // Update 416: "seen before" no longer skips the gate: the bitmaps of a case seen before may have left the memory caches, and a case
     // drawn then is the dark waiting strip (a dark slab for a frame or two on a warm revisit). Warm cases are ready within a frame or two
     // and show without a fade; the others fade in as before.
@@ -937,10 +974,12 @@ private fun BoxReveal(keys: List<String>, animate: Boolean, composed: Boolean = 
         if (revealed && composed) 1f else 0f, if (animate && !allWarm) tween(BOX_REVEAL_FADE_MS) else tween(0), label = "boxReveal"
     )
     LaunchedEffect(Unit) { kotlinx.coroutines.delay(BOX_REVEAL_MAX_MS); revealed = true }
-    Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }) {
-        content { k ->
-            BoxReady.note(k)
-            if (pending.remove(k) && pending.isEmpty()) revealed = true
+    Box(Modifier.fillMaxSize().then(if (standIn != null) Modifier.drawBehind { if (alpha < 1f) standIn() } else Modifier)) {
+        Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha }) {
+            content { k ->
+                BoxReady.note(k)
+                if (pending.remove(k) && pending.isEmpty()) revealed = true
+            }
         }
     }
 }
@@ -1017,14 +1056,23 @@ private fun BoxCase(
     // Update 424: resting, the case is drawn through the box's own camera (top, the side and end that face the camera, contact
     // shadow); Case3D takes over the moment it lifts (a short cross-fade, same size and place).
     var spineBmp by remember(k) { mutableStateOf<android.graphics.Bitmap?>(null) }
-    val towardRight = (sl.x0 + sl.x1) / 2f > 0f
+    val towardRight = boxTowardRight(sl)
     val sideX = if (towardRight) sl.x0 else sl.x1
     val sidePx = kotlin.math.abs(cam.sx(sideX, z) - cam.sx(sideX, 0f))
     val cover = c.cover(g)
     val sideCover = rememberSoftBitmap(if (towardRight && sidePx > 3f) cover else null, 320, trim = true)
     val toneArgb = BoxTones.map[k]
     // The case nearer the middle is in front of the one beside it, toward the wall (looking down from above the middle).
-    val zRest = 1f - (kotlin.math.abs((sl.x0 + sl.x1) / 2f) / (cam.wMm / 2f)).coerceIn(0f, 1f) * 0.9f
+    val zRest = boxRestZ(sl, cam)
+    // 904 (D829): kept for the next time this box comes up, once the case has stood still for a moment (made small off the main thread).
+    val keepSpine = spineBmp
+    if (keepSpine != null) LaunchedEffect(keepSpine, sideCover, sidePx, wDp, hDp) {
+        kotlinx.coroutines.delay(350)
+        val piece = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            runCatching { BoxReady.Piece(BoxReady.small(keepSpine, (right - left) * 1.6f, (bottom - top) * 1.6f), sideCover?.let { BoxReady.small(it, sidePx * 2f, bottom - top) }) }.getOrNull()
+        }
+        if (piece != null) BoxReady.pieces.put(k, piece)
+    }
     Box(
         Modifier.offset(x0, y0).size(wDp, hDp).qaLit(on, g)
             .zIndex(if (rise.value > 0.001f) 5f else zRest)
@@ -1197,6 +1245,13 @@ internal object BoxCaseDraw {
         c.drawPath(path, fill); fill.shader = null
     }
 
+    /** 904: the fine lit edge round the case you are on, resting (as [BoxCase] draws it). */
+    fun restEdge(c: android.graphics.Canvas, w: Float, h: Float, px: Float) {
+        line.strokeWidth = px; line.color = android.graphics.Color.argb(89, 0, 0, 0); rect.set(-px, -px, w + px, h + px); c.drawRoundRect(rect, 2f * px, 2f * px, line)
+        line.strokeWidth = 1.5f * px; line.color = android.graphics.Color.argb(191, 255, 255, 255); rect.set(0f, 0f, w, h); c.drawRoundRect(rect, 2f * px, 2f * px, line)
+    }
+    private val line = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { style = android.graphics.Paint.Style.STROKE }
+
     /** Draws the case of slot [s] (screen px relative to ([ox], [oy]), the top-left of its top). */
     fun draw(
         c: android.graphics.Canvas, cam: BoxCam, s: BoxSlot, ox: Float, oy: Float, spine: android.graphics.Bitmap,
@@ -1255,6 +1310,11 @@ internal object BoxCaseDraw {
         fill.color = android.graphics.Color.argb(60, 0, 0, 0); c.drawLine(rect.right - 0.5f, rect.top, rect.right - 0.5f, rect.bottom, fill)
     }
 }
+
+/** The case stands right of the box's middle: its front cover is the side that shows. */
+private fun boxTowardRight(sl: BoxSlot): Boolean = (sl.x0 + sl.x1) / 2f > 0f
+/** Which resting case is in front of its neighbour: the one nearer the middle. */
+private fun boxRestZ(sl: BoxSlot, cam: BoxCam): Float = 1f - (kotlin.math.abs((sl.x0 + sl.x1) / 2f) / (cam.wMm / 2f)).coerceIn(0f, 1f) * 0.9f
 
 /** 529t: the resting case's share while its game's piece is out (hidden as the piece's own card is - MediaInspect.cardAlpha). Pure. */
 internal fun boxRestingAlpha(isInspected: Boolean, amount: Float, hold: Boolean): Float =

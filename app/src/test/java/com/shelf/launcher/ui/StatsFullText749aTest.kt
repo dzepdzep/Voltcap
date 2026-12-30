@@ -31,8 +31,5 @@ class StatsFullText749aTest {
         assertTrue("perf value", perf.contains("FullText(value, color = ShelfTheme.colors.textPrimary, fontSize = 22.sp"))
         // The sub line keeps two lines of room so the six tiles stay one size (update 112).
         assertTrue("perf sub keeps its two lines", perf.contains("FullText(sub ?: \" \", color = ShelfTheme.textMuted, fontSize = 11.sp, maxLines = 2, reserve = true)"))
-        val status = source("GamePopupStatus.kt")
-        assertTrue("status label", Regex("""FullText\(\s*row\.label,""").containsMatchIn(status))
-        assertTrue("status value", status.contains("FullText(row.value, color = ShelfTheme.textMuted, fontSize = 12.sp, maxLines = 2"))
     }
 }

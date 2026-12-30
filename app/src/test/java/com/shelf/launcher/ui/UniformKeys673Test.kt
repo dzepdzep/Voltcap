@@ -64,7 +64,6 @@ class UniformKeys673Test {
     @Test fun statusLinesStandUnderTheKeysNotAmongThem() {
         val gw = src("GameWindow.kt")
         assertTrue(gw.contains("urgent = sv.urgent, status = true))"))
-        assertTrue(gw.contains("WinAction(p.perf.summary, I.Speed, st.onPerf, status = true)"))
         val more = src("WinScenesMore.kt")
         assertTrue(more.contains("val actions = keys.filterNot { it.status }"))
         assertTrue(more.contains("if (actions.isNotEmpty()) UniformKeyRow(actions, gap, twoLineOnlyWhenAlone = twoLineOnlyWhenAlone, slots = slots, key = key)"))

@@ -22,7 +22,7 @@ class BoxReveal414Test {
 
     @Test fun boxCasesGoThroughTheGate() {
         val s = src("StyleCardboardBox.kt")
-        assertTrue(s.contains("BoxReveal(inBox, animate, composed = upto >= inBox.size)"))
+        assertTrue(s.contains("BoxReveal(inBox, animate, composed = upto >= inBox.size, standIn = standIn)"))
         // Update 416: a warm (seen before) case is never drawn before its spine is whole, and a warm box is composed in slices too
         assertTrue(s.contains("var whole by remember(k) { mutableStateOf(false) }"))
         assertTrue(s.contains("mutableIntStateOf(BOX_COMPOSE_FIRST)"))

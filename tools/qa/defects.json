@@ -1876,7 +1876,7 @@
    "title": "Opening Settings stalls ~170-230 ms on the RP Classic (one long frame before the dialog's first frame, then a ~50 ms composition frame)",
    "rule": "PERF",
    "severity": "low",
-   "status": "improved in the cloud (848: the frame first, rows right after), to be measured (HW-69)",
+   "status": "improved in the cloud (848: the frame first, rows right after), to be measured (HW-69); 900: the simple list and pages have less to make (HW-107.14)",
    "found": "2026-11-02 update 454 perf.sh (RC and staging alike)",
    "note": "FrameMetrics: total 177 ms with small measured phases (anim 2, layout 5, gpu 12) = time before the frame starts \u2014 creating the dialog's own window; next frame anim \u2248 50 ms = composing the Settings content. Same on the 0.6.66 RC. Thor: maxgap 83-183 ms. A fix means restructuring how Settings is hosted (e.g. composed in the home window or prewarmed) \u2014 not attempted without a design decision.",
    "audit_792": "HARDWARE-DEPENDENT (performance) - needs gfxinfo / frame traces on the device (performance track E; S2 RP Classic first)"
@@ -10250,16 +10250,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "better (28 Dec 2026, Flip 2, qa-880-fbb2032), not gone",
+   "status": "fixed in the cloud (904), to be checked on hardware (HW-107.13)",
    "found": "28 Dec 2026, Flip 2, qa-871-2fe4e1b, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261228-871/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleCardboardBox.kt",
     "app/src/test/java/com/shelf/launcher/ui/Flip874Test.kt",
     "docs/qa-evidence/hw-20261228-878/RESULTS.md",
-    "docs/qa-evidence/hw-20261228-880/RESULTS.md"
+    "docs/qa-evidence/hw-20261228-880/RESULTS.md",
+    "app/src/test/java/com/shelf/launcher/ui/BoxAtOnce904RoboTest.kt"
    ],
-   "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame. 880: a box starts filling with half of what the last one took in a frame (BoxReady.step), so on a quick handheld about three frames instead of five.",
+   "fix": "874: the box is filled with up to 32 cases a frame while the frames stay short (boxComposeStep); it was four a frame. 880: a box starts filling with half of what the last one took in a frame (BoxReady.step), so on a quick handheld about three frames instead of five. 904: a box seen before is painted in the first frame from small kept pictures of its cases (BoxReady.pieces) until the real ones are made; cloud test BoxAtOnce904RoboTest: 30 % of the picture missing for six frames before, 1.4 % (a little softer print) now.",
    "hardware_878": "60 frames/s, L2 back to All: 7 frames without a case (12 with qa-871).",
    "hardware_880": "60 frames/s, L2 back to All, second and third time: 5 frames without a case (12 with qa-871, 7 with qa-878); the cases' shadows are there already."
   },
@@ -12142,6 +12143,19 @@
     "ui/SecondScreenHome.kt"
    ],
    "fix": "906: a quiet page (background and name) until the player is chosen or the first setup is done"
+  },
+  {
+   "id": "D945",
+   "title": "Seven red tests in GitHub's full run after 905 / 906 (e5ab0d0b): four compared lines of code that went with the power control, three Smart Art picture tests found no game cards",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed (904)",
+   "found": "30 Dec 2026, cloud, GitHub's unit run",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen906RoboTest.kt"
+   ],
+   "fix": "Tests only, the app was right: the four follow the removed code; SecondScreen906RoboTest ended while the games rolled in after \"Who's playing?\" and left Rollout.active on, so every card of the tests after it in the same worker stayed invisible. It switches it off now."
   }
  ]
 }

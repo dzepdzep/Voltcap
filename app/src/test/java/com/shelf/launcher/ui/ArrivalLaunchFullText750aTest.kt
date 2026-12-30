@@ -36,7 +36,7 @@ class ArrivalLaunchFullText750aTest {
         assertTrue("launch title centred", launch.contains("maxLines = 2, textAlign = TextAlign.Center, reserve = false"))
         assertTrue("launch subtitle", Regex("""FullText\(\s*subtitle\.uppercase\(\)""").containsMatchIn(launch))
         val comp = source("CompanionActivity.kt")
-        assertEquals("companion titles", 2, Regex("""FullText\(\s*gameDisplayName\(info\.title\)""").findAll(comp).count())
+        assertEquals("companion title (905: the performance page beside a game is gone)", 1, Regex("""FullText\(\s*gameDisplayName\(info\.title\)""").findAll(comp).count())
         assertTrue("companion console", comp.contains("FullText(com.shelf.launcher.data.ConsoleNames.display(info.platform)"))
     }
 }
