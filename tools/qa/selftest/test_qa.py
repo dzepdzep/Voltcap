@@ -2448,7 +2448,7 @@ class TestCiRetryInfra681q(unittest.TestCase):
     def test_the_verify_workflow_uses_it_inside_the_watchdog(self):
         with open(os.path.join(HERE, "..", "..", "..", ".github", "workflows", "verify-update-310.yml")) as fh:
             wf = fh.read()
-        self.assertIn("watchdog.py --progress app/build/test-progress.log --min-avail-mb 1500 --limit-min 35 -- "
+        self.assertIn("watchdog.py --progress app/build/test-progress.log --min-avail-mb 1500 --limit-min 45 -- "
                       "python3 tools/ci/retry_infra.py -- bash ./gradlew", wf)
         self.assertIn("python3 tools/ci/retry_infra.py -- bash ./gradlew --no-daemon --stacktrace -PvoltcapCiWithoutDiscord=true "
                       ":app:assembleDebug", wf)

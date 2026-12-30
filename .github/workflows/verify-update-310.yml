@@ -36,7 +36,7 @@ jobs:
       matrix:
         os: [ubuntu-24.04, ubuntu-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - name: Checkout exact commit
         uses: actions/checkout@v4
@@ -61,12 +61,12 @@ jobs:
       - name: Build and run JVM unit tests
         # (673b: bounded below the job's 60 min - a hung test (7f7a74d2, 9c9f41ac) now ends the step and the next one names it.)
         # (673e, D325: the step's timeout never fired - the runner itself was lost. tools/ci/watchdog.py stops the tests before
-        # the machine runs out of memory or at 35 min and says why in public annotations: memory, load, the test in flight,
+        # the machine runs out of memory or at 45 min (898: 35 until then, the 7,684 tests take 32 to 35 by now) and says why in public annotations: memory, load, the test in flight,
         # the biggest processes. assembleDebug has its own step now, after the tests.)
         # (681q: retry_infra.py re-runs Gradle only after a package-server 429 / 5xx with no code failure in the output - Maven
-        # Central's 429 turned f303833 red although the other image passed every test. Inside the watchdog: its 35 min still hold.)
-        timeout-minutes: 40
-        run: python3 tools/ci/watchdog.py --progress app/build/test-progress.log --min-avail-mb 1500 --limit-min 35 -- python3 tools/ci/retry_infra.py -- bash ./gradlew --no-daemon --stacktrace -PvoltcapCiWithoutDiscord=true :app:testDebugUnitTest
+        # Central's 429 turned f303833 red although the other image passed every test. Inside the watchdog: its limit still holds.)
+        timeout-minutes: 50
+        run: python3 tools/ci/watchdog.py --progress app/build/test-progress.log --min-avail-mb 1500 --limit-min 45 -- python3 tools/ci/retry_infra.py -- bash ./gradlew --no-daemon --stacktrace -PvoltcapCiWithoutDiscord=true :app:testDebugUnitTest
       - name: Name unfinished, failed and slow unit tests (public annotations)
         if: always()
         run: python3 tools/ci/test_progress.py app/build/test-progress.log
