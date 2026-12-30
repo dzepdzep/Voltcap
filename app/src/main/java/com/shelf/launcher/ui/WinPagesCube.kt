@@ -177,7 +177,7 @@ private fun CubeWall(ctx: WinSceneCtx, live: Boolean, a: Color, glass: Color, mo
         Spacer(Modifier.height(4.dp))
         // The wall: one little cube per achievement in the list's order (682r: smaller cubes for a big set - three rows of
         // them took the first achievement's room at x1.3).
-        val cube = if (t.total > 16) 9.dp else 12.dp
+        val cube = if (t.total > 16 || LocalTightRows.current) 9.dp else 12.dp
         // (876: rows of the same length - 24 cubes stood as 20 and a lonely 4.)
         if (t.total > 0) androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {
             FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalArrangement = Arrangement.spacedBy(3.dp),

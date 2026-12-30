@@ -183,7 +183,7 @@ internal fun CrossBackdrop() {
 /** The category icons across the screen (the one you're in big, with its name). */
 @Composable
 private fun CrossIcons(c: StyleCtx, baseX: Dp, top: Dp, spacing: Dp, big: Dp, small: Dp, slide: Float, labels: Boolean, k: Float, width: Dp) {
-    val move by rememberUpdatedState(c.actions.category)
+    val open by rememberUpdatedState(c.actions.openCategory) // (894, D906: also an empty one)
     val n = c.stops.size
     // (Update 212: the layout's own category title — its name, or the icons' labels.)
     if (labels || n == 0 || c.stop < 0) CategoryTitle.Native()
@@ -242,7 +242,7 @@ private fun CrossIcons(c: StyleCtx, baseX: Dp, top: Dp, spacing: Dp, big: Dp, sm
                     .offset(x = x, y = y)
                     .size(size)
                     .alpha((if (pos < -0.5f) 0.45f else 0.55f + 0.45f * near) * edgeFade * (if (ready || d == 0) stripAlpha else 0f))
-                    .pointerInput(d) { detectTapGestures { if (d != 0) move(d) } },
+                    .pointerInput(d) { detectTapGestures { if (d != 0) open(d) } },
                 contentAlignment = Alignment.Center
             ) {
                 CrossIconTile(stop, size)

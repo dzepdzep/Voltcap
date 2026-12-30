@@ -316,6 +316,7 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
             reservedLinesHeight(if (compact) 16.sp else 20.sp, fontWeight = FontWeight.SemiBold) + reservedLinesHeight(13.sp)
         val stepPx = with(density) { maxOf(maxHeight * 0.62f, words + 4.dp - (rowH + 90.dp) * 0.16f).toPx() }
         val baseX = leftW + 16.dp
+        val laneY = LocalStatusLane.current.reach.let { if (it > 0.dp) it + 2.dp else 0.dp } // (894, D908: the channel you're on begins under the clock)
         // (Pass 5, D57: the channels on screen as a derived list and their place read in the layer / draw lambdas — read
         // raw here, every channel's panels were re-composed on every frame of an L / R glide.)
         val chShown by remember { androidx.compose.runtime.derivedStateOf { (0 until PanelNav.COUNT).filter { abs(it - chPos.value) <= 1.6f } } }
@@ -326,7 +327,7 @@ internal fun StylePanels(c: StyleCtx, modifier: Modifier = Modifier) {
                     Modifier.offset(x = baseX).width(maxWidth - baseX).height(rowH + 90.dp)
                         .graphicsLayer {
                             val d = dNow()
-                            translationY = (this@BoxWithConstraints.maxHeight.toPx() - (rowH + 90.dp).toPx()) * 0.42f + d * stepPx
+                            translationY = maxOf((this@BoxWithConstraints.maxHeight.toPx() - (rowH + 90.dp).toPx()) * 0.42f, laneY.toPx()) + d * stepPx
                             val s = 1f - 0.32f * abs(d).coerceAtMost(1f)
                             scaleX = s; scaleY = s
                             transformOrigin = TransformOrigin(0f, 0.5f)

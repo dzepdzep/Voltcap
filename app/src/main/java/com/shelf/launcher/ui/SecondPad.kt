@@ -31,6 +31,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.unit.dp
 import com.shelf.launcher.ui.theme.ShelfTheme
 import kotlin.math.abs
+import androidx.compose.foundation.gestures.animateScrollBy
+import kotlinx.coroutines.launch
 // (Update 200: the gliding ring.)
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
@@ -81,10 +83,17 @@ internal object SecondPad {
     }
 
     /**
-     * Update 182: a scrolling list on the second screen (the Games page, a console's games) scrolls a step when ▲ ▼
-     * find nothing further on screen (its next rows aren't made yet); true = it scrolled.
+     * Update 182: a scrolling list on the second screen scrolls a step when ▲ ▼ find nothing further in it (its next rows
+     * aren't made yet). 894 (D905): every list says where it lies ([padScrolls]); ▼ on its last row that shows used to find
+     * the bar under it first, and only the Games page scrolled at all: 4 of 120 achievements could be reached.
      */
-    var scroller: ((Int) -> Boolean)? = null
+    internal class Region(val layer: Int, val scroll: (dir: Int, px: Float) -> Boolean) { var rect: Rect = Rect.Zero }
+    private val regions = ArrayList<Region>()
+    fun addRegion(r: Region) { synchronized(targets) { regions += r } }
+    fun removeRegion(r: Region) { synchronized(targets) { regions -= r } }
+    private fun Region.holds(t: Target): Boolean = layer == t.layer && rect.contains(t.rect.center)
+    /** The list the lit control lies in, or null. */
+    private fun regionHere(): Region? = synchronized(targets) { targets[focused]?.let { t -> regions.lastOrNull { it.holds(t) } } }
     private val main by lazy { android.os.Handler(android.os.Looper.getMainLooper()) }
 
     private val targets = LinkedHashMap<String, Target>()
@@ -174,17 +183,33 @@ internal object SecondPad {
                 // (Update 182: a control that moves inside itself first — the Wall's slices.)
                 val own = synchronized(targets) { targets[focused] }?.move
                 if (own != null && runCatching { own(dir) }.getOrDefault(false)) { sound(UiSound.MOVE); return true }
-                val next = step(dir)
-                if (next != null) { focused = next; ringHold = false; sound(UiSound.MOVE) }
-                else if (dir >= 2 && scroller?.let { runCatching { it(dir) }.getOrDefault(false) } == true) {
+                // (894: held down, the next row is on its way: a second step from the row that scrolls off lit the page's first control.)
+                if (ringHold && dir >= 2) return true
+                val list = if (dir >= 2) regionHere() else null
+                val inList = list?.let { step(dir, it) }
+                val row = synchronized(targets) { targets[focused] }?.rect?.height ?: 0f
+                if (inList != null) { focused = inList; sound(UiSound.MOVE) }
+                else if (list != null && runCatching { list.scroll(dir, row + 30f) }.getOrDefault(false)) {
                     // Update 182: the list scrolled a row; the next one is lit once it's made.
                     // Update 200: the ring holds its place while the row scrolls in, then glides into it (it used to ride
                     // up with the old control and pop down to the new one). Released even if nothing is found.
                     ringHold = true
-                    main.postDelayed({ step(dir)?.let { focused = it }; ringHold = false }, 140L)
+                    val from = focused
+                    fun light(tries: Int) {
+                        if (!ringHold) return // (◀ ▶ went elsewhere meanwhile)
+                        if (!active || (focused != null && focused != from)) { ringHold = false; return }
+                        val got = step(dir, list)
+                        if (got == null && tries > 0) { main.postDelayed({ light(tries - 1) }, 90L); return }
+                        if (got != null) focused = got
+                        ringHold = false
+                    }
+                    main.postDelayed({ light(2) }, 140L)
                     sound(UiSound.MOVE)
                 }
+                else step(dir).let { next ->
+                if (next != null) { focused = next; ringHold = false; sound(UiSound.MOVE) }
                 else if (dir == 2 && event.nativeKeyEvent.repeatCount == 0) { leave(); sound(UiSound.MOVE) }
+                }
             }
             return true
         }
@@ -222,16 +247,16 @@ internal object SecondPad {
         }
     }
 
-    /** The nearest control from the lit one in direction [dir] (0 ◀, 1 ▶, 2 ▲, 3 ▼), or null. */
-    private fun step(dir: Int): String? {
+    /** The nearest control from the lit one in direction [dir] (0 ◀, 1 ▶, 2 ▲, 3 ▼), or null. [within]: only that list's own. */
+    private fun step(dir: Int, within: Region? = null): String? {
         val all = live()
-        val from = all.firstOrNull { it.id == focused } ?: return all.firstOrNull()?.id
+        val from = all.firstOrNull { it.id == focused } ?: return all.firstOrNull { within == null || within.holds(it) }?.id
         val r = from.rect
         val cx = r.center.x; val cy = r.center.y
         var best: Target? = null
         var bestScore = Float.MAX_VALUE
         for (t in all) {
-            if (t.id == from.id) continue
+            if (t.id == from.id || (within != null && !within.holds(t))) continue
             val o = t.rect
             // Along: how far that way (must be past this one's middle); across: how far off the line.
             val along: Float; val across: Float
@@ -280,6 +305,36 @@ internal fun Modifier.padTarget(id: String, onMove: ((Int) -> Boolean)? = null, 
     if (!here) this else this
         .bringIntoViewRequester(bring)
         .onGloballyPositioned { SecondPad.register(id, it.boundsInWindow(), { press() }, if (hasMove) { d -> move?.invoke(d) == true } else null, layer, menu = if (hasMenu) { { menu?.invoke() } } else null) }
+}
+
+/** 894 (D905): a scrolling list of [padTarget]s on the second screen: ▲ ▼ go through all of it before they leave it. Before the scroll modifier / on the lazy list. */
+internal fun Modifier.padScrolls(state: androidx.compose.foundation.gestures.ScrollableState): Modifier = composed {
+    val here = LocalOnSecondScreen.current
+    val layer = LocalPadLayer.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val region = remember(state, layer) {
+        SecondPad.Region(layer) { dir, px ->
+            val can = if (dir == 3) state.canScrollForward else state.canScrollBackward
+            if (can) scope.launch { state.animateScrollBy(if (dir == 3) px else -px) }
+            can
+        }
+    }
+    DisposableEffect(region, here) { if (here) SecondPad.addRegion(region); onDispose { SecondPad.removeRegion(region) } }
+    if (!here) this else this.onGloballyPositioned { region.rect = it.boundsInWindow() }
+}
+
+/**
+ * 894: text on the second screen longer than its place: the controller can stand on it, ▲ ▼ scroll it and go on at its ends (only a finger could
+ * read the rest). Nothing while it all fits. Before the scroll modifier.
+ */
+internal fun Modifier.padReads(id: String, state: androidx.compose.foundation.gestures.ScrollableState): Modifier = composed {
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val longer by remember(state) { derivedStateOf { state.canScrollForward || state.canScrollBackward } }
+    if (!longer) this else this.padTarget(id, onMove = { dir ->
+        val can = dir >= 2 && if (dir == 3) state.canScrollForward else state.canScrollBackward
+        if (can) { val px = (SecondPad.rectOf(id)?.height ?: 200f) * 0.6f; scope.launch { state.animateScrollBy(if (dir == 3) px else -px) } }
+        can
+    }) { }
 }
 
 /** Update 195: which layer a second-screen control is on (a popup over the page is 1): only the top one is reachable. */

@@ -4712,6 +4712,8 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                 val rowsShown = tileOrder.filter { it in shownRows }
                 val buttonsAboveTiles = rowsShown.indexOf(TileRows.BUTTONS).let { it >= 0 && it < rowsShown.indexOf(TileRows.TILES) }
                 val tileScaleNow = LocalTileScale.current
+                // (894, D908, the Thor's largest sizes: the tiles leave the chips only the clock's own line - they stop before it.)
+                val catsUnderClock = remember { mutableStateOf(false) }
                 rowsShown.forEachIndexed { idx, rowId ->
                     androidx.compose.runtime.key(rowId) {
                         val prev = rowsShown.getOrNull(idx - 1)
@@ -4735,8 +4737,10 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 TileRows.CATS -> Box(Modifier.fillMaxWidth().editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.TILES, TileRowEdit.CATS_PART), "Categories")
                                     // (848, Big tile home at Flip 2 size: the tiles leave no room for the chips under the profile picture - "All" lay
                                     // behind it. They start right of it then; only their left edge moves.)
-                                    .onGloballyPositioned { val b = TileRowEdit.besideBadge(it.boundsInRoot().top, if (TileSwitch.profiles) TileRowEdit.badgeBottomPx else 0f); if (TileRowEdit.catsBesideBadge != b) TileRowEdit.catsBesideBadge = b }
-                                    .padding(start = if (TileRowEdit.catsBesideBadge) with(androidx.compose.ui.platform.LocalDensity.current) { (TileRowEdit.badgeRightPx.toDp() - 6.dp).coerceIn(0.dp, 320.dp) } else 0.dp)) {
+                                    .onGloballyPositioned { val under = it.boundsInRoot().top < (barClusterRect?.bottom ?: 0f); if (catsUnderClock.value != under) catsUnderClock.value = under // (894, D908)
+                                        val b = TileRowEdit.besideBadge(it.boundsInRoot().top, if (TileSwitch.profiles) TileRowEdit.badgeBottomPx else 0f); if (TileRowEdit.catsBesideBadge != b) TileRowEdit.catsBesideBadge = b }
+                                    .padding(start = if (TileRowEdit.catsBesideBadge) with(androidx.compose.ui.platform.LocalDensity.current) { (TileRowEdit.badgeRightPx.toDp() - 6.dp).coerceIn(0.dp, 320.dp) } else 0.dp,
+                                        end = if (catsUnderClock.value) statusLane.width.coerceAtMost(420.dp) else 0.dp)) {
                                     // Smaller here: on this layout the bar sits near the music player's lyrics.
                                     androidx.compose.runtime.CompositionLocalProvider(LocalCompactPills provides true) {
                                         CategoriesBar()
@@ -5167,7 +5171,7 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                             id, defaultAlign = Alignment.CenterEnd, defaultPadding = PaddingValues(0.dp),
                             // The logo starts top left (over the art), the rest stacked on the right.
                             // (Update 204: the category name at its layout's free spot, categoryPartSpot.)
-                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout)
+                            defaultFrac = if (part == HomeWidgets.CATEGORY) categoryPartSpot(overlayLayout, low = partScreen.height < LOW_HOME)
                                 else if (part == HomeWidgets.LOGO || part == HomeWidgets.LOGO_SGDB || part == HomeWidgets.LOGO_RA) logoPartSpot(overlayLayout)
                                 // (Update 230, #09: Hero carousel with its covers on the right — the stack starts on the
                                 // left, it sat on the cover column.)
@@ -5200,18 +5204,22 @@ private fun LauncherScreenContent(viewModel: LauncherViewModel) {
                                 val textRect = remember { mutableStateOf<androidx.compose.ui.geometry.Rect?>(null) }
                                 val nameDensity = androidx.compose.ui.platform.LocalDensity.current
                                 val roomPx = run {
-                                    val pr = partRect.value; val tr = textRect.value; val cl = barClusterRect
-                                    if (pr == null || tr == null || cl == null) null
-                                    else categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() })
+                                    val pr = partRect.value; val tr = textRect.value
+                                    if (pr == null || tr == null) null
+                                    else listOfNotNull(StatusHeader.ownCorner, barClusterRect).mapNotNull { cl ->
+                                        categoryNameRoomPx(tr.left, tr.right, pr.top, pr.bottom, pr.right, cl.left, cl.top, cl.bottom, with(nameDensity) { 8.dp.toPx() }) }.minOrNull()
                                 }
-                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category").then(
+                                // (894, D908, the largest text: Case flow left the name no room beside the clock, Hero's touched it from below - it goes under it.)
+                                val downPx = categoryNameDropPx(partRect.value, barClusterRect.takeIf { !HomeEditState.active }, roomPx, with(nameDensity) { 110.dp.toPx() }, with(nameDensity) { 4.dp.toPx() })
+                                Box(Modifier.categoryTitleFade(key).alignEdgeTag("category")
+                                    .onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }.layout { m, cs -> val p = m.measure(cs); layout(p.width, p.height) { p.place(0, downPx.toInt()) } }.then(
                                     if (HomeEditState.active) Modifier
                                     else Modifier.pointerInput(Unit) { detectTapGestures { openCategoryScreen() } }
-                                ).onGloballyPositioned { val r = it.boundsInRoot(); if (partRect.value != r) partRect.value = r }) {
+                                )) {
                                     PartBackingBox(state.appearance.homeLayout) {
                                         CategoryNamePart(
                                             CategoryTitle.text(state.sortCategoryKey, state.searchQuery), state.appearance.nameBackdrop,
-                                            maxWidth = roomPx?.let { with(nameDensity) { it.toDp() } } ?: 420.dp,
+                                            maxWidth = roomPx?.takeIf { downPx <= 0f }?.let { with(nameDensity) { it.toDp() } } ?: if (overlayLayout == com.shelf.launcher.data.HomeLayout.SPOT && partScreen.height < LOW_HOME) partScreen.width * 0.64f else 420.dp,
                                             lowBand = overlayLayout == com.shelf.launcher.data.HomeLayout.TWIN_ICONS,
                                             modifier = Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (textRect.value != r) textRect.value = r }
                                         )

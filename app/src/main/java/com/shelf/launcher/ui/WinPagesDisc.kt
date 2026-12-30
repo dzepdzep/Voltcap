@@ -238,6 +238,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
         // level meter and the MODE key on one line when the key fits whole beside a meter of at least DISC_METER_MIN; otherwise
         // the key goes whole onto its own line under them and the meter takes the room. Never sliding, never shrunk.)
         val lit = discLevel(t.earned, t.total, DISC_LEVEL_BARS)
+        val tight = LocalTightRows.current
         androidx.compose.ui.layout.Layout(content = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text("PROG", color = k.label, fontSize = 10.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold, lineHeight = 13.sp,
@@ -262,6 +263,12 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
             }
         }) { ms, c ->
             val w = c.maxWidth
+            if (tight) { // (894: the count and the key alone, the key at the line's end)
+                val key = ms[2].measure(androidx.compose.ui.unit.Constraints(maxWidth = w)); val count = ms[0].measure(androidx.compose.ui.unit.Constraints(maxWidth = w))
+                val one = count.width + 4.dp.roundToPx() + key.width <= w
+                val h = if (one) maxOf(count.height, key.height) else count.height + key.height
+                return@Layout layout(w, h) { count.place(0, if (one) (h - count.height) / 2 else 0); key.place(if (one) w - key.width else 0, h - key.height) }
+            }
             val gap = 8.dp.roundToPx(); val minMeter = DISC_METER_MIN.roundToPx(); val maxMeter = DISC_METER_MAX.roundToPx()
             val count = ms[0].measure(androidx.compose.ui.unit.Constraints(maxWidth = w))
             val key = ms[2].measure(androidx.compose.ui.unit.Constraints(maxWidth = w))
@@ -296,7 +303,7 @@ private fun DiscProgram(ctx: WinSceneCtx, live: Boolean, k: DiscInk, modifier: M
                         val sub = if (on) k.onLit.copy(alpha = 0.8f) else k.muted
                         Column(Modifier.fillMaxWidth().background(if (on) k.lit else k.tile, DiscCell).padding(start = 6.dp, end = 3.dp, top = 4.dp, bottom = 4.dp)) { // (870: the list keeps the bar's room itself now)
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(discTrackNo(i), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
+                                if (!tight) Text(discTrackNo(i), color = text, fontSize = 13.sp, fontWeight = FontWeight.Bold, lineHeight = 16.sp,
                                     fontFamily = FontFamily.Monospace, softWrap = false, maxLines = 1, textAlign = TextAlign.End, modifier = Modifier.widthIn(min = 22.dp))
                                 Spacer(Modifier.width(3.dp))
                                 Text(if (earned) "▶" else "--", color = if (on) k.onLit else if (earned) k.lcd else k.muted, fontSize = 11.sp, lineHeight = 14.sp,

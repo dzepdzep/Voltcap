@@ -1074,7 +1074,7 @@ internal fun WithTestScale(content: @androidx.compose.runtime.Composable () -> U
     // put the SAVED layout back in the middle of a second preview (every 'extra' still showed Classic). One tree either way.)
     val base = androidx.compose.ui.platform.LocalDensity.current
     androidx.compose.runtime.CompositionLocalProvider(
-        androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first))
+        androidx.compose.ui.platform.LocalDensity provides (if (s == null) base else withRoom(androidx.compose.ui.unit.Density(base.density * s.second, base.fontScale * s.first)))
     ) { content() }
 }
 

@@ -438,15 +438,17 @@ internal fun HomeShowcaseHeader(
     val reachAt = if ((publishes || only == HomeWidgets.H_BUTTONS) && HomeReach.zone == HomeReach.Zone.HEADER) HomeReach.index else -1
     val playFocused = showPlay && reachAt == 0
     val focusedButton = if (reachAt < 0) null else buttons.getOrNull(reachAt - if (showPlay) 1 else 0)
+    // (894, the largest text on a low screen: the covers' feet ran out of the screen - the header keeps the name and its keys, the facts give way.)
+    val low = only == null && screenSizeDp().height < LOW_HOME && !HomeEditState.active
     androidx.compose.runtime.CompositionLocalProvider(LocalHeaderDense provides true) { ShowcaseHeader(
-        title = title.takeIf { "title" !in hidden }, lastPlayedAt = lastPlayedAt, stats = stats.filter { it.label !in hidden }, buttons = buttons,
+        title = title.takeIf { "title" !in hidden }, lastPlayedAt = lastPlayedAt, stats = stats.filter { it.label !in hidden && (!low || it.label == "SCORE") }, buttons = buttons,
         source = if ("source" in hidden) null else when (game.sourceType) {
             com.shelf.launcher.data.SourceType.STEAM -> "Steam"
             com.shelf.launcher.data.SourceType.APP -> "Android"
             else -> console
         },
         selected = null, compact = compact, onPlay = onPlay, onStat = {}, modifier = modifier,
-        showContinue = "continue" !in hidden, showPlay = showPlay, slots = slots, only = only,
+        showContinue = "continue" !in hidden && !low, showPlay = showPlay, slots = slots, only = only,
         tight = com.shelf.launcher.data.Features.homeHeaderTight.state.value, category = category,
         playFocused = playFocused, focusedButton = focusedButton
     ) }

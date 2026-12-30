@@ -172,17 +172,12 @@ private fun ConsolePile(c: StyleCtx, pileW: Dp, unitH: Dp, pull: Dp, centreY: Dp
     // (Update 230, #20: the unit the glide is at, so the units round it are there even while it trails a quick run of steps.)
     val glideAt by remember { derivedStateOf { pos.value.roundToInt() } }
     val category by rememberUpdatedState(c.actions.category)
+    val open by rememberUpdatedState(c.actions.openCategory) // (894, D906: a picked console opens, also an empty one)
     val currentStop by rememberUpdatedState(c.stop)
     val stopCount by rememberUpdatedState(n)
     val stepNow by rememberUpdatedState(step)
-    // To unit [i]: the right number of category steps from where you are. Outside the cycle (e.g. Rediscover) the
-    // first step counts from the top unit, as L2 / R2 do.
-    fun jumpTo(i: Int) {
-        val from = currentStop
-        if (from < 0) {
-            if (i == 0) { category(1); category(-1) } else category(i)
-        } else if (i != from) category(i - from)
-    }
+    // To unit [i]: the right number of category steps from where you are (outside the cycle, e.g. Rediscover: from -1, as the stops are counted).
+    fun jumpTo(i: Int) { if (i != currentStop) open(i - currentStop) }
     val above = ceil(centreY / step).toInt() + 1
     val below = ceil((height - centreY) / step).toInt() + 1
     // (A jump glides at most 2 units, see above; with the glide's own unit [glideAt] that's the margin.)

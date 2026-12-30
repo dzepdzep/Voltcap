@@ -191,7 +191,8 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
     BoxWithConstraints(Modifier.fillMaxSize().padding(horizontal = 18.dp)) {
         val fullH = maxHeight
         val headerH = 34.dp
-        val footerH = 44.dp
+        // (894, the largest text: the line under the name was cut)
+        val footerH = maxOf(44.dp, reservedLinesHeight(15.sp, fontWeight = FontWeight.SemiBold) + reservedLinesHeight(11.sp) + 4.dp)
         val areaH = (maxHeight - headerH - footerH).coerceAtLeast(120.dp)
         val areaW = maxWidth
         val games = c.games
@@ -250,7 +251,7 @@ private fun StyleShelfBody(c: StyleCtx, modifier: Modifier) {
         val top = headerH + ((areaH - usedH) / 2).coerceAtLeast(0.dp)
 
         // Header: the category and how many games.
-        Row(Modifier.fillMaxWidth().height(headerH), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(headerH).clearOfStatus() /* (894, D908: a console's whole name ran under the clock) */, verticalAlignment = Alignment.CenterVertically) {
             // (Update 315: off for this layout — Categories tile / Settings — no caption.)
             if (CategoryTitle.captionOn(c.state.appearance)) {
             CategoryTitle.Native() // (Update 212: the layout's own category title.)

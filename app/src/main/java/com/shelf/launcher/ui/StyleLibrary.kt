@@ -217,6 +217,7 @@ private fun libraryLoops(count: Int): Boolean = StyleLoop.on && count >= 2
 @Composable
 private fun LibraryTabs(c: StyleCtx, compact: Boolean, modifier: Modifier) {
     val step by rememberUpdatedState(c.actions.category)
+    val open by rememberUpdatedState(c.actions.openCategory) // (894, D906: a picked tab opens, also an empty one)
     val stopNow by rememberUpdatedState(c.stop)
     val single = c.stop < 0 || c.stops.isEmpty()
     val singleNow by rememberUpdatedState(single)
@@ -244,7 +245,7 @@ private fun LibraryTabs(c: StyleCtx, compact: Boolean, modifier: Modifier) {
                         .pointerInput(t) {
                             detectTapGestures {
                                 StyleNav.tapped(StyleNav.Zone.TOP, t)
-                                if (singleNow) step(1) else if (t != stopNow && stopNow >= 0) step(t - stopNow)
+                                if (singleNow) step(1) else if (t != stopNow && stopNow >= 0) open(t - stopNow)
                             }
                         }
                         .padding(horizontal = if (compact) 10.dp else 14.dp, vertical = if (compact) 3.dp else 5.dp),
@@ -362,7 +363,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
                 Names()
             }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
-            LibraryStats(c, g, compact)
+            LibraryStats(c, g, compact, few = this@BoxWithConstraints.maxHeight < 100.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale) // (894: the largest text left the name half a line)
             // A few lines about the game, where there's room.
             val summary = c.state.metadata[g.stableKey]?.summary?.trim()?.takeIf { it.isNotEmpty() }
             // (830: its room, the bar's and the name's second line are kept - the cover grew and shrank with every game)
@@ -378,7 +379,7 @@ private fun LibraryPanelInfo(c: StyleCtx, g: Game, compact: Boolean, roomy: Bool
 
 /** Time played, achievements (earned / total with a thin bar) and last played: three small boxes, or three lines when narrow. */
 @Composable
-private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean) {
+private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean, few: Boolean = false) {
     val played = stylePlaytime(c.playtime(g), c.lastPlayed(g) != null)
     val progress = c.progress(g)
     val ach = progress?.let { "${it.first} / ${it.second}" } ?: "None"
@@ -400,7 +401,7 @@ private fun LibraryStats(c: StyleCtx, g: Game, compact: Boolean) {
                 LibraryStatLine("PLAY TIME", played)
                 LibraryStatLine("ACHIEVEMENTS", ach)
                 SteadyPart(progress != null, keep = c.anyAchievements) { LibraryBar(progress ?: (0 to 1)) }
-                LibraryStatLine("LAST PLAYED", last)
+                if (!few) LibraryStatLine("LAST PLAYED", last)
             }
         }
     }

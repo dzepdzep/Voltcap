@@ -238,7 +238,8 @@ internal fun VoltProgressBar(fraction: Float, modifier: Modifier = Modifier) {
 @Composable
 private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: (Int) -> Unit, modifier: Modifier, inlineDetail: Boolean = false) {
     if (shown.isEmpty()) { Box(modifier) { Placeholder2("Nothing in this filter.") }; return }
-    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LazyColumn(modifier.padScrolls(listState), state = listState, verticalArrangement = Arrangement.spacedBy(6.dp)) {
         items(shown, key = { it.id }) { a ->
             val on = a.id == pickedId
             val shape = uiRounded(12.dp)
@@ -318,10 +319,12 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
         Row(modifier.padding(10.dp), verticalAlignment = Alignment.Top) {
             badge(64.dp)
             Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) { facts() }
+            val sc = rememberScrollState()
+            Column(Modifier.weight(1f).padReads("ach-detail", sc).verticalScroll(sc)) { facts() }
         }
     } else {
-        Column(modifier.verticalScroll(rememberScrollState()).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        val sc = rememberScrollState()
+        Column(modifier.padReads("ach-detail", sc).verticalScroll(sc).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             badge(96.dp)
             Spacer(Modifier.height(10.dp))
             Column(Modifier.fillMaxWidth()) { facts() }
@@ -362,10 +365,11 @@ internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
                     } else if (ArtFallback.automatic()) ConsolePicture(game.platform, Modifier.fillMaxSize()) // (829: not an empty half)
                 }
                 Spacer(Modifier.width(16.dp))
-                Column(Modifier.weight(1f).fillMaxHeight().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+                val sc = rememberScrollState()
+                Column(Modifier.weight(1f).fillMaxHeight().padReads("art-text", sc).verticalScroll(sc), verticalArrangement = Arrangement.Center) {
                     FullText(
                         com.shelf.launcher.data.ConsoleNames.label(game.platform).uppercase(),
-                        color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 1, reserve = false
+                        color = accentOnDark(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp, maxLines = 1, reserve = false
                     )
                     Spacer(Modifier.height(4.dp))
                     Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)

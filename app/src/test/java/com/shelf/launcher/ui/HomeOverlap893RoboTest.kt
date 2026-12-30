@@ -95,8 +95,8 @@ internal class HomeOverlap893RoboTest {
         var shotNeeded: String? = null
         val cutRects = ArrayList<Rect>()
         val only = System.getenv("VOLTCAP_HOMECUT")?.split(",")
-        val screens = listOf("KONKR" to (640.dp to 427.dp), "Nova" to (640.dp to 480.dp), "Thor" to (960.dp to 540.dp), "Flip2" to (853.dp to 480.dp)).filter { only == null || it.first in only }
-        for (l in HomeLayout.entries.filter { it.styleHome && it != HomeLayout.CARDS /* a fan of cards, each one's words behind the next */ }) for ((sn, wh) in screens) for ((scale, df) in listOf(when (sn) { "Flip2" -> "1.6" to (1.5f to 1.6f); "Thor" -> "1.0" to (1f to 1f); else -> "1.3" to (1.15f to 1.3f) })) {
+        val screens = listOf("KONKR" to (640.dp to 427.dp), "Nova" to (640.dp to 480.dp), "Thor" to (960.dp to 540.dp), "ThorBig" to (790.dp to 444.dp), "Flip2" to (853.dp to 480.dp)).filter { only == null || it.first in only }
+        for (l in HomeLayout.entries.filter { it.styleHome && it != HomeLayout.CARDS /* a fan of cards, each one's words behind the next */ }) for ((sn, wh) in screens) for ((scale, df) in listOf(when (sn) { "Flip2", "ThorBig" -> "1.6" to (1.5f to 1.6f); "Thor" -> "1.0" to (1f to 1f); else -> "1.3" to (1.15f to 1.3f) })) {
             case = Case(l, wh.first, wh.second, df.first, df.second); frames(45)
             val sceneR = wh.first.value * 1f; val sceneB = wh.second.value * 1f // (mdpi: dp = px)
             val shown = ArrayList<Pair<String, Rect>>()

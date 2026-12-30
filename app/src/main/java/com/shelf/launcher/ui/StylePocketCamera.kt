@@ -280,7 +280,7 @@ internal fun StylePocketCamera(c: StyleCtx, modifier: Modifier = Modifier) {
             if (showSides) CameraAlbum(c, (1..4).map { c.focus + it }, thumb, pal, u, font, fs, select, Alignment.Start, Modifier.width(sideRoom).padding(start = u * 6))
         }
         // The album's name top left, the hints along the bottom.
-        if (caption) Text(("ALBUM: " + c.categoryLabel).uppercase(), color = c2, fontFamily = font, fontSize = fs(5f), maxLines = 1,
+        if (caption) FullText(("ALBUM: " + c.categoryLabel).uppercase(), color = c2, fontFamily = font, fontSize = fs(5f), maxLines = 1,
             // (791, Status Bar 2.0: the album's name keeps its room - a crowded status line compacts beside it.)
             modifier = Modifier.align(Alignment.TopStart).padding(start = u * 4, top = u).statusHeaderLine(keepWidth = true, align = false))
         Text(

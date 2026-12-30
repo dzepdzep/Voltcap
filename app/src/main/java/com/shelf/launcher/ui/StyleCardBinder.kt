@@ -51,6 +51,8 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.positionInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawWithCache
@@ -426,8 +428,14 @@ private fun CardHand(c: StyleCtx, g: Game, modifier: Modifier) {
         val stepPx by rememberUpdatedState(geo.pitch * 1.4f)
         val pool = remember(accent) { Brush.radialGradient(listOf(accent.copy(alpha = 0.2f), Color.Transparent)) }
 
+        // (894, D908, the largest text: a long console name lay over the card's own title - it stops before the card.)
+        DisposableEffect(Unit) { onDispose { StatusHeader.ownCorner = null } }
         // A soft pool of light behind the card in the middle.
-        Box(Modifier.fillMaxWidth().height(stageH), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().height(stageH).onGloballyPositioned {
+            val o = it.positionInRoot()
+            val r = androidx.compose.ui.geometry.Rect(androidx.compose.ui.geometry.Offset(o.x + geo.cx - geo.wPx / 2, o.y + geo.cy - geo.hPx / 2), androidx.compose.ui.geometry.Size(geo.wPx, geo.hPx))
+            if (StatusHeader.ownCorner != r) StatusHeader.ownCorner = r
+        }, contentAlignment = Alignment.Center) {
             Box(Modifier.size(cardW * 2.4f, cardH * 1.15f).background(pool))
         }
         Box(

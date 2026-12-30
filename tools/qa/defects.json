@@ -11517,13 +11517,13 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 894, awaiting hardware (HW-101)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondScreenDetails.kt"
    ],
-   "fix": "none yet. The line is drawn in ShelfTheme.accent on a page that is always dark; the lines around it are white."
+   "fix": "894: that line takes the accent made for dark ground (accentOnDark)"
   },
   {
    "id": "D905",
@@ -11531,14 +11531,15 @@
    "rule": "other",
    "severity": "medium",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 894, awaiting hardware (HW-101)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/SecondPad.kt",
-    "app/src/main/java/com/shelf/launcher/ui/SecondGamesPage.kt"
+    "app/src/main/java/com/shelf/launcher/ui/SecondGamesPage.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondPadList894RoboTest.kt"
    ],
-   "fix": "none yet. SecondPad.key asks step(dir) first, which always finds the bar below, and scrolls only when step finds nothing; and only the Games page registers a scroller at all."
+   "fix": "894: while the page under the highlight can still scroll that way, Down / Up scrolls it instead of leaving for the bar; the achievements, details and games pages all say so (SecondPad.padScrolls)"
   },
   {
    "id": "D906",
@@ -11546,16 +11547,17 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 894, awaiting hardware (HW-101)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StyleLibrary.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleLiveTiles.kt",
     "app/src/main/java/com/shelf/launcher/ui/StyleConsoleStack.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleCrossMenu.kt",
+    "app/src/test/java/com/shelf/launcher/ui/CategoryPick893Test.kt"
    ],
-   "fix": "none yet. Their touch handlers still use c.actions.category (StyleLibrary.kt 219 and 247, StyleLiveTiles.kt 194, StyleConsoleStack.kt 174 and 184, StyleCrossMenu.kt 186 and 245) instead of openCategory."
+   "fix": "894: a tap opens the empty category as the pad does, in all four homes"
   },
   {
    "id": "D907",
@@ -11563,14 +11565,16 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 894, awaiting hardware (HW-101)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/GameWindow.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleRentalShop.kt",
+    "app/src/test/java/com/shelf/launcher/ui/LeastRoom894Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WindowSweep893RoboTest.kt"
    ],
-   "fix": "none yet. The Thor is set to 389 dpi, so its screen is smaller in dp than the Flip 2's (360 dpi)."
+   "fix": "894: large parts never leave a window less than 320 dp of height (LEAST_ROOM_DP); the pages of Discs, Crate, Memory card, Cube and Storage boxes leave decoration out when the text is large, so facts and list have the room; long names keep to one line"
   },
   {
    "id": "D908",
@@ -11578,14 +11582,29 @@
    "rule": "other",
    "severity": "small",
    "release_blocking": false,
-   "status": "open",
+   "status": "fixed in 894, awaiting hardware (HW-101)",
    "found": "30 Dec 2026, AYN Thor, qa-893-00a60a9, PRODUCTION untouched",
    "evidence": [
     "docs/qa-evidence/hw-20261230-893/RESULTS.md",
     "app/src/main/java/com/shelf/launcher/ui/StylePanels.kt",
-    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt"
+    "app/src/main/java/com/shelf/launcher/ui/StyleGreenCore.kt",
+    "app/src/test/java/com/shelf/launcher/ui/WholeHome894RoboTest.kt"
    ],
-   "fix": "none yet."
+   "fix": "894: the same floor for the homes; Memory card, Panels, Green Core, Channel grid, Circuit, Magazine, Card binder, Game shelf, Tiles keep clear of the clock. The real home with its status bar is now checked in all 53 layouts with very long names; what that found (Icon bar, Pocket camera, Orbit, Cardboard box, Hero, Case flow, Spotlight, Cinema, Library, Hub, Dashboard, Voltcap row) is fixed too"
+  },
+  {
+   "id": "D909",
+   "title": "Grid on a low screen or with large text: going down a row brought the row above into view, the game you're on stood partly or wholly under the screen's edge; a name's second line was cut in half",
+   "rule": "other",
+   "severity": "medium",
+   "release_blocking": false,
+   "status": "fixed in 894, awaiting hardware (HW-101)",
+   "found": "30 Dec 2026, cloud session (CLOUD RENDER), look through the homes for 894",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Grid894RoboTest.kt",
+    "app/src/main/java/com/shelf/launcher/ui/GridHome.kt"
+   ],
+   "fix": "894: where two rows don't fit whole the grid stops with the row you're on whole at its foot (gridRowCut); a name takes one line where the second would be cut"
   }
  ]
 }

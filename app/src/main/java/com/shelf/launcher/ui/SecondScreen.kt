@@ -252,10 +252,12 @@ fun SecondScreenHost(
                                     LocalSceneCovered provides (LocalSceneCovered.current || com.shelf.launcher.data.BatterySaver.low || HomeIdle.rest),
                                     LocalOnSecondScreen provides true // Update 177: the controller can come here (SecondPad.kt)
                                 ) {
-                                    currentContent()
-                                    // Update 200: the controller's gliding highlight, over the pages and their popups.
-                                    SecondPadRing()
-                                    SecondPadHint()
+                                    WithTestScale { // (894: QA only - this window has its own density too, `voltcap_test_scale` never reached the lower screen; null in production -> as before)
+                                        currentContent()
+                                        // Update 200: the controller's gliding highlight, over the pages and their popups.
+                                        SecondPadRing()
+                                        SecondPadHint()
+                                    }
                                 }
                             }
                         }

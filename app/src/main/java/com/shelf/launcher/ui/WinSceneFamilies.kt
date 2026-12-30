@@ -731,6 +731,7 @@ internal fun CubeTurnFace(ctx: WinSceneCtx) {
                     // (893: whole words - "ENTERTAIN / MENT" with large text; the console's short name where they don't fit)
                     if (facePage == WinPage.MAIN) FullTextOrShort(ctx.console.uppercase(), com.shelf.launcher.data.ConsoleNames.short(ctx.g.platform).uppercase(), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black,
                         style = androidx.compose.material3.LocalTextStyle.current.copy(letterSpacing = 1.5.sp), maxLines = 3, reserve = false)
+                    else if (ctx.pageTight()) WinFullText(cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, maxLines = 1)
                     else Text(cubePageName(facePage), color = a, fontSize = 10.sp, fontWeight = FontWeight.Black, letterSpacing = 1.5.sp)
                     StableFullText(ctx.name, color = Color.White, fontSize = if (ctx.page == WinPage.MAIN) 20.sp else 15.sp, maxLines = if (ctx.page == WinPage.MAIN) 3 else 2,
                         fontWeight = FontWeight.Black, reserve = false)

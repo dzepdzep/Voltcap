@@ -41,7 +41,7 @@ class DiscTracks673Test {
         // the page plays on the LCD; the leaving track draws its own page, inert (682az: the deck's own pages, WinPagesDisc.kt -
         // NativePagesDisc682azTest; the shared bodies played here before)
         assertTrue(body.contains("DiscPage(ctx, p, live, discInk, Modifier.fillMaxSize())"))
-        assertTrue(body.contains("CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides live)"))
+        assertTrue(body.contains("CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides live, LocalTightRows provides tightRowsOn(ctx, p),"))
         assertTrue(body.contains("val to = pageStep(tracks, ctx.page, step)"))
     }
 }

@@ -97,7 +97,7 @@ private fun StorageList(ctx: WinSceneCtx, red: Color, live: Boolean, modifier: M
                 }
             }
         }
-        Box(Modifier.fillMaxWidth().padding(vertical = 4.dp).heightIn(min = 2.dp).background(RecNavy.copy(alpha = 0.25f)))
+        Box(Modifier.fillMaxWidth().padding(vertical = if (LocalTightRows.current) 1.dp else 4.dp).heightIn(min = 2.dp).background(RecNavy.copy(alpha = 0.25f)))
         NativeRows(RecInk, Modifier.weight(1f).fillMaxWidth(), barRoom = true, order = t.order) {
             nativeItems(t.all, { it.id }) { _, ach ->
                 val earned = ach.isUnlocked

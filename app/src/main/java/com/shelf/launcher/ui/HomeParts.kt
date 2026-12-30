@@ -176,6 +176,18 @@ internal fun categoryNameRoomPx(
 }
 
 /**
+ * 894 (D908, pure): how far down, in px, the category name's plate ([part]) goes to stand clear under the status cluster: where the room beside
+ * it ([room]) is under [least], or it doesn't share the cluster's line but still reaches into it from below. 0: it stays.
+ */
+internal fun categoryNameDropPx(part: androidx.compose.ui.geometry.Rect?, cluster: androidx.compose.ui.geometry.Rect?, room: Float?, least: Float, gap: Float): Float {
+    if (part == null || cluster == null || cluster.width <= 0f || part.top >= cluster.bottom || part.left >= cluster.right) return 0f
+    val beside = room != null && room >= least
+    val meets = room != null || (part.right > cluster.left && part.bottom > cluster.top && part.top >= cluster.top)
+    if (room == null && cluster.bottom - part.top <= gap) return 0f // (a touch of a few px stays)
+    return if (beside || !meets) 0f else cluster.bottom + gap - part.top
+}
+
+/**
  * Update 247 (#94, RP Classic): where the game's logo part (Edit Home › Logo) starts when you haven't moved it. The top-left
  * corner, except in Side menu, where that corner is the menu panel: the logo lay over its emblem and first entry. There it
  * starts at the top right, over the game's art.
@@ -185,11 +197,16 @@ internal fun logoPartSpot(layout: HomeLayout?): Pair<Float, Float> = when (layou
     else -> 0f to 0.1f
 }
 
+/** 894: a home lower than this (the largest text and parts, or a small phone on its side) has no room to spare: names step aside, smaller labels. */
+internal val LOW_HOME = 340.dp
+
 /**
  * Update 204: where the Category name part starts on [layout] (fractions of the free room across and down, as
  * MovableWidget takes them) — a spot that layout leaves free, so it overlaps nothing until you move it.
  */
-internal fun categoryPartSpot(layout: HomeLayout): Pair<Float, Float> = when (layout) {
+internal fun categoryPartSpot(layout: HomeLayout, low: Boolean = false): Pair<Float, Float> = when (layout) {
+    // (894, D908, the largest text on a low screen: Spotlight has no free band left, the name lay over the game's - bottom right, beside the keys.)
+    HomeLayout.SPOT -> if (low) 1f to 1f else 0f to (if (com.shelf.launcher.data.Features.spotTilesAt.state.value == com.shelf.launcher.data.Features.SpotSide.BOTTOM) 0.25f else 0.75f)
     // TV room: over the TV's top-left corner (its games and console sticker are down the right).
     HomeLayout.TV -> 0f to 0f
     // Case stacks: above the stage on the left, under the tool strip.
@@ -209,7 +226,6 @@ internal fun categoryPartSpot(layout: HomeLayout): Pair<Float, Float> = when (la
     // Update 220 (#94): Spotlight — its own profile, icons and clock fill the top row, so the top-left corner put the
     // name over the profile picture. Left, in the free band: under the tiles' names (tiles on top) or above the tiles
     // (tiles at the bottom).
-    HomeLayout.SPOT -> 0f to (if (com.shelf.launcher.data.Features.spotTilesAt.state.value == com.shelf.launcher.data.Features.SpotSide.BOTTOM) 0.25f else 0.75f)
     // Update 220 (#94, the RP Classic video): Icon bar with its shortcut tabs — the name sat in the top-left corner over
     // "All apps · Search · …" under the status bar. Left, between the row of tiles and the game's title.
     // (Update 235, #08: with the games at the bottom the free band is high up, under the tabs, above the title.)
@@ -222,7 +238,8 @@ internal fun categoryPartSpot(layout: HomeLayout): Pair<Float, Float> = when (la
     HomeLayout.GREENCORE -> 0f to 0.245f
     // Update 330: Case flow — at the top in the middle, over the cases (the top-left corner is where the round shortcuts'
     // ☰ sits: the name covered it).
-    HomeLayout.CASEFLOW -> 0.5f to 0.03f
+    // (894: on a low screen that is over the case - top left, beside the clock.)
+    HomeLayout.CASEFLOW -> if (low) 0f to 0f else 0.5f to 0.03f
     // Anywhere else it's added by hand: the top-left corner.
     else -> 0f to 0f
 }

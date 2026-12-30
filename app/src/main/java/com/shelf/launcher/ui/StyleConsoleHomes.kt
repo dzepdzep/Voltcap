@@ -64,6 +64,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.zIndex
@@ -258,6 +259,8 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
             with(dens) { measurer.measure(longest, baseStyle.copy(fontSize = largeTextFloor(9f, dens.fontScale).sp, fontWeight = FontWeight.Bold), softWrap = false, maxLines = 1).size.width.toDp() }
         }
         val iconOn = wideCardKeepsIcon(word, maxWidth)
+        // (894, the largest text: a low card showed the top half of its second line - it says its title alone there)
+        val subOn = maxHeight >= reservedLinesHeight(13.sp, fontWeight = FontWeight.Bold) + reservedLinesHeight(9.sp)
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (iconOn) {
                 Icon(spec.icon, null, tint = spec.tint, modifier = Modifier.size(22.dp))
@@ -269,7 +272,8 @@ private fun WideCard(modifier: Modifier, on: Boolean, spec: CardSpec, index: Int
                 // (795, D415 - KONKR x1.3: 'Achievements' broken across 2 lines inside the word - words stay whole, smaller first.)
                 FitText(spec.title, Color.White, maxSize = 14.sp, minSize = 9.sp, maxLines = 1, fontWeight = FontWeight.Bold, slideWhenCut = true, wholeWords = true)
                 // (830: a fact ("1 h", "Never played") on one line, a game's name on two: the card's name moved up with a wrapped fact)
-                if (spec.fact) FitText(spec.sub.orEmpty(), Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 1, slideWhenCut = true, wholeWords = true, reserve = true)
+                if (!subOn) Unit
+                else if (spec.fact) FitText(spec.sub.orEmpty(), Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 1, slideWhenCut = true, wholeWords = true, reserve = true)
                 else
                 if (spec.sub != null) FitText(spec.sub, Color.White.copy(alpha = 0.78f), maxSize = 11.sp, minSize = 8.sp, maxLines = 2, slideWhenCut = true, wholeWords = true)
             }
@@ -810,8 +814,12 @@ private fun ChannelCorner(c: StyleCtx, light: Boolean) {
         Icons.Filled.Person to c.actions.profile, Icons.Filled.Settings to c.actions.settings,
         Icons.Filled.Notifications to c.actions.notifications, Icons.Filled.Cloud to c.actions.cloud
     )
-    Box(Modifier.fillMaxWidth().padding(top = 6.dp, end = 14.dp, start = 14.dp), contentAlignment = Alignment.TopEnd) {
-    Row(Modifier.editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.CHAN, "corner"), "Corner buttons"), verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.runtime.DisposableEffect(Unit) { onDispose { StatusHeader.ownCorner = null } }
+    // (894, D908, the largest text: the category's name plate reached down over the first tiles - the row is as tall as the plate.)
+    val plateH = if (CategoryTitle.fallbackOn(com.shelf.launcher.data.HomeLayout.CHAN)) reservedLinesHeight(18.sp, fontWeight = FontWeight.Bold) + 14.dp else 0.dp
+    Box(Modifier.fillMaxWidth().padding(top = 6.dp, end = 14.dp, start = 14.dp).heightIn(min = plateH), contentAlignment = Alignment.TopEnd) {
+    Row(Modifier.onGloballyPositioned { val r = it.boundsInRoot(); if (StatusHeader.ownCorner != r) StatusHeader.ownCorner = r }
+        .editablePart(LayoutParts.id(com.shelf.launcher.data.HomeLayout.CHAN, "corner"), "Corner buttons"), verticalAlignment = Alignment.CenterVertically) {
         val (time, _) = rememberConsoleClock()
         // (Update 330, phase 4: the round shortcuts' ☰ in a top corner sits here, before the clock — in the corner it
         // lay under the category name or on the save sync button.)

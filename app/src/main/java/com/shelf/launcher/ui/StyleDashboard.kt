@@ -285,14 +285,16 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val small = maxHeight < 150.dp
                 val tiny = maxHeight < 96.dp
+                // (894, the largest text: the card's second line, Play and the time, lay half under its edge - then the name and Play share the one line.)
+                val oneLine = tiny && maxHeight < reservedLinesHeight(13.sp, fontWeight = FontWeight.Bold) * 2 + 32.dp
                 Column(Modifier.align(Alignment.BottomStart).fillMaxWidth().riseOnChange(g.stableKey).padding(if (small) 8.dp else 14.dp)) {
                     // (812, D484 - KONKR x1.3 on 808 and 810: under 96 dp the card dropped the game's name - only Play and TIME PLAYED
                     // were left, a 'Now playing' card that doesn't say what. The name stays at every height: one 13 sp line there.)
-                    FullText(
+                    if (!oneLine) FullText(
                         titles.display(g.name), color = Color.White, fontSize = dashHeroNameSize(small, tiny).sp, lineHeight = androidx.compose.ui.unit.TextUnit(1.18f, androidx.compose.ui.unit.TextUnitType.Em),
                         fontWeight = FontWeight.Bold, maxLines = if (small) 1 else 2, style = nameTextStyle(NameBackdrop.SHADOW)
                     )
-                    Spacer(Modifier.height(if (tiny) 3.dp else if (small) 6.dp else 10.dp))
+                    if (!oneLine) Spacer(Modifier.height(if (tiny) 3.dp else if (small) 6.dp else 10.dp))
                     // Play on the left, last played on the right, on one line (they never overlap).
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         val playOn = StyleNav.on(StyleNav.Zone.TOP, 0)
@@ -310,8 +312,10 @@ private fun DashHero(c: StyleCtx, g: com.shelf.launcher.data.Game, panel: Featur
                             Spacer(Modifier.width(6.dp))
                             Text(if (last != null) "Continue" else "Play", color = onAccentColor(), fontSize = if (small) 13.sp else 15.sp, fontWeight = FontWeight.Bold, maxLines = 1)
                         }
-                        Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
-                        Column(horizontalAlignment = Alignment.End) {
+                        if (oneLine) FullText(titles.display(g.name), color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW),
+                            modifier = Modifier.weight(1f).padding(start = 10.dp, bottom = 5.dp))
+                        else Spacer(Modifier.weight(1f).widthIn(min = 8.dp))
+                        if (!oneLine) Column(horizontalAlignment = Alignment.End) {
                             Text(if (last != null) "LAST PLAYED" else "TIME PLAYED", color = Color.White.copy(alpha = 0.85f), fontSize = 10.sp, fontWeight = FontWeight.Bold, maxLines = 1, style = nameTextStyle(NameBackdrop.SHADOW))
                             Text(
                                 if (last != null) lastPlayedLabel(last) else stylePlaytime(c.playtime(g), c.lastPlayed(g) != null),

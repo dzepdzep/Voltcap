@@ -244,7 +244,7 @@ internal fun NativePages(
         modifier = modifier.nativeBumpers(ctx, tabs),
         label = label
     ) { p ->
-        androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides (p == ctx.page)) {
+        androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides (p == ctx.page), LocalTightRows provides tightRowsOn(ctx, p), androidx.compose.ui.platform.LocalDensity provides pageDensity(ctx, p)) {
             NativePageOpening { this@AnimatedContent.content(p, p == ctx.page) }
         }
     }

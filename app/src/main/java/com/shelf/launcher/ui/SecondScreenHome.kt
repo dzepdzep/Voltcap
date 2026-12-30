@@ -425,7 +425,7 @@ fun SecondScreenHome(
                     SecondPage.WALKTHROUGH ->
                         if (walkthroughContent != null) walkthroughContent(game) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.PERFORMANCE ->
-                        if (performanceContent != null) Box(Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState())) { performanceContent() } // (883: "Why n/a?" opened is longer than the page)
+                        if (performanceContent != null) rememberScrollState().let { sc -> Box(Modifier.fillMaxSize().padReads("perf-text", sc).verticalScroll(sc)) { performanceContent() } } // (883: "Why n/a?" opened is longer than the page)
                         else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
                     SecondPage.WIDGETS, SecondPage.WALL, SecondPage.MAGNIFIER ->
                         if (extraPage != null) extraPage(page) else Placeholder("Not available yet.", Icons.Filled.HourglassEmpty)
@@ -999,7 +999,8 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
         if (shown.isEmpty()) {
             Placeholder("Nothing in this filter.", Icons.Filled.FilterAlt)
         } else {
-            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize()) {
+            val listState = androidx.compose.foundation.lazy.rememberLazyListState()
+            androidx.compose.foundation.lazy.LazyColumn(Modifier.fillMaxSize().padReads("ach-list", listState), state = listState) {
                 items(shown, key = { it.id }) { a ->
                     val unlocked = a.isUnlocked
                     Row(
@@ -1211,7 +1212,7 @@ internal fun SecondScreenAppPicker(apps: List<Game>, onPick: (Game) -> Unit, onC
                 LazyVerticalGrid(
                     state = gridState,
                     columns = GridCells.Adaptive(76.dp),
-                    modifier = Modifier.weight(1f).fillMaxHeight(),
+                    modifier = Modifier.weight(1f).fillMaxHeight().padScrolls(gridState),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
@@ -1291,9 +1292,11 @@ private fun SecondScreenDrawer(apps: List<Game>, onLaunch: (Game) -> Unit, onClo
         if (sorted.isEmpty()) {
             Placeholder("No apps found yet.")
         } else {
+            val drawerGrid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
             LazyVerticalGrid(
+                state = drawerGrid,
                 columns = GridCells.Adaptive(76.dp),
-                modifier = Modifier.fillMaxWidth().fillMaxHeight(),
+                modifier = Modifier.fillMaxWidth().fillMaxHeight().padScrolls(drawerGrid),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {

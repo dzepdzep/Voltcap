@@ -235,7 +235,7 @@ fun ShelfLauncherTheme(
     val appScale = remember(appearance.density, appearance.textScale, pixelAll) {
         com.shelf.launcher.ui.AppScale(appearance.density.scale, appearance.textScale / 100f * (if (pixelAll) 0.84f else 1f))
     }
-    val scaled = remember(density, appScale) { appScale.on(density) }
+    val scaled = com.shelf.launcher.ui.withRoom(remember(density, appScale) { appScale.on(density) })
 
     // Headings only: the 32-bit console style with the normal font (the pixel type where it fits).
     val headings = !pixelAll && com.shelf.launcher.data.Features.uiStyle.value == com.shelf.launcher.data.Features.UiStyle.PIXEL

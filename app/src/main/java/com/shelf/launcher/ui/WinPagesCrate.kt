@@ -214,6 +214,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
     val focus = nativeListFocus(ctx, live)
     var openId by rememberOpenTrophy(ctx)
     val big = bigPageText()
+    val tight = LocalTightRows.current // (894: the title and its order stamp; the side's name and the labels give way)
     // The order key: a rubber stamp on the sleeve (A steps it); the count is printed beside TRACKLIST in the sleeve's header.
     // (681s, emulator review 44194071430: count and stamp on their own line above the list took a track's room at x1.3 - the
     // stamp is printed on the first side's line now, at the head of the sheet, and scrolls with it (the D-pad's first stop as
@@ -239,7 +240,7 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
             if (t.all.isNotEmpty()) item(key = "crate-head") {
                 val earned = t.all[0].isUnlocked
                 FlowRow(Modifier.fillMaxWidth().padding(bottom = 2.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                    Text(if (earned) "SIDE A  ·  YOURS" else "SIDE B  ·  STILL TO GET", color = red, fontSize = 9.sp, fontWeight = FontWeight.Black,
+                    if (!tight) Text(if (earned) "SIDE A  ·  YOURS" else "SIDE B  ·  STILL TO GET", color = red, fontSize = 9.sp, fontWeight = FontWeight.Black,
                         letterSpacing = 2.sp, modifier = Modifier.align(Alignment.CenterVertically))
                     stamp()
                 }
@@ -259,9 +260,9 @@ private fun CrateTracklist(ctx: WinSceneCtx, live: Boolean, paper: Color, ink: C
                     NativeItem(onClick = { openId = if (opened) null else ach.id }, Modifier.fillMaxWidth(), live = live) { on ->
                         Column(Modifier.fillMaxWidth().background(if (on) ink.copy(alpha = 0.07f) else Color.Transparent).padding(vertical = 3.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(no, color = red, fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(28.dp))
+                                Text(no, color = red, fontSize = 11.sp, fontWeight = FontWeight.Black, modifier = Modifier.width(if (tight) 22.dp else 28.dp))
                                 // The badge as the record's centre label.
-                                Box(Modifier.size(24.dp).clip(CircleShape).background(ink.copy(alpha = 0.12f)).border(1.dp, ink.copy(alpha = 0.4f), CircleShape)) {
+                                if (!tight) Box(Modifier.size(24.dp).clip(CircleShape).background(ink.copy(alpha = 0.12f)).border(1.dp, ink.copy(alpha = 0.4f), CircleShape)) {
                                     NativeBadgeMark(ach.title, earned, ink)
                                     AsyncImage(com.shelf.launcher.data.RaBadges.url(ach.badgeName), ach.title, contentScale = ContentScale.Crop,
                                         colorFilter = if (earned) null else ColorFilter.colorMatrix(ColorMatrix().apply { setToSaturation(0f) }),

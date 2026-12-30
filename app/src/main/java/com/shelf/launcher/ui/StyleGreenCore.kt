@@ -435,7 +435,7 @@ internal fun StyleGreenCore(c: StyleCtx, modifier: Modifier = Modifier) {
 private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boolean, width: Dp) {
     val accent = greenCoreAccent()
     val live by rememberUpdatedState(c)
-    val panelH = if (compact) 40.dp else 50.dp
+    val fullH = if (compact) 40.dp else 50.dp
     val gap = if (compact) 6.dp else 9.dp
     val colW = (width * 0.44f).coerceIn(220.dp, 430.dp)
     val song = c.state.nowPlaying?.title?.takeIf { it.isNotBlank() }
@@ -443,7 +443,11 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
         // (893, the largest text: the hints ran through "Settings", the count into "Games". Where the panels reach that far up and down both lines keep
         // to the room beside them.)
         val line = reservedLinesHeight(10.sp, fontFamily = FontFamily.Monospace)
-        val panels = panelH * GcItem.values().size + gap * (GcItem.values().size - 1)
+        val n = GcItem.values().size
+        // (894, D908, the Thor's largest sizes: "Games" lay under the clock. Where the panels in the middle would reach it they stand in the room under it.)
+        val lane = LocalStatusLane.current.reach.let { if (it > 0.dp && (maxHeight - fullH * n - gap * (n - 1)) / 2 < it + 2.dp) it + 2.dp else 0.dp }
+        val panelH = if (lane > 0.dp) minOf(fullH, (maxHeight - lane - gap * (n - 1)) / n) else fullH
+        val panels = panelH * n + gap * (n - 1)
         val beside = if ((maxHeight - panels) / 2 < line + 4.dp) Modifier.widthIn(max = maxWidth - colW - 24.dp) else Modifier
         val wraps = beside !== Modifier
         Column(Modifier.align(Alignment.TopStart).then(beside).padding(start = 4.dp, top = 2.dp)) {
@@ -454,7 +458,7 @@ private fun GcMenu(c: StyleCtx, systemCount: Int, compact: Boolean, reduced: Boo
             )
         }
         Column(
-            Modifier.align(Alignment.CenterEnd).width(colW).padding(end = 6.dp),
+            Modifier.align(Alignment.CenterEnd).padding(top = lane).width(colW).padding(end = 6.dp),
             verticalArrangement = Arrangement.spacedBy(gap)
         ) {
             GcItem.values().forEachIndexed { i, item ->

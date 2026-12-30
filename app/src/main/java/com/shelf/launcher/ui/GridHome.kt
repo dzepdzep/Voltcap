@@ -80,6 +80,12 @@ private fun gridCellWidth(type: CardArtType, compact: Boolean = false, tiles: Bo
     else -> if (compact) 150.dp else 210.dp
 }
 
+/** 894 (pure): how far the row over the game you're on goes out at the top, so that yours is whole: 0 where both fit in [room], never past your own row's top. */
+internal fun gridRowCut(row: Dp, gap: Dp, room: Dp): Dp = (row * 2 + gap - room).coerceIn(0.dp, row + gap)
+
+/** 894 (pure): a name's lines under a cell [cell] high: two, one where only that one still fits in [room]. */
+internal fun gridNameLines(cell: Dp, line: Dp, room: Dp): Int = if (cell + 5.dp + line * 2 > room && cell + 5.dp + line <= room) 1 else 2
+
 @Composable
 internal fun HomeGameGrid(
     games: List<Game>,
@@ -168,27 +174,37 @@ internal fun HomeGameGrid(
         val vFocus = rememberLoopPlace(focus, n, drawLoop, loopTick, loopStep, games, loopTap, rowStep = cols)
         val count = if (drawLoop) n * LOOP_COPIES else n
         val focusItem = if (drawLoop) ((LOOP_COPIES / 2) * n + vFocus).coerceIn(0, count - 1) else focus
+        // (894, the largest text: only one row fitted, and the row over the game you're on was the one in view - your game stood under the
+        // screen's edge. Where two rows don't fit whole, the grid stops with yours whole at its foot. And a name takes one line where the
+        // second would be cut.)
+        val rowGap = if (secondScreen) 10.dp else 12.dp * spacingK
+        val nameLine = with(androidx.compose.ui.platform.LocalDensity.current) { 13.sp.toDp() }
+        val cellH = ((maxWidth - 24.dp - gap * (cols - 1)) / cols) / cellAspect
+        val nameLines = gridNameLines(cellH, nameLine, maxHeight - 24.dp)
+        val rowH = cellH + if (!showNames) 0.dp else if (spines) 31.dp else 5.dp + nameLine * nameLines
+        val cutPx = with(androidx.compose.ui.platform.LocalDensity.current) { gridRowCut(rowH, rowGap, maxHeight - 24.dp).roundToPx() }
         val plainState = rememberLazyGridState()
         val loopState = androidx.compose.runtime.remember(drawLoop) {
-            if (drawLoop) androidx.compose.foundation.lazy.grid.LazyGridState(((focusItem / cols) - 1).coerceAtLeast(0) * cols) else null
+            if (drawLoop) androidx.compose.foundation.lazy.grid.LazyGridState(((focusItem / cols) - 1).coerceAtLeast(0) * cols, cutPx) else null
         }
         val state = loopState ?: plainState
         // Keep the selection in view, a row of context above it.
-        LaunchedEffect(focusItem, cols) {
+        LaunchedEffect(focusItem, cols, cutPx) {
             val visible = state.layoutInfo.visibleItemsInfo
-            val inView = visible.any { it.index == focusItem } && visible.firstOrNull()?.index != focusItem && (visible.lastOrNull()?.index ?: -1) - focusItem >= cols
+            val inView = cutPx == 0 && visible.any { it.index == focusItem } && visible.firstOrNull()?.index != focusItem && (visible.lastOrNull()?.index ?: -1) - focusItem >= cols
             val target = ((focusItem / cols) - 1).coerceAtLeast(0) * cols
+            val past = if (focusItem >= cols) cutPx else 0
             // Update 156: going round, a long way (a new category) jumps instead of racing over the copies.
             if (!inView) runCatching {
-                if (drawLoop && kotlin.math.abs(state.firstVisibleItemIndex - target) > cols * 8) state.scrollToItem(target)
-                else state.animateScrollToItem(target)
+                if (drawLoop && kotlin.math.abs(state.firstVisibleItemIndex - target) > cols * 8) state.scrollToItem(target, past)
+                else state.animateScrollToItem(target, past)
             }
         }
         val keys = androidx.compose.runtime.remember(games) { gameKeys(games) }
         LazyVerticalGrid(
             columns = GridCells.Fixed(cols), state = state,
             modifier = Modifier.fillMaxSize().categorySlide(),
-            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(if (secondScreen) 10.dp else 12.dp * spacingK),
+            horizontalArrangement = Arrangement.spacedBy(gap), verticalArrangement = Arrangement.spacedBy(rowGap),
             // Room for the glow / bolts round the edge cards.
             contentPadding = PaddingValues(12.dp)
         ) {
@@ -351,6 +367,7 @@ internal fun HomeGameGrid(
                         fontSize = 11.sp, lineHeight = 13.sp,
                         fontWeight = if (on) FontWeight.Bold else FontWeight.Medium,
                         style = groundEdge(), // (887, D870)
+                        lines = nameLines,
                         modifier = Modifier.fillMaxWidth()
                     )
                 }

@@ -133,10 +133,11 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                     }
                 }
                 val text: @Composable (Modifier) -> Unit = { m ->
-                    Column(m.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.Center) {
+                    val sc = rememberScrollState()
+                    Column(m.padReads("details-text", sc).verticalScroll(sc), verticalArrangement = Arrangement.Center) {
                         FullText(
                             com.shelf.launcher.data.ConsoleNames.label(game.platform).uppercase(),
-                            color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp
+                            color = accentOnDark(), fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp
                         )
                         Spacer(Modifier.height(4.dp))
                         Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
@@ -160,8 +161,8 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                             Spacer(Modifier.height(10.dp))
                             Text(
                                 "📕  Read the manual",
-                                color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                                modifier = Modifier.clip(uiRounded(10.dp)).background(Color.White.copy(alpha = 0.1f))
+                                color = accentOnDark(), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                                modifier = Modifier.padTarget("details-manual") { com.shelf.launcher.data.ManualLinks.open?.invoke(game); SecondPad.leave() }.clip(uiRounded(10.dp)).background(Color.White.copy(alpha = 0.1f))
                                     .pointerInput(game.stableKey) { detectTapGestures { com.shelf.launcher.data.ManualLinks.open?.invoke(game) } }
                                     .padding(horizontal = 10.dp, vertical = 5.dp)
                             )

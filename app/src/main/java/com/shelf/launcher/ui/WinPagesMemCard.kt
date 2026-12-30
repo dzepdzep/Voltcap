@@ -183,7 +183,7 @@ private fun McBlocks(ctx: WinSceneCtx, live: Boolean, modifier: Modifier) {
         // The card's memory blocks: lit for yours, hollow for those still to get - one row of blocks sharing the panel's width
         // (a wrapping strip took two rows at x1.3 and left the first achievement 2 px short - AchFirstRow MEMCARD n=40).
         val (cells, lit) = mcBlocks(t.earned, t.total)
-        if (cells > 0) androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().padding(top = 5.dp).height(8.dp)) {
+        if (cells > 0 && !LocalTightRows.current) androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().padding(top = 5.dp).height(8.dp)) {
             val gap = (if (cells > 24) 2.dp else 3.dp).toPx()
             val w = ((size.width - gap * (cells - 1)) / cells).coerceAtMost(8.dp.toPx())
             val line = 1.dp.toPx()

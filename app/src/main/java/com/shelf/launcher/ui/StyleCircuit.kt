@@ -113,9 +113,8 @@ internal fun StyleCircuit(c: StyleCtx, modifier: Modifier) {
             // (791, Status Bar 2.0: one clock - the status bar's chip readout takes the board's own clock LCD's place on this line;
             // the board's LCD clock shows when the status bar is hidden. 806: always, 2.0 is the status bar.)
             val barReadout = c.state.appearance.statusOn
-            Row(Modifier.fillMaxWidth().then(if (barReadout) Modifier.statusHeaderLine() else Modifier), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "category"), "Category LCD")) { CircuitCategory(c, ink) }
-                Spacer(Modifier.weight(1f))
+            Row(Modifier.fillMaxWidth().then(if (barReadout) Modifier.clearOfStatus().statusHeaderLine() else Modifier) /* (894, D908) */, verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "category"), "Category LCD")) { CircuitCategory(c, ink) } }
                 if (!barReadout) Box(Modifier.editablePart(LayoutParts.id(HomeLayout.CIRCUIT, "clock"), "Clock LCD")) { CircuitClock(ink) }
             }
             if (g == null) {
@@ -151,9 +150,9 @@ private fun CircuitCategory(c: StyleCtx, ink: Color) {
         Text("◀", color = ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(-1) } })
         Spacer(Modifier.width(8.dp))
         CategoryTitle.Native() // (Update 212: the layout's own category title.)
-        Text(
+        FullText(
             c.categoryLabel.uppercase(), color = ink, fontSize = 14.sp, fontFamily = FontFamily.Monospace, fontWeight = FontWeight.Bold,
-            maxLines = 1, softWrap = false, modifier = Modifier.widthIn(max = 260.dp)
+            maxLines = 1, modifier = Modifier.weight(1f, fill = false).widthIn(max = 260.dp)
         )
         Spacer(Modifier.width(8.dp))
         Text("▶", color = ink.copy(alpha = 0.7f), fontSize = 12.sp, modifier = Modifier.pointerInput(Unit) { detectTapGestures { c.actions.category(1) } })

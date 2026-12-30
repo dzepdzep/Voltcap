@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.collectAsState
@@ -927,7 +928,12 @@ internal object StatusHeader {
     /** The right edge (root px) of a header at the left that keeps its whole width: the status cluster compacts (its own levels -
      *  StatusFit) to the room right of it instead of lying over it. */
     var reserveEnd by androidx.compose.runtime.mutableStateOf<Float?>(null)
+    /** 894 (D908): a layout's own clock row (Channel grid), or the card in the middle of Card binder (root px) - the floating category name keeps clear of it as of the status bar's. */
+    var ownCorner by androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
 }
+
+/** 894: a header that keeps its width beside the clock takes this much of the screen at most. */
+internal const val STATUS_KEEP_MAX = 0.62f
 
 /** 790: this row is the layout's header line - the status pieces line up with it (2.0 placements only; nothing under BAND). */
 @Composable
@@ -935,7 +941,8 @@ internal fun Modifier.statusHeaderLine(keepWidth: Boolean = false, align: Boolea
     val on = LocalStatusLane.current.placement != StatusPlacement.BAND
     androidx.compose.runtime.DisposableEffect(on, keepWidth) { onDispose { StatusHeader.centerY = null; StatusHeader.reserveEnd = null } }
     if (!on) return this
-    return this.then(Modifier.onGloballyPositioned {
+    // (894, D908, the largest text: Bar's and Pocket camera's long console name left the clock no room at all - it ran out of the screen.)
+    return this.then(if (keepWidth) androidx.compose.ui.Modifier.widthIn(max = screenSizeDp().width * STATUS_KEEP_MAX) else Modifier).then(Modifier.onGloballyPositioned {
         val r = it.boundsInRoot()
         val y = if (align) r.center.y else null
         if (StatusHeader.centerY != y) StatusHeader.centerY = y

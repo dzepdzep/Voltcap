@@ -365,6 +365,18 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-101 Update 894 (for the version after v0.7.2) - OPEN: Thor and Flip 2
+LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the second screen's look back at the end.
+1. **Thor, second screen by pad:** achievements of a game with many (120): hold and tap Down to the last one, Up back to the first, then Down once more reaches the bar only at the end; the same on Details and on Games with many folders (D905).
+2. **Thor, second screen, tabs-and-bar look, theme Lobby:** Details: the console's name can be read (D904).
+3. Library, Live tiles, Console stack, Cross menu: a tap on "Continue playing" while it is empty opens it and says so (D906).
+4. The largest text (font 1.6, parts 1.5), game with a long name, windows: Rental shop, Hero, Night, Timeline, Airy, Discs, then Crate, Cube, Memory card, Storage boxes: closed, "More", Details, Achievements: facts and at least one whole line of the list, no word broken, no line cut across (D907).
+5. The same text size, homes, category with a long console name (Super Nintendo): Memory card, Panels, Green Core, Channel grid, then Icon bar, Pocket camera, Orbit, Cardboard box, Hero, Case flow, Spotlight, Cinema, Library, Hub, Dashboard, Voltcap row, Tiles, Game shelf: nothing on the clock, the clock whole, no line cut across (D908).
+6. The same homes at the normal size: a quick look, nothing moved. **Grid** with 20 games or more, normal and largest text: Down and Up through all rows, held too: the game you're on is always whole on the screen (D909).
+7. **Thor:** `voltcap_test_scale` now reaches the lower screen as well: the Wall's count whole at font 1.6 (HW-100.5, D902) and HW-26 at font 1.3.
+8. **Flip 2, open since 893:** HW-100 points 1 to 4, 7 and 8 (3 and 4 are points 4 and 5 here).
+9. 0 crashes on both.
+
 ### HW-100 Update 893 (for the version after v0.7.2) - PARTLY RUN 30 Dec 2026 on the Thor (qa-893-00a60a9, 0 crashes): 5 PASS but for the Wall at large text (NOT TESTED); 6 in part, see there; 7 NOT TESTED; the Flip 2 was not connected: 1 to 4, 7 and 8 stay OPEN for it
 Results: docs/qa-evidence/hw-20261230-893/RESULTS.md. Tried on the Thor as an extra: 1 FAIL by touch in four homes (D906), 2 swipes PASS, 3 FAIL (D907), 4 FAIL (D908). New: D904, D905, D906, D907, D908.
 LEVEL 1, QA app. The made-up covers on the device, past "Who's playing?" before filming. Put theme, layout, text size and the Cube menu's look back at the end.

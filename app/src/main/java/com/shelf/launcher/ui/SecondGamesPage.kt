@@ -134,7 +134,6 @@ internal fun SecondGamesPage(
             val look = com.shelf.launcher.data.Features.secondFolderLook.state.value
             // Update 182: the look switched right here too (Tiles by default), and the controller scrolls the grid.
             val gridState = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-            PadScroller(gridState, open == null)
             val (minSize, aspect) = when (look) {
                 com.shelf.launcher.data.Features.FolderLook.TILES -> 96.dp to 1f
                 com.shelf.launcher.data.Features.FolderLook.CARDS -> 150.dp to 1.78f
@@ -151,7 +150,7 @@ internal fun SecondGamesPage(
             LazyVerticalGrid(
                 columns = GridCells.Adaptive(minSize = minSize),
                 state = gridState,
-                modifier = Modifier.fillMaxSize(),
+                modifier = Modifier.fillMaxSize().padScrolls(gridState),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
@@ -390,7 +389,6 @@ private fun FolderPopup(
             }
             Spacer(Modifier.height(10.dp))
             val gamesGrid = androidx.compose.foundation.lazy.grid.rememberLazyGridState()
-            PadScroller(gamesGrid, true)
             val cols = when (look) {
                 com.shelf.launcher.data.Features.FolderGamesLook.TILES -> GridCells.Adaptive(minSize = 92.dp)
                 com.shelf.launcher.data.Features.FolderGamesLook.WIDE -> GridCells.Adaptive(minSize = 160.dp)
@@ -400,7 +398,7 @@ private fun FolderPopup(
             LazyVerticalGrid(
                 columns = cols,
                 state = gamesGrid,
-                modifier = Modifier.fillMaxWidth().weight(1f),
+                modifier = Modifier.fillMaxWidth().weight(1f).padScrolls(gamesGrid),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(if (look == com.shelf.launcher.data.Features.FolderGamesLook.LIST) 6.dp else 10.dp)
             ) {
@@ -451,27 +449,5 @@ private fun FolderPopup(
                 }
             }
         }
-    }
-}
-
-/**
- * Update 182: while [on], the controller on the second screen scrolls [state] a row when ▲ ▼ find nothing further on
- * screen (the grid's next rows aren't made until they scroll in), so every console and game can be reached.
- */
-@Composable
-internal fun PadScroller(state: androidx.compose.foundation.lazy.grid.LazyGridState, on: Boolean) {
-    val scope = androidx.compose.runtime.rememberCoroutineScope()
-    val here = LocalOnSecondScreen.current
-    androidx.compose.runtime.DisposableEffect(state, on, here) {
-        val hook: ((Int) -> Boolean)? = if (!on || !here) null else { dir ->
-            val can = if (dir == 3) state.canScrollForward else state.canScrollBackward
-            if (can) {
-                val step = (state.layoutInfo.visibleItemsInfo.firstOrNull()?.size?.height ?: 200).toFloat() + 30f
-                scope.launch { state.animateScrollBy(if (dir == 3) step else -step) }
-            }
-            can
-        }
-        if (hook != null) SecondPad.scroller = hook
-        onDispose { if (hook != null && SecondPad.scroller === hook) SecondPad.scroller = null }
     }
 }

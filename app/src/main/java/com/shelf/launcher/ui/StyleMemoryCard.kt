@@ -238,7 +238,10 @@ private fun MemCardScreen(c: StyleCtx, refs: Map<String, List<Ps2SaveRef>>, modi
     val clock = rememberGcClock(floatOn, 1f, 40)
 
     BoxWithConstraints(modifier.fillMaxSize()) {
-        val headerH = (maxHeight * 0.2f).coerceIn(64.dp, 108.dp)
+        // (894, D908, the largest text: the lines under both names were cut - the header is as tall as its words under the clock.)
+        val words = maxOf(reservedLinesHeight(20.sp, fontWeight = FontWeight.SemiBold) + reservedLinesHeight(14.sp),
+            (LocalStatusLane.current.reach - 6.dp).coerceAtLeast(0.dp) + reservedLinesHeight(18.sp, 20.sp, FontWeight.Bold) + reservedLinesHeight(12.sp)) + 14.dp
+        val headerH = maxOf((maxHeight * 0.2f).coerceIn(64.dp, 108.dp), minOf(words, maxHeight * 0.32f))
         val hintsH = if (showHints) 30.dp else 10.dp
         val areaW = maxWidth
         val areaH = (maxHeight - headerH - hintsH).coerceAtLeast(60.dp)
@@ -405,7 +408,7 @@ private fun MemCardHeader(c: StyleCtx, refs: List<Ps2SaveRef>?, height: Dp) {
         if (Features.mcTitle.state.value && g != null) {
             // (790, Status Bar 2.0: the status line sits over the game's name - the name starts under it.)
             val laneTop = (LocalStatusLane.current.reach - 6.dp).coerceAtLeast(0.dp) // (the header's own 6 dp top padding)
-            Column(Modifier.weight(0.55f).padding(top = laneTop), horizontalAlignment = Alignment.End) {
+            Column(Modifier.weight(0.55f).padding(top = laneTop, start = 14.dp), horizontalAlignment = Alignment.End) {
                 val l1 = save?.takeIf { !it.fromDb }?.sys?.line1?.takeIf { it.isNotBlank() }
                 val l2 = save?.takeIf { !it.fromDb }?.sys?.line2?.takeIf { it.isNotBlank() }
                 if (l1 != null) {

@@ -204,18 +204,19 @@ internal fun StyleCinema(c: StyleCtx, modifier: Modifier = Modifier) {
         val rowNow = CinemaNav.cursor.row
         val tiles = Features.cnTiles.state.value
         val rowGap = 14.dp
-        val titleH = if (compact) 26.dp else 30.dp
+        // (894, the largest text: the row's title was cut at its foot)
+        val titleH = maxOf(if (compact) 26.dp else 30.dp, reservedLinesHeight(if (compact) 14.sp else 17.sp, fontWeight = FontWeight.Bold) + 6.dp)
         val nameH = 38.dp
         // (858, D759: no taller than leaves the name under the card on the screen - at 480 dp of height it was cut by the edge. From the
         // billboard's own fixed heights, not from the game's words: a card's size never changes from game to game.)
         val roomForTile = cinemaTileRoom(maxHeight, textTop, compact, titleH, androidx.compose.ui.platform.LocalDensity.current.fontScale)
         fun tileH(r: Int): Dp = when {
             tiles == Features.CnTiles.POSTER || (tiles == Features.CnTiles.MIXED && r == 0) -> (h * 0.28f).coerceIn(96.dp, 210.dp)
-            else -> (h * 0.21f).coerceIn(70.dp, 160.dp)
+            else -> (h * 0.21f).coerceIn(if (maxHeight < LOW_HOME) 56.dp else 70.dp, 160.dp)
         }.coerceAtMost(roomForTile)
         val shift by animateFloatAsState(rowNow.toFloat(), if (rememberAnimationsEnabled()) tween(420, easing = FastOutSlowInEasing) else tween(0), label = "cnRows")
         // Each row's top, from the first one's (poster rows are taller); the glide runs between them.
-        val tops = remember(rows.size, tiles, h) { FloatArray(rows.size + 1).also { a -> for (i in rows.indices) a[i + 1] = a[i] + (titleH + tileH(i) + nameH + rowGap).value } }
+        val tops = remember(rows.size, tiles, h, titleH) { FloatArray(rows.size + 1).also { a -> for (i in rows.indices) a[i + 1] = a[i] + (titleH + tileH(i) + nameH + rowGap).value } }
         fun topAt(x: Float): Float { val i = x.toInt().coerceIn(0, rows.lastIndex); val f = x - i; return tops[i] + (tops[(i + 1).coerceAtMost(rows.size)] - tops[i]) * f }
         val inHero = CinemaNav.hero >= 0
         Box(Modifier.fillMaxSize().clipToBounds()) {
@@ -248,7 +249,7 @@ private fun cinemaWordsH(compact: Boolean): Dp = if (compact) 150.dp else 242.dp
 
 /** 858 (D759, pure): how tall a card may be so that the row under the billboard, with its title and a two-line name, ends on the screen. */
 internal fun cinemaTileRoom(screenH: Dp, textTop: Dp, compact: Boolean, titleH: Dp, fontScale: Float): Dp =
-    ((screenH - (textTop + cinemaWordsH(compact) + 14.dp) - titleH - 6.dp - 30.dp * fontScale) / 1.04f).coerceAtLeast(70.dp)
+    ((screenH - (textTop + cinemaWordsH(compact) + 14.dp) - titleH - 6.dp - 30.dp * fontScale) / 1.04f).coerceAtLeast(if (screenH < LOW_HOME) 56.dp else 70.dp)
 
 /** The billboard: the game's art (and clip), its logo or name, facts, story and the two buttons. */
 @Composable

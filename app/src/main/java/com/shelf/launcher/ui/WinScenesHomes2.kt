@@ -721,7 +721,7 @@ internal fun LibraryPage(ctx: WinSceneCtx) {
                 // its console's mark, the name on it as before)
                 ?: NoArtBanner(ctx, Modifier.fillMaxSize())
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, ground))))
-            Box(Modifier.align(Alignment.BottomStart).padding(14.dp).fillMaxWidth(0.6f)) {
+            Box(Modifier.align(Alignment.BottomStart).padding(horizontal = 14.dp, vertical = if (ctx.pageTight()) 6.dp else 14.dp).fillMaxWidth(0.6f)) {
                 LogoElseName(ctx.logo, { it, failed -> SlotImage(rememberStyleArtRequest(it), ctx.name, Modifier.fillMaxWidth().height(70.dp), contentScale = ContentScale.Fit, alignment = Alignment.BottomStart, onError = { failed() }) }) {
                     StableFullText(ctx.name, color = Color.White, fontSize = 24.sp, maxLines = ctx.nameLines(2), fontWeight = FontWeight.Bold, reserve = false)
                 }

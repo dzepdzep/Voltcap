@@ -52,4 +52,14 @@ internal class CategoryPick893Test {
         }.filterNot { (_, _, a) -> a.startsWith("1)") || a.startsWith("-1)") || a.startsWith("d)") || Regex("""if \(.*?\) 1 else -1\)""").containsMatchIn(a) }.toList()
         assertTrue("picks that skip an empty category: $picks", picks.isEmpty())
     }
+
+    /** 894 (D906, Thor, by touch): nor through a name given to the step (`val move by rememberUpdatedState(c.actions.category)`): one step there and back only. */
+    @Test fun aPickNeverGoesThroughTheStepsOtherName() {
+        val alias = Regex("""val (\w+) by rememberUpdatedState\(c\.actions\.category\)""")
+        val picks = File("src/main/java/com/shelf/launcher/ui").walkTopDown().filter { it.extension == "kt" }.flatMap { f ->
+            val text = f.readText()
+            alias.findAll(text).map { it.groupValues[1] }.distinct().flatMap { n -> Regex("""(?<![.\w])$n\(([^)]*)\)""").findAll(text).filterNot { it.groupValues[1] in listOf("1", "-1") }.map { "${f.name}: ${it.value}" } }
+        }.toList()
+        assertTrue("picks that skip an empty category: $picks", picks.isEmpty())
+    }
 }

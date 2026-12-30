@@ -461,7 +461,7 @@ private fun MagRightPage(c: StyleCtx, g: Game, st: MagStyle, compact: Boolean, m
         // The running foot.
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             FullText(st.masthead + "  ·  " + c.categoryLabel.uppercase(), color = st.muted, fontFamily = st.head, fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.sp,
-                maxLines = 1, modifier = Modifier.weight(1f))
+                maxLines = 1, modifier = Modifier.weight(1f).padding(end = 8.dp))
             Text("${idx * 2 + 3}", color = st.ink, fontFamily = st.head, fontSize = 10.sp, fontWeight = FontWeight.Bold)
         }
     }

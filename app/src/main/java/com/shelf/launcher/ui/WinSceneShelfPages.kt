@@ -255,6 +255,24 @@ internal fun pageBarWidths(need: List<Int>, width: Int, gap: Int, fixed: List<Bo
 @Composable
 internal fun WinSceneCtx.pageTight(): Boolean = page != WinPage.MAIN && maxH / androidx.compose.ui.platform.LocalDensity.current.fontScale < 230.dp
 
+/** 894 (D907): the largest letters of an achievements page in a low window ([pageTight]). */
+internal const val TIGHT_ROWS_FONT = 1.25f
+
+/** 894 (D907): inside an achievements page drawn at [TIGHT_ROWS_FONT]: its head leaves out what is only for show, so an achievement is whole. */
+internal val LocalTightRows = androidx.compose.runtime.staticCompositionLocalOf { false }
+
+@Composable
+internal fun tightRowsOn(ctx: WinSceneCtx, p: WinPage): Boolean =
+    androidx.compose.ui.platform.LocalDensity.current.fontScale.let { p == WinPage.TROPHIES && it > TIGHT_ROWS_FONT && ctx.maxH / it < 230.dp }
+
+/** 894 (D907): the density page [p] is drawn at: in a low window with very large text its achievements keep to [TIGHT_ROWS_FONT] - at 1.6 not one of them was whole. */
+@Composable
+internal fun pageDensity(ctx: WinSceneCtx, p: WinPage): androidx.compose.ui.unit.Density {
+    val d = androidx.compose.ui.platform.LocalDensity.current
+    val step = tightRowsOn(ctx, p)
+    return androidx.compose.runtime.remember(d, step) { if (step) androidx.compose.ui.unit.Density(d.density, TIGHT_ROWS_FONT) else d }
+}
+
 /** 893: the lines the game's name takes: [n], but one sliding line on a page of a low window with large text ([pageTight]) - the name took the page's room there. */
 @Composable
 internal fun WinSceneCtx.nameLines(n: Int): Int = if (pageTight()) 1 else n

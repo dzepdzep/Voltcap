@@ -33,7 +33,7 @@ import java.time.Duration
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen: String) {
     companion object {
-        private val SCREENS = mapOf("FLIP2_BIG" to ("w569dp-h320dp-land-mdpi" to 1.6f), "THOR" to ("w960dp-h540dp-land-mdpi" to 1f), "NOVA" to ("w640dp-h480dp-land-mdpi" to 1.3f), "KONKR" to ("w640dp-h427dp-land-mdpi" to 1.3f))
+        private val SCREENS = mapOf("THOR_BIG" to ("w790dp-h444dp-land-mdpi" to 1f) /* 894: 1920 x 1080 at 389 dpi, text and parts at their largest (TestHooks.scale, as the hook on the device) */, "FLIP2_BIG" to ("w569dp-h320dp-land-mdpi" to 1.6f), "THOR" to ("w960dp-h540dp-land-mdpi" to 1f), "NOVA" to ("w640dp-h480dp-land-mdpi" to 1.3f), "KONKR" to ("w640dp-h427dp-land-mdpi" to 1.3f))
         @JvmStatic @ParameterizedRobolectricTestRunner.Parameters(name = "{0} {1}")
         fun cases(): List<Array<Any?>> = HomeLayout.entries.filter { System.getenv("VOLTCAP_ONLY893")?.split(",")?.contains(it.name) ?: true }.flatMap { l -> SCREENS.keys.filter { System.getenv("VOLTCAP_SCREEN893")?.split(",")?.contains(it) ?: true }.map { arrayOf<Any?>(l, it) } }
     }
@@ -70,6 +70,8 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
 
 
     private fun said(n: SemanticsNode) = name(n).ifEmpty { n.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(" ").orEmpty() }
+    @org.junit.After fun ownSize() { TestHooks.scale.value = null }
+    private var rowSeen = false
     private fun look(what: String): List<String> {
         val dm = org.robolectric.shadows.ShadowDialog.getLatestDialog()?.window?.decorView ?: return listOf("$what no window")
         val bad = mutableListOf<String>()
@@ -77,6 +79,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
         val shown = mutableListOf<Pair<String, androidx.compose.ui.geometry.Rect>>()
         for (n in all) {
             val r = layoutOf(n) ?: continue
+            if (name(n).contains("old castle gate", ignoreCase = true) && n.boundsInRoot.height >= n.size.height - 1.5f) rowSeen = true
             var p = n.parent; var scrolls = false
             while (p != null) { if (p.config.getOrNull(SemanticsProperties.VerticalScrollAxisRange) != null) scrolls = true; p = p.parent }
             if (!scrolls && (n.size.height - n.boundsInRoot.height > 3f || r.multiParagraph.height - r.size.height > 3f)) bad += "$what CUT '${name(n).take(40)}' text ${r.multiParagraph.height} box ${n.size.height} shown ${n.boundsInRoot.height}"
@@ -111,6 +114,7 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
     }
 
     @Test fun nothingCutOrOnEachOther() {
+        TestHooks.scale.value = if (screen == "THOR_BIG") 1.6f to 1.5f else null
         val (q, font) = SCREENS.getValue(screen); RuntimeEnvironment.setQualifiers(q); RuntimeEnvironment.setFontScale(font)
         val g = Game("Castlevania: Harmony of Despair and the Night of the Moon", "SNES", 1, SourceType.ROM, romPath = "/r/p.sfc")
         val meta = GameMetadata("p", "The night falls over the old castle once more. A young hunter takes the whip of the family and walks up the long road to the gate, alone. ".repeat(3), 1997, 88, 20, listOf("Platformer", "Action"), "QA Studio North", 12.0, 18.0, 25.0, 90)
@@ -132,6 +136,8 @@ class WindowSweep893RoboTest(private val layout: HomeLayout, private val screen:
             for (act in listOf(android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.ACTION_UP)) { dlg.dispatchKeyEvent(android.view.KeyEvent(act, android.view.KeyEvent.KEYCODE_BUTTON_R1)); frames(1) }
             frames(60); bad += look("page$pg")
         }
+        // (these show them another way: the TV's teletext by its own key, the Cross menu's own list, the Bar's row of medals)
+        if (!rowSeen && layout !in setOf(HomeLayout.TV, HomeLayout.CROSS, HomeLayout.BAR)) bad += "no page shows a whole achievement"
         bad.forEach { println("893 $layout $screen $it") }
         org.junit.Assert.assertEquals(emptyList<String>(), bad)
     }

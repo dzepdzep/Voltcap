@@ -315,7 +315,7 @@ private fun OrbitRing(c: StyleCtx, loop: Boolean, modifier: Modifier) {
             }
         }
         if (caption) Box(
-            Modifier.align(Alignment.TopStart).padding(start = 18.dp, top = 10.dp).clip(RoundedCornerShape(50))
+            Modifier.align(Alignment.TopStart).clearOfStatusOrBelow(220.dp) /* (894, D908) */.padding(start = 18.dp, top = 10.dp).clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(0xFFE9EEF6), Color(0xFF8C98AC), Color(0xFF4A5468))))
                 .border(1.dp, Color.White.copy(alpha = 0.6f), RoundedCornerShape(50)).padding(2.dp).clip(RoundedCornerShape(50))
                 .background(Brush.verticalGradient(listOf(Color(col.top), Color(col.bottom)))).padding(horizontal = 16.dp, vertical = 5.dp)

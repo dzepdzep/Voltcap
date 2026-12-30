@@ -1294,7 +1294,8 @@ private fun ColumnScope.StorageRecordPage(ctx: WinSceneCtx, p: WinPage, red: Col
                 // whole key at a time when that is short), never the whole line from the name and the sheet.)
                 Spacer(Modifier.width(10.dp)); Box(Modifier.weight(1f)) { StoragePageKeys(ctx, red, live, twoLine = false) }
             } else {
-                WholeWordsText(ctx.name, color = RecInk, fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
+                if (ctx.pageTight()) WinFullText(ctx.name, color = RecInk, fontSize = 15.sp, fontWeight = FontWeight.Black, maxLines = 1, modifier = Modifier.weight(1f))
+                else WholeWordsText(ctx.name, color = RecInk, fontSize = 15.sp, fontWeight = FontWeight.Black, modifier = Modifier.weight(1f))
                 Spacer(Modifier.width(8.dp)); tag()
             }
         }

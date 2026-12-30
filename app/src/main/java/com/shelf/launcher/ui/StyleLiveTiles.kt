@@ -191,7 +191,7 @@ internal fun StyleLiveTiles(c: StyleCtx, modifier: Modifier) {
 /** The category words along the top: the one before (faded), the one you're in (strong), the next ones. */
 @Composable
 private fun LiveTabs(c: StyleCtx, ink: Color, compact: Boolean) {
-    val move by rememberUpdatedState(c.actions.category)
+    val move by rememberUpdatedState(c.actions.openCategory) // (894, D906: also an empty one)
     val tabs = liveTabs(c)
     val lit = if (StyleNav.zone == StyleNav.Zone.TOP) StyleNav.index else tabs.indexOfFirst { it.first == 0 }
     // 529j (owner video VID20261113180355, compact screens: categories "suddenly spawn at the edge"): the words are a window

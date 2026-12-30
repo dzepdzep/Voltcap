@@ -822,7 +822,7 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
         }
         Column(
             Modifier.align(if (roomy || onFlap) Alignment.CenterStart else Alignment.TopStart)
-                .then(if (roomy) Modifier.width(sideRoom).padding(horizontal = 14.dp) else if (onFlap) Modifier.width(sideRoom).padding(start = sideRoom * 0.16f, end = 4.dp) else Modifier.padding(start = 10.dp, top = 6.dp)),
+                .then(if (roomy) Modifier.width(sideRoom).padding(horizontal = 14.dp) else if (onFlap) Modifier.width(sideRoom).padding(start = sideRoom * 0.16f, end = 4.dp) else Modifier.clearOfStatusOrBelow(200.dp, 14.dp) /* (894, D908: the sticker's first line lay under the clock) */.padding(start = 10.dp, top = 6.dp)),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             if (labelStyle == Features.BoxLabel.MARKER && (onFlap || roomy)) Text(
@@ -831,7 +831,8 @@ private fun BoxScene(c: StyleCtx, modifier: Modifier) {
             ) else if (labelStyle != Features.BoxLabel.NONE) Box(
                 Modifier.rotate(-3f).clip(RoundedCornerShape(2.dp)).background(Color(0xFFF4EFE3))
                     .border(1.dp, Color(0xFF8E7F63), RoundedCornerShape(2.dp)).padding(horizontal = 14.dp, vertical = 6.dp)
-            ) { Text(text, color = Color(0xFF2B2620), fontSize = 15.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }
+            ) { val low = screenSizeDp().height < LOW_HOME // (894: the largest text - the sticker covered the games)
+                Text(text, color = Color(0xFF2B2620), fontSize = if (low) 9.sp else 15.sp, lineHeight = if (low) 11.sp else 19.sp, fontWeight = FontWeight.Bold, fontFamily = FontFamily.Monospace, textAlign = TextAlign.Center) }
             if (boxes > 1) Row(Modifier.padding(top = 10.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BoxArrow("◀", box > 0) { if (box > 0 && BoxNav.pull == null) select(firstOf[box - 1]) }
                 BoxArrow("▶", box < boxes - 1) { if (box < boxes - 1 && BoxNav.pull == null) select(firstOf[box + 1]) }

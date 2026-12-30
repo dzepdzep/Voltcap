@@ -771,7 +771,8 @@ internal fun RecordSleeve(ctx: WinSceneCtx) {
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
                     // (P2 / 681a: the sleeve's other printed matter names its page here - LINER NOTES, TRACKLIST, PRESSING NOTES.)
-                    Text(crateHeaderName(ctx.page, ctx.earned, ctx.total), color = red, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
+                    if (ctx.pageTight()) WinFullText(crateHeaderName(ctx.page, ctx.earned, ctx.total), color = red, fontSize = 11.sp, fontWeight = FontWeight.Black, maxLines = 1)
+                    else Text(crateHeaderName(ctx.page, ctx.earned, ctx.total), color = red, fontSize = 11.sp, fontWeight = FontWeight.Black, letterSpacing = 3.sp)
                     // (672c, KONKR x1.3 k673b: the name kept three lines' height for a two-line name - the sleeve's keys then had no
                     // room for More's rows. A window's own name takes the lines it needs.)
                     StableFullText(ctx.name, color = ink, fontSize = head.name.sp, maxLines = head.lines, fontWeight = FontWeight.Black, lineHeight = head.line.sp, reserve = false)
@@ -1013,7 +1014,7 @@ internal fun DiscPlayerPanel(ctx: WinSceneCtx) {
                 label = "discTrack"
             ) { p ->
                 val live = p == ctx.page
-                androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides live) {
+                androidx.compose.runtime.CompositionLocalProvider(LocalShownPage provides p, LocalNativeLive provides live, LocalTightRows provides tightRowsOn(ctx, p), androidx.compose.ui.platform.LocalDensity provides pageDensity(ctx, p)) {
                 Column(Modifier.fillMaxWidth().then(if (p == WinPage.MAIN) Modifier else Modifier.fillMaxHeight()).padding(10.dp)) {
                     if (p == WinPage.MAIN) Row(verticalAlignment = Alignment.CenterVertically) {
                         Text(labels.second, color = lcd.copy(alpha = 0.7f), fontSize = 10.sp, fontFamily = FontFamily.Monospace, lineHeight = 13.sp)

@@ -1006,7 +1006,8 @@ internal object GlidingChips {
     const val FADE_DP = 56
     /** Where the selected pill's left edge goes: a third in ([anchor]); only a pill already in the steady zone stays put. Pure. */
     fun target(left: Int, width: Int, viewW: Int, cur: Int, margin: Int, anchor: Float = 0.33f): Int {
-        val want = left - (viewW * anchor).toInt()
+        // (894: a wide pill in a narrow bar - "Super Nintendo Entertainment System" at the largest text - further to the start, so it is whole.)
+        val want = maxOf(left - (viewW * anchor).toInt(), if (width < viewW) left + width - viewW + minOf(margin, (viewW - width) / 2) else left)
         val onScreenL = left - cur; val onScreenR = onScreenL + width
         // (in the steady zone - between the anchor and the middle, clear of the ends - nothing moves)
         val steady = onScreenL >= margin && onScreenL <= (viewW * 0.5f).toInt() && onScreenR <= viewW - margin
