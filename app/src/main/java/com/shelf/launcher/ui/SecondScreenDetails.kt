@@ -144,7 +144,7 @@ internal fun CaseDetailsPage(info: SecondHomeGame, caseFirst: Boolean, modifier:
                         Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
                         val facts = listOfNotNull(
                             meta?.releaseYear?.toString(), meta?.developer, meta?.publisher, meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() },
-                            info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${com.shelf.launcher.data.PlaytimeStore.format(it)}" }
+                            info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${com.shelf.launcher.data.PlaytimeStore.format(it)}".replace(' ', '\u00A0') }
                         )
                         if (facts.isNotEmpty()) {
                             Spacer(Modifier.height(4.dp))

@@ -153,6 +153,7 @@ internal class Dialogs837RoboTest(private val name: String) {
             show("WhatsNewDialog") { WhatsNewDialog("0.7.2", "## Highlights\n- **BIOS Manager**: finds, checks and tidies your BIOS files.\n- Steam achievements in every window.\n\n## Fixes\n- Rows with few games no longer jump.\n- Whole names everywhere.", {}) }
             show("VoltHubDialog") { VoltHubDialog() }
             show("YearRecapDialog") { YearRecapDialog(YearRecap.period(YearRecap.Kind.YEAR), games, coverForLib = { null }, onDismiss = {}) }
+            show("NewArrival") { NewArrivalShow(listOf("a", "b"), { long }, { null }, { "PlayStation 2" }, {}) }
             show("SessionSummaryCard") { SessionSummaryCard(SessionSummary(g2.stableKey, long, 4_500_000L, 12_345_678L, 3, listOf("Defeat colossus 1", "A Very Long Achievement Name That Needs Two Lines", "Defeat colossus 3"), true, unlockedAfter = 12, achievementTotal = 40, percentBefore = 20, percentAfter = 30).withMilestone(), {}) }
             // full screens and panels
             show("AppDrawer") { AppDrawer(apps, {}, {}) }

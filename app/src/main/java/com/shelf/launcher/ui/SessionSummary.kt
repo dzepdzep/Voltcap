@@ -165,6 +165,7 @@ fun SessionSummaryCard(summary: SessionSummary?, onDismiss: () -> Unit, modifier
                     )
                 )
             }
+            com.shelf.launcher.ui.theme.ProvideDarkGround { // (898: this card is dark in every theme - its accent too)
             Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Text(
                     "SESSION", color = ShelfTheme.accent, fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp
@@ -179,15 +180,9 @@ fun SessionSummaryCard(summary: SessionSummary?, onDismiss: () -> Unit, modifier
                     Spacer(Modifier.height(8.dp))
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         s.achievementBadges.take(5).forEachIndexed { i, url ->
-                            coil.compose.AsyncImage(
-                                model = url, contentDescription = null,
-                                modifier = Modifier
-                                    .padding(end = 4.dp)
-                                    .size(26.dp)
-                                    .clip(RoundedCornerShape(5.dp))
-                            )
+                            BadgePicture(url, null, Modifier.padding(end = 4.dp).size(26.dp).clip(RoundedCornerShape(5.dp)))
                         }
-                        Spacer(Modifier.width(4.dp))
+                        if (s.achievementBadges.isNotEmpty()) Spacer(Modifier.width(4.dp))
                         FullText(
                             "${s.achievementCount} achievement${if (s.achievementCount == 1) "" else "s"} earned",
                             color = com.shelf.launcher.ui.theme.Ds.gold, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, reserve = false
@@ -216,6 +211,7 @@ fun SessionSummaryCard(summary: SessionSummary?, onDismiss: () -> Unit, modifier
                     Spacer(Modifier.height(6.dp))
                     FullText(m, color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, reserve = false)
                 }
+            }
             }
         }
     }

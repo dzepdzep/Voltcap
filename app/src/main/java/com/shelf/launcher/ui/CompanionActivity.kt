@@ -257,12 +257,11 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
 
     Box(Modifier.fillMaxSize().background(ShelfTheme.background)) {
         if (info.heroUrl != null) {
-            // Blurred once (update 121), not again on every tick of the session clock over it.
-            BakedBlurImage(info.heroUrl, 32.dp, Modifier.fillMaxSize(), alpha = 0.4f)
+            AsyncImage(info.heroUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.35f)) // (898: sharp)
         }
         Box(
             Modifier.fillMaxSize().background(
-                Brush.verticalGradient(listOf(Color.Transparent, ShelfTheme.background.copy(alpha = 0.9f)))
+                Brush.verticalGradient(listOf(ShelfTheme.background.copy(alpha = 0.55f), ShelfTheme.background.copy(alpha = 0.9f)))
             )
         )
         Column(Modifier.fillMaxSize().padding(24.dp)) {
@@ -280,7 +279,7 @@ internal fun CompanionScreen(info: CompanionInfo, onBack: () -> Unit) {
                     if (info.coverUrl != null) {
                         AsyncImage(
                             model = info.coverUrl, contentDescription = info.title,
-                            contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()
+                            contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize() // (898: a square or wide cover whole)
                         )
                     }
                 }

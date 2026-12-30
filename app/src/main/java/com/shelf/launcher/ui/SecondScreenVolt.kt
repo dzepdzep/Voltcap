@@ -257,11 +257,8 @@ private fun BoardList(shown: List<RaAchievementDetail>, pickedId: Int?, onPick: 
                     .padding(8.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                AsyncImage(
-                    model = a.badgeName?.let { if (a.isUnlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                    contentDescription = null,
-                    modifier = Modifier.size(36.dp).clip(uiRounded(8.dp)).alpha(if (a.isUnlocked) 1f else 0.7f)
-                )
+                BadgePicture(a.badgeName?.let { if (a.isUnlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, null,
+                    Modifier.size(36.dp).clip(uiRounded(8.dp)).alpha(if (a.isUnlocked) 1f else 0.7f))
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2, reserve = false)
@@ -289,12 +286,9 @@ private fun AchievementDetail(a: RaAchievementDetail, modifier: Modifier, compac
     val badge = @Composable { size: androidx.compose.ui.unit.Dp ->
         Box(
             Modifier.size(size).clip(uiRounded(14.dp))
-                .border(if (unlocked) 2.dp else 1.dp, if (unlocked) ShelfTheme.accent else Color.White.copy(alpha = 0.15f), uiRounded(14.dp))
+                .border(if (unlocked) 2.dp else 1.dp, if (unlocked) ShelfTheme.accent else inkTint(0.15f), uiRounded(14.dp))
         ) {
-            AsyncImage(
-                model = a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                contentDescription = null, modifier = Modifier.fillMaxSize()
-            )
+            BadgePicture(a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, null, Modifier.fillMaxSize())
         }
     }
     val facts = @Composable {
@@ -381,7 +375,7 @@ internal fun ShowcaseArt(info: SecondHomeGame, modifier: Modifier = Modifier) {
                     Text(gameDisplayName(game.name), color = Color.White, fontSize = 20.sp, fontWeight = FontWeight.Bold, lineHeight = 24.sp)
                     val facts = listOfNotNull(
                         meta?.releaseYear?.toString(), meta?.developer, meta?.publisher, meta?.genres?.take(2)?.joinToString(", ")?.takeIf { it.isNotBlank() },
-                        info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${com.shelf.launcher.data.PlaytimeStore.format(it)}" }
+                        info.playtimeMs?.takeIf { it > 0 }?.let { "Played ${com.shelf.launcher.data.PlaytimeStore.format(it)}".replace(' ', '\u00A0') }
                     )
                     if (facts.isNotEmpty()) {
                         Spacer(Modifier.height(4.dp))

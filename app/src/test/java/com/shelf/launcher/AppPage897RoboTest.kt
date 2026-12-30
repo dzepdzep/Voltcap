@@ -144,4 +144,39 @@ class AppPage897RoboTest {
             a.pause().stop().destroy()
         }
     }
+
+    /** VOLTCAP_SHOT898=1: the same screen beside a game: its start, a page, an unlock, the readings, and the plain card (app/build/game898). CLOUD RENDER. */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE) @Config(qualifiers = "w620dp-h516dp-land-xhdpi")
+    fun gamePictures() {
+        org.junit.Assume.assumeTrue(System.getenv("VOLTCAP_SHOT898") != null)
+        val art = java.io.File("build/realart"); val part = java.io.File("build/partart")
+        val g = Game("Castlevania: Symphony of the Night", "PS1", 0, SourceType.ROM, romPath = "/r/ct.sfc", raGameId = 7)
+        val box = java.io.File(art, "box_Castlevania_-_Symphony_of_the_Night.png").absolutePath
+        val shot = java.io.File(art, "sna_Castlevania_-_Symphony_of_the_Night.png").absolutePath
+        @Suppress("UNCHECKED_CAST")
+        val flow = LauncherViewModel::class.java.getDeclaredField("_uiState").apply { isAccessible = true }.get(vm) as kotlinx.coroutines.flow.MutableStateFlow<LauncherUiState>
+        for ((name, theme, font) in listOf(Triple("dark", com.shelf.launcher.ui.theme.AppTheme.EMBER, 1f), Triple("light", com.shelf.launcher.ui.theme.AppTheme.LOBBY, 1f), Triple("large", com.shelf.launcher.ui.theme.AppTheme.EMBER, 1.6f)))
+        for (what in listOf("start", "startnologo", "page", "unlock", "perf", "card")) {
+            RuntimeEnvironment.setFontScale(font)
+            com.shelf.launcher.data.ThemeStore(app).save(theme)
+            flow.value = flow.value.copy(games = listOf(g), appTheme = theme, raProgress = mapOf(g.stableKey to com.shelf.launcher.data.RaGameProgress(NumPossibleAchievements = 24, NumAchieved = 9)),
+                artOverrides = mapOf(g.stableKey to com.shelf.launcher.data.ArtOverride(cover = box, hero = shot, logo = if (what == "start") java.io.File(part, "logo_Chrono_Trigger.png").absolutePath else null)))
+            val i = android.content.Intent(app, CompanionActivity::class.java).putExtra("mode", if (what == "perf") "performance" else "info").putExtra("title", g.name).putExtra("platform", "PS1")
+                .putExtra("cover", box).putExtra("hero", shot).putExtra("playtime", 9_900_000L).putExtra("ra_earned", 9).putExtra("ra_possible", 24).putExtra("game_screen", "main screen")
+                .putExtra("started", System.currentTimeMillis() - 754_000L).putExtra("game_key", if (what == "card") "" else g.stableKey)
+            val a = Robolectric.buildActivity(CompanionActivity::class.java, i).setup()
+            fun run(n: Int) = repeat(n) { Thread.sleep(30); later(100) }
+            run(12)
+            if (what == "page") { Thread.sleep(7_300); run(20) } // (the logo leaves after 7 s of real time)
+            if (what == "unlock") {
+                CompanionBridge.unlocked(com.shelf.launcher.data.RaRecentAchievement(AchievementID = 1, Title = "Dawn of the Forgotten Moon", Description = "Beat the last guardian of the clock tower without being hit, on a night with a full moon",
+                    Points = 25, HardcoreMode = 1, Type = "win_condition", GameID = 7, GameTitle = g.name, BadgeName = "12345"))
+                run(12)
+            }
+            val v = a.get().window.decorView
+            val b = android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) }
+            java.io.File("build/game898").apply { mkdirs() }.resolve("${name}_$what.png").outputStream().use { b.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, it) }
+            a.pause().stop().destroy()
+        }
+    }
 }

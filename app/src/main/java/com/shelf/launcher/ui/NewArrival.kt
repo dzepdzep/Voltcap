@@ -38,6 +38,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -46,6 +47,13 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.cos
 import kotlin.math.sin
+
+/** 898 (pure): the theme's colour, deep enough for the capsule's white words (they stood on a bright amber or yellow at 2 : 1). */
+internal fun arrivalGround(c: Color): Color {
+    var f = c.copy(alpha = 1f); var t = 0f
+    while (contrast(Color.White, f) < 5.5f && t < 0.9f) { t += 0.05f; f = androidx.compose.ui.graphics.lerp(c.copy(alpha = 1f), Color(0xFF0B0C12), t) }
+    return f
+}
 
 /**
  * A new game arrives (Appearance › Home screen › New game arrival): a capsule in the theme's colours
@@ -107,7 +115,7 @@ internal fun NewArrivalShow(
             Modifier
                 .widthIn(min = 260.dp, max = 460.dp)
                 .clip(capsule)
-                .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.92f), second.copy(alpha = 0.8f), Color(0xEE0B0C12))))
+                .background(Brush.horizontalGradient(listOf(arrivalGround(accent), arrivalGround(second), Color(0xF50B0C12))))
                 .border(1.5.dp, Color.White.copy(alpha = 0.55f), capsule)
                 .padding(start = 6.dp, end = 22.dp, top = 6.dp, bottom = 6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -148,7 +156,10 @@ internal fun NewArrivalShow(
                 ) {
                     val cover = coverFor(key)
                     if (cover != null) AsyncImage(cover, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-                    else Box(Modifier.fillMaxSize().background(accent.copy(alpha = 0.5f)))
+                    else Box(Modifier.fillMaxSize().background(arrivalGround(accent)), contentAlignment = Alignment.Center) {
+                        // (898: no cover yet: a plain coloured disc)
+                        androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.Filled.SportsEsports, null, tint = Color.White, modifier = Modifier.size(28.dp))
+                    }
                 }
             }
             Spacer(Modifier.width(12.dp))

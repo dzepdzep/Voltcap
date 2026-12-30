@@ -37,7 +37,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -223,6 +222,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
                 .padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
+            com.shelf.launcher.ui.theme.ProvideDarkGround {
             if (!info.besideApp) {
                 SessionClock(clock, info.startedAt)
                 Spacer(Modifier.width(10.dp))
@@ -230,6 +230,7 @@ internal fun CompanionHub(vm: LauncherViewModel, info: CompanionInfo, onBack: ()
             Text("Voltcap", color = ShelfTheme.accent, fontSize = 12.sp, fontWeight = FontWeight.Bold,
                 // (897: level with the clock beside it, and a finger's height)
                 modifier = Modifier.pointerInput(Unit) { detectTapGestures { onBack() } }.padding(vertical = 9.dp))
+            }
         }
 
         // (Update 113: the big logo — SteamGridDB's by default.)
@@ -264,7 +265,7 @@ private fun sessionClock(ms: Long): String {
     return if (h > 0) "%d:%02d:%02d".format(h, m, sec) else "%d:%02d".format(m, sec)
 }
 
-/** The game's logo, big, over its blurred background; fades away after a few seconds (tap skips). */
+/** The game's logo, big, over its background picture (898: sharp and darkened, it was blurred); fades away after a few seconds (tap skips). */
 @Composable
 private fun LogoIntro(logoUrl: String?, title: String, heroUrl: String?) {
     var shown by remember { mutableStateOf(true) }
@@ -275,7 +276,7 @@ private fun LogoIntro(logoUrl: String?, title: String, heroUrl: String?) {
             contentAlignment = Alignment.Center
         ) {
             if (heroUrl != null) {
-                AsyncImage(heroUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().blur(24.dp).alpha(0.5f))
+                AsyncImage(heroUrl, null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().alpha(0.45f))
             }
             var logoFailed by remember(logoUrl) { mutableStateOf(logoUrl == null) }
             if (!logoFailed) {
@@ -347,7 +348,7 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
             ) {
                 Text("ACHIEVEMENT UNLOCKED", color = ShelfTheme.accent, fontSize = 13.sp, fontWeight = FontWeight.Bold, letterSpacing = 2.sp)
                 Spacer(Modifier.height(12.dp))
-                AsyncImage(RaBadges.url(a.BadgeName), a.Title, modifier = Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)))
+                BadgePicture(RaBadges.url(a.BadgeName), a.Title, Modifier.size(96.dp).clip(RoundedCornerShape(14.dp)))
                 Spacer(Modifier.height(12.dp))
                 Text(a.Title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 22.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
                 if (!a.Description.isNullOrBlank()) {
@@ -359,7 +360,6 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
                     horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    fun pill(t: String) = t
                     listOfNotNull(
                         a.Points?.let { countOf(it, "point") },
                         if (a.HardcoreMode == 1) "Hardcore" else "Softcore",
@@ -367,8 +367,8 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
                         details?.unlockPercent?.let { "%.1f %% of players".format(it) }
                     ).forEach { t ->
                         Text(
-                            pill(t), color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
-                            modifier = Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)
+                            t, color = ShelfTheme.colors.textPrimary, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, // (898: white on white with a light theme)
+                            modifier = Modifier.clip(RoundedCornerShape(50)).background(inkTint(0.1f)).padding(horizontal = 10.dp, vertical = 4.dp)
                         )
                     }
                 }
@@ -378,9 +378,9 @@ private fun UnlockPopups(raGameId: Int?, progress: com.shelf.launcher.data.RaGam
                     val waiting = queue.value.count { it.GameID == a.GameID && it.AchievementID != a.AchievementID }
                     val earned = ((progress?.NumAchieved ?: 0) - waiting).coerceIn(1, possible)
                     Spacer(Modifier.height(14.dp))
-                    Text("$earned / $possible in ${a.GameTitle ?: "this game"}", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp)
+                    Text("$earned / $possible in ${a.GameTitle ?: "this game"}", color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, textAlign = TextAlign.Center)
                     Spacer(Modifier.height(6.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(Color.White.copy(alpha = 0.15f))) {
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(inkTint(0.15f))) {
                         Box(Modifier.fillMaxWidth(earned.toFloat() / possible).height(6.dp).background(ShelfTheme.accent))
                     }
                 }

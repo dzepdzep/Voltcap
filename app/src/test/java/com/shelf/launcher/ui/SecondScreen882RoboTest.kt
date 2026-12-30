@@ -85,6 +85,7 @@ internal class SecondScreen882RoboTest {
     private fun Second(what: String) {
         val classic = what.startsWith("CLASSIC_")
         val page = SecondPage.values().firstOrNull { what.substringAfter('_').startsWith(it.name) } ?: SecondPage.ART
+        System.getenv("VOLTCAP_FOLDERS")?.let { v -> Features.secondFolderLook.value = Features.FolderLook.valueOf(v) }
         Features.secondLook.value = if (classic) Features.SecondLook.CLASSIC else Features.SecondLook.SHOWCASE
         val music = SecondMusicLayout.values().firstOrNull { what.endsWith("-" + it.name) } ?: SecondMusicLayout.STAGE
         val folders = lib.map { it.second }.distinct().map { p -> GamesFolder(p, com.shelf.launcher.data.ConsoleNames.display(p), lib.count { it.second == p }) }

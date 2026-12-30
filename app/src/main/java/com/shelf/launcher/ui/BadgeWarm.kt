@@ -1,5 +1,10 @@
 package com.shelf.launcher.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material.icons.filled.EmojiEvents
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import android.content.Context
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
@@ -111,5 +116,17 @@ internal fun BadgeWarmEffect(games: List<com.shelf.launcher.data.Game>, focus: I
         val groups = order.mapNotNull { d -> games.getOrNull(focus + d)?.let { details[it.stableKey] } }
             .map { BadgeWarm.urls(it) }.filter { it.isNotEmpty() }
         if (groups.isNotEmpty()) BadgeWarm.warm(context, groups)
+    }
+}
+
+/** 898: an achievement's picture on the second screen: a trophy stands in its place until it is there, and stays when it can't be loaded (it was a hole). */
+@androidx.compose.runtime.Composable
+internal fun BadgePicture(url: String?, title: String?, modifier: androidx.compose.ui.Modifier) {
+    var there by androidx.compose.runtime.remember(url) { androidx.compose.runtime.mutableStateOf(false) }
+    androidx.compose.foundation.layout.Box(modifier.background(inkTint(if (there) 0f else 0.08f)), contentAlignment = androidx.compose.ui.Alignment.Center) {
+        if (!there) androidx.compose.material3.Icon(
+            androidx.compose.material.icons.Icons.Filled.EmojiEvents, null, tint = inkTint(0.45f), modifier = androidx.compose.ui.Modifier.fillMaxSize(0.5f)
+        )
+        coil.compose.AsyncImage(url, title, onSuccess = { there = true }, modifier = androidx.compose.ui.Modifier.fillMaxSize())
     }
 }

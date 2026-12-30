@@ -1,3 +1,12 @@
+# Update 898 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second screen and small cards read in every theme; for the version after v0.7.2
+- **Light theme, second screen (D922):** the labels and the bar on the "Achievement unlocked" card were white on white, and so were bars, chips and frames of the pages and the console logos of the Games page. The top pills and the dock are always dark: their colours are the light ones now.
+- **No holes (D923):** an achievement whose picture can't be loaded has a trophy in its place.
+- **No blur (D924):** the start screen beside a game and the simple game card show the picture sharp and darkened; the card's cover is whole.
+- **Small cards (D925):** the card after a game, "New arrival" (white words on a bright yellow or amber before; a gamepad when there is no cover) and the dots in the emulator list.
+- "Played 3.4 h" no longer breaks before the h.
+- Files: ui: BadgeWarm (`BadgePicture`), CompanionActivity, CompanionHub, EmulatorPickerDialog, NewArrival, SecondGamesPage, SecondScreenDetails, SecondScreenHome, SecondScreenVolt, SecondShowcase, SessionSummary, StatusLooks (`contrast` no longer private).
+- **Checked:** Second898Test, AppPage897RoboTest, SecondScreen882RoboTest, Dialogs837RoboTest, Unlock831Test, ArrivalLaunchFullText750aTest: pass. Looked at: 181 windows with the light theme, every page of the second screen in both looks, the pages beside a game dark, light and at the largest text (CLOUD RENDER). Static checks strict PASS, QA self-tests 338 OK. **Not tested on a handheld:** HW-105.
+
 # Update 897 (30 Dec 2026, cloud session, `claude/beautiful-edison-au83l0`) - the second screen stays on while an ordinary app is open (owner's question, and their yes); for the version after v0.7.2
 - **Why it closed (D920):** Voltcap's second screen goes with its home screen, which Android stops when an app fills the main screen. Games got a page of their own there, ordinary apps nothing, so Android's own launcher or black showed (path 1 of docs/claude/THOR_DUAL_SCREEN.md).
 - **Now:** an app opened on the main screen leaves Voltcap's page on the second one: the pages, music, widgets and dock as before it opened, with the selected game, without a play timer. It goes when you are back in Voltcap, by itself, or with the "Voltcap" button there. It dims after the time set under "Dim the screens"; the touch that lights it presses nothing.

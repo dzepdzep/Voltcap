@@ -305,10 +305,10 @@ private fun ConsoleTile(
         // QA: (C7) X on the folder = its long-press menu.
         modifier.padTarget("folder-" + f.platform, onMenu = onLongClick) { onClick() }.clip(shape)
             .background(
-                if (look == com.shelf.launcher.data.Features.FolderLook.LOGOS) Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.10f), Color.White.copy(alpha = 0.04f)))
+                if (look == com.shelf.launcher.data.Features.FolderLook.LOGOS) Brush.verticalGradient(listOf(inkTint(0.10f), inkTint(0.04f)))
                 else Brush.linearGradient(listOf(lerp(accent, Color.White, 0.12f), lerp(accent, Color.Black, 0.3f)))
             )
-            .border(1.dp, Color.White.copy(alpha = 0.12f), shape)
+            .border(1.dp, inkTint(0.12f), shape)
             // (Update 200: a long-press opens the folder's menu; [source] tells the page it's touched or hovered.)
             .hoverable(source)
             .combinedClickable(
@@ -328,7 +328,8 @@ private fun ConsoleTile(
                 PlatformLogo(
                     f.platform, f.name,
                     modifier = Modifier.fillMaxWidth(if (pic != null) (if (wide) 0.45f else 0.7f) else 0.72f).fillMaxHeight(if (pic != null) 0.3f else 0.5f),
-                    textColor = if (pic != null || look == com.shelf.launcher.data.Features.FolderLook.LOGOS) Color.White else onAccentColor(),
+                    // (898: a bare logo stands on the page itself: dark on a light theme)
+                    textColor = if (pic != null) Color.White else if (look == com.shelf.launcher.data.Features.FolderLook.LOGOS) ShelfTheme.colors.textPrimary else onAccentColor(),
                     plain = com.shelf.launcher.data.Features.secondFolderPlain.state.value
                 )
             }
@@ -373,7 +374,7 @@ private fun FolderPopup(
                     modifier = Modifier.weight(1f)
                 )
                 Box(
-                    Modifier.size(36.dp).padTarget("folder-close") { onClose() }.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.08f)).clickable { onClose() },
+                    Modifier.size(36.dp).padTarget("folder-close") { onClose() }.clip(RoundedCornerShape(50)).background(inkTint(0.08f)).clickable { onClose() },
                     contentAlignment = Alignment.Center
                 ) {
                     Icon(Icons.Filled.Close, "Close", tint = ShelfTheme.colors.textPrimary, modifier = Modifier.size(20.dp))
@@ -405,9 +406,9 @@ private fun FolderPopup(
                 items(games, key = { it.stableKey }) { g ->
                     val tap = Modifier.padTarget("game-" + g.stableKey) { onPick(g); SecondPad.leave() }.clip(RoundedCornerShape(8.dp)).clickable { onPick(g) }
                     if (look == com.shelf.launcher.data.Features.FolderGamesLook.LIST) {
-                        Row(tap.fillMaxWidth().height(54.dp).background(Color.White.copy(alpha = 0.05f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(tap.fillMaxWidth().height(54.dp).background(inkTint(0.05f)).padding(6.dp), verticalAlignment = Alignment.CenterVertically) {
                             val cover = coverOf(g)
-                            Box(Modifier.fillMaxHeight().aspectRatio(0.72f).clip(RoundedCornerShape(4.dp)).background(Color.White.copy(alpha = 0.07f))) {
+                            Box(Modifier.fillMaxHeight().aspectRatio(0.72f).clip(RoundedCornerShape(4.dp)).background(inkTint(0.07f))) {
                                 // (Update 202: the cover's file's flat strips trimmed — TrimMargins.kt; Crop fills the thumb.)
                                 if (cover != null) SlotImage(rememberStyleArtRequest(cover, trim = true), g.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
                             }
@@ -428,7 +429,7 @@ private fun FolderPopup(
                         }
                         Box(
                             Modifier.fillMaxWidth().aspectRatio(aspect).clip(RoundedCornerShape(if (look == com.shelf.launcher.data.Features.FolderGamesLook.TILES) 12.dp else 6.dp))
-                                .background(Color.White.copy(alpha = 0.07f)),
+                                .background(inkTint(0.07f)),
                             contentAlignment = Alignment.Center
                         ) {
                             // (Update 202: a cover with its file's flat strips trimmed — TrimMargins.kt; Crop fills the tile.)

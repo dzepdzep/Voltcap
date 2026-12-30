@@ -186,9 +186,11 @@ private fun Pill(modifier: Modifier = Modifier, content: @Composable androidx.co
     Row(
         modifier.shadow(10.dp, RoundedCornerShape(50), clip = false).clip(RoundedCornerShape(50)).background(PillBg)
             .border(1.dp, PillEdge, RoundedCornerShape(50)).padding(horizontal = 6.dp, vertical = 5.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        content = content
-    )
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        // (898: the pill is dark with every theme; a light theme's deep accent stood on it at 2.6 : 1)
+        com.shelf.launcher.ui.theme.ProvideDarkGround { content() }
+    }
 }
 
 /**

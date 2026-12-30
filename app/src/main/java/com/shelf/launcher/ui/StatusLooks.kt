@@ -388,7 +388,7 @@ private fun themedLabel(tint: Color, paleBehind: Boolean): LabelColors {
     return LabelColors(bg.copy(alpha = if (paleBehind) 0.92f else 0.84f), ink, accent)
 }
 
-private fun contrast(a: Color, b: Color): Float {
+internal fun contrast(a: Color, b: Color): Float {
     val l1 = a.luminance() + 0.05f; val l2 = b.luminance() + 0.05f
     return if (l1 > l2) l1 / l2 else l2 / l1
 }

@@ -365,6 +365,13 @@ Owner 16 Nov: replacing an incompatible QA app (uninstalling com.shelf.launcher.
 - Only with the owner's explicit approval (real fan / clocks): fan Curve with the temperature read failing (e.g. the root service
   stopped) - the fan goes to >= 80 % within ~6 s; stopping the tuner service hands the fan back to the handheld's mode.
 - See docs/claude/AUTOTDP_HEATGUARD_AUDIT_779.md (F1-F3, O1-O4).
+### HW-105 Update 898 (for the version after v0.7.2) - OPEN: Thor, point 4 on any handheld (needs a build with 898)
+Level 1, QA app only. Put the theme back afterwards.
+1. Light theme (Lobby), second screen, both looks: go through all pages. Every word, bar and chip can be read; the icons in the dock and the top pills are light on dark.
+2. Games page, look "Logos", light theme: the console logos are dark on the light page.
+3. Achievements page with the Wi-Fi as it is: a badge that isn't there yet shows a trophy, then its picture, without the row moving.
+4. Any theme: open the emulator list of a console (Settings): the dots before the names can be seen.
+
 ### HW-104 Update 897 (for the version after v0.7.2) - OPEN: Thor only (needs a build with 897)
 Points 1 to 3 LEVEL 1, QA app; no system setting is touched. The QA app starts no app: with an empty file `qa_app_page` in its external files folder it only puts the page up. Delete the file at the end.
 1. Dock or app drawer, open any plain app: nothing starts, the page is put on the lower screen behind Voltcap's own. Then `am start -a android.settings.SETTINGS` on the main display (only looked at, nothing changed there): Voltcap stops, and the lower screen shows Voltcap's page, not Android's launcher (D920): the game that was selected, music, dock, no play timer, the "Voltcap" button level with the clock. Compare it with the lower screen before.

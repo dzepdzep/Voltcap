@@ -11792,6 +11792,60 @@
     "app/src/test/java/com/shelf/launcher/ui/HomeCut342RoboTest.kt"
    ],
    "fix": "897: there the achievements are a number on the second line instead of a bar of their own"
+  },
+  {
+   "id": "D922",
+   "title": "Light theme, second screen: white on white (labels and bar of the unlock card, bars, chips and frames of the pages, bare console logos in Games) and the theme's deep blue on the always dark dock and top pills",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "30 Dec 2026, looking through the second screen and 181 windows with the light theme (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Second898Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/SecondScreen882RoboTest.kt"
+   ],
+   "fix": "898: tints follow the page (inkTint); the pills and the dock use the colours for dark grounds"
+  },
+  {
+   "id": "D923",
+   "title": "Second screen: an achievement whose picture can't be loaded left an empty hole (unlock card, lists, details)",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "30 Dec 2026, looking through the second screen and 181 windows with the light theme (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/AppPage897RoboTest.kt"
+   ],
+   "fix": "898: BadgePicture - a trophy stands there until the picture is in"
+  },
+  {
+   "id": "D924",
+   "title": "Second screen during a game: blurred picture on the start screen and behind the simple game card, whose cover was cropped",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "30 Dec 2026, looking through the second screen and 181 windows with the light theme (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/AppPage897RoboTest.kt"
+   ],
+   "fix": "898: the sharp picture, darkened; the cover whole"
+  },
+  {
+   "id": "D925",
+   "title": "Card after a game with a light theme: deep blue words on its dark ground; New arrival: white words on a bright theme colour at 2 : 1, a bare disc without a cover; emulator list: white dots on white",
+   "rule": "other",
+   "severity": "small",
+   "release_blocking": false,
+   "status": "fixed in 898, awaiting hardware (HW-105)",
+   "found": "30 Dec 2026, looking through the second screen and 181 windows with the light theme (CLOUD RENDER)",
+   "evidence": [
+    "app/src/test/java/com/shelf/launcher/ui/Second898Test.kt",
+    "app/src/test/java/com/shelf/launcher/ui/Dialogs837RoboTest.kt"
+   ],
+   "fix": "898: colours for dark grounds, arrivalGround, a gamepad, inkTint"
   }
  ]
 }

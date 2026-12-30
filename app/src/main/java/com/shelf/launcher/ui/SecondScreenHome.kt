@@ -680,7 +680,7 @@ private fun PageTabs(
                 Modifier
                     .padTarget("tab-" + p.name) { onPage(p) }
                     .clip(RoundedCornerShape(50))
-                    .background(if (selected) ShelfTheme.accent else Color.White.copy(alpha = 0.08f))
+                    .background(if (selected) ShelfTheme.accent else inkTint(0.08f))
                     .clickable { onPage(p) }
                     .padding(horizontal = 12.dp, vertical = 6.dp)
             ) {
@@ -784,8 +784,8 @@ private fun ArtPage(
                     .clip(uiRounded(18.dp))
                     .then(
                         if (standsFree) Modifier
-                        else Modifier.background(Color.White.copy(alpha = 0.06f))
-                            .border(1.dp, if (VoltUi.on) ShelfTheme.accent.copy(alpha = 0.35f) else Color.White.copy(alpha = 0.08f), uiRounded(18.dp))
+                        else Modifier.background(inkTint(0.06f))
+                            .border(1.dp, if (VoltUi.on) ShelfTheme.accent.copy(alpha = 0.35f) else inkTint(0.08f), uiRounded(18.dp))
                     )
             ) {
                 // The game's own transition (Game settings) or a quick fade, a little slower here than on the home screen.
@@ -920,7 +920,7 @@ private fun AchievementsPage(info: SecondHomeGame) {
                 }
                 Box(
                     Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
-                        .background(Color.White.copy(alpha = 0.15f))
+                        .background(inkTint(0.15f))
                 ) {
                     Box(
                         Modifier.fillMaxWidth((earned.toFloat() / possible).coerceIn(0f, 1f))
@@ -942,10 +942,7 @@ private fun AchievementsPage(info: SecondHomeGame) {
                 } else {
                     info.recentUnlocks.take(8).forEach { a ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(
-                                model = RaBadges.url(a.BadgeName), contentDescription = null,
-                                modifier = Modifier.size(36.dp).clip(RoundedCornerShape(8.dp))
-                            )
+                            BadgePicture(RaBadges.url(a.BadgeName), null, Modifier.size(36.dp).clip(RoundedCornerShape(8.dp)))
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f)) {
                                 FullText(a.Title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
@@ -985,7 +982,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
                     Modifier
                         .padTarget("achfilter-" + f.name, onMove = padNeighbours(filters.map { "achfilter-" + it.name }, fi)) { filter = f } // (896, D918)
                         .clip(RoundedCornerShape(50))
-                        .background(if (selected) ShelfTheme.accent else Color.White.copy(alpha = 0.08f))
+                        .background(if (selected) ShelfTheme.accent else inkTint(0.08f))
                         .clickable { filter = f }
                         .padding(horizontal = 12.dp, vertical = 5.dp)
                 ) {
@@ -1007,11 +1004,7 @@ private fun AchievementList(list: List<RaAchievementDetail>, modifier: Modifier 
                         Modifier.fillMaxWidth().padding(vertical = 4.dp).alpha(if (unlocked) 1f else 0.6f),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        AsyncImage(
-                            model = a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") },
-                            contentDescription = null,
-                            modifier = Modifier.size(38.dp).clip(RoundedCornerShape(8.dp))
-                        )
+                        BadgePicture(a.badgeName?.let { if (unlocked) RaBadges.url(it) else RaBadges.url(it + "_lock") }, null, Modifier.size(38.dp).clip(RoundedCornerShape(8.dp)))
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             FullText(a.title.orEmpty(), color = ShelfTheme.colors.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, maxLines = 2)
@@ -1069,7 +1062,7 @@ private fun AppDockBar(
         Modifier
             .fillMaxWidth()
             .voltSurface(shape, base = ShelfTheme.colors.surface, alpha = 0.88f)
-            .border(1.dp, Color.White.copy(alpha = 0.08f), shape)
+            .border(1.dp, inkTint(0.08f), shape)
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1082,7 +1075,7 @@ private fun AppDockBar(
             }
             if (apps.size < SECOND_DOCK_MAX) DockSlot(null, onClick = onAdd, onLongClick = {})
         }
-        Box(Modifier.width(1.dp).height(36.dp).background(Color.White.copy(alpha = 0.1f)))
+        Box(Modifier.width(1.dp).height(36.dp).background(inkTint(0.1f)))
         Spacer(Modifier.width(10.dp))
         RoundIcon(Icons.Filled.Apps, "All apps", onAllApps)
         Spacer(Modifier.width(8.dp))
@@ -1103,7 +1096,7 @@ private fun DockSlot(app: Game?, onClick: () -> Unit, onLongClick: () -> Unit) {
             .clip(RoundedCornerShape(14.dp))
             // (Update 319, Toni: "remove the square look with the blur behind": a plate only for the empty "+" slot; the apps
             // stand on the dock itself.)
-            .then(if (app == null) Modifier.background(Color.White.copy(alpha = 0.05f)) else Modifier)
+            .then(if (app == null) Modifier.background(inkTint(0.05f)) else Modifier)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
         contentAlignment = Alignment.Center
     ) {
@@ -1140,7 +1133,7 @@ private fun DockAppMenu(
                 .padding(bottom = 84.dp)
                 .clip(RoundedCornerShape(16.dp))
                 .background(ShelfTheme.colors.surface)
-                .border(1.dp, Color.White.copy(alpha = 0.1f), RoundedCornerShape(16.dp))
+                .border(1.dp, inkTint(0.1f), RoundedCornerShape(16.dp))
                 .clickable(enabled = false) {}
                 .padding(vertical = 6.dp)
                 .width(200.dp)
